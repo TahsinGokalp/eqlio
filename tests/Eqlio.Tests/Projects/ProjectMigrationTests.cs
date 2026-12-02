@@ -45,7 +45,25 @@ public sealed class ProjectMigrationTests(PostgresFixture postgres)
             Assert.Equal(["desktop"], p.Settings.Viewports);
             Assert.Equal("2.2", p.Settings.WcagVersion);
             Assert.Equal("AA", p.Settings.WcagLevel);
+            Assert.True(p.Settings.UseSitemap);
+            Assert.True(p.Settings.FollowLinks);
+            Assert.Equal(10, p.Settings.MaxDepth);
+            Assert.True(p.Settings.RespectRobotsTxt);
+            Assert.Equal(500, p.Settings.RequestDelayMs);
         });
         Assert.Equal(1, await db.ScanIssues.CountAsync());
+
+        // Each earlier scan becomes a single-page scan with one page holding its results.
+        var scans = await db.Scans.Include(s => s.Pages).Include(s => s.Issues).OrderBy(s => s.CreatedAt).ToListAsync();
+        Assert.All(scans, scan =>
+        {
+            Assert.Equal(Core.Scans.ScanMode.Page, scan.Mode);
+            Assert.Equal(100, scan.Settings.MaxPages);
+            Assert.True(scan.Settings.RespectRobotsTxt);
+            var page = Assert.Single(scan.Pages);
+            Assert.Equal(scan.Url, page.Url);
+        });
+        Assert.Equal(Core.Scans.ScanPageStatus.Failed, scans[1].Pages[0].Status);
+        Assert.Equal(scans[0].Pages[0].Id, Assert.Single(scans[0].Issues).PageId);
     }
 }

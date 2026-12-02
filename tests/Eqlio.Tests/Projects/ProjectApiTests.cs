@@ -33,6 +33,11 @@ public sealed class ProjectApiTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal("https://example.com/", created.BaseUrl);
         Assert.Equal("en", created.DefaultLanguage);
         Assert.Equal(100, created.Settings.MaxPages);
+        Assert.True(created.Settings.UseSitemap);
+        Assert.True(created.Settings.FollowLinks);
+        Assert.Equal(10, created.Settings.MaxDepth);
+        Assert.True(created.Settings.RespectRobotsTxt);
+        Assert.Equal(500, created.Settings.RequestDelayMs);
         Assert.Equal(["desktop"], created.Settings.Viewports);
         Assert.Equal("2.2", created.Settings.WcagVersion);
         Assert.Equal("AA", created.Settings.WcagLevel);
@@ -63,6 +68,11 @@ public sealed class ProjectApiTests(PostgresFixture postgres) : IAsyncLifetime
             settings = new
             {
                 maxPages = 500,
+                useSitemap = false,
+                followLinks = true,
+                maxDepth = 3,
+                respectRobotsTxt = false,
+                requestDelayMs = 2000,
                 includePatterns = new[] { "/guide/*", "", "/guide/*", " /api/* " },
                 excludePatterns = new[] { "/archive/*" },
                 viewports = new[] { "desktop", "Mobile" },
@@ -78,6 +88,11 @@ public sealed class ProjectApiTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal("https://docs.example.com/", shown.BaseUrl);
         Assert.Equal("de", shown.DefaultLanguage);
         Assert.Equal(500, shown.Settings.MaxPages);
+        Assert.False(shown.Settings.UseSitemap);
+        Assert.True(shown.Settings.FollowLinks);
+        Assert.Equal(3, shown.Settings.MaxDepth);
+        Assert.False(shown.Settings.RespectRobotsTxt);
+        Assert.Equal(2000, shown.Settings.RequestDelayMs);
         Assert.Equal(["/guide/*", "/api/*"], shown.Settings.IncludePatterns);
         Assert.Equal(["/archive/*"], shown.Settings.ExcludePatterns);
         Assert.Equal(["desktop", "mobile"], shown.Settings.Viewports);
@@ -98,6 +113,8 @@ public sealed class ProjectApiTests(PostgresFixture postgres) : IAsyncLifetime
             settings = new
             {
                 maxPages = 0,
+                maxDepth = 0,
+                requestDelayMs = -1,
                 includePatterns = new[] { "blog/*" },
                 excludePatterns = new[] { "/a b" },
                 viewports = new[] { "tv" },
@@ -112,7 +129,8 @@ public sealed class ProjectApiTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal(
             [
                 "baseUrl", "defaultLanguage", "name", "settings.concurrency", "settings.excludePatterns",
-                "settings.includePatterns", "settings.maxPages", "settings.viewports", "settings.wcagLevel", "settings.wcagVersion",
+                "settings.includePatterns", "settings.maxDepth", "settings.maxPages", "settings.requestDelayMs",
+                "settings.viewports", "settings.wcagLevel", "settings.wcagVersion",
             ],
             errors.Keys.Order(StringComparer.Ordinal));
         Assert.Empty(await admin.Http.GetFromJsonAsync<List<ProjectListItem>>("/api/projects") ?? []);
@@ -141,6 +159,8 @@ public sealed class ProjectApiTests(PostgresFixture postgres) : IAsyncLifetime
             settings = new
             {
                 maxPages = 10_001,
+                maxDepth = 101,
+                requestDelayMs = 60_001,
                 includePatterns = Enumerable.Range(0, 51).Select(i => $"/p{i}").ToArray(),
                 excludePatterns = new[] { "/" + new string('x', 500) },
                 viewports = Array.Empty<string>(),
@@ -150,7 +170,10 @@ public sealed class ProjectApiTests(PostgresFixture postgres) : IAsyncLifetime
 
         var errors = (await response.Content.ReadFromJsonAsync<ValidationProblem>())!.Errors;
         Assert.Equal(
-            ["name", "settings.concurrency", "settings.excludePatterns", "settings.includePatterns", "settings.maxPages", "settings.viewports"],
+            [
+                "name", "settings.concurrency", "settings.excludePatterns", "settings.includePatterns", "settings.maxDepth",
+                "settings.maxPages", "settings.requestDelayMs", "settings.viewports",
+            ],
             errors.Keys.Order(StringComparer.Ordinal));
     }
 
@@ -194,10 +217,16 @@ public sealed class ProjectApiTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal(id, homeScan.ProjectId);
         Assert.Equal("Example", homeScan.ProjectName);
         Assert.Equal("pending", homeScan.Status);
+        Assert.Equal("site", homeScan.Mode);
 
         var page = await admin.PostAsync($"/api/projects/{id}/scans", new { url = "https://EXAMPLE.com/contact" });
         Assert.Equal(HttpStatusCode.Created, page.StatusCode);
-        Assert.Equal("https://example.com/contact", (await page.Content.ReadFromJsonAsync<Scan>())!.Url);
+        var pageScan = (await page.Content.ReadFromJsonAsync<Scan>())!;
+        Assert.Equal("https://example.com/contact", pageScan.Url);
+        Assert.Equal("page", pageScan.Mode);
+
+        var badMode = await admin.PostAsync($"/api/projects/{id}/scans", new { mode = "everything" });
+        Assert.Equal(["mode"], (await badMode.Content.ReadFromJsonAsync<ValidationProblem>())!.Errors.Keys);
 
         var otherSite = await admin.PostAsync($"/api/projects/{id}/scans", new { url = "https://example.org/" });
         Assert.Equal(HttpStatusCode.BadRequest, otherSite.StatusCode);
@@ -219,6 +248,86 @@ public sealed class ProjectApiTests(PostgresFixture postgres) : IAsyncLifetime
         var item = Assert.Single(list!);
         Assert.Equal(2, item.ScanCount);
         Assert.Equal("https://example.com/contact", item.LastScan!.Url);
+    }
+
+    [Fact]
+    public async Task A_site_scan_from_another_page_keeps_a_copy_of_the_settings()
+    {
+        var id = await CreateAsync("Example", "https://example.com/");
+        var response = await admin.PostAsync($"/api/projects/{id}/scans", new { url = "https://example.com/docs/", mode = "site" });
+        var scan = (await response.Content.ReadFromJsonAsync<Scan>())!;
+        Assert.Equal("site", scan.Mode);
+        Assert.Equal("https://example.com/docs/", scan.Url);
+
+        // Later changes to the project do not change a queued scan.
+        await admin.PutAsync($"/api/projects/{id}", new { name = "Example", baseUrl = "https://example.com/", settings = new { maxPages = 7 } });
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<EqlioDbContext>();
+        Assert.Equal(100, (await db.Scans.SingleAsync()).Settings.MaxPages);
+    }
+
+    [Fact]
+    public async Task Scans_are_cancelled_and_show_their_pages()
+    {
+        var id = await CreateAsync("Example", "https://example.com/");
+        var waiting = (await (await admin.PostAsync($"/api/projects/{id}/scans", null)).Content.ReadFromJsonAsync<Scan>())!;
+        var running = (await (await admin.PostAsync($"/api/projects/{id}/scans", null)).Content.ReadFromJsonAsync<Scan>())!;
+
+        long pageId;
+        using (var scope = app.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<EqlioDbContext>();
+            await db.Scans.Where(s => s.Id == running.Id).ExecuteUpdateAsync(set => set
+                .SetProperty(s => s.Status, Core.Scans.ScanStatus.Running)
+                .SetProperty(s => s.HeartbeatAt, DateTimeOffset.UtcNow));
+            var done = new Core.Scans.ScanPage
+            {
+                ScanId = running.Id,
+                Url = "https://example.com/",
+                Status = Core.Scans.ScanPageStatus.Completed,
+                HttpStatus = 200,
+                Title = "Home",
+            };
+            db.ScanPages.AddRange(
+                done,
+                new Core.Scans.ScanPage { ScanId = running.Id, Url = "https://example.com/a", Sequence = 1, Depth = 1 },
+                new Core.Scans.ScanPage
+                {
+                    ScanId = running.Id,
+                    Url = "https://example.com/private",
+                    Sequence = 2,
+                    Status = Core.Scans.ScanPageStatus.Skipped,
+                    Reason = Core.Scans.ScanPageReason.Robots,
+                });
+            await db.SaveChangesAsync();
+            pageId = done.Id;
+            db.ScanIssues.Add(new Core.Scans.ScanIssue { ScanId = running.Id, PageId = pageId, RuleId = "image-alt", Impact = "critical", Help = "Images need text" });
+            await db.SaveChangesAsync();
+        }
+
+        var detail = (await admin.Http.GetFromJsonAsync<ScanDetail>($"/api/scans/{running.Id}"))!;
+        Assert.Equal(2, detail.Summary.PageCount);
+        Assert.Equal(1, detail.Summary.PagesDone);
+        Assert.Equal(["completed", "queued", "skipped"], detail.Pages.Select(p => p.Status));
+        Assert.Equal("robots", detail.Pages[2].Reason);
+        Assert.Equal(1, detail.Pages[0].IssueCount);
+        Assert.Equal(pageId, Assert.Single(detail.Issues).PageId);
+
+        // A waiting scan is closed at once.
+        var cancelWaiting = await admin.PostAsync($"/api/scans/{waiting.Id}/cancel", null);
+        Assert.Equal(HttpStatusCode.Accepted, cancelWaiting.StatusCode);
+        Assert.Equal("cancelled", (await cancelWaiting.Content.ReadFromJsonAsync<Scan>())!.Status);
+
+        // A running one is asked to stop; its worker closes it.
+        var cancelRunning = await admin.PostAsync($"/api/scans/{running.Id}/cancel", null);
+        Assert.Equal(HttpStatusCode.Accepted, cancelRunning.StatusCode);
+        var flagged = (await cancelRunning.Content.ReadFromJsonAsync<Scan>())!;
+        Assert.Equal("running", flagged.Status);
+        Assert.True(flagged.CancelRequested);
+
+        Assert.Equal(HttpStatusCode.Conflict, (await admin.PostAsync($"/api/scans/{waiting.Id}/cancel", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.PostAsync($"/api/scans/{Guid.NewGuid()}/cancel", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync($"/api/scans/{running.Id}/cancel", null, withToken: false)).StatusCode);
     }
 
     [Fact]
@@ -261,6 +370,11 @@ public sealed class ProjectApiTests(PostgresFixture postgres) : IAsyncLifetime
 
     private sealed record Settings(
         int MaxPages,
+        bool UseSitemap,
+        bool FollowLinks,
+        int MaxDepth,
+        bool RespectRobotsTxt,
+        int RequestDelayMs,
         List<string> IncludePatterns,
         List<string> ExcludePatterns,
         List<string> Viewports,
@@ -278,9 +392,22 @@ public sealed class ProjectApiTests(PostgresFixture postgres) : IAsyncLifetime
         DateTimeOffset CreatedAt,
         DateTimeOffset UpdatedAt);
 
-    private sealed record Scan(Guid Id, Guid ProjectId, string ProjectName, string Url, string Status);
+    private sealed record Scan(
+        Guid Id,
+        Guid ProjectId,
+        string ProjectName,
+        string Url,
+        string Mode,
+        string Status,
+        int PageCount,
+        int PagesDone,
+        bool CancelRequested);
 
-    private sealed record ScanDetail(Scan Summary);
+    private sealed record Page(long Id, string Url, string Status, string? Reason, int IssueCount);
+
+    private sealed record Issue(long? PageId, string RuleId);
+
+    private sealed record ScanDetail(Scan Summary, List<Page> Pages, List<Issue> Issues);
 
     private sealed record ProjectListItem(Guid Id, string Name, string BaseUrl, int ScanCount, Scan? LastScan);
 }

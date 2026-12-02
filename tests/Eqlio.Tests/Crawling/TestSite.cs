@@ -1,0 +1,137 @@
+using System.Collections.Concurrent;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace Eqlio.Tests.Crawling;
+
+/// <summary>
+/// A small website with fixed HTML on the loopback interface. It has a robots.txt, a sitemap index, pages linking
+/// to each other and to another site, a file, a download, a missing page and slow pages, and it records every
+/// request it gets.
+/// </summary>
+public sealed class TestSite : IAsyncDisposable
+{
+    private readonly WebApplication _app;
+
+    private TestSite(WebApplication app)
+    {
+        _app = app;
+    }
+
+    /// <summary>For example <c>http://127.0.0.1:41234</c>.</summary>
+    public string Origin { get; private set; } = string.Empty;
+
+    /// <summary>Paths with query strings, in the order they were requested.</summary>
+    public ConcurrentQueue<string> Requests { get; } = new();
+
+    public ConcurrentQueue<string> UserAgents { get; } = new();
+
+    /// <summary>How long each <c>/slow/…</c> page takes to answer.</summary>
+    public TimeSpan SlowDelay { get; set; } = TimeSpan.FromSeconds(1);
+
+    public string Url(string path) => Origin + path;
+
+    /// <summary>Forgets the requests so far; called before each test.</summary>
+    public TestSite Reset()
+    {
+        Requests.Clear();
+        UserAgents.Clear();
+        SlowDelay = TimeSpan.FromSeconds(1);
+        return this;
+    }
+
+    public bool WasRequested(string pathPrefix) => Requests.Any(path => path.StartsWith(pathPrefix, StringComparison.Ordinal));
+
+    public static async Task<TestSite> StartAsync()
+    {
+        var builder = WebApplication.CreateSlimBuilder();
+        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        builder.Logging.ClearProviders();
+        var app = builder.Build();
+        var site = new TestSite(app);
+        site.Map();
+        await app.StartAsync();
+
+        var address = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.First();
+        site.Origin = address.TrimEnd('/');
+        return site;
+    }
+
+    private void Map()
+    {
+        _app.Use(async (context, next) =>
+        {
+            Requests.Enqueue(context.Request.Path + context.Request.QueryString);
+            UserAgents.Enqueue(context.Request.Headers.UserAgent.ToString());
+            await next(context);
+        });
+
+        _app.MapGet("/robots.txt", () => Results.Text($"""
+            User-agent: *
+            Disallow: /private/
+
+            Sitemap: {Origin}/sitemap_index.xml
+            """));
+
+        _app.MapGet("/sitemap_index.xml", () => Results.Text($"""
+            <?xml version="1.0" encoding="UTF-8"?>
+            <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+              <sitemap><loc>{Origin}/sitemap-pages.xml</loc></sitemap>
+            </sitemapindex>
+            """, "application/xml"));
+
+        _app.MapGet("/sitemap-pages.xml", () =>
+        {
+            var urls = string.Concat(Enumerable.Range(1, 8).Select(i => $"<url><loc>{Origin}/s/{i}</loc></url>"));
+            return Results.Text(
+                $"""<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}<url><loc>{Origin}/private/listed</loc></url><url><loc>https://example.org/elsewhere</loc></url></urlset>""",
+                "application/xml");
+        });
+
+        _app.MapGet("/", () => Page("Home", """
+            <a href="/a">A</a> <a href="/a#section">A again</a> <a href="/a?utm_source=newsletter">A tracked</a>
+            <a href="/b">B</a> <a href="c">C</a> <a href="/admin/panel">Admin</a> <a href="/private/secret">Secret</a>
+            <a href="https://example.org/out">Elsewhere</a> <a href="/file.pdf">File</a> <a href="/download">Download</a>
+            <a href="/missing">Missing</a> <a href="mailto:someone@example.org">Mail</a>
+            """));
+        _app.MapGet("/a", () => Page("A", """<img src="/pixel.png"> <a href="/a/deep">Deep</a>"""));
+        _app.MapGet("/a/deep", () => Page("Deep", """<a href="/a/deeper">Deeper</a>"""));
+        _app.MapGet("/a/deeper", () => Page("Deeper", "Bottom."));
+        _app.MapGet("/b", () => Page("B", """<a href="/">Home</a>"""));
+        _app.MapGet("/c", () => Page("C", """<a href="/b">B</a>"""));
+        _app.MapGet("/admin/panel", () => Page("Admin", "Admin."));
+        _app.MapGet("/private/{name}", (string name) => Page("Private " + name, "Private."));
+        _app.MapGet("/s/{n:int}", (int n) => Page($"Sitemap page {n}", """<img src="/pixel.png">"""));
+        _app.MapGet("/file.pdf", () => Results.Bytes("%PDF-1.4"u8.ToArray(), "application/pdf"));
+        _app.MapGet("/download", () => Results.Bytes("%PDF-1.4"u8.ToArray(), "application/pdf", "report.pdf"));
+        _app.MapGet("/pixel.png", () => Results.Bytes(Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="), "image/png"));
+
+        // A chain of pages for larger crawls: /many/1 links to /many/2 to /many/9, /many/2 to /many/10 to /many/17, …
+        _app.MapGet("/many/{n:int}", (int n) =>
+        {
+            var links = string.Concat(Enumerable.Range((n * 8) - 6, 8).Select(i => $"""<a href="/many/{i}">Page {i}</a> """));
+            return Page($"Many {n}", $"""<img src="/pixel.png"> {links}""");
+        });
+
+        _app.MapGet("/slow-index", () => Page(
+            "Slow index",
+            string.Concat(Enumerable.Range(1, 30).Select(i => $"""<a href="/slow/{i}">Slow {i}</a> """))));
+        _app.MapGet("/slow/{n:int}", async (int n, CancellationToken cancellationToken) =>
+        {
+            await Task.Delay(SlowDelay, cancellationToken);
+            return Page($"Slow {n}", """<img src="/pixel.png">""");
+        });
+    }
+
+    private static IResult Page(string title, string body) => Results.Content(
+        $"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{title}</title></head><body><main><h1>{title}</h1>{body}</main></body></html>""",
+        "text/html; charset=utf-8");
+
+    public async ValueTask DisposeAsync() => await _app.DisposeAsync();
+}

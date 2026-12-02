@@ -40,8 +40,16 @@ public static class SitemapReader
         var sitemaps = new List<string>();
         var depth = new Stack<string>();
 
-        while (await reader.ReadAsync())
+        // Reading an element's content leaves the reader on the next node already, so do not read past it.
+        var positioned = false;
+        while (positioned || await reader.ReadAsync())
         {
+            positioned = false;
+            if (reader.EOF)
+            {
+                break;
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
             if (reader.NodeType == XmlNodeType.Element)
             {
@@ -59,7 +67,7 @@ public static class SitemapReader
                         }
                     }
 
-                    // ReadElementContentAsString moved past the end tag already.
+                    positioned = true;
                     continue;
                 }
 
