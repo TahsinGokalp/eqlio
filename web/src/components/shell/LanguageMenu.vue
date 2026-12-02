@@ -23,7 +23,7 @@ function choose(value: unknown) {
 </script>
 
 <template>
-  <DropdownMenu>
+  <DropdownMenu :modal="false">
     <DropdownMenuTrigger as-child>
       <Button variant="ghost" class="min-w-8 px-2" data-testid="language-menu">
         <LanguagesIcon aria-hidden="true" />
@@ -31,7 +31,7 @@ function choose(value: unknown) {
         <span class="sr-only sm:not-sr-only" :lang="current.code">{{ current.name }}</span>
       </Button>
     </DropdownMenuTrigger>
-    <DropdownMenuContent align="end" class="min-w-40">
+    <DropdownMenuContent align="end" :portal="false" class="min-w-40">
       <DropdownMenuLabel>{{ t('common.language') }}</DropdownMenuLabel>
       <DropdownMenuRadioGroup :model-value="locale" @update:model-value="choose">
         <DropdownMenuRadioItem v-for="item in locales" :key="item.code" :value="item.code" :lang="item.code">

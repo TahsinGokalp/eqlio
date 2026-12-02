@@ -40,7 +40,7 @@ async function logout() {
 </script>
 
 <template>
-  <DropdownMenu>
+  <DropdownMenu :modal="false">
     <DropdownMenuTrigger as-child>
       <Button ref="trigger" variant="ghost" class="max-w-64 min-w-8 px-2" data-testid="user-menu">
         <UserRoundIcon aria-hidden="true" />
@@ -48,7 +48,7 @@ async function logout() {
         <span class="hidden truncate md:inline" aria-hidden="true">{{ session.user?.email }}</span>
       </Button>
     </DropdownMenuTrigger>
-    <DropdownMenuContent align="end" class="min-w-56">
+    <DropdownMenuContent align="end" :portal="false" class="min-w-56">
       <DropdownMenuLabel class="font-normal">
         <span class="text-muted-foreground block text-xs">{{ t('shell.signedInAs') }}</span>
         <span class="block truncate font-medium">{{ session.user?.email }}</span>

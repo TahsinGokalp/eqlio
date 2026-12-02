@@ -24,14 +24,14 @@ function choose(value: unknown) {
 </script>
 
 <template>
-  <DropdownMenu>
+  <DropdownMenu :modal="false">
     <DropdownMenuTrigger as-child>
       <Button variant="ghost" size="icon" data-testid="theme-menu">
         <component :is="icon" aria-hidden="true" />
         <span class="sr-only">{{ t('common.theme.label') }}: {{ t(`common.theme.${theme}`) }}</span>
       </Button>
     </DropdownMenuTrigger>
-    <DropdownMenuContent align="end" class="min-w-40">
+    <DropdownMenuContent align="end" :portal="false" class="min-w-40">
       <DropdownMenuLabel>{{ t('common.theme.label') }}</DropdownMenuLabel>
       <DropdownMenuRadioGroup :model-value="theme" @update:model-value="choose">
         <DropdownMenuRadioItem v-for="item in themes" :key="item" :value="item">

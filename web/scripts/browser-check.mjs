@@ -1,0 +1,226 @@
+// Opens the built interface in a real browser and checks every page in the light and dark theme,
+// at desktop width, at 320 px and at 200 % zoom: axe-core (including colour contrast and target
+// size), horizontal scrolling, and a visible focus indicator on every element reached with Tab.
+//
+// Usage: npm run build && npm run check:browser [-- <screenshot directory>]
+// Needs Chromium for playwright-core (npx playwright-core install chromium).
+
+import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { createRequire } from 'node:module'
+import { extname, join, resolve } from 'node:path'
+import { chromium } from 'playwright-core'
+
+const require = createRequire(import.meta.url)
+const root = resolve(import.meta.dirname, '..')
+const dist = join(root, 'dist')
+const shots = process.argv[2] ? resolve(process.argv[2]) : undefined
+const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8')
+
+if (!existsSync(join(dist, 'index.html'))) {
+  console.error('Build the interface first: npm run build')
+  process.exit(2)
+}
+
+if (shots) {
+  mkdirSync(shots, { recursive: true })
+}
+
+// --- static server for dist, with the single-page fallback the API also uses ---------------
+
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' }
+
+const server = createServer((request, response) => {
+  const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname)
+  let file = join(dist, path)
+  if (!file.startsWith(dist) || !existsSync(file) || statSync(file).isDirectory()) {
+    file = join(dist, 'index.html')
+  }
+  response.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream' })
+  createReadStream(file).pipe(response)
+})
+await new Promise((done) => server.listen(0, '127.0.0.1', done))
+const origin = `http://127.0.0.1:${server.address().port}`
+
+// --- fake API -------------------------------------------------------------------------------
+
+const user = { id: '1', email: 'admin@example.com' }
+const completed = {
+  id: 'a1',
+  url: 'https://example.com/',
+  status: 'completed',
+  pageTitle: 'Example Domain',
+  error: null,
+  issueCount: 3,
+  createdAt: '2026-12-01T10:00:00Z',
+  finishedAt: '2026-12-01T10:00:20Z',
+}
+const failed = { ...completed, id: 'a2', url: 'https://unreachable.example/', status: 'failed', pageTitle: null, error: 'The page could not be opened.', issueCount: 0 }
+const running = { ...completed, id: 'a3', url: 'https://example.org/a/very/long/path/that/has/to/wrap/on/narrow/screens?with=query', status: 'running', pageTitle: null, issueCount: 0 }
+const pending = { ...completed, id: 'a4', url: 'https://example.net/', status: 'pending', pageTitle: null, issueCount: 0 }
+const issues = [
+  { ruleId: 'image-alt', impact: 'critical', help: 'Images must have alternative text', description: 'Ensure <img> elements have alternative text or a role of none or presentation', helpUrl: 'https://example.com/rules/image-alt', tags: ['wcag2a'], selector: 'img.logo', html: '<img class="logo" src="/assets/images/a-very-long-file-name-that-should-wrap.png">' },
+  { ruleId: 'color-contrast', impact: 'serious', help: 'Elements must meet minimum color contrast ratio thresholds', description: null, helpUrl: 'https://example.com/rules/color-contrast', tags: ['wcag2aa'], selector: 'footer > p', html: '<p>Fine print</p>' },
+  { ruleId: 'region', impact: 'moderate', help: 'All page content should be contained by landmarks', description: null, helpUrl: null, tags: ['best-practice'], selector: 'body > p', html: '<p>Hello</p>' },
+]
+const details = {
+  a1: { summary: completed, engineVersion: '4.11.0', issues },
+  a2: { summary: failed, engineVersion: null, issues: [] },
+  a3: { summary: running, engineVersion: null, issues: [] },
+}
+
+async function fakeApi(route, state) {
+  const url = new URL(route.request().url())
+  const json = (status, body) =>
+    route.fulfill({ status, contentType: 'application/json', body: body === undefined ? '' : JSON.stringify(body) })
+
+  if (url.pathname === '/api/session') return json(200, { setupRequired: state.setup, user: state.signedIn ? user : null })
+  if (!state.signedIn) return json(401)
+  if (url.pathname === '/api/scans') return json(200, [pending, running, completed, failed])
+  const id = /^\/api\/scans\/(\w+)$/.exec(url.pathname)?.[1]
+  if (id) return details[id] ? json(200, details[id]) : json(404)
+  return json(404)
+}
+
+// --- what to check --------------------------------------------------------------------------
+
+const signedIn = { setup: false, signedIn: true }
+const pages = [
+  { name: 'login', path: '/login', state: { setup: false, signedIn: false } },
+  { name: 'setup', path: '/setup', state: { setup: true, signedIn: false } },
+  { name: 'setup-errors', path: '/setup', state: { setup: true, signedIn: false }, act: (page) => page.getByRole('button', { name: 'Create account' }).click() },
+  { name: 'scans', path: '/', state: signedIn },
+  { name: 'scans-error', path: '/', state: signedIn, act: async (page) => { await page.locator('#scan-url').fill('nope'); await page.locator('#scan-url').press('Enter') } },
+  { name: 'results', path: '/scans/a1', state: signedIn, act: (page) => page.locator('details summary').first().click() },
+  { name: 'results-failed', path: '/scans/a2', state: signedIn },
+  { name: 'results-running', path: '/scans/a3', state: signedIn },
+  { name: 'not-found', path: '/nowhere', state: signedIn },
+  { name: 'user-menu', path: '/', state: signedIn, act: (page) => page.getByTestId('user-menu').click() },
+  { name: 'language-menu', path: '/', state: signedIn, act: (page) => page.getByTestId('language-menu').click() },
+  {
+    name: 'password-dialog',
+    path: '/',
+    state: signedIn,
+    act: async (page) => {
+      await page.getByTestId('user-menu').click()
+      await page.getByRole('menuitem', { name: 'Change password' }).click()
+      await page.getByRole('dialog').waitFor()
+    },
+  },
+  { name: 'menu-collapsed', path: '/', state: signedIn, wideOnly: true, act: (page) => page.locator('[data-sidebar="trigger"]').click() },
+  {
+    name: 'password-dialog-errors',
+    path: '/',
+    state: signedIn,
+    act: async (page) => {
+      await page.getByTestId('user-menu').click()
+      await page.getByRole('menuitem', { name: 'Change password' }).click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Change password' }).click()
+    },
+  },
+  { name: 'menu-drawer', path: '/', state: signedIn, narrowOnly: true, act: (page) => page.locator('[data-sidebar="trigger"]').click() },
+]
+
+const viewports = [
+  { name: 'desktop', width: 1280, height: 800, scale: 1 },
+  { name: '320px', width: 320, height: 640, scale: 1, narrow: true },
+  // 1280 CSS pixels at 200 % zoom leave 640 CSS pixels of layout width.
+  { name: 'zoom200', width: 640, height: 400, scale: 2, narrow: true },
+]
+
+const themes = ['light', 'dark']
+
+// --- run ------------------------------------------------------------------------------------
+
+const browser = await chromium.launch()
+const problems = []
+let checked = 0
+let focused = 0
+
+for (const theme of themes) {
+  for (const viewport of viewports) {
+    for (const spec of pages) {
+      if (spec.narrowOnly && !viewport.narrow) continue
+      if (spec.wideOnly && viewport.narrow) continue
+
+      const context = await browser.newContext({
+        viewport: { width: viewport.width, height: viewport.height },
+        deviceScaleFactor: viewport.scale,
+        colorScheme: theme,
+        locale: 'en-GB',
+        reducedMotion: 'reduce',
+      })
+      await context.addInitScript((choice) => {
+        localStorage.setItem('eqlio.theme', choice)
+        localStorage.setItem('eqlio.locale', 'en')
+      }, theme)
+      await context.route('**/api/**', (route) => fakeApi(route, spec.state))
+
+      const page = await context.newPage()
+      const label = `${theme} ${viewport.name} ${spec.name}`
+      await page.goto(origin + spec.path)
+      await page.locator('[data-page-heading]').waitFor()
+      if (spec.act) await spec.act(page)
+      await page.waitForTimeout(300)
+
+      // axe-core, WCAG 2.0–2.2 A and AA plus best practices
+      await page.addScriptTag({ content: axeSource })
+      const violations = await page.evaluate(async () => {
+        const result = await window.axe.run(document, {
+          runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] },
+          resultTypes: ['violations'],
+        })
+        return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
+      })
+      for (const violation of violations) problems.push(`${label}: axe ${violation}`)
+
+      // no horizontal scrolling
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      if (overflow > 0) problems.push(`${label}: scrolls sideways by ${overflow}px`)
+
+      if (shots) await page.screenshot({ path: join(shots, `${theme}-${viewport.name}-${spec.name}.png`), fullPage: true })
+
+      // every element reached with Tab shows a focus indicator: an outline or ring it does not have at rest
+      if (!spec.act) {
+        await page.evaluate(() => {
+          const look = (element) => {
+            const style = getComputedStyle(element)
+            const outline = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0 && !/rgba\(0, 0, 0, 0\)|transparent/.test(style.outlineColor)
+            return { outline: outline ? `${style.outlineWidth} ${style.outlineColor}` : '', shadow: style.boxShadow }
+          }
+          window.__look = look
+          window.__rest = new Map([...document.querySelectorAll('*')].map((element) => [element, look(element)]))
+        })
+        const seen = new Set()
+        for (let step = 0; step < 40; step++) {
+          await page.keyboard.press('Tab')
+          const focus = await page.evaluate(() => {
+            const element = document.activeElement
+            if (!element || element === document.body) return null
+            const now = window.__look(element)
+            const rest = window.__rest.get(element) ?? { outline: '', shadow: 'none' }
+            const name = `${element.tagName.toLowerCase()}${element.id ? `#${element.id}` : ''} "${(element.getAttribute('aria-label') ?? element.textContent ?? '').trim().slice(0, 40)}"`
+            return { name, visible: (now.outline !== '' && now.outline !== rest.outline) || now.shadow !== rest.shadow }
+          })
+          if (!focus || seen.has(focus.name)) break
+          seen.add(focus.name)
+          focused++
+          if (!focus.visible) problems.push(`${label}: no visible focus on ${focus.name}`)
+        }
+      }
+
+      checked++
+      await context.close()
+    }
+  }
+}
+
+await browser.close()
+server.close()
+
+console.log(`Checked ${checked} page states and ${focused} focus stops.`)
+if (problems.length) {
+  console.log(problems.join('\n'))
+  process.exit(1)
+}
+console.log('No problems found.')

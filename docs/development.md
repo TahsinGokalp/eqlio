@@ -8,7 +8,7 @@
 | `src/Eqlio.Scanner` | Opens pages in a browser (Playwright) and runs the rule engine (axe-core) |
 | `src/Eqlio.Api` | HTTP API; also serves the built web interface |
 | `src/Eqlio.Worker` | Background worker that runs queued scans (Hangfire) |
-| `web` | Web interface: Vue, TypeScript, Vite, vue-i18n (English, Turkish, German) |
+| `web` | Web interface: Vue, TypeScript, Vite, vue-router, vue-i18n (English, Turkish, German), shadcn-vue components on Tailwind CSS |
 | `tests/Eqlio.Tests` | Unit tests, and API integration tests that start a PostgreSQL container (Docker required) |
 | `docker`, `compose.yml` | Container images and the Compose stack |
 
@@ -21,9 +21,9 @@ cp .env.example .env   # set POSTGRES_PASSWORD
 docker compose up -d --build
 ```
 
-Open <http://localhost:8080>. The port is bound to localhost only; change `EQLIO_PORT` in `.env` if 8080 is taken.
+Open <http://localhost:8080>. The port is bound to localhost only; change `EQLIO_PORT` in `.env` if 8080 is taken. On the first visit the interface asks you to create the administrator account.
 
-> This is an early skeleton. The API requires an account, but the web interface has no sign-in pages yet. Serve it over HTTPS (for example behind a reverse proxy) before exposing it to a network you do not trust.
+> Serve Eqlio over HTTPS (for example behind a reverse proxy) before exposing it to a network you do not trust.
 
 ## Run locally
 
@@ -48,10 +48,58 @@ npm --prefix web install && npm --prefix web run dev   # http://localhost:5173
 ```sh
 dotnet build Eqlio.slnx
 dotnet test Eqlio.slnx
+npm --prefix web test
 npm --prefix web run build
 ```
 
-Continuous integration (`.github/workflows/ci.yml`) runs on every pull request and on pushes to `develop` and `main`. It restores, builds and tests `Eqlio.slnx` in Release mode, installs the web dependencies with `npm ci` and builds the web interface, and builds the API and worker images from `docker/api.Dockerfile` and `docker/worker.Dockerfile` without pushing them. NuGet packages, npm downloads and Docker layers are cached between runs. A failing step marks the pull request as failed.
+Continuous integration (`.github/workflows/ci.yml`) runs on every pull request and on pushes to `develop` and `main`. It restores, builds and tests `Eqlio.slnx` in Release mode, installs the web dependencies with `npm ci`, tests and builds the web interface, and builds the API and worker images from `docker/api.Dockerfile` and `docker/worker.Dockerfile` without pushing them. NuGet packages, npm downloads and Docker layers are cached between runs. A failing step marks the pull request as failed.
+
+## Web interface
+
+| Path in `web/src` | What it is |
+|---|---|
+| `components/ui` | shadcn-vue components, copied into the repository as source (see below) |
+| `components/shell`, `layouts` | The panel shell: side menu, top bar (language, theme, account menu), skip link |
+| `components/form/FormField.vue` | A labelled field with hint and error, wired with `aria-describedby` and `aria-invalid` |
+| `pages` | One component per page; each starts with `PageHeading` |
+| `router` | Routes and the guard: first-run setup while no account exists, otherwise sign-in for every page but the sign-in page |
+| `locales/<language>/<area>.json` | Messages, one file per area (`common`, `ui`, `shell`, `auth`, `scans`, `results`); the file name is the key prefix |
+| `style.css` | Tailwind CSS and the light and dark theme colours |
+
+After a page change the document title is updated and focus moves to the page's `h1`, so keyboard and screen reader users start at the new content.
+
+### Components
+
+The components in `components/ui` come from shadcn-vue (MIT licence) and are ours to change. Add one with:
+
+```sh
+cd web
+npx shadcn-vue@latest add <component>
+```
+
+The command may rewrite imports of `@/lib/utils` to a package called `cn` and add packages to `package.json`; undo that. Before using a new component, check it against WCAG 2.2 AA:
+
+- focus rings use `ring-ring` at full strength and `outline-hidden` (not `outline-none`), so a real outline appears in forced colour modes; menu items show an outline when highlighted, not only a background change
+- text and control colours come from the theme tokens, not from lowered opacity such as `text-muted-foreground/70`
+- interactive targets are at least 24 by 24 pixels
+- built-in English text (for example a hidden "Close" label) goes through `t()`
+
+### Theme colours
+
+Every text and control colour pair is measured in `src/styles/theme.test.ts`: text needs 4.5:1, field borders and focus rings 3:1, in both themes. The test names show the measured ratios (`npx vitest run src/styles/theme.test.ts --reporter=verbose`). Decorative separators are listed but not required to meet 3:1.
+
+### Tests
+
+`npm test` runs Vitest in jsdom: page and flow tests, axe-core on every page in the light and dark theme, the contrast test, and a check that every language has exactly the English keys and that every key used in the code exists.
+
+jsdom has no layout, so colour contrast, target size, reflow and focus visibility are checked in a real browser by a second script. It serves the built interface against a fake API, then checks every page and open menu or dialog in both themes at 1280 px, at 320 px and at 200 % zoom: axe-core with all WCAG A and AA rules, no sideways scrolling, and a visible focus indicator on every element reached with Tab.
+
+```sh
+cd web
+npx playwright-core install chromium   # once
+npm run build
+npm run check:browser -- ../screenshots   # the directory for screenshots is optional
+```
 
 ## Scan targets and internal networks
 

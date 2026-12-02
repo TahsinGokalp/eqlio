@@ -59,7 +59,7 @@ watch(id, () => {
 </script>
 
 <template>
-  <div class="grid gap-6">
+  <div class="grid grid-cols-1 gap-6">
     <RouterLink
       :to="{ name: 'scans' }"
       class="text-primary inline-flex min-h-6 w-fit items-center gap-1 text-sm underline underline-offset-4"
@@ -68,10 +68,10 @@ watch(id, () => {
       {{ t('results.back') }}
     </RouterLink>
 
-    <div class="grid gap-2">
+    <div class="grid grid-cols-1 gap-2">
       <PageHeading>{{ t('results.title') }}</PageHeading>
       <template v-if="scan">
-        <p class="font-medium break-words">{{ scan.summary.pageTitle || scan.summary.url }}</p>
+        <p class="font-medium wrap-anywhere">{{ scan.summary.pageTitle || scan.summary.url }}</p>
         <p v-if="scan.summary.pageTitle" class="text-muted-foreground text-sm break-all">{{ scan.summary.url }}</p>
         <div class="text-muted-foreground flex flex-wrap items-center gap-2 text-sm" role="status">
           <StatusBadge :status="scan.summary.status" />
@@ -86,7 +86,7 @@ watch(id, () => {
 
     <div v-if="!scan && !error" class="text-muted-foreground">{{ t('common.loading') }}</div>
 
-    <section v-if="scan" class="grid gap-4">
+    <section v-if="scan" class="grid grid-cols-1 gap-4">
       <p v-if="active" class="text-muted-foreground">{{ t('results.inProgress') }}</p>
 
       <Alert v-else-if="scan.summary.status === 'failed'" variant="destructive">

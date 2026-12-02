@@ -62,7 +62,7 @@ async function submit() {
 </script>
 
 <template>
-  <div class="grid gap-6">
+  <div class="grid grid-cols-1 gap-6">
     <PageHeading>{{ t('scans.title') }}</PageHeading>
 
     <section aria-labelledby="scan-form-heading">
@@ -89,7 +89,7 @@ async function submit() {
     </Card>
     </section>
 
-    <section class="grid gap-3">
+    <section class="grid grid-cols-1 gap-3">
       <h2 id="scans-heading" class="text-lg font-semibold">{{ t('scans.list.heading') }}</h2>
 
       <Alert v-if="loadFailed" variant="destructive">
@@ -111,10 +111,10 @@ async function submit() {
           </TableHeader>
           <TableBody>
             <TableRow v-for="scan in scans" :key="scan.id">
-              <TableCell class="max-w-0 min-w-40 whitespace-normal sm:w-1/2">
+              <TableCell class="min-w-32 whitespace-normal sm:w-1/2">
                 <RouterLink
                   :to="{ name: 'scan', params: { id: scan.id } }"
-                  class="text-primary font-medium break-words underline underline-offset-4"
+                  class="text-primary font-medium wrap-anywhere underline underline-offset-4"
                 >
                   {{ scan.pageTitle || scan.url }}
                 </RouterLink>
