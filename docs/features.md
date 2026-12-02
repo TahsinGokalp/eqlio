@@ -1,0 +1,235 @@
+# Eqlio feature catalogue
+
+Status: **draft**. Phases reflect the decisions taken so far and may still change.
+
+Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring digital accessibility. This document lists every feature under consideration and the release it is proposed for.
+
+## Phases
+
+| Phase | Meaning |
+|---|---|
+| **MVP** | First usable release: scan a website, understand the issues, get fix suggestions, export a report. |
+| **Next** | Releases that follow the MVP and turn it into a team tool. |
+| **Later** | Larger modules that depend on the core being stable. |
+| **Open** | Needs a decision before it gets a phase. |
+
+Within **Later**, mobile app features come last.
+| **No** | Not planned. |
+
+## Principles
+
+1. **Deterministic first, AI second.** Issues are detected by rule engines and Eqlio's own checks. AI explains, prioritises and proposes fixes; it never decides on its own that something passes or fails.
+2. **No compliance promises.** Automated testing covers only part of WCAG. A score is not a statement of conformance, and the interface says so wherever a score is shown.
+3. **Every criterion has a status.** Each success criterion is tracked as automated, partly automated or manual, so the untested part stays visible.
+4. **Fix at the source.** Suggestions target the code or content. A person reviews them before anything is applied.
+5. **Self-hosted and private.** One installation serves one organisation. One `docker compose up`, no telemetry by default, and AI works with a provider the operator chooses, including a local model.
+6. **The product is accessible itself.** The interface and every report meet the standard the product tests for.
+
+## Standards and regulations
+
+| Standard | Use in Eqlio | Phase |
+|---|---|---|
+| WCAG 2.2, levels A and AA | Primary rule mapping | MVP |
+| WCAG 2.1 | Selectable for rules that still reference it | MVP |
+| EN 301 549 | Clause mapping for web content | Next |
+| Turkey: Presidential Circular 2025/10, Level A checklist | Checklist workflow and review report | Next |
+| EU Web Accessibility Directive | Accessibility statement in the EU model format | Next |
+| Germany: BITV 2.0 and BFSG | Statement template, test-step mapping | Next |
+| Section 508 and VPAT 2.5 | Accessibility Conformance Report export | Later |
+| PDF/UA | Document validation | Later |
+| France: RGAA | Criterion mapping and statement | Later |
+| WCAG level AAA | Optional rule set | Later |
+
+## 1. Scanning and crawling
+
+| ID | Feature | Phase |
+|---|---|---|
+| SC-01 | Scan a single URL in a real browser with JavaScript rendered | MVP |
+| SC-02 | Crawl a whole site from a sitemap or by following links, with page limits and include/exclude patterns | MVP |
+| SC-03 | Respect `robots.txt`, rate limits and a configurable concurrency | MVP |
+| SC-04 | Rule engine results mapped to WCAG success criteria, with severity (critical, serious, moderate, minor) | MVP |
+| SC-05 | Per-issue evidence: element selector, HTML snippet and a highlighted screenshot | MVP |
+| SC-06 | Group the same issue across pages (shared header, footer, component) into one entry | MVP |
+| SC-07 | Desktop and mobile viewport scans | MVP |
+| SC-08 | Keyboard checks: tab order, focus visible, focus trap, skip link, focus not obscured | Next |
+| SC-09 | Scans behind a login: basic auth, headers, cookies | Next |
+| SC-10 | Scripted user journeys (log in, fill a form, open a dialog, then scan each step) | Next |
+| SC-11 | Extra checks beyond the main engine: reflow at 320 px, text spacing, target size, zoom to 200 % | Next |
+| SC-12 | Dark mode, reduced motion and forced-colours scans | Later |
+| SC-13 | Results from a second rule engine merged with the first, duplicates removed | Later |
+| SC-14 | Scan local HTML files or a build directory without a public URL | Next |
+| SC-15 | Broken-link check during the crawl | Later |
+
+## 2. Issue management
+
+| ID | Feature | Phase |
+|---|---|---|
+| IS-01 | Issue list with filters by severity, criterion, page and component | MVP |
+| IS-02 | Issue status: open, fixed, ignored, false positive, with a note | MVP |
+| IS-03 | Automatic comparison between scans: new, fixed, recurring | Next |
+| IS-04 | Assign issues to a person, add comments | Next |
+| IS-05 | "Needs a human" list for results a tool cannot decide | MVP |
+| IS-06 | Send issues to GitHub, GitLab, Jira or Azure DevOps and close them when fixed | Later |
+| IS-07 | Priority by estimated user impact and number of pages affected | Next |
+
+## 3. AI assistance
+
+| ID | Feature | Phase |
+|---|---|---|
+| AI-01 | Explain an issue in plain language, in the interface language, with who is affected and why | MVP |
+| AI-02 | Suggest a code fix for the element, shown as a before/after diff | MVP |
+| AI-03 | Re-check a suggested fix against the rules before showing it | MVP |
+| AI-04 | Several AI providers and models configured side by side, including a local model, with a model chosen per task; the platform works with AI switched off | MVP |
+| AI-05 | Alternative-text suggestions for images, using the page context, with human approval | Next |
+| AI-06 | Summary of a scan and of what changed since the last one | Next |
+| AI-07 | Assistant chat about a project's results ("why does 1.4.3 fail on this page?") | Later |
+| AI-08 | Review of things rules cannot judge: alt text quality, link text, heading wording, plain language | Later |
+| AI-09 | Open a pull request with the fix against a connected repository | Later |
+| AI-10 | Server for coding agents (MCP) that exposes issues and fixes | Later |
+
+## 4. Manual and guided testing
+
+| ID | Feature | Phase |
+|---|---|---|
+| MT-01 | Checklist of the criteria that automation cannot cover, per project, with pass / fail / not applicable and evidence | Next |
+| MT-02 | Guided tests with step-by-step instructions (keyboard, forms, images, headings, media) | Next |
+| MT-03 | Page sample for an audit: key templates plus random pages | Next |
+| MT-04 | Full audit workspace: test steps per criterion, screenshots, tester notes, retest | Later |
+| MT-05 | Record of testing with assistive technology and with disabled users (who, with what, when, result) | Later |
+| MT-06 | Checklist for Turkey's Level A control list, with a review report in the required layout | Next |
+
+## 5. Reports and compliance documents
+
+| ID | Feature | Phase |
+|---|---|---|
+| RP-01 | Scan report as accessible HTML and PDF | MVP |
+| RP-02 | CSV and JSON export | MVP |
+| RP-03 | Score with a visible note on what it does and does not mean | MVP |
+| RP-04 | Per-criterion conformance table: automated result, manual result, evidence | Next |
+| RP-05 | Accessibility statement generator: EU model, German "Erklärung zur Barrierefreiheit", UK model | Next |
+| RP-06 | Reports in a language other than the interface language | Next |
+| RP-07 | Accessibility Conformance Report (VPAT 2.5 editions) and machine-readable OpenACR export | Later |
+| RP-08 | Report branding: logo, organisation name, colours | Next |
+| RP-09 | Read-only share link for a report | Next |
+
+## 6. Monitoring and alerts
+
+| ID | Feature | Phase |
+|---|---|---|
+| MO-01 | Scheduled scans (daily, weekly, monthly) | Next |
+| MO-02 | Score and issue trend charts | Next |
+| MO-03 | Alerts on new critical issues by email and webhook | Next |
+| MO-04 | Slack, Microsoft Teams and Discord notifications | Later |
+| MO-05 | Weekly digest email | Later |
+
+## 7. Developer tools
+
+| ID | Feature | Phase |
+|---|---|---|
+| DV-01 | REST API with tokens and an OpenAPI description | MVP |
+| DV-02 | Command-line tool: `eqlio scan <url>` with exit codes for CI | Next |
+| DV-03 | GitHub Action and GitLab CI template with a baseline, failing only on new issues | Next |
+| DV-04 | Comment on the pull request with new and fixed issues | Later |
+| DV-05 | Static source-code scan for web frameworks (JSX, Vue, Angular, Svelte templates) | Later |
+| DV-06 | Browser extension that sends the current page, including logged-in pages, to Eqlio | Later |
+| DV-07 | Outgoing webhooks for scan and issue events | Next |
+| DV-08 | Component-library scan (Storybook) | Later |
+
+## 8. Documents
+
+| ID | Feature | Phase |
+|---|---|---|
+| DC-01 | Find PDF files during a crawl and list them | Next |
+| DC-02 | PDF check: tagged or not, title, language, reading order, alt text, headings, tables, PDF/UA validation | Later |
+| DC-03 | AI-assisted PDF tagging with human review | Later |
+| DC-04 | Word, PowerPoint and Excel checks: headings, alt text, tables, reading order | Later |
+| DC-05 | Read-aloud version of a document with section navigation | Later |
+| DC-06 | QR code that links printed material to an audio, sign-language or easy-read version | Later |
+
+## 9. Media
+
+| ID | Feature | Phase |
+|---|---|---|
+| MD-01 | Detect video and audio without captions or transcript during a crawl | Next |
+| MD-02 | Generate captions from speech, with an editor, exported as WebVTT and SRT | Later |
+| MD-03 | Generate a transcript | Later |
+| MD-04 | Draft audio description from the video image, with human review | Later |
+| MD-05 | Live captions for meetings | Later |
+
+## 10. Mobile apps
+
+| ID | Feature | Phase |
+|---|---|---|
+| MB-01 | Android app scan from an APK: labels, contrast, touch-target size, focus order, with screenshots | Later |
+| MB-02 | iOS app scan | Later |
+| MB-03 | Static source scan for mobile code (Jetpack Compose, SwiftUI, Flutter, React Native) | Later |
+| MB-04 | Manual checklist for screen-reader testing on a device | Later |
+
+## 11. Visitor toolbar
+
+A toolbar that lets a visitor adjust how a site is shown. It is a comfort feature and does not make a site conformant.
+
+| ID | Feature | Phase |
+|---|---|---|
+| WG-01 | Text size, spacing, line height, readable font, contrast and colour modes, link highlight, stop animations, reading guide | MVP |
+| WG-02 | Read aloud | MVP |
+| WG-03 | Preferences stored only in the visitor's browser; no tracking and no detection of assistive technology | MVP |
+| WG-04 | Runtime patches for simple issues (labels, alt text, language attribute) applied by script | No |
+
+## 12. Sign language
+
+| ID | Feature | Phase |
+|---|---|---|
+| SL-01 | Attach recorded sign-language videos to pages, documents and videos | Later |
+| SL-02 | Automatic sign-language avatar from text | Later |
+
+## 13. Design tools
+
+| ID | Feature | Phase |
+|---|---|---|
+| DS-01 | Contrast checker and colour-blindness simulation for a palette | Later |
+| DS-02 | Design-file plugin (contrast, focus order, annotations) | Open |
+
+## 14. Knowledge base
+
+| ID | Feature | Phase |
+|---|---|---|
+| KB-01 | A help page for every rule: what it means, who it affects, how to fix it, code examples | MVP |
+| KB-02 | Help pages translated into every interface language | MVP |
+| KB-03 | Short guides by role: developer, designer, content editor | Later |
+
+## 15. Administration
+
+| ID | Feature | Phase |
+|---|---|---|
+| AD-01 | Projects (one per site), each with its own settings | MVP |
+| AD-02 | Local user accounts with a first-run setup | MVP |
+| AD-03 | Roles: owner, admin, member, viewer | Next |
+| AD-04 | Single sign-on with OpenID Connect; SAML and LDAP | Next (OIDC), Later (SAML, LDAP) |
+| AD-05 | Teams inside the organisation, for many sites and departments | Later |
+| AD-12 | Several organisations in one installation (multi-tenancy) | No |
+| AD-06 | Audit log of who changed what | Later |
+| AD-07 | Docker Compose install, backups, upgrade path, health endpoint | MVP |
+| AD-08 | Works offline and behind a proxy; no outbound calls unless configured | MVP |
+| AD-09 | Kubernetes Helm chart | Later |
+| AD-10 | CMS plugins (WordPress, Drupal) that show issues next to the content | Later |
+| AD-11 | Data retention settings and deletion of scan data | Next |
+
+## 16. Languages
+
+Interface, rule help and reports are all translated; a language counts as supported only when all three are.
+
+| Language | Reason | Phase |
+|---|---|---|
+| English | Default | MVP |
+| Turkish | Level A checklist and public-sector deadlines; rule help has to be written from scratch | MVP |
+| German | BITV 2.0, BFSG; also Austria and Switzerland | MVP |
+| French | RGAA has its own method and statement; also Belgium, Switzerland, Canada | Next |
+| Spanish | Public-sector reporting in Spain; Latin America | Next |
+| Italian | Yearly statement duty for public bodies | Later |
+| Dutch | Mandatory statement register | Later |
+| Portuguese | Portugal and Brazil | Later |
+| Polish | Largest central-European market under the EU act | Later |
+| Arabic | Right-to-left support; rule help has to be written from scratch | Later |
+
+Translations live in plain files so the community can add a language without touching code.

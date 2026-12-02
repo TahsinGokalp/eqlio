@@ -1,0 +1,24 @@
+FROM node:24-slim AS web
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci
+COPY web/ ./
+RUN npm run build
+
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
+WORKDIR /source
+COPY src/Eqlio.Core/Eqlio.Core.csproj src/Eqlio.Core/
+COPY src/Eqlio.Api/Eqlio.Api.csproj src/Eqlio.Api/
+RUN dotnet restore src/Eqlio.Api/Eqlio.Api.csproj
+COPY src/Eqlio.Core/ src/Eqlio.Core/
+COPY src/Eqlio.Api/ src/Eqlio.Api/
+RUN dotnet publish src/Eqlio.Api/Eqlio.Api.csproj -c Release -o /app --no-restore
+
+FROM mcr.microsoft.com/dotnet/aspnet:11.0
+WORKDIR /app
+COPY --from=build /app ./
+COPY --from=web /web/dist ./wwwroot
+ENV ASPNETCORE_HTTP_PORTS=8080
+EXPOSE 8080
+USER $APP_UID
+ENTRYPOINT ["dotnet", "Eqlio.Api.dll"]

@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Eqlio.Api/Eqlio.Api.csproj" />
+    <Project Path="src/Eqlio.Core/Eqlio.Core.csproj" />
+    <Project Path="src/Eqlio.Scanner/Eqlio.Scanner.csproj" />
+    <Project Path="src/Eqlio.Worker/Eqlio.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Eqlio.Tests/Eqlio.Tests.csproj" />
+  </Folder>
+</Solution>
