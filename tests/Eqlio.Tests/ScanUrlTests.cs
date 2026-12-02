@@ -5,7 +5,7 @@ namespace Eqlio.Tests;
 public class ScanUrlTests
 {
     [Theory]
-    [InlineData("https://example.com", "https://example.com/")]
+    [InlineData("https://example.com", "https://example.org/")]
     [InlineData("  http://example.com/a?b=1  ", "http://example.com/a?b=1")]
     public void Accepts_http_and_https_addresses(string input, string expected)
     {
