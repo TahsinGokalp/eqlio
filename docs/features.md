@@ -1,6 +1,6 @@
 # Eqlio feature catalogue
 
-Status: **draft**. Phases are proposals and have not been decided yet.
+Status: **draft**. Phases reflect the decisions taken so far and may still change.
 
 Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring digital accessibility. This document lists every feature under consideration and the release it is proposed for.
 
@@ -12,6 +12,8 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 | **Next** | Releases that follow the MVP and turn it into a team tool. |
 | **Later** | Larger modules that depend on the core being stable. |
 | **Open** | Needs a decision before it gets a phase. |
+
+Within **Later**, mobile app features come last.
 | **No** | Not planned. |
 
 ## Principles
@@ -20,7 +22,7 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 2. **No compliance promises.** Automated testing covers only part of WCAG. A score is not a statement of conformance, and the interface says so wherever a score is shown.
 3. **Every criterion has a status.** Each success criterion is tracked as automated, partly automated or manual, so the untested part stays visible.
 4. **Fix at the source.** Suggestions target the code or content. A person reviews them before anything is applied.
-5. **Self-hosted and private.** One `docker compose up`, no telemetry by default, and AI works with a provider the operator chooses, including a local model.
+5. **Self-hosted and private.** One installation serves one organisation. One `docker compose up`, no telemetry by default, and AI works with a provider the operator chooses, including a local model.
 6. **The product is accessible itself.** The interface and every report meet the standard the product tests for.
 
 ## Standards and regulations
@@ -77,7 +79,7 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 | AI-01 | Explain an issue in plain language, in the interface language, with who is affected and why | MVP |
 | AI-02 | Suggest a code fix for the element, shown as a before/after diff | MVP |
 | AI-03 | Re-check a suggested fix against the rules before showing it | MVP |
-| AI-04 | Choice of AI provider, including a local model; the platform works with AI switched off | MVP |
+| AI-04 | Several AI providers and models configured side by side, including a local model, with a model chosen per task; the platform works with AI switched off | MVP |
 | AI-05 | Alternative-text suggestions for images, using the page context, with human approval | Next |
 | AI-06 | Summary of a scan and of what changed since the last one | Next |
 | AI-07 | Assistant chat about a project's results ("why does 1.4.3 fail on this page?") | Later |
@@ -141,8 +143,8 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 | DC-02 | PDF check: tagged or not, title, language, reading order, alt text, headings, tables, PDF/UA validation | Later |
 | DC-03 | AI-assisted PDF tagging with human review | Later |
 | DC-04 | Word, PowerPoint and Excel checks: headings, alt text, tables, reading order | Later |
-| DC-05 | Read-aloud version of a document with section navigation | Open |
-| DC-06 | QR code that links printed material to an audio or easy-read version | Open |
+| DC-05 | Read-aloud version of a document with section navigation | Later |
+| DC-06 | QR code that links printed material to an audio, sign-language or easy-read version | Later |
 
 ## 9. Media
 
@@ -152,14 +154,14 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 | MD-02 | Generate captions from speech, with an editor, exported as WebVTT and SRT | Later |
 | MD-03 | Generate a transcript | Later |
 | MD-04 | Draft audio description from the video image, with human review | Later |
-| MD-05 | Live captions for meetings | Open |
+| MD-05 | Live captions for meetings | Later |
 
 ## 10. Mobile apps
 
 | ID | Feature | Phase |
 |---|---|---|
 | MB-01 | Android app scan from an APK: labels, contrast, touch-target size, focus order, with screenshots | Later |
-| MB-02 | iOS app scan | Open |
+| MB-02 | iOS app scan | Later |
 | MB-03 | Static source scan for mobile code (Jetpack Compose, SwiftUI, Flutter, React Native) | Later |
 | MB-04 | Manual checklist for screen-reader testing on a device | Later |
 
@@ -169,17 +171,17 @@ A toolbar that lets a visitor adjust how a site is shown. It is a comfort featur
 
 | ID | Feature | Phase |
 |---|---|---|
-| WG-01 | Text size, spacing, line height, readable font, contrast and colour modes, link highlight, stop animations, reading guide | Open |
-| WG-02 | Read aloud | Open |
-| WG-03 | Preferences stored only in the visitor's browser; no tracking and no detection of assistive technology | Open |
-| WG-04 | Runtime patches for simple issues (labels, alt text, language attribute) applied by script | Open |
+| WG-01 | Text size, spacing, line height, readable font, contrast and colour modes, link highlight, stop animations, reading guide | Next |
+| WG-02 | Read aloud | Next |
+| WG-03 | Preferences stored only in the visitor's browser; no tracking and no detection of assistive technology | Next |
+| WG-04 | Runtime patches for simple issues (labels, alt text, language attribute) applied by script | No |
 
 ## 12. Sign language
 
 | ID | Feature | Phase |
 |---|---|---|
-| SL-01 | Attach recorded sign-language videos to pages, documents and videos | Open |
-| SL-02 | Automatic sign-language avatar from text | No |
+| SL-01 | Attach recorded sign-language videos to pages, documents and videos | Later |
+| SL-02 | Automatic sign-language avatar from text | Later |
 
 ## 13. Design tools
 
@@ -204,7 +206,8 @@ A toolbar that lets a visitor adjust how a site is shown. It is a comfort featur
 | AD-02 | Local user accounts with a first-run setup | MVP |
 | AD-03 | Roles: owner, admin, member, viewer | Next |
 | AD-04 | Single sign-on with OpenID Connect; SAML and LDAP | Next (OIDC), Later (SAML, LDAP) |
-| AD-05 | Organisations and teams for many sites and departments | Later |
+| AD-05 | Teams inside the organisation, for many sites and departments | Later |
+| AD-12 | Several organisations in one installation (multi-tenancy) | No |
 | AD-06 | Audit log of who changed what | Later |
 | AD-07 | Docker Compose install, backups, upgrade path, health endpoint | MVP |
 | AD-08 | Works offline and behind a proxy; no outbound calls unless configured | MVP |
