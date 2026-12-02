@@ -46,6 +46,11 @@ const viewportOptions = computed(() => [
   { value: 'desktop', label: t('projects.viewport.desktop') },
   { value: 'mobile', label: t('projects.viewport.mobile') },
 ])
+const discoveryOptions = computed(() => [
+  { value: 'sitemap', label: t('projects.form.discoverySitemap') },
+  { value: 'links', label: t('projects.form.discoveryLinks') },
+])
+const robotsOptions = computed(() => [{ value: 'respect', label: t('projects.form.robotsRespect') }])
 const versionOptions = [
   { value: '2.2', label: 'WCAG 2.2' },
   { value: '2.1', label: 'WCAG 2.1' },
@@ -67,6 +72,10 @@ function limitFor(field: ProjectField): number {
       return projectLimits.nameMaxLength
     case 'maxPages':
       return projectLimits.maxPages
+    case 'maxDepth':
+      return projectLimits.maxDepth
+    case 'requestDelayMs':
+      return projectLimits.requestDelayMs
     case 'concurrency':
       return projectLimits.concurrency
     default:
@@ -205,6 +214,15 @@ const backLink = computed(() =>
           </CardHeader>
           <CardContent>
             <FieldGroup>
+              <ChoiceGroup
+                id="project-discovery"
+                v-model="form.discovery"
+                type="checkbox"
+                :legend="t('projects.form.discovery')"
+                :hint="t('projects.form.discoveryHint')"
+                :options="discoveryOptions"
+                :error="error('discovery')"
+              />
               <div class="grid gap-6 sm:grid-cols-2">
                 <FormField
                   id="project-maxPages"
@@ -216,6 +234,15 @@ const backLink = computed(() =>
                   <Input v-bind="field" v-model="form.maxPages" type="number" inputmode="numeric" min="1" :max="projectLimits.maxPages" required class="h-9" />
                 </FormField>
                 <FormField
+                  id="project-maxDepth"
+                  v-slot="field"
+                  :label="t('projects.form.maxDepth')"
+                  :hint="t('projects.form.maxDepthHint', { max: projectLimits.maxDepth })"
+                  :error="error('maxDepth')"
+                >
+                  <Input v-bind="field" v-model="form.maxDepth" type="number" inputmode="numeric" min="1" :max="projectLimits.maxDepth" required class="h-9" />
+                </FormField>
+                <FormField
                   id="project-concurrency"
                   v-slot="field"
                   :label="t('projects.form.concurrency')"
@@ -224,7 +251,25 @@ const backLink = computed(() =>
                 >
                   <Input v-bind="field" v-model="form.concurrency" type="number" inputmode="numeric" min="1" :max="projectLimits.concurrency" required class="h-9" />
                 </FormField>
+                <FormField
+                  id="project-requestDelayMs"
+                  v-slot="field"
+                  :label="t('projects.form.requestDelay')"
+                  :hint="t('projects.form.requestDelayHint', { max: projectLimits.requestDelayMs })"
+                  :error="error('requestDelayMs')"
+                >
+                  <Input v-bind="field" v-model="form.requestDelayMs" type="number" inputmode="numeric" min="0" :max="projectLimits.requestDelayMs" step="100" required class="h-9" />
+                </FormField>
               </div>
+              <ChoiceGroup
+                id="project-robots"
+                v-model="form.robots"
+                type="checkbox"
+                legend="robots.txt"
+                :hint="t('projects.form.robotsHint')"
+                :options="robotsOptions"
+                :error="error('robots')"
+              />
               <ChoiceGroup
                 id="project-viewports"
                 v-model="form.viewports"

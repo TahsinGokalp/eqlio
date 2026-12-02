@@ -1,19 +1,51 @@
-export type ScanStatus = 'pending' | 'running' | 'completed' | 'failed'
+export type ScanStatus = 'pending' | 'running' | 'completed' | 'failed' | 'cancelled' | 'interrupted'
+
+/** `site` crawls from the start address as the project's settings say; `page` checks only that address. */
+export type ScanMode = 'site' | 'page'
 
 export interface ScanSummary {
   id: string
   projectId: string
   projectName: string
   url: string
+  mode: ScanMode
   status: ScanStatus
   pageTitle: string | null
   error: string | null
   issueCount: number
+  /** Pages found so far that the scan visits (pages robots.txt leaves out are not counted). */
+  pageCount: number
+  /** Of those, the pages already visited. */
+  pagesDone: number
+  /** More pages were found than the page limit allows. */
+  limitReached: boolean
+  cancelRequested: boolean
   createdAt: string
   finishedAt: string | null
 }
 
+export type ScanPageStatus = 'queued' | 'running' | 'completed' | 'failed' | 'skipped' | 'cancelled'
+
+export type ScanPageReason = 'robots' | 'notHtml' | 'offSite' | 'duplicate' | 'httpError' | 'blocked' | 'loadFailed'
+
+export interface ScanPage {
+  id: number
+  url: string
+  /** Where the page ended up after redirects, if somewhere else. */
+  finalUrl: string | null
+  status: ScanPageStatus
+  reason: ScanPageReason | null
+  httpStatus: number | null
+  title: string | null
+  /** Details in English for a failed or skipped page. */
+  error: string | null
+  depth: number
+  issueCount: number
+}
+
 export interface ScanIssue {
+  /** The page the element is on. */
+  pageId: number | null
   ruleId: string
   impact: 'critical' | 'serious' | 'moderate' | 'minor'
   help: string
@@ -27,6 +59,7 @@ export interface ScanIssue {
 export interface ScanDetail {
   summary: ScanSummary
   engineVersion: string | null
+  pages: ScanPage[]
   issues: ScanIssue[]
 }
 
@@ -37,6 +70,15 @@ export type ProjectLanguage = 'en' | 'tr' | 'de'
 
 export interface ScanSettings {
   maxPages: number
+  /** Find pages in the site's sitemap. */
+  useSitemap: boolean
+  /** Find pages by following links. */
+  followLinks: boolean
+  /** Most links followed from the start page. */
+  maxDepth: number
+  respectRobotsTxt: boolean
+  /** Wait between two page requests, in milliseconds. */
+  requestDelayMs: number
   includePatterns: string[]
   excludePatterns: string[]
   viewports: Viewport[]
@@ -203,6 +245,7 @@ export const api = {
 
   listScans: () => request<ScanSummary[]>('/api/scans'),
   getScan: (id: string) => request<ScanDetail>(`/api/scans/${encodeURIComponent(id)}`),
+  cancelScan: (id: string) => request<ScanSummary>(`/api/scans/${encodeURIComponent(id)}/cancel`, { method: 'POST' }),
 
   listProjects: () => request<ProjectSummary[]>('/api/projects'),
   getProject: (id: string) => request<ProjectDetail>(`/api/projects/${encodeURIComponent(id)}`),
@@ -212,7 +255,7 @@ export const api = {
     request<ProjectDetail>(`/api/projects/${encodeURIComponent(id)}`, { method: 'PUT', body: json(project) }),
   deleteProject: (id: string) => request<void>(`/api/projects/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   listProjectScans: (id: string) => request<ScanSummary[]>(`/api/projects/${encodeURIComponent(id)}/scans`),
-  /** Scans the project's home address, or `url` when given (it must be on the same host). */
+  /** Scans the whole site from the home address, or only `url` when given (it must be on the same host). */
   startScan: (projectId: string, url?: string) =>
     request<ScanSummary>(`/api/projects/${encodeURIComponent(projectId)}/scans`, {
       method: 'POST',

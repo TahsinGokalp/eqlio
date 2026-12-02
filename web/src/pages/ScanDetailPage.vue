@@ -1,37 +1,73 @@
 <script setup lang="ts">
-import { ArrowLeftIcon, ExternalLinkIcon } from '@lucide/vue'
+import { ArrowLeftIcon, ExternalLinkIcon, SquareIcon } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
-import { api, NotFoundError, UnauthorizedError, type ScanDetail, type ScanIssue } from '@/api'
+import { toast } from 'vue-sonner'
+import { api, NotFoundError, UnauthorizedError, type ScanDetail, type ScanIssue, type ScanPage } from '@/api'
 import PageHeading from '@/components/PageHeading.vue'
+import PageStatus from '@/components/scans/PageStatus.vue'
 import StatusBadge from '@/components/scans/StatusBadge.vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { usePolling } from '@/composables/usePolling'
+import { commonErrorMessage } from '@/lib/errors'
 
 const { t, d } = useI18n()
 const route = useRoute()
 
 const scan = ref<ScanDetail | null>(null)
 const error = ref<'notFound' | 'loadFailed' | null>(null)
+const cancelling = ref(false)
+/** The page whose issues are shown; empty for all pages. */
+const pageFilter = ref('')
 
 const id = computed(() => String(route.params.id))
-const active = computed(() => scan.value?.summary.status === 'pending' || scan.value?.summary.status === 'running')
+const summary = computed(() => scan.value?.summary)
+const active = computed(() => summary.value?.status === 'pending' || summary.value?.status === 'running')
+const stopping = computed(() => active.value && summary.value?.cancelRequested)
+const hasResults = computed(() => (scan.value?.pages ?? []).some((page) => page.status === 'completed'))
+
+const pagesById = computed(() => new Map((scan.value?.pages ?? []).map((page) => [page.id, page])))
+const checkedPages = computed(() => (scan.value?.pages ?? []).filter((page) => page.status === 'completed'))
 
 const impactOrder: ScanIssue['impact'][] = ['critical', 'serious', 'moderate', 'minor']
 
-const groupedIssues = computed(() => {
-  const groups = new Map<string, { rule: ScanIssue; elements: ScanIssue[] }>()
+const shownIssues = computed(() => {
+  const issues = scan.value?.issues ?? []
+  return pageFilter.value ? issues.filter((issue) => String(issue.pageId) === pageFilter.value) : issues
+})
 
-  for (const issue of scan.value?.issues ?? []) {
-    const group = groups.get(issue.ruleId) ?? { rule: issue, elements: [] }
+const groupedIssues = computed(() => {
+  const groups = new Map<string, { rule: ScanIssue; elements: ScanIssue[]; pages: Set<number> }>()
+
+  for (const issue of shownIssues.value) {
+    const group = groups.get(issue.ruleId) ?? { rule: issue, elements: [], pages: new Set<number>() }
     group.elements.push(issue)
+    if (issue.pageId !== null) {
+      group.pages.add(issue.pageId)
+    }
     groups.set(issue.ruleId, group)
   }
 
   return [...groups.values()].sort((a, b) => impactOrder.indexOf(a.rule.impact) - impactOrder.indexOf(b.rule.impact))
 })
+
+function pageLabel(page: ScanPage | undefined): string {
+  return page ? page.title || page.url : ''
+}
+
+/** Why a page was not checked, in the interface language. */
+function reasonText(page: ScanPage): string {
+  if (!page.reason) {
+    return ''
+  }
+  return page.reason === 'httpError' && page.httpStatus
+    ? t('results.reason.httpError', { status: page.httpStatus })
+    : t(`results.reason.${page.reason}`)
+}
 
 async function load() {
   try {
@@ -54,28 +90,52 @@ const { refreshNow } = usePolling(async () => {
 
 watch(id, () => {
   scan.value = null
+  pageFilter.value = ''
   void refreshNow()
 })
+
+async function cancel() {
+  if (!scan.value) {
+    return
+  }
+
+  cancelling.value = true
+  try {
+    scan.value.summary = await api.cancelScan(scan.value.summary.id)
+    toast.success(t(scan.value.summary.status === 'cancelled' ? 'results.cancelled' : 'results.stopping'))
+    await refreshNow()
+  } catch (failure) {
+    toast.error(commonErrorMessage(failure, t, 'results.cancelFailed'))
+    await refreshNow()
+  } finally {
+    cancelling.value = false
+  }
+}
 </script>
 
 <template>
   <div class="grid grid-cols-1 gap-6">
     <RouterLink
-      :to="scan ? { name: 'project', params: { id: scan.summary.projectId } } : { name: 'scans' }"
+      :to="summary ? { name: 'project', params: { id: summary.projectId } } : { name: 'scans' }"
       class="text-primary inline-flex min-h-6 w-fit items-center gap-1 text-sm underline underline-offset-4"
     >
       <ArrowLeftIcon class="size-4" aria-hidden="true" />
-      {{ scan ? t('projects.backTo', { name: scan.summary.projectName }) : t('results.back') }}
+      {{ summary ? t('projects.backTo', { name: summary.projectName }) : t('results.back') }}
     </RouterLink>
 
     <div class="grid grid-cols-1 gap-2">
       <PageHeading>{{ t('results.title') }}</PageHeading>
-      <template v-if="scan">
-        <p class="font-medium wrap-anywhere">{{ scan.summary.pageTitle || scan.summary.url }}</p>
-        <p v-if="scan.summary.pageTitle" class="text-muted-foreground text-sm break-all">{{ scan.summary.url }}</p>
+      <template v-if="summary">
+        <p class="font-medium wrap-anywhere">{{ summary.pageTitle || summary.url }}</p>
+        <p v-if="summary.pageTitle" class="text-muted-foreground text-sm break-all">{{ summary.url }}</p>
         <div class="text-muted-foreground flex flex-wrap items-center gap-2 text-sm" role="status">
-          <StatusBadge :status="scan.summary.status" />
-          <span>{{ d(new Date(scan.summary.createdAt), { dateStyle: 'medium', timeStyle: 'short' }) }}</span>
+          <StatusBadge :status="summary.status" />
+          <span>{{ t(`results.mode.${summary.mode}`) }}</span>
+          <span>{{ d(new Date(summary.createdAt), { dateStyle: 'medium', timeStyle: 'short' }) }}</span>
+          <span v-if="summary.pageCount > 0" data-testid="progress">
+            {{ t('results.progress', { done: summary.pagesDone, total: summary.pageCount }) }}
+          </span>
+          <span v-if="stopping">{{ t('results.stopping') }}</span>
         </div>
       </template>
     </div>
@@ -86,22 +146,63 @@ watch(id, () => {
 
     <div v-if="!scan && !error" class="text-muted-foreground">{{ t('common.loading') }}</div>
 
-    <section v-if="scan" class="grid grid-cols-1 gap-4">
-      <p v-if="active" class="text-muted-foreground">{{ t('results.inProgress') }}</p>
+    <section v-if="scan && summary" class="grid grid-cols-1 gap-4">
+      <div v-if="active" class="flex flex-wrap items-center gap-3">
+        <p class="text-muted-foreground">{{ t('results.inProgress') }}</p>
+        <Button
+          v-if="!stopping"
+          variant="outline"
+          :disabled="cancelling"
+          data-testid="cancel-scan"
+          @click="cancel"
+        >
+          <SquareIcon aria-hidden="true" />
+          {{ t('results.cancel') }}
+        </Button>
+      </div>
 
-      <Alert v-else-if="scan.summary.status === 'failed'" variant="destructive">
+      <Alert v-if="summary.status === 'failed'" variant="destructive">
         <AlertTitle>{{ t('results.failed') }}</AlertTitle>
-        <AlertDescription>{{ scan.summary.error }}</AlertDescription>
+        <AlertDescription>{{ summary.error }}</AlertDescription>
+      </Alert>
+      <Alert v-else-if="summary.status === 'cancelled'">
+        <AlertDescription>{{ t('results.cancelledNotice') }}</AlertDescription>
+      </Alert>
+      <Alert v-else-if="summary.status === 'interrupted'" variant="destructive">
+        <AlertTitle>{{ t('results.interrupted') }}</AlertTitle>
+        <AlertDescription>{{ summary.error }}</AlertDescription>
+      </Alert>
+      <Alert v-if="summary.limitReached">
+        <AlertDescription>{{ t('results.limitReached') }}</AlertDescription>
       </Alert>
 
-      <template v-else>
-        <h2 id="issues-heading" class="text-lg font-semibold">{{ t('results.issueCount', scan.issues.length) }}</h2>
+      <template v-if="hasResults">
+        <h2 id="issues-heading" class="text-lg font-semibold">
+          {{ t('results.issueCount', shownIssues.length) }}
+        </h2>
         <Alert>
           <AlertDescription>{{ t('results.notice') }}</AlertDescription>
         </Alert>
-        <p v-if="scan.issues.length === 0">{{ t('results.noIssues') }}</p>
 
-        <ul class="grid gap-4">
+        <div v-if="checkedPages.length > 1" class="grid gap-2">
+          <label for="page-filter" class="text-sm font-medium">{{ t('results.pageFilter') }}</label>
+          <select
+            id="page-filter"
+            v-model="pageFilter"
+            class="border-input bg-background focus-visible:ring-ring h-9 w-full max-w-xl rounded-md border px-3 text-sm outline-hidden focus-visible:ring-2"
+          >
+            <option value="">{{ t('results.allPages', checkedPages.length) }}</option>
+            <option v-for="page in checkedPages" :key="page.id" :value="String(page.id)">
+              {{ pageLabel(page) }} ({{ page.issueCount }})
+            </option>
+          </select>
+        </div>
+
+        <p v-if="shownIssues.length === 0">
+          {{ pageFilter || checkedPages.length === 1 ? t('results.noIssues') : t('results.noIssuesSite') }}
+        </p>
+
+        <ul class="grid gap-4" aria-labelledby="issues-heading">
           <li
             v-for="group in groupedIssues"
             :key="group.rule.ruleId"
@@ -116,6 +217,9 @@ watch(id, () => {
             <p v-if="group.rule.description" class="text-sm">{{ group.rule.description }}</p>
             <p class="flex flex-wrap items-center gap-3 text-sm">
               <code class="bg-muted rounded px-1.5 py-0.5 text-xs">{{ group.rule.ruleId }}</code>
+              <span v-if="!pageFilter && checkedPages.length > 1" class="text-muted-foreground">
+                {{ t('results.onPages', group.pages.size) }}
+              </span>
               <a
                 v-if="group.rule.helpUrl"
                 :href="group.rule.helpUrl"
@@ -132,8 +236,14 @@ watch(id, () => {
               <summary class="min-h-6 cursor-pointer py-1 font-medium">
                 {{ t('results.element') }} ({{ group.elements.length }})
               </summary>
-              <ul class="mt-2 grid gap-2">
+              <ul class="mt-2 grid gap-3">
                 <li v-for="(element, index) in group.elements" :key="index" class="grid gap-1">
+                  <span
+                    v-if="!pageFilter && checkedPages.length > 1 && element.pageId !== null"
+                    class="text-muted-foreground text-xs break-all"
+                  >
+                    {{ t('results.onPage', { page: pagesById.get(element.pageId)?.url ?? '' }) }}
+                  </span>
                   <code class="text-xs break-all">{{ element.selector }}</code>
                   <pre
                     v-if="element.html"
@@ -145,6 +255,38 @@ watch(id, () => {
           </li>
         </ul>
       </template>
+
+      <section v-if="scan.pages.length > 1 || summary.mode === 'site'" class="grid gap-3" aria-labelledby="pages-heading">
+        <h2 id="pages-heading" class="text-lg font-semibold">{{ t('results.pages.heading', scan.pages.length) }}</h2>
+        <p v-if="scan.pages.length === 0" class="text-muted-foreground">{{ t('results.pages.none') }}</p>
+        <div v-else class="rounded-xl border">
+          <Table :label="t('results.pages.label')">
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{{ t('results.pages.page') }}</TableHead>
+                <TableHead scope="col">{{ t('results.pages.status') }}</TableHead>
+                <TableHead scope="col" class="text-right">{{ t('scans.list.issues') }}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="page in scan.pages" :key="page.id" :data-page-status="page.status">
+                <TableCell class="min-w-40 whitespace-normal sm:w-2/3">
+                  <span class="font-medium wrap-anywhere">{{ pageLabel(page) }}</span>
+                  <span v-if="page.title" class="text-muted-foreground block text-xs break-all">{{ page.url }}</span>
+                  <span v-if="page.finalUrl" class="text-muted-foreground block text-xs break-all">
+                    {{ t('results.pages.redirected', { url: page.finalUrl }) }}
+                  </span>
+                </TableCell>
+                <TableCell class="whitespace-normal">
+                  <PageStatus :status="page.status" />
+                  <span v-if="page.reason" class="text-muted-foreground block text-xs">{{ reasonText(page) }}</span>
+                </TableCell>
+                <TableCell class="text-right tabular-nums">{{ page.status === 'completed' ? page.issueCount : '–' }}</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </div>
+      </section>
     </section>
   </div>
 </template>

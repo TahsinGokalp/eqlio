@@ -17,12 +17,16 @@
     "issues": "Sorun",
     "started": "Başlangıç",
     "view": "{url} sonuçlarını göster",
-    "project": "Proje"
+    "project": "Proje",
+    "pages": "Sayfa",
+    "pagesProgress": "{done} / {total}"
   },
   "status": {
     "pending": "Bekliyor",
     "running": "Taranıyor",
     "completed": "Bitti",
-    "failed": "Başarısız"
+    "failed": "Başarısız",
+    "cancelled": "Durduruldu",
+    "interrupted": "Yarıda kesildi"
   }
 }

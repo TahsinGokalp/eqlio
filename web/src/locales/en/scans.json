@@ -17,12 +17,16 @@
     "issues": "Issues",
     "started": "Started",
     "view": "View results for {url}",
-    "project": "Project"
+    "project": "Project",
+    "pages": "Pages",
+    "pagesProgress": "{done} of {total}"
   },
   "status": {
     "pending": "Waiting",
     "running": "Scanning",
     "completed": "Done",
-    "failed": "Failed"
+    "failed": "Failed",
+    "cancelled": "Stopped",
+    "interrupted": "Interrupted"
   }
 }

@@ -1,7 +1,7 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { vi } from 'vitest'
 import { createMemoryHistory, type Router } from 'vue-router'
-import type { AccountUser, ProjectDetail, ProjectInput, ScanDetail, ScanSummary } from '@/api'
+import type { AccountUser, ProjectDetail, ProjectInput, ScanDetail, ScanPage, ScanSummary } from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
 import { buildRouter } from '@/router'
@@ -26,6 +26,11 @@ export const project: ProjectDetail = {
   defaultLanguage: 'en',
   settings: {
     maxPages: 100,
+    useSitemap: true,
+    followLinks: true,
+    maxDepth: 10,
+    respectRobotsTxt: true,
+    requestDelayMs: 500,
     includePatterns: [],
     excludePatterns: ['/admin/*'],
     viewports: ['desktop'],
@@ -43,10 +48,15 @@ export const completedScan: ScanSummary = {
   projectId: project.id,
   projectName: project.name,
   url: 'https://example.com/',
+  mode: 'site',
   status: 'completed',
   pageTitle: 'Example Domain',
   error: null,
   issueCount: 2,
+  pageCount: 3,
+  pagesDone: 3,
+  limitReached: true,
+  cancelRequested: false,
   createdAt: '2026-12-01T10:00:00Z',
   finishedAt: '2026-12-01T10:00:20Z',
 }
@@ -55,10 +65,14 @@ export const failedScan: ScanSummary = {
   ...completedScan,
   id: '0193b0e0-0000-7000-8000-0000000000a2',
   url: 'https://unreachable.example/',
+  mode: 'page',
   status: 'failed',
   pageTitle: null,
   error: 'The page could not be opened.',
   issueCount: 0,
+  pageCount: 1,
+  pagesDone: 1,
+  limitReached: false,
 }
 
 export const runningScan: ScanSummary = {
@@ -67,14 +81,47 @@ export const runningScan: ScanSummary = {
   url: 'https://example.org/a/very/long/path/that/should/wrap/on/small/screens',
   status: 'running',
   pageTitle: null,
-  issueCount: 0,
+  issueCount: 1,
+  pageCount: 10,
+  pagesDone: 4,
+  limitReached: false,
 }
+
+export const cancelledScan: ScanSummary = {
+  ...completedScan,
+  id: '0193b0e0-0000-7000-8000-0000000000a4',
+  status: 'cancelled',
+  pageCount: 2,
+  pagesDone: 2,
+  limitReached: false,
+}
+
+const page = (id: number, url: string, extra: Partial<ScanPage> = {}): ScanPage => ({
+  id,
+  url,
+  finalUrl: null,
+  status: 'completed',
+  reason: null,
+  httpStatus: 200,
+  title: null,
+  error: null,
+  depth: id === 1 ? 0 : 1,
+  issueCount: 0,
+  ...extra,
+})
 
 export const completedDetail: ScanDetail = {
   summary: completedScan,
   engineVersion: '4.11.0',
+  pages: [
+    page(1, 'https://example.com/', { title: 'Example Domain', issueCount: 1 }),
+    page(2, 'https://example.com/about', { title: 'About us', issueCount: 1, finalUrl: 'https://example.com/about/' }),
+    page(3, 'https://example.com/private/', { status: 'skipped', reason: 'robots', httpStatus: null, error: 'The site’s robots.txt does not allow this address.' }),
+    page(4, 'https://example.com/missing', { status: 'failed', reason: 'httpError', httpStatus: 404, error: 'The page answered with HTTP status 404.' }),
+  ],
   issues: [
     {
+      pageId: 1,
       ruleId: 'image-alt',
       impact: 'critical',
       help: 'Images must have alternative text',
@@ -85,6 +132,7 @@ export const completedDetail: ScanDetail = {
       html: '<img class="logo" src="logo.png">',
     },
     {
+      pageId: 2,
       ruleId: 'region',
       impact: 'moderate',
       help: 'All page content should be contained by landmarks',
@@ -106,8 +154,31 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     scans: [completedScan, failedScan, runningScan],
     details: {
       [completedScan.id]: completedDetail,
-      [failedScan.id]: { summary: failedScan, engineVersion: null, issues: [] },
-      [runningScan.id]: { summary: runningScan, engineVersion: null, issues: [] },
+      [failedScan.id]: {
+        summary: failedScan,
+        engineVersion: null,
+        pages: [page(1, failedScan.url, { status: 'failed', reason: 'loadFailed', httpStatus: null, error: failedScan.error })],
+        issues: [],
+      },
+      [runningScan.id]: {
+        summary: runningScan,
+        engineVersion: '4.11.0',
+        pages: [
+          page(1, 'https://example.org/', { title: 'Start', issueCount: 1 }),
+          page(2, 'https://example.org/a', { status: 'running', httpStatus: null }),
+          page(3, 'https://example.org/b', { status: 'queued', httpStatus: null }),
+        ],
+        issues: [{ ...completedDetail.issues[0]!, pageId: 1 }],
+      },
+      [cancelledScan.id]: {
+        summary: cancelledScan,
+        engineVersion: '4.11.0',
+        pages: [
+          page(1, 'https://example.com/', { title: 'Example Domain' }),
+          page(2, 'https://example.com/a', { status: 'cancelled', httpStatus: null }),
+        ],
+        issues: [],
+      },
     },
     calls: [],
     ...overrides,
@@ -231,10 +302,14 @@ export function installFakeApi(state: FakeApi) {
           projectId: found.id,
           projectName: found.name,
           url,
+          mode: body?.url ? 'page' : 'site',
           status: 'pending',
+          issueCount: 0,
+          pageCount: 0,
+          pagesDone: 0,
         }
         state.scans = [scan, ...state.scans]
-        state.details[scan.id] = { summary: scan, engineVersion: null, issues: [] }
+        state.details[scan.id] = { summary: scan, engineVersion: null, pages: [], issues: [] }
         return respond(201, scan)
       }
 
@@ -256,6 +331,22 @@ export function installFakeApi(state: FakeApi) {
         state.scans = state.scans.filter((scan) => scan.projectId !== found.id)
         return respond(204)
       }
+    }
+
+    const cancel = /^\/api\/scans\/([\w-]+)\/cancel$/.exec(path)
+    if (cancel && method === 'POST') {
+      const found = state.details[cancel[1]!]
+      if (!found) {
+        return respond(404)
+      }
+      if (found.summary.status !== 'pending' && found.summary.status !== 'running') {
+        return respond(409)
+      }
+      found.summary =
+        found.summary.status === 'pending'
+          ? { ...found.summary, status: 'cancelled', cancelRequested: true }
+          : { ...found.summary, cancelRequested: true }
+      return respond(202, found.summary)
     }
 
     const detail = /^\/api\/scans\/([\w-]+)$/.exec(path)

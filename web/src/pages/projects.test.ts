@@ -27,7 +27,9 @@ describe('project form', () => {
 
     await wrapper.find('#project-baseUrl').setValue('example.com')
     await wrapper.find('#project-maxPages').setValue('0')
+    await wrapper.find('#project-maxDepth').setValue('101')
     await wrapper.find('#project-concurrency').setValue('2.5')
+    await wrapper.find('#project-requestDelayMs').setValue('-5')
     await wrapper.find('#project-viewports').setValue(false)
     await wrapper.find('#project-includePatterns').setValue('blog/*')
     await wrapper.find('form').trigger('submit')
@@ -36,7 +38,9 @@ describe('project form', () => {
     expect(wrapper.find('#project-name-error').text()).toBe('Enter a project name.')
     expect(wrapper.find('#project-baseUrl-error').text()).toContain('Enter a full http or https address')
     expect(wrapper.find('#project-maxPages-error').text()).toBe('Enter a whole number from 1 to 10000.')
+    expect(wrapper.find('#project-maxDepth-error').text()).toBe('Enter a whole number from 1 to 100.')
     expect(wrapper.find('#project-concurrency-error').text()).toBe('Enter a whole number from 1 to 10.')
+    expect(wrapper.find('#project-requestDelayMs-error').text()).toBe('Enter a whole number from 0 to 60000.')
     expect(wrapper.find('#project-viewports-error').text()).toBe('Choose at least one screen size.')
     expect(wrapper.find('#project-includePatterns-error').text()).toContain('Start each line with /')
     expect(wrapper.find('#project-name').attributes('aria-invalid')).toBe('true')
@@ -67,6 +71,10 @@ describe('project form', () => {
     await wrapper.find('#project-baseUrl').setValue(' https://docs.example.com ')
     await wrapper.find('#project-defaultLanguage-1').setValue(true)
     await wrapper.find('#project-maxPages').setValue('250')
+    await wrapper.find('#project-discovery').setValue(false)
+    await wrapper.find('#project-maxDepth').setValue('3')
+    await wrapper.find('#project-requestDelayMs').setValue('1000')
+    await wrapper.find('#project-robots').setValue(false)
     await wrapper.find('#project-viewports-1').setValue(true)
     await wrapper.find('#project-wcagVersion-1').setValue(true)
     await wrapper.find('#project-wcagLevel').setValue(true)
@@ -83,6 +91,11 @@ describe('project form', () => {
         defaultLanguage: 'tr',
         settings: {
           maxPages: 250,
+          useSitemap: false,
+          followLinks: true,
+          maxDepth: 3,
+          respectRobotsTxt: false,
+          requestDelayMs: 1000,
           concurrency: 2,
           viewports: ['desktop', 'mobile'],
           wcagVersion: '2.1',
@@ -121,18 +134,42 @@ describe('project page', () => {
     expect(wrapper.find('h1').text()).toBe('Project: Example site')
     expect(wrapper.text()).toContain('WCAG 2.2 AA')
     expect(wrapper.text()).toContain('/admin/*')
+    expect(wrapper.text()).toContain('From the sitemap, By following links')
+    expect(wrapper.text()).toContain('500 ms')
     expect(wrapper.findAll('tbody tr')).toHaveLength(3)
   })
 
-  it('scans the home address when the field is empty', async () => {
+  it('scans the whole site from the home address', async () => {
     const { wrapper, router, api } = await mountApp(`/projects/${project.id}`)
 
-    await wrapper.find('form').trigger('submit')
+    await wrapper.find('[data-testid="scan-site"]').trigger('click')
     await flushPromises()
 
     expect(api.calls).toContainEqual({ method: 'POST', path: `/api/projects/${project.id}/scans`, body: {} })
     expect(router.currentRoute.value.name).toBe('scan')
     expect(wrapper.find(`a[href="/projects/${project.id}"]`).text()).toBe('Back to Example site')
+  })
+
+  it('scans one page and asks for its address first', async () => {
+    const { wrapper, router, api } = await mountApp(`/projects/${project.id}`)
+
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.find('#scan-url-error').text()).toBe('Enter the address of the page to scan.')
+    expect(document.activeElement?.id).toBe('scan-url')
+    expect(api.calls.some((call) => call.method === 'POST')).toBe(false)
+
+    await wrapper.find('#scan-url').setValue('https://example.com/contact')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(api.calls).toContainEqual({
+      method: 'POST',
+      path: `/api/projects/${project.id}/scans`,
+      body: { url: 'https://example.com/contact' },
+    })
+    expect(router.currentRoute.value.name).toBe('scan')
+    expect(wrapper.text()).toContain('One page')
   })
 
   it('refuses a page on another host on the field', async () => {
@@ -142,7 +179,7 @@ describe('project page', () => {
     await wrapper.find('form').trigger('submit')
     await flushPromises()
 
-    expect(wrapper.find('#scan-url-error').text()).toBe('Enter a full address on example.com, or leave the field empty.')
+    expect(wrapper.find('#scan-url-error').text()).toBe('Enter a full address on example.com.')
     expect(document.activeElement?.id).toBe('scan-url')
   })
 

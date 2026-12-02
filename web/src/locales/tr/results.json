@@ -16,5 +16,47 @@
     "serious": "Ciddi",
     "moderate": "Orta",
     "minor": "Düşük"
+  },
+  "mode": {
+    "site": "Bütün site",
+    "page": "Tek sayfa"
+  },
+  "progress": "{total} sayfanın {done} tanesi denetlendi",
+  "cancel": "Taramayı durdur",
+  "stopping": "Tarama durduruluyor…",
+  "cancelled": "Tarama durduruldu.",
+  "cancelFailed": "Tarama durdurulamadı. Yeniden deneyin.",
+  "cancelledNotice": "Bu tarama durduruldu. Sonuçlar o ana kadar denetlenen sayfaları kapsar.",
+  "interrupted": "Bu tarama yarıda kesildi:",
+  "limitReached": "Sayfa sınırına ulaşıldı, bu yüzden sitenin bazı sayfaları denetlenmedi. Sınırı proje ayarlarından yükseltebilirsiniz.",
+  "pageFilter": "Sorunları gösterilecek sayfa",
+  "allPages": "Bütün sayfalar | Bütün sayfalar (1) | Bütün sayfalar ({count})",
+  "noIssuesSite": "Otomatik denetimler denetlenen sayfalarda sorun bulmadı.",
+  "onPages": "Hiçbir sayfada | 1 sayfada | {count} sayfada",
+  "onPage": "Sayfa: {page}",
+  "pages": {
+    "heading": "Sayfalar | Sayfa | Sayfalar ({count})",
+    "label": "Bu taramanın sayfaları",
+    "none": "Henüz sayfa bulunmadı.",
+    "page": "Sayfa",
+    "status": "Sonuç",
+    "redirected": "{url} adresine yönlendirildi"
+  },
+  "pageStatus": {
+    "queued": "Bekliyor",
+    "running": "Denetleniyor",
+    "completed": "Denetlendi",
+    "failed": "Başarısız",
+    "skipped": "Atlandı",
+    "cancelled": "Durduruldu"
+  },
+  "reason": {
+    "robots": "Sitenin robots.txt dosyası izin vermiyor",
+    "notHtml": "HTML sayfası değil",
+    "offSite": "Başka bir siteye yönlendiriyor",
+    "duplicate": "Zaten denetlenen bir sayfaya yönlendiriyor",
+    "httpError": "Site HTTP {status} durum koduyla yanıt verdi",
+    "blocked": "Tarayıcının erişmesine izin verilmeyen bir ağda",
+    "loadFailed": "Sayfa yüklenemedi"
   }
 }

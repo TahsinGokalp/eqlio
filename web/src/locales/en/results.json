@@ -16,5 +16,47 @@
     "serious": "Serious",
     "moderate": "Moderate",
     "minor": "Minor"
+  },
+  "mode": {
+    "site": "Whole site",
+    "page": "One page"
+  },
+  "progress": "{done} of {total} pages checked",
+  "cancel": "Stop scan",
+  "stopping": "Stopping the scan…",
+  "cancelled": "The scan has been stopped.",
+  "cancelFailed": "The scan could not be stopped. Try again.",
+  "cancelledNotice": "This scan was stopped. The results cover the pages checked until then.",
+  "interrupted": "This scan was interrupted:",
+  "limitReached": "The page limit was reached, so some pages of the site were not checked. You can raise the limit in the project settings.",
+  "pageFilter": "Show issues for",
+  "allPages": "All pages | All pages (1) | All pages ({count})",
+  "noIssuesSite": "The automated checks found no issues on the checked pages.",
+  "onPages": "On no pages | On 1 page | On {count} pages",
+  "onPage": "Page: {page}",
+  "pages": {
+    "heading": "Pages | Page | Pages ({count})",
+    "label": "Pages of this scan",
+    "none": "No pages have been found yet.",
+    "page": "Page",
+    "status": "Result",
+    "redirected": "Redirected to {url}"
+  },
+  "pageStatus": {
+    "queued": "Waiting",
+    "running": "Checking",
+    "completed": "Checked",
+    "failed": "Failed",
+    "skipped": "Skipped",
+    "cancelled": "Stopped"
+  },
+  "reason": {
+    "robots": "Not allowed by the site’s robots.txt",
+    "notHtml": "Not an HTML page",
+    "offSite": "Redirects to another site",
+    "duplicate": "Redirects to a page checked already",
+    "httpError": "The site answered with HTTP status {status}",
+    "blocked": "On a network the scanner may not reach",
+    "loadFailed": "The page could not be loaded"
   }
 }

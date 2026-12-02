@@ -4,6 +4,8 @@ import type { ProjectInput, ScanSettings } from '@/api'
 export const projectLimits = {
   nameMaxLength: 100,
   maxPages: 10_000,
+  maxDepth: 100,
+  requestDelayMs: 60_000,
   concurrency: 10,
   patterns: 50,
   patternMaxLength: 500,
@@ -11,6 +13,11 @@ export const projectLimits = {
 
 export const defaultSettings = (): ScanSettings => ({
   maxPages: 100,
+  useSitemap: true,
+  followLinks: true,
+  maxDepth: 10,
+  respectRobotsTxt: true,
+  requestDelayMs: 500,
   includePatterns: [],
   excludePatterns: [],
   viewports: ['desktop'],
@@ -24,8 +31,14 @@ export interface ProjectForm {
   name: string
   baseUrl: string
   defaultLanguage: string
+  /** `sitemap` and `links`, as ticked. */
+  discovery: string[]
   maxPages: string | number
+  maxDepth: string | number
   concurrency: string | number
+  requestDelayMs: string | number
+  /** `respect` when ticked. */
+  robots: string[]
   viewports: string[]
   wcagVersion: string
   wcagLevel: string
@@ -37,8 +50,12 @@ export type ProjectField =
   | 'name'
   | 'baseUrl'
   | 'defaultLanguage'
+  | 'discovery'
   | 'maxPages'
+  | 'maxDepth'
   | 'concurrency'
+  | 'requestDelayMs'
+  | 'robots'
   | 'viewports'
   | 'wcagVersion'
   | 'wcagLevel'
@@ -50,8 +67,12 @@ export const projectFields: ProjectField[] = [
   'name',
   'baseUrl',
   'defaultLanguage',
+  'discovery',
   'maxPages',
+  'maxDepth',
   'concurrency',
+  'requestDelayMs',
+  'robots',
   'viewports',
   'wcagVersion',
   'wcagLevel',
@@ -68,8 +89,12 @@ export function toForm(project?: ProjectInput): ProjectForm {
     name: project?.name ?? '',
     baseUrl: project?.baseUrl ?? '',
     defaultLanguage: project?.defaultLanguage ?? 'en',
+    discovery: [...(settings.useSitemap ? ['sitemap'] : []), ...(settings.followLinks ? ['links'] : [])],
     maxPages: String(settings.maxPages),
+    maxDepth: String(settings.maxDepth),
     concurrency: String(settings.concurrency),
+    requestDelayMs: String(settings.requestDelayMs),
+    robots: settings.respectRobotsTxt ? ['respect'] : [],
     viewports: [...settings.viewports],
     wcagVersion: settings.wcagVersion,
     wcagLevel: settings.wcagLevel,
@@ -89,6 +114,11 @@ export function toInput(form: ProjectForm): ProjectInput {
     defaultLanguage: form.defaultLanguage as ProjectInput['defaultLanguage'],
     settings: {
       maxPages: Number(form.maxPages),
+      useSitemap: form.discovery.includes('sitemap'),
+      followLinks: form.discovery.includes('links'),
+      maxDepth: Number(form.maxDepth),
+      respectRobotsTxt: form.robots.includes('respect'),
+      requestDelayMs: Number(form.requestDelayMs),
       concurrency: Number(form.concurrency),
       viewports: form.viewports as ScanSettings['viewports'],
       wcagVersion: form.wcagVersion as ScanSettings['wcagVersion'],
@@ -100,9 +130,9 @@ export function toInput(form: ProjectForm): ProjectInput {
 }
 
 /** Number inputs hand their value over as a number once it parses, so accept both. */
-function wholeNumberIn(value: string | number, max: number): boolean {
+function wholeNumberIn(value: string | number, max: number, min = 1): boolean {
   const text = String(value).trim()
-  return /^\d+$/.test(text) && Number(text) >= 1 && Number(text) <= max
+  return /^\d+$/.test(text) && Number(text) >= min && Number(text) <= max
 }
 
 function patternsError(text: string): string | undefined {
@@ -135,8 +165,16 @@ export function validateProject(form: ProjectForm): ProjectErrors {
     errors.maxPages = 'maxPages'
   }
 
+  if (!wholeNumberIn(form.maxDepth, projectLimits.maxDepth)) {
+    errors.maxDepth = 'maxDepth'
+  }
+
   if (!wholeNumberIn(form.concurrency, projectLimits.concurrency)) {
     errors.concurrency = 'concurrency'
+  }
+
+  if (!wholeNumberIn(form.requestDelayMs, projectLimits.requestDelayMs, 0)) {
+    errors.requestDelayMs = 'requestDelayMs'
   }
 
   if (form.viewports.length === 0) {
@@ -163,8 +201,12 @@ export function serverErrors(fields: Record<string, string[]>): ProjectErrors {
     name: 'nameRequired',
     baseUrl: 'invalidUrl',
     defaultLanguage: 'choose',
+    discovery: 'choose',
     maxPages: 'maxPages',
+    maxDepth: 'maxDepth',
     concurrency: 'concurrency',
+    requestDelayMs: 'requestDelayMs',
+    robots: 'choose',
     viewports: 'viewports',
     wcagVersion: 'choose',
     wcagLevel: 'choose',
@@ -172,8 +214,15 @@ export function serverErrors(fields: Record<string, string[]>): ProjectErrors {
     excludePatterns: 'invalidPattern',
   }
 
+  const formFieldFor: Record<string, ProjectField> = {
+    useSitemap: 'discovery',
+    followLinks: 'discovery',
+    respectRobotsTxt: 'robots',
+  }
+
   for (const key of Object.keys(fields)) {
-    const field = key.replace(/^settings\./, '') as ProjectField
+    const name = key.replace(/^settings\./, '')
+    const field = (formFieldFor[name] ?? name) as ProjectField
     if (projectFields.includes(field)) {
       errors[field] = messages[field]
     }

@@ -28,6 +28,7 @@ const error = ref<'notFound' | 'loadFailed' | null>(null)
 
 const pageUrl = ref('')
 const urlError = ref('')
+const siteError = ref('')
 const starting = ref(false)
 const deleteOpen = ref(false)
 
@@ -62,28 +63,60 @@ watch(id, () => {
   void refreshNow()
 })
 
-async function startScan() {
+const findsPages = computed(() => !!project.value && (project.value.settings.useSitemap || project.value.settings.followLinks))
+
+const discoveryText = computed(() => {
+  const settings = project.value?.settings
+  if (!settings) {
+    return ''
+  }
+  const ways = [
+    ...(settings.useSitemap ? [t('projects.form.discoverySitemap')] : []),
+    ...(settings.followLinks ? [t('projects.form.discoveryLinks')] : []),
+  ]
+  return ways.length > 0 ? ways.join(', ') : t('projects.detail.homeOnly')
+})
+
+/** Starts a scan of the whole site, or of one page when `url` is given. */
+async function startScan(url?: string) {
   if (!project.value) {
     return
   }
 
   urlError.value = ''
+  siteError.value = ''
   starting.value = true
   try {
-    const scan = await api.startScan(project.value.id, pageUrl.value.trim() || undefined)
+    const scan = await api.startScan(project.value.id, url)
     pageUrl.value = ''
     toast.success(t('scans.form.started'))
     await router.push({ name: 'scan', params: { id: scan.id } })
   } catch (failure) {
-    urlError.value =
-      failure instanceof ValidationError
-        ? t('projects.scan.otherHost', { host: host.value })
-        : commonErrorMessage(failure, t, 'scans.form.failedToStart')
-    await nextTick()
-    document.getElementById('scan-url')?.focus()
+    if (url) {
+      urlError.value =
+        failure instanceof ValidationError
+          ? t('projects.scan.otherHost', { host: host.value })
+          : commonErrorMessage(failure, t, 'scans.form.failedToStart')
+      await nextTick()
+      document.getElementById('scan-url')?.focus()
+    } else {
+      siteError.value = commonErrorMessage(failure, t, 'scans.form.failedToStart')
+    }
   } finally {
     starting.value = false
   }
+}
+
+async function startPageScan() {
+  const url = pageUrl.value.trim()
+  if (!url) {
+    urlError.value = t('projects.scan.urlRequired')
+    await nextTick()
+    document.getElementById('scan-url')?.focus()
+    return
+  }
+
+  await startScan(url)
 }
 
 async function deleted() {
@@ -135,19 +168,43 @@ async function deleted() {
           <CardHeader>
             <CardTitle id="scan-form-heading" as="h2" class="text-lg font-semibold">{{ t('projects.scan.heading') }}</CardTitle>
           </CardHeader>
-          <CardContent>
-            <form class="grid gap-4" novalidate @submit.prevent="startScan">
+          <CardContent class="grid gap-6">
+            <div class="grid gap-3">
+              <h3 class="font-medium">{{ t('projects.scan.siteHeading') }}</h3>
+              <p id="scan-site-hint" class="text-muted-foreground text-sm">
+                {{
+                  findsPages
+                    ? t('projects.scan.siteHint', { url: project.baseUrl, max: project.settings.maxPages })
+                    : t('projects.scan.siteHintHomeOnly', { url: project.baseUrl })
+                }}
+              </p>
+              <Alert v-if="siteError" variant="destructive" role="alert">
+                <AlertDescription>{{ siteError }}</AlertDescription>
+              </Alert>
+              <Button
+                size="lg"
+                class="w-full sm:w-fit"
+                :disabled="starting"
+                aria-describedby="scan-site-hint"
+                data-testid="scan-site"
+                @click="startScan()"
+              >
+                {{ starting ? t('scans.form.submitting') : t('projects.scan.site') }}
+              </Button>
+            </div>
+            <form class="grid gap-4" novalidate aria-labelledby="scan-page-heading" @submit.prevent="startPageScan">
+              <h3 id="scan-page-heading" class="font-medium">{{ t('projects.scan.pageHeading') }}</h3>
               <FormField
                 id="scan-url"
                 v-slot="field"
                 :label="t('projects.scan.urlLabel')"
-                :hint="t('projects.scan.urlHint', { url: project.baseUrl, host })"
+                :hint="t('projects.scan.urlHint', { host })"
                 :error="urlError"
               >
                 <Input v-bind="field" v-model="pageUrl" type="url" inputmode="url" autocomplete="url" class="h-9" />
               </FormField>
-              <Button type="submit" size="lg" class="w-full sm:w-fit" :disabled="starting">
-                {{ starting ? t('scans.form.submitting') : t('scans.form.submit') }}
+              <Button type="submit" variant="outline" size="lg" class="w-full sm:w-fit" :disabled="starting">
+                {{ t('projects.scan.page') }}
               </Button>
             </form>
           </CardContent>
@@ -163,16 +220,26 @@ async function deleted() {
           <dd>WCAG {{ project.settings.wcagVersion }} {{ project.settings.wcagLevel }}</dd>
           <dt class="text-muted-foreground">{{ t('projects.form.viewports') }}</dt>
           <dd>{{ project.settings.viewports.map((v) => t(`projects.viewport.${v}`)).join(', ') }}</dd>
+          <dt class="text-muted-foreground">{{ t('projects.form.discovery') }}</dt>
+          <dd>{{ discoveryText }}</dd>
           <dt class="text-muted-foreground">{{ t('projects.form.maxPages') }}</dt>
           <dd class="tabular-nums">{{ project.settings.maxPages }}</dd>
+          <dt class="text-muted-foreground">{{ t('projects.form.maxDepth') }}</dt>
+          <dd class="tabular-nums">{{ project.settings.maxDepth }}</dd>
           <dt class="text-muted-foreground">{{ t('projects.form.concurrency') }}</dt>
           <dd class="tabular-nums">{{ project.settings.concurrency }}</dd>
+          <dt class="text-muted-foreground">{{ t('projects.form.requestDelay') }}</dt>
+          <dd class="tabular-nums">{{ t('projects.detail.milliseconds', { count: project.settings.requestDelayMs }) }}</dd>
+          <dt class="text-muted-foreground">robots.txt</dt>
+          <dd>{{ project.settings.respectRobotsTxt ? t('projects.detail.robotsFollowed') : t('projects.detail.robotsIgnored') }}</dd>
           <dt class="text-muted-foreground">{{ t('projects.form.include') }}</dt>
           <dd class="font-mono break-all">{{ project.settings.includePatterns.join(', ') || t('projects.detail.allPages') }}</dd>
           <dt class="text-muted-foreground">{{ t('projects.form.exclude') }}</dt>
           <dd class="font-mono break-all">{{ project.settings.excludePatterns.join(', ') || t('projects.detail.none') }}</dd>
         </dl>
-        <p class="text-muted-foreground text-sm">{{ t('projects.detail.singlePageNote') }}</p>
+        <p v-if="project.settings.viewports.includes('mobile')" class="text-muted-foreground text-sm">
+          {{ t('projects.detail.viewportNote') }}
+        </p>
       </section>
 
       <section class="grid grid-cols-1 gap-3">

@@ -1,7 +1,7 @@
 import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { axeViolations } from '@/test/axe'
-import { completedScan, failedScan, fakeApi, mountApp, project, runningScan } from '@/test/app'
+import { cancelledScan, completedScan, failedScan, fakeApi, mountApp, project, runningScan } from '@/test/app'
 
 const pages = [
   { name: 'sign-in', path: '/login', api: () => fakeApi({ user: null }) },
@@ -18,6 +18,7 @@ const pages = [
   { name: 'results with issues', path: `/scans/${completedScan.id}`, api: () => fakeApi() },
   { name: 'failed scan', path: `/scans/${failedScan.id}`, api: () => fakeApi() },
   { name: 'running scan', path: `/scans/${runningScan.id}`, api: () => fakeApi() },
+  { name: 'cancelled scan', path: `/scans/${cancelledScan.id}`, api: () => fakeApi() },
   { name: 'unknown scan', path: '/scans/0193b0e0-0000-7000-8000-00000000ffff', api: () => fakeApi() },
   { name: 'page not found', path: '/no/such/page', api: () => fakeApi() },
 ]

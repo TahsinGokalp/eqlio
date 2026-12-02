@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CircleCheckIcon, CircleXIcon, ClockIcon, LoaderCircleIcon } from '@lucide/vue'
+import { CircleCheckIcon, CircleSlashIcon, CircleXIcon, ClockIcon, LoaderCircleIcon, TriangleAlertIcon } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import type { ScanStatus } from '@/api'
 import { Badge } from '@/components/ui/badge'
@@ -13,12 +13,14 @@ const icons = {
   running: LoaderCircleIcon,
   completed: CircleCheckIcon,
   failed: CircleXIcon,
+  cancelled: CircleSlashIcon,
+  interrupted: TriangleAlertIcon,
 } as const
 </script>
 
 <template>
   <Badge
-    :variant="status === 'failed' ? 'destructive' : status === 'completed' ? 'outline' : 'secondary'"
+    :variant="status === 'failed' || status === 'interrupted' ? 'destructive' : status === 'completed' ? 'outline' : 'secondary'"
     :class="status === 'completed' ? 'text-success' : undefined"
     :data-status="status"
   >

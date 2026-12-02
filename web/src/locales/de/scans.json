@@ -17,12 +17,16 @@
     "issues": "Probleme",
     "started": "Gestartet",
     "view": "Ergebnisse für {url} anzeigen",
-    "project": "Projekt"
+    "project": "Projekt",
+    "pages": "Seiten",
+    "pagesProgress": "{done} von {total}"
   },
   "status": {
     "pending": "Wartet",
     "running": "Wird geprüft",
     "completed": "Fertig",
-    "failed": "Fehlgeschlagen"
+    "failed": "Fehlgeschlagen",
+    "cancelled": "Angehalten",
+    "interrupted": "Unterbrochen"
   }
 }

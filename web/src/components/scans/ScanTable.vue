@@ -12,6 +12,20 @@ defineProps<{
 }>()
 
 const { t, d } = useI18n()
+
+/** Results exist once a page has been checked, also for a scan that stopped early. */
+function hasResults(scan: ScanSummary) {
+  return scan.status === 'completed' || ((scan.status === 'cancelled' || scan.status === 'interrupted') && scan.pagesDone > 0)
+}
+
+function pages(scan: ScanSummary) {
+  if (scan.pageCount === 0) {
+    return '–'
+  }
+  return scan.status === 'pending' || scan.status === 'running'
+    ? t('scans.list.pagesProgress', { done: scan.pagesDone, total: scan.pageCount })
+    : String(scan.pagesDone)
+}
 </script>
 
 <template>
@@ -22,6 +36,7 @@ const { t, d } = useI18n()
           <TableHead scope="col">{{ t('scans.list.page') }}</TableHead>
           <TableHead v-if="showProject" scope="col" class="hidden md:table-cell">{{ t('scans.list.project') }}</TableHead>
           <TableHead scope="col">{{ t('scans.list.status') }}</TableHead>
+          <TableHead scope="col" class="text-right">{{ t('scans.list.pages') }}</TableHead>
           <TableHead scope="col" class="text-right">{{ t('scans.list.issues') }}</TableHead>
           <TableHead scope="col" class="hidden sm:table-cell">{{ t('scans.list.started') }}</TableHead>
         </TableRow>
@@ -50,7 +65,8 @@ const { t, d } = useI18n()
             </RouterLink>
           </TableCell>
           <TableCell><StatusBadge :status="scan.status" /></TableCell>
-          <TableCell class="text-right tabular-nums">{{ scan.status === 'completed' ? scan.issueCount : '–' }}</TableCell>
+          <TableCell class="text-right tabular-nums">{{ pages(scan) }}</TableCell>
+          <TableCell class="text-right tabular-nums">{{ hasResults(scan) ? scan.issueCount : '–' }}</TableCell>
           <TableCell class="hidden sm:table-cell">
             {{ d(new Date(scan.createdAt), { dateStyle: 'medium', timeStyle: 'short' }) }}
           </TableCell>

@@ -39,7 +39,17 @@
     "saving": "Wird gespeichert …",
     "created": "Das Projekt wurde angelegt.",
     "saved": "Die Änderungen wurden gespeichert.",
-    "failed": "Das Projekt konnte nicht gespeichert werden. Versuchen Sie es erneut."
+    "failed": "Das Projekt konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "discovery": "Seiten finden",
+    "discoveryHint": "Wie eine Website-Prüfung Seiten über die Startadresse hinaus findet. Lassen Sie beides leer, um nur die Startadresse zu prüfen.",
+    "discoverySitemap": "Aus der Sitemap",
+    "discoveryLinks": "Durch Folgen von Links",
+    "maxDepth": "Linktiefe",
+    "maxDepthHint": "Wie viele Links von der Startadresse entfernt Seiten verfolgt werden, von 1 bis {max}.",
+    "requestDelay": "Wartezeit zwischen Seiten (Millisekunden)",
+    "requestDelayHint": "Von 0 bis {max}. Eine längere Wartezeit belastet die Website weniger.",
+    "robotsHint": "Die robots.txt der Website kann Crawler bitten, manche Pfade auszulassen.",
+    "robotsRespect": "robots.txt der Website beachten"
   },
   "viewport": {
     "desktop": "Desktop",
@@ -54,7 +64,9 @@
     "viewports": "Wählen Sie mindestens eine Bildschirmgröße.",
     "invalidPattern": "Beginnen Sie jede Zeile mit / und verwenden Sie keine Leerzeichen, zum Beispiel /blog/*.",
     "tooManyPatterns": "Verwenden Sie höchstens {max} Zeilen.",
-    "choose": "Wählen Sie eine der Optionen."
+    "choose": "Wählen Sie eine der Optionen.",
+    "maxDepth": "Geben Sie eine ganze Zahl von 1 bis {max} ein.",
+    "requestDelayMs": "Geben Sie eine ganze Zahl von 0 bis {max} ein."
   },
   "detail": {
     "title": "Projekt",
@@ -66,13 +78,24 @@
     "allPages": "Alle Seiten",
     "none": "Keine",
     "noScans": "Dieses Projekt wurde noch nicht geprüft.",
-    "singlePageNote": "Derzeit prüft eine Prüfung eine Seite in Desktop-Größe. Seitenlimit, Pfade, Bildschirmgrößen und gleichzeitige Seiten werden verwendet, sobald ganze Websites geprüft werden können."
+    "homeOnly": "Nur die Startadresse",
+    "milliseconds": "{count} ms",
+    "robotsFollowed": "Beachtet",
+    "robotsIgnored": "Ignoriert",
+    "viewportNote": "Derzeit werden Seiten nur in Desktop-Größe geprüft; die mobile Größe wird verwendet, sobald diese Prüfung verfügbar ist."
   },
   "scan": {
-    "heading": "Seite prüfen",
-    "urlLabel": "Seitenadresse (optional)",
-    "urlHint": "Leer lassen, um {url} zu prüfen. Eine andere Seite muss auf {host} liegen.",
-    "otherHost": "Geben Sie eine vollständige Adresse auf {host} ein oder lassen Sie das Feld leer."
+    "heading": "Prüfung starten",
+    "urlLabel": "Seitenadresse",
+    "urlHint": "Eine vollständige Adresse auf {host}. Nur diese Seite wird geprüft.",
+    "otherHost": "Geben Sie eine vollständige Adresse auf {host} ein.",
+    "siteHeading": "Ganze Website",
+    "siteHint": "Beginnt bei {url} und prüft bis zu {max} Seiten, wie in den Prüfeinstellungen unten angegeben.",
+    "siteHintHomeOnly": "Prüft {url}. Das Finden weiterer Seiten ist in den Prüfeinstellungen ausgeschaltet.",
+    "site": "Website prüfen",
+    "pageHeading": "Eine Seite",
+    "urlRequired": "Geben Sie die Adresse der zu prüfenden Seite ein.",
+    "page": "Diese Seite prüfen"
   },
   "delete": {
     "title": "{name} löschen?",

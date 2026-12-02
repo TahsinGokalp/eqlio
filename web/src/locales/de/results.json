@@ -16,5 +16,47 @@
     "serious": "Schwerwiegend",
     "moderate": "Mittel",
     "minor": "Gering"
+  },
+  "mode": {
+    "site": "Ganze Website",
+    "page": "Eine Seite"
+  },
+  "progress": "{done} von {total} Seiten geprüft",
+  "cancel": "Prüfung anhalten",
+  "stopping": "Die Prüfung wird angehalten …",
+  "cancelled": "Die Prüfung wurde angehalten.",
+  "cancelFailed": "Die Prüfung konnte nicht angehalten werden. Versuchen Sie es erneut.",
+  "cancelledNotice": "Diese Prüfung wurde angehalten. Die Ergebnisse umfassen die bis dahin geprüften Seiten.",
+  "interrupted": "Diese Prüfung wurde unterbrochen:",
+  "limitReached": "Das Seitenlimit wurde erreicht, daher wurden einige Seiten der Website nicht geprüft. Sie können das Limit in den Projekteinstellungen erhöhen.",
+  "pageFilter": "Probleme anzeigen für",
+  "allPages": "Alle Seiten | Alle Seiten (1) | Alle Seiten ({count})",
+  "noIssuesSite": "Die automatischen Prüfungen haben auf den geprüften Seiten keine Probleme gefunden.",
+  "onPages": "Auf keiner Seite | Auf 1 Seite | Auf {count} Seiten",
+  "onPage": "Seite: {page}",
+  "pages": {
+    "heading": "Seiten | Seite | Seiten ({count})",
+    "label": "Seiten dieser Prüfung",
+    "none": "Es wurden noch keine Seiten gefunden.",
+    "page": "Seite",
+    "status": "Ergebnis",
+    "redirected": "Weitergeleitet zu {url}"
+  },
+  "pageStatus": {
+    "queued": "Wartet",
+    "running": "Wird geprüft",
+    "completed": "Geprüft",
+    "failed": "Fehlgeschlagen",
+    "skipped": "Übersprungen",
+    "cancelled": "Angehalten"
+  },
+  "reason": {
+    "robots": "Von der robots.txt der Website nicht erlaubt",
+    "notHtml": "Keine HTML-Seite",
+    "offSite": "Leitet zu einer anderen Website weiter",
+    "duplicate": "Leitet zu einer bereits geprüften Seite weiter",
+    "httpError": "Die Website antwortete mit dem HTTP-Status {status}",
+    "blocked": "In einem Netz, das die Prüfung nicht erreichen darf",
+    "loadFailed": "Die Seite konnte nicht geladen werden"
   }
 }

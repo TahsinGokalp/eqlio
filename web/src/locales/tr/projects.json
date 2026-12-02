@@ -39,7 +39,17 @@
     "saving": "Kaydediliyor…",
     "created": "Proje oluşturuldu.",
     "saved": "Değişiklikler kaydedildi.",
-    "failed": "Proje kaydedilemedi. Yeniden deneyin."
+    "failed": "Proje kaydedilemedi. Yeniden deneyin.",
+    "discovery": "Sayfaları bulma",
+    "discoveryHint": "Site taramasının ana adres dışındaki sayfaları nasıl bulacağı. Yalnızca ana adresi denetlemek için ikisini de boş bırakın.",
+    "discoverySitemap": "Site haritasından",
+    "discoveryLinks": "Bağlantıları izleyerek",
+    "maxDepth": "Bağlantı derinliği",
+    "maxDepthHint": "Ana adresten en fazla kaç bağlantı uzaklıktaki sayfaların izleneceği, 1 ile {max} arasında.",
+    "requestDelay": "Sayfalar arası bekleme (milisaniye)",
+    "requestDelayHint": "0 ile {max} arasında. Daha uzun bekleme siteye daha az yük bindirir.",
+    "robotsHint": "Sitenin robots.txt dosyası tarayıcılardan bazı yolları atlamalarını isteyebilir.",
+    "robotsRespect": "Sitenin robots.txt dosyasına uy"
   },
   "viewport": {
     "desktop": "Masaüstü",
@@ -54,7 +64,9 @@
     "viewports": "En az bir ekran boyutu seçin.",
     "invalidPattern": "Her satırı / ile başlatın ve boşluk bırakmayın, örneğin /blog/*.",
     "tooManyPatterns": "En fazla {max} satır kullanın.",
-    "choose": "Seçeneklerden birini seçin."
+    "choose": "Seçeneklerden birini seçin.",
+    "maxDepth": "1 ile {max} arasında bir tam sayı girin.",
+    "requestDelayMs": "0 ile {max} arasında bir tam sayı girin."
   },
   "detail": {
     "title": "Proje",
@@ -66,13 +78,24 @@
     "allPages": "Bütün sayfalar",
     "none": "Yok",
     "noScans": "Bu proje henüz taranmadı.",
-    "singlePageNote": "Şimdilik bir tarama, masaüstü boyutunda tek sayfayı denetler. Sayfa sınırı, yollar, ekran boyutları ve aynı anda açılan sayfa sayısı bütün siteyi tarama özelliği gelince kullanılır."
+    "homeOnly": "Yalnızca ana adres",
+    "milliseconds": "{count} ms",
+    "robotsFollowed": "Uyuluyor",
+    "robotsIgnored": "Yok sayılıyor",
+    "viewportNote": "Şimdilik sayfalar yalnızca masaüstü boyutunda denetleniyor; mobil boyut, o denetim eklenince kullanılacak."
   },
   "scan": {
-    "heading": "Sayfa tara",
-    "urlLabel": "Sayfa adresi (isteğe bağlı)",
-    "urlHint": "{url} adresini taramak için boş bırakın. Başka bir sayfa {host} üzerinde olmalı.",
-    "otherHost": "{host} üzerinde tam bir adres girin ya da alanı boş bırakın."
+    "heading": "Tarama başlat",
+    "urlLabel": "Sayfa adresi",
+    "urlHint": "{host} üzerinde tam bir adres. Yalnızca bu sayfa denetlenir.",
+    "otherHost": "{host} üzerinde tam bir adres girin.",
+    "siteHeading": "Bütün site",
+    "siteHint": "{url} adresinden başlar ve aşağıdaki tarama ayarlarına göre en fazla {max} sayfa denetler.",
+    "siteHintHomeOnly": "{url} adresini denetler. Başka sayfa bulma, tarama ayarlarında kapalı.",
+    "site": "Siteyi tara",
+    "pageHeading": "Tek sayfa",
+    "urlRequired": "Taranacak sayfanın adresini girin.",
+    "page": "Bu sayfayı tara"
   },
   "delete": {
     "title": "{name} silinsin mi?",
