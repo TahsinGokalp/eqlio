@@ -1,6 +1,7 @@
 using Eqlio.Core;
 using Eqlio.Core.Scans;
 using Eqlio.Scanner;
+using Eqlio.Scanner.Network;
 using Hangfire;
 
 // Downloads the browser the scanner needs. Used while building the container image.
@@ -13,6 +14,7 @@ var builder = Host.CreateApplicationBuilder(args);
 var connectionString = builder.Configuration.GetEqlioConnectionString();
 
 builder.Services.AddEqlioData(connectionString);
+builder.Services.AddSingleton(ScanTargetPolicy.FromConfiguration(builder.Configuration));
 builder.Services.AddSingleton<PageScanner>();
 builder.Services.AddScoped<IScanRunner, ScanRunner>();
 builder.Services.AddHangfire(configuration => configuration.UseEqlioStorage(connectionString));

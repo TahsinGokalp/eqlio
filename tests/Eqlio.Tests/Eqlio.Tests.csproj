@@ -23,6 +23,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Eqlio.Core\Eqlio.Core.csproj" />
     <ProjectReference Include="..\..\src\Eqlio.Api\Eqlio.Api.csproj" />
+    <ProjectReference Include="..\..\src\Eqlio.Scanner\Eqlio.Scanner.csproj" />
   </ItemGroup>
 
 </Project>
