@@ -90,11 +90,20 @@ public sealed class TestClient(HttpClient http, CookieContainer cookies)
         return session!;
     }
 
-    public Task<HttpResponseMessage> PostAsync(string path, object? body, bool withToken = true)
+    public Task<HttpResponseMessage> PostAsync(string path, object? body, bool withToken = true) =>
+        SendAsync(HttpMethod.Post, path, body ?? new { }, withToken);
+
+    public Task<HttpResponseMessage> PutAsync(string path, object body, bool withToken = true) =>
+        SendAsync(HttpMethod.Put, path, body, withToken);
+
+    public Task<HttpResponseMessage> DeleteAsync(string path, bool withToken = true) =>
+        SendAsync(HttpMethod.Delete, path, body: null, withToken);
+
+    public Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, object? body, bool withToken = true)
     {
-        var request = new HttpRequestMessage(HttpMethod.Post, path)
+        var request = new HttpRequestMessage(method, path)
         {
-            Content = JsonContent.Create(body ?? new { }),
+            Content = body is null ? null : JsonContent.Create(body),
         };
 
         if (withToken && Cookie(AccountServices.RequestTokenCookieName) is { } token)

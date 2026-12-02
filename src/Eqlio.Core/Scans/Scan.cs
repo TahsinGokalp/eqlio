@@ -1,8 +1,14 @@
+using Eqlio.Core.Projects;
+
 namespace Eqlio.Core.Scans;
 
 public class Scan
 {
     public Guid Id { get; set; }
+
+    public Guid ProjectId { get; set; }
+
+    public Project? Project { get; set; }
 
     public required string Url { get; set; }
 

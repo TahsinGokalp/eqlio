@@ -1,6 +1,8 @@
 using Eqlio.Core.Data;
+using Eqlio.Core.Projects;
 using Eqlio.Core.Scans;
 using Eqlio.Scanner.Network;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Eqlio.Scanner;
@@ -9,7 +11,7 @@ public sealed class ScanRunner(EqlioDbContext db, PageScanner scanner, ILogger<S
 {
     public async Task RunAsync(Guid scanId, CancellationToken cancellationToken)
     {
-        var scan = await db.Scans.FindAsync([scanId], cancellationToken);
+        var scan = await db.Scans.Include(s => s.Project).FirstOrDefaultAsync(s => s.Id == scanId, cancellationToken);
         if (scan is null)
         {
             logger.LogWarning("Scan {ScanId} no longer exists", scanId);
@@ -23,7 +25,11 @@ public sealed class ScanRunner(EqlioDbContext db, PageScanner scanner, ILogger<S
 
         try
         {
-            var result = await scanner.ScanAsync(scan.Url, cancellationToken);
+            var settings = scan.Project!.Settings;
+            var result = await scanner.ScanAsync(
+                scan.Url,
+                ProjectRules.RuleTags(settings.WcagVersion, settings.WcagLevel),
+                cancellationToken);
 
             scan.PageTitle = result.PageTitle;
             scan.EngineVersion = result.EngineVersion;
@@ -46,6 +52,20 @@ public sealed class ScanRunner(EqlioDbContext db, PageScanner scanner, ILogger<S
         }
 
         scan.FinishedAt = DateTimeOffset.UtcNow;
-        await db.SaveChangesAsync(CancellationToken.None);
+        try
+        {
+            await db.SaveChangesAsync(CancellationToken.None);
+        }
+        catch (DbUpdateException)
+        {
+            // Saving fails if the project, and with it the scan, was deleted while the scan ran.
+            db.ChangeTracker.Clear();
+            if (await db.Scans.AnyAsync(s => s.Id == scanId, CancellationToken.None))
+            {
+                throw;
+            }
+
+            logger.LogInformation("Scan {ScanId} was deleted while it ran", scanId);
+        }
     }
 }

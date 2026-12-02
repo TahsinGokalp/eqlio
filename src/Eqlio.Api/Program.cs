@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Eqlio.Api;
 using Eqlio.Api.Accounts;
+using Eqlio.Api.Projects;
 using Eqlio.Core;
 using Eqlio.Core.Data;
 using Hangfire;
@@ -39,6 +40,7 @@ var api = app.MapGroup("/api")
     .RequireAuthorization()
     .AddEndpointFilter<AntiforgeryFilter>();
 api.MapAccountEndpoints();
+api.MapProjectEndpoints();
 api.MapScanEndpoints();
 api.MapFallback(() => Results.NotFound());
 

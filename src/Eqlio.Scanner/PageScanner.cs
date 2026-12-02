@@ -14,16 +14,13 @@ namespace Eqlio.Scanner;
 /// </remarks>
 public sealed class PageScanner(ScanTargetPolicy policy, ILogger<PageScanner> logger) : IAsyncDisposable
 {
-    private static readonly string[] RuleTags =
-        ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
-
     private const int HtmlSnippetLimit = 2000;
 
     private readonly SemaphoreSlim _startLock = new(1, 1);
     private IPlaywright? _playwright;
     private IBrowser? _browser;
 
-    public async Task<PageScanResult> ScanAsync(string url, CancellationToken cancellationToken)
+    public async Task<PageScanResult> ScanAsync(string url, IReadOnlyList<string> ruleTags, CancellationToken cancellationToken)
     {
         // Checked here first for a clear message; the proxy repeats the check on every connection.
         var decision = await policy.CheckUrlAsync(url, cancellationToken);
@@ -73,7 +70,7 @@ public sealed class PageScanner(ScanTargetPolicy policy, ILogger<PageScanner> lo
 
         var result = await page.RunAxe(new AxeRunOptions
         {
-            RunOnly = new RunOnlyOptions { Type = "tag", Values = [.. RuleTags] },
+            RunOnly = new RunOnlyOptions { Type = "tag", Values = [.. ruleTags] },
         });
 
         var issues = new List<ScanIssue>();
