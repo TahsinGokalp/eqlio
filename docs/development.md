@@ -52,7 +52,9 @@ npm --prefix web test
 npm --prefix web run build
 ```
 
-Continuous integration (`.github/workflows/ci.yml`) runs on every pull request and on pushes to `develop` and `main`. It restores, builds and tests `Eqlio.slnx` in Release mode, installs the web dependencies with `npm ci`, tests and builds the web interface, and builds the API and worker images from `docker/api.Dockerfile` and `docker/worker.Dockerfile` without pushing them. NuGet packages, npm downloads and Docker layers are cached between runs. A failing step marks the pull request as failed.
+The crawl tests in `tests/Eqlio.Tests/Crawling` run whole scans in a real browser against a small site with fixed HTML that the tests start on the loopback interface. They need the scanner's browser once: `dotnet run --project src/Eqlio.Worker -- install-browsers` (or, without installing system packages, `tests/Eqlio.Tests/bin/Debug/net11.0/.playwright/node/linux-x64/node tests/Eqlio.Tests/bin/Debug/net11.0/.playwright/package/cli.js install --only-shell chromium`).
+
+Continuous integration (`.github/workflows/ci.yml`) runs on every pull request and on pushes to `develop` and `main`. It restores and builds `Eqlio.slnx` in Release mode, installs the scanner's browser and runs the tests, installs the web dependencies with `npm ci`, tests and builds the web interface, and builds the API and worker images from `docker/api.Dockerfile` and `docker/worker.Dockerfile` without pushing them. NuGet packages, npm downloads and Docker layers are cached between runs. A failing step marks the pull request as failed.
 
 ## Web interface
 
@@ -161,9 +163,10 @@ Apart from the health check, first-run setup, sign-in and the session state, eve
 | `PUT` | `/api/projects/{id}` | Replace a project's name, home address, language and settings. Same body as create |
 | `DELETE` | `/api/projects/{id}` | Delete a project together with all of its scans and their results |
 | `GET` | `/api/projects/{id}/scans` | The project's 50 most recent scans |
-| `POST` | `/api/projects/{id}/scans` | Queue a scan. Body: `{}` scans the home address; `{ "url": "https://example.com/contact" }` scans another page on the same host |
+| `POST` | `/api/projects/{id}/scans` | Queue a scan. Body: `{}` scans the whole site from the home address; `{ "url": "https://example.com/contact" }` scans only that page (it must be on the same host); add `"mode": "site"` to crawl from that page instead |
 | `GET` | `/api/scans` | The 50 most recent scans of all projects |
-| `GET` | `/api/scans/{id}` | One scan with its issues |
+| `GET` | `/api/scans/{id}` | One scan with its pages and issues |
+| `POST` | `/api/scans/{id}/cancel` | Stop a waiting or running scan (`202`); `409` if it has ended already |
 | `GET` | `/healthz` | Health check |
 
 ### Projects
@@ -177,6 +180,11 @@ A project is one website. Every scan belongs to a project, and scans can only be
   "defaultLanguage": "en",
   "settings": {
     "maxPages": 100,
+    "useSitemap": true,
+    "followLinks": true,
+    "maxDepth": 10,
+    "respectRobotsTxt": true,
+    "requestDelayMs": 500,
     "includePatterns": ["/blog/*"],
     "excludePatterns": ["/admin/*"],
     "viewports": ["desktop", "mobile"],
@@ -193,6 +201,11 @@ A project is one website. Every scan belongs to a project, and scans can only be
 | `baseUrl` | A full `http` or `https` address without user name or password | required |
 | `defaultLanguage` | The language of the project's reports: `en`, `tr` or `de` | `en` |
 | `settings.maxPages` | 1 to 10,000 | 100 |
+| `settings.useSitemap` | Find pages in the site's sitemap | `true` |
+| `settings.followLinks` | Find pages by following links | `true` |
+| `settings.maxDepth` | 1 to 100 links away from the start page | 10 |
+| `settings.respectRobotsTxt` | Leave out what the site's `robots.txt` disallows | `true` |
+| `settings.requestDelayMs` | 0 to 60,000 milliseconds between two page requests of a scan | 500 |
 | `settings.includePatterns`, `settings.excludePatterns` | Up to 50 each. A pattern is a path that starts with `/`, has no spaces and may use `*` for any characters; blank entries and duplicates are dropped | none |
 | `settings.viewports` | At least one of `desktop`, `mobile` | `desktop` |
 | `settings.wcagVersion` | `2.1` or `2.2` | `2.2` |
@@ -201,9 +214,53 @@ A project is one website. Every scan belongs to a project, and scans can only be
 
 A missing setting takes its default. Invalid values are refused with `400` and the errors per field, keyed as in the body (`name`, `baseUrl`, `settings.maxPages`, …).
 
-The WCAG version and level choose which rules the engine runs (best practices are always included). A scan still checks a single page at desktop size; the page limit, the patterns, the viewports and the concurrency are stored for whole-site scanning.
+The WCAG version and level choose which rules the engine runs (best practices are always included). Pages are checked at desktop size for now; the mobile viewport is stored for later.
+
+A scan keeps a copy of the settings it was queued with, so changing the project does not change a scan that is waiting or running.
 
 When the projects were introduced, existing scans were moved into one project per site (scheme, host and port), named after the host and with the default settings.
+
+### Site scans
+
+A site scan starts at the home address (or the address given with `"mode": "site"`) and finds more pages in two ways, each switched on in the project settings:
+
+- **Sitemap.** The sitemaps listed in `robots.txt`, or `/sitemap.xml` when none is listed. Sitemap index files are followed up to three levels and 50 files; gzip-compressed sitemaps are read too. Sitemap pages count as one link away from the start page.
+- **Links.** The `href` of every `a` and `area` element of each checked page, after scripts have run.
+
+With both switched off a site scan checks the start page only. A page scan never looks for other pages and does not read `robots.txt`, as it is the one address the user asked for.
+
+Found addresses are kept only if they:
+
+- are on the site: the same scheme, host and port as the start page, or as the address the start page redirects to (for example from `http` to `https`, or to `www.`);
+- do not end in the extension of a file that is not a page (`.pdf`, `.zip`, images, media, `.css`, `.js` and so on);
+- match an include pattern, if there are any, and no exclude pattern (the start page is always checked, so its links can be followed);
+- are allowed by `robots.txt`, unless that is switched off;
+- are no further than the link depth.
+
+Addresses are normalised before they are compared: the fragment is dropped, the host lower-cased, the default port and an empty query removed, and tracking parameters (`utm_*`, `gclid`, `fbclid`, `msclkid` and similar) dropped. Each address is visited once. When the page limit is reached, further addresses are ignored and the scan is marked with `limitReached`.
+
+Each page gets its own result: `completed` with its title, HTTP status and issues, `failed` (HTTP error status, refused address, did not load) or `skipped` (not allowed by `robots.txt`, not HTML, redirects to another site or to a page the scan has already). Pages left out by `robots.txt` are listed, up to as many as the page limit, so the result shows why they are missing; they are not counted as scanned pages. A scan is `completed` when at least one page was checked, otherwise `failed` with the first page's reason.
+
+The worker is polite to the site it scans:
+
+- `robots.txt` is read once per site and followed as RFC 9309 describes: the group for `Eqlio` applies, otherwise the `*` group; the longest matching rule wins; a missing file (`4xx`) allows everything; a server error or an unreachable file allows nothing. A `crawl-delay` longer than the project's wait is used instead, up to 30 seconds.
+- Page requests of one scan start at least the project's wait apart, and at most as many pages as the concurrency setting are open at once.
+- Requests carry a Chrome User-Agent with `Eqlio/<version>` and a link to this repository appended. Set `Scanner:UserAgent` to replace it.
+- `robots.txt` and sitemaps are fetched through the same filtering proxy as the browser, so the internal-network rules below apply to them and to their redirects too.
+
+Progress is in the scan summary: `pageCount` (pages found so far that the scan visits) and `pagesDone` (of those, the ones visited). The interface shows it and updates every two seconds while a scan runs.
+
+**Cancelling.** `POST /api/scans/{id}/cancel` closes a waiting scan at once. A running scan checks for the request every second, stops the pages it is loading and ends as `cancelled`; pages checked until then keep their results.
+
+**Worker restarts.** Every page found is stored before it is visited, so the stored pages are the scan's queue. The worker running a scan renews a heartbeat every 15 seconds.
+
+- When the worker shuts down cleanly, it puts the scan back to `pending` and the job runs again when a worker starts; pages that were being checked are checked again, finished pages are not.
+- When a worker stops without shutting down (killed, crashed), the scan's heartbeat goes stale. After 90 seconds any worker queues it again and it resumes the same way.
+- A scan that has been started or resumed five times ends as `interrupted`, keeping its results.
+
+Two workers never run the same scan: a worker can only take over a scan that is waiting or whose heartbeat is stale.
+
+To keep the browser's memory in check, each set of concurrent pages runs in its own browser context, every page is closed after it is checked, and a context is replaced after 25 pages (`Scanner:PagesPerBrowserContext`).
 
 ### Accounts and sessions
 
