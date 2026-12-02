@@ -1,0 +1,201 @@
+using System.Security.Claims;
+using Eqlio.Core.Accounts;
+using Eqlio.Core.Data;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+namespace Eqlio.Api.Accounts;
+
+public static class AccountEndpoints
+{
+    // Serialises first-run setup so two simultaneous requests cannot both create an administrator.
+    private const long SetupLockKey = 0x45_71_6C_69_6F_00_01;
+
+    private const string SignInFailed = "The e-mail address or password is incorrect, or the account is temporarily locked.";
+
+    public static void MapAccountEndpoints(this RouteGroupBuilder api)
+    {
+        api.MapGet("/session", GetSession).AllowAnonymous();
+        api.MapPost("/setup", Setup).AllowAnonymous().RequireRateLimiting(AccountServices.AttemptsPolicy);
+
+        var auth = api.MapGroup("/auth");
+        auth.MapPost("/login", Login).AllowAnonymous().RequireRateLimiting(AccountServices.AttemptsPolicy);
+        auth.MapPost("/logout", Logout);
+        auth.MapPost("/password", ChangePassword).RequireRateLimiting(AccountServices.AttemptsPolicy);
+    }
+
+    /// <summary>
+    /// Tells the interface whether setup is still needed and who is signed in, and hands out a request token.
+    /// </summary>
+    private static async Task<IResult> GetSession(
+        HttpContext context,
+        UserManager<EqlioUser> users,
+        CancellationToken cancellationToken)
+    {
+        var setupRequired = !await users.Users.AnyAsync(cancellationToken);
+        var user = context.User.Identity?.IsAuthenticated == true ? await users.GetUserAsync(context.User) : null;
+
+        context.IssueRequestToken();
+        return Results.Ok(new SessionResponse(setupRequired, user is null ? null : AccountUser.From(user)));
+    }
+
+    private static async Task<IResult> Setup(
+        SetupRequest request,
+        HttpContext context,
+        EqlioDbContext db,
+        UserManager<EqlioUser> users,
+        SignInManager<EqlioUser> signIn,
+        CancellationToken cancellationToken)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({SetupLockKey})", cancellationToken);
+
+        if (await users.Users.AnyAsync(cancellationToken))
+        {
+            return Results.Problem(
+                title: "Setup has already been completed.",
+                statusCode: StatusCodes.Status409Conflict);
+        }
+
+        var email = request.Email?.Trim();
+        if (!IsEmail(email))
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["email"] = ["Enter a valid e-mail address."],
+            });
+        }
+
+        var user = new EqlioUser
+        {
+            Id = Guid.CreateVersion7(),
+            UserName = email,
+            Email = email,
+            CreatedAt = DateTimeOffset.UtcNow,
+        };
+
+        var result = await users.CreateAsync(user, request.Password ?? string.Empty);
+        if (!result.Succeeded)
+        {
+            return ToValidationProblem(result, "password");
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+
+        await SignInAsync(context, signIn, user);
+        return Results.Created("/api/session", AccountUser.From(user));
+    }
+
+    private static async Task<IResult> Login(
+        LoginRequest request,
+        HttpContext context,
+        UserManager<EqlioUser> users,
+        SignInManager<EqlioUser> signIn,
+        IPasswordHasher<EqlioUser> hasher)
+    {
+        var email = request.Email?.Trim();
+        var password = request.Password ?? string.Empty;
+        var user = string.IsNullOrEmpty(email) ? null : await users.FindByEmailAsync(email);
+
+        if (user is null)
+        {
+            // Spend about as long as a real check, so response time does not reveal which addresses exist.
+            hasher.VerifyHashedPassword(new EqlioUser(), DummyHash.Get(hasher), password);
+            return SignInFailedResult();
+        }
+
+        var result = await signIn.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true);
+        if (!result.Succeeded)
+        {
+            return SignInFailedResult();
+        }
+
+        await SignInAsync(context, signIn, user);
+        return Results.Ok(AccountUser.From(user));
+    }
+
+    private static async Task<IResult> Logout(HttpContext context, SignInManager<EqlioUser> signIn)
+    {
+        await signIn.SignOutAsync();
+        context.User = new ClaimsPrincipal(new ClaimsIdentity());
+        context.IssueRequestToken();
+        return Results.NoContent();
+    }
+
+    private static async Task<IResult> ChangePassword(
+        ChangePasswordRequest request,
+        HttpContext context,
+        UserManager<EqlioUser> users,
+        SignInManager<EqlioUser> signIn)
+    {
+        var user = await users.GetUserAsync(context.User);
+        if (user is null)
+        {
+            return Results.Unauthorized();
+        }
+
+        var result = await users.ChangePasswordAsync(user, request.CurrentPassword ?? string.Empty, request.NewPassword ?? string.Empty);
+        if (!result.Succeeded)
+        {
+            return ToValidationProblem(result, "newPassword");
+        }
+
+        // The security stamp changed; renew this session so it stays valid while other sessions end.
+        await signIn.RefreshSignInAsync(user);
+        return Results.NoContent();
+    }
+
+    private static async Task SignInAsync(HttpContext context, SignInManager<EqlioUser> signIn, EqlioUser user)
+    {
+        await signIn.SignInAsync(user, isPersistent: false);
+
+        // The request token is tied to the user, so issue one for the user who just signed in.
+        context.User = await signIn.CreateUserPrincipalAsync(user);
+        context.IssueRequestToken();
+    }
+
+    private static IResult SignInFailedResult() =>
+        Results.Problem(title: SignInFailed, statusCode: StatusCodes.Status401Unauthorized);
+
+    private static bool IsEmail(string? value) =>
+        !string.IsNullOrEmpty(value)
+        && value.Length <= 256
+        && System.Net.Mail.MailAddress.TryCreate(value, out var address)
+        && address.Address == value;
+
+    private static IResult ToValidationProblem(IdentityResult result, string passwordField)
+    {
+        var errors = result.Errors
+            .GroupBy(error => error.Code switch
+            {
+                nameof(IdentityErrorDescriber.PasswordMismatch) => "currentPassword",
+                _ when error.Code.StartsWith("Password", StringComparison.Ordinal) => passwordField,
+                _ when error.Code.Contains("Email", StringComparison.Ordinal) || error.Code.Contains("UserName", StringComparison.Ordinal) => "email",
+                _ => string.Empty,
+            })
+            .ToDictionary(group => group.Key, group => group.Select(error => error.Description).ToArray());
+
+        return Results.ValidationProblem(errors);
+    }
+
+    private static class DummyHash
+    {
+        private static string? value;
+
+        public static string Get(IPasswordHasher<EqlioUser> hasher) =>
+            value ??= hasher.HashPassword(new EqlioUser(), Guid.NewGuid().ToString());
+    }
+}
+
+public record SetupRequest(string? Email, string? Password);
+
+public record LoginRequest(string? Email, string? Password);
+
+public record ChangePasswordRequest(string? CurrentPassword, string? NewPassword);
+
+public record AccountUser(Guid Id, string Email)
+{
+    public static AccountUser From(EqlioUser user) => new(user.Id, user.Email ?? user.UserName ?? string.Empty);
+}
+
+public record SessionResponse(bool SetupRequired, AccountUser? User);

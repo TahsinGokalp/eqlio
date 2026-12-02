@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Eqlio.Api;
+using Eqlio.Api.Accounts;
 using Eqlio.Core;
 using Eqlio.Core.Data;
 using Hangfire;
@@ -10,6 +11,7 @@ var connectionString = builder.Configuration.GetEqlioConnectionString();
 
 builder.Services.AddEqlioData(connectionString);
 builder.Services.AddHangfire(configuration => configuration.UseEqlioStorage(connectionString));
+builder.Services.AddEqlioAccounts(builder.Configuration);
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(System.Text.Json.JsonNamingPolicy.CamelCase));
@@ -25,8 +27,21 @@ await using (var scope = app.Services.CreateAsyncScope())
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseRateLimiter();
+
 app.MapGet("/healthz", () => Results.Ok(new { status = "ok" }));
-app.MapScanEndpoints();
+
+// Every API endpoint needs a signed-in user and, for changes, a request token,
+// unless it opts out explicitly (first-run setup, sign-in, session state).
+var api = app.MapGroup("/api")
+    .RequireAuthorization()
+    .AddEndpointFilter<AntiforgeryFilter>();
+api.MapAccountEndpoints();
+api.MapScanEndpoints();
+api.MapFallback(() => Results.NotFound());
+
 app.MapFallbackToFile("index.html");
 
 app.Run();
