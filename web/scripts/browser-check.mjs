@@ -45,8 +45,28 @@ const origin = `http://127.0.0.1:${server.address().port}`
 // --- fake API -------------------------------------------------------------------------------
 
 const user = { id: '1', email: 'admin@example.com' }
+const project = {
+  id: 'p1',
+  name: 'Example site with a fairly long name for narrow screens',
+  baseUrl: 'https://example.com/',
+  defaultLanguage: 'en',
+  settings: {
+    maxPages: 100,
+    includePatterns: ['/guide/*'],
+    excludePatterns: ['/admin/*', '/a/very/long/path/pattern/that/has/to/wrap/on/narrow/screens/*'],
+    viewports: ['desktop', 'mobile'],
+    wcagVersion: '2.2',
+    wcagLevel: 'AA',
+    concurrency: 2,
+  },
+  scanCount: 4,
+  createdAt: '2026-11-30T10:00:00Z',
+  updatedAt: '2026-11-30T10:00:00Z',
+}
 const completed = {
   id: 'a1',
+  projectId: project.id,
+  projectName: project.name,
   url: 'https://example.com/',
   status: 'completed',
   pageTitle: 'Example Domain',
@@ -77,6 +97,18 @@ async function fakeApi(route, state) {
   if (url.pathname === '/api/session') return json(200, { setupRequired: state.setup, user: state.signedIn ? user : null })
   if (!state.signedIn) return json(401)
   if (url.pathname === '/api/scans') return json(200, [pending, running, completed, failed])
+  if (url.pathname === '/api/projects') {
+    return json(200, [
+      { id: project.id, name: project.name, baseUrl: project.baseUrl, scanCount: 4, lastScan: pending },
+      { id: 'p2', name: 'Docs', baseUrl: 'https://docs.example.org/', scanCount: 0, lastScan: null },
+    ])
+  }
+  if (url.pathname === '/api/projects/p1') return json(200, project)
+  if (url.pathname === '/api/projects/p1/scans') {
+    return route.request().method() === 'POST'
+      ? json(400, { errors: { url: ['Enter an address on example.com.'] } })
+      : json(200, [pending, running, completed, failed])
+  }
   const id = /^\/api\/scans\/(\w+)$/.exec(url.pathname)?.[1]
   if (id) return details[id] ? json(200, details[id]) : json(404)
   return json(404)
@@ -89,8 +121,22 @@ const pages = [
   { name: 'login', path: '/login', state: { setup: false, signedIn: false } },
   { name: 'setup', path: '/setup', state: { setup: true, signedIn: false } },
   { name: 'setup-errors', path: '/setup', state: { setup: true, signedIn: false }, act: (page) => page.getByRole('button', { name: 'Create account' }).click() },
-  { name: 'scans', path: '/', state: signedIn },
-  { name: 'scans-error', path: '/', state: signedIn, act: async (page) => { await page.locator('#scan-url').fill('nope'); await page.locator('#scan-url').press('Enter') } },
+  { name: 'projects', path: '/', state: signedIn },
+  { name: 'project-new', path: '/projects/new', state: signedIn },
+  { name: 'project-new-errors', path: '/projects/new', state: signedIn, act: (page) => page.getByRole('button', { name: 'Create project' }).click() },
+  { name: 'project-edit', path: '/projects/p1/edit', state: signedIn },
+  { name: 'project', path: '/projects/p1', state: signedIn },
+  { name: 'project-scan-error', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#scan-url').fill('https://example.org/'); await page.locator('#scan-url').press('Enter') } },
+  {
+    name: 'project-delete',
+    path: '/projects/p1',
+    state: signedIn,
+    act: async (page) => {
+      await page.getByTestId('delete-project').click()
+      await page.getByRole('alertdialog').waitFor()
+    },
+  },
+  { name: 'scans', path: '/scans', state: signedIn },
   { name: 'results', path: '/scans/a1', state: signedIn, act: (page) => page.locator('details summary').first().click() },
   { name: 'results-failed', path: '/scans/a2', state: signedIn },
   { name: 'results-running', path: '/scans/a3', state: signedIn },

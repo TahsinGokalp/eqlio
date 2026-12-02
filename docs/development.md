@@ -61,9 +61,10 @@ Continuous integration (`.github/workflows/ci.yml`) runs on every pull request a
 | `components/ui` | shadcn-vue components, copied into the repository as source (see below) |
 | `components/shell`, `layouts` | The panel shell: side menu, top bar (language, theme, account menu), skip link |
 | `components/form/FormField.vue` | A labelled field with hint and error, wired with `aria-describedby` and `aria-invalid` |
+| `components/form/ChoiceGroup.vue` | Radio buttons or checkboxes in a fieldset with a legend, hint and error |
 | `pages` | One component per page; each starts with `PageHeading` |
 | `router` | Routes and the guard: first-run setup while no account exists, otherwise sign-in for every page but the sign-in page |
-| `locales/<language>/<area>.json` | Messages, one file per area (`common`, `ui`, `shell`, `auth`, `scans`, `results`); the file name is the key prefix |
+| `locales/<language>/<area>.json` | Messages, one file per area (`common`, `ui`, `shell`, `auth`, `projects`, `scans`, `results`); the file name is the key prefix |
 | `style.css` | Tailwind CSS and the light and dark theme colours |
 
 After a page change the document title is updated and focus moves to the page's `h1`, so keyboard and screen reader users start at the new content.
@@ -154,10 +155,55 @@ Apart from the health check, first-run setup, sign-in and the session state, eve
 | `POST` | `/api/auth/login` | Sign in. Body: `{ "email", "password" }`. Public. |
 | `POST` | `/api/auth/logout` | Sign out |
 | `POST` | `/api/auth/password` | Change the password. Body: `{ "currentPassword", "newPassword" }` |
-| `POST` | `/api/scans` | Queue a scan. Body: `{ "url": "https://example.com" }` |
-| `GET` | `/api/scans` | The 50 most recent scans |
+| `GET` | `/api/projects` | All projects, by name, each with its number of scans and its latest scan |
+| `POST` | `/api/projects` | Create a project. Body: see [Projects](#projects) |
+| `GET` | `/api/projects/{id}` | One project with its settings |
+| `PUT` | `/api/projects/{id}` | Replace a project's name, home address, language and settings. Same body as create |
+| `DELETE` | `/api/projects/{id}` | Delete a project together with all of its scans and their results |
+| `GET` | `/api/projects/{id}/scans` | The project's 50 most recent scans |
+| `POST` | `/api/projects/{id}/scans` | Queue a scan. Body: `{}` scans the home address; `{ "url": "https://example.com/contact" }` scans another page on the same host |
+| `GET` | `/api/scans` | The 50 most recent scans of all projects |
 | `GET` | `/api/scans/{id}` | One scan with its issues |
 | `GET` | `/healthz` | Health check |
+
+### Projects
+
+A project is one website. Every scan belongs to a project, and scans can only be started under one. One installation serves one organisation, so there are no tenants or per-project permissions.
+
+```json
+{
+  "name": "Example",
+  "baseUrl": "https://example.com/",
+  "defaultLanguage": "en",
+  "settings": {
+    "maxPages": 100,
+    "includePatterns": ["/blog/*"],
+    "excludePatterns": ["/admin/*"],
+    "viewports": ["desktop", "mobile"],
+    "wcagVersion": "2.2",
+    "wcagLevel": "AA",
+    "concurrency": 2
+  }
+}
+```
+
+| Field | Rule | Default |
+|---|---|---|
+| `name` | 1 to 100 characters | required |
+| `baseUrl` | A full `http` or `https` address without user name or password | required |
+| `defaultLanguage` | The language of the project's reports: `en`, `tr` or `de` | `en` |
+| `settings.maxPages` | 1 to 10,000 | 100 |
+| `settings.includePatterns`, `settings.excludePatterns` | Up to 50 each. A pattern is a path that starts with `/`, has no spaces and may use `*` for any characters; blank entries and duplicates are dropped | none |
+| `settings.viewports` | At least one of `desktop`, `mobile` | `desktop` |
+| `settings.wcagVersion` | `2.1` or `2.2` | `2.2` |
+| `settings.wcagLevel` | `A` or `AA` | `AA` |
+| `settings.concurrency` | 1 to 10 pages at the same time | 2 |
+
+A missing setting takes its default. Invalid values are refused with `400` and the errors per field, keyed as in the body (`name`, `baseUrl`, `settings.maxPages`, …).
+
+The WCAG version and level choose which rules the engine runs (best practices are always included). A scan still checks a single page at desktop size; the page limit, the patterns, the viewports and the concurrency are stored for whole-site scanning.
+
+When the projects were introduced, existing scans were moved into one project per site (scheme, host and port), named after the host and with the default settings.
 
 ### Accounts and sessions
 
