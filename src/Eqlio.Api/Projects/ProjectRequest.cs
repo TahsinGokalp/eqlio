@@ -47,6 +47,11 @@ public record ProjectRequest(string? Name, string? BaseUrl, string? DefaultLangu
 
 public record ScanSettingsRequest(
     int? MaxPages = null,
+    bool? UseSitemap = null,
+    bool? FollowLinks = null,
+    int? MaxDepth = null,
+    bool? RespectRobotsTxt = null,
+    int? RequestDelayMs = null,
     List<string?>? IncludePatterns = null,
     List<string?>? ExcludePatterns = null,
     List<string?>? Viewports = null,
@@ -59,6 +64,11 @@ public record ScanSettingsRequest(
         var settings = new ScanSettings
         {
             MaxPages = MaxPages ?? ProjectRules.DefaultMaxPages,
+            UseSitemap = UseSitemap ?? true,
+            FollowLinks = FollowLinks ?? true,
+            MaxDepth = MaxDepth ?? ProjectRules.DefaultMaxDepth,
+            RespectRobotsTxt = RespectRobotsTxt ?? true,
+            RequestDelayMs = RequestDelayMs ?? ProjectRules.DefaultRequestDelayMs,
             Concurrency = Concurrency ?? ProjectRules.DefaultConcurrency,
             WcagVersion = WcagVersion?.Trim() ?? ProjectRules.DefaultWcagVersion,
             WcagLevel = WcagLevel?.Trim().ToUpperInvariant() ?? ProjectRules.DefaultWcagLevel,
@@ -72,6 +82,16 @@ public record ScanSettingsRequest(
         if (settings.MaxPages is < 1 or > ProjectRules.MaxPagesLimit)
         {
             errors["settings.maxPages"] = [$"Enter a whole number from 1 to {ProjectRules.MaxPagesLimit}."];
+        }
+
+        if (settings.MaxDepth is < 1 or > ProjectRules.MaxDepthLimit)
+        {
+            errors["settings.maxDepth"] = [$"Enter a whole number from 1 to {ProjectRules.MaxDepthLimit}."];
+        }
+
+        if (settings.RequestDelayMs is < 0 or > ProjectRules.RequestDelayLimitMs)
+        {
+            errors["settings.requestDelayMs"] = [$"Enter a whole number from 0 to {ProjectRules.RequestDelayLimitMs}."];
         }
 
         if (settings.Concurrency is < 1 or > ProjectRules.ConcurrencyLimit)

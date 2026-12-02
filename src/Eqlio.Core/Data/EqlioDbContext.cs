@@ -16,6 +16,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<Scan> Scans => Set<Scan>();
 
+    public DbSet<ScanPage> ScanPages => Set<ScanPage>();
+
     public DbSet<ScanIssue> ScanIssues => Set<ScanIssue>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -36,10 +38,27 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
         {
             scan.Property(s => s.Url).HasMaxLength(ScanUrl.MaxLength);
             scan.Property(s => s.Status).HasConversion<string>().HasMaxLength(16);
+            scan.Property(s => s.Mode).HasConversion<string>().HasMaxLength(16);
             scan.Property(s => s.EngineVersion).HasMaxLength(64);
+            scan.OwnsOne(s => s.Settings, settings => settings.ToJson());
             scan.HasIndex(s => s.CreatedAt);
             scan.HasIndex(s => new { s.ProjectId, s.CreatedAt });
+            scan.HasIndex(s => s.Status);
+            scan.HasMany(s => s.Pages).WithOne().HasForeignKey(p => p.ScanId).OnDelete(DeleteBehavior.Cascade);
             scan.HasMany(s => s.Issues).WithOne().HasForeignKey(i => i.ScanId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ScanPage>(page =>
+        {
+            page.Property(p => p.Url).HasMaxLength(ScanUrl.MaxLength);
+            page.Property(p => p.FinalUrl).HasMaxLength(ScanUrl.MaxLength);
+            page.Property(p => p.Status).HasConversion<string>().HasMaxLength(16);
+            page.Property(p => p.Reason).HasConversion<string>().HasMaxLength(16);
+            page.Property(p => p.Error).HasMaxLength(1000);
+            page.Property(p => p.Title).HasMaxLength(500);
+            page.HasIndex(p => new { p.ScanId, p.Url }).IsUnique();
+            page.HasIndex(p => new { p.ScanId, p.Sequence });
+            page.HasMany(p => p.Issues).WithOne().HasForeignKey(i => i.PageId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<ScanIssue>(issue =>
@@ -47,6 +66,7 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             issue.Property(i => i.RuleId).HasMaxLength(128);
             issue.Property(i => i.Impact).HasMaxLength(16);
             issue.HasIndex(i => new { i.ScanId, i.RuleId });
+            issue.HasIndex(i => i.PageId);
         });
     }
 }

@@ -32,7 +32,15 @@ public static class ProjectEndpoints
                 ScanCount = project.Scans.Count,
                 LastScan = project.Scans
                     .OrderByDescending(scan => scan.CreatedAt)
-                    .Select(scan => new { Scan = scan, IssueCount = scan.Issues.Count })
+                    .Select(scan => new
+                    {
+                        Scan = scan,
+                        IssueCount = scan.Issues.Count,
+                        PageCount = scan.Pages.Count(page => page.Reason != ScanPageReason.Robots),
+                        PagesDone = scan.Pages.Count(page => page.Reason != ScanPageReason.Robots &&
+                                                             page.Status != ScanPageStatus.Queued &&
+                                                             page.Status != ScanPageStatus.Running),
+                    })
                     .FirstOrDefault(),
             })
             .ToListAsync(cancellationToken);
@@ -42,7 +50,9 @@ public static class ProjectEndpoints
             row.Project.Name,
             row.Project.BaseUrl,
             row.ScanCount,
-            row.LastScan is null ? null : ScanSummary.From(row.LastScan.Scan, row.Project, row.LastScan.IssueCount))));
+            row.LastScan is null
+                ? null
+                : ScanSummary.From(row.LastScan.Scan, row.Project, row.LastScan.IssueCount, row.LastScan.PageCount, row.LastScan.PagesDone))));
     }
 
     private static async Task<IResult> Create(ProjectRequest request, EqlioDbContext db, CancellationToken cancellationToken)
@@ -121,18 +131,21 @@ public static class ProjectEndpoints
             return Results.NotFound();
         }
 
-        var scans = await db.Scans
+        var rows = await db.Scans
             .AsNoTracking()
             .Where(scan => scan.ProjectId == id)
             .OrderByDescending(scan => scan.CreatedAt)
             .Take(50)
-            .Select(scan => new { Scan = scan, IssueCount = scan.Issues.Count })
+            .Select(ScanRow.Projection)
             .ToListAsync(cancellationToken);
 
-        return Results.Ok(scans.Select(row => ScanSummary.From(row.Scan, project, row.IssueCount)));
+        return Results.Ok(rows.Select(row => row.ToSummary()));
     }
 
-    /// <summary>Queues a scan of the project's home address, or of another address on the same host.</summary>
+    /// <summary>
+    /// Queues a scan. Without an address the whole site is scanned from the home address, as the project's
+    /// settings say; with an address only that page is scanned, unless <c>mode</c> is <c>site</c>.
+    /// </summary>
     private static async Task<IResult> StartScan(
         Guid id,
         StartScanRequest? request,
@@ -169,17 +182,40 @@ public static class ProjectEndpoints
             url = normalized;
         }
 
-        var scan = new Scan { Id = Guid.CreateVersion7(), ProjectId = project.Id, Url = url, CreatedAt = DateTimeOffset.UtcNow };
+        ScanMode mode;
+        if (string.IsNullOrWhiteSpace(request?.Mode))
+        {
+            mode = string.IsNullOrWhiteSpace(request?.Url) ? ScanMode.Site : ScanMode.Page;
+        }
+        else if (!Enum.TryParse(request.Mode.Trim(), ignoreCase: true, out mode) || !Enum.IsDefined(mode))
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["mode"] = ["Choose one of: site, page."],
+            });
+        }
+
+        var scan = new Scan
+        {
+            Id = Guid.CreateVersion7(),
+            ProjectId = project.Id,
+            Url = url,
+            Mode = mode,
+            Settings = project.Settings.Copy(),
+            CreatedAt = DateTimeOffset.UtcNow,
+        };
         db.Scans.Add(scan);
         await db.SaveChangesAsync(cancellationToken);
 
         jobs.Enqueue<IScanRunner>(runner => runner.RunAsync(scan.Id, CancellationToken.None));
 
-        return Results.Created($"/api/scans/{scan.Id}", ScanSummary.From(scan, project, issueCount: 0));
+        return Results.Created($"/api/scans/{scan.Id}", ScanSummary.From(scan, project, issueCount: 0, pageCount: 0, pagesDone: 0));
     }
 }
 
-public record StartScanRequest(string? Url);
+/// <param name="Url">The address to start at; the project's home address when empty.</param>
+/// <param name="Mode"><c>site</c> or <c>page</c>; <c>page</c> when an address is given, <c>site</c> otherwise.</param>
+public record StartScanRequest(string? Url, string? Mode = null);
 
 public record ProjectSummary(Guid Id, string Name, string BaseUrl, int ScanCount, ScanSummary? LastScan);
 

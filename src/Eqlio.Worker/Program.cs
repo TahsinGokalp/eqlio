@@ -15,7 +15,9 @@ var connectionString = builder.Configuration.GetEqlioConnectionString();
 
 builder.Services.AddEqlioData(connectionString);
 builder.Services.AddSingleton(ScanTargetPolicy.FromConfiguration(builder.Configuration));
+builder.Services.AddSingleton(ScannerOptions.FromConfiguration(builder.Configuration));
 builder.Services.AddSingleton<PageScanner>();
+builder.Services.AddHostedService<Eqlio.Worker.ScanRecoveryService>();
 builder.Services.AddScoped<IScanRunner, ScanRunner>();
 builder.Services.AddHangfire(configuration => configuration.UseEqlioStorage(connectionString));
 builder.Services.AddHangfireServer(options =>

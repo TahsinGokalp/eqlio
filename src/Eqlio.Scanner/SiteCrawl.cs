@@ -1,0 +1,855 @@
+using Eqlio.Core.Data;
+using Eqlio.Core.Projects;
+using Eqlio.Core.Scans;
+using Eqlio.Scanner.Crawling;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+
+namespace Eqlio.Scanner;
+
+/// <summary>
+/// One run of a claimed scan. The pages of the scan are its queue: every page found is stored before it is
+/// visited, so a run that stops half-way can be resumed by the next one.
+/// </summary>
+/// <remarks>
+/// The start page is checked first; in a site scan the sitemap is read next and then the remaining pages are
+/// checked by as many browser contexts as the scan's concurrency allows. Pages found by following links are
+/// queued as they are found. The database context is shared, so every database call holds <see cref="_dbLock"/>.
+/// </remarks>
+internal sealed class SiteCrawl : IAsyncDisposable
+{
+    private const int MaxSitemapFiles = 50;
+    private const int MaxSitemapNesting = 3;
+    private const int MaxSitemapEntries = 50_000;
+    private static readonly TimeSpan MaxCrawlDelay = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan MonitorInterval = TimeSpan.FromSeconds(1);
+
+    private readonly EqlioDbContext _db;
+    private readonly PageScanner _scanner;
+    private readonly ILogger _logger;
+    private readonly Scan _scan;
+    private readonly ScanSettings _settings;
+    private readonly bool _site;
+    private readonly string[] _ruleTags;
+    private readonly PathFilter _filter;
+
+    private readonly SemaphoreSlim _dbLock = new(1, 1);
+    private readonly Lock _state = new();
+    private readonly HashSet<string> _origins = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _known = new(StringComparer.Ordinal);
+    private readonly Queue<QueuedPage> _queue = new();
+    private readonly SemaphoreSlim _available = new(0);
+    private readonly Dictionary<string, Task<(RobotsTxt Robots, string? Problem)>> _robots = new(StringComparer.Ordinal);
+
+    private SiteFetcher? _fetcher;
+    private RequestGate _gate = null!;
+    private int _budgetUsed;
+    private int _robotsRecorded;
+    private int _nextSequence;
+    private int _active;
+    private bool _limitReached;
+    private bool _limitSaved;
+    private string? _engineVersion;
+    private StopReason _stopReason;
+
+    public SiteCrawl(EqlioDbContext db, PageScanner scanner, Scan scan, ILogger logger)
+    {
+        _db = db;
+        _scanner = scanner;
+        _scan = scan;
+        _logger = logger;
+        _settings = scan.Settings;
+        _site = scan.Mode == ScanMode.Site;
+        _ruleTags = ProjectRules.RuleTags(_settings.WcagVersion, _settings.WcagLevel);
+        _filter = new PathFilter(_settings.IncludePatterns, _settings.ExcludePatterns);
+        _engineVersion = scan.EngineVersion;
+    }
+
+    private enum StopReason
+    {
+        None,
+        Cancelled,
+        Deleted,
+
+        /// <summary>Another worker took the scan over because this one stopped renewing it in time.</summary>
+        LostLease,
+    }
+
+    public async Task RunAsync(CancellationToken shutdown)
+    {
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(shutdown);
+        using var monitorStop = new CancellationTokenSource();
+        var monitor = MonitorAsync(stop, monitorStop.Token);
+
+        Exception? failure = null;
+        try
+        {
+            await CrawlAsync(stop.Token);
+        }
+        catch (OperationCanceledException) when (stop.IsCancellationRequested || _stopReason == StopReason.Deleted)
+        {
+            // Cancelled, deleted or shutting down; handled below.
+        }
+        catch (Exception exception)
+        {
+            failure = exception;
+        }
+        finally
+        {
+            await monitorStop.CancelAsync();
+            await monitor;
+        }
+
+        switch (_stopReason)
+        {
+            case StopReason.Deleted:
+                _logger.LogInformation("Scan {ScanId} was deleted while it ran", _scan.Id);
+                return;
+            case StopReason.LostLease:
+                _logger.LogWarning("Scan {ScanId} was taken over by another worker; this run stops", _scan.Id);
+                return;
+            case StopReason.Cancelled:
+                await SaveLimitAsync();
+                await WithDbAsync(() => ScanStore.FinishStoppedAsync(_db, _scan.Id, ScanStatus.Cancelled, null));
+                await SaveEngineVersionAsync();
+                _logger.LogInformation("Scan {ScanId} was cancelled", _scan.Id);
+                return;
+        }
+
+        if (shutdown.IsCancellationRequested)
+        {
+            // The worker is stopping: hand the scan back so the next worker resumes it at once.
+            await SaveLimitAsync();
+            await WithDbAsync(() => ScanStore.ReleaseAsync(_db, _scan.Id));
+            _logger.LogInformation("Scan {ScanId} paused for a worker shutdown", _scan.Id);
+            throw new OperationCanceledException(shutdown);
+        }
+
+        if (failure is not null)
+        {
+            _logger.LogError(failure, "Scan {ScanId} failed", _scan.Id);
+            await WithDbAsync(() => ScanStore.FinishStoppedAsync(_db, _scan.Id, ScanStatus.Failed, "The scan stopped because of an internal error."));
+            return;
+        }
+
+        await FinishAsync();
+    }
+
+    private async Task CrawlAsync(CancellationToken token)
+    {
+        if (_site)
+        {
+            _fetcher = new SiteFetcher(_scanner.Policy, await _scanner.GetUserAgentAsync(), _logger);
+        }
+
+        await LoadAsync(token);
+
+        if (_site && _settings.RespectRobotsTxt && _robots.Count > 0)
+        {
+            var (robots, _) = await RobotsForAsync(_origins.First());
+            if (robots.CrawlDelay is { } crawlDelay)
+            {
+                var delay = TimeSpan.FromMilliseconds(_settings.RequestDelayMs);
+                var requested = crawlDelay < MaxCrawlDelay ? crawlDelay : MaxCrawlDelay;
+                _gate = new RequestGate(requested > delay ? requested : delay);
+            }
+        }
+
+        // The start page goes first: its links and its final address (after redirects) shape the rest of the crawl.
+        QueuedPage? start;
+        lock (_state)
+        {
+            start = _queue.Count > 0 && _queue.Peek().Sequence == 0 ? _queue.Dequeue() : null;
+        }
+
+        if (start is not null)
+        {
+            // Taken out of the queue by hand, so take its signal too.
+            await _available.WaitAsync(CancellationToken.None);
+        }
+
+        if (start is not null)
+        {
+            await using var slot = await _scanner.OpenSlotAsync();
+            await ProcessAsync(slot, start, token);
+        }
+
+        if (_site && _settings.UseSitemap)
+        {
+            await ReadSitemapsAsync(token);
+        }
+
+        await RunWorkersAsync(token);
+    }
+
+    /// <summary>Reads the pages stored so far; a fresh scan gets its start page.</summary>
+    private async Task LoadAsync(CancellationToken token)
+    {
+        var startUri = new Uri(_scan.Url);
+        _origins.Add(CrawlUrl.Origin(startUri));
+
+        var pages = await WithDbAsync(() => _db.ScanPages
+            .AsNoTracking()
+            .Where(page => page.ScanId == _scan.Id)
+            .OrderBy(page => page.Sequence)
+            .Select(page => new { page.Id, page.Url, page.FinalUrl, page.Depth, page.Sequence, page.Status, page.Reason })
+            .ToListAsync(token));
+
+        _gate = new RequestGate(TimeSpan.FromMilliseconds(_settings.RequestDelayMs));
+
+        foreach (var page in pages)
+        {
+            _known.Add(page.Url);
+            _nextSequence = Math.Max(_nextSequence, page.Sequence + 1);
+            if (page.Reason == ScanPageReason.Robots)
+            {
+                _robotsRecorded++;
+            }
+            else
+            {
+                _budgetUsed++;
+            }
+
+            if (page.Sequence == 0 && _site && page.FinalUrl is not null && Uri.TryCreate(page.FinalUrl, UriKind.Absolute, out var final))
+            {
+                _origins.Add(CrawlUrl.Origin(final));
+            }
+
+            if (page.Status is ScanPageStatus.Queued or ScanPageStatus.Running)
+            {
+                Enqueue(new QueuedPage(page.Id, page.Url, page.Depth, page.Sequence));
+            }
+        }
+
+        if (_site && _settings.RespectRobotsTxt)
+        {
+            foreach (var origin in _origins)
+            {
+                await RobotsForAsync(origin);
+            }
+        }
+
+        if (pages.Count > 0)
+        {
+            // Pages that were being checked when the last run stopped are checked again.
+            await WithDbAsync(() => _db.ScanPages
+                .Where(page => page.ScanId == _scan.Id && page.Status == ScanPageStatus.Running)
+                .ExecuteUpdateAsync(set => set.SetProperty(page => page.Status, ScanPageStatus.Queued), CancellationToken.None));
+            return;
+        }
+
+        // The start page is scanned even if the include and exclude patterns leave it out, so its links can be followed.
+        CrawlUrl.TryNormalize(_scan.Url, null, out var normalized);
+        var url = (normalized ?? startUri).AbsoluteUri;
+        var startPage = new ScanPage { ScanId = _scan.Id, Url = url, Depth = 0, Sequence = 0 };
+
+        if (_site && _settings.RespectRobotsTxt)
+        {
+            var (robots, problem) = await RobotsForAsync(CrawlUrl.Origin(startUri));
+            if (!robots.IsAllowed(CrawlUrl.PathAndQuery(new Uri(url))))
+            {
+                startPage.Status = ScanPageStatus.Skipped;
+                startPage.Reason = ScanPageReason.Robots;
+                startPage.Error = problem ?? "The site's robots.txt does not allow this address.";
+                startPage.FinishedAt = DateTimeOffset.UtcNow;
+            }
+        }
+
+        await SavePagesAsync([startPage]);
+        _known.Add(url);
+        _nextSequence = 1;
+        if (startPage.Status == ScanPageStatus.Queued)
+        {
+            _budgetUsed = 1;
+            Enqueue(new QueuedPage(startPage.Id, url, 0, 0));
+        }
+        else
+        {
+            _robotsRecorded = 1;
+        }
+    }
+
+    private async Task ReadSitemapsAsync(CancellationToken token)
+    {
+        var pending = new Queue<(Uri Url, int Nesting)>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var origin in _origins.ToList())
+        {
+            // Even when its rules are ignored, robots.txt is where a site declares its sitemaps.
+            var declared = (await RobotsForAsync(origin)).Robots.Sitemaps;
+
+            foreach (var entry in declared.DefaultIfEmpty($"{origin}/sitemap.xml"))
+            {
+                if (CrawlUrl.TryNormalize(entry, null, out var uri) && IsOnSite(uri) && seen.Add(uri.AbsoluteUri))
+                {
+                    pending.Enqueue((uri, 0));
+                }
+            }
+        }
+
+        var files = 0;
+        while (pending.Count > 0 && files < MaxSitemapFiles && !BudgetFull())
+        {
+            var (url, nesting) = pending.Dequeue();
+            await _gate.WaitTurnAsync(token);
+            var content = await _fetcher!.GetSitemapAsync(url, MaxSitemapEntries, token);
+            files++;
+            if (content is null)
+            {
+                continue;
+            }
+
+            if (nesting < MaxSitemapNesting)
+            {
+                foreach (var entry in content.Sitemaps)
+                {
+                    if (CrawlUrl.TryNormalize(entry, null, out var uri) && IsOnSite(uri) && seen.Add(uri.AbsoluteUri))
+                    {
+                        pending.Enqueue((uri, nesting + 1));
+                    }
+                }
+            }
+
+            var found = new List<ScanPage>();
+            foreach (var entry in content.Pages)
+            {
+                // Sitemap pages count as one link away from the start page.
+                if (CrawlUrl.TryNormalize(entry, null, out var uri) && !await TryAddAsync(uri, depth: 1, found))
+                {
+                    break;
+                }
+            }
+
+            await SavePagesAsync(found);
+            EnqueueQueued(found);
+            await SaveLimitAsync();
+        }
+    }
+
+    private async Task RunWorkersAsync(CancellationToken token)
+    {
+        using var done = CancellationTokenSource.CreateLinkedTokenSource(token);
+        lock (_state)
+        {
+            if (_queue.Count == 0)
+            {
+                return;
+            }
+        }
+
+        Exception? failure = null;
+        var workers = Enumerable.Range(0, Math.Max(1, _site ? _settings.Concurrency : 1)).Select(async _ =>
+        {
+            BrowserSlot? slot = null;
+            try
+            {
+                while (true)
+                {
+                    try
+                    {
+                        await _available.WaitAsync(done.Token);
+                    }
+                    catch (OperationCanceledException) when (done.IsCancellationRequested)
+                    {
+                        return;
+                    }
+
+                    QueuedPage page;
+                    lock (_state)
+                    {
+                        page = _queue.Dequeue();
+                        _active++;
+                    }
+
+                    try
+                    {
+                        if (slot is null || slot.PagesVisited >= _scanner.Options.PagesPerBrowserContext)
+                        {
+                            if (slot is not null)
+                            {
+                                await slot.DisposeAsync();
+                                slot = null;
+                            }
+
+                            slot = await _scanner.OpenSlotAsync();
+                        }
+
+                        if (!await ProcessAsync(slot, page, done.Token))
+                        {
+                            // The browser context broke; start a fresh one for the next page.
+                            await slot.DisposeAsync();
+                            slot = null;
+                        }
+                    }
+                    finally
+                    {
+                        lock (_state)
+                        {
+                            _active--;
+                            if (_active == 0 && _queue.Count == 0)
+                            {
+                                done.Cancel();
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException || !done.IsCancellationRequested)
+            {
+                failure ??= exception;
+                await done.CancelAsync();
+            }
+            finally
+            {
+                if (slot is not null)
+                {
+                    await slot.DisposeAsync();
+                }
+            }
+        }).ToList();
+
+        await Task.WhenAll(workers);
+        token.ThrowIfCancellationRequested();
+        if (failure is not null)
+        {
+            throw failure;
+        }
+    }
+
+    /// <summary>Checks one page and stores the result with the pages found on it.</summary>
+    /// <returns>False when the browser context failed and should be replaced.</returns>
+    private async Task<bool> ProcessAsync(BrowserSlot slot, QueuedPage page, CancellationToken token)
+    {
+        await _gate.WaitTurnAsync(token);
+        await WithDbAsync(() => _db.ScanPages
+            .Where(p => p.Id == page.Id)
+            .ExecuteUpdateAsync(set => set.SetProperty(p => p.Status, ScanPageStatus.Running), CancellationToken.None));
+
+        PageVisit visit;
+        var healthy = true;
+        try
+        {
+            visit = await slot.VisitAsync(new Uri(page.Url), _ruleTags, final => CheckFinalUrl(page, final), token);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            _logger.LogWarning(exception, "Checking {Url} failed in scan {ScanId}", page.Url, _scan.Id);
+            visit = PageVisit.Failed(ScanPageReason.LoadFailed, "The page could not be checked.");
+            healthy = false;
+        }
+
+        var found = new List<ScanPage>();
+        if (visit.Status == ScanPageStatus.Completed && _site && _settings.FollowLinks && page.Depth < _settings.MaxDepth &&
+            visit.Links is { Count: > 0 } links)
+        {
+            var baseUri = new Uri(visit.FinalUrl ?? page.Url);
+            foreach (var href in links)
+            {
+                if (CrawlUrl.TryNormalize(href, baseUri, out var uri) && !await TryAddAsync(uri, page.Depth + 1, found))
+                {
+                    break;
+                }
+            }
+        }
+
+        if (visit.Status == ScanPageStatus.Completed && _engineVersion is null)
+        {
+            _engineVersion = visit.EngineVersion;
+        }
+
+        await SaveVisitAsync(page, visit, found);
+        EnqueueQueued(found);
+        await SaveLimitAsync();
+        return healthy;
+    }
+
+    /// <summary>Decides whether a page that ended on another address after redirects is still checked.</summary>
+    private (ScanPageReason Reason, string Error)? CheckFinalUrl(QueuedPage page, Uri final)
+    {
+        if (!_site || !CrawlUrl.TryNormalize(final.AbsoluteUri, null, out var normalized) || normalized.AbsoluteUri == page.Url)
+        {
+            return null;
+        }
+
+        lock (_state)
+        {
+            var origin = CrawlUrl.Origin(normalized);
+            if (!_origins.Contains(origin))
+            {
+                // The start page may move to another address, for example from http to https or to www;
+                // the site is then crawled there too.
+                if (page.Sequence == 0)
+                {
+                    _origins.Add(origin);
+                    _known.Add(normalized.AbsoluteUri);
+                    return null;
+                }
+
+                return (ScanPageReason.OffSite, $"The address redirected to another site: {normalized.AbsoluteUri}");
+            }
+
+            if (!_known.Add(normalized.AbsoluteUri))
+            {
+                return (ScanPageReason.Duplicate, $"The address redirected to {normalized.AbsoluteUri}, which this scan checks already.");
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Queues a found address if it belongs to the scan.</summary>
+    /// <returns>False once the page limit is reached, so the caller can stop looking.</returns>
+    private async Task<bool> TryAddAsync(Uri uri, int depth, List<ScanPage> found)
+    {
+        var url = uri.AbsoluteUri;
+        if (!IsOnSite(uri) || CrawlUrl.LooksLikeFile(uri) || !_filter.Allows(uri))
+        {
+            return true;
+        }
+
+        lock (_state)
+        {
+            if (_known.Contains(url))
+            {
+                return true;
+            }
+        }
+
+        var (robots, problem) = _settings.RespectRobotsTxt ? await RobotsForAsync(CrawlUrl.Origin(uri)) : (RobotsTxt.AllowAll, null);
+
+        lock (_state)
+        {
+            if (_known.Contains(url))
+            {
+                return true;
+            }
+
+            if (!robots.IsAllowed(CrawlUrl.PathAndQuery(uri)))
+            {
+                // Listed so the result shows why the page was left out, up to as many as the page limit.
+                if (_robotsRecorded < _settings.MaxPages)
+                {
+                    _known.Add(url);
+                    _robotsRecorded++;
+                    found.Add(new ScanPage
+                    {
+                        ScanId = _scan.Id,
+                        Url = url,
+                        Depth = depth,
+                        Sequence = _nextSequence++,
+                        Status = ScanPageStatus.Skipped,
+                        Reason = ScanPageReason.Robots,
+                        Error = problem ?? "The site's robots.txt does not allow this address.",
+                        FinishedAt = DateTimeOffset.UtcNow,
+                    });
+                }
+
+                return true;
+            }
+
+            if (_budgetUsed >= _settings.MaxPages)
+            {
+                _limitReached = true;
+                return false;
+            }
+
+            _known.Add(url);
+            _budgetUsed++;
+            found.Add(new ScanPage { ScanId = _scan.Id, Url = url, Depth = depth, Sequence = _nextSequence++ });
+            return true;
+        }
+    }
+
+    private bool IsOnSite(Uri uri)
+    {
+        lock (_state)
+        {
+            return _origins.Contains(CrawlUrl.Origin(uri));
+        }
+    }
+
+    private bool BudgetFull()
+    {
+        lock (_state)
+        {
+            return _budgetUsed >= _settings.MaxPages;
+        }
+    }
+
+    private Task<(RobotsTxt Robots, string? Problem)> RobotsForAsync(string origin)
+    {
+        lock (_state)
+        {
+            if (!_robots.TryGetValue(origin, out var robots))
+            {
+                robots = _fetcher!.GetRobotsAsync(origin, CancellationToken.None);
+                _robots[origin] = robots;
+            }
+
+            return robots;
+        }
+    }
+
+    private void Enqueue(QueuedPage page)
+    {
+        lock (_state)
+        {
+            _queue.Enqueue(page);
+        }
+
+        _available.Release();
+    }
+
+    private void EnqueueQueued(List<ScanPage> pages)
+    {
+        foreach (var page in pages.Where(p => p.Status == ScanPageStatus.Queued))
+        {
+            Enqueue(new QueuedPage(page.Id, page.Url, page.Depth, page.Sequence));
+        }
+    }
+
+    private async Task SavePagesAsync(List<ScanPage> pages)
+    {
+        if (pages.Count == 0)
+        {
+            return;
+        }
+
+        await SaveAsync(() => _db.ScanPages.AddRange(pages));
+    }
+
+    private Task SaveVisitAsync(QueuedPage page, PageVisit visit, List<ScanPage> found) => SaveAsync(() =>
+    {
+        var entity = new ScanPage { Id = page.Id, ScanId = _scan.Id, Url = page.Url };
+        _db.ScanPages.Attach(entity);
+        entity.Status = visit.Status;
+        entity.Reason = visit.Reason;
+        entity.Error = Truncate(visit.Error, 1000);
+        entity.HttpStatus = visit.HttpStatus;
+        entity.FinalUrl = visit.FinalUrl is { Length: <= ScanUrl.MaxLength } final && final != page.Url ? final : null;
+        entity.Title = Truncate(visit.Title, 500);
+        entity.FinishedAt = DateTimeOffset.UtcNow;
+
+        foreach (var issue in visit.Issues ?? [])
+        {
+            issue.ScanId = _scan.Id;
+            issue.PageId = page.Id;
+            _db.ScanIssues.Add(issue);
+        }
+
+        _db.ScanPages.AddRange(found);
+    });
+
+    /// <summary>Saves in one transaction. A failure because the scan was deleted stops the crawl quietly.</summary>
+    private async Task SaveAsync(Action stage)
+    {
+        await _dbLock.WaitAsync(CancellationToken.None);
+        try
+        {
+            stage();
+            await _db.SaveChangesAsync(CancellationToken.None);
+        }
+        catch (DbUpdateException)
+        {
+            _db.ChangeTracker.Clear();
+            if (await _db.Scans.AnyAsync(scan => scan.Id == _scan.Id, CancellationToken.None))
+            {
+                throw;
+            }
+
+            _stopReason = StopReason.Deleted;
+            throw new OperationCanceledException("The scan was deleted.");
+        }
+        finally
+        {
+            _db.ChangeTracker.Clear();
+            _dbLock.Release();
+        }
+    }
+
+    private async Task SaveLimitAsync()
+    {
+        if (!_limitReached || _limitSaved)
+        {
+            return;
+        }
+
+        _limitSaved = true;
+        await WithDbAsync(() => _db.Scans
+            .Where(scan => scan.Id == _scan.Id)
+            .ExecuteUpdateAsync(set => set.SetProperty(scan => scan.LimitReached, true), CancellationToken.None));
+    }
+
+    private async Task SaveEngineVersionAsync()
+    {
+        if (_engineVersion is null)
+        {
+            return;
+        }
+
+        await WithDbAsync(() => _db.Scans
+            .Where(scan => scan.Id == _scan.Id)
+            .ExecuteUpdateAsync(set => set.SetProperty(scan => scan.EngineVersion, _engineVersion), CancellationToken.None));
+    }
+
+    /// <summary>Records the end of a scan that ran through: completed if any page was checked, failed otherwise.</summary>
+    private async Task FinishAsync()
+    {
+        await SaveLimitAsync();
+        await WithDbAsync(async () =>
+        {
+            var pages = _db.ScanPages.AsNoTracking().Where(page => page.ScanId == _scan.Id);
+            var anyCompleted = await pages.AnyAsync(page => page.Status == ScanPageStatus.Completed);
+            var start = await pages.OrderBy(page => page.Sequence).Select(page => new { page.Title }).FirstOrDefaultAsync();
+            var firstProblem = anyCompleted
+                ? null
+                : await pages.Where(page => page.Error != null).OrderBy(page => page.Sequence).Select(page => page.Error).FirstOrDefaultAsync();
+
+            var status = anyCompleted ? ScanStatus.Completed : ScanStatus.Failed;
+            var error = anyCompleted ? null : firstProblem ?? "No page could be scanned.";
+            var updated = await _db.Scans
+                .Where(scan => scan.Id == _scan.Id)
+                .ExecuteUpdateAsync(set => set
+                    .SetProperty(scan => scan.Status, status)
+                    .SetProperty(scan => scan.Error, error)
+                    .SetProperty(scan => scan.PageTitle, start == null ? null : start.Title)
+                    .SetProperty(scan => scan.EngineVersion, _engineVersion)
+                    .SetProperty(scan => scan.HeartbeatAt, (DateTimeOffset?)null)
+                    .SetProperty(scan => scan.FinishedAt, DateTimeOffset.UtcNow));
+
+            if (updated == 0)
+            {
+                _logger.LogInformation("Scan {ScanId} was deleted while it ran", _scan.Id);
+            }
+            else if (status == ScanStatus.Failed)
+            {
+                _logger.LogWarning("Scan {ScanId} failed: {Error}", _scan.Id, error);
+            }
+
+            return updated;
+        });
+    }
+
+    /// <summary>Renews the heartbeat and watches for a cancel request or the scan being deleted.</summary>
+    private async Task MonitorAsync(CancellationTokenSource stop, CancellationToken monitorStop)
+    {
+        var lastBeat = DateTimeOffset.UtcNow;
+        while (!monitorStop.IsCancellationRequested)
+        {
+            try
+            {
+                await Task.Delay(MonitorInterval, monitorStop);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+
+            try
+            {
+                var now = DateTimeOffset.UtcNow;
+                var beat = now - lastBeat >= ScanLease.HeartbeatInterval;
+                var state = await WithDbAsync(async () =>
+                {
+                    var row = await _db.Scans
+                        .AsNoTracking()
+                        .Where(scan => scan.Id == _scan.Id)
+                        .Select(scan => new { scan.CancelRequested })
+                        .FirstOrDefaultAsync(CancellationToken.None);
+                    var renewed = true;
+                    if (row is not null && beat)
+                    {
+                        renewed = await _db.Scans
+                            .Where(scan => scan.Id == _scan.Id && scan.Status == ScanStatus.Running)
+                            .ExecuteUpdateAsync(set => set.SetProperty(scan => scan.HeartbeatAt, now), CancellationToken.None) > 0;
+                    }
+
+                    return (Exists: row is not null, CancelRequested: row?.CancelRequested ?? false, Renewed: renewed);
+                });
+
+                if (beat)
+                {
+                    lastBeat = now;
+                }
+
+                var reason = !state.Exists ? StopReason.Deleted
+                    : state.CancelRequested ? StopReason.Cancelled
+                    : !state.Renewed ? StopReason.LostLease
+                    : StopReason.None;
+                if (reason != StopReason.None)
+                {
+                    _stopReason = reason;
+                    await stop.CancelAsync();
+                    return;
+                }
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                _logger.LogWarning(exception, "Checking the state of scan {ScanId} failed", _scan.Id);
+            }
+        }
+    }
+
+    private Task WithDbAsync(Func<Task> action) => WithDbAsync(async () =>
+    {
+        await action();
+        return true;
+    });
+
+    private async Task<T> WithDbAsync<T>(Func<Task<T>> action)
+    {
+        await _dbLock.WaitAsync(CancellationToken.None);
+        try
+        {
+            return await action();
+        }
+        finally
+        {
+            _db.ChangeTracker.Clear();
+            _dbLock.Release();
+        }
+    }
+
+    private static string? Truncate(string? value, int length) =>
+        value is not null && value.Length > length ? value[..length] : value;
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_fetcher is not null)
+        {
+            await _fetcher.DisposeAsync();
+        }
+
+        _dbLock.Dispose();
+        _available.Dispose();
+    }
+
+    private sealed record QueuedPage(long Id, string Url, int Depth, int Sequence);
+}
+
+/// <summary>Spaces out requests of one scan: each waits until the delay after the previous one has passed.</summary>
+internal sealed class RequestGate(TimeSpan delay)
+{
+    private readonly SemaphoreSlim _lock = new(1, 1);
+    private DateTimeOffset _next = DateTimeOffset.MinValue;
+
+    public async Task WaitTurnAsync(CancellationToken cancellationToken)
+    {
+        await _lock.WaitAsync(cancellationToken);
+        try
+        {
+            var wait = _next - DateTimeOffset.UtcNow;
+            if (wait > TimeSpan.Zero)
+            {
+                await Task.Delay(wait, cancellationToken);
+            }
+
+            _next = DateTimeOffset.UtcNow + delay;
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+}

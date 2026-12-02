@@ -9,6 +9,12 @@ public static class ProjectRules
     public const int DefaultMaxPages = 100;
     public const int MaxPagesLimit = 10_000;
 
+    public const int DefaultMaxDepth = 10;
+    public const int MaxDepthLimit = 100;
+
+    public const int DefaultRequestDelayMs = 500;
+    public const int RequestDelayLimitMs = 60_000;
+
     public const int DefaultConcurrency = 2;
     public const int ConcurrencyLimit = 10;
 

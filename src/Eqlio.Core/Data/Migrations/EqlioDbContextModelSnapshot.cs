@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261202230620_Projects";
+    public override string LastMigrationId => "20261202233548_SitePages";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -162,6 +162,12 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid");
 
+                b.Property<int>("Attempts")
+                    .HasColumnType("integer");
+
+                b.Property<bool>("CancelRequested")
+                    .HasColumnType("boolean");
+
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
 
@@ -174,6 +180,17 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<DateTimeOffset?>("FinishedAt")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("HeartbeatAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("LimitReached")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Mode")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
 
                 b.Property<string>("PageTitle")
                     .HasColumnType("text");
@@ -197,6 +214,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("CreatedAt");
+
+                b.HasIndex("Status");
 
                 b.HasIndex("ProjectId", "CreatedAt");
 
@@ -229,6 +248,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(16)
                     .HasColumnType("character varying(16)");
 
+                b.Property<long?>("PageId")
+                    .HasColumnType("bigint");
+
                 b.Property<string>("RuleId")
                     .IsRequired()
                     .HasMaxLength(128)
@@ -246,9 +268,70 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("PageId");
+
                 b.HasIndex("ScanId", "RuleId");
 
                 b.ToTable("ScanIssues");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Scans.ScanPage", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int>("Depth")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Error")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<string>("FinalUrl")
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
+
+                b.Property<DateTimeOffset?>("FinishedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int?>("HttpStatus")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Reason")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<Guid>("ScanId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Sequence")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Title")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<string>("Url")
+                    .IsRequired()
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ScanId", "Sequence");
+
+                b.HasIndex("ScanId", "Url")
+                    .IsUnique();
+
+                b.ToTable("ScanPages");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
@@ -384,10 +467,20 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                         b1.PrimitiveCollection<string>("ExcludePatterns")
                             .IsRequired();
 
+                        b1.Property<bool>("FollowLinks");
+
                         b1.PrimitiveCollection<string>("IncludePatterns")
                             .IsRequired();
 
+                        b1.Property<int>("MaxDepth");
+
                         b1.Property<int>("MaxPages");
+
+                        b1.Property<int>("RequestDelayMs");
+
+                        b1.Property<bool>("RespectRobotsTxt");
+
+                        b1.Property<bool>("UseSitemap");
 
                         b1.PrimitiveCollection<string>("Viewports")
                             .IsRequired();
@@ -422,13 +515,75 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
+                b.OwnsOne("Eqlio.Core.Projects.ScanSettings", "Settings", b1 =>
+                    {
+                        b1.Property<Guid>("ScanId");
+
+                        b1.Property<int>("Concurrency");
+
+                        b1.PrimitiveCollection<string>("ExcludePatterns")
+                            .IsRequired();
+
+                        b1.Property<bool>("FollowLinks");
+
+                        b1.PrimitiveCollection<string>("IncludePatterns")
+                            .IsRequired();
+
+                        b1.Property<int>("MaxDepth");
+
+                        b1.Property<int>("MaxPages");
+
+                        b1.Property<int>("RequestDelayMs");
+
+                        b1.Property<bool>("RespectRobotsTxt");
+
+                        b1.Property<bool>("UseSitemap");
+
+                        b1.PrimitiveCollection<string>("Viewports")
+                            .IsRequired();
+
+                        b1.Property<string>("WcagLevel")
+                            .IsRequired();
+
+                        b1.Property<string>("WcagVersion")
+                            .IsRequired();
+
+                        b1.HasKey("ScanId");
+
+                        b1.ToTable("Scans");
+
+                        b1
+                            .ToJson("Settings")
+                            .HasColumnType("jsonb");
+
+                        b1.WithOwner()
+                            .HasForeignKey("ScanId");
+                    });
+
                 b.Navigation("Project");
+
+                b.Navigation("Settings")
+                    .IsRequired();
             });
 
         modelBuilder.Entity("Eqlio.Core.Scans.ScanIssue", b =>
             {
+                b.HasOne("Eqlio.Core.Scans.ScanPage", null)
+                    .WithMany("Issues")
+                    .HasForeignKey("PageId")
+                    .OnDelete(DeleteBehavior.Cascade);
+
                 b.HasOne("Eqlio.Core.Scans.Scan", null)
                     .WithMany("Issues")
+                    .HasForeignKey("ScanId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Scans.ScanPage", b =>
+            {
+                b.HasOne("Eqlio.Core.Scans.Scan", null)
+                    .WithMany("Pages")
                     .HasForeignKey("ScanId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
@@ -491,6 +646,13 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
             });
 
         modelBuilder.Entity("Eqlio.Core.Scans.Scan", b =>
+            {
+                b.Navigation("Issues");
+
+                b.Navigation("Pages");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Scans.ScanPage", b =>
             {
                 b.Navigation("Issues");
             });

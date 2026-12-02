@@ -1,11 +1,14 @@
 namespace Eqlio.Core.Scans;
 
-/// <summary>One failing element for one rule on the scanned page.</summary>
+/// <summary>One failing element for one rule on a scanned page.</summary>
 public class ScanIssue
 {
     public long Id { get; set; }
 
     public Guid ScanId { get; set; }
+
+    /// <summary>The page the element is on.</summary>
+    public long? PageId { get; set; }
 
     public required string RuleId { get; set; }
 

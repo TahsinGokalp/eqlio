@@ -1,0 +1,226 @@
+using Deque.AxeCore.Commons;
+using Deque.AxeCore.Playwright;
+using Eqlio.Core.Scans;
+using Eqlio.Scanner.Network;
+using Microsoft.Extensions.Logging;
+using Microsoft.Playwright;
+
+namespace Eqlio.Scanner;
+
+/// <summary>
+/// One browser context with its own filtering proxy. It checks one page at a time, so a refusal by the proxy
+/// belongs to the page being loaded.
+/// </summary>
+public sealed class BrowserSlot : IAsyncDisposable
+{
+    private const int HtmlSnippetLimit = 2000;
+    private const int LinkLimit = 5000;
+
+    private const string CollectLinks =
+        "limit => Array.from(document.querySelectorAll('a[href], area[href]'), a => a.href).slice(0, limit)";
+
+    private readonly ScanTargetPolicy _policy;
+    private readonly FilteringProxy _proxy;
+    private readonly IBrowserContext _context;
+    private readonly ILogger _logger;
+
+    internal BrowserSlot(ScanTargetPolicy policy, FilteringProxy proxy, IBrowserContext context, ILogger logger)
+    {
+        _policy = policy;
+        _proxy = proxy;
+        _context = context;
+        _logger = logger;
+    }
+
+    /// <summary>Pages loaded in this context so far.</summary>
+    public int PagesVisited { get; private set; }
+
+    /// <summary>Opens the page, runs the rule engine on it and collects its links.</summary>
+    /// <param name="checkFinalUrl">
+    /// Called with the address the page ended on after redirects; a returned reason skips the page without checking it.
+    /// </param>
+    public async Task<PageVisit> VisitAsync(
+        Uri url,
+        IReadOnlyList<string> ruleTags,
+        Func<Uri, (ScanPageReason Reason, string Error)?> checkFinalUrl,
+        CancellationToken cancellationToken)
+    {
+        // Checked here first for a clear message; the proxy repeats the check on every connection.
+        var decision = await _policy.CheckUrlAsync(url.AbsoluteUri, cancellationToken);
+        if (!decision.Allowed)
+        {
+            return PageVisit.Failed(ScanPageReason.Blocked, decision.Reason!);
+        }
+
+        PagesVisited++;
+        var page = await _context.NewPageAsync();
+        try
+        {
+            await using var cancel = cancellationToken.Register(() => _ = page.CloseAsync());
+            return await VisitAsync(page, url, ruleTags, checkFinalUrl, cancellationToken);
+        }
+        catch (Exception) when (cancellationToken.IsCancellationRequested)
+        {
+            throw new OperationCanceledException(cancellationToken);
+        }
+        finally
+        {
+            try
+            {
+                await page.CloseAsync();
+            }
+            catch (PlaywrightException)
+            {
+                // Already closed.
+            }
+        }
+    }
+
+    private async Task<PageVisit> VisitAsync(
+        IPage page,
+        Uri url,
+        IReadOnlyList<string> ruleTags,
+        Func<Uri, (ScanPageReason Reason, string Error)?> checkFinalUrl,
+        CancellationToken cancellationToken)
+    {
+        var blockedBefore = _proxy.Blocked.Count;
+
+        IResponse? response;
+        try
+        {
+            response = await page.GotoAsync(url.AbsoluteUri, new PageGotoOptions { WaitUntil = WaitUntilState.Load, Timeout = 45_000 });
+        }
+        catch (PlaywrightException exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            if (exception.Message.Contains("Download is starting", StringComparison.OrdinalIgnoreCase))
+            {
+                return PageVisit.Skipped(ScanPageReason.NotHtml, "The address starts a download instead of showing a page.");
+            }
+
+            // A refused https tunnel surfaces as a network error; report why instead.
+            if (_proxy.Blocked.Count > blockedBefore)
+            {
+                return PageVisit.Failed(ScanPageReason.Blocked, _proxy.Blocked.Last().Reason!);
+            }
+
+            return PageVisit.Failed(ScanPageReason.LoadFailed, FirstLine(exception.Message));
+        }
+        catch (TimeoutException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return PageVisit.Failed(ScanPageReason.LoadFailed, "The page did not finish loading within 45 seconds.");
+        }
+
+        if (response is null)
+        {
+            return PageVisit.Failed(ScanPageReason.LoadFailed, "The page did not answer.");
+        }
+
+        var finalUrl = response.Url;
+        var status = response.Status;
+
+        // A redirect to a refused plain-http address ends on the proxy's refusal page.
+        if (Uri.TryCreate(finalUrl, UriKind.Absolute, out var final) && status == 403 &&
+            _proxy.FindBlocked(final.IdnHost) is { } refused)
+        {
+            return PageVisit.Failed(ScanPageReason.Blocked, refused.Reason!, status, finalUrl);
+        }
+
+        if (final is not null && checkFinalUrl(final) is { } skip)
+        {
+            return PageVisit.Skipped(skip.Reason, skip.Error, status, finalUrl);
+        }
+
+        if (status >= 400)
+        {
+            return PageVisit.Failed(ScanPageReason.HttpError, $"The page answered with HTTP status {status}.", status, finalUrl);
+        }
+
+        var contentType = await response.HeaderValueAsync("content-type") ?? string.Empty;
+        if (!IsHtml(contentType))
+        {
+            var type = contentType.Split(';')[0].Trim();
+            return PageVisit.Skipped(
+                ScanPageReason.NotHtml,
+                type.Length > 0 ? $"The address is not an HTML page ({type})." : "The address is not an HTML page.",
+                status,
+                finalUrl);
+        }
+
+        try
+        {
+            await page.WaitForLoadStateAsync(LoadState.NetworkIdle, new PageWaitForLoadStateOptions { Timeout = 5_000 });
+        }
+        catch (TimeoutException)
+        {
+            // Pages that never go idle (polling, analytics) are scanned as they are.
+        }
+
+        var title = await page.TitleAsync();
+        var links = await page.EvaluateAsync<string[]>(CollectLinks, LinkLimit) ?? [];
+
+        var result = await page.RunAxe(new AxeRunOptions
+        {
+            RunOnly = new RunOnlyOptions { Type = "tag", Values = [.. ruleTags] },
+        });
+
+        var issues = new List<ScanIssue>();
+        foreach (var violation in result.Violations)
+        {
+            foreach (var node in violation.Nodes)
+            {
+                issues.Add(new ScanIssue
+                {
+                    RuleId = violation.Id,
+                    Impact = node.Impact ?? violation.Impact ?? "minor",
+                    Help = violation.Help,
+                    Description = violation.Description,
+                    HelpUrl = violation.HelpUrl,
+                    Tags = violation.Tags ?? [],
+                    Selector = node.Target?.ToString(),
+                    Html = Truncate(node.Html),
+                });
+            }
+        }
+
+        return new PageVisit(
+            ScanPageStatus.Completed,
+            HttpStatus: status,
+            FinalUrl: finalUrl,
+            Title: title,
+            EngineVersion: result.TestEngine?.Version,
+            Issues: issues,
+            Links: links);
+    }
+
+    private static bool IsHtml(string contentType)
+    {
+        var type = contentType.Split(';')[0].Trim();
+        // Pages served without a type are treated as HTML, as browsers do when they sniff them.
+        return type.Length == 0 ||
+               type.Equals("text/html", StringComparison.OrdinalIgnoreCase) ||
+               type.Equals("application/xhtml+xml", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string FirstLine(string message)
+    {
+        var line = message.Split('\n', 2)[0].Trim();
+        return line.Length > 500 ? line[..500] : line;
+    }
+
+    private static string? Truncate(string? value) =>
+        value is { Length: > HtmlSnippetLimit } ? value[..HtmlSnippetLimit] : value;
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            await _context.CloseAsync();
+        }
+        catch (PlaywrightException exception)
+        {
+            _logger.LogDebug(exception, "Closing a browser context failed");
+        }
+
+        await _proxy.DisposeAsync();
+    }
+}
