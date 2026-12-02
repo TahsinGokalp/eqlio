@@ -30,11 +30,31 @@ export interface ScanDetail {
 
 export class ValidationError extends Error {}
 
+export class UnauthorizedError extends Error {}
+
+/** The API hands out a request token in this cookie; changes must echo it in the header below. */
+const requestTokenCookie = 'XSRF-TOKEN'
+const requestTokenHeader = 'X-XSRF-TOKEN'
+
+function requestToken(): string | undefined {
+  const prefix = `${requestTokenCookie}=`
+  const cookie = document.cookie.split('; ').find((part) => part.startsWith(prefix))
+  return cookie ? decodeURIComponent(cookie.slice(prefix.length)) : undefined
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
-    ...init,
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-  })
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json' }
+  const method = (init?.method ?? 'GET').toUpperCase()
+  const token = requestToken()
+  if (method !== 'GET' && method !== 'HEAD' && token) {
+    headers[requestTokenHeader] = token
+  }
+
+  const response = await fetch(path, { ...init, credentials: 'same-origin', headers })
+
+  if (response.status === 401) {
+    throw new UnauthorizedError()
+  }
 
   if (response.status === 400) {
     throw new ValidationError()
