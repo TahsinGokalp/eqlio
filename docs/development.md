@@ -53,6 +53,39 @@ npm --prefix web run build
 
 Continuous integration (`.github/workflows/ci.yml`) runs on every pull request and on pushes to `develop` and `main`. It restores, builds and tests `Eqlio.slnx` in Release mode, installs the web dependencies with `npm ci` and builds the web interface, and builds the API and worker images from `docker/api.Dockerfile` and `docker/worker.Dockerfile` without pushing them. NuGet packages, npm downloads and Docker layers are cached between runs. A failing step marks the pull request as failed.
 
+## Scan targets and internal networks
+
+The worker opens every address a user submits from inside your network, so by default it refuses addresses that are not on the public internet:
+
+- loopback (`127.0.0.0/8`, `::1`) and names such as `localhost` and `*.localhost`
+- private networks (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `100.64.0.0/10`, IPv6 `fc00::/7`)
+- link-local addresses, including the cloud metadata address (`169.254.0.0/16`, `fe80::/10`)
+- other reserved, documentation, multicast and broadcast ranges, and IPv6 forms that embed one of the above (IPv4-mapped, NAT64, 6to4)
+
+Only `http` and `https` addresses are scanned. Each scan runs with its own small proxy on the worker's loopback interface, and the browser sends all of its traffic through it. The proxy resolves each host name itself, checks every address the name resolves to, and connects only to the addresses it checked. The check therefore also covers redirects, requests the page makes on its own (images, scripts, `fetch`, WebSocket) and names that change their answer between lookups. WebRTC is limited to proxied connections.
+
+If the page you asked for, or a page it redirects to, is refused, the scan fails with a message naming the address. A refused image or script inside an allowed page does not fail the scan; it is logged by the worker and the page is scanned without it.
+
+To scan your own intranet sites, list them in `Scanner:AllowedPrivateTargets`. Each entry is one of:
+
+| Entry | Allows |
+|---|---|
+| `intranet.example.org` | That host name, whatever it resolves to |
+| `*.corp.example.org` | Every name under that domain |
+| `10.20.30.40` or `fd00::5` | That address |
+| `10.20.0.0/16` or `fd00::/8` | Every address in that network |
+
+Set it in the worker's `appsettings.json` as a list, or with an environment variable as one comma-separated value, for example in a Compose override:
+
+```yaml
+services:
+  worker:
+    environment:
+      Scanner__AllowedPrivateTargets: intranet.example.org,10.20.0.0/16
+```
+
+Allow only what you need: an allowed entry is reachable for every user who can start a scan. An invalid entry stops the worker at start-up.
+
 ## Database migrations
 
 ```sh
