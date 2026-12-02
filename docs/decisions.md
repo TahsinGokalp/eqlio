@@ -23,6 +23,8 @@ A running record of what has been decided for Eqlio and what is still open. The 
 | 15 | Background jobs and scheduling | Hangfire, stored in PostgreSQL | No extra service to run. |
 | 16 | Container layout | Separate API and scan-worker images | The browser is the heavy part and can be limited and scaled on its own. |
 | 17 | Visitor toolbar delivery | One script, usable both from an Eqlio installation and as a file a site hosts itself | |
+| 18 | Interface components | shadcn-vue (Tailwind CSS and Reka UI), copied into the repository as source | MIT licensed. Each component is checked against WCAG 2.2 AA before use; the library alone does not guarantee conformance. |
+| 19 | Theme colour | An administrator picks the panel's colour from verified palettes or enters a custom colour, which is accepted only if it meets contrast requirements | |
 
 ### Alternatives considered for the backend
 
