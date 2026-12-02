@@ -1,0 +1,20 @@
+{
+  "title": "Tarama sonuçları",
+  "back": "Tüm taramalar",
+  "noIssues": "Otomatik denetimler bu sayfada sorun bulmadı.",
+  "issueCount": "Sorun yok | 1 sorun | {count} sorun",
+  "notice": "Otomatik denetimler WCAG'in yalnızca bir kısmını kapsar. Burada sorun çıkmayan bir sayfada da ancak bir insanın bulabileceği engeller olabilir.",
+  "element": "Öğeler",
+  "learnMore": "Nasıl düzeltilir",
+  "newTab": "(yeni sekmede açılır)",
+  "failed": "Bu tarama başarısız oldu:",
+  "loadFailed": "Sonuçlar yüklenemedi.",
+  "notFound": "Böyle bir tarama yok.",
+  "inProgress": "Tarama sürüyor. Bu sayfa kendiliğinden güncellenir.",
+  "impact": {
+    "critical": "Kritik",
+    "serious": "Ciddi",
+    "moderate": "Orta",
+    "minor": "Düşük"
+  }
+}

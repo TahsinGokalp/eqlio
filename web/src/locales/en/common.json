@@ -1,0 +1,20 @@
+{
+  "appName": "Eqlio",
+  "tagline": "Accessibility without barriers",
+  "language": "Language",
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Same as device"
+  },
+  "pageTitle": "{page} – Eqlio",
+  "loading": "Loading…",
+  "cancel": "Cancel",
+  "errors": {
+    "generic": "Something went wrong. Try again.",
+    "tooManyAttempts": "Too many attempts. Wait a minute and try again.",
+    "requestToken": "Your session token has expired. Reload the page and try again.",
+    "sessionEnded": "Your session has ended. Sign in again."
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "appName": "Eqlio",
+  "tagline": "Barrierefreiheit ohne Hürden",
+  "language": "Sprache",
+  "theme": {
+    "label": "Farbschema",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "Wie das Gerät"
+  },
+  "pageTitle": "{page} – Eqlio",
+  "loading": "Wird geladen …",
+  "cancel": "Abbrechen",
+  "errors": {
+    "generic": "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",
+    "tooManyAttempts": "Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es erneut.",
+    "requestToken": "Ihr Sitzungstoken ist abgelaufen. Laden Sie die Seite neu und versuchen Sie es erneut.",
+    "sessionEnded": "Ihre Sitzung ist beendet. Melden Sie sich erneut an."
+  }
+}

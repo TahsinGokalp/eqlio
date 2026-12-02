@@ -1,0 +1,29 @@
+{
+  "title": "Taramalar",
+  "form": {
+    "heading": "Sayfa tara",
+    "urlLabel": "Sayfa adresi",
+    "urlHint": "Tam adres, örneğin https://example.com",
+    "submit": "Taramayı başlat",
+    "submitting": "Başlatılıyor…",
+    "invalidUrl": "http ya da https ile başlayan tam bir adres girin.",
+    "failedToStart": "Tarama başlatılamadı. Yeniden deneyin.",
+    "started": "Tarama başladı."
+  },
+  "list": {
+    "heading": "Son taramalar",
+    "empty": "Henüz tarama yok.",
+    "loadFailed": "Taramalar yüklenemedi.",
+    "page": "Sayfa",
+    "status": "Durum",
+    "issues": "Sorun",
+    "started": "Başlangıç",
+    "view": "{url} sonuçlarını göster"
+  },
+  "status": {
+    "pending": "Bekliyor",
+    "running": "Taranıyor",
+    "completed": "Bitti",
+    "failed": "Başarısız"
+  }
+}

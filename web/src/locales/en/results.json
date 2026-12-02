@@ -1,0 +1,20 @@
+{
+  "title": "Scan results",
+  "back": "All scans",
+  "noIssues": "The automated checks found no issues on this page.",
+  "issueCount": "No issues | 1 issue | {count} issues",
+  "notice": "Automated checks cover only part of WCAG. A page with no issues here can still have barriers that need a person to find.",
+  "element": "Elements",
+  "learnMore": "How to fix this",
+  "newTab": "(opens in a new tab)",
+  "failed": "This scan failed:",
+  "loadFailed": "The results could not be loaded.",
+  "notFound": "This scan does not exist.",
+  "inProgress": "The scan is still running. This page updates on its own.",
+  "impact": {
+    "critical": "Critical",
+    "serious": "Serious",
+    "moderate": "Moderate",
+    "minor": "Minor"
+  }
+}

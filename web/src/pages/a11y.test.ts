@@ -1,0 +1,29 @@
+import { flushPromises } from '@vue/test-utils'
+import { describe, expect, it } from 'vitest'
+import { axeViolations } from '@/test/axe'
+import { completedScan, failedScan, fakeApi, mountApp, runningScan } from '@/test/app'
+
+const pages = [
+  { name: 'sign-in', path: '/login', api: () => fakeApi({ user: null }) },
+  { name: 'first-run setup', path: '/setup', api: () => fakeApi({ user: null, setupRequired: true }) },
+  { name: 'scans', path: '/', api: () => fakeApi() },
+  { name: 'scans, empty', path: '/', api: () => fakeApi({ scans: [] }) },
+  { name: 'results with issues', path: `/scans/${completedScan.id}`, api: () => fakeApi() },
+  { name: 'failed scan', path: `/scans/${failedScan.id}`, api: () => fakeApi() },
+  { name: 'running scan', path: `/scans/${runningScan.id}`, api: () => fakeApi() },
+  { name: 'unknown scan', path: '/scans/0193b0e0-0000-7000-8000-00000000ffff', api: () => fakeApi() },
+  { name: 'page not found', path: '/no/such/page', api: () => fakeApi() },
+]
+
+describe.each(['light', 'dark'] as const)('axe in the %s theme', (theme) => {
+  it.each(pages)('$name has no violations', async ({ path, api }) => {
+    localStorage.setItem('eqlio.theme', theme)
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+
+    const { wrapper } = await mountApp(path, api())
+    await flushPromises()
+
+    expect(await axeViolations()).toEqual([])
+    wrapper.unmount()
+  })
+})

@@ -1,0 +1,29 @@
+{
+  "title": "Prüfungen",
+  "form": {
+    "heading": "Seite prüfen",
+    "urlLabel": "Seitenadresse",
+    "urlHint": "Eine vollständige Adresse, zum Beispiel https://example.com",
+    "submit": "Prüfung starten",
+    "submitting": "Wird gestartet …",
+    "invalidUrl": "Geben Sie eine vollständige http- oder https-Adresse ein.",
+    "failedToStart": "Die Prüfung konnte nicht gestartet werden. Versuchen Sie es erneut.",
+    "started": "Die Prüfung wurde gestartet."
+  },
+  "list": {
+    "heading": "Letzte Prüfungen",
+    "empty": "Noch keine Prüfungen.",
+    "loadFailed": "Die Prüfungen konnten nicht geladen werden.",
+    "page": "Seite",
+    "status": "Status",
+    "issues": "Probleme",
+    "started": "Gestartet",
+    "view": "Ergebnisse für {url} anzeigen"
+  },
+  "status": {
+    "pending": "Wartet",
+    "running": "Wird geprüft",
+    "completed": "Fertig",
+    "failed": "Fehlgeschlagen"
+  }
+}

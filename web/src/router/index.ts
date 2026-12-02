@@ -1,0 +1,85 @@
+import { createRouter, createWebHistory, type Router, type RouterHistory } from 'vue-router'
+import AppLayout from '@/layouts/AppLayout.vue'
+import PublicLayout from '@/layouts/PublicLayout.vue'
+import LoginPage from '@/pages/LoginPage.vue'
+import NotFoundPage from '@/pages/NotFoundPage.vue'
+import ScanDetailPage from '@/pages/ScanDetailPage.vue'
+import ScansPage from '@/pages/ScansPage.vue'
+import SetupPage from '@/pages/SetupPage.vue'
+import { loadSession, session } from '@/session'
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    /** Translation key of the page name, used in the document title. */
+    title: string
+    /** Reachable without signing in. */
+    public?: boolean
+    /** Menu entry to mark as current. */
+    section?: string
+  }
+}
+
+export function buildRouter(history: RouterHistory = createWebHistory()): Router {
+  const router = createRouter({
+    history,
+    routes: [
+      {
+        path: '/login',
+        component: PublicLayout,
+        children: [{ path: '', name: 'login', component: LoginPage, meta: { title: 'auth.login.title', public: true } }],
+      },
+      {
+        path: '/setup',
+        component: PublicLayout,
+        children: [{ path: '', name: 'setup', component: SetupPage, meta: { title: 'auth.setup.title', public: true } }],
+      },
+      {
+        path: '/',
+        component: AppLayout,
+        children: [
+          { path: '', name: 'scans', component: ScansPage, meta: { title: 'scans.title', section: 'scans' } },
+          {
+            path: 'scans/:id',
+            name: 'scan',
+            component: ScanDetailPage,
+            meta: { title: 'results.title', section: 'scans' },
+          },
+          {
+            path: ':pathMatch(.*)*',
+            name: 'not-found',
+            component: NotFoundPage,
+            meta: { title: 'shell.notFound.title' },
+          },
+        ],
+      },
+    ],
+  })
+
+  router.beforeEach(async (to) => {
+    try {
+      await loadSession()
+    } catch {
+      // The API could not be reached; continue as signed out, and sign-in will report the error.
+    }
+
+    if (session.setupRequired) {
+      return to.name === 'setup' ? true : { name: 'setup' }
+    }
+
+    if (to.name === 'setup') {
+      return session.user ? { name: 'scans' } : { name: 'login' }
+    }
+
+    if (to.meta.public) {
+      return session.user ? { name: 'scans' } : true
+    }
+
+    if (!session.user) {
+      return to.fullPath === '/' ? { name: 'login' } : { name: 'login', query: { redirect: to.fullPath } }
+    }
+
+    return true
+  })
+
+  return router
+}

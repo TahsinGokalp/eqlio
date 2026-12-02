@@ -28,9 +28,49 @@ export interface ScanDetail {
   issues: ScanIssue[]
 }
 
-export class ValidationError extends Error {}
+export interface AccountUser {
+  id: string
+  email: string
+}
 
-export class UnauthorizedError extends Error {}
+export interface SessionState {
+  setupRequired: boolean
+  user: AccountUser | null
+}
+
+export class ApiError extends Error {
+  readonly status: number
+
+  constructor(status: number, message = `Request failed with status ${status}`) {
+    super(message)
+    this.status = status
+  }
+}
+
+/** The request was refused because of the listed fields (HTTP 400 with field errors). */
+export class ValidationError extends ApiError {
+  readonly fields: Record<string, string[]>
+
+  constructor(fields: Record<string, string[]>) {
+    super(400, 'Validation failed')
+    this.fields = fields
+  }
+
+  has(field: string): boolean {
+    return (this.fields[field]?.length ?? 0) > 0
+  }
+}
+
+/** The request token was missing or stale (HTTP 400 without field errors). */
+export class RequestTokenError extends ApiError {}
+
+export class UnauthorizedError extends ApiError {}
+
+export class NotFoundError extends ApiError {}
+
+export class ConflictError extends ApiError {}
+
+export class TooManyRequestsError extends ApiError {}
 
 /** The API hands out a request token in this cookie; changes must echo it in the header below. */
 const requestTokenCookie = 'XSRF-TOKEN'
@@ -42,34 +82,86 @@ function requestToken(): string | undefined {
   return cookie ? decodeURIComponent(cookie.slice(prefix.length)) : undefined
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json' }
-  const method = (init?.method ?? 'GET').toUpperCase()
+type UnauthorizedHandler = () => void
+let onUnauthorized: UnauthorizedHandler | undefined
+
+/** Called when a request that needs a session is answered with 401, so the app can return to sign-in. */
+export function handleUnauthorized(handler: UnauthorizedHandler) {
+  onUnauthorized = handler
+}
+
+interface RequestOptions extends RequestInit {
+  /** Sign-in answers 401 for a wrong password; that is not a lost session. */
+  expectUnauthorized?: boolean
+}
+
+async function readBody(response: Response): Promise<unknown> {
+  const text = await response.text()
+  if (!text) {
+    return undefined
+  }
+
+  try {
+    return JSON.parse(text)
+  } catch {
+    return undefined
+  }
+}
+
+async function request<T>(path: string, init: RequestOptions = {}): Promise<T> {
+  const { expectUnauthorized, ...rest } = init
+  const headers: Record<string, string> = { Accept: 'application/json' }
+  if (rest.body !== undefined) {
+    headers['Content-Type'] = 'application/json'
+  }
+
+  const method = (rest.method ?? 'GET').toUpperCase()
   const token = requestToken()
   if (method !== 'GET' && method !== 'HEAD' && token) {
     headers[requestTokenHeader] = token
   }
 
-  const response = await fetch(path, { ...init, credentials: 'same-origin', headers })
+  const response = await fetch(path, { ...rest, credentials: 'same-origin', headers })
+  const body = await readBody(response)
 
-  if (response.status === 401) {
-    throw new UnauthorizedError()
+  if (response.ok) {
+    return body as T
   }
 
-  if (response.status === 400) {
-    throw new ValidationError()
+  switch (response.status) {
+    case 400: {
+      const errors = (body as { errors?: Record<string, string[]> } | undefined)?.errors
+      throw errors ? new ValidationError(errors) : new RequestTokenError(400)
+    }
+    case 401:
+      if (!expectUnauthorized) {
+        onUnauthorized?.()
+      }
+      throw new UnauthorizedError(401)
+    case 404:
+      throw new NotFoundError(404)
+    case 409:
+      throw new ConflictError(409)
+    case 429:
+      throw new TooManyRequestsError(429)
+    default:
+      throw new ApiError(response.status)
   }
-
-  if (!response.ok) {
-    throw new Error(`Request failed with status ${response.status}`)
-  }
-
-  return (await response.json()) as T
 }
 
+const json = (value: unknown) => JSON.stringify(value)
+
 export const api = {
+  session: () => request<SessionState>('/api/session'),
+  setup: (email: string, password: string) =>
+    request<AccountUser>('/api/setup', { method: 'POST', body: json({ email, password }), expectUnauthorized: true }),
+  login: (email: string, password: string) =>
+    request<AccountUser>('/api/auth/login', { method: 'POST', body: json({ email, password }), expectUnauthorized: true }),
+  logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    request<void>('/api/auth/password', { method: 'POST', body: json({ currentPassword, newPassword }) }),
+
   listScans: () => request<ScanSummary[]>('/api/scans'),
-  getScan: (id: string) => request<ScanDetail>(`/api/scans/${id}`),
-  createScan: (url: string) =>
-    request<ScanSummary>('/api/scans', { method: 'POST', body: JSON.stringify({ url }) }),
+  getScan: (id: string) => request<ScanDetail>(`/api/scans/${encodeURIComponent(id)}`),
+  createScan: (url: string) => request<ScanSummary>('/api/scans', { method: 'POST', body: json({ url }) }),
 }

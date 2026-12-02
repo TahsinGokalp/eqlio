@@ -1,0 +1,20 @@
+{
+  "title": "Prüfergebnisse",
+  "back": "Alle Prüfungen",
+  "noIssues": "Die automatischen Prüfungen haben auf dieser Seite keine Probleme gefunden.",
+  "issueCount": "Keine Probleme | 1 Problem | {count} Probleme",
+  "notice": "Automatische Prüfungen decken nur einen Teil der WCAG ab. Auch eine Seite ohne Probleme hier kann Barrieren haben, die nur ein Mensch findet.",
+  "element": "Elemente",
+  "learnMore": "So beheben Sie das",
+  "newTab": "(öffnet in einem neuen Tab)",
+  "failed": "Diese Prüfung ist fehlgeschlagen:",
+  "loadFailed": "Die Ergebnisse konnten nicht geladen werden.",
+  "notFound": "Diese Prüfung gibt es nicht.",
+  "inProgress": "Die Prüfung läuft noch. Diese Seite aktualisiert sich selbst.",
+  "impact": {
+    "critical": "Kritisch",
+    "serious": "Schwerwiegend",
+    "moderate": "Mittel",
+    "minor": "Gering"
+  }
+}

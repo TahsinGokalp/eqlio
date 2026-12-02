@@ -49,6 +49,8 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - name: Install
         run: npm --prefix web ci
+      - name: Test
+        run: npm --prefix web test
       - name: Build
         run: npm --prefix web run build
 

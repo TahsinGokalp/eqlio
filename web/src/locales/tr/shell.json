@@ -1,0 +1,17 @@
+{
+  "skipToContent": "İçeriğe geç",
+  "mainNavigation": "Ana menü",
+  "nav": {
+    "scans": "Taramalar"
+  },
+  "userMenu": "{email} hesap menüsü",
+  "signedInAs": "Giriş yapan",
+  "changePassword": "Parolayı değiştir",
+  "signOut": "Çıkış yap",
+  "signedOut": "Çıkış yaptınız.",
+  "notFound": {
+    "title": "Sayfa bulunamadı",
+    "body": "Bu adreste bir sayfa yok.",
+    "back": "Taramalara git"
+  }
+}
