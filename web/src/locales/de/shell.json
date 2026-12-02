@@ -2,6 +2,7 @@
   "skipToContent": "Zum Inhalt springen",
   "mainNavigation": "Hauptmenü",
   "nav": {
+    "projects": "Projekte",
     "scans": "Prüfungen"
   },
   "userMenu": "Kontomenü für {email}",
@@ -12,6 +13,6 @@
   "notFound": {
     "title": "Seite nicht gefunden",
     "body": "Unter dieser Adresse gibt es keine Seite.",
-    "back": "Zu den Prüfungen"
+    "back": "Zu den Projekten"
   }
 }

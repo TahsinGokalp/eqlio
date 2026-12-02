@@ -9,7 +9,7 @@ const { t } = useI18n()
   <div class="grid gap-4">
     <PageHeading>{{ t('shell.notFound.title') }}</PageHeading>
     <p>{{ t('shell.notFound.body') }}</p>
-    <RouterLink :to="{ name: 'scans' }" class="text-primary w-fit underline underline-offset-4">
+    <RouterLink :to="{ name: 'projects' }" class="text-primary w-fit underline underline-offset-4">
       {{ t('shell.notFound.back') }}
     </RouterLink>
   </div>

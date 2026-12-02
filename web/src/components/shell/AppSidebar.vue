@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ScanSearchIcon } from '@lucide/vue'
+import { FolderKanbanIcon, ScanSearchIcon } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import {
@@ -19,7 +19,10 @@ const { t } = useI18n()
 const route = useRoute()
 const { isMobile, setOpenMobile } = useSidebar()
 
-const items = [{ name: 'scans', label: 'shell.nav.scans', icon: ScanSearchIcon, section: 'scans' }] as const
+const items = [
+  { name: 'projects', label: 'shell.nav.projects', icon: FolderKanbanIcon, section: 'projects' },
+  { name: 'scans', label: 'shell.nav.scans', icon: ScanSearchIcon, section: 'scans' },
+] as const
 
 function isCurrent(section: string) {
   return route.meta.section === section

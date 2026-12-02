@@ -19,10 +19,10 @@ describe('route guard', () => {
 
   it('keeps signed-in users away from sign-in and setup', async () => {
     const { router } = await mountApp('/login')
-    expect(router.currentRoute.value.name).toBe('scans')
+    expect(router.currentRoute.value.name).toBe('projects')
 
     await router.push('/setup')
-    expect(router.currentRoute.value.name).toBe('scans')
+    expect(router.currentRoute.value.name).toBe('projects')
   })
 })
 
@@ -34,7 +34,7 @@ describe('safeRedirect', () => {
   it.each(['https://evil.example', '//evil.example', '/\\evil.example', undefined, ['/a']])(
     'ignores %s',
     (value) => {
-      expect(safeRedirect(value)).toEqual({ name: 'scans' })
+      expect(safeRedirect(value)).toEqual({ name: 'projects' })
     },
   )
 })

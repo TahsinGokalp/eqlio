@@ -1,7 +1,7 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { vi } from 'vitest'
 import { createMemoryHistory, type Router } from 'vue-router'
-import type { AccountUser, ScanDetail, ScanSummary } from '@/api'
+import type { AccountUser, ProjectDetail, ProjectInput, ScanDetail, ScanSummary } from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
 import { buildRouter } from '@/router'
@@ -11,6 +11,7 @@ export interface FakeApi {
   setupRequired: boolean
   user: AccountUser | null
   password: string
+  projects: ProjectDetail[]
   scans: ScanSummary[]
   details: Record<string, ScanDetail>
   calls: { method: string; path: string; body?: unknown }[]
@@ -18,8 +19,29 @@ export interface FakeApi {
 
 export const user: AccountUser = { id: '0193b0e0-0000-7000-8000-000000000001', email: 'admin@example.com' }
 
+export const project: ProjectDetail = {
+  id: '0193b0e0-0000-7000-8000-0000000000c1',
+  name: 'Example site',
+  baseUrl: 'https://example.com/',
+  defaultLanguage: 'en',
+  settings: {
+    maxPages: 100,
+    includePatterns: [],
+    excludePatterns: ['/admin/*'],
+    viewports: ['desktop'],
+    wcagVersion: '2.2',
+    wcagLevel: 'AA',
+    concurrency: 2,
+  },
+  scanCount: 3,
+  createdAt: '2026-11-30T10:00:00Z',
+  updatedAt: '2026-11-30T10:00:00Z',
+}
+
 export const completedScan: ScanSummary = {
   id: '0193b0e0-0000-7000-8000-0000000000a1',
+  projectId: project.id,
+  projectName: project.name,
   url: 'https://example.com/',
   status: 'completed',
   pageTitle: 'Example Domain',
@@ -80,6 +102,7 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     setupRequired: false,
     user,
     password: 'correct horse battery',
+    projects: [structuredClone(project)],
     scans: [completedScan, failedScan, runningScan],
     details: {
       [completedScan.id]: completedDetail,
@@ -96,6 +119,21 @@ function respond(status: number, body?: unknown): Response {
     status,
     headers: { 'Content-Type': 'application/json' },
   })
+}
+
+/** A small part of the API's checks, enough to exercise server-side field errors. */
+function validateProject(body: ProjectInput): Record<string, string[]> | undefined {
+  const errors: Record<string, string[]> = {}
+  if (!body.name?.trim()) {
+    errors.name = ['Enter a name.']
+  }
+  if (!/^https?:\/\/[^\s]+$/.test(body.baseUrl ?? '') || body.baseUrl.includes('@')) {
+    errors.baseUrl = ['Enter a full http or https address.']
+  }
+  if (body.settings.maxPages > 10000) {
+    errors['settings.maxPages'] = ['Enter a whole number from 1 to 10000.']
+  }
+  return Object.keys(errors).length > 0 ? errors : undefined
 }
 
 /** Replaces `fetch` with an in-memory version of the API. */
@@ -148,14 +186,76 @@ export function installFakeApi(state: FakeApi) {
       return respond(200, state.scans)
     }
 
-    if (path === '/api/scans' && method === 'POST') {
-      if (!/^https?:\/\//.test(body.url)) {
-        return respond(400, { errors: { url: ['Enter a full http or https address.'] } })
+    if (path === '/api/projects' && method === 'GET') {
+      return respond(200, state.projects.map((p) => {
+        const scans = state.scans.filter((scan) => scan.projectId === p.id)
+        return { id: p.id, name: p.name, baseUrl: p.baseUrl, scanCount: scans.length, lastScan: scans[0] ?? null }
+      }))
+    }
+
+    if (path === '/api/projects' && method === 'POST') {
+      const invalid = validateProject(body)
+      if (invalid) {
+        return respond(400, { errors: invalid })
       }
-      const scan: ScanSummary = { ...runningScan, id: '0193b0e0-0000-7000-8000-0000000000b1', url: body.url, status: 'pending' }
-      state.scans = [scan, ...state.scans]
-      state.details[scan.id] = { summary: scan, engineVersion: null, issues: [] }
-      return respond(201, scan)
+      const created: ProjectDetail = {
+        ...body,
+        id: `0193b0e0-0000-7000-8000-0000000000c${state.projects.length + 2}`,
+        scanCount: 0,
+        createdAt: '2026-12-01T10:00:00Z',
+        updatedAt: '2026-12-01T10:00:00Z',
+      }
+      state.projects = [...state.projects, created]
+      return respond(201, created)
+    }
+
+    const projectPath = /^\/api\/projects\/([\w-]+)(\/scans)?$/.exec(path)
+    if (projectPath) {
+      const found = state.projects.find((p) => p.id === projectPath[1])
+      if (!found) {
+        return respond(404)
+      }
+
+      if (projectPath[2] && method === 'GET') {
+        return respond(200, state.scans.filter((scan) => scan.projectId === found.id))
+      }
+
+      if (projectPath[2] && method === 'POST') {
+        const url = body?.url ?? found.baseUrl
+        if (new URL(url, 'http://invalid').host !== new URL(found.baseUrl).host) {
+          return respond(400, { errors: { url: ['Enter an address on the project host.'] } })
+        }
+        const scan: ScanSummary = {
+          ...runningScan,
+          id: '0193b0e0-0000-7000-8000-0000000000b1',
+          projectId: found.id,
+          projectName: found.name,
+          url,
+          status: 'pending',
+        }
+        state.scans = [scan, ...state.scans]
+        state.details[scan.id] = { summary: scan, engineVersion: null, issues: [] }
+        return respond(201, scan)
+      }
+
+      if (method === 'GET') {
+        return respond(200, found)
+      }
+
+      if (method === 'PUT') {
+        const invalid = validateProject(body)
+        if (invalid) {
+          return respond(400, { errors: invalid })
+        }
+        Object.assign(found, body)
+        return respond(200, found)
+      }
+
+      if (method === 'DELETE') {
+        state.projects = state.projects.filter((p) => p.id !== found.id)
+        state.scans = state.scans.filter((scan) => scan.projectId !== found.id)
+        return respond(204)
+      }
     }
 
     const detail = /^\/api\/scans\/([\w-]+)$/.exec(path)

@@ -1,13 +1,20 @@
 import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { axeViolations } from '@/test/axe'
-import { completedScan, failedScan, fakeApi, mountApp, runningScan } from '@/test/app'
+import { completedScan, failedScan, fakeApi, mountApp, project, runningScan } from '@/test/app'
 
 const pages = [
   { name: 'sign-in', path: '/login', api: () => fakeApi({ user: null }) },
   { name: 'first-run setup', path: '/setup', api: () => fakeApi({ user: null, setupRequired: true }) },
-  { name: 'scans', path: '/', api: () => fakeApi() },
-  { name: 'scans, empty', path: '/', api: () => fakeApi({ scans: [] }) },
+  { name: 'projects', path: '/', api: () => fakeApi() },
+  { name: 'projects, empty', path: '/', api: () => fakeApi({ projects: [], scans: [] }) },
+  { name: 'new project', path: '/projects/new', api: () => fakeApi() },
+  { name: 'edit project', path: `/projects/${project.id}/edit`, api: () => fakeApi() },
+  { name: 'project', path: `/projects/${project.id}`, api: () => fakeApi() },
+  { name: 'project, no scans', path: `/projects/${project.id}`, api: () => fakeApi({ scans: [] }) },
+  { name: 'unknown project', path: '/projects/0193b0e0-0000-7000-8000-00000000ffff', api: () => fakeApi() },
+  { name: 'scans', path: '/scans', api: () => fakeApi() },
+  { name: 'scans, empty', path: '/scans', api: () => fakeApi({ scans: [] }) },
   { name: 'results with issues', path: `/scans/${completedScan.id}`, api: () => fakeApi() },
   { name: 'failed scan', path: `/scans/${failedScan.id}`, api: () => fakeApi() },
   { name: 'running scan', path: `/scans/${runningScan.id}`, api: () => fakeApi() },

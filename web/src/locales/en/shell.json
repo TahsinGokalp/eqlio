@@ -2,6 +2,7 @@
   "skipToContent": "Skip to content",
   "mainNavigation": "Main",
   "nav": {
+    "projects": "Projects",
     "scans": "Scans"
   },
   "userMenu": "Account menu for {email}",
@@ -12,6 +13,6 @@
   "notFound": {
     "title": "Page not found",
     "body": "There is no page at this address.",
-    "back": "Go to scans"
+    "back": "Go to projects"
   }
 }

@@ -1,6 +1,6 @@
 import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import { completedScan, mountApp } from '@/test/app'
+import { completedScan, mountApp, project } from '@/test/app'
 
 describe('app shell', () => {
   it('starts with a skip link that moves focus to the main content', async () => {
@@ -20,12 +20,12 @@ describe('app shell', () => {
 
     expect(wrapper.find('nav[aria-label="Main"]').exists()).toBe(true)
     expect(wrapper.findAll('main')).toHaveLength(1)
-    expect(wrapper.find('nav a[aria-current="page"]').text()).toBe('Scans')
+    expect(wrapper.find('nav a[aria-current="page"]').text()).toBe('Projects')
     expect(wrapper.find('[data-sidebar="trigger"]').text()).toBe('Show or hide the menu')
   })
 
   it('sets the document title and moves focus to the heading after navigation', async () => {
-    const { wrapper, router } = await mountApp('/')
+    const { wrapper, router } = await mountApp('/scans')
     expect(document.title).toBe('Scans – Eqlio')
 
     await wrapper.find(`a[href="/scans/${completedScan.id}"]`).trigger('click')
@@ -43,35 +43,14 @@ describe('app shell', () => {
 })
 
 describe('scans page', () => {
-  it('lists scans with their status as text', async () => {
-    const { wrapper } = await mountApp('/')
+  it('lists scans with their status and project', async () => {
+    const { wrapper } = await mountApp('/scans')
 
     const rows = wrapper.findAll('tbody tr')
     expect(rows).toHaveLength(3)
     expect(rows[0]!.text()).toContain('Example Domain')
+    expect(rows[0]!.find(`a[href="/projects/${project.id}"]`).text()).toBe('Example site')
     expect(rows[0]!.find('[data-status]').text()).toBe('Done')
     expect(rows[1]!.find('[data-status]').text()).toBe('Failed')
-  })
-
-  it('reports an invalid address on the field and keeps focus there', async () => {
-    const { wrapper } = await mountApp('/')
-
-    await wrapper.find('#scan-url').setValue('not a url')
-    await wrapper.find('form').trigger('submit')
-    await flushPromises()
-
-    expect(wrapper.find('#scan-url-error').text()).toBe('Enter a full http or https address.')
-    expect(document.activeElement?.id).toBe('scan-url')
-  })
-
-  it('starts a scan and opens its results', async () => {
-    const { wrapper, router } = await mountApp('/')
-
-    await wrapper.find('#scan-url').setValue('https://example.net/')
-    await wrapper.find('form').trigger('submit')
-    await flushPromises()
-
-    expect(router.currentRoute.value.name).toBe('scan')
-    expect(wrapper.text()).toContain('https://example.net/')
   })
 })

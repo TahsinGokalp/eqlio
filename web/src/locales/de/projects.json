@@ -1,0 +1,85 @@
+{
+  "title": "Projekte",
+  "intro": "Ein Projekt ist eine Website mit ihren Prüfeinstellungen. Jede Prüfung gehört zu einem Projekt.",
+  "new": "Neues Projekt",
+  "back": "Alle Projekte",
+  "backTo": "Zurück zu {name}",
+  "list": {
+    "name": "Projekt",
+    "lastScan": "Letzte Prüfung",
+    "scans": "Prüfungen",
+    "never": "Noch nicht geprüft",
+    "empty": "Noch keine Projekte. Legen Sie Ihre erste Website mit „Neues Projekt“ an.",
+    "loadFailed": "Die Projekte konnten nicht geladen werden."
+  },
+  "form": {
+    "createTitle": "Neues Projekt",
+    "editTitle": "Projekt bearbeiten",
+    "site": "Website",
+    "name": "Projektname",
+    "baseUrl": "Startadresse",
+    "baseUrlHint": "Eine vollständige Adresse, zum Beispiel https://example.com. Prüfungen beginnen hier und bleiben auf diesem Host.",
+    "language": "Berichtssprache",
+    "languageHint": "Sprache für die Berichte und Erklärungen dieses Projekts.",
+    "settings": "Prüfeinstellungen",
+    "maxPages": "Seitenlimit",
+    "maxPagesHint": "Höchstzahl der Seiten pro Prüfung, von 1 bis {max}.",
+    "concurrency": "Gleichzeitige Seiten",
+    "concurrencyHint": "Von 1 bis {max}. Niedrigere Werte belasten die Website weniger.",
+    "viewports": "Bildschirmgrößen",
+    "viewportsHint": "Jede Seite wird in jeder gewählten Größe geprüft.",
+    "wcagVersion": "WCAG-Version",
+    "wcagLevel": "Zu prüfende Konformitätsstufe",
+    "include": "Nur diese Pfade prüfen",
+    "includeHint": "Ein Pfad pro Zeile, beginnend mit /. Verwenden Sie * für beliebige Zeichen, zum Beispiel /blog/*. Leer lassen, um alle Seiten zu prüfen.",
+    "exclude": "Diese Pfade nie prüfen",
+    "excludeHint": "Ein Pfad pro Zeile, zum Beispiel /admin/*.",
+    "create": "Projekt anlegen",
+    "save": "Änderungen speichern",
+    "saving": "Wird gespeichert …",
+    "created": "Das Projekt wurde angelegt.",
+    "saved": "Die Änderungen wurden gespeichert.",
+    "failed": "Das Projekt konnte nicht gespeichert werden. Versuchen Sie es erneut."
+  },
+  "viewport": {
+    "desktop": "Desktop",
+    "mobile": "Mobil"
+  },
+  "errors": {
+    "nameRequired": "Geben Sie einen Projektnamen ein.",
+    "nameTooLong": "Verwenden Sie höchstens {max} Zeichen.",
+    "invalidUrl": "Geben Sie eine vollständige http- oder https-Adresse ein, zum Beispiel https://example.com.",
+    "maxPages": "Geben Sie eine ganze Zahl von 1 bis {max} ein.",
+    "concurrency": "Geben Sie eine ganze Zahl von 1 bis {max} ein.",
+    "viewports": "Wählen Sie mindestens eine Bildschirmgröße.",
+    "invalidPattern": "Beginnen Sie jede Zeile mit / und verwenden Sie keine Leerzeichen, zum Beispiel /blog/*.",
+    "tooManyPatterns": "Verwenden Sie höchstens {max} Zeilen.",
+    "choose": "Wählen Sie eine der Optionen."
+  },
+  "detail": {
+    "title": "Projekt",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "notFound": "Dieses Projekt gibt es nicht.",
+    "loadFailed": "Das Projekt konnte nicht geladen werden.",
+    "standard": "Standard",
+    "allPages": "Alle Seiten",
+    "none": "Keine",
+    "noScans": "Dieses Projekt wurde noch nicht geprüft.",
+    "singlePageNote": "Derzeit prüft eine Prüfung eine Seite in Desktop-Größe. Seitenlimit, Pfade, Bildschirmgrößen und gleichzeitige Seiten werden verwendet, sobald ganze Websites geprüft werden können."
+  },
+  "scan": {
+    "heading": "Seite prüfen",
+    "urlLabel": "Seitenadresse (optional)",
+    "urlHint": "Leer lassen, um {url} zu prüfen. Eine andere Seite muss auf {host} liegen.",
+    "otherHost": "Geben Sie eine vollständige Adresse auf {host} ein oder lassen Sie das Feld leer."
+  },
+  "delete": {
+    "title": "{name} löschen?",
+    "body": "Das Projekt wird gelöscht. Das lässt sich nicht rückgängig machen. | Das Projekt und seine Prüfung mit allen Ergebnissen werden gelöscht. Das lässt sich nicht rückgängig machen. | Das Projekt und seine {count} Prüfungen mit allen Ergebnissen werden gelöscht. Das lässt sich nicht rückgängig machen.",
+    "confirm": "Projekt löschen",
+    "deleting": "Wird gelöscht …",
+    "done": "{name} wurde gelöscht.",
+    "failed": "Das Projekt konnte nicht gelöscht werden. Versuchen Sie es erneut."
+  }
+}

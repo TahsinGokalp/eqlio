@@ -4,6 +4,9 @@ import PublicLayout from '@/layouts/PublicLayout.vue'
 import LoginPage from '@/pages/LoginPage.vue'
 import NotFoundPage from '@/pages/NotFoundPage.vue'
 import ScanDetailPage from '@/pages/ScanDetailPage.vue'
+import ProjectFormPage from '@/pages/ProjectFormPage.vue'
+import ProjectPage from '@/pages/ProjectPage.vue'
+import ProjectsPage from '@/pages/ProjectsPage.vue'
 import ScansPage from '@/pages/ScansPage.vue'
 import SetupPage from '@/pages/SetupPage.vue'
 import { loadSession, session } from '@/session'
@@ -37,7 +40,26 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
         path: '/',
         component: AppLayout,
         children: [
-          { path: '', name: 'scans', component: ScansPage, meta: { title: 'scans.title', section: 'scans' } },
+          { path: '', name: 'projects', component: ProjectsPage, meta: { title: 'projects.title', section: 'projects' } },
+          {
+            path: 'projects/new',
+            name: 'project-new',
+            component: ProjectFormPage,
+            meta: { title: 'projects.form.createTitle', section: 'projects' },
+          },
+          {
+            path: 'projects/:id',
+            name: 'project',
+            component: ProjectPage,
+            meta: { title: 'projects.detail.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/edit',
+            name: 'project-edit',
+            component: ProjectFormPage,
+            meta: { title: 'projects.form.editTitle', section: 'projects' },
+          },
+          { path: 'scans', name: 'scans', component: ScansPage, meta: { title: 'scans.title', section: 'scans' } },
           {
             path: 'scans/:id',
             name: 'scan',
@@ -67,11 +89,11 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
     }
 
     if (to.name === 'setup') {
-      return session.user ? { name: 'scans' } : { name: 'login' }
+      return session.user ? { name: 'projects' } : { name: 'login' }
     }
 
     if (to.meta.public) {
-      return session.user ? { name: 'scans' } : true
+      return session.user ? { name: 'projects' } : true
     }
 
     if (!session.user) {

@@ -6,5 +6,5 @@ export function safeRedirect(value: unknown): RouteLocationRaw {
     return value
   }
 
-  return { name: 'scans' }
+  return { name: 'projects' }
 }

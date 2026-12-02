@@ -2,6 +2,7 @@
   "skipToContent": "İçeriğe geç",
   "mainNavigation": "Ana menü",
   "nav": {
+    "projects": "Projeler",
     "scans": "Taramalar"
   },
   "userMenu": "{email} hesap menüsü",
@@ -12,6 +13,6 @@
   "notFound": {
     "title": "Sayfa bulunamadı",
     "body": "Bu adreste bir sayfa yok.",
-    "back": "Taramalara git"
+    "back": "Projelere git"
   }
 }

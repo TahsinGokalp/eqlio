@@ -61,11 +61,11 @@ watch(id, () => {
 <template>
   <div class="grid grid-cols-1 gap-6">
     <RouterLink
-      :to="{ name: 'scans' }"
+      :to="scan ? { name: 'project', params: { id: scan.summary.projectId } } : { name: 'scans' }"
       class="text-primary inline-flex min-h-6 w-fit items-center gap-1 text-sm underline underline-offset-4"
     >
       <ArrowLeftIcon class="size-4" aria-hidden="true" />
-      {{ t('results.back') }}
+      {{ scan ? t('projects.backTo', { name: scan.summary.projectName }) : t('results.back') }}
     </RouterLink>
 
     <div class="grid grid-cols-1 gap-2">

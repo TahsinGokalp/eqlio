@@ -64,7 +64,7 @@ describe('first-run setup', () => {
     expect(wrapper.find('#setup-confirmation-error').text()).toBe('The passwords do not match.')
   })
 
-  it('creates the first account and opens the scans page', async () => {
+  it('creates the first account and opens the projects page', async () => {
     const api = fakeApi({ user: null, setupRequired: true })
     const { wrapper, router } = await mountApp('/setup', api)
 
@@ -79,6 +79,6 @@ describe('first-run setup', () => {
       path: '/api/setup',
       body: { email: 'owner@example.com', password: 'a long enough password' },
     })
-    expect(router.currentRoute.value.name).toBe('scans')
+    expect(router.currentRoute.value.name).toBe('projects')
   })
 })

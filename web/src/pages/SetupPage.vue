@@ -51,7 +51,7 @@ async function submit() {
   submitting.value = true
   try {
     await completeSetup(email.value.trim(), password.value)
-    await router.replace({ name: 'scans' })
+    await router.replace({ name: 'projects' })
   } catch (error) {
     if (error instanceof ConflictError) {
       toast.info(t('auth.setup.alreadyDone'))

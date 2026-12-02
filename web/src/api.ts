@@ -2,6 +2,8 @@ export type ScanStatus = 'pending' | 'running' | 'completed' | 'failed'
 
 export interface ScanSummary {
   id: string
+  projectId: string
+  projectName: string
   url: string
   status: ScanStatus
   pageTitle: string | null
@@ -26,6 +28,44 @@ export interface ScanDetail {
   summary: ScanSummary
   engineVersion: string | null
   issues: ScanIssue[]
+}
+
+export type Viewport = 'desktop' | 'mobile'
+export type WcagVersion = '2.1' | '2.2'
+export type WcagLevel = 'A' | 'AA'
+export type ProjectLanguage = 'en' | 'tr' | 'de'
+
+export interface ScanSettings {
+  maxPages: number
+  includePatterns: string[]
+  excludePatterns: string[]
+  viewports: Viewport[]
+  wcagVersion: WcagVersion
+  wcagLevel: WcagLevel
+  concurrency: number
+}
+
+/** The body of create and update. */
+export interface ProjectInput {
+  name: string
+  baseUrl: string
+  defaultLanguage: ProjectLanguage
+  settings: ScanSettings
+}
+
+export interface ProjectDetail extends ProjectInput {
+  id: string
+  scanCount: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ProjectSummary {
+  id: string
+  name: string
+  baseUrl: string
+  scanCount: number
+  lastScan: ScanSummary | null
 }
 
 export interface AccountUser {
@@ -163,5 +203,19 @@ export const api = {
 
   listScans: () => request<ScanSummary[]>('/api/scans'),
   getScan: (id: string) => request<ScanDetail>(`/api/scans/${encodeURIComponent(id)}`),
-  createScan: (url: string) => request<ScanSummary>('/api/scans', { method: 'POST', body: json({ url }) }),
+
+  listProjects: () => request<ProjectSummary[]>('/api/projects'),
+  getProject: (id: string) => request<ProjectDetail>(`/api/projects/${encodeURIComponent(id)}`),
+  createProject: (project: ProjectInput) =>
+    request<ProjectDetail>('/api/projects', { method: 'POST', body: json(project) }),
+  updateProject: (id: string, project: ProjectInput) =>
+    request<ProjectDetail>(`/api/projects/${encodeURIComponent(id)}`, { method: 'PUT', body: json(project) }),
+  deleteProject: (id: string) => request<void>(`/api/projects/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  listProjectScans: (id: string) => request<ScanSummary[]>(`/api/projects/${encodeURIComponent(id)}/scans`),
+  /** Scans the project's home address, or `url` when given (it must be on the same host). */
+  startScan: (projectId: string, url?: string) =>
+    request<ScanSummary>(`/api/projects/${encodeURIComponent(projectId)}/scans`, {
+      method: 'POST',
+      body: json(url ? { url } : {}),
+    }),
 }

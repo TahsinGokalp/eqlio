@@ -1,0 +1,85 @@
+{
+  "title": "Projects",
+  "intro": "A project is one website with its scan settings. Every scan belongs to a project.",
+  "new": "New project",
+  "back": "All projects",
+  "backTo": "Back to {name}",
+  "list": {
+    "name": "Project",
+    "lastScan": "Last scan",
+    "scans": "Scans",
+    "never": "Not scanned yet",
+    "empty": "No projects yet. Add your first website with “New project”.",
+    "loadFailed": "The projects could not be loaded."
+  },
+  "form": {
+    "createTitle": "New project",
+    "editTitle": "Edit project",
+    "site": "Website",
+    "name": "Project name",
+    "baseUrl": "Home address",
+    "baseUrlHint": "A full address, for example https://example.com. Scans start here and stay on this host.",
+    "language": "Report language",
+    "languageHint": "Language for this project's reports and explanations.",
+    "settings": "Scan settings",
+    "maxPages": "Page limit",
+    "maxPagesHint": "Most pages one scan visits, from 1 to {max}.",
+    "concurrency": "Pages at the same time",
+    "concurrencyHint": "From 1 to {max}. Lower values put less load on the site.",
+    "viewports": "Screen sizes",
+    "viewportsHint": "Each page is checked at every size you choose.",
+    "wcagVersion": "WCAG version",
+    "wcagLevel": "Conformance level to test",
+    "include": "Only scan these paths",
+    "includeHint": "One path per line, starting with /. Use * for any characters, for example /blog/*. Leave empty to scan every page.",
+    "exclude": "Never scan these paths",
+    "excludeHint": "One path per line, for example /admin/*.",
+    "create": "Create project",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "created": "The project has been created.",
+    "saved": "The changes have been saved.",
+    "failed": "The project could not be saved. Try again."
+  },
+  "viewport": {
+    "desktop": "Desktop",
+    "mobile": "Mobile"
+  },
+  "errors": {
+    "nameRequired": "Enter a project name.",
+    "nameTooLong": "Use at most {max} characters.",
+    "invalidUrl": "Enter a full http or https address, for example https://example.com.",
+    "maxPages": "Enter a whole number from 1 to {max}.",
+    "concurrency": "Enter a whole number from 1 to {max}.",
+    "viewports": "Choose at least one screen size.",
+    "invalidPattern": "Start each line with / and leave out spaces, for example /blog/*.",
+    "tooManyPatterns": "Use at most {max} lines.",
+    "choose": "Choose one of the options."
+  },
+  "detail": {
+    "title": "Project",
+    "edit": "Edit",
+    "delete": "Delete",
+    "notFound": "This project does not exist.",
+    "loadFailed": "The project could not be loaded.",
+    "standard": "Standard",
+    "allPages": "All pages",
+    "none": "None",
+    "noScans": "This project has not been scanned yet.",
+    "singlePageNote": "For now a scan checks one page on the desktop size. The page limit, paths, screen sizes and pages at the same time are used once whole-site scanning is available."
+  },
+  "scan": {
+    "heading": "Scan a page",
+    "urlLabel": "Page address (optional)",
+    "urlHint": "Leave empty to scan {url}. Another page must be on {host}.",
+    "otherHost": "Enter a full address on {host}, or leave the field empty."
+  },
+  "delete": {
+    "title": "Delete {name}?",
+    "body": "The project is deleted. This cannot be undone. | The project and its scan with all results are deleted. This cannot be undone. | The project and its {count} scans with all results are deleted. This cannot be undone.",
+    "confirm": "Delete project",
+    "deleting": "Deleting…",
+    "done": "{name} has been deleted.",
+    "failed": "The project could not be deleted. Try again."
+  }
+}

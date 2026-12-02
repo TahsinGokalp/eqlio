@@ -1,12 +1,10 @@
 {
   "title": "Taramalar",
+  "intro": "Bütün projelerin en son taramaları. Taramalar bir projeden başlatılır.",
+  "toProjects": "Projelere git",
   "form": {
-    "heading": "Sayfa tara",
-    "urlLabel": "Sayfa adresi",
-    "urlHint": "Tam adres, örneğin https://example.com",
     "submit": "Taramayı başlat",
     "submitting": "Başlatılıyor…",
-    "invalidUrl": "http ya da https ile başlayan tam bir adres girin.",
     "failedToStart": "Tarama başlatılamadı. Yeniden deneyin.",
     "started": "Tarama başladı."
   },
@@ -18,7 +16,8 @@
     "status": "Durum",
     "issues": "Sorun",
     "started": "Başlangıç",
-    "view": "{url} sonuçlarını göster"
+    "view": "{url} sonuçlarını göster",
+    "project": "Proje"
   },
   "status": {
     "pending": "Bekliyor",

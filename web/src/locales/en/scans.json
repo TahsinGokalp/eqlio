@@ -1,12 +1,10 @@
 {
   "title": "Scans",
+  "intro": "The most recent scans of every project. Scans are started from a project.",
+  "toProjects": "Go to projects",
   "form": {
-    "heading": "Scan a page",
-    "urlLabel": "Page address",
-    "urlHint": "A full address, for example https://example.com",
     "submit": "Start scan",
     "submitting": "Starting…",
-    "invalidUrl": "Enter a full http or https address.",
     "failedToStart": "The scan could not be started. Try again.",
     "started": "The scan has started."
   },
@@ -18,7 +16,8 @@
     "status": "Status",
     "issues": "Issues",
     "started": "Started",
-    "view": "View results for {url}"
+    "view": "View results for {url}",
+    "project": "Project"
   },
   "status": {
     "pending": "Waiting",

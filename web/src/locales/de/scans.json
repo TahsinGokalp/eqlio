@@ -1,12 +1,10 @@
 {
   "title": "Prüfungen",
+  "intro": "Die neuesten Prüfungen aller Projekte. Prüfungen werden in einem Projekt gestartet.",
+  "toProjects": "Zu den Projekten",
   "form": {
-    "heading": "Seite prüfen",
-    "urlLabel": "Seitenadresse",
-    "urlHint": "Eine vollständige Adresse, zum Beispiel https://example.com",
     "submit": "Prüfung starten",
     "submitting": "Wird gestartet …",
-    "invalidUrl": "Geben Sie eine vollständige http- oder https-Adresse ein.",
     "failedToStart": "Die Prüfung konnte nicht gestartet werden. Versuchen Sie es erneut.",
     "started": "Die Prüfung wurde gestartet."
   },
@@ -18,7 +16,8 @@
     "status": "Status",
     "issues": "Probleme",
     "started": "Gestartet",
-    "view": "Ergebnisse für {url} anzeigen"
+    "view": "Ergebnisse für {url} anzeigen",
+    "project": "Projekt"
   },
   "status": {
     "pending": "Wartet",
