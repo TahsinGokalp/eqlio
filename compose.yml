@@ -1,0 +1,53 @@
+name: eqlio
+
+x-database: &database
+  ConnectionStrings__Default: Host=db;Database=eqlio;Username=eqlio;Password=${POSTGRES_PASSWORD:-eqlio}
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: eqlio
+      POSTGRES_USER: eqlio
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-eqlio}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eqlio -d eqlio"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    restart: unless-stopped
+    environment:
+      <<: *database
+    ports:
+      - "127.0.0.1:${EQLIO_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/8080'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/worker.Dockerfile
+    restart: unless-stopped
+    environment:
+      <<: *database
+    shm_size: 1gb
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db-data:

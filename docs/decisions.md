@@ -18,6 +18,11 @@ A running record of what has been decided for Eqlio and what is still open. The 
 | 10 | After the first release | Scheduled scans and trends, scans behind a login, the Turkish Level A checklist, statement generator, CLI and CI | |
 | 11 | Later | Documents, media, sign language, audio and QR features; mobile app scanning comes last | |
 | 12 | Repository content | English | The project is meant for international use. |
+| 13 | .NET version | The current release (11) | |
+| 14 | Web interface | A Vue and TypeScript single-page app that talks to the API | |
+| 15 | Background jobs and scheduling | Hangfire, stored in PostgreSQL | No extra service to run. |
+| 16 | Container layout | Separate API and scan-worker images | The browser is the heavy part and can be limited and scaled on its own. |
+| 17 | Visitor toolbar delivery | One script, usable both from an Eqlio installation and as a file a site hosts itself | |
 
 ### Alternatives considered for the backend
 
@@ -28,12 +33,7 @@ A running record of what has been decided for Eqlio and what is still open. The 
 
 | # | Topic | Options | Proposal |
 |---|---|---|---|
-| A | .NET version | 10 (long-term support) or 11 | 10 |
-| B | Web interface | Server-rendered (Razor or Blazor), or a separate single-page app (React or Vue) talking to the API | To be decided |
-| C | Background jobs and scheduling | Hangfire, Quartz.NET, or a small queue on PostgreSQL | To be decided |
-| D | Container layout | One image for everything, or separate web and scan-worker images | Separate worker, because the browser is the heavy part |
 | E | First AI providers | An OpenAI-compatible endpoint (covers local models) plus Anthropic | As listed |
-| F | Visitor toolbar delivery | Served from the Eqlio installation, or a standalone script file the site hosts itself | To be decided |
 | G | Report PDF generation | Print from the browser already used for scanning, or a PDF library | Browser print, with tagged PDF output verified |
 | H | Rule help texts in Turkish | Write from scratch and offer upstream to the rule engine | To be decided |
 | I | Project governance | Contribution guide, code of conduct, security policy, issue templates | Add before the first public announcement |

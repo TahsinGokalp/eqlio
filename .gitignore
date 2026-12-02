@@ -1,0 +1,16 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# Web
+node_modules/
+dist/
+
+# Local
+.env
+*.local
+.idea/
+.vscode/
+.DS_Store

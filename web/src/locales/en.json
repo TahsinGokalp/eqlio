@@ -1,0 +1,44 @@
+{
+  "tagline": "Accessibility without barriers",
+  "language": "Language",
+  "scan": {
+    "heading": "Scan a page",
+    "urlLabel": "Page address",
+    "urlHint": "A full address, for example https://example.com",
+    "submit": "Start scan",
+    "submitting": "Starting…",
+    "invalidUrl": "Enter a full http or https address.",
+    "failedToStart": "The scan could not be started. Try again."
+  },
+  "scans": {
+    "heading": "Recent scans",
+    "empty": "No scans yet.",
+    "page": "Page",
+    "status": "Status",
+    "issues": "Issues",
+    "started": "Started",
+    "view": "View results for {url}"
+  },
+  "status": {
+    "pending": "Waiting",
+    "running": "Scanning",
+    "completed": "Done",
+    "failed": "Failed"
+  },
+  "result": {
+    "heading": "Results",
+    "noIssues": "The automated checks found no issues on this page.",
+    "issueCount": "No issues | 1 issue | {count} issues",
+    "notice": "Automated checks cover only part of WCAG. A page with no issues here can still have barriers that need a person to find.",
+    "element": "Element",
+    "learnMore": "How to fix this",
+    "failed": "This scan failed:",
+    "loadFailed": "The results could not be loaded."
+  },
+  "impact": {
+    "critical": "Critical",
+    "serious": "Serious",
+    "moderate": "Moderate",
+    "minor": "Minor"
+  }
+}
