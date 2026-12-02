@@ -1,5 +1,6 @@
 using Eqlio.Core.Data;
 using Eqlio.Core.Scans;
+using Eqlio.Scanner.Network;
 using Microsoft.Extensions.Logging;
 
 namespace Eqlio.Scanner;
@@ -31,7 +32,14 @@ public sealed class ScanRunner(EqlioDbContext db, PageScanner scanner, ILogger<S
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            logger.LogError(exception, "Scan {ScanId} failed", scanId);
+            if (exception is ScanTargetBlockedException)
+            {
+                logger.LogWarning("Scan {ScanId} refused: {Reason}", scanId, exception.Message);
+            }
+            else
+            {
+                logger.LogError(exception, "Scan {ScanId} failed", scanId);
+            }
 
             scan.Status = ScanStatus.Failed;
             scan.Error = exception.Message;

@@ -1,16 +1,24 @@
+using Eqlio.Core.Accounts;
 using Eqlio.Core.Scans;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Eqlio.Core.Data;
 
-public class EqlioDbContext(DbContextOptions<EqlioDbContext> options) : DbContext(options)
+public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
+    : IdentityDbContext<EqlioUser, EqlioRole, Guid>(options), IDataProtectionKeyContext
 {
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
     public DbSet<Scan> Scans => Set<Scan>();
 
     public DbSet<ScanIssue> ScanIssues => Set<ScanIssue>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
+
         modelBuilder.Entity<Scan>(scan =>
         {
             scan.Property(s => s.Url).HasMaxLength(ScanUrl.MaxLength);

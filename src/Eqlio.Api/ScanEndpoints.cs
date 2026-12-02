@@ -7,9 +7,9 @@ namespace Eqlio.Api;
 
 public static class ScanEndpoints
 {
-    public static void MapScanEndpoints(this IEndpointRouteBuilder app)
+    public static void MapScanEndpoints(this RouteGroupBuilder api)
     {
-        var scans = app.MapGroup("/api/scans");
+        var scans = api.MapGroup("/scans");
 
         scans.MapPost("/", Create);
         scans.MapGet("/", List);
