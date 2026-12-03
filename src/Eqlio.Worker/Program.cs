@@ -10,10 +10,11 @@ using Eqlio.Scanner.Reports;
 using Hangfire;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-// Downloads the browser the scanner needs. Used while building the container image.
+// Downloads the browser the scanner needs, with its system libraries. Used while building the container image.
+// Scans run headless, so the smaller headless shell is enough; the full browser is not installed.
 if (args is ["install-browsers", ..])
 {
-    return Microsoft.Playwright.Program.Main(["install", "--with-deps", "chromium"]);
+    return Microsoft.Playwright.Program.Main(["install", "--with-deps", "--only-shell", "chromium"]);
 }
 
 var builder = Host.CreateApplicationBuilder(args);
@@ -25,6 +26,7 @@ builder.Services.AddSingleton(ScannerOptions.FromConfiguration(builder.Configura
 builder.Services.AddSingleton(EvidenceStore.FromConfiguration(builder.Configuration, builder.Environment.ContentRootPath));
 builder.Services.AddSingleton<PageScanner>();
 builder.Services.AddHostedService<Eqlio.Worker.ScanRecoveryService>();
+builder.Services.AddHostedService<Eqlio.Worker.HealthFileService>();
 builder.Services.AddScoped<IScanRunner, ScanRunner>();
 builder.Services.AddScoped<IFixChecker, FixChecker>();
 builder.Services.AddScoped<IReportBuilder, ReportBuilder>();
