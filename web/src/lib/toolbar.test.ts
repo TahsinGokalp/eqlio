@@ -22,7 +22,8 @@ describe('toolbar embed code', () => {
   it('loads the versioned script from this installation with its integrity value', () => {
     expect(hostedEmbed(settings, script, 'https://eqlio.example.org')).toBe(
       '<script src="https://eqlio.example.org/toolbar/0.1.0-abc/eqlio-toolbar.js"\n' +
-        '  integrity="sha384-xyz" crossorigin="anonymous" defer\n' +
+        '  integrity="sha384-xyz"\n' +
+        '  crossorigin="anonymous" defer\n' +
         '  data-position="left" data-color="#0f766e" data-lang="tr" data-features="text read"></script>',
     )
   })

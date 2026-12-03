@@ -38,7 +38,8 @@ function dataAttributes(settings: ToolbarSettings): string[] {
 export function hostedEmbed(settings: ToolbarSettings, script: ToolbarScriptInfo, origin: string): string {
   return [
     `<script src="${origin}${script.path}"`,
-    `  integrity="${script.integrity}" crossorigin="anonymous" defer`,
+    `  integrity="${script.integrity}"`,
+    `  crossorigin="anonymous" defer`,
     `  ${dataAttributes(settings).join(' ')}></script>`,
   ].join('\n')
 }

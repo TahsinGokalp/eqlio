@@ -192,12 +192,7 @@ const selectClass =
                 :aria-label="t('projects.toolbar.colorPicker')"
                 data-testid="toolbar-color-picker"
               />
-              <span
-                class="inline-flex h-9 items-center rounded-md border px-3 text-sm font-semibold"
-                :style="{ backgroundColor: swatch, color: '#ffffff', borderColor: swatch }"
-                aria-hidden="true"
-                >Aa</span
-              >
+              <span class="border-input size-9 rounded-full border" :style="{ backgroundColor: swatch }" aria-hidden="true"></span>
             </div>
             <p v-if="ratio !== null" class="text-sm" data-testid="toolbar-contrast">
               {{ t('projects.toolbar.contrast', { ratio: formatRatio(ratio) }) }}

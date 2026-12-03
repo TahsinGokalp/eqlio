@@ -66,6 +66,7 @@ const project = {
   name: 'Example site with a fairly long name for narrow screens',
   baseUrl: 'https://example.com/',
   defaultLanguage: 'en',
+  toolbar: { position: 'right', color: '#1d4ed8', language: 'en', features: ['text', 'spacing', 'font', 'colors', 'links', 'motion', 'guide', 'read'] },
   settings: {
     maxPages: 100,
     useSitemap: true,
@@ -256,6 +257,10 @@ async function fakeApi(route, state) {
     ])
   }
   if (url.pathname === '/api/projects/p1') return json(200, project)
+  if (url.pathname === '/api/projects/p1/toolbar') return json(400, { errors: { color: ['Choose a darker colour.'] } })
+  if (url.pathname === '/api/toolbar') {
+    return json(200, { available: !state.noToolbar, version: '0.1.0', path: state.noToolbar ? null : '/toolbar/0.1.0-3f2a9c41d0/eqlio-toolbar.js', latestPath: '/toolbar/eqlio-toolbar.js', integrity: state.noToolbar ? null : 'sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC', bytes: 28_300 })
+  }
   if (url.pathname === '/api/ai') return json(200, state.noAi ? { enabled: false, providers: [], tasks: aiSettings.tasks.map((t) => ({ ...t, providerId: null, model: null })) } : aiSettings)
   if (url.pathname === '/api/ai/status') return json(200, { enabled: !state.noAi, tasks: { explain: !state.noAi, fix: !state.noAi } })
   if (url.pathname === '/api/issues/101/explanation') {
@@ -332,6 +337,8 @@ const pages = [
   { name: 'project-new-errors', path: '/projects/new', state: signedIn, act: (page) => page.getByRole('button', { name: 'Create project' }).click() },
   { name: 'project-edit', path: '/projects/p1/edit', state: signedIn },
   { name: 'project', path: '/projects/p1', state: signedIn },
+  { name: 'project-toolbar-errors', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#toolbar-color').fill('#facc15'); await page.locator('#toolbar-features').uncheck(); await page.getByTestId('toolbar-save').click() } },
+  { name: 'project-toolbar-unavailable', path: '/projects/p1', state: { ...signedIn, noToolbar: true }, ready: '[data-testid="toolbar-unavailable"]' },
   { name: 'project-scan-error', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#scan-url').fill('https://example.org/'); await page.locator('#scan-url').press('Enter') } },
   {
     name: 'project-delete',
@@ -435,6 +442,8 @@ let focused = 0
 for (const theme of themes) {
   for (const viewport of viewports) {
     for (const spec of pages) {
+      // ONLY=<regular expression> checks only the pages whose name matches.
+      if (process.env.ONLY && !new RegExp(process.env.ONLY).test(spec.name)) continue
       if (spec.narrowOnly && !viewport.narrow) continue
       if (spec.wideOnly && viewport.narrow) continue
 
