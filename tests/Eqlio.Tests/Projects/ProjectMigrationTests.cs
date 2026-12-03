@@ -65,5 +65,10 @@ public sealed class ProjectMigrationTests(PostgresFixture postgres)
         });
         Assert.Equal(Core.Scans.ScanPageStatus.Failed, scans[1].Pages[0].Status);
         Assert.Equal(scans[0].Pages[0].Id, Assert.Single(scans[0].Issues).PageId);
+
+        // Results stored before mobile checks were all found at desktop size.
+        Assert.Equal(["desktop"], scans[0].Pages[0].Viewports);
+        Assert.Empty(scans[1].Pages[0].Viewports);
+        Assert.Equal(["desktop"], scans[0].Issues[0].Viewports);
     }
 }

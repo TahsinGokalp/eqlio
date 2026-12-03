@@ -58,6 +58,7 @@ public static class ScanEndpoints
                 page.Title,
                 page.Error,
                 page.Depth,
+                page.Viewports,
                 page.Issues.Count(issue => issue.Kind == ScanIssueKind.Violation)))
             .ToListAsync(cancellationToken);
 
@@ -75,6 +76,7 @@ public static class ScanEndpoints
                 issue.Description,
                 issue.HelpUrl,
                 issue.Tags,
+                issue.Viewports,
                 issue.Selector,
                 issue.Html,
                 Criteria = issue.EngineRule == null ? null : issue.EngineRule.Criteria,
@@ -97,11 +99,13 @@ public static class ScanEndpoints
                 issue.HelpUrl,
                 issue.BestPractice ?? issue.Tags.Contains("best-practice"),
                 CriterionDto.For(numbers, language),
+                issue.Viewports,
                 issue.Selector,
                 issue.Html);
         }).ToList();
 
-        return Results.Ok(new ScanDetail(row.ToSummary(), row.Scan.EngineVersion, pages, issues));
+        var viewports = ProjectRules.OrderViewports(row.Scan.Settings.Viewports);
+        return Results.Ok(new ScanDetail(row.ToSummary(), row.Scan.EngineVersion, viewports, pages, issues));
     }
 
     /// <summary>
@@ -201,7 +205,15 @@ public record ScanSummary(
             scan.FinishedAt);
 }
 
-public record ScanDetail(ScanSummary Summary, string? EngineVersion, IReadOnlyList<ScanPageDto> Pages, IReadOnlyList<ScanIssueDto> Issues);
+/// <param name="Viewports">The viewports the scan checks each page in, in check order.</param>
+public record ScanDetail(
+    ScanSummary Summary,
+    string? EngineVersion,
+    IReadOnlyList<string> Viewports,
+    IReadOnlyList<ScanPageDto> Pages,
+    IReadOnlyList<ScanIssueDto> Issues);
+
+/// <param name="Viewports">The viewports the page was checked in; empty until it is checked.</param>
 
 public record ScanPageDto(
     long Id,
@@ -213,11 +225,13 @@ public record ScanPageDto(
     string? Title,
     string? Error,
     int Depth,
+    IReadOnlyList<string> Viewports,
     int IssueCount);
 
 /// <param name="Kind"><c>violation</c> when the element failed the rule, <c>needsReview</c> when the engine could not decide.</param>
 /// <param name="BestPractice">The rule checks good practice that no success criterion requires.</param>
 /// <param name="Criteria">The WCAG success criteria the rule checks; empty for best practices.</param>
+/// <param name="Viewports">The viewports the element failed the rule in.</param>
 public record ScanIssueDto(
     long? PageId,
     ScanIssueKind Kind,
@@ -228,5 +242,6 @@ public record ScanIssueDto(
     string? HelpUrl,
     bool BestPractice,
     IReadOnlyList<CriterionDto> Criteria,
+    IReadOnlyList<string> Viewports,
     string? Selector,
     string? Html);

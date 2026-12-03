@@ -287,6 +287,7 @@ public sealed class ProjectApiTests(PostgresFixture postgres) : IAsyncLifetime
                 Status = Core.Scans.ScanPageStatus.Completed,
                 HttpStatus = 200,
                 Title = "Home",
+                Viewports = ["desktop", "mobile"],
             };
             db.ScanPages.AddRange(
                 done,
@@ -312,7 +313,7 @@ public sealed class ProjectApiTests(PostgresFixture postgres) : IAsyncLifetime
             db.RuleCatalogs.Add(new Core.Rules.RuleCatalog { EngineVersion = "1.0.0", Rules = [rule] });
             await db.SaveChangesAsync();
             db.ScanIssues.AddRange(
-                new Core.Scans.ScanIssue { ScanId = running.Id, PageId = pageId, RuleId = "image-alt", EngineRuleId = rule.Id, Impact = "critical", Help = "Images need text" },
+                new Core.Scans.ScanIssue { ScanId = running.Id, PageId = pageId, RuleId = "image-alt", EngineRuleId = rule.Id, Impact = "critical", Help = "Images need text", Viewports = ["mobile"] },
                 new Core.Scans.ScanIssue
                 {
                     ScanId = running.Id,
@@ -336,6 +337,10 @@ public sealed class ProjectApiTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal(1, detail.Summary.NeedsReviewCount);
         Assert.Equal(2, detail.Issues.Count);
         Assert.All(detail.Issues, issue => Assert.Equal(pageId, issue.PageId));
+        Assert.Equal(["desktop", "mobile"], detail.Viewports);
+        Assert.Equal(["desktop", "mobile"], detail.Pages[0].Viewports);
+        Assert.Empty(detail.Pages[1].Viewports);
+        Assert.Equal(["mobile"], detail.Issues[0].Viewports);
 
         // Criteria come from the rule catalog, or from the tags of issues stored before it.
         var violation = detail.Issues[0];
@@ -441,13 +446,13 @@ public sealed class ProjectApiTests(PostgresFixture postgres) : IAsyncLifetime
         int PagesDone,
         bool CancelRequested);
 
-    private sealed record Page(long Id, string Url, string Status, string? Reason, int IssueCount);
+    private sealed record Page(long Id, string Url, string Status, string? Reason, int IssueCount, List<string> Viewports);
 
     private sealed record Criterion(string Number, string Name, string Level, string Version);
 
-    private sealed record Issue(long? PageId, string Kind, string RuleId, List<Criterion> Criteria);
+    private sealed record Issue(long? PageId, string Kind, string RuleId, List<Criterion> Criteria, List<string> Viewports);
 
-    private sealed record ScanDetail(Scan Summary, List<Page> Pages, List<Issue> Issues);
+    private sealed record ScanDetail(Scan Summary, List<string> Viewports, List<Page> Pages, List<Issue> Issues);
 
     private sealed record ProjectListItem(Guid Id, string Name, string BaseUrl, int ScanCount, Scan? LastScan);
 }
