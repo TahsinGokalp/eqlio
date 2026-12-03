@@ -25,7 +25,9 @@
     "url": "Seitenadresse enthält",
     "urlHint": "Zum Beispiel /blog/ oder eine ganze Adresse.",
     "apply": "Anwenden",
-    "clear": "Filter zurücksetzen"
+    "clear": "Filter zurücksetzen",
+    "status": "Status",
+    "allStatuses": "Alle Status"
   },
   "kind": {
     "violation": "Verstoß",
@@ -41,7 +43,8 @@
     "viewports": "Bildschirmgrößen",
     "kind": "Art",
     "sortBy": "Nach {column} sortieren",
-    "bestPractice": "Bewährte Praxis"
+    "bestPractice": "Bewährte Praxis",
+    "status": "Status"
   },
   "pagination": {
     "label": "Seiten der Liste",
@@ -65,5 +68,49 @@
     "openPage": "Seite öffnen",
     "html": "HTML",
     "selector": "Selektor"
+  },
+  "status": {
+    "open": "Offen",
+    "fixed": "Behoben",
+    "ignored": "Ignoriert",
+    "falsePositive": "Fehlalarm",
+    "reopened": "Erneut gefunden"
+  },
+  "bulk": {
+    "label": "Status der ausgewählten Probleme ändern",
+    "status": "Neuer Status für die ausgewählten Probleme (keines ausgewählt) | Neuer Status für das ausgewählte Problem | Neuer Status für die {count} ausgewählten Probleme",
+    "choose": "Status wählen",
+    "apply": "Status ändern",
+    "selectAll": "Alle Probleme auf dieser Seite auswählen",
+    "select": "Auswählen: {issue}",
+    "done": "Kein Problem geändert; sie hatten diesen Status bereits. | 1 Problem geändert. | {count} Probleme geändert.",
+    "failed": "Der Status konnte nicht geändert werden."
+  },
+  "statusForm": {
+    "heading": "Status",
+    "current": "Aktueller Status:",
+    "reopened": "Ein Scan hat dieses Problem am {date} erneut gefunden, nachdem es als behoben galt.",
+    "noteLabel": "Notiz",
+    "status": "Status",
+    "statusHint": "Ignorierte Probleme und Fehlalarme behalten ihren Status in späteren Scans.",
+    "note": "Notiz",
+    "noteHint": "Optional, höchstens {max} Zeichen. Zum Beispiel, warum das Problem ignoriert wird.",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "statusInvalid": "Wählen Sie einen Status.",
+    "noteTooLong": "Die Notiz ist zu lang.",
+    "failed": "Die Änderung konnte nicht gespeichert werden."
+  },
+  "history": {
+    "heading": "Verlauf",
+    "empty": "Der Status hat sich noch nicht geändert.",
+    "byScan": "ein Scan",
+    "deletedUser": "ein gelöschtes Konto",
+    "foundAgain": "Von einem Scan erneut gefunden: Behoben → Offen",
+    "notFound": "Auf seinen Seiten nicht mehr gefunden: Offen → Behoben",
+    "changed": "{from} → {to}",
+    "noteChanged": "Notiz geändert",
+    "noteRemoved": "Notiz entfernt",
+    "note": "Notiz: {note}"
   }
 }

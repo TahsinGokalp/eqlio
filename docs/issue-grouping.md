@@ -11,6 +11,8 @@ A rule that fails on an element in a shared header, footer or component is found
 
 A later scan of the same project links its findings to the issues that already exist, so the number of issues does not grow when nothing changed. Findings stored before issues were grouped have no `IssueId`.
 
+Each issue also has a status and a note, with a history of their changes in `IssueStatusChanges`; how scans change the status is described in [Issue status](development.md#issue-status).
+
 When a scan is deleted, the issues it was the last to find point at the latest remaining scan that found them. Issues are deleted with their project.
 
 ## Fingerprint

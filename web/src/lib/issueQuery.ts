@@ -1,14 +1,15 @@
 import type { LocationQuery, LocationQueryRaw } from 'vue-router'
-import type { FindingKind, Impact, IssueQuery, IssueSort, Viewport } from '@/api'
+import type { FindingKind, Impact, IssueQuery, IssueSort, IssueStatus, Viewport } from '@/api'
 
 export const impacts: Impact[] = ['critical', 'serious', 'moderate', 'minor']
 export const levels = ['A', 'AA', 'AAA'] as const
 export const viewports: Viewport[] = ['desktop', 'mobile']
 export const kinds: FindingKind[] = ['violation', 'needsReview']
+export const issueStatuses: IssueStatus[] = ['open', 'fixed', 'ignored', 'falsePositive']
 export const sorts: IssueSort[] = ['pages', 'impact', 'occurrences', 'rule', 'firstSeen', 'lastSeen']
 
 /** The filters that narrow the list; sort and page are not filters. */
-export const filterKeys = ['impact', 'criterion', 'level', 'url', 'viewport', 'kind'] as const
+export const filterKeys = ['impact', 'criterion', 'level', 'url', 'viewport', 'kind', 'status'] as const
 
 function one(value: LocationQuery[string]): string | undefined {
   const first = Array.isArray(value) ? value[0] : value
@@ -34,6 +35,7 @@ export function readIssueQuery(query: LocationQuery): IssueQuery {
     url: one(query.url)?.slice(0, 500),
     viewport: pick(query.viewport, viewports),
     kind: pick(query.kind, kinds),
+    status: pick(query.status, issueStatuses),
     sort: pick(query.sort, sorts),
     dir: pick(query.dir, ['asc', 'desc'] as const),
     page: Number.isInteger(page) && page > 1 ? page : undefined,

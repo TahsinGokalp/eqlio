@@ -132,6 +132,8 @@ const issueGroups = issues.map((issue, index) => ({
   samplePages: [{ id: 1, url: 'https://example.com/' }],
   firstSeenAt: '2026-11-30T10:00:00Z',
   lastSeenAt: '2026-12-01T10:00:00Z',
+  status: ['open', 'ignored', 'falsePositive'][index] ?? 'open',
+  reopenedAt: index === 0 ? '2026-12-01T10:00:00Z' : null,
 }))
 const issueList = (url) => ({
   items: url.searchParams.get('level') === 'AAA' ? [] : issueGroups,
@@ -146,6 +148,17 @@ const issueDetail = {
   projectName: project.name,
   scanCreatedAt: completed.createdAt,
   description: issues[0].description,
+  state: {
+    status: 'open',
+    note: 'Checked with the content team; the logo needs a text alternative.',
+    statusChangedAt: '2026-12-01T10:00:00Z',
+    reopenedAt: '2026-12-01T10:00:00Z',
+    history: [
+      { fromStatus: 'fixed', toStatus: 'open', noteChanged: false, note: null, cause: 'foundAgain', changedBy: null, scanId: 'a1', changedAt: '2026-12-01T10:00:00Z' },
+      { fromStatus: 'open', toStatus: 'fixed', noteChanged: false, note: null, cause: 'notFound', changedBy: null, scanId: 'a5', changedAt: '2026-11-30T10:00:00Z' },
+      { fromStatus: 'open', toStatus: 'open', noteChanged: true, note: 'Checked with the content team; the logo needs a text alternative.', cause: 'manual', changedBy: 'admin@example.org', scanId: null, changedAt: '2026-11-29T10:00:00Z' },
+    ],
+  },
   scans: [{ id: 'a1', createdAt: completed.createdAt }, { id: 'a5', createdAt: '2026-11-30T10:00:00Z' }],
   pages: {
     items: [

@@ -171,6 +171,8 @@ Apart from the health check, first-run setup, sign-in and the session state, eve
 | `GET` | `/api/scans/{id}/issue-groups` | The scan's findings grouped by issue (see [Issue grouping](issue-grouping.md)), filtered, sorted and in pages (see [Issue lists](#issue-lists)) |
 | `GET` | `/api/projects/{id}/issues` | The project's issues, each counted in the latest scan that found it. Same filters and shape as above |
 | `GET` | `/api/issues/{id}` | One issue: its rule, success criteria, counts, the scans that found it, and its affected pages with their elements (see [Issue lists](#issue-lists)) |
+| `PATCH` | `/api/issues/{id}` | Change an issue's status, its note or both (see [Issue status](#issue-status)); answers its status, note and history |
+| `POST` | `/api/issues/status` | Change the status, and optionally the note, of several issues. Body: `{ "ids": [1, 2], "status": "ignored", "note": "…" }` |
 | `GET` | `/api/scans/{id}/issues/{issueId}/screenshot` | The framed screenshot of an issue's element (`image/webp`); `404` if it has none |
 | `GET` | `/api/scans/{id}/pages/{pageId}/screenshot` | The whole-page screenshot of a page, when the project asks for them |
 | `GET` | `/api/wcag/criteria` | The success criteria of `?version=` (`2.0`, `2.1`, `2.2`; default `2.2`) and `?level=` (`A`, `AA`, `AAA`; default `AA`), each with its automation status and the rules that check it. `?lang=` as above |
@@ -343,16 +345,31 @@ Each item is one issue with its number of occurrences and affected pages, up to 
 | `url` | Text, up to 500 characters | Occurrences on pages whose address contains it, ignoring case |
 | `viewport` | `desktop`, `mobile` | Occurrences found at that screen size |
 | `kind` | `violation`, `needsReview` | Failures, or results the engine could not decide on |
+| `status` | `open`, `fixed`, `ignored`, `falsePositive` | Issues with that status now |
 | `sort` | `pages` (default), `impact`, `occurrences`, `rule`, `firstSeen`, `lastSeen` | |
 | `dir` | `asc`, `desc` | Default `desc` (most pages, most severe, newest first), `asc` for `rule` |
 | `page`, `pageSize` | From 1; `pageSize` 1 to 200 | Default 1 and 50 |
 | `lang` | `en`, `tr`, `de` | The language of the criterion names |
 
-A filter may be given more than once or with values separated by commas (`impact=critical,serious`); an issue matching any value matches the filter, and only issues matching every filter given are listed. The `url` and `viewport` filters also limit the counts and pages shown to the matching occurrences. Unknown values are refused with `400` and the errors per parameter. Ties are broken by severity, pages, rule and issue, so pages do not overlap. `status` is kept free for the issue status that comes later.
+A filter may be given more than once or with values separated by commas (`impact=critical,serious`); an issue matching any value matches the filter, and only issues matching every filter given are listed. The `url` and `viewport` filters also limit the counts and pages shown to the matching occurrences. Unknown values are refused with `400` and the errors per parameter. Ties are broken by severity, pages, rule and issue, so pages do not overlap.
 
 `GET /api/issues/{id}` shows an issue as one scan found it: the latest that did, or `?scan=<id>`. It carries the rule's help, description and link, the success criteria (`?lang=`), the counts, the 20 most recent scans that found the issue, and `pages`: one page (`?page=`, `?pageSize=`, as above) of the affected pages by address, each with its elements (selector, HTML, screen sizes and screenshot, as in the scan results). `404` when the issue does not exist or the scan did not find it.
 
 The interface shows these lists at `/projects/<id>/issues` (from the project page) and `/scans/<id>/issues` (from the scan results), and one issue at `/issues/<id>`. The filters, sort order and page are kept in the address, with the API's parameter names, so a copied link opens the same view; values the interface does not know are ignored. The page address filter applies when its search is submitted, the others as soon as they change. The number of matching issues is in a status region, so screen readers announce it after each change; sortable column headers are buttons and the sorted one carries `aria-sort`.
+
+### Issue status
+
+Every issue has a status: `open`, `fixed`, `ignored` or `falsePositive`, and an optional note of up to 2,000 characters. Each item of an issue list carries `status` and `reopenedAt`; `GET /api/issues/{id}` carries `state`: the status, the note, when either last changed, `reopenedAt`, and the 50 most recent changes in `history`, newest first. Each change records the old and new status, the note when it changed, its `cause` (`manual`, `foundAgain` or `notFound`), and who made it: the person's e-mail address for a manual change, the scan for an automatic one.
+
+`PATCH /api/issues/{id}` takes `{ "status": "falsePositive", "note": "…" }`; either may be left out, and an empty note removes it. A change that leaves both as they were is not recorded. `POST /api/issues/status` changes up to 1,000 issues at once and answers `{ "changed": 2 }`, leaving out the issues that already had that status. Unknown statuses, too long notes and unknown issue ids are refused with `400`.
+
+Scans change the status on their own:
+
+- A **fixed** issue that a scan finds again is **open** again, at once, and `reopenedAt` says when. The mark goes when a person changes the status or the issue is fixed again.
+- An **open** issue becomes **fixed** when a scan ends as `completed` after checking every page the issue was last found on, at every screen size it was found at there, without finding it. Pages the scan did not reach, could not load, or checked at fewer screen sizes keep the issue open, so a scan of one page fixes only issues found on that page alone. An issue another scan found after this one started stays open.
+- **Ignored** issues and **false positives** keep their status whatever later scans find.
+
+The interface shows the status as a badge in the lists and on the issue page, with a filter by status. The issue page has a form to change the status and the note, says when a scan found the issue again, and lists the history. In the lists, issues are ticked with check boxes (or all on the page at once) and given a new status together; the result is announced in a status region.
 
 With 1,000 issues and 14,000 occurrences on 200 pages, a page of the project's issue list takes 40 to 95 ms with or without filters, and an issue on all 200 pages 95 ms (in-memory API against PostgreSQL in a container, after the database has analysed the new rows; `IssueFilterApiTests` prints the times).
 

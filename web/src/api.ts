@@ -122,6 +122,37 @@ export interface IssueGroup {
   samplePages: { id: number; url: string }[]
   firstSeenAt: string
   lastSeenAt: string
+  /** Where the issue stands now. */
+  status: IssueStatus
+  /** When a scan found it again after it had been fixed. */
+  reopenedAt: string | null
+}
+
+export type IssueStatus = 'open' | 'fixed' | 'ignored' | 'falsePositive'
+
+/** One change of an issue's status or note. */
+export interface IssueStatusChange {
+  fromStatus: IssueStatus
+  toStatus: IssueStatus
+  noteChanged: boolean
+  /** The new note when `noteChanged`; null when it was removed. */
+  note: string | null
+  /** `manual`, or a scan's `foundAgain` or `notFound`. */
+  cause: 'manual' | 'foundAgain' | 'notFound'
+  /** The e-mail address of the person who made a manual change. */
+  changedBy: string | null
+  /** The scan that made an automatic change. */
+  scanId: string | null
+  changedAt: string
+}
+
+export interface IssueState {
+  status: IssueStatus
+  note: string | null
+  statusChangedAt: string | null
+  reopenedAt: string | null
+  /** The most recent changes, newest first. */
+  history: IssueStatusChange[]
 }
 
 export interface IssueList {
@@ -145,6 +176,7 @@ export interface IssueQuery {
   url?: string
   viewport?: Viewport
   kind?: FindingKind
+  status?: IssueStatus
   sort?: IssueSort
   dir?: 'asc' | 'desc'
   page?: number
@@ -183,6 +215,7 @@ export interface IssueDetail {
   pageCount: number
   firstSeenAt: string
   lastSeenAt: string
+  state: IssueState
   /** The most recent scans that found the issue, newest first. */
   scans: { id: string; createdAt: string }[]
   /** One page of the affected pages, each with its elements. */
@@ -408,6 +441,12 @@ export const api = {
     request<IssueDetail>(
       `/api/issues/${id}?` + queryString({ scan: options.scanId, page: options.page, lang: language }),
     ),
+  /** Changes one issue's status, its note (an empty text removes it), or both. */
+  updateIssue: (id: number, change: { status?: IssueStatus; note?: string }) =>
+    request<IssueState>(`/api/issues/${id}`, { method: 'PATCH', body: json(change) }),
+  /** Sets the status of several issues; answers how many changed. */
+  updateIssues: (ids: number[], status: IssueStatus, note?: string) =>
+    request<{ changed: number }>('/api/issues/status', { method: 'POST', body: json({ ids, status, note }) }),
 
   listProjects: () => request<ProjectSummary[]>('/api/projects'),
   getProject: (id: string) => request<ProjectDetail>(`/api/projects/${encodeURIComponent(id)}`),

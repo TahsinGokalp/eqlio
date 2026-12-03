@@ -1,7 +1,7 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { vi } from 'vitest'
 import { createMemoryHistory, type Router } from 'vue-router'
-import type { AccountUser, IssueDetail, IssueGroup, ProjectDetail, ProjectInput, ScanDetail, ScanPage, ScanSummary } from '@/api'
+import type { AccountUser, IssueDetail, IssueGroup, IssueStatus, ProjectDetail, ProjectInput, ScanDetail, ScanPage, ScanSummary } from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
 import { buildRouter } from '@/router'
@@ -203,6 +203,8 @@ const issueGroup = (id: number, extra: Partial<IssueGroup>): IssueGroup => ({
   ],
   firstSeenAt: '2026-12-01T10:00:00Z',
   lastSeenAt: '2026-12-01T10:00:00Z',
+  status: 'open',
+  reopenedAt: null,
   ...extra,
 })
 
@@ -219,6 +221,7 @@ export const issueGroups: IssueGroup[] = [
     occurrenceCount: 1,
     pageCount: 1,
     samplePages: [{ id: 2, url: 'https://example.com/about' }],
+    status: 'ignored',
   }),
   issueGroup(103, {
     kind: 'needsReview',
@@ -252,6 +255,16 @@ export const issueDetail: IssueDetail = {
   pageCount: 2,
   firstSeenAt: '2026-11-30T10:00:00Z',
   lastSeenAt: '2026-12-01T10:00:00Z',
+  state: {
+    status: 'open',
+    note: null,
+    statusChangedAt: '2026-12-01T10:05:00Z',
+    reopenedAt: '2026-12-01T10:05:00Z',
+    history: [
+      { fromStatus: 'fixed', toStatus: 'open', noteChanged: false, note: null, cause: 'foundAgain', changedBy: null, scanId: 'scan-1', changedAt: '2026-12-01T10:05:00Z' },
+      { fromStatus: 'open', toStatus: 'fixed', noteChanged: true, note: 'Alt text added', cause: 'manual', changedBy: 'admin@example.org', scanId: null, changedAt: '2026-11-30T12:00:00Z' },
+    ],
+  },
   scans: [
     { id: completedScan.id, createdAt: completedScan.createdAt },
     { id: cancelledScan.id, createdAt: '2026-11-30T10:00:00Z' },
@@ -293,6 +306,7 @@ function issueList(state: FakeApi, query: URLSearchParams) {
     return (
       (!query.get('impact') || issue.impact === query.get('impact')) &&
       (!query.get('kind') || issue.kind === query.get('kind')) &&
+      (!query.get('status') || issue.status === query.get('status')) &&
       (!query.get('viewport') || issue.viewports.includes(query.get('viewport') as never)) &&
       (!criterion || issue.criteria.some((c) => c.number === criterion)) &&
       (!level || issue.criteria.some((c) => c.level === level)) &&
@@ -473,6 +487,42 @@ export function installFakeApi(state: FakeApi) {
     }
 
     const issuePath = /^\/api\/issues\/(\d+)$/.exec(path)
+    if (issuePath && method === 'PATCH') {
+      const found = state.issueDetails[Number(issuePath[1])]
+      if (!found) {
+        return respond(404)
+      }
+      const change = body as { status?: IssueStatus; note?: string }
+      const from = found.state.status
+      const to = change.status ?? from
+      const note = change.note === undefined ? found.state.note : change.note || null
+      const noteChanged = note !== found.state.note
+      found.state = {
+        ...found.state,
+        status: to,
+        note,
+        reopenedAt: to !== from ? null : found.state.reopenedAt,
+        history: [
+          { fromStatus: from, toStatus: to, noteChanged, note: noteChanged ? note : null, cause: 'manual', changedBy: state.user?.email ?? null, scanId: null, changedAt: '2026-12-02T09:00:00Z' },
+          ...found.state.history,
+        ],
+      }
+      return respond(200, found.state)
+    }
+
+    if (path === '/api/issues/status' && method === 'POST') {
+      const change = body as { ids: number[]; status: IssueStatus }
+      let changed = 0
+      state.issues = state.issues.map((issue) => {
+        if (!change.ids.includes(issue.id) || issue.status === change.status) {
+          return issue
+        }
+        changed++
+        return { ...issue, status: change.status, reopenedAt: null }
+      })
+      return respond(200, { changed })
+    }
+
     if (issuePath && method === 'GET') {
       const found = state.issueDetails[Number(issuePath[1])]
       const scan = address.searchParams.get('scan')

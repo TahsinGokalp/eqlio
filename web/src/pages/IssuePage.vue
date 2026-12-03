@@ -4,6 +4,8 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import { api, NotFoundError, UnauthorizedError, type IssueDetail, type IssueElement } from '@/api'
+import IssueStatusBadge from '@/components/issues/IssueStatusBadge.vue'
+import IssueStatusPanel from '@/components/issues/IssueStatusPanel.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -99,6 +101,7 @@ const selectClass =
           {{ t(`results.impact.${issue.impact}`) }}
         </Badge>
         <Badge variant="outline">{{ t(`issues.kind.${issue.kind}`) }}</Badge>
+        <IssueStatusBadge :status="issue.state.status" :reopened="issue.state.reopenedAt !== null" />
       </div>
     </div>
 
@@ -136,6 +139,8 @@ const selectClass =
         </template>
         <p v-else-if="issue.bestPractice" class="text-sm">{{ t('results.bestPractice') }}</p>
       </section>
+
+      <IssueStatusPanel :issue-id="issue.id" :state="issue.state" @updated="(state) => (issue!.state = state)" />
 
       <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[max-content_1fr]">
         <dt class="text-muted-foreground">{{ t('issues.table.pages') }}</dt>

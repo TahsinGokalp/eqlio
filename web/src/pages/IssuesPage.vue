@@ -3,14 +3,16 @@ import { ArrowDownIcon, ArrowLeftIcon, ArrowUpDownIcon, ArrowUpIcon, ChevronLeft
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
-import { api, NotFoundError, UnauthorizedError, type IssueList, type IssueQuery, type IssueSort, type ProjectDetail } from '@/api'
+import { api, NotFoundError, UnauthorizedError, type IssueList, type IssueQuery, type IssueSort, type IssueStatus, type ProjectDetail } from '@/api'
+import IssueStatusBadge from '@/components/issues/IssueStatusBadge.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { defaultDirection, filterKeys, impacts, kinds, levels, readIssueQuery, viewports, writeIssueQuery } from '@/lib/issueQuery'
+import { commonErrorMessage } from '@/lib/errors'
+import { defaultDirection, filterKeys, impacts, issueStatuses, kinds, levels, readIssueQuery, viewports, writeIssueQuery } from '@/lib/issueQuery'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -48,6 +50,43 @@ const backLink = computed<RouteLocationRaw>(() =>
     : { name: 'scan', params: { id: scope.value.scanId } },
 )
 
+/** Issues ticked on the current page, for changing their status together. */
+const selected = ref<number[]>([])
+const bulkStatus = ref<IssueStatus | ''>('')
+const bulkSaving = ref(false)
+const bulkMessage = ref('')
+const bulkFailed = ref(false)
+const allSelected = computed(() => !!list.value && list.value.items.length > 0 && list.value.items.every((item) => selected.value.includes(item.id)))
+
+function toggleAll(event: Event) {
+  selected.value = (event.target as HTMLInputElement).checked && list.value ? list.value.items.map((item) => item.id) : []
+}
+
+function toggleOne(id: number, event: Event) {
+  const checked = (event.target as HTMLInputElement).checked
+  selected.value = checked ? [...selected.value, id] : selected.value.filter((other) => other !== id)
+}
+
+async function applyBulk() {
+  if (bulkSaving.value || selected.value.length === 0 || !bulkStatus.value) {
+    return
+  }
+  bulkSaving.value = true
+  bulkMessage.value = ''
+  bulkFailed.value = false
+  try {
+    const result = await api.updateIssues(selected.value, bulkStatus.value)
+    bulkMessage.value = t('issues.bulk.done', result.changed)
+    selected.value = []
+    await load()
+  } catch (failure) {
+    bulkFailed.value = true
+    bulkMessage.value = commonErrorMessage(failure, t, 'issues.bulk.failed')
+  } finally {
+    bulkSaving.value = false
+  }
+}
+
 /** Every request is numbered so an older answer arriving late does not replace a newer one. */
 let request = 0
 
@@ -64,6 +103,7 @@ async function load() {
       return
     }
     list.value = loaded
+    selected.value = selected.value.filter((id) => loaded.items.some((item) => item.id === id))
     project.value = projectId ? loadedProject : null
     error.value = null
   } catch (failure) {
@@ -195,6 +235,13 @@ const selectClass =
               <option v-for="kind in kinds" :key="kind" :value="kind">{{ t(`issues.kind.${kind}`) }}</option>
             </select>
           </div>
+          <div class="grid gap-2">
+            <label for="filter-status" class="text-sm font-medium">{{ t('issues.filters.status') }}</label>
+            <select id="filter-status" :class="selectClass" :value="query.status ?? ''" @change="setFilter('status', $event)">
+              <option value="">{{ t('issues.filters.allStatuses') }}</option>
+              <option v-for="status in issueStatuses" :key="status" :value="status">{{ t(`issues.status.${status}`) }}</option>
+            </select>
+          </div>
           <form class="grid gap-2" role="search" :aria-label="t('issues.filters.url')" @submit.prevent="applyUrl">
             <label for="filter-url" class="text-sm font-medium">{{ t('issues.filters.url') }}</label>
             <div class="flex gap-2">
@@ -217,10 +264,44 @@ const selectClass =
 
         <p v-if="list && list.items.length === 0 && list.total === 0" class="text-muted-foreground">{{ t('issues.empty') }}</p>
 
+        <form
+          v-if="list && list.items.length > 0"
+          class="flex flex-wrap items-end gap-3"
+          :aria-label="t('issues.bulk.label')"
+          data-testid="bulk-form"
+          @submit.prevent="applyBulk"
+        >
+          <div class="grid gap-2">
+            <label for="bulk-status" class="text-sm font-medium">
+              {{ t('issues.bulk.status', selected.length) }}
+            </label>
+            <select id="bulk-status" v-model="bulkStatus" :class="selectClass">
+              <option value="">{{ t('issues.bulk.choose') }}</option>
+              <option v-for="status in issueStatuses" :key="status" :value="status">{{ t(`issues.status.${status}`) }}</option>
+            </select>
+          </div>
+          <Button type="submit" variant="outline" :disabled="bulkSaving || selected.length === 0 || !bulkStatus">
+            {{ t('issues.bulk.apply') }}
+          </Button>
+        </form>
+        <p role="status" :class="bulkFailed ? 'text-destructive text-sm' : 'text-sm'" data-testid="bulk-message">{{ bulkMessage }}</p>
+
         <div v-if="list && list.items.length > 0" class="rounded-xl border" :aria-busy="loading">
           <Table :label="t('issues.table.label')">
             <TableHeader>
               <TableRow>
+                <TableHead scope="col" class="w-10">
+                  <label class="inline-flex size-6 cursor-pointer items-center justify-center">
+                    <input
+                      type="checkbox"
+                      class="accent-primary focus-visible:ring-ring size-4 outline-hidden focus-visible:ring-3"
+                      :checked="allSelected"
+                      :aria-label="t('issues.bulk.selectAll')"
+                      data-testid="select-all"
+                      @change="toggleAll"
+                    />
+                  </label>
+                </TableHead>
                 <TableHead
                   v-for="column in sortableColumns"
                   :key="column.key"
@@ -243,10 +324,23 @@ const selectClass =
                 <TableHead scope="col">{{ t('issues.table.criteria') }}</TableHead>
                 <TableHead scope="col">{{ t('issues.table.viewports') }}</TableHead>
                 <TableHead scope="col">{{ t('issues.table.kind') }}</TableHead>
+                <TableHead scope="col">{{ t('issues.table.status') }}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               <TableRow v-for="item in list.items" :key="item.id" data-testid="issue-row">
+                <TableCell>
+                  <label class="inline-flex size-6 cursor-pointer items-center justify-center">
+                    <input
+                      type="checkbox"
+                      class="accent-primary focus-visible:ring-ring size-4 outline-hidden focus-visible:ring-3"
+                      :checked="selected.includes(item.id)"
+                      :aria-label="t('issues.bulk.select', { issue: item.help })"
+                      data-testid="select-issue"
+                      @change="toggleOne(item.id, $event)"
+                    />
+                  </label>
+                </TableCell>
                 <TableCell class="min-w-56 whitespace-normal">
                   <RouterLink
                     :to="{ name: 'issue', params: { issueId: item.id }, query: { scan: item.scanId } }"
@@ -278,6 +372,9 @@ const selectClass =
                   {{ item.viewports.map((v) => t(`projects.viewport.${v}`)).join(', ') }}
                 </TableCell>
                 <TableCell class="whitespace-normal">{{ t(`issues.kind.${item.kind}`) }}</TableCell>
+                <TableCell class="whitespace-normal">
+                  <IssueStatusBadge :status="item.status" :reopened="item.reopenedAt !== null" />
+                </TableCell>
               </TableRow>
             </TableBody>
           </Table>

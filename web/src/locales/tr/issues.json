@@ -25,7 +25,9 @@
     "url": "Sayfa adresinde geçen",
     "urlHint": "Örneğin /blog/ ya da adresin tamamı.",
     "apply": "Uygula",
-    "clear": "Süzgeçleri temizle"
+    "clear": "Süzgeçleri temizle",
+    "status": "Durum",
+    "allStatuses": "Tüm durumlar"
   },
   "kind": {
     "violation": "İhlal",
@@ -41,7 +43,8 @@
     "viewports": "Ekran boyutları",
     "kind": "Tür",
     "sortBy": "{column} sütununa göre sırala",
-    "bestPractice": "İyi uygulama"
+    "bestPractice": "İyi uygulama",
+    "status": "Durum"
   },
   "pagination": {
     "label": "Listenin sayfaları",
@@ -65,5 +68,49 @@
     "openPage": "Sayfayı aç",
     "html": "HTML",
     "selector": "Seçici"
+  },
+  "status": {
+    "open": "Açık",
+    "fixed": "Düzeldi",
+    "ignored": "Yok sayıldı",
+    "falsePositive": "Yanlış alarm",
+    "reopened": "Yeniden bulundu"
+  },
+  "bulk": {
+    "label": "Seçili sorunların durumunu değiştir",
+    "status": "Seçili sorunlar için yeni durum (seçili sorun yok) | Seçili sorun için yeni durum | Seçili {count} sorun için yeni durum",
+    "choose": "Bir durum seçin",
+    "apply": "Durumu değiştir",
+    "selectAll": "Bu sayfadaki tüm sorunları seç",
+    "select": "Seç: {issue}",
+    "done": "Hiçbir sorun değişmedi; zaten bu durumdaydılar. | 1 sorun değişti. | {count} sorun değişti.",
+    "failed": "Durum değiştirilemedi."
+  },
+  "statusForm": {
+    "heading": "Durum",
+    "current": "Şu anki durum:",
+    "reopened": "Bu sorun düzeldi sayıldıktan sonra {date} tarihinde bir taramada yeniden bulundu.",
+    "noteLabel": "Not",
+    "status": "Durum",
+    "statusHint": "Yok sayılan sorunlar ve yanlış alarmlar sonraki taramalarda durumlarını korur.",
+    "note": "Not",
+    "noteHint": "İsteğe bağlı, en çok {max} karakter. Örneğin sorunun neden yok sayıldığı.",
+    "save": "Kaydet",
+    "saved": "Kaydedildi.",
+    "statusInvalid": "Bir durum seçin.",
+    "noteTooLong": "Not çok uzun.",
+    "failed": "Değişiklik kaydedilemedi."
+  },
+  "history": {
+    "heading": "Geçmiş",
+    "empty": "Durum henüz değişmedi.",
+    "byScan": "bir tarama",
+    "deletedUser": "silinmiş bir hesap",
+    "foundAgain": "Bir taramada yeniden bulundu: Düzeldi → Açık",
+    "notFound": "Sayfalarında artık bulunmadı: Açık → Düzeldi",
+    "changed": "{from} → {to}",
+    "noteChanged": "Not değişti",
+    "noteRemoved": "Not kaldırıldı",
+    "note": "Not: {note}"
   }
 }

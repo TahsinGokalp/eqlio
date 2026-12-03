@@ -25,7 +25,9 @@
     "url": "Page address contains",
     "urlHint": "For example /blog/ or a whole address.",
     "apply": "Apply",
-    "clear": "Clear filters"
+    "clear": "Clear filters",
+    "status": "Status",
+    "allStatuses": "All statuses"
   },
   "kind": {
     "violation": "Failure",
@@ -41,7 +43,8 @@
     "viewports": "Screen sizes",
     "kind": "Type",
     "sortBy": "Sort by {column}",
-    "bestPractice": "Best practice"
+    "bestPractice": "Best practice",
+    "status": "Status"
   },
   "pagination": {
     "label": "Pages of the list",
@@ -65,5 +68,49 @@
     "openPage": "Open the page",
     "html": "HTML",
     "selector": "Selector"
+  },
+  "status": {
+    "open": "Open",
+    "fixed": "Fixed",
+    "ignored": "Ignored",
+    "falsePositive": "False positive",
+    "reopened": "Found again"
+  },
+  "bulk": {
+    "label": "Change the status of the selected issues",
+    "status": "New status for the selected issues (none selected) | New status for the selected issue | New status for the {count} selected issues",
+    "choose": "Choose a status",
+    "apply": "Change status",
+    "selectAll": "Select all issues on this page",
+    "select": "Select: {issue}",
+    "done": "No issue changed; they already had this status. | 1 issue changed. | {count} issues changed.",
+    "failed": "The status could not be changed."
+  },
+  "statusForm": {
+    "heading": "Status",
+    "current": "Current status:",
+    "reopened": "A scan found this issue again on {date} after it had been counted as fixed.",
+    "noteLabel": "Note",
+    "status": "Status",
+    "statusHint": "Ignored issues and false positives keep their status in later scans.",
+    "note": "Note",
+    "noteHint": "Optional, up to {max} characters. For example why the issue is ignored.",
+    "save": "Save",
+    "saved": "Saved.",
+    "statusInvalid": "Choose a status.",
+    "noteTooLong": "The note is too long.",
+    "failed": "The change could not be saved."
+  },
+  "history": {
+    "heading": "History",
+    "empty": "The status has not changed yet.",
+    "byScan": "a scan",
+    "deletedUser": "a deleted account",
+    "foundAgain": "Found again by a scan: Fixed → Open",
+    "notFound": "Not found any more on its pages: Open → Fixed",
+    "changed": "{from} → {to}",
+    "noteChanged": "Note changed",
+    "noteRemoved": "Note removed",
+    "note": "Note: {note}"
   }
 }

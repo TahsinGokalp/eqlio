@@ -199,6 +199,53 @@ describe('issue list', () => {
   })
 })
 
+describe('issue status in the list', () => {
+  it('shows each status and filters by it', async () => {
+    const { wrapper, router, api } = await mountApp(listPath)
+
+    const rows = wrapper.findAll('[data-testid="issue-row"]')
+    expect(rows[0]!.find('[data-testid="issue-status"]').text()).toBe('Open')
+    expect(rows[1]!.find('[data-testid="issue-status"]').text()).toBe('Ignored')
+
+    await wrapper.find('#filter-status').setValue('ignored')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ status: 'ignored' })
+    expect(lastListCall(api).get('status')).toBe('ignored')
+    expect(rowTitles(wrapper)).toEqual(['All page content should be contained by landmarks'])
+  })
+
+  it('changes the status of the selected issues together', async () => {
+    const { wrapper, api } = await mountApp(listPath)
+
+    const apply = wrapper.find('[data-testid="bulk-form"] button[type="submit"]')
+    expect(apply.attributes('disabled')).toBeDefined()
+    expect(wrapper.find('label[for="bulk-status"]').text()).toBe('New status for the selected issues (none selected)')
+
+    const boxes = wrapper.findAll('[data-testid="select-issue"]')
+    expect(boxes[0]!.attributes('aria-label')).toBe('Select: Images must have alternative text')
+    await boxes[0]!.setValue(true)
+    await boxes[2]!.setValue(true)
+    expect(wrapper.find('label[for="bulk-status"]').text()).toBe('New status for the 2 selected issues')
+    await wrapper.find('#bulk-status').setValue('falsePositive')
+    await wrapper.find('[data-testid="bulk-form"]').trigger('submit')
+    await flushPromises()
+
+    const call = api.calls.find((c) => c.path === '/api/issues/status')!
+    expect(call.body).toEqual({ ids: [101, 103], status: 'falsePositive' })
+    expect(wrapper.find('[data-testid="bulk-message"]').text()).toBe('2 issues changed.')
+    const statuses = wrapper.findAll('[data-testid="issue-row"] [data-testid="issue-status"]').map((b) => b.text())
+    expect(statuses).toEqual(['False positive', 'Ignored', 'False positive'])
+    expect(wrapper.findAll('[data-testid="select-issue"]').every((box) => !(box.element as HTMLInputElement).checked)).toBe(true)
+
+    // Select all on the page.
+    await wrapper.find('[data-testid="select-all"]').setValue(true)
+    expect(wrapper.find('label[for="bulk-status"]').text()).toBe('New status for the 3 selected issues')
+    await wrapper.find('[data-testid="select-all"]').setValue(false)
+    expect(wrapper.find('label[for="bulk-status"]').text()).toBe('New status for the selected issues (none selected)')
+    expect(await axeViolations()).toEqual([])
+  })
+})
+
 describe('issue detail', () => {
   it('shows the rule, criteria, affected pages, elements and screenshots', async () => {
     const { wrapper } = await mountApp(`/issues/101?scan=${completedScan.id}`)
@@ -235,6 +282,47 @@ describe('issue detail', () => {
     expect(router.currentRoute.value.query).toEqual({ scan: cancelledScan.id })
     expect(api.calls.at(-1)!.path).toBe(`/api/issues/101?scan=${cancelledScan.id}&lang=en`)
     expect((wrapper.find('#issue-scan').element as HTMLSelectElement).value).toBe(cancelledScan.id)
+  })
+
+  it('shows the status, says when a scan found the issue again, and lists the history', async () => {
+    const { wrapper } = await mountApp('/issues/101')
+
+    expect(wrapper.find('#status-heading').text()).toBe('Status')
+    expect(wrapper.find('[data-testid="reopened"]').text()).toContain('A scan found this issue again')
+    expect((wrapper.find('#issue-status').element as HTMLInputElement).checked).toBe(true)
+    const history = wrapper.findAll('[data-testid="issue-history"] li')
+    expect(history).toHaveLength(2)
+    expect(history[0]!.text()).toContain('Found again by a scan: Fixed → Open')
+    expect(history[0]!.find('a').attributes('href')).toBe('/scans/scan-1')
+    expect(history[1]!.text()).toContain('Open → Fixed')
+    expect(history[1]!.text()).toContain('admin@example.org')
+    expect(history[1]!.text()).toContain('Note: Alt text added')
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('changes the status and the note and records who changed them', async () => {
+    const { wrapper, api } = await mountApp('/issues/101')
+
+    const save = wrapper.find('form button[type="submit"]')
+    expect(save.attributes('disabled')).toBeDefined()
+
+    await wrapper.find('input[name="issue-status"][value="falsePositive"]').setValue(true)
+    await wrapper.find('#issue-note').setValue('  Decorative image  ')
+    await wrapper.find('#issue-note').element.closest('form')!.dispatchEvent(new Event('submit'))
+    await flushPromises()
+
+    const call = api.calls.find((c) => c.method === 'PATCH')!
+    expect(call.path).toBe('/api/issues/101')
+    expect(call.body).toEqual({ status: 'falsePositive', note: 'Decorative image' })
+    expect(wrapper.find('[role="status"]').exists()).toBe(true)
+    expect(wrapper.text()).toContain('Saved.')
+    expect(wrapper.findAll('[data-testid="issue-status"]').map((b) => b.text())).toContain('False positive')
+    expect(wrapper.find('[data-testid="reopened"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="issue-note"]').text()).toContain('Decorative image')
+    const latest = wrapper.findAll('[data-testid="issue-history"] li')[0]!
+    expect(latest.text()).toContain('Open → False positive')
+    expect(latest.text()).toContain('admin@example.com')
+    expect(await axeViolations()).toEqual([])
   })
 
   it('says so when the issue does not exist', async () => {
