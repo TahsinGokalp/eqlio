@@ -22,7 +22,10 @@ export function speechSupported(win: Window | null): boolean {
 /** "de-DE", "de_de" and "DE" all become "de-de"; comparisons use this form. */
 const norm = (lang: string) => lang.trim().replace(/_/g, '-').toLowerCase()
 
-/** The best installed voice for a language: the same language and region first, then the language alone. */
+/**
+ * The best voice for a language. A voice on the device wins over an online voice (which sends the
+ * text to the browser maker's service), then the same language and region over the language alone.
+ */
 export function pickVoice(voices: readonly SpeechSynthesisVoice[], lang: string): SpeechSynthesisVoice | null {
   const want = norm(lang)
   if (!want) return null
@@ -30,7 +33,7 @@ export function pickVoice(voices: readonly SpeechSynthesisVoice[], lang: string)
   const rank = (v: SpeechSynthesisVoice) => {
     const have = norm(v.lang)
     const score = have === want ? 4 : have.split('-')[0] === primary ? 2 : 0
-    return score && score + (v.localService ? 1 : 0) + (v.default ? 0.5 : 0)
+    return score && score + (v.localService ? 4 : 0) + (v.default ? 0.5 : 0)
   }
   let best: SpeechSynthesisVoice | null = null
   let bestRank = 0

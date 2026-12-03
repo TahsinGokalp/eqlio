@@ -97,6 +97,11 @@ describe('pickVoice', () => {
     expect(pickVoice(voices, 'de-AT')?.lang).toBe('de-DE')
     expect(pickVoice(voices, 'TR')?.lang).toBe('tr-TR')
   })
+  it('prefers a voice on the device to an online one', () => {
+    const online = { ...voice('de-AT'), localService: false } as SpeechSynthesisVoice
+    expect(pickVoice([online, voice('de-DE')], 'de-AT')?.lang).toBe('de-DE')
+    expect(pickVoice([online], 'de-AT')).toBe(online)
+  })
   it('finds nothing for a language without a voice', () => {
     expect(pickVoice(voices, 'fr')).toBeNull()
     expect(pickVoice(voices, '')).toBeNull()

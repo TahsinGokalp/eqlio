@@ -36,7 +36,7 @@
     ['Bahçe Defteri', 'Balkon ve küçük bahçeler için mevsim mevsim notlar.'],
   ]
   const routes = {
-    '/spa.html': () => `<h1>Yeni çıkanlar</h1><p>Bu hafta raflara gelen kitaplar. Ayrıntı için bir kitabın adını seçin.</p>${books.map(([t, d], i) => `<article class="card"><h2><a href="/spa/book/${i}" data-link>${t}</a></h2><p>${d}</p></article>`).join('')}`,
+    '/spa.html': () => `<h1>Yeni çıkanlar</h1><p>Bu hafta raflara gelen kitaplar. Ayrıntı için bir kitabın adını seçin.</p><p lang="en">Books in English are on the top shelf.</p>${books.map(([t, d], i) => `<article class="card"><h2><a href="/spa/book/${i}" data-link>${t}</a></h2><p>${d}</p></article>`).join('')}`,
     '/spa/about': () => `<h1>Hakkımızda</h1><p>Kuzey Kitabevi 1998'den beri mahallenin kitapçısı. Okuma kulübümüz her ayın ilk salısı toplanır.</p><p><button type="button" id="more">Daha fazla göster</button></p><div id="extra"></div>`,
   }
   function view(path) {

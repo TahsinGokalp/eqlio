@@ -1,6 +1,6 @@
 # Visitor toolbar
 
-The visitor toolbar lets a visitor change how a site is shown to them: text size, spacing, a readable font, colour modes, link highlighting, stopping animations and a reading guide. It is a comfort feature. It does not fix a site's accessibility issues and does not make a site conformant; it changes only the look, for the visitor who asked for it ([decision 8](decisions.md)).
+The visitor toolbar lets a visitor change how a site is shown to them: text size, spacing, a readable font, colour modes, link highlighting, stopping animations, a reading guide and reading aloud. It is a comfort feature. It does not fix a site's accessibility issues and does not make a site conformant; it changes only the look, for the visitor who asked for it ([decision 8](decisions.md)).
 
 It is one script without dependencies, in `toolbar/`, apart from the rest of Eqlio.
 
@@ -36,14 +36,29 @@ If the site has a content security policy, `script-src` must allow the script's 
 | Highlight links | Links get black underlined text on a yellow background and an outline |
 | Stop animations | CSS animations and transitions jump to their end, smooth scrolling stops, videos and audio that play on their own are paused, SVG animations are paused |
 | Reading guide | A horizontal bar follows the pointer, and the keyboard focus, to help keep the place in a line |
-| Reset all settings | Everything goes back to the site's own look; the chosen toolbar language is kept |
+| Read aloud | See below. The reading speed (0.5 to 2 times) is kept with the other settings. |
+| Reset all settings | Everything goes back to the site's own look and the reading speed to normal; the chosen toolbar language is kept |
 
 The page rules sit in their own cascade layer and are marked important, so they win over the site's important rules whatever their specificity. Only inline styles marked important on the site's own elements can still win.
+
+## Read aloud
+
+The toolbar reads the text the visitor has selected on the page or, when nothing is selected, the page's main content (the `main` landmark, else a single `article`, else the body). It uses the browser's own speech synthesis (the Web Speech API); the toolbar loads no voices and calls no speech service.
+
+- Reading starts only when the visitor presses *Start reading*. It never starts on its own, so it does not talk over a screen reader.
+- The same button then pauses and resumes; *Stop* ends reading. Both are ordinary buttons, so Tab, Enter and Space work. When the panel is opened again during reading, focus goes straight to the pause button.
+- The text is read one sentence at a time, and the sentence being read is highlighted in yellow with the CSS Custom Highlight API, which does not change the page's markup. A sentence that is out of view is scrolled into view. Browsers without that API read without the highlight.
+- Each sentence is read in the language of its element's `lang` attribute, or of the page's. The toolbar picks an installed voice for that language, preferring one on the device. If the browser has no voice for a language, the toolbar says so in the panel; the browser may then read that text with another voice.
+- Hidden text, form fields, scripts and the toolbar itself are not read. Headings, list items and table cells are read as separate sentences.
+- Pausing stops the current sentence and resuming starts it again, because pausing the speech engine itself is unreliable across browsers.
+- In browsers without speech synthesis the reading controls are not shown.
+
+Which voices are available depends on the browser and the operating system. Some browsers also offer online voices, which send the text to the browser maker's service. The toolbar prefers a voice on the device; when the only voice for a language is an online voice, the browser uses it.
 
 ## Privacy
 
 - Settings are kept only in the visitor's browser, in `localStorage` under `eqlio-toolbar`. When every setting is back to its default the entry is removed.
-- No cookies, no tracking, no requests: after the script itself is loaded, the toolbar requests nothing.
+- No cookies, no tracking, no requests: after the script itself is loaded, the toolbar requests nothing. Reading aloud uses the browser's speech synthesis; see [Read aloud](#read-aloud) for online voices.
 - It does not try to detect whether a visitor uses assistive technology.
 
 ## What it does not do
@@ -82,5 +97,7 @@ npm run check:browser -- ../screenshots   # the directory for screenshots is opt
 - applies every setting on its own, checks the computed styles changed, and checks that the setting is kept after a reload
 - runs axe-core on the page without the toolbar and with it (closed, open, every setting, 320 px) and fails on any violation the page did not already have
 - checks that the panel fits at 320 px, that nothing but the page and the script was requested, that no cookie was set and that no script error occurred
+- reads the page aloud through a stand-in for the speech engine that records what it is asked to say (headless browsers have no voices): it checks that reading does not start on its own, that every sentence goes out in its element's language with a voice for that language (each test page has a passage in another language), that the sentence being read is highlighted, that a selection is read on its own, and that start, pause, resume and stop work with the keyboard
+- checks that without speech synthesis the reading controls are left out without a script error, and that with the real engine and no voices installed the visitor is told
 
-It needs Chromium for playwright-core (`npx playwright-core install chromium`).
+It needs Chromium for playwright-core (`npx playwright-core install chromium`). `BROWSER=firefox npm run check:browser` runs the same checks in Firefox (`npx playwright-core install firefox`).

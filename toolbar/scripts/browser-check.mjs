@@ -6,15 +6,20 @@
 //   - runs axe-core without the toolbar and with it (closed, open, every setting) and fails on
 //     any violation that is not already on the page without the toolbar
 //   - checks the panel at 320 px and that nothing but the page and the script was requested
+//   - reads the page aloud through a recording stand-in for the speech engine (headless Chromium
+//     has no voices): the language of each sentence, the highlight, the selection, and start,
+//     pause, resume and stop with the keyboard; and checks that without speech synthesis the
+//     reading controls are left out without an error
 //
 // Usage: npm run build && npm run check:browser [-- <screenshot directory>]
-// Needs Chromium for playwright-core (npx playwright-core install chromium).
+// Needs Chromium for playwright-core (npx playwright-core install chromium). BROWSER=firefox runs
+// the same checks in Firefox (npx playwright-core install firefox).
 
 import { createReadStream, existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
-import { chromium } from 'playwright-core'
+import { chromium, firefox } from 'playwright-core'
 
 const require = createRequire(import.meta.url)
 const root = resolve(import.meta.dirname, '..')
@@ -142,11 +147,202 @@ const probe = (page, sel) =>
 
 // --- the pages ---------------------------------------------------------------------------------
 
+// `foreign` is a passage in another language than the page, marked with its own lang attribute.
 const pages = [
-  { name: 'static', path: '/static.html', lang: 'en', sel: { text: 'main p', link: 'main a[href]', anim: '.badge' } },
-  { name: 'spa', path: '/spa.html', lang: 'tr', sel: { text: 'main p', link: 'main a[href]', anim: '.top' }, spa: true },
-  { name: 'heavy', path: '/heavy.html', lang: 'de', sel: { text: 'main p', link: 'main a[href]', anim: '.ticker span' } },
+  { name: 'static', path: '/static.html', lang: 'en', sel: { text: 'main p', link: 'main a[href]', anim: '.badge' }, foreign: { lang: 'tr', text: 'ekşi mayalı ekmek' } },
+  { name: 'spa', path: '/spa.html', lang: 'tr', sel: { text: 'main p', link: 'main a[href]', anim: '.top' }, spa: true, foreign: { lang: 'en', text: 'Books in English are on the top shelf.' } },
+  { name: 'heavy', path: '/heavy.html', lang: 'de', sel: { text: 'main p', link: 'main a[href]', anim: '.ticker span' }, foreign: { lang: 'en', text: 'Slow travel, warm welcome.' } },
 ]
+
+/**
+ * Replaces the browser's speech engine with one that records what it is asked to say and finishes
+ * a sentence only when the check says so. Voices for en-US, tr-TR and de-DE are installed.
+ */
+function fakeSpeech() {
+  const log = []
+  let current = null
+  const voices = ['en-US', 'tr-TR', 'de-DE'].map((lang) => ({ lang, name: `Test ${lang}`, localService: true, default: false, voiceURI: lang }))
+  class Utterance {
+    constructor(text) {
+      Object.assign(this, { text, lang: '', voice: null, rate: 1, onend: null, onerror: null })
+    }
+  }
+  const synth = {
+    getVoices: () => voices,
+    speak(u) {
+      log.push({ text: u.text, lang: u.lang, voice: u.voice?.lang ?? null, rate: u.rate })
+      current = u
+    },
+    cancel() {
+      const u = current
+      current = null
+      u?.onerror?.({ error: 'interrupted' })
+    },
+    pause() {},
+    resume() {},
+    addEventListener() {},
+    removeEventListener() {},
+  }
+  Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true })
+  Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: Utterance, configurable: true })
+  window.__speech = {
+    log,
+    end() {
+      const u = current
+      current = null
+      u?.onend?.()
+    },
+  }
+}
+
+function noSpeech() {
+  delete window.speechSynthesis
+  delete window.SpeechSynthesisUtterance
+}
+
+const said = (page) => page.evaluate(() => window.__speech.log.slice())
+const endSentence = (page) => page.evaluate(() => window.__speech.end())
+const highlighted = (page) =>
+  page.evaluate(() => {
+    const h = CSS.highlights.get('eqlio-reading')
+    return h ? [...h][0].toString().replace(/\s+/g, ' ') : null
+  })
+const playLabel = (page) => page.evaluate(() => document.getElementById('eqlio-toolbar').shadowRoot.getElementById('r-play').textContent)
+
+async function readingChecks(def, baseline) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+  await context.addInitScript(fakeSpeech)
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', (e) => errors.push(String(e)))
+  await page.goto(`${origin}${def.path}`)
+  await page.waitForSelector('#eqlio-toolbar', { state: 'attached' })
+  check((await said(page)).length === 0, `${def.name}: reading does not start on its own`)
+
+  // Keyboard: open the panel and reach the play button.
+  let tabs = 0
+  while ((await focus(page)) !== 'tb:launch' && tabs++ < 80) await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  tabs = 0
+  while ((await focus(page)) !== 'tb:r-play' && tabs++ < 30) await page.keyboard.press('Tab')
+  check((await focus(page)) === 'tb:r-play', `${def.name}: Tab reaches the read aloud button`)
+  const labels = { start: await playLabel(page) }
+  await page.keyboard.press('Enter')
+  await page.waitForFunction(() => window.__speech.log.length > 0)
+  const first = (await said(page))[0]
+  check(first.lang === def.lang && first.voice?.startsWith(def.lang), `${def.name}: the first sentence is read in the page language (${JSON.stringify(first)})`)
+  check((await highlighted(page)) === first.text, `${def.name}: the sentence being read is highlighted (${await highlighted(page)})`)
+  labels.playing = await playLabel(page)
+  check(labels.playing !== labels.start, `${def.name}: the play button turns into pause (${labels.playing})`)
+  const v = newViolations(baseline, await axe(page))
+  check(v.length === 0, `${def.name}: no new axe violations while reading: ${v.join(', ')}`)
+  await shot(page, def.name, '40-reading')
+
+  // Pause with the keyboard: the sentence stops and nothing new is said.
+  await page.keyboard.press('Enter')
+  const afterPause = (await said(page)).length
+  labels.paused = await playLabel(page)
+  check(labels.paused !== labels.playing && labels.paused !== labels.start, `${def.name}: Enter pauses (${labels.paused})`)
+  await endSentence(page)
+  check((await said(page)).length === afterPause, `${def.name}: nothing is read while paused`)
+  // Resume: the paused sentence starts again.
+  await page.keyboard.press('Space')
+  const resumed = await said(page)
+  check(resumed.length === afterPause + 1 && resumed.at(-1).text === first.text, `${def.name}: Space resumes the same sentence (${JSON.stringify(resumed.at(-1))})`)
+  check((await playLabel(page)) === labels.playing, `${def.name}: the button says pause again`)
+
+  // Read to the end: every sentence in the right language, the foreign passage in its own.
+  for (let i = 0; i < 200 && (await playLabel(page)) !== labels.start; i++) await endSentence(page)
+  check((await playLabel(page)) === labels.start, `${def.name}: reading stops after the last sentence`)
+  check((await highlighted(page)) === null, `${def.name}: the highlight goes when reading ends`)
+  const all = await said(page)
+  const foreign = all.find((u) => u.text === def.foreign.text)
+  check(foreign && foreign.lang === def.foreign.lang && foreign.voice?.startsWith(def.foreign.lang), `${def.name}: the ${def.foreign.lang} passage is read with a ${def.foreign.lang} voice (${JSON.stringify(foreign)})`)
+  const wrong = all.filter((u) => u.text !== def.foreign.text && u.lang !== def.lang)
+  check(wrong.length === 0, `${def.name}: the rest is read in ${def.lang}: ${JSON.stringify(wrong)}`)
+  check(!all.some((u) => /Display preferences|Görünüm tercihleri|Anzeigeeinstellungen/.test(u.text)), `${def.name}: the toolbar's own text is not read`)
+
+  // Stop with the keyboard.
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Tab')
+  check((await focus(page)) === 'tb:r-stop', `${def.name}: Tab reaches the stop button`)
+  const beforeStop = (await said(page)).length
+  await page.keyboard.press('Enter')
+  check((await playLabel(page)) === labels.start && (await highlighted(page)) === null, `${def.name}: Enter on stop stops reading`)
+  await endSentence(page)
+  check((await said(page)).length === beforeStop, `${def.name}: nothing is read after stop`)
+
+  // Escape closes the panel during reading; opening it again goes straight to the play button.
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Enter')
+  check((await focus(page)) === 'tb:r-play', `${def.name}: reopening the panel during reading focuses the play button (${await focus(page)})`)
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+
+  // A selection on the page is read instead of the whole content, also after clicking the toolbar.
+  await page.evaluate((text) => {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const at = n.data.indexOf(text)
+      if (at >= 0) {
+        const r = document.createRange()
+        r.setStart(n, at)
+        r.setEnd(n, at + text.length)
+        getSelection().removeAllRanges()
+        getSelection().addRange(r)
+        return
+      }
+    }
+  }, def.foreign.text)
+  const beforeSel = (await said(page)).length
+  await page.click('#eqlio-toolbar >> #r-play')
+  await page.waitForFunction((n) => window.__speech.log.length > n, beforeSel)
+  const sel = (await said(page)).slice(beforeSel)
+  check(sel[0].text === def.foreign.text && sel[0].lang === def.foreign.lang, `${def.name}: a selection is read on its own, in its language (${JSON.stringify(sel[0])})`)
+  await endSentence(page)
+  check((await playLabel(page)) === labels.start, `${def.name}: reading a selection ends after it`)
+  check(errors.length === 0, `${def.name}: no script errors while reading: ${errors.join(', ')}`)
+  await context.close()
+}
+
+/** Without speech synthesis there are no reading controls and no errors. */
+async function unsupportedCheck(def) {
+  const context = await browser.newContext()
+  await context.addInitScript(noSpeech)
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', (e) => errors.push(String(e)))
+  await page.goto(`${origin}${def.path}`)
+  await page.waitForSelector('#eqlio-toolbar', { state: 'attached' })
+  const state = await page.evaluate(() => {
+    const r = document.getElementById('eqlio-toolbar').shadowRoot
+    r.getElementById('launch').click()
+    return { speech: 'speechSynthesis' in window, play: !!r.getElementById('r-play'), rate: !!r.getElementById('s-rate'), text: !!r.getElementById('s-text') }
+  })
+  check(!state.speech && !state.play && !state.rate && state.text, `${def.name}: without speech synthesis the reading controls are left out (${JSON.stringify(state)})`)
+  check(errors.length === 0, `${def.name}: no script errors without speech synthesis: ${errors.join(', ')}`)
+  await context.close()
+}
+
+/** With the real engine and no voices installed, starting must not break the page. */
+async function noVoicesCheck(def) {
+  const context = await browser.newContext()
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', (e) => errors.push(String(e)))
+  await page.goto(`${origin}${def.path}`)
+  await page.waitForSelector('#eqlio-toolbar', { state: 'attached' })
+  await page.click('#eqlio-toolbar >> #launch')
+  await page.click('#eqlio-toolbar >> #r-play')
+  await page.waitForTimeout(2000)
+  const status = await page.evaluate(() => document.getElementById('eqlio-toolbar').shadowRoot.querySelector('[role=status]').textContent)
+  check(status.length > 0, `${def.name}: with no voices installed the visitor is told (${status})`)
+  await page.click('#eqlio-toolbar >> #r-stop')
+  check(errors.length === 0, `${def.name}: no script errors with the real engine and no voices: ${errors.join(', ')}`)
+  await context.close()
+}
 
 /** One setting at a time at its strongest, with the check that it took effect. */
 const settings = [
@@ -154,7 +350,7 @@ const settings = [
   ['letter', { letter: 3 }, (b, n) => Math.abs(parseFloat(n.letter) - 0.2 * n.size) < 0.2],
   ['word', { word: 3 }, (b, n) => Math.abs(parseFloat(n.word) - 0.32 * n.size) < 0.2],
   ['line', { line: 3 }, (b, n) => Math.abs(parseFloat(n.line) - 2.2 * n.size) < 0.5],
-  ['font', { font: true }, (b, n) => n.font.startsWith('"Atkinson Hyperlegible"')],
+  ['font', { font: true }, (b, n) => /^"?Atkinson Hyperlegible/.test(n.font)],
   ['contrast', { color: 'contrast' }, (b, n) => n.bodyBg === 'rgb(0, 0, 0)' && n.color === 'rgb(255, 255, 255)' && n.linkColor === 'rgb(255, 255, 0)'],
   ['dark', { color: 'dark' }, (b, n) => n.filter.includes('invert(1)')],
   ['grayscale', { color: 'grayscale' }, (b, n) => n.filter.includes('grayscale(1)')],
@@ -163,7 +359,7 @@ const settings = [
   ['guide', { guide: true }, () => true],
 ]
 
-const browser = await chromium.launch()
+const browser = await (process.env.BROWSER === 'firefox' ? firefox : chromium).launch()
 try {
   for (const def of pages) {
     console.log(`${def.name} (${def.path})`)
@@ -215,6 +411,10 @@ try {
       check((await focus(page)) === `tb:${id}`, `${def.name}: Tab reaches ${id} (${await focus(page)})`)
       await page.keyboard.press('Space')
       check((await control(page, id)) === true, `${def.name}: Space switches ${id} on`)
+      await page.keyboard.press('Tab')
+    }
+    for (const id of ['r-play', 'r-stop', 's-rate']) {
+      check((await focus(page)) === `tb:${id}`, `${def.name}: Tab reaches ${id} (${await focus(page)})`)
       await page.keyboard.press('Tab')
     }
     const all = await stored(page)
@@ -318,6 +518,10 @@ try {
     check(errors.length === 0, `${def.name}: no script errors: ${errors.join(', ')}`)
     console.log(`  ${requests.length} requests: ${[...new Set(requests.map((u) => new URL(u).pathname))].join(', ')}`)
     await context.close()
+
+    await readingChecks(def, baseline)
+    await unsupportedCheck(def)
+    if (def === pages[0]) await noVoicesCheck(def)
   }
 } finally {
   await browser.close()
