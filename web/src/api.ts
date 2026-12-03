@@ -3,6 +3,29 @@ export type ScanStatus = 'pending' | 'running' | 'completed' | 'failed' | 'cance
 /** `site` crawls from the start address as the project's settings say; `page` checks only that address. */
 export type ScanMode = 'site' | 'page'
 
+/** Issues the score counts, by their most severe impact. */
+export interface SeverityCounts {
+  critical: number
+  serious: number
+  moderate: number
+  minor: number
+}
+
+/** The accessibility score: it reflects the automated checks only and is not a statement of conformance. */
+export interface Score {
+  /** 0 to 100; null while no page has been checked. */
+  value: number | null
+  /** The version of the formula; scores of different versions do not compare. */
+  version: number
+  issues: SeverityCounts
+}
+
+export interface ProjectScore extends Score {
+  /** The scan the score is taken from: the project's latest finished scan that checked a page. */
+  scanId: string
+  scannedAt: string
+}
+
 export interface ScanSummary {
   id: string
   projectId: string
@@ -25,6 +48,8 @@ export interface ScanSummary {
   cancelRequested: boolean
   createdAt: string
   finishedAt: string | null
+  /** Left out where a list does not carry it, for example right after a scan is queued. */
+  score?: Score | null
 }
 
 export type ScanPageStatus = 'queued' | 'running' | 'completed' | 'failed' | 'skipped' | 'cancelled'
@@ -305,6 +330,8 @@ export interface ProjectDetail extends ProjectInput {
   scanCount: number
   createdAt: string
   updatedAt: string
+  /** Null until a scan has checked a page; left out right after the project is created or changed. */
+  score?: ProjectScore | null
 }
 
 export interface ProjectSummary {

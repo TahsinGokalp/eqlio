@@ -57,6 +57,13 @@ export const project: ProjectDetail = {
   scanCount: 3,
   createdAt: '2026-11-30T10:00:00Z',
   updatedAt: '2026-11-30T10:00:00Z',
+  score: {
+    scanId: '0193b0e0-0000-7000-8000-0000000000a1',
+    scannedAt: '2026-12-01T10:00:00Z',
+    value: 62,
+    version: 1,
+    issues: { critical: 0, serious: 1, moderate: 1, minor: 0 },
+  },
 }
 
 export const completedScan: ScanSummary = {
@@ -76,6 +83,7 @@ export const completedScan: ScanSummary = {
   cancelRequested: false,
   createdAt: '2026-12-01T10:00:00Z',
   finishedAt: '2026-12-01T10:00:20Z',
+  score: { value: 62, version: 1, issues: { critical: 0, serious: 1, moderate: 1, minor: 0 } },
 }
 
 export const failedScan: ScanSummary = {

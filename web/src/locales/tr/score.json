@@ -1,0 +1,12 @@
+{
+  "heading": "Erişilebilirlik puanı",
+  "projectHeading": "Proje puanı",
+  "value": "100 üzerinden {value}",
+  "none": "Henüz puan yok: hiçbir sayfa denetlenmedi.",
+  "column": "Puan",
+  "note": "Puan yalnızca otomatik denetimleri yansıtır. Bir uyum beyanı değildir: otomatik denetimler WCAG'nin yalnızca bir bölümünü kapsar, gerisini bir kişinin denetlemesi gerekir.",
+  "how": "Her hatanın önem derecesinden ve denetlenen sayfaların ne kadarını etkilediğinden hesaplanır. İyi uygulamalar, denetimlerin karar veremediği sonuçlar, yok sayılan sorunlar ve yanlış alarmlar hesaba girmez. Formül sürümü {version}.",
+  "issuesHeading": "Önem derecesine göre sayılan sorunlar",
+  "fromScan": "{date} tarihinde başlayan son bitmiş taramadan.",
+  "openScan": "O taramayı aç"
+}

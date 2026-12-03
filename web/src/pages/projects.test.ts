@@ -143,6 +143,38 @@ describe('project page', () => {
     expect(wrapper.findAll('tbody tr')).toHaveLength(3)
   })
 
+  it('shows the project score with its counts and the note on what it means', async () => {
+    const { wrapper } = await mountApp(`/projects/${project.id}`)
+
+    const score = wrapper.find('[data-testid="score"]')
+    expect(score.find('h2').text()).toBe('Project score')
+    const value = score.find('[data-testid="score-value"]')
+    expect(value.text()).toBe('62 out of 100')
+    const note = wrapper.find(`#${value.attributes('aria-describedby')}`)
+    expect(note.text()).toContain('It is not a statement of conformance')
+    const counts = score.find('[data-testid="score-counts"]')
+    expect(counts.findAll('dt').map((term, i) => `${term.text()} ${counts.findAll('dd')[i]!.text()}`)).toEqual([
+      'Critical 0',
+      'Serious 1',
+      'Moderate 1',
+      'Minor 0',
+    ])
+    expect(score.text()).toContain('Formula version 1.')
+    expect(score.find('[data-testid="score-scan"]').attributes('href')).toBe(`/scans/${project.score!.scanId}`)
+
+    // The scan table shows scores too, with the same note.
+    expect(wrapper.findAll('[data-testid="score-note"]')).toHaveLength(2)
+    expect(wrapper.findAll('[data-testid="scan-score"]').map((cell) => cell.text())).toContain('62')
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('shows no project score before a page has been checked', async () => {
+    const { wrapper } = await mountApp(`/projects/${project.id}`, fakeApi({ projects: [{ ...project, score: null }], scans: [] }))
+
+    expect(wrapper.find('[data-testid="score"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="score-note"]').exists()).toBe(false)
+  })
+
   it('scans the whole site from the home address', async () => {
     const { wrapper, router, api } = await mountApp(`/projects/${project.id}`)
 

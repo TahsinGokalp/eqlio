@@ -68,6 +68,7 @@ const project = {
   scanCount: 4,
   createdAt: '2026-11-30T10:00:00Z',
   updatedAt: '2026-11-30T10:00:00Z',
+  score: { scanId: 'a1', scannedAt: '2026-12-01T10:00:00Z', value: 46, version: 1, issues: { critical: 1, serious: 1, moderate: 0, minor: 0 } },
 }
 const completed = {
   id: 'a1',
@@ -86,6 +87,7 @@ const completed = {
   cancelRequested: false,
   createdAt: '2026-12-01T10:00:00Z',
   finishedAt: '2026-12-01T10:00:20Z',
+  score: { value: 46, version: 1, issues: { critical: 1, serious: 1, moderate: 0, minor: 0 } },
 }
 const failed = { ...completed, id: 'a2', mode: 'page', url: 'https://unreachable.example/', status: 'failed', pageTitle: null, error: 'The page could not be opened.', issueCount: 0, pageCount: 1, pagesDone: 1, limitReached: false }
 const running = { ...completed, id: 'a3', url: 'https://example.org/a/very/long/path/that/has/to/wrap/on/narrow/screens?with=query', status: 'running', pageTitle: null, issueCount: 1, pageCount: 40, pagesDone: 12, limitReached: false }

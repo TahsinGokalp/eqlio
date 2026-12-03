@@ -17,6 +17,7 @@ import FormField from '@/components/form/FormField.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import DeleteProjectDialog from '@/components/projects/DeleteProjectDialog.vue'
 import ScanTable from '@/components/scans/ScanTable.vue'
+import ScoreSummary from '@/components/score/ScoreSummary.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -25,7 +26,7 @@ import { usePolling } from '@/composables/usePolling'
 import { locales } from '@/i18n'
 import { commonErrorMessage } from '@/lib/errors'
 
-const { t, locale } = useI18n()
+const { t, d, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
@@ -200,6 +201,19 @@ async function deleted() {
     <p v-if="!project && !error" class="text-muted-foreground">{{ t('common.loading') }}</p>
 
     <template v-if="project">
+      <ScoreSummary v-if="project.score" :score="project.score" :heading="t('score.projectHeading')">
+        <p class="text-sm">
+          {{ t('score.fromScan', { date: d(new Date(project.score.scannedAt), { dateStyle: 'medium', timeStyle: 'short' }) }) }}
+          <RouterLink
+            :to="{ name: 'scan', params: { id: project.score.scanId } }"
+            class="text-primary underline underline-offset-4"
+            data-testid="score-scan"
+          >
+            {{ t('score.openScan') }}
+          </RouterLink>
+        </p>
+      </ScoreSummary>
+
       <section aria-labelledby="scan-form-heading">
         <Card>
           <CardHeader>

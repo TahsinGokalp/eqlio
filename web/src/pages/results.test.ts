@@ -34,6 +34,22 @@ describe('scan results', () => {
     expect(await axeViolations()).toEqual([])
   })
 
+  it('shows the scan score with the note on what it means', async () => {
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}`)
+
+    const score = wrapper.find('[data-testid="score"]')
+    expect(score.find('h2').text()).toBe('Accessibility score')
+    expect(score.find('[data-testid="score-value"]').text()).toBe('62 out of 100')
+    expect(score.find('[data-testid="score-note"]').text()).toBe(
+      'The score reflects only the automated checks. It is not a statement of conformance: automated checks cover only part of WCAG, and a person needs to check the rest.',
+    )
+  })
+
+  it('shows no score while the scan runs', async () => {
+    const { wrapper } = await mountApp(`/scans/${runningScan.id}`)
+    expect(wrapper.find('[data-testid="score"]').exists()).toBe(false)
+  })
+
   it('shows the issues of one page', async () => {
     const { wrapper } = await mountApp(`/scans/${completedScan.id}`)
 
