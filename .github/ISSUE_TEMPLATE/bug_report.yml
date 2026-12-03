@@ -1,0 +1,69 @@
+name: Bug report
+description: Something in Eqlio does not work as described.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. Please do not report security problems here; follow the [security policy](https://github.com/TahsinGokalp/eqlio/security/policy) instead.
+        Remove passwords, tokens, API keys and private addresses from everything you paste.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Create a project for https://example.com
+        2. Start a scan of the whole site
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Eqlio version or commit
+      placeholder: v0.1.0 or the commit hash
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How Eqlio is installed
+      options:
+        - Production Compose file (compose.yml)
+        - Development Compose file (compose.dev.yml)
+        - Run locally from source
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Scanning and crawling
+        - Issues and results
+        - AI explanations and fixes
+        - Reports and export
+        - Visitor toolbar
+        - Web interface
+        - API
+        - Installation, upgrade or backup
+        - Other
+  - type: textarea
+    id: environment
+    attributes:
+      label: Browser and assistive technology
+      description: If the problem is in the interface or the toolbar, name the browser and, if used, the screen reader, magnifier or other assistive technology with their versions.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant lines from `docker compose logs api worker`.
+      render: text

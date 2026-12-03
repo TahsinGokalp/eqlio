@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest a new feature or a change to an existing one.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please look at the [feature catalogue](https://github.com/TahsinGokalp/eqlio/blob/main/docs/features.md) and the [decisions](https://github.com/TahsinGokalp/eqlio/blob/main/docs/decisions.md) first; your idea may already be planned or decided.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do, and who it is for.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: What you suggest
+    validations:
+      required: true
+  - type: textarea
+    id: accessibility
+    attributes:
+      label: Accessibility
+      description: How people using a keyboard, a screen reader, magnification or other assistive technology would use the feature, and anything that needs particular care.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered

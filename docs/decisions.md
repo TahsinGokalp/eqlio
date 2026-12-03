@@ -39,6 +39,8 @@ A running record of what has been decided for Eqlio and what is still open. The 
 | 31 | Outgoing proxy | `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` are honoured by the API's HTTP client and by the worker's filtering proxy, which checks each host first and then passes the connection on through the organisation's proxy | Scans stay subject to the internal-network check whether or not a proxy is used. |
 | 32 | Backups | Shell scripts around `pg_dump`/`pg_restore` and a tar of the `storage` and `keys` volumes, checked by restoring into a new installation ([install.md](install.md#backups)) | No extra service; the key ring travels with the backup, so encrypted settings stay readable. |
 | 33 | Worker image | Only Chromium's headless shell is installed, not the full browser | Scans, screenshots and PDFs run headless; the full browser added about 630 MB. |
+| 34 | Project governance | A contribution guide ([CONTRIBUTING.md](../CONTRIBUTING.md)), the Contributor Covenant 2.1 as code of conduct, a security policy that takes reports only through GitHub's private vulnerability reporting ([SECURITY.md](../SECURITY.md)), and issue and pull request templates with an accessibility checklist | Reports stay private without publishing a personal address; every interface change is checked against the same list. |
+| 35 | Versioning and releases | Semantic versioning with tags `vX.Y.Z`, starting at `v0.1.0`; before 1.0 a minor version may break compatibility. [CHANGELOG.md](../CHANGELOG.md) in the Keep a Changelog format, with an `Unreleased` section filled in by each pull request. The API and worker images are published to the GitHub Container Registry (`ghcr.io`) when a release is tagged, as `X.Y.Z`, `X.Y` and `latest`; the production Compose file will pull them by default, building from source stays possible | Installing and upgrading no longer needs a build; versions say whether an upgrade can break something. |
 
 ### Alternatives considered for the backend
 
@@ -50,8 +52,6 @@ A running record of what has been decided for Eqlio and what is still open. The 
 | # | Topic | Options | Proposal |
 |---|---|---|---|
 | H | Turkish rule texts upstream | Offer Eqlio's Turkish translation of the rule engine (`web/src/rules/locales/tr.json`) to the rule engine project | Written from scratch; offered upstream later (sending is a separate decision) |
-| I | Project governance | Contribution guide, code of conduct, security policy, issue templates | Add before the first public announcement |
-| J | Versioning and releases | Semantic versioning, changelog, published container images | As listed |
 | K | Domain and trademark | Check the name before the first public announcement | To do |
 | L | Authentication in the first release | Local accounts only, single sign-on afterwards | As listed |
 | M | Database support | PostgreSQL only, or also SQLite for small installs | PostgreSQL only |

@@ -213,7 +213,7 @@ To restore by hand: `pg_restore --no-owner` the dump into an empty `eqlio` datab
 ## Upgrading
 
 1. Make a backup: `scripts/backup.sh`.
-2. Read the release notes and the [migration notes](#migration-notes) of every version you skip over.
+2. Read the [changelog](../CHANGELOG.md) and the [migration notes](#migration-notes) of every version you skip over.
 3. Get the new version and rebuild:
 
    ```sh

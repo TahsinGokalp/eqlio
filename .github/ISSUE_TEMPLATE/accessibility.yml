@@ -1,0 +1,52 @@
+name: Accessibility barrier in Eqlio
+description: Eqlio's own interface, reports or visitor toolbar are hard or impossible to use.
+labels: ["accessibility", "bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Eqlio's interface, reports and visitor toolbar are meant to meet WCAG 2.2 level AA. Every barrier you find is a bug, even if no success criterion names it.
+        If the problem is a scan result for your own site (a rule fires wrongly or misses something), use the bug report form instead.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - Web interface
+        - HTML report
+        - PDF report
+        - Visitor toolbar
+        - Rule help pages
+        - Documentation
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page or screen
+      placeholder: For example the scan results page, the new project form, the toolbar's settings panel
+    validations:
+      required: true
+  - type: textarea
+    id: barrier
+    attributes:
+      label: The barrier
+      description: What you tried to do, what stopped you or made it hard, and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: How you use the computer
+      description: Browser, operating system, and any assistive technology or settings (screen reader, magnifier, keyboard only, voice control, zoom level, high contrast or forced colours) with versions.
+    validations:
+      required: true
+  - type: input
+    id: criterion
+    attributes:
+      label: WCAG success criterion (if you know it)
+      placeholder: For example 2.4.7 Focus Visible
+  - type: input
+    id: version
+    attributes:
+      label: Eqlio version or commit
