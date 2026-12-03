@@ -1,7 +1,11 @@
 import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { axeViolations } from '@/test/axe'
-import { cancelledScan, completedScan, mountApp, runningScan } from '@/test/app'
+import { setLocale } from '@/i18n'
+import { loadRuleTexts } from '@/rules/ruleText'
+import de from '@/rules/texts/de'
+import tr from '@/rules/texts/tr'
+import { cancelledScan, completedDetail, completedScan, fakeApi, mountApp, runningScan } from '@/test/app'
 
 describe('scan results', () => {
   it('lists every page with its result and groups issues across pages', async () => {
@@ -172,5 +176,42 @@ describe('scan results', () => {
   it('offers no delete button while a scan runs', async () => {
     const { wrapper } = await mountApp(`/scans/${runningScan.id}`)
     expect(wrapper.find('[data-testid="delete-scan"]').exists()).toBe(false)
+  })
+
+  it.each([
+    ['tr', tr],
+    ['de', de],
+  ] as const)('shows the rule names and descriptions in %s, with no English rule text left', async (language, texts) => {
+    await loadRuleTexts(language)
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}`)
+    setLocale(language)
+    await flushPromises()
+
+    const names = wrapper.findAll('[data-testid="rule-help-text"]')
+    expect(names.map((name) => name.text())).toEqual([texts['image-alt']!.help, texts.region!.help])
+    expect(names.every((name) => name.attributes('lang') === undefined)).toBe(true)
+    expect(wrapper.find('[data-testid="rule-description"]').text()).toBe(texts['image-alt']!.description)
+    for (const issue of completedDetail.issues) {
+      expect(wrapper.text()).not.toContain(issue.help)
+      if (issue.description) {
+        expect(wrapper.text()).not.toContain(issue.description)
+      }
+    }
+    expect(wrapper.find('[data-testid="element-screenshot"]').attributes('alt')).toContain(texts['image-alt']!.help)
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('shows a rule without a translation in English, marked as English', async () => {
+    await loadRuleTexts('tr')
+    const detail = structuredClone(completedDetail)
+    detail.issues[0]!.ruleId = 'some-new-rule'
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}`, fakeApi({ details: { [completedScan.id]: detail } }))
+    setLocale('tr')
+    await flushPromises()
+
+    const name = wrapper.findAll('[data-testid="rule-help-text"]')[0]!
+    expect(name.text()).toBe('Images must have alternative text')
+    expect(name.attributes('lang')).toBe('en')
+    expect(wrapper.find('[data-testid="rule-description"]').attributes('lang')).toBe('en')
   })
 })

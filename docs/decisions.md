@@ -32,6 +32,7 @@ A running record of what has been decided for Eqlio and what is still open. The 
 | 24 | Report PDF generation | The worker prints the HTML report with the browser it already has, as a tagged PDF, then adds what PDF/UA-1 asks for and the browser leaves out (metadata, link descriptions, list bodies) as an incremental update; every report is checked with veraPDF in the tests | No second rendering engine or PDF library to keep in step with the HTML; one document, one structure. |
 | 25 | API tokens | Personal tokens sent as `Authorization: Bearer`; only a SHA-256 hash is stored, the secret is shown once; requests with a token skip the request-token check, are rate limited per token and cannot manage tokens or change the password | A token is high-entropy, so a fast hash is enough and allows lookup; a browser never adds the header itself, so such requests cannot be forged from another site; a leaked token must not be able to outlive its revocation or take the account over. |
 | 26 | Rule help pages | Eqlio's own texts in Markdown files, one per rule and language, bundled into the web interface; "How to fix this" opens them instead of the rule engine's website, and an untranslated page falls back to English ([rule-help.md](rule-help.md)) | Works without internet access, can be translated without code changes, and tests can check that every WCAG rule has a page. |
+| 27 | Rule names and descriptions in other languages | Scans keep the rule engine's English texts; the interface looks up the translation by rule id when it shows them. German uses the rule engine's own translation, corrected where it conflicts with the [glossary](glossary.md); Turkish is Eqlio's own translation in the engine's locale format. A text without a translation is shown in English, marked as English | Old scans read in every language, a corrected translation applies everywhere, and the Turkish file can be offered to the engine project as it is. |
 
 ### Alternatives considered for the backend
 
@@ -42,7 +43,7 @@ A running record of what has been decided for Eqlio and what is still open. The 
 
 | # | Topic | Options | Proposal |
 |---|---|---|---|
-| H | Rule help texts in Turkish | Write from scratch and offer upstream to the rule engine | To be decided |
+| H | Turkish rule texts upstream | Offer Eqlio's Turkish translation of the rule engine (`web/src/rules/locales/tr.json`) to the rule engine project | Written from scratch; offered upstream later (sending is a separate decision) |
 | I | Project governance | Contribution guide, code of conduct, security policy, issue templates | Add before the first public announcement |
 | J | Versioning and releases | Semantic versioning, changelog, published container images | As listed |
 | K | Domain and trademark | Check the name before the first public announcement | To do |

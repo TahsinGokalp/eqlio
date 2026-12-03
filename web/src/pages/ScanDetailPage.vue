@@ -18,8 +18,10 @@ import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { usePolling } from '@/composables/usePolling'
 import { commonErrorMessage } from '@/lib/errors'
+import { useRuleText } from '@/rules/ruleText'
 
 const { t, d, locale } = useI18n()
+const { ruleHelp, ruleDescription } = useRuleText()
 const route = useRoute()
 const router = useRouter()
 
@@ -303,9 +305,11 @@ async function cancel() {
               <Badge :variant="group.rule.impact === 'critical' || group.rule.impact === 'serious' ? 'destructive' : 'secondary'">
                 {{ t(`results.impact.${group.rule.impact}`) }}
               </Badge>
-              <span class="min-w-0 break-words">{{ group.rule.help }}</span>
+              <span class="min-w-0 break-words" :lang="ruleHelp(group.rule).lang" data-testid="rule-help-text">{{ ruleHelp(group.rule).text }}</span>
             </h3>
-            <p v-if="group.rule.description" class="text-sm">{{ group.rule.description }}</p>
+            <p v-if="ruleDescription(group.rule)" class="text-sm" :lang="ruleDescription(group.rule)!.lang" data-testid="rule-description">
+              {{ ruleDescription(group.rule)!.text }}
+            </p>
             <ul v-if="group.rule.criteria.length > 0" class="grid gap-1 text-sm" :aria-label="t('results.criteria')">
               <li v-for="criterion in group.rule.criteria" :key="criterion.number">
                 {{ t('results.criterion', { number: criterion.number, name: criterion.name, level: criterion.level }) }}
@@ -320,7 +324,7 @@ async function cancel() {
               <span v-if="manyViewports" class="text-muted-foreground" data-testid="group-viewports">
                 {{ t('results.foundAt', { viewports: viewportNames(scan.viewports.filter((v) => group.viewports.has(v))) }) }}
               </span>
-              <RuleHelpLink :rule-id="group.rule.ruleId" :help="group.rule.help" :help-url="group.rule.helpUrl" />
+              <RuleHelpLink :rule-id="group.rule.ruleId" :help="ruleHelp(group.rule).text" :help-url="group.rule.helpUrl" />
             </p>
             <details class="text-sm">
               <summary class="min-h-6 cursor-pointer py-1 font-medium">
@@ -345,7 +349,7 @@ async function cancel() {
                   <img
                     v-if="element.hasScreenshot"
                     :src="api.issueScreenshotUrl(summary.id, element.id)"
-                    :alt="screenshotAlt(element, group.rule.help)"
+                    :alt="screenshotAlt(element, ruleHelp(group.rule).text)"
                     loading="lazy"
                     decoding="async"
                     class="h-auto max-w-full justify-self-start rounded-md border"

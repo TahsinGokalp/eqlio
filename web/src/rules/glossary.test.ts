@@ -1,0 +1,66 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import de from '@/rules/texts/de'
+import turkish from './locales/tr.json'
+
+/**
+ * The translations follow docs/glossary.md: its "Words to avoid" table lists, per language, terms that must not
+ * appear in the rule texts and the rule help pages (outside code).
+ */
+const glossary = readFileSync(resolve(process.cwd(), '../docs/glossary.md'), 'utf8')
+const avoidSection = glossary.split(/^## Words to avoid$/m)[1]!.split(/^## /m)[0]!
+const avoid = [...avoidSection.matchAll(/^\| (\w+) \| `([^`]+)` \| ([^|]+) \|$/gm)].map((match) => ({
+  language: match[1]!,
+  pattern: new RegExp(match[2]!, 'iu'),
+  use: match[3]!.trim(),
+}))
+
+const helpPages = import.meta.glob<string>('../help/rules/*/*.md', { query: '?raw', import: 'default', eager: true })
+
+/** The text of a help page without its code: fenced blocks and code spans are not checked. */
+function prose(markdown: string): string {
+  return markdown.replace(/^```[\s\S]*?^```$/gm, '').replace(/`[^`]*`/g, '')
+}
+
+/** A message without its placeholders, template expressions, element names and quoted values (`role="link"`). */
+function message(text: string): string {
+  return text.replace(/\$\{[^}]*\}|\{\{[\s\S]*?\}\}|<[^>]*>|&lt;.*?&gt;|"[^"]*"|`[^`]*`/g, '')
+}
+
+function strings(value: unknown): string[] {
+  if (typeof value === 'string') return [value]
+  if (value && typeof value === 'object') return Object.values(value).flatMap(strings)
+  return []
+}
+
+const sources: Record<string, { name: string; text: string }[]> = {
+  tr: [
+    ...strings(turkish).map((text) => ({ name: 'rules/locales/tr.json', text: message(text) })),
+  ],
+  de: Object.entries(de).flatMap(([ruleId, text]) =>
+    Object.values(text).map((value) => ({ name: `rule text ${ruleId}`, text: value })),
+  ),
+}
+for (const [path, markdown] of Object.entries(helpPages)) {
+  const language = /\/rules\/([\w-]+)\//.exec(path)![1]!
+  ;(sources[language] ??= []).push({ name: path, text: prose(markdown) })
+}
+
+describe('glossary', () => {
+  it('lists words to avoid for Turkish and German', () => {
+    expect(avoid.some((entry) => entry.language === 'tr')).toBe(true)
+    expect(avoid.some((entry) => entry.language === 'de')).toBe(true)
+  })
+
+  it.each(['tr', 'de'])('is followed by the %s rule texts and help pages', (language) => {
+    const found = avoid
+      .filter((entry) => entry.language === language)
+      .flatMap((entry) =>
+        (sources[language] ?? [])
+          .filter((source) => entry.pattern.test(source.text))
+          .map((source) => `${source.name}: "${entry.pattern.source}" (use "${entry.use}")`),
+      )
+    expect(found).toEqual([])
+  })
+})
