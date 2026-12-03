@@ -255,8 +255,8 @@ async function fakeApi(route, state) {
   if (url.pathname === '/api/scans') return json(200, [pending, running, completed, failed])
   if (url.pathname === '/api/projects') {
     return json(200, [
-      { id: project.id, name: project.name, baseUrl: project.baseUrl, scanCount: 4, lastScan: pending },
-      { id: 'p2', name: 'Docs', baseUrl: 'https://docs.example.org/', scanCount: 0, lastScan: null },
+      { id: project.id, name: project.name, baseUrl: project.baseUrl, scanCount: 4, lastScan: pending, score: project.score },
+      { id: 'p2', name: 'Docs', baseUrl: 'https://docs.example.org/', scanCount: 0, lastScan: null, score: null },
     ])
   }
   if (url.pathname === '/api/projects/p1') return json(200, project)
@@ -371,6 +371,7 @@ const pages = [
   { name: 'results-failed', path: '/scans/a2', state: signedIn },
   { name: 'results-running', path: '/scans/a3', state: signedIn },
   { name: 'results-cancelled', path: '/scans/a5', state: signedIn },
+  { name: 'results-delete-report', path: '/scans/a1', state: signedIn, act: async (page) => { await page.getByTestId('delete-report-r1').click(); await page.getByTestId('delete-report-dialog').waitFor() } },
   { name: 'results-one-page', path: '/scans/a1', state: signedIn, act: (page) => page.locator('#page-filter').selectOption('2') },
   { name: 'ai', path: '/settings/ai', state: signedIn },
   { name: 'ai-none', path: '/settings/ai', state: { ...signedIn, noAi: true } },
@@ -539,6 +540,16 @@ for (const { theme, viewport, spec } of runs) {
       // no horizontal scrolling
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
       if (overflow > 0) problems.push(`${label}: scrolls sideways by ${overflow}px`)
+      // nor inside a table: at narrow widths a table reflows instead of scrolling within its box, unless it is
+      // marked as one whose meaning needs its rows and columns (the reflow exception for data tables)
+      if (viewport.narrow) {
+        const tables = await page.evaluate(() =>
+          [...document.querySelectorAll('[data-slot="table-container"]:not([data-two-dimensional])')]
+            .map((box) => ({ name: box.getAttribute('aria-label') ?? '', overflow: box.scrollWidth - box.clientWidth }))
+            .filter((box) => box.overflow > 0),
+        )
+        for (const table of tables) problems.push(`${label}: table "${table.name}" scrolls sideways by ${table.overflow}px`)
+      }
 
       if (shots) await page.screenshot({ path: join(shots, `${theme}-${viewport.name}-${spec.name}.png`), fullPage: true })
 

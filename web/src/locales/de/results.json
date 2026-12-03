@@ -51,7 +51,9 @@
     "notCheckedAt": "Nicht geprüft bei: {viewports}",
     "screenshot": "Screenshot der ganzen Seite",
     "screenshotOf": "von {page}",
-    "notCheckedAtBecause": "Nicht geprüft bei {viewport}: {reason}"
+    "notCheckedAtBecause": "Nicht geprüft bei {viewport}: {reason}",
+    "issuesAt": "Probleme ({viewport})",
+    "issuesAtInline": "Probleme ({viewport}): {value}"
   },
   "pageStatus": {
     "queued": "Wartet",

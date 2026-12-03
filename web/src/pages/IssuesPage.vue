@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { commonErrorMessage } from '@/lib/errors'
+import { useDocumentTitle } from '@/lib/documentTitle'
 import {
   defaultDirection,
   filterKeys,
@@ -43,6 +44,7 @@ const router = useRouter()
 
 const list = ref<IssueList | null>(null)
 const project = ref<ProjectDetail | null>(null)
+useDocumentTitle(() => project.value?.name)
 const error = ref<'notFound' | 'loadFailed' | null>(null)
 const loading = ref(false)
 
@@ -364,7 +366,7 @@ const selectClass =
         <p role="status" :class="bulkFailed ? 'text-destructive text-sm' : 'text-sm'" data-testid="bulk-message">{{ bulkMessage }}</p>
 
         <div v-if="list && list.items.length > 0" class="rounded-xl border" :aria-busy="loading">
-          <Table :label="reviewMode ? t('issues.review.tableLabel') : t('issues.table.label')">
+          <Table :label="reviewMode ? t('issues.review.tableLabel') : t('issues.table.label')" data-two-dimensional>
             <TableHeader>
               <TableRow>
                 <TableHead scope="col" class="w-10">

@@ -29,6 +29,39 @@ describe('scan reports', () => {
     expect(await axeViolations()).toEqual([])
   })
 
+  it('deletes a report after confirmation, keeping the scan', async () => {
+    const { wrapper, api } = await mountApp(`/scans/${completedScan.id}`)
+    const reportId = '0193b0e0-0000-7000-8000-0000000000e1'
+
+    const button = wrapper.find(`[data-testid="delete-report-${reportId}"]`)
+    expect(button.text()).toContain('Delete')
+    expect(button.text()).toContain('the Türkçe report from')
+    await button.trigger('click')
+    await flushPromises()
+
+    const dialog = document.querySelector('[role="alertdialog"]')
+    expect(dialog?.textContent).toContain('Delete this report?')
+    expect(dialog?.textContent).toContain('The scan and its results stay.')
+    expect(await axeViolations()).toEqual([])
+    ;(document.querySelector('[data-testid="delete-report-confirm"]') as HTMLElement).click()
+    await flushPromises()
+
+    expect(api.calls).toContainEqual({ method: 'DELETE', path: `/api/reports/${reportId}`, body: undefined })
+    expect(wrapper.find(`[data-testid="delete-report-${reportId}"]`).exists()).toBe(false)
+    expect(wrapper.find('[data-testid="reports"] [role="status"]').text()).toBe('The Türkçe report has been deleted.')
+    expect(api.scans.some((scan) => scan.id === completedScan.id)).toBe(true)
+  })
+
+  it('offers no delete button for a report being prepared', async () => {
+    const api = fakeApi()
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}`, api)
+    await wrapper.find('[data-testid="reports"] form').trigger('submit')
+    await flushPromises()
+    const pending = wrapper.find('[data-report-status="pending"]')
+    expect(pending.exists()).toBe(true)
+    expect(pending.find('[data-testid^="delete-report-"]').exists()).toBe(false)
+  })
+
   it('creates a report in a language other than the interface language and says when it is ready', async () => {
     const api = fakeApi()
     const { wrapper } = await mountApp(`/scans/${completedScan.id}`, api)

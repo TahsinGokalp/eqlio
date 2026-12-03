@@ -27,5 +27,15 @@
     "html": "Download HTML",
     "pdf": "Download PDF",
     "context": "of the {language} report from {date}"
+  },
+  "delete": {
+    "button": "Delete",
+    "context": "the {language} report from {date}",
+    "title": "Delete this report?",
+    "body": "The {language} report from {date} is deleted with its HTML and PDF files. The scan and its results stay. This cannot be undone.",
+    "confirm": "Delete report",
+    "deleting": "Deleting…",
+    "done": "The {language} report has been deleted.",
+    "failed": "The report could not be deleted. Try again."
   }
 }

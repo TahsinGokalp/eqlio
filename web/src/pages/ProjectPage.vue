@@ -26,6 +26,7 @@ import { Input } from '@/components/ui/input'
 import { usePolling } from '@/composables/usePolling'
 import { locales } from '@/i18n'
 import { commonErrorMessage } from '@/lib/errors'
+import { useDocumentTitle } from '@/lib/documentTitle'
 
 const { t, d, locale } = useI18n()
 const route = useRoute()
@@ -33,6 +34,7 @@ const router = useRouter()
 
 const id = computed(() => String(route.params.id))
 const project = ref<ProjectDetail | null>(null)
+useDocumentTitle(() => project.value?.name)
 const scans = ref<ScanSummary[] | null>(null)
 const error = ref<'notFound' | 'loadFailed' | null>(null)
 

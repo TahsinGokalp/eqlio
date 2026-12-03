@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { usePolling } from '@/composables/usePolling'
 import { commonErrorMessage } from '@/lib/errors'
+import { useDocumentTitle } from '@/lib/documentTitle'
 import { scanProblemText } from '@/lib/scanProblem'
 import { useRuleText } from '@/rules/ruleText'
 
@@ -37,6 +38,7 @@ const viewportFilter = ref<Viewport | ''>('')
 
 const id = computed(() => String(route.params.id))
 const summary = computed(() => scan.value?.summary)
+useDocumentTitle(() => summary.value?.pageTitle || summary.value?.url)
 const active = computed(() => summary.value?.status === 'pending' || summary.value?.status === 'running')
 const stopping = computed(() => active.value && summary.value?.cancelRequested)
 const hasResults = computed(() => (scan.value?.pages ?? []).some((page) => page.status === 'completed'))
@@ -60,6 +62,25 @@ const shownIssues = computed(() => {
   return viewport ? pageIssues.value.filter((issue) => issue.viewports.includes(viewport)) : pageIssues.value
 })
 
+/** Failures per page at the chosen screen size, so the page filter and the page table count what the list shows. */
+const viewportIssuesByPage = computed(() => {
+  const viewport = viewportFilter.value
+  if (!viewport) {
+    return null
+  }
+  const counts = new Map<number, number>()
+  for (const issue of scan.value?.issues ?? []) {
+    if (issue.kind === 'violation' && issue.pageId !== null && issue.viewports.includes(viewport)) {
+      counts.set(issue.pageId, (counts.get(issue.pageId) ?? 0) + 1)
+    }
+  }
+  return counts
+})
+
+function pageIssueCount(page: ScanPage): number {
+  return viewportIssuesByPage.value ? (viewportIssuesByPage.value.get(page.id) ?? 0) : page.issueCount
+}
+
 const viewportOptions = computed(() =>
   (scan.value?.viewports ?? []).map((viewport) => ({
     value: viewport,
@@ -82,6 +103,13 @@ function missedViewportReasons(page: ScanPage): { viewport: Viewport; reason: st
     const missed = page.viewportProblems?.find((entry) => entry.viewport === viewport)
     return { viewport, reason: missed ? problemText(missed.problem, null) : null }
   })
+}
+
+function missedText(missed: { viewport: Viewport; reason: string | null }): string {
+  const viewport = t(`projects.viewport.${missed.viewport}`)
+  return missed.reason
+    ? t('results.pages.notCheckedAtBecause', { viewport, reason: missed.reason })
+    : t('results.pages.notCheckedAt', { viewports: viewport })
 }
 
 function problemText(problem: ScanPage['problem'], error: string | null): string {
@@ -288,7 +316,7 @@ async function cancel() {
             >
               <option value="">{{ t('results.allPages', checkedPages.length) }}</option>
               <option v-for="page in checkedPages" :key="page.id" :value="String(page.id)">
-                {{ pageLabel(page) }} ({{ page.issueCount }})
+                {{ pageLabel(page) }} ({{ pageIssueCount(page) }})
               </option>
             </select>
           </div>
@@ -389,8 +417,10 @@ async function cancel() {
             <TableHeader>
               <TableRow>
                 <TableHead scope="col">{{ t('results.pages.page') }}</TableHead>
-                <TableHead scope="col">{{ t('results.pages.status') }}</TableHead>
-                <TableHead scope="col" class="text-right">{{ t('scans.list.issues') }}</TableHead>
+                <TableHead scope="col" class="hidden sm:table-cell">{{ t('results.pages.status') }}</TableHead>
+                <TableHead scope="col" class="hidden text-right sm:table-cell" data-testid="page-issues-heading">
+                  {{ viewportFilter ? t('results.pages.issuesAt', { viewport: t(`projects.viewport.${viewportFilter}`) }) : t('scans.list.issues') }}
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -413,8 +443,23 @@ async function cancel() {
                     <span class="sr-only">{{ t('results.pages.screenshotOf', { page: pageLabel(page) }) }} {{ t('results.newTab') }}</span>
                     <ExternalLinkIcon class="size-3.5" aria-hidden="true" />
                   </a>
+                  <!-- At narrow widths the other columns are hidden and their values follow here, so the table never scrolls sideways. -->
+                  <span class="mt-1 block sm:hidden">
+                    <PageStatus :status="page.status" />
+                    <span v-if="page.reason || page.problem" class="text-muted-foreground block text-xs wrap-anywhere">{{ reasonText(page) }}</span>
+                    <span v-for="missed in missedViewportReasons(page)" :key="missed.viewport" class="text-muted-foreground block text-xs wrap-anywhere">
+                      {{ missedText(missed) }}
+                    </span>
+                    <span v-if="page.status === 'completed'" class="block text-xs tabular-nums">
+                      {{
+                        viewportFilter
+                          ? t('results.pages.issuesAtInline', { viewport: t(`projects.viewport.${viewportFilter}`), value: pageIssueCount(page) })
+                          : t('scans.list.issuesInline', { value: pageIssueCount(page) })
+                      }}
+                    </span>
+                  </span>
                 </TableCell>
-                <TableCell class="whitespace-normal">
+                <TableCell class="hidden whitespace-normal sm:table-cell">
                   <PageStatus :status="page.status" />
                   <span v-if="page.reason || page.problem" class="text-muted-foreground block text-xs wrap-anywhere" data-testid="page-problem">
                     {{ reasonText(page) }}
@@ -425,14 +470,10 @@ async function cancel() {
                     class="text-muted-foreground block text-xs wrap-anywhere"
                     data-testid="viewport-problem"
                   >
-                    {{
-                      missed.reason
-                        ? t('results.pages.notCheckedAtBecause', { viewport: t(`projects.viewport.${missed.viewport}`), reason: missed.reason })
-                        : t('results.pages.notCheckedAt', { viewports: t(`projects.viewport.${missed.viewport}`) })
-                    }}
+                    {{ missedText(missed) }}
                   </span>
                 </TableCell>
-                <TableCell class="text-right tabular-nums">{{ page.status === 'completed' ? page.issueCount : '–' }}</TableCell>
+                <TableCell class="hidden text-right tabular-nums sm:table-cell" data-testid="page-issue-count">{{ page.status === 'completed' ? pageIssueCount(page) : '–' }}</TableCell>
               </TableRow>
             </TableBody>
           </Table>

@@ -50,7 +50,8 @@
       "providerRequired": "Wählen Sie einen Anbieter.",
       "modelRequired": "Geben Sie ein Modell ein.",
       "modelTooLong": "Verwenden Sie höchstens {max} Zeichen."
-    }
+    },
+    "modelSuggested": "Wählen Sie eines der Modelle, die „Verbindung testen“ aufgelistet hat, oder geben Sie eine andere Kennung ein."
   },
   "usage": {
     "title": "Nutzung in den letzten 30 Tagen",
@@ -64,7 +65,9 @@
     "failures": "Fehlgeschlagen",
     "inputTokens": "Eingabe-Tokens",
     "outputTokens": "Ausgabe-Tokens",
-    "loadFailed": "Die Nutzung konnte nicht geladen werden."
+    "loadFailed": "Die Nutzung konnte nicht geladen werden.",
+    "requestsInline": "Anfragen: {value}",
+    "failuresInline": "Fehlgeschlagen: {value}"
   },
   "loadFailed": "Die KI-Einstellungen konnten nicht geladen werden.",
   "form": {

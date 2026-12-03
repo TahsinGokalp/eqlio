@@ -695,6 +695,11 @@ function validateProject(body: ProjectInput): Record<string, string[]> | undefin
 
 /** Replaces `fetch` with an in-memory version of the API. */
 export function installFakeApi(state: FakeApi) {
+  /** Project names are unique whatever the case, as in the API. */
+  const nameTaken = (name: unknown, except?: string) =>
+    typeof name === 'string' &&
+    state.projects.some((p) => p.id !== except && p.name.trim().toLowerCase() === name.trim().toLowerCase())
+
   const handler = async (input: RequestInfo | URL, init?: RequestInit) => {
     const address = new URL(typeof input === 'string' ? input : input.toString(), 'http://localhost')
     const path = address.pathname
@@ -888,7 +893,7 @@ export function installFakeApi(state: FakeApi) {
     if (path === '/api/projects' && method === 'GET') {
       return respond(200, state.projects.map((p) => {
         const scans = state.scans.filter((scan) => scan.projectId === p.id)
-        return { id: p.id, name: p.name, baseUrl: p.baseUrl, scanCount: scans.length, lastScan: scans[0] ?? null }
+        return { id: p.id, name: p.name, baseUrl: p.baseUrl, scanCount: scans.length, lastScan: scans[0] ?? null, score: p.score ?? null }
       }))
     }
 
@@ -896,6 +901,9 @@ export function installFakeApi(state: FakeApi) {
       const invalid = validateProject(body)
       if (invalid) {
         return respond(400, { errors: invalid })
+      }
+      if (nameTaken(body.name)) {
+        return respond(409, { code: 'projectNameTaken' })
       }
       const created: ProjectDetail = {
         ...body,
@@ -1074,6 +1082,9 @@ export function installFakeApi(state: FakeApi) {
         if (invalid) {
           return respond(400, { errors: invalid })
         }
+        if (nameTaken(body.name, found.id)) {
+          return respond(409, { code: 'projectNameTaken' })
+        }
         Object.assign(found, body)
         return respond(200, found)
       }
@@ -1083,6 +1094,18 @@ export function installFakeApi(state: FakeApi) {
         state.scans = state.scans.filter((scan) => scan.projectId !== found.id)
         return respond(204)
       }
+    }
+
+    const reportDelete = /^\/api\/reports\/([\w-]+)$/.exec(path)
+    if (reportDelete && method === 'DELETE') {
+      for (const list of Object.values(state.reports)) {
+        const index = list.findIndex((report) => report.id === reportDelete[1])
+        if (index >= 0) {
+          list.splice(index, 1)
+          return respond(204)
+        }
+      }
+      return respond(404)
     }
 
     const reports = /^\/api\/scans\/([\w-]+)\/reports$/.exec(path)

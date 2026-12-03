@@ -391,6 +391,8 @@ export interface ProjectSummary {
   baseUrl: string
   scanCount: number
   lastScan: ScanSummary | null
+  /** The project's score, from its latest finished scan that checked a page. */
+  score?: ProjectScore | null
 }
 
 export type AiProviderKind = 'openAiCompatible' | 'anthropic'
@@ -862,6 +864,8 @@ export const api = {
     }),
   /** Download addresses; the browser sends the session cookie with them. */
   reportFileUrl: (reportId: string, format: 'html' | 'pdf') => `/api/reports/${encodeURIComponent(reportId)}/${format}`,
+  /** Deletes a report and its files. */
+  deleteReport: (reportId: string) => request<void>(`/api/reports/${encodeURIComponent(reportId)}`, { method: 'DELETE' }),
 
   /** The issues of a project (each as the latest scan that found it) or of one scan. */
   listIssues: (scope: { projectId: string } | { scanId: string }, query: IssueQuery, language: string) =>

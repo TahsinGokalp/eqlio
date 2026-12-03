@@ -50,7 +50,8 @@
       "providerRequired": "Choose a provider.",
       "modelRequired": "Enter a model.",
       "modelTooLong": "Use at most {max} characters."
-    }
+    },
+    "modelSuggested": "Choose one of the models listed by Test connection, or type another id."
   },
   "usage": {
     "title": "Usage in the last 30 days",
@@ -64,7 +65,9 @@
     "failures": "Failed",
     "inputTokens": "Input tokens",
     "outputTokens": "Output tokens",
-    "loadFailed": "Usage could not be loaded."
+    "loadFailed": "Usage could not be loaded.",
+    "requestsInline": "Requests: {value}",
+    "failuresInline": "Failed: {value}"
   },
   "loadFailed": "The AI settings could not be loaded.",
   "form": {

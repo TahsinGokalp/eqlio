@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { DownloadIcon, FileTextIcon } from '@lucide/vue'
-import { computed, ref, useId, watch } from 'vue'
+import { DownloadIcon, FileTextIcon, Trash2Icon } from '@lucide/vue'
+import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { api, ConflictError, UnauthorizedError, type ProjectLanguage, type ReportDetail, type ScanReport } from '@/api'
+import DeleteReportDialog from '@/components/scans/DeleteReportDialog.vue'
 import { Button } from '@/components/ui/button'
 import { usePolling } from '@/composables/usePolling'
 import { locales } from '@/i18n'
@@ -78,6 +79,31 @@ watch(
   },
 )
 
+function created(report: ScanReport): string {
+  return d(new Date(report.createdAt), { dateStyle: 'medium', timeStyle: 'short' })
+}
+
+/** The report the delete dialog asks about; a report being prepared cannot be deleted. */
+const deleting = ref<ScanReport | null>(null)
+const deleteOpen = ref(false)
+
+function askDelete(report: ScanReport) {
+  deleting.value = report
+  deleteOpen.value = true
+}
+
+async function deleted() {
+  const report = deleting.value
+  if (report) {
+    reports.value = reports.value.filter((item) => item.id !== report.id)
+    announcement.value = t('reports.delete.done', { language: languageName(report.language) })
+  }
+  // The button that opened the dialog is gone; keep focus in the section.
+  await nextTick()
+  document.getElementById(`${id}-heading`)?.focus()
+  await refreshNow()
+}
+
 async function create() {
   creating.value = true
   try {
@@ -94,7 +120,7 @@ async function create() {
 
 <template>
   <section :aria-labelledby="`${id}-heading`" class="grid gap-3 rounded-xl border p-4" data-testid="reports">
-    <h2 :id="`${id}-heading`" class="text-lg font-semibold">{{ t('reports.heading') }}</h2>
+    <h2 :id="`${id}-heading`" tabindex="-1" class="text-lg font-semibold outline-hidden">{{ t('reports.heading') }}</h2>
     <p class="max-w-3xl text-sm">{{ t('reports.intro') }}</p>
 
     <form class="flex flex-wrap items-end gap-3" @submit.prevent="create">
@@ -144,7 +170,7 @@ async function create() {
           ·
           {{ t(`reports.detailOption.${report.detail}`) }}
           ·
-          {{ d(new Date(report.createdAt), { dateStyle: 'medium', timeStyle: 'short' }) }}
+          {{ created(report) }}
         </p>
         <p v-if="report.status === 'pending' || report.status === 'running'" class="text-muted-foreground">
           {{ t('reports.preparing') }}
@@ -164,13 +190,35 @@ async function create() {
               <DownloadIcon class="size-4" aria-hidden="true" />
               {{ t(`reports.download.${format}`) }}
               <span class="sr-only">
-                {{ t('reports.download.context', { language: languageName(report.language), date: d(new Date(report.createdAt), { dateStyle: 'medium', timeStyle: 'short' }) }) }}
+                {{ t('reports.download.context', { language: languageName(report.language), date: created(report) }) }}
               </span>
               <span class="text-muted-foreground">({{ size(format === 'html' ? report.htmlBytes : report.pdfBytes) }})</span>
             </a>
           </p>
         </template>
+        <p v-if="report.status === 'ready' || report.status === 'failed'">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            :data-testid="`delete-report-${report.id}`"
+            @click="askDelete(report)"
+          >
+            <Trash2Icon aria-hidden="true" />
+            {{ t('reports.delete.button') }}
+            <span class="sr-only">{{ t('reports.delete.context', { language: languageName(report.language), date: created(report) }) }}</span>
+          </Button>
+        </p>
       </li>
     </ul>
+
+    <DeleteReportDialog
+      v-if="deleting"
+      v-model:open="deleteOpen"
+      :report-id="deleting.id"
+      :language="languageName(deleting.language)"
+      :date="created(deleting)"
+      @deleted="deleted"
+    />
   </section>
 </template>

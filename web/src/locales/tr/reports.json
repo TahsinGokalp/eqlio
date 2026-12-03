@@ -27,5 +27,15 @@
     "html": "HTML indir",
     "pdf": "PDF indir",
     "context": "({language} rapor, {date})"
+  },
+  "delete": {
+    "button": "Sil",
+    "context": "({language} rapor, {date})",
+    "title": "Bu rapor silinsin mi?",
+    "body": "{date} tarihli {language} rapor HTML ve PDF dosyalarıyla birlikte silinir. Tarama ve sonuçları kalır. Bu işlem geri alınamaz.",
+    "confirm": "Raporu sil",
+    "deleting": "Siliniyor…",
+    "done": "{language} rapor silindi.",
+    "failed": "Rapor silinemedi. Yeniden deneyin."
   }
 }

@@ -47,6 +47,29 @@ describe('AI settings', () => {
     expect(status.text()).toBe('The connection to Cloud failed: HTTP 401: invalid x-api-key')
   })
 
+  it('suggests the models a connection test listed, and still takes any other id', async () => {
+    const { wrapper } = await mountApp('/settings/ai')
+
+    const model = wrapper.find('#ai-task-explain-model')
+    expect(model.attributes('list')).toBeUndefined()
+    expect(document.getElementById(model.attributes('aria-describedby')!.split(' ')[0]!)?.textContent).toContain('For example the id listed by Test connection.')
+
+    await wrapper.find(`[data-provider="${aiProvider.id}"] [data-testid="test-provider"]`).trigger('click')
+    await flushPromises()
+
+    const list = document.getElementById(model.attributes('list')!)
+    expect(list?.tagName).toBe('DATALIST')
+    expect([...list!.querySelectorAll('option')].map((option) => option.value)).toEqual(['bge-m3:latest', 'qwen3:4b-instruct'])
+    expect(wrapper.text()).toContain('Choose one of the models listed by Test connection, or type another id.')
+    // The list belongs to the provider tested: a task using another provider gets no suggestions.
+    await wrapper.find('#ai-task-fix-providerId').setValue(cloudProvider.id)
+    expect(wrapper.find('#ai-task-fix-model').attributes('list')).toBeUndefined()
+
+    await model.setValue('my-own-model')
+    expect((model.element as HTMLInputElement).value).toBe('my-own-model')
+    expect(await axeViolations()).toEqual([])
+  })
+
   it('chooses a model for each task', async () => {
     const { wrapper, api } = await mountApp('/settings/ai')
 

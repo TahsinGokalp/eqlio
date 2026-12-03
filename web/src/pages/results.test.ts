@@ -89,10 +89,20 @@ describe('scan results', () => {
       'Found at: Mobile',
     ])
 
+    expect(wrapper.findAll('[data-testid="page-issue-count"]').map((cell) => cell.text())).toEqual(['1', '1', '–', '–'])
+
     await filter.setValue('desktop')
     await flushPromises()
 
     expect(wrapper.find('#issues-heading').text()).toBe('1 issue')
+    // The page filter and the page table count the issues at the chosen size too.
+    expect(wrapper.find('#page-filter').findAll('option').map((option) => option.text())).toEqual([
+      'All pages (2)',
+      'Example Domain (1)',
+      'About us (0)',
+    ])
+    expect(wrapper.find('[data-testid="page-issues-heading"]').text()).toBe('Issues at Desktop')
+    expect(wrapper.findAll('[data-testid="page-issue-count"]').map((cell) => cell.text())).toEqual(['1', '0', '–', '–'])
     expect(wrapper.text()).toContain('Images must have alternative text')
     expect(wrapper.text()).not.toContain('All page content should be contained by landmarks')
 

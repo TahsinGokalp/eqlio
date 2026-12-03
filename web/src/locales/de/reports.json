@@ -27,5 +27,15 @@
     "html": "HTML herunterladen",
     "pdf": "PDF herunterladen",
     "context": "des Berichts ({language}) vom {date}"
+  },
+  "delete": {
+    "button": "Löschen",
+    "context": "den Bericht ({language}) vom {date}",
+    "title": "Diesen Bericht löschen?",
+    "body": "Der Bericht ({language}) vom {date} wird mit seiner HTML- und PDF-Datei gelöscht. Der Scan und seine Ergebnisse bleiben erhalten. Das kann nicht rückgängig gemacht werden.",
+    "confirm": "Bericht löschen",
+    "deleting": "Wird gelöscht…",
+    "done": "Der Bericht ({language}) wurde gelöscht.",
+    "failed": "Der Bericht konnte nicht gelöscht werden. Versuchen Sie es erneut."
   }
 }

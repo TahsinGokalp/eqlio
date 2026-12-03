@@ -19,7 +19,9 @@
     "view": "{url} sonuçlarını göster",
     "project": "Proje",
     "pages": "Sayfa",
-    "pagesProgress": "{done} / {total}"
+    "pagesProgress": "{done} / {total}",
+    "pagesInline": "Sayfa: {value}",
+    "issuesInline": "Sorun: {value}"
   },
   "status": {
     "pending": "Bekliyor",

@@ -51,7 +51,9 @@
     "notCheckedAt": "Şu boyutta denetlenemedi: {viewports}",
     "screenshot": "Tam sayfa ekran görüntüsü",
     "screenshotOf": "({page})",
-    "notCheckedAtBecause": "{viewport} boyutunda denetlenemedi: {reason}"
+    "notCheckedAtBecause": "{viewport} boyutunda denetlenemedi: {reason}",
+    "issuesAt": "Sorun ({viewport})",
+    "issuesAtInline": "Sorun ({viewport}): {value}"
   },
   "pageStatus": {
     "queued": "Bekliyor",

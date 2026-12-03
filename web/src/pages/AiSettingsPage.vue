@@ -37,6 +37,13 @@ const usageFailed = ref(false)
 const testing = ref<string | null>(null)
 const testMessage = ref('')
 const testOk = ref(false)
+/** The models each provider listed when its connection was last tested, offered as suggestions for the model field. */
+const listedModels = ref<Record<string, string[]>>({})
+
+function suggestions(task: AiTaskName): string[] {
+  const providerId = taskForm.value[task].providerId
+  return providerId ? (listedModels.value[providerId] ?? []) : []
+}
 
 const deleting = ref<AiProvider | null>(null)
 const deleteOpen = ref(false)
@@ -102,6 +109,9 @@ async function test(provider: AiProvider) {
   try {
     const result = await api.testAiProvider(provider.id)
     testOk.value = result.ok
+    if (result.ok && result.models && result.models.length > 0) {
+      listedModels.value = { ...listedModels.value, [provider.id]: result.models }
+    }
     if (result.ok) {
       testMessage.value =
         result.models && result.models.length > 0
@@ -341,18 +351,24 @@ const selectClass =
                       :id="`ai-task-${task}-model`"
                       v-slot="field"
                       :label="t('ai.tasks.model')"
-                      :hint="t('ai.tasks.modelHint')"
+                      :hint="suggestions(task).length > 0 ? t('ai.tasks.modelSuggested') : t('ai.tasks.modelHint')"
                       :error="taskError(task, 'model')"
                     >
+                      <!-- The listed models are suggestions; any other id can still be typed. -->
                       <Input
                         v-bind="field"
                         v-model="taskForm[task].model"
                         :disabled="!taskForm[task].providerId"
+                        :list="suggestions(task).length > 0 ? `ai-task-${task}-models` : undefined"
                         autocomplete="off"
                         spellcheck="false"
                         autocapitalize="off"
                         class="h-9"
+                        :data-testid="`ai-task-${task}-model`"
                       />
+                      <datalist v-if="suggestions(task).length > 0" :id="`ai-task-${task}-models`">
+                        <option v-for="model in suggestions(task)" :key="model" :value="model" />
+                      </datalist>
                     </FormField>
                   </div>
                 </FieldSet>
@@ -379,8 +395,8 @@ const selectClass =
                   <TableHead scope="col">{{ t('ai.usage.provider') }}</TableHead>
                   <TableHead scope="col">{{ t('ai.usage.task') }}</TableHead>
                   <TableHead scope="col" class="hidden md:table-cell">{{ t('ai.usage.model') }}</TableHead>
-                  <TableHead scope="col" class="text-right">{{ t('ai.usage.requests') }}</TableHead>
-                  <TableHead scope="col" class="text-right">{{ t('ai.usage.failures') }}</TableHead>
+                  <TableHead scope="col" class="hidden text-right sm:table-cell">{{ t('ai.usage.requests') }}</TableHead>
+                  <TableHead scope="col" class="hidden text-right sm:table-cell">{{ t('ai.usage.failures') }}</TableHead>
                   <TableHead scope="col" class="hidden text-right sm:table-cell">{{ t('ai.usage.inputTokens') }}</TableHead>
                   <TableHead scope="col" class="hidden text-right sm:table-cell">{{ t('ai.usage.outputTokens') }}</TableHead>
                 </TableRow>
@@ -391,10 +407,13 @@ const selectClass =
                   <TableCell class="whitespace-normal">
                     {{ taskName(row.task) }}
                     <span v-if="row.model" class="text-muted-foreground block text-xs break-all md:hidden">{{ row.model }}</span>
+                    <!-- At narrow widths the counts follow here, so the table never scrolls sideways. -->
+                    <span class="block text-xs tabular-nums sm:hidden">{{ t('ai.usage.requestsInline', { value: n(row.requests) }) }}</span>
+                    <span class="block text-xs tabular-nums sm:hidden">{{ t('ai.usage.failuresInline', { value: n(row.failures) }) }}</span>
                   </TableCell>
                   <TableCell class="hidden break-all whitespace-normal md:table-cell">{{ row.model }}</TableCell>
-                  <TableCell class="text-right tabular-nums">{{ n(row.requests) }}</TableCell>
-                  <TableCell class="text-right tabular-nums">{{ n(row.failures) }}</TableCell>
+                  <TableCell class="hidden text-right tabular-nums sm:table-cell">{{ n(row.requests) }}</TableCell>
+                  <TableCell class="hidden text-right tabular-nums sm:table-cell">{{ n(row.failures) }}</TableCell>
                   <TableCell class="hidden text-right tabular-nums sm:table-cell">{{ n(row.inputTokens) }}</TableCell>
                   <TableCell class="hidden text-right tabular-nums sm:table-cell">{{ n(row.outputTokens) }}</TableCell>
                 </TableRow>

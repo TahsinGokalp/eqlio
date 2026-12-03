@@ -8,12 +8,14 @@ import PageHeading from '@/components/PageHeading.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { loadRuleHelp, type RuleHelp } from '@/help/ruleHelp'
 import { locales } from '@/i18n'
+import { useDocumentTitle } from '@/lib/documentTitle'
 
 const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
 const help = ref<RuleHelp | null>(null)
+useDocumentTitle(() => help.value?.title)
 const error = ref<'notFound' | 'loadFailed' | null>(null)
 const criteria = ref<CriterionListItem[] | null>(null)
 

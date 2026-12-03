@@ -14,6 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { commonErrorMessage } from '@/lib/errors'
+import { useDocumentTitle } from '@/lib/documentTitle'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -47,6 +48,7 @@ const providerId = computed(() => (editing.value ? String(route.params.id) : nul
 
 const form = ref<Form>(toForm())
 const existing = ref<AiProvider | null>(null)
+useDocumentTitle(() => existing.value?.name)
 const errors = ref<Partial<Record<Field, string>>>({})
 const formError = ref('')
 const saving = ref(false)
