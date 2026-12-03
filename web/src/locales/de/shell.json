@@ -4,7 +4,8 @@
   "nav": {
     "projects": "Projekte",
     "scans": "Prüfungen",
-    "ai": "KI-Unterstützung"
+    "ai": "KI-Unterstützung",
+    "api": "API-Zugriff"
   },
   "userMenu": "Kontomenü für {email}",
   "signedInAs": "Angemeldet als",

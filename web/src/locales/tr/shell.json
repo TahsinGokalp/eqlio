@@ -4,7 +4,8 @@
   "nav": {
     "projects": "Projeler",
     "scans": "Taramalar",
-    "ai": "Yapay zekâ"
+    "ai": "Yapay zekâ",
+    "api": "API erişimi"
   },
   "userMenu": "{email} hesap menüsü",
   "signedInAs": "Giriş yapan",

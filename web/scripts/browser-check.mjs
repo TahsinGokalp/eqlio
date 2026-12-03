@@ -44,6 +44,22 @@ const origin = `http://127.0.0.1:${server.address().port}`
 
 // --- fake API -------------------------------------------------------------------------------
 
+const apiTokens = [
+  { id: 't1', name: 'Continuous integration pipeline for the main website', hint: 'eqlio_AbCd', createdAt: '2026-12-01T10:00:00Z', lastUsedAt: '2026-12-02T08:30:00Z', revokedAt: null },
+  { id: 't2', name: 'Old script', hint: 'eqlio_XyZ1', createdAt: '2026-11-01T10:00:00Z', lastUsedAt: null, revokedAt: '2026-11-20T10:00:00Z' },
+]
+const openApi = {
+  info: { title: 'Eqlio API', version: 'v1' },
+  paths: {
+    '/api/projects/{id}/scans': {
+      get: { summary: "The project's 50 most recent scans", tags: ['Scans'] },
+      post: { summary: 'Queue a scan: the whole site, one page (url), or a crawl from a page (url and mode site)', tags: ['Scans'] },
+    },
+    '/api/scans/{id}/issue-groups/export': { get: { summary: "The scan's whole filtered issue list as a CSV or JSON download", tags: ['Issues'] } },
+    '/api/tokens/{id}': { delete: { summary: 'Revoke an API token; requests signed with it are refused from then on', tags: ['API tokens'] } },
+  },
+}
+
 const user = { id: '1', email: 'admin@example.com' }
 const project = {
   id: 'p1',
@@ -270,6 +286,11 @@ async function fakeApi(route, state) {
         .join(''),
     })
   }
+  if (url.pathname === '/api/tokens' && route.request().method() === 'POST') {
+    return json(201, { token: { ...apiTokens[0], id: 't9', name: 'Nightly build', lastUsedAt: null }, secret: 'eqlio_k7Qm2xVb9LrT4nWp8YsZ1cHd6FgJ3aEu5oNiK0tRwq' })
+  }
+  if (url.pathname === '/api/tokens') return json(200, state.noTokens ? [] : apiTokens)
+  if (url.pathname === '/openapi/v1.json') return json(200, openApi)
   if (url.pathname === '/api/ai/usage') return json(200, state.noAi ? { since: aiUsage.since, totals: [] } : aiUsage)
   if (url.pathname === '/api/ai/providers/e1/test') return json(200, { ok: false, models: null, reply: null, error: 'Could not connect: Connection refused (models.internal.example.org:11434)', durationMs: 12 })
   if (url.pathname === '/api/ai/providers') return json(400, { errors: { name: ['Enter a name.'] } })
@@ -345,6 +366,11 @@ const pages = [
   { name: 'ai-provider-new', path: '/settings/ai/providers/new', state: signedIn },
   { name: 'ai-provider-new-errors', path: '/settings/ai/providers/new', state: signedIn, act: (page) => page.getByRole('button', { name: 'Add provider' }).click() },
   { name: 'ai-provider-edit', path: '/settings/ai/providers/e1/edit', state: signedIn },
+  { name: 'api-access', path: '/settings/api', state: signedIn },
+  { name: 'api-access-none', path: '/settings/api', state: { ...signedIn, noTokens: true } },
+  { name: 'api-token-created', path: '/settings/api', state: signedIn, act: async (page) => { await page.locator('#token-name').fill('Nightly build'); await page.getByTestId('create-token').click(); await page.getByTestId('created-token').waitFor() } },
+  { name: 'api-token-errors', path: '/settings/api', state: signedIn, act: (page) => page.getByTestId('create-token').click() },
+  { name: 'api-token-revoke', path: '/settings/api', state: signedIn, act: (page) => page.getByTestId('revoke-token').first().click() },
   { name: 'not-found', path: '/nowhere', state: signedIn },
   { name: 'user-menu', path: '/', state: signedIn, act: (page) => page.getByTestId('user-menu').click() },
   { name: 'language-menu', path: '/', state: signedIn, act: (page) => page.getByTestId('language-menu').click() },
@@ -406,6 +432,7 @@ for (const theme of themes) {
         localStorage.setItem('eqlio.locale', 'en')
       }, theme)
       await context.route('**/api/**', (route) => fakeApi(route, spec.state))
+      await context.route('**/openapi/**', (route) => fakeApi(route, spec.state))
 
       const page = await context.newPage()
       const label = `${theme} ${viewport.name} ${spec.name}`

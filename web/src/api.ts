@@ -558,6 +558,36 @@ export function handleUnauthorized(handler: UnauthorizedHandler) {
   onUnauthorized = handler
 }
 
+/** A personal API token, without its secret. */
+export interface ApiToken {
+  id: string
+  name: string
+  /** The first characters of the secret, to tell tokens apart. */
+  hint: string
+  createdAt: string
+  lastUsedAt: string | null
+  revokedAt: string | null
+}
+
+export interface CreatedApiToken {
+  token: ApiToken
+  /** Shown only in this answer; the server keeps a hash of it. */
+  secret: string
+}
+
+/** The parts of the OpenAPI description the interface lists. */
+export interface OpenApiOperation {
+  summary?: string
+  tags?: string[]
+}
+
+export interface OpenApiDescription {
+  info: { title: string; version: string }
+  paths: Record<string, Record<string, OpenApiOperation>>
+}
+
+export const openApiPath = '/openapi/v1.json'
+
 interface RequestOptions extends RequestInit {
   /** Sign-in answers 401 for a wrong password; that is not a lost session. */
   expectUnauthorized?: boolean
@@ -816,6 +846,10 @@ export const api = {
   setAiTasks: (tasks: Partial<Record<AiTaskName, { providerId: string; model: string } | null>>) =>
     request<AiSettings>('/api/ai/tasks', { method: 'PUT', body: json(tasks) }),
   getAiUsage: () => request<AiUsage>('/api/ai/usage'),
+  listApiTokens: () => request<ApiToken[]>('/api/tokens'),
+  createApiToken: (name: string) => request<CreatedApiToken>('/api/tokens', { method: 'POST', body: json({ name }) }),
+  revokeApiToken: (id: string) => request<void>(`/api/tokens/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  getOpenApi: () => request<OpenApiDescription>(openApiPath),
   /**
    * Explains an issue in plain language with the model of the `explain` task. A stored answer comes back at once
    * unless `regenerate` is set. Throws `ConflictError` when no model is set and `ProviderError` when the provider fails.

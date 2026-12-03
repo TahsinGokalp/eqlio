@@ -2,6 +2,7 @@ import { createRouter, createWebHistory, type Router, type RouterHistory } from 
 import AppLayout from '@/layouts/AppLayout.vue'
 import AiProviderFormPage from '@/pages/AiProviderFormPage.vue'
 import AiSettingsPage from '@/pages/AiSettingsPage.vue'
+import ApiAccessPage from '@/pages/ApiAccessPage.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import LoginPage from '@/pages/LoginPage.vue'
 import NotFoundPage from '@/pages/NotFoundPage.vue'
@@ -117,6 +118,12 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'ai-provider-edit',
             component: AiProviderFormPage,
             meta: { title: 'ai.form.editTitle', section: 'ai' },
+          },
+          {
+            path: 'settings/api',
+            name: 'api-access',
+            component: ApiAccessPage,
+            meta: { title: 'api.title', section: 'api' },
           },
           {
             path: ':pathMatch(.*)*',

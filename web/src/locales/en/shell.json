@@ -4,7 +4,8 @@
   "nav": {
     "projects": "Projects",
     "scans": "Scans",
-    "ai": "AI assistance"
+    "ai": "AI assistance",
+    "api": "API access"
   },
   "userMenu": "Account menu for {email}",
   "signedInAs": "Signed in as",

@@ -1,0 +1,62 @@
+{
+  "title": "API access",
+  "intro": "Use the REST API to start scans and read results from scripts and build pipelines. Sign requests with a personal API token in the Authorization header.",
+  "security": "A token acts with your account, so keep it as secret as a password. It cannot create tokens or change your password. Revoke a token as soon as you no longer need it.",
+  "copyFailed": "Could not copy. Select the text and copy it yourself.",
+  "tokens": {
+    "title": "Personal API tokens",
+    "hint": "The token is shown once, right after you create it. Eqlio stores only a fingerprint of it.",
+    "name": "Name",
+    "nameHint": "What the token is for, for example \"CI pipeline\".",
+    "create": "Create token",
+    "creating": "Creating…",
+    "createFailed": "The token could not be created. Try again.",
+    "createdTitle": "Token \"{name}\" created",
+    "createdBody": "Copy it now. You will not be able to see it again.",
+    "secret": "Token",
+    "copy": "Copy token",
+    "copied": "Token copied.",
+    "loadFailed": "The tokens could not be loaded.",
+    "empty": "No tokens yet.",
+    "listLabel": "API tokens",
+    "start": "Starts with",
+    "createdAt": "Created",
+    "lastUsedAt": "Last used",
+    "never": "Never",
+    "actions": "Actions",
+    "revoke": "Revoke {name}",
+    "revoked": "Revoked",
+    "revokedAt": "Revoked {date}",
+    "errors": {
+      "nameRequired": "Enter a name.",
+      "nameTooLong": "Use at most {max} characters.",
+      "rejected": "The token was not created. Check the name, or revoke a token you no longer use."
+    }
+  },
+  "revoke": {
+    "title": "Revoke \"{name}\"?",
+    "body": "Requests signed with this token will be refused from now on. This cannot be undone.",
+    "confirm": "Revoke token",
+    "revoking": "Revoking…",
+    "revoked": "Token revoked.",
+    "failed": "The token could not be revoked. Try again."
+  },
+  "usage": {
+    "title": "Example",
+    "hint": "Start a scan of a project's whole site, then read the scan with its results. Requests with a token need no other header.",
+    "exampleLabel": "Example commands",
+    "copy": "Copy example",
+    "copied": "Example copied."
+  },
+  "reference": {
+    "title": "API reference",
+    "hint": "Every endpoint, from the OpenAPI description. Errors are answered as problem details.",
+    "open": "OpenAPI description (JSON)",
+    "newTab": "(opens in a new tab)",
+    "loadFailed": "The API description could not be loaded.",
+    "method": "Method",
+    "path": "Path",
+    "summary": "Purpose",
+    "tableLabel": "Endpoints: {tag}"
+  }
+}

@@ -2,6 +2,8 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { vi } from 'vitest'
 import { createMemoryHistory, type Router } from 'vue-router'
 import type {
+  ApiToken,
+  OpenApiDescription,
   AccountUser,
   AiProvider,
   AiSettings,
@@ -45,6 +47,8 @@ export interface FakeApi {
   fix: { lines: unknown[] } | { status: number; body?: unknown }
   /** The reports of each scan, newest first. */
   reports: Record<string, ScanReport[]>
+  /** The user's API tokens, newest first. */
+  apiTokens: ApiToken[]
   calls: { method: string; path: string; body?: unknown }[]
 }
 
@@ -585,9 +589,31 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
       ],
     },
     reports: { [completedScan.id]: [readyReport()] },
+    apiTokens: [structuredClone(apiToken)],
     calls: [],
     ...overrides,
   }
+}
+
+export const apiToken: ApiToken = {
+  id: '0193b0e0-0000-7000-8000-0000000000f1',
+  name: 'CI pipeline',
+  hint: 'eqlio_AbCd',
+  createdAt: '2026-12-01T10:00:00Z',
+  lastUsedAt: '2026-12-02T08:30:00Z',
+  revokedAt: null,
+}
+
+export const openApiDescription: OpenApiDescription = {
+  info: { title: 'Eqlio API', version: 'v1' },
+  paths: {
+    '/api/projects/{id}/scans': {
+      get: { summary: "The project's 50 most recent scans", tags: ['Scans'] },
+      post: { summary: 'Queue a scan', tags: ['Scans'] },
+    },
+    '/api/scans/{id}': { get: { summary: 'One scan with its screen sizes, pages and issues', tags: ['Scans'] } },
+    '/api/tokens': { get: { summary: "The signed-in user's API tokens", tags: ['API tokens'] } },
+  },
 }
 
 /** A Turkish report of the completed scan, ready to download. */
@@ -693,6 +719,41 @@ export function installFakeApi(state: FakeApi) {
       }
       const body = answer.lines.map((line) => JSON.stringify(line) + '\n').join('')
       return new Response(body, { status: 200, headers: { 'Content-Type': 'application/x-ndjson' } })
+    }
+
+    if (path === '/openapi/v1.json' && method === 'GET') {
+      return respond(200, openApiDescription)
+    }
+
+    if (path === '/api/tokens' && method === 'GET') {
+      return respond(200, state.apiTokens)
+    }
+
+    if (path === '/api/tokens' && method === 'POST') {
+      if (!body.name?.trim()) {
+        return respond(400, { errors: { name: ['Enter a name of 1 to 100 characters.'] } })
+      }
+      const secret = 'eqlio_NewSecretValue0123456789abcdefghijklmnopq'
+      const token: ApiToken = {
+        id: `0193b0e0-0000-7000-8000-${String(state.apiTokens.length + 0xf2).padStart(12, '0')}`,
+        name: body.name.trim(),
+        hint: secret.slice(0, 10),
+        createdAt: '2026-12-03T09:00:00Z',
+        lastUsedAt: null,
+        revokedAt: null,
+      }
+      state.apiTokens.unshift(token)
+      return respond(201, { token, secret })
+    }
+
+    const tokenMatch = /^\/api\/tokens\/([\w-]+)$/.exec(path)
+    if (tokenMatch && method === 'DELETE') {
+      const token = state.apiTokens.find((candidate) => candidate.id === tokenMatch[1])
+      if (!token) {
+        return respond(404)
+      }
+      token.revokedAt ??= '2026-12-03T10:00:00Z'
+      return respond(204)
     }
 
     if (path === '/api/ai/usage' && method === 'GET') {

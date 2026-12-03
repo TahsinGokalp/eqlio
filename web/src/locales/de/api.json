@@ -1,0 +1,62 @@
+{
+  "title": "API-Zugriff",
+  "intro": "Mit der REST-API starten Sie Prüfungen und lesen Ergebnisse aus Skripten und Build-Pipelines. Signieren Sie Anfragen mit einem persönlichen API-Token im Authorization-Header.",
+  "security": "Ein Token handelt mit Ihrem Konto; halten Sie es so geheim wie ein Passwort. Mit einem Token lassen sich keine Tokens erstellen und das Passwort nicht ändern. Widerrufen Sie ein Token, sobald Sie es nicht mehr brauchen.",
+  "copyFailed": "Kopieren fehlgeschlagen. Markieren und kopieren Sie den Text selbst.",
+  "tokens": {
+    "title": "Persönliche API-Tokens",
+    "hint": "Das Token wird nur einmal angezeigt, direkt nach dem Erstellen. Eqlio speichert nur einen Fingerabdruck davon.",
+    "name": "Name",
+    "nameHint": "Wofür das Token ist, zum Beispiel „CI-Pipeline“.",
+    "create": "Token erstellen",
+    "creating": "Wird erstellt…",
+    "createFailed": "Das Token konnte nicht erstellt werden. Versuchen Sie es erneut.",
+    "createdTitle": "Token „{name}“ erstellt",
+    "createdBody": "Kopieren Sie es jetzt. Sie können es später nicht mehr sehen.",
+    "secret": "Token",
+    "copy": "Token kopieren",
+    "copied": "Token kopiert.",
+    "loadFailed": "Die Tokens konnten nicht geladen werden.",
+    "empty": "Noch keine Tokens.",
+    "listLabel": "API-Tokens",
+    "start": "Beginnt mit",
+    "createdAt": "Erstellt",
+    "lastUsedAt": "Zuletzt verwendet",
+    "never": "Nie",
+    "actions": "Aktionen",
+    "revoke": "{name} widerrufen",
+    "revoked": "Widerrufen",
+    "revokedAt": "Widerrufen am {date}",
+    "errors": {
+      "nameRequired": "Geben Sie einen Namen ein.",
+      "nameTooLong": "Verwenden Sie höchstens {max} Zeichen.",
+      "rejected": "Das Token wurde nicht erstellt. Prüfen Sie den Namen oder widerrufen Sie ein Token, das Sie nicht mehr verwenden."
+    }
+  },
+  "revoke": {
+    "title": "„{name}“ widerrufen?",
+    "body": "Anfragen mit diesem Token werden ab sofort abgelehnt. Das lässt sich nicht rückgängig machen.",
+    "confirm": "Token widerrufen",
+    "revoking": "Wird widerrufen…",
+    "revoked": "Token widerrufen.",
+    "failed": "Das Token konnte nicht widerrufen werden. Versuchen Sie es erneut."
+  },
+  "usage": {
+    "title": "Beispiel",
+    "hint": "Starten Sie eine Prüfung der ganzen Website eines Projekts und lesen Sie dann die Prüfung mit ihren Ergebnissen. Anfragen mit Token brauchen keinen weiteren Header.",
+    "exampleLabel": "Beispielbefehle",
+    "copy": "Beispiel kopieren",
+    "copied": "Beispiel kopiert."
+  },
+  "reference": {
+    "title": "API-Referenz",
+    "hint": "Alle Endpunkte aus der OpenAPI-Beschreibung. Fehler werden als Problem Details beantwortet.",
+    "open": "OpenAPI-Beschreibung (JSON)",
+    "newTab": "(öffnet in neuem Tab)",
+    "loadFailed": "Die API-Beschreibung konnte nicht geladen werden.",
+    "method": "Methode",
+    "path": "Pfad",
+    "summary": "Zweck",
+    "tableLabel": "Endpunkte: {tag}"
+  }
+}
