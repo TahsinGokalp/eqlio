@@ -106,6 +106,7 @@
       "baseUrl": "Enter a full http or https address without a user name, query or fragment.",
       "kind": "Choose a type.",
       "apiKey": "Enter the key on one line, at most {max} characters.",
+      "apiKeyAgain": "A key is stored for the previous address. Enter it again, or remove it, to use the new address or type.",
       "timeout": "Enter a whole number from {min} to {max}.",
       "retries": "Enter a whole number from 0 to {max}.",
       "concurrency": "Enter a whole number from 1 to {max}."

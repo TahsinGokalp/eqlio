@@ -159,6 +159,22 @@ describe('AI provider form', () => {
     expect((second.api.calls.find((call) => call.method === 'PUT')!.body as Record<string, unknown>).apiKey).toBe('')
   })
 
+  it('asks for the stored key again when the address changes', async () => {
+    const { wrapper, api } = await mountApp(`/settings/ai/providers/${cloudProvider.id}/edit`)
+
+    await wrapper.find('#ai-provider-baseUrl').setValue('https://elsewhere.example.org')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(api.calls.some((call) => call.method === 'PUT')).toBe(false)
+    expect(wrapper.find('#ai-provider-apiKey-error').text()).toContain('Enter it again, or remove it')
+    expect(document.activeElement?.id).toBe('ai-provider-apiKey')
+
+    await wrapper.find('#ai-provider-apiKey').setValue('a-new-key')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect((api.calls.find((call) => call.method === 'PUT')!.body as Record<string, unknown>).apiKey).toBe('a-new-key')
+  })
+
   it('shows a server name clash on the name field', async () => {
     const { wrapper } = await mountApp('/settings/ai/providers/new')
 

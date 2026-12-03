@@ -19,5 +19,12 @@ Each release names the database migrations that rewrite existing data (see the [
 - A visitor toolbar with display settings and reading aloud, served by the installation or hosted by the site itself.
 - A production Docker Compose stack with backup and restore scripts.
 - Contribution guide, code of conduct, security policy, and issue and pull request templates.
+- An end-to-end test of the whole scenario in English, Turkish and German against a clean installation.
+
+### Security
+
+- A stored AI provider key is only sent to the address and type it was entered for; moving a provider needs the key again. Provider redirects are not followed.
+- The web interface is sent with a content security policy, may not be framed, and sends no referrer to other sites.
+- With `EQLIO_TRUSTED_PROXIES=*`, only the nearest proxy's entry in `X-Forwarded-For` is used, so the sign-in limits per address cannot be avoided with a forged header. The nginx example no longer passes on a client's header.
 
 [Unreleased]: https://github.com/TahsinGokalp/eqlio/commits/develop

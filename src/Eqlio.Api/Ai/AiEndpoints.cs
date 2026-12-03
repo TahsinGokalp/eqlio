@@ -106,6 +106,17 @@ public static class AiEndpoints
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["name"] = ["Another provider has this name."] });
         }
 
+        // A stored key is only ever sent to the address it was entered for: whoever moves the provider elsewhere has
+        // to give the key again (or remove it), so a session or token cannot send the stored key to a server of its own.
+        if (provider.ApiKeyCipher is not null && valid.KeyChange == ApiKeyChange.Keep
+            && (provider.BaseUrl != valid.BaseUrl || provider.Kind != valid.Kind))
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["apiKey"] = [AiProviderRequest.KeyAgainMessage],
+            });
+        }
+
         valid.ApplyTo(provider, secrets, time.GetUtcNow());
         await db.SaveChangesAsync(cancellationToken);
         return Results.Ok(AiProviderDto.From(provider, secrets));

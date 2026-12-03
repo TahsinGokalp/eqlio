@@ -45,6 +45,7 @@ app.UseForwardedHeaders();
 
 // Error answers without a body (404, 401, 409 …) become problem details.
 app.UseStatusCodePages();
+app.UseSecurityHeaders();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 

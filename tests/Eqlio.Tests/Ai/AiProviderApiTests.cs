@@ -173,7 +173,25 @@ public sealed class AiProviderApiTests(PostgresFixture postgres) : IAsyncLifetim
         var keptText = await kept.Content.ReadAsStringAsync();
         Assert.DoesNotContain(OpenAiKey, keptText);
         Assert.True(JsonNode.Parse(keptText)!["hasApiKey"]!.GetValue<bool>());
-        var removed = await admin.PutAsync($"/api/ai/providers/{Id(provider)}", new { name = "Local 2", kind = "openAiCompatible", baseUrl = "http://openai.test/v1", apiKey = "" });
+
+        // The stored key is never sent to another address or provider type: moving the provider needs the key again.
+        foreach (var moved in new object[]
+        {
+            new { name = "Local 2", kind = "openAiCompatible", baseUrl = "http://attacker.test/v1" },
+            new { name = "Local 2", kind = "anthropic", baseUrl = "http://openai.test/v1" },
+        })
+        {
+            var refused = await admin.PutAsync($"/api/ai/providers/{Id(provider)}", moved);
+            Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+            Assert.Contains("Enter the key again", await refused.Content.ReadAsStringAsync());
+        }
+
+        var replaced = await admin.PutAsync($"/api/ai/providers/{Id(provider)}", new { name = "Local 2", kind = "openAiCompatible", baseUrl = "http://other.test/v1", apiKey = "another-key" });
+        Assert.Equal(HttpStatusCode.OK, replaced.StatusCode);
+        var back = await admin.PutAsync($"/api/ai/providers/{Id(provider)}", new { name = "Local 2", kind = "openAiCompatible", baseUrl = "http://openai.test/v1", apiKey = OpenAiKey });
+        Assert.Equal(HttpStatusCode.OK, back.StatusCode);
+
+        var removed =await admin.PutAsync($"/api/ai/providers/{Id(provider)}", new { name = "Local 2", kind = "openAiCompatible", baseUrl = "http://openai.test/v1", apiKey = "" });
         Assert.False((await removed.Content.ReadFromJsonAsync<JsonNode>())!["hasApiKey"]!.GetValue<bool>());
 
         Assert.Contains(app.Logs, line => line.Contains("Incorrect API key provided", StringComparison.Ordinal));

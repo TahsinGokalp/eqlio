@@ -85,7 +85,7 @@ EQLIO_PUBLIC_URL=https://eqlio.example.org
 EQLIO_TRUSTED_PROXIES=*
 ```
 
-`EQLIO_TRUSTED_PROXIES` makes Eqlio read the `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Host` headers, so it knows the visitor's address (for the sign-in limits) and that the request came over HTTPS (session cookies are then marked `Secure`). Trust only senders that are your proxy: `*` is safe while the port is bound to `127.0.0.1`, because then only the server itself can reach it. If the proxy runs on another machine, bind to an address it can reach and list the proxy's address instead, for example `EQLIO_TRUSTED_PROXIES=10.0.0.5`. Without the setting the headers are ignored.
+`EQLIO_TRUSTED_PROXIES` makes Eqlio read the `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Host` headers, so it knows the visitor's address (for the sign-in limits) and that the request came over HTTPS (session cookies are then marked `Secure`). Trust only senders that are your proxy: `*` is safe while the port is bound to `127.0.0.1`, because then only the server itself can reach it. If the proxy runs on another machine, bind to an address it can reach and list the proxy's address instead, for example `EQLIO_TRUSTED_PROXIES=10.0.0.5`. Without the setting the headers are ignored. With `*`, only the last address in `X-Forwarded-For` (the one your proxy added) is used, because any address could be a proxy.
 
 Caddy, which gets a certificate by itself:
 
@@ -108,7 +108,8 @@ server {
     location / {
         proxy_pass http://127.0.0.1:8080;
         proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        # The visitor's address only: a header the visitor sent is not passed on.
+        proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header X-Forwarded-Host $host;
         # AI explanations are streamed; pass them on as they arrive.
@@ -166,6 +167,7 @@ docker compose up -d --wait
 - The API and the worker run as a non-root user without any Linux capabilities, with a read-only file system; only their volumes and a temporary directory in memory are writable. The database runs with a read-only file system apart from its data volume.
 - No container can gain new privileges (`no-new-privileges`).
 - Only the web interface's port is published, on `127.0.0.1`.
+- The web interface is sent with a content security policy that allows scripts only from the installation, and may not be shown in a frame on another site (`frame-ancestors 'none'`, `X-Frame-Options: DENY`).
 
 Data is kept in three volumes:
 

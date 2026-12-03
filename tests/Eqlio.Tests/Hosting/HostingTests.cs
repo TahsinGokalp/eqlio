@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
+using Eqlio.Api;
 using Eqlio.Tests.Accounts;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Eqlio.Tests.Hosting;
 
@@ -29,6 +32,21 @@ public sealed class HostingTests(PostgresFixture postgres)
         var response = await SessionOverForwardedHttpsAsync(app);
 
         Assert.All(response.Headers.GetValues("Set-Cookie"), cookie => Assert.Contains("secure", cookie, StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Theory]
+    [InlineData("*", 1)]
+    [InlineData("10.0.0.5", null)]
+    public void Trusting_every_sender_reads_only_the_nearest_forwarded_address(string trusted, int? limit)
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["ReverseProxy:TrustedNetworks"] = trusted })
+            .Build();
+        using var services = new ServiceCollection().AddEqlioReverseProxy(configuration).BuildServiceProvider();
+
+        var options = services.GetRequiredService<Microsoft.Extensions.Options.IOptions<Microsoft.AspNetCore.Builder.ForwardedHeadersOptions>>().Value;
+
+        Assert.Equal(limit, options.ForwardLimit);
     }
 
     [Fact]
@@ -67,6 +85,29 @@ public sealed class HostingTests(PostgresFixture postgres)
 
         var error = Assert.Throws<InvalidOperationException>(() => app.NewClient());
         Assert.Contains("PublicUrl", error.Message);
+    }
+
+    [Fact]
+    public async Task The_interface_cannot_be_framed_and_loads_only_from_the_installation()
+    {
+        await using var app = new EqlioApp(postgres.NewDatabase());
+        var http = app.NewClient().Http;
+
+        foreach (var path in new[] { "/healthz", "/api/session", "/projects" })
+        {
+            var response = await http.GetAsync(path);
+            Assert.Equal("DENY", response.Headers.GetValues("X-Frame-Options").Single());
+            Assert.Equal("same-origin", response.Headers.GetValues("Referrer-Policy").Single());
+            Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
+            var policy = response.Headers.GetValues("Content-Security-Policy").Single();
+            Assert.Contains("frame-ancestors 'none'", policy);
+            Assert.Contains("script-src 'self';", policy);
+        }
+
+        // The toolbar script is for other sites.
+        var toolbar = await http.GetAsync("/toolbar/eqlio-toolbar.js");
+        Assert.False(toolbar.Headers.Contains("X-Frame-Options"));
+        Assert.False(toolbar.Headers.Contains("Content-Security-Policy"));
     }
 
     [Fact]

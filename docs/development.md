@@ -517,7 +517,7 @@ The interface has the settings at **AI assistance** (`/settings/ai`): the provid
 | `maxRetries` | 0 to 5; further attempts after a time-out, a connection error, `408`, `429` or a `5xx` answer. The wait starts at one second and doubles, or follows the provider's `Retry-After`, up to 30 seconds (`Ai:RetryDelay`, `Ai:MaxRetryDelay`). Other errors are not retried | 2 |
 | `maxConcurrency` | 1 to 20 requests to this provider at the same time, per API process; more wait their turn | 2 |
 
-The provider address is called from the API's process, so a local model server must be reachable from there (in Compose, not as `localhost` but by a name or address the `api` container can reach). Only signed-in users can set the address.
+The provider address is called from the API's process, so a local model server must be reachable from there (in Compose, not as `localhost` but by a name or address the `api` container can reach). Only signed-in users (or API tokens) can set the address. Unlike scan targets, it is not checked against internal networks, because local model servers usually live there: whoever can sign in can make the API send requests to an address of their choice and see whether it answers like a model server. Redirects from a provider are not followed. A stored key is only sent to the address and type it was entered for: changing either needs the key again (or its removal), so the key cannot be sent to another server.
 
 **Models per task.** Each task is given a provider and a model id, exactly as the provider names it; model ids are never built into Eqlio. The tasks are `explain` (explain an issue) and `fix` (suggest a fix). Two tasks can use different models on different providers. A task without a model is switched off, and so are the tasks of a deleted provider.
 
@@ -648,6 +648,7 @@ curl -s -o issues.csv "$BASE/api/scans/<scan-id>/issue-groups/export?format=csv"
 - A revoked or unknown token gets `401` with `WWW-Authenticate: Bearer`, even if a session cookie is sent along.
 - Each token may make 120 requests a minute; beyond that the answer is `429` with `Retry-After`. Change it with `Accounts__TokenRequestLimit` and `Accounts__TokenRequestWindow`. Sessions are not limited by this.
 - A user may hold 50 tokens that are not revoked.
+- Tokens are independent of the password: changing the password does not revoke them. After a suspected compromise, revoke the tokens under **API access** as well.
 
 ### Accounts and sessions
 

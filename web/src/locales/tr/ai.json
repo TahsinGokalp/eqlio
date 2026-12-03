@@ -106,6 +106,7 @@
       "baseUrl": "Kullanıcı adı, sorgu ya da parça (#) içermeyen tam bir http veya https adresi girin.",
       "kind": "Bir tür seçin.",
       "apiKey": "Anahtarı tek satırda, en çok {max} karakterle girin.",
+      "apiKeyAgain": "Kayıtlı anahtar önceki adres için girildi. Yeni adresi ya da türü kullanmak için anahtarı yeniden girin ya da kaldırın.",
       "timeout": "{min} ile {max} arasında bir tam sayı girin.",
       "retries": "0 ile {max} arasında bir tam sayı girin.",
       "concurrency": "1 ile {max} arasında bir tam sayı girin."
