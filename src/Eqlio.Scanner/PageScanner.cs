@@ -5,7 +5,9 @@ using Microsoft.Playwright;
 
 namespace Eqlio.Scanner;
 
-/// <summary>Owns the browser and hands out <see cref="BrowserSlot"/>s, each a browser context behind its own proxy.</summary>
+/// <summary>
+/// Owns the browser and hands out <see cref="BrowserSlot"/>s, each with its own proxy and a browser context per viewport.
+/// </summary>
 /// <remarks>
 /// All browser traffic goes through a <see cref="FilteringProxy"/>, so internal addresses stay out of reach unless
 /// <see cref="ScanTargetPolicy"/> allows them.
@@ -47,22 +49,18 @@ public sealed class PageScanner(ScanTargetPolicy policy, ScannerOptions options,
     {
         var browser = await GetBrowserAsync();
         var proxy = FilteringProxy.Start(policy, logger);
-        try
-        {
-            var context = await browser.NewContextAsync(new BrowserNewContextOptions
-            {
-                ViewportSize = new ViewportSize { Width = 1280, Height = 800 },
-                Proxy = new Proxy { Server = proxy.Address },
-                UserAgent = options.UserAgentFor(browser.Version),
-            });
 
-            return new BrowserSlot(policy, proxy, context, logger);
-        }
-        catch
+        // Contexts are opened when a viewport is first needed; all of them send their traffic through the slot's proxy.
+        return new BrowserSlot(policy, proxy, viewport => browser.NewContextAsync(new BrowserNewContextOptions
         {
-            await proxy.DisposeAsync();
-            throw;
-        }
+            ViewportSize = new ViewportSize { Width = viewport.Width, Height = viewport.Height },
+            ScreenSize = new ScreenSize { Width = viewport.Width, Height = viewport.Height },
+            DeviceScaleFactor = viewport.DeviceScaleFactor,
+            IsMobile = viewport.IsMobile,
+            HasTouch = viewport.IsMobile,
+            Proxy = new Proxy { Server = proxy.Address },
+            UserAgent = options.UserAgentFor(viewport, browser.Version),
+        }), logger);
     }
 
     private async Task<IBrowser> GetBrowserAsync()

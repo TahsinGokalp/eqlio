@@ -38,7 +38,7 @@ public sealed class ProjectApiTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal(10, created.Settings.MaxDepth);
         Assert.True(created.Settings.RespectRobotsTxt);
         Assert.Equal(500, created.Settings.RequestDelayMs);
-        Assert.Equal(["desktop"], created.Settings.Viewports);
+        Assert.Equal(["desktop", "mobile"], created.Settings.Viewports);
         Assert.Equal("2.2", created.Settings.WcagVersion);
         Assert.Equal("AA", created.Settings.WcagLevel);
         Assert.Equal(2, created.Settings.Concurrency);

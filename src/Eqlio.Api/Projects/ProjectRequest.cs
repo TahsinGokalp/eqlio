@@ -75,7 +75,7 @@ public record ScanSettingsRequest(
             IncludePatterns = CleanPatterns(IncludePatterns, "settings.includePatterns", errors),
             ExcludePatterns = CleanPatterns(ExcludePatterns, "settings.excludePatterns", errors),
             Viewports = Viewports is null
-                ? [ProjectRules.Desktop]
+                ? [.. ProjectRules.Viewports]
                 : [.. Viewports.Select(v => v?.Trim().ToLowerInvariant() ?? string.Empty).Distinct()],
         };
 

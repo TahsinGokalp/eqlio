@@ -8,8 +8,8 @@ using Microsoft.Playwright;
 namespace Eqlio.Scanner;
 
 /// <summary>
-/// One browser context with its own filtering proxy. It checks one page at a time, so a refusal by the proxy
-/// belongs to the page being loaded.
+/// One filtering proxy with a browser context per viewport behind it. It checks one page at a time, so a refusal by
+/// the proxy belongs to the page being loaded.
 /// </summary>
 public sealed class BrowserSlot : IAsyncDisposable
 {
@@ -21,26 +21,28 @@ public sealed class BrowserSlot : IAsyncDisposable
 
     private readonly ScanTargetPolicy _policy;
     private readonly FilteringProxy _proxy;
-    private readonly IBrowserContext _context;
+    private readonly Func<ScanViewport, Task<IBrowserContext>> _openContext;
+    private readonly Dictionary<string, IBrowserContext> _contexts = new(StringComparer.Ordinal);
     private readonly ILogger _logger;
 
-    internal BrowserSlot(ScanTargetPolicy policy, FilteringProxy proxy, IBrowserContext context, ILogger logger)
+    internal BrowserSlot(ScanTargetPolicy policy, FilteringProxy proxy, Func<ScanViewport, Task<IBrowserContext>> openContext, ILogger logger)
     {
         _policy = policy;
         _proxy = proxy;
-        _context = context;
+        _openContext = openContext;
         _logger = logger;
     }
 
-    /// <summary>Pages loaded in this context so far.</summary>
+    /// <summary>Pages loaded in this slot so far, in all viewports.</summary>
     public int PagesVisited { get; private set; }
 
-    /// <summary>Opens the page, runs the rule engine on it and collects its links.</summary>
+    /// <summary>Opens the page in <paramref name="viewport"/>, runs the rule engine on it and collects its links.</summary>
     /// <param name="checkFinalUrl">
     /// Called with the address the page ended on after redirects; a returned reason skips the page without checking it.
     /// </param>
     public async Task<PageVisit> VisitAsync(
         Uri url,
+        ScanViewport viewport,
         IReadOnlyList<string> ruleIds,
         Func<Uri, (ScanPageReason Reason, string Error)?> checkFinalUrl,
         CancellationToken cancellationToken)
@@ -52,12 +54,18 @@ public sealed class BrowserSlot : IAsyncDisposable
             return PageVisit.Failed(ScanPageReason.Blocked, decision.Reason!);
         }
 
+        if (!_contexts.TryGetValue(viewport.Name, out var context))
+        {
+            context = await _openContext(viewport);
+            _contexts[viewport.Name] = context;
+        }
+
         PagesVisited++;
-        var page = await _context.NewPageAsync();
+        var page = await context.NewPageAsync();
         try
         {
             await using var cancel = cancellationToken.Register(() => _ = page.CloseAsync());
-            return await VisitAsync(page, url, ruleIds, checkFinalUrl, cancellationToken);
+            return await VisitAsync(page, url, viewport, ruleIds, checkFinalUrl, cancellationToken);
         }
         catch (Exception) when (cancellationToken.IsCancellationRequested)
         {
@@ -79,6 +87,7 @@ public sealed class BrowserSlot : IAsyncDisposable
     private async Task<PageVisit> VisitAsync(
         IPage page,
         Uri url,
+        ScanViewport viewport,
         IReadOnlyList<string> ruleIds,
         Func<Uri, (ScanPageReason Reason, string Error)?> checkFinalUrl,
         CancellationToken cancellationToken)
@@ -164,8 +173,8 @@ public sealed class BrowserSlot : IAsyncDisposable
         });
 
         var issues = new List<ScanIssue>();
-        AddIssues(issues, result.Violations, ScanIssueKind.Violation);
-        AddIssues(issues, result.Incomplete, ScanIssueKind.NeedsReview);
+        AddIssues(issues, result.Violations, ScanIssueKind.Violation, viewport);
+        AddIssues(issues, result.Incomplete, ScanIssueKind.NeedsReview, viewport);
 
         return new PageVisit(
             ScanPageStatus.Completed,
@@ -177,7 +186,7 @@ public sealed class BrowserSlot : IAsyncDisposable
             Links: links);
     }
 
-    private static void AddIssues(List<ScanIssue> issues, AxeResultItem[]? items, ScanIssueKind kind)
+    private static void AddIssues(List<ScanIssue> issues, AxeResultItem[]? items, ScanIssueKind kind, ScanViewport viewport)
     {
         foreach (var item in items ?? [])
         {
@@ -191,6 +200,7 @@ public sealed class BrowserSlot : IAsyncDisposable
                     Help = item.Help,
                     Description = item.Description,
                     HelpUrl = item.HelpUrl,
+                    Viewports = [viewport.Name],
                     Selector = node.Target?.ToString(),
                     Html = Truncate(node.Html),
                 });
@@ -218,14 +228,19 @@ public sealed class BrowserSlot : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        try
+        foreach (var context in _contexts.Values)
         {
-            await _context.CloseAsync();
+            try
+            {
+                await context.CloseAsync();
+            }
+            catch (PlaywrightException exception)
+            {
+                _logger.LogDebug(exception, "Closing a browser context failed");
+            }
         }
-        catch (PlaywrightException exception)
-        {
-            _logger.LogDebug(exception, "Closing a browser context failed");
-        }
+
+        _contexts.Clear();
 
         await _proxy.DisposeAsync();
     }

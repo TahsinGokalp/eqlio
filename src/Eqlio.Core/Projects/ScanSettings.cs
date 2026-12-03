@@ -28,7 +28,7 @@ public class ScanSettings
     public int RequestDelayMs { get; set; } = ProjectRules.DefaultRequestDelayMs;
 
     /// <summary>Viewports each page is scanned in: <c>desktop</c>, <c>mobile</c>.</summary>
-    public List<string> Viewports { get; set; } = [ProjectRules.Desktop];
+    public List<string> Viewports { get; set; } = [.. ProjectRules.Viewports];
 
     /// <summary><c>2.1</c> or <c>2.2</c>.</summary>
     public string WcagVersion { get; set; } = ProjectRules.DefaultWcagVersion;

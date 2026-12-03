@@ -27,6 +27,9 @@ public class ScanPage
 
     public string? Title { get; set; }
 
+    /// <summary>The viewports the page was checked in; a page can miss one if it failed to load in it.</summary>
+    public string[] Viewports { get; set; } = [];
+
     /// <summary>Details for a failed or skipped page, in English.</summary>
     public string? Error { get; set; }
 

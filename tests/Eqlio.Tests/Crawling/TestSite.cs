@@ -108,6 +108,18 @@ public sealed class TestSite : IAsyncDisposable
             <p><button style="width:10px;height:10px;padding:0;border:0;margin:0">x</button><button style="width:10px;height:10px;padding:0;border:0;margin:0">y</button></p>
             <p style="background-image:linear-gradient(#fff,#333);color:#777">Text on a gradient</p>
             """));
+        // An image without a text alternative everywhere, an unnamed button only on narrow screens and an empty link
+        // only on wide ones.
+        _app.MapGet("/responsive", () => Page("Responsive", """
+            <style>
+              .narrow { display: none; }
+              @media (max-width: 600px) { .narrow { display: block; } .wide { display: none; } }
+            </style>
+            <img src="/pixel.png">
+            <nav class="narrow"><button></button> <a href="/m">Mobile menu</a></nav>
+            <p class="wide"><a href="/b"></a></p>
+            """));
+        _app.MapGet("/m", () => Page("Mobile menu", "Menu."));
         _app.MapGet("/b", () => Page("B", """<a href="/">Home</a>"""));
         _app.MapGet("/c", () => Page("C", """<a href="/b">B</a>"""));
         _app.MapGet("/admin/panel", () => Page("Admin", "Admin."));
@@ -136,7 +148,7 @@ public sealed class TestSite : IAsyncDisposable
     }
 
     private static IResult Page(string title, string body) => Results.Content(
-        $"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{title}</title></head><body><main><h1>{title}</h1>{body}</main></body></html>""",
+        $"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{title}</title></head><body><main><h1>{title}</h1>{body}</main></body></html>""",
         "text/html; charset=utf-8");
 
     public async ValueTask DisposeAsync() => await _app.DisposeAsync();

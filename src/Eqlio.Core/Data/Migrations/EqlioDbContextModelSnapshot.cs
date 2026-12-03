@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203001002_RuleCatalog";
+    public override string LastMigrationId => "20261203003047_Viewports";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -349,6 +349,10 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("text[]");
 
+                b.PrimitiveCollection<string[]>("Viewports")
+                    .IsRequired()
+                    .HasColumnType("text[]");
+
                 b.HasKey("Id");
 
                 b.HasIndex("EngineRuleId");
@@ -408,6 +412,10 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(2048)
                     .HasColumnType("character varying(2048)");
+
+                b.PrimitiveCollection<string[]>("Viewports")
+                    .IsRequired()
+                    .HasColumnType("text[]");
 
                 b.HasKey("Id");
 

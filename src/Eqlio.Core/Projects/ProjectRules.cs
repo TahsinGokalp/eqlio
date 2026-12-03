@@ -25,7 +25,16 @@ public static class ProjectRules
     public const string DefaultWcagLevel = "AA";
     public const string DefaultLanguage = "en";
 
+    /// <summary>The viewports in the order a page is checked in them; a new project uses all of them.</summary>
     public static readonly IReadOnlyList<string> Viewports = [Desktop, Mobile];
+
+    /// <summary>The known viewports of <paramref name="chosen"/> in check order; desktop when none is known.</summary>
+    public static IReadOnlyList<string> OrderViewports(IEnumerable<string>? chosen)
+    {
+        var set = (chosen ?? []).ToHashSet(StringComparer.Ordinal);
+        var ordered = Viewports.Where(set.Contains).ToList();
+        return ordered.Count > 0 ? ordered : [Desktop];
+    }
     public static readonly IReadOnlyList<string> WcagVersions = ["2.1", "2.2"];
     public static readonly IReadOnlyList<string> WcagLevels = ["A", "AA"];
     public static readonly IReadOnlyList<string> Languages = ["en", "tr", "de"];

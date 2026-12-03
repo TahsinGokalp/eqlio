@@ -36,6 +36,12 @@ public class ScanIssue
     /// </summary>
     public string[] Tags { get; set; } = [];
 
+    /// <summary>
+    /// The viewports (<c>desktop</c>, <c>mobile</c>) the element failed the rule in. The same element failing the
+    /// same rule in several viewports is stored once.
+    /// </summary>
+    public string[] Viewports { get; set; } = [];
+
     public string? Selector { get; set; }
 
     public string? Html { get; set; }

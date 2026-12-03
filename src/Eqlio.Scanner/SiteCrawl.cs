@@ -32,6 +32,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
     private readonly ScanSettings _settings;
     private readonly bool _site;
     private readonly PathFilter _filter;
+    private readonly IReadOnlyList<ScanViewport> _viewports;
 
     private readonly SemaphoreSlim _dbLock = new(1, 1);
     private readonly Lock _state = new();
@@ -63,6 +64,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
         _settings = scan.Settings;
         _site = scan.Mode == ScanMode.Site;
         _filter = new PathFilter(_settings.IncludePatterns, _settings.ExcludePatterns);
+        _viewports = ScanViewport.ForSettings(_settings);
         _engineVersion = scan.EngineVersion;
     }
 
@@ -430,34 +432,60 @@ internal sealed class SiteCrawl : IAsyncDisposable
         }
     }
 
-    /// <summary>Checks one page and stores the result with the pages found on it.</summary>
-    /// <returns>False when the browser context failed and should be replaced.</returns>
+    /// <summary>Checks one page in every viewport of the scan and stores the result with the pages found on it.</summary>
+    /// <returns>False when a browser context failed and the slot should be replaced.</returns>
+    /// <remarks>
+    /// The first viewport decides the page's outcome (status, redirects, title). The others are checked only when
+    /// it was checked; a viewport that fails there leaves the page checked in the rest and is noted on the page.
+    /// </remarks>
     private async Task<bool> ProcessAsync(BrowserSlot slot, QueuedPage page, CancellationToken token)
     {
-        await _gate.WaitTurnAsync(token);
         await WithDbAsync(() => _db.ScanPages
             .Where(p => p.Id == page.Id)
             .ExecuteUpdateAsync(set => set.SetProperty(p => p.Status, ScanPageStatus.Running), CancellationToken.None));
 
-        PageVisit visit;
         var healthy = true;
-        try
+        var visit = await VisitAsync(_viewports[0], final => CheckFinalUrl(page, final));
+        var checkedIn = new List<string>();
+        var issues = new List<ScanIssue>();
+        var links = new List<string>();
+        var problems = new List<string>();
+
+        if (visit.Status == ScanPageStatus.Completed)
         {
-            visit = await slot.VisitAsync(new Uri(page.Url), _ruleIds, final => CheckFinalUrl(page, final), token);
-        }
-        catch (Exception exception) when (exception is not OperationCanceledException)
-        {
-            _logger.LogWarning(exception, "Checking {Url} failed in scan {ScanId}", page.Url, _scan.Id);
-            visit = PageVisit.Failed(ScanPageReason.LoadFailed, "The page could not be checked.");
-            healthy = false;
+            checkedIn.Add(_viewports[0].Name);
+            MergeIssues(issues, visit.Issues, _viewports[0].Name);
+            links.AddRange(visit.Links ?? []);
+
+            foreach (var viewport in _viewports.Skip(1))
+            {
+                var other = await VisitAsync(viewport, CheckOtherViewport);
+                if (other.Status == ScanPageStatus.Completed)
+                {
+                    checkedIn.Add(viewport.Name);
+                    MergeIssues(issues, other.Issues, viewport.Name);
+                    links.AddRange(other.Links ?? []);
+                }
+                else
+                {
+                    problems.Add($"Not checked in the {viewport.Name} viewport: {other.Error}");
+                }
+            }
+
+            visit = visit with
+            {
+                Issues = issues,
+                Links = links,
+                Error = problems.Count > 0 ? string.Join(" ", problems) : null,
+            };
         }
 
         var found = new List<ScanPage>();
         if (visit.Status == ScanPageStatus.Completed && _site && _settings.FollowLinks && page.Depth < _settings.MaxDepth &&
-            visit.Links is { Count: > 0 } links)
+            visit.Links is { Count: > 0 })
         {
             var baseUri = new Uri(visit.FinalUrl ?? page.Url);
-            foreach (var href in links)
+            foreach (var href in visit.Links.Distinct(StringComparer.Ordinal))
             {
                 if (CrawlUrl.TryNormalize(href, baseUri, out var uri) && !await TryAddAsync(uri, page.Depth + 1, found))
                 {
@@ -466,16 +494,87 @@ internal sealed class SiteCrawl : IAsyncDisposable
             }
         }
 
-        if (visit.Status == ScanPageStatus.Completed && visit.EngineVersion is { } version && version != _engineVersion)
-        {
-            _logger.LogWarning("Scan {ScanId} ran engine {Version}, but its rule catalog is {Catalog}", _scan.Id, version, _engineVersion);
-        }
-
-        await SaveVisitAsync(page, visit, found);
+        await SaveVisitAsync(page, visit, checkedIn, found);
         EnqueueQueued(found);
         await SaveLimitAsync();
         return healthy;
+
+        async Task<PageVisit> VisitAsync(ScanViewport viewport, Func<Uri, (ScanPageReason Reason, string Error)?> checkFinalUrl)
+        {
+            await _gate.WaitTurnAsync(token);
+            PageVisit result;
+            try
+            {
+                result = await slot.VisitAsync(new Uri(page.Url), viewport, _ruleIds, checkFinalUrl, token);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                _logger.LogWarning(exception, "Checking {Url} in the {Viewport} viewport failed in scan {ScanId}", page.Url, viewport.Name, _scan.Id);
+                healthy = false;
+                return PageVisit.Failed(ScanPageReason.LoadFailed, "The page could not be checked.");
+            }
+
+            if (result.Status == ScanPageStatus.Completed && result.EngineVersion is { } version && version != _engineVersion)
+            {
+                _logger.LogWarning("Scan {ScanId} ran engine {Version}, but its rule catalog is {Catalog}", _scan.Id, version, _engineVersion);
+            }
+
+            return result;
+        }
     }
+
+    /// <summary>
+    /// In a viewport after the first, a page may still redirect (for example to a mobile address); it is checked
+    /// there only if it stays on the site.
+    /// </summary>
+    private (ScanPageReason Reason, string Error)? CheckOtherViewport(Uri final)
+    {
+        if (!_site || !CrawlUrl.TryNormalize(final.AbsoluteUri, null, out var normalized) || IsOnSite(normalized))
+        {
+            return null;
+        }
+
+        return (ScanPageReason.OffSite, $"The address redirected to another site: {normalized.AbsoluteUri}");
+    }
+
+    /// <summary>
+    /// Adds the issues one viewport found. An element that fails the same rule in an earlier viewport (same kind,
+    /// rule and selector) stays one issue, with this viewport added to its list.
+    /// </summary>
+    private static void MergeIssues(List<ScanIssue> merged, IReadOnlyList<ScanIssue>? found, string viewport)
+    {
+        var earlier = merged
+            .Where(issue => !issue.Viewports.Contains(viewport))
+            .GroupBy(IssueKey)
+            .ToDictionary(group => group.Key, group => new Queue<ScanIssue>(group));
+
+        foreach (var issue in found ?? [])
+        {
+            if (earlier.TryGetValue(IssueKey(issue), out var same) && same.TryDequeue(out var match))
+            {
+                match.Viewports = [.. match.Viewports, viewport];
+                if (ImpactRank(issue.Impact) < ImpactRank(match.Impact))
+                {
+                    match.Impact = issue.Impact;
+                }
+            }
+            else
+            {
+                issue.Viewports = [viewport];
+                merged.Add(issue);
+            }
+        }
+
+        static (ScanIssueKind, string, string?) IssueKey(ScanIssue issue) => (issue.Kind, issue.RuleId, issue.Selector);
+    }
+
+    private static int ImpactRank(string impact) => impact switch
+    {
+        "critical" => 0,
+        "serious" => 1,
+        "moderate" => 2,
+        _ => 3,
+    };
 
     /// <summary>Decides whether a page that ended on another address after redirects is still checked.</summary>
     private (ScanPageReason Reason, string Error)? CheckFinalUrl(QueuedPage page, Uri final)
@@ -632,7 +731,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
         await SaveAsync(() => _db.ScanPages.AddRange(pages));
     }
 
-    private Task SaveVisitAsync(QueuedPage page, PageVisit visit, List<ScanPage> found) => SaveAsync(() =>
+    private Task SaveVisitAsync(QueuedPage page, PageVisit visit, List<string> viewports, List<ScanPage> found) => SaveAsync(() =>
     {
         var entity = new ScanPage { Id = page.Id, ScanId = _scan.Id, Url = page.Url };
         _db.ScanPages.Attach(entity);
@@ -642,6 +741,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
         entity.HttpStatus = visit.HttpStatus;
         entity.FinalUrl = visit.FinalUrl is { Length: <= ScanUrl.MaxLength } final && final != page.Url ? final : null;
         entity.Title = Truncate(visit.Title, 500);
+        entity.Viewports = [.. viewports];
         entity.FinishedAt = DateTimeOffset.UtcNow;
 
         foreach (var issue in visit.Issues ?? [])
