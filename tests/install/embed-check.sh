@@ -3,7 +3,7 @@
 # runs the toolbar's embed check with it: a page on another origin loads the toolbar from the installation, and
 # a changed integrity value must make the browser refuse the script.
 #
-#   tests/install/embed-check.sh            (from the repository root; needs Node and the toolbar's
+#   tests/install/embed-check.sh            (from the repository root; needs Node, the
 #                                            toolbar built and its browser: npm --prefix toolbar ci,
 #                                            npm --prefix toolbar run build, npx playwright-core
 #                                            install chromium in toolbar/)
