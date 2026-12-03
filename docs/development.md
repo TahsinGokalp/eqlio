@@ -138,7 +138,8 @@ npm run check:browser -- ../screenshots   # the directory for screenshots is opt
 4. an AI explanation and a fix suggestion, checked by the worker before it is shown;
 5. an HTML and a PDF report in that language, CSV and JSON export;
 6. an API token: a scan, its issues and the CSV export through the API, then the token revoked;
-7. the toolbar's embed code on a page of another origin.
+7. the toolbar's embed code on a page of another origin;
+8. every page again with the scenario's data at 320 px in the dark theme, at 200 % zoom and at desktop width in the dark theme, with reduced motion: no sideways scrolling, and every element reached with Tab shows a focus indicator and is not covered by another element.
 
 On every page on the way it checks the document language, that no message key is shown instead of text, and runs axe-core with all WCAG 2.0 to 2.2 A and AA rules and best practices: a single violation fails the test.
 

@@ -13,6 +13,7 @@ let language: string
 let page: Page
 let projectId: string
 let scanId: string
+let issuePath: string
 
 test.beforeAll(async ({ browser }, info) => {
   language = info.project.name
@@ -77,6 +78,7 @@ test('list and filter the issues', async () => {
 test('change an issue status', async () => {
   await page.getByTestId('issue-row').filter({ hasText: 'image-alt' }).getByRole('link').click()
   await page.waitForURL(/\/issues\/\d+/)
+  issuePath = new URL(page.url()).pathname + new URL(page.url()).search
   await expect(page.getByTestId('affected-page').filter({ hasText: 'contact.html' })).toHaveCount(1)
   await checkPage(page, language, 'issue')
 
@@ -198,3 +200,113 @@ test('embed the visitor toolbar on another site', async () => {
   await checkPage(visitor, language, 'another site with the toolbar open')
   await visitor.close()
 })
+
+// The pages of the scenario again, with its real data, as some users see them: at 320 CSS pixels in the dark theme,
+// at 200 % zoom, and on a wide screen in the dark theme, all with reduced motion. Each must pass axe-core, must not
+// scroll sideways, and every element reached with Tab must show a focus indicator and not be hidden by anything.
+test('the pages at 320 px, at 200 % zoom and in the dark theme, by keyboard', async ({ browser }) => {
+  const paths = [
+    '/',
+    `/projects/${projectId}`,
+    `/projects/${projectId}/edit`,
+    `/projects/${projectId}/issues`,
+    `/projects/${projectId}/review`,
+    '/scans',
+    `/scans/${scanId}`,
+    `/scans/${scanId}/issues`,
+    issuePath,
+    '/rules/image-alt/help',
+    '/settings/ai',
+    '/settings/ai/providers/new',
+    '/settings/api',
+    '/settings/appearance',
+    '/no-such-page',
+  ]
+  const views = [
+    { name: '320px dark', width: 320, height: 640, scale: 1, theme: 'dark' },
+    { name: 'zoom200 light', width: 640, height: 400, scale: 2, theme: 'light' },
+    { name: 'desktop dark', width: 1280, height: 800, scale: 1, theme: 'dark' },
+  ] as const
+  const storageState = await page.context().storageState()
+  const problems: string[] = []
+  let stops = 0
+
+  for (const view of views) {
+    const context = await browser.newContext({
+      storageState,
+      locale: test.info().project.use.locale,
+      viewport: { width: view.width, height: view.height },
+      deviceScaleFactor: view.scale,
+      colorScheme: view.theme,
+      reducedMotion: 'reduce',
+    })
+    await context.addInitScript((theme) => localStorage.setItem('eqlio.theme', theme), view.theme)
+    const viewPage = await context.newPage()
+    for (const path of paths) {
+      const label = `${view.name} ${path}`
+      await viewPage.goto(path)
+      await viewPage.locator('h1').first().waitFor()
+      try {
+        await checkPage(viewPage, language, label)
+      } catch (error) {
+        problems.push(String((error as Error).message).split('\n').slice(0, 12).join('\n'))
+      }
+      const overflow = await viewPage.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      if (overflow > 0) problems.push(`${label}: scrolls sideways by ${overflow}px`)
+      const tabbed = await tabThrough(viewPage)
+      stops += tabbed.stops
+      problems.push(...tabbed.problems.map((problem) => `${label}: ${problem}`))
+    }
+    await context.close()
+  }
+  console.log(`${language}: ${views.length * paths.length} page views, ${stops} focus stops`)
+  expect(problems).toEqual([])
+})
+
+/** Presses Tab through the page; every stop needs a focus indicator it lacks at rest, and must not be covered. */
+async function tabThrough(target: Page): Promise<{ problems: string[]; stops: number }> {
+  await target.evaluate(() => {
+    const look = (element: Element) => {
+      const style = getComputedStyle(element)
+      const outline = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0 && !/rgba\(0, 0, 0, 0\)|transparent/.test(style.outlineColor)
+      return { outline: outline ? `${style.outlineWidth} ${style.outlineColor}` : '', shadow: style.boxShadow }
+    }
+    const w = window as unknown as Record<string, unknown>
+    w.__look = look
+    w.__rest = new Map([...document.querySelectorAll('*')].map((element) => [element, look(element)]))
+  })
+  const problems: string[] = []
+  const seen = new Set<string>()
+  for (let step = 0; step < 80; step++) {
+    await target.keyboard.press('Tab')
+    const focus = await target.evaluate(() => {
+      const element = document.activeElement as HTMLElement | null
+      if (!element || element === document.body) return null
+      const w = window as unknown as {
+        __look: (e: Element) => { outline: string; shadow: string }
+        __rest: Map<Element, { outline: string; shadow: string }>
+      }
+      const now = w.__look(element)
+      const rest = w.__rest.get(element) ?? { outline: '', shadow: 'none' }
+      const name = `${element.tagName.toLowerCase()}${element.id ? `#${element.id}` : ''} "${(element.getAttribute('aria-label') ?? element.textContent ?? '').trim().slice(0, 40)}"`
+      // Focus not obscured (2.4.11): some part of the element is on screen and not under another element.
+      const box = element.getBoundingClientRect()
+      const points = [
+        [box.left + box.width / 2, box.top + box.height / 2],
+        [box.left + 2, box.top + 2],
+        [box.right - 2, box.bottom - 2],
+      ]
+      const shown = points.some(([x, y]) => {
+        if (x! < 0 || y! < 0 || x! >= innerWidth || y! >= innerHeight) return false
+        const top = document.elementFromPoint(x!, y!)
+        return !!top && (element.contains(top) || top.contains(element))
+      })
+      return { name, visible: (now.outline !== '' && now.outline !== rest.outline) || now.shadow !== rest.shadow, shown }
+    })
+    if (!focus || seen.has(focus.name)) break
+    seen.add(focus.name)
+    if (!focus.visible) problems.push(`no visible focus on ${focus.name}`)
+    if (!focus.shown) problems.push(`focus hidden on ${focus.name}`)
+  }
+  return { problems, stops: seen.size }
+}
