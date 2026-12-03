@@ -43,7 +43,7 @@ describe('scan reports', () => {
     await flushPromises()
 
     const posts = api.calls.filter((call) => call.method === 'POST' && call.path === `/api/scans/${completedScan.id}/reports`)
-    expect(posts.at(-1)!.body).toEqual({ lang: 'de' })
+    expect(posts.at(-1)!.body).toEqual({ lang: 'de', detail: 'full' })
     const status = wrapper.find('[data-testid="reports"] [role="status"]')
     expect(status.text()).toBe('The Deutsch report is being prepared.')
     expect(wrapper.find('[data-report-status="pending"]').text()).toContain('Being prepared…')
@@ -60,6 +60,27 @@ describe('scan reports', () => {
       { timeout: 5000, interval: 200 },
     )
     expect(wrapper.findAll('[data-report-status="ready"]')).toHaveLength(2)
+  })
+
+  it('creates a summary report for large scans', async () => {
+    const api = fakeApi()
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}`, api)
+
+    const detail = wrapper.find<HTMLSelectElement>('[data-testid="report-detail"]')
+    expect(detail.element.value).toBe('full')
+    // The hint says what a summary leaves out.
+    const hint = document.getElementById(detail.attributes('aria-describedby')!)
+    expect(hint?.textContent).toContain('one table row')
+    await detail.setValue('summary')
+
+    await wrapper.find('[data-testid="reports"] form').trigger('submit')
+    await flushPromises()
+
+    const posts = api.calls.filter((call) => call.method === 'POST' && call.path === `/api/scans/${completedScan.id}/reports`)
+    expect(posts.at(-1)!.body).toEqual({ lang: 'en', detail: 'summary' })
+    expect(wrapper.find('[data-report-status="pending"]').text()).toContain('Summary')
+    expect(wrapper.find('[data-report-status="ready"]').text()).toContain('Full report')
+    expect(await axeViolations()).toEqual([])
   })
 
   it('is not offered while the scan runs', async () => {

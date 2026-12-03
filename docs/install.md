@@ -73,7 +73,7 @@ All settings are in `.env`, next to `compose.yml`. Apply a change with `docker c
 | `EQLIO_VERSION` | The version of the images to pull, for example `0.1.0`. `0.1` follows that version's fixes, `latest` follows every release | `latest` |
 | `EQLIO_BIND` | The host address the web interface listens on | `127.0.0.1` |
 | `EQLIO_PORT` | The host port of the web interface | `8080` |
-| `EQLIO_PUBLIC_URL` | The address people and other sites use to reach Eqlio, for example `https://eqlio.example.org`. Used in the visitor toolbar's embed code; without it the code uses the address the interface was opened at | none |
+| `EQLIO_PUBLIC_URL` | The address people and other sites use to reach Eqlio, for example `https://eqlio.example.org`. Used in the visitor toolbar's embed code and in the reports' links to the rules' help pages ([reports.md](reports.md#help-links)); without it they use the address the interface was opened at | none |
 | `EQLIO_TRUSTED_PROXIES` | Addresses or networks of the reverse proxy, comma-separated, or `*`; see below | none |
 | `EQLIO_ALLOWED_PRIVATE_TARGETS` | Internal sites the scanner may open, comma-separated: host names, `*.domains`, addresses or networks ([details](development.md#scan-targets-and-internal-networks)) | none |
 | `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY` | The organisation's proxy for outgoing requests; see [Outgoing proxy](#outgoing-proxy) | none |

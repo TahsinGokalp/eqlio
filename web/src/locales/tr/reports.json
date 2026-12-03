@@ -2,6 +2,12 @@
   "heading": "Rapor",
   "intro": "Taramanın sonuçlarını erişilebilir bir HTML dosyası ya da etiketli bir PDF olarak indirin. Raporun dilini buradan seçin; arayüz dili olmak zorunda değildir. Rapor otomatik denetim sonucudur, bir uyum beyanı değildir.",
   "language": "Rapor dili",
+  "detail": "Rapor türü",
+  "detailHint": "Özet raporda her sorun, etkilenen sayfaları ve öğe örnekleri olmadan tablonun tek satırında gösterilir. Tam raporu yüzlerce sayfa tutan, çok sorunlu taramalar için seçin.",
+  "detailOption": {
+    "full": "Tam rapor",
+    "summary": "Özet"
+  },
   "create": "Rapor oluştur",
   "createFailed": "Rapor oluşturulamadı. Yeniden deneyin.",
   "scanNotFinished": "Rapor, tarama bittikten sonra oluşturulabilir.",

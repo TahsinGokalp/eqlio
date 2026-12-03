@@ -1,4 +1,5 @@
 using Eqlio.Core.Reports;
+using Eqlio.Core.Rules;
 using Eqlio.Core.Scans;
 using Eqlio.Core.Scoring;
 using Eqlio.Core.Wcag;
@@ -35,7 +36,107 @@ public sealed class ReportHtmlTests
         Assert.DoesNotMatch(@"<[^>]*\s(src|srcset|data)=", report.Html);
         Assert.DoesNotMatch("<(link|script|iframe|object|embed)\\b", report.Html);
         Assert.Contains("<html lang=\"tr\">", report.Html, StringComparison.Ordinal);
-        Assert.Contains("<span lang=\"en\">Images must have alternative text</span>", report.Html, StringComparison.Ordinal);
+        // The rule's name is in the report's language; the description it has none for is marked as English.
+        Assert.Contains("<h4>Görsellerin alternatif metni olmalı</h4>", report.Html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Images must have alternative text", report.Html, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("tr", "Görsellerin alternatif metni olmalı")]
+    [InlineData("de", "Abbildungen müssen einen Alternativtext besitzen.")]
+    public void Rule_names_and_descriptions_are_in_the_report_language_and_link_to_the_help_page(string language, string help)
+    {
+        var report = ReportHtml.Render(Data(language, new ReportIssue(
+            1, "image-alt", Severity.Critical, "Images must have alternative text", "Ensures <img> elements have alternative text",
+            "https://example.org/rules/image-alt", ["1.1.1"], ["https://example.com/"], 1, ["desktop"], [])) with
+        {
+            InstallationUrl = "https://eqlio.example.org",
+        });
+
+        Assert.Equal(help, RuleTexts.Help(language, "image-alt", "Images must have alternative text").Text);
+        Assert.Contains($"<h4>{help}</h4>", report.Html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<span lang=\"en\">", report.Html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Images must have alternative text", report.Html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Ensures <img>", report.Html, StringComparison.Ordinal);
+        Assert.Contains(report.Links, link => link.Href == "https://eqlio.example.org/rules/image-alt/help");
+        Assert.DoesNotContain(report.Links, link => link.Href.StartsWith("https://example.org/", StringComparison.Ordinal));
+        Assert.Contains(ReportText.For(language)["limitHelpPages", "https://eqlio.example.org"], report.Html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_rule_without_a_help_page_or_a_translation_links_the_engine_page_and_is_marked_english()
+    {
+        var report = ReportHtml.Render(Data("de", new ReportIssue(
+            1, "made-up-rule", Severity.Minor, "Made-up rule", "Checks something", "https://example.org/rules/made-up-rule",
+            [], ["https://example.com/"], 1, ["desktop"], [])) with
+        {
+            InstallationUrl = "https://eqlio.example.org",
+        });
+
+        Assert.Contains("<span lang=\"en\">Made-up rule</span>", report.Html, StringComparison.Ordinal);
+        Assert.Contains("<span lang=\"en\">Checks something</span>", report.Html, StringComparison.Ordinal);
+        Assert.Contains("<a href=\"https://example.org/rules/made-up-rule\" hreflang=\"en\">", report.Html, StringComparison.Ordinal);
+        Assert.DoesNotContain(ReportText.German["limitHelpPages", "https://eqlio.example.org"], report.Html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Without_the_installation_address_the_engine_page_is_linked()
+    {
+        var report = ReportHtml.Render(Data("en", new ReportIssue(
+            1, "image-alt", Severity.Critical, "Images must have alternative text", null, "https://example.org/rules/image-alt",
+            ["1.1.1"], ["https://example.com/"], 1, ["desktop"], [])));
+
+        Assert.Contains(report.Links, link => link.Href == "https://example.org/rules/image-alt");
+        Assert.DoesNotContain(report.Links, link => link.Href.Contains("/help", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_summary_report_shows_each_issue_as_a_table_row()
+    {
+        var pages = Enumerable.Range(0, 30).Select(n => $"https://example.com/p/{n}").ToList();
+        var issue = new ReportIssue(
+            1, "image-alt", Severity.Critical, "Images must have alternative text", "Ensures images have text", null, ["1.1.1"], pages, 30,
+            ["desktop"], [new ReportElement(pages[0], "img", "<img src=\"a.png\">", ["desktop"])]);
+        var full = ReportHtml.Render(Data("tr", issue) with { InstallationUrl = "https://eqlio.example.org" });
+        var summary = ReportHtml.Render(Data("tr", issue with { Samples = [] }) with
+        {
+            Detail = ReportDetail.Summary,
+            InstallationUrl = "https://eqlio.example.org",
+        });
+
+        Assert.Contains(ReportText.Turkish["samples"], full.Html, StringComparison.Ordinal);
+        Assert.Contains("https://example.com/p/19<", full.Html, StringComparison.Ordinal);
+        Assert.DoesNotContain(ReportText.Turkish["samples"], summary.Html, StringComparison.Ordinal);
+        Assert.DoesNotContain("https://example.com/p/1<", summary.Html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<article", summary.Html, StringComparison.Ordinal);
+        Assert.Contains(
+            "<tr><th scope=\"row\">Görsellerin alternatif metni olmalı<br><code>image-alt</code></th><td>Kritik</td>",
+            summary.Html, StringComparison.Ordinal);
+        Assert.Contains(ReportText.Turkish["issueTableCaption", "1.1.1"], summary.Html, StringComparison.Ordinal);
+        Assert.Contains(summary.Links, link => link.Href == "https://eqlio.example.org/rules/image-alt/help");
+        Assert.Contains(ReportText.Turkish["detail.Summary"], summary.Html, StringComparison.Ordinal);
+        Assert.Contains(ReportText.Turkish["limitSummary"], summary.Html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_rule_texts_are_the_web_interface_files()
+    {
+        // Every rule with a help page has a Turkish and a German name; the help pages are the interface's English pages.
+        Assert.True(RuleTexts.RulesWithHelpPage.Count >= 50, $"{RuleTexts.RulesWithHelpPage.Count} help pages.");
+        Assert.Contains("image-alt", RuleTexts.RulesWithHelpPage);
+        foreach (var language in new[] { "tr", "de" })
+        {
+            Assert.True(RuleTexts.Count(language) >= 90, $"{RuleTexts.Count(language)} {language} rule texts.");
+            foreach (var rule in RuleTexts.RulesWithHelpPage)
+            {
+                Assert.Null(RuleTexts.Help(language, rule, "x").Lang);
+                Assert.Null(RuleTexts.Description(language, rule, "x").Lang);
+            }
+        }
+
+        // Eqlio's German corrections replace the engine's text.
+        Assert.Equal("Formularelemente müssen eine Beschriftung haben.", RuleTexts.Help("de", "label", "x").Text);
+        Assert.Equal(new ShownRuleText("Some rule", null), RuleTexts.Help("en", "image-alt", "Some rule"));
     }
 
     [Fact]

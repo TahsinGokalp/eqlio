@@ -231,6 +231,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
         {
             report.Property(r => r.Language).HasMaxLength(16);
             report.Property(r => r.Status).HasConversion<string>().HasMaxLength(16);
+            report.Property(r => r.Detail).HasConversion<string>().HasMaxLength(16);
+            report.Property(r => r.InstallationUrl).HasMaxLength(ScanReport.InstallationUrlMaxLength);
             report.Property(r => r.HtmlPath).HasMaxLength(256);
             report.Property(r => r.PdfPath).HasMaxLength(256);
             report.Property(r => r.Error).HasMaxLength(ScanReport.ErrorMaxLength);

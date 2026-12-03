@@ -37,7 +37,7 @@ public sealed class ReportScanTests(CrawlFixture fixture, ITestOutputHelper outp
         await db.Projects.Where(p => p.Id == scan.ProjectId).ExecuteUpdateAsync(set => set.SetProperty(p => p.Name, "Örnek Şirket — ığüşöçİ"));
         await fixture.Runner(db, output).RunAsync(scan.Id, CancellationToken.None);
 
-        var report = await BuildAsync(db, scan.Id, language);
+        var report = await BuildAsync(db, scan.Id, language, installationUrl: "https://eqlio.example.org");
         Assert.Equal(ScanReportStatus.Ready, report.Status);
         Assert.True(report.IssueCount >= 12, $"{report.IssueCount} issues listed.");
 
@@ -47,6 +47,13 @@ public sealed class ReportScanTests(CrawlFixture fixture, ITestOutputHelper outp
         Assert.Contains(criterion, html, StringComparison.Ordinal);
         Assert.Contains("Örnek Şirket — ığüşöçİ", html, StringComparison.Ordinal);
         Assert.Contains(ReportText.For(language)["notice"], html, StringComparison.Ordinal);
+        // Rule names and descriptions in the report's language: nothing is left in English. Rules with a help page link it.
+        if (language != "en")
+        {
+            Assert.DoesNotContain("<span lang=\"en\">", html, StringComparison.Ordinal);
+        }
+
+        Assert.Contains("href=\"https://eqlio.example.org/rules/image-alt/help\"", html, StringComparison.Ordinal);
         await CheckHtmlAsync(html);
 
         var pdfPath = fixture.Evidence.Resolve(report.PdfPath)!;
@@ -97,6 +104,36 @@ public sealed class ReportScanTests(CrawlFixture fixture, ITestOutputHelper outp
             output.WriteLine(validation.Output);
             Assert.True(validation.Passed, validation.Output);
         }
+
+        // The summary of the same scan lists the same issues on far fewer pages, and is still a valid PDF/UA file.
+        watch.Restart();
+        var summary = await BuildAsync(db, scan.Id, "tr", ReportDetail.Summary);
+        watch.Stop();
+        Assert.Equal(500, summary.IssueCount);
+        var summaryPath = fixture.Evidence.Resolve(summary.PdfPath)!;
+        int fullPages, summaryPages;
+        using (var pdf = PdfDocument.Open(pdfPath))
+        {
+            fullPages = pdf.NumberOfPages;
+        }
+
+        using (var pdf = PdfDocument.Open(summaryPath))
+        {
+            summaryPages = pdf.NumberOfPages;
+        }
+
+        output.WriteLine(
+            $"Summary: total {watch.ElapsedMilliseconds} ms, HTML {summary.HtmlBytes / 1024} KiB, PDF {summary.PdfBytes / 1024} KiB, " +
+            $"{summaryPages} pages (full report {fullPages} pages)");
+        Assert.True(summaryPages * 5 < fullPages, $"Summary {summaryPages} pages, full report {fullPages}.");
+        await CheckHtmlAsync(await File.ReadAllTextAsync(fixture.Evidence.Resolve(summary.HtmlPath)!));
+        Assert.True(summary.PdfBytes * 5 < report.PdfBytes, $"Summary {summary.PdfBytes} bytes, full report {report.PdfBytes}.");
+
+        if (await VeraPdf.ValidateAsync(summaryPath) is { } summaryValidation)
+        {
+            output.WriteLine(summaryValidation.Output);
+            Assert.True(summaryValidation.Passed, summaryValidation.Output);
+        }
     }
 
     [Fact]
@@ -142,9 +179,10 @@ public sealed class ReportScanTests(CrawlFixture fixture, ITestOutputHelper outp
         Assert.True(overflow <= 0, $"The report scrolls sideways by {overflow} px at 320 px.");
     }
 
-    private async Task<ScanReport> BuildAsync(EqlioDbContext db, Guid scanId, string language)
+    private async Task<ScanReport> BuildAsync(
+        EqlioDbContext db, Guid scanId, string language, ReportDetail detail = ReportDetail.Full, string? installationUrl = null)
     {
-        var report = await QueueReportAsync(db, scanId, language);
+        var report = await QueueReportAsync(db, scanId, language, detail, installationUrl);
         await Builder(db).BuildAsync(report.Id, CancellationToken.None);
         var built = await db.ScanReports.AsNoTracking().FirstAsync(r => r.Id == report.Id);
         Assert.True(built.Error is null, built.Error);
@@ -154,9 +192,18 @@ public sealed class ReportScanTests(CrawlFixture fixture, ITestOutputHelper outp
     private ReportBuilder Builder(EqlioDbContext db) =>
         new(db, fixture.Scanner, fixture.Evidence, TimeProvider.System, new TestOutputLogger<ReportBuilder>(output));
 
-    private static async Task<ScanReport> QueueReportAsync(EqlioDbContext db, Guid scanId, string language)
+    private static async Task<ScanReport> QueueReportAsync(
+        EqlioDbContext db, Guid scanId, string language, ReportDetail detail = ReportDetail.Full, string? installationUrl = null)
     {
-        var report = new ScanReport { Id = Guid.CreateVersion7(), ScanId = scanId, Language = language, CreatedAt = DateTimeOffset.UtcNow };
+        var report = new ScanReport
+        {
+            Id = Guid.CreateVersion7(),
+            ScanId = scanId,
+            Language = language,
+            Detail = detail,
+            InstallationUrl = installationUrl,
+            CreatedAt = DateTimeOffset.UtcNow,
+        };
         db.ScanReports.Add(report);
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();

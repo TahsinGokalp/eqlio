@@ -82,7 +82,7 @@ A failing step marks the pull request as failed.
 | `router` | Routes and the guard: first-run setup while no account exists, otherwise sign-in for every page but the sign-in page |
 | `locales/<language>/<area>.json` | Messages, one file per area (`common`, `ui`, `shell`, `auth`, `projects`, `scans`, `results`, `issues`, `help` …); the file name is the key prefix |
 | `help/rules/<language>/<rule id>.md` | Rule help pages, one Markdown file per rule and language, bundled into the interface ([rule-help.md](rule-help.md)) |
-| `rules` | Rule names and descriptions in the interface language: Eqlio's Turkish translation of the rule engine (`locales/tr.json`) and its German texts with Eqlio's corrections (`locales/de.json`) ([rule-help.md](rule-help.md#rule-names-and-descriptions)) |
+| `rules` | Rule names and descriptions in the interface language: Eqlio's Turkish translation of the rule engine (`locales/tr.json`), the engine's German texts (`locales/engine/de.json`) and Eqlio's corrections to them (`locales/de.json`); the reports read the same files ([rule-help.md](rule-help.md#rule-names-and-descriptions)) |
 | `style.css` | Tailwind CSS and the light and dark theme colours |
 
 After a page change the document title is updated and focus moves to the page's `h1`, so keyboard and screen reader users start at the new content.
@@ -247,7 +247,7 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `POST` | `/api/issues/{id}/explanation` | Explain an issue in plain language with the model of the `explain` task, streamed as it is written (see [Issue explanations](#issue-explanations)) |
 | `POST` | `/api/issues/{id}/fix` | Suggest a fix for an issue's element with the model of the `fix` task, checked with the same rule before it is shown (see [Fix suggestions](#fix-suggestions)) |
 | `GET` | `/api/scans/{id}/reports` | The scan's 20 latest reports and the project's report language (`defaultLanguage`), see [Scan reports](#scan-reports) |
-| `POST` | `/api/scans/{id}/reports` | Queue a report of a finished scan (`202`). Body: `{ "lang": "tr" }`; the project's report language when left out. `409` while the scan waits or runs |
+| `POST` | `/api/scans/{id}/reports` | Queue a report of a finished scan (`202`). Body: `{ "lang": "tr", "detail": "summary" }`; the project's report language and `full` when left out ([reports.md](reports.md)). `409` while the scan waits or runs |
 | `GET` | `/api/reports/{id}` | One report and its status |
 | `GET` | `/api/reports/{id}/html`, `/api/reports/{id}/pdf` | Download a ready report; `404` until it is ready |
 | `DELETE` | `/api/reports/{id}` | Delete a report and its files (`204`) |
@@ -602,7 +602,7 @@ A finished scan can be downloaded as a report: one self-contained HTML file and 
 
 - a note that the report is the result of an automated check and not a statement of conformance, and a list of contents;
 - **Summary**: project, start address, scope (whole site or one page), WCAG version and level, screen sizes, when the scan started and finished, its result, the pages checked out of those found, when the report was created, the [accessibility score](score.md) with its note and formula version, a table of the counted issues by severity, and the numbers of undecided results, best-practice issues and issues marked as ignored or false positives;
-- **Issues by success criterion**: the issues the score counts (failures on checked pages, open or fixed). Each issue is listed once, under the first success criterion its rule checks, with the other criteria named; it shows the rule's summary and description (in English, as the rule engine words them, marked as English text), its severity, how many pages and elements it was found on and at which screen sizes, up to 20 affected pages (the rest counted), and up to three elements with their page, selector and HTML (cut to 1,500 characters);
+- **Issues by success criterion**: the issues the score counts (failures on checked pages, open or fixed). Each issue is listed once, under the first success criterion its rule checks, with the other criteria named; it shows the rule's name and description in the report's language (from the interface's rule texts; English, marked as English text, where there is no translation), a link to the rule's help page in the installation ([reports.md](reports.md#help-links)), its severity, how many pages and elements it was found on and at which screen sizes, up to 20 affected pages (the rest counted), and up to three elements with their page, selector and HTML (cut to 1,500 characters). A summary report (`detail: summary`) shows each issue as one table row instead (name and rule, severity, counts, help link);
 - **Best practices**: failures of rules no success criterion requires, listed the same way and not counted;
 - **Scanned pages**: every page the scan found, in visiting order, with its result and the number of issues on it (pages left out by `robots.txt` are not listed);
 - **Method and limits**: how the pages were checked, which results are and are not in the report, and the success criteria of the version and level that no rule checks.
@@ -619,7 +619,7 @@ Results the engine could not decide on, ignored issues and false positives are c
 
 The page itself has no background colour, because Chromium would print it as a fill that is neither content nor marked as an artifact. The tests check every report with [veraPDF](https://verapdf.org/) (the `verapdf/cli` container image at a fixed version, PDF/UA-1 profile; Docker is needed for the tests anyway) and read the PDF's text back to check that Turkish letters (`ığüşöçİ`) come out as written. veraPDF checks what a machine can check; reading order and the meaning of tags still need a person with a screen reader.
 
-**Building.** `POST /api/scans/{id}/reports` stores a waiting report and queues it on the worker's `reports` queue, which has its own worker (`Scanner:ReportConcurrency`, default 1) so that reports do not wait behind scans. While a report of the scan in that language waits or is being built, asking again answers that report. The worker reads the results, writes `scans/<scan>/reports/<report>.html` and `.pdf` into the evidence storage and marks the report `ready`, with the issue count, file sizes and the time each step took; on an error it is `failed` (the reason is logged and kept in English). The interface polls the list every two seconds while a report is being prepared and announces once that it is ready. Reports go with their scan; deleting a scan or a project deletes them.
+**Building.** `POST /api/scans/{id}/reports` stores a waiting report and queues it on the worker's `reports` queue, which has its own worker (`Scanner:ReportConcurrency`, default 1) so that reports do not wait behind scans. The installation's address for the help links (`PublicUrl`, or the address the request came to) and the detail are stored with it. While a report of the scan in that language and detail waits or is being built, asking again answers that report. The worker reads the results, writes `scans/<scan>/reports/<report>.html` and `.pdf` into the evidence storage and marks the report `ready`, with the issue count, file sizes and the time each step took; on an error it is `failed` (the reason is logged and kept in English). The interface polls the list every two seconds while a report is being prepared and announces once that it is ready. Reports go with their scan; deleting a scan or a project deletes them.
 
 The files are served as downloads (`Content-Disposition: attachment`), named after the site, the scan date and the language, with `X-Content-Type-Options: nosniff` and a content security policy with `sandbox`, so a browser that opens one runs nothing.
 
@@ -629,6 +629,7 @@ Measured in `ReportScanTests` (local run, one browser):
 |---|---|---|
 | 10 pages, 14 issues | 10 to 20 ms, 31 KiB | 140 to 170 ms, 330 KiB |
 | 100 pages, 500 issues with 5,250 occurrences | 0.6 s, 1.7 MiB | 4.9 s, 12.4 MiB, 964 pages |
+| The same, summary report | 0.1 s, 155 KiB | 0.5 s, 1.9 MiB, 47 pages |
 
 ### API tokens
 

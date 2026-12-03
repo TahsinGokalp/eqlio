@@ -312,7 +312,7 @@ async function fakeApi(route, state) {
       : json(200, [pending, running, completed, failed])
   }
   if (/^\/api\/scans\/\w+\/reports$/.test(url.pathname)) {
-    const report = (overrides) => ({ id: 'r1', scanId: 'a1', language: 'tr', status: 'ready', createdAt: '2026-12-02T10:00:00Z', finishedAt: '2026-12-02T10:00:04Z', issueCount: 12, htmlBytes: 31_000, pdfBytes: 2_600_000, htmlMilliseconds: 12, pdfMilliseconds: 140, ...overrides })
+    const report = (overrides) => ({ id: 'r1', scanId: 'a1', language: 'tr', status: 'ready', detail: 'full', createdAt: '2026-12-02T10:00:00Z', finishedAt: '2026-12-02T10:00:04Z', issueCount: 12, htmlBytes: 31_000, pdfBytes: 2_600_000, htmlMilliseconds: 12, pdfMilliseconds: 140, ...overrides })
     return json(200, { defaultLanguage: 'de', items: [report({ id: 'r3', language: 'de', status: 'running', issueCount: null, htmlBytes: null, pdfBytes: null }), report({ id: 'r2', language: 'en', status: 'failed' }), report()] })
   }
   // A screenshot as wide as the desktop viewport, to check that it shrinks on narrow screens.

@@ -1,4 +1,5 @@
 using System.Text;
+using Eqlio.Core.Rules;
 using Eqlio.Core.Scans;
 using Eqlio.Core.Scoring;
 using Eqlio.Core.Wcag;
@@ -21,6 +22,7 @@ public static class ReportHtml
 {
     /// <summary>Affected pages listed for each issue; the rest are counted.</summary>
     public const int PagesPerIssue = 20;
+
 
     public static RenderedReport Render(ReportData data)
     {
@@ -65,10 +67,7 @@ public static class ReportHtml
         {
             writer.Raw("<section aria-labelledby=\"best-practices\">\n<h2 id=\"best-practices\">").Text(text["bestPractices"]).Raw("</h2>\n");
             writer.Raw("<p>").Text(text["bestPracticesIntro"]).Raw("</p>\n");
-            foreach (var issue in data.BestPractices)
-            {
-                Issue(writer, issue, text, headingLevel: 3);
-            }
+            IssueList(writer, data, data.BestPractices, text, headingLevel: 3, text["bestPractices"]);
 
             writer.Raw("</section>\n");
         }
@@ -99,6 +98,7 @@ public static class ReportHtml
         Fact(writer, text["scanStatus"], text["status." + data.Status]);
         Fact(writer, text["pagesChecked"], text["pagesCheckedValue", text.Number(data.CheckedPageCount), text.Number(data.Pages.Count)]);
         Fact(writer, text["reportCreated"], text.Date(data.CreatedAt));
+        Fact(writer, text["reportDetail"], text["detail." + data.Detail]);
         writer.Raw("</dl>\n");
         if (data.LimitReached)
         {
@@ -164,10 +164,7 @@ public static class ReportHtml
             }
 
             writer.Raw("</p>\n");
-            foreach (var issue in group)
-            {
-                Issue(writer, issue, text, headingLevel: 4);
-            }
+            IssueList(writer, data, [.. group], text, headingLevel: 4, criterion?.Number ?? group.Key);
 
             writer.Raw("</section>\n");
         }
@@ -175,11 +172,68 @@ public static class ReportHtml
         writer.Raw("</section>\n");
     }
 
-    private static void Issue(Writer writer, ReportIssue issue, ReportText text, int headingLevel)
+    /// <summary>The issues of one group: each with its details in a full report, one table row each in a summary.</summary>
+    private static void IssueList(
+        Writer writer, ReportData data, IReadOnlyList<ReportIssue> issues, ReportText text, int headingLevel, string group)
+    {
+        if (data.Detail == ReportDetail.Full)
+        {
+            foreach (var issue in issues)
+            {
+                Issue(writer, data, issue, text, headingLevel);
+            }
+
+            return;
+        }
+
+        writer.Raw("<table class=\"issues\">\n<caption>").Text(text["issueTableCaption", group]).Raw("</caption>\n<thead>\n<tr>");
+        writer.Raw("<th scope=\"col\">").Text(text["issueColumn"]).Raw("</th>");
+        writer.Raw("<th scope=\"col\">").Text(text["impact"]).Raw("</th>");
+        writer.Raw("<th scope=\"col\">").Text(text["foundOn"]).Raw("</th>");
+        writer.Raw("<th scope=\"col\">").Text(text["helpColumn"]).Raw("</th></tr>\n</thead>\n<tbody>\n");
+        foreach (var issue in issues)
+        {
+            var help = RuleTexts.Help(text.Language, issue.RuleId, issue.Help);
+            writer.Raw("<tr><th scope=\"row\">").Text(help.Text, help.Lang).Raw("<br><code>").Text(issue.RuleId).Raw("</code></th>");
+            writer.Raw("<td>").Text(text[issue.Impact.ToString().ToLowerInvariant()]).Raw("</td>");
+            writer.Raw("<td>").Text(text["foundOnValue", text.Number(issue.PageUrls.Count), text.Number(issue.Occurrences)]).Raw("</td><td>");
+            if (HasHelpLink(data, issue))
+            {
+                HelpLink(writer, data, issue, text);
+            }
+            else
+            {
+                writer.Text("–");
+            }
+
+            writer.Raw("</td></tr>\n");
+        }
+
+        writer.Raw("</tbody>\n</table>\n");
+    }
+
+    private static bool HasHelpLink(ReportData data, ReportIssue issue) =>
+        RuleTexts.HelpPageUrl(data.InstallationUrl, issue.RuleId) is not null || issue.HelpUrl is not null;
+
+    /// <summary>The rule's help page in the installation when it has one; otherwise the engine's page, which is in English.</summary>
+    private static void HelpLink(Writer writer, ReportData data, ReportIssue issue, ReportText text)
+    {
+        if (RuleTexts.HelpPageUrl(data.InstallationUrl, issue.RuleId) is { } helpPage)
+        {
+            writer.Link(helpPage, text["helpPageLink", issue.RuleId]);
+        }
+        else if (issue.HelpUrl is not null)
+        {
+            writer.Link(issue.HelpUrl, text["enginePageLink", issue.RuleId], hreflang: "en");
+        }
+    }
+
+    private static void Issue(Writer writer, ReportData data, ReportIssue issue, ReportText text, int headingLevel)
     {
         var sub = headingLevel + 1;
+        var help = RuleTexts.Help(text.Language, issue.RuleId, issue.Help);
         writer.Raw("<article class=\"issue\">\n");
-        writer.Raw($"<h{headingLevel}><span lang=\"en\">").Text(issue.Help).Raw($"</span></h{headingLevel}>\n<dl class=\"facts\">\n");
+        writer.Raw($"<h{headingLevel}>").Text(help.Text, help.Lang).Raw($"</h{headingLevel}>\n<dl class=\"facts\">\n");
         writer.Raw("<dt>").Text(text["rule"]).Raw("</dt><dd><code>").Text(issue.RuleId).Raw("</code></dd>\n");
         Fact(writer, text["impact"], text[issue.Impact.ToString().ToLowerInvariant()]);
         if (issue.Criteria.Count > 0)
@@ -192,32 +246,36 @@ public static class ReportHtml
         Fact(writer, text["foundAt"], string.Join(", ", issue.Viewports.Select(v => text[v])));
         writer.Raw("</dl>\n");
 
-        if (!string.IsNullOrWhiteSpace(issue.Description) || issue.HelpUrl is not null)
+        if (!string.IsNullOrWhiteSpace(issue.Description))
         {
-            writer.Raw("<p><span class=\"label\">").Text(text["ruleHelp"]).Raw(":</span> ");
-            if (!string.IsNullOrWhiteSpace(issue.Description))
-            {
-                writer.Raw("<span lang=\"en\">").Text(issue.Description).Raw("</span> ");
-            }
+            var description = RuleTexts.Description(text.Language, issue.RuleId, issue.Description);
+            writer.Raw("<p><span class=\"label\">").Text(text["ruleHelp"]).Raw(":</span> ").Text(description.Text, description.Lang).Raw("</p>\n");
+        }
 
-            if (issue.HelpUrl is not null)
-            {
-                writer.Link(issue.HelpUrl, issue.RuleId, lang: "en");
-            }
-
+        if (HasHelpLink(data, issue))
+        {
+            writer.Raw("<p>");
+            HelpLink(writer, data, issue, text);
             writer.Raw("</p>\n");
         }
 
+        const int pagesShown = PagesPerIssue;
         writer.Raw($"<h{sub}>").Text(text["affectedPages"]).Raw($"</h{sub}>\n<ul class=\"urls\">\n");
-        foreach (var url in issue.PageUrls.Take(PagesPerIssue))
+        foreach (var url in issue.PageUrls.Take(pagesShown))
         {
             writer.Raw("<li>").Text(url).Raw("</li>\n");
         }
 
         writer.Raw("</ul>\n");
-        if (issue.PageUrls.Count > PagesPerIssue)
+        if (issue.PageUrls.Count > pagesShown)
         {
-            writer.Raw("<p>").Text(text["morePages", text.Number(issue.PageUrls.Count - PagesPerIssue)]).Raw("</p>\n");
+            writer.Raw("<p>").Text(text["morePages", text.Number(issue.PageUrls.Count - pagesShown)]).Raw("</p>\n");
+        }
+
+        if (issue.Samples.Count == 0)
+        {
+            writer.Raw("</article>\n");
+            return;
         }
 
         writer.Raw($"<h{sub}>").Text(text["samples"]).Raw($"</h{sub}>\n<ol class=\"samples\">\n");
@@ -294,6 +352,16 @@ public static class ReportHtml
         writer.Raw("<li>").Text(text["limitStatus"]).Raw("</li>\n");
         writer.Raw("<li>").Text(text["limitPages"]).Raw("</li>\n");
         writer.Raw("<li>").Text(text["limitLanguage"]).Raw("</li>\n");
+        if (data.Detail == ReportDetail.Summary)
+        {
+            writer.Raw("<li>").Text(text["limitSummary"]).Raw("</li>\n");
+        }
+
+        if (data.InstallationUrl is { } installation &&
+            data.Issues.Concat(data.BestPractices).Any(issue => RuleTexts.HelpPageUrl(installation, issue.RuleId) is not null))
+        {
+            writer.Raw("<li>").Text(text["limitHelpPages", installation]).Raw("</li>\n");
+        }
         writer.Raw("<li>").Text(text["limitScreenshots"]).Raw("</li>\n");
         writer.Raw("</ul>\n");
 
@@ -353,6 +421,7 @@ public static class ReportHtml
         tbody th { font-weight: normal; }
         .total th, .total td { font-weight: bold; }
         .pages th[scope="row"] { width: 60%; }
+        .issues th[scope="row"] { width: 45%; }
         .page-title { color: #404040; }
         footer { margin-top: 3rem; padding-top: .5rem; border-top: 1px solid #6b6b6b; font-size: .9rem; }
         @media (max-width: 30rem) { .facts { grid-template-columns: 1fr; } .facts dd { margin-bottom: .5rem; } }
@@ -401,7 +470,7 @@ public static class ReportHtml
         }
 
         /// <summary>A link to a section of the report, or to an <c>http</c> or <c>https</c> address; anything else is shown as text.</summary>
-        public Writer Link(string href, string label, string? lang = null)
+        public Writer Link(string href, string label, string? hreflang = null)
         {
             var safe = href.StartsWith('#') ||
                        (Uri.TryCreate(href, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp));
@@ -413,15 +482,29 @@ public static class ReportHtml
             _html.Append("<a href=\"");
             Text(href);
             _html.Append('"');
-            if (lang is not null)
+            if (hreflang is not null)
             {
-                _html.Append(" lang=\"").Append(lang).Append('"');
+                _html.Append(" hreflang=\"").Append(hreflang).Append('"');
             }
 
             _html.Append('>');
             Text(label);
             _html.Append("</a>");
             Links.Add(new ReportLink(href, label));
+            return this;
+        }
+
+        /// <summary>Text in a <c>span</c> marked with <paramref name="lang"/> when it is not in the report's language.</summary>
+        public Writer Text(string value, string? lang)
+        {
+            if (lang is null)
+            {
+                return Text(value);
+            }
+
+            _html.Append("<span lang=\"").Append(lang).Append("\">");
+            Text(value);
+            _html.Append("</span>");
             return this;
         }
 

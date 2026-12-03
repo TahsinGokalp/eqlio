@@ -16,6 +16,8 @@ Every page exists in English, Turkish and German. When a page has no file in the
 
 Rules that are not WCAG A or AA (best practices, AAA-only rules) may have no page yet; for those, "How to fix this" opens the rule engine's own page in a new tab, as before.
 
+Scan reports link the same pages, under the installation's address ([reports.md](reports.md#help-links)). The list of rules with a page is taken from the English files when Eqlio is built.
+
 ## File format
 
 `````markdown
@@ -76,10 +78,10 @@ The short rule name ("Images must have alternative text") and the description sh
 
 | Language | Source |
 |---|---|
-| German | The rule engine's German translation (`axe-core/locales/de.json`), with Eqlio's own text in `web/src/rules/locales/de.json` where a rule is missing there or where its wording conflicts with the [glossary](glossary.md). The engine's file is not changed. |
+| German | The rule engine's German translation, with Eqlio's own text in `web/src/rules/locales/de.json` where a rule is missing there or where its wording conflicts with the [glossary](glossary.md). The engine's file is kept unchanged as a copy in `web/src/rules/locales/engine/de.json`; a test fails when it differs from the installed `axe-core/locales/de.json`, and the file must be copied again after an engine upgrade. |
 | Turkish | `web/src/rules/locales/tr.json`, Eqlio's own translation of the whole rule engine (rules, check messages and summaries) in the engine's locale format, so it can be offered to the engine project as it is. |
 
-A text without a translation is shown in English and marked `lang="en"`. `web/src/rules/ruleText.test.ts` lists every rule of the engine without a name or description in each language, and every message of the engine's template (`axe-core/locales/_template.json`) missing from the Turkish file or with different placeholders; both lists must be empty. After an engine upgrade, translate the new texts until the tests pass.
+The scan reports read the same files: they are built into the .NET code as resources, so the interface and the reports always show the same text. A text without a translation is shown in English and marked `lang="en"`. `web/src/rules/ruleText.test.ts` lists every rule of the engine without a name or description in each language, and every message of the engine's template (`axe-core/locales/_template.json`) missing from the Turkish file or with different placeholders; both lists must be empty. After an engine upgrade, translate the new texts until the tests pass.
 
 ## Terms
 

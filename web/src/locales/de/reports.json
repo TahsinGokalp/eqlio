@@ -2,6 +2,12 @@
   "heading": "Bericht",
   "intro": "Laden Sie die Ergebnisse der Prüfung als barrierefreie HTML-Datei oder als getaggtes PDF herunter. Wählen Sie hier die Sprache des Berichts; sie muss nicht die Sprache der Oberfläche sein. Der Bericht ist das Ergebnis einer automatischen Prüfung und keine Konformitätserklärung.",
   "language": "Sprache des Berichts",
+  "detail": "Art des Berichts",
+  "detailHint": "Ein Kurzbericht zeigt jedes Problem in einer Tabellenzeile, ohne betroffene Seiten und Beispiele für Elemente. Wählen Sie ihn für Prüfungen mit vielen Problemen, deren vollständiger Bericht Hunderte Seiten umfasst.",
+  "detailOption": {
+    "full": "Vollständiger Bericht",
+    "summary": "Kurzbericht"
+  },
   "create": "Bericht erstellen",
   "createFailed": "Der Bericht konnte nicht erstellt werden. Versuchen Sie es erneut.",
   "scanNotFinished": "Ein Bericht kann erstellt werden, sobald die Prüfung beendet ist.",

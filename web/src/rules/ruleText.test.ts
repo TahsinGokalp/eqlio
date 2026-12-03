@@ -77,6 +77,13 @@ describe('rule texts', () => {
     })
   })
 
+  it('keeps an unchanged copy of the engine’s German texts', () => {
+    // The reports read the copy too (they are built without node_modules); an engine upgrade must refresh it.
+    const installed = readFileSync(resolve(process.cwd(), 'node_modules/axe-core/locales/de.json'), 'utf8')
+    const copy = readFileSync(resolve(process.cwd(), 'src/rules/locales/engine/de.json'), 'utf8')
+    expect(JSON.parse(copy)).toEqual(JSON.parse(installed))
+  })
+
   it('merges texts field by field', () => {
     expect(mergeRuleTexts({ a: { help: 'h', description: 'd' } }, { a: { help: 'H' } })).toEqual({ a: { help: 'H', description: 'd' } })
   })

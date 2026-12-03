@@ -9,6 +9,11 @@ public sealed record ReportData
 {
     public required string Language { get; init; }
 
+    public ReportDetail Detail { get; init; } = ReportDetail.Full;
+
+    /// <summary>The installation's address, for links to the rules' help pages; null to link the engine's pages.</summary>
+    public string? InstallationUrl { get; init; }
+
     public required string ProjectName { get; init; }
 
     public required string StartUrl { get; init; }
@@ -65,11 +70,11 @@ public sealed record ReportPage(string Url, ScanPageStatus Status, ScanPageReaso
 /// <summary>One issue as the scan found it.</summary>
 /// <param name="Id">The project's issue; a negative number for findings stored before issues were grouped.</param>
 /// <param name="Impact">The most severe impact of its occurrences in the scan.</param>
-/// <param name="Help">The rule's summary, in English as the rule engine words it.</param>
+/// <param name="Help">The rule's summary, in English as the rule engine words it; the report shows it translated.</param>
 /// <param name="Criteria">The numbers of the success criteria the rule checks, in order.</param>
 /// <param name="PageUrls">The checked pages it was found on, in visiting order.</param>
 /// <param name="Occurrences">Elements found, counted once per page.</param>
-/// <param name="Samples">A few of its elements.</param>
+/// <param name="Samples">A few of its elements; none in a summary report.</param>
 public sealed record ReportIssue(
     long Id,
     string RuleId,

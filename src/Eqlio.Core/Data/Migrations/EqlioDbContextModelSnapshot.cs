@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203140422_ScanProblems";
+    public override string LastMigrationId => "20261203142417_ScanReportDetail";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -613,6 +613,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<string>("Detail")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
                 b.Property<string>("Error")
                     .HasMaxLength(1000)
                     .HasColumnType("character varying(1000)");
@@ -627,6 +632,10 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer");
 
                 b.Property<string>("HtmlPath")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<string>("InstallationUrl")
                     .HasMaxLength(256)
                     .HasColumnType("character varying(256)");
 

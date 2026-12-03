@@ -21,8 +21,15 @@ public static class ReportQuery
     public const int SampleHtmlLength = 1500;
 
     public static async Task<ReportData?> LoadAsync(
-        EqlioDbContext db, Guid scanId, string language, DateTimeOffset createdAt, CancellationToken cancellationToken)
+        EqlioDbContext db,
+        Guid scanId,
+        string language,
+        DateTimeOffset createdAt,
+        ReportDetail detail,
+        string? installationUrl,
+        CancellationToken cancellationToken)
     {
+        var samplesPerIssue = detail == ReportDetail.Summary ? 0 : SamplesPerIssue;
         var scan = await db.Scans
             .AsNoTracking()
             .Where(s => s.Id == scanId)
@@ -96,7 +103,7 @@ public static class ReportQuery
                     Pages = group.Select(o => o.PageId).Distinct().OrderBy(id => pageOrder[id]).ToList(),
                     Occurrences = group.Count(),
                     Viewports = ProjectRules.OrderViewports(group.SelectMany(o => o.Viewports)),
-                    SampleIds = group.OrderBy(o => pageOrder[o.PageId]).ThenBy(o => o.Id).Take(SamplesPerIssue).Select(o => o.Id).ToList(),
+                    SampleIds = group.OrderBy(o => pageOrder[o.PageId]).ThenBy(o => o.Id).Take(samplesPerIssue).Select(o => o.Id).ToList(),
                 };
             })
             .ToList();
@@ -173,6 +180,8 @@ public static class ReportQuery
         return new ReportData
         {
             Language = language,
+            Detail = detail,
+            InstallationUrl = installationUrl,
             ProjectName = scan.ProjectName,
             StartUrl = scan.Scan.Url,
             Mode = scan.Scan.Mode,

@@ -3,7 +3,7 @@ import { DownloadIcon, FileTextIcon } from '@lucide/vue'
 import { computed, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { api, ConflictError, UnauthorizedError, type ProjectLanguage, type ScanReport } from '@/api'
+import { api, ConflictError, UnauthorizedError, type ProjectLanguage, type ReportDetail, type ScanReport } from '@/api'
 import { Button } from '@/components/ui/button'
 import { usePolling } from '@/composables/usePolling'
 import { locales } from '@/i18n'
@@ -21,6 +21,7 @@ const id = useId()
 const reports = ref<ScanReport[]>([])
 const language = ref<ProjectLanguage>('en')
 const languageChosen = ref(false)
+const detail = ref<ReportDetail>('full')
 const creating = ref(false)
 const loadFailed = ref(false)
 /** Announced once when a report is queued and once when it is ready or failed, not on every poll. */
@@ -80,7 +81,7 @@ watch(
 async function create() {
   creating.value = true
   try {
-    const report = await api.createReport(props.scanId, language.value)
+    const report = await api.createReport(props.scanId, language.value, detail.value)
     announcement.value = t('reports.announce.queued', { language: languageName(report.language) })
     await refreshNow()
   } catch (failure) {
@@ -109,11 +110,24 @@ async function create() {
           <option v-for="locale in locales" :key="locale.code" :value="locale.code" :lang="locale.code">{{ locale.name }}</option>
         </select>
       </div>
+      <div class="grid w-full max-w-60 gap-2">
+        <label :for="`${id}-detail`" class="text-sm font-medium">{{ t('reports.detail') }}</label>
+        <select
+          :id="`${id}-detail`"
+          v-model="detail"
+          :aria-describedby="`${id}-detail-hint`"
+          class="border-input bg-background focus-visible:ring-ring h-9 w-full rounded-md border px-3 text-sm outline-hidden focus-visible:ring-2"
+          data-testid="report-detail"
+        >
+          <option v-for="option in ['full', 'summary'] as const" :key="option" :value="option">{{ t(`reports.detailOption.${option}`) }}</option>
+        </select>
+      </div>
       <Button type="submit" :disabled="creating" data-testid="create-report">
         <FileTextIcon aria-hidden="true" />
         {{ t('reports.create') }}
       </Button>
     </form>
+    <p :id="`${id}-detail-hint`" class="text-muted-foreground max-w-3xl text-sm">{{ t('reports.detailHint') }}</p>
 
     <p class="sr-only" role="status">{{ announcement }}</p>
     <p v-if="loadFailed" class="text-destructive text-sm">{{ t('reports.loadFailed') }}</p>
@@ -127,6 +141,8 @@ async function create() {
       >
         <p>
           <span class="font-medium" :lang="report.language">{{ languageName(report.language) }}</span>
+          ·
+          {{ t(`reports.detailOption.${report.detail}`) }}
           ·
           {{ d(new Date(report.createdAt), { dateStyle: 'medium', timeStyle: 'short' }) }}
         </p>
