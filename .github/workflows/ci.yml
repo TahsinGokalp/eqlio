@@ -77,6 +77,8 @@ jobs:
         run: npx playwright-core install --with-deps chromium
       - name: Check in a real browser
         run: npm --prefix toolbar run check:browser
+      - name: Check the self-hosted embed code on another origin
+        run: npm --prefix toolbar run check:embed
 
   images:
     name: Image build (${{ matrix.image }})

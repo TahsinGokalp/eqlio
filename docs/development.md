@@ -109,6 +109,8 @@ npm run build
 npm run check:browser -- ../screenshots   # the directory for screenshots is optional
 ```
 
+`ONLY=<regular expression>` checks only the page states whose name matches, for example `ONLY=^project npm run check:browser`.
+
 ## Scan targets and internal networks
 
 The worker opens every address a user submits from inside your network, so by default it refuses addresses that are not on the public internet:

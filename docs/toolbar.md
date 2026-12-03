@@ -6,22 +6,49 @@ It is one script without dependencies, in `toolbar/`, apart from the rest of Eql
 
 ## Adding it to a site
 
-Load it from an Eqlio installation:
+The project page in Eqlio has a *Visitor toolbar* section. There you choose where the button sits, its colour, the toolbar's language and which settings it offers, and copy the embed code. The settings are part of the code as `data-` attributes, so the toolbar never asks Eqlio for them; copy the code again after changing them. There are two ways to use it ([decision 17](decisions.md)).
+
+### From an Eqlio installation
 
 ```html
-<script src="https://eqlio.example.org/toolbar/eqlio-toolbar.js" defer></script>
+<script src="https://eqlio.example.org/toolbar/0.1.0-3f2a9c41d0/eqlio-toolbar.js"
+  integrity="sha384-…"
+  crossorigin="anonymous" defer
+  data-position="right" data-color="#1d4ed8" data-lang="en"></script>
 ```
 
-or copy `toolbar/dist/eqlio-toolbar.js` to the site and load it from there ([decision 17](decisions.md)). Options go on the script tag:
+- The address holds the toolbar's version and a short hash of the file. It never changes its content, so it is sent with `Cache-Control: public, max-age=31536000, immutable`.
+- `integrity` is the file's Subresource Integrity value: the browser refuses the file if it differs. Because of `crossorigin="anonymous"`, the browser fetches it without cookies, and the installation answers with `Access-Control-Allow-Origin: *`, which the integrity check needs. The file is sent as `text/javascript; charset=utf-8` with `X-Content-Type-Options: nosniff` and `Cross-Origin-Resource-Policy: cross-origin`. No session is needed and no cookie is set.
+- An address with an older version answers 404. **After Eqlio is upgraded, copy the embed code again**; until then, sites with the old code show no toolbar.
+- `/toolbar/eqlio-toolbar.js` always serves the current file, cached for an hour. It cannot be used with an integrity value, because its content changes with upgrades.
+
+The API image carries the built file. When the API runs outside Docker, `Toolbar:ScriptPath` names the file (relative to the API's content root; the development settings point at `toolbar/dist/eqlio-toolbar.js`). Without the file the project page says that there is no code to show. `GET /api/toolbar` returns the versioned address, the integrity value and the size.
+
+### Hosted on the site itself
+
+Download the file from the project page (or build it: `toolbar/dist/eqlio-toolbar.js`), put it on the site and load it from there:
+
+```html
+<script src="/eqlio-toolbar.js" integrity="sha384-…" defer
+  data-position="right" data-color="#1d4ed8" data-lang="en"></script>
+```
+
+Change `src` to where you put the file. The toolbar then makes no request to Eqlio at all and keeps working when the installation is switched off or gone. To update it, download the file again and copy the new code.
+
+### Options
 
 | Attribute | Effect |
 |---|---|
 | `data-position="left"` | Puts the button in the bottom left corner instead of the bottom right |
+| `data-color="#0f766e"` | The colour of the button, the reading buttons, the reset button, focus outlines and checkboxes. It must reach 4.5:1 against white, because white text sits on it and it is used as text on white; a colour that does not is ignored and the default `#1d4ed8` is used. The project page measures the colour and refuses to save one that is too light. |
 | `data-lang="tr"` | The toolbar's language when the page's `lang` attribute is not one of the supported languages |
+| `data-features="text spacing read"` | Only these settings are offered: `text`, `spacing` (letter, word and line spacing), `font`, `colors`, `links`, `motion`, `guide`, `read`. All of them when the attribute is missing. A setting that is left out stays off, even if the visitor turned it on before. The language choice and reset are always offered. |
 
 The toolbar speaks English, Turkish and German. It takes the language from the page's `lang` attribute (`tr`, `tr-TR`, `de-AT` …), then from `data-lang`, then uses English. The visitor can pick another language in the toolbar; that choice is kept with the other settings.
 
 If the site has a content security policy, `script-src` must allow the script's address. The toolbar's styles are constructed style sheets and CSSOM changes, which a `style-src` policy does not block.
+
+The toolbar does not make a site conform to any standard; the project page says so next to the embed code.
 
 ## Settings
 
@@ -58,7 +85,7 @@ Which voices are available depends on the browser and the operating system. Some
 ## Privacy
 
 - Settings are kept only in the visitor's browser, in `localStorage` under `eqlio-toolbar`. When every setting is back to its default the entry is removed.
-- No cookies, no tracking, no requests: after the script itself is loaded, the toolbar requests nothing. Reading aloud uses the browser's speech synthesis; see [Read aloud](#read-aloud) for online voices.
+- No cookies, no tracking, no requests: after the script itself is loaded, the toolbar requests nothing. Eqlio collects no usage statistics, neither in the toolbar nor when it serves the script. Reading aloud uses the browser's speech synthesis; see [Read aloud](#read-aloud) for online voices.
 - It does not try to detect whether a visitor uses assistive technology.
 
 ## What it does not do
@@ -99,5 +126,12 @@ npm run check:browser -- ../screenshots   # the directory for screenshots is opt
 - checks that the panel fits at 320 px, that nothing but the page and the script was requested, that no cookie was set and that no script error occurred
 - reads the page aloud through a stand-in for the speech engine that records what it is asked to say (headless browsers have no voices): it checks that reading does not start on its own, that every sentence goes out in its element's language with a voice for that language (each test page has a passage in another language), that the sentence being read is highlighted, that a selection is read on its own, and that start, pause, resume and stop work with the keyboard
 - checks that without speech synthesis the reading controls are left out without a script error, and that with the real engine and no voices installed the visitor is told
+
+`check:embed` checks the embed code on a page of another origin. For the self-hosted copy it loads `dist/eqlio-toolbar.js` with its integrity value and every `data-` option, checks that each option took effect, and fails if anything outside the page's origin is requested. With `--hosted <file>` it also loads the script tag copied from a project page (save it to a file) from the installation, and checks that a changed integrity value makes the browser refuse the script:
+
+```sh
+npm run check:embed                                  # self-hosted copy
+node scripts/embed-check.mjs --hosted embed.html     # also the code from a running installation
+```
 
 It needs Chromium for playwright-core (`npx playwright-core install chromium`). `BROWSER=firefox npm run check:browser` runs the same checks in Firefox (`npx playwright-core install firefox`).
