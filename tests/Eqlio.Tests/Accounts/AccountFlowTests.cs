@@ -50,7 +50,7 @@ public sealed class AccountFlowTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
-    public void Only_setup_sign_in_and_session_state_skip_the_session_check()
+    public void Only_setup_sign_in_session_state_and_theme_colour_skip_the_session_check()
     {
         var endpoints = app.Services.GetRequiredService<EndpointDataSource>().Endpoints
             .OfType<RouteEndpoint>()
@@ -66,7 +66,8 @@ public sealed class AccountFlowTests(PostgresFixture postgres) : IAsyncLifetime
             .Order()
             .ToList();
 
-        Assert.Equal(["/api/auth/login", "/api/session", "/api/setup"], anonymous);
+        // The theme colour is public so the sign-in page shows it too; changing it needs a session.
+        Assert.Equal(["/api/appearance", "/api/auth/login", "/api/session", "/api/setup"], anonymous);
     }
 
     [Fact]

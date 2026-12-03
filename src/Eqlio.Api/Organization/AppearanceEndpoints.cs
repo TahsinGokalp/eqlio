@@ -9,14 +9,14 @@ public static class AppearanceEndpoints
 {
     public static void MapAppearanceEndpoints(this RouteGroupBuilder api)
     {
-        var appearance = api.MapGroup("/appearance");
-        appearance.WithTags("Appearance");
         // The sign-in and first-run pages are shown in the theme colour too; it is not a secret.
-        appearance.MapGet("/", Get)
+        api.MapGet("/appearance", Get)
+            .WithTags("Appearance")
             .AllowAnonymous()
             .WithSummary("The panel's theme colour: a ready palette or the organisation's own colour")
             .Produces<AppearanceDto>();
-        appearance.MapPut("/", Update)
+        api.MapPut("/appearance", Update)
+            .WithTags("Appearance")
             .WithSummary("Set the panel's theme colour; a custom colour needs 4.5:1 against the light theme's backgrounds")
             .Produces<AppearanceDto>()
             .ProducesValidationProblem();
