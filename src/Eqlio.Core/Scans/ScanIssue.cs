@@ -1,6 +1,8 @@
+using Eqlio.Core.Rules;
+
 namespace Eqlio.Core.Scans;
 
-/// <summary>One failing element for one rule on a scanned page.</summary>
+/// <summary>One element on a scanned page that failed a rule, or that the engine could not decide on.</summary>
 public class ScanIssue
 {
     public long Id { get; set; }
@@ -10,7 +12,14 @@ public class ScanIssue
     /// <summary>The page the element is on.</summary>
     public long? PageId { get; set; }
 
+    public ScanIssueKind Kind { get; set; } = ScanIssueKind.Violation;
+
     public required string RuleId { get; set; }
+
+    /// <summary>The rule in the rule catalog; empty for issues stored before the catalog existed.</summary>
+    public long? EngineRuleId { get; set; }
+
+    public EngineRule? EngineRule { get; set; }
 
     /// <summary>critical, serious, moderate or minor.</summary>
     public required string Impact { get; set; }
@@ -21,7 +30,10 @@ public class ScanIssue
 
     public string? HelpUrl { get; set; }
 
-    /// <summary>Rule tags, including the WCAG success criteria (for example wcag143).</summary>
+    /// <summary>
+    /// The engine's rule tags, kept only for issues stored before the rule catalog existed; newer issues leave it
+    /// empty and take their criteria from <see cref="EngineRule"/>.
+    /// </summary>
     public string[] Tags { get; set; } = [];
 
     public string? Selector { get; set; }

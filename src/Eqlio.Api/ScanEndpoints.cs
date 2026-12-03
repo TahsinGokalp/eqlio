@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using Eqlio.Core.Data;
 using Eqlio.Core.Projects;
+using Eqlio.Core.Wcag;
 using Eqlio.Core.Scans;
 using Microsoft.EntityFrameworkCore;
 
@@ -30,7 +31,8 @@ public static class ScanEndpoints
         return Results.Ok(rows.Select(row => row.ToSummary()));
     }
 
-    private static async Task<IResult> Show(Guid id, EqlioDbContext db, CancellationToken cancellationToken)
+    /// <param name="lang">The language of the success criterion names: <c>en</c> (default), <c>tr</c> or <c>de</c>.</param>
+    private static async Task<IResult> Show(Guid id, string? lang, EqlioDbContext db, CancellationToken cancellationToken)
     {
         var row = await db.Scans
             .AsNoTracking()
@@ -56,15 +58,17 @@ public static class ScanEndpoints
                 page.Title,
                 page.Error,
                 page.Depth,
-                page.Issues.Count))
+                page.Issues.Count(issue => issue.Kind == ScanIssueKind.Violation)))
             .ToListAsync(cancellationToken);
 
-        var issues = await db.ScanIssues
+        var rows = await db.ScanIssues
             .AsNoTracking()
             .Where(issue => issue.ScanId == id)
             .OrderBy(issue => issue.Id)
-            .Select(issue => new ScanIssueDto(
+            .Select(issue => new
+            {
                 issue.PageId,
+                issue.Kind,
                 issue.RuleId,
                 issue.Impact,
                 issue.Help,
@@ -72,8 +76,30 @@ public static class ScanEndpoints
                 issue.HelpUrl,
                 issue.Tags,
                 issue.Selector,
-                issue.Html))
+                issue.Html,
+                Criteria = issue.EngineRule == null ? null : issue.EngineRule.Criteria,
+                BestPractice = issue.EngineRule == null ? (bool?)null : issue.EngineRule.BestPractice,
+            })
             .ToListAsync(cancellationToken);
+
+        var language = CriterionDto.Language(lang);
+        var issues = rows.Select(issue =>
+        {
+            // Issues stored before the rule catalog existed carry the engine's tags instead.
+            var numbers = issue.Criteria ?? [.. issue.Tags.Select(WcagCatalog.FromTag).OfType<WcagCriterion>().Select(c => c.Number)];
+            return new ScanIssueDto(
+                issue.PageId,
+                issue.Kind,
+                issue.RuleId,
+                issue.Impact,
+                issue.Help,
+                issue.Description,
+                issue.HelpUrl,
+                issue.BestPractice ?? issue.Tags.Contains("best-practice"),
+                CriterionDto.For(numbers, language),
+                issue.Selector,
+                issue.Html);
+        }).ToList();
 
         return Results.Ok(new ScanDetail(row.ToSummary(), row.Scan.EngineVersion, pages, issues));
     }
@@ -119,19 +145,22 @@ public static class ScanEndpoints
 }
 
 /// <summary>A scan with its project and counts, read in one query.</summary>
-public sealed record ScanRow(Scan Scan, Project Project, int IssueCount, int PageCount, int PagesDone)
+public sealed record ScanRow(Scan Scan, Project Project, int IssueCount, int NeedsReviewCount, int PageCount, int PagesDone)
 {
     public static readonly Expression<Func<Scan, ScanRow>> Projection = scan => new ScanRow(
         scan,
         scan.Project!,
-        scan.Issues.Count,
+        scan.Issues.Count(issue => issue.Kind == ScanIssueKind.Violation),
+        scan.Issues.Count(issue => issue.Kind == ScanIssueKind.NeedsReview),
         scan.Pages.Count(page => page.Reason != ScanPageReason.Robots),
         scan.Pages.Count(page => page.Reason != ScanPageReason.Robots &&
                                  page.Status != ScanPageStatus.Queued && page.Status != ScanPageStatus.Running));
 
-    public ScanSummary ToSummary() => ScanSummary.From(Scan, Project, IssueCount, PageCount, PagesDone);
+    public ScanSummary ToSummary() => ScanSummary.From(Scan, Project, IssueCount, NeedsReviewCount, PageCount, PagesDone);
 }
 
+/// <param name="IssueCount">Elements that failed a rule.</param>
+/// <param name="NeedsReviewCount">Elements the engine could not decide on, which a person needs to check.</param>
 /// <param name="PageCount">Pages found so far that the scan visits (pages left out by robots.txt are not counted).</param>
 /// <param name="PagesDone">Of those, the pages that have been visited.</param>
 public record ScanSummary(
@@ -144,6 +173,7 @@ public record ScanSummary(
     string? PageTitle,
     string? Error,
     int IssueCount,
+    int NeedsReviewCount,
     int PageCount,
     int PagesDone,
     bool LimitReached,
@@ -151,7 +181,7 @@ public record ScanSummary(
     DateTimeOffset CreatedAt,
     DateTimeOffset? FinishedAt)
 {
-    public static ScanSummary From(Scan scan, Project project, int issueCount, int pageCount, int pagesDone) =>
+    public static ScanSummary From(Scan scan, Project project, int issueCount, int needsReviewCount, int pageCount, int pagesDone) =>
         new(
             scan.Id,
             project.Id,
@@ -162,6 +192,7 @@ public record ScanSummary(
             scan.PageTitle,
             scan.Error,
             issueCount,
+            needsReviewCount,
             pageCount,
             pagesDone,
             scan.LimitReached,
@@ -184,13 +215,18 @@ public record ScanPageDto(
     int Depth,
     int IssueCount);
 
+/// <param name="Kind"><c>violation</c> when the element failed the rule, <c>needsReview</c> when the engine could not decide.</param>
+/// <param name="BestPractice">The rule checks good practice that no success criterion requires.</param>
+/// <param name="Criteria">The WCAG success criteria the rule checks; empty for best practices.</param>
 public record ScanIssueDto(
     long? PageId,
+    ScanIssueKind Kind,
     string RuleId,
     string Impact,
     string Help,
     string? Description,
     string? HelpUrl,
-    string[] Tags,
+    bool BestPractice,
+    IReadOnlyList<CriterionDto> Criteria,
     string? Selector,
     string? Html);

@@ -102,6 +102,12 @@ public sealed class TestSite : IAsyncDisposable
         _app.MapGet("/a", () => Page("A", """<img src="/pixel.png"> <a href="/a/deep">Deep</a>"""));
         _app.MapGet("/a/deep", () => Page("Deep", """<a href="/a/deeper">Deeper</a>"""));
         _app.MapGet("/a/deeper", () => Page("Deeper", "Bottom."));
+        // Fails image-alt (1.1.1) and target-size (2.5.8, WCAG 2.2 only); the text on a gradient leaves contrast undecided.
+        _app.MapGet("/rules", () => Page("Rules", """
+            <img src="/pixel.png">
+            <p><button style="width:10px;height:10px;padding:0;border:0;margin:0">x</button><button style="width:10px;height:10px;padding:0;border:0;margin:0">y</button></p>
+            <p style="background-image:linear-gradient(#fff,#333);color:#777">Text on a gradient</p>
+            """));
         _app.MapGet("/b", () => Page("B", """<a href="/">Home</a>"""));
         _app.MapGet("/c", () => Page("C", """<a href="/b">B</a>"""));
         _app.MapGet("/admin/panel", () => Page("Admin", "Admin."));

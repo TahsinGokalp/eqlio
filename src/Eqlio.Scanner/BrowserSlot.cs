@@ -41,7 +41,7 @@ public sealed class BrowserSlot : IAsyncDisposable
     /// </param>
     public async Task<PageVisit> VisitAsync(
         Uri url,
-        IReadOnlyList<string> ruleTags,
+        IReadOnlyList<string> ruleIds,
         Func<Uri, (ScanPageReason Reason, string Error)?> checkFinalUrl,
         CancellationToken cancellationToken)
     {
@@ -57,7 +57,7 @@ public sealed class BrowserSlot : IAsyncDisposable
         try
         {
             await using var cancel = cancellationToken.Register(() => _ = page.CloseAsync());
-            return await VisitAsync(page, url, ruleTags, checkFinalUrl, cancellationToken);
+            return await VisitAsync(page, url, ruleIds, checkFinalUrl, cancellationToken);
         }
         catch (Exception) when (cancellationToken.IsCancellationRequested)
         {
@@ -79,7 +79,7 @@ public sealed class BrowserSlot : IAsyncDisposable
     private async Task<PageVisit> VisitAsync(
         IPage page,
         Uri url,
-        IReadOnlyList<string> ruleTags,
+        IReadOnlyList<string> ruleIds,
         Func<Uri, (ScanPageReason Reason, string Error)?> checkFinalUrl,
         CancellationToken cancellationToken)
     {
@@ -160,27 +160,12 @@ public sealed class BrowserSlot : IAsyncDisposable
 
         var result = await page.RunAxe(new AxeRunOptions
         {
-            RunOnly = new RunOnlyOptions { Type = "tag", Values = [.. ruleTags] },
+            RunOnly = new RunOnlyOptions { Type = "rule", Values = [.. ruleIds] },
         });
 
         var issues = new List<ScanIssue>();
-        foreach (var violation in result.Violations)
-        {
-            foreach (var node in violation.Nodes)
-            {
-                issues.Add(new ScanIssue
-                {
-                    RuleId = violation.Id,
-                    Impact = node.Impact ?? violation.Impact ?? "minor",
-                    Help = violation.Help,
-                    Description = violation.Description,
-                    HelpUrl = violation.HelpUrl,
-                    Tags = violation.Tags ?? [],
-                    Selector = node.Target?.ToString(),
-                    Html = Truncate(node.Html),
-                });
-            }
-        }
+        AddIssues(issues, result.Violations, ScanIssueKind.Violation);
+        AddIssues(issues, result.Incomplete, ScanIssueKind.NeedsReview);
 
         return new PageVisit(
             ScanPageStatus.Completed,
@@ -190,6 +175,27 @@ public sealed class BrowserSlot : IAsyncDisposable
             EngineVersion: result.TestEngine?.Version,
             Issues: issues,
             Links: links);
+    }
+
+    private static void AddIssues(List<ScanIssue> issues, AxeResultItem[]? items, ScanIssueKind kind)
+    {
+        foreach (var item in items ?? [])
+        {
+            foreach (var node in item.Nodes ?? [])
+            {
+                issues.Add(new ScanIssue
+                {
+                    Kind = kind,
+                    RuleId = item.Id,
+                    Impact = node.Impact ?? item.Impact ?? "minor",
+                    Help = item.Help,
+                    Description = item.Description,
+                    HelpUrl = item.HelpUrl,
+                    Selector = node.Target?.ToString(),
+                    Html = Truncate(node.Html),
+                });
+            }
+        }
     }
 
     private static bool IsHtml(string contentType)

@@ -35,7 +35,8 @@ public static class ProjectEndpoints
                     .Select(scan => new
                     {
                         Scan = scan,
-                        IssueCount = scan.Issues.Count,
+                        IssueCount = scan.Issues.Count(issue => issue.Kind == ScanIssueKind.Violation),
+                        NeedsReviewCount = scan.Issues.Count(issue => issue.Kind == ScanIssueKind.NeedsReview),
                         PageCount = scan.Pages.Count(page => page.Reason != ScanPageReason.Robots),
                         PagesDone = scan.Pages.Count(page => page.Reason != ScanPageReason.Robots &&
                                                              page.Status != ScanPageStatus.Queued &&
@@ -52,7 +53,7 @@ public static class ProjectEndpoints
             row.ScanCount,
             row.LastScan is null
                 ? null
-                : ScanSummary.From(row.LastScan.Scan, row.Project, row.LastScan.IssueCount, row.LastScan.PageCount, row.LastScan.PagesDone))));
+                : ScanSummary.From(row.LastScan.Scan, row.Project, row.LastScan.IssueCount, row.LastScan.NeedsReviewCount, row.LastScan.PageCount, row.LastScan.PagesDone))));
     }
 
     private static async Task<IResult> Create(ProjectRequest request, EqlioDbContext db, CancellationToken cancellationToken)
@@ -209,7 +210,7 @@ public static class ProjectEndpoints
 
         jobs.Enqueue<IScanRunner>(runner => runner.RunAsync(scan.Id, CancellationToken.None));
 
-        return Results.Created($"/api/scans/{scan.Id}", ScanSummary.From(scan, project, issueCount: 0, pageCount: 0, pagesDone: 0));
+        return Results.Created($"/api/scans/{scan.Id}", ScanSummary.From(scan, project, issueCount: 0, needsReviewCount: 0, pageCount: 0, pagesDone: 0));
     }
 }
 

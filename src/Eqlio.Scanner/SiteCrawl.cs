@@ -1,5 +1,6 @@
 using Eqlio.Core.Data;
 using Eqlio.Core.Projects;
+using Eqlio.Core.Rules;
 using Eqlio.Core.Scans;
 using Eqlio.Scanner.Crawling;
 using Microsoft.EntityFrameworkCore;
@@ -30,7 +31,6 @@ internal sealed class SiteCrawl : IAsyncDisposable
     private readonly Scan _scan;
     private readonly ScanSettings _settings;
     private readonly bool _site;
-    private readonly string[] _ruleTags;
     private readonly PathFilter _filter;
 
     private readonly SemaphoreSlim _dbLock = new(1, 1);
@@ -50,6 +50,8 @@ internal sealed class SiteCrawl : IAsyncDisposable
     private bool _limitReached;
     private bool _limitSaved;
     private string? _engineVersion;
+    private IReadOnlyDictionary<string, EngineRule> _rules = null!;
+    private string[] _ruleIds = [];
     private StopReason _stopReason;
 
     public SiteCrawl(EqlioDbContext db, PageScanner scanner, Scan scan, ILogger logger)
@@ -60,7 +62,6 @@ internal sealed class SiteCrawl : IAsyncDisposable
         _logger = logger;
         _settings = scan.Settings;
         _site = scan.Mode == ScanMode.Site;
-        _ruleTags = ProjectRules.RuleTags(_settings.WcagVersion, _settings.WcagLevel);
         _filter = new PathFilter(_settings.IncludePatterns, _settings.ExcludePatterns);
         _engineVersion = scan.EngineVersion;
     }
@@ -137,6 +138,8 @@ internal sealed class SiteCrawl : IAsyncDisposable
 
     private async Task CrawlAsync(CancellationToken token)
     {
+        await LoadRulesAsync();
+
         if (_site)
         {
             _fetcher = new SiteFetcher(_scanner.Policy, await _scanner.GetUserAgentAsync(), _logger);
@@ -180,6 +183,16 @@ internal sealed class SiteCrawl : IAsyncDisposable
         }
 
         await RunWorkersAsync(token);
+    }
+
+    /// <summary>Stores the engine's rule catalog if it is new and picks the rules the scan's WCAG version and level ask for.</summary>
+    private async Task LoadRulesAsync()
+    {
+        var build = await _scanner.GetRuleCatalogAsync();
+        _rules = await WithDbAsync(() => RuleCatalogStore.EnsureAsync(_db, build.Catalog, CancellationToken.None));
+        _ruleIds = RuleSelection.Select(_rules.Values, _settings.WcagVersion, _settings.WcagLevel);
+        _engineVersion = build.Catalog.EngineVersion;
+        await SaveEngineVersionAsync();
     }
 
     /// <summary>Reads the pages stored so far; a fresh scan gets its start page.</summary>
@@ -430,7 +443,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
         var healthy = true;
         try
         {
-            visit = await slot.VisitAsync(new Uri(page.Url), _ruleTags, final => CheckFinalUrl(page, final), token);
+            visit = await slot.VisitAsync(new Uri(page.Url), _ruleIds, final => CheckFinalUrl(page, final), token);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
@@ -453,9 +466,9 @@ internal sealed class SiteCrawl : IAsyncDisposable
             }
         }
 
-        if (visit.Status == ScanPageStatus.Completed && _engineVersion is null)
+        if (visit.Status == ScanPageStatus.Completed && visit.EngineVersion is { } version && version != _engineVersion)
         {
-            _engineVersion = visit.EngineVersion;
+            _logger.LogWarning("Scan {ScanId} ran engine {Version}, but its rule catalog is {Catalog}", _scan.Id, version, _engineVersion);
         }
 
         await SaveVisitAsync(page, visit, found);
@@ -635,6 +648,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
         {
             issue.ScanId = _scan.Id;
             issue.PageId = page.Id;
+            issue.EngineRuleId = _rules.TryGetValue(issue.RuleId, out var rule) ? rule.Id : null;
             _db.ScanIssues.Add(issue);
         }
 

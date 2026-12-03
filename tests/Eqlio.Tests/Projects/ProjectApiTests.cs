@@ -301,7 +301,28 @@ public sealed class ProjectApiTests(PostgresFixture postgres) : IAsyncLifetime
                 });
             await db.SaveChangesAsync();
             pageId = done.Id;
-            db.ScanIssues.Add(new Core.Scans.ScanIssue { ScanId = running.Id, PageId = pageId, RuleId = "image-alt", Impact = "critical", Help = "Images need text" });
+            var rule = new Core.Rules.EngineRule
+            {
+                EngineVersion = "1.0.0",
+                RuleId = "image-alt",
+                Impact = "critical",
+                Help = "Images need text",
+                Criteria = ["1.1.1"],
+            };
+            db.RuleCatalogs.Add(new Core.Rules.RuleCatalog { EngineVersion = "1.0.0", Rules = [rule] });
+            await db.SaveChangesAsync();
+            db.ScanIssues.AddRange(
+                new Core.Scans.ScanIssue { ScanId = running.Id, PageId = pageId, RuleId = "image-alt", EngineRuleId = rule.Id, Impact = "critical", Help = "Images need text" },
+                new Core.Scans.ScanIssue
+                {
+                    ScanId = running.Id,
+                    PageId = pageId,
+                    Kind = Core.Scans.ScanIssueKind.NeedsReview,
+                    RuleId = "color-contrast",
+                    Impact = "serious",
+                    Help = "Contrast",
+                    Tags = ["wcag2aa", "wcag143"],
+                });
             await db.SaveChangesAsync();
         }
 
@@ -311,7 +332,22 @@ public sealed class ProjectApiTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal(["completed", "queued", "skipped"], detail.Pages.Select(p => p.Status));
         Assert.Equal("robots", detail.Pages[2].Reason);
         Assert.Equal(1, detail.Pages[0].IssueCount);
-        Assert.Equal(pageId, Assert.Single(detail.Issues).PageId);
+        Assert.Equal(1, detail.Summary.IssueCount);
+        Assert.Equal(1, detail.Summary.NeedsReviewCount);
+        Assert.Equal(2, detail.Issues.Count);
+        Assert.All(detail.Issues, issue => Assert.Equal(pageId, issue.PageId));
+
+        // Criteria come from the rule catalog, or from the tags of issues stored before it.
+        var violation = detail.Issues[0];
+        Assert.Equal("violation", violation.Kind);
+        var nonText = Assert.Single(violation.Criteria);
+        Assert.Equal(new Criterion("1.1.1", "Non-text Content", "A", "2.0"), nonText);
+        var review = detail.Issues[1];
+        Assert.Equal("needsReview", review.Kind);
+        Assert.Equal("1.4.3", Assert.Single(review.Criteria).Number);
+
+        var turkish = (await admin.Http.GetFromJsonAsync<ScanDetail>($"/api/scans/{running.Id}?lang=tr"))!;
+        Assert.Equal("Metin Dışı İçerik", turkish.Issues[0].Criteria[0].Name);
 
         // A waiting scan is closed at once.
         var cancelWaiting = await admin.PostAsync($"/api/scans/{waiting.Id}/cancel", null);
@@ -399,13 +435,17 @@ public sealed class ProjectApiTests(PostgresFixture postgres) : IAsyncLifetime
         string Url,
         string Mode,
         string Status,
+        int IssueCount,
+        int NeedsReviewCount,
         int PageCount,
         int PagesDone,
         bool CancelRequested);
 
     private sealed record Page(long Id, string Url, string Status, string? Reason, int IssueCount);
 
-    private sealed record Issue(long? PageId, string RuleId);
+    private sealed record Criterion(string Number, string Name, string Level, string Version);
+
+    private sealed record Issue(long? PageId, string Kind, string RuleId, List<Criterion> Criteria);
 
     private sealed record ScanDetail(Scan Summary, List<Page> Pages, List<Issue> Issues);
 

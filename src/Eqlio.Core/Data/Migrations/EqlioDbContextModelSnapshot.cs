@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261202233548_SitePages";
+    public override string LastMigrationId => "20261203001002_RuleCatalog";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -156,6 +156,81 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Projects");
             });
 
+        modelBuilder.Entity("Eqlio.Core.Rules.EngineRule", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<bool>("BestPractice")
+                    .HasColumnType("boolean");
+
+                b.PrimitiveCollection<string[]>("Criteria")
+                    .IsRequired()
+                    .HasColumnType("text[]");
+
+                b.Property<bool>("Deprecated")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Description")
+                    .HasColumnType("text");
+
+                b.Property<bool>("EnabledByDefault")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("EngineVersion")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<bool>("Experimental")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Help")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("HelpUrl")
+                    .HasColumnType("text");
+
+                b.Property<string>("Impact")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("RuleId")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)");
+
+                b.PrimitiveCollection<string[]>("Tags")
+                    .IsRequired()
+                    .HasColumnType("text[]");
+
+                b.HasKey("Id");
+
+                b.HasIndex("EngineVersion", "RuleId")
+                    .IsUnique();
+
+                b.ToTable("EngineRules");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Rules.RuleCatalog", b =>
+            {
+                b.Property<string>("EngineVersion")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("EngineVersion");
+
+                b.ToTable("RuleCatalogs");
+            });
+
         modelBuilder.Entity("Eqlio.Core.Scans.Scan", b =>
             {
                 b.Property<Guid>("Id")
@@ -233,6 +308,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Description")
                     .HasColumnType("text");
 
+                b.Property<long?>("EngineRuleId")
+                    .HasColumnType("bigint");
+
                 b.Property<string>("Help")
                     .IsRequired()
                     .HasColumnType("text");
@@ -244,6 +322,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("text");
 
                 b.Property<string>("Impact")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Kind")
                     .IsRequired()
                     .HasMaxLength(16)
                     .HasColumnType("character varying(16)");
@@ -267,6 +350,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("text[]");
 
                 b.HasKey("Id");
+
+                b.HasIndex("EngineRuleId");
 
                 b.HasIndex("PageId");
 
@@ -507,6 +592,15 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("Eqlio.Core.Rules.EngineRule", b =>
+            {
+                b.HasOne("Eqlio.Core.Rules.RuleCatalog", null)
+                    .WithMany("Rules")
+                    .HasForeignKey("EngineVersion")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Eqlio.Core.Scans.Scan", b =>
             {
                 b.HasOne("Eqlio.Core.Projects.Project", "Project")
@@ -568,6 +662,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Eqlio.Core.Scans.ScanIssue", b =>
             {
+                b.HasOne("Eqlio.Core.Rules.EngineRule", "EngineRule")
+                    .WithMany()
+                    .HasForeignKey("EngineRuleId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 b.HasOne("Eqlio.Core.Scans.ScanPage", null)
                     .WithMany("Issues")
                     .HasForeignKey("PageId")
@@ -578,6 +677,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("ScanId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+
+                b.Navigation("EngineRule");
             });
 
         modelBuilder.Entity("Eqlio.Core.Scans.ScanPage", b =>
@@ -643,6 +744,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Eqlio.Core.Projects.Project", b =>
             {
                 b.Navigation("Scans");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Rules.RuleCatalog", b =>
+            {
+                b.Navigation("Rules");
             });
 
         modelBuilder.Entity("Eqlio.Core.Scans.Scan", b =>

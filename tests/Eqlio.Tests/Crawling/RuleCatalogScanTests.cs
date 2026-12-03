@@ -1,0 +1,97 @@
+using Deque.AxeCore.Commons;
+using Eqlio.Core.Rules;
+using Eqlio.Core.Scans;
+using Microsoft.EntityFrameworkCore;
+using Xunit.Abstractions;
+
+namespace Eqlio.Tests.Crawling;
+
+/// <summary>The rule catalog of the bundled engine, and scans that use it.</summary>
+[Collection(CrawlCollection.Name)]
+public sealed class RuleCatalogScanTests(CrawlFixture fixture, ITestOutputHelper output)
+{
+    private TestSite Site { get; } = fixture.Site.Reset();
+
+    /// <summary>
+    /// Fails after an engine upgrade until every rule maps to known success criteria and the automation status of
+    /// every criterion in <c>WcagCatalog</c> matches the rules.
+    /// </summary>
+    [Fact]
+    public async Task The_bundled_engine_maps_every_rule_and_matches_the_automation_status()
+    {
+        var build = await fixture.Scanner.GetRuleCatalogAsync();
+
+        Assert.Empty(build.Problems);
+        Assert.Empty(RuleCatalogBuilder.CheckAutomation(build.Catalog.Rules));
+
+        var version = typeof(BundledAxeScriptProvider).Assembly.GetName().Version!;
+        Assert.StartsWith($"{version.Major}.{version.Minor}.", build.Catalog.EngineVersion, StringComparison.Ordinal);
+        Assert.True(build.Catalog.Rules.Count > 50);
+        Assert.All(build.Catalog.Rules.Where(r => r.Runnable && !r.BestPractice), rule => Assert.NotEmpty(rule.Criteria));
+
+        var rules = build.Catalog.Rules.ToDictionary(r => r.RuleId);
+        Assert.Equal(["2.5.8"], rules["target-size"].Criteria);
+        Assert.Equal("critical", rules["image-alt"].Impact);
+
+        var wcag21 = RuleSelection.Select(build.Catalog.Rules, "2.1", "AA");
+        var wcag22 = RuleSelection.Select(build.Catalog.Rules, "2.2", "AA");
+        Assert.DoesNotContain("target-size", wcag21);
+        Assert.Contains("target-size", wcag22);
+        Assert.Contains("color-contrast", wcag21);
+        Assert.DoesNotContain("color-contrast", RuleSelection.Select(build.Catalog.Rules, "2.2", "A"));
+        Assert.DoesNotContain("color-contrast-enhanced", wcag22);
+    }
+
+    [Fact]
+    public async Task Issues_link_to_the_stored_catalog_and_undecided_results_need_review()
+    {
+        await using var db = await fixture.NewDatabaseAsync();
+        var scan = await CrawlFixture.QueueScanAsync(db, Site.Url("/rules"), mode: ScanMode.Page);
+
+        await fixture.Runner(db, output).RunAsync(scan.Id, CancellationToken.None);
+
+        var stored = await db.Scans.AsNoTracking().SingleAsync(s => s.Id == scan.Id);
+        Assert.Equal(ScanStatus.Completed, stored.Status);
+        Assert.NotNull(await db.RuleCatalogs.AsNoTracking().SingleOrDefaultAsync(c => c.EngineVersion == stored.EngineVersion));
+
+        var issues = await db.ScanIssues.AsNoTracking().Include(i => i.EngineRule).Where(i => i.ScanId == scan.Id).ToListAsync();
+        Assert.All(issues, issue => Assert.Equal(issue.RuleId, issue.EngineRule?.RuleId));
+        Assert.All(issues, issue => Assert.Empty(issue.Tags));
+
+        var imageAlt = Assert.Single(issues, i => i.RuleId == "image-alt");
+        Assert.Equal(ScanIssueKind.Violation, imageAlt.Kind);
+        Assert.Equal(["1.1.1"], imageAlt.EngineRule!.Criteria);
+
+        var targets = issues.Where(i => i.RuleId == "target-size" && i.Kind == ScanIssueKind.Violation).ToList();
+        Assert.NotEmpty(targets);
+        Assert.All(targets, target => Assert.Equal(["2.5.8"], target.EngineRule!.Criteria));
+
+        Assert.Contains(issues, i => i.RuleId == "color-contrast" && i.Kind == ScanIssueKind.NeedsReview);
+    }
+
+    [Fact]
+    public async Task Wcag_2_1_scans_do_not_run_the_2_2_rules()
+    {
+        await using var db = await fixture.NewDatabaseAsync();
+        var scan = await CrawlFixture.QueueScanAsync(db, Site.Url("/rules"), settings => settings.WcagVersion = "2.1", ScanMode.Page);
+
+        await fixture.Runner(db, output).RunAsync(scan.Id, CancellationToken.None);
+
+        var issues = await db.ScanIssues.AsNoTracking().Where(i => i.ScanId == scan.Id).ToListAsync();
+        Assert.Contains(issues, i => i.RuleId == "image-alt");
+        Assert.DoesNotContain(issues, i => i.RuleId == "target-size");
+    }
+
+    [Fact]
+    public async Task Level_a_scans_do_not_run_level_aa_rules()
+    {
+        await using var db = await fixture.NewDatabaseAsync();
+        var scan = await CrawlFixture.QueueScanAsync(db, Site.Url("/rules"), settings => settings.WcagLevel = "A", ScanMode.Page);
+
+        await fixture.Runner(db, output).RunAsync(scan.Id, CancellationToken.None);
+
+        var issues = await db.ScanIssues.AsNoTracking().Where(i => i.ScanId == scan.Id).ToListAsync();
+        Assert.Contains(issues, i => i.RuleId == "image-alt");
+        Assert.DoesNotContain(issues, i => i.RuleId is "target-size" or "color-contrast");
+    }
+}

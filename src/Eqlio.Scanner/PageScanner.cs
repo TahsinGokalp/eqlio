@@ -1,3 +1,4 @@
+using Eqlio.Core.Rules;
 using Eqlio.Scanner.Network;
 using Microsoft.Extensions.Logging;
 using Microsoft.Playwright;
@@ -14,6 +15,7 @@ public sealed class PageScanner(ScanTargetPolicy policy, ScannerOptions options,
     private readonly SemaphoreSlim _startLock = new(1, 1);
     private IPlaywright? _playwright;
     private IBrowser? _browser;
+    private RuleCatalogBuild? _catalog;
 
     public ScanTargetPolicy Policy => policy;
 
@@ -21,6 +23,25 @@ public sealed class PageScanner(ScanTargetPolicy policy, ScannerOptions options,
 
     /// <summary>The User-Agent sent with every request of a scan.</summary>
     public async Task<string> GetUserAgentAsync() => options.UserAgentFor((await GetBrowserAsync()).Version);
+
+    /// <summary>The bundled rule engine's catalog, read once per process.</summary>
+    public async Task<RuleCatalogBuild> GetRuleCatalogAsync()
+    {
+        if (_catalog is not null)
+        {
+            return _catalog;
+        }
+
+        var browser = await GetBrowserAsync();
+        await using var context = await browser.NewContextAsync();
+        var build = await RuleCatalogReader.ReadAsync(context);
+        foreach (var problem in build.Problems)
+        {
+            logger.LogWarning("Rule catalog {EngineVersion}: {Problem}", build.Catalog.EngineVersion, problem);
+        }
+
+        return _catalog = build;
+    }
 
     public async Task<BrowserSlot> OpenSlotAsync()
     {

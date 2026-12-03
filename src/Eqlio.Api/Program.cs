@@ -42,6 +42,7 @@ var api = app.MapGroup("/api")
 api.MapAccountEndpoints();
 api.MapProjectEndpoints();
 api.MapScanEndpoints();
+api.MapRuleEndpoints();
 api.MapFallback(() => Results.NotFound());
 
 app.MapFallbackToFile("index.html");

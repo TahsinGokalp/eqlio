@@ -1,5 +1,6 @@
 using Eqlio.Core.Accounts;
 using Eqlio.Core.Projects;
+using Eqlio.Core.Rules;
 using Eqlio.Core.Scans;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -19,6 +20,10 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
     public DbSet<ScanPage> ScanPages => Set<ScanPage>();
 
     public DbSet<ScanIssue> ScanIssues => Set<ScanIssue>();
+
+    public DbSet<RuleCatalog> RuleCatalogs => Set<RuleCatalog>();
+
+    public DbSet<EngineRule> EngineRules => Set<EngineRule>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -65,8 +70,26 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
         {
             issue.Property(i => i.RuleId).HasMaxLength(128);
             issue.Property(i => i.Impact).HasMaxLength(16);
+            issue.Property(i => i.Kind).HasConversion<string>().HasMaxLength(16);
+            issue.HasOne(i => i.EngineRule).WithMany().HasForeignKey(i => i.EngineRuleId).OnDelete(DeleteBehavior.Restrict);
             issue.HasIndex(i => new { i.ScanId, i.RuleId });
             issue.HasIndex(i => i.PageId);
+        });
+
+        modelBuilder.Entity<RuleCatalog>(catalog =>
+        {
+            catalog.HasKey(c => c.EngineVersion);
+            catalog.Property(c => c.EngineVersion).HasMaxLength(64);
+            catalog.HasMany(c => c.Rules).WithOne().HasForeignKey(r => r.EngineVersion).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<EngineRule>(rule =>
+        {
+            rule.Property(r => r.EngineVersion).HasMaxLength(64);
+            rule.Property(r => r.RuleId).HasMaxLength(128);
+            rule.Property(r => r.Impact).HasMaxLength(16);
+            rule.HasIndex(r => new { r.EngineVersion, r.RuleId }).IsUnique();
+            rule.Ignore(r => r.Runnable);
         });
     }
 }
