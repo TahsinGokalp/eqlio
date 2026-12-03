@@ -4,6 +4,7 @@
   "value": "{value} von 100",
   "none": "Noch kein Wert: Es wurde noch keine Seite geprüft.",
   "column": "Wert",
+  "inline": "Wert: {value}",
   "note": "Der Wert gibt nur die automatischen Prüfungen wieder. Er ist keine Konformitätserklärung: Automatische Prüfungen decken nur einen Teil der WCAG ab, den Rest muss eine Person prüfen.",
   "how": "Er ergibt sich aus dem Schweregrad jedes Fehlers und dem Anteil der geprüften Seiten, die er betrifft. Bewährte Praktiken, Ergebnisse, bei denen die Prüfungen nicht entscheiden konnten, ignorierte Probleme und Fehlalarme zählen nicht. Formelversion {version}.",
   "issuesHeading": "Gezählte Probleme nach Schweregrad",

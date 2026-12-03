@@ -4,6 +4,7 @@
   "value": "{value} out of 100",
   "none": "No score yet: no page has been checked.",
   "column": "Score",
+  "inline": "Score: {value}",
   "note": "The score reflects only the automated checks. It is not a statement of conformance: automated checks cover only part of WCAG, and a person needs to check the rest.",
   "how": "It is computed from the severity of each failure and the share of checked pages it affects. Best practices, results the checks could not decide on, ignored issues and false positives are left out. Formula version {version}.",
   "issuesHeading": "Counted issues by severity",

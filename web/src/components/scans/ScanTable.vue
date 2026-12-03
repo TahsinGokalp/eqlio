@@ -42,7 +42,7 @@ function pages(scan: ScanSummary) {
             <TableHead scope="col">{{ t('scans.list.status') }}</TableHead>
             <TableHead scope="col" class="text-right">{{ t('scans.list.pages') }}</TableHead>
             <TableHead scope="col" class="text-right">{{ t('scans.list.issues') }}</TableHead>
-            <TableHead scope="col" class="text-right" :aria-describedby="noteId">{{ t('score.column') }}</TableHead>
+            <TableHead scope="col" class="hidden text-right sm:table-cell" :aria-describedby="noteId">{{ t('score.column') }}</TableHead>
             <TableHead scope="col" class="hidden sm:table-cell">{{ t('scans.list.started') }}</TableHead>
           </TableRow>
         </TableHeader>
@@ -60,6 +60,9 @@ function pages(scan: ScanSummary) {
               <span class="text-muted-foreground block text-xs sm:hidden">
                 {{ d(new Date(scan.createdAt), { dateStyle: 'medium', timeStyle: 'short' }) }}
               </span>
+              <span v-if="hasResults(scan) && scan.score?.value != null" class="block text-xs sm:hidden">
+                {{ t('score.inline', { value: scan.score.value }) }}
+              </span>
             </TableCell>
             <TableCell v-if="showProject" class="hidden whitespace-normal md:table-cell">
               <RouterLink
@@ -72,7 +75,7 @@ function pages(scan: ScanSummary) {
             <TableCell><StatusBadge :status="scan.status" /></TableCell>
             <TableCell class="text-right tabular-nums">{{ pages(scan) }}</TableCell>
             <TableCell class="text-right tabular-nums">{{ hasResults(scan) ? scan.issueCount : '–' }}</TableCell>
-            <TableCell class="text-right tabular-nums" data-testid="scan-score">
+            <TableCell class="hidden text-right tabular-nums sm:table-cell" data-testid="scan-score">
               {{ hasResults(scan) && scan.score?.value != null ? scan.score.value : '–' }}
             </TableCell>
             <TableCell class="hidden sm:table-cell">
