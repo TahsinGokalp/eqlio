@@ -1,0 +1,1183 @@
+{
+  "lang": "tr",
+  "rules": {
+    "accesskeys": {
+      "description": "Her accesskey özniteliği değerinin benzersiz olduğunu denetler",
+      "help": "accesskey özniteliğinin değeri benzersiz olmalı"
+    },
+    "area-alt": {
+      "description": "Görsel haritalardaki <area> öğelerinin alternatif metni olduğunu denetler",
+      "help": "Etkin <area> öğelerinin alternatif metni olmalı"
+    },
+    "aria-allowed-attr": {
+      "description": "Öğenin rolünün, öğede kullanılan ARIA özniteliklerini desteklediğini denetler",
+      "help": "Öğeler yalnızca desteklenen ARIA özniteliklerini kullanmalı"
+    },
+    "aria-allowed-role": {
+      "description": "role özniteliğinin öğeye uygun bir değeri olduğunu denetler",
+      "help": "ARIA rolü öğeye uygun olmalı"
+    },
+    "aria-braille-equivalent": {
+      "description": "aria-braillelabel ve aria-brailleroledescription özniteliklerinin braille dışı bir karşılığı olduğunu denetler",
+      "help": "aria-braille özniteliklerinin braille dışı bir karşılığı olmalı"
+    },
+    "aria-command-name": {
+      "description": "role=\"button\", role=\"link\" ya da role=\"menuitem\" olan her öğenin erişilebilir adı olduğunu denetler",
+      "help": "ARIA komutlarının erişilebilir adı olmalı"
+    },
+    "aria-conditional-attr": {
+      "description": "ARIA özniteliklerinin, öğenin rolüne ait belirtimde tanımlandığı gibi kullanıldığını denetler",
+      "help": "ARIA öznitelikleri öğenin rolü için belirtildiği gibi kullanılmalı"
+    },
+    "aria-deprecated-role": {
+      "description": "Öğelerin kullanımdan kaldırılmış rolleri kullanmadığını denetler",
+      "help": "Kullanımdan kaldırılmış ARIA rolleri kullanılmamalı"
+    },
+    "aria-dialog-name": {
+      "description": "Her ARIA dialog ve alertdialog öğesinin erişilebilir adı olduğunu denetler",
+      "help": "ARIA dialog ve alertdialog öğelerinin erişilebilir adı olmalı"
+    },
+    "aria-hidden-body": {
+      "description": "Belge gövdesinde aria-hidden=\"true\" bulunmadığını denetler",
+      "help": "Belge gövdesinde aria-hidden=\"true\" bulunmamalı"
+    },
+    "aria-hidden-focus": {
+      "description": "aria-hidden öğelerinin odaklanabilir olmadığını ve odaklanabilir öğe içermediğini denetler",
+      "help": "ARIA ile gizlenmiş öğe odaklanabilir olmamalı ve odaklanabilir öğe içermemeli"
+    },
+    "aria-input-field-name": {
+      "description": "Her ARIA giriş alanının erişilebilir adı olduğunu denetler",
+      "help": "ARIA giriş alanlarının erişilebilir adı olmalı"
+    },
+    "aria-meter-name": {
+      "description": "Her ARIA meter öğesinin erişilebilir adı olduğunu denetler",
+      "help": "ARIA meter öğelerinin erişilebilir adı olmalı"
+    },
+    "aria-progressbar-name": {
+      "description": "Her ARIA progressbar öğesinin erişilebilir adı olduğunu denetler",
+      "help": "ARIA progressbar öğelerinin erişilebilir adı olmalı"
+    },
+    "aria-prohibited-attr": {
+      "description": "Öğenin rolü için yasaklanmış ARIA özniteliklerinin kullanılmadığını denetler",
+      "help": "Öğeler yalnızca izin verilen ARIA özniteliklerini kullanmalı"
+    },
+    "aria-required-attr": {
+      "description": "ARIA rolü olan öğelerde gerekli bütün ARIA özniteliklerinin bulunduğunu denetler",
+      "help": "Gerekli ARIA öznitelikleri verilmeli"
+    },
+    "aria-required-children": {
+      "description": "Belirli alt rolleri gerektiren ARIA rollü öğelerin bu alt öğeleri içerdiğini denetler",
+      "help": "Bazı ARIA rolleri belirli alt öğeleri içermeli"
+    },
+    "aria-required-parent": {
+      "description": "Belirli üst rolleri gerektiren ARIA rollü öğelerin bu üst öğelerin içinde olduğunu denetler",
+      "help": "Bazı ARIA rolleri belirli üst öğelerin içinde olmalı"
+    },
+    "aria-roledescription": {
+      "description": "aria-roledescription özniteliğinin yalnızca örtük ya da açık bir rolü olan öğelerde kullanıldığını denetler",
+      "help": "aria-roledescription anlamsal bir rolü olan öğelerde kullanılmalı"
+    },
+    "aria-roles": {
+      "description": "role özniteliği olan bütün öğelerin geçerli bir değer kullandığını denetler",
+      "help": "Kullanılan ARIA rollerinin değerleri geçerli olmalı"
+    },
+    "aria-tab-name": {
+      "description": "Her ARIA tab öğesinin erişilebilir adı olduğunu denetler",
+      "help": "ARIA tab öğelerinin erişilebilir adı olmalı"
+    },
+    "aria-text": {
+      "description": "role=\"text\" özniteliğinin odaklanabilir alt öğesi olmayan öğelerde kullanıldığını denetler",
+      "help": "\"role=text\" olan öğenin odaklanabilir alt öğesi olmamalı"
+    },
+    "aria-toggle-field-name": {
+      "description": "Her ARIA açma/kapama alanının erişilebilir adı olduğunu denetler",
+      "help": "ARIA açma/kapama alanlarının erişilebilir adı olmalı"
+    },
+    "aria-tooltip-name": {
+      "description": "Her ARIA tooltip öğesinin erişilebilir adı olduğunu denetler",
+      "help": "ARIA tooltip öğelerinin erişilebilir adı olmalı"
+    },
+    "aria-treeitem-name": {
+      "description": "Her ARIA treeitem öğesinin erişilebilir adı olduğunu denetler",
+      "help": "ARIA treeitem öğelerinin erişilebilir adı olmalı"
+    },
+    "aria-valid-attr-value": {
+      "description": "Bütün ARIA özniteliklerinin değerlerinin geçerli olduğunu denetler",
+      "help": "ARIA özniteliklerinin değerleri geçerli olmalı"
+    },
+    "aria-valid-attr": {
+      "description": "aria- ile başlayan özniteliklerin geçerli ARIA öznitelikleri olduğunu denetler",
+      "help": "ARIA özniteliklerinin adları geçerli olmalı"
+    },
+    "audio-caption": {
+      "description": "<audio> öğelerinin altyazısı olduğunu denetler",
+      "help": "<audio> öğelerinin altyazı izi olmalı"
+    },
+    "autocomplete-valid": {
+      "description": "autocomplete özniteliğinin doğru olduğunu ve form alanına uygun olduğunu denetler",
+      "help": "autocomplete özniteliği doğru kullanılmalı"
+    },
+    "avoid-inline-spacing": {
+      "description": "style öznitelikleriyle verilen metin aralıklarının özel stil sayfalarıyla ayarlanabildiğini denetler",
+      "help": "Satır içinde verilen metin aralıkları özel stil sayfalarıyla ayarlanabilmeli"
+    },
+    "blink": {
+      "description": "<blink> öğelerinin kullanılmadığını denetler",
+      "help": "<blink> öğeleri kullanımdan kaldırıldı, kullanılmamalı"
+    },
+    "button-name": {
+      "description": "Düğmelerin ayırt edilebilir metni olduğunu denetler",
+      "help": "Düğmelerin ayırt edilebilir metni olmalı"
+    },
+    "bypass": {
+      "description": "Her sayfada kullanıcının gezinme bölümlerini atlayıp doğrudan içeriğe geçmesini sağlayan en az bir yol olduğunu denetler",
+      "help": "Sayfada yinelenen blokları atlamanın bir yolu olmalı"
+    },
+    "color-contrast-enhanced": {
+      "description": "Ön plan ve arka plan renkleri arasındaki kontrastın WCAG 2 AAA artırılmış kontrast oranı eşiklerini karşıladığını denetler",
+      "help": "Öğeler artırılmış renk kontrast oranı eşiklerini karşılamalı"
+    },
+    "color-contrast": {
+      "description": "Ön plan ve arka plan renkleri arasındaki kontrastın WCAG 2 AA en düşük kontrast oranı eşiklerini karşıladığını denetler",
+      "help": "Öğeler en düşük renk kontrast oranı eşiklerini karşılamalı"
+    },
+    "css-orientation-lock": {
+      "description": "İçeriğin belirli bir ekran yönüne kilitlenmediğini ve bütün ekran yönlerinde kullanılabildiğini denetler",
+      "help": "CSS medya sorguları ekran yönünü kilitlememeli"
+    },
+    "definition-list": {
+      "description": "<dl> öğelerinin doğru yapılandırıldığını denetler",
+      "help": "<dl> öğeleri doğrudan yalnızca doğru sıralanmış <dt> ve <dd> gruplarını, <script>, <template> ya da <div> öğelerini içermeli"
+    },
+    "dlitem": {
+      "description": "<dt> ve <dd> öğelerinin bir <dl> içinde olduğunu denetler",
+      "help": "<dt> ve <dd> öğeleri bir <dl> içinde olmalı"
+    },
+    "document-title": {
+      "description": "Her HTML belgesinde boş olmayan bir <title> öğesi olduğunu denetler",
+      "help": "Gezinmeyi kolaylaştırmak için belgelerde <title> öğesi olmalı"
+    },
+    "duplicate-id-active": {
+      "description": "Etkin öğelerdeki her id özniteliği değerinin benzersiz olduğunu denetler",
+      "help": "Etkin öğelerin id değerleri benzersiz olmalı"
+    },
+    "duplicate-id-aria": {
+      "description": "ARIA'da ve etiketlerde kullanılan her id özniteliği değerinin benzersiz olduğunu denetler",
+      "help": "ARIA'da ve etiketlerde kullanılan id değerleri benzersiz olmalı"
+    },
+    "duplicate-id": {
+      "description": "Her id özniteliği değerinin benzersiz olduğunu denetler",
+      "help": "id özniteliğinin değeri benzersiz olmalı"
+    },
+    "empty-heading": {
+      "description": "Başlıkların ayırt edilebilir metni olduğunu denetler",
+      "help": "Başlıklar boş olmamalı"
+    },
+    "empty-table-header": {
+      "description": "Tablo başlık hücrelerinin ayırt edilebilir metni olduğunu denetler",
+      "help": "Tablo başlık hücrelerinin metni boş olmamalı"
+    },
+    "focus-order-semantics": {
+      "description": "Odak sırasındaki öğelerin etkileşimli içeriğe uygun bir rolü olduğunu denetler",
+      "help": "Odak sırasındaki öğelerin uygun bir rolü olmalı"
+    },
+    "form-field-multiple-labels": {
+      "description": "Form alanının birden çok label öğesi olmadığını denetler",
+      "help": "Form alanının birden çok label öğesi olmamalı"
+    },
+    "frame-focusable-content": {
+      "description": "Odaklanabilir içeriği olan <frame> ve <iframe> öğelerinde tabindex=-1 olmadığını denetler",
+      "help": "Odaklanabilir içeriği olan çerçevelerde tabindex=-1 olmamalı"
+    },
+    "frame-tested": {
+      "description": "<iframe> ve <frame> öğelerinin axe-core betiğini içerdiğini denetler",
+      "help": "Çerçeveler axe-core ile denetlenmeli"
+    },
+    "frame-title-unique": {
+      "description": "<iframe> ve <frame> öğelerinin benzersiz bir title özniteliği olduğunu denetler",
+      "help": "Çerçevelerin benzersiz bir title özniteliği olmalı"
+    },
+    "frame-title": {
+      "description": "<iframe> ve <frame> öğelerinin erişilebilir adı olduğunu denetler",
+      "help": "Çerçevelerin erişilebilir adı olmalı"
+    },
+    "heading-order": {
+      "description": "Başlıkların sırasının anlamsal olarak doğru olduğunu denetler",
+      "help": "Başlık düzeyleri yalnızca birer birer artmalı"
+    },
+    "hidden-content": {
+      "description": "Kullanıcıları gizli içerik hakkında bilgilendirir",
+      "help": "Sayfadaki gizli içerik incelenmeli"
+    },
+    "html-has-lang": {
+      "description": "Her HTML belgesinde lang özniteliği olduğunu denetler",
+      "help": "<html> öğesinin lang özniteliği olmalı"
+    },
+    "html-lang-valid": {
+      "description": "<html> öğesinin lang özniteliğinin geçerli bir değeri olduğunu denetler",
+      "help": "<html> öğesinin lang özniteliğinin değeri geçerli olmalı"
+    },
+    "html-xml-lang-mismatch": {
+      "description": "Hem geçerli lang hem de geçerli xml:lang özniteliği olan HTML öğelerinde ikisinin de sayfanın aynı temel dilini belirttiğini denetler",
+      "help": "lang ve xml:lang öznitelikleri olan HTML öğelerinde temel dil aynı olmalı"
+    },
+    "identical-links-same-purpose": {
+      "description": "Aynı erişilebilir adı taşıyan bağlantıların benzer bir amaca hizmet ettiğini denetler",
+      "help": "Aynı adı taşıyan bağlantıların amacı benzer olmalı"
+    },
+    "image-alt": {
+      "description": "<img> öğelerinin alternatif metni ya da none veya presentation rolü olduğunu denetler",
+      "help": "Görsellerin alternatif metni olmalı"
+    },
+    "image-redundant-alt": {
+      "description": "Görselin alternatif metninin ayrıca metin olarak yinelenmediğini denetler",
+      "help": "Görsellerin alternatif metni ayrıca metin olarak yinelenmemeli"
+    },
+    "input-button-name": {
+      "description": "<input> düğmelerinin ayırt edilebilir metni olduğunu denetler",
+      "help": "<input> düğmelerinin ayırt edilebilir metni olmalı"
+    },
+    "input-image-alt": {
+      "description": "<input type=\"image\"> öğelerinin alternatif metni olduğunu denetler",
+      "help": "Görsel düğmelerin alternatif metni olmalı"
+    },
+    "label-content-name-mismatch": {
+      "description": "İçerikleriyle etiketlenen öğelerin görünür metninin erişilebilir adlarının bir parçası olduğunu denetler",
+      "help": "Öğelerin görünür metni erişilebilir adlarının bir parçası olmalı"
+    },
+    "label-title-only": {
+      "description": "Her form öğesinin görünür bir etiketi olduğunu ve yalnızca gizli etiketlerle ya da title veya aria-describedby öznitelikleriyle etiketlenmediğini denetler",
+      "help": "Form öğelerinin görünür bir etiketi olmalı"
+    },
+    "label": {
+      "description": "Her form öğesinin etiketi olduğunu denetler",
+      "help": "Form öğelerinin etiketi olmalı"
+    },
+    "landmark-banner-is-top-level": {
+      "description": "banner yer işareti bölgesinin en üst düzeyde olduğunu denetler",
+      "help": "banner yer işareti bölgesi başka bir yer işareti bölgesinin içinde olmamalı"
+    },
+    "landmark-complementary-is-top-level": {
+      "description": "complementary yer işareti bölgesinin ya da <aside> öğesinin en üst düzeyde olduğunu denetler",
+      "help": "<aside> öğesi başka bir yer işareti bölgesinin içinde olmamalı"
+    },
+    "landmark-contentinfo-is-top-level": {
+      "description": "contentinfo yer işareti bölgesinin en üst düzeyde olduğunu denetler",
+      "help": "contentinfo yer işareti bölgesi başka bir yer işareti bölgesinin içinde olmamalı"
+    },
+    "landmark-main-is-top-level": {
+      "description": "main yer işareti bölgesinin en üst düzeyde olduğunu denetler",
+      "help": "main yer işareti bölgesi başka bir yer işareti bölgesinin içinde olmamalı"
+    },
+    "landmark-no-duplicate-banner": {
+      "description": "Belgede en fazla bir banner yer işareti bölgesi olduğunu denetler",
+      "help": "Belgede birden çok banner yer işareti bölgesi olmamalı"
+    },
+    "landmark-no-duplicate-contentinfo": {
+      "description": "Belgede en fazla bir contentinfo yer işareti bölgesi olduğunu denetler",
+      "help": "Belgede birden çok contentinfo yer işareti bölgesi olmamalı"
+    },
+    "landmark-no-duplicate-main": {
+      "description": "Belgede en fazla bir main yer işareti bölgesi olduğunu denetler",
+      "help": "Belgede birden çok main yer işareti bölgesi olmamalı"
+    },
+    "landmark-one-main": {
+      "description": "Belgede bir main yer işareti bölgesi olduğunu denetler",
+      "help": "Belgede bir main yer işareti bölgesi olmalı"
+    },
+    "landmark-unique": {
+      "description": "Yer işareti bölgelerinin benzersiz olduğunu denetler",
+      "help": "Yer işareti bölgelerinin rolü ya da rol, etiket ve title birleşimi (yani erişilebilir adı) benzersiz olmalı"
+    },
+    "link-in-text-block": {
+      "description": "Bağlantıların çevrelerindeki metinden renge dayanmayan bir yolla ayırt edildiğini denetler",
+      "help": "Bağlantılar renge dayanmadan ayırt edilebilmeli"
+    },
+    "link-name": {
+      "description": "Bağlantıların ayırt edilebilir metni olduğunu denetler",
+      "help": "Bağlantıların ayırt edilebilir metni olmalı"
+    },
+    "list": {
+      "description": "Listelerin doğru yapılandırıldığını denetler",
+      "help": "<ul> ve <ol> öğeleri doğrudan yalnızca <li>, <script> ya da <template> öğelerini içermeli"
+    },
+    "listitem": {
+      "description": "<li> öğelerinin anlamlarına uygun kullanıldığını denetler",
+      "help": "<li> öğeleri bir <ul> ya da <ol> içinde olmalı"
+    },
+    "marquee": {
+      "description": "<marquee> öğelerinin kullanılmadığını denetler",
+      "help": "<marquee> öğeleri kullanımdan kaldırıldı, kullanılmamalı"
+    },
+    "meta-refresh-no-exceptions": {
+      "description": "<meta http-equiv=\"refresh\"> öğesinin gecikmeli yenileme için kullanılmadığını denetler",
+      "help": "Gecikmeli yenileme kullanılmamalı"
+    },
+    "meta-refresh": {
+      "description": "<meta http-equiv=\"refresh\"> öğesinin gecikmeli yenileme için kullanılmadığını denetler",
+      "help": "20 saatten kısa gecikmeli yenileme kullanılmamalı"
+    },
+    "meta-viewport-large": {
+      "description": "<meta name=\"viewport\"> öğesinin sayfanın yeterince büyütülmesine izin verdiğini denetler",
+      "help": "Kullanıcılar metni %500'e kadar yakınlaştırıp büyütebilmeli"
+    },
+    "meta-viewport": {
+      "description": "<meta name=\"viewport\"> öğesinin metin büyütmeyi ve yakınlaştırmayı engellemediğini denetler",
+      "help": "Yakınlaştırma ve büyütme engellenmemeli"
+    },
+    "nested-interactive": {
+      "description": "Etkileşimli öğelerin iç içe olmadığını denetler; iç içe öğeler ekran okuyucularda her zaman duyurulmaz ya da yardımcı teknolojilerde odak sorunlarına yol açabilir",
+      "help": "Etkileşimli öğeler iç içe olmamalı"
+    },
+    "no-autoplay-audio": {
+      "description": "<video> ya da <audio> öğelerinin, sesi durdurmanın ya da kapatmanın bir yolu olmadan 3 saniyeden uzun süre kendiliğinden ses çalmadığını denetler",
+      "help": "<video> ya da <audio> öğeleri kendiliğinden çalmamalı"
+    },
+    "object-alt": {
+      "description": "<object> öğelerinin alternatif metni olduğunu denetler",
+      "help": "<object> öğelerinin alternatif metni olmalı"
+    },
+    "p-as-heading": {
+      "description": "<p> öğelerinin kalın ya da italik yazıyla ve yazı tipi boyutuyla başlık gibi biçimlendirilmediğini denetler",
+      "help": "Biçimlendirilmiş <p> öğeleri başlık olarak kullanılmamalı"
+    },
+    "page-has-heading-one": {
+      "description": "Sayfada ya da çerçevelerinden en az birinde birinci düzey başlık olduğunu denetler",
+      "help": "Sayfada birinci düzey başlık olmalı"
+    },
+    "presentation-role-conflict": {
+      "description": "Sunum amaçlı olarak işaretlenmiş öğelerde genel ARIA öznitelikleri ya da tabindex bulunmadığını, böylece bütün ekran okuyucuların bu öğeleri yok saydığını denetler",
+      "help": "Sunum amaçlı işaretlenmiş öğeler tutarlı biçimde yok sayılmalı"
+    },
+    "region": {
+      "description": "Sayfadaki bütün içeriğin yer işareti bölgelerinin içinde olduğunu denetler",
+      "help": "Sayfadaki bütün içerik yer işareti bölgelerinin içinde olmalı"
+    },
+    "role-img-alt": {
+      "description": "[role=\"img\"] ve [role=\"image\"] öğelerinin alternatif metni olduğunu denetler",
+      "help": "[role=\"img\"] ve [role=\"image\"] öğelerinin alternatif metni olmalı"
+    },
+    "scope-attr-valid": {
+      "description": "scope özniteliğinin tablolarda doğru kullanıldığını denetler",
+      "help": "scope özniteliği doğru kullanılmalı"
+    },
+    "scrollable-region-focusable": {
+      "description": "Kaydırılabilir içeriği olan öğelere Safari'de klavyeyle erişilebildiğini denetler",
+      "help": "Kaydırılabilir bölgeye klavyeyle erişilebilmeli"
+    },
+    "select-name": {
+      "description": "<select> öğesinin erişilebilir adı olduğunu denetler",
+      "help": "<select> öğesinin erişilebilir adı olmalı"
+    },
+    "server-side-image-map": {
+      "description": "Sunucu taraflı görsel haritaların kullanılmadığını denetler",
+      "help": "Sunucu taraflı görsel haritalar kullanılmamalı"
+    },
+    "skip-link": {
+      "description": "Bütün içeriğe atlama bağlantılarının odaklanabilir bir hedefi olduğunu denetler",
+      "help": "İçeriğe atlama bağlantısının hedefi bulunmalı ve odaklanabilir olmalı"
+    },
+    "summary-name": {
+      "description": "<summary> öğelerinin ayırt edilebilir metni olduğunu denetler",
+      "help": "<summary> öğelerinin ayırt edilebilir metni olmalı"
+    },
+    "svg-img-alt": {
+      "description": "img, image, graphics-document ya da graphics-symbol rolü olan <svg> öğelerinin erişilebilir metni olduğunu denetler",
+      "help": "img ya da image rolü olan <svg> öğelerinin alternatif metni olmalı"
+    },
+    "tabindex": {
+      "description": "tabindex özniteliği değerlerinin 0'dan büyük olmadığını denetler",
+      "help": "Öğelerin tabindex değeri sıfırdan büyük olmamalı"
+    },
+    "table-duplicate-name": {
+      "description": "<caption> öğesinin summary özniteliğiyle aynı metni içermediğini denetler",
+      "help": "Tabloların summary ve caption metni aynı olmamalı"
+    },
+    "table-fake-caption": {
+      "description": "Başlığı olan tabloların <caption> öğesini kullandığını denetler",
+      "help": "Veri tablosunun başlığı için veri ya da başlık hücreleri kullanılmamalı"
+    },
+    "target-size": {
+      "description": "Dokunma hedeflerinin boyutunun ve çevrelerindeki boşluğun yeterli olduğunu denetler",
+      "help": "Bütün dokunma hedefleri 24px boyutunda olmalı ya da çevrelerinde yeterli boşluk bırakmalı"
+    },
+    "td-has-header": {
+      "description": "3'e 3'ten büyük bir <table> içindeki boş olmayan her veri hücresinin bir ya da daha çok başlık hücresiyle ilişkili olduğunu denetler",
+      "help": "Büyük <table> öğelerindeki boş olmayan <td> öğelerinin ilişkili bir başlık hücresi olmalı"
+    },
+    "td-headers-attr": {
+      "description": "headers özniteliğini kullanan bir tablodaki her hücrenin yalnızca aynı tablodaki başka <th> öğelerine başvurduğunu denetler",
+      "help": "Tablo hücrelerinin headers öznitelikleri yalnızca aynı tablodaki başka <th> öğelerine başvurmalı"
+    },
+    "th-has-data-cells": {
+      "description": "<th> öğelerinin ve role=columnheader/rowheader olan öğelerin betimledikleri veri hücreleri olduğunu denetler",
+      "help": "Veri tablosundaki başlık hücreleri veri hücrelerine karşılık gelmeli"
+    },
+    "valid-lang": {
+      "description": "lang özniteliklerinin değerlerinin geçerli olduğunu denetler",
+      "help": "lang özniteliğinin değeri geçerli olmalı"
+    },
+    "video-caption": {
+      "description": "<video> öğelerinin altyazısı olduğunu denetler",
+      "help": "<video> öğelerinin altyazısı olmalı"
+    }
+  },
+  "checks": {
+    "abstractrole": {
+      "pass": "Soyut roller kullanılmamış",
+      "fail": {
+        "singular": "Soyut rol doğrudan kullanılamaz: ${data.values}",
+        "plural": "Soyut roller doğrudan kullanılamaz: ${data.values}"
+      }
+    },
+    "aria-allowed-attr-elm": {
+      "pass": "ARIA özniteliklerine bu öğede izin veriliyor",
+      "fail": {
+        "singular": "${data.nodeName} öğelerinde şu ARIA özniteliğine izin verilmiyor: ${data.values}",
+        "plural": "${data.nodeName} öğelerinde şu ARIA özniteliklerine izin verilmiyor: ${data.values}"
+      }
+    },
+    "aria-allowed-attr": {
+      "pass": "ARIA öznitelikleri tanımlı rol için doğru kullanılmış",
+      "fail": {
+        "singular": "Şu ARIA özniteliğine izin verilmiyor: ${data.values}",
+        "plural": "Şu ARIA özniteliklerine izin verilmiyor: ${data.values}",
+        "caseSensitive": "Şu ARIA özniteliklerinin değerleri büyük/küçük harfe duyarlıdır ve küçük harfle yazılmalıdır: ${data.values}"
+      },
+      "incomplete": {
+        "default": "Şu ARIA özniteliği bu öğede yok sayılırsa sorun olup olmadığını denetleyin: ${data.values}",
+        "caseSensitive": "Şu ARIA özniteliklerinin büyük/küçük harfe duyarlı değerleri yardımcı teknolojilerce doğru işlenmeyebilir: ${data.values}"
+      }
+    },
+    "aria-allowed-role": {
+      "pass": "ARIA rolüne bu öğede izin veriliyor",
+      "fail": {
+        "singular": "Bu öğede ${data.values} ARIA rolüne izin verilmiyor",
+        "plural": "Bu öğede ${data.values} ARIA rollerine izin verilmiyor"
+      },
+      "incomplete": {
+        "singular": "${data.values} ARIA rolüne bu öğede izin verilmediğinden öğe görünür yapıldığında bu rol kaldırılmalıdır",
+        "plural": "${data.values} ARIA rollerine bu öğede izin verilmediğinden öğe görünür yapıldığında bu roller kaldırılmalıdır"
+      }
+    },
+    "aria-busy": {
+      "pass": "Öğede aria-busy özniteliği var",
+      "fail": "Öğe, yükleme göstergesi gösterirken aria-busy=\"true\" kullanıyor"
+    },
+    "aria-conditional-attr": {
+      "pass": "ARIA özniteliğine izin veriliyor",
+      "fail": {
+        "checkbox": "aria-checked özniteliğini kaldırın ya da onay kutusunun gerçek durumuyla eşleşmesi için değerini \"${data.checkState}\" yapın",
+        "radio": "aria-checked özniteliğini kaldırın ya da seçenek düğmesinin gerçek durumuyla eşleşmesi için değerini \"${data.checkState}\" yapın",
+        "rowSingular": "Bu öznitelik treegrid satırlarında desteklenir, ${data.ownerRole} rolünde desteklenmez: ${data.invalidAttrs}",
+        "rowPlural": "Bu öznitelikler treegrid satırlarında desteklenir, ${data.ownerRole} rolünde desteklenmez: ${data.invalidAttrs}"
+      }
+    },
+    "aria-errormessage": {
+      "pass": "aria-errormessage var ve desteklenen bir aria-errormessage tekniği kullanan, ekran okuyucuların erişebildiği öğelere başvuruyor",
+      "fail": {
+        "singular": "`${data.values}` aria-errormessage değeri, iletiyi duyurmak için bir teknik kullanmalıdır (ör. aria-live, aria-describedby, role=alert vb.)",
+        "plural": "`${data.values}` aria-errormessage değerleri, iletiyi duyurmak için bir teknik kullanmalıdır (ör. aria-live, aria-describedby, role=alert vb.)",
+        "unsupported": "aria-errormessage içinde birden çok id değeri kullanılması yardımcı teknolojilerde yaygın olarak desteklenmez",
+        "hidden": "`${data.values}` aria-errormessage değeri gizli bir öğeye başvuramaz"
+      },
+      "incomplete": {
+        "singular": "`${data.values}` aria-errormessage değerinin var olan bir öğeye başvurup başvurmadığını denetleyin",
+        "plural": "`${data.values}` aria-errormessage değerlerinin var olan öğelere başvurup başvurmadığını denetleyin",
+        "idrefs": "aria-errormessage öğesinin sayfada var olup olmadığı belirlenemedi: ${data.values}"
+      }
+    },
+    "aria-hidden-body": {
+      "pass": "Belgenin body öğesinde aria-hidden özniteliği yok",
+      "fail": "Belgenin body öğesinde aria-hidden=true bulunmamalıdır"
+    },
+    "aria-level": {
+      "pass": "aria-level değerleri geçerli",
+      "incomplete": "6'dan büyük aria-level değerleri her ekran okuyucu ve tarayıcı birleşiminde desteklenmez"
+    },
+    "aria-no-deprecated-attr": {
+      "pass": "Kullanımdan kaldırılmış ARIA özniteliği kullanılmamış",
+      "incomplete": {
+        "singular": "Şu öznitelik kullanımdan kaldırılmıştır ve kullanılmamalıdır: ${data.values}",
+        "plural": "Şu öznitelikler kullanımdan kaldırılmıştır ve kullanılmamalıdır: ${data.values}"
+      }
+    },
+    "aria-prohibited-attr": {
+      "pass": "ARIA özniteliğine izin veriliyor",
+      "fail": {
+        "hasRolePlural": "\"${data.role}\" rolüyle şu öznitelikler kullanılamaz: ${data.prohibited}.",
+        "hasRoleSingular": "\"${data.role}\" rolüyle şu öznitelik kullanılamaz: ${data.prohibited}.",
+        "noRolePlural": "Geçerli bir role özniteliği olmayan \"${data.nodeName}\" öğelerinde şu öznitelikler kullanılamaz: ${data.prohibited}.",
+        "noRoleSingular": "Geçerli bir role özniteliği olmayan \"${data.nodeName}\" öğelerinde şu öznitelik kullanılamaz: ${data.prohibited}."
+      },
+      "incomplete": {
+        "hasRoleSingular": "\"${data.role}\" rolüyle şu öznitelik iyi desteklenmez: ${data.prohibited}.",
+        "hasRolePlural": "\"${data.role}\" rolüyle şu öznitelikler iyi desteklenmez: ${data.prohibited}.",
+        "noRoleSingular": "Geçerli bir role özniteliği olmayan \"${data.nodeName}\" öğelerinde şu öznitelik iyi desteklenmez: ${data.prohibited}.",
+        "noRolePlural": "Geçerli bir role özniteliği olmayan \"${data.nodeName}\" öğelerinde şu öznitelikler iyi desteklenmez: ${data.prohibited}.",
+        "visibleLabelSingular": "Şu öznitelik iyi desteklenmez: ${data.prohibited}. Ancak aria-labelledby ile başvurulan öğeler sayfada görünür. Etiketin gerekli olmadığını doğrulayın.",
+        "visibleLabelPlural": "Şu öznitelikler iyi desteklenmez: ${data.prohibited}. Ancak aria-labelledby ile başvurulan öğeler sayfada görünür. Etiketlerin gerekli olmadığını doğrulayın.",
+        "unresolvedLabel": "Şu öznitelik iyi desteklenmez ve var olan bir öğeye başvurmuyor: ${data.prohibited}. Etiketin gerekli olmadığını doğrulayın."
+      }
+    },
+    "aria-required-attr": {
+      "pass": "Gerekli bütün ARIA öznitelikleri var",
+      "fail": {
+        "singular": "Gerekli ARIA özniteliği yok: ${data.values}",
+        "plural": "Gerekli ARIA öznitelikleri yok: ${data.values}"
+      }
+    },
+    "aria-required-children": {
+      "pass": {
+        "default": "Gerekli ARIA alt öğeleri var",
+        "aria-busy": "Öğede aria-busy özniteliği olduğundan gerekli alt öğelerin bulunmamasına izin veriliyor"
+      },
+      "fail": {
+        "singular": "Gerekli ARIA alt öğe rolü yok: ${data.values}",
+        "plural": "Gerekli ARIA alt öğe rolleri yok: ${data.values}",
+        "unallowed": "Öğenin izin verilmeyen alt öğeleri var: ${data.values}",
+        "unallowedPresentational": "Öğenin sunumsal alt öğeleri var ve bunlar şu nedenle yok sayılamıyor: ${data.values}",
+        "aria-busy-fail": "Öğenin izin verilmeyen alt öğeleri var: ${data.values}; aria-busy=\"true\" kullanılması, izin verilmeyen rollere sahip alt öğelere izin vermez"
+      },
+      "incomplete": {
+        "singular": "Şu ARIA alt öğe rolünün eklenmesi bekleniyor: ${data.values}",
+        "plural": "Şu ARIA alt öğe rollerinin eklenmesi bekleniyor: ${data.values}"
+      }
+    },
+    "aria-required-parent": {
+      "pass": "Gerekli ARIA üst öğe rolü var",
+      "fail": {
+        "singular": "Gerekli ARIA üst öğe rolü yok: ${data.values}",
+        "plural": "Gerekli ARIA üst öğe rolleri yok: ${data.values}"
+      }
+    },
+    "aria-roledescription": {
+      "pass": "aria-roledescription, desteklenen bir anlamsal rolde kullanılmış",
+      "incomplete": "aria-roledescription değerinin, destekleyen ekran okuyucularca duyurulup duyurulmadığını denetleyin",
+      "fail": "Öğeye aria-roledescription özniteliğini destekleyen bir rol verin"
+    },
+    "aria-unsupported-attr": {
+      "pass": "ARIA özniteliği destekleniyor",
+      "fail": "Şu ARIA özniteliği ekran okuyucularda ve yardımcı teknolojilerde yaygın olarak desteklenmiyor: ${data.values}"
+    },
+    "aria-valid-attr-value": {
+      "pass": "ARIA özniteliklerinin değerleri geçerli",
+      "fail": {
+        "singular": "Geçersiz ARIA öznitelik değeri: ${data.values}",
+        "plural": "Geçersiz ARIA öznitelik değerleri: ${data.values}"
+      },
+      "incomplete": {
+        "noId": "ARIA özniteliğinin başvurduğu id değeri sayfada yok: ${data.needsReview}",
+        "noIdShadow": "ARIA özniteliğinin başvurduğu id değeri sayfada yok ya da başka bir gölge DOM ağacının alt öğesi: ${data.needsReview}",
+        "ariaCurrent": "ARIA özniteliğinin değeri geçersiz ve \"aria-current=true\" olarak işlenecek: ${data.needsReview}",
+        "idrefs": "ARIA özniteliğinin başvurduğu id değerinin sayfada var olup olmadığı belirlenemedi: ${data.needsReview}",
+        "empty": "ARIA özniteliğinin değeri boş olduğu için yok sayılıyor: ${data.needsReview}",
+        "controlsWithinPopup": "aria-haspopup kullanılırken aria-controls ile başvurulan id değerinin sayfada var olup olmadığı belirlenemedi: ${data.needsReview}"
+      }
+    },
+    "aria-valid-attr": {
+      "pass": "ARIA özniteliğinin adı geçerli",
+      "fail": {
+        "singular": "Geçersiz ARIA öznitelik adı: ${data.values}",
+        "plural": "Geçersiz ARIA öznitelik adları: ${data.values}"
+      }
+    },
+    "braille-label-equivalent": {
+      "pass": "aria-braillelabel, erişilebilir metni olan bir öğede kullanılmış",
+      "fail": "aria-braillelabel, erişilebilir metni olmayan bir öğede kullanılmış",
+      "incomplete": "Erişilebilir metin hesaplanamadı"
+    },
+    "braille-roledescription-equivalent": {
+      "pass": "aria-brailleroledescription, aria-roledescription özniteliği olan bir öğede kullanılmış",
+      "fail": {
+        "noRoleDescription": "aria-brailleroledescription, aria-roledescription özniteliği olmayan bir öğede kullanılmış",
+        "emptyRoleDescription": "aria-brailleroledescription, aria-roledescription özniteliği boş olan bir öğede kullanılmış"
+      }
+    },
+    "deprecatedrole": {
+      "pass": "ARIA rolü kullanımdan kaldırılmamış",
+      "fail": "Kullanılan rol kullanımdan kaldırılmış: ${data}"
+    },
+    "fallbackrole": {
+      "pass": "Yalnızca bir role değeri kullanılmış",
+      "fail": "Eski tarayıcılar yedek rolleri desteklemediğinden yalnızca bir role değeri kullanın",
+      "incomplete": "'presentation' ve 'none' rolleri eş anlamlı olduğundan yalnızca birini kullanın."
+    },
+    "has-global-aria-attribute": {
+      "pass": {
+        "singular": "Öğenin şu genel ARIA özniteliği var: ${data.values}",
+        "plural": "Öğenin şu genel ARIA öznitelikleri var: ${data.values}"
+      },
+      "fail": "Öğenin genel ARIA özniteliği yok"
+    },
+    "has-widget-role": {
+      "pass": "Öğenin bir bileşen (widget) rolü var.",
+      "fail": "Öğenin bileşen (widget) rolü yok."
+    },
+    "invalidrole": {
+      "pass": "ARIA rolü geçerli",
+      "fail": {
+        "singular": "Rol, geçerli ARIA rollerinden biri olmalı: ${data.values}",
+        "plural": "Roller, geçerli ARIA rollerinden biri olmalı: ${data.values}"
+      }
+    },
+    "is-element-focusable": {
+      "pass": "Öğe odaklanabilir.",
+      "fail": "Öğe odaklanabilir değil."
+    },
+    "no-implicit-explicit-label": {
+      "pass": "<label> ile erişilebilir ad arasında uyuşmazlık yok",
+      "incomplete": "<label> öğesinin ARIA ${data} alanının adına dâhil edilmesi gerekip gerekmediğini denetleyin"
+    },
+    "unsupportedrole": {
+      "pass": "ARIA rolü destekleniyor",
+      "fail": "Kullanılan rol ekran okuyucularda ve yardımcı teknolojilerde yaygın olarak desteklenmiyor: ${data}"
+    },
+    "valid-scrollable-semantics": {
+      "pass": "Öğenin anlamı, odak sırasındaki bir öğe için geçerli.",
+      "fail": "Öğenin anlamı, odak sırasındaki bir öğe için geçerli değil."
+    },
+    "color-contrast-enhanced": {
+      "pass": "Öğenin renk kontrastı yeterli: ${data.contrastRatio}",
+      "fail": {
+        "default": "Öğenin renk kontrastı yetersiz: ${data.contrastRatio} (ön plan rengi: ${data.fgColor}, arka plan rengi: ${data.bgColor}, yazı tipi boyutu: ${data.fontSize}, yazı tipi kalınlığı: ${data.fontWeight}). Beklenen kontrast oranı: ${data.expectedContrastRatio}",
+        "fgOnShadowColor": "Öğenin ön plan rengi ile gölge rengi arasındaki renk kontrastı yetersiz: ${data.contrastRatio} (ön plan rengi: ${data.fgColor}, metin gölgesi rengi: ${data.shadowColor}, yazı tipi boyutu: ${data.fontSize}, yazı tipi kalınlığı: ${data.fontWeight}). Beklenen kontrast oranı: ${data.expectedContrastRatio}",
+        "shadowOnBgColor": "Öğenin gölge rengi ile arka plan rengi arasındaki renk kontrastı yetersiz: ${data.contrastRatio} (metin gölgesi rengi: ${data.shadowColor}, arka plan rengi: ${data.bgColor}, yazı tipi boyutu: ${data.fontSize}, yazı tipi kalınlığı: ${data.fontWeight}). Beklenen kontrast oranı: ${data.expectedContrastRatio}"
+      },
+      "incomplete": {
+        "default": "Kontrast oranı belirlenemedi",
+        "bgImage": "Arka plan görseli nedeniyle öğenin arka plan rengi belirlenemedi",
+        "bgGradient": "Arka plandaki renk geçişi nedeniyle öğenin arka plan rengi belirlenemedi",
+        "imgNode": "Öğe bir görsel düğümü içerdiğinden arka plan rengi belirlenemedi",
+        "bgOverlap": "Öğenin üzerine başka bir öğe bindiğinden arka plan rengi belirlenemedi",
+        "fgAlpha": "Alfa saydamlığı nedeniyle öğenin ön plan rengi belirlenemedi",
+        "elmPartiallyObscured": "Öğe başka bir öğe tarafından kısmen örtüldüğünden arka plan rengi belirlenemedi",
+        "elmPartiallyObscuring": "Öğe başka öğelerin üzerine kısmen bindiğinden arka plan rengi belirlenemedi",
+        "outsideViewport": "Öğe görüntü alanının dışında olduğundan arka plan rengi belirlenemedi",
+        "equalRatio": "Öğenin arka planla kontrast oranı 1:1",
+        "shortTextContent": "Öğenin içeriği, gerçek metin içeriği olup olmadığını belirlemek için çok kısa",
+        "emptyValue": "Öğenin değeri yok; renk kontrastını bir değer girerek test edin",
+        "nonBmp": "Öğenin içeriği yalnızca metin dışı karakterlerden oluşuyor",
+        "pseudoContent": "Bir sözde öğe nedeniyle öğenin arka plan rengi belirlenemedi",
+        "colorParse": "Şu renk dizesi ayrıştırılamadı: ${data.colorParse}"
+      }
+    },
+    "color-contrast": {
+      "pass": {
+        "default": "Öğenin renk kontrastı yeterli: ${data.contrastRatio}",
+        "hidden": "Öğe gizli"
+      },
+      "fail": {
+        "default": "Öğenin renk kontrastı yetersiz: ${data.contrastRatio} (ön plan rengi: ${data.fgColor}, arka plan rengi: ${data.bgColor}, yazı tipi boyutu: ${data.fontSize}, yazı tipi kalınlığı: ${data.fontWeight}). Beklenen kontrast oranı: ${data.expectedContrastRatio}",
+        "fgOnShadowColor": "Öğenin ön plan rengi ile gölge rengi arasındaki renk kontrastı yetersiz: ${data.contrastRatio} (ön plan rengi: ${data.fgColor}, metin gölgesi rengi: ${data.shadowColor}, yazı tipi boyutu: ${data.fontSize}, yazı tipi kalınlığı: ${data.fontWeight}). Beklenen kontrast oranı: ${data.expectedContrastRatio}",
+        "shadowOnBgColor": "Öğenin gölge rengi ile arka plan rengi arasındaki renk kontrastı yetersiz: ${data.contrastRatio} (metin gölgesi rengi: ${data.shadowColor}, arka plan rengi: ${data.bgColor}, yazı tipi boyutu: ${data.fontSize}, yazı tipi kalınlığı: ${data.fontWeight}). Beklenen kontrast oranı: ${data.expectedContrastRatio}"
+      },
+      "incomplete": {
+        "default": "Kontrast oranı belirlenemedi",
+        "bgImage": "Arka plan görseli nedeniyle öğenin arka plan rengi belirlenemedi",
+        "bgGradient": "Arka plandaki renk geçişi nedeniyle öğenin arka plan rengi belirlenemedi",
+        "imgNode": "Öğe bir görsel düğümü içerdiğinden arka plan rengi belirlenemedi",
+        "bgOverlap": "Öğenin üzerine başka bir öğe bindiğinden arka plan rengi belirlenemedi",
+        "complexTextShadows": "Öğe karmaşık metin gölgeleri kullandığından kontrastı belirlenemedi",
+        "fgAlpha": "Alfa saydamlığı nedeniyle öğenin ön plan rengi belirlenemedi",
+        "elmPartiallyObscured": "Öğe başka bir öğe tarafından kısmen örtüldüğünden arka plan rengi belirlenemedi",
+        "elmPartiallyObscuring": "Öğe başka öğelerin üzerine kısmen bindiğinden arka plan rengi belirlenemedi",
+        "outsideViewport": "Öğe görüntü alanının dışında olduğundan arka plan rengi belirlenemedi",
+        "equalRatio": "Öğenin arka planla kontrast oranı 1:1",
+        "shortTextContent": "Öğenin içeriği, gerçek metin içeriği olup olmadığını belirlemek için çok kısa",
+        "emptyValue": "Öğenin değeri yok; renk kontrastını bir değer girerek test edin",
+        "nonBmp": "Öğenin içeriği yalnızca metin dışı karakterlerden oluşuyor",
+        "pseudoContent": "Bir sözde öğe nedeniyle öğenin arka plan rengi belirlenemedi",
+        "colorParse": "Şu renk dizesi ayrıştırılamadı: ${data.colorParse}"
+      }
+    },
+    "link-in-text-block-style": {
+      "pass": "Bağlantılar çevredeki metinden görsel biçimlendirmeyle ayırt edilebiliyor",
+      "incomplete": {
+        "default": "Bağlantının yakındaki metinden ayırt edilmesi için biçimlendirme gerekip gerekmediğini denetleyin",
+        "pseudoContent": "Bağlantının sözde öğe (pseudo) biçimlendirmesinin onu çevredeki metinden ayırt etmeye yetip yetmediğini denetleyin"
+      },
+      "fail": "Bağlantıyı çevredeki metinden ayıracak bir biçimlendirme (örneğin alt çizgi) yok"
+    },
+    "link-in-text-block": {
+      "pass": "Bağlantılar çevredeki metinden renk dışında bir yolla ayırt edilebiliyor",
+      "fail": {
+        "fgContrast": "Bağlantının çevredeki metinle renk kontrastı yetersiz: ${data.contrastRatio}:1. (En düşük kontrast ${data.requiredContrastRatio}:1; bağlantı metni: ${data.nodeColor}, çevredeki metin: ${data.parentColor})",
+        "bgContrast": "Bağlantı arka planının renk kontrastı yetersiz: ${data.contrastRatio} (En düşük kontrast ${data.requiredContrastRatio}:1; bağlantının arka plan rengi: ${data.nodeBackgroundColor}, çevredeki arka plan rengi: ${data.parentBackgroundColor})"
+      },
+      "incomplete": {
+        "default": "Öğenin ön plan kontrast oranı belirlenemedi",
+        "bgContrast": "Öğenin arka plan kontrast oranı belirlenemedi",
+        "bgImage": "Arka plan görseli nedeniyle öğenin kontrast oranı belirlenemedi",
+        "bgGradient": "Arka plandaki renk geçişi nedeniyle öğenin kontrast oranı belirlenemedi",
+        "imgNode": "Öğe bir görsel düğümü içerdiği için kontrast oranı belirlenemedi",
+        "bgOverlap": "Öğeler üst üste bindiği için öğenin kontrast oranı belirlenemedi"
+      }
+    },
+    "autocomplete-appropriate": {
+      "pass": "autocomplete değeri uygun bir öğede kullanılmış",
+      "fail": "autocomplete değeri bu giriş türü için uygun değil"
+    },
+    "autocomplete-valid": {
+      "pass": "autocomplete özniteliği doğru biçimlendirilmiş",
+      "fail": "autocomplete özniteliği yanlış biçimlendirilmiş",
+      "incomplete": "autocomplete özniteliğinin değeri standart dışı. Bunun yerine standart bir değer kullanılıp kullanılamayacağını denetleyin."
+    },
+    "accesskeys": {
+      "pass": "accesskey özniteliğinin değeri benzersiz",
+      "fail": "Belgede aynı accesskey değerine sahip birden çok öğe var"
+    },
+    "focusable-content": {
+      "pass": "Öğe odaklanabilir öğeler içeriyor",
+      "incomplete": "Bölgenin kaydırılabilmesi için negatif tabindex değerli öğelerin klavye odağını alıp alamadığını denetleyin",
+      "fail": "Öğenin odaklanabilir içeriği olmalıdır"
+    },
+    "focusable-disabled": {
+      "pass": "Öğe odaklanabilir öğe içermiyor",
+      "incomplete": "Odaklanabilir öğelerin odak göstergesini hemen başka yere taşıyıp taşımadığını denetleyin",
+      "fail": "Odaklanabilir içerik devre dışı bırakılmalı, DOM'dan kaldırılmalı ya da aria-hidden ile gizlenmemelidir"
+    },
+    "focusable-element": {
+      "pass": "Öğe odaklanabilir",
+      "fail": "Öğe odaklanabilir olmalıdır"
+    },
+    "focusable-modal-open": {
+      "pass": "Modal iletişim kutusu açıkken odaklanabilir öğe yok",
+      "incomplete": "Geçerli durumda odaklanabilir öğelere Tab tuşuyla ulaşılıp ulaşılamadığını denetleyin"
+    },
+    "focusable-no-name": {
+      "pass": "Öğe Tab sırasında değil ya da erişilebilir metni var",
+      "fail": "Öğe Tab sırasında ve erişilebilir metni yok",
+      "incomplete": "Öğenin erişilebilir adı olup olmadığı belirlenemedi"
+    },
+    "focusable-not-tabbable": {
+      "pass": "Öğe odaklanabilir öğe içermiyor",
+      "incomplete": "Odaklanabilir öğelerin odak göstergesini hemen başka yere taşıyıp taşımadığını denetleyin",
+      "fail": "Odaklanabilir içeriğe tabindex=\"-1\" verilmeli, içerik DOM'dan kaldırılmalı ya da aria-hidden ile gizlenmemelidir"
+    },
+    "frame-focusable-content": {
+      "pass": "Öğenin odaklanabilir alt öğesi yok",
+      "fail": "Öğenin odaklanabilir alt öğeleri var",
+      "incomplete": "Öğenin alt öğeleri olup olmadığı belirlenemedi"
+    },
+    "landmark-is-top-level": {
+      "pass": "${data.role} yer işareti bölgesi en üst düzeyde.",
+      "fail": "${data.role} yer işareti bölgesi başka bir yer işareti bölgesinin içinde."
+    },
+    "no-focusable-content": {
+      "pass": "Öğenin odaklanabilir alt öğeleri yok",
+      "fail": {
+        "default": "Öğenin odaklanabilir alt öğeleri var. Bunları öğenin dışına taşıyın ya da kaldırın.",
+        "notHidden": "Etkileşimli bir kontrol öğesinin içindeki bir öğede negatif tabindex kullanmak, yardımcı teknolojilerin bu öğeye odaklanmasını engellemez (aria-hidden=\"true\" olsa bile)"
+      },
+      "incomplete": "Öğenin alt öğeleri olup olmadığını denetleyin"
+    },
+    "page-has-heading-one": {
+      "pass": "Sayfada en az bir birinci düzey başlık var",
+      "fail": "Sayfada birinci düzey bir başlık olmalı"
+    },
+    "page-has-main": {
+      "pass": "Belgede en az bir main yer işareti bölgesi var",
+      "fail": "Belgede main yer işareti bölgesi yok"
+    },
+    "page-no-duplicate-banner": {
+      "pass": "Belgede birden çok banner yer işareti bölgesi yok",
+      "fail": "Belgede birden çok banner yer işareti bölgesi var"
+    },
+    "page-no-duplicate-contentinfo": {
+      "pass": "Belgede birden çok contentinfo yer işareti bölgesi yok",
+      "fail": "Belgede birden çok contentinfo yer işareti bölgesi var"
+    },
+    "page-no-duplicate-main": {
+      "pass": "Belgede birden çok main yer işareti bölgesi yok",
+      "fail": "Belgede birden çok main yer işareti bölgesi var"
+    },
+    "tabindex": {
+      "pass": "Öğenin tabindex değeri 0'dan büyük değil",
+      "fail": "Öğenin tabindex değeri 0'dan büyük"
+    },
+    "alt-space-value": {
+      "pass": "Öğenin alt özniteliği geçerli bir değere sahip",
+      "fail": "Öğenin alt özniteliği yalnızca bir boşluk karakteri içeriyor; bu karakter her ekran okuyucu tarafından yok sayılmaz"
+    },
+    "duplicate-img-label": {
+      "pass": "Öğe, var olan metni <img> alternatif metninde yinelemiyor",
+      "fail": "Öğe, alternatif metni var olan metni yineleyen bir <img> öğesi içeriyor"
+    },
+    "explicit-label": {
+      "pass": "Öğenin açık bir <label> öğesi var",
+      "fail": "Öğenin açık bir <label> öğesi yok",
+      "incomplete": "Form öğesinin açık bir <label> öğesi olup olmadığı belirlenemedi"
+    },
+    "help-same-as-label": {
+      "pass": "Yardım metni (title ya da aria-describedby), etiket metnini yinelemiyor",
+      "fail": "Yardım metni (title ya da aria-describedby), etiket metniyle aynı"
+    },
+    "hidden-explicit-label": {
+      "pass": "Form öğesinin görünür, açık bir <label> öğesi var",
+      "fail": "Form öğesinin açık <label> öğesi gizli",
+      "incomplete": "Form öğesinin açık <label> öğesinin gizli olup olmadığını denetleyin"
+    },
+    "implicit-label": {
+      "pass": "Öğenin örtük (sarmalayan) bir <label> öğesi var",
+      "fail": "Öğenin örtük (sarmalayan) bir <label> öğesi yok",
+      "incomplete": "Form öğesinin örtük (sarmalayan) bir <label> öğesi olup olmadığını denetleyin"
+    },
+    "label-content-name-mismatch": {
+      "pass": "Öğe, görünür metni erişilebilir adının bir parçası olarak içeriyor",
+      "fail": "Öğenin içindeki metin erişilebilir ada dâhil edilmemiş",
+      "incomplete": {
+        "default": "Görünür metnin erişilebilir adın bir parçası olup olmadığını denetleyin",
+        "valueText": "Öğenin içindeki metin, etiket değil değer metni olabilir"
+      }
+    },
+    "multiple-label": {
+      "pass": "Form alanının birden çok label öğesi yok",
+      "incomplete": "Birden çok label öğesi yardımcı teknolojilerde yaygın olarak desteklenmiyor. İlk etiketin gerekli bütün bilgileri içerdiğinden emin olun."
+    },
+    "title-only": {
+      "pass": "Form öğesi, etiketi için yalnızca title özniteliğini kullanmıyor",
+      "fail": "Form öğesinin etiketi yalnızca title ile oluşturulmuş"
+    },
+    "landmark-is-unique": {
+      "pass": "Yer işareti bölgelerinin rolü ya da rol/etiket/title (yani erişilebilir ad) birleşimi benzersiz olmalı",
+      "fail": "Yer işareti bölgelerinin birbirinden ayırt edilebilmesi için yer işareti bölgesinin benzersiz bir aria-label, aria-labelledby ya da title değeri olmalı"
+    },
+    "has-lang": {
+      "pass": "<html> öğesinin lang özniteliği var",
+      "fail": {
+        "noXHTML": "xml:lang özniteliği HTML sayfalarında geçerli değil; lang özniteliğini kullanın.",
+        "noLang": "<html> öğesinin lang özniteliği yok"
+      }
+    },
+    "valid-lang": {
+      "pass": "lang özniteliğinin değeri geçerli diller listesinde yer alıyor",
+      "fail": "lang özniteliğinin değeri geçerli diller listesinde yer almıyor"
+    },
+    "xml-lang-mismatch": {
+      "pass": "lang ve xml:lang özniteliklerinin temel dili aynı",
+      "fail": "lang ve xml:lang özniteliklerinin temel dili aynı değil"
+    },
+    "dlitem": {
+      "pass": "Tanım listesi öğesinin <dl> üst öğesi var",
+      "fail": "Tanım listesi öğesinin <dl> üst öğesi yok"
+    },
+    "listitem": {
+      "pass": "Liste öğesinin <ul>, <ol> ya da role=\"list\" olan bir üst öğesi var",
+      "fail": {
+        "default": "Liste öğesinin <ul> ya da <ol> üst öğesi yok. <li> öğesinin bir <ul> ya da <ol> öğesinin doğrudan alt öğesi olduğundan ya da üst öğenin role=\"list\" değerine sahip olduğundan emin olun.",
+        "roleNotValid": "Liste öğesinin üst öğesinin rolü role=\"list\" değil. Üst öğeye role=\"list\" verin ya da <li> öğesini bir <ul> veya <ol> öğesinin içine taşıyın."
+      },
+      "incomplete": "Liste öğesinin <ul>, <ol> ya da role=\"list\" olan bir üst öğesi olup olmadığını denetleyin"
+    },
+    "only-dlitems": {
+      "pass": "dl öğesinin yalnızca izin verilen doğrudan alt öğeleri var: <dt>, <dd> ya da <div> öğeleri",
+      "fail": "dl öğesinin izin verilmeyen doğrudan alt öğeleri var: ${data.values}",
+      "incomplete": "dl öğesinin yalnızca izin verilen doğrudan alt öğeleri olup olmadığını denetleyin"
+    },
+    "only-listitems": {
+      "pass": "Listenin yalnızca izin verilen doğrudan alt öğeleri (<li> öğeleri) var",
+      "fail": "Listenin izin verilmeyen doğrudan alt öğeleri var: ${data.values}",
+      "incomplete": "Listenin yalnızca izin verilen doğrudan alt öğeleri olup olmadığını denetleyin"
+    },
+    "structured-dlitems": {
+      "pass": "Öğe boş değil ve hem <dt> hem <dd> öğeleri içeriyor",
+      "fail": "Öğe boş değil ama en az bir <dt> öğesi ve onu izleyen en az bir <dd> öğesi içermiyor"
+    },
+    "caption": {
+      "pass": "Çoklu ortam öğesinin bir altyazı izi var",
+      "incomplete": "Öğe için altyazı bulunup bulunmadığını denetleyin"
+    },
+    "frame-tested": {
+      "pass": "iframe axe-core ile test edildi",
+      "fail": "iframe axe-core ile test edilemedi",
+      "incomplete": "iframe henüz axe-core ile test edilmedi"
+    },
+    "no-autoplay-audio": {
+      "pass": "<video> ya da <audio> öğesi izin verilen süreden uzun ses çalmıyor ya da bir kontrol mekanizması sunuyor",
+      "fail": "<video> ya da <audio> öğesi izin verilen süreden uzun ses çalıyor ve bir kontrol mekanizması sunmuyor",
+      "incomplete": "<video> ya da <audio> öğesinin izin verilen süreden uzun ses çalmadığını ya da bir kontrol mekanizması sunduğunu denetleyin"
+    },
+    "css-orientation-lock": {
+      "pass": "Ekran kullanılabilir durumda ve yön kilidi yok",
+      "fail": "CSS ile yön kilidi uygulanmış ve ekranı kullanılamaz hâle getiriyor",
+      "incomplete": "CSS yön kilidi belirlenemedi"
+    },
+    "meta-viewport-large": {
+      "pass": "<meta> öğesi mobil cihazlarda yeterli ölçüde yakınlaştırmayı engellemiyor",
+      "fail": "<meta> öğesi mobil cihazlarda yakınlaştırmayı sınırlıyor"
+    },
+    "meta-viewport": {
+      "pass": "<meta> öğesi mobil cihazlarda yakınlaştırmayı engellemiyor",
+      "fail": "<meta> öğesindeki ${data} mobil cihazlarda yakınlaştırmayı engelliyor"
+    },
+    "target-offset": {
+      "pass": {
+        "default": "Hedefin en yakın komşularına uzaklığı yeterli. Güvenli tıklanabilir alanın çapı ${data.closestOffset}px; bu değer en az ${data.minOffset}px.",
+        "large": "Hedef, en küçük boyut olan ${data.minOffset}px değerini çok aşıyor."
+      },
+      "fail": "Hedefin en yakın komşularına uzaklığı yetersiz. Güvenli tıklanabilir alanın çapı en az ${data.minOffset}px olmalıyken ${data.closestOffset}px.",
+      "incomplete": {
+        "default": "Negatif tabindex değeri olan öğenin en yakın komşularına uzaklığı yetersiz. Güvenli tıklanabilir alanın çapı en az ${data.minOffset}px olmalıyken ${data.closestOffset}px. Bu öğenin bir hedef olup olmadığını denetleyin.",
+        "nonTabbableNeighbor": "Hedefin en yakın komşularına uzaklığı yetersiz. Güvenli tıklanabilir alanın çapı en az ${data.minOffset}px olmalıyken ${data.closestOffset}px. Komşu öğenin bir hedef olup olmadığını denetleyin.",
+        "tooManyRects": "Üst üste binen öğe sayısı çok fazla olduğu için hedef boyutu alınamadı"
+      }
+    },
+    "target-size": {
+      "pass": {
+        "default": "Kontrol öğesinin boyutu yeterli (${data.width}px × ${data.height}px; en az ${data.minSize}px × ${data.minSize}px olmalı)",
+        "obscured": "Kontrol öğesi tamamen örtüldüğü ve bu yüzden tıklanamadığı için yok sayıldı",
+        "large": "Hedef, en küçük boyut olan ${data.minSize}px değerini çok aşıyor."
+      },
+      "fail": {
+        "default": "Hedefin boyutu yetersiz (${data.width}px × ${data.height}px; en az ${data.minSize}px × ${data.minSize}px olmalı)",
+        "partiallyObscured": "Hedef kısmen örtüldüğü için boyutu yetersiz (en küçük alan ${data.width}px × ${data.height}px; en az ${data.minSize}px × ${data.minSize}px olmalı)"
+      },
+      "incomplete": {
+        "default": "Negatif tabindex değeri olan öğenin boyutu yetersiz (${data.width}px × ${data.height}px; en az ${data.minSize}px × ${data.minSize}px olmalı). Bu öğenin bir hedef olup olmadığını denetleyin.",
+        "contentOverflow": "Taşan içerik nedeniyle öğenin boyutu tam olarak belirlenemedi",
+        "partiallyObscured": "Negatif tabindex değeri olan öğe kısmen örtüldüğü için boyutu yetersiz (en küçük alan ${data.width}px × ${data.height}px; en az ${data.minSize}px × ${data.minSize}px olmalı). Bu öğenin bir hedef olup olmadığını denetleyin.",
+        "partiallyObscuredNonTabbable": "Hedef, negatif tabindex değeri olan bir komşu öğe tarafından kısmen örtüldüğü için boyutu yetersiz (en küçük alan ${data.width}px × ${data.height}px; en az ${data.minSize}px × ${data.minSize}px olmalı). Komşu öğenin bir hedef olup olmadığını denetleyin.",
+        "tooManyRects": "Üst üste binen öğe sayısı çok fazla olduğu için hedef boyutu alınamadı"
+      }
+    },
+    "header-present": {
+      "pass": "Sayfada bir başlık var",
+      "fail": "Sayfada başlık yok"
+    },
+    "heading-order": {
+      "pass": "Başlık sırası geçerli",
+      "fail": "Başlık sırası geçersiz",
+      "incomplete": "Önceki başlık belirlenemedi"
+    },
+    "identical-links-same-purpose": {
+      "pass": "Aynı ada sahip olup farklı bir URL'ye giden başka bağlantı yok",
+      "incomplete": "Bağlantıların aynı amaca sahip olup olmadığını ya da bilerek belirsiz bırakılıp bırakılmadığını denetleyin."
+    },
+    "internal-link-present": {
+      "pass": "Geçerli bir içeriğe atlama bağlantısı bulundu",
+      "fail": "Geçerli bir içeriğe atlama bağlantısı bulunamadı"
+    },
+    "landmark": {
+      "pass": "Sayfada bir yer işareti bölgesi var",
+      "fail": "Sayfada yer işareti bölgesi yok"
+    },
+    "meta-refresh-no-exceptions": {
+      "pass": "<meta> öğesi sayfayı hemen yenilemiyor",
+      "fail": "<meta> öğesi sayfayı belirli bir süre sonra yenilemeye zorluyor"
+    },
+    "meta-refresh": {
+      "pass": "<meta> öğesi sayfayı hemen yenilemiyor",
+      "fail": "<meta> öğesi sayfayı belirli bir süre sonra yenilemeye zorluyor (20 saatten kısa)"
+    },
+    "p-as-heading": {
+      "pass": "<p> öğeleri başlık gibi biçimlendirilmemiş",
+      "fail": "Biçimlendirilmiş <p> öğeleri yerine başlık öğeleri kullanılmalı",
+      "incomplete": "<p> öğelerinin başlık gibi biçimlendirilip biçimlendirilmediğini denetleyin"
+    },
+    "region": {
+      "pass": "Sayfadaki bütün içerik yer işareti bölgelerinin içinde",
+      "fail": "Sayfadaki içeriğin bir kısmı yer işareti bölgelerinin içinde değil"
+    },
+    "skip-link": {
+      "pass": "İçeriğe atlama bağlantısının hedefi var",
+      "incomplete": "İçeriğe atlama bağlantısının hedefinin, bağlantı etkinleştirildiğinde görünür hâle gelip gelmediğini denetleyin",
+      "fail": "İçeriğe atlama bağlantısının hedefi yok"
+    },
+    "unique-frame-title": {
+      "pass": "Öğenin title özniteliği benzersiz",
+      "fail": "Öğenin title özniteliği benzersiz değil"
+    },
+    "duplicate-id-active": {
+      "pass": "Belgede aynı id özniteliğini paylaşan etkin öğe yok",
+      "fail": "Belgede aynı id özniteliğine sahip etkin öğeler var: ${data}"
+    },
+    "duplicate-id-aria": {
+      "pass": "Belgede ARIA ya da etiketlerle başvurulan ve aynı id özniteliğini paylaşan öğe yok",
+      "fail": "Belgede ARIA ile başvurulan ve aynı id özniteliğine sahip birden çok öğe var: ${data}"
+    },
+    "duplicate-id": {
+      "pass": "Belgede aynı id özniteliğini paylaşan statik öğe yok",
+      "fail": "Belgede aynı id özniteliğine sahip birden çok statik öğe var: ${data}"
+    },
+    "aria-label": {
+      "pass": "aria-label özniteliği var ve boş değil",
+      "fail": "aria-label özniteliği yok ya da boş"
+    },
+    "aria-labelledby": {
+      "pass": "aria-labelledby özniteliği var ve ekran okuyucuların erişebildiği öğelere başvuruyor",
+      "fail": "aria-labelledby özniteliği yok, var olmayan öğelere başvuruyor ya da boş öğelere başvuruyor",
+      "incomplete": "aria-labelledby özniteliğinin var olan bir öğeye başvurup başvurmadığını denetleyin"
+    },
+    "avoid-inline-spacing": {
+      "pass": "Metin aralığını etkileyen, '!important' içeren satır içi stil belirtilmemiş",
+      "fail": {
+        "singular": "Çoğu tarayıcı bunun geçersiz kılınmasını desteklemediğinden ${data.values} satır içi stilinden '!important' ifadesini kaldırın",
+        "plural": "Çoğu tarayıcı bunun geçersiz kılınmasını desteklemediğinden ${data.values} satır içi stillerinden '!important' ifadesini kaldırın"
+      }
+    },
+    "button-has-visible-text": {
+      "pass": "Öğenin ekran okuyucuların erişebildiği bir iç metni var",
+      "fail": "Öğenin ekran okuyucuların erişebildiği bir iç metni yok",
+      "incomplete": "Öğenin alt öğeleri olup olmadığı belirlenemedi"
+    },
+    "doc-has-title": {
+      "pass": "Belgede boş olmayan bir <title> öğesi var",
+      "fail": "Belgede boş olmayan bir <title> öğesi yok"
+    },
+    "error-occurred": {
+      "pass": "",
+      "incomplete": "Axe bir hatayla karşılaştı; sayfayı bu tür sorunlar için elle test edin"
+    },
+    "exists": {
+      "pass": "Öğe yok",
+      "incomplete": "Öğe var"
+    },
+    "has-alt": {
+      "pass": "Öğenin alt özniteliği var",
+      "fail": "Öğenin alt özniteliği yok"
+    },
+    "has-visible-text": {
+      "pass": "Öğenin ekran okuyucuların erişebildiği bir metni var",
+      "fail": "Öğenin ekran okuyucuların erişebildiği bir metni yok",
+      "incomplete": "Öğenin alt öğeleri olup olmadığı belirlenemedi"
+    },
+    "important-letter-spacing": {
+      "pass": "style özniteliğindeki letter-spacing !important olarak ayarlanmamış ya da alt sınırı karşılıyor",
+      "fail": {
+        "default": "style özniteliğindeki letter-spacing !important kullanmamalı ya da en az ${data.minValue}em olmalı (şu anki değer: ${data.value}em)",
+        "omitted": "style özniteliğindeki letter-spacing !important kullanmamalı ya da en az ${data.minValue}em olmalı (şu anki değer: ${data.value}em). Metin içeren ve etkilenen öğelerin sayısı, ilgili düğümler olarak listelenenlerden fazla"
+      },
+      "incomplete": "style özniteliğindeki letter-spacing değerinin alt sınırı karşılayıp karşılamadığını denetleyin"
+    },
+    "important-line-height": {
+      "pass": "style özniteliğindeki line-height !important olarak ayarlanmamış ya da alt sınırı karşılıyor",
+      "fail": {
+        "default": "style özniteliğindeki line-height !important kullanmamalı ya da en az ${data.minValue}em olmalı (şu anki değer: ${data.value}em)",
+        "omitted": "style özniteliğindeki line-height !important kullanmamalı ya da en az ${data.minValue}em olmalı (şu anki değer: ${data.value}em). Metin içeren ve etkilenen öğelerin sayısı, ilgili düğümler olarak listelenenlerden fazla"
+      },
+      "incomplete": "style özniteliğindeki line-height değerinin alt sınırı karşılayıp karşılamadığını denetleyin"
+    },
+    "important-word-spacing": {
+      "pass": "style özniteliğindeki word-spacing !important olarak ayarlanmamış ya da alt sınırı karşılıyor",
+      "fail": {
+        "default": "style özniteliğindeki word-spacing !important kullanmamalı ya da en az ${data.minValue}em olmalı (şu anki değer: ${data.value}em)",
+        "omitted": "style özniteliğindeki word-spacing !important kullanmamalı ya da en az ${data.minValue}em olmalı (şu anki değer: ${data.value}em). Metin içeren ve etkilenen öğelerin sayısı, ilgili düğümler olarak listelenenlerden fazla"
+      },
+      "incomplete": "style özniteliğindeki word-spacing değerinin alt sınırı karşılayıp karşılamadığını denetleyin"
+    },
+    "is-on-screen": {
+      "pass": "Öğe görünür değil",
+      "fail": "Öğe görünür"
+    },
+    "non-empty-alt": {
+      "pass": "Öğenin boş olmayan bir alt özniteliği var",
+      "fail": {
+        "noAttr": "Öğenin alt özniteliği yok",
+        "emptyAttr": "Öğenin alt özniteliği boş"
+      }
+    },
+    "non-empty-if-present": {
+      "pass": {
+        "default": "Öğenin value özniteliği yok",
+        "has-label": "Öğenin boş olmayan bir value özniteliği var"
+      },
+      "fail": "Öğenin value özniteliği var ve bu öznitelik boş"
+    },
+    "non-empty-placeholder": {
+      "pass": "Öğenin placeholder özniteliği var",
+      "fail": {
+        "noAttr": "Öğenin placeholder özniteliği yok",
+        "emptyAttr": "Öğenin placeholder özniteliği boş"
+      }
+    },
+    "non-empty-title": {
+      "pass": "Öğenin title özniteliği var",
+      "fail": {
+        "noAttr": "Öğenin title özniteliği yok",
+        "emptyAttr": "Öğenin title özniteliği boş"
+      }
+    },
+    "non-empty-value": {
+      "pass": "Öğenin boş olmayan bir value özniteliği var",
+      "fail": {
+        "noAttr": "Öğenin value özniteliği yok",
+        "emptyAttr": "Öğenin value özniteliği boş"
+      }
+    },
+    "presentational-role": {
+      "pass": "Öğenin varsayılan anlamı role=\"${data.role}\" ile geçersiz kılınmış",
+      "fail": {
+        "default": "Öğenin varsayılan anlamı role=\"none\" ya da role=\"presentation\" ile geçersiz kılınmamış",
+        "globalAria": "Öğenin genel bir ARIA özniteliği olduğu için rolü sunumsal değil",
+        "focusable": "Öğe odaklanabilir olduğu için rolü sunumsal değil",
+        "both": "Öğenin genel bir ARIA özniteliği olduğu ve öğe odaklanabilir olduğu için rolü sunumsal değil",
+        "iframe": "Sunumsal rolü olan bir ${data.nodeName} öğesinde \"title\" özniteliğinin kullanılması ekran okuyucular arasında tutarsız davranışa yol açar"
+      }
+    },
+    "role-none": {
+      "pass": "Öğenin varsayılan anlamı role=\"none\" ile geçersiz kılınmış",
+      "fail": "Öğenin varsayılan anlamı role=\"none\" ile geçersiz kılınmamış"
+    },
+    "role-presentation": {
+      "pass": "Öğenin varsayılan anlamı role=\"presentation\" ile geçersiz kılınmış",
+      "fail": "Öğenin varsayılan anlamı role=\"presentation\" ile geçersiz kılınmamış"
+    },
+    "svg-non-empty-title": {
+      "pass": "Öğenin bir title alt öğesi var",
+      "fail": {
+        "noTitle": "Öğenin title alt öğesi yok",
+        "emptyTitle": "Öğenin title alt öğesi boş"
+      },
+      "incomplete": "Öğenin bir title alt öğesi olup olmadığını denetleyin"
+    },
+    "caption-faked": {
+      "pass": "Tablonun ilk satırı tablo başlığı (caption) olarak kullanılmamış",
+      "fail": "Tablonun ilk alt öğesi bir tablo hücresi değil, caption öğesi olmalıdır"
+    },
+    "html5-scope": {
+      "pass": "scope özniteliği yalnızca tablo başlık hücrelerinde (<th>) kullanılıyor",
+      "fail": "HTML 5'te scope öznitelikleri yalnızca tablo başlık hücrelerinde (<th>) kullanılabilir"
+    },
+    "same-caption-summary": {
+      "pass": "summary özniteliğinin içeriği ile <caption> öğesinin içeriği birbirini yinelemiyor",
+      "fail": "summary özniteliğinin içeriği ile <caption> öğesinin içeriği aynı",
+      "incomplete": "<table> öğesinin bir tablo başlığı (caption) olup olmadığını denetleyin"
+    },
+    "scope-value": {
+      "pass": "scope özniteliği doğru kullanılmış",
+      "fail": "scope özniteliğinin değeri yalnızca 'row' ya da 'col' olabilir"
+    },
+    "td-has-header": {
+      "pass": "Boş olmayan bütün veri hücrelerinin başlık hücreleri var",
+      "fail": "Boş olmayan bazı veri hücrelerinin başlık hücreleri yok"
+    },
+    "td-headers-attr": {
+      "pass": "headers özniteliği yalnızca tablodaki diğer başlık hücrelerine başvurmak için kullanılıyor",
+      "incomplete": "headers özniteliği boş",
+      "fail": {
+        "cell-header-not-in-table": "headers özniteliği yalnızca tablodaki diğer başlık hücrelerine başvurmak için kullanılmıyor",
+        "cell-header-not-th": "headers özniteliği veri hücrelerine değil, başlık hücrelerine başvurmalı",
+        "header-refs-self": "headers özniteliği olan öğe kendisine başvuruyor"
+      }
+    },
+    "th-has-data-cells": {
+      "pass": "Tablodaki bütün başlık hücreleri veri hücrelerine başvuruyor",
+      "incomplete": "Tablodaki veri hücreleri eksik ya da boş"
+    },
+    "hidden-content": {
+      "pass": "Sayfadaki bütün içerik incelendi.",
+      "fail": "Bu sayfadaki içerik incelenirken sorunlar oluştu.",
+      "incomplete": "Sayfada incelenmemiş gizli içerik var. Bu içeriği incelemek için görüntülenmesini sağlamanız gerekir."
+    }
+  },
+  "failureSummaries": {
+    "any": {
+      "failureMessage": "Aşağıdakilerden birini düzeltin:{{~it:value}}\n  {{=value.split('\\n').join('\\n  ')}}{{~}}"
+    },
+    "none": {
+      "failureMessage": "Aşağıdakilerin hepsini düzeltin:{{~it:value}}\n  {{=value.split('\\n').join('\\n  ')}}{{~}}"
+    }
+  },
+  "incompleteFallbackMessage": "axe nedenini belirleyemedi. Öğe denetleyicisini açma zamanı!"
+}

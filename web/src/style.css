@@ -8,6 +8,10 @@
  * Theme colours. Every text and control colour here is checked for contrast in
  * src/styles/theme.test.ts (text 4.5:1, control borders and focus rings 3:1),
  * in both the light and the dark theme. Change a value there and here together.
+ *
+ * The primary, hover, pressed and ring colours are the default theme colour (the indigo palette in
+ * src/lib/palette.ts). An administrator's choice replaces them at run time; src/lib/palette.test.ts
+ * checks that these defaults match the palette.
  */
 
 @theme inline {
@@ -34,6 +38,8 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -57,7 +63,9 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  --primary: #3b3fd8;
+  --primary-hover: oklch(0.4156 0.2263 272.65);
+  --primary-active: oklch(0.3556 0.2263 272.65);
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.96 0 0);
   --secondary-foreground: oklch(0.205 0 0);
@@ -69,16 +77,16 @@
   --success: oklch(0.47 0.12 150);
   --border: oklch(0.9 0 0);
   --input: oklch(0.6 0 0);
-  --ring: oklch(0.45 0 0);
+  --ring: #3b3fd8;
   --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary: #3b3fd8;
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.93 0 0);
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.9 0 0);
-  --sidebar-ring: oklch(0.45 0 0);
+  --sidebar-ring: #3b3fd8;
 }
 
 .dark {
@@ -89,7 +97,9 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
+  --primary: oklch(0.655 0.16 272.65);
+  --primary-hover: oklch(0.705 0.154 272.65);
+  --primary-active: oklch(0.755 0.124 272.65);
   --primary-foreground: oklch(0.205 0 0);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
@@ -101,15 +111,15 @@
   --success: oklch(0.78 0.14 150);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(0.56 0 0);
-  --ring: oklch(0.75 0 0);
+  --ring: oklch(0.655 0.16 272.65);
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.922 0 0);
+  --sidebar-primary: oklch(0.655 0.16 272.65);
   --sidebar-primary-foreground: oklch(0.205 0 0);
   --sidebar-accent: oklch(0.3 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: oklch(0.75 0 0);
+  --sidebar-ring: oklch(0.655 0.16 272.65);
 }
 
 @layer base {

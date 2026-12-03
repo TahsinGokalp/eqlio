@@ -325,8 +325,38 @@ export interface ProjectInput {
   settings: ScanSettings
 }
 
+export const toolbarFeatures = ['text', 'spacing', 'font', 'colors', 'links', 'motion', 'guide', 'read'] as const
+export type ToolbarFeature = (typeof toolbarFeatures)[number]
+
+/** How the visitor toolbar appears on the project's site; written into the embed code. */
+export interface ToolbarSettings {
+  position: 'right' | 'left'
+  /** `#rrggbb`, at least 4.5:1 against white. */
+  color: string
+  /** The toolbar's language when the page's own language is not one it speaks. */
+  language: ProjectLanguage
+  features: ToolbarFeature[]
+}
+
+/** The toolbar script on this installation. */
+export interface ToolbarScriptInfo {
+  /** False when the installation runs without the built script. */
+  available: boolean
+  version: string | null
+  /** The versioned address, cached for good. */
+  path: string | null
+  /** The address that always serves the current script. */
+  latestPath: string
+  /** Subresource Integrity value, `sha384-…`. */
+  integrity: string | null
+  bytes: number | null
+  /** The installation's public address (the `PublicUrl` setting), used in the embed code when set. */
+  publicUrl?: string | null
+}
+
 export interface ProjectDetail extends ProjectInput {
   id: string
+  toolbar: ToolbarSettings
   scanCount: number
   createdAt: string
   updatedAt: string
@@ -862,6 +892,9 @@ export const api = {
     request<ProjectDetail>('/api/projects', { method: 'POST', body: json(project) }),
   updateProject: (id: string, project: ProjectInput) =>
     request<ProjectDetail>(`/api/projects/${encodeURIComponent(id)}`, { method: 'PUT', body: json(project) }),
+  updateProjectToolbar: (id: string, toolbar: ToolbarSettings) =>
+    request<ToolbarSettings>(`/api/projects/${encodeURIComponent(id)}/toolbar`, { method: 'PUT', body: json(toolbar) }),
+  getToolbarScript: () => request<ToolbarScriptInfo>('/api/toolbar'),
   deleteProject: (id: string) => request<void>(`/api/projects/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   listProjectScans: (id: string) => request<ScanSummary[]>(`/api/projects/${encodeURIComponent(id)}/scans`),
   /** Scans the whole site from the home address, or only `url` when given (it must be on the same host). */

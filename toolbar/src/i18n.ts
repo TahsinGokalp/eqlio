@@ -1,0 +1,136 @@
+import type { Lang } from './settings'
+
+export interface Messages {
+  title: string
+  close: string
+  intro: string
+  textSize: string
+  letter: string
+  word: string
+  line: string
+  levels: [string, string, string, string]
+  colors: string
+  colorDefault: string
+  contrast: string
+  dark: string
+  grayscale: string
+  font: string
+  links: string
+  motion: string
+  guide: string
+  read: string
+  readHint: string
+  start: string
+  pause: string
+  resume: string
+  stop: string
+  speed: string
+  /** {lang} is replaced with the language's name. */
+  noVoice: string
+  readFailed: string
+  nothingToRead: string
+  lang: string
+  reset: string
+  resetDone: string
+}
+
+export const LANG_NAMES: Record<Lang, string> = { en: 'English', tr: 'Türkçe', de: 'Deutsch' }
+
+export const MESSAGES: Record<Lang, Messages> = {
+  en: {
+    title: 'Display preferences',
+    close: 'Close',
+    intro: 'These settings change only how this site looks to you. They are saved in this browser and nowhere else.',
+    textSize: 'Text size',
+    letter: 'Letter spacing',
+    word: 'Word spacing',
+    line: 'Line height',
+    levels: ['Site default', 'Medium', 'Large', 'Extra large'],
+    colors: 'Colours',
+    colorDefault: 'Site colours',
+    contrast: 'High contrast',
+    dark: 'Dark',
+    grayscale: 'Greyscale',
+    font: 'Readable font',
+    links: 'Highlight links',
+    motion: 'Stop animations',
+    guide: 'Reading guide',
+    read: 'Read aloud',
+    readHint: 'Reads the selected text, or the main content of the page when nothing is selected. Your browser makes the speech.',
+    start: 'Start reading',
+    pause: 'Pause',
+    resume: 'Resume',
+    stop: 'Stop',
+    speed: 'Speed',
+    noVoice: 'This browser has no voice for {lang}; that text may be read with another voice.',
+    readFailed: 'This browser could not read the text aloud.',
+    nothingToRead: 'There is no text to read.',
+    lang: 'Toolbar language',
+    reset: 'Reset all settings',
+    resetDone: 'All settings are back to the site defaults.',
+  },
+  tr: {
+    title: 'Görünüm tercihleri',
+    close: 'Kapat',
+    intro: 'Bu ayarlar yalnızca bu sitenin size nasıl görüneceğini değiştirir. Yalnızca bu tarayıcıda saklanır.',
+    textSize: 'Yazı boyutu',
+    letter: 'Harf aralığı',
+    word: 'Sözcük aralığı',
+    line: 'Satır yüksekliği',
+    levels: ['Sitenin ayarı', 'Orta', 'Geniş', 'Çok geniş'],
+    colors: 'Renkler',
+    colorDefault: 'Sitenin renkleri',
+    contrast: 'Yüksek kontrast',
+    dark: 'Koyu',
+    grayscale: 'Gri tonlama',
+    font: 'Okunaklı yazı tipi',
+    links: 'Bağlantıları vurgula',
+    motion: 'Animasyonları durdur',
+    guide: 'Okuma kılavuzu',
+    read: 'Sesli okuma',
+    readHint: 'Seçili metni, seçim yoksa sayfanın ana içeriğini okur. Sesi tarayıcınız üretir.',
+    start: 'Okumayı başlat',
+    pause: 'Duraklat',
+    resume: 'Sürdür',
+    stop: 'Durdur',
+    speed: 'Hız',
+    noVoice: 'Bu tarayıcıda {lang} için ses yok; bu metin başka bir sesle okunabilir.',
+    readFailed: 'Bu tarayıcı metni sesli okuyamadı.',
+    nothingToRead: 'Okunacak metin yok.',
+    lang: 'Araç çubuğunun dili',
+    reset: 'Tüm ayarları sıfırla',
+    resetDone: 'Bütün ayarlar sitenin varsayılanlarına döndü.',
+  },
+  de: {
+    title: 'Anzeigeeinstellungen',
+    close: 'Schließen',
+    intro: 'Diese Einstellungen ändern nur, wie diese Website für Sie aussieht. Sie werden nur in diesem Browser gespeichert.',
+    textSize: 'Schriftgröße',
+    letter: 'Zeichenabstand',
+    word: 'Wortabstand',
+    line: 'Zeilenhöhe',
+    levels: ['Wie die Website', 'Mittel', 'Groß', 'Sehr groß'],
+    colors: 'Farben',
+    colorDefault: 'Farben der Website',
+    contrast: 'Hoher Kontrast',
+    dark: 'Dunkel',
+    grayscale: 'Graustufen',
+    font: 'Gut lesbare Schrift',
+    links: 'Links hervorheben',
+    motion: 'Animationen stoppen',
+    guide: 'Leselineal',
+    read: 'Vorlesen',
+    readHint: 'Liest den markierten Text vor, ohne Markierung den Hauptinhalt der Seite. Die Sprachausgabe kommt von Ihrem Browser.',
+    start: 'Vorlesen starten',
+    pause: 'Anhalten',
+    resume: 'Fortsetzen',
+    stop: 'Beenden',
+    speed: 'Geschwindigkeit',
+    noVoice: 'Dieser Browser hat keine Stimme für {lang}; dieser Text wird eventuell mit einer anderen Stimme gelesen.',
+    readFailed: 'Dieser Browser konnte den Text nicht vorlesen.',
+    nothingToRead: 'Es gibt keinen Text zum Vorlesen.',
+    lang: 'Sprache der Leiste',
+    reset: 'Alle Einstellungen zurücksetzen',
+    resetDone: 'Alle Einstellungen sind wieder wie auf der Website vorgesehen.',
+  },
+}

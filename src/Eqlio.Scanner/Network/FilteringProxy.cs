@@ -129,8 +129,14 @@ public sealed class FilteringProxy : IAsyncDisposable
             return;
         }
 
-        using var upstream = await ConnectAsync(clientStream, host, port);
+        var via = _policy.Outbound.For(host, port, secure: true);
+        using var upstream = await ConnectAsync(clientStream, host, port, via);
         if (upstream is null)
+        {
+            return;
+        }
+
+        if (via is not null && !await OpenTunnelAsync(clientStream, upstream.GetStream(), host, port, via))
         {
             return;
         }
@@ -156,14 +162,22 @@ public sealed class FilteringProxy : IAsyncDisposable
             return;
         }
 
-        using var upstream = await ConnectAsync(clientStream, uri.IdnHost, uri.Port);
+        var via = _policy.Outbound.For(uri.IdnHost, uri.Port, secure: false);
+        using var upstream = await ConnectAsync(clientStream, uri.IdnHost, uri.Port, via);
         if (upstream is null)
         {
             return;
         }
 
+        // A proxy takes the full address; a site only the path.
         var request = new StringBuilder();
-        request.Append(method).Append(' ').Append(uri.PathAndQuery).Append(' ').Append(version).Append("\r\n");
+        request.Append(method).Append(' ').Append(via is null ? uri.PathAndQuery : uri.AbsoluteUri).Append(' ')
+            .Append(version).Append("\r\n");
+        if (via is not null)
+        {
+            request.Append(OutboundProxy.AuthorizationHeader(via));
+        }
+
         foreach (var line in lines.Skip(1))
         {
             if (line.Length == 0 || IsHopByHop(line))
@@ -211,8 +225,11 @@ public sealed class FilteringProxy : IAsyncDisposable
         await Task.WhenAny(downloading, uploading);
     }
 
-    /// <summary>Checks the host and connects to one of the checked addresses, or answers 403 and returns null.</summary>
-    private async Task<TcpClient?> ConnectAsync(NetworkStream clientStream, string host, int port)
+    /// <summary>
+    /// Checks the host and connects to one of the checked addresses, or to the organisation's proxy when
+    /// <paramref name="via"/> is given; otherwise answers 403 or 502 and returns null.
+    /// </summary>
+    private async Task<TcpClient?> ConnectAsync(NetworkStream clientStream, string host, int port, Uri? via)
     {
         var decision = await _policy.CheckHostAsync(host, _stopping.Token);
         if (!decision.Allowed)
@@ -229,7 +246,17 @@ public sealed class FilteringProxy : IAsyncDisposable
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_stopping.Token);
             timeout.CancelAfter(ConnectTimeout);
-            await upstream.ConnectAsync(decision.Addresses, port, timeout.Token);
+            if (via is null)
+            {
+                await upstream.ConnectAsync(decision.Addresses, port, timeout.Token);
+            }
+            else
+            {
+                // The proxy is the operator's own setting, so its address is not checked.
+                var proxyAddresses = await Dns.GetHostAddressesAsync(via.IdnHost, timeout.Token);
+                await upstream.ConnectAsync(proxyAddresses, via.Port, timeout.Token);
+            }
+
             return upstream;
         }
         catch (Exception exception) when (exception is SocketException or OperationCanceledException)
@@ -243,6 +270,27 @@ public sealed class FilteringProxy : IAsyncDisposable
             await RespondAsync(clientStream, 502, "Bad Gateway", $"Could not connect to {host}.");
             return null;
         }
+    }
+
+    /// <summary>Asks the organisation's proxy for a tunnel to the checked host; answers 502 and returns false if it refuses.</summary>
+    private async Task<bool> OpenTunnelAsync(NetworkStream clientStream, NetworkStream proxyStream, string host, int port, Uri via)
+    {
+        var authority = host.Contains(':') ? $"[{host}]:{port}" : $"{host}:{port}";
+        var request = $"CONNECT {authority} HTTP/1.1\r\nHost: {authority}\r\n{OutboundProxy.AuthorizationHeader(via)}\r\n";
+        await proxyStream.WriteAsync(Encoding.Latin1.GetBytes(request), _stopping.Token);
+
+        using var headTimeout = CancellationTokenSource.CreateLinkedTokenSource(_stopping.Token);
+        headTimeout.CancelAfter(HeadTimeout);
+        var (head, _) = await ReadHeadAsync(proxyStream, headTimeout.Token);
+        var status = head?.Split("\r\n")[0].Split(' ') is [_, var code, ..] ? code : null;
+        if (status is not null && status.StartsWith('2'))
+        {
+            return true;
+        }
+
+        _logger.LogWarning("The outgoing proxy refused a tunnel to {Host}: {Status}", host, status ?? "no answer");
+        await RespondAsync(clientStream, 502, "Bad Gateway", $"The outgoing proxy refused the connection to {host}.");
+        return false;
     }
 
     private async Task PipeAsync(Stream a, Stream b)

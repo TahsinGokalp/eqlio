@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nordwind Reisen: Angebote</title>
+<link rel="icon" href="data:,">
+<style>
+  /* A site with heavy styles of its own: a reset on every element, important rules with high
+     specificity, cascade layers, rem sizes on a small root, fixed headers and high z-index. */
+  @layer reset, theme;
+  @layer reset {
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    a { color: #0042a8 !important; text-decoration: none !important; }
+  }
+  @layer theme {
+    body { background: linear-gradient(180deg, #eef3ff, #fff 40rem) !important; }
+  }
+  html { font-size: 62.5% !important; }
+  * { font-family: "Trebuchet MS", Helvetica, sans-serif !important; letter-spacing: -0.01em !important; line-height: 1.25 !important; word-spacing: normal !important; }
+  body#site .wrap p, body#site .wrap li { font-size: 1.6rem !important; color: #2b2b2b !important; }
+  body#site header#top { position: sticky; top: 0; z-index: 2147483000; background: #0b2a5b !important; color: #fff !important; padding: 1.2rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+  body#site header#top a { color: #fff !important; font-size: 1.6rem !important; text-decoration: underline !important; }
+  body#site h1 { font-size: 3.4rem !important; color: #0b2a5b !important; margin: 2rem 0 1rem !important; }
+  body#site h2 { font-size: 2.4rem !important; color: #0b2a5b !important; margin: 0 0 .8rem !important; }
+  .wrap { max-width: 96rem; margin: 0 auto; padding: 0 2rem 8rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr)); gap: 1.6rem; list-style: none; }
+  .offer { background: #fff !important; border: 1px solid #c5d0e6 !important; border-radius: .8rem; padding: 1.6rem; box-shadow: 0 .4rem 1.2rem rgba(11, 42, 91, .15) !important; animation: rise .8s ease-out both; }
+  .offer:nth-child(2) { animation-delay: .2s; } .offer:nth-child(3) { animation-delay: .4s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(2rem); } }
+  .price { font-size: 2.2rem !important; font-weight: 700; color: #a3001b !important; }
+  body#site .wrap a.cta { display: inline-block; margin-top: 1rem; padding: .8rem 1.6rem; background: #a3001b !important; color: #fff !important; border-radius: 99rem; font-size: 1.6rem !important; }
+  .ticker { overflow: hidden; white-space: nowrap; background: #ffe08a !important; padding: .6rem 0; }
+  .ticker span { display: inline-block; padding-left: 100%; animation: ticker 18s linear infinite; font-size: 1.4rem !important; color: #3b2e00 !important; }
+  @keyframes ticker { to { transform: translateX(-100%); } }
+  .fab { position: fixed; right: 2rem; bottom: 2rem; z-index: 2147483647; background: #0b2a5b !important; color: #fff !important; border: 0; border-radius: 99rem; padding: 1rem 1.6rem; font-size: 1.4rem !important; }
+  footer { font-size: 1.2rem !important; padding: 2rem; text-align: center; }
+  footer p { font-size: 1.4rem !important; color: #2b2b2b !important; }
+</style>
+<script src="/eqlio-toolbar.js" defer data-position="left"></script>
+</head>
+<body id="site">
+<header id="top"><strong style="font-size:2rem">Nordwind Reisen</strong><nav aria-label="Hauptnavigation"><a href="/heavy.html#angebote">Angebote</a></nav></header>
+<div class="ticker" role="marquee" aria-label="Aktuelle Hinweise"><span>Frühbucherrabatt bis zum 31. Januar · Neue Verbindungen nach Bergen und Tromsø · Kostenlose Stornierung bis 14 Tage vor Abreise</span></div>
+<main class="wrap">
+  <h1 id="angebote">Angebote für den Winter</h1>
+  <p>Reisen in den Norden mit Bahn und Schiff. Alle Preise gelten pro Person im Doppelzimmer, inklusive Frühstück. Unser Motto: <span lang="en">Slow travel, warm welcome.</span></p>
+  <ul class="grid">
+    <li class="offer"><h2>Lofoten im Schnee</h2><p>Sieben Nächte in einer Fischerhütte, Ausflug zu den Polarlichtern.</p><p class="price">1.290 €</p><a class="cta" href="/heavy.html#lofoten">Lofoten-Reise ansehen</a></li>
+    <li class="offer"><h2>Hurtigruten kurz</h2><p>Vier Tage an Bord von Bergen nach Trondheim, Außenkabine.</p><p class="price">980 €</p><a class="cta" href="/heavy.html#hurtigruten">Schiffsreise ansehen</a></li>
+    <li class="offer"><h2>Stockholm und Schären</h2><p>Drei Nächte in der Altstadt, Tagesfahrt in die Schären.</p><p class="price">640 €</p><a class="cta" href="/heavy.html#stockholm">Städtereise ansehen</a></li>
+  </ul>
+</main>
+<button type="button" class="fab">Rückruf anfordern</button>
+<footer><p>Nordwind Reisen GmbH · <a href="/heavy.html#impressum">Impressum</a></p></footer>
+</body>
+</html>

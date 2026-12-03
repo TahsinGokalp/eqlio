@@ -1,0 +1,35 @@
+# Runs Eqlio without any route outside: every container is on an internal network only, together with a
+# small test site and a probe that drives the API. Used by offline-check.sh and backup-check.sh with
+# compose.yml:
+#   docker compose -f compose.yml -f tests/install/compose.offline.yml ...
+# Relative paths are resolved from the directory of compose.yml.
+services:
+  db:
+    networks: [offline]
+  api:
+    networks: [offline]
+    ports: !reset []
+  worker:
+    networks: [offline]
+    environment:
+      Scanner__AllowedPrivateTargets: site
+  site:
+    image: nginx:1.29-alpine
+    read_only: true
+    tmpfs: [/var/cache/nginx, /var/run, /tmp]
+    volumes:
+      - ./tests/install/site:/usr/share/nginx/html:ro
+    networks: [offline]
+  probe:
+    image: python:3.13-alpine
+    profiles: [probe]
+    read_only: true
+    volumes:
+      - ./tests/install/probe.py:/probe.py:ro
+      - ${PROBE_STATE:-./tests/install/.state}:/state
+    entrypoint: ["python", "-I", "/probe.py"]
+    networks: [offline]
+
+networks:
+  offline:
+    internal: true

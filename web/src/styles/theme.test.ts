@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { composite, contrastRatio, parseOklch, withAlpha, type Rgba } from '@/lib/contrast'
+import { composite, contrastRatio, parseHex, parseOklch, withAlpha, type Rgba } from '@/lib/contrast'
 
 
 const css = readFileSync('src/style.css', 'utf8')
@@ -10,8 +10,8 @@ function readTheme(selector: string): Record<string, Rgba> {
   const block = css.slice(start, css.indexOf('}', start))
   const colours: Record<string, Rgba> = {}
 
-  for (const [, name, value] of block.matchAll(/--([\w-]+):\s*(oklch\([^)]*\))/g)) {
-    colours[name!] = parseOklch(value!)
+  for (const [, name, value] of block.matchAll(/--([\w-]+):\s*(oklch\([^)]*\)|#[0-9a-fA-F]{3,6}\b)/g)) {
+    colours[name!] = value!.startsWith('#') ? parseHex(value!)! : parseOklch(value!)
   }
 
   return colours
@@ -25,6 +25,8 @@ const textPairs: Pair[] = [
   ['card-foreground', 'card'],
   ['popover-foreground', 'popover'],
   ['primary-foreground', 'primary'],
+  ['primary-foreground', 'primary-hover', 'button under the pointer'],
+  ['primary-foreground', 'primary-active', 'pressed button'],
   ['primary', 'background', 'links'],
   ['secondary-foreground', 'secondary'],
   ['accent-foreground', 'accent'],

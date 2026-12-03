@@ -34,8 +34,10 @@ import {
   viewports,
   writeIssueQuery,
 } from '@/lib/issueQuery'
+import { useRuleText } from '@/rules/ruleText'
 
 const { t, locale } = useI18n()
+const { ruleHelp } = useRuleText()
 const route = useRoute()
 const router = useRouter()
 
@@ -409,7 +411,7 @@ const selectClass =
                       type="checkbox"
                       class="accent-primary focus-visible:ring-ring size-4 outline-hidden focus-visible:ring-3"
                       :checked="selected.includes(item.id)"
-                      :aria-label="t('issues.bulk.select', { issue: item.help })"
+                      :aria-label="t('issues.bulk.select', { issue: ruleHelp(item).text })"
                       data-testid="select-issue"
                       @change="toggleOne(item.id, $event)"
                     />
@@ -420,7 +422,7 @@ const selectClass =
                     :to="{ name: 'issue', params: { issueId: item.id }, query: { scan: item.scanId } }"
                     class="text-primary font-medium wrap-anywhere underline underline-offset-4"
                   >
-                    {{ item.help }}
+                    <span :lang="ruleHelp(item).lang">{{ ruleHelp(item).text }}</span>
                   </RouterLink>
                   <code class="text-muted-foreground mt-1 block text-xs">{{ item.ruleId }}</code>
                 </TableCell>

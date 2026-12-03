@@ -167,13 +167,14 @@ Within **Later**, mobile app features come last.
 
 ## 11. Visitor toolbar
 
-A toolbar that lets a visitor adjust how a site is shown. It is a comfort feature and does not make a site conformant.
+A toolbar that lets a visitor adjust how a site is shown. It is a comfort feature and does not make a site conformant. See [toolbar.md](toolbar.md).
 
 | ID | Feature | Phase |
 |---|---|---|
 | WG-01 | Text size, spacing, line height, readable font, contrast and colour modes, link highlight, stop animations, reading guide | MVP |
 | WG-02 | Read aloud | MVP |
 | WG-03 | Preferences stored only in the visitor's browser; no tracking and no detection of assistive technology | MVP |
+| WG-05 | Delivery from an Eqlio installation (versioned, cacheable, with an integrity value) or as a file the site hosts itself; per-project position, colour, language and offered settings, with embed code on the project page | MVP |
 | WG-04 | Runtime patches for simple issues (labels, alt text, language attribute) applied by script | No |
 
 ## 12. Sign language

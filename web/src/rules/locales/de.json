@@ -1,0 +1,20 @@
+{
+  "rules": {
+    "aria-tab-name": {
+      "description": "Stellt sicher, dass jeder ARIA-tab-Knoten einen zugänglichen Namen (accessible name) besitzt.",
+      "help": "ARIA-tab-Knoten müssen einen zugänglichen Namen (accessible name) besitzen."
+    },
+    "label": {
+      "description": "Stellt sicher, dass jedes Formularelement über eine Beschriftung verfügt.",
+      "help": "Formularelemente müssen eine Beschriftung haben."
+    },
+    "label-title-only": {
+      "description": "Stellt sicher, dass kein Formularelement ausschließlich durch ein title- oder aria-describedby-Attribut beschriftet ist.",
+      "help": "Formularelemente sollten eine sichtbare Beschriftung haben."
+    },
+    "nested-interactive": {
+      "description": "Stellt sicher, dass interaktive Steuerelemente nicht verschachtelt (nested) sind, da Screenreader sie nicht immer ansagen und sie Probleme mit dem Fokus in assistierender Technik verursachen können.",
+      "help": "Interaktive Steuerelemente dürfen nicht verschachtelt (nested) werden."
+    }
+  }
+}

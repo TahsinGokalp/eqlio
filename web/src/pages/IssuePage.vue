@@ -15,8 +15,10 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { refreshAiStatus, useAiStatus } from '@/composables/useAiStatus'
+import { useRuleText } from '@/rules/ruleText'
 
 const { t, d, locale } = useI18n()
+const { ruleHelp, ruleDescription } = useRuleText()
 const route = useRoute()
 const router = useRouter()
 const ai = useAiStatus()
@@ -113,7 +115,7 @@ const selectClass =
 
     <div class="grid gap-2">
       <PageHeading>
-        <span class="sr-only">{{ t('issues.detailTitle') }}: </span>{{ issue?.help ?? t('issues.detailTitle') }}
+        <span class="sr-only">{{ t('issues.detailTitle') }}: </span><span v-if="issue" :lang="ruleHelp(issue).lang">{{ ruleHelp(issue).text }}</span><template v-else>{{ t('issues.detailTitle') }}</template>
       </PageHeading>
       <div v-if="issue" class="flex flex-wrap items-center gap-2">
         <Badge :variant="issue.impact === 'critical' || issue.impact === 'serious' ? 'destructive' : 'secondary'">
@@ -133,10 +135,10 @@ const selectClass =
     <template v-if="issue">
       <section class="grid gap-3" aria-labelledby="rule-heading">
         <h2 id="rule-heading" class="text-lg font-semibold">{{ t('issues.detail.rule') }}</h2>
-        <p v-if="issue.description">{{ issue.description }}</p>
+        <p v-if="ruleDescription(issue)" :lang="ruleDescription(issue)!.lang" data-testid="rule-description">{{ ruleDescription(issue)!.text }}</p>
         <p class="flex flex-wrap items-center gap-3 text-sm">
           <code class="bg-muted rounded px-1.5 py-0.5 text-xs">{{ issue.ruleId }}</code>
-          <RuleHelpLink :rule-id="issue.ruleId" :help="issue.help" :help-url="issue.helpUrl" />
+          <RuleHelpLink :rule-id="issue.ruleId" :help="ruleHelp(issue).text" :help-url="issue.helpUrl" />
         </p>
         <template v-if="issue.criteria.length > 0">
           <h3 class="font-medium">{{ t('results.criteria') }}</h3>
@@ -227,7 +229,7 @@ const selectClass =
                 <img
                   v-if="element.hasScreenshot"
                   :src="api.issueScreenshotUrl(issue.scanId, element.id)"
-                  :alt="screenshotAlt(element, issue.help)"
+                  :alt="screenshotAlt(element, ruleHelp(issue).text)"
                   loading="lazy"
                   decoding="async"
                   class="h-auto max-w-full justify-self-start rounded-md border"

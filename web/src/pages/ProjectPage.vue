@@ -16,6 +16,7 @@ import {
 import FormField from '@/components/form/FormField.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import DeleteProjectDialog from '@/components/projects/DeleteProjectDialog.vue'
+import ToolbarSection from '@/components/projects/ToolbarSection.vue'
 import ScanTable from '@/components/scans/ScanTable.vue'
 import ScoreSummary from '@/components/score/ScoreSummary.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -339,6 +340,8 @@ async function deleted() {
         <p v-if="scans?.length === 0" class="text-muted-foreground">{{ t('projects.detail.noScans') }}</p>
         <ScanTable v-else-if="scans" :scans="scans" :label="t('scans.list.heading')" />
       </section>
+
+      <ToolbarSection :project="project" @saved="(toolbar) => project && (project.toolbar = toolbar)" />
 
       <DeleteProjectDialog v-model:open="deleteOpen" :project="project" @deleted="deleted" />
     </template>

@@ -1,0 +1,260 @@
+# Installing Eqlio
+
+Eqlio runs on your own server with Docker Compose: a PostgreSQL database, the API (which also serves the web interface) and a scan worker with a headless browser. One installation serves one organisation.
+
+- [Requirements](#requirements)
+- [Install](#install)
+- [Settings](#settings)
+- [Behind a reverse proxy](#behind-a-reverse-proxy)
+- [Outgoing proxy](#outgoing-proxy)
+- [Network access and privacy](#network-access-and-privacy)
+- [Limits and hardening](#limits-and-hardening)
+- [Health checks](#health-checks)
+- [Backups](#backups)
+- [Upgrading](#upgrading)
+- [Checking an installation](#checking-an-installation)
+- [Removing Eqlio](#removing-eqlio)
+
+## Requirements
+
+- Linux on x86-64 with Docker Engine 24 or newer and the Compose plugin 2.24 or newer (`docker compose version`).
+- 2 CPU cores and 4 GB of memory at least; scans of large sites are faster with more.
+- About 6 GB of disk for the images while they are built, plus room for the database and screenshots.
+- Internet access while the images are built (packages and the browser are downloaded). Running Eqlio afterwards needs none; see [Network access and privacy](#network-access-and-privacy).
+- `git` and `openssl` for the steps below.
+
+## Install
+
+```sh
+git clone https://github.com/TahsinGokalp/eqlio.git
+cd eqlio
+cp .env.example .env
+sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" .env
+docker compose up -d --build --wait
+```
+
+The first build takes a few minutes. When the command returns, every container is running and healthy. Open <http://localhost:8080> on the server (or through an SSH tunnel, `ssh -L 8080:localhost:8080 <server>`): the first visit asks you to create the administrator account.
+
+The web interface is bound to `127.0.0.1` only. To reach it from other machines, put a [reverse proxy](#behind-a-reverse-proxy) with HTTPS in front of it.
+
+There is no default database password. Without `POSTGRES_PASSWORD` the stack does not start, and Compose says why:
+
+```text
+required variable POSTGRES_PASSWORD is missing a value: Set POSTGRES_PASSWORD in the .env file next to compose.yml (see docs/install.md). Eqlio has no default database password.
+```
+
+Use letters and digits only (as `openssl rand -hex 24` gives), because the password is also part of a connection string. The password is set when the database is created; changing it in `.env` later does not change it in the database.
+
+`compose.dev.yml` is for development only: it has a fixed password and none of the limits below.
+
+## Settings
+
+All settings are in `.env`, next to `compose.yml`. Apply a change with `docker compose up -d`.
+
+| Setting | Meaning | Default |
+|---|---|---|
+| `POSTGRES_PASSWORD` | The database password | required |
+| `EQLIO_BIND` | The host address the web interface listens on | `127.0.0.1` |
+| `EQLIO_PORT` | The host port of the web interface | `8080` |
+| `EQLIO_PUBLIC_URL` | The address people and other sites use to reach Eqlio, for example `https://eqlio.example.org`. Used in the visitor toolbar's embed code; without it the code uses the address the interface was opened at | none |
+| `EQLIO_TRUSTED_PROXIES` | Addresses or networks of the reverse proxy, comma-separated, or `*`; see below | none |
+| `EQLIO_ALLOWED_PRIVATE_TARGETS` | Internal sites the scanner may open, comma-separated: host names, `*.domains`, addresses or networks ([details](development.md#scan-targets-and-internal-networks)) | none |
+| `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY` | The organisation's proxy for outgoing requests; see [Outgoing proxy](#outgoing-proxy) | none |
+| `EQLIO_SCAN_CONCURRENCY` | Scans the worker runs at the same time | `2` |
+| `EQLIO_API_CPUS`, `EQLIO_API_MEMORY` | Limits of the API container | `2`, `1g` |
+| `EQLIO_WORKER_CPUS`, `EQLIO_WORKER_MEMORY` | Limits of the worker container | `2`, `3g` |
+| `EQLIO_DB_CPUS`, `EQLIO_DB_MEMORY` | Limits of the database container | `2`, `1g` |
+
+Other settings of the API and the worker (account limits, screenshot limits and so on, described in [development.md](development.md)) can be added in a `compose.override.yml` next to `compose.yml`, which Compose reads automatically:
+
+```yaml
+services:
+  api:
+    environment:
+      Accounts__SessionLifetime: "04:00:00"
+```
+
+## Behind a reverse proxy
+
+Serve Eqlio over HTTPS before anyone uses it over a network. Keep `EQLIO_BIND=127.0.0.1` and let a reverse proxy on the same server terminate HTTPS and pass requests to `127.0.0.1:8080`. Eqlio must be at the root of its host name (`https://eqlio.example.org/`); a sub-path such as `https://example.org/eqlio/` is not supported.
+
+In `.env`:
+
+```sh
+EQLIO_PUBLIC_URL=https://eqlio.example.org
+EQLIO_TRUSTED_PROXIES=*
+```
+
+`EQLIO_TRUSTED_PROXIES` makes Eqlio read the `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Host` headers, so it knows the visitor's address (for the sign-in limits) and that the request came over HTTPS (session cookies are then marked `Secure`). Trust only senders that are your proxy: `*` is safe while the port is bound to `127.0.0.1`, because then only the server itself can reach it. If the proxy runs on another machine, bind to an address it can reach and list the proxy's address instead, for example `EQLIO_TRUSTED_PROXIES=10.0.0.5`. Without the setting the headers are ignored.
+
+Caddy, which gets a certificate by itself:
+
+```text
+eqlio.example.org {
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
+nginx:
+
+```nginx
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name eqlio.example.org;
+    ssl_certificate     /etc/ssl/eqlio/fullchain.pem;
+    ssl_certificate_key /etc/ssl/eqlio/privkey.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        # AI explanations are streamed; pass them on as they arrive.
+        proxy_buffering off;
+        proxy_read_timeout 300s;
+    }
+}
+```
+
+## Outgoing proxy
+
+If the server reaches the internet only through a proxy, set it in `.env`:
+
+```sh
+HTTP_PROXY=http://proxy.example.org:3128
+HTTPS_PROXY=http://proxy.example.org:3128
+NO_PROXY=intranet.example.org,.corp.example.org,10.0.0.0/8
+```
+
+- **AI providers** are called from the API through the proxy, unless their host is in `NO_PROXY`.
+- **Scanned sites**: the browser's traffic goes through the worker's own filtering proxy, which checks every host against the [internal network rules](development.md#scan-targets-and-internal-networks) and then passes the connection on through your proxy, unless the host is in `NO_PROXY`. The worker still resolves each name itself for the check, so it needs a DNS server that answers for public names too. Through a proxy, the proxy resolves the name again and connects itself.
+- Only `http://` proxy addresses are supported, optionally with a user name and password (`http://user:password@proxy:3128`, special characters percent-encoded). `ALL_PROXY` is used when the others are not set. `NO_PROXY` takes host names (which also match their subdomains), addresses, networks in CIDR notation, each optionally with `:port`, or `*`.
+- A proxy that refuses a connection makes that page fail with a message naming the host.
+
+To build the images behind a proxy, pass it to the build: `docker compose build --build-arg HTTP_PROXY=http://proxy.example.org:3128 --build-arg HTTPS_PROXY=http://proxy.example.org:3128`, then `docker compose up -d --wait`.
+
+## Network access and privacy
+
+Eqlio sends no telemetry, checks for no updates and loads nothing from the internet for itself: the web interface, its fonts, the rule engine and the rule help pages are all part of the images. Outgoing requests happen only when someone asks for them:
+
+| Request | When |
+|---|---|
+| The sites and pages you scan, with everything they load | When a scan runs |
+| The AI providers you set up | Only after a provider is set up and a task is given a model; then for explanations, suggested fixes and connection tests |
+
+So Eqlio works without internet access, for example to scan sites on an internal network. The repository includes a check that starts the stack on a Docker network without any route outside and scans a test site on that network ([Checking an installation](#checking-an-installation)).
+
+The images need internet access while they are built. For a server without any, build them on another machine and copy them over:
+
+```sh
+# on a machine with internet access, in the repository
+docker compose build
+docker save eqlio-api eqlio-worker postgres:17-alpine | gzip > eqlio-images.tar.gz
+
+# on the server, in a copy of the repository with the same version
+gunzip -c eqlio-images.tar.gz | docker load
+docker compose up -d --wait
+```
+
+## Limits and hardening
+
+`compose.yml` sets up the containers for production:
+
+- Each container restarts unless stopped, has CPU and memory limits (see [Settings](#settings)) and keeps at most 50 MB of logs.
+- The API and the worker run as a non-root user without any Linux capabilities, with a read-only file system; only their volumes and a temporary directory in memory are writable. The database runs with a read-only file system apart from its data volume.
+- No container can gain new privileges (`no-new-privileges`).
+- Only the web interface's port is published, on `127.0.0.1`.
+
+Data is kept in three volumes:
+
+| Volume | Holds |
+|---|---|
+| `db-data` | The database |
+| `storage` | Screenshots and reports |
+| `keys` | The key ring that encrypts stored secrets such as AI provider keys. It is kept apart from the database on purpose, so a copy of the database alone does not reveal them. Without it, the stored keys must be entered again |
+
+Session keys are stored in the database, so sessions survive a restart.
+
+## Health checks
+
+| Container | Check |
+|---|---|
+| `db` | `pg_isready` |
+| `api` | `GET /healthz` answers `200` with `{"status":"ok"}` when the API can reach the database, `503` otherwise |
+| `worker` | The worker touches a file every 30 seconds while it can reach the database; the check fails when the file is older than two minutes |
+
+`docker compose ps` shows the state of each. A monitoring system can ask `/healthz` through the reverse proxy.
+
+## Backups
+
+`scripts/backup.sh` copies the database, the stored files and the key ring into a new directory, and `scripts/restore.sh` puts such a copy back. Run both from the directory with `compose.yml` and `.env`.
+
+```sh
+scripts/backup.sh                     # into ./backups/eqlio-<UTC time>
+scripts/backup.sh /mnt/backup/eqlio   # or another directory
+```
+
+A backup is a directory with `database.dump` (PostgreSQL custom format), `files.tar` (the `storage` and `keys` volumes), `manifest.txt` (time, latest database migration, sizes) and `SHA256SUMS`. Eqlio can keep running while it is made; a scan that finishes during the backup may be in the database but miss some screenshots in the copy. For a copy without that gap, stop the worker first (`docker compose stop worker`, then `docker compose start worker`; interrupted scans resume).
+
+**A backup contains the key ring together with the encrypted secrets.** Keep backups as private as the server, store them on another machine, and test restoring now and then.
+
+To restore, into the same or a new installation:
+
+```sh
+scripts/restore.sh backups/eqlio-20261203T102301Z
+```
+
+The script checks the backup's checksums, asks for confirmation (or takes `--yes`), stops the API and the worker, replaces the database, the stored files and the key ring, and starts everything again. The installation may be new and empty, and its database password does not have to match the old one. A backup of an older version can be restored into a newer one: the missing migrations are applied when the API starts. A backup of a newer version cannot be restored into an older one.
+
+To restore by hand: `pg_restore --no-owner` the dump into an empty `eqlio` database, and extract `files.tar` into `/app` of a container that has the `storage` and `keys` volumes, before the API starts.
+
+## Upgrading
+
+1. Make a backup: `scripts/backup.sh`.
+2. Read the [changelog](../CHANGELOG.md) and the [migration notes](#migration-notes) of every version you skip over.
+3. Get the new version and rebuild:
+
+   ```sh
+   git fetch --tags
+   git checkout <version>
+   docker compose up -d --build --wait
+   ```
+
+4. Compare `.env` with `.env.example` for new settings.
+
+Database migrations are applied when the API starts; the worker waits for the API to be healthy. Migrations are only applied forwards. To go back to an older version, check it out and restore the backup made before the upgrade.
+
+After an upgrade that changes the visitor toolbar, only the new version is served: sites that load the toolbar from this installation need the new embed code from the project page ([toolbar.md](toolbar.md#adding-it-to-a-site)).
+
+Unused images from earlier builds can be removed with `docker image prune`.
+
+### Migration notes
+
+Migrations that rewrite or move existing data, and so cannot be undone without a backup:
+
+| Migration | What it does |
+|---|---|
+| `Projects` | Creates a project for each site that was scanned before projects existed and moves its scans under it |
+| `SitePages` | Adds the crawl settings to every project and copies them into its scans |
+| `Viewports` | Marks the pages of earlier scans as checked at the desktop size |
+| `Screenshots` | Adds the whole-page screenshot setting, switched off, to every project and scan |
+
+From the first release on, every release's notes name its migrations of this kind.
+
+## Checking an installation
+
+Two scripts in the repository start their own, separate stacks from `compose.yml` on a Docker network without any route outside, and remove them afterwards (they need Docker, `openssl` and the images' build dependencies, and take a few minutes):
+
+```sh
+tests/install/offline-check.sh   # starts with no route outside and scans a test site on the internal network
+tests/install/backup-check.sh    # backs up one installation and restores it into a new, empty one
+```
+
+## Removing Eqlio
+
+```sh
+docker compose down          # stops and removes the containers; the data stays in the volumes
+docker compose down -v       # also deletes the database, screenshots, reports and the key ring
+```

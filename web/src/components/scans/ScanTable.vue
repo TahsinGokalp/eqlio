@@ -32,7 +32,7 @@ function pages(scan: ScanSummary) {
 </script>
 
 <template>
-  <div class="grid gap-2">
+  <div class="grid grid-cols-1 gap-2">
     <div class="rounded-xl border">
       <Table :label="label">
         <TableHeader>

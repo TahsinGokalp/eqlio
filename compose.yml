@@ -1,62 +1,127 @@
+# Eqlio for production. Set POSTGRES_PASSWORD in .env first; see docs/install.md.
+# For development there is compose.dev.yml.
 name: eqlio
 
 x-database: &database
-  ConnectionStrings__Default: Host=db;Database=eqlio;Username=eqlio;Password=${POSTGRES_PASSWORD:-eqlio}
+  ConnectionStrings__Default: Host=db;Database=eqlio;Username=eqlio;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the .env file next to compose.yml (see docs/install.md). Eqlio has no default database password.}
+
+# An organisation's proxy for outgoing requests (AI providers, scanned sites), if there is one.
+x-outbound-proxy: &outbound-proxy
+  HTTP_PROXY: ${HTTP_PROXY:-}
+  HTTPS_PROXY: ${HTTPS_PROXY:-}
+  NO_PROXY: ${NO_PROXY:-}
+
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "5"
 
 services:
   db:
+    <<: *hardening
     image: postgres:17-alpine
-    restart: unless-stopped
     environment:
       POSTGRES_DB: eqlio
       POSTGRES_USER: eqlio
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-eqlio}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the .env file next to compose.yml (see docs/install.md). Eqlio has no default database password.}
     volumes:
       - db-data:/var/lib/postgresql/data
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql
+    shm_size: 256mb
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U eqlio -d eqlio"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "${EQLIO_DB_CPUS:-2}"
+          memory: ${EQLIO_DB_MEMORY:-1g}
 
   api:
+    <<: *hardening
     build:
       context: .
       dockerfile: docker/api.Dockerfile
-    restart: unless-stopped
     environment:
-      <<: *database
+      <<: [*database, *outbound-proxy]
+      PublicUrl: ${EQLIO_PUBLIC_URL:-}
+      ReverseProxy__TrustedNetworks: ${EQLIO_TRUSTED_PROXIES:-}
     ports:
-      - "127.0.0.1:${EQLIO_PORT:-8080}:8080"
+      - "${EQLIO_BIND:-127.0.0.1}:${EQLIO_PORT:-8080}:8080"
     volumes:
       - storage:/app/storage
       - keys:/app/keys
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
     depends_on:
       db:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/8080'"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
+      # The image has no curl; bash asks /healthz, which also checks the database.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /healthz HTTP/1.0\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q ' 200 '"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "${EQLIO_API_CPUS:-2}"
+          memory: ${EQLIO_API_MEMORY:-1g}
 
   worker:
+    <<: *hardening
     build:
       context: .
       dockerfile: docker/worker.Dockerfile
-    restart: unless-stopped
     environment:
-      <<: *database
-    shm_size: 1gb
+      <<: [*database, *outbound-proxy]
+      Scanner__AllowedPrivateTargets: ${EQLIO_ALLOWED_PRIVATE_TARGETS:-}
+      Scanner__Concurrency: ${EQLIO_SCAN_CONCURRENCY:-2}
+      # The browser keeps its profile and caches here; the rest of the file system is read-only.
+      HOME: /tmp
     volumes:
       - storage:/app/storage
+    read_only: true
+    tmpfs:
+      - /tmp:size=1g
+    cap_drop:
+      - ALL
+    shm_size: 1gb
     depends_on:
+      # The API applies the database migrations when it starts.
       api:
         condition: service_healthy
+    healthcheck:
+      # The worker touches this file every 30 seconds while it can reach the database.
+      test: ["CMD-SHELL", "find /tmp/eqlio-worker-healthy -mmin -2 | grep -q ."]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "${EQLIO_WORKER_CPUS:-2}"
+          memory: ${EQLIO_WORKER_MEMORY:-3g}
 
 volumes:
   db-data:
-  # Screenshots, shared by the API (serves them) and the worker (takes them).
+  # Screenshots and reports, shared by the API (serves them) and the worker (makes them).
   storage:
   # The key ring that encrypts stored secrets such as AI provider keys; kept apart from the database.
   keys:
