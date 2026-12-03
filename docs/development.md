@@ -165,8 +165,10 @@ Apart from the health check, first-run setup, sign-in and the session state, eve
 | `GET` | `/api/projects/{id}/scans` | The project's 50 most recent scans |
 | `POST` | `/api/projects/{id}/scans` | Queue a scan. Body: `{}` scans the whole site from the home address; `{ "url": "https://example.com/contact" }` scans only that page (it must be on the same host); add `"mode": "site"` to crawl from that page instead |
 | `GET` | `/api/scans` | The 50 most recent scans of all projects |
-| `GET` | `/api/scans/{id}` | One scan with its pages and issues |
+| `GET` | `/api/scans/{id}` | One scan with its pages and issues. `?lang=tr` or `de` names the success criteria in that language |
 | `POST` | `/api/scans/{id}/cancel` | Stop a waiting or running scan (`202`); `409` if it has ended already |
+| `GET` | `/api/wcag/criteria` | The success criteria of `?version=` (`2.0`, `2.1`, `2.2`; default `2.2`) and `?level=` (`A`, `AA`, `AAA`; default `AA`), each with its automation status and the rules that check it. `?lang=` as above |
+| `GET` | `/api/rules` | The rules of the latest rule catalog with their severity and success criteria |
 | `GET` | `/healthz` | Health check |
 
 ### Projects
@@ -214,7 +216,7 @@ A project is one website. Every scan belongs to a project, and scans can only be
 
 A missing setting takes its default. Invalid values are refused with `400` and the errors per field, keyed as in the body (`name`, `baseUrl`, `settings.maxPages`, …).
 
-The WCAG version and level choose which rules the engine runs (best practices are always included). Pages are checked at desktop size for now; the mobile viewport is stored for later.
+The WCAG version and level choose which rules the engine runs (see [Rules and success criteria](#rules-and-success-criteria)). Pages are checked at desktop size for now; the mobile viewport is stored for later.
 
 A scan keeps a copy of the settings it was queued with, so changing the project does not change a scan that is waiting or running.
 
@@ -261,6 +263,26 @@ Progress is in the scan summary: `pageCount` (pages found so far that the scan v
 Two workers never run the same scan: a worker can only take over a scan that is waiting or whose heartbeat is stale.
 
 To keep the browser's memory in check, each set of concurrent pages runs in its own browser context, every page is closed after it is checked, and a context is replaced after 25 pages (`Scanner:PagesPerBrowserContext`).
+
+### Rules and success criteria
+
+**Success criteria.** `src/Eqlio.Core/Wcag/WcagCatalog.cs` lists every WCAG 2.2 success criterion, and 4.1.1 Parsing, which WCAG 2.0 and 2.1 still have. Each has its number, level, the version that introduced it, its name in English, Turkish and German, and how much of it the rule engine covers:
+
+| Status | Meaning |
+|---|---|
+| `automated` | The rules check what the criterion asks for on most content. A person still reviews what the engine could not decide and the criterion's exceptions. |
+| `partial` | The rules find some failures; most of the criterion needs a person. |
+| `manual` | No rule checks the criterion. |
+
+The English names are from [WCAG 2.2](https://www.w3.org/TR/WCAG22/) (Copyright © 2023 W3C®; this software includes material copied from or derived from that document). W3C has published no authorized Turkish or German translation of WCAG 2.1 or 2.2, so the Turkish and German names are Eqlio's own; only the English names are normative. Replace them when an authorized translation appears.
+
+**Rule catalog.** When a worker first runs a version of the rule engine, it loads the engine into a blank page, reads its rules and stores them as that version's catalog: each rule's id, usual severity, whether it is a best practice, experimental or deprecated, and the success criteria it checks (from the engine's `wcag…` tags). The catalog stays in the database, and every issue points to its rule in it. Issues stored before the catalog existed keep the engine's tags instead, and the API reads their criteria from those.
+
+**Choosing rules.** A scan runs a rule when it checks at least one success criterion that the project's WCAG version and level include, or when it is a best practice the engine runs by default. Experimental and deprecated rules never run. So a WCAG 2.1 project does not run the rules for the criteria WCAG 2.2 added (such as 2.5.8 Target Size), a level A project does not run level AA rules, and a WCAG 2.2 AA project runs the target size rule even though the engine leaves it off by default.
+
+**Undecided results.** When the engine cannot decide whether an element passes a rule (for example text on a background image), the element is stored as `needsReview` rather than `violation`. Issue counts (`issueCount`) include only violations; `needsReviewCount` counts the rest.
+
+**Upgrading the engine.** `RuleCatalogScanTests` reads the bundled engine's rules and fails when a rule names an unknown criterion, a WCAG rule names none, a rule has no severity, or the automation status of a criterion no longer matches the rules (a criterion marked `manual` that a rule now checks, or one marked `automated` or `partial` that no rule checks). Update `WcagCatalog` until it passes.
 
 ### Accounts and sessions
 
