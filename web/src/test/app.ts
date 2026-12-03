@@ -76,6 +76,12 @@ export const project: ProjectDetail = {
     concurrency: 2,
     fullPageScreenshots: false,
   },
+  toolbar: {
+    position: 'right',
+    color: '#1d4ed8',
+    language: 'en',
+    features: ['text', 'spacing', 'font', 'colors', 'links', 'motion', 'guide', 'read'],
+  },
   scanCount: 3,
   createdAt: '2026-11-30T10:00:00Z',
   updatedAt: '2026-11-30T10:00:00Z',
@@ -853,6 +859,7 @@ export function installFakeApi(state: FakeApi) {
       const created: ProjectDetail = {
         ...body,
         id: `0193b0e0-0000-7000-8000-0000000000c${state.projects.length + 2}`,
+        toolbar: structuredClone(project.toolbar),
         scanCount: 0,
         createdAt: '2026-12-01T10:00:00Z',
         updatedAt: '2026-12-01T10:00:00Z',
@@ -960,6 +967,27 @@ export function installFakeApi(state: FakeApi) {
         return respond(404)
       }
       return respond(200, scan ? { ...found, scanId: scan } : found)
+    }
+
+    if (path === '/api/toolbar' && method === 'GET') {
+      return respond(200, {
+        available: true,
+        version: '0.1.0',
+        path: '/toolbar/0.1.0-3f2a9c41d0/eqlio-toolbar.js',
+        latestPath: '/toolbar/eqlio-toolbar.js',
+        integrity: 'sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+        bytes: 28000,
+      })
+    }
+
+    const toolbarPath = /^\/api\/projects\/([\w-]+)\/toolbar$/.exec(path)
+    if (toolbarPath && method === 'PUT') {
+      const found = state.projects.find((p) => p.id === toolbarPath[1])
+      if (!found) {
+        return respond(404)
+      }
+      found.toolbar = structuredClone(body)
+      return respond(200, found.toolbar)
     }
 
     const projectPath = /^\/api\/projects\/([\w-]+)(\/scans)?$/.exec(path)

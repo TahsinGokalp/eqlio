@@ -70,3 +70,16 @@ export function contrastRatio(foreground: Rgba, background: Rgba): number {
   const [light, dark] = [luminance(front), luminance(background)].sort((x, y) => y - x)
   return (light! + 0.05) / (dark! + 0.05)
 }
+
+/** Reads `#rgb` or `#rrggbb`; null for anything else. */
+export function parseHex(value: string): Rgba | null {
+  let text = value.trim().toLowerCase()
+  if (/^#[0-9a-f]{3}$/.test(text)) {
+    text = '#' + [...text.slice(1)].map((c) => c + c).join('')
+  }
+  if (!/^#[0-9a-f]{6}$/.test(text)) {
+    return null
+  }
+  const channel = (index: number) => parseInt(text.slice(index, index + 2), 16) / 255
+  return { r: channel(1), g: channel(3), b: channel(5), a: 1 }
+}

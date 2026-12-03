@@ -243,3 +243,64 @@ describe('project page', () => {
     expect(api.scans).toHaveLength(0)
   })
 })
+
+describe('project visitor toolbar', () => {
+  it('shows the embed code for both uses with the integrity value and the note', async () => {
+    const { wrapper } = await mountApp(`/projects/${project.id}`)
+    await flushPromises()
+
+    const section = wrapper.find('[data-testid="toolbar-section"]')
+    expect(section.find('[data-testid="toolbar-note"]').text()).toContain('does not make the site conform')
+    const hosted = section.find('[data-testid="toolbar-hosted"]').text()
+    expect(hosted).toContain(`src="${window.location.origin}/toolbar/0.1.0-3f2a9c41d0/eqlio-toolbar.js"`)
+    expect(hosted).toContain('integrity="sha384-AAAA')
+    expect(hosted).toContain('crossorigin="anonymous"')
+    expect(hosted).toContain('data-position="right" data-color="#1d4ed8" data-lang="en"')
+    const self = section.find('[data-testid="toolbar-self"]').text()
+    expect(self).toContain('src="/eqlio-toolbar.js"')
+    expect(self).not.toContain(window.location.origin)
+    expect(section.find('[data-testid="toolbar-download"]').attributes('href')).toBe('/toolbar/0.1.0-3f2a9c41d0/eqlio-toolbar.js')
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('puts position, colour, language and the chosen settings into the code and saves them', async () => {
+    const { wrapper, api } = await mountApp(`/projects/${project.id}`)
+    await flushPromises()
+
+    await wrapper.find('#toolbar-position-1').setValue(true)
+    await wrapper.find('#toolbar-color').setValue('#0F766E')
+    await wrapper.find('#toolbar-language').setValue('de')
+    await wrapper.find('#toolbar-features-2').setValue(false)
+    await wrapper.find('#toolbar-features-7').setValue(false)
+
+    for (const id of ['toolbar-hosted', 'toolbar-self']) {
+      expect(wrapper.find(`[data-testid="${id}"]`).text()).toContain(
+        'data-position="left" data-color="#0f766e" data-lang="de" data-features="text spacing colors links motion guide"',
+      )
+    }
+
+    await wrapper.find('form[aria-labelledby="toolbar-settings-heading"]').trigger('submit')
+    await flushPromises()
+    const put = api.calls.find((call) => call.method === 'PUT' && call.path.endsWith('/toolbar'))
+    expect(put?.body).toEqual({
+      position: 'left',
+      color: '#0f766e',
+      language: 'de',
+      features: ['text', 'spacing', 'colors', 'links', 'motion', 'guide'],
+    })
+  })
+
+  it('warns about a colour without enough contrast and does not save it', async () => {
+    const { wrapper, api } = await mountApp(`/projects/${project.id}`)
+    await flushPromises()
+
+    await wrapper.find('#toolbar-color').setValue('#facc15')
+    expect(wrapper.find('#toolbar-color-error').text()).toContain('below 4.5:1')
+    expect(wrapper.find('#toolbar-color').attributes('aria-invalid')).toBe('true')
+    await wrapper.find('form[aria-labelledby="toolbar-settings-heading"]').trigger('submit')
+    await flushPromises()
+    expect(api.calls.some((call) => call.method === 'PUT' && call.path.endsWith('/toolbar'))).toBe(false)
+    expect(document.activeElement?.id).toBe('toolbar-color')
+    expect(await axeViolations()).toEqual([])
+  })
+})
