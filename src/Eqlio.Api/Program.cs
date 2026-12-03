@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Eqlio.Api;
 using Eqlio.Api.Accounts;
+using Eqlio.Api.Ai;
 using Eqlio.Api.Projects;
 using Eqlio.Core;
 using Eqlio.Core.Data;
@@ -14,6 +15,7 @@ var connectionString = builder.Configuration.GetEqlioConnectionString();
 builder.Services.AddEqlioData(connectionString);
 builder.Services.AddHangfire(configuration => configuration.UseEqlioStorage(connectionString));
 builder.Services.AddEqlioAccounts(builder.Configuration);
+builder.Services.AddEqlioAi(builder.Configuration, builder.Environment.ContentRootPath);
 builder.Services.AddSingleton(EvidenceStore.FromConfiguration(builder.Configuration, builder.Environment.ContentRootPath));
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
@@ -46,6 +48,7 @@ api.MapProjectEndpoints();
 api.MapScanEndpoints();
 api.MapIssueEndpoints();
 api.MapRuleEndpoints();
+api.MapAiEndpoints();
 api.MapFallback(() => Results.NotFound());
 
 app.MapFallbackToFile("index.html");

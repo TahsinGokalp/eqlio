@@ -1,4 +1,5 @@
 using Eqlio.Core.Accounts;
+using Eqlio.Core.Ai;
 using Eqlio.Core.Issues;
 using Eqlio.Core.Projects;
 using Eqlio.Core.Rules;
@@ -29,6 +30,12 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
     public DbSet<RuleCatalog> RuleCatalogs => Set<RuleCatalog>();
 
     public DbSet<EngineRule> EngineRules => Set<EngineRule>();
+
+    public DbSet<AiProvider> AiProviders => Set<AiProvider>();
+
+    public DbSet<AiTaskModel> AiTaskModels => Set<AiTaskModel>();
+
+    public DbSet<AiUsage> AiUsages => Set<AiUsage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -130,6 +137,32 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             rule.Property(r => r.Impact).HasMaxLength(16);
             rule.HasIndex(r => new { r.EngineVersion, r.RuleId }).IsUnique();
             rule.Ignore(r => r.Runnable);
+        });
+
+        modelBuilder.Entity<AiProvider>(provider =>
+        {
+            provider.Property(p => p.Name).HasMaxLength(AiProvider.NameMaxLength);
+            provider.Property(p => p.Kind).HasConversion<string>().HasMaxLength(32);
+            provider.Property(p => p.BaseUrl).HasMaxLength(AiProvider.BaseUrlMaxLength);
+            provider.HasIndex(p => p.Name).IsUnique();
+        });
+
+        modelBuilder.Entity<AiTaskModel>(model =>
+        {
+            model.HasKey(m => m.Task);
+            model.Property(m => m.Task).HasConversion<string>().HasMaxLength(32);
+            model.Property(m => m.Model).HasMaxLength(AiTaskModel.ModelMaxLength);
+            model.HasOne(m => m.Provider).WithMany().HasForeignKey(m => m.ProviderId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AiUsage>(usage =>
+        {
+            usage.Property(u => u.ProviderName).HasMaxLength(AiProvider.NameMaxLength);
+            usage.Property(u => u.Task).HasConversion<string>().HasMaxLength(32);
+            usage.Property(u => u.Model).HasMaxLength(AiTaskModel.ModelMaxLength);
+            usage.Property(u => u.Error).HasMaxLength(AiUsage.ErrorMaxLength);
+            usage.HasIndex(u => u.StartedAt);
+            usage.HasOne<AiProvider>().WithMany().HasForeignKey(u => u.ProviderId).OnDelete(DeleteBehavior.SetNull);
         });
     }
 }

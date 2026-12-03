@@ -5,6 +5,8 @@ using Eqlio.Api.Accounts;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Mvc.Testing.Handlers;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace Eqlio.Tests.Accounts;
@@ -18,14 +20,23 @@ public sealed class EqlioApp(string connectionString, IDictionary<string, string
 
     public ConcurrentQueue<string> Logs { get; } = new();
 
-    /// <summary>Where this app keeps screenshots; a fresh temporary directory.</summary>
+    /// <summary>Where this app keeps screenshots and its secrets key ring; a fresh temporary directory.</summary>
     public string StoragePath { get; } = Path.Combine(Path.GetTempPath(), "eqlio-api-tests-" + Guid.NewGuid().ToString("N"));
+
+    /// <summary>Replaces services after the app's own, for example the AI providers' HTTP handler.</summary>
+    public Action<IServiceCollection>? TestServices { get; init; }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", connectionString);
         builder.UseSetting("Storage:Path", StoragePath);
+        builder.UseSetting("Secrets:KeysPath", Path.Combine(StoragePath, "keys"));
+        if (TestServices is not null)
+        {
+            builder.ConfigureTestServices(TestServices);
+        }
+
         foreach (var (key, value) in settings ?? new Dictionary<string, string?>())
         {
             builder.UseSetting(key, value);

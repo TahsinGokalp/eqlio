@@ -17,3 +17,6 @@ dist/
 
 # Screenshots stored by a local API or worker
 storage/
+
+# Key ring that encrypts stored secrets (local API)
+keys/
