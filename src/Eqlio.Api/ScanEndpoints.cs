@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Eqlio.Api.Scoring;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
 using Eqlio.Core.Projects;
@@ -102,7 +103,8 @@ public static class ScanEndpoints
             .Select(ScanRow.Projection)
             .ToListAsync(cancellationToken);
 
-        return Results.Ok(rows.Select(row => row.ToSummary()));
+        var scores = await ScoreQuery.ForScansAsync(db, [.. rows.Select(row => row.Scan.Id)], cancellationToken);
+        return Results.Ok(rows.Select(row => row.ToSummary(scores[row.Scan.Id])));
     }
 
     /// <param name="lang">The language of the success criterion names: <c>en</c> (default), <c>tr</c> or <c>de</c>.</param>
@@ -188,7 +190,8 @@ public static class ScanEndpoints
         }).ToList();
 
         var viewports = ProjectRules.OrderViewports(row.Scan.Settings.Viewports);
-        return Results.Ok(new ScanDetail(row.ToSummary(), row.Scan.EngineVersion, viewports, pages, issues));
+        var scores = await ScoreQuery.ForScansAsync(db, [id], cancellationToken);
+        return Results.Ok(new ScanDetail(row.ToSummary(scores[id]), row.Scan.EngineVersion, viewports, pages, issues));
     }
 
     /// <summary>
@@ -243,13 +246,15 @@ public sealed record ScanRow(Scan Scan, Project Project, int IssueCount, int Nee
         scan.Pages.Count(page => page.Reason != ScanPageReason.Robots &&
                                  page.Status != ScanPageStatus.Queued && page.Status != ScanPageStatus.Running));
 
-    public ScanSummary ToSummary() => ScanSummary.From(Scan, Project, IssueCount, NeedsReviewCount, PageCount, PagesDone);
+    public ScanSummary ToSummary(ScanScore? score = null) =>
+        ScanSummary.From(Scan, Project, IssueCount, NeedsReviewCount, PageCount, PagesDone, score);
 }
 
 /// <param name="IssueCount">Elements that failed a rule.</param>
 /// <param name="NeedsReviewCount">Elements the engine could not decide on, which a person needs to check.</param>
 /// <param name="PageCount">Pages found so far that the scan visits (pages left out by robots.txt are not counted).</param>
 /// <param name="PagesDone">Of those, the pages that have been visited.</param>
+/// <param name="Score">The accessibility score and the issue counts by severity (see <c>docs/score.md</c>); left out where a list does not carry it.</param>
 public record ScanSummary(
     Guid Id,
     Guid ProjectId,
@@ -266,9 +271,11 @@ public record ScanSummary(
     bool LimitReached,
     bool CancelRequested,
     DateTimeOffset CreatedAt,
-    DateTimeOffset? FinishedAt)
+    DateTimeOffset? FinishedAt,
+    ScanScore? Score = null)
 {
-    public static ScanSummary From(Scan scan, Project project, int issueCount, int needsReviewCount, int pageCount, int pagesDone) =>
+    public static ScanSummary From(
+        Scan scan, Project project, int issueCount, int needsReviewCount, int pageCount, int pagesDone, ScanScore? score = null) =>
         new(
             scan.Id,
             project.Id,
@@ -285,7 +292,8 @@ public record ScanSummary(
             scan.LimitReached,
             scan.CancelRequested,
             scan.CreatedAt,
-            scan.FinishedAt);
+            scan.FinishedAt,
+            score);
 }
 
 /// <param name="Viewports">The viewports the scan checks each page in, in check order.</param>

@@ -1,3 +1,4 @@
+using Eqlio.Api.Scoring;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
 using Eqlio.Core.Projects;
@@ -47,6 +48,8 @@ public static class ProjectEndpoints
             })
             .ToListAsync(cancellationToken);
 
+        var scores = await ScoreQuery.ForScansAsync(
+            db, [.. rows.Where(row => row.LastScan is not null).Select(row => row.LastScan!.Scan.Id)], cancellationToken);
         return Results.Ok(rows.Select(row => new ProjectSummary(
             row.Project.Id,
             row.Project.Name,
@@ -54,7 +57,7 @@ public static class ProjectEndpoints
             row.ScanCount,
             row.LastScan is null
                 ? null
-                : ScanSummary.From(row.LastScan.Scan, row.Project, row.LastScan.IssueCount, row.LastScan.NeedsReviewCount, row.LastScan.PageCount, row.LastScan.PagesDone))));
+                : ScanSummary.From(row.LastScan.Scan, row.Project, row.LastScan.IssueCount, row.LastScan.NeedsReviewCount, row.LastScan.PageCount, row.LastScan.PagesDone, scores[row.LastScan.Scan.Id]))));
     }
 
     private static async Task<IResult> Create(ProjectRequest request, EqlioDbContext db, CancellationToken cancellationToken)
@@ -90,7 +93,13 @@ public static class ProjectEndpoints
             .Select(project => new { Project = project, ScanCount = project.Scans.Count })
             .FirstOrDefaultAsync(cancellationToken);
 
-        return row is null ? Results.NotFound() : Results.Ok(ProjectDetail.From(row.Project, row.ScanCount));
+        if (row is null)
+        {
+            return Results.NotFound();
+        }
+
+        var score = await ScoreQuery.ForProjectAsync(db, id, cancellationToken);
+        return Results.Ok(ProjectDetail.From(row.Project, row.ScanCount, score));
     }
 
     private static async Task<IResult> Update(Guid id, ProjectRequest request, EqlioDbContext db, CancellationToken cancellationToken)
@@ -154,7 +163,8 @@ public static class ProjectEndpoints
             .Select(ScanRow.Projection)
             .ToListAsync(cancellationToken);
 
-        return Results.Ok(rows.Select(row => row.ToSummary()));
+        var scores = await ScoreQuery.ForScansAsync(db, [.. rows.Select(row => row.Scan.Id)], cancellationToken);
+        return Results.Ok(rows.Select(row => row.ToSummary(scores[row.Scan.Id])));
     }
 
     /// <summary>
@@ -242,9 +252,10 @@ public record ProjectDetail(
     ScanSettings Settings,
     int ScanCount,
     DateTimeOffset CreatedAt,
-    DateTimeOffset UpdatedAt)
+    DateTimeOffset UpdatedAt,
+    ProjectScore? Score = null)
 {
-    public static ProjectDetail From(Project project, int scanCount) =>
+    public static ProjectDetail From(Project project, int scanCount, ProjectScore? score = null) =>
         new(
             project.Id,
             project.Name,
@@ -253,5 +264,6 @@ public record ProjectDetail(
             project.Settings,
             scanCount,
             project.CreatedAt,
-            project.UpdatedAt);
+            project.UpdatedAt,
+            score);
 }
