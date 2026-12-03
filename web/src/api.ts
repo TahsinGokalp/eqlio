@@ -430,6 +430,15 @@ export interface AccountUser {
   email: string
 }
 
+/** A model's explanation of an issue, written in the language it was asked for. */
+export interface Explanation {
+  text: string
+  /** Taken from the stored answers rather than asked again. */
+  cached: boolean
+  model: string
+  createdAt: string
+}
+
 export interface SessionState {
   setupRequired: boolean
   user: AccountUser | null
@@ -469,6 +478,9 @@ export class ConflictError extends ApiError {}
 
 export class TooManyRequestsError extends ApiError {}
 
+/** The AI provider failed or could not be reached (HTTP 502, or a failure part-way through a streamed answer). */
+export class ProviderError extends ApiError {}
+
 /** The API hands out a request token in this cookie; changes must echo it in the header below. */
 const requestTokenCookie = 'XSRF-TOKEN'
 const requestTokenHeader = 'X-XSRF-TOKEN'
@@ -505,45 +517,127 @@ async function readBody(response: Response): Promise<unknown> {
   }
 }
 
-async function request<T>(path: string, init: RequestOptions = {}): Promise<T> {
-  const { expectUnauthorized, ...rest } = init
-  const headers: Record<string, string> = { Accept: 'application/json' }
-  if (rest.body !== undefined) {
+function send(path: string, init: RequestInit, accept = 'application/json'): Promise<Response> {
+  const headers: Record<string, string> = { Accept: accept }
+  if (init.body !== undefined) {
     headers['Content-Type'] = 'application/json'
   }
 
-  const method = (rest.method ?? 'GET').toUpperCase()
+  const method = (init.method ?? 'GET').toUpperCase()
   const token = requestToken()
   if (method !== 'GET' && method !== 'HEAD' && token) {
     headers[requestTokenHeader] = token
   }
 
-  const response = await fetch(path, { ...rest, credentials: 'same-origin', headers })
+  return fetch(path, { ...init, credentials: 'same-origin', headers })
+}
+
+async function request<T>(path: string, init: RequestOptions = {}): Promise<T> {
+  const { expectUnauthorized, ...rest } = init
+  const response = await send(path, rest)
   const body = await readBody(response)
 
   if (response.ok) {
     return body as T
   }
 
+  throw failure(response, body, expectUnauthorized)
+}
+
+function failure(response: Response, body: unknown, expectUnauthorized?: boolean): ApiError {
   switch (response.status) {
     case 400: {
       const errors = (body as { errors?: Record<string, string[]> } | undefined)?.errors
-      throw errors ? new ValidationError(errors) : new RequestTokenError(400)
+      return errors ? new ValidationError(errors) : new RequestTokenError(400)
     }
     case 401:
       if (!expectUnauthorized) {
         onUnauthorized?.()
       }
-      throw new UnauthorizedError(401)
+      return new UnauthorizedError(401)
     case 404:
-      throw new NotFoundError(404)
+      return new NotFoundError(404)
     case 409:
-      throw new ConflictError(409)
+      return new ConflictError(409)
     case 429:
-      throw new TooManyRequestsError(429)
+      return new TooManyRequestsError(429)
+    case 502:
+      return new ProviderError(502)
     default:
-      throw new ApiError(response.status)
+      return new ApiError(response.status)
   }
+}
+
+/** One line of a streamed explanation. */
+type ExplanationLine =
+  | { type: 'text'; text: string }
+  | ({ type: 'done' } & Explanation)
+  | { type: 'error'; code: string }
+
+/**
+ * Reads newline-delimited JSON as it arrives, handing each line on. Falls back to reading the whole body where the
+ * response has no readable stream.
+ */
+async function readLines(response: Response, onLine: (line: ExplanationLine) => void): Promise<void> {
+  const handle = (text: string) => {
+    if (text.trim()) {
+      onLine(JSON.parse(text) as ExplanationLine)
+    }
+  }
+
+  const reader = response.body?.getReader()
+  if (!reader) {
+    ;(await response.text()).split('\n').forEach(handle)
+    return
+  }
+
+  const decoder = new TextDecoder()
+  let buffered = ''
+  for (;;) {
+    const { done, value } = await reader.read()
+    buffered += decoder.decode(value, { stream: !done })
+    const lines = buffered.split('\n')
+    buffered = lines.pop() ?? ''
+    lines.forEach(handle)
+    if (done) {
+      handle(buffered)
+      return
+    }
+  }
+}
+
+/** Asks for an issue's explanation; `onText` receives each piece of a new answer as the model writes it. */
+async function explainIssue(
+  id: number,
+  options: { language: string; scanId?: string; regenerate?: boolean },
+  onText: (piece: string) => void,
+  signal?: AbortSignal,
+): Promise<Explanation> {
+  const response = await send(
+    `/api/issues/${id}/explanation`,
+    { method: 'POST', body: json({ lang: options.language, scan: options.scanId, regenerate: options.regenerate ?? false }), signal },
+    'application/x-ndjson',
+  )
+  if (!response.ok) {
+    throw failure(response, await readBody(response))
+  }
+
+  let result: Explanation | undefined
+  let failed = false
+  await readLines(response, (line) => {
+    if (line.type === 'text') {
+      onText(line.text)
+    } else if (line.type === 'done') {
+      result = { text: line.text, cached: line.cached, model: line.model, createdAt: line.createdAt }
+    } else {
+      failed = true
+    }
+  })
+
+  if (failed || !result) {
+    throw new ProviderError(502)
+  }
+  return result
 }
 
 const json = (value: unknown) => JSON.stringify(value)
@@ -610,6 +704,11 @@ export const api = {
   setAiTasks: (tasks: Partial<Record<AiTaskName, { providerId: string; model: string } | null>>) =>
     request<AiSettings>('/api/ai/tasks', { method: 'PUT', body: json(tasks) }),
   getAiUsage: () => request<AiUsage>('/api/ai/usage'),
+  /**
+   * Explains an issue in plain language with the model of the `explain` task. A stored answer comes back at once
+   * unless `regenerate` is set. Throws `ConflictError` when no model is set and `ProviderError` when the provider fails.
+   */
+  explainIssue,
   listProjects: () => request<ProjectSummary[]>('/api/projects'),
   getProject: (id: string) => request<ProjectDetail>(`/api/projects/${encodeURIComponent(id)}`),
   createProject: (project: ProjectInput) =>

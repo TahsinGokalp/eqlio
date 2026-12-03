@@ -154,5 +154,21 @@
       "removed": "Karar kaldırıldı"
     },
     "backToList": "{name} projesinde bakılacak sonuçlar"
+  },
+  "explain": {
+    "heading": "Yapay zekâ açıklaması",
+    "intro": "Yapay zekâ modelinden bu sorunun ne olduğunu, kimi etkilediğini ve neden önemli olduğunu sade bir dille açıklamasını isteyin. Sağlayıcıya yalnızca kural ile öğenin seçicisi ve HTML'i gönderilir.",
+    "explain": "Açıkla",
+    "again": "Yeniden açıkla",
+    "againHint": "Kayıtlı yanıtı göstermek yerine modele yeniden sorar.",
+    "writing": "Açıklama yazılıyor…",
+    "ready": "Açıklama hazır.",
+    "label": "Açıklama",
+    "notice": "Bir yapay zekâ modeli ({model}) yazdı. Yanlış olabilir: güvenmeden önce kural ve başarı ölçütleriyle karşılaştırın.",
+    "noticeWriting": "Bir yapay zekâ modeli yazıyor. Yanlış olabilir: güvenmeden önce kural ve başarı ölçütleriyle karşılaştırın.",
+    "saved": "{date} tarihli kayıtlı yanıt.",
+    "notConfigured": "Sorunları açıklamak için model seçilmemiş. Yapay zekâ desteği ayarlarından bir model seçin.",
+    "failed": "Yapay zekâ sağlayıcısı yanıt vermedi. Daha sonra yeniden deneyin ya da yapay zekâ desteği ayarlarından sağlayıcıyı denetleyin.",
+    "settingsLink": "Yapay zekâ desteği ayarları"
   }
 }

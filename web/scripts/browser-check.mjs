@@ -241,6 +241,18 @@ async function fakeApi(route, state) {
   }
   if (url.pathname === '/api/projects/p1') return json(200, project)
   if (url.pathname === '/api/ai') return json(200, state.noAi ? { enabled: false, providers: [], tasks: aiSettings.tasks.map((t) => ({ ...t, providerId: null, model: null })) } : aiSettings)
+  if (url.pathname === '/api/ai/status') return json(200, { enabled: !state.noAi, tasks: { explain: !state.noAi, fix: false } })
+  if (url.pathname === '/api/issues/101/explanation') {
+    if (state.explainFails) return json(502, { code: 'failed' })
+    const text = 'What is wrong: the logo image has no text alternative, so its meaning is lost.\n\nWho is affected: people who use a screen reader hear only “image” or the file name, such as logo-header-final-version-2.png.\n\nWhy it matters: they cannot tell that the image links to the home page.'
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/x-ndjson',
+      body: [{ type: 'text', text }, { type: 'done', text, cached: true, model: 'qwen3:4b-instruct-a-very-long-model-name-2507', createdAt: '2026-12-02T10:00:00Z' }]
+        .map((line) => JSON.stringify(line) + '\n')
+        .join(''),
+    })
+  }
   if (url.pathname === '/api/ai/usage') return json(200, state.noAi ? { since: aiUsage.since, totals: [] } : aiUsage)
   if (url.pathname === '/api/ai/providers/e1/test') return json(200, { ok: false, models: null, reply: null, error: 'Could not connect: Connection refused (models.internal.example.org:11434)', durationMs: 12 })
   if (url.pathname === '/api/ai/providers') return json(400, { errors: { name: ['Enter a name.'] } })
@@ -293,6 +305,8 @@ const pages = [
   { name: 'issues-none', path: '/projects/p1/issues?level=AAA', state: signedIn },
   { name: 'scan-issues', path: '/scans/a1/issues', state: signedIn },
   { name: 'issue', path: '/issues/101', state: signedIn },
+  { name: 'issue-explained', path: '/issues/101', state: signedIn, act: async (page) => { await page.getByTestId('explain').click(); await page.getByTestId('explanation-text').waitFor() } },
+  { name: 'issue-explain-error', path: '/issues/101', state: { ...signedIn, explainFails: true }, act: async (page) => { await page.getByTestId('explain').click(); await page.getByTestId('explain-error').waitFor() } },
   { name: 'review', path: '/projects/p1/review', state: signedIn },
   { name: 'review-issue', path: '/issues/103', state: signedIn },
   { name: 'results', path: '/scans/a1', state: signedIn, act: (page) => page.locator('details summary').first().click() },

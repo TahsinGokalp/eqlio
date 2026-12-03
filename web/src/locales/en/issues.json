@@ -154,5 +154,21 @@
       "removed": "Decision removed"
     },
     "backToList": "Results to review in {name}"
+  },
+  "explain": {
+    "heading": "AI explanation",
+    "intro": "Ask the AI model to explain in plain language what this issue is, whom it affects and why it matters. Only the rule and the element's selector and HTML are sent to the provider.",
+    "explain": "Explain",
+    "again": "Explain again",
+    "againHint": "Asks the model again instead of showing the saved answer.",
+    "writing": "Writing the explanation…",
+    "ready": "The explanation is ready.",
+    "label": "Explanation",
+    "notice": "Written by an AI model ({model}). It can be wrong: check it against the rule and the success criteria before you rely on it.",
+    "noticeWriting": "Written by an AI model. It can be wrong: check it against the rule and the success criteria before you rely on it.",
+    "saved": "Saved answer from {date}.",
+    "notConfigured": "No model is set for explaining issues. Choose one in the AI assistance settings.",
+    "failed": "The AI provider did not answer. Try again later, or check the provider in the AI assistance settings.",
+    "settingsLink": "AI assistance settings"
   }
 }

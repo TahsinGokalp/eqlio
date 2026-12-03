@@ -37,6 +37,8 @@ export interface FakeApi {
   aiUsage: AiUsage
   /** Keys the fake stored, by provider; never sent back. */
   aiKeys: Record<string, string>
+  /** The answer to an explanation request: the lines of a streamed answer, or a status code with a body. */
+  explanation: { lines: unknown[] } | { status: number; body?: unknown }
   calls: { method: string; path: string; body?: unknown }[]
 }
 
@@ -528,6 +530,19 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     ai: aiSettings(),
     aiUsage: structuredClone(aiUsage),
     aiKeys: {},
+    explanation: {
+      lines: [
+        { type: 'text', text: 'What is wrong: the image has ' },
+        { type: 'text', text: 'no text alternative.' },
+        {
+          type: 'done',
+          text: 'What is wrong: the image has no text alternative.',
+          cached: false,
+          model: 'qwen3:4b-instruct',
+          createdAt: '2026-12-03T09:00:00Z',
+        },
+      ],
+    },
     calls: [],
     ...overrides,
   }
@@ -609,6 +624,15 @@ export function installFakeApi(state: FakeApi) {
     if (path === '/api/ai/status' && method === 'GET') {
       const tasks = Object.fromEntries(state.ai.tasks.map((task) => [task.task, task.providerId !== null]))
       return respond(200, { enabled: state.ai.enabled, tasks })
+    }
+
+    if (/^\/api\/issues\/\d+\/explanation$/.test(path) && method === 'POST') {
+      const answer = state.explanation
+      if ('status' in answer) {
+        return respond(answer.status, answer.body)
+      }
+      const body = answer.lines.map((line) => JSON.stringify(line) + '\n').join('')
+      return new Response(body, { status: 200, headers: { 'Content-Type': 'application/x-ndjson' } })
     }
 
     if (path === '/api/ai/usage' && method === 'GET') {

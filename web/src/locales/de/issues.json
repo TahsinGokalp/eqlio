@@ -154,5 +154,21 @@
       "removed": "Entscheidung entfernt"
     },
     "backToList": "Zu prüfende Ergebnisse von {name}"
+  },
+  "explain": {
+    "heading": "KI-Erklärung",
+    "intro": "Lassen Sie das KI-Modell in einfacher Sprache erklären, worum es bei diesem Problem geht, wen es betrifft und warum es wichtig ist. An den Anbieter gehen nur die Regel sowie Selektor und HTML des Elements.",
+    "explain": "Erklären",
+    "again": "Erneut erklären",
+    "againHint": "Fragt das Modell erneut, statt die gespeicherte Antwort zu zeigen.",
+    "writing": "Die Erklärung wird geschrieben …",
+    "ready": "Die Erklärung ist fertig.",
+    "label": "Erklärung",
+    "notice": "Von einem KI-Modell ({model}) geschrieben. Sie kann falsch sein: Prüfen Sie sie anhand der Regel und der Erfolgskriterien, bevor Sie sich darauf verlassen.",
+    "noticeWriting": "Von einem KI-Modell geschrieben. Sie kann falsch sein: Prüfen Sie sie anhand der Regel und der Erfolgskriterien, bevor Sie sich darauf verlassen.",
+    "saved": "Gespeicherte Antwort vom {date}.",
+    "notConfigured": "Für das Erklären von Problemen ist kein Modell festgelegt. Wählen Sie eines in den Einstellungen zur KI-Unterstützung.",
+    "failed": "Der KI-Anbieter hat nicht geantwortet. Versuchen Sie es später erneut oder prüfen Sie den Anbieter in den Einstellungen zur KI-Unterstützung.",
+    "settingsLink": "Einstellungen zur KI-Unterstützung"
   }
 }

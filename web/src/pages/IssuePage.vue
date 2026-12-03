@@ -4,6 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import { api, NotFoundError, UnauthorizedError, type IssueDetail, type IssueElement, type IssueState } from '@/api'
+import IssueExplanationPanel from '@/components/issues/IssueExplanationPanel.vue'
 import IssueStatusBadge from '@/components/issues/IssueStatusBadge.vue'
 import IssueReviewPanel from '@/components/issues/IssueReviewPanel.vue'
 import IssueStatusPanel from '@/components/issues/IssueStatusPanel.vue'
@@ -11,10 +12,14 @@ import PageHeading from '@/components/PageHeading.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { refreshAiStatus, useAiStatus } from '@/composables/useAiStatus'
 
 const { t, d, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
+const ai = useAiStatus()
+// Read again on each visit, so a model set or removed in the meantime shows or hides the explanation.
+void refreshAiStatus()
 
 const issue = ref<IssueDetail | null>(null)
 const error = ref<'notFound' | 'loadFailed' | null>(null)
@@ -151,6 +156,8 @@ const selectClass =
         </template>
         <p v-else-if="issue.bestPractice" class="text-sm">{{ t('results.bestPractice') }}</p>
       </section>
+
+      <IssueExplanationPanel v-if="ai.enabled('explain')" :issue-id="issue.id" :scan-id="issue.scanId" />
 
       <IssueReviewPanel v-if="reviewable" :issue-id="issue.id" :state="issue.state" @updated="reviewed" />
 
