@@ -3,8 +3,9 @@ import { ArrowLeftIcon, ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon } fr
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
-import { api, NotFoundError, UnauthorizedError, type IssueDetail, type IssueElement } from '@/api'
+import { api, NotFoundError, UnauthorizedError, type IssueDetail, type IssueElement, type IssueState } from '@/api'
 import IssueStatusBadge from '@/components/issues/IssueStatusBadge.vue'
+import IssueReviewPanel from '@/components/issues/IssueReviewPanel.vue'
 import IssueStatusPanel from '@/components/issues/IssueStatusPanel.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -24,6 +25,17 @@ const page = computed(() => {
   const value = Number(route.query.page)
   return Number.isInteger(value) && value > 1 ? value : undefined
 })
+/** A result the engine could not decide on, or one a person has since called a problem. */
+const reviewable = computed(() => !!issue.value && (issue.value.kind === 'needsReview' || issue.value.state.review === 'problem'))
+/** Undecided results belong to the review list, failures to the issue list. */
+const inReviewList = computed(() => issue.value?.kind === 'needsReview')
+
+/** A decision can turn the result into a failure or back, so the whole issue is read again. */
+function reviewed(state: IssueState) {
+  issue.value!.state = state
+  void load()
+}
+
 const pageCount = computed(() => (issue.value ? Math.max(1, Math.ceil(issue.value.pages.total / issue.value.pages.pageSize)) : 1))
 
 let request = 0
@@ -85,11 +97,11 @@ const selectClass =
   <div class="grid grid-cols-1 gap-6">
     <RouterLink
       v-if="issue"
-      :to="{ name: 'project-issues', params: { id: issue.projectId } }"
+      :to="{ name: inReviewList ? 'project-review' : 'project-issues', params: { id: issue.projectId } }"
       class="text-primary inline-flex min-h-6 w-fit items-center gap-1 text-sm underline underline-offset-4"
     >
       <ArrowLeftIcon class="size-4" aria-hidden="true" />
-      {{ t('issues.detail.backToList', { name: issue.projectName }) }}
+      {{ inReviewList ? t('issues.review.backToList', { name: issue.projectName }) : t('issues.detail.backToList', { name: issue.projectName }) }}
     </RouterLink>
 
     <div class="grid gap-2">
@@ -139,6 +151,8 @@ const selectClass =
         </template>
         <p v-else-if="issue.bestPractice" class="text-sm">{{ t('results.bestPractice') }}</p>
       </section>
+
+      <IssueReviewPanel v-if="reviewable" :issue-id="issue.id" :state="issue.state" @updated="reviewed" />
 
       <IssueStatusPanel :issue-id="issue.id" :state="issue.state" @updated="(state) => (issue!.state = state)" />
 

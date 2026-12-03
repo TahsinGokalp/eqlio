@@ -1,7 +1,9 @@
 import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { axeViolations } from '@/test/axe'
-import { cancelledScan, completedScan, fakeApi, issueGroups, mountApp, project } from '@/test/app'
+import { cancelledScan, completedScan, fakeApi, issueGroups, mountApp, project, project as project_ } from '@/test/app'
+
+const reviewPath = `/projects/${project.id}/review`
 
 const listPath = `/projects/${project.id}/issues`
 
@@ -10,32 +12,31 @@ function rowTitles(wrapper: Awaited<ReturnType<typeof mountApp>>['wrapper']): st
 }
 
 function lastListCall(api: ReturnType<typeof fakeApi>): URLSearchParams {
-  const call = [...api.calls].reverse().find((c) => c.path.startsWith(`/api/projects/${project.id}/issues`))
+  const call = [...api.calls].reverse().find((c) => c.method === 'GET' && c.path.startsWith(`/api/projects/${project.id}/issues`))
   return new URL(call!.path, 'http://localhost').searchParams
 }
 
 describe('issue list', () => {
-  it('lists the project issues with their severity, criteria, pages and type', async () => {
-    const { wrapper } = await mountApp(listPath)
+  it('lists the project issues with their severity, criteria and pages, without the undecided results', async () => {
+    const { wrapper, api } = await mountApp(listPath)
 
     expect(wrapper.find('h1').text()).toBe('Issues')
     expect(wrapper.text()).toContain('Project Example site: each issue as the latest scan that found it')
     expect(wrapper.find('[data-testid="issue-count"]').attributes('role')).toBe('status')
-    expect(wrapper.find('[data-testid="issue-count"]').text()).toBe('3 issues match the filters.')
+    expect(wrapper.find('[data-testid="issue-count"]').text()).toBe('2 issues match the filters.')
+    expect(lastListCall(api).get('kind')).toBe('violation')
     expect(rowTitles(wrapper)).toEqual([
       'Images must have alternative text',
       'All page content should be contained by landmarks',
-      'Elements must meet minimum color contrast ratio thresholds',
     ])
+    expect(wrapper.find('#filter-kind').exists()).toBe(false)
 
     const first = wrapper.findAll('[data-testid="issue-row"]')[0]!
     expect(first.text()).toContain('Critical')
     expect(first.text()).toContain('1.1.1 (A)')
     expect(first.text()).toContain('Desktop, Mobile')
-    expect(first.text()).toContain('Failure')
     expect(first.find('a').attributes('href')).toBe(`/issues/101?scan=${completedScan.id}`)
     expect(wrapper.findAll('[data-testid="issue-row"]')[1]!.text()).toContain('Best practice')
-    expect(wrapper.findAll('[data-testid="issue-row"]')[2]!.text()).toContain('Needs review')
 
     // The criteria found in the project are offered as filters.
     expect(wrapper.find('#filter-criterion').findAll('option').map((o) => o.text())).toEqual([
@@ -58,13 +59,6 @@ describe('issue list', () => {
 
     await wrapper.find('#filter-impact').setValue('')
     await flushPromises()
-    await wrapper.find('#filter-kind').setValue('needsReview')
-    await flushPromises()
-    expect(router.currentRoute.value.query).toEqual({ kind: 'needsReview' })
-    expect(rowTitles(wrapper)).toEqual(['Elements must meet minimum color contrast ratio thresholds'])
-
-    await wrapper.find('#filter-kind').setValue('')
-    await flushPromises()
     await wrapper.find('#filter-viewport').setValue('mobile')
     await flushPromises()
     expect(rowTitles(wrapper)).toEqual(['Images must have alternative text', 'All page content should be contained by landmarks'])
@@ -79,12 +73,12 @@ describe('issue list', () => {
     await wrapper.find('[data-testid="clear-filters"]').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.query).toEqual({})
-    expect(rowTitles(wrapper)).toHaveLength(3)
+    expect(rowTitles(wrapper)).toHaveLength(2)
 
-    await wrapper.find('#filter-criterion').setValue('1.4.3')
+    await wrapper.find('#filter-criterion').setValue('1.1.1')
     await flushPromises()
-    expect(lastListCall(api).get('criterion')).toBe('1.4.3')
-    expect(rowTitles(wrapper)).toEqual(['Elements must meet minimum color contrast ratio thresholds'])
+    expect(lastListCall(api).get('criterion')).toBe('1.1.1')
+    expect(rowTitles(wrapper)).toEqual(['Images must have alternative text'])
   })
 
   it('filters by page address when the search is submitted', async () => {
@@ -116,8 +110,8 @@ describe('issue list', () => {
     expect((wrapper.find('#filter-viewport').element as HTMLSelectElement).value).toBe('desktop')
     expect(wrapper.find('[data-testid="sort-rule"]').element.closest('th')!.getAttribute('aria-sort')).toBe('ascending')
     expect(rowTitles(wrapper)).toEqual(titles)
-    expect(titles).toEqual(['Elements must meet minimum color contrast ratio thresholds', 'Images must have alternative text'])
-    expect(Object.fromEntries(lastListCall(api))).toEqual({ viewport: 'desktop', sort: 'rule', dir: 'asc', lang: 'en' })
+    expect(titles).toEqual(['Images must have alternative text'])
+    expect(Object.fromEntries(lastListCall(api))).toEqual({ viewport: 'desktop', kind: 'violation', sort: 'rule', dir: 'asc', lang: 'en' })
   })
 
   it('sorts by a column and reverses on a second press', async () => {
@@ -167,8 +161,8 @@ describe('issue list', () => {
   it('ignores values it does not know in a link', async () => {
     const { wrapper, api } = await mountApp(`${listPath}?impact=urgent&kind=open&page=x&sort=rule`)
 
-    expect(Object.fromEntries(lastListCall(api))).toEqual({ sort: 'rule', lang: 'en' })
-    expect(rowTitles(wrapper)).toHaveLength(3)
+    expect(Object.fromEntries(lastListCall(api))).toEqual({ kind: 'violation', sort: 'rule', lang: 'en' })
+    expect(rowTitles(wrapper)).toHaveLength(2)
   })
 
   it('lists the issues of one scan, reached from its results', async () => {
@@ -180,7 +174,7 @@ describe('issue list', () => {
     expect(router.currentRoute.value.path).toBe(`/scans/${completedScan.id}/issues`)
     expect(wrapper.text()).toContain('Issues of one scan')
     expect(wrapper.text()).toContain('Back to the scan results')
-    expect(rowTitles(wrapper)).toHaveLength(3)
+    expect(rowTitles(wrapper)).toHaveLength(2)
   })
 
   it('is reached from the project page', async () => {
@@ -224,22 +218,22 @@ describe('issue status in the list', () => {
     const boxes = wrapper.findAll('[data-testid="select-issue"]')
     expect(boxes[0]!.attributes('aria-label')).toBe('Select: Images must have alternative text')
     await boxes[0]!.setValue(true)
-    await boxes[2]!.setValue(true)
+    await boxes[1]!.setValue(true)
     expect(wrapper.find('label[for="bulk-status"]').text()).toBe('New status for the 2 selected issues')
     await wrapper.find('#bulk-status').setValue('falsePositive')
     await wrapper.find('[data-testid="bulk-form"]').trigger('submit')
     await flushPromises()
 
     const call = api.calls.find((c) => c.path === '/api/issues/status')!
-    expect(call.body).toEqual({ ids: [101, 103], status: 'falsePositive' })
+    expect(call.body).toEqual({ ids: [101, 102], status: 'falsePositive' })
     expect(wrapper.find('[data-testid="bulk-message"]').text()).toBe('2 issues changed.')
     const statuses = wrapper.findAll('[data-testid="issue-row"] [data-testid="issue-status"]').map((b) => b.text())
-    expect(statuses).toEqual(['False positive', 'Ignored', 'False positive'])
+    expect(statuses).toEqual(['False positive', 'False positive'])
     expect(wrapper.findAll('[data-testid="select-issue"]').every((box) => !(box.element as HTMLInputElement).checked)).toBe(true)
 
     // Select all on the page.
     await wrapper.find('[data-testid="select-all"]').setValue(true)
-    expect(wrapper.find('label[for="bulk-status"]').text()).toBe('New status for the 3 selected issues')
+    expect(wrapper.find('label[for="bulk-status"]').text()).toBe('New status for the 2 selected issues')
     await wrapper.find('[data-testid="select-all"]').setValue(false)
     expect(wrapper.find('label[for="bulk-status"]').text()).toBe('New status for the selected issues (none selected)')
     expect(await axeViolations()).toEqual([])
@@ -328,5 +322,120 @@ describe('issue detail', () => {
   it('says so when the issue does not exist', async () => {
     const { wrapper } = await mountApp('/issues/999')
     expect(wrapper.text()).toContain('This issue does not exist, or the chosen scan did not find it.')
+  })
+})
+
+describe('needs review list', () => {
+  it('lists the undecided results apart from the issues and says they are not counted', async () => {
+    const { wrapper, api } = await mountApp(reviewPath)
+
+    expect(wrapper.find('h1').text()).toBe('Needs review')
+    expect(document.title).toContain('Needs review')
+    expect(wrapper.find('[data-testid="review-intro"]').text()).toContain('They are not counted as failures.')
+    expect(lastListCall(api).get('kind')).toBe('needsReview')
+    expect(wrapper.find('[data-testid="issue-count"]').text()).toBe('1 result matches the filters.')
+    expect(rowTitles(wrapper)).toEqual(['Elements must meet minimum color contrast ratio thresholds'])
+    expect(wrapper.find('[data-testid="review-decision"]').text()).toBe('Not decided')
+    expect(wrapper.find('#filter-status').exists()).toBe(false)
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('filters by decision and keeps it in the address bar', async () => {
+    const { wrapper, router, api } = await mountApp(reviewPath)
+
+    await wrapper.find('#filter-review').setValue('later')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ review: 'later' })
+    expect(lastListCall(api).get('review')).toBe('later')
+    expect(wrapper.find('[data-testid="issue-count"]').text()).toBe('No results match the filters.')
+
+    await wrapper.find('#filter-review').setValue('pending')
+    await flushPromises()
+    expect(rowTitles(wrapper)).toHaveLength(1)
+  })
+
+  it('turns a result called a problem into an issue of the issue list', async () => {
+    const { wrapper, api } = await mountApp(reviewPath)
+
+    expect(wrapper.find('label[for="bulk-status"]').text()).toBe('Decision for the selected results (none selected)')
+    expect(wrapper.find('#bulk-status').findAll('option').map((o) => o.text())).toEqual([
+      'Choose a decision',
+      'Problem',
+      'Not a problem',
+      'Later',
+      'Not decided',
+    ])
+    await wrapper.find('[data-testid="select-issue"]').setValue(true)
+    await wrapper.find('#bulk-status').setValue('problem')
+    await wrapper.find('[data-testid="bulk-form"]').trigger('submit')
+    await flushPromises()
+
+    expect(api.calls.find((c) => c.path === '/api/issues/status')!.body).toEqual({ ids: [103], review: 'problem' })
+    expect(wrapper.find('[data-testid="issue-count"]').text()).toBe('No results match the filters.')
+    wrapper.unmount()
+
+    const list = await mountApp(listPath, api)
+    expect(rowTitles(list.wrapper)).toContain('Elements must meet minimum color contrast ratio thresholds')
+    expect(list.wrapper.find('[data-testid="issue-count"]').text()).toBe('3 issues match the filters.')
+  })
+
+  it('decides on several results at once', async () => {
+    const { wrapper, api } = await mountApp(reviewPath)
+
+    await wrapper.find('[data-testid="select-all"]').setValue(true)
+    await wrapper.find('#bulk-status').setValue('later')
+    await wrapper.find('[data-testid="bulk-form"]').trigger('submit')
+    await flushPromises()
+
+    const call = api.calls.find((c) => c.path === '/api/issues/status')!
+    expect(call.body).toEqual({ ids: [103], review: 'later' })
+    expect(wrapper.find('[data-testid="bulk-message"]').text()).toBe('1 result changed.')
+    expect(wrapper.find('[data-testid="review-decision"]').text()).toBe('Later')
+  })
+
+  it('is reached from the project page and from the scan results', async () => {
+    const project = await mountApp(`/projects/${project_.id}`)
+    await project.wrapper.find('[data-testid="project-review"]').trigger('click')
+    await flushPromises()
+    expect(project.router.currentRoute.value.path).toBe(reviewPath)
+    project.wrapper.unmount()
+
+    const scan = await mountApp(`/scans/${completedScan.id}`)
+    await scan.wrapper.find('[data-testid="scan-review"]').trigger('click')
+    await flushPromises()
+    expect(scan.router.currentRoute.value.path).toBe(`/scans/${completedScan.id}/review`)
+    expect(scan.wrapper.text()).toContain('Results of one scan that need review')
+  })
+})
+
+describe('review decision on the issue page', () => {
+  it('calls an undecided result a problem, which then counts as a failure', async () => {
+    const { wrapper, api } = await mountApp('/issues/103')
+
+    expect(wrapper.find('#review-heading').text()).toBe('Review')
+    expect(wrapper.find('[data-testid="review-current"]').text()).toBe('Not decided')
+    expect(wrapper.text()).toContain('Results to review in Example site')
+    expect(wrapper.text()).toContain('Needs review')
+    expect(await axeViolations()).toEqual([])
+
+    await wrapper.find('input[name="issue-review"][value="problem"]').setValue(true)
+    await wrapper.find('[data-testid="review-panel"] form').trigger('submit')
+    await flushPromises()
+
+    const call = api.calls.find((c) => c.method === 'PATCH')!
+    expect(call.body).toEqual({ review: 'problem' })
+    expect(wrapper.find('[data-testid="review-current"]').text()).toBe('Problem')
+    expect(wrapper.text()).toContain('Failure')
+    expect(wrapper.text()).toContain('Issues of Example site')
+    expect(wrapper.findAll('[data-testid="issue-history"] li')[0]!.text()).toContain('Decision: Problem')
+
+    // The issue list shows it now.
+    const list = await mountApp(listPath, api)
+    expect(rowTitles(list.wrapper)).toContain('Elements must meet minimum color contrast ratio thresholds')
+  })
+
+  it('is not offered for failures', async () => {
+    const { wrapper } = await mountApp('/issues/101')
+    expect(wrapper.find('[data-testid="review-panel"]').exists()).toBe(false)
   })
 })

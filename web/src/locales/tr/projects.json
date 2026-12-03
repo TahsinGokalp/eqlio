@@ -84,7 +84,17 @@
     "homeOnly": "Yalnızca ana adres",
     "milliseconds": "{count} ms",
     "robotsFollowed": "Uyuluyor",
-    "robotsIgnored": "Yok sayılıyor"
+    "robotsIgnored": "Yok sayılıyor",
+    "manual": {
+      "heading": "Elle denetlenmeli",
+      "intro": "WCAG {version} {level} kapsamındaki bu başarı ölçütlerini hiçbir otomatik kural denetlemiyor; bunları bir kişinin denetlemesi gerekir. Bu denetimleri Eqlio’da kaydetmek sonraki bir sürümde gelecek.",
+      "partial": "Kurallar {count} ölçütü daha yalnızca kısmen denetliyor; bunların geri kalanına da bir kişinin bakması gerekir. | Kurallar 1 ölçütü daha yalnızca kısmen denetliyor; geri kalanına da bir kişinin bakması gerekir. | Kurallar {count} ölçütü daha yalnızca kısmen denetliyor; bunların geri kalanına da bir kişinin bakması gerekir.",
+      "count": "Elle denetlenmesi gereken ölçüt yok. | 1 ölçüt elle denetlenmeli. | {count} ölçüt elle denetlenmeli.",
+      "loadFailed": "Başarı ölçütleri yüklenemedi.",
+      "understanding": "{number} açıklaması"
+    },
+    "reviewIntro": "Otomatik denetimlerin karar veremediği sonuçlar; örneğin arka plan görseli üzerindeki metin. Bir kişi “sorun” diyene kadar sayılmazlar.",
+    "reviewLink": "İnceleme listesini aç"
   },
   "scan": {
     "heading": "Tarama başlat",

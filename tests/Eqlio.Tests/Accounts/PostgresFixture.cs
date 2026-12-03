@@ -6,7 +6,10 @@ namespace Eqlio.Tests.Accounts;
 /// <summary>One PostgreSQL container for the test run; every test gets its own database in it.</summary>
 public sealed class PostgresFixture : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer container = new PostgreSqlBuilder("postgres:17-alpine").Build();
+    // Each test's database keeps its own pool of connections until the run ends, so allow more than the default 100.
+    private readonly PostgreSqlContainer container = new PostgreSqlBuilder("postgres:17-alpine")
+        .WithCommand("-c", "max_connections=500")
+        .Build();
 
     public Task InitializeAsync() => container.StartAsync();
 

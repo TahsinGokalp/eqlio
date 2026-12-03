@@ -134,6 +134,7 @@ const issueGroups = issues.map((issue, index) => ({
   lastSeenAt: '2026-12-01T10:00:00Z',
   status: ['open', 'ignored', 'falsePositive'][index] ?? 'open',
   reopenedAt: index === 0 ? '2026-12-01T10:00:00Z' : null,
+  review: index === 2 ? 'later' : null,
 }))
 const issueList = (url) => ({
   items: url.searchParams.get('level') === 'AAA' ? [] : issueGroups,
@@ -153,10 +154,11 @@ const issueDetail = {
     note: 'Checked with the content team; the logo needs a text alternative.',
     statusChangedAt: '2026-12-01T10:00:00Z',
     reopenedAt: '2026-12-01T10:00:00Z',
+    review: null,
     history: [
-      { fromStatus: 'fixed', toStatus: 'open', noteChanged: false, note: null, cause: 'foundAgain', changedBy: null, scanId: 'a1', changedAt: '2026-12-01T10:00:00Z' },
-      { fromStatus: 'open', toStatus: 'fixed', noteChanged: false, note: null, cause: 'notFound', changedBy: null, scanId: 'a5', changedAt: '2026-11-30T10:00:00Z' },
-      { fromStatus: 'open', toStatus: 'open', noteChanged: true, note: 'Checked with the content team; the logo needs a text alternative.', cause: 'manual', changedBy: 'admin@example.org', scanId: null, changedAt: '2026-11-29T10:00:00Z' },
+      { fromStatus: 'fixed', toStatus: 'open', noteChanged: false, note: null, reviewChanged: false, review: null, cause: 'foundAgain', changedBy: null, scanId: 'a1', changedAt: '2026-12-01T10:00:00Z' },
+      { fromStatus: 'open', toStatus: 'fixed', noteChanged: false, note: null, reviewChanged: false, review: null, cause: 'notFound', changedBy: null, scanId: 'a5', changedAt: '2026-11-30T10:00:00Z' },
+      { fromStatus: 'open', toStatus: 'open', noteChanged: true, note: 'Checked with the content team; the logo needs a text alternative.', reviewChanged: false, review: null, cause: 'manual', changedBy: 'admin@example.org', scanId: null, changedAt: '2026-11-29T10:00:00Z' },
     ],
   },
   scans: [{ id: 'a1', createdAt: completed.createdAt }, { id: 'a5', createdAt: '2026-11-30T10:00:00Z' }],
@@ -170,6 +172,36 @@ const issueDetail = {
     pageSize: 50,
   },
 }
+
+/** An undecided result a person put aside for later. */
+const reviewDetail = {
+  ...issueDetail,
+  ...issueGroups[2],
+  id: 103,
+  kind: 'needsReview',
+  state: {
+    status: 'open',
+    note: null,
+    statusChangedAt: '2026-12-01T10:00:00Z',
+    reopenedAt: null,
+    review: 'later',
+    history: [
+      { fromStatus: 'open', toStatus: 'open', noteChanged: false, note: null, reviewChanged: true, review: 'later', cause: 'manual', changedBy: 'admin@example.org', scanId: null, changedAt: '2026-12-01T10:00:00Z' },
+    ],
+  },
+}
+const criterion = (number, name, level, automation) => ({
+  number, name, level, version: '2.0', automation, rules: [],
+  understandingUrl: `https://www.w3.org/WAI/WCAG22/Understanding/${name.toLowerCase().replaceAll(' ', '-')}`,
+})
+const wcagCriteria = [
+  criterion('1.1.1', 'Non-text Content', 'A', 'partial'),
+  criterion('1.2.1', 'Audio-only and Video-only (Prerecorded)', 'A', 'manual'),
+  criterion('1.2.2', 'Captions (Prerecorded)', 'A', 'manual'),
+  criterion('1.4.3', 'Contrast (Minimum)', 'AA', 'automated'),
+  criterion('2.4.7', 'Focus Visible', 'AA', 'manual'),
+  criterion('3.3.7', 'Redundant Entry', 'A', 'manual'),
+]
 
 async function fakeApi(route, state) {
   const url = new URL(route.request().url())
@@ -188,6 +220,8 @@ async function fakeApi(route, state) {
   if (url.pathname === '/api/projects/p1') return json(200, project)
   if (url.pathname === '/api/projects/p1/issues' || url.pathname === '/api/scans/a1/issue-groups') return json(200, issueList(url))
   if (url.pathname === '/api/issues/101') return json(200, issueDetail)
+  if (url.pathname === '/api/issues/103') return json(200, reviewDetail)
+  if (url.pathname === '/api/wcag/criteria') return json(200, { version: '2.2', level: 'AA', engineVersion: '4.11.0', criteria: wcagCriteria })
   if (url.pathname === '/api/projects/p1/scans') {
     return route.request().method() === 'POST'
       ? json(400, { errors: { url: ['Enter an address on example.com.'] } })
@@ -233,6 +267,8 @@ const pages = [
   { name: 'issues-none', path: '/projects/p1/issues?level=AAA', state: signedIn },
   { name: 'scan-issues', path: '/scans/a1/issues', state: signedIn },
   { name: 'issue', path: '/issues/101', state: signedIn },
+  { name: 'review', path: '/projects/p1/review', state: signedIn },
+  { name: 'review-issue', path: '/issues/103', state: signedIn },
   { name: 'results', path: '/scans/a1', state: signedIn, act: (page) => page.locator('details summary').first().click() },
   { name: 'results-failed', path: '/scans/a2', state: signedIn },
   { name: 'results-running', path: '/scans/a3', state: signedIn },

@@ -89,5 +89,6 @@
     "deleting": "Deleting…",
     "done": "The scan has been deleted.",
     "failed": "The scan could not be deleted. Try again."
-  }
+  },
+  "reviewThem": "Review them"
 }

@@ -89,5 +89,6 @@
     "deleting": "Wird gelöscht…",
     "done": "Der Scan wurde gelöscht.",
     "failed": "Der Scan konnte nicht gelöscht werden. Versuchen Sie es erneut."
-  }
+  },
+  "reviewThem": "Jetzt prüfen"
 }

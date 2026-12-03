@@ -1,15 +1,23 @@
 import type { LocationQuery, LocationQueryRaw } from 'vue-router'
-import type { FindingKind, Impact, IssueQuery, IssueSort, IssueStatus, Viewport } from '@/api'
+import type { FindingKind, Impact, IssueQuery, IssueReview, IssueReviewFilter, IssueSort, IssueStatus, Viewport } from '@/api'
 
 export const impacts: Impact[] = ['critical', 'serious', 'moderate', 'minor']
 export const levels = ['A', 'AA', 'AAA'] as const
 export const viewports: Viewport[] = ['desktop', 'mobile']
 export const kinds: FindingKind[] = ['violation', 'needsReview']
 export const issueStatuses: IssueStatus[] = ['open', 'fixed', 'ignored', 'falsePositive']
+export const reviews: IssueReview[] = ['problem', 'notProblem', 'later']
+/** The decisions a person can give, and `pending` to take one back. */
+export const reviewDecisions: IssueReviewFilter[] = [...reviews, 'pending']
+/** The review filter values: undecided ones first. */
+export const reviewFilters: IssueReviewFilter[] = ['pending', 'later', 'notProblem']
 export const sorts: IssueSort[] = ['pages', 'impact', 'occurrences', 'rule', 'firstSeen', 'lastSeen']
 
-/** The filters that narrow the list; sort and page are not filters. */
-export const filterKeys = ['impact', 'criterion', 'level', 'url', 'viewport', 'kind', 'status'] as const
+/**
+ * The filters that narrow the list; sort and page are not filters. The finding type is not one: the issue list shows
+ * failures and the review list the results the engine could not decide on.
+ */
+export const filterKeys = ['impact', 'criterion', 'level', 'url', 'viewport', 'status', 'review'] as const
 
 function one(value: LocationQuery[string]): string | undefined {
   const first = Array.isArray(value) ? value[0] : value
@@ -34,8 +42,8 @@ export function readIssueQuery(query: LocationQuery): IssueQuery {
     level: pick(query.level, levels),
     url: one(query.url)?.slice(0, 500),
     viewport: pick(query.viewport, viewports),
-    kind: pick(query.kind, kinds),
     status: pick(query.status, issueStatuses),
+    review: pick(query.review, reviewFilters),
     sort: pick(query.sort, sorts),
     dir: pick(query.dir, ['asc', 'desc'] as const),
     page: Number.isInteger(page) && page > 1 ? page : undefined,

@@ -29,7 +29,7 @@ describe('scan results', () => {
     // The undecided contrast result is not listed as an issue.
     expect(wrapper.text()).not.toContain('Elements must meet minimum color contrast ratio thresholds')
     expect(wrapper.find('[data-testid="needs-review"]').text()).toBe(
-      'The automated checks could not decide on 1 element; a person needs to check it.',
+      'The automated checks could not decide on 1 element; a person needs to check it. Review them',
     )
     expect(await axeViolations()).toEqual([])
   })

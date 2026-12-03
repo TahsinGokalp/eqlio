@@ -171,8 +171,8 @@ Apart from the health check, first-run setup, sign-in and the session state, eve
 | `GET` | `/api/scans/{id}/issue-groups` | The scan's findings grouped by issue (see [Issue grouping](issue-grouping.md)), filtered, sorted and in pages (see [Issue lists](#issue-lists)) |
 | `GET` | `/api/projects/{id}/issues` | The project's issues, each counted in the latest scan that found it. Same filters and shape as above |
 | `GET` | `/api/issues/{id}` | One issue: its rule, success criteria, counts, the scans that found it, and its affected pages with their elements (see [Issue lists](#issue-lists)) |
-| `PATCH` | `/api/issues/{id}` | Change an issue's status, its note or both (see [Issue status](#issue-status)); answers its status, note and history |
-| `POST` | `/api/issues/status` | Change the status, and optionally the note, of several issues. Body: `{ "ids": [1, 2], "status": "ignored", "note": "…" }` |
+| `PATCH` | `/api/issues/{id}` | Change an issue's status, its note, its review decision or several of them (see [Issue status](#issue-status) and [Needs review](#needs-review)); answers its status, note, decision and history |
+| `POST` | `/api/issues/status` | Change the status, and optionally the note, of several issues, or their review decision. Body: `{ "ids": [1, 2], "status": "ignored", "note": "…" }` or `{ "ids": [1, 2], "review": "notProblem" }` |
 | `GET` | `/api/scans/{id}/issues/{issueId}/screenshot` | The framed screenshot of an issue's element (`image/webp`); `404` if it has none |
 | `GET` | `/api/scans/{id}/pages/{pageId}/screenshot` | The whole-page screenshot of a page, when the project asks for them |
 | `GET` | `/api/wcag/criteria` | The success criteria of `?version=` (`2.0`, `2.1`, `2.2`; default `2.2`) and `?level=` (`A`, `AA`, `AAA`; default `AA`), each with its automation status and the rules that check it. `?lang=` as above |
@@ -346,6 +346,7 @@ Each item is one issue with its number of occurrences and affected pages, up to 
 | `viewport` | `desktop`, `mobile` | Occurrences found at that screen size |
 | `kind` | `violation`, `needsReview` | Failures, or results the engine could not decide on |
 | `status` | `open`, `fixed`, `ignored`, `falsePositive` | Issues with that status now |
+| `review` | `pending`, `later`, `notProblem`, `problem` | Results with that review decision now; `pending` for none yet (see [Needs review](#needs-review)) |
 | `sort` | `pages` (default), `impact`, `occurrences`, `rule`, `firstSeen`, `lastSeen` | |
 | `dir` | `asc`, `desc` | Default `desc` (most pages, most severe, newest first), `asc` for `rule` |
 | `page`, `pageSize` | From 1; `pageSize` 1 to 200 | Default 1 and 50 |
@@ -355,7 +356,7 @@ A filter may be given more than once or with values separated by commas (`impact
 
 `GET /api/issues/{id}` shows an issue as one scan found it: the latest that did, or `?scan=<id>`. It carries the rule's help, description and link, the success criteria (`?lang=`), the counts, the 20 most recent scans that found the issue, and `pages`: one page (`?page=`, `?pageSize=`, as above) of the affected pages by address, each with its elements (selector, HTML, screen sizes and screenshot, as in the scan results). `404` when the issue does not exist or the scan did not find it.
 
-The interface shows these lists at `/projects/<id>/issues` (from the project page) and `/scans/<id>/issues` (from the scan results), and one issue at `/issues/<id>`. The filters, sort order and page are kept in the address, with the API's parameter names, so a copied link opens the same view; values the interface does not know are ignored. The page address filter applies when its search is submitted, the others as soon as they change. The number of matching issues is in a status region, so screen readers announce it after each change; sortable column headers are buttons and the sorted one carries `aria-sort`.
+The interface shows these lists at `/projects/<id>/issues` (from the project page) and `/scans/<id>/issues` (from the scan results), and one issue at `/issues/<id>`. These lists show failures only (`kind=violation`); the results the engine could not decide on have their own list (see [Needs review](#needs-review)). The filters, sort order and page are kept in the address, with the API's parameter names, so a copied link opens the same view; values the interface does not know are ignored. The page address filter applies when its search is submitted, the others as soon as they change. The number of matching issues is in a status region, so screen readers announce it after each change; sortable column headers are buttons and the sorted one carries `aria-sort`.
 
 ### Issue status
 
@@ -373,6 +374,23 @@ The interface shows the status as a badge in the lists and on the issue page, wi
 
 With 1,000 issues and 14,000 occurrences on 200 pages, a page of the project's issue list takes 40 to 95 ms with or without filters, and an issue on all 200 pages 95 ms (in-memory API against PostgreSQL in a container, after the database has analysed the new rows; `IssueFilterApiTests` prints the times).
 
+### Needs review
+
+When the rule engine cannot decide whether an element passes a rule (for example text on a background image), the result is stored as `needsReview`. These results are not failures: they are left out of issue counts (`issueCount`) and will be left out of the score. They are listed apart, at `/projects/<id>/review` (from the project page) and `/scans/<id>/review` (from the scan results), with the same filters as the issue lists, a decision filter instead of the status filter, and a link to each result's page.
+
+A person decides on each one, on its page or several at once in the list:
+
+| Decision (`review`) | Effect |
+|---|---|
+| none (`null`; set with `pending`) | Waits in the review list |
+| `problem` | Counts as a failure from now on: every occurrence of the issue, in past and later scans, is a `violation`, so it moves to the issue list and into the counts. Taking the decision back makes it a result to review again |
+| `notProblem` | Stays in the review list with this decision and is never counted |
+| `later` | Stays in the review list with this decision and is not counted |
+
+`PATCH /api/issues/{id}` takes `{ "review": "problem" }` (with or without a status and note), and `POST /api/issues/status` takes `{ "ids": [...], "review": "later" }`. A decision is accepted only for results the engine could not decide on; for a failure, or an unknown value, the answer is `400`. Decisions are recorded in the issue's history like status changes (`reviewChanged`, `review`), and `GET /api/issues/{id}` carries the current one in `state.review`. A result called a problem keeps its fingerprint (which includes the kind the engine reported), so a later scan that again cannot decide on it adds an occurrence to the same issue, stored as a failure.
+
+**Criteria to check by hand.** The project page lists the success criteria of the project's WCAG version and level that no rule checks (automation status `manual`, from `GET /api/wcag/criteria`), each linking to its Understanding document, and says how many more the rules check only in part. The list is read-only; recording manual tests is planned for a later version.
+
 ### Rules and success criteria
 
 **Success criteria.** `src/Eqlio.Core/Wcag/WcagCatalog.cs` lists every WCAG 2.2 success criterion, and 4.1.1 Parsing, which WCAG 2.0 and 2.1 still have. Each has its number, level, the version that introduced it, its name in English, Turkish and German, and how much of it the rule engine covers:
@@ -389,7 +407,7 @@ The English names are from [WCAG 2.2](https://www.w3.org/TR/WCAG22/) (Copyright 
 
 **Choosing rules.** A scan runs a rule when it checks at least one success criterion that the project's WCAG version and level include, or when it is a best practice the engine runs by default. Experimental and deprecated rules never run. So a WCAG 2.1 project does not run the rules for the criteria WCAG 2.2 added (such as 2.5.8 Target Size), a level A project does not run level AA rules, and a WCAG 2.2 AA project runs the target size rule even though the engine leaves it off by default.
 
-**Undecided results.** When the engine cannot decide whether an element passes a rule (for example text on a background image), the element is stored as `needsReview` rather than `violation`. Issue counts (`issueCount`) include only violations; `needsReviewCount` counts the rest.
+**Undecided results.** When the engine cannot decide whether an element passes a rule (for example text on a background image), the element is stored as `needsReview` rather than `violation`. Issue counts (`issueCount`) include only violations; `needsReviewCount` counts the rest. A person reviews them in their own list (see [Needs review](#needs-review)).
 
 **Upgrading the engine.** `RuleCatalogScanTests` reads the bundled engine's rules and fails when a rule names an unknown criterion, a WCAG rule names none, a rule has no severity, or the automation status of a criterion no longer matches the rules (a criterion marked `manual` that a rule now checks, or one marked `automated` or `partial` that no rule checks). Update `WcagCatalog` until it passes.
 

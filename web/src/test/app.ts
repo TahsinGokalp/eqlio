@@ -1,7 +1,19 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { vi } from 'vitest'
 import { createMemoryHistory, type Router } from 'vue-router'
-import type { AccountUser, IssueDetail, IssueGroup, IssueStatus, ProjectDetail, ProjectInput, ScanDetail, ScanPage, ScanSummary } from '@/api'
+import type {
+  AccountUser,
+  CriterionListItem,
+  IssueDetail,
+  IssueGroup,
+  IssueReviewFilter,
+  IssueStatus,
+  ProjectDetail,
+  ProjectInput,
+  ScanDetail,
+  ScanPage,
+  ScanSummary,
+} from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
 import { buildRouter } from '@/router'
@@ -205,6 +217,7 @@ const issueGroup = (id: number, extra: Partial<IssueGroup>): IssueGroup => ({
   lastSeenAt: '2026-12-01T10:00:00Z',
   status: 'open',
   reopenedAt: null,
+  review: null,
   ...extra,
 })
 
@@ -260,9 +273,10 @@ export const issueDetail: IssueDetail = {
     note: null,
     statusChangedAt: '2026-12-01T10:05:00Z',
     reopenedAt: '2026-12-01T10:05:00Z',
+    review: null,
     history: [
-      { fromStatus: 'fixed', toStatus: 'open', noteChanged: false, note: null, cause: 'foundAgain', changedBy: null, scanId: 'scan-1', changedAt: '2026-12-01T10:05:00Z' },
-      { fromStatus: 'open', toStatus: 'fixed', noteChanged: true, note: 'Alt text added', cause: 'manual', changedBy: 'admin@example.org', scanId: null, changedAt: '2026-11-30T12:00:00Z' },
+      { fromStatus: 'fixed', toStatus: 'open', noteChanged: false, note: null, reviewChanged: false, review: null, cause: 'foundAgain', changedBy: null, scanId: 'scan-1', changedAt: '2026-12-01T10:05:00Z' },
+      { fromStatus: 'open', toStatus: 'fixed', noteChanged: true, note: 'Alt text added', reviewChanged: false, review: null, cause: 'manual', changedBy: 'admin@example.org', scanId: null, changedAt: '2026-11-30T12:00:00Z' },
     ],
   },
   scans: [
@@ -295,6 +309,56 @@ export const issueDetail: IssueDetail = {
   },
 }
 
+/** The undecided contrast result of the lists, as its detail shows it. */
+export const reviewDetail: IssueDetail = {
+  ...issueDetail,
+  id: 103,
+  kind: 'needsReview',
+  ruleId: 'color-contrast',
+  impact: 'serious',
+  help: 'Elements must meet minimum color contrast ratio thresholds',
+  description: null,
+  helpUrl: null,
+  criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0' }],
+  viewports: ['desktop'],
+  occurrenceCount: 1,
+  pageCount: 1,
+  state: { status: 'open', note: null, statusChangedAt: null, reopenedAt: null, review: null, history: [] },
+  pages: {
+    items: [
+      {
+        id: 1,
+        url: 'https://example.com/',
+        title: 'Example Domain',
+        elements: [
+          { id: 13, impact: 'serious', viewports: ['desktop'], selector: 'header > p', html: '<p>On a picture</p>', hasScreenshot: false, screenshotSkip: null },
+        ],
+      },
+    ],
+    total: 1,
+    page: 1,
+    pageSize: 50,
+  },
+}
+
+const criterion = (number: string, name: string, level: 'A' | 'AA', automation: CriterionListItem['automation']): CriterionListItem => ({
+  number,
+  name,
+  level,
+  version: '2.0',
+  automation,
+  understandingUrl: `https://www.w3.org/WAI/WCAG22/Understanding/${name.toLowerCase().replaceAll(' ', '-')}`,
+  rules: automation === 'manual' ? [] : ['some-rule'],
+})
+
+/** A few success criteria of WCAG 2.2 AA with their automation status. */
+export const wcagCriteria: CriterionListItem[] = [
+  criterion('1.1.1', 'Non-text Content', 'A', 'partial'),
+  criterion('1.2.1', 'Audio-only and Video-only (Prerecorded)', 'A', 'manual'),
+  criterion('1.4.3', 'Contrast (Minimum)', 'AA', 'automated'),
+  criterion('2.4.7', 'Focus Visible', 'AA', 'manual'),
+]
+
 const impactRank = ['critical', 'serious', 'moderate', 'minor']
 
 /** A small version of the API's issue list: the filters, sort orders and pages the interface uses. */
@@ -307,6 +371,7 @@ function issueList(state: FakeApi, query: URLSearchParams) {
       (!query.get('impact') || issue.impact === query.get('impact')) &&
       (!query.get('kind') || issue.kind === query.get('kind')) &&
       (!query.get('status') || issue.status === query.get('status')) &&
+      (!query.get('review') || (issue.review ?? 'pending') === query.get('review')) &&
       (!query.get('viewport') || issue.viewports.includes(query.get('viewport') as never)) &&
       (!criterion || issue.criteria.some((c) => c.number === criterion)) &&
       (!level || issue.criteria.some((c) => c.level === level)) &&
@@ -372,7 +437,7 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
       },
     },
     issues: structuredClone(issueGroups),
-    issueDetails: { [issueDetail.id]: structuredClone(issueDetail) },
+    issueDetails: { [issueDetail.id]: structuredClone(issueDetail), [reviewDetail.id]: structuredClone(reviewDetail) },
     calls: [],
     ...overrides,
   }
@@ -492,35 +557,75 @@ export function installFakeApi(state: FakeApi) {
       if (!found) {
         return respond(404)
       }
-      const change = body as { status?: IssueStatus; note?: string }
+      const change = body as { status?: IssueStatus; note?: string; review?: IssueReviewFilter }
       const from = found.state.status
       const to = change.status ?? from
       const note = change.note === undefined ? found.state.note : change.note || null
       const noteChanged = note !== found.state.note
+      const review = change.review === undefined ? found.state.review : change.review === 'pending' ? null : change.review
+      const reviewChanged = review !== found.state.review
       found.state = {
         ...found.state,
         status: to,
         note,
+        review,
         reopenedAt: to !== from ? null : found.state.reopenedAt,
         history: [
-          { fromStatus: from, toStatus: to, noteChanged, note: noteChanged ? note : null, cause: 'manual', changedBy: state.user?.email ?? null, scanId: null, changedAt: '2026-12-02T09:00:00Z' },
+          {
+            fromStatus: from,
+            toStatus: to,
+            noteChanged,
+            note: noteChanged ? note : null,
+            reviewChanged,
+            review: reviewChanged ? review : null,
+            cause: 'manual',
+            changedBy: state.user?.email ?? null,
+            scanId: null,
+            changedAt: '2026-12-02T09:00:00Z',
+          },
           ...found.state.history,
         ],
+      }
+      if (reviewChanged) {
+        // A problem counts as a failure from now on.
+        const kind = review === 'problem' ? 'violation' : 'needsReview'
+        found.kind = kind
+        state.issues = state.issues.map((issue) => (issue.id === found.id ? { ...issue, kind, review } : issue))
       }
       return respond(200, found.state)
     }
 
     if (path === '/api/issues/status' && method === 'POST') {
-      const change = body as { ids: number[]; status: IssueStatus }
+      const change = body as { ids: number[]; status?: IssueStatus; review?: IssueReviewFilter }
       let changed = 0
       state.issues = state.issues.map((issue) => {
-        if (!change.ids.includes(issue.id) || issue.status === change.status) {
+        if (!change.ids.includes(issue.id)) {
+          return issue
+        }
+        if (change.review) {
+          const review = change.review === 'pending' ? null : change.review
+          if (issue.review === review) {
+            return issue
+          }
+          changed++
+          return { ...issue, review, kind: review === 'problem' ? 'violation' : 'needsReview' }
+        }
+        if (issue.status === change.status) {
           return issue
         }
         changed++
-        return { ...issue, status: change.status, reopenedAt: null }
+        return { ...issue, status: change.status!, reopenedAt: null }
       })
       return respond(200, { changed })
+    }
+
+    if (path === '/api/wcag/criteria' && method === 'GET') {
+      return respond(200, {
+        version: address.searchParams.get('version'),
+        level: address.searchParams.get('level'),
+        engineVersion: '4.11.0',
+        criteria: wcagCriteria,
+      })
     }
 
     if (issuePath && method === 'GET') {

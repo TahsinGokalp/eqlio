@@ -59,6 +59,24 @@ export interface WcagCriterion {
   version: string
 }
 
+/** How much of a success criterion the rule engine checks. */
+export type WcagAutomation = 'automated' | 'partial' | 'manual'
+
+export interface CriterionListItem extends WcagCriterion {
+  automation: WcagAutomation
+  /** The criterion's page in the WCAG Understanding documents. */
+  understandingUrl: string | null
+  /** The rules a project with this version and level runs for it. */
+  rules: string[]
+}
+
+export interface CriterionList {
+  version: string
+  level: string
+  engineVersion: string | null
+  criteria: CriterionListItem[]
+}
+
 /** Why an element has no screenshot. */
 export type ScreenshotSkip = 'notFound' | 'hidden' | 'zeroSize' | 'limit' | 'tooLarge' | 'failed'
 
@@ -126,9 +144,17 @@ export interface IssueGroup {
   status: IssueStatus
   /** When a scan found it again after it had been fixed. */
   reopenedAt: string | null
+  /** A person's decision on a result the rule engine could not decide on; null while there is none. */
+  review: IssueReview | null
 }
 
 export type IssueStatus = 'open' | 'fixed' | 'ignored' | 'falsePositive'
+
+/** A person's decision on a result the rule engine could not decide on. */
+export type IssueReview = 'problem' | 'notProblem' | 'later'
+
+/** The review filter: a decision, or `pending` for none yet. */
+export type IssueReviewFilter = IssueReview | 'pending'
 
 /** One change of an issue's status or note. */
 export interface IssueStatusChange {
@@ -137,6 +163,9 @@ export interface IssueStatusChange {
   noteChanged: boolean
   /** The new note when `noteChanged`; null when it was removed. */
   note: string | null
+  reviewChanged: boolean
+  /** The new review decision when `reviewChanged`; null when it was removed. */
+  review: IssueReview | null
   /** `manual`, or a scan's `foundAgain` or `notFound`. */
   cause: 'manual' | 'foundAgain' | 'notFound'
   /** The e-mail address of the person who made a manual change. */
@@ -151,6 +180,7 @@ export interface IssueState {
   note: string | null
   statusChangedAt: string | null
   reopenedAt: string | null
+  review: IssueReview | null
   /** The most recent changes, newest first. */
   history: IssueStatusChange[]
 }
@@ -177,6 +207,7 @@ export interface IssueQuery {
   viewport?: Viewport
   kind?: FindingKind
   status?: IssueStatus
+  review?: IssueReviewFilter
   sort?: IssueSort
   dir?: 'asc' | 'desc'
   page?: number
@@ -441,12 +472,21 @@ export const api = {
     request<IssueDetail>(
       `/api/issues/${id}?` + queryString({ scan: options.scanId, page: options.page, lang: language }),
     ),
-  /** Changes one issue's status, its note (an empty text removes it), or both. */
-  updateIssue: (id: number, change: { status?: IssueStatus; note?: string }) =>
+  /**
+   * Changes one issue's status, its note (an empty text removes it), its review decision (`pending` removes it), or
+   * several of them.
+   */
+  updateIssue: (id: number, change: { status?: IssueStatus; note?: string; review?: IssueReviewFilter }) =>
     request<IssueState>(`/api/issues/${id}`, { method: 'PATCH', body: json(change) }),
   /** Sets the status of several issues; answers how many changed. */
   updateIssues: (ids: number[], status: IssueStatus, note?: string) =>
     request<{ changed: number }>('/api/issues/status', { method: 'POST', body: json({ ids, status, note }) }),
+  /** Sets the review decision of several undecided results (`pending` removes it); answers how many changed. */
+  reviewIssues: (ids: number[], review: IssueReviewFilter) =>
+    request<{ changed: number }>('/api/issues/status', { method: 'POST', body: json({ ids, review }) }),
+  /** The success criteria of a WCAG version and level, each with how much of it the rules check. */
+  listCriteria: (version: string, level: string, language: string) =>
+    request<CriterionList>('/api/wcag/criteria?' + queryString({ version, level, lang: language })),
 
   listProjects: () => request<ProjectSummary[]>('/api/projects'),
   getProject: (id: string) => request<ProjectDetail>(`/api/projects/${encodeURIComponent(id)}`),

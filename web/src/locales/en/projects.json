@@ -84,7 +84,17 @@
     "homeOnly": "Home address only",
     "milliseconds": "{count} ms",
     "robotsFollowed": "Followed",
-    "robotsIgnored": "Ignored"
+    "robotsIgnored": "Ignored",
+    "manual": {
+      "heading": "Check by hand",
+      "intro": "No automated rule checks these success criteria of WCAG {version} {level}, so a person needs to test them. Recording those tests in Eqlio will come in a later version.",
+      "partial": "Rules check {count} more criteria only in part; a person needs to check the rest of those too. | Rules check 1 more criterion only in part; a person needs to check the rest of it too. | Rules check {count} more criteria only in part; a person needs to check the rest of those too.",
+      "count": "No criteria need to be checked by hand. | 1 criterion needs to be checked by hand. | {count} criteria need to be checked by hand.",
+      "loadFailed": "The success criteria could not be loaded.",
+      "understanding": "Understanding {number}"
+    },
+    "reviewIntro": "Results the automated checks could not decide on, for example text on a background image. They are not counted until a person calls them a problem.",
+    "reviewLink": "Open the review list"
   },
   "scan": {
     "heading": "Start a scan",

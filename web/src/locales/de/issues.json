@@ -112,5 +112,47 @@
     "noteChanged": "Notiz geändert",
     "noteRemoved": "Notiz entfernt",
     "note": "Notiz: {note}"
+  },
+  "review": {
+    "title": "Zu prüfen",
+    "openList": "Zu prüfen",
+    "intro": "Die automatischen Prüfungen konnten bei diesen Elementen nicht entscheiden, zum Beispiel bei Text auf einem Hintergrundbild. Sie zählen nicht als Verstöße. Sehen Sie sich jedes an und entscheiden Sie: Was Sie als Problem einstufen, kommt in die Problemliste.",
+    "projectScope": "Projekt {name}: jedes Ergebnis so, wie die letzte Prüfung es gefunden hat",
+    "scanScope": "Zu prüfende Ergebnisse einer Prüfung",
+    "count": "Kein Ergebnis passt zu den Filtern. | 1 Ergebnis passt zu den Filtern. | {count} Ergebnisse passen zu den Filtern.",
+    "empty": "Kein zu prüfendes Ergebnis passt zu diesen Filtern.",
+    "tableLabel": "Zu prüfende Ergebnisse",
+    "decision": "Entscheidung",
+    "allDecisions": "Alle Entscheidungen",
+    "decisions": {
+      "pending": "Nicht entschieden",
+      "problem": "Problem",
+      "notProblem": "Kein Problem",
+      "later": "Später"
+    },
+    "bulk": {
+      "label": "Über die ausgewählten Ergebnisse entscheiden",
+      "decision": "Entscheidung für die ausgewählten Ergebnisse (keines ausgewählt) | Entscheidung für das ausgewählte Ergebnis | Entscheidung für die {count} ausgewählten Ergebnisse",
+      "choose": "Entscheidung wählen",
+      "apply": "Entscheidung speichern",
+      "selectAll": "Alle Ergebnisse auf dieser Seite auswählen",
+      "done": "Kein Ergebnis hat sich geändert; sie hatten diese Entscheidung schon. | 1 Ergebnis hat sich geändert. | {count} Ergebnisse haben sich geändert.",
+      "failed": "Die Entscheidung konnte nicht gespeichert werden."
+    },
+    "form": {
+      "heading": "Prüfung",
+      "intro": "Die automatischen Prüfungen konnten nicht entscheiden, ob dieses Element die Regel erfüllt. Sehen Sie es sich auf der Seite an und entscheiden Sie.",
+      "current": "Entscheidung:",
+      "legend": "Ist das ein Problem?",
+      "hint": "Ein Problem zählt als Verstoß und kommt in die Problemliste. „Kein Problem“ und „Später“ bleiben in der Liste der zu prüfenden Ergebnisse und zählen nicht.",
+      "save": "Entscheidung speichern",
+      "saved": "Gespeichert.",
+      "failed": "Die Entscheidung konnte nicht gespeichert werden."
+    },
+    "history": {
+      "changed": "Entscheidung: {decision}",
+      "removed": "Entscheidung entfernt"
+    },
+    "backToList": "Zu prüfende Ergebnisse von {name}"
   }
 }

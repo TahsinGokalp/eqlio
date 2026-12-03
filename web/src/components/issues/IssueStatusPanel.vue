@@ -82,6 +82,11 @@ function what(change: IssueStatusChange): string {
   if (change.cause === 'notFound') {
     return t('issues.history.notFound')
   }
+  if (change.reviewChanged && change.fromStatus === change.toStatus && !change.noteChanged) {
+    return change.review
+      ? t('issues.review.history.changed', { decision: t(`issues.review.decisions.${change.review}`) })
+      : t('issues.review.history.removed')
+  }
   if (change.fromStatus !== change.toStatus) {
     return t('issues.history.changed', {
       from: t(`issues.status.${change.fromStatus}`),

@@ -248,6 +248,11 @@ async function cancel() {
         </Alert>
         <p v-if="summary.needsReviewCount > 0" data-testid="needs-review">
           {{ t('results.needsReview', summary.needsReviewCount) }}
+          <RouterLink
+            :to="{ name: 'scan-review', params: { id: summary.id } }"
+            class="text-primary inline-flex min-h-6 items-center underline underline-offset-4"
+            data-testid="scan-review"
+          >{{ t('results.reviewThem') }}</RouterLink>
         </p>
 
         <div v-if="checkedPages.length > 1 || manyViewports" class="flex flex-wrap gap-4">

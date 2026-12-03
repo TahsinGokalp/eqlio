@@ -112,5 +112,47 @@
     "noteChanged": "Not değişti",
     "noteRemoved": "Not kaldırıldı",
     "note": "Not: {note}"
+  },
+  "review": {
+    "title": "İnsan bakmalı",
+    "openList": "İnsan bakmalı",
+    "intro": "Otomatik denetimler bu öğeler için karar veremedi; örneğin arka plan görseli üzerindeki metin. Bunlar ihlal sayılmaz. Her birine bakıp karar verin: “Sorun” dediğiniz kayıt sorun listesine geçer.",
+    "projectScope": "{name} projesi: her sonuç, onu bulan son taramadaki haliyle",
+    "scanScope": "Tek bir taramanın bakılması gereken sonuçları",
+    "count": "Süzgeçlere uyan sonuç yok. | Süzgeçlere 1 sonuç uyuyor. | Süzgeçlere {count} sonuç uyuyor.",
+    "empty": "Bu süzgeçlere uyan, bakılacak sonuç yok.",
+    "tableLabel": "Bakılacak sonuçlar",
+    "decision": "Karar",
+    "allDecisions": "Tüm kararlar",
+    "decisions": {
+      "pending": "Karar verilmedi",
+      "problem": "Sorun",
+      "notProblem": "Sorun değil",
+      "later": "Sonra"
+    },
+    "bulk": {
+      "label": "Seçili sonuçlar için karar ver",
+      "decision": "Seçili sonuçlar için karar (seçili yok) | Seçili sonuç için karar | Seçili {count} sonuç için karar",
+      "choose": "Bir karar seçin",
+      "apply": "Kararı kaydet",
+      "selectAll": "Bu sayfadaki bütün sonuçları seç",
+      "done": "Hiçbir sonuç değişmedi; zaten bu karara sahiptiler. | 1 sonuç değişti. | {count} sonuç değişti.",
+      "failed": "Karar kaydedilemedi."
+    },
+    "form": {
+      "heading": "İnceleme",
+      "intro": "Otomatik denetimler bu öğenin kuralı geçip geçmediğine karar veremedi. Sayfada öğeye bakıp karar verin.",
+      "current": "Karar:",
+      "legend": "Bu bir sorun mu?",
+      "hint": "“Sorun” ihlal sayılır ve sorun listesine geçer. “Sorun değil” ve “Sonra” bu listede kalır ve sayılmaz.",
+      "save": "Kararı kaydet",
+      "saved": "Kaydedildi.",
+      "failed": "Karar kaydedilemedi."
+    },
+    "history": {
+      "changed": "Karar: {decision}",
+      "removed": "Karar kaldırıldı"
+    },
+    "backToList": "{name} projesinde bakılacak sonuçlar"
   }
 }

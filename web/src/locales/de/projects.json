@@ -84,7 +84,17 @@
     "homeOnly": "Nur die Startadresse",
     "milliseconds": "{count} ms",
     "robotsFollowed": "Beachtet",
-    "robotsIgnored": "Ignoriert"
+    "robotsIgnored": "Ignoriert",
+    "manual": {
+      "heading": "Von Hand prüfen",
+      "intro": "Keine automatische Regel prüft diese Erfolgskriterien von WCAG {version} {level}; eine Person muss sie testen. Diese Tests in Eqlio festzuhalten, kommt in einer späteren Version.",
+      "partial": "Regeln prüfen {count} weitere Kriterien nur teilweise; den Rest muss ebenfalls eine Person prüfen. | Regeln prüfen 1 weiteres Kriterium nur teilweise; den Rest muss ebenfalls eine Person prüfen. | Regeln prüfen {count} weitere Kriterien nur teilweise; den Rest muss ebenfalls eine Person prüfen.",
+      "count": "Kein Kriterium muss von Hand geprüft werden. | 1 Kriterium muss von Hand geprüft werden. | {count} Kriterien müssen von Hand geprüft werden.",
+      "loadFailed": "Die Erfolgskriterien konnten nicht geladen werden.",
+      "understanding": "{number} verstehen"
+    },
+    "reviewIntro": "Ergebnisse, bei denen die automatischen Prüfungen nicht entscheiden konnten, zum Beispiel Text auf einem Hintergrundbild. Sie zählen erst, wenn eine Person sie als Problem einstuft.",
+    "reviewLink": "Liste der zu prüfenden Ergebnisse öffnen"
   },
   "scan": {
     "heading": "Prüfung starten",

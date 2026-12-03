@@ -112,5 +112,47 @@
     "noteChanged": "Note changed",
     "noteRemoved": "Note removed",
     "note": "Note: {note}"
+  },
+  "review": {
+    "title": "Needs review",
+    "openList": "Needs review",
+    "intro": "The automated checks could not decide on these elements, for example text on a background image. They are not counted as failures. Look at each one and decide: a result you call a problem becomes an issue in the issue list.",
+    "projectScope": "Project {name}: each result as the latest scan that found it",
+    "scanScope": "Results of one scan that need review",
+    "count": "No results match the filters. | 1 result matches the filters. | {count} results match the filters.",
+    "empty": "No results to review match these filters.",
+    "tableLabel": "Results to review",
+    "decision": "Decision",
+    "allDecisions": "All decisions",
+    "decisions": {
+      "pending": "Not decided",
+      "problem": "Problem",
+      "notProblem": "Not a problem",
+      "later": "Later"
+    },
+    "bulk": {
+      "label": "Decide on the selected results",
+      "decision": "Decision for the selected results (none selected) | Decision for the selected result | Decision for the {count} selected results",
+      "choose": "Choose a decision",
+      "apply": "Save decision",
+      "selectAll": "Select all results on this page",
+      "done": "No result changed; they already had this decision. | 1 result changed. | {count} results changed.",
+      "failed": "The decision could not be saved."
+    },
+    "form": {
+      "heading": "Review",
+      "intro": "The automated checks could not decide whether this element passes the rule. Look at it on the page and decide.",
+      "current": "Decision:",
+      "legend": "Is this a problem?",
+      "hint": "A problem counts as a failure and moves to the issue list. Not a problem and later stay in the review list and are not counted.",
+      "save": "Save decision",
+      "saved": "Saved.",
+      "failed": "The decision could not be saved."
+    },
+    "history": {
+      "changed": "Decision: {decision}",
+      "removed": "Decision removed"
+    },
+    "backToList": "Results to review in {name}"
   }
 }

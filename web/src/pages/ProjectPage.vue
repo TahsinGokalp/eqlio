@@ -1,10 +1,18 @@
 <script setup lang="ts">
-import { ArrowLeftIcon, ListFilterIcon, PencilIcon, Trash2Icon } from '@lucide/vue'
+import { ArrowLeftIcon, ExternalLinkIcon, EyeIcon, ListFilterIcon, PencilIcon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
-import { api, NotFoundError, UnauthorizedError, ValidationError, type ProjectDetail, type ScanSummary } from '@/api'
+import {
+  api,
+  NotFoundError,
+  UnauthorizedError,
+  ValidationError,
+  type CriterionListItem,
+  type ProjectDetail,
+  type ScanSummary,
+} from '@/api'
 import FormField from '@/components/form/FormField.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import DeleteProjectDialog from '@/components/projects/DeleteProjectDialog.vue'
@@ -17,7 +25,7 @@ import { usePolling } from '@/composables/usePolling'
 import { locales } from '@/i18n'
 import { commonErrorMessage } from '@/lib/errors'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
@@ -51,6 +59,29 @@ async function load() {
     }
   }
 }
+
+/** The success criteria of the project's WCAG version and level that no rule checks, or only in part. */
+const criteria = ref<CriterionListItem[] | null>(null)
+const criteriaFailed = ref(false)
+const manualCriteria = computed(() => (criteria.value ?? []).filter((c) => c.automation === 'manual'))
+const partialCount = computed(() => (criteria.value ?? []).filter((c) => c.automation === 'partial').length)
+
+watch(
+  [() => project.value?.settings.wcagVersion, () => project.value?.settings.wcagLevel, locale],
+  async ([version, level, language]) => {
+    if (!version || !level) {
+      return
+    }
+    try {
+      criteria.value = (await api.listCriteria(version, level, language)).criteria
+      criteriaFailed.value = false
+    } catch (failure) {
+      if (!(failure instanceof UnauthorizedError)) {
+        criteriaFailed.value = true
+      }
+    }
+  },
+)
 
 const { refreshNow } = usePolling(async () => {
   await load()
@@ -243,6 +274,50 @@ async function deleted() {
           <dt class="text-muted-foreground">{{ t('projects.form.exclude') }}</dt>
           <dd class="font-mono break-all">{{ project.settings.excludePatterns.join(', ') || t('projects.detail.none') }}</dd>
         </dl>
+      </section>
+
+      <section aria-labelledby="review-heading" class="grid gap-3">
+        <h2 id="review-heading" class="text-lg font-semibold">{{ t('issues.review.title') }}</h2>
+        <p class="max-w-3xl text-sm">{{ t('projects.detail.reviewIntro') }}</p>
+        <Button as-child variant="outline" class="w-fit">
+          <RouterLink :to="{ name: 'project-review', params: { id: project.id } }" data-testid="project-review">
+            <EyeIcon aria-hidden="true" />
+            {{ t('projects.detail.reviewLink') }}
+          </RouterLink>
+        </Button>
+      </section>
+
+      <section aria-labelledby="manual-heading" class="grid gap-3" data-testid="manual-criteria">
+        <h2 id="manual-heading" class="text-lg font-semibold">{{ t('projects.detail.manual.heading') }}</h2>
+        <p class="max-w-3xl text-sm">
+          {{ t('projects.detail.manual.intro', { version: project.settings.wcagVersion, level: project.settings.wcagLevel }) }}
+        </p>
+        <Alert v-if="criteriaFailed" variant="destructive">
+          <AlertDescription>{{ t('projects.detail.manual.loadFailed') }}</AlertDescription>
+        </Alert>
+        <template v-else-if="criteria">
+          <p class="text-sm font-medium" data-testid="manual-count">{{ t('projects.detail.manual.count', manualCriteria.length) }}</p>
+          <ul v-if="manualCriteria.length > 0" class="grid gap-x-6 gap-y-1.5 text-sm md:grid-cols-2">
+            <li v-for="criterion in manualCriteria" :key="criterion.number" data-testid="manual-criterion">
+              <a
+                v-if="criterion.understandingUrl"
+                :href="criterion.understandingUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-primary inline-flex min-h-6 items-center gap-1 underline underline-offset-4"
+              >
+                {{ t('results.criterion', { number: criterion.number, name: criterion.name, level: criterion.level }) }}
+                <span class="sr-only">{{ t('results.newTab') }}</span>
+                <ExternalLinkIcon class="size-3.5 shrink-0" aria-hidden="true" />
+              </a>
+              <span v-else>
+                {{ t('results.criterion', { number: criterion.number, name: criterion.name, level: criterion.level }) }}
+              </span>
+            </li>
+          </ul>
+          <p v-if="partialCount > 0" class="text-muted-foreground text-sm">{{ t('projects.detail.manual.partial', partialCount) }}</p>
+        </template>
+        <p v-else class="text-muted-foreground text-sm">{{ t('common.loading') }}</p>
       </section>
 
       <section class="grid grid-cols-1 gap-3">

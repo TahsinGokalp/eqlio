@@ -74,6 +74,18 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             meta: { title: 'issues.title', section: 'scans' },
           },
           {
+            path: 'projects/:id/review',
+            name: 'project-review',
+            component: IssuesPage,
+            meta: { title: 'issues.review.title', section: 'projects' },
+          },
+          {
+            path: 'scans/:id/review',
+            name: 'scan-review',
+            component: IssuesPage,
+            meta: { title: 'issues.review.title', section: 'scans' },
+          },
+          {
             path: 'issues/:issueId(\\d+)',
             name: 'issue',
             component: IssuePage,
