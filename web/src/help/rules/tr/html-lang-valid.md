@@ -24,7 +24,7 @@ Denetim, birincil dil alt etiketinin bilinen bir kod olduğunu doğrular. Bu kod
 2. Bölge eklerseniz onu alt çizgiyle değil, kısa çizgiyle ayırın: `en-US`, `de-AT`, `pt-BR`.
 3. Dil kodlarının yerine ülke kodu kullanmayın. Örneğin İsveççe için `sv` (`se` değil), Danca için `da` (`dk` değil), İngilizce için `en` (`uk` ya da `gb` değil) kullanın.
 4. Değer bir sunucu ya da çatı ayarından geliyorsa sorunu kaynağında düzeltin; böylece her sayfa düzeltilmiş etiketi alır.
-5. Aynı kuralları sayfanın içindeki diğer öğelerde bulunan `lang` öznitelikleri için de kontrol edin.
+5. Aynı kuralları sayfanın içindeki diğer öğelerde bulunan `lang` öznitelikleri için de denetleyin.
 
 ## Örnekler
 

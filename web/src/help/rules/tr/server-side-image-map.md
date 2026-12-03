@@ -20,7 +20,7 @@ Hedef fare imlecinin nereye denk geldiğine bağlı olduğu için görselin böl
 
 1. `ismap` özniteliğini ve ona dayanan bağlantıyı kaldırın.
 2. Yerine istemci taraflı bir görsel harita koyun: her bölge için bir `<area>` içeren, her `<area>` öğesinde bir `href` ve hedefi adlandıran bir `alt` bulunan bir `<map>` öğesi. Haritayı görsele `usemap` ile bağlayın.
-3. Daha da iyisi, seçenekleri görselin yanında sıradan bir bağlantı listesi olarak sunun ya da resmi ayrı ayrı bağlantı verilmiş öğelerden oluşturun. Bu her cihazda çalışır.
+3. Daha da iyisi, seçenekleri görselin yanında sıradan bir bağlantı listesi olarak sunun ya da görseli ayrı ayrı bağlantı verilmiş öğelerden oluşturun. Bu her cihazda çalışır.
 4. Görselin kendisine ne gösterdiğini anlatan bir alternatif metin verin.
 
 Denetim `ismap` özniteliğini bulur. Yeni bağlantıların eski haritanın sunduğu her hedefi kapsayıp kapsamadığını test etmez; bunları elle karşılaştırın.

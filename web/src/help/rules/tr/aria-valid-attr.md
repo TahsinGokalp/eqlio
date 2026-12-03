@@ -14,7 +14,7 @@ Otomatik denetim her `aria-` öznitelik adını belirtimdeki listeyle karşıla�
 ## Kimleri etkiliyor
 
 - Özniteliğin sağlaması gereken adı, durumu ya da açıklamayı kaçıran ekran okuyucu kullanıcıları.
-- Bozuk öznitelik bir kontrole ad vermek için konduysa sesle kontrol kullanıcıları.
+- Bozuk öznitelik bir kontrole ad vermek için konduysa o kontrolü adıyla seçemeyen sesle kontrol kullanıcıları.
 - Bir ARIA özniteliği var diye öğenin erişilebilir olduğunu düşünebilecek, sayfanın bakımını yapan geliştiriciler.
 
 ## Nasıl düzeltilir
@@ -23,7 +23,7 @@ Otomatik denetim her `aria-` öznitelik adını belirtimdeki listeyle karşıla�
 2. Öznitelik yardımcı teknoloji için hiç düşünülmediyse onu bir `data-` özniteliği olarak yeniden adlandırın; örneğin `data-tooltip-position`.
 3. İhtiyacınıza uyan gerçek bir öznitelik yoksa yeni bir tane uydurmak yerine yerleşik bir HTML öğesi ya da farklı bir ARIA rolü arayın.
 4. Yeniden adlandırdıktan sonra değerin düzeltilmiş öznitelik için geçerli olduğuna ve özniteliğin öğenin rolünde kullanılabildiğine bakın.
-5. Bir yazım hatasının birçok sayfada tekrarlanabileceği şablonlarda ve ortak bileşenlerde bu soruna dikkat edin.
+5. Bir yazım hatasının birçok sayfada yinelenebileceği şablonlarda ve ortak bileşenlerde bu soruna dikkat edin.
 
 ## Örnekler
 

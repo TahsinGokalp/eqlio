@@ -5,7 +5,7 @@ criteria: 2.4.4, 4.1.2
 
 ## Ne anlama geliyor
 
-Bir bağlantının erişilebilir adı yok. İçinde yalnızca `alt` metni olmayan bir görsel, etiketsiz bir simge yazı tipi ya da SVG olabilir ya da hiçbir şey olmayabilir. Ekran okuyucu bu durumda "bağlantı" der, belki adresi de okur, ve kullanıcının bağlantının nereye götürdüğünü bilmesinin yolu kalmaz.
+Bir bağlantının erişilebilir adı yok. İçinde yalnızca `alt` metni olmayan bir görsel, etiketsiz bir simge yazı tipi ya da SVG olabilir ya da hiçbir şey olmayabilir. Ekran okuyucu bu durumda "bağlantı" der, belki adresi de okur ve kullanıcının bağlantının nereye götürdüğünü bilmesinin yolu kalmaz.
 
 Bağlantılar bir sitede dolaşmanın başlıca yollarından biridir. Ekran okuyucu kullanıcıları çoğu zaman sayfadaki bütün bağlantıların listesini açıp içinden birini seçer; bu yüzden her bağlantının adı, ideal olarak bağlamından ayrı okunduğunda bile anlamlı olmalıdır.
 

@@ -24,7 +24,7 @@ Denetim bir adın olup olmadığını anlayabilir. Adın anlamlı olup olmadığ
 3. "iframe", "gömülü" ya da "içerik" gibi genel sözcükleri tek başına kullanmayın.
 4. Çerçeve süs amaçlıysa ya da yalnızca teknik bir işlev görüyorsa (örneğin gizli bir izleme çerçevesi), onu adsız bırakmak yerine `hidden` ya da `display: none` ile herkesten gizleyin ve içinde odaklanabilir içerik bırakmayın.
 5. Gömülü içeriği zaten görünür bir başlık anlatıyorsa metni `title` içinde yinelemek yerine `aria-labelledby` ile o başlığa başvurabilirsiniz.
-6. Sayfada birden fazla çerçeve varsa adları birbirinden farklı olsun.
+6. Sayfada birden çok çerçeve varsa adları birbirinden farklı olsun.
 
 ## Örnekler
 

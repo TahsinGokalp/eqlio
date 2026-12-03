@@ -21,7 +21,7 @@ Denetim, hiç adı olmayan alanları bulabilir. Yazdığınız metnin anlattığ
 
 1. `<map>` içinde `href` taşıyan bütün `<area>` öğelerini bulun.
 2. Her birine bağlantının nereye gittiğini ya da ne yaptığını söyleyen bir `alt` verin; örneğin bölgenin adını ya da açtığı sayfayı yazın.
-3. Adları, bağlamından ayrı bir liste halinde okunduğunda da alanları birbirinden ayırt ettirecek kadar farklı yazın.
+3. Adları, bağlamından ayrı bir liste hâlinde okunduğunda da alanları birbirinden ayırt ettirecek kadar farklı yazın.
 4. `<img>` üzerindeki `alt` metnini de koruyun; bu metin görselin bütününü anlatmalıdır, örneğin "Mağaza reyonlarının haritası".
 5. Bölgeler basit şekillerse görsel haritanın yerine görselin üzerine yerleştirilmiş sıradan bağlantıları ya da görselin yanında düz bir bağlantı listesini kullanmayı düşünün. Bunları biçimlendirmek ve küçük ekranlarda çalıştırmak çoğu zaman daha kolaydır.
 6. `href` içermeyen bir `<area>` bağlantı değildir ve bu kural onu denetlemez.

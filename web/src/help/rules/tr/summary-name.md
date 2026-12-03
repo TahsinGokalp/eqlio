@@ -13,14 +13,14 @@ Bir `<details>` bölümünün tıklanabilir başlığı olan `<summary>` öğesi
 
 - Adı olmayan bir kontrol duyan ekran okuyucu kullanıcıları.
 - Kontrolü etkinleştirmek için söyleyecek bir şeyi olmayan sesle kontrol kullanıcıları.
-- Görebildikleri tek şey açıklamasız bir simge olduğunda gören kullanıcılar.
+- Görebildikleri tek şey açıklamasız bir simge olduğunda ne işe yaradığını anlayamayan gören kullanıcılar.
 
 ## Nasıl düzeltilir
 
 1. `<summary>` öğesinin içine, bölümün ne içerdiğini söyleyen kısa ve görünür bir metin koyun; örneğin "Kargo ücretleri".
 2. `<summary>` bir görsel içeriyorsa görsele bir alternatif metin verin; örneğin `<img>` öğesine bir `alt`.
 3. Bir simge metnin yanında yalnızca süs işlevi görüyorsa onu `aria-hidden="true"` ile gizleyin.
-4. Yalnızca görünür metin mümkün değilse `<summary>` öğesine `aria-label` ekleyin; görünür metin herkes için daha açıktır.
+4. `<summary>` öğesine `aria-label` özniteliğini yalnızca görünür metin mümkün değilse ekleyin; görünür metin herkes için daha açıktır.
 5. Kişilerin bölümleri birbirinden ayırabilmesi için sayfadaki her özetin farklı olduğundan emin olun.
 
 Denetim `<summary>` öğesinin bir adı olup olmadığını anlayabilir. Bu adın gizli içeriği anlatıp anlatmadığına bir kişinin karar vermesi gerekir.

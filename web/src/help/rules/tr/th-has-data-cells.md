@@ -1,5 +1,5 @@
 ---
-title: Her tablo başlığının bazı verileri etiketlediğinden emin olun
+title: Her başlık hücresinin bazı verileri etiketlediğinden emin olun
 criteria: 1.3.1
 ---
 

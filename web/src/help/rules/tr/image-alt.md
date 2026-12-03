@@ -12,7 +12,7 @@ Her görsel için bir karar vermek gerekir. Görsel bilgi taşıyorsa alternatif
 ## Kimleri etkiliyor
 
 - Ekran okuyucu ya da braille ekran kullanan görme engelli ve az gören kişiler.
-- Görselleri kapalı olarak gezinenler ya da görsellerin yüklenemediği yavaş bir bağlantı kullananlar.
+- Görselleri kapatarak gezinenler ya da görsellerin yüklenemediği yavaş bir bağlantı kullananlar.
 - Görsel bir bağlantı ya da düğme olduğunda söyleyecekleri bir ada ihtiyaç duyan sesle kontrol kullanıcıları.
 
 ## Nasıl düzeltilir
@@ -21,7 +21,7 @@ Her görsel için bir karar vermek gerekir. Görsel bilgi taşıyorsa alternatif
 2. Bilgi taşıyan bir görselde görünüşünü değil, amacını kısa bir ifadeyle anlatın: "Şirket logosu" yerine şirketin adını yazmak daha yararlıdır.
 3. Başka metin içermeyen bir bağlantının ya da düğmenin içindeki görselde bağlantının nereye gittiğini ya da düğmenin ne yaptığını anlatın.
 4. Yalnızca süs amaçlı bir görselde `alt=""` kullanın (tırnakların arasında boşluk olmadan) ya da görseli CSS'e taşıyın.
-5. Metne "Görseli" ya da "Resmi" gibi sözcüklerle başlamayın; ekran okuyucular bunun bir görsel olduğunu zaten söyler.
+5. Metne "Görsel" ya da "Resim" gibi sözcükler eklemeyin; ekran okuyucular bunun bir görsel olduğunu zaten söyler.
 6. Bir grafik ya da şema tek cümleden fazlasını gerektiriyorsa `alt` metnini kısa tutun ve ayrıntılı açıklamayı hemen yanındaki metinde verin.
 
 ## Örnekler
@@ -32,7 +32,7 @@ Her görsel için bir karar vermek gerekir. Görsel bilgi taşıyorsa alternatif
 ```
 
 ```html correct
-<img src="/images/logo.svg" alt="Kuzeyrüzgârı Fırını">
+<img src="/images/logo.svg" alt="Northwind Fırını">
 <a href="/cart"><img src="/icons/cart.svg" alt="Alışveriş sepeti"></a>
 <img src="/images/divider.png" alt="">
 ```

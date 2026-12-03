@@ -15,7 +15,7 @@ Denetim bir adın olup olmadığını anlayabilir. "Git" ya da "Tamam" gibi bir 
 
 - Düğmenin ne yapacağına dair hiçbir ipucu olmadan yalnızca "düğme" duyan ekran okuyucu kullanıcıları.
 - Düğmeye basmak için söyleyecekleri bir ada ihtiyaç duyan sesle kontrol kullanıcıları.
-- `value` eksik olduğunda boş ya da belirsiz bir kontrol gören, görme engeli olmayan kullanıcılar.
+- `value` eksik olduğunda boş ya da belirsiz bir kontrol gören, gören kullanıcılar.
 - Açık ve belirli etiketlere güvenen bilişsel engelli kişiler.
 
 ## Nasıl düzeltilir

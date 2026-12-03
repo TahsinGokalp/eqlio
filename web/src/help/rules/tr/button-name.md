@@ -7,7 +7,7 @@ criteria: 4.1.2
 
 Bir `<button>` öğesinin ya da `role="button"` taşıyan bir öğenin erişilebilir adı yok. Yardımcı teknoloji onu yalnızca "düğme" olarak okur; kullanıcılar da basmadan önce ne yaptığını anlayamaz.
 
-Bu durum simge düğmelerinde sık görülür: SVG ile çizilmiş bir "X" kapatma düğmesi, üç çizgili bir menü simgesi ya da tek içeriği `alt` metni olmayan bir görsel olan bir düğme. Etiket var olduğu halde `aria-hidden="true"` ya da `display: none` ile gizlendiğinde de olur.
+Bu durum simge düğmelerinde sık görülür: SVG ile çizilmiş bir "X" kapatma düğmesi, üç çizgili bir menü simgesi ya da tek içeriği `alt` metni olmayan bir görsel olan bir düğme. Etiket var olduğu hâlde `aria-hidden="true"` ya da `display: none` ile gizlendiğinde de olur.
 
 Otomatik denetim hiç adı olmayan düğmeleri bulur. Bir adın anlamlı olup olmadığını değerlendiremez; "Tıkla", "Düğme" ya da "Simge" denetimi geçer ama kullanıcılara hiçbir şey anlatmaz. Adları kendiniz okuyun.
 

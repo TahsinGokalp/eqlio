@@ -1,13 +1,13 @@
 ---
-title: Görünür etiketi kontrolün erişilebilir adına dahil edin
+title: Görünür etiketi kontrolün erişilebilir adına dâhil edin
 criteria: 2.5.3
 ---
 
 ## Ne anlama geliyor
 
-Bir bağlantı, düğme ya da başka bir kontrol ekranda bir metin gösteriyor, ama erişilebilir adı bu metni içermiyor. Bu genellikle bir `aria-label` ya da `aria-labelledby` görünür sözcüklerin yerine farklı bir şey koyduğunda olur. Örneğin bir düğmenin ekranda "Gönder" yazar, ama `aria-label="Formu ilet"` değerini taşır.
+Bir bağlantı, düğme ya da başka bir kontrol ekranda bir metin gösteriyor, ama erişilebilir adı bu metni içermiyor. Bu genellikle bir `aria-label` ya da `aria-labelledby` görünür sözcüklerin yerine farklı bir şey koyduğunda olur. Örneğin bir düğmenin üzerinde "Gönder" yazar, ama düğme `aria-label="Formu ilet"` değerini taşır.
 
-Konuşma tanıma kullanıcıları kontrolleri gördüklerini söyleyerek etkinleştirir: "Gönder'e tıkla". "Gönder" adın bir parçası değilse komut başarısız olur ya da yazılım numaralı katmanlar gibi daha yavaş yöntemlere başvurmak zorunda kalır. Ekranı görebilen ekran okuyucu kullanıcıları da gösterilenden farklı bir şey duyduklarında kafaları karışır.
+Sesle kontrol kullanıcıları kontrolleri gördüklerini söyleyerek etkinleştirir: "Gönder'e tıkla". "Gönder" adın bir parçası değilse komut başarısız olur ya da yazılım numaralı katmanlar gibi daha yavaş yöntemlere başvurmak zorunda kalır. Ekranı görebilen ekran okuyucu kullanıcıları da gösterilenden farklı bir şey duyduklarında kafaları karışır.
 
 Denetim görünür metni erişilebilir adla karşılaştırır ve görünür metnin adda bulunmadığı durumları işaretler. Farklı okunan simgeleri, kısaltmaları ya da sembolleri her zaman doğru ele alamaz; sınırdaki durumlara bir kişinin karar vermesi gerekir.
 

@@ -1,5 +1,5 @@
 ---
-title: Çerçevelerin içindeki içeriğe klavyeyle ulaşılabilsin
+title: Çerçevelerin içindeki içeriğe klavyeyle ulaşılabilmesini sağlayın
 criteria: 2.1.1
 ---
 

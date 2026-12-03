@@ -9,7 +9,7 @@ criteria: 4.1.2
 
 Sık görülen bir neden, yalnızca simgeden oluşan kontrollerdir: görünen içerik bir SVG ya da simge yazı tipindeki bir karakterdir, bu yüzden yardımcı teknolojinin okuyabileceği bir metin yoktur. Ekran okuyucu yalnızca "düğme" ya da "bağlantı" der ve kullanıcı kontrolün ne yaptığını tahmin etmek zorunda kalır.
 
-Denetim, adı olmayan bir kontrolü bulabilir. Bulduğu bir adın açık ve doğru olup olmadığını anlayamaz; buna yine bir insanın bakması gerekir.
+Denetim, adı olmayan bir kontrolü bulabilir. Bulduğu bir adın açık ve doğru olup olmadığını anlayamaz; buna yine bir kişinin bakması gerekir.
 
 ## Kimleri etkiliyor
 

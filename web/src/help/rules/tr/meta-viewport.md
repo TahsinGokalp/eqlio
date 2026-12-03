@@ -21,8 +21,8 @@ Telefonlarda ve tabletlerde küçük metni okunur hâle getirmenin çoğu zaman 
 1. `content` özniteliğinden `user-scalable=no` ya da `user-scalable=0` değerini kaldırın.
 2. `maximum-scale` değerini kaldırın ya da en az `2` yapın (kişilerin iki katın çok ötesine yakınlaştırabilmesi için `5` ya da daha yüksek bir değer daha iyidir).
 3. Duyarlı sayfaların çoğunun ihtiyaç duyduğu `width=device-width, initial-scale=1` ayarını koruyun.
-4. Yakınlaştırıldığında düzenin hâlâ çalıştığını kontrol edin: metin yeniden akmalı, kesilmemeli ve üst üste binmemelidir.
-5. Yakınlaştırma, örneğin bir form alanı odak aldığında düzenin kaymasını önlemek için kapatıldıysa bunun yerine nedeni düzeltin; örneğin form alanlarına en az 16px yazı boyutu verin.
+4. Yakınlaştırıldığında düzenin hâlâ çalıştığını denetleyin: metin yeniden akmalı, kesilmemeli ve üst üste binmemelidir.
+5. Yakınlaştırma, örneğin bir form alanı odak aldığında düzenin kaymasını önlemek için kapatıldıysa bunun yerine nedeni düzeltin; örneğin form alanlarına en az 16 piksel yazı boyutu verin.
 
 Denetim yalnızca görüntü alanı ayarlarını okur. Sayfanın %200 yakınlaştırmada hâlâ iyi çalışıp çalışmadığını anlayamaz; bunu kendiniz test edin.
 

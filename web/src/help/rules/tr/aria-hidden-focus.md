@@ -9,7 +9,7 @@ criteria: 4.1.2
 
 Sonuç, odak sırasında bir "hayalet" duraktır. Ekran okuyucu kullanıcısı Tab'a basar ve adı ya da rolü olmadan okunan, hatta hiç okunmayan bir şeye gelir. Odağın neyde olduğunu ya da Enter'a basarsa ne olacağını anlayamaz.
 
-Bu genellikle ekran dışındaki menülerden, etkin olmayan slaytları gizleyen slayt gösterilerinden ya da ekran okuyuculardan gizlenen ama odaklanamaz hale getirilmeyen yinelenmiş içerikten kaynaklanır.
+Bu genellikle ekran dışındaki menülerden, etkin olmayan slaytları gizleyen slayt gösterilerinden ya da ekran okuyuculardan gizlenen ama odaklanamaz hâle getirilmeyen yinelenmiş içerikten kaynaklanır.
 
 ## Kimleri etkiliyor
 

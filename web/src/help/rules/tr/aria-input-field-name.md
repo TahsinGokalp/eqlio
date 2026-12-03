@@ -9,7 +9,7 @@ Giriş rolü taşıyan bir öğenin erişilebilir adı yok. Kapsanan roller `com
 
 Adı olmayan bir alan yalnızca rolüyle okunur; örneğin "metin düzenle" ya da "kaydırıcı". Kullanıcı ne yazacağını ya da neyi seçeceğini anlayamaz. Yer tutucu metin ya da yakındaki bir başlık, kodda alana bağlanmadıkça ad sayılmaz.
 
-Denetim, hiç adı olmayan alanları bulur. Adın doğru olup olmadığını ya da görünür etiketle örtüşüp örtüşmediğini anlayamaz; buna bir insanın bakması gerekir.
+Denetim, hiç adı olmayan alanları bulur. Adın doğru olup olmadığını ya da görünür etiketle örtüşüp örtüşmediğini anlayamaz; buna bir kişinin bakması gerekir.
 
 ## Kimleri etkiliyor
 

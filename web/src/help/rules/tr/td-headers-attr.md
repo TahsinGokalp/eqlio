@@ -1,5 +1,5 @@
 ---
-title: Tablolardaki headers öznitelikleri aynı tablodaki başlık hücrelerini göstersin
+title: Tablolardaki headers özniteliklerini aynı tablodaki başlık hücrelerine yönlendirin
 criteria: 1.3.1
 ---
 
@@ -17,13 +17,13 @@ Bir tablo hücresinde `headers` özniteliği var, ama içindeki `id` değerlerin
 
 ## Nasıl düzeltilir
 
-1. `headers` özniteliğindeki her `id` için aynı tabloda tam olarak o `id` değerine sahip bir başlık hücresi bulunduğunu kontrol edin. Değerler büyük-küçük harfe duyarlıdır ve boşlukla ayrılır.
+1. `headers` özniteliğindeki her `id` için aynı tabloda tam olarak o `id` değerine sahip bir başlık hücresi bulunduğunu denetleyin. Değerler büyük-küçük harfe duyarlıdır ve boşlukla ayrılır.
 2. Yanlış yazılmış değerleri düzeltin, artık var olmayanları kaldırın.
 3. Bir hücrenin kendi `id` değerini listelemediğinden emin olun.
 4. Her başlık hücresine benzersiz bir `id` verin ve bu hücreler için `<th>` kullanın.
-5. Bir satır sütun başlığı ve belki bir sütun satır başlığı olan basit bir tabloda genellikle `headers` özniteliğini kaldırıp bunun yerine `scope` ile birlikte `<th>` kullanabilirsiniz.
+5. Tek satırlık sütun başlıkları ve belki tek sütunluk satır başlıkları olan basit bir tabloda genellikle `headers` özniteliğini kaldırıp bunun yerine `scope` ile birlikte `<th>` kullanabilirsiniz.
 
-Denetim başvuruların bir hücreye karşılık geldiğini doğrular. Seçilen başlıkların her hücre için doğru başlıklar olup olmadığını anlayamaz; tabloyu bir ekran okuyucuyla okuyun ya da eşleşmeleri elle kontrol edin.
+Denetim başvuruların bir hücreye karşılık geldiğini doğrular. Seçilen başlıkların her hücre için doğru başlıklar olup olmadığını anlayamaz; tabloyu bir ekran okuyucuyla okuyun ya da eşleşmeleri elle denetleyin.
 
 ## Örnekler
 

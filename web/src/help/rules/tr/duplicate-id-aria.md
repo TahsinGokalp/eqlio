@@ -1,5 +1,5 @@
 ---
-title: Etiketlerin ve ARIA'nın gösterdiği öğelere benzersiz ID verin
+title: Etiketlerin ve ARIA'nın gösterdiği öğelere benzersiz id değerleri verin
 criteria: 4.1.2
 ---
 

@@ -15,7 +15,7 @@ Denetim, gerekli kapsayıcıyı öğenin üst öğeleri arasında arar. Bileşen
 
 - "Sekme 2 / 4" gibi konum bilgilerini kaçıran ve öğeleri tek bir kontrolün parçası olarak tanımayabilen ekran okuyucu kullanıcıları.
 - Aynı nedenle braille ekran kullanıcıları.
-- Beklenen ok tuşu davranışı kapsayıcıya bağlı olduğunda klavye kullanıcıları.
+- Beklenen ok tuşu davranışı kapsayıcıya bağlı olduğu için bu davranıştan yararlanamayan klavye kullanıcıları.
 
 ## Nasıl düzeltilir
 

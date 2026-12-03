@@ -13,7 +13,7 @@ Otomatik denetim yalnızca satır içi `style` özniteliklerine bakar. Stil sayf
 
 ## Kimleri etkiliyor
 
-- Harfler, sözcükler ve satırlar arasında daha fazla boşluk olduğunda çoğu zaman daha kolay okuyan disleksili kişiler.
+- Harfler, sözcükler ve satırlar arasında daha çok boşluk olduğunda çoğu zaman daha kolay okuyan disleksili kişiler.
 - Geniş aralığı yakınlaştırmayla birlikte kullanabilen az gören kişiler.
 - Daha az sıkışık metinden yararlanan bilişsel engelli kişiler.
 

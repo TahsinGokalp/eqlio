@@ -5,16 +5,16 @@ criteria: 2.2.2
 
 ## Ne anlama geliyor
 
-Sayfada bir `<marquee>` öğesi kullanılıyor. Bu öğe metni ya da görselleri ekranda kendiliğinden kaydırır ve kullanıcıya hareketi duraklatmak, durdurmak ya da gizlemek için yerleşik bir yol sunmaz. Öğe HTML'de artık kullanılmamaktadır ve tarayıcılar onu tutarsız biçimde işler.
+Sayfada bir `<marquee>` öğesi kullanılıyor. Bu öğe metni ya da görselleri ekranda kendiliğinden kaydırır ve kullanıcıya hareketi duraklatmak, durdurmak ya da gizlemek için yerleşik bir yol sunmaz. Öğe HTML'de artık geçersizdir ve tarayıcılar onu tutarsız biçimde işler.
 
 Hareket eden içeriği okumak da görmezden gelmek de zordur. Durmadan kayan metni yavaş okuyanlar tamamen kaçırabilir; hareket de dikkati sayfanın geri kalanından uzaklaştırır. Başka içerikle birlikte beş saniyeden uzun süre hareket eden içerik, kullanıcıya onu duraklatma, durdurma ya da gizleme olanağı vermelidir; `<marquee>` öğesinde bunların hiçbiri yoktur.
 
-Denetim öğenin kendisini bulur. CSS animasyonları ya da betikle yapılan kayan yazılar gibi başka türde hareketli içerikleri algılamaz; bunları bir kişinin aynı gerekliliğe göre gözden geçirmesi gerekir.
+Denetim öğenin kendisini bulur. CSS animasyonları ya da betikle yapılan kayan yazılar gibi başka türde hareketli içerikleri algılamaz; bunları bir kişinin aynı gereksinime göre gözden geçirmesi gerekir.
 
 ## Kimleri etkiliyor
 
 - Bir şey durmadan hareket ederken sayfanın geri kalanına odaklanmakta zorlanan, dikkatle ilgili ya da bilişsel engeli olan kişiler.
-- Hareket eden metni yeterince hızlı okuyamayan az gören kişiler ya da disleksi dahil okuma güçlüğü olanlar.
+- Hareket eden metni yeterince hızlı okuyamayan az gören kişiler ya da disleksi dâhil okuma güçlüğü olanlar.
 - Ekranın yalnızca bir bölümünü gören ve kayan metni görüş alanından çıktığında kaçıran ekran büyüteci kullanıcıları.
 - Hareketin rahatsızlık verebildiği vestibüler bozukluğu olan kişiler.
 

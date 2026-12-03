@@ -14,7 +14,7 @@ Küçük bir hedef, çevresinde yeterli boşluk varsa kabul edilebilir: hedefin 
 - Titremesi, sınırlı el becerisi ya da başka motor engelleri olan kişiler.
 - Özellikle iri parmaklıysa ya da hareket hâlindeyse dokunmatik ekran kullananlar.
 - Yakınlaştırma yapan ve imleci daha az hassas kullanan az gören kişiler.
-- Yaşlılar ve daha az hassas bir işaretleme aygıtı kullanan herkes.
+- Yaşlılar ve daha az hassas bir işaretçi aygıtı kullanan herkes.
 
 ## Nasıl düzeltilir
 

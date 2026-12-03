@@ -9,7 +9,7 @@ criteria: 4.1.2
 
 Yerleşik `<input type="checkbox">` ve `<input type="radio">` öğeleri adlarını bir `<label>` öğesinden alır. ARIA rolü verilmiş bir `<div>` ya da `<span>` ise `<label for>` kullanamaz; bu yüzden adın kendi metninden, `aria-label` ya da `aria-labelledby` özniteliğinden gelmesi gerekir. Bunların hiçbiri yoksa kullanıcı "anahtar, kapalı" gibi bir şey duyar, başka hiçbir şey duymaz.
 
-Otomatik denetim hiç adı olmayan kontrolleri bulur. Var olan bir adın ayarı iyi anlatıp anlatmadığını değerlendiremez; onu bir insanın okuması gerekir.
+Otomatik denetim hiç adı olmayan kontrolleri bulur. Var olan bir adın ayarı iyi anlatıp anlatmadığını değerlendiremez; onu bir kişinin okuması gerekir.
 
 ## Kimleri etkiliyor
 

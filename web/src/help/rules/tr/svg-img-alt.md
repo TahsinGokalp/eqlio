@@ -5,14 +5,14 @@ criteria: 1.1.1
 
 ## Ne anlama geliyor
 
-Bir `<svg>` öğesinde `role="img"` (ya da benzer bir görsel rolü) var ama alternatif metni yok. İlk alt öğe olarak bir `<title>` yok, `aria-label` ya da `aria-labelledby` de verilmemiş. Bu rol yardımcı teknolojiye çizimi tek bir resim olarak ele almasını söyler; bu yüzden ekran okuyucu ne gösterdiğini belirtmeden yalnızca "görsel" der.
+Bir `<svg>` öğesinde `role="img"` (ya da benzer bir görsel rolü) var ama alternatif metni yok. İlk alt öğe olarak bir `<title>` yok, `aria-label` ya da `aria-labelledby` de verilmemiş. Bu rol yardımcı teknolojiye çizimi tek bir görsel olarak ele almasını söyler; bu yüzden ekran okuyucu ne gösterdiğini belirtmeden yalnızca "görsel" der.
 
 Satır içi SVG logolar, simgeler, grafikler ve çizimler için kullanılır. Çizim bir anlam taşıyorsa o anlamın metin olarak da sunulması gerekir.
 
 ## Kimleri etkiliyor
 
 - Ekran okuyucu ya da braille ekran kullanan görme engelli ve az gören kişiler.
-- SVG bir bağlantının ya da düğmenin tek içeriği olduğunda sesle kontrol kullanıcıları.
+- SVG bir bağlantının ya da düğmenin tek içeriği olduğunda söyleyecekleri bir ad bulamayan sesle kontrol kullanıcıları.
 - Sayfa içeriğini sesli okuyan araçları kullananlar.
 
 ## Nasıl düzeltilir
@@ -23,7 +23,7 @@ Satır içi SVG logolar, simgeler, grafikler ve çizimler için kullanılır. Ç
 4. SVG süs amaçlıysa ya da hemen yanındaki görünür metni yineliyorsa `role="img"` değerini kaldırın ve bunun yerine `aria-hidden="true"` ekleyin.
 5. Bir bağlantının ya da düğmenin içinde ad, şekli ("Büyüteç") değil, eylemi ("Ara") anlatmalıdır.
 
-Denetim bir adın bulunduğunu anlayabilir. Adın resimle örtüşüp örtüşmediğini anlayamaz; buna bir kişinin karar vermesi gerekir.
+Denetim bir adın bulunduğunu anlayabilir. Adın görselle örtüşüp örtüşmediğini anlayamaz; buna bir kişinin karar vermesi gerekir.
 
 ## Örnekler
 

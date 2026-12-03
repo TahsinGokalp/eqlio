@@ -5,7 +5,7 @@ criteria: 4.1.2
 
 ## Ne anlama geliyor
 
-Sayfadaki iki ya da daha fazla `<iframe>` veya `<frame>` öğesi aynı erişilebilir adı taşıyor; bu genellikle aynı `title` özniteliği demektir. Ekran okuyucular sayfadaki bütün çerçeveleri listeleyip doğrudan birine geçmeyi sağlar. Bu listede birkaç satır aynı okunduğunda, örneğin üç kez "Gömülü içerik" geçtiğinde, kişi ne içerdiklerini öğrenmek için her birine tek tek girmek zorunda kalır.
+Sayfadaki iki ya da daha çok `<iframe>` veya `<frame>` öğesi aynı erişilebilir adı taşıyor; bu genellikle aynı `title` özniteliği demektir. Ekran okuyucular sayfadaki bütün çerçeveleri listeleyip doğrudan birine geçmeyi sağlar. Bu listede birkaç satır aynı okunduğunda, örneğin üç kez "Gömülü içerik" geçtiğinde, kişi ne içerdiklerini öğrenmek için her birine tek tek girmek zorunda kalır.
 
 Çerçevenin adı bir kapının üzerindeki tabela gibidir. Ancak farklı kapılardaki tabelalar birbirinden farklıysa işe yarar. Denetim adları karşılaştırır ve birebir aynı olanları işaretler. "Video" ile "Video oynatıcı" gibi farklı ama ayırt edilemeyecek kadar belirsiz adları anlayamaz; buna bir kişinin karar vermesi gerekir.
 

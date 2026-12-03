@@ -9,7 +9,7 @@ Bir `<dl>` öğesi, tanım listesinin içerebileceği şeylerin dışında bir �
 
 Listenin doğrudan içinde bir `<p>`, `<span>`, başlık ya da başıboş bir metin bulunduğunda ya da bir `<dd>` herhangi bir `<dt>` öğesinden önce geldiğinde yapı bozulur. Yardımcı teknoloji öğe sayısını yanlış bildirebilir, içeriği atlayabilir ya da terimleri açıklamalarıyla eşleştiremeyebilir.
 
-Otomatik denetim kodun yapısına bakar. Tanım listesinin en baştan doğru seçim olup olmadığını anlayamaz; içeriğin gerçekten bir terim ve değer kümesi olup olmadığına bir insanın karar vermesi gerekir.
+Otomatik denetim kodun yapısına bakar. Tanım listesinin en baştan doğru seçim olup olmadığını anlayamaz; içeriğin gerçekten bir terim ve değer kümesi olup olmadığına bir kişinin karar vermesi gerekir.
 
 ## Kimleri etkiliyor
 

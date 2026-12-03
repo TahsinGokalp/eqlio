@@ -5,14 +5,14 @@ criteria: 2.2.1
 
 ## Ne anlama geliyor
 
-Sayfada gecikme süresi verilmiş bir `<meta http-equiv="refresh">` öğesi var. O kadar saniye geçince tarayıcı sayfayı yeniden yükler ya da kullanıcıyı başka bir adrese gönderir; kullanıcının bunu durdurmasının, yavaşlatmasının ya da daha fazla süre istemesinin yolu yoktur.
+Sayfada gecikme süresi verilmiş bir `<meta http-equiv="refresh">` öğesi var. O kadar saniye geçince tarayıcı sayfayı yeniden yükler ya da kullanıcıyı başka bir adrese gönderir; kullanıcının bunu durdurmasının, yavaşlatmasının ya da daha çok süre istemesinin yolu yoktur.
 
 Bu tür zamanlı bir değişiklik, biri hâlâ okurken ya da bir form doldururken sayfayı elinden alabilir. Sayfada kaldığı yer kaybolur, yazdıkları da silinmiş olabilir. Sıfır gecikmeli bir yönlendirme bildirilmez, çünkü kullanıcı sayfayı kullanmaya başlamadan gerçekleşir. 20 saat ya da daha uzun gecikmeler de bildirilmez, çünkü bu süre kimseye engel olmayacak kadar uzundur.
 
 ## Kimleri etkiliyor
 
 - Sayfanın başına geri gönderilen ve dinlemeye yeniden başlamak zorunda kalan ekran okuyucu kullanıcıları.
-- Yavaş okuyan ya da daha fazla zamana ihtiyaç duyanlar; örneğin bilişsel engeli ya da öğrenme güçlüğü olan kişiler.
+- Yavaş okuyan ya da daha çok zamana ihtiyaç duyanlar; örneğin bilişsel engeli ya da öğrenme güçlüğü olan kişiler.
 - Bir formu bitirmek ya da bir bağlantıya ulaşmak için daha uzun süreye ihtiyaç duyabilecek motor engelli kişiler.
 - İşinin ortasında bölünen ve geri döndüğünde sayfanın değişmiş olduğunu gören herkes.
 

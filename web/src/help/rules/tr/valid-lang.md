@@ -13,7 +13,7 @@ Ekran okuyucular doğru sese ve okunuşa geçmek için bu özniteliği kullanır
 
 - Yabancı dildeki bölümleri yanlış okunuşla duyan ekran okuyucu kullanıcıları.
 - Braille ekranı yanlış kısaltma kurallarını kullanabilecek braille kullanıcıları.
-- Çeviri araçlarını ya da metin okuma özelliklerini kullananlar.
+- Çeviri araçlarını ya da metin seslendirme özelliklerini kullananlar.
 - Okunabilirlik için doğru hecelemeye ve yazı tipi seçimine ihtiyaç duyanlar.
 
 ## Nasıl düzeltilir
@@ -24,7 +24,7 @@ Ekran okuyucular doğru sese ve okunuşa geçmek için bu özniteliği kullanır
 4. Yalnızca gerçekten başka bir dilde olan bölümleri işaretleyin. Ana dile yerleşmiş adların ve sözcüklerin genellikle kendi `lang` değerine ihtiyacı yoktur.
 5. `<html>` öğesinin de geçerli bir `lang` değeri olduğundan emin olun; bunu ayrı bir kural denetler.
 
-Denetim kodun geçerli olduğunu doğrular. Kodun metnin gerçek diliyle eşleşip eşleşmediğini anlayamaz; bunu bir kişinin kontrol etmesi gerekir.
+Denetim kodun geçerli olduğunu doğrular. Kodun metnin gerçek diliyle eşleşip eşleşmediğini anlayamaz; bunu bir kişinin doğrulaması gerekir.
 
 ## Örnekler
 

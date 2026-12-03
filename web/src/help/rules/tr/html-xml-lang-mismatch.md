@@ -1,5 +1,5 @@
 ---
-title: lang ve xml:lang aynı dili belirtsin
+title: lang ve xml:lang özniteliklerinde aynı dili belirtin
 criteria: 3.1.1
 ---
 
@@ -14,7 +14,7 @@ Denetim yalnızca birincil dil alt etiketlerini karşılaştırır. `lang="en-US
 ## Kimleri etkiliyor
 
 - Metni yanlış dil kurallarıyla duyabilecek ekran okuyucu kullanıcıları.
-- Metin okuma ya da sesli okuma araçlarını kullananlar.
+- Metin seslendirme ya da sesli okuma araçlarını kullananlar.
 - Braille çıktısı dile bağlı olduğu için braille ekran kullanıcıları.
 - Otomatik çeviriye güvenenler.
 
@@ -24,7 +24,7 @@ Denetim yalnızca birincil dil alt etiketlerini karşılaştırır. `lang="en-US
 2. İki özniteliği de o dile ayarlayın ya da `xml:lang` özniteliğini kaldırın. Normal HTML olarak sunulan sayfaların buna ihtiyacı yoktur.
 3. Sayfa XHTML olarak sunuluyorsa (`application/xhtml+xml`) iki özniteliği de tutun ve ikisine aynı değeri verin.
 4. İki değerin nereden geldiğini bulun. Çoğu zaman biri şablona sabit yazılmıştır, diğeri sitenin dil ayarını izler; ikisinin de aynı ayarı izlemesini sağlayın.
-5. Aynı uyuşmazlık orada da görülebileceği için sayfada iki özniteliği birlikte taşıyan diğer öğeleri de kontrol edin.
+5. Aynı uyuşmazlık orada da görülebileceği için sayfada iki özniteliği birlikte taşıyan diğer öğeleri de denetleyin.
 
 ## Örnekler
 

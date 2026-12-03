@@ -15,7 +15,7 @@ Otomatik denetim boş olmayan bir başlığın var olduğunu doğrular. Başlı�
 
 - Başlığı ilk duyan ve nerede olduklarını doğrulamak için kullanan ekran okuyucu kullanıcıları.
 - Sekmeleri ve sayfaları takip etmek için açık başlıklara güvenen bilişsel ya da bellekle ilgili engeli olan kişiler.
-- Klavye ve ekran büyüteci kullanıcıları da dahil olmak üzere, çok sayıda sekme açıp aralarında başlıklarına bakarak geçiş yapan kişiler.
+- Klavye ve ekran büyüteci kullanıcıları da dâhil olmak üzere, çok sayıda sekme açıp aralarında başlıklarına bakarak geçiş yapan kişiler.
 
 ## Nasıl düzeltilir
 

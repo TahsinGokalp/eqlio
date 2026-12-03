@@ -24,7 +24,7 @@ Her iki durumda da ekran okuyucu yanlış durumu okuyabilir ya da özniteliği y
 2. `aria-checked` özniteliğini bir nedenle tutmanız gerekiyorsa kutu her değiştiğinde betiğin onu da güncellediğinden emin olun ki ikisi hiçbir zaman çelişmesin. Kaldırmak daha basit ve daha güvenlidir.
 3. Açılıp kapanan ya da iç içe geçen tablo satırlarında tablonun gerçekten bir ağaç tablo olup olmadığına karar verin. Öyleyse `<table>` öğesine `role="treegrid"` verin ve ağaç tablonun gerektirdiği klavye davranışını sağlayın.
 4. Tablo düz bir veri tablosuysa ağaca özgü öznitelikleri satırlarından kaldırın; göster/gizle kontrolünü bir hücrenin içinde düğme olarak sunun ve `aria-expanded` özniteliğini o düğmeye koyun.
-5. Denetim uyuşmazlığı bildirir; kalan durumun ekranda gösterilenle örtüştüğünü yine de bir insanın doğrulaması gerekir.
+5. Denetim uyuşmazlığı bildirir; kalan durumun ekranda gösterilenle örtüştüğünü yine de bir kişinin doğrulaması gerekir.
 
 ## Örnekler
 

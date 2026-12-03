@@ -3,7 +3,7 @@
   "back": "Tüm taramalar",
   "noIssues": "Otomatik denetimler bu sayfada sorun bulmadı.",
   "issueCount": "Sorun yok | 1 sorun | {count} sorun",
-  "notice": "Otomatik denetimler WCAG'in yalnızca bir kısmını kapsar. Burada sorun çıkmayan bir sayfada da ancak bir insanın bulabileceği engeller olabilir.",
+  "notice": "Otomatik denetimler WCAG'nin yalnızca bir kısmını kapsar. Burada sorun çıkmayan bir sayfada da ancak bir insanın bulabileceği engeller olabilir.",
   "element": "Öğeler",
   "learnMore": "Nasıl düzeltilir",
   "newTab": "(yeni sekmede açılır)",

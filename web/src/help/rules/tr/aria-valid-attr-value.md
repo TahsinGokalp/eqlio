@@ -15,7 +15,7 @@ Otomatik denetim bir değeri belirtimin izin verdikleriyle karşılaştırabilir
 
 - Yanlış bir durum duyabilen (örneğin kapalı bir menünün açık diye bildirilmesi) ya da hiç durum duymayan ekran okuyucu kullanıcıları.
 - Aynı özellikleri okuyan braille ekranların ve diğer yardımcı teknolojilerin kullanıcıları.
-- Bozuk bir başvuru, söyleyecekleri adı ortadan kaldırdığında sesle kontrol kullanıcıları.
+- Bozuk bir başvuru yüzünden söyleyecekleri adı kaybeden sesle kontrol kullanıcıları.
 
 ## Nasıl düzeltilir
 

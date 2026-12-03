@@ -24,7 +24,7 @@ Denetim bir alanın adı olup olmadığını anlayabilir. Adın açık olup olma
 2. Etiket metni neyin girileceğini anlatsın: "E-posta adresi", "Doğum tarihi".
 3. Görünür bir etiket tasarıma gerçekten sığmıyorsa, örneğin bir "Ara" düğmesinin yanındaki tek bir arama alanında, `aria-label` kullanın ya da `aria-labelledby` ile sayfadaki mevcut bir metne başvurun.
 4. Yalnızca `placeholder` özniteliğine güvenmeyin. Örnek bir değer göstermek için tutabilirsiniz, ama gerçek bir etiket de ekleyin.
-5. Bir grup radyo düğmesi ya da onay kutusu için her seçeneği etiketleyin ve grubu `<legend>` içeren bir `<fieldset>` ile sarın.
+5. Bir grup seçenek düğmesi ya da onay kutusu için her seçeneği etiketleyin ve grubu `<legend>` içeren bir `<fieldset>` ile sarın.
 6. Gizli girişlerin (`type="hidden"`) etikete ihtiyacı yoktur.
 
 ## Örnekler

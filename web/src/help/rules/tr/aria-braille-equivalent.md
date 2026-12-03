@@ -24,22 +24,22 @@ Normal sürüm eksikse sesli çıktının ve diğer araçların çoğunun okuyac
 
 1. Her `aria-braillelabel` için önce öğenin düzgün bir erişilebilir adı olduğundan emin olun. Görünür metin, bir `<label>`, `aria-label` ya da `aria-labelledby` ekleyin.
 2. Her `aria-brailleroledescription` için ifadenin tamamını içeren bir `aria-roledescription` ekleyin.
-3. Braille özniteliğine gerçekten ihtiyacınız olup olmadığını düşünün. Çoğu durumda normal ad braille'de de sorunsuz çalışır; braille'e özel sürümü, braille kullanıcılarının beklediği gerçek kısaltmalar ya da simgeler için kullanın.
+3. Braille özniteliğine gerçekten ihtiyacınız olup olmadığını düşünün. Çoğu durumda normal ad braille'de de sorunsuz çalışır; braille'e özel sürümü, braille kullanıcılarının bildiği, kabul görmüş kısaltmalar ya da simgeler için kullanın.
 4. Braille sürümü anlamca normal sürümle tutarlı olsun; farklı bir bilgi değil, daha kısa bir biçim olmalıdır.
-5. Denetim normal bir karşılığın var olduğunu doğrular. Braille metninin anlamlı bir kısaltma olup olmadığını değerlendiremez; mümkünse braille okuyan birine gözden geçirtin.
+5. Denetim normal bir karşılığın var olduğunu doğrular. Braille metninin anlamlı bir kısaltma olup olmadığını değerlendiremez; mümkünse braille okuyan birine gözden geçirtin. Örneklerdeki kısaltmalar yalnızca yer tutucudur; gerçek kısaltmaları dilin braille kurallarına göre seçin.
 
 ## Örnekler
 
 ```html incorrect
-<button type="button" aria-braillelabel="gnd">
+<button type="button" aria-braillelabel="snd">
   <svg aria-hidden="true" focusable="false" width="16" height="16"></svg>
 </button>
-<article aria-brailleroledescription="sly">Üç aylık sonuçlar</article>
+<article aria-brailleroledescription="sld">Üç aylık sonuçlar</article>
 ```
 
 ```html correct
-<button type="button" aria-label="Gönder" aria-braillelabel="gnd">
+<button type="button" aria-label="Gönder" aria-braillelabel="snd">
   <svg aria-hidden="true" focusable="false" width="16" height="16"></svg>
 </button>
-<article aria-roledescription="slayt" aria-brailleroledescription="sly">Üç aylık sonuçlar</article>
+<article aria-roledescription="slayt" aria-brailleroledescription="sld">Üç aylık sonuçlar</article>
 ```

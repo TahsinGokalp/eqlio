@@ -24,6 +24,7 @@ The accessibility terms Eqlio uses in English, Turkish and German. The interface
 | keyboard focus, focus | klavye odağı, odak | Tastaturfokus, Fokus | |
 | focusable | odaklanabilir | fokussierbar | |
 | focus order | odak sırası | Fokus-Reihenfolge | |
+| tab order | Tab sırası | Tab-Reihenfolge | The order of the Tab key. Not "sekme sırası": "sekme" is the ARIA `tab`. |
 | focus indicator | odak göstergesi | Fokusindikator | |
 | success criterion | başarı ölçütü | Erfolgskriterium | |
 | conformance level, Level A / AA | uyum düzeyi, A / AA düzeyi | Konformitätsstufe, Stufe A / AA | |
@@ -34,6 +35,7 @@ The accessibility terms Eqlio uses in English, Turkish and German. The interface
 | issue | sorun | Problem | |
 | element | öğe | Element | |
 | attribute | öznitelik | Attribut | |
+| `id` value | `id` değeri | ID | Not "kimlik". |
 | role | rol | Rolle | |
 | state, property | durum, özellik | Zustand, Eigenschaft | ARIA terms. |
 | label | etiket | Beschriftung | |
@@ -47,6 +49,7 @@ The accessibility terms Eqlio uses in English, Turkish and German. The interface
 | list, list item | liste, liste öğesi | Liste, Listenelement | |
 | data table | veri tablosu | Datentabelle | |
 | header cell | başlık hücresi | Kopfzelle | |
+| table caption | tablo başlığı | Tabellenbeschriftung | `<caption>`. A header cell is "başlık hücresi", not "tablo başlığı". |
 | frame | çerçeve | Frame | |
 | page title | sayfa başlığı | Seitentitel | |
 | language of page | sayfanın dili | Sprache der Seite | |
@@ -66,10 +69,12 @@ The accessibility terms Eqlio uses in English, Turkish and German. The interface
 | image | görsel | Bild | |
 | viewport | görüntü alanı | Viewport | |
 | control (user interface) | kontrol, kontrol öğesi | Bedienelement | Not "check": that is "denetim" / "Prüfung". |
+| widget | bileşen | Widget | ARIA widget roles and interface components. |
 | checkbox | onay kutusu | Kontrollkästchen | |
 | radio button | seçenek düğmesi | Optionsfeld | |
 | drop-down list | açılır liste | Auswahlliste | |
 | dialog | iletişim kutusu | Dialog | |
+| modal dialog | modal iletişim kutusu | modaler Dialog | |
 | tab, tab list | sekme, sekme listesi | Tab, Registerkartengruppe | ARIA `tab` role. |
 | tooltip | araç ipucu | Tooltip | |
 | meter | ölçer | Messanzeige | ARIA `meter` role. |

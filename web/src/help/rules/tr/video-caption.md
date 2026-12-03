@@ -20,11 +20,11 @@ Altyazı, konuşulan sözleri videoyla eş zamanlı olarak metin hâlinde göste
 
 1. Bütün konuşmaları, konuşmacı değişikliklerini ve önemli sesleri kapsayan, genellikle WebVTT biçiminde bir altyazı dosyası hazırlayın.
 2. Dosyayı videoya `<track kind="captions" src="…" srclang="…" label="…">` ile ekleyin. Altyazının baştan açık olması gerekiyorsa `default` ekleyin.
-3. Altyazıyı sesle karşılaştırarak kontrol edin: otomatik altyazılar çoğu zaman hata içerir ve düzeltilmesi gerekir.
-4. Videoda ses ya da anlamlı bir ses yoksa altyazı gerekmez; videoyu sessiz olarak işaretleyin ya da ses içermediğini belirtin.
+3. Altyazıyı sesle karşılaştırarak denetleyin: otomatik altyazılar çoğu zaman hata içerir ve düzeltilmesi gerekir.
+4. Videoda hiç ses ya da anlamlı bir ses yoksa altyazı gerekmez; videoyu sessiz olarak işaretleyin ya da ses içermediğini belirtin.
 5. Video, sayfada zaten bulunan bir metnin medya alternatifiyse ve bu açıkça belirtilmişse altyazı zorunlu değildir.
 
-Denetim yalnızca bir altyazı izi arar. Altyazının doğru, eksiksiz ya da senkronize olup olmadığını anlayamaz; görüntüye gömülü altyazıları da göremez. Bunları bir kişinin gözden geçirmesi gerekir.
+Denetim yalnızca bir altyazı izi arar. Altyazının doğru, eksiksiz ya da eş zamanlı olup olmadığını anlayamaz; görüntüye gömülü altyazıları da göremez. Bunları bir kişinin gözden geçirmesi gerekir.
 
 ## Örnekler
 

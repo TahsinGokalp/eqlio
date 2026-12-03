@@ -13,7 +13,7 @@ Denetim renkleri karşılaştırır ve yaygın görsel işaretleri arar. Arka pl
 
 ## Kimleri etkiliyor
 
-- Renk tonlarındaki farkı göremeyebilen renk körlüğü olan kişiler.
+- Renk tonlarındaki farkı göremeyebilen renk görme eksikliği olan kişiler.
 - Az gören kişiler ya da loş veya yansıma yapan bir ekranda okuyan herkes.
 - Kontrast algısı çoğu zaman azalmış olan yaşlı kullanıcılar.
 - Açık ve alışılmış bağlantı biçimlerinden yararlanan bilişsel engelli kişiler.
@@ -23,7 +23,7 @@ Denetim renkleri karşılaştırır ve yaygın görsel işaretleri arar. Arka pl
 1. Akan metnin içindeki bağlantıların altını çizin. En basit ve en yaygın anlaşılan işaret budur.
 2. Tasarımda alt çizgiden kaçınılması gerekiyorsa renge bağlı olmayan başka bir görünür fark kullanın; örneğin gövde metnine karşı 3:1 kontrastla birlikte kalın yazı ve üzerine gelindiğinde ya da odaklandığında alt çizgi veya dış çizgi.
 3. Yerine başka bir işaret koymadan `text-decoration: none` ile alt çizgiyi kaldırmayın.
-4. Ziyaret edilmiş bağlantıların renklerini de kontrol edin; onların da aynı işleme ihtiyacı vardır.
+4. Ziyaret edilmiş bağlantıların renklerini de denetleyin; onların da aynı işleme ihtiyacı vardır.
 5. Gezinme menüleri ya da düğmeler gibi kendi başına duran bağlantılar bu kuralın kapsamında değildir; konumları zaten etkileşimli olduklarını gösterir.
 
 ## Örnekler

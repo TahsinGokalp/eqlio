@@ -5,7 +5,7 @@ criteria: 1.3.1, 4.1.2
 
 ## Ne anlama geliyor
 
-`<body>` öğesinde `aria-hidden="true"` var. Bu öznitelik bir öğeyi ve içindeki her şeyi erişilebilirlik ağacından çıkarır; `<body>` üzerinde ise bütün sayfayı gizler. Gören kullanıcılar her şeyi görmeye ve kullanmaya devam eder, ama ekran okuyucu okuyacak hiçbir şey bulamaz ya da kullanıcı Tab ile var olmadığı söylenen kontrollere geldikçe tutarsız davranır.
+`<body>` öğesinde `aria-hidden="true"` var. Bu öznitelik bir öğeyi ve içindeki her şeyi erişilebilirlik ağacından çıkarır; `<body>` üzerinde ise bütün sayfayı gizler. Gören kullanıcılar her şeyi görmeye ve kullanmaya devam eder, ama ekran okuyucu okuyacak hiçbir şey bulamaz ya da kullanıcı Tab ile var olmadığı söylenen kontrollere geldikçe öngörülemez biçimde davranır.
 
 Bu çoğu zaman yanlışlıkla olur. İletişim kutusu ve menü betikleri, ekran okuyucu kullanıcılarını açık bir iletişim kutusunun içinde tutmak için bazen arka plandaki içeriğe `aria-hidden` ekler; bir hata ya da `<body>` öğesinin doğrudan alt öğeleri arasına yerleştirilmiş bir iletişim kutusu, sonunda `<body>` öğesinin kendisini gizleyebilir. Bazen de öznitelik, iletişim kutusu kapandıktan sonra yerinde kalır.
 

@@ -22,7 +22,7 @@ Denetim araç ipucunun adı olmadığını anlayabilir. Araç ipucunu açan kont
 1. Araç ipucu metnini `role="tooltip"` taşıyan öğenin içine koyun. Düz metin içerik, adın en güvenilir kaynağıdır.
 2. Araç ipucunun görsel olarak küçük kalması gerekiyorsa bunun yerine `aria-label` ya da `aria-labelledby` kullanabilirsiniz, ama düz metin içerik genellikle daha iyidir.
 3. Araç ipucuna ya da metnine `aria-hidden="true"` koymayın.
-4. Araç ipucunu, anlattığı kontrole o kontroldeki `aria-describedby` ile bağlayın; öznitelik araç ipucunun `id` değerini göstermelidir. Aksi halde metnin bir adı olur, ama doğru anda hiç okunmaz.
+4. Araç ipucunu, anlattığı kontrole o kontroldeki `aria-describedby` ile bağlayın; öznitelik araç ipucunun `id` değerini göstermelidir. Aksi hâlde metnin bir adı olur, ama doğru anda hiç okunmaz.
 5. Araç ipucunu betiğiniz sonradan dolduruyorsa sayfada hiçbir zaman boş kalmadığından emin olun; ya kaldırın ya da metni yerinde tutun.
 6. Araç ipuçlarını kısa ve zorunlu olmayan ipuçlarıyla sınırlayın. Kullanıcıların bir işi tamamlamak için ihtiyaç duyduğu bilgi sayfanın kendisinde yer almalıdır.
 
