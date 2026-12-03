@@ -1,0 +1,25 @@
+{
+  "heading": "Rapor",
+  "intro": "Taramanın sonuçlarını erişilebilir bir HTML dosyası ya da etiketli bir PDF olarak indirin. Raporun dilini buradan seçin; arayüz dili olmak zorunda değildir. Rapor otomatik denetim sonucudur, bir uyum beyanı değildir.",
+  "language": "Rapor dili",
+  "create": "Rapor oluştur",
+  "createFailed": "Rapor oluşturulamadı. Yeniden deneyin.",
+  "scanNotFinished": "Rapor, tarama bittikten sonra oluşturulabilir.",
+  "loadFailed": "Raporlar yüklenemedi.",
+  "listLabel": "Bu taramanın raporları",
+  "preparing": "Hazırlanıyor…",
+  "failed": "Rapor oluşturulamadı. Yeniden deneyin.",
+  "issueCount": "Listelenen sorun yok | 1 sorun listelendi | {count} sorun listelendi",
+  "kilobytes": "{size} KB",
+  "megabytes": "{size} MB",
+  "announce": {
+    "queued": "{language} rapor hazırlanıyor.",
+    "ready": "{language} rapor indirilmeye hazır.",
+    "failed": "{language} rapor oluşturulamadı."
+  },
+  "download": {
+    "html": "HTML indir",
+    "pdf": "PDF indir",
+    "context": "({language} rapor, {date})"
+  }
+}

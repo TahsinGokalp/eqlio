@@ -8,6 +8,7 @@ import { api, NotFoundError, UnauthorizedError, type ScanDetail, type ScanIssue,
 import PageHeading from '@/components/PageHeading.vue'
 import DeleteScanDialog from '@/components/scans/DeleteScanDialog.vue'
 import PageStatus from '@/components/scans/PageStatus.vue'
+import ScanReports from '@/components/scans/ScanReports.vue'
 import ScoreSummary from '@/components/score/ScoreSummary.vue'
 import StatusBadge from '@/components/scans/StatusBadge.vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -234,6 +235,7 @@ async function cancel() {
 
       <template v-if="hasResults">
         <ScoreSummary v-if="summary.score && !active" :score="summary.score" :heading="t('score.heading')" />
+        <ScanReports v-if="!active" :scan-id="summary.id" />
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 id="issues-heading" class="text-lg font-semibold">
             {{ t('results.issueCount', shownIssues.length) }}

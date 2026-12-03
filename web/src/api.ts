@@ -475,6 +475,29 @@ export interface FixProgress {
   attempt: number
 }
 
+export type ReportStatus = 'pending' | 'running' | 'ready' | 'failed'
+
+/** A report of one scan in one language; its files are at `api.reportFileUrl` once it is ready. */
+export interface ScanReport {
+  id: string
+  scanId: string
+  language: ProjectLanguage
+  status: ReportStatus
+  createdAt: string
+  finishedAt: string | null
+  issueCount: number | null
+  htmlBytes: number | null
+  pdfBytes: number | null
+  htmlMilliseconds: number | null
+  pdfMilliseconds: number | null
+}
+
+export interface ScanReportList {
+  /** The project's report language, suggested for a new report. */
+  defaultLanguage: ProjectLanguage
+  items: ScanReport[]
+}
+
 export interface SessionState {
   setupRequired: boolean
   user: AccountUser | null
@@ -736,6 +759,13 @@ export const api = {
     `/api/scans/${encodeURIComponent(scanId)}/issues/${issueId}/screenshot`,
   pageScreenshotUrl: (scanId: string, pageId: number) =>
     `/api/scans/${encodeURIComponent(scanId)}/pages/${pageId}/screenshot`,
+
+  listReports: (scanId: string) => request<ScanReportList>(`/api/scans/${encodeURIComponent(scanId)}/reports`),
+  /** Queues a report of a finished scan; a report in that language already being prepared is answered instead. */
+  createReport: (scanId: string, language: ProjectLanguage) =>
+    request<ScanReport>(`/api/scans/${encodeURIComponent(scanId)}/reports`, { method: 'POST', body: json({ lang: language }) }),
+  /** Download addresses; the browser sends the session cookie with them. */
+  reportFileUrl: (reportId: string, format: 'html' | 'pdf') => `/api/reports/${encodeURIComponent(reportId)}/${format}`,
 
   /** The issues of a project (each as the latest scan that found it) or of one scan. */
   listIssues: (scope: { projectId: string } | { scanId: string }, query: IssueQuery, language: string) =>

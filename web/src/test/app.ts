@@ -17,6 +17,7 @@ import type {
   ProjectInput,
   ScanDetail,
   ScanPage,
+  ScanReport,
   ScanSummary,
 } from '@/api'
 import App from '@/App.vue'
@@ -42,6 +43,8 @@ export interface FakeApi {
   explanation: { lines: unknown[] } | { status: number; body?: unknown }
   /** The answer to a fix request, in the same shapes. */
   fix: { lines: unknown[] } | { status: number; body?: unknown }
+  /** The reports of each scan, newest first. */
+  reports: Record<string, ScanReport[]>
   calls: { method: string; path: string; body?: unknown }[]
 }
 
@@ -581,7 +584,26 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
         { type: 'done', fix: fixSuggestion() },
       ],
     },
+    reports: { [completedScan.id]: [readyReport()] },
     calls: [],
+    ...overrides,
+  }
+}
+
+/** A Turkish report of the completed scan, ready to download. */
+export function readyReport(overrides: Partial<ScanReport> = {}): ScanReport {
+  return {
+    id: '0193b0e0-0000-7000-8000-0000000000e1',
+    scanId: completedScan.id,
+    language: 'tr',
+    status: 'ready',
+    createdAt: '2026-12-01T10:05:00Z',
+    finishedAt: '2026-12-01T10:05:03Z',
+    issueCount: 2,
+    htmlBytes: 30 * 1024,
+    pdfBytes: 2.5 * 1024 * 1024,
+    htmlMilliseconds: 12,
+    pdfMilliseconds: 150,
     ...overrides,
   }
 }
@@ -925,6 +947,34 @@ export function installFakeApi(state: FakeApi) {
         state.scans = state.scans.filter((scan) => scan.projectId !== found.id)
         return respond(204)
       }
+    }
+
+    const reports = /^\/api\/scans\/([\w-]+)\/reports$/.exec(path)
+    if (reports) {
+      const found = state.details[reports[1]!]
+      if (!found) {
+        return respond(404)
+      }
+      const list = (state.reports[found.summary.id] ??= [])
+      if (method === 'GET') {
+        return respond(200, { defaultLanguage: state.projects[0]?.defaultLanguage ?? 'en', items: list })
+      }
+      if (found.summary.status === 'pending' || found.summary.status === 'running') {
+        return respond(409, { code: 'scanNotFinished' })
+      }
+      const report = readyReport({
+        id: `0193b0e0-0000-7000-8000-${String(list.length + 1).padStart(12, '0')}`,
+        scanId: found.summary.id,
+        language: body?.lang ?? 'en',
+        status: 'pending',
+        createdAt: '2026-12-03T10:00:00Z',
+        finishedAt: null,
+        issueCount: null,
+        htmlBytes: null,
+        pdfBytes: null,
+      })
+      list.unshift(report)
+      return respond(202, report)
     }
 
     const cancel = /^\/api\/scans\/([\w-]+)\/cancel$/.exec(path)
