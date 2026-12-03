@@ -863,6 +863,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
             .ToListAsync(CancellationToken.None);
 
         var ids = rows.ToDictionary(row => row.Fingerprint, row => row.Id, StringComparer.Ordinal);
+        await IssueStatusRules.ReopenFoundAsync(_db, _scan.Id, [.. ids.Values], CancellationToken.None);
         foreach (var finding in keyed)
         {
             finding.IssueId = ids[finding.Fingerprint!];
@@ -956,6 +957,15 @@ internal sealed class SiteCrawl : IAsyncDisposable
                     .SetProperty(scan => scan.EngineVersion, _engineVersion)
                     .SetProperty(scan => scan.HeartbeatAt, (DateTimeOffset?)null)
                     .SetProperty(scan => scan.FinishedAt, DateTimeOffset.UtcNow));
+
+            if (updated > 0 && status == ScanStatus.Completed)
+            {
+                var fixedCount = await IssueStatusRules.FixMissingAsync(_db, _scan.Id, CancellationToken.None);
+                if (fixedCount > 0)
+                {
+                    _logger.LogInformation("Scan {ScanId} no longer found {Count} issues", _scan.Id, fixedCount);
+                }
+            }
 
             if (updated == 0)
             {

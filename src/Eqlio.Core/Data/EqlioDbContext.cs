@@ -24,6 +24,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<Issue> Issues => Set<Issue>();
 
+    public DbSet<IssueStatusChange> IssueStatusChanges => Set<IssueStatusChange>();
+
     public DbSet<RuleCatalog> RuleCatalogs => Set<RuleCatalog>();
 
     public DbSet<EngineRule> EngineRules => Set<EngineRule>();
@@ -92,9 +94,24 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             issue.Property(i => i.Signature).HasMaxLength(Issue.SignatureMaxLength);
             issue.Property(i => i.RuleId).HasMaxLength(128);
             issue.Property(i => i.Kind).HasConversion<string>().HasMaxLength(16);
+            issue.Property(i => i.Status).HasConversion<string>().HasMaxLength(16).HasDefaultValue(IssueStatus.Open).HasSentinel((IssueStatus)(-1));
+            issue.Property(i => i.Note).HasMaxLength(Issue.NoteMaxLength);
             issue.HasIndex(i => new { i.ProjectId, i.Fingerprint }).IsUnique();
+            issue.HasIndex(i => new { i.ProjectId, i.Status });
+            issue.HasMany(i => i.StatusChanges).WithOne().HasForeignKey(c => c.IssueId).OnDelete(DeleteBehavior.Cascade);
             issue.HasOne<Project>().WithMany().HasForeignKey(i => i.ProjectId).OnDelete(DeleteBehavior.Cascade);
             issue.HasOne<Scan>().WithMany().HasForeignKey(i => i.LastScanId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<IssueStatusChange>(change =>
+        {
+            change.Property(c => c.FromStatus).HasConversion<string>().HasMaxLength(16);
+            change.Property(c => c.ToStatus).HasConversion<string>().HasMaxLength(16);
+            change.Property(c => c.Cause).HasConversion<string>().HasMaxLength(16);
+            change.Property(c => c.Note).HasMaxLength(Issue.NoteMaxLength);
+            change.HasIndex(c => new { c.IssueId, c.ChangedAt });
+            change.HasOne<EqlioUser>().WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.SetNull);
+            change.HasOne<Scan>().WithMany().HasForeignKey(c => c.ScanId).OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<RuleCatalog>(catalog =>

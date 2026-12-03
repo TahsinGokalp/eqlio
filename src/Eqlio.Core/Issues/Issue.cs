@@ -31,7 +31,26 @@ public class Issue
     /// <summary>The scan that last found the issue; empty once that scan is deleted.</summary>
     public Guid? LastScanId { get; set; }
 
+    /// <summary>Open, fixed, ignored or a false positive; see <see cref="IssueStatusRules"/> for how scans change it.</summary>
+    public IssueStatus Status { get; set; } = IssueStatus.Open;
+
+    /// <summary>A note about the issue, for example why it is ignored.</summary>
+    public string? Note { get; set; }
+
+    /// <summary>When the status or the note last changed; empty while neither ever has.</summary>
+    public DateTimeOffset? StatusChangedAt { get; set; }
+
+    /// <summary>
+    /// When a scan found the issue again after it had been counted as fixed. Cleared when the status is changed by
+    /// hand or the issue is fixed again.
+    /// </summary>
+    public DateTimeOffset? ReopenedAt { get; set; }
+
     public List<ScanIssue> Occurrences { get; set; } = [];
 
+    public List<IssueStatusChange> StatusChanges { get; set; } = [];
+
     public const int SignatureMaxLength = 4000;
+
+    public const int NoteMaxLength = 2000;
 }

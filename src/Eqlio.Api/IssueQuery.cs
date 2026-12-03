@@ -1,4 +1,5 @@
 using Eqlio.Core.Data;
+using Eqlio.Core.Issues;
 using Eqlio.Core.Projects;
 using Eqlio.Core.Scans;
 using Eqlio.Core.Wcag;
@@ -40,6 +41,7 @@ public enum IssueSort
 /// <param name="Url">Part of a page address, case-insensitive; only occurrences on matching pages are counted.</param>
 /// <param name="Viewports">Screen sizes; only occurrences found at them are counted.</param>
 /// <param name="Kinds">Finding types: <c>violation</c>, <c>needsReview</c>.</param>
+/// <param name="Statuses">Issue statuses: <c>open</c>, <c>fixed</c>, <c>ignored</c>, <c>falsePositive</c>.</param>
 public sealed record IssueQuery(
     IReadOnlyList<string> Impacts,
     IReadOnlyList<string> Criteria,
@@ -47,6 +49,7 @@ public sealed record IssueQuery(
     string? Url,
     IReadOnlyList<string> Viewports,
     IReadOnlyList<ScanIssueKind> Kinds,
+    IReadOnlyList<IssueStatus> Statuses,
     IssueSort Sort,
     bool Descending,
     int Page,
@@ -58,6 +61,23 @@ public sealed record IssueQuery(
     public const int MaxUrlLength = 500;
 
     public static readonly IReadOnlyList<string> ImpactOrder = ["critical", "serious", "moderate", "minor"];
+
+    /// <summary>The status names the API uses, in the order of <see cref="IssueStatus"/>.</summary>
+    public static readonly IReadOnlyList<string> StatusNames = ["open", "fixed", "ignored", "falsePositive"];
+
+    /// <summary>The status with this API name (<c>open</c>, <c>fixed</c>, <c>ignored</c>, <c>falsePositive</c>), or null.</summary>
+    public static IssueStatus? ParseStatus(string? name)
+    {
+        for (var index = 0; index < StatusNames.Count; index++)
+        {
+            if (string.Equals(StatusNames[index], name, StringComparison.Ordinal))
+            {
+                return (IssueStatus)index;
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>Reads the query string; <paramref name="errors"/> names each parameter with a value it does not know.</summary>
     public static IssueQuery Parse(IQueryCollection query, out Dictionary<string, string[]> errors)
@@ -79,6 +99,10 @@ public sealed record IssueQuery(
         var kindNames = Values(query, "kind");
         Check(errors, "kind", kindNames, ["violation", "needsReview"]);
         var kinds = kindNames.Select(kind => kind == "violation" ? ScanIssueKind.Violation : ScanIssueKind.NeedsReview).ToList();
+
+        var statusNames = Values(query, "status");
+        Check(errors, "status", statusNames, StatusNames);
+        var statuses = statusNames.Select(ParseStatus).OfType<IssueStatus>().ToList();
 
         var url = query["url"].ToString().Trim();
         if (url.Length > MaxUrlLength)
@@ -106,7 +130,7 @@ public sealed record IssueQuery(
         var pageSize = Number(query, "pageSize", 1, MaxPageSize, DefaultPageSize, errors);
 
         return new IssueQuery(
-            impacts, criteria, levels, url.Length > 0 ? url : null, viewports, kinds, sort, descending, page, pageSize,
+            impacts, criteria, levels, url.Length > 0 ? url : null, viewports, kinds, statuses, sort, descending, page, pageSize,
             CriterionDto.Language(query["lang"].ToString()));
     }
 

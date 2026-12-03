@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203011806_IssueGrouping";
+    public override string LastMigrationId => "20261203020109_IssueStatus";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -149,8 +149,15 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset>("LastSeenAt")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<string>("Note")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
                 b.Property<Guid>("ProjectId")
                     .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("ReopenedAt")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("RuleId")
                     .IsRequired()
@@ -162,6 +169,16 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(4000)
                     .HasColumnType("character varying(4000)");
 
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)")
+                    .HasDefaultValue("Open");
+
+                b.Property<DateTimeOffset?>("StatusChangedAt")
+                    .HasColumnType("timestamp with time zone");
+
                 b.HasKey("Id");
 
                 b.HasIndex("LastScanId");
@@ -169,7 +186,62 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ProjectId", "Fingerprint")
                     .IsUnique();
 
+                b.HasIndex("ProjectId", "Status");
+
                 b.ToTable("Issues");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Issues.IssueStatusChange", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Cause")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<DateTimeOffset>("ChangedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("FromStatus")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<long>("IssueId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<bool>("NoteChanged")
+                    .HasColumnType("boolean");
+
+                b.Property<Guid?>("ScanId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("ToStatus")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<Guid?>("UserId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ScanId");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("IssueId", "ChangedAt");
+
+                b.ToTable("IssueStatusChanges");
             });
 
         modelBuilder.Entity("Eqlio.Core.Projects.Project", b =>
@@ -634,6 +706,25 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("Eqlio.Core.Issues.IssueStatusChange", b =>
+            {
+                b.HasOne("Eqlio.Core.Issues.Issue", null)
+                    .WithMany("StatusChanges")
+                    .HasForeignKey("IssueId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Eqlio.Core.Scans.Scan", null)
+                    .WithMany()
+                    .HasForeignKey("ScanId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
         modelBuilder.Entity("Eqlio.Core.Projects.Project", b =>
             {
                 b.OwnsOne("Eqlio.Core.Projects.ScanSettings", "Settings", b1 =>
@@ -848,6 +939,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Eqlio.Core.Issues.Issue", b =>
             {
                 b.Navigation("Occurrences");
+
+                b.Navigation("StatusChanges");
             });
 
         modelBuilder.Entity("Eqlio.Core.Projects.Project", b =>

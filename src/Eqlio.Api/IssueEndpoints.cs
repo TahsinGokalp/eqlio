@@ -1,8 +1,11 @@
 using System.Linq.Expressions;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
+using Eqlio.Core.Issues;
 using Eqlio.Core.Scans;
 using Eqlio.Core.Wcag;
+using Eqlio.Core.Accounts;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Eqlio.Api;
@@ -24,6 +27,93 @@ public static class IssueEndpoints
         api.MapGet("/scans/{id:guid}/issue-groups", ScanIssues);
         api.MapGet("/projects/{id:guid}/issues", ProjectIssues);
         api.MapGet("/issues/{issueId:long}", Show);
+        api.MapPatch("/issues/{issueId:long}", Update);
+        api.MapPost("/issues/status", UpdateMany);
+    }
+
+    /// <summary>How many status changes an issue's detail lists.</summary>
+    public const int HistoryCount = 50;
+
+    /// <summary>Changes one issue's status, its note, or both; records who changed it and when.</summary>
+    private static async Task<IResult> Update(
+        long issueId, IssueStatusRequest request, HttpContext context, UserManager<EqlioUser> users, EqlioDbContext db,
+        CancellationToken cancellationToken)
+    {
+        var errors = request.Validate(requireStatus: false);
+        if (errors.Count > 0)
+        {
+            return Results.ValidationProblem(errors);
+        }
+
+        if (!await db.Issues.AnyAsync(issue => issue.Id == issueId, cancellationToken))
+        {
+            return Results.NotFound();
+        }
+
+        await IssueStatusRules.SetAsync(
+            db, [issueId], IssueQuery.ParseStatus(request.Status), request.Note, UserId(context, users), cancellationToken);
+        return Results.Ok(await StateAsync(db, issueId, cancellationToken));
+    }
+
+    /// <summary>Sets the status (and optionally the note) of several issues at once.</summary>
+    private static async Task<IResult> UpdateMany(
+        IssueStatusRequest request, HttpContext context, UserManager<EqlioUser> users, EqlioDbContext db,
+        CancellationToken cancellationToken)
+    {
+        var errors = request.Validate(requireStatus: true);
+        var ids = request.Ids?.Distinct().ToArray() ?? [];
+        if (ids.Length == 0 || ids.Length > IssueStatusRules.MaxBulkCount)
+        {
+            errors["ids"] = [$"Choose from 1 to {IssueStatusRules.MaxBulkCount} issues."];
+        }
+
+        if (errors.Count > 0)
+        {
+            return Results.ValidationProblem(errors);
+        }
+
+        var known = await db.Issues.Where(issue => ids.Contains(issue.Id)).Select(issue => issue.Id).ToListAsync(cancellationToken);
+        if (known.Count != ids.Length)
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["ids"] = [$"Unknown issues: {string.Join(", ", ids.Except(known))}."],
+            });
+        }
+
+        var changed = await IssueStatusRules.SetAsync(
+            db, ids, IssueQuery.ParseStatus(request.Status), request.Note, UserId(context, users), cancellationToken);
+        return Results.Ok(new IssueBulkResultDto(changed.Count));
+    }
+
+    private static Guid? UserId(HttpContext context, UserManager<EqlioUser> users) =>
+        Guid.TryParse(users.GetUserId(context.User), out var id) ? id : null;
+
+    /// <summary>An issue's status, note and its most recent changes.</summary>
+    private static async Task<IssueStateDto> StateAsync(EqlioDbContext db, long issueId, CancellationToken cancellationToken)
+    {
+        var issue = await db.Issues
+            .AsNoTracking()
+            .Where(i => i.Id == issueId)
+            .Select(i => new { i.Status, i.Note, i.StatusChangedAt, i.ReopenedAt })
+            .FirstAsync(cancellationToken);
+        var history = await db.IssueStatusChanges
+            .AsNoTracking()
+            .Where(c => c.IssueId == issueId)
+            .OrderByDescending(c => c.ChangedAt)
+            .ThenByDescending(c => c.Id)
+            .Take(HistoryCount)
+            .Select(c => new IssueStatusChangeDto(
+                c.FromStatus,
+                c.ToStatus,
+                c.NoteChanged,
+                c.Note,
+                c.Cause,
+                db.Users.Where(u => u.Id == c.UserId).Select(u => u.Email).FirstOrDefault(),
+                c.ScanId,
+                c.ChangedAt))
+            .ToListAsync(cancellationToken);
+        return new IssueStateDto(issue.Status, issue.Note, issue.StatusChangedAt, issue.ReopenedAt, history);
     }
 
     /// <summary>The issues a scan found, filtered, sorted and one page of them.</summary>
@@ -92,7 +182,14 @@ public static class IssueEndpoints
                 RuleId = issue.RuleId,
                 FirstSeenAt = issue.FirstSeenAt,
                 LastSeenAt = issue.LastSeenAt,
+                Status = issue.Status,
             };
+
+        if (query.Statuses.Count > 0)
+        {
+            var statuses = query.Statuses.ToArray();
+            rows = rows.Where(row => statuses.Contains(row.Status));
+        }
 
         if (query.Impacts.Count > 0)
         {
@@ -263,6 +360,7 @@ public static class IssueEndpoints
             .ToListAsync(cancellationToken);
 
         var language = CriterionDto.Language(lang);
+        var state = await StateAsync(db, issueId, cancellationToken);
         var numbers = rule.Criteria ?? [.. rule.Tags.Select(WcagCatalog.FromTag).OfType<WcagCriterion>().Select(c => c.Number)];
         var pageCount = light.Where(o => o.PageId is not null).Select(o => o.PageId).Distinct().Count();
 
@@ -285,6 +383,7 @@ public static class IssueEndpoints
             pageCount,
             issue.FirstSeenAt,
             issue.LastSeenAt,
+            state,
             scans,
             new IssuePagesDto(
                 [
@@ -321,7 +420,9 @@ public static class IssueEndpoints
             o.PageId,
             page == null ? null : page.Url,
             o.Issue!.FirstSeenAt,
-            o.Issue.LastSeenAt);
+            o.Issue.LastSeenAt,
+            o.Issue.Status,
+            o.Issue.ReopenedAt);
 
     private static IEnumerable<IssueGroupDto> Group(List<OccurrenceRow> occurrences, string language) =>
         occurrences
@@ -351,7 +452,9 @@ public static class IssueEndpoints
                     pages.Count,
                     [.. pages.Take(SamplePageCount)],
                     first.FirstSeenAt,
-                    first.LastSeenAt);
+                    first.LastSeenAt,
+                    first.Status,
+                    first.ReopenedAt);
             });
 
     private static int ImpactRank(string impact) => impact switch
@@ -379,6 +482,8 @@ public static class IssueEndpoints
         public DateTimeOffset FirstSeenAt { get; init; }
 
         public DateTimeOffset LastSeenAt { get; init; }
+
+        public IssueStatus Status { get; init; }
     }
 
     private sealed record OccurrenceRow(
@@ -396,7 +501,9 @@ public static class IssueEndpoints
         long? PageId,
         string? PageUrl,
         DateTimeOffset FirstSeenAt,
-        DateTimeOffset LastSeenAt);
+        DateTimeOffset LastSeenAt,
+        IssueStatus Status,
+        DateTimeOffset? ReopenedAt);
 }
 
 /// <summary>One page of an issue list.</summary>
@@ -419,6 +526,8 @@ public record IssueListDto(
 /// <param name="SamplePages">Up to five of those pages, by address.</param>
 /// <param name="FirstSeenAt">When any scan of the project found it first.</param>
 /// <param name="LastSeenAt">When a scan of the project found it last.</param>
+/// <param name="Status">Where the issue stands now, whatever scan the list comes from.</param>
+/// <param name="ReopenedAt">When a scan found it again after it had been fixed; empty otherwise.</param>
 public record IssueGroupDto(
     long Id,
     Guid ScanId,
@@ -434,7 +543,9 @@ public record IssueGroupDto(
     int PageCount,
     IReadOnlyList<IssuePageDto> SamplePages,
     DateTimeOffset FirstSeenAt,
-    DateTimeOffset LastSeenAt);
+    DateTimeOffset LastSeenAt,
+    IssueStatus Status,
+    DateTimeOffset? ReopenedAt);
 
 public record IssuePageDto(long Id, string Url);
 
@@ -461,8 +572,65 @@ public record IssueDetailDto(
     int PageCount,
     DateTimeOffset FirstSeenAt,
     DateTimeOffset LastSeenAt,
+    IssueStateDto State,
     IReadOnlyList<IssueScanDto> Scans,
     IssuePagesDto Pages);
+
+/// <summary>Where an issue stands, and how it got there.</summary>
+/// <param name="StatusChangedAt">When the status or note last changed; empty while neither ever has.</param>
+/// <param name="ReopenedAt">When a scan found the issue again after it had been fixed; empty otherwise.</param>
+/// <param name="History">The most recent changes, newest first.</param>
+public record IssueStateDto(
+    IssueStatus Status,
+    string? Note,
+    DateTimeOffset? StatusChangedAt,
+    DateTimeOffset? ReopenedAt,
+    IReadOnlyList<IssueStatusChangeDto> History);
+
+/// <summary>One change of an issue's status or note.</summary>
+/// <param name="Note">The new note when <paramref name="NoteChanged"/>; empty when the note was removed.</param>
+/// <param name="Cause"><c>manual</c>, or a scan's <c>foundAgain</c> or <c>notFound</c>.</param>
+/// <param name="ChangedBy">The e-mail address of the person who made a manual change, while the account exists.</param>
+/// <param name="ScanId">The scan that made an automatic change, while it exists.</param>
+public record IssueStatusChangeDto(
+    IssueStatus FromStatus,
+    IssueStatus ToStatus,
+    bool NoteChanged,
+    string? Note,
+    IssueStatusCause Cause,
+    string? ChangedBy,
+    Guid? ScanId,
+    DateTimeOffset ChangedAt);
+
+/// <summary>A change of status or note: for one issue (<c>PATCH /api/issues/{id}</c>, either field) or several (<c>POST /api/issues/status</c>, with <c>ids</c> and <c>status</c>).</summary>
+/// <param name="Status"><c>open</c>, <c>fixed</c>, <c>ignored</c> or <c>falsePositive</c>; leave out to keep it.</param>
+/// <param name="Note">The new note; an empty text removes it, leaving it out keeps it.</param>
+public record IssueStatusRequest(string? Status, string? Note, IReadOnlyList<long>? Ids)
+{
+    public Dictionary<string, string[]> Validate(bool requireStatus)
+    {
+        var errors = new Dictionary<string, string[]>();
+        if (Status is null ? requireStatus : IssueQuery.ParseStatus(Status) is null)
+        {
+            errors["status"] = ["Use open, fixed, ignored or falsePositive."];
+        }
+
+        if (Note is { Length: > Issue.NoteMaxLength })
+        {
+            errors["note"] = [$"Enter at most {Issue.NoteMaxLength} characters."];
+        }
+
+        if (!requireStatus && Status is null && Note is null)
+        {
+            errors["status"] = ["Give a status, a note or both."];
+        }
+
+        return errors;
+    }
+}
+
+/// <param name="Changed">Issues whose status or note changed; issues already in that state are left alone.</param>
+public record IssueBulkResultDto(int Changed);
 
 public record IssueScanDto(Guid Id, DateTimeOffset CreatedAt);
 
