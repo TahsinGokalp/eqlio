@@ -16,8 +16,10 @@ var connectionString = builder.Configuration.GetEqlioConnectionString();
 
 builder.Services.AddEqlioData(connectionString);
 builder.Services.AddHangfire(configuration => configuration.UseEqlioStorage(connectionString));
-builder.Services.AddEqlioAccounts(builder.Configuration);
-builder.Services.AddEqlioAi(builder.Configuration, builder.Environment.ContentRootPath);
+// Both key rings are encrypted with this certificate when one is configured; otherwise they are stored as they are.
+var keyRingCertificates = KeyRingCertificates.FromConfiguration(builder.Configuration, builder.Environment.ContentRootPath);
+builder.Services.AddEqlioAccounts(builder.Configuration, keyRingCertificates);
+builder.Services.AddEqlioAi(builder.Configuration, builder.Environment.ContentRootPath, keyRingCertificates);
 builder.Services.AddScoped<Eqlio.Core.Ai.IFixCheckQueue, Eqlio.Core.Ai.HangfireFixCheckQueue>();
 builder.Services.AddScoped<Eqlio.Core.Reports.IReportQueue, Eqlio.Core.Reports.HangfireReportQueue>();
 builder.Services.AddSingleton(EvidenceStore.FromConfiguration(builder.Configuration, builder.Environment.ContentRootPath));

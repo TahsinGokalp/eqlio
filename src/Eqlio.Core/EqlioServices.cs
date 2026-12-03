@@ -30,10 +30,11 @@ public static class EqlioServices
     /// <summary>
     /// The AI provider layer. It makes no request until a provider is set up and a task is given a model on it.
     /// </summary>
-    public static IServiceCollection AddEqlioAi(this IServiceCollection services, IConfiguration configuration, string contentRoot)
+    public static IServiceCollection AddEqlioAi(
+        this IServiceCollection services, IConfiguration configuration, string contentRoot, KeyRingCertificates? keyRingCertificates = null)
     {
         services.Configure<AiOptions>(configuration.GetSection(AiOptions.Section));
-        services.AddSingleton(SecretProtector.FromConfiguration(configuration, contentRoot));
+        services.AddSingleton(SecretProtector.FromConfiguration(configuration, contentRoot, keyRingCertificates));
         services.AddSingleton<AiConcurrency>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<AiService>();

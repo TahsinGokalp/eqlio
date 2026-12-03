@@ -1,4 +1,5 @@
 using System.Threading.RateLimiting;
+using Eqlio.Core;
 using Eqlio.Core.Accounts;
 using Eqlio.Core.Data;
 using Microsoft.AspNetCore.Antiforgery;
@@ -20,14 +21,16 @@ public static class AccountServices
 
     public const string AntiforgeryHeaderName = "X-XSRF-TOKEN";
 
-    public static IServiceCollection AddEqlioAccounts(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddEqlioAccounts(
+        this IServiceCollection services, IConfiguration configuration, KeyRingCertificates? keyRingCertificates = null)
     {
         var options = configuration.GetSection(AccountOptions.Section).Get<AccountOptions>() ?? new AccountOptions();
         services.Configure<AccountOptions>(configuration.GetSection(AccountOptions.Section));
 
-        services.AddDataProtection()
+        var dataProtection = services.AddDataProtection()
             .SetApplicationName("Eqlio")
             .PersistKeysToDbContext<EqlioDbContext>();
+        keyRingCertificates?.ApplyTo(dataProtection);
 
         services.AddAuthentication(ApiTokenDefaults.SelectorScheme)
             .AddPolicyScheme(ApiTokenDefaults.SelectorScheme, null, selector =>
