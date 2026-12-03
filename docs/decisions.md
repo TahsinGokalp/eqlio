@@ -29,6 +29,7 @@ A running record of what has been decided for Eqlio and what is still open. The 
 | 21 | First AI providers | An OpenAI-compatible endpoint (which also covers local model servers) and Anthropic, several side by side, with the model chosen per task and model ids taken from the settings only | One generic protocol reaches most services and local models; nothing is sent anywhere until the operator sets a provider up. |
 | 22 | Stored secrets | API keys are encrypted with Data Protection using a key ring kept in its own volume, apart from the database and from the session keys | A database backup alone does not reveal the keys. |
 | 23 | Checking suggested fixes | The worker checks each AI fix with the same rule on the element alone, in an offline page where nothing can run, before it is shown; rules that depend on the rest of the page are never shown as verified, and fixes needing human wording are drafts | A model's fix is only as good as the rule says; the check cannot see the page, so it must not claim more than it checked. |
+| 24 | Report PDF generation | The worker prints the HTML report with the browser it already has, as a tagged PDF, then adds what PDF/UA-1 asks for and the browser leaves out (metadata, link descriptions, list bodies) as an incremental update; every report is checked with veraPDF in the tests | No second rendering engine or PDF library to keep in step with the HTML; one document, one structure. |
 
 ### Alternatives considered for the backend
 
@@ -39,7 +40,6 @@ A running record of what has been decided for Eqlio and what is still open. The 
 
 | # | Topic | Options | Proposal |
 |---|---|---|---|
-| G | Report PDF generation | Print from the browser already used for scanning, or a PDF library | Browser print, with tagged PDF output verified |
 | H | Rule help texts in Turkish | Write from scratch and offer upstream to the rule engine | To be decided |
 | I | Project governance | Contribution guide, code of conduct, security policy, issue templates | Add before the first public announcement |
 | J | Versioning and releases | Semantic versioning, changelog, published container images | As listed |

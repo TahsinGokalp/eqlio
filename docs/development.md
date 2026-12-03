@@ -186,6 +186,11 @@ Apart from the health check, first-run setup, sign-in and the session state, eve
 | `PUT` | `/api/ai/tasks` | Set the model of every task: `{ "explain": { "providerId", "model" }, "fix": null }`; a task left out or `null` is switched off |
 | `POST` | `/api/issues/{id}/explanation` | Explain an issue in plain language with the model of the `explain` task, streamed as it is written (see [Issue explanations](#issue-explanations)) |
 | `POST` | `/api/issues/{id}/fix` | Suggest a fix for an issue's element with the model of the `fix` task, checked with the same rule before it is shown (see [Fix suggestions](#fix-suggestions)) |
+| `GET` | `/api/scans/{id}/reports` | The scan's 20 latest reports and the project's report language (`defaultLanguage`), see [Scan reports](#scan-reports) |
+| `POST` | `/api/scans/{id}/reports` | Queue a report of a finished scan (`202`). Body: `{ "lang": "tr" }`; the project's report language when left out. `409` while the scan waits or runs |
+| `GET` | `/api/reports/{id}` | One report and its status |
+| `GET` | `/api/reports/{id}/html`, `/api/reports/{id}/pdf` | Download a ready report; `404` until it is ready |
+| `DELETE` | `/api/reports/{id}` | Delete a report and its files (`204`) |
 | `GET` | `/api/ai/usage` | Requests, failures and tokens per provider, task and model over the last `?days=` (1 to 365, default 30), and the 20 latest requests |
 | `GET` | `/healthz` | Health check |
 
@@ -523,6 +528,42 @@ After `failed`, `inconclusive` or `notApplicable`, the model is asked once more,
 **Streaming.** `POST /api/issues/{id}/fix` takes `{ "lang", "scan", "regenerate" }` like the explanation endpoint and answers newline-delimited JSON: `{ "type": "status", "stage": "writing" | "checking", "attempt": 1 | 2 }` as the work goes on, then `{ "type": "done", "fix": { … } }` with `original`, `fixed`, `rationale`, `verification`, `check`, `checkMessage` (in English), `contextDependent`, `draft`, `attempt`, `model`, `cached` and `createdAt`. A stored fix comes as the `done` line alone. `400`, `404` and `409` (`notConfigured`) answer with a status code; when the provider fails or gives no usable fix, the stream ends with `{ "type": "error", "code": "failed" }`.
 
 In the interface the progress is announced in a status message (writing, checking, writing again, ready with the result). The diff lists the changed lines in order; every removed or added line starts with the word *Removed* or *Added* and is marked up with `del` or `ins`, so the colours are not the only cue. The fixed HTML has a copy button. Markup in the fix and in the reason is shown as text, never run.
+
+### Scan reports
+
+A finished scan can be downloaded as a report: one self-contained HTML file and the same report as a tagged PDF. The interface offers it on the scan's results page. The report's language (English, Turkish or German) is chosen when it is created, with the project's report language suggested; it does not follow the interface language.
+
+**Content.** In this order:
+
+- a note that the report is the result of an automated check and not a statement of conformance, and a list of contents;
+- **Summary**: project, start address, scope (whole site or one page), WCAG version and level, screen sizes, when the scan started and finished, its result, the pages checked out of those found, when the report was created, the [accessibility score](score.md) with its note and formula version, a table of the counted issues by severity, and the numbers of undecided results, best-practice issues and issues marked as ignored or false positives;
+- **Issues by success criterion**: the issues the score counts (failures on checked pages, open or fixed). Each issue is listed once, under the first success criterion its rule checks, with the other criteria named; it shows the rule's summary and description (in English, as the rule engine words them, marked as English text), its severity, how many pages and elements it was found on and at which screen sizes, up to 20 affected pages (the rest counted), and up to three elements with their page, selector and HTML (cut to 1,500 characters);
+- **Best practices**: failures of rules no success criterion requires, listed the same way and not counted;
+- **Scanned pages**: every page the scan found, in visiting order, with its result and the number of issues on it (pages left out by `robots.txt` are not listed);
+- **Method and limits**: how the pages were checked, which results are and are not in the report, and the success criteria of the version and level that no rule checks.
+
+Results the engine could not decide on, ignored issues and false positives are counted but not listed; screenshots stay in Eqlio. Everything that comes from the scanned site (addresses, titles, markup) is written as text. The texts of the report are in `ReportText` (`src/Eqlio.Core/Reports`); a test checks that every language has the same keys.
+
+**HTML.** No script, style sheet, font or image is loaded: the styles are inline and the file carries a content security policy that allows nothing else, so it opens offline and the same everywhere. Headings follow the outline (`h1` title, `h2` sections, `h3` criteria, `h4` issues), tables have captions and header cells, and the layout reflows to 320 CSS pixels. `ReportScanTests` builds reports from a real scan in all three languages and checks each in Chromium with axe-core (WCAG 2.0 to 2.2 A and AA rules and best practices: no violations), with every request recorded (none) and at 320 pixels wide (no sideways scrolling).
+
+**PDF.** The worker prints the HTML with Chromium (`Tagged` and `Outline` on, A4), in a browser context that is offline, has scripts switched off and refuses every request. Chromium writes the structure tree, the document language, the title and the setting to show the title. `PdfAccessibility` (`src/Eqlio.Scanner/Reports`) then appends an incremental update with what PDF/UA-1 also asks for and Chromium leaves out:
+
+- an XMP metadata stream with the title, the language and the PDF/UA identification;
+- a description (`/Contents`) on every link annotation: the link's text, taken from the HTML;
+- a list body (`LBody`) around the content of list items, which Chromium puts directly under `LI` when an item holds more than text.
+
+The page itself has no background colour, because Chromium would print it as a fill that is neither content nor marked as an artifact. The tests check every report with [veraPDF](https://verapdf.org/) (the `verapdf/cli` container image, PDF/UA-1 profile; Docker is needed for the tests anyway) and read the PDF's text back to check that Turkish letters (`ığüşöçİ`) come out as written. veraPDF checks what a machine can check; reading order and the meaning of tags still need a person with a screen reader.
+
+**Building.** `POST /api/scans/{id}/reports` stores a waiting report and queues it on the worker's `reports` queue, which has its own worker (`Scanner:ReportConcurrency`, default 1) so that reports do not wait behind scans. While a report of the scan in that language waits or is being built, asking again answers that report. The worker reads the results, writes `scans/<scan>/reports/<report>.html` and `.pdf` into the evidence storage and marks the report `ready`, with the issue count, file sizes and the time each step took; on an error it is `failed` (the reason is logged and kept in English). The interface polls the list every two seconds while a report is being prepared and announces once that it is ready. Reports go with their scan; deleting a scan or a project deletes them.
+
+The files are served as downloads (`Content-Disposition: attachment`), named after the site, the scan date and the language, with `X-Content-Type-Options: nosniff` and a content security policy with `sandbox`, so a browser that opens one runs nothing.
+
+Measured in `ReportScanTests` (local run, one browser):
+
+| Scan | HTML | PDF |
+|---|---|---|
+| 10 pages, 14 issues | 10 to 20 ms, 31 KiB | 140 to 170 ms, 330 KiB |
+| 100 pages, 500 issues with 5,250 occurrences | 0.6 s, 1.7 MiB | 4.9 s, 12.4 MiB, 964 pages |
 
 ### Accounts and sessions
 
