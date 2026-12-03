@@ -6,7 +6,8 @@
 #
 # The backup is a directory named eqlio-<UTC time> with database.dump, files.tar, manifest.txt and
 # SHA256SUMS. It contains the key ring and the encrypted secrets together: keep it as private as the
-# server itself, and copy it somewhere else.
+# server itself, and copy it somewhere else. When the key rings are encrypted with a certificate
+# (compose.key-certificate.yml), the certificate is not part of the backup: restoring needs it too.
 set -euo pipefail
 
 target=${1:-backups}
@@ -30,14 +31,34 @@ docker compose run --rm --no-deps -T --entrypoint tar api -C /app -cf - storage 
 migration=$(docker compose exec -T db psql -U eqlio -d eqlio -tAc \
   'SELECT max("MigrationId") FROM "__EFMigrationsHistory"' 2>/dev/null || true)
 
+# Whether the key rings are encrypted with a certificate: then the backup is of no use without that certificate.
+encrypted=$(docker compose exec -T db psql -U eqlio -d eqlio -tAc \
+  'SELECT count(*) FILTER (WHERE "Xml" LIKE '\''%EncryptedXmlDecryptor%'\''), count(*) FROM "DataProtectionKeys"' 2>/dev/null || true)
+secret_keys=$(tar -xOf "$dir/files.tar" --wildcards 'keys/*.xml' 2>/dev/null | grep -c '<key ' || true)
+secret_encrypted=$(tar -xOf "$dir/files.tar" --wildcards 'keys/*.xml' 2>/dev/null | grep -c 'EncryptedXmlDecryptor' || true)
+IFS='|' read -r session_encrypted session_keys <<< "${encrypted:-0|0}"
+if [ "$((session_keys + secret_keys))" -eq 0 ]; then
+  key_rings="no keys yet"
+elif [ "$session_encrypted" -eq "$session_keys" ] && [ "$secret_encrypted" -eq "$secret_keys" ]; then
+  key_rings="encrypted with a certificate"
+elif [ "$((session_encrypted + secret_encrypted))" -eq 0 ]; then
+  key_rings="not encrypted"
+else
+  key_rings="partly encrypted with a certificate"
+fi
+
 {
   echo "created: $stamp"
   echo "latest migration: ${migration:-unknown}"
   echo "database bytes: $(wc -c < "$dir/database.dump")"
   echo "files: $(tar -tf "$dir/files.tar" | grep -vc '/$')"
+  echo "key rings: $key_rings"
 } > "$dir/manifest.txt"
 
 (cd "$dir" && sha256sum database.dump files.tar manifest.txt > SHA256SUMS)
 
 cat "$dir/manifest.txt"
+if [ "$key_rings" != "not encrypted" ] && [ "$key_rings" != "no keys yet" ]; then
+  echo "The certificate that encrypts the key rings is not in the backup; keep it and its password apart from it."
+fi
 echo "Done: $dir"

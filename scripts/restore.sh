@@ -25,6 +25,13 @@ echo "Checking the backup"
 (cd "$dir" && sha256sum --quiet -c SHA256SUMS)
 cat "$dir/manifest.txt" 2>/dev/null || true
 
+if grep -q '^key rings: .*encrypted with a certificate' "$dir/manifest.txt" 2>/dev/null \
+  && ! docker compose config 2>/dev/null | grep -q 'DataProtection__CertificatePath'; then
+  echo "Warning: the backup's key rings are encrypted with a certificate, but this installation has none set up" >&2
+  echo "(compose.key-certificate.yml). Without the same certificate, everyone must sign in again and the" >&2
+  echo "stored secrets, such as AI provider keys, must be entered again." >&2
+fi
+
 if [ "$confirmed" != "--yes" ]; then
   read -r -p "This deletes the current database, files and key ring of this installation. Type 'restore' to go on: " answer
   [ "$answer" = "restore" ] || { echo "Nothing was changed."; exit 1; }
