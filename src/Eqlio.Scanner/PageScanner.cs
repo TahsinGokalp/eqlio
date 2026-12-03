@@ -63,6 +63,10 @@ public sealed class PageScanner(ScanTargetPolicy policy, ScannerOptions options,
         }), logger);
     }
 
+    /// <summary>A context for checking a suggested fix: no scripts and no network (see <see cref="Fixes.FixCheckPage"/>).</summary>
+    public async Task<IBrowserContext> OpenFixCheckContextAsync() =>
+        await (await GetBrowserAsync()).NewContextAsync(Fixes.FixCheckPage.ContextOptions());
+
     private async Task<IBrowser> GetBrowserAsync()
     {
         if (_browser is { IsConnected: true })

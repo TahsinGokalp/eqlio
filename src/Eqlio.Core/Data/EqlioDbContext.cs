@@ -39,6 +39,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<AiExplanation> AiExplanations => Set<AiExplanation>();
 
+    public DbSet<AiFix> AiFixes => Set<AiFix>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -177,6 +179,23 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             explanation.HasIndex(e => new { e.RuleId, e.ElementSignature, e.Language, e.ProviderId, e.Model, e.PromptVersion })
                 .IsUnique();
             explanation.HasOne<AiProvider>().WithMany().HasForeignKey(e => e.ProviderId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AiFix>(fix =>
+        {
+            fix.Property(f => f.RuleId).HasMaxLength(AiFix.RuleIdMaxLength);
+            fix.Property(f => f.ElementSignature).HasMaxLength(64);
+            fix.Property(f => f.Language).HasMaxLength(16);
+            fix.Property(f => f.Model).HasMaxLength(AiTaskModel.ModelMaxLength);
+            fix.Property(f => f.OriginalHtml).HasMaxLength(AiFix.HtmlMaxLength);
+            fix.Property(f => f.FixedHtml).HasMaxLength(AiFix.HtmlMaxLength);
+            fix.Property(f => f.Rationale).HasMaxLength(AiFix.RationaleMaxLength);
+            fix.Property(f => f.CheckStatus).HasConversion<string>().HasMaxLength(32);
+            fix.Property(f => f.CheckMessage).HasMaxLength(AiFix.MessageMaxLength);
+            fix.Property(f => f.CheckEngineVersion).HasMaxLength(32);
+            // Not unique: a fix waiting for its check sits next to the stored one until it replaces it.
+            fix.HasIndex(f => new { f.RuleId, f.ElementSignature, f.Language, f.ProviderId, f.Model, f.PromptVersion });
+            fix.HasOne<AiProvider>().WithMany().HasForeignKey(f => f.ProviderId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

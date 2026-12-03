@@ -16,6 +16,7 @@ builder.Services.AddEqlioData(connectionString);
 builder.Services.AddHangfire(configuration => configuration.UseEqlioStorage(connectionString));
 builder.Services.AddEqlioAccounts(builder.Configuration);
 builder.Services.AddEqlioAi(builder.Configuration, builder.Environment.ContentRootPath);
+builder.Services.AddScoped<Eqlio.Core.Ai.IFixCheckQueue, Eqlio.Core.Ai.HangfireFixCheckQueue>();
 builder.Services.AddSingleton(EvidenceStore.FromConfiguration(builder.Configuration, builder.Environment.ContentRootPath));
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
@@ -50,6 +51,7 @@ api.MapIssueEndpoints();
 api.MapRuleEndpoints();
 api.MapAiEndpoints();
 api.MapExplanationEndpoints();
+api.MapFixEndpoints();
 api.MapFallback(() => Results.NotFound());
 
 app.MapFallbackToFile("index.html");

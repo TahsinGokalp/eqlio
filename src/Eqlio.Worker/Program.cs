@@ -1,9 +1,12 @@
 using Eqlio.Core;
+using Eqlio.Core.Ai;
 using Eqlio.Core.Evidence;
 using Eqlio.Core.Scans;
 using Eqlio.Scanner;
+using Eqlio.Scanner.Fixes;
 using Eqlio.Scanner.Network;
 using Hangfire;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 // Downloads the browser the scanner needs. Used while building the container image.
 if (args is ["install-browsers", ..])
@@ -21,10 +24,19 @@ builder.Services.AddSingleton(EvidenceStore.FromConfiguration(builder.Configurat
 builder.Services.AddSingleton<PageScanner>();
 builder.Services.AddHostedService<Eqlio.Worker.ScanRecoveryService>();
 builder.Services.AddScoped<IScanRunner, ScanRunner>();
+builder.Services.AddScoped<IFixChecker, FixChecker>();
+builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.AddHangfire(configuration => configuration.UseEqlioStorage(connectionString));
 builder.Services.AddHangfireServer(options =>
 {
     options.WorkerCount = builder.Configuration.GetValue("Scanner:Concurrency", 2);
+});
+
+// Fix checks take seconds and someone is waiting for them, so they have their own queue and do not wait behind scans.
+builder.Services.AddHangfireServer(options =>
+{
+    options.Queues = [HangfireFixCheckQueue.Queue];
+    options.WorkerCount = builder.Configuration.GetValue("Scanner:FixCheckConcurrency", 2);
 });
 
 await builder.Build().RunAsync();

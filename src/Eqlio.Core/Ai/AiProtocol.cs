@@ -10,6 +10,8 @@ namespace Eqlio.Core.Ai;
 public record AiMessage(string Role, string Content)
 {
     public static AiMessage User(string content) => new("user", content);
+
+    public static AiMessage Assistant(string content) => new("assistant", content);
 }
 
 /// <summary>What to ask: the instructions, the conversation and the longest answer wanted.</summary>

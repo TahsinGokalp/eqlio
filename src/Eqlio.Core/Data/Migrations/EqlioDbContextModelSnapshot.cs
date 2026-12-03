@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203040751_AiExplanations";
+    public override string LastMigrationId => "20261203043745_AiFixes";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -172,6 +172,87 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("AiExplanations");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Ai.AiFix", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Attempt")
+                    .HasColumnType("integer");
+
+                b.Property<string>("CheckEngineVersion")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<string>("CheckMessage")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<string>("CheckStatus")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<DateTimeOffset?>("CheckedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("ElementSignature")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<string>("FixedHtml")
+                    .IsRequired()
+                    .HasMaxLength(8000)
+                    .HasColumnType("character varying(8000)");
+
+                b.Property<string>("Language")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Model")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<bool>("ModelAsksForReview")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("OriginalHtml")
+                    .IsRequired()
+                    .HasMaxLength(8000)
+                    .HasColumnType("character varying(8000)");
+
+                b.Property<int>("PromptVersion")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("ProviderId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Rationale")
+                    .IsRequired()
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)");
+
+                b.Property<string>("RuleId")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ProviderId");
+
+                b.HasIndex("RuleId", "ElementSignature", "Language", "ProviderId", "Model", "PromptVersion");
+
+                b.ToTable("AiFixes");
             });
 
         modelBuilder.Entity("Eqlio.Core.Ai.AiProvider", b =>
@@ -882,6 +963,15 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
             });
 
         modelBuilder.Entity("Eqlio.Core.Ai.AiExplanation", b =>
+            {
+                b.HasOne("Eqlio.Core.Ai.AiProvider", null)
+                    .WithMany()
+                    .HasForeignKey("ProviderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Ai.AiFix", b =>
             {
                 b.HasOne("Eqlio.Core.Ai.AiProvider", null)
                     .WithMany()

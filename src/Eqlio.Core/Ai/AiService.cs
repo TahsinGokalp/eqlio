@@ -17,6 +17,12 @@ public sealed class AiOptions
 
     /// <summary>The longest wait between two attempts, also when a provider asks for a longer one.</summary>
     public TimeSpan MaxRetryDelay { get; set; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>How long the API waits for the worker to check a suggested fix before showing it unchecked.</summary>
+    public TimeSpan FixCheckTimeout { get; set; } = TimeSpan.FromSeconds(60);
+
+    /// <summary>How often the API looks whether the worker has checked a fix.</summary>
+    public TimeSpan FixCheckPollInterval { get; set; } = TimeSpan.FromMilliseconds(300);
 }
 
 /// <summary>No model is set for the task, so the feature is switched off.</summary>

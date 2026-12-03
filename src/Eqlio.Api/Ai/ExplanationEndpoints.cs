@@ -182,7 +182,7 @@ public static class ExplanationEndpoints
         return Results.Empty;
     }
 
-    private static async Task StartAsync(HttpContext context)
+    internal static async Task StartAsync(HttpContext context)
     {
         context.Features.Get<IHttpResponseBodyFeature>()?.DisableBuffering();
         context.Response.StatusCode = StatusCodes.Status200OK;
@@ -191,7 +191,7 @@ public static class ExplanationEndpoints
         await context.Response.StartAsync();
     }
 
-    private static async Task WriteAsync(HttpContext context, object line, CancellationToken cancellationToken)
+    internal static async Task WriteAsync(HttpContext context, object line, CancellationToken cancellationToken)
     {
         await JsonSerializer.SerializeAsync(context.Response.Body, line, Json, cancellationToken);
         await context.Response.Body.WriteAsync("\n"u8.ToArray(), cancellationToken);
@@ -199,7 +199,7 @@ public static class ExplanationEndpoints
     }
 
     /// <summary>The rule and the first element of the issue as <paramref name="scanId"/> (or the latest scan) found it.</summary>
-    private static async Task<ExplanationInput?> InputAsync(
+    internal static async Task<ExplanationInput?> InputAsync(
         EqlioDbContext db, long issueId, Guid? scanId, CancellationToken cancellationToken)
     {
         var issue = await db.Issues
