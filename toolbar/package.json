@@ -1,0 +1,20 @@
+{
+  "name": "eqlio-toolbar",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Visitor toolbar: lets a visitor adjust how a site is shown. One dependency-free script.",
+  "scripts": {
+    "build": "tsc --noEmit && node scripts/build.mjs",
+    "test": "vitest run",
+    "check:browser": "node scripts/browser-check.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.0.1",
+    "playwright-core": "1.65.2",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

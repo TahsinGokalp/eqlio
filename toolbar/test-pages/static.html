@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northwind Bakery: opening hours</title>
+<link rel="icon" href="data:,">
+<style>
+  body { margin: 0; font-family: Georgia, serif; color: #222; background: #fdfaf3; }
+  header, main, footer { max-width: 44rem; margin: 0 auto; padding: 1rem; }
+  header { border-bottom: 1px solid #b9ab8c; }
+  nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 1rem; padding: 0; }
+  a { color: #8a3b12; }
+  h1 { font-size: 2rem; }
+  .badge { display: inline-block; padding: .2rem .6rem; background: #8a3b12; color: #fff; border-radius: 1rem; animation: pulse 2s infinite; }
+  @keyframes pulse { 50% { transform: scale(1.1); } }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: .4rem; border-bottom: 1px solid #b9ab8c; }
+  .hero { width: 100%; height: auto; display: block; }
+  label { display: block; margin-top: .5rem; }
+  input, button { font: inherit; padding: .4rem; }
+  button { background: #8a3b12; color: #fff; border: 0; border-radius: .3rem; margin-top: .5rem; transition: background .5s; }
+</style>
+<script src="/eqlio-toolbar.js" defer></script>
+</head>
+<body>
+<header>
+  <p><strong>Northwind Bakery</strong> <span class="badge">Fresh today</span></p>
+  <nav aria-label="Main"><ul><li><a href="/static.html">Home</a></li><li><a href="/static.html#hours">Opening hours</a></li><li><a href="/static.html#contact">Contact</a></li></ul></nav>
+</header>
+<main>
+  <h1>Opening hours</h1>
+  <img class="hero" alt="A loaf of bread on a wooden board" width="640" height="200" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 200'%3E%3Crect width='640' height='200' fill='%23e9c99a'/%3E%3Cellipse cx='320' cy='110' rx='170' ry='60' fill='%23a5612b'/%3E%3Cpath d='M220 95q20-20 40 0M300 85q20-20 40 0M380 95q20-20 40 0' stroke='%23f3dcb4' stroke-width='8' fill='none'/%3E%3C/svg%3E">
+  <p>We bake every morning from five o'clock. Bread from the wood oven is ready at seven; cakes and pastries follow during the morning. On public holidays we open later, and we close for two weeks in August.</p>
+  <h2 id="hours">This week</h2>
+  <table>
+    <caption>Opening hours this week</caption>
+    <thead><tr><th scope="col">Day</th><th scope="col">Open</th><th scope="col">Close</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Monday to Friday</th><td>7:00</td><td>18:30</td></tr>
+      <tr><th scope="row">Saturday</th><td>7:00</td><td>14:00</td></tr>
+      <tr><th scope="row">Sunday</th><td>8:00</td><td>12:00</td></tr>
+    </tbody>
+  </table>
+  <h2 id="contact">Order a cake</h2>
+  <p>Tell us the date and the number of guests. Read our <a href="/static.html#terms">order terms</a> first.</p>
+  <form action="/static.html" onsubmit="event.preventDefault()">
+    <label for="name">Your name</label>
+    <input id="name" name="name" autocomplete="name">
+    <label for="date">Date</label>
+    <input id="date" name="date" type="date">
+    <button type="submit">Send order</button>
+  </form>
+</main>
+<footer><p>Northwind Bakery, Market Street 4. <a href="/static.html#privacy">Privacy</a></p></footer>
+</body>
+</html>

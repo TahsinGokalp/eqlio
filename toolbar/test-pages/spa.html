@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuzey Kitabevi</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --brand: #0b5d4b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 1rem/1.4 system-ui, sans-serif; color: #1c1c1c; background: #fff; }
+  .frame { display: grid; grid-template-rows: auto 1fr auto; min-height: 100vh; }
+  .top { background: var(--brand); color: #fff; padding: .75rem 1rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+  .top a { color: #fff; }
+  .top nav a[aria-current=page] { font-weight: 700; }
+  .layout { display: grid; grid-template-columns: 14rem 1fr; gap: 1rem; padding: 1rem; }
+  @media (max-width: 40rem) { .layout { grid-template-columns: 1fr; } }
+  aside { border-right: 1px solid #ccc; padding-right: 1rem; }
+  .card { border: 1px solid #ccc; border-radius: .5rem; padding: .75rem; margin-bottom: .75rem; transition: transform .3s; }
+  .card:hover { transform: translateY(-2px); }
+  .spinner { width: 1.5rem; height: 1.5rem; border: 3px solid #ccc; border-top-color: var(--brand); border-radius: 50%; animation: spin 1s linear infinite; display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .bottom { border-top: 1px solid #ccc; padding: .75rem 1rem; font-size: .875rem; }
+  button { font: inherit; background: var(--brand); color: #fff; border: 0; border-radius: .4rem; padding: .4rem .8rem; }
+</style>
+<script src="/eqlio-toolbar.js" defer></script>
+</head>
+<body>
+<div id="app"></div>
+<script>
+  // A small single-page app: client-side routing with the History API, and content rendered and
+  // replaced by script, like a framework app.
+  const books = [
+    ['Denizin Kıyısında', 'Kıyı kasabasında geçen bir yaz romanı.'],
+    ['Kayıp Harita', 'Bir harita peşinde üç arkadaşın yolculuğu.'],
+    ['Bahçe Defteri', 'Balkon ve küçük bahçeler için mevsim mevsim notlar.'],
+  ]
+  const routes = {
+    '/spa.html': () => `<h1>Yeni çıkanlar</h1><p>Bu hafta raflara gelen kitaplar. Ayrıntı için bir kitabın adını seçin.</p>${books.map(([t, d], i) => `<article class="card"><h2><a href="/spa/book/${i}" data-link>${t}</a></h2><p>${d}</p></article>`).join('')}`,
+    '/spa/about': () => `<h1>Hakkımızda</h1><p>Kuzey Kitabevi 1998'den beri mahallenin kitapçısı. Okuma kulübümüz her ayın ilk salısı toplanır.</p><p><button type="button" id="more">Daha fazla göster</button></p><div id="extra"></div>`,
+  }
+  function view(path) {
+    const match = path.match(/^\/spa\/book\/(\d)$/)
+    if (match) {
+      const [t, d] = books[Number(match[1])]
+      return `<h1>${t}</h1><p>${d}</p><p><span class="spinner" role="img" aria-label="Stok durumu yükleniyor"></span></p><p><a href="/spa.html" data-link>Yeni çıkanlara dön</a></p>`
+    }
+    return (routes[path] ?? routes['/spa.html'])()
+  }
+  function render() {
+    const path = location.pathname
+    document.getElementById('app').innerHTML = `
+      <div class="frame">
+        <header class="top"><strong>Kuzey Kitabevi</strong>
+          <nav aria-label="Ana menü"><a href="/spa.html" data-link ${path === '/spa.html' ? 'aria-current="page"' : ''}>Yeni çıkanlar</a> · <a href="/spa/about" data-link ${path === '/spa/about' ? 'aria-current="page"' : ''}>Hakkımızda</a></nav>
+        </header>
+        <div class="layout">
+          <aside aria-label="Kategoriler"><h2>Kategoriler</h2><ul><li>Roman</li><li>Gezi</li><li>Bahçe</li></ul></aside>
+          <main id="main" tabindex="-1">${view(path)}</main>
+        </div>
+        <footer class="bottom"><p>Kuzey Kitabevi · Çarşı Sokak 12</p></footer>
+      </div>`
+    document.title = document.querySelector('h1').textContent + ' · Kuzey Kitabevi'
+    document.getElementById('more')?.addEventListener('click', () => {
+      document.getElementById('extra').insertAdjacentHTML('beforeend', '<p class="added">Yazar söyleşileri her cumartesi saat 15.00\'te.</p>')
+    })
+  }
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[data-link]')
+    if (!link) return
+    event.preventDefault()
+    history.pushState(null, '', link.getAttribute('href'))
+    render()
+    document.getElementById('main').focus()
+  })
+  addEventListener('popstate', render)
+  render()
+</script>
+</body>
+</html>
