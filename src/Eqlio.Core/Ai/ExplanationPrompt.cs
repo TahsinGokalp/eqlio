@@ -16,7 +16,8 @@ public record ExplanationInput(
     string Kind,
     IReadOnlyList<string> Criteria,
     string? Selector,
-    string? Html);
+    string? Html,
+    string? EngineVersion = null);
 
 /// <summary>
 /// Builds the prompt for explaining an issue. The page's markup and selector are untrusted: they are cut to a fixed

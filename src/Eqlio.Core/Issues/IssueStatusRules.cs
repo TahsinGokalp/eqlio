@@ -9,8 +9,8 @@ namespace Eqlio.Core.Issues;
 /// How an issue's status changes. A person may set any status and note. Scans change it on their own in two ways:
 /// <list type="bullet">
 /// <item>a fixed issue that a scan finds again is open again, and <see cref="Issue.ReopenedAt"/> says so;</item>
-/// <item>an open issue is fixed when a completed scan checked every page the issue was last found on, at the same
-/// screen sizes, and found it on none of them.</item>
+/// <item>an open issue is fixed when a completed scan ran its rule and checked every page the issue was last found
+/// on, at the same screen sizes, and found it on none of them.</item>
 /// </list>
 /// Ignored issues and false positives are never changed by a scan. A person also decides on issues the engine could
 /// not decide on (<see cref="IssueReview"/>). Every change is recorded as an
@@ -161,41 +161,89 @@ public static class IssueStatusRules
 
     /// <summary>
     /// Marks as fixed the project's open issues that completed scan <paramref name="scanId"/> did not find although
-    /// it checked every page, at every screen size, the issue was last found on. An issue another scan found after
-    /// this one started stays open. Does nothing unless the scan is completed.
+    /// it ran their rule and checked every page, at every screen size, the issue was last found on. Pages are matched
+    /// by address in a normalised form (<see cref="PageAddress.Key"/>), by the address a page was queued at and the one
+    /// it ended on after redirects. An issue whose rule the scan did not run, for example after the project's WCAG
+    /// version or level changed, stays open, and so does an issue another scan found after this one started. Does
+    /// nothing unless the scan is completed.
     /// </summary>
+    /// <param name="ruleIds">The rules the scan ran.</param>
     /// <returns>How many issues were marked as fixed.</returns>
-    public static Task<int> FixMissingAsync(EqlioDbContext db, Guid scanId, CancellationToken cancellationToken = default) =>
-        db.Database.ExecuteSqlRawAsync(
+    public static async Task<int> FixMissingAsync(
+        EqlioDbContext db, Guid scanId, IReadOnlyCollection<string> ruleIds, CancellationToken cancellationToken = default)
+    {
+        var scan = await db.Scans
+            .AsNoTracking()
+            .Where(s => s.Id == scanId && s.Status == ScanStatus.Completed)
+            .Select(s => new { s.ProjectId, Started = s.StartedAt ?? s.CreatedAt })
+            .SingleOrDefaultAsync(cancellationToken);
+        var rules = ruleIds.Distinct(StringComparer.Ordinal).ToArray();
+        if (scan is null || rules.Length == 0)
+        {
+            return 0;
+        }
+
+        var occurrences = await db.ScanIssues
+            .AsNoTracking()
+            .Where(o => o.Issue != null
+                && o.Issue.ProjectId == scan.ProjectId
+                && o.Issue.Status == IssueStatus.Open
+                && o.Issue.LastScanId != null
+                && o.Issue.LastScanId != scanId
+                && o.Issue.LastSeenAt < scan.Started
+                && rules.Contains(o.Issue.RuleId)
+                && o.ScanId == o.Issue.LastScanId
+                && o.PageId != null)
+            .Join(db.ScanPages, o => o.PageId, page => page.Id, (o, page) => new { IssueId = o.IssueId!.Value, o.Viewports, page.Url, page.FinalUrl })
+            .ToListAsync(cancellationToken);
+        if (occurrences.Count == 0)
+        {
+            return 0;
+        }
+
+        var checkedPages = await db.ScanPages
+            .AsNoTracking()
+            .Where(page => page.ScanId == scanId && page.Status == ScanPageStatus.Completed)
+            .Select(page => new { page.Url, page.FinalUrl, page.Viewports })
+            .ToListAsync(cancellationToken);
+
+        // The screen sizes each page, by its address keys, was checked at.
+        var checkedAt = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        foreach (var page in checkedPages)
+        {
+            foreach (var key in PageAddress.Keys(page.Url, page.FinalUrl))
+            {
+                if (!checkedAt.TryGetValue(key, out var viewports))
+                {
+                    checkedAt[key] = viewports = new HashSet<string>(StringComparer.Ordinal);
+                }
+
+                viewports.UnionWith(page.Viewports);
+            }
+        }
+
+        var fixedIds = occurrences
+            .GroupBy(o => o.IssueId)
+            .Where(issue => issue.All(o => PageAddress.Keys(o.Url, o.FinalUrl)
+                .Any(key => checkedAt.TryGetValue(key, out var viewports) && viewports.IsSupersetOf(o.Viewports))))
+            .Select(issue => issue.Key)
+            .ToArray();
+        if (fixedIds.Length == 0)
+        {
+            return 0;
+        }
+
+        // The conditions are checked again here, so a status a person or another scan changed meanwhile is kept.
+        return await db.Database.ExecuteSqlRawAsync(
             """
-            WITH scan AS (
-                SELECT "ProjectId", COALESCE("StartedAt", "CreatedAt") AS "Started"
-                FROM "Scans"
-                WHERE "Id" = @scan AND "Status" = 'Completed'
-            ),
-            fixed AS (
+            WITH fixed AS (
                 UPDATE "Issues" AS i
                 SET "Status" = 'Fixed', "StatusChangedAt" = @now, "ReopenedAt" = NULL
-                FROM scan
-                WHERE i."ProjectId" = scan."ProjectId"
+                WHERE i."Id" = ANY(@ids)
                   AND i."Status" = 'Open'
                   AND i."LastScanId" IS NOT NULL
                   AND i."LastScanId" <> @scan
-                  AND i."LastSeenAt" < scan."Started"
-                  AND EXISTS (
-                      SELECT 1 FROM "ScanIssues" AS o
-                      WHERE o."IssueId" = i."Id" AND o."ScanId" = i."LastScanId" AND o."PageId" IS NOT NULL)
-                  AND NOT EXISTS (
-                      SELECT 1
-                      FROM "ScanIssues" AS o
-                      JOIN "ScanPages" AS found ON found."Id" = o."PageId"
-                      WHERE o."IssueId" = i."Id" AND o."ScanId" = i."LastScanId"
-                        AND NOT EXISTS (
-                            SELECT 1 FROM "ScanPages" AS checked
-                            WHERE checked."ScanId" = @scan
-                              AND checked."Url" = found."Url"
-                              AND checked."Status" = 'Completed'
-                              AND checked."Viewports" @> o."Viewports"))
+                  AND i."LastSeenAt" < @started
                 RETURNING i."Id"
             )
             INSERT INTO "IssueStatusChanges" ("IssueId", "FromStatus", "ToStatus", "NoteChanged", "ReviewChanged", "Cause", "ScanId", "ChangedAt")
@@ -203,9 +251,12 @@ public static class IssueStatusRules
             """,
             [
                 new NpgsqlParameter("now", DateTimeOffset.UtcNow),
+                new NpgsqlParameter("ids", fixedIds),
                 new NpgsqlParameter("scan", scanId),
+                new NpgsqlParameter("started", scan.Started),
             ],
             cancellationToken);
+    }
 }
 
 /// <summary>A change to one or more issues; each part left empty keeps what the issue has.</summary>

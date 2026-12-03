@@ -69,6 +69,30 @@ public sealed class ReportApiTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_summary_report_is_its_own_report_and_keeps_the_installation_address()
+    {
+        var scanId = await CreateScanAsync(defaultLanguage: "en");
+        await FinishAsync(scanId);
+
+        var full = await (await admin.PostAsync($"/api/scans/{scanId}/reports", new { lang = "tr" })).Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("full", full.GetProperty("detail").GetString());
+        var summary = await admin.PostAsync($"/api/scans/{scanId}/reports", new { lang = "tr", detail = "summary" });
+        Assert.Equal(HttpStatusCode.Accepted, summary.StatusCode);
+        var summaryReport = await summary.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("summary", summaryReport.GetProperty("detail").GetString());
+        Assert.NotEqual(full.GetProperty("id").GetGuid(), summaryReport.GetProperty("id").GetGuid());
+
+        var invalid = await admin.PostAsync($"/api/scans/{scanId}/reports", new { detail = "tiny" });
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+
+        await using var scope = app.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<EqlioDbContext>();
+        var stored = await db.ScanReports.AsNoTracking().FirstAsync(r => r.Id == summaryReport.GetProperty("id").GetGuid());
+        Assert.Equal(ReportDetail.Summary, stored.Detail);
+        Assert.Equal("http://localhost", stored.InstallationUrl);
+    }
+
+    [Fact]
     public async Task A_ready_report_is_downloaded_as_a_file_that_runs_nothing()
     {
         var scanId = await CreateScanAsync(defaultLanguage: "en");
@@ -118,7 +142,7 @@ public sealed class ReportApiTests(PostgresFixture postgres) : IAsyncLifetime
 
     private async Task<Guid> CreateScanAsync(string defaultLanguage)
     {
-        var created = await admin.PostAsync("/api/projects", new { name = "Example", baseUrl = "https://example.com/", defaultLanguage });
+        var created = await admin.PostAsync("/api/projects", new { name = $"Example {Guid.NewGuid():N}", baseUrl = "https://example.com/", defaultLanguage });
         var projectId = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
         var queued = await admin.PostAsync($"/api/projects/{projectId}/scans", new { url = "https://example.com/" });
         return (await queued.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();

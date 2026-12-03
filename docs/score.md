@@ -61,7 +61,7 @@ Every score carries the version of the formula it was computed with (`version`).
 "score": { "value": 37, "version": 1, "issues": { "critical": 1, "serious": 0, "moderate": 0, "minor": 0 } }
 ```
 
-`GET /api/projects/{id}` carries the project's score with the scan it comes from, or `null` while no scan has checked a page:
+`GET /api/projects/{id}`, and each project in `GET /api/projects`, carries the project's score with the scan it comes from, or `null` while no scan has checked a page:
 
 ```json
 "score": { "scanId": "…", "scannedAt": "2026-12-01T10:00:00+00:00", "value": 37, "version": 1, "issues": { … } }

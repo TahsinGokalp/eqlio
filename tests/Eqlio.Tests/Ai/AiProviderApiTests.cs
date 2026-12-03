@@ -230,6 +230,57 @@ public sealed class AiProviderApiTests(PostgresFixture postgres) : IAsyncLifetim
     }
 
     [Fact]
+    public async Task Reasoning_models_get_their_answer_length_limit_under_the_name_they_take()
+    {
+        fake.RefuseMaxTokens["reasoning-model"] = true;
+        var compatible = await CreateAsync(new { name = "Gateway", kind = "openAiCompatible", baseUrl = "http://gateway.test/v1", maxRetries = 0 });
+        await SetTasksAsync(new { explain = new { providerId = Id(compatible), model = "reasoning-model" } });
+        await using var scope = app.Services.CreateAsyncScope();
+        var ai = scope.ServiceProvider.GetRequiredService<AiService>();
+
+        // Refused once with max_tokens, then asked again with max_completion_tokens.
+        Assert.Equal("openai:reasoning-model", (await ai.CompleteAsync(AiTask.Explain, Prompt(), CancellationToken.None)).Text);
+        var tries = fake.Requests.ToArray();
+        Assert.Equal(2, tries.Length);
+        Assert.Equal(200, tries[0].Body!["max_tokens"]!.GetValue<int>());
+        Assert.Null(tries[1].Body!["max_tokens"]);
+        Assert.Equal(200, tries[1].Body!["max_completion_tokens"]!.GetValue<int>());
+        var usage = Assert.Single((await GetAsync("/api/ai/usage"))["recent"]!.AsArray())!;
+        Assert.True(usage["succeeded"]!.GetValue<bool>());
+
+        // The model's choice is remembered, for streamed answers too.
+        var pieces = new List<string>();
+        var streamed = await ai.StreamAsync(AiTask.Explain, Prompt(), piece => { pieces.Add(piece); return Task.CompletedTask; }, CancellationToken.None);
+        Assert.Equal("openai:reasoning-model", streamed.Text);
+        Assert.Equal("openai:reasoning-model", string.Concat(pieces));
+        Assert.Equal(3, fake.Requests.Count);
+        Assert.Equal(200, fake.Requests.Last().Body!["max_completion_tokens"]!.GetValue<int>());
+
+        // Other models on the same server keep max_tokens.
+        await SetTasksAsync(new { explain = new { providerId = Id(compatible), model = "plain-model" } });
+        await ai.CompleteAsync(AiTask.Explain, Prompt(), CancellationToken.None);
+        Assert.Equal(200, fake.Requests.Last().Body!["max_tokens"]!.GetValue<int>());
+
+        // A streamed answer is asked again as well when it is refused before it starts.
+        fake.RefuseMaxTokens["other-reasoning-model"] = true;
+        await SetTasksAsync(new { explain = new { providerId = Id(compatible), model = "other-reasoning-model" } });
+        pieces.Clear();
+        await ai.StreamAsync(AiTask.Explain, Prompt(), piece => { pieces.Add(piece); return Task.CompletedTask; }, CancellationToken.None);
+        Assert.Equal("openai:other-reasoning-model", string.Concat(pieces));
+        Assert.Equal(6, fake.Requests.Count);
+
+        // OpenAI's own API is sent max_completion_tokens from the start.
+        var openAi = await CreateAsync(new { name = "OpenAI", kind = "openAiCompatible", baseUrl = "https://api.openai.com/v1", apiKey = OpenAiKey });
+        await SetTasksAsync(new { explain = new { providerId = Id(openAi), model = "reasoning-model-2" } });
+        fake.RefuseMaxTokens["reasoning-model-2"] = true;
+        Assert.Equal("openai:reasoning-model-2", (await ai.CompleteAsync(AiTask.Explain, Prompt(), CancellationToken.None)).Text);
+        Assert.Equal(7, fake.Requests.Count);
+        Assert.Equal("https://api.openai.com/v1/chat/completions", fake.Requests.Last().Uri.ToString());
+        Assert.Null(fake.Requests.Last().Body!["max_tokens"]);
+        Assert.Equal(200, fake.Requests.Last().Body!["max_completion_tokens"]!.GetValue<int>());
+    }
+
+    [Fact]
     public async Task A_slow_provider_times_out()
     {
         var provider = await CreateAsync(new { name = "Slow", kind = "openAiCompatible", baseUrl = "http://slow.test/v1", maxRetries = 0 });

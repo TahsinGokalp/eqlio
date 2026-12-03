@@ -19,7 +19,9 @@
     "view": "View results for {url}",
     "project": "Project",
     "pages": "Pages",
-    "pagesProgress": "{done} of {total}"
+    "pagesProgress": "{done} of {total}",
+    "pagesInline": "Pages: {value}",
+    "issuesInline": "Issues: {value}"
   },
   "status": {
     "pending": "Waiting",

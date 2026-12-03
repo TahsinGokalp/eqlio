@@ -2,6 +2,7 @@ import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { axeViolations } from '@/test/axe'
 import { fakeApi, mountApp, project } from '@/test/app'
+import { setLocale } from '@/i18n'
 
 describe('projects page', () => {
   it('lists projects with their last scan', async () => {
@@ -12,6 +13,16 @@ describe('projects page', () => {
     expect(rows[0]!.find(`a[href="/projects/${project.id}"]`).text()).toBe('Example site')
     expect(rows[0]!.find('[data-status]').text()).toBe('Done')
     expect(rows[0]!.text()).toContain('https://example.com/')
+  })
+
+  it("shows each project's score, described by the note on what it means", async () => {
+    const { wrapper } = await mountApp('/', fakeApi({ projects: [project, { ...project, id: 'p2', name: 'Docs', score: null }] }))
+
+    const header = wrapper.findAll('thead th').find((th) => th.text() === 'Score')!
+    expect(document.getElementById(header.attributes('aria-describedby')!)?.textContent).toContain('not a statement of conformance')
+    const scores = wrapper.findAll('[data-testid="project-score"]').map((cell) => cell.text())
+    expect(scores).toEqual(['62', '–'])
+    expect(await axeViolations()).toEqual([])
   })
 
   it('shows how to start when there are no projects', async () => {
@@ -64,6 +75,26 @@ describe('project form', () => {
 
     expect(wrapper.find('#project-baseUrl-error').exists()).toBe(true)
     expect(document.activeElement?.id).toBe('project-baseUrl')
+  })
+
+  it('says when another project already has the name', async () => {
+    const { wrapper, router } = await mountApp('/projects/new')
+
+    await wrapper.find('#project-name').setValue('EXAMPLE site')
+    await wrapper.find('#project-baseUrl').setValue('https://example.org')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(router.currentRoute.value.name).toBe('project-new')
+    expect(wrapper.find('#project-name-error').text()).toBe('Another project already has this name. Choose a different one.')
+    expect(wrapper.find('#project-name').attributes('aria-invalid')).toBe('true')
+    expect(document.activeElement?.id).toBe('project-name')
+    expect(await axeViolations()).toEqual([])
+
+    await setLocale('tr')
+    await flushPromises()
+    expect(wrapper.find('#project-name-error').text()).toBe('Bu ad başka bir projede kullanılıyor. Farklı bir ad seçin.')
+    await setLocale('en')
   })
 
   it('creates a project with its settings and opens it', async () => {

@@ -15,6 +15,23 @@ Each issue also has a status and a note, with a history of their changes in `Iss
 
 When a scan is deleted, the issues it was the last to find point at the latest remaining scan that found them. Issues are deleted with their project.
 
+## When a scan fixes an issue
+
+A completed scan marks an open issue as fixed only when it could have found it and did not:
+
+- **The rule ran.** The scan ran the issue's rule. The rules a scan runs follow the project's WCAG version and level (see [Rules and success criteria](development.md#rules-and-success-criteria)); when they change, issues of rules the scan no longer runs stay open, and the next scan that runs their rule decides.
+- **The pages were checked.** Every page the issue was last found on was checked, at every screen size it was found at there.
+- **Nothing newer found it.** No other scan found the issue after this one started.
+
+Pages are matched across scans by address, in a normalised form, so a change of form alone does not keep an issue open:
+
+- the scheme (`http`, `https`), the letter case of the host, a final dot after it, the default port, the fragment and a trailing slash on the path are left out;
+- query parameters are sorted, and tracking parameters (`utm_*`, `gclid`, `fbclid` and the like) are left out.
+
+The path, its letter case, the other query values, a non-default port and the host itself (`www.` too) still tell pages apart. Each page has two addresses: the one it was queued at and, after redirects, the one it ended on. Two pages match when any of their addresses match, so an issue found on `/old` is fixed by a scan of `/new` when `/old` now redirects there, and an issue found where `/start` redirected to `/home` is fixed by a scan that checks `/home` directly.
+
+The code is `FixMissingAsync` in `src/Eqlio.Core/Issues/IssueStatusRules.cs` and `src/Eqlio.Core/Scans/PageAddress.cs`; the tests are `tests/Eqlio.Tests/Issues/IssueStatusRulesTests.cs` and `tests/Eqlio.Tests/Scanning/PageAddressTests.cs`.
+
 ## Fingerprint
 
 The fingerprint is the SHA-256 of four lines:

@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203140422_ScanProblems";
+    public override string LastMigrationId => "20261203163547_AiCacheEngineVersion";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -181,6 +181,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(64)
                     .HasColumnType("character varying(64)");
 
+                b.Property<string>("EngineVersion")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
                 b.Property<string>("Language")
                     .IsRequired()
                     .HasMaxLength(16)
@@ -211,7 +216,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ProviderId");
 
-                b.HasIndex("RuleId", "ElementSignature", "Language", "ProviderId", "Model", "PromptVersion")
+                b.HasIndex("RuleId", "ElementSignature", "Language", "ProviderId", "Model", "PromptVersion", "EngineVersion")
                     .IsUnique();
 
                 b.ToTable("AiExplanations");
@@ -249,6 +254,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(64)
                     .HasColumnType("character varying(64)");
+
+                b.Property<string>("EngineVersion")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
 
                 b.Property<string>("FixedHtml")
                     .IsRequired()
@@ -293,7 +303,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ProviderId");
 
-                b.HasIndex("RuleId", "ElementSignature", "Language", "ProviderId", "Model", "PromptVersion");
+                b.HasIndex("RuleId", "ElementSignature", "Language", "ProviderId", "Model", "PromptVersion", "EngineVersion");
 
                 b.ToTable("AiFixes");
             });
@@ -613,6 +623,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<string>("Detail")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
                 b.Property<string>("Error")
                     .HasMaxLength(1000)
                     .HasColumnType("character varying(1000)");
@@ -627,6 +642,10 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer");
 
                 b.Property<string>("HtmlPath")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<string>("InstallationUrl")
                     .HasMaxLength(256)
                     .HasColumnType("character varying(256)");
 

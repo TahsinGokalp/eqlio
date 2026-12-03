@@ -5,6 +5,8 @@
   "issueCount": "Keine Probleme | 1 Problem | {count} Probleme",
   "notice": "Automatische Prüfungen decken nur einen Teil der WCAG ab. Auch eine Seite ohne Probleme hier kann Barrieren haben, die nur ein Mensch findet.",
   "element": "Elemente",
+  "moreElements": "Weitere Elemente anzeigen",
+  "elementsShown": "{shown} von {total} angezeigt",
   "learnMore": "So beheben Sie das",
   "newTab": "(öffnet in einem neuen Tab)",
   "criteria": "WCAG-Erfolgskriterien",
@@ -33,8 +35,9 @@
   "cancelledNotice": "Diese Prüfung wurde angehalten. Die Ergebnisse umfassen die bis dahin geprüften Seiten.",
   "interrupted": "Diese Prüfung wurde unterbrochen:",
   "limitReached": "Das Seitenlimit wurde erreicht, daher wurden einige Seiten der Website nicht geprüft. Sie können das Limit in den Projekteinstellungen erhöhen.",
-  "pageFilter": "Probleme anzeigen für",
-  "allPages": "Alle Seiten | Alle Seiten (1) | Alle Seiten ({count})",
+  "pageFilterShown": "Es werden die Probleme einer Seite angezeigt: {page}",
+  "showAllPages": "Probleme aller Seiten anzeigen",
+  "showPageIssues": "Probleme dieser Seite anzeigen",
   "noIssuesSite": "Die automatischen Prüfungen haben auf den geprüften Seiten keine Probleme gefunden.",
   "onPages": "Auf keiner Seite | Auf 1 Seite | Auf {count} Seiten",
   "onPage": "Seite: {page}",
@@ -51,7 +54,10 @@
     "notCheckedAt": "Nicht geprüft bei: {viewports}",
     "screenshot": "Screenshot der ganzen Seite",
     "screenshotOf": "von {page}",
-    "notCheckedAtBecause": "Nicht geprüft bei {viewport}: {reason}"
+    "notCheckedAtBecause": "Nicht geprüft bei {viewport}: {reason}",
+    "issuesAt": "Probleme ({viewport})",
+    "issuesAtInline": "Probleme ({viewport}): {value}",
+    "pagination": "In der Seitenliste blättern"
   },
   "pageStatus": {
     "queued": "Wartet",

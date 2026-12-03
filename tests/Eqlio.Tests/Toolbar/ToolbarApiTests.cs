@@ -92,7 +92,7 @@ public sealed class ToolbarApiTests(PostgresFixture postgres) : IAsyncLifetime
     [Fact]
     public async Task Project_toolbar_settings_default_then_change()
     {
-        var created = await admin.PostAsync("/api/projects", new { name = "Site", baseUrl = "https://example.com" });
+        var created = await admin.PostAsync("/api/projects", new { name = $"Site {Guid.NewGuid():N}", baseUrl = "https://example.com" });
         var id = (await created.Content.ReadFromJsonAsync<ProjectWithToolbar>())!.Id;
 
         var shown = (await admin.Http.GetFromJsonAsync<ProjectWithToolbar>($"/api/projects/{id}"))!;
@@ -131,7 +131,7 @@ public sealed class ToolbarApiTests(PostgresFixture postgres) : IAsyncLifetime
     [InlineData("language", "fr")]
     public async Task Invalid_toolbar_settings_are_refused(string field, string value)
     {
-        var created = await admin.PostAsync("/api/projects", new { name = "Site", baseUrl = "https://example.com" });
+        var created = await admin.PostAsync("/api/projects", new { name = $"Site {Guid.NewGuid():N}", baseUrl = "https://example.com" });
         var id = (await created.Content.ReadFromJsonAsync<ProjectWithToolbar>())!.Id;
 
         var body = new Dictionary<string, object> { [field] = value };
@@ -143,7 +143,7 @@ public sealed class ToolbarApiTests(PostgresFixture postgres) : IAsyncLifetime
     [Fact]
     public async Task At_least_one_feature_and_only_known_ones()
     {
-        var created = await admin.PostAsync("/api/projects", new { name = "Site", baseUrl = "https://example.com" });
+        var created = await admin.PostAsync("/api/projects", new { name = $"Site {Guid.NewGuid():N}", baseUrl = "https://example.com" });
         var id = (await created.Content.ReadFromJsonAsync<ProjectWithToolbar>())!.Id;
 
         Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsync($"/api/projects/{id}/toolbar", new { features = Array.Empty<string>() })).StatusCode);

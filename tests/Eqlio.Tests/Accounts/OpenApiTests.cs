@@ -66,7 +66,25 @@ public sealed class OpenApiTests(PostgresFixture postgres)
         Assert.DoesNotContain(null, operationIds);
         Assert.Equal(operationIds.Count, operationIds.Distinct().Count());
 
+        // Every operation names an error answer, and the server is the installation itself.
+        foreach (var (path, item) in document.Paths)
+        {
+            foreach (var (method, operation) in item.Operations!)
+            {
+                Assert.True(operation.Responses!.Keys.Any(key => key.StartsWith('4')), $"{method} {path} has no 4xx answer");
+            }
+        }
+
+        Assert.Equal("/", Assert.Single(document.Servers!).Url);
+
         var issues = document.Paths["/api/projects/{id}/issues"].Operations![HttpMethod.Get];
         Assert.Contains(issues.Parameters!, parameter => parameter.Name == "status");
+
+        // Changing every issue the filters match takes the list's filters, but not its paging.
+        var filtered = document.Paths["/api/projects/{id}/issues/status"].Operations![HttpMethod.Post];
+        Assert.Contains(filtered.Parameters!, parameter => parameter.Name == "impact");
+        Assert.DoesNotContain(filtered.Parameters!, parameter => parameter.Name == "page");
+        Assert.Contains("409", filtered.Responses!.Keys);
+        Assert.Contains("IssueFilteredChangeRequest", document.Components.Schemas.Keys);
     }
 }

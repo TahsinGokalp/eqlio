@@ -84,7 +84,18 @@
     "selectAll": "Bu sayfadaki tüm sorunları seç",
     "select": "Seç: {issue}",
     "done": "Hiçbir sorun değişmedi; zaten bu durumdaydılar. | 1 sorun değişti. | {count} sorun değişti.",
-    "failed": "Durum değiştirilemedi."
+    "failed": "Durum değiştirilemedi.",
+    "pageSelected": "Bu sayfadaki sorun seçili. | Bu sayfadaki {count} sorunun hepsi seçili.",
+    "selectAllMatching": "Süzgeçlere uyan sorunu seç | Süzgeçlere uyan {count} sorunun hepsini seç",
+    "allMatchingSelected": "Süzgeçlere uyan sorun, listenin bütün sayfalarında seçili. | Süzgeçlere uyan {count} sorunun hepsi, listenin bütün sayfalarında seçili.",
+    "selectPageOnly": "Yalnız bu sayfadaki sorunları seç",
+    "forAllMatching": "Uyan sorun için yeni durum | Uyan {count} sorunun hepsi için yeni durum",
+    "confirm": {
+      "title": "1 sorunun durumu değiştirilsin mi? | {count} sorunun durumu değiştirilsin mi?",
+      "body": "Süzgeçlere uyan sorunun durumu “{value}” olacak. | Süzgeçlere uyan {count} sorunun hepsinin, listenin bütün sayfalarında, durumu “{value}” olacak.",
+      "changed": "Liste bu arada değişti: süzgeçlere artık 1 sorun uyuyor. Sayıya bakıp yeniden onaylayın. | Liste bu arada değişti: süzgeçlere artık {count} sorun uyuyor. Sayıya bakıp yeniden onaylayın.",
+      "apply": "1 sorunu değiştir | {count} sorunu değiştir"
+    }
   },
   "statusForm": {
     "heading": "Durum",
@@ -137,7 +148,18 @@
       "apply": "Kararı kaydet",
       "selectAll": "Bu sayfadaki bütün sonuçları seç",
       "done": "Hiçbir sonuç değişmedi; zaten bu karara sahiptiler. | 1 sonuç değişti. | {count} sonuç değişti.",
-      "failed": "Karar kaydedilemedi."
+      "failed": "Karar kaydedilemedi.",
+      "pageSelected": "Bu sayfadaki sonuç seçili. | Bu sayfadaki {count} sonucun hepsi seçili.",
+      "selectAllMatching": "Süzgeçlere uyan sonucu seç | Süzgeçlere uyan {count} sonucun hepsini seç",
+      "allMatchingSelected": "Süzgeçlere uyan sonuç, listenin bütün sayfalarında seçili. | Süzgeçlere uyan {count} sonucun hepsi, listenin bütün sayfalarında seçili.",
+      "selectPageOnly": "Yalnız bu sayfadaki sonuçları seç",
+      "forAllMatching": "Uyan sonuç için karar | Uyan {count} sonucun hepsi için karar",
+      "confirm": {
+        "title": "1 sonuç için karar kaydedilsin mi? | {count} sonuç için karar kaydedilsin mi?",
+        "body": "Süzgeçlere uyan sonucun kararı “{value}” olacak. | Süzgeçlere uyan {count} sonucun hepsinin, listenin bütün sayfalarında, kararı “{value}” olacak.",
+        "changed": "Liste bu arada değişti: süzgeçlere artık 1 sonuç uyuyor. Sayıya bakıp yeniden onaylayın. | Liste bu arada değişti: süzgeçlere artık {count} sonuç uyuyor. Sayıya bakıp yeniden onaylayın.",
+        "apply": "1 sonuç için karar ver | {count} sonuç için karar ver"
+      }
     },
     "form": {
       "heading": "İnceleme",

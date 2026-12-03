@@ -58,6 +58,17 @@ def sign_in(setup):
     call("GET", "/api/session")
 
 
+def findings(scan_id):
+    """Every finding of a scan, read a page at a time."""
+    items, page = [], 1
+    while True:
+        _, listed = call("GET", f"/api/scans/{scan_id}/findings?page={page}&pageSize=200")
+        items += listed["items"]
+        if len(items) >= listed["total"] or not listed["items"]:
+            return items
+        page += 1
+
+
 def scan_site():
     _, project = call("POST", "/api/projects", {
         "name": "Offline test site",
@@ -76,15 +87,16 @@ def scan_site():
         raise SystemExit("the scan did not finish in 5 minutes")
     if status != "completed":
         raise SystemExit(f"the scan {status}: {detail['summary'].get('error')}")
-    pages = [p for p in detail["pages"] if p["status"] == "completed"]
-    if len(pages) < 2 or not detail["issues"]:
-        raise SystemExit(f"expected two pages with issues, got {len(pages)} pages and {len(detail['issues'])} issues")
-    print(f"scan {scan['id']}: {len(pages)} pages, {len(detail['issues'])} issues")
-    return project, scan, detail
+    pages = detail["checkedPageCount"]
+    issues = findings(scan["id"])
+    if pages < 2 or not issues:
+        raise SystemExit(f"expected two pages with issues, got {pages} pages and {len(issues)} issues")
+    print(f"scan {scan['id']}: {pages} pages, {len(issues)} issues")
+    return project, scan, issues
 
 
-def screenshot_of(scan_id, detail):
-    for issue in detail["issues"]:
+def screenshot_of(scan_id, issues):
+    for issue in issues:
         status, body = call("GET", f"/api/scans/{scan_id}/issues/{issue['id']}/screenshot", expect=(200, 404))
         if status == 200:
             return issue["id"], len(body)
@@ -104,9 +116,9 @@ def main(mode):
             "baseUrl": "http://models.internal:11434/v1",
             "apiKey": "sk-backup-check-0123456789",
         })
-        project, scan, detail = scan_site()
-        issue_id, size = screenshot_of(scan["id"], detail)
-        state = {"project": project["id"], "scan": scan["id"], "issues": len(detail["issues"]),
+        project, scan, issues = scan_site()
+        issue_id, size = screenshot_of(scan["id"], issues)
+        state = {"project": project["id"], "scan": scan["id"], "issues": len(issues),
                  "screenshotIssue": issue_id, "screenshotBytes": size, "provider": provider["id"]}
         with open("/state/seed.json", "w") as file:
             json.dump(state, file)
@@ -117,7 +129,8 @@ def main(mode):
         sign_in(setup=False)
         _, detail = call("GET", f"/api/scans/{state['scan']}")
         assert detail["summary"]["status"] == "completed", detail["summary"]
-        assert len(detail["issues"]) == state["issues"], (len(detail["issues"]), state["issues"])
+        issues = findings(state["scan"])
+        assert len(issues) == state["issues"], (len(issues), state["issues"])
         _, shot = call("GET", f"/api/scans/{state['scan']}/issues/{state['screenshotIssue']}/screenshot")
         assert len(shot) == state["screenshotBytes"], "the screenshot differs"
         _, ai = call("GET", "/api/ai")

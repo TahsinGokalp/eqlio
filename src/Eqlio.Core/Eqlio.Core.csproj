@@ -17,4 +17,15 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
   </ItemGroup>
 
+  <!--
+    Rule names and descriptions, and the list of rules with a help page, come from the web interface's files, so the
+    interface and the reports read the same texts. The Docker images copy web/src/rules/locales and web/src/help/rules/en.
+  -->
+  <ItemGroup>
+    <EmbeddedResource Include="../../web/src/rules/locales/tr.json" LogicalName="Eqlio.RuleTexts.tr.json" Link="Rules/Texts/tr.json" />
+    <EmbeddedResource Include="../../web/src/rules/locales/de.json" LogicalName="Eqlio.RuleTexts.de.json" Link="Rules/Texts/de.json" />
+    <EmbeddedResource Include="../../web/src/rules/locales/engine/de.json" LogicalName="Eqlio.RuleTexts.engine.de.json" Link="Rules/Texts/engine/de.json" />
+    <EmbeddedResource Include="../../web/src/help/rules/en/*.md" LogicalName="Eqlio.RuleHelp.%(Filename)" Link="Rules/Help/%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

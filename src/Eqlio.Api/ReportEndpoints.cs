@@ -69,11 +69,20 @@ public static class ReportEndpoints
     }
 
     /// <summary>
-    /// Queues a report of a finished scan in <c>lang</c> (the project's report language by default). While a report
-    /// of the scan in that language is waiting or being built, that one is answered instead of a second.
+    /// Queues a report of a finished scan in <c>lang</c> (the project's report language by default), in full or as a
+    /// summary. While a report of the scan in that language and detail is waiting or being built, that one is answered
+    /// instead of a second. The installation's address (<c>PublicUrl</c>, or the address the request came to) is kept
+    /// with the report for links to the rules' help pages.
     /// </summary>
     private static async Task<IResult> Create(
-        Guid id, CreateReportRequest? request, EqlioDbContext db, IReportQueue queue, TimeProvider time, CancellationToken cancellationToken)
+        Guid id,
+        CreateReportRequest? request,
+        EqlioDbContext db,
+        IReportQueue queue,
+        TimeProvider time,
+        PublicAddress publicAddress,
+        HttpContext http,
+        CancellationToken cancellationToken)
     {
         var scan = await db.Scans
             .AsNoTracking()
@@ -94,6 +103,22 @@ public static class ReportEndpoints
             });
         }
 
+        ReportDetail detail;
+        switch (request?.Detail)
+        {
+            case null or "full":
+                detail = ReportDetail.Full;
+                break;
+            case "summary":
+                detail = ReportDetail.Summary;
+                break;
+            default:
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    ["detail"] = ["Choose one of: full, summary."],
+                });
+        }
+
         if (scan.Status is ScanStatus.Pending or ScanStatus.Running)
         {
             return Results.Conflict(new { code = "scanNotFinished" });
@@ -101,7 +126,7 @@ public static class ReportEndpoints
 
         var waiting = await db.ScanReports
             .AsNoTracking()
-            .Where(r => r.ScanId == id && r.Language == language &&
+            .Where(r => r.ScanId == id && r.Language == language && r.Detail == detail &&
                         (r.Status == ScanReportStatus.Pending || r.Status == ScanReportStatus.Running))
             .OrderByDescending(r => r.CreatedAt)
             .FirstOrDefaultAsync(cancellationToken);
@@ -115,12 +140,33 @@ public static class ReportEndpoints
             Id = Guid.CreateVersion7(),
             ScanId = id,
             Language = language,
+            Detail = detail,
+            InstallationUrl = InstallationUrl(publicAddress, http.Request),
             CreatedAt = time.GetUtcNow(),
         };
         db.ScanReports.Add(report);
         await db.SaveChangesAsync(cancellationToken);
         queue.Enqueue(report.Id);
         return Results.Accepted($"/api/reports/{report.Id}", ReportDto.From(report));
+    }
+
+    /// <summary>
+    /// The <c>PublicUrl</c> setting, or the scheme and host the request came to (behind a trusted reverse proxy, the
+    /// forwarded ones); null when that is not a usable address.
+    /// </summary>
+    private static string? InstallationUrl(PublicAddress publicAddress, HttpRequest request)
+    {
+        if (publicAddress.Url is { } configured)
+        {
+            return configured;
+        }
+
+        var origin = $"{request.Scheme}://{request.Host}";
+        return request.Host.HasValue && origin.Length <= ScanReport.InstallationUrlMaxLength &&
+               Uri.TryCreate(origin, UriKind.Absolute, out var uri) && uri.AbsolutePath == "/" &&
+               (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
+            ? uri.GetLeftPart(UriPartial.Authority)
+            : null;
     }
 
     private static async Task<IResult> Show(Guid id, EqlioDbContext db, CancellationToken cancellationToken) =>
@@ -184,12 +230,17 @@ public static class ReportEndpoints
 }
 
 /// <param name="Lang"><c>en</c>, <c>tr</c> or <c>de</c>; the project's report language when left out.</param>
-public record CreateReportRequest(string? Lang);
+/// <param name="Detail">
+/// <c>full</c> (the default) shows each issue with its affected pages and examples of elements; <c>summary</c> shows
+/// each issue as one table row, for scans with many issues.
+/// </param>
+public record CreateReportRequest(string? Lang, string? Detail = null);
 
 /// <param name="DefaultLanguage">The project's report language, suggested for a new report.</param>
 public record ReportList(string DefaultLanguage, IReadOnlyList<ReportDto> Items);
 
 /// <param name="Status"><c>pending</c>, <c>running</c>, <c>ready</c> or <c>failed</c>.</param>
+/// <param name="Detail"><c>full</c> or <c>summary</c>.</param>
 /// <param name="IssueCount">The issues the report lists, once it is ready.</param>
 /// <param name="HtmlMilliseconds">How long reading the results and writing the HTML took.</param>
 /// <param name="PdfMilliseconds">How long printing the PDF took.</param>
@@ -198,6 +249,7 @@ public record ReportDto(
     Guid ScanId,
     string Language,
     ScanReportStatus Status,
+    ReportDetail Detail,
     DateTimeOffset CreatedAt,
     DateTimeOffset? FinishedAt,
     int? IssueCount,
@@ -211,6 +263,7 @@ public record ReportDto(
         report.ScanId,
         report.Language,
         report.Status,
+        report.Detail,
         report.CreatedAt,
         report.FinishedAt,
         report.IssueCount,

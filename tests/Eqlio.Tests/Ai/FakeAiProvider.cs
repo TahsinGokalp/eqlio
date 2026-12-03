@@ -33,6 +33,12 @@ public sealed class FakeAiProvider
     /// <summary>Hosts that answer in one piece even when asked to stream, as some servers do.</summary>
     public ConcurrentDictionary<string, bool> IgnoreStream { get; } = new();
 
+    /// <summary>
+    /// Models that, like OpenAI's reasoning models, refuse <c>max_tokens</c> on the chat completions API and want
+    /// <c>max_completion_tokens</c>.
+    /// </summary>
+    public ConcurrentDictionary<string, bool> RefuseMaxTokens { get; } = new();
+
     /// <summary>Break the connection after the first piece of a stream.</summary>
     public bool BreakStream { get; set; }
 
@@ -99,6 +105,20 @@ public sealed class FakeAiProvider
             }
 
             var model = body?["model"]?.GetValue<string>();
+            if (!anthropic && model is not null && RefuseMaxTokens.ContainsKey(model) && body?["max_tokens"] is not null)
+            {
+                return Json(HttpStatusCode.BadRequest, new JsonObject
+                {
+                    ["error"] = new JsonObject
+                    {
+                        ["message"] = "Unsupported parameter: 'max_tokens' is not supported with this model. Use 'max_completion_tokens' instead.",
+                        ["type"] = "invalid_request_error",
+                        ["param"] = "max_tokens",
+                        ["code"] = "unsupported_parameter",
+                    },
+                });
+            }
+
             var text = Answer?.Invoke(recorded) ?? $"{(anthropic ? "anthropic" : "openai")}:{model}";
             var stream = body?["stream"]?.GetValue<bool>() == true && !IgnoreStream.ContainsKey(uri.Host);
             if (stream)

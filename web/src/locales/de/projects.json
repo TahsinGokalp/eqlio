@@ -69,7 +69,8 @@
     "tooManyPatterns": "Verwenden Sie höchstens {max} Zeilen.",
     "choose": "Wählen Sie eine der Optionen.",
     "maxDepth": "Geben Sie eine ganze Zahl von 1 bis {max} ein.",
-    "requestDelayMs": "Geben Sie eine ganze Zahl von 0 bis {max} ein."
+    "requestDelayMs": "Geben Sie eine ganze Zahl von 0 bis {max} ein.",
+    "nameTaken": "Ein anderes Projekt hat bereits diesen Namen. Wählen Sie einen anderen."
   },
   "detail": {
     "title": "Projekt",

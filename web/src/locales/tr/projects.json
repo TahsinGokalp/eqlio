@@ -69,7 +69,8 @@
     "tooManyPatterns": "En fazla {max} satır kullanın.",
     "choose": "Seçeneklerden birini seçin.",
     "maxDepth": "1 ile {max} arasında bir tam sayı girin.",
-    "requestDelayMs": "0 ile {max} arasında bir tam sayı girin."
+    "requestDelayMs": "0 ile {max} arasında bir tam sayı girin.",
+    "nameTaken": "Bu ad başka bir projede kullanılıyor. Farklı bir ad seçin."
   },
   "detail": {
     "title": "Proje",

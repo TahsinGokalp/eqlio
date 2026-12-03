@@ -99,18 +99,23 @@ public sealed class ScoreApiTests(PostgresFixture postgres) : IAsyncLifetime
         var project = (await admin.Http.GetFromJsonAsync<Project>($"/api/projects/{projectId}"))!;
         Assert.Equal((latest, 100), (project.Score!.ScanId, project.Score.Value));
         Assert.NotEqual(older, project.Score.ScanId);
+
+        // The project list shows the same score, not that of the running scan it lists as the latest.
+        var row = (await admin.Http.GetFromJsonAsync<List<ProjectRow>>("/api/projects"))!.Single(row => row.Id == projectId);
+        Assert.Equal(project.Score, row.Score);
+        Assert.NotEqual(latest, row.LastScan!.Id);
     }
 
     private async Task<Guid> CreateProjectAsync()
     {
-        var created = await admin.PostAsync("/api/projects", new { name = "Example", baseUrl = "https://example.com/" });
+        var created = await admin.PostAsync("/api/projects", new { name = $"Example {Guid.NewGuid():N}", baseUrl = "https://example.com/" });
         return (await created.Content.ReadFromJsonAsync<IdOnly>())!.Id;
     }
 
     private async Task<(long Review, long Alt)> IssueIdsAsync(Guid scanId)
     {
-        var scan = await ScanAsync(scanId);
-        return (scan.Issues.Single(i => i.RuleId == "color-contrast").IssueId, scan.Issues.Single(i => i.RuleId == "image-alt").IssueId);
+        var findings = (await admin.Http.GetFromJsonAsync<FindingList>($"/api/scans/{scanId}/findings"))!.Items;
+        return (findings.Single(i => i.RuleId == "color-contrast").IssueId, findings.Single(i => i.RuleId == "image-alt").IssueId);
     }
 
     private async Task<Detail> ScanAsync(Guid scanId) => (await admin.Http.GetFromJsonAsync<Detail>($"/api/scans/{scanId}"))!;
@@ -211,9 +216,11 @@ public sealed class ScoreApiTests(PostgresFixture postgres) : IAsyncLifetime
 
     private sealed record IssueRow(long IssueId, string RuleId);
 
-    private sealed record Detail(Summary Summary, List<IssueRow> Issues);
+    private sealed record Detail(Summary Summary);
+
+    private sealed record FindingList(List<IssueRow> Items);
 
     private sealed record Project(Guid Id, ProjectScore? Score);
 
-    private sealed record ProjectRow(Guid Id, Summary? LastScan);
+    private sealed record ProjectRow(Guid Id, Summary? LastScan, ProjectScore? Score);
 }

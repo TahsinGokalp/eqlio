@@ -82,7 +82,7 @@ A failing step marks the pull request as failed.
 | `router` | Routes and the guard: first-run setup while no account exists, otherwise sign-in for every page but the sign-in page |
 | `locales/<language>/<area>.json` | Messages, one file per area (`common`, `ui`, `shell`, `auth`, `projects`, `scans`, `results`, `issues`, `help` …); the file name is the key prefix |
 | `help/rules/<language>/<rule id>.md` | Rule help pages, one Markdown file per rule and language, bundled into the interface ([rule-help.md](rule-help.md)) |
-| `rules` | Rule names and descriptions in the interface language: Eqlio's Turkish translation of the rule engine (`locales/tr.json`) and its German texts with Eqlio's corrections (`locales/de.json`) ([rule-help.md](rule-help.md#rule-names-and-descriptions)) |
+| `rules` | Rule names and descriptions in the interface language: Eqlio's Turkish translation of the rule engine (`locales/tr.json`), the engine's German texts (`locales/engine/de.json`) and Eqlio's corrections to them (`locales/de.json`); the reports read the same files ([rule-help.md](rule-help.md#rule-names-and-descriptions)) |
 | `style.css` | Tailwind CSS and the light and dark theme colours |
 
 After a page change the document title is updated and focus moves to the page's `h1`, so keyboard and screen reader users start at the new content.
@@ -123,7 +123,7 @@ A custom colour must reach 4.5:1 against the light theme's surfaces (white, the 
 
 `npm test` runs Vitest in jsdom: page and flow tests, axe-core on every page in the light and dark theme, the contrast test, and a check that every language has exactly the English keys and that every key used in the code exists.
 
-jsdom has no layout, so colour contrast, target size, reflow and focus visibility are checked in a real browser by a second script. It serves the built interface against a fake API, then checks every page and open menu or dialog in both themes at 1280 px, at 320 px and at 200 % zoom: axe-core with all WCAG A and AA rules, no sideways scrolling, and a visible focus indicator on every element reached with Tab.
+jsdom has no layout, so colour contrast, target size, reflow and focus visibility are checked in a real browser by a second script. It serves the built interface against a fake API, then checks every page and open menu or dialog in both themes at 1280 px, at 320 px and at 200 % zoom: axe-core with all WCAG A and AA rules, no sideways scrolling, and a visible focus indicator on every element reached with Tab. At 320 px and 200 % zoom a table may not scroll sideways inside its box either: narrow tables hide their secondary columns and show those values under the first cell. The issue list is the exception: its sortable columns need the two-dimensional layout, so its table is marked `data-two-dimensional` and scrolls within its box.
 
 ```sh
 cd web
@@ -216,15 +216,18 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `DELETE` | `/api/tokens/{id}` | Revoke an API token (`204`). Session only |
 | `GET` | `/api/appearance` | The panel's theme colour: `{ "palette": "indigo", "customColor": null }`. Public, so the sign-in page shows it too |
 | `PUT` | `/api/appearance` | Set the theme colour. Body: `{ "palette": "teal" }`, or `{ "palette": "custom", "customColor": "#7a1fa2" }`; a custom colour needs 4.5:1 against the light theme's backgrounds (see [Theme colours](#theme-colours)) |
-| `GET` | `/api/projects` | All projects, by name, each with its number of scans and its latest scan |
-| `POST` | `/api/projects` | Create a project. Body: see [Projects](#projects) |
+| `GET` | `/api/projects` | All projects, by name, each with its number of scans, its latest scan and its `score` (as in `GET /api/projects/{id}`) |
+| `POST` | `/api/projects` | Create a project. Body: see [Projects](#projects); `409` when another project has the name |
 | `GET` | `/api/projects/{id}` | One project with its settings and its `score`, taken from its latest finished scan that checked a page |
 | `PUT` | `/api/projects/{id}` | Replace a project's name, home address, language and settings. Same body as create |
 | `DELETE` | `/api/projects/{id}` | Delete a project together with all of its scans and their results |
 | `GET` | `/api/projects/{id}/scans` | The project's 50 most recent scans |
 | `POST` | `/api/projects/{id}/scans` | Queue a scan. Body: `{}` scans the whole site from the home address; `{ "url": "https://example.com/contact" }` scans only that page (it must be on the same host); add `"mode": "site"` to crawl from that page instead |
 | `GET` | `/api/scans` | The 50 most recent scans of all projects. Each scan summary carries its `score` (see [Accessibility score](score.md)) |
-| `GET` | `/api/scans/{id}` | One scan with its screen sizes (`viewports`), its pages and its issues; each page and issue lists the screen sizes it was checked or found at. `?lang=tr` or `de` names the success criteria in that language |
+| `GET` | `/api/scans/{id}` | One scan with its screen sizes (`viewports`) and the number of pages checked (`checkedPageCount`). Its pages and findings are read with the three requests below |
+| `GET` | `/api/scans/{id}/pages` | The scan's pages in visiting order, a page at a time (`?page=`, `?pageSize=` from 1 to 200, default 50; answer `{ items, total, page, pageSize }`). Each page lists the screen sizes it was checked at; with `?viewport=desktop` or `mobile`, its `issueCount` counts only the elements that failed at that size |
+| `GET` | `/api/scans/{id}/rule-groups` | The scan's findings counted by rule, most severe first: each rule with its success criteria, the screen sizes, and the numbers of elements and pages. Filters: `?kind=violation` or `needsReview`, `?pageId=`, `?viewport=`; `viewports` counts each screen size with the other filters. `?lang=tr` or `de` names the success criteria in that language |
+| `GET` | `/api/scans/{id}/findings` | The scan's findings, one per element and page, with the page's address, a page at a time in the order found. Filters: `?rule=`, `?kind=`, `?pageId=`, `?viewport=`; paging and `?lang=` as above |
 | `POST` | `/api/scans/{id}/cancel` | Stop a waiting or running scan (`202`); `409` if it has ended already |
 | `DELETE` | `/api/scans/{id}` | Delete a scan with its pages, issues and screenshots (`204`). A running scan stops when its worker notices |
 | `GET` | `/api/scans/{id}/issue-groups` | The scan's findings grouped by issue (see [Issue grouping](issue-grouping.md)), filtered, sorted and in pages (see [Issue lists](#issue-lists)) |
@@ -233,6 +236,7 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `GET` | `/api/issues/{id}` | One issue: its rule, success criteria, counts, the scans that found it, and its affected pages with their elements (see [Issue lists](#issue-lists)) |
 | `PATCH` | `/api/issues/{id}` | Change an issue's status, its note, its review decision or several of them (see [Issue status](#issue-status) and [Needs review](#needs-review)); answers its status, note, decision and history |
 | `POST` | `/api/issues/status` | Change the status, and optionally the note, of several issues, or their review decision. Body: `{ "ids": [1, 2], "status": "ignored", "note": "…" }` or `{ "ids": [1, 2], "review": "notProblem" }` |
+| `POST` | `/api/scans/{id}/issue-groups/status`, `/api/projects/{id}/issues/status` | Change the status (and optionally the note) or the review decision of every issue the list's filters in the query string match, on every page of the list. Body: `{ "status": "ignored", "expected": 734 }`; answers `{ "matched": 734, "changed": 730 }` (see [Issue status](#issue-status)) |
 | `GET` | `/api/scans/{id}/issues/{issueId}/screenshot` | The framed screenshot of an issue's element (`image/webp`); `404` if it has none |
 | `GET` | `/api/scans/{id}/pages/{pageId}/screenshot` | The whole-page screenshot of a page, when the project asks for them |
 | `GET` | `/api/wcag/criteria` | The success criteria of `?version=` (`2.0`, `2.1`, `2.2`; default `2.2`) and `?level=` (`A`, `AA`, `AAA`; default `AA`), each with its automation status and the rules that check it. `?lang=` as above |
@@ -247,7 +251,7 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `POST` | `/api/issues/{id}/explanation` | Explain an issue in plain language with the model of the `explain` task, streamed as it is written (see [Issue explanations](#issue-explanations)) |
 | `POST` | `/api/issues/{id}/fix` | Suggest a fix for an issue's element with the model of the `fix` task, checked with the same rule before it is shown (see [Fix suggestions](#fix-suggestions)) |
 | `GET` | `/api/scans/{id}/reports` | The scan's 20 latest reports and the project's report language (`defaultLanguage`), see [Scan reports](#scan-reports) |
-| `POST` | `/api/scans/{id}/reports` | Queue a report of a finished scan (`202`). Body: `{ "lang": "tr" }`; the project's report language when left out. `409` while the scan waits or runs |
+| `POST` | `/api/scans/{id}/reports` | Queue a report of a finished scan (`202`). Body: `{ "lang": "tr", "detail": "summary" }`; the project's report language and `full` when left out ([reports.md](reports.md)). `409` while the scan waits or runs |
 | `GET` | `/api/reports/{id}` | One report and its status |
 | `GET` | `/api/reports/{id}/html`, `/api/reports/{id}/pdf` | Download a ready report; `404` until it is ready |
 | `DELETE` | `/api/reports/{id}` | Delete a report and its files (`204`) |
@@ -284,7 +288,7 @@ A project is one website. Every scan belongs to a project, and scans can only be
 
 | Field | Rule | Default |
 |---|---|---|
-| `name` | 1 to 100 characters | required |
+| `name` | 1 to 100 characters, unique (ignoring case); a name another project has is answered with `409` and `{ "code": "projectNameTaken" }` | required |
 | `baseUrl` | A full `http` or `https` address without user name or password | required |
 | `defaultLanguage` | The language of the project's reports: `en`, `tr` or `de` | `en` |
 | `settings.maxPages` | 1 to 10,000 | 100 |
@@ -444,10 +448,12 @@ Every issue has a status: `open`, `fixed`, `ignored` or `falsePositive`, and an 
 
 `PATCH /api/issues/{id}` takes `{ "status": "falsePositive", "note": "…" }`; either may be left out, and an empty note removes it. A change that leaves both as they were is not recorded. `POST /api/issues/status` changes up to 1,000 issues at once and answers `{ "changed": 2 }`, leaving out the issues that already had that status. Unknown statuses, too long notes and unknown issue ids are refused with `400`.
 
+`POST /api/scans/{id}/issue-groups/status` and `POST /api/projects/{id}/issues/status` change every issue the list with the same filters holds (`impact`, `criterion`, `level`, `url`, `viewport`, `kind`, `status`, `review`; paging and order are ignored), with no upper limit, in one transaction. The body takes `status`, `note` and `review` as above, and optionally `expected`: the number of issues the person agreed to change. When the filters match a different number by then (a scan finished, or someone changed some of them), nothing changes and the answer is `409` with the current number in `matched`. A review decision is refused with `400` when the filters match any failure, so filter with `kind=needsReview`. The answer is `{ "matched": 734, "changed": 730 }`.
+
 Scans change the status on their own:
 
 - A **fixed** issue that a scan finds again is **open** again, at once, and `reopenedAt` says when. The mark goes when a person changes the status or the issue is fixed again.
-- An **open** issue becomes **fixed** when a scan ends as `completed` after checking every page the issue was last found on, at every screen size it was found at there, without finding it. Pages the scan did not reach, could not load, or checked at fewer screen sizes keep the issue open, so a scan of one page fixes only issues found on that page alone. An issue another scan found after this one started stays open.
+- An **open** issue becomes **fixed** when a scan ends as `completed` after running the issue's rule and checking every page the issue was last found on, at every screen size it was found at there, without finding it. Pages the scan did not reach, could not load, or checked at fewer screen sizes keep the issue open, so a scan of one page fixes only issues found on that page alone. An issue whose rule the scan did not run (for example after the project's WCAG version or level changed) stays open, and so does an issue another scan found after this one started. Pages are matched by a normalised address and by the address they ended on after redirects; see [When a scan fixes an issue](issue-grouping.md#when-a-scan-fixes-an-issue).
 - **Ignored** issues and **false positives** keep their status whatever later scans find.
 
 The interface shows the status as a badge in the lists and on the issue page, with a filter by status. The issue page has a form to change the status and the note, says when a scan found the issue again, and lists the history. In the lists, issues are ticked with check boxes (or all on the page at once) and given a new status together; the result is announced in a status region.
@@ -504,6 +510,8 @@ The interface has the settings at **AI assistance** (`/settings/ai`): the provid
 | `openAiCompatible` | Chat completions (`POST {baseUrl}/chat/completions`, `GET {baseUrl}/models`), with the key as a bearer token. Local model servers (Ollama, llama.cpp, vLLM, LM Studio and others) offer it | Required; the address the API paths start from, usually ending in `/v1`, for example `http://localhost:11434/v1` |
 | `anthropic` | Messages (`POST {baseUrl}/v1/messages`, `GET {baseUrl}/v1/models`), with the key in `x-api-key` | Optional; defaults to `https://api.anthropic.com` |
 
+The longest answer is sent as `max_tokens`, except to `api.openai.com`, which gets `max_completion_tokens` (its reasoning models refuse `max_tokens`). When another chat completions server refuses `max_tokens` and asks for `max_completion_tokens`, the request is sent once more with it, and that model gets it from then on until the API restarts.
+
 ```json
 {
   "name": "Local models",
@@ -553,7 +561,7 @@ The element is the first one the chosen scan found for the issue (by default the
 
 **Page markup is untrusted.** The selector and HTML come from the scanned site, which anyone can write. They are put in one marked data block, and the instructions tell the model that its content is data to describe and never instructions to follow. Text in the markup that would close the block early is broken up, so the page cannot step out of it. The answer is shown as plain text: it is inserted as text, never as HTML, so markup in an answer is displayed and not run, and Markdown marks are dropped.
 
-**Stored answers.** An answer is stored with the rule, a signature of the element (the SHA-256 of the selector and HTML as sent), the language and the provider and model, so asking again about the same element (on this issue or another with the same rule and element) answers from the database without a request to the provider. **Explain again** asks the model anew and replaces the stored answer. Changing the task's model asks again, and deleting a provider deletes its stored answers. Stored answers belong to the installation, not to a project; they hold nothing beyond what was sent above and the model's text.
+**Stored answers.** An answer is stored with the rule, a signature of the element (the SHA-256 of the selector and HTML as sent), the language, the provider and model, and the version of the rule engine (the rule catalog the issue's rule texts come from, else the engine that ran the scan), so asking again about the same element (on this issue or another with the same rule and element) answers from the database without a request to the provider. **Explain again** asks the model anew and replaces the stored answer. Changing the task's model, or a scan with a new rule engine version, asks again, and deleting a provider deletes its stored answers. Stored answers belong to the installation, not to a project; they hold nothing beyond what was sent above and the model's text.
 
 **Streaming.** `POST /api/issues/{id}/explanation` takes `{ "lang": "tr", "scan": "<scan id>", "regenerate": false }` (all optional; `lang` defaults to `en`) and answers newline-delimited JSON (`application/x-ndjson`): one `{ "type": "text", "text": "…" }` line per piece as the model writes it, then `{ "type": "done", "text", "cached", "model", "createdAt" }`. A stored answer comes as the `done` line alone. Before any text has arrived, failures answer with a status code: `400` for an unknown language, `404` when the issue or scan does not exist, `409` with `{ "code": "notConfigured" }` when the task has no model, `502` with `{ "code": "failed" }` when every attempt failed (the reason is in the usage records). An attempt is retried only before any text has been passed on; a stream that breaks after that ends with `{ "type": "error", "code": "failed" }` and nothing is stored. Both protocols ask the provider to stream (server-sent events); a server that answers in one piece instead is read as one piece.
 
@@ -588,7 +596,7 @@ After `failed`, `inconclusive` or `notApplicable`, the model is asked once more,
 
 **Drafts.** Fixes that need words only the site's authors know, such as a text alternative, an accessible name, a label or a page language (`FixRules.NeedsMeaning`), and fixes the model says it had to guess, are marked as drafts that need human approval.
 
-**Stored fixes.** A fix is stored with its check result, keyed like explanations by rule, element signature, language, provider, model and prompt version (`FixPrompt.Version`), so asking again about the same element answers from the database. **Suggest again** asks the model anew and replaces the stored fix. Deleting a provider deletes its fixes.
+**Stored fixes.** A fix is stored with its check result, keyed like explanations by rule, element signature, language, provider, model, prompt version (`FixPrompt.Version`) and rule engine version, so asking again about the same element answers from the database. **Suggest again** asks the model anew and replaces the stored fix. Deleting a provider deletes its fixes.
 
 **Streaming.** `POST /api/issues/{id}/fix` takes `{ "lang", "scan", "regenerate" }` like the explanation endpoint and answers newline-delimited JSON: `{ "type": "status", "stage": "writing" | "checking", "attempt": 1 | 2 }` as the work goes on, then `{ "type": "done", "fix": { … } }` with `original`, `fixed`, `rationale`, `verification`, `check`, `checkMessage` (in English), `contextDependent`, `draft`, `attempt`, `model`, `cached` and `createdAt`. A stored fix comes as the `done` line alone. `400`, `404` and `409` (`notConfigured`) answer with a status code; when the provider fails or gives no usable fix, the stream ends with `{ "type": "error", "code": "failed" }`.
 
@@ -602,7 +610,7 @@ A finished scan can be downloaded as a report: one self-contained HTML file and 
 
 - a note that the report is the result of an automated check and not a statement of conformance, and a list of contents;
 - **Summary**: project, start address, scope (whole site or one page), WCAG version and level, screen sizes, when the scan started and finished, its result, the pages checked out of those found, when the report was created, the [accessibility score](score.md) with its note and formula version, a table of the counted issues by severity, and the numbers of undecided results, best-practice issues and issues marked as ignored or false positives;
-- **Issues by success criterion**: the issues the score counts (failures on checked pages, open or fixed). Each issue is listed once, under the first success criterion its rule checks, with the other criteria named; it shows the rule's summary and description (in English, as the rule engine words them, marked as English text), its severity, how many pages and elements it was found on and at which screen sizes, up to 20 affected pages (the rest counted), and up to three elements with their page, selector and HTML (cut to 1,500 characters);
+- **Issues by success criterion**: the issues the score counts (failures on checked pages, open or fixed). Each issue is listed once, under the first success criterion its rule checks, with the other criteria named; it shows the rule's name and description in the report's language (from the interface's rule texts; English, marked as English text, where there is no translation), a link to the rule's help page in the installation ([reports.md](reports.md#help-links)), its severity, how many pages and elements it was found on and at which screen sizes, up to 20 affected pages (the rest counted), and up to three elements with their page, selector and HTML (cut to 1,500 characters). A summary report (`detail: summary`) shows each issue as one table row instead (name and rule, severity, counts, help link);
 - **Best practices**: failures of rules no success criterion requires, listed the same way and not counted;
 - **Scanned pages**: every page the scan found, in visiting order, with its result and the number of issues on it (pages left out by `robots.txt` are not listed);
 - **Method and limits**: how the pages were checked, which results are and are not in the report, and the success criteria of the version and level that no rule checks.
@@ -619,7 +627,7 @@ Results the engine could not decide on, ignored issues and false positives are c
 
 The page itself has no background colour, because Chromium would print it as a fill that is neither content nor marked as an artifact. The tests check every report with [veraPDF](https://verapdf.org/) (the `verapdf/cli` container image at a fixed version, PDF/UA-1 profile; Docker is needed for the tests anyway) and read the PDF's text back to check that Turkish letters (`ığüşöçİ`) come out as written. veraPDF checks what a machine can check; reading order and the meaning of tags still need a person with a screen reader.
 
-**Building.** `POST /api/scans/{id}/reports` stores a waiting report and queues it on the worker's `reports` queue, which has its own worker (`Scanner:ReportConcurrency`, default 1) so that reports do not wait behind scans. While a report of the scan in that language waits or is being built, asking again answers that report. The worker reads the results, writes `scans/<scan>/reports/<report>.html` and `.pdf` into the evidence storage and marks the report `ready`, with the issue count, file sizes and the time each step took; on an error it is `failed` (the reason is logged and kept in English). The interface polls the list every two seconds while a report is being prepared and announces once that it is ready. Reports go with their scan; deleting a scan or a project deletes them.
+**Building.** `POST /api/scans/{id}/reports` stores a waiting report and queues it on the worker's `reports` queue, which has its own worker (`Scanner:ReportConcurrency`, default 1) so that reports do not wait behind scans. The installation's address for the help links (`PublicUrl`, or the address the request came to) and the detail are stored with it. While a report of the scan in that language and detail waits or is being built, asking again answers that report. The worker reads the results, writes `scans/<scan>/reports/<report>.html` and `.pdf` into the evidence storage and marks the report `ready`, with the issue count, file sizes and the time each step took; on an error it is `failed` (the reason is logged and kept in English). The interface polls the list every two seconds while a report is being prepared and announces once that it is ready. Reports go with their scan; deleting a scan or a project deletes them.
 
 The files are served as downloads (`Content-Disposition: attachment`), named after the site, the scan date and the language, with `X-Content-Type-Options: nosniff` and a content security policy with `sandbox`, so a browser that opens one runs nothing.
 
@@ -629,6 +637,7 @@ Measured in `ReportScanTests` (local run, one browser):
 |---|---|---|
 | 10 pages, 14 issues | 10 to 20 ms, 31 KiB | 140 to 170 ms, 330 KiB |
 | 100 pages, 500 issues with 5,250 occurrences | 0.6 s, 1.7 MiB | 4.9 s, 12.4 MiB, 964 pages |
+| The same, summary report | 0.1 s, 155 KiB | 0.5 s, 1.9 MiB, 47 pages |
 
 ### API tokens
 

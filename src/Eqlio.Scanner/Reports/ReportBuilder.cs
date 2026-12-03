@@ -35,7 +35,8 @@ public sealed class ReportBuilder(
         try
         {
             var watch = Stopwatch.StartNew();
-            var data = await ReportQuery.LoadAsync(db, report.ScanId, report.Language, report.CreatedAt, cancellationToken)
+            var data = await ReportQuery.LoadAsync(
+                           db, report.ScanId, report.Language, report.CreatedAt, report.Detail, report.InstallationUrl, cancellationToken)
                        ?? throw new InvalidOperationException("The scan no longer exists.");
             var rendered = ReportHtml.Render(data);
             var html = Encoding.UTF8.GetBytes(rendered.Html);

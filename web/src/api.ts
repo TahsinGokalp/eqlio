@@ -130,6 +130,8 @@ export interface ScanIssue {
   id: number
   /** The page the element is on. */
   pageId: number | null
+  /** The address of that page. */
+  pageUrl: string | null
   /** `violation`: the element failed the rule; `needsReview`: the engine could not decide. */
   kind: 'violation' | 'needsReview'
   ruleId: string
@@ -156,8 +158,52 @@ export interface ScanDetail {
   engineVersion: string | null
   /** The screen sizes every page of the scan is checked at, desktop first. */
   viewports: Viewport[]
-  pages: ScanPage[]
-  issues: ScanIssue[]
+  /** Pages checked so far; the pages and findings themselves are read a page at a time. */
+  checkedPageCount: number
+}
+
+/** One page of a longer list. */
+export interface PagedList<T> {
+  items: T[]
+  /** Items on every page of the list. */
+  total: number
+  page: number
+  pageSize: number
+}
+
+/** The findings of one rule in a scan. */
+export interface ScanRuleGroup {
+  ruleId: string
+  /** The severity of the rule's first finding. */
+  impact: Impact
+  help: string
+  description: string | null
+  helpUrl: string | null
+  bestPractice: boolean
+  criteria: WcagCriterion[]
+  /** The screen sizes the elements failed the rule at. */
+  viewports: Viewport[]
+  /** One per element and page. */
+  elementCount: number
+  pageCount: number
+}
+
+export interface ScanRuleGroupList {
+  /** Most severe first. */
+  items: ScanRuleGroup[]
+  /** Findings that match the filters. */
+  total: number
+  /** Findings that match the filters other than the screen size. */
+  anyViewportTotal: number
+  /** For each screen size of the scan, the findings at it that match the other filters. */
+  viewports: { viewport: Viewport; count: number }[]
+}
+
+/** Filters of a scan's findings; `kind` defaults to both kinds. */
+export interface ScanFindingFilter {
+  pageId?: number | null
+  viewport?: Viewport | null
+  kind?: FindingKind
 }
 
 export type Viewport = 'desktop' | 'mobile'
@@ -304,10 +350,10 @@ export interface IssueDetail {
   }
 }
 
-function queryString(values: Record<string, string | number | undefined>): string {
+function queryString(values: Record<string, string | number | null | undefined>): string {
   const params = new URLSearchParams()
   for (const [key, value] of Object.entries(values)) {
-    if (value !== undefined && value !== '') {
+    if (value !== undefined && value !== null && value !== '') {
       params.set(key, String(value))
     }
   }
@@ -391,6 +437,8 @@ export interface ProjectSummary {
   baseUrl: string
   scanCount: number
   lastScan: ScanSummary | null
+  /** The project's score, from its latest finished scan that checked a page. */
+  score?: ProjectScore | null
 }
 
 export type AiProviderKind = 'openAiCompatible' | 'anthropic'
@@ -529,11 +577,15 @@ export interface FixProgress {
 export type ReportStatus = 'pending' | 'running' | 'ready' | 'failed'
 
 /** A report of one scan in one language; its files are at `api.reportFileUrl` once it is ready. */
+export type ReportDetail = 'full' | 'summary'
+
 export interface ScanReport {
   id: string
   scanId: string
   language: ProjectLanguage
   status: ReportStatus
+  /** A summary leaves out the examples of elements, for scans with many issues. */
+  detail: ReportDetail
   createdAt: string
   finishedAt: string | null
   issueCount: number | null
@@ -838,9 +890,18 @@ export const api = {
     request<void>('/api/auth/password', { method: 'POST', body: json({ currentPassword, newPassword }) }),
 
   listScans: () => request<ScanSummary[]>('/api/scans'),
-  /** `language` names the success criteria. */
-  getScan: (id: string, language: string) =>
-    request<ScanDetail>(`/api/scans/${encodeURIComponent(id)}?lang=${encodeURIComponent(language)}`),
+  getScan: (id: string) => request<ScanDetail>(`/api/scans/${encodeURIComponent(id)}`),
+  /** The scan's pages in visiting order; with a `viewport`, each page counts the issues found at it. */
+  listScanPages: (id: string, page: number, viewport: Viewport | null) =>
+    request<PagedList<ScanPage>>(`/api/scans/${encodeURIComponent(id)}/pages?${queryString({ page, viewport })}`),
+  /** The scan's findings counted by rule; `language` names the success criteria. */
+  listScanRuleGroups: (id: string, filter: ScanFindingFilter, language: string) =>
+    request<ScanRuleGroupList>(`/api/scans/${encodeURIComponent(id)}/rule-groups?${queryString({ ...filter, lang: language })}`),
+  /** One page of the scan's findings of one rule. */
+  listScanFindings: (id: string, rule: string, filter: ScanFindingFilter, page: number, language: string) =>
+    request<PagedList<ScanIssue>>(
+      `/api/scans/${encodeURIComponent(id)}/findings?${queryString({ rule, ...filter, page, lang: language })}`,
+    ),
   cancelScan: (id: string) => request<ScanSummary>(`/api/scans/${encodeURIComponent(id)}/cancel`, { method: 'POST' }),
   deleteScan: (id: string) => request<void>(`/api/scans/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   /** Image addresses; the browser sends the session cookie with them. */
@@ -851,10 +912,15 @@ export const api = {
 
   listReports: (scanId: string) => request<ScanReportList>(`/api/scans/${encodeURIComponent(scanId)}/reports`),
   /** Queues a report of a finished scan; a report in that language already being prepared is answered instead. */
-  createReport: (scanId: string, language: ProjectLanguage) =>
-    request<ScanReport>(`/api/scans/${encodeURIComponent(scanId)}/reports`, { method: 'POST', body: json({ lang: language }) }),
+  createReport: (scanId: string, language: ProjectLanguage, detail: ReportDetail = 'full') =>
+    request<ScanReport>(`/api/scans/${encodeURIComponent(scanId)}/reports`, {
+      method: 'POST',
+      body: json({ lang: language, detail }),
+    }),
   /** Download addresses; the browser sends the session cookie with them. */
   reportFileUrl: (reportId: string, format: 'html' | 'pdf') => `/api/reports/${encodeURIComponent(reportId)}/${format}`,
+  /** Deletes a report and its files. */
+  deleteReport: (reportId: string) => request<void>(`/api/reports/${encodeURIComponent(reportId)}`, { method: 'DELETE' }),
 
   /** The issues of a project (each as the latest scan that found it) or of one scan. */
   listIssues: (scope: { projectId: string } | { scanId: string }, query: IssueQuery, language: string) =>
@@ -889,6 +955,24 @@ export const api = {
   /** Sets the review decision of several undecided results (`pending` removes it); answers how many changed. */
   reviewIssues: (ids: number[], review: IssueReviewFilter) =>
     request<{ changed: number }>('/api/issues/status', { method: 'POST', body: json({ ids, review }) }),
+  /**
+   * Sets the status or the review decision of every issue the list's filters match, on every page of the list.
+   * `expected` is the number the person agreed to; when the filters match another number by then, nothing changes and
+   * a `ConflictError` is thrown.
+   */
+  updateMatchingIssues: (
+    scope: { projectId: string } | { scanId: string },
+    query: IssueQuery,
+    change: { status: IssueStatus } | { review: IssueReviewFilter },
+    expected: number,
+  ) =>
+    request<{ matched: number; changed: number }>(
+      ('projectId' in scope
+        ? `/api/projects/${encodeURIComponent(scope.projectId)}/issues/status?`
+        : `/api/scans/${encodeURIComponent(scope.scanId)}/issue-groups/status?`) +
+        queryString({ ...query, page: undefined, pageSize: undefined, sort: undefined, dir: undefined }),
+      { method: 'POST', body: json({ ...change, expected }) },
+    ),
   /** The success criteria of a WCAG version and level, each with how much of it the rules check. */
   listCriteria: (version: string, level: string, language: string) =>
     request<CriterionList>('/api/wcag/criteria?' + queryString({ version, level, lang: language })),

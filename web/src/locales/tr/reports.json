@@ -2,6 +2,12 @@
   "heading": "Rapor",
   "intro": "Taramanın sonuçlarını erişilebilir bir HTML dosyası ya da etiketli bir PDF olarak indirin. Raporun dilini buradan seçin; arayüz dili olmak zorunda değildir. Rapor otomatik denetim sonucudur, bir uyum beyanı değildir.",
   "language": "Rapor dili",
+  "detail": "Rapor türü",
+  "detailHint": "Özet raporda her sorun, etkilenen sayfaları ve öğe örnekleri olmadan tablonun tek satırında gösterilir. Tam raporu yüzlerce sayfa tutan, çok sorunlu taramalar için seçin.",
+  "detailOption": {
+    "full": "Tam rapor",
+    "summary": "Özet"
+  },
   "create": "Rapor oluştur",
   "createFailed": "Rapor oluşturulamadı. Yeniden deneyin.",
   "scanNotFinished": "Rapor, tarama bittikten sonra oluşturulabilir.",
@@ -21,5 +27,15 @@
     "html": "HTML indir",
     "pdf": "PDF indir",
     "context": "({language} rapor, {date})"
+  },
+  "delete": {
+    "button": "Sil",
+    "context": "({language} rapor, {date})",
+    "title": "Bu rapor silinsin mi?",
+    "body": "{date} tarihli {language} rapor HTML ve PDF dosyalarıyla birlikte silinir. Tarama ve sonuçları kalır. Bu işlem geri alınamaz.",
+    "confirm": "Raporu sil",
+    "deleting": "Siliniyor…",
+    "done": "{language} rapor silindi.",
+    "failed": "Rapor silinemedi. Yeniden deneyin."
   }
 }

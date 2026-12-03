@@ -1,11 +1,23 @@
 <script setup lang="ts">
 import { ArrowLeftIcon, ExternalLinkIcon, ListFilterIcon, SquareIcon, Trash2Icon } from '@lucide/vue'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
-import { api, NotFoundError, UnauthorizedError, type ScanDetail, type ScanIssue, type ScanPage, type Viewport } from '@/api'
+import {
+  api,
+  NotFoundError,
+  UnauthorizedError,
+  type PagedList,
+  type ScanDetail,
+  type ScanFindingFilter,
+  type ScanIssue,
+  type ScanPage,
+  type ScanRuleGroupList,
+  type Viewport,
+} from '@/api'
 import RuleHelpLink from '@/components/help/RuleHelpLink.vue'
+import ListPager from '@/components/ListPager.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import DeleteScanDialog from '@/components/scans/DeleteScanDialog.vue'
 import PageStatus from '@/components/scans/PageStatus.vue'
@@ -18,6 +30,7 @@ import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { usePolling } from '@/composables/usePolling'
 import { commonErrorMessage } from '@/lib/errors'
+import { useDocumentTitle } from '@/lib/documentTitle'
 import { scanProblemText } from '@/lib/scanProblem'
 import { useRuleText } from '@/rules/ruleText'
 
@@ -27,45 +40,50 @@ const route = useRoute()
 const router = useRouter()
 
 const scan = ref<ScanDetail | null>(null)
+/** One page of the scan's pages. */
+const pages = ref<PagedList<ScanPage> | null>(null)
+/** The page of the page table being shown. */
+const pagesPage = ref(1)
+/** The failing elements counted by rule, with the filters below. */
+const rules = ref<ScanRuleGroupList | null>(null)
+/** The elements read so far of each rule whose list is open. */
+const elements = ref(new Map<string, PagedList<ScanIssue>>())
+/** The rules whose element list is open. */
+const openRules = new Set<string>()
 const error = ref<'notFound' | 'loadFailed' | null>(null)
 const cancelling = ref(false)
 const deleteOpen = ref(false)
-/** The page whose issues are shown; empty for all pages. */
-const pageFilter = ref('')
+/** The page whose issues are shown; null for all pages. */
+const pageFilter = ref<ScanPage | null>(null)
 /** The screen size whose issues are shown; empty for all sizes. */
 const viewportFilter = ref<Viewport | ''>('')
+const issuesHeading = ref<HTMLElement | null>(null)
 
 const id = computed(() => String(route.params.id))
 const summary = computed(() => scan.value?.summary)
+useDocumentTitle(() => summary.value?.pageTitle || summary.value?.url)
 const active = computed(() => summary.value?.status === 'pending' || summary.value?.status === 'running')
 const stopping = computed(() => active.value && summary.value?.cancelRequested)
-const hasResults = computed(() => (scan.value?.pages ?? []).some((page) => page.status === 'completed'))
-
-const pagesById = computed(() => new Map((scan.value?.pages ?? []).map((page) => [page.id, page])))
-const checkedPages = computed(() => (scan.value?.pages ?? []).filter((page) => page.status === 'completed'))
-
-const impactOrder: ScanIssue['impact'][] = ['critical', 'serious', 'moderate', 'minor']
+const checkedPageCount = computed(() => scan.value?.checkedPageCount ?? 0)
+const hasResults = computed(() => checkedPageCount.value > 0)
 
 /** The scan checks more than one screen size, so issues name the sizes they were found at. */
 const manyViewports = computed(() => (scan.value?.viewports.length ?? 0) > 1)
 
-/** Elements that failed a rule on the chosen page; results the engine could not decide on are counted separately. */
-const pageIssues = computed(() => {
-  const issues = (scan.value?.issues ?? []).filter((issue) => issue.kind === 'violation')
-  return pageFilter.value ? issues.filter((issue) => String(issue.pageId) === pageFilter.value) : issues
-})
+/** Only elements that failed a rule; results the engine could not decide on are counted separately. */
+const findingFilter = computed<ScanFindingFilter>(() => ({
+  kind: 'violation',
+  pageId: pageFilter.value?.id ?? null,
+  viewport: viewportFilter.value || null,
+}))
 
-const shownIssues = computed(() => {
-  const viewport = viewportFilter.value
-  return viewport ? pageIssues.value.filter((issue) => issue.viewports.includes(viewport)) : pageIssues.value
-})
+const shownCount = computed(() => rules.value?.total ?? 0)
 
-const viewportOptions = computed(() =>
-  (scan.value?.viewports ?? []).map((viewport) => ({
-    value: viewport,
-    count: pageIssues.value.filter((issue) => issue.viewports.includes(viewport)).length,
-  })),
-)
+function pageIssueCount(page: ScanPage): number {
+  return page.issueCount
+}
+
+const viewportOptions = computed(() => rules.value?.viewports ?? [])
 
 function viewportNames(viewports: Viewport[]): string {
   return viewports.map((viewport) => t(`projects.viewport.${viewport}`)).join(', ')
@@ -84,25 +102,16 @@ function missedViewportReasons(page: ScanPage): { viewport: Viewport; reason: st
   })
 }
 
+function missedText(missed: { viewport: Viewport; reason: string | null }): string {
+  const viewport = t(`projects.viewport.${missed.viewport}`)
+  return missed.reason
+    ? t('results.pages.notCheckedAtBecause', { viewport, reason: missed.reason })
+    : t('results.pages.notCheckedAt', { viewports: viewport })
+}
+
 function problemText(problem: ScanPage['problem'], error: string | null): string {
   return scanProblemText(problem, error, t, te)
 }
-
-const groupedIssues = computed(() => {
-  const groups = new Map<string, { rule: ScanIssue; elements: ScanIssue[]; pages: Set<number>; viewports: Set<Viewport> }>()
-
-  for (const issue of shownIssues.value) {
-    const group = groups.get(issue.ruleId) ?? { rule: issue, elements: [], pages: new Set<number>(), viewports: new Set<Viewport>() }
-    group.elements.push(issue)
-    if (issue.pageId !== null) {
-      group.pages.add(issue.pageId)
-    }
-    issue.viewports.forEach((viewport) => group.viewports.add(viewport))
-    groups.set(issue.ruleId, group)
-  }
-
-  return [...groups.values()].sort((a, b) => impactOrder.indexOf(a.rule.impact) - impactOrder.indexOf(b.rule.impact))
-})
 
 /** The text alternative of an element's screenshot: which element, and which rule it fails. */
 function screenshotAlt(element: ScanIssue, rule: string): string {
@@ -117,7 +126,7 @@ async function deleted() {
   await router.push(projectId ? { name: 'project', params: { id: projectId } } : { name: 'scans' })
 }
 
-function pageLabel(page: ScanPage | undefined): string {
+function pageLabel(page: ScanPage | null | undefined): string {
   return page ? page.title || page.url : ''
 }
 
@@ -134,9 +143,56 @@ function reasonText(page: ScanPage): string {
     : t(`results.reason.${page.reason}`)
 }
 
+/** Counts the requests for findings, so an answer to an older filter does not replace a newer one. */
+let findingsRequest = 0
+
+/** Reads the elements of a rule: the first `pageCount` pages of them, or one more page after those read. */
+async function loadElements(ruleId: string, pageCount: number, more = false): Promise<number> {
+  const request = findingsRequest
+  const read: ScanIssue[] = more ? [...(elements.value.get(ruleId)?.items ?? [])] : []
+  let last: PagedList<ScanIssue> | null = null
+  for (let page = more ? pageCount : 1; page <= pageCount; page++) {
+    last = await api.listScanFindings(id.value, ruleId, findingFilter.value, page, locale.value)
+    read.push(...last.items)
+  }
+  if (last && request === findingsRequest && openRules.has(ruleId)) {
+    elements.value = new Map(elements.value).set(ruleId, { ...last, items: read })
+  }
+  return read.length
+}
+
+/** Pages of elements read so far for a rule. */
+function elementPages(ruleId: string): number {
+  const list = elements.value.get(ruleId)
+  return list ? Math.max(1, Math.ceil(list.items.length / list.pageSize)) : 1
+}
+
+async function loadFindings() {
+  const request = findingsRequest
+  const list = await api.listScanRuleGroups(id.value, findingFilter.value, locale.value)
+  if (request !== findingsRequest) {
+    return
+  }
+  rules.value = list
+  for (const ruleId of [...openRules]) {
+    if (list.items.some((group) => group.ruleId === ruleId)) {
+      await loadElements(ruleId, elementPages(ruleId))
+    }
+  }
+}
+
+async function loadPages() {
+  const page = pagesPage.value
+  const list = await api.listScanPages(id.value, page, viewportFilter.value || null)
+  if (page === pagesPage.value) {
+    pages.value = list
+  }
+}
+
 async function load() {
   try {
-    scan.value = await api.getScan(id.value, locale.value)
+    scan.value = await api.getScan(id.value)
+    await Promise.all([loadPages(), hasResults.value ? loadFindings() : Promise.resolve()])
     error.value = null
   } catch (failure) {
     if (failure instanceof NotFoundError) {
@@ -153,15 +209,71 @@ const { refreshNow } = usePolling(async () => {
   return active.value ? 2000 : 60000
 })
 
+/** A new filter starts the element lists over. */
+function resetFindings() {
+  findingsRequest++
+  elements.value = new Map()
+  openRules.clear()
+  rules.value = null
+}
+
 // Success criterion names come from the API in the interface language.
 watch(locale, () => void refreshNow())
 
 watch(id, () => {
   scan.value = null
-  pageFilter.value = ''
+  pages.value = null
+  pagesPage.value = 1
+  pageFilter.value = null
   viewportFilter.value = ''
+  resetFindings()
   void refreshNow()
 })
+
+watch([pageFilter, viewportFilter], () => {
+  resetFindings()
+  void refreshNow()
+})
+
+watch(pagesPage, () => void loadPages().catch(() => (error.value = 'loadFailed')))
+
+/** Opens or closes the element list of a rule; its elements are read when it first opens. */
+async function toggleRule(ruleId: string, event: Event) {
+  if (!(event.target as HTMLDetailsElement).open) {
+    openRules.delete(ruleId)
+    return
+  }
+  openRules.add(ruleId)
+  if (!elements.value.has(ruleId)) {
+    await loadElements(ruleId, 1).catch(() => toast.error(t('results.loadFailed')))
+  }
+}
+
+/** Reads the next elements of a rule and moves focus to the first of them. */
+async function moreElements(ruleId: string) {
+  const before = elements.value.get(ruleId)?.items.length ?? 0
+  try {
+    await loadElements(ruleId, elementPages(ruleId) + 1, true)
+  } catch {
+    toast.error(t('results.loadFailed'))
+    return
+  }
+  await nextTick()
+  document.querySelector<HTMLElement>(`[data-rule="${CSS.escape(ruleId)}"] [data-element-index="${before}"]`)?.focus()
+}
+
+/** Shows the issues of one page and moves focus to them. */
+async function showPageIssues(page: ScanPage) {
+  pageFilter.value = page
+  await nextTick()
+  issuesHeading.value?.focus()
+}
+
+async function showAllPages() {
+  pageFilter.value = null
+  await nextTick()
+  issuesHeading.value?.focus()
+}
 
 async function cancel() {
   if (!scan.value) {
@@ -256,8 +368,8 @@ async function cancel() {
         <ScoreSummary v-if="summary.score && !active" :score="summary.score" :heading="t('score.heading')" />
         <ScanReports v-if="!active" :scan-id="summary.id" />
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="issues-heading" class="text-lg font-semibold">
-            {{ t('results.issueCount', shownIssues.length) }}
+          <h2 id="issues-heading" ref="issuesHeading" tabindex="-1" class="text-lg font-semibold outline-hidden">
+            {{ t('results.issueCount', shownCount) }}
           </h2>
           <Button as-child variant="outline">
             <RouterLink :to="{ name: 'scan-issues', params: { id: summary.id } }" data-testid="scan-issues">
@@ -278,81 +390,79 @@ async function cancel() {
           >{{ t('results.reviewThem') }}</RouterLink>
         </p>
 
-        <div v-if="checkedPages.length > 1 || manyViewports" class="flex flex-wrap gap-4">
-          <div v-if="checkedPages.length > 1" class="grid w-full max-w-xl gap-2">
-            <label for="page-filter" class="text-sm font-medium">{{ t('results.pageFilter') }}</label>
-            <select
-              id="page-filter"
-              v-model="pageFilter"
-              class="border-input bg-background focus-visible:ring-ring h-9 w-full rounded-md border px-3 text-sm outline-hidden focus-visible:ring-2"
-            >
-              <option value="">{{ t('results.allPages', checkedPages.length) }}</option>
-              <option v-for="page in checkedPages" :key="page.id" :value="String(page.id)">
-                {{ pageLabel(page) }} ({{ page.issueCount }})
-              </option>
-            </select>
-          </div>
-          <div v-if="manyViewports" class="grid w-full max-w-60 gap-2">
-            <label for="viewport-filter" class="text-sm font-medium">{{ t('results.viewportFilter') }}</label>
-            <select
-              id="viewport-filter"
-              v-model="viewportFilter"
-              class="border-input bg-background focus-visible:ring-ring h-9 w-full rounded-md border px-3 text-sm outline-hidden focus-visible:ring-2"
-            >
-              <option value="">{{ t('results.allViewports') }} ({{ pageIssues.length }})</option>
-              <option v-for="option in viewportOptions" :key="option.value" :value="option.value">
-                {{ t(`projects.viewport.${option.value}`) }} ({{ option.count }})
-              </option>
-            </select>
-          </div>
+        <div v-if="pageFilter" class="flex flex-wrap items-center gap-3" data-testid="page-filter">
+          <p class="min-w-0 wrap-anywhere">{{ t('results.pageFilterShown', { page: pageLabel(pageFilter) }) }}</p>
+          <Button variant="outline" data-testid="all-pages" @click="showAllPages">{{ t('results.showAllPages') }}</Button>
         </div>
 
-        <p v-if="shownIssues.length === 0">
-          {{ pageFilter || checkedPages.length === 1 ? t('results.noIssues') : t('results.noIssuesSite') }}
+        <div v-if="manyViewports" class="grid w-full max-w-60 gap-2">
+          <label for="viewport-filter" class="text-sm font-medium">{{ t('results.viewportFilter') }}</label>
+          <select
+            id="viewport-filter"
+            v-model="viewportFilter"
+            class="border-input bg-background focus-visible:ring-ring h-9 w-full rounded-md border px-3 text-sm outline-hidden focus-visible:ring-2"
+          >
+            <option value="">{{ t('results.allViewports') }} ({{ rules?.anyViewportTotal ?? 0 }})</option>
+            <option v-for="option in viewportOptions" :key="option.viewport" :value="option.viewport">
+              {{ t(`projects.viewport.${option.viewport}`) }} ({{ option.count }})
+            </option>
+          </select>
+        </div>
+
+        <p v-if="rules && shownCount === 0">
+          {{ pageFilter || checkedPageCount === 1 ? t('results.noIssues') : t('results.noIssuesSite') }}
         </p>
 
         <ul class="grid gap-4" aria-labelledby="issues-heading">
           <li
-            v-for="group in groupedIssues"
-            :key="group.rule.ruleId"
+            v-for="group in rules?.items ?? []"
+            :key="group.ruleId"
             class="bg-card text-card-foreground grid gap-2 rounded-xl border p-4"
+            :data-rule="group.ruleId"
           >
             <h3 class="flex flex-wrap items-center gap-2 font-semibold">
-              <Badge :variant="group.rule.impact === 'critical' || group.rule.impact === 'serious' ? 'destructive' : 'secondary'">
-                {{ t(`results.impact.${group.rule.impact}`) }}
+              <Badge :variant="group.impact === 'critical' || group.impact === 'serious' ? 'destructive' : 'secondary'">
+                {{ t(`results.impact.${group.impact}`) }}
               </Badge>
-              <span class="min-w-0 break-words" :lang="ruleHelp(group.rule).lang" data-testid="rule-help-text">{{ ruleHelp(group.rule).text }}</span>
+              <span class="min-w-0 break-words" :lang="ruleHelp(group).lang" data-testid="rule-help-text">{{ ruleHelp(group).text }}</span>
             </h3>
-            <p v-if="ruleDescription(group.rule)" class="text-sm" :lang="ruleDescription(group.rule)!.lang" data-testid="rule-description">
-              {{ ruleDescription(group.rule)!.text }}
+            <p v-if="ruleDescription(group)" class="text-sm" :lang="ruleDescription(group)!.lang" data-testid="rule-description">
+              {{ ruleDescription(group)!.text }}
             </p>
-            <ul v-if="group.rule.criteria.length > 0" class="grid gap-1 text-sm" :aria-label="t('results.criteria')">
-              <li v-for="criterion in group.rule.criteria" :key="criterion.number">
+            <ul v-if="group.criteria.length > 0" class="grid gap-1 text-sm" :aria-label="t('results.criteria')">
+              <li v-for="criterion in group.criteria" :key="criterion.number">
                 {{ t('results.criterion', { number: criterion.number, name: criterion.name, level: criterion.level }) }}
               </li>
             </ul>
-            <p v-else-if="group.rule.bestPractice" class="text-sm">{{ t('results.bestPractice') }}</p>
+            <p v-else-if="group.bestPractice" class="text-sm">{{ t('results.bestPractice') }}</p>
             <p class="flex flex-wrap items-center gap-3 text-sm">
-              <code class="bg-muted rounded px-1.5 py-0.5 text-xs">{{ group.rule.ruleId }}</code>
-              <span v-if="!pageFilter && checkedPages.length > 1" class="text-muted-foreground">
-                {{ t('results.onPages', group.pages.size) }}
+              <code class="bg-muted rounded px-1.5 py-0.5 text-xs">{{ group.ruleId }}</code>
+              <span v-if="!pageFilter && checkedPageCount > 1" class="text-muted-foreground">
+                {{ t('results.onPages', group.pageCount) }}
               </span>
               <span v-if="manyViewports" class="text-muted-foreground" data-testid="group-viewports">
-                {{ t('results.foundAt', { viewports: viewportNames(scan.viewports.filter((v) => group.viewports.has(v))) }) }}
+                {{ t('results.foundAt', { viewports: viewportNames(group.viewports) }) }}
               </span>
-              <RuleHelpLink :rule-id="group.rule.ruleId" :help="ruleHelp(group.rule).text" :help-url="group.rule.helpUrl" />
+              <RuleHelpLink :rule-id="group.ruleId" :help="ruleHelp(group).text" :help-url="group.helpUrl" />
             </p>
-            <details class="text-sm">
+            <details class="text-sm" @toggle="toggleRule(group.ruleId, $event)">
               <summary class="min-h-6 cursor-pointer py-1 font-medium">
-                {{ t('results.element') }} ({{ group.elements.length }})
+                {{ t('results.element') }} ({{ group.elementCount }})
               </summary>
-              <ul class="mt-2 grid gap-3">
-                <li v-for="(element, index) in group.elements" :key="index" class="grid gap-1">
+              <p v-if="!elements.has(group.ruleId)" class="text-muted-foreground mt-2">{{ t('common.loading') }}</p>
+              <ul v-else class="mt-2 grid gap-3">
+                <li
+                  v-for="(element, index) in elements.get(group.ruleId)!.items"
+                  :key="element.id"
+                  class="grid gap-1 outline-hidden focus-visible:ring-ring focus-visible:ring-2 rounded-sm"
+                  tabindex="-1"
+                  :data-element-index="index"
+                >
                   <span
-                    v-if="!pageFilter && checkedPages.length > 1 && element.pageId !== null"
+                    v-if="!pageFilter && checkedPageCount > 1 && element.pageUrl"
                     class="text-muted-foreground text-xs break-all"
                   >
-                    {{ t('results.onPage', { page: pagesById.get(element.pageId)?.url ?? '' }) }}
+                    {{ t('results.onPage', { page: element.pageUrl }) }}
                   </span>
                   <span v-if="manyViewports" class="text-muted-foreground text-xs" data-testid="element-viewports">
                     {{ t('results.foundAt', { viewports: viewportNames(element.viewports) }) }}
@@ -365,7 +475,7 @@ async function cancel() {
                   <img
                     v-if="element.hasScreenshot"
                     :src="api.issueScreenshotUrl(summary.id, element.id)"
-                    :alt="screenshotAlt(element, ruleHelp(group.rule).text)"
+                    :alt="screenshotAlt(element, ruleHelp(group).text)"
                     loading="lazy"
                     decoding="async"
                     class="h-auto max-w-full justify-self-start rounded-md border"
@@ -376,25 +486,38 @@ async function cancel() {
                   </p>
                 </li>
               </ul>
+              <div
+                v-if="elements.has(group.ruleId) && elements.get(group.ruleId)!.items.length < elements.get(group.ruleId)!.total"
+                class="mt-3 flex flex-wrap items-center gap-3"
+              >
+                <Button variant="outline" data-testid="more-elements" @click="moreElements(group.ruleId)">
+                  {{ t('results.moreElements') }}
+                </Button>
+                <span class="text-muted-foreground text-xs">
+                  {{ t('results.elementsShown', { shown: elements.get(group.ruleId)!.items.length, total: elements.get(group.ruleId)!.total }) }}
+                </span>
+              </div>
             </details>
           </li>
         </ul>
       </template>
 
-      <section v-if="scan.pages.length > 1 || summary.mode === 'site'" class="grid grid-cols-1 gap-3" aria-labelledby="pages-heading">
-        <h2 id="pages-heading" class="text-lg font-semibold">{{ t('results.pages.heading', scan.pages.length) }}</h2>
-        <p v-if="scan.pages.length === 0" class="text-muted-foreground">{{ t('results.pages.none') }}</p>
+      <section v-if="pages && (pages.total > 1 || summary.mode === 'site')" class="grid grid-cols-1 gap-3" aria-labelledby="pages-heading">
+        <h2 id="pages-heading" class="text-lg font-semibold">{{ t('results.pages.heading', pages.total) }}</h2>
+        <p v-if="pages.total === 0" class="text-muted-foreground">{{ t('results.pages.none') }}</p>
         <div v-else class="rounded-xl border">
           <Table :label="t('results.pages.label')">
             <TableHeader>
               <TableRow>
                 <TableHead scope="col">{{ t('results.pages.page') }}</TableHead>
-                <TableHead scope="col">{{ t('results.pages.status') }}</TableHead>
-                <TableHead scope="col" class="text-right">{{ t('scans.list.issues') }}</TableHead>
+                <TableHead scope="col" class="hidden sm:table-cell">{{ t('results.pages.status') }}</TableHead>
+                <TableHead scope="col" class="hidden text-right sm:table-cell" data-testid="page-issues-heading">
+                  {{ viewportFilter ? t('results.pages.issuesAt', { viewport: t(`projects.viewport.${viewportFilter}`) }) : t('scans.list.issues') }}
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              <TableRow v-for="page in scan.pages" :key="page.id" :data-page-status="page.status">
+              <TableRow v-for="page in pages.items" :key="page.id" :data-page-status="page.status">
                 <TableCell class="min-w-40 whitespace-normal sm:w-2/3">
                   <span class="font-medium wrap-anywhere">{{ pageLabel(page) }}</span>
                   <span v-if="page.title" class="text-muted-foreground block text-xs break-all">{{ page.url }}</span>
@@ -413,8 +536,32 @@ async function cancel() {
                     <span class="sr-only">{{ t('results.pages.screenshotOf', { page: pageLabel(page) }) }} {{ t('results.newTab') }}</span>
                     <ExternalLinkIcon class="size-3.5" aria-hidden="true" />
                   </a>
+                  <Button
+                    v-if="page.status === 'completed' && checkedPageCount > 1 && pageFilter?.id !== page.id"
+                    variant="link"
+                    class="block h-auto min-h-6 p-0 text-left text-xs whitespace-normal"
+                    data-testid="show-page-issues"
+                    @click="showPageIssues(page)"
+                  >
+                    {{ t('results.showPageIssues') }}<span class="sr-only">: {{ pageLabel(page) }}</span>
+                  </Button>
+                  <!-- At narrow widths the other columns are hidden and their values follow here, so the table never scrolls sideways. -->
+                  <span class="mt-1 block sm:hidden">
+                    <PageStatus :status="page.status" />
+                    <span v-if="page.reason || page.problem" class="text-muted-foreground block text-xs wrap-anywhere">{{ reasonText(page) }}</span>
+                    <span v-for="missed in missedViewportReasons(page)" :key="missed.viewport" class="text-muted-foreground block text-xs wrap-anywhere">
+                      {{ missedText(missed) }}
+                    </span>
+                    <span v-if="page.status === 'completed'" class="block text-xs tabular-nums">
+                      {{
+                        viewportFilter
+                          ? t('results.pages.issuesAtInline', { viewport: t(`projects.viewport.${viewportFilter}`), value: pageIssueCount(page) })
+                          : t('scans.list.issuesInline', { value: pageIssueCount(page) })
+                      }}
+                    </span>
+                  </span>
                 </TableCell>
-                <TableCell class="whitespace-normal">
+                <TableCell class="hidden whitespace-normal sm:table-cell">
                   <PageStatus :status="page.status" />
                   <span v-if="page.reason || page.problem" class="text-muted-foreground block text-xs wrap-anywhere" data-testid="page-problem">
                     {{ reasonText(page) }}
@@ -425,18 +572,21 @@ async function cancel() {
                     class="text-muted-foreground block text-xs wrap-anywhere"
                     data-testid="viewport-problem"
                   >
-                    {{
-                      missed.reason
-                        ? t('results.pages.notCheckedAtBecause', { viewport: t(`projects.viewport.${missed.viewport}`), reason: missed.reason })
-                        : t('results.pages.notCheckedAt', { viewports: t(`projects.viewport.${missed.viewport}`) })
-                    }}
+                    {{ missedText(missed) }}
                   </span>
                 </TableCell>
-                <TableCell class="text-right tabular-nums">{{ page.status === 'completed' ? page.issueCount : '–' }}</TableCell>
+                <TableCell class="hidden text-right tabular-nums sm:table-cell" data-testid="page-issue-count">{{ page.status === 'completed' ? pageIssueCount(page) : '–' }}</TableCell>
               </TableRow>
             </TableBody>
           </Table>
         </div>
+        <ListPager
+          v-if="pages.total > pages.pageSize"
+          v-model:page="pagesPage"
+          :total="pages.total"
+          :page-size="pages.pageSize"
+          :label="t('results.pages.pagination')"
+        />
       </section>
     </section>
   </div>

@@ -50,7 +50,8 @@
       "providerRequired": "Bir sağlayıcı seçin.",
       "modelRequired": "Bir model girin.",
       "modelTooLong": "En çok {max} karakter kullanın."
-    }
+    },
+    "modelSuggested": "Bağlantıyı sına ile listelenen modellerden birini seçin ya da başka bir kimlik yazın."
   },
   "usage": {
     "title": "Son 30 gündeki kullanım",
@@ -64,7 +65,9 @@
     "failures": "Başarısız",
     "inputTokens": "Girdi belirteci",
     "outputTokens": "Çıktı belirteci",
-    "loadFailed": "Kullanım yüklenemedi."
+    "loadFailed": "Kullanım yüklenemedi.",
+    "requestsInline": "İstek: {value}",
+    "failuresInline": "Başarısız: {value}"
   },
   "loadFailed": "Yapay zekâ ayarları yüklenemedi.",
   "form": {

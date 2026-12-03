@@ -16,6 +16,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { refreshAiStatus, useAiStatus } from '@/composables/useAiStatus'
 import { useRuleText } from '@/rules/ruleText'
+import { useDocumentTitle } from '@/lib/documentTitle'
 
 const { t, d, locale } = useI18n()
 const { ruleHelp, ruleDescription } = useRuleText()
@@ -26,6 +27,7 @@ const ai = useAiStatus()
 void refreshAiStatus()
 
 const issue = ref<IssueDetail | null>(null)
+useDocumentTitle(() => (issue.value ? ruleHelp(issue.value).text : ''))
 const error = ref<'notFound' | 'loadFailed' | null>(null)
 
 const id = computed(() => Number(route.params.issueId))

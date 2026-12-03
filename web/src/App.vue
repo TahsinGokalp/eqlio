@@ -3,6 +3,7 @@ import { nextTick, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { Toaster } from '@/components/ui/sonner'
+import { documentContent } from '@/lib/documentTitle'
 import { handleUnauthorized } from './api'
 import { followAppearance } from './appearance'
 import { clearSession } from './session'
@@ -12,11 +13,13 @@ const route = useRoute()
 const router = useRouter()
 
 function updateTitle() {
-  const page = route.meta.title ? t(route.meta.title) : ''
+  const name = route.meta.title ? t(route.meta.title) : ''
+  // The shown content's name comes first, so tabs and history tell projects, scans and issues apart.
+  const page = [documentContent(), name].filter(Boolean).join(' – ')
   document.title = page ? t('common.pageTitle', { page }) : t('common.appName')
 }
 
-watch([() => route.meta.title, locale], updateTitle, { immediate: true })
+watch([() => route.meta.title, documentContent, locale], updateTitle, { immediate: true })
 
 // After moving to another page, put focus on its heading so keyboard and screen reader users start there.
 router.afterEach(async (to, from, failure) => {

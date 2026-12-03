@@ -28,7 +28,7 @@ public enum FixCheckStatus
 /// <summary>
 /// A model's suggested fix for an element, with the result of checking it against the same rule in an isolated page.
 /// Kept so the same question is not asked twice: it is keyed like <see cref="AiExplanation"/> by the rule, the
-/// element's signature, the language and the model. A fix is only shown; it is never applied to anything.
+/// element's signature, the language, the model and the rule engine's version. A fix is only shown; it is never applied to anything.
 /// </summary>
 public class AiFix
 {
@@ -51,6 +51,12 @@ public class AiFix
     public Guid ProviderId { get; set; }
 
     public required string Model { get; set; }
+
+    /// <summary>
+    /// The version of the rule engine whose rule catalog the element was checked with; a new engine version asks
+    /// again, because its rule texts and checks may have changed. Empty when unknown.
+    /// </summary>
+    public string EngineVersion { get; set; } = string.Empty;
 
     /// <summary>The version of the prompt; a new version asks again rather than reuse older answers.</summary>
     public int PromptVersion { get; set; }

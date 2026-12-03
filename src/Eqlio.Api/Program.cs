@@ -82,7 +82,9 @@ api.MapFixEndpoints();
 api.MapReportEndpoints();
 api.MapToolbarEndpoints();
 api.MapAppearanceEndpoints();
-api.MapFallback(() => Results.NotFound()).ExcludeFromDescription();
+// A plain catch-all: the default fallback pattern skips paths that look like files
+// (/api/x.json), which would otherwise reach the interface's index.html.
+api.MapFallback("{*path}", () => Results.NotFound()).ExcludeFromDescription();
 
 app.MapFallbackToFile("index.html").ExcludeFromDescription();
 

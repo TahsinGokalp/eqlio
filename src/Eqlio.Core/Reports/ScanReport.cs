@@ -15,6 +15,17 @@ public class ScanReport
 
     public ScanReportStatus Status { get; set; } = ScanReportStatus.Pending;
 
+    /// <summary>Whether the report lists element examples, or only a summary of each issue for large scans.</summary>
+    public ReportDetail Detail { get; set; } = ReportDetail.Full;
+
+    /// <summary>
+    /// The installation's address when the report was asked for (the <c>PublicUrl</c> setting, or the address the
+    /// request came to), for links to the rules' help pages; null when unknown, and the engine's pages are linked.
+    /// </summary>
+    public string? InstallationUrl { get; set; }
+
+    public const int InstallationUrlMaxLength = 256;
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset? StartedAt { get; set; }
@@ -44,6 +55,19 @@ public class ScanReport
     public string? Error { get; set; }
 
     public const int ErrorMaxLength = 1000;
+}
+
+/// <summary>How much of each issue a report shows.</summary>
+public enum ReportDetail
+{
+    /// <summary>Up to <see cref="ReportQuery.SamplesPerIssue"/> elements with their markup, and up to <see cref="ReportHtml.PagesPerIssue"/> pages.</summary>
+    Full,
+
+    /// <summary>
+    /// One table row per issue (name, severity, counts, help link), without description, pages or element examples:
+    /// for scans with many issues, whose full report runs to hundreds of pages.
+    /// </summary>
+    Summary,
 }
 
 public enum ScanReportStatus

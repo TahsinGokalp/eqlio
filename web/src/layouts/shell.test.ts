@@ -1,6 +1,6 @@
 import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import { completedScan, mountApp, project } from '@/test/app'
+import { completedScan, issueDetail, mountApp, project } from '@/test/app'
 
 describe('app shell', () => {
   it('starts with a skip link that moves focus to the main content', async () => {
@@ -32,8 +32,27 @@ describe('app shell', () => {
     await flushPromises()
 
     expect(router.currentRoute.value.name).toBe('scan')
-    expect(document.title).toBe('Scan results – Eqlio')
+    expect(document.title).toBe('Example Domain – Scan results – Eqlio')
     expect(document.activeElement?.tagName).toBe('H1')
+  })
+
+  it('puts the name of the shown project, issue or rule into the document title', async () => {
+    const { router } = await mountApp(`/projects/${project.id}`)
+    expect(document.title).toBe('Example site – Project – Eqlio')
+
+    await router.push(`/projects/${project.id}/edit`)
+    await flushPromises()
+    expect(document.title).toBe('Example site – Edit project – Eqlio')
+
+    await router.push(`/issues/${issueDetail.id}`)
+    await flushPromises()
+    expect(document.title).toMatch(/^.+ – Issue – Eqlio$/)
+    expect(document.title).not.toBe('Issue – Eqlio')
+
+    // A page without content of its own goes back to the page name alone.
+    await router.push('/scans')
+    await flushPromises()
+    expect(document.title).toBe('Scans – Eqlio')
   })
 
   it('names the account menu after the user', async () => {

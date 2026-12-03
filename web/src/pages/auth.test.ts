@@ -41,7 +41,7 @@ describe('sign-in', () => {
     await flushPromises()
 
     expect(router.currentRoute.value.name).toBe('scan')
-    expect(document.title).toBe('Scan results – Eqlio')
+    expect(document.title).toBe('Example Domain – Scan results – Eqlio')
     expect(document.activeElement?.hasAttribute('data-page-heading')).toBe(true)
   })
 })

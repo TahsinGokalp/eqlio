@@ -4,7 +4,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
-import { api, NotFoundError, UnauthorizedError, ValidationError } from '@/api'
+import { api, ConflictError, NotFoundError, UnauthorizedError, ValidationError } from '@/api'
 import ChoiceGroup from '@/components/form/ChoiceGroup.vue'
 import FormField from '@/components/form/FormField.vue'
 import Textarea from '@/components/form/Textarea.vue'
@@ -16,6 +16,7 @@ import { FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { locales } from '@/i18n'
 import { commonErrorMessage } from '@/lib/errors'
+import { useDocumentTitle } from '@/lib/documentTitle'
 import {
   projectFields,
   projectLimits,
@@ -40,6 +41,7 @@ const formError = ref('')
 const saving = ref(false)
 const loadState = ref<'loading' | 'ready' | 'notFound' | 'loadFailed'>(editing.value ? 'loading' : 'ready')
 const projectName = ref('')
+useDocumentTitle(() => (editing.value ? projectName.value : ''))
 
 const languageOptions = locales.map((locale) => ({ value: locale.code, label: locale.name, lang: locale.code }))
 const viewportOptions = computed(() => [
@@ -133,6 +135,10 @@ async function submit() {
   } catch (failure) {
     if (failure instanceof ValidationError) {
       errors.value = serverErrors(failure.fields)
+      await focusFirstError()
+    } else if (failure instanceof ConflictError) {
+      // Another project already has this name.
+      errors.value = { name: 'nameTaken' }
       await focusFirstError()
     } else if (failure instanceof NotFoundError) {
       loadState.value = 'notFound'

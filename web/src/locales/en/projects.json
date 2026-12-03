@@ -69,7 +69,8 @@
     "tooManyPatterns": "Use at most {max} lines.",
     "choose": "Choose one of the options.",
     "maxDepth": "Enter a whole number from 1 to {max}.",
-    "requestDelayMs": "Enter a whole number from 0 to {max}."
+    "requestDelayMs": "Enter a whole number from 0 to {max}.",
+    "nameTaken": "Another project already has this name. Choose a different one."
   },
   "detail": {
     "title": "Project",

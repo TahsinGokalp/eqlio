@@ -111,6 +111,36 @@ public sealed class FixApiTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_new_rule_engine_version_asks_for_a_new_fix()
+    {
+        await UseModelAsync("fix");
+        fake.Answer = _ => Answer("<button aria-label=\"Close\"></button>", review: "no");
+        checks.Judge = _ => FixCheckStatus.Passed;
+        var issueId = await StoreIssueAsync("button-name", "<button></button>");
+        await SetEngineVersionAsync("4.10.0");
+
+        Assert.False((await SuggestAsync(issueId, new { lang = "en" }))[^1]["fix"]!["cached"]!.GetValue<bool>());
+        Assert.True(Assert.Single(await SuggestAsync(issueId, new { lang = "en" }))["fix"]!["cached"]!.GetValue<bool>());
+        Assert.Single(fake.Requests);
+
+        await SetEngineVersionAsync("4.11.0");
+        Assert.False((await SuggestAsync(issueId, new { lang = "en" }))[^1]["fix"]!["cached"]!.GetValue<bool>());
+        Assert.Equal(2, fake.Requests.Count);
+        Assert.True(Assert.Single(await SuggestAsync(issueId, new { lang = "en" }))["fix"]!["cached"]!.GetValue<bool>());
+        Assert.Equal(2, fake.Requests.Count);
+
+        await using var scope = app.Services.CreateAsyncScope();
+        Assert.Equal("4.11.0", Assert.Single(await scope.ServiceProvider.GetRequiredService<EqlioDbContext>().AiFixes.ToListAsync()).EngineVersion);
+    }
+
+    private async Task SetEngineVersionAsync(string version)
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<EqlioDbContext>().Scans
+            .ExecuteUpdateAsync(set => set.SetProperty(s => s.EngineVersion, version));
+    }
+
+    [Fact]
     public async Task A_fix_that_fails_is_asked_for_once_more_with_what_the_engine_said()
     {
         await UseModelAsync("fix");
@@ -259,7 +289,7 @@ public sealed class FixApiTests(PostgresFixture postgres) : IAsyncLifetime
     {
         if (projectId is null)
         {
-            var created = await admin.PostAsync("/api/projects", new { name = "Example", baseUrl = "https://example.com/" });
+            var created = await admin.PostAsync("/api/projects", new { name = $"Example {Guid.NewGuid():N}", baseUrl = "https://example.com/" });
             projectId = (await created.Content.ReadFromJsonAsync<JsonObject>())!["id"]!.GetValue<Guid>();
         }
 

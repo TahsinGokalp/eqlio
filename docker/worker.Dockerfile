@@ -17,6 +17,9 @@ FROM restore AS build
 COPY src/Eqlio.Core/ src/Eqlio.Core/
 COPY src/Eqlio.Scanner/ src/Eqlio.Scanner/
 COPY src/Eqlio.Worker/ src/Eqlio.Worker/
+# Rule texts and the list of rule help pages, shared with the web interface and built into Eqlio.Core.
+COPY web/src/rules/locales/ web/src/rules/locales/
+COPY web/src/help/rules/en/ web/src/help/rules/en/
 RUN dotnet publish src/Eqlio.Worker/Eqlio.Worker.csproj -c Release -o /app --no-restore \
     && chmod -R a+rX /app/.playwright \
     && chmod a+x /app/.playwright/node/*/node

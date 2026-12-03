@@ -1,5 +1,6 @@
 // The rule engine's German texts, with Eqlio's own where they are missing or differ from docs/glossary.md.
-import { rules as engine } from 'axe-core/locales/de.json'
+// The engine's file is a copy kept in the repository, so the reports read the same file (see locales/engine/README.md).
+import { rules as engine } from '../locales/engine/de.json'
 import { rules as eqlio } from '../locales/de.json'
 import { mergeRuleTexts } from '../ruleText'
 

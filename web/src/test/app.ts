@@ -19,9 +19,13 @@ import type {
   ProjectDetail,
   ProjectInput,
   ScanDetail,
+  ScanIssue,
   ScanPage,
   ScanReport,
+  ScanRuleGroup,
+  ScanRuleGroupList,
   ScanSummary,
+  Viewport,
 } from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
@@ -34,7 +38,8 @@ export interface FakeApi {
   password: string
   projects: ProjectDetail[]
   scans: ScanSummary[]
-  details: Record<string, ScanDetail>
+  /** Every scan with all its pages and findings; the fake answers them a page at a time. */
+  details: Record<string, ScanFixture>
   /** The issues of every project and scan list. */
   issues: IssueGroup[]
   issueDetails: Record<number, IssueDetail>
@@ -176,7 +181,13 @@ const page = (id: number, url: string, extra: Partial<ScanPage> = {}): ScanPage 
   ...extra,
 })
 
-export const completedDetail: ScanDetail = {
+/** A scan as the fake API stores it: the summary with every page and finding. */
+export interface ScanFixture extends Omit<ScanDetail, 'checkedPageCount'> {
+  pages: ScanPage[]
+  issues: Omit<ScanIssue, 'pageUrl'>[]
+}
+
+export const completedDetail: ScanFixture = {
   summary: completedScan,
   engineVersion: '4.11.0',
   viewports: ['desktop', 'mobile'],
@@ -419,8 +430,77 @@ export const wcagCriteria: CriterionListItem[] = [
 const impactRank = ['critical', 'serious', 'moderate', 'minor']
 
 /** A small version of the API's issue list: the filters, sort orders and pages the interface uses. */
-function issueList(state: FakeApi, query: URLSearchParams) {
-  let items = state.issues.filter((issue) => {
+function paged<T>(items: T[], query: URLSearchParams) {
+  const page = Number(query.get('page') ?? 1)
+  const pageSize = Number(query.get('pageSize') ?? 50)
+  return { items: items.slice((page - 1) * pageSize, page * pageSize), total: items.length, page, pageSize }
+}
+
+/** The findings of a scan the query's page, screen size and kind filters ask for. */
+function filterFindings(scan: ScanFixture, query: URLSearchParams, withViewport = true): ScanIssue[] {
+  const pageId = query.get('pageId')
+  const viewport = query.get('viewport') as Viewport | null
+  const kind = query.get('kind')
+  return scan.issues
+    .filter((issue) =>
+      (!pageId || String(issue.pageId) === pageId) &&
+      (!kind || issue.kind === kind) &&
+      (!withViewport || !viewport || issue.viewports.includes(viewport)))
+    .map((issue) => ({ ...issue, pageUrl: scan.pages.find((p) => p.id === issue.pageId)?.url ?? null }))
+}
+
+function scanPages(scan: ScanFixture, query: URLSearchParams) {
+  const viewport = query.get('viewport') as Viewport | null
+  const pages = scan.pages.map((page) =>
+    viewport
+      ? { ...page, issueCount: scan.issues.filter((i) => i.pageId === page.id && i.kind === 'violation' && i.viewports.includes(viewport)).length }
+      : page,
+  )
+  return paged(pages, query)
+}
+
+function scanFindings(scan: ScanFixture, query: URLSearchParams) {
+  const rule = query.get('rule')
+  return paged(filterFindings(scan, query).filter((issue) => !rule || issue.ruleId === rule), query)
+}
+
+function scanRuleGroups(scan: ScanFixture, query: URLSearchParams): ScanRuleGroupList {
+  const unsized = filterFindings(scan, query, false)
+  const shown = filterFindings(scan, query)
+  const viewport = query.get('viewport') as Viewport | null
+  const groups = new Map<string, ScanRuleGroup>()
+  for (const issue of shown) {
+    const group = groups.get(issue.ruleId) ?? {
+      ruleId: issue.ruleId,
+      impact: issue.impact,
+      help: issue.help,
+      description: issue.description,
+      helpUrl: issue.helpUrl,
+      bestPractice: issue.bestPractice,
+      criteria: issue.criteria,
+      viewports: [],
+      elementCount: 0,
+      pageCount: 0,
+    }
+    group.elementCount++
+    groups.set(issue.ruleId, group)
+  }
+  for (const group of groups.values()) {
+    const ofRule = shown.filter((issue) => issue.ruleId === group.ruleId)
+    group.pageCount = new Set(ofRule.map((issue) => issue.pageId)).size
+    group.viewports = scan.viewports.filter((v) => (!viewport || v === viewport) && ofRule.some((issue) => issue.viewports.includes(v)))
+  }
+  return {
+    items: [...groups.values()].sort((a, b) => impactRank.indexOf(a.impact) - impactRank.indexOf(b.impact)),
+    total: shown.length,
+    anyViewportTotal: unsized.length,
+    viewports: scan.viewports.map((v) => ({ viewport: v, count: unsized.filter((issue) => issue.viewports.includes(v)).length })),
+  }
+}
+
+/** The issues the list's filters match, on every page. */
+function matchingIssues(state: FakeApi, query: URLSearchParams): IssueGroup[] {
+  return state.issues.filter((issue) => {
     const criterion = query.get('criterion')
     const level = query.get('level')
     const url = query.get('url')?.toLowerCase()
@@ -435,6 +515,19 @@ function issueList(state: FakeApi, query: URLSearchParams) {
       (!url || issue.samplePages.some((page) => page.url.toLowerCase().includes(url)))
     )
   })
+}
+
+/** Applies a status or review change to one issue; answers it unchanged when it already had that. */
+function changeIssue(issue: IssueGroup, change: { status?: IssueStatus; review?: IssueReviewFilter }): IssueGroup {
+  if (change.review) {
+    const review = change.review === 'pending' ? null : change.review
+    return issue.review === review ? issue : { ...issue, review, kind: review === 'problem' ? 'violation' : 'needsReview' }
+  }
+  return issue.status === change.status ? issue : { ...issue, status: change.status!, reopenedAt: null }
+}
+
+function issueList(state: FakeApi, query: URLSearchParams) {
+  let items = matchingIssues(state, query)
 
   const sort = query.get('sort') ?? 'pages'
   const descending = (query.get('dir') ?? (sort === 'rule' ? 'asc' : 'desc')) === 'desc'
@@ -647,7 +740,7 @@ export const openApiDescription: OpenApiDescription = {
       get: { summary: "The project's 50 most recent scans", tags: ['Scans'] },
       post: { summary: 'Queue a scan', tags: ['Scans'] },
     },
-    '/api/scans/{id}': { get: { summary: 'One scan with its screen sizes, pages and issues', tags: ['Scans'] } },
+    '/api/scans/{id}': { get: { summary: 'One scan with its screen sizes and counts; its pages and findings are listed in pages', tags: ['Scans'] } },
     '/api/tokens': { get: { summary: "The signed-in user's API tokens", tags: ['API tokens'] } },
   },
 }
@@ -659,6 +752,7 @@ export function readyReport(overrides: Partial<ScanReport> = {}): ScanReport {
     scanId: completedScan.id,
     language: 'tr',
     status: 'ready',
+    detail: 'full',
     createdAt: '2026-12-01T10:05:00Z',
     finishedAt: '2026-12-01T10:05:03Z',
     issueCount: 2,
@@ -694,6 +788,11 @@ function validateProject(body: ProjectInput): Record<string, string[]> | undefin
 
 /** Replaces `fetch` with an in-memory version of the API. */
 export function installFakeApi(state: FakeApi) {
+  /** Project names are unique whatever the case, as in the API. */
+  const nameTaken = (name: unknown, except?: string) =>
+    typeof name === 'string' &&
+    state.projects.some((p) => p.id !== except && p.name.trim().toLowerCase() === name.trim().toLowerCase())
+
   const handler = async (input: RequestInfo | URL, init?: RequestInit) => {
     const address = new URL(typeof input === 'string' ? input : input.toString(), 'http://localhost')
     const path = address.pathname
@@ -887,7 +986,7 @@ export function installFakeApi(state: FakeApi) {
     if (path === '/api/projects' && method === 'GET') {
       return respond(200, state.projects.map((p) => {
         const scans = state.scans.filter((scan) => scan.projectId === p.id)
-        return { id: p.id, name: p.name, baseUrl: p.baseUrl, scanCount: scans.length, lastScan: scans[0] ?? null }
+        return { id: p.id, name: p.name, baseUrl: p.baseUrl, scanCount: scans.length, lastScan: scans[0] ?? null, score: p.score ?? null }
       }))
     }
 
@@ -895,6 +994,9 @@ export function installFakeApi(state: FakeApi) {
       const invalid = validateProject(body)
       if (invalid) {
         return respond(400, { errors: invalid })
+      }
+      if (nameTaken(body.name)) {
+        return respond(409, { code: 'projectNameTaken' })
       }
       const created: ProjectDetail = {
         ...body,
@@ -968,24 +1070,27 @@ export function installFakeApi(state: FakeApi) {
       const change = body as { ids: number[]; status?: IssueStatus; review?: IssueReviewFilter }
       let changed = 0
       state.issues = state.issues.map((issue) => {
-        if (!change.ids.includes(issue.id)) {
-          return issue
-        }
-        if (change.review) {
-          const review = change.review === 'pending' ? null : change.review
-          if (issue.review === review) {
-            return issue
-          }
-          changed++
-          return { ...issue, review, kind: review === 'problem' ? 'violation' : 'needsReview' }
-        }
-        if (issue.status === change.status) {
-          return issue
-        }
-        changed++
-        return { ...issue, status: change.status!, reopenedAt: null }
+        const next = change.ids.includes(issue.id) ? changeIssue(issue, change) : issue
+        changed += next === issue ? 0 : 1
+        return next
       })
       return respond(200, { changed })
+    }
+
+    const matchingChange = /^\/api\/(projects\/[\w-]+\/issues|scans\/[\w-]+\/issue-groups)\/status$/.exec(path)
+    if (matchingChange && method === 'POST') {
+      const change = body as { status?: IssueStatus; review?: IssueReviewFilter; expected?: number }
+      const ids = matchingIssues(state, address.searchParams).map((issue) => issue.id)
+      if (change.expected !== undefined && change.expected !== ids.length) {
+        return respond(409, { matched: ids.length })
+      }
+      let changed = 0
+      state.issues = state.issues.map((issue) => {
+        const next = ids.includes(issue.id) ? changeIssue(issue, change) : issue
+        changed += next === issue ? 0 : 1
+        return next
+      })
+      return respond(200, { matched: ids.length, changed })
     }
 
     if (path === '/api/wcag/criteria' && method === 'GET') {
@@ -1073,6 +1178,9 @@ export function installFakeApi(state: FakeApi) {
         if (invalid) {
           return respond(400, { errors: invalid })
         }
+        if (nameTaken(body.name, found.id)) {
+          return respond(409, { code: 'projectNameTaken' })
+        }
         Object.assign(found, body)
         return respond(200, found)
       }
@@ -1082,6 +1190,18 @@ export function installFakeApi(state: FakeApi) {
         state.scans = state.scans.filter((scan) => scan.projectId !== found.id)
         return respond(204)
       }
+    }
+
+    const reportDelete = /^\/api\/reports\/([\w-]+)$/.exec(path)
+    if (reportDelete && method === 'DELETE') {
+      for (const list of Object.values(state.reports)) {
+        const index = list.findIndex((report) => report.id === reportDelete[1])
+        if (index >= 0) {
+          list.splice(index, 1)
+          return respond(204)
+        }
+      }
+      return respond(404)
     }
 
     const reports = /^\/api\/scans\/([\w-]+)\/reports$/.exec(path)
@@ -1101,6 +1221,7 @@ export function installFakeApi(state: FakeApi) {
         id: `0193b0e0-0000-7000-8000-${String(list.length + 1).padStart(12, '0')}`,
         scanId: found.summary.id,
         language: body?.lang ?? 'en',
+        detail: body?.detail ?? 'full',
         status: 'pending',
         createdAt: '2026-12-03T10:00:00Z',
         finishedAt: null,
@@ -1128,10 +1249,27 @@ export function installFakeApi(state: FakeApi) {
       return respond(202, found.summary)
     }
 
+    const scanList = /^\/api\/scans\/([\w-]+)\/(pages|findings|rule-groups)$/.exec(path)
+    if (scanList && method === 'GET') {
+      const found = state.details[scanList[1]!]
+      if (!found) {
+        return respond(404)
+      }
+      const query = address.searchParams
+      return respond(
+        200,
+        scanList[2] === 'pages' ? scanPages(found, query) : scanList[2] === 'findings' ? scanFindings(found, query) : scanRuleGroups(found, query),
+      )
+    }
+
     const detail = /^\/api\/scans\/([\w-]+)$/.exec(path)
     if (detail && method === 'GET') {
       const found = state.details[detail[1]!]
-      return found ? respond(200, found) : respond(404)
+      if (!found) {
+        return respond(404)
+      }
+      const { summary, engineVersion, viewports, pages } = found
+      return respond(200, { summary, engineVersion, viewports, checkedPageCount: pages.filter((p) => p.status === 'completed').length })
     }
 
     if (detail && method === 'DELETE') {

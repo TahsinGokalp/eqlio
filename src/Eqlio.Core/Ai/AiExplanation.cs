@@ -2,8 +2,8 @@ namespace Eqlio.Core.Ai;
 
 /// <summary>
 /// A model's explanation of a rule failing on an element, kept so the same question is not asked twice. It is keyed
-/// by the rule, the element's signature (a hash of exactly what was sent about the element), the language and the
-/// model, so issues that share all four share the explanation.
+/// by the rule, the element's signature (a hash of exactly what was sent about the element), the language, the model
+/// and the rule engine's version, so issues that share all of them share the explanation.
 /// </summary>
 public class AiExplanation
 {
@@ -24,6 +24,12 @@ public class AiExplanation
     public Guid ProviderId { get; set; }
 
     public required string Model { get; set; }
+
+    /// <summary>
+    /// The version of the rule engine whose rule catalog the element was checked with; a new engine version asks
+    /// again, because its rule texts and checks may have changed. Empty when unknown.
+    /// </summary>
+    public string EngineVersion { get; set; } = string.Empty;
 
     /// <summary>The version of the prompt; a new version asks again rather than reuse older answers.</summary>
     public int PromptVersion { get; set; }

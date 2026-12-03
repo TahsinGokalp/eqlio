@@ -50,8 +50,8 @@ public sealed class IssueApiTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal("https://example.com/p/1", Assert.Single(groups[1].SamplePages).Url);
 
         // Each finding of the scan names its issue.
-        var detail = await admin.Http.GetFromJsonAsync<Detail>($"/api/scans/{scanId}");
-        Assert.Equal(9, detail!.Issues.Count(i => i.IssueId == header || i.IssueId == photo));
+        var findings = await admin.Http.GetFromJsonAsync<FindingList>($"/api/scans/{scanId}/findings");
+        Assert.Equal(9, findings!.Items.Count(i => i.IssueId == header || i.IssueId == photo));
 
         Assert.Equal(HttpStatusCode.NotFound, (await admin.Http.GetAsync($"/api/scans/{Guid.NewGuid()}/issue-groups")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await app.NewClient().Http.GetAsync($"/api/scans/{scanId}/issue-groups")).StatusCode);
@@ -86,7 +86,7 @@ public sealed class IssueApiTests(PostgresFixture postgres) : IAsyncLifetime
 
     private async Task<Guid> CreateProjectAsync()
     {
-        var created = await admin.PostAsync("/api/projects", new { name = "Example", baseUrl = "https://example.com/" });
+        var created = await admin.PostAsync("/api/projects", new { name = $"Example {Guid.NewGuid():N}", baseUrl = "https://example.com/" });
         return (await created.Content.ReadFromJsonAsync<IdOnly>())!.Id;
     }
 
@@ -178,5 +178,5 @@ public sealed class IssueApiTests(PostgresFixture postgres) : IAsyncLifetime
 
     private sealed record FindingDto(long Id, long? IssueId);
 
-    private sealed record Detail(List<FindingDto> Issues);
+    private sealed record FindingList(List<FindingDto> Items);
 }

@@ -186,6 +186,41 @@ public sealed class ExplanationApiTests(PostgresFixture postgres) : IAsyncLifeti
         Assert.Equal("openai:small-model", lines[^1]["text"]!.GetValue<string>());
     }
 
+    [Fact]
+    public async Task A_new_rule_engine_version_asks_again()
+    {
+        await UseModelAsync("openAiCompatible", "http://local.test/v1");
+        fake.Answer = _ => "From engine 4.10.";
+        var issueId = await StoreIssueAsync("<button></button>");
+        await SetEngineVersionAsync("4.10.0");
+
+        Assert.False((await ExplainAsync(issueId, new { lang = "en" }))[^1]["cached"]!.GetValue<bool>());
+        Assert.True((await ExplainAsync(issueId, new { lang = "en" }))[^1]["cached"]!.GetValue<bool>());
+        Assert.Single(fake.Requests);
+
+        // The rule engine was updated: its rule texts and checks may differ, so the stored answer is not used.
+        await SetEngineVersionAsync("4.11.0");
+        fake.Answer = _ => "From engine 4.11.";
+        var renewed = await ExplainAsync(issueId, new { lang = "en" });
+        Assert.False(renewed[^1]["cached"]!.GetValue<bool>());
+        Assert.Equal("From engine 4.11.", renewed[^1]["text"]!.GetValue<string>());
+        Assert.Equal(2, fake.Requests.Count);
+        Assert.Equal("From engine 4.11.", Assert.Single(await ExplainAsync(issueId, new { lang = "en" }))["text"]!.GetValue<string>());
+        Assert.Equal(2, fake.Requests.Count);
+
+        await using var scope = app.Services.CreateAsyncScope();
+        var stored = await scope.ServiceProvider.GetRequiredService<EqlioDbContext>().AiExplanations
+            .OrderBy(e => e.EngineVersion).Select(e => e.EngineVersion).ToListAsync();
+        Assert.Equal(["4.10.0", "4.11.0"], stored);
+    }
+
+    private async Task SetEngineVersionAsync(string version)
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<EqlioDbContext>().Scans
+            .ExecuteUpdateAsync(set => set.SetProperty(s => s.EngineVersion, version));
+    }
+
     private static int Count(string text, string part) =>
         (text.Length - text.Replace(part, string.Empty, StringComparison.Ordinal).Length) / part.Length;
 
@@ -215,7 +250,7 @@ public sealed class ExplanationApiTests(PostgresFixture postgres) : IAsyncLifeti
     {
         if (projectId is null)
         {
-            var created = await admin.PostAsync("/api/projects", new { name = "Example", baseUrl = "https://example.com/" });
+            var created = await admin.PostAsync("/api/projects", new { name = $"Example {Guid.NewGuid():N}", baseUrl = "https://example.com/" });
             projectId = (await created.Content.ReadFromJsonAsync<JsonObject>())!["id"]!.GetValue<Guid>();
         }
 

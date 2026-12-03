@@ -84,7 +84,18 @@
     "selectAll": "Select all issues on this page",
     "select": "Select: {issue}",
     "done": "No issue changed; they already had this status. | 1 issue changed. | {count} issues changed.",
-    "failed": "The status could not be changed."
+    "failed": "The status could not be changed.",
+    "pageSelected": "The issue on this page is selected. | All {count} issues on this page are selected.",
+    "selectAllMatching": "Select the issue that matches the filters | Select all {count} issues that match the filters",
+    "allMatchingSelected": "The issue that matches the filters is selected, on every page of the list. | All {count} issues that match the filters are selected, on every page of the list.",
+    "selectPageOnly": "Select only the issues on this page",
+    "forAllMatching": "New status for the matching issue | New status for all {count} matching issues",
+    "confirm": {
+      "title": "Change the status of 1 issue? | Change the status of {count} issues?",
+      "body": "The issue that matches the filters will get the status “{value}”. | All {count} issues that match the filters, on every page of the list, will get the status “{value}”.",
+      "changed": "The list changed meanwhile: the filters now match 1 issue. Check the number and confirm again. | The list changed meanwhile: the filters now match {count} issues. Check the number and confirm again.",
+      "apply": "Change 1 issue | Change {count} issues"
+    }
   },
   "statusForm": {
     "heading": "Status",
@@ -137,7 +148,18 @@
       "apply": "Save decision",
       "selectAll": "Select all results on this page",
       "done": "No result changed; they already had this decision. | 1 result changed. | {count} results changed.",
-      "failed": "The decision could not be saved."
+      "failed": "The decision could not be saved.",
+      "pageSelected": "The result on this page is selected. | All {count} results on this page are selected.",
+      "selectAllMatching": "Select the result that matches the filters | Select all {count} results that match the filters",
+      "allMatchingSelected": "The result that matches the filters is selected, on every page of the list. | All {count} results that match the filters are selected, on every page of the list.",
+      "selectPageOnly": "Select only the results on this page",
+      "forAllMatching": "Decision for the matching result | Decision for all {count} matching results",
+      "confirm": {
+        "title": "Save the decision for 1 result? | Save the decision for {count} results?",
+        "body": "The result that matches the filters will get the decision “{value}”. | All {count} results that match the filters, on every page of the list, will get the decision “{value}”.",
+        "changed": "The list changed meanwhile: the filters now match 1 result. Check the number and confirm again. | The list changed meanwhile: the filters now match {count} results. Check the number and confirm again.",
+        "apply": "Decide on 1 result | Decide on {count} results"
+      }
     },
     "form": {
       "heading": "Review",

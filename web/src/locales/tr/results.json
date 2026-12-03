@@ -5,6 +5,8 @@
   "issueCount": "Sorun yok | 1 sorun | {count} sorun",
   "notice": "Otomatik denetimler WCAG'nin yalnızca bir kısmını kapsar. Burada sorun çıkmayan bir sayfada da ancak bir insanın bulabileceği engeller olabilir.",
   "element": "Öğeler",
+  "moreElements": "Daha fazla öğe göster",
+  "elementsShown": "{total} öğeden {shown} tanesi gösteriliyor",
   "learnMore": "Nasıl düzeltilir",
   "newTab": "(yeni sekmede açılır)",
   "criteria": "WCAG başarı ölçütleri",
@@ -33,8 +35,9 @@
   "cancelledNotice": "Bu tarama durduruldu. Sonuçlar o ana kadar denetlenen sayfaları kapsar.",
   "interrupted": "Bu tarama yarıda kesildi:",
   "limitReached": "Sayfa sınırına ulaşıldı, bu yüzden sitenin bazı sayfaları denetlenmedi. Sınırı proje ayarlarından yükseltebilirsiniz.",
-  "pageFilter": "Sorunları gösterilecek sayfa",
-  "allPages": "Bütün sayfalar | Bütün sayfalar (1) | Bütün sayfalar ({count})",
+  "pageFilterShown": "Tek sayfanın sorunları gösteriliyor: {page}",
+  "showAllPages": "Bütün sayfaların sorunlarını göster",
+  "showPageIssues": "Bu sayfanın sorunlarını göster",
   "noIssuesSite": "Otomatik denetimler denetlenen sayfalarda sorun bulmadı.",
   "onPages": "Hiçbir sayfada | 1 sayfada | {count} sayfada",
   "onPage": "Sayfa: {page}",
@@ -51,7 +54,10 @@
     "notCheckedAt": "Şu boyutta denetlenemedi: {viewports}",
     "screenshot": "Tam sayfa ekran görüntüsü",
     "screenshotOf": "({page})",
-    "notCheckedAtBecause": "{viewport} boyutunda denetlenemedi: {reason}"
+    "notCheckedAtBecause": "{viewport} boyutunda denetlenemedi: {reason}",
+    "issuesAt": "Sorun ({viewport})",
+    "issuesAtInline": "Sorun ({viewport}): {value}",
+    "pagination": "Sayfa listesinde gezin"
   },
   "pageStatus": {
     "queued": "Bekliyor",
