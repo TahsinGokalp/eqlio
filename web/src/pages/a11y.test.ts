@@ -1,7 +1,7 @@
 import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { axeViolations } from '@/test/axe'
-import { cancelledScan, completedScan, failedScan, fakeApi, mountApp, project, runningScan } from '@/test/app'
+import { aiSettings, cancelledScan, cloudProvider, completedScan, failedScan, fakeApi, mountApp, project, runningScan } from '@/test/app'
 
 const pages = [
   { name: 'sign-in', path: '/login', api: () => fakeApi({ user: null }) },
@@ -27,6 +27,10 @@ const pages = [
   { name: 'unknown issue list', path: '/projects/0193b0e0-0000-7000-8000-00000000ffff/issues', api: () => fakeApi() },
   { name: 'issue', path: '/issues/101', api: () => fakeApi() },
   { name: 'unknown issue', path: '/issues/999', api: () => fakeApi() },
+  { name: 'AI settings', path: '/settings/ai', api: () => fakeApi() },
+  { name: 'AI settings, no providers', path: '/settings/ai', api: () => fakeApi({ ai: aiSettings(false), aiUsage: { since: '', totals: [] } }) },
+  { name: 'new AI provider', path: '/settings/ai/providers/new', api: () => fakeApi() },
+  { name: 'edit AI provider', path: `/settings/ai/providers/${cloudProvider.id}/edit`, api: () => fakeApi() },
   { name: 'page not found', path: '/no/such/page', api: () => fakeApi() },
 ]
 

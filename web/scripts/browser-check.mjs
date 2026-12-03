@@ -205,6 +205,26 @@ const wcagCriteria = [
   criterion('3.3.7', 'Redundant Entry', 'A', 'manual'),
 ]
 
+const aiProviders = [
+  { id: 'e2', name: 'Cloud', kind: 'anthropic', baseUrl: 'https://api.anthropic.com', hasApiKey: true, apiKeyUnreadable: false, timeoutSeconds: 60, maxRetries: 2, maxConcurrency: 2, createdAt: '2026-12-01T10:00:00Z', updatedAt: '2026-12-01T10:00:00Z' },
+  { id: 'e1', name: 'Local models on a very long host name that has to wrap', kind: 'openAiCompatible', baseUrl: 'http://models.internal.example.org:11434/a/very/long/path/v1', hasApiKey: true, apiKeyUnreadable: true, timeoutSeconds: 120, maxRetries: 1, maxConcurrency: 4, createdAt: '2026-12-01T10:00:00Z', updatedAt: '2026-12-01T10:00:00Z' },
+]
+const aiSettings = {
+  enabled: true,
+  providers: aiProviders,
+  tasks: [
+    { task: 'explain', providerId: 'e1', model: 'qwen3:4b-instruct' },
+    { task: 'fix', providerId: null, model: null },
+  ],
+}
+const aiUsage = {
+  since: '2026-11-03T10:00:00Z',
+  totals: [
+    { providerId: 'e1', providerName: aiProviders[1].name, task: 'explain', model: 'qwen3:4b-instruct-a-very-long-model-name-2507', requests: 1200, failures: 3, inputTokens: 845000, outputTokens: 212000, lastAt: '2026-12-02T10:00:00Z' },
+    { providerId: 'e2', providerName: 'Cloud', task: null, model: null, requests: 2, failures: 1, inputTokens: 0, outputTokens: 0, lastAt: '2026-12-02T09:00:00Z' },
+  ],
+}
+
 async function fakeApi(route, state) {
   const url = new URL(route.request().url())
   const json = (status, body) =>
@@ -220,6 +240,10 @@ async function fakeApi(route, state) {
     ])
   }
   if (url.pathname === '/api/projects/p1') return json(200, project)
+  if (url.pathname === '/api/ai') return json(200, state.noAi ? { enabled: false, providers: [], tasks: aiSettings.tasks.map((t) => ({ ...t, providerId: null, model: null })) } : aiSettings)
+  if (url.pathname === '/api/ai/usage') return json(200, state.noAi ? { since: aiUsage.since, totals: [] } : aiUsage)
+  if (url.pathname === '/api/ai/providers/e1/test') return json(200, { ok: false, models: null, reply: null, error: 'Could not connect: Connection refused (models.internal.example.org:11434)', durationMs: 12 })
+  if (url.pathname === '/api/ai/providers') return json(400, { errors: { name: ['Enter a name.'] } })
   if (url.pathname === '/api/projects/p1/issues' || url.pathname === '/api/scans/a1/issue-groups') return json(200, issueList(url))
   if (url.pathname === '/api/issues/101') return json(200, issueDetail)
   if (url.pathname === '/api/issues/103') return json(200, reviewDetail)
@@ -276,6 +300,14 @@ const pages = [
   { name: 'results-running', path: '/scans/a3', state: signedIn },
   { name: 'results-cancelled', path: '/scans/a5', state: signedIn },
   { name: 'results-one-page', path: '/scans/a1', state: signedIn, act: (page) => page.locator('#page-filter').selectOption('2') },
+  { name: 'ai', path: '/settings/ai', state: signedIn },
+  { name: 'ai-none', path: '/settings/ai', state: { ...signedIn, noAi: true } },
+  { name: 'ai-test', path: '/settings/ai', state: signedIn, act: (page) => page.getByRole('button', { name: /^Test connection to Local/ }).click() },
+  { name: 'ai-delete', path: '/settings/ai', state: signedIn, act: (page) => page.getByRole('button', { name: 'Delete Cloud' }).click() },
+  { name: 'ai-task-errors', path: '/settings/ai', state: signedIn, act: async (page) => { await page.locator('#ai-task-fix-providerId').selectOption('e2'); await page.getByRole('button', { name: 'Save models' }).click() } },
+  { name: 'ai-provider-new', path: '/settings/ai/providers/new', state: signedIn },
+  { name: 'ai-provider-new-errors', path: '/settings/ai/providers/new', state: signedIn, act: (page) => page.getByRole('button', { name: 'Add provider' }).click() },
+  { name: 'ai-provider-edit', path: '/settings/ai/providers/e1/edit', state: signedIn },
   { name: 'not-found', path: '/nowhere', state: signedIn },
   { name: 'user-menu', path: '/', state: signedIn, act: (page) => page.getByTestId('user-menu').click() },
   { name: 'language-menu', path: '/', state: signedIn, act: (page) => page.getByTestId('language-menu').click() },

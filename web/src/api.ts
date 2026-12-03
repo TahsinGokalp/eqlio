@@ -342,6 +342,89 @@ export interface ProjectSummary {
   lastScan: ScanSummary | null
 }
 
+export type AiProviderKind = 'openAiCompatible' | 'anthropic'
+
+/** The kinds of work a model is chosen for. */
+export type AiTaskName = 'explain' | 'fix'
+
+export const aiTasks: readonly AiTaskName[] = ['explain', 'fix']
+
+/** An AI provider. Its API key is never sent back; `hasApiKey` says whether one is stored. */
+export interface AiProvider {
+  id: string
+  name: string
+  kind: AiProviderKind
+  baseUrl: string
+  hasApiKey: boolean
+  /** A key is stored but cannot be decrypted any more; it has to be entered again. */
+  apiKeyUnreadable: boolean
+  timeoutSeconds: number
+  maxRetries: number
+  maxConcurrency: number
+  createdAt: string
+  updatedAt: string
+}
+
+/** The body of create and update. `apiKey` left out keeps the stored key; an empty string removes it. */
+export interface AiProviderInput {
+  name: string
+  kind: AiProviderKind
+  baseUrl: string
+  apiKey?: string
+  timeoutSeconds: number
+  maxRetries: number
+  maxConcurrency: number
+}
+
+export interface AiTaskModel {
+  task: AiTaskName
+  /** Null while the task is switched off. */
+  providerId: string | null
+  model: string | null
+}
+
+export interface AiSettings {
+  /** At least one task has a model. */
+  enabled: boolean
+  providers: AiProvider[]
+  tasks: AiTaskModel[]
+}
+
+/** Which tasks have a model; the features of the others are hidden. */
+export interface AiStatus {
+  enabled: boolean
+  tasks: Record<AiTaskName, boolean>
+}
+
+export interface AiTestResult {
+  ok: boolean
+  /** The models the provider lists; null when it could not list them. */
+  models: string[] | null
+  /** The model's answer, when a model was given. */
+  reply: string | null
+  /** Why the test failed, in English, as the provider or the connection reported it. */
+  error: string | null
+  durationMs: number
+}
+
+export interface AiUsageTotal {
+  providerId: string | null
+  providerName: string
+  /** Null for connection tests. */
+  task: AiTaskName | null
+  model: string | null
+  requests: number
+  failures: number
+  inputTokens: number
+  outputTokens: number
+  lastAt: string
+}
+
+export interface AiUsage {
+  since: string
+  totals: AiUsageTotal[]
+}
+
 export interface AccountUser {
   id: string
   email: string
@@ -515,6 +598,18 @@ export const api = {
   listCriteria: (version: string, level: string, language: string) =>
     request<CriterionList>('/api/wcag/criteria?' + queryString({ version, level, lang: language })),
 
+  getAiSettings: () => request<AiSettings>('/api/ai'),
+  getAiStatus: () => request<AiStatus>('/api/ai/status'),
+  createAiProvider: (provider: AiProviderInput) =>
+    request<AiProvider>('/api/ai/providers', { method: 'POST', body: json(provider) }),
+  updateAiProvider: (id: string, provider: AiProviderInput) =>
+    request<AiProvider>(`/api/ai/providers/${encodeURIComponent(id)}`, { method: 'PUT', body: json(provider) }),
+  deleteAiProvider: (id: string) => request<void>(`/api/ai/providers/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  testAiProvider: (id: string, model?: string) =>
+    request<AiTestResult>(`/api/ai/providers/${encodeURIComponent(id)}/test`, { method: 'POST', body: json({ model }) }),
+  setAiTasks: (tasks: Partial<Record<AiTaskName, { providerId: string; model: string } | null>>) =>
+    request<AiSettings>('/api/ai/tasks', { method: 'PUT', body: json(tasks) }),
+  getAiUsage: () => request<AiUsage>('/api/ai/usage'),
   listProjects: () => request<ProjectSummary[]>('/api/projects'),
   getProject: (id: string) => request<ProjectDetail>(`/api/projects/${encodeURIComponent(id)}`),
   createProject: (project: ProjectInput) =>

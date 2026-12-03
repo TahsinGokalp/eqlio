@@ -3,7 +3,8 @@
   "mainNavigation": "Hauptmenü",
   "nav": {
     "projects": "Projekte",
-    "scans": "Prüfungen"
+    "scans": "Prüfungen",
+    "ai": "KI-Unterstützung"
   },
   "userMenu": "Kontomenü für {email}",
   "signedInAs": "Angemeldet als",

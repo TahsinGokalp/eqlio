@@ -3,6 +3,10 @@ import { vi } from 'vitest'
 import { createMemoryHistory, type Router } from 'vue-router'
 import type {
   AccountUser,
+  AiProvider,
+  AiSettings,
+  AiTaskName,
+  AiUsage,
   CriterionListItem,
   IssueDetail,
   IssueGroup,
@@ -29,6 +33,10 @@ export interface FakeApi {
   /** The issues of every project and scan list. */
   issues: IssueGroup[]
   issueDetails: Record<number, IssueDetail>
+  ai: AiSettings
+  aiUsage: AiUsage
+  /** Keys the fake stored, by provider; never sent back. */
+  aiKeys: Record<string, string>
   calls: { method: string; path: string; body?: unknown }[]
 }
 
@@ -405,6 +413,77 @@ function issueList(state: FakeApi, query: URLSearchParams) {
   return { items: items.slice((page - 1) * pageSize, page * pageSize), total: items.length, page, pageSize, criteria }
 }
 
+export const aiProvider: AiProvider = {
+  id: '0193b0e0-0000-7000-8000-0000000000e1',
+  name: 'Local models',
+  kind: 'openAiCompatible',
+  baseUrl: 'http://localhost:11434/v1',
+  hasApiKey: false,
+  apiKeyUnreadable: false,
+  timeoutSeconds: 60,
+  maxRetries: 2,
+  maxConcurrency: 2,
+  createdAt: '2026-12-01T10:00:00Z',
+  updatedAt: '2026-12-01T10:00:00Z',
+}
+
+export const cloudProvider: AiProvider = {
+  ...aiProvider,
+  id: '0193b0e0-0000-7000-8000-0000000000e2',
+  name: 'Cloud',
+  kind: 'anthropic',
+  baseUrl: 'https://api.anthropic.com',
+  hasApiKey: true,
+}
+
+export function aiSettings(withProviders = true): AiSettings {
+  return withProviders
+    ? {
+        enabled: true,
+        providers: [structuredClone(cloudProvider), structuredClone(aiProvider)],
+        tasks: [
+          { task: 'explain', providerId: aiProvider.id, model: 'qwen3:4b-instruct' },
+          { task: 'fix', providerId: null, model: null },
+        ],
+      }
+    : {
+        enabled: false,
+        providers: [],
+        tasks: [
+          { task: 'explain', providerId: null, model: null },
+          { task: 'fix', providerId: null, model: null },
+        ],
+      }
+}
+
+export const aiUsage: AiUsage = {
+  since: '2026-11-03T10:00:00Z',
+  totals: [
+    {
+      providerId: aiProvider.id,
+      providerName: aiProvider.name,
+      task: 'explain',
+      model: 'qwen3:4b-instruct',
+      requests: 1200,
+      failures: 3,
+      inputTokens: 845000,
+      outputTokens: 212000,
+      lastAt: '2026-12-02T10:00:00Z',
+    },
+    {
+      providerId: aiProvider.id,
+      providerName: aiProvider.name,
+      task: null,
+      model: null,
+      requests: 2,
+      failures: 1,
+      inputTokens: 0,
+      outputTokens: 0,
+      lastAt: '2026-12-02T09:00:00Z',
+    },
+  ],
+}
+
 export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
   return {
     setupRequired: false,
@@ -446,6 +525,9 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     },
     issues: structuredClone(issueGroups),
     issueDetails: { [issueDetail.id]: structuredClone(issueDetail), [reviewDetail.id]: structuredClone(reviewDetail) },
+    ai: aiSettings(),
+    aiUsage: structuredClone(aiUsage),
+    aiKeys: {},
     calls: [],
     ...overrides,
   }
@@ -518,6 +600,91 @@ export function installFakeApi(state: FakeApi) {
       }
       state.password = body.newPassword
       return respond(204)
+    }
+
+    if (path === '/api/ai' && method === 'GET') {
+      return respond(200, state.ai)
+    }
+
+    if (path === '/api/ai/status' && method === 'GET') {
+      const tasks = Object.fromEntries(state.ai.tasks.map((task) => [task.task, task.providerId !== null]))
+      return respond(200, { enabled: state.ai.enabled, tasks })
+    }
+
+    if (path === '/api/ai/usage' && method === 'GET') {
+      return respond(200, state.aiUsage)
+    }
+
+    if (path === '/api/ai/tasks' && method === 'PUT') {
+      const errors: Record<string, string[]> = {}
+      const changes = body as Record<AiTaskName, { providerId: string; model: string } | null>
+      for (const [task, value] of Object.entries(changes)) {
+        if (value && !state.ai.providers.some((p) => p.id === value.providerId)) {
+          errors[`${task}.providerId`] = ['Choose a provider.']
+        }
+      }
+      if (Object.keys(errors).length > 0) {
+        return respond(400, { errors })
+      }
+      state.ai.tasks = state.ai.tasks.map((task) => {
+        const value = changes[task.task]
+        return { task: task.task, providerId: value?.providerId ?? null, model: value?.model ?? null }
+      })
+      state.ai.enabled = state.ai.tasks.some((task) => task.providerId !== null)
+      return respond(200, state.ai)
+    }
+
+    if (path === '/api/ai/providers' && method === 'POST') {
+      if (state.ai.providers.some((p) => p.name.toLowerCase() === String(body.name).toLowerCase())) {
+        return respond(400, { errors: { name: ['Another provider has this name.'] } })
+      }
+      const created: AiProvider = {
+        ...aiProvider,
+        ...body,
+        apiKey: undefined,
+        id: `0193b0e0-0000-7000-8000-0000000000e${state.ai.providers.length + 3}`,
+        hasApiKey: !!body.apiKey,
+      }
+      delete (created as Partial<AiProvider & { apiKey: string }>).apiKey
+      if (body.apiKey) {
+        state.aiKeys[created.id] = body.apiKey
+      }
+      state.ai.providers = [...state.ai.providers, created]
+      return respond(201, created)
+    }
+
+    const aiProviderPath = /^\/api\/ai\/providers\/([\w-]+)(\/test)?$/.exec(path)
+    if (aiProviderPath) {
+      const found = state.ai.providers.find((p) => p.id === aiProviderPath[1])
+      if (!found) {
+        return respond(404)
+      }
+      if (aiProviderPath[2] && method === 'POST') {
+        return found.kind === 'anthropic'
+          ? respond(200, { ok: false, models: null, reply: null, error: 'HTTP 401: invalid x-api-key', durationMs: 120 })
+          : respond(200, { ok: true, models: ['bge-m3:latest', 'qwen3:4b-instruct'], reply: null, error: null, durationMs: 40 })
+      }
+      if (method === 'PUT') {
+        const { apiKey, ...rest } = body as { apiKey?: string }
+        Object.assign(found, rest)
+        if (apiKey === '') {
+          found.hasApiKey = false
+          delete state.aiKeys[found.id]
+        } else if (apiKey) {
+          found.hasApiKey = true
+          found.apiKeyUnreadable = false
+          state.aiKeys[found.id] = apiKey
+        }
+        return respond(200, found)
+      }
+      if (method === 'DELETE') {
+        state.ai.providers = state.ai.providers.filter((p) => p.id !== found.id)
+        state.ai.tasks = state.ai.tasks.map((task) =>
+          task.providerId === found.id ? { task: task.task, providerId: null, model: null } : task,
+        )
+        state.ai.enabled = state.ai.tasks.some((task) => task.providerId !== null)
+        return respond(204)
+      }
     }
 
     if (path === '/api/scans' && method === 'GET') {

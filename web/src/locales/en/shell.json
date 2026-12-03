@@ -3,7 +3,8 @@
   "mainNavigation": "Main",
   "nav": {
     "projects": "Projects",
-    "scans": "Scans"
+    "scans": "Scans",
+    "ai": "AI assistance"
   },
   "userMenu": "Account menu for {email}",
   "signedInAs": "Signed in as",

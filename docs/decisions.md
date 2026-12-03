@@ -26,6 +26,8 @@ A running record of what has been decided for Eqlio and what is still open. The 
 | 18 | Interface components | shadcn-vue (Tailwind CSS and Reka UI), copied into the repository as source | MIT licensed. Each component is checked against WCAG 2.2 AA before use; the library alone does not guarantee conformance. |
 | 19 | Theme colour | An administrator picks the panel's colour from verified palettes or enters a custom colour, which is accepted only if it meets contrast requirements | |
 | 20 | Accessibility score | Computed on request from severity and the share of checked pages each issue affects; versioned, best practices left out, shown everywhere with a note that it is not a statement of conformance ([score.md](score.md)) | Scans stay comparable over time, and the number cannot be mistaken for a conformance claim. |
+| 21 | First AI providers | An OpenAI-compatible endpoint (which also covers local model servers) and Anthropic, several side by side, with the model chosen per task and model ids taken from the settings only | One generic protocol reaches most services and local models; nothing is sent anywhere until the operator sets a provider up. |
+| 22 | Stored secrets | API keys are encrypted with Data Protection using a key ring kept in its own volume, apart from the database and from the session keys | A database backup alone does not reveal the keys. |
 
 ### Alternatives considered for the backend
 
@@ -36,7 +38,6 @@ A running record of what has been decided for Eqlio and what is still open. The 
 
 | # | Topic | Options | Proposal |
 |---|---|---|---|
-| E | First AI providers | An OpenAI-compatible endpoint (covers local models) plus Anthropic | As listed |
 | G | Report PDF generation | Print from the browser already used for scanning, or a PDF library | Browser print, with tagged PDF output verified |
 | H | Rule help texts in Turkish | Write from scratch and offer upstream to the rule engine | To be decided |
 | I | Project governance | Contribution guide, code of conduct, security policy, issue templates | Add before the first public announcement |

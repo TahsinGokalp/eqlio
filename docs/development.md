@@ -177,6 +177,14 @@ Apart from the health check, first-run setup, sign-in and the session state, eve
 | `GET` | `/api/scans/{id}/pages/{pageId}/screenshot` | The whole-page screenshot of a page, when the project asks for them |
 | `GET` | `/api/wcag/criteria` | The success criteria of `?version=` (`2.0`, `2.1`, `2.2`; default `2.2`) and `?level=` (`A`, `AA`, `AAA`; default `AA`), each with its automation status and the rules that check it. `?lang=` as above |
 | `GET` | `/api/rules` | The rules of the latest rule catalog with their severity and success criteria |
+| `GET` | `/api/ai` | AI providers (without their keys), the model of each task, and whether any task is switched on (see [AI providers](#ai-providers)) |
+| `GET` | `/api/ai/status` | `{ "enabled", "tasks": { "explain": true, "fix": false } }`: which tasks have a model |
+| `POST` | `/api/ai/providers` | Add a provider (`201`). Body: see [AI providers](#ai-providers) |
+| `PUT` | `/api/ai/providers/{id}` | Replace a provider's settings; the key is kept unless `apiKey` is given |
+| `DELETE` | `/api/ai/providers/{id}` | Delete a provider (`204`); the tasks that used it are switched off |
+| `POST` | `/api/ai/providers/{id}/test` | Test the connection: list the provider's models and, with `{ "model": "…" }`, ask that model for a one-word answer |
+| `PUT` | `/api/ai/tasks` | Set the model of every task: `{ "explain": { "providerId", "model" }, "fix": null }`; a task left out or `null` is switched off |
+| `GET` | `/api/ai/usage` | Requests, failures and tokens per provider, task and model over the last `?days=` (1 to 365, default 30), and the 20 latest requests |
 | `GET` | `/healthz` | Health check |
 
 ### Projects
@@ -410,6 +418,52 @@ The English names are from [WCAG 2.2](https://www.w3.org/TR/WCAG22/) (Copyright 
 **Undecided results.** When the engine cannot decide whether an element passes a rule (for example text on a background image), the element is stored as `needsReview` rather than `violation`. Issue counts (`issueCount`) include only violations; `needsReviewCount` counts the rest. A person reviews them in their own list (see [Needs review](#needs-review)).
 
 **Upgrading the engine.** `RuleCatalogScanTests` reads the bundled engine's rules and fails when a rule names an unknown criterion, a WCAG rule names none, a rule has no severity, or the automation status of a criterion no longer matches the rules (a criterion marked `manual` that a rule now checks, or one marked `automated` or `partial` that no rule checks). Update `WcagCatalog` until it passes.
+
+### AI providers
+
+AI is optional. Issues are found by the rule engine; AI only explains them and suggests fixes. With no provider set up, Eqlio works fully, the AI features are hidden from the interface, and **no request leaves the installation**: the AI code calls a provider only for a task that has a model, and only the one chosen for it.
+
+The interface has the settings at **AI assistance** (`/settings/ai`): the providers with a **Test connection** button, the model of each task, and the usage of the last 30 days.
+
+**Providers.** Several can be set up side by side, of two kinds:
+
+| `kind` | API | `baseUrl` |
+|---|---|---|
+| `openAiCompatible` | Chat completions (`POST {baseUrl}/chat/completions`, `GET {baseUrl}/models`), with the key as a bearer token. Local model servers (Ollama, llama.cpp, vLLM, LM Studio and others) offer it | Required; the address the API paths start from, usually ending in `/v1`, for example `http://localhost:11434/v1` |
+| `anthropic` | Messages (`POST {baseUrl}/v1/messages`, `GET {baseUrl}/v1/models`), with the key in `x-api-key` | Optional; defaults to `https://api.anthropic.com` |
+
+```json
+{
+  "name": "Local models",
+  "kind": "openAiCompatible",
+  "baseUrl": "http://localhost:11434/v1",
+  "apiKey": "…",
+  "timeoutSeconds": 60,
+  "maxRetries": 2,
+  "maxConcurrency": 2
+}
+```
+
+| Field | Rule | Default |
+|---|---|---|
+| `name` | 1 to 100 characters, unique (ignoring case) | required |
+| `baseUrl` | A full `http` or `https` address without user name, query or fragment; a trailing `/` is dropped | see above |
+| `apiKey` | Up to 4,096 characters on one line. Left out or `null`: keep the stored key (none on create); `""`: remove it | none |
+| `timeoutSeconds` | 5 to 600; how long one attempt may take | 60 |
+| `maxRetries` | 0 to 5; further attempts after a time-out, a connection error, `408`, `429` or a `5xx` answer. The wait starts at one second and doubles, or follows the provider's `Retry-After`, up to 30 seconds (`Ai:RetryDelay`, `Ai:MaxRetryDelay`). Other errors are not retried | 2 |
+| `maxConcurrency` | 1 to 20 requests to this provider at the same time, per API process; more wait their turn | 2 |
+
+The provider address is called from the API's process, so a local model server must be reachable from there (in Compose, not as `localhost` but by a name or address the `api` container can reach). Only signed-in users can set the address.
+
+**Models per task.** Each task is given a provider and a model id, exactly as the provider names it; model ids are never built into Eqlio. The tasks are `explain` (explain an issue) and `fix` (suggest a fix). Two tasks can use different models on different providers. A task without a model is switched off, and so are the tasks of a deleted provider.
+
+**API keys.** Keys are encrypted with ASP.NET Core Data Protection before they are stored. The key ring for this lives in a directory, `Secrets:KeysPath` (default `keys` next to the application, `/app/keys` in the image, the `keys` volume in Compose), not in the database, so a copy of the database alone does not reveal the keys. Keep the volume as private as the database and back it up with it: if the key ring is lost, the stored keys cannot be read any more, the provider shows `apiKeyUnreadable`, and each key has to be entered again. Keys are never sent back by the API (a provider only says `hasApiKey`), the HTTP client used for providers redacts every header value in its logs, and an error message that repeats the key has it replaced with `[hidden]` before it is logged or stored. The interface takes the key in a password field and leaves it empty when editing.
+
+**Usage.** Every request, connection tests included, is recorded with its provider, task, model, time, duration, attempts, outcome, the input and output tokens the provider reported, and the error. Prompts and answers are not stored. `GET /api/ai/usage` sums them; usage keeps the name of a deleted provider.
+
+**Connection test.** `POST /api/ai/providers/{id}/test` answers `{ "ok", "models", "reply", "error", "durationMs" }`. Without a body it lists the provider's models; with `{ "model": "…" }` it also asks that model to reply with one word, and the model's answer decides `ok` (some servers have no model list).
+
+**For later features.** `AiService.CompleteAsync(task, prompt)` sends a prompt to the task's model with the limits above and returns the text and tokens; it throws `AiNotConfiguredException` when the task has no model and `AiRequestFailedException` when every attempt failed. The interface asks `useAiStatus().enabled(task)` before showing a feature.
 
 ### Accounts and sessions
 

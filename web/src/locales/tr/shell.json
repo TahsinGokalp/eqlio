@@ -3,7 +3,8 @@
   "mainNavigation": "Ana menü",
   "nav": {
     "projects": "Projeler",
-    "scans": "Taramalar"
+    "scans": "Taramalar",
+    "ai": "Yapay zekâ"
   },
   "userMenu": "{email} hesap menüsü",
   "signedInAs": "Giriş yapan",

@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory, type Router, type RouterHistory } from 'vue-router'
 import AppLayout from '@/layouts/AppLayout.vue'
+import AiProviderFormPage from '@/pages/AiProviderFormPage.vue'
+import AiSettingsPage from '@/pages/AiSettingsPage.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import LoginPage from '@/pages/LoginPage.vue'
 import NotFoundPage from '@/pages/NotFoundPage.vue'
@@ -97,6 +99,24 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'scan',
             component: ScanDetailPage,
             meta: { title: 'results.title', section: 'scans' },
+          },
+          {
+            path: 'settings/ai',
+            name: 'ai-settings',
+            component: AiSettingsPage,
+            meta: { title: 'ai.title', section: 'ai' },
+          },
+          {
+            path: 'settings/ai/providers/new',
+            name: 'ai-provider-new',
+            component: AiProviderFormPage,
+            meta: { title: 'ai.form.createTitle', section: 'ai' },
+          },
+          {
+            path: 'settings/ai/providers/:id/edit',
+            name: 'ai-provider-edit',
+            component: AiProviderFormPage,
+            meta: { title: 'ai.form.editTitle', section: 'ai' },
           },
           {
             path: ':pathMatch(.*)*',

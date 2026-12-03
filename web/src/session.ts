@@ -1,5 +1,6 @@
 import { reactive, readonly } from 'vue'
 import { api, type AccountUser } from './api'
+import { resetAiStatus } from './composables/useAiStatus'
 
 interface State {
   loaded: boolean
@@ -51,10 +52,12 @@ export async function signOut() {
     await api.logout()
   } finally {
     state.user = null
+    resetAiStatus()
   }
 }
 
 /** Forgets the user locally, for example after the API reported that the session has ended. */
 export function clearSession() {
   state.user = null
+  resetAiStatus()
 }
