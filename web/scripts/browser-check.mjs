@@ -5,7 +5,7 @@
 // Usage: npm run build && npm run check:browser [-- <screenshot directory>]
 // Needs Chromium for playwright-core (npx playwright-core install chromium).
 
-import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
+import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { extname, join, resolve } from 'node:path'
@@ -396,6 +396,13 @@ const pages = [
     },
   },
   { name: 'menu-drawer', path: '/', state: signedIn, narrowOnly: true, act: (page) => page.locator('[data-sidebar="trigger"]').click() },
+  { name: 'rule-help-missing', path: '/rules/no-such-rule/help', state: signedIn, ready: '[role="alert"]' },
+  { name: 'rule-help-untranslated', path: '/rules/image-alt/help', state: signedIn, locale: 'tr', ready: '[data-testid="rule-help"]' },
+  // every rule help page, as shipped
+  ...readdirSync(join(root, 'src/help/rules/en'))
+    .filter((file) => file.endsWith('.md'))
+    .map((file) => file.slice(0, -3))
+    .map((rule) => ({ name: `rule-help-${rule}`, path: `/rules/${rule}/help`, state: signedIn, ready: '[data-testid="rule-help"]' })),
 ]
 
 const viewports = [
@@ -427,17 +434,23 @@ for (const theme of themes) {
         locale: 'en-GB',
         reducedMotion: 'reduce',
       })
-      await context.addInitScript((choice) => {
+      await context.addInitScript(([choice, language]) => {
         localStorage.setItem('eqlio.theme', choice)
-        localStorage.setItem('eqlio.locale', 'en')
-      }, theme)
+        localStorage.setItem('eqlio.locale', language)
+      }, [theme, spec.locale ?? 'en'])
       await context.route('**/api/**', (route) => fakeApi(route, spec.state))
       await context.route('**/openapi/**', (route) => fakeApi(route, spec.state))
 
       const page = await context.newPage()
       const label = `${theme} ${viewport.name} ${spec.name}`
+      // The interface works without internet access: nothing may be requested from another origin.
+      await context.route((url) => url.origin !== origin, (route) => {
+        problems.push(`${label}: requested ${route.request().url()}`)
+        return route.abort()
+      })
       await page.goto(origin + spec.path)
       await page.locator('[data-page-heading]').waitFor()
+      if (spec.ready) await page.locator(spec.ready).first().waitFor()
       if (spec.act) await spec.act(page)
       await page.waitForTimeout(300)
 
