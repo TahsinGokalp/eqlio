@@ -31,9 +31,11 @@ public sealed class IssueApiTests(PostgresFixture postgres) : IAsyncLifetime
         var scanId = await QueueScanAsync(projectId);
         var (header, photo) = await StoreAsync(projectId, scanId, pages: 7);
 
-        var groups = await admin.Http.GetFromJsonAsync<List<Group>>($"/api/scans/{scanId}/issue-groups?lang=de");
+        var list = await admin.Http.GetFromJsonAsync<GroupList>($"/api/scans/{scanId}/issue-groups?lang=de");
+        var groups = list!.Items;
 
-        Assert.Equal(2, groups!.Count);
+        Assert.Equal(2, list.Total);
+        Assert.Equal(2, groups.Count);
         var first = groups[0];
         Assert.Equal(header, first.Id);
         Assert.Equal(7, first.PageCount);
@@ -64,8 +66,8 @@ public sealed class IssueApiTests(PostgresFixture postgres) : IAsyncLifetime
         var newer = await QueueScanAsync(projectId);
         await StoreAsync(projectId, newer, pages: 6, photo: false);
 
-        var issues = await admin.Http.GetFromJsonAsync<List<Group>>($"/api/projects/{projectId}/issues");
-        Assert.Equal(2, issues!.Count);
+        var issues = (await admin.Http.GetFromJsonAsync<GroupList>($"/api/projects/{projectId}/issues"))!.Items;
+        Assert.Equal(2, issues.Count);
         var headerIssue = Assert.Single(issues, i => i.Id == header);
         Assert.Equal(newer, headerIssue.ScanId);
         Assert.Equal(6, headerIssue.PageCount);
@@ -74,8 +76,8 @@ public sealed class IssueApiTests(PostgresFixture postgres) : IAsyncLifetime
 
         // Deleting the newer scan points the header issue back at the older one.
         Assert.Equal(HttpStatusCode.NoContent, (await admin.DeleteAsync($"/api/scans/{newer}")).StatusCode);
-        issues = await admin.Http.GetFromJsonAsync<List<Group>>($"/api/projects/{projectId}/issues");
-        headerIssue = Assert.Single(issues!, i => i.Id == header);
+        issues = (await admin.Http.GetFromJsonAsync<GroupList>($"/api/projects/{projectId}/issues"))!.Items;
+        headerIssue = Assert.Single(issues, i => i.Id == header);
         Assert.Equal(older, headerIssue.ScanId);
         Assert.Equal(3, headerIssue.PageCount);
 
@@ -171,6 +173,8 @@ public sealed class IssueApiTests(PostgresFixture postgres) : IAsyncLifetime
 
     private sealed record Group(
         long Id, Guid ScanId, string Impact, List<string> Viewports, List<Criterion> Criteria, int OccurrenceCount, int PageCount, List<SamplePage> SamplePages);
+
+    private sealed record GroupList(List<Group> Items, int Total);
 
     private sealed record FindingDto(long Id, long? IssueId);
 

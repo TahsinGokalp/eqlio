@@ -1,4 +1,6 @@
+using System.Linq.Expressions;
 using Eqlio.Core.Data;
+using Eqlio.Core.Evidence;
 using Eqlio.Core.Scans;
 using Eqlio.Core.Wcag;
 using Microsoft.EntityFrameworkCore;
@@ -14,40 +16,290 @@ public static class IssueEndpoints
     /// <summary>How many affected pages an issue lists by name.</summary>
     public const int SamplePageCount = 5;
 
+    /// <summary>How many scans that found an issue its detail lists.</summary>
+    public const int ScanHistoryCount = 20;
+
     public static void MapIssueEndpoints(this RouteGroupBuilder api)
     {
-        api.MapGet("/scans/{id:guid}/issue-groups", ScanGroups);
+        api.MapGet("/scans/{id:guid}/issue-groups", ScanIssues);
         api.MapGet("/projects/{id:guid}/issues", ProjectIssues);
+        api.MapGet("/issues/{issueId:long}", Show);
     }
 
-    /// <summary>The issues a scan found, most affected pages first.</summary>
-    private static async Task<IResult> ScanGroups(Guid id, string? lang, EqlioDbContext db, CancellationToken cancellationToken)
+    /// <summary>The issues a scan found, filtered, sorted and one page of them.</summary>
+    private static async Task<IResult> ScanIssues(Guid id, HttpRequest request, EqlioDbContext db, CancellationToken cancellationToken)
     {
+        var query = IssueQuery.Parse(request.Query, out var errors);
+        if (errors.Count > 0)
+        {
+            return Results.ValidationProblem(errors);
+        }
+
         if (!await db.Scans.AnyAsync(scan => scan.Id == id, cancellationToken))
         {
             return Results.NotFound();
         }
 
-        var occurrences = await Occurrences(db, db.ScanIssues.Where(o => o.ScanId == id && o.IssueId != null))
-            .ToListAsync(cancellationToken);
-        return Results.Ok(Group(occurrences, CriterionDto.Language(lang)));
+        var scope = db.ScanIssues.Where(o => o.ScanId == id && o.IssueId != null);
+        return Results.Ok(await ListAsync(db, scope, query, cancellationToken));
     }
 
     /// <summary>
-    /// Every issue of a project with the pages it was found on in the latest scan that found it, most affected
-    /// pages first.
+    /// Every issue of a project, counted in the latest scan that found it; filtered, sorted and one page of them.
     /// </summary>
-    private static async Task<IResult> ProjectIssues(Guid id, string? lang, EqlioDbContext db, CancellationToken cancellationToken)
+    private static async Task<IResult> ProjectIssues(Guid id, HttpRequest request, EqlioDbContext db, CancellationToken cancellationToken)
     {
+        var query = IssueQuery.Parse(request.Query, out var errors);
+        if (errors.Count > 0)
+        {
+            return Results.ValidationProblem(errors);
+        }
+
         if (!await db.Projects.AnyAsync(project => project.Id == id, cancellationToken))
         {
             return Results.NotFound();
         }
 
-        var occurrences = await Occurrences(db, db.ScanIssues.Where(o =>
-                o.Issue != null && o.Issue.ProjectId == id && o.ScanId == o.Issue.LastScanId))
+        var scope = db.ScanIssues.Where(o =>
+            o.Issue != null && o.Issue.ProjectId == id && o.ScanId == o.Issue.LastScanId);
+        return Results.Ok(await ListAsync(db, scope, query, cancellationToken));
+    }
+
+    private static async Task<IssueListDto> ListAsync(
+        EqlioDbContext db, IQueryable<ScanIssue> scope, IssueQuery query, CancellationToken cancellationToken)
+    {
+        var filtered = query.FilterOccurrences(db, scope);
+
+        // Counted and sorted in the database, so only one page of issues is read in full.
+        var rows =
+            from g in filtered
+                .GroupBy(o => o.IssueId!.Value)
+                .Select(g => new
+                {
+                    IssueId = g.Key,
+                    OccurrenceCount = g.Count(),
+                    PageCount = g.Select(o => o.PageId).Distinct().Count(),
+                    ImpactRank = g.Min(o =>
+                        o.Impact == "critical" ? 0 : o.Impact == "serious" ? 1 : o.Impact == "moderate" ? 2 : o.Impact == "minor" ? 3 : 4),
+                })
+            join issue in db.Issues on g.IssueId equals issue.Id
+            select new IssueRow
+            {
+                IssueId = g.IssueId,
+                OccurrenceCount = g.OccurrenceCount,
+                PageCount = g.PageCount,
+                ImpactRank = g.ImpactRank,
+                RuleId = issue.RuleId,
+                FirstSeenAt = issue.FirstSeenAt,
+                LastSeenAt = issue.LastSeenAt,
+            };
+
+        if (query.Impacts.Count > 0)
+        {
+            var ranks = query.Impacts.Select(ImpactRank).ToArray();
+            rows = rows.Where(row => ranks.Contains(row.ImpactRank));
+        }
+
+        var total = await rows.CountAsync(cancellationToken);
+        var ids = await Sort(rows, query)
+            .Skip((query.Page - 1) * query.PageSize)
+            .Take(query.PageSize)
+            .Select(row => row.IssueId)
             .ToListAsync(cancellationToken);
-        return Results.Ok(Group(occurrences, CriterionDto.Language(lang)));
+
+        var occurrences = ids.Count == 0
+            ? []
+            : await Occurrences(db, filtered.Where(o => ids.Contains(o.IssueId!.Value))).ToListAsync(cancellationToken);
+        var groups = Group(occurrences, query.Language).ToDictionary(group => group.Id);
+
+        return new IssueListDto(
+            [.. ids.Select(id => groups[id])],
+            total,
+            query.Page,
+            query.PageSize,
+            await CriteriaAsync(scope, query.Language, cancellationToken));
+    }
+
+    /// <summary>Orders by the chosen column, then by severity, pages, rule and id, so pages never overlap.</summary>
+    private static IQueryable<IssueRow> Sort(IQueryable<IssueRow> rows, IssueQuery query)
+    {
+        IOrderedQueryable<IssueRow> ordered = query.Sort switch
+        {
+            // A lower rank is more severe, so the most severe come first when descending.
+            IssueSort.Impact => query.Descending ? rows.OrderBy(r => r.ImpactRank) : rows.OrderByDescending(r => r.ImpactRank),
+            IssueSort.Occurrences => By(rows, r => r.OccurrenceCount, query.Descending),
+            IssueSort.Rule => By(rows, r => r.RuleId, query.Descending),
+            IssueSort.FirstSeen => By(rows, r => r.FirstSeenAt, query.Descending),
+            IssueSort.LastSeen => By(rows, r => r.LastSeenAt, query.Descending),
+            _ => By(rows, r => r.PageCount, query.Descending),
+        };
+
+        return ordered
+            .ThenBy(r => r.ImpactRank)
+            .ThenByDescending(r => r.PageCount)
+            .ThenBy(r => r.RuleId)
+            .ThenBy(r => r.IssueId);
+    }
+
+    private static IOrderedQueryable<IssueRow> By<TKey>(IQueryable<IssueRow> rows, Expression<Func<IssueRow, TKey>> key, bool descending) =>
+        descending ? rows.OrderByDescending(key) : rows.OrderBy(key);
+
+    /// <summary>The success criteria the issues in scope check, for the criterion filter.</summary>
+    private static async Task<IReadOnlyList<CriterionDto>> CriteriaAsync(
+        IQueryable<ScanIssue> scope, string language, CancellationToken cancellationToken)
+    {
+        var fromRules = await scope
+            .Where(o => o.EngineRule != null)
+            .Select(o => o.EngineRule!.Criteria)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+        var fromTags = await scope
+            .Where(o => o.EngineRuleId == null)
+            .Select(o => o.Tags)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+
+        var numbers = fromRules.SelectMany(numbers => numbers)
+            .Concat(fromTags.SelectMany(tags => tags).Select(WcagCatalog.FromTag).OfType<WcagCriterion>().Select(c => c.Number))
+            .ToHashSet(StringComparer.Ordinal);
+        return CriterionDto.For(WcagCatalog.All.Where(c => numbers.Contains(c.Number)).Select(c => c.Number), language);
+    }
+
+    /// <summary>
+    /// One issue with the rule, the success criteria and, page by page, the elements a scan found it on: by default
+    /// the latest scan that found it, or <c>?scan=</c>.
+    /// </summary>
+    private static async Task<IResult> Show(
+        long issueId, Guid? scan, string? lang, int? page, int? pageSize, EqlioDbContext db, CancellationToken cancellationToken)
+    {
+        var pageNumber = page ?? 1;
+        var size = pageSize ?? IssueQuery.DefaultPageSize;
+        if (pageNumber < 1 || size is < 1 or > IssueQuery.MaxPageSize)
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                [pageNumber < 1 ? "page" : "pageSize"] = [pageNumber < 1
+                    ? "Enter a whole number from 1."
+                    : $"Enter a whole number from 1 to {IssueQuery.MaxPageSize}."],
+            });
+        }
+
+        var issue = await db.Issues
+            .AsNoTracking()
+            .Where(i => i.Id == issueId)
+            .Select(i => new
+            {
+                i.Id,
+                i.ProjectId,
+                ProjectName = db.Projects.Where(p => p.Id == i.ProjectId).Select(p => p.Name).First(),
+                i.Kind,
+                i.RuleId,
+                i.FirstSeenAt,
+                i.LastSeenAt,
+                i.LastScanId,
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (issue is null)
+        {
+            return Results.NotFound();
+        }
+
+        var scans = await db.Scans
+            .Where(s => db.ScanIssues.Any(o => o.IssueId == issueId && o.ScanId == s.Id))
+            .OrderByDescending(s => s.CreatedAt)
+            .Take(ScanHistoryCount)
+            .Select(s => new IssueScanDto(s.Id, s.CreatedAt))
+            .ToListAsync(cancellationToken);
+
+        var scanId = scan ?? issue.LastScanId ?? scans.FirstOrDefault()?.Id;
+        var inScan = db.ScanIssues.AsNoTracking().Where(o => o.IssueId == issueId && o.ScanId == scanId);
+
+        // The counts cover every page; only the elements of one page of pages are read in full.
+        var light = await inScan.Select(o => new { o.PageId, o.Impact, o.Viewports }).ToListAsync(cancellationToken);
+        if (light.Count == 0)
+        {
+            return Results.NotFound();
+        }
+
+        var rule = await inScan
+            .OrderBy(o => o.Id)
+            .Select(o => new
+            {
+                o.Help,
+                o.Description,
+                o.HelpUrl,
+                o.Tags,
+                Criteria = o.EngineRule == null ? null : o.EngineRule.Criteria,
+                BestPractice = o.EngineRule == null ? (bool?)null : o.EngineRule.BestPractice,
+            })
+            .FirstAsync(cancellationToken);
+        var createdAt = await db.Scans.Where(s => s.Id == scanId).Select(s => s.CreatedAt).FirstAsync(cancellationToken);
+
+        var pageIds = inScan.Where(o => o.PageId != null).Select(o => o.PageId!.Value).Distinct();
+        var pages = await db.ScanPages
+            .AsNoTracking()
+            .Where(p => pageIds.Contains(p.Id))
+            .OrderBy(p => p.Url)
+            .ThenBy(p => p.Id)
+            .Skip((pageNumber - 1) * size)
+            .Take(size)
+            .Select(p => new { p.Id, p.Url, p.Title })
+            .ToListAsync(cancellationToken);
+        var shownPageIds = pages.Select(p => p.Id).ToList();
+        var elements = await inScan
+            .Where(o => o.PageId != null && shownPageIds.Contains(o.PageId.Value))
+            .OrderBy(o => o.Id)
+            .Select(o => new
+            {
+                o.Id,
+                PageId = o.PageId!.Value,
+                o.Impact,
+                o.Viewports,
+                o.Selector,
+                o.Html,
+                HasScreenshot = o.ScreenshotPath != null,
+                o.ScreenshotSkip,
+            })
+            .ToListAsync(cancellationToken);
+
+        var language = CriterionDto.Language(lang);
+        var numbers = rule.Criteria ?? [.. rule.Tags.Select(WcagCatalog.FromTag).OfType<WcagCriterion>().Select(c => c.Number)];
+        var pageCount = light.Where(o => o.PageId is not null).Select(o => o.PageId).Distinct().Count();
+
+        return Results.Ok(new IssueDetailDto(
+            issue.Id,
+            issue.ProjectId,
+            issue.ProjectName,
+            scanId!.Value,
+            createdAt,
+            issue.Kind,
+            issue.RuleId,
+            light.Select(o => o.Impact).MinBy(ImpactRank)!,
+            rule.Help,
+            rule.Description,
+            rule.HelpUrl,
+            rule.BestPractice ?? rule.Tags.Contains("best-practice"),
+            CriterionDto.For(numbers, language),
+            [.. light.SelectMany(o => o.Viewports).Distinct().Order(StringComparer.Ordinal)],
+            light.Count,
+            pageCount,
+            issue.FirstSeenAt,
+            issue.LastSeenAt,
+            scans,
+            new IssuePagesDto(
+                [
+                    .. pages.Select(p => new IssueDetailPageDto(
+                        p.Id,
+                        p.Url,
+                        p.Title,
+                        [
+                            .. elements.Where(e => e.PageId == p.Id).Select(e => new IssueElementDto(
+                                e.Id, e.Impact, e.Viewports, e.Selector, e.Html, e.HasScreenshot, e.ScreenshotSkip)),
+                        ])),
+                ],
+                pageCount,
+                pageNumber,
+                size)));
     }
 
     private static IQueryable<OccurrenceRow> Occurrences(EqlioDbContext db, IQueryable<ScanIssue> query) =>
@@ -71,9 +323,8 @@ public static class IssueEndpoints
             o.Issue!.FirstSeenAt,
             o.Issue.LastSeenAt);
 
-    private static List<IssueGroupDto> Group(List<OccurrenceRow> occurrences, string language) =>
-    [
-        .. occurrences
+    private static IEnumerable<IssueGroupDto> Group(List<OccurrenceRow> occurrences, string language) =>
+        occurrences
             .GroupBy(o => o.IssueId)
             .Select(group =>
             {
@@ -101,12 +352,7 @@ public static class IssueEndpoints
                     [.. pages.Take(SamplePageCount)],
                     first.FirstSeenAt,
                     first.LastSeenAt);
-            })
-            .OrderByDescending(group => group.PageCount)
-            .ThenBy(group => ImpactRank(group.Impact))
-            .ThenBy(group => group.RuleId, StringComparer.Ordinal)
-            .ThenBy(group => group.Id),
-    ];
+            });
 
     private static int ImpactRank(string impact) => impact switch
     {
@@ -116,6 +362,24 @@ public static class IssueEndpoints
         "minor" => 3,
         _ => 4,
     };
+
+    /// <summary>An issue's counts in the list's scope, as the database sorts them.</summary>
+    private sealed class IssueRow
+    {
+        public long IssueId { get; init; }
+
+        public int OccurrenceCount { get; init; }
+
+        public int PageCount { get; init; }
+
+        public int ImpactRank { get; init; }
+
+        public string RuleId { get; init; } = string.Empty;
+
+        public DateTimeOffset FirstSeenAt { get; init; }
+
+        public DateTimeOffset LastSeenAt { get; init; }
+    }
 
     private sealed record OccurrenceRow(
         long IssueId,
@@ -134,6 +398,16 @@ public static class IssueEndpoints
         DateTimeOffset FirstSeenAt,
         DateTimeOffset LastSeenAt);
 }
+
+/// <summary>One page of an issue list.</summary>
+/// <param name="Total">Issues that match the filters, on every page of the list.</param>
+/// <param name="Criteria">The success criteria the issues in the list's scope check, whatever the filters; for choosing a criterion filter.</param>
+public record IssueListDto(
+    IReadOnlyList<IssueGroupDto> Items,
+    int Total,
+    int Page,
+    int PageSize,
+    IReadOnlyList<CriterionDto> Criteria);
 
 /// <summary>One issue with the pages it was found on.</summary>
 /// <param name="Id">The project's issue; the findings of <c>GET /api/scans/{id}</c> carry it as <c>issueId</c>.</param>
@@ -163,3 +437,46 @@ public record IssueGroupDto(
     DateTimeOffset LastSeenAt);
 
 public record IssuePageDto(long Id, string Url);
+
+/// <summary>One issue as one scan found it.</summary>
+/// <param name="ScanId">The scan the counts, pages and elements come from.</param>
+/// <param name="Scans">The most recent scans that found the issue, newest first.</param>
+/// <param name="Pages">One page of the affected pages, by address, each with its elements.</param>
+public record IssueDetailDto(
+    long Id,
+    Guid ProjectId,
+    string ProjectName,
+    Guid ScanId,
+    DateTimeOffset ScanCreatedAt,
+    ScanIssueKind Kind,
+    string RuleId,
+    string Impact,
+    string Help,
+    string? Description,
+    string? HelpUrl,
+    bool BestPractice,
+    IReadOnlyList<CriterionDto> Criteria,
+    IReadOnlyList<string> Viewports,
+    int OccurrenceCount,
+    int PageCount,
+    DateTimeOffset FirstSeenAt,
+    DateTimeOffset LastSeenAt,
+    IReadOnlyList<IssueScanDto> Scans,
+    IssuePagesDto Pages);
+
+public record IssueScanDto(Guid Id, DateTimeOffset CreatedAt);
+
+/// <param name="Total">Pages the issue is on in the scan.</param>
+public record IssuePagesDto(IReadOnlyList<IssueDetailPageDto> Items, int Total, int Page, int PageSize);
+
+public record IssueDetailPageDto(long Id, string Url, string? Title, IReadOnlyList<IssueElementDto> Elements);
+
+/// <param name="Id">The finding; its screenshot is at <c>/api/scans/{scan}/issues/{id}/screenshot</c>.</param>
+public record IssueElementDto(
+    long Id,
+    string Impact,
+    IReadOnlyList<string> Viewports,
+    string? Selector,
+    string? Html,
+    bool HasScreenshot,
+    ScreenshotSkip? ScreenshotSkip);

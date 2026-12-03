@@ -168,8 +168,9 @@ Apart from the health check, first-run setup, sign-in and the session state, eve
 | `GET` | `/api/scans/{id}` | One scan with its screen sizes (`viewports`), its pages and its issues; each page and issue lists the screen sizes it was checked or found at. `?lang=tr` or `de` names the success criteria in that language |
 | `POST` | `/api/scans/{id}/cancel` | Stop a waiting or running scan (`202`); `409` if it has ended already |
 | `DELETE` | `/api/scans/{id}` | Delete a scan with its pages, issues and screenshots (`204`). A running scan stops when its worker notices |
-| `GET` | `/api/scans/{id}/issue-groups` | The scan's findings grouped by issue (see [Issue grouping](issue-grouping.md)), most affected pages first: each with its number of occurrences and affected pages, up to five of those pages, its most severe impact and its screen sizes. `?lang=` as above |
-| `GET` | `/api/projects/{id}/issues` | The project's issues, each counted in the latest scan that found it. Same shape as above |
+| `GET` | `/api/scans/{id}/issue-groups` | The scan's findings grouped by issue (see [Issue grouping](issue-grouping.md)), filtered, sorted and in pages (see [Issue lists](#issue-lists)) |
+| `GET` | `/api/projects/{id}/issues` | The project's issues, each counted in the latest scan that found it. Same filters and shape as above |
+| `GET` | `/api/issues/{id}` | One issue: its rule, success criteria, counts, the scans that found it, and its affected pages with their elements (see [Issue lists](#issue-lists)) |
 | `GET` | `/api/scans/{id}/issues/{issueId}/screenshot` | The framed screenshot of an issue's element (`image/webp`); `404` if it has none |
 | `GET` | `/api/scans/{id}/pages/{pageId}/screenshot` | The whole-page screenshot of a page, when the project asks for them |
 | `GET` | `/api/wcag/criteria` | The success criteria of `?version=` (`2.0`, `2.1`, `2.2`; default `2.2`) and `?level=` (`A`, `AA`, `AAA`; default `AA`), each with its automation status and the rules that check it. `?lang=` as above |
@@ -323,6 +324,35 @@ Measured on a page with 100 failing elements of one rule, desktop size, whole-pa
 | none (`ScreenshotsPerRule` 0) | 2.0 s | 53 KiB (whole page only) |
 | 5 (default) | 2.9 s | 67 KiB |
 | all 100 | 5.6 s | 342 KiB |
+
+### Issue lists
+
+`GET /api/scans/{id}/issue-groups` and `GET /api/projects/{id}/issues` answer with one page of issues:
+
+```json
+{ "items": [ … ], "total": 1000, "page": 1, "pageSize": 50, "criteria": [ … ] }
+```
+
+Each item is one issue with its number of occurrences and affected pages, up to five of those pages, its most severe impact, its screen sizes and its success criteria. `total` counts the issues that match the filters; `criteria` lists the success criteria of every issue in the list's scope, whatever the filters, for choosing a criterion filter.
+
+| Parameter | Values | Keeps |
+|---|---|---|
+| `impact` | `critical`, `serious`, `moderate`, `minor` | Issues whose most severe occurrence, after the other filters, has that impact |
+| `criterion` | A success criterion number, such as `1.4.3` | Issues whose rule checks it |
+| `level` | `A`, `AA`, `AAA` | Issues whose rule checks a criterion of that level (best practices check none) |
+| `url` | Text, up to 500 characters | Occurrences on pages whose address contains it, ignoring case |
+| `viewport` | `desktop`, `mobile` | Occurrences found at that screen size |
+| `kind` | `violation`, `needsReview` | Failures, or results the engine could not decide on |
+| `sort` | `pages` (default), `impact`, `occurrences`, `rule`, `firstSeen`, `lastSeen` | |
+| `dir` | `asc`, `desc` | Default `desc` (most pages, most severe, newest first), `asc` for `rule` |
+| `page`, `pageSize` | From 1; `pageSize` 1 to 200 | Default 1 and 50 |
+| `lang` | `en`, `tr`, `de` | The language of the criterion names |
+
+A filter may be given more than once or with values separated by commas (`impact=critical,serious`); an issue matching any value matches the filter, and only issues matching every filter given are listed. The `url` and `viewport` filters also limit the counts and pages shown to the matching occurrences. Unknown values are refused with `400` and the errors per parameter. Ties are broken by severity, pages, rule and issue, so pages do not overlap. `status` is kept free for the issue status that comes later.
+
+`GET /api/issues/{id}` shows an issue as one scan found it: the latest that did, or `?scan=<id>`. It carries the rule's help, description and link, the success criteria (`?lang=`), the counts, the 20 most recent scans that found the issue, and `pages`: one page (`?page=`, `?pageSize=`, as above) of the affected pages by address, each with its elements (selector, HTML, screen sizes and screenshot, as in the scan results). `404` when the issue does not exist or the scan did not find it.
+
+With 1,000 issues and 14,000 occurrences on 200 pages, a page of the project's issue list takes 40 to 95 ms with or without filters, and an issue on all 200 pages 95 ms (in-memory API against PostgreSQL in a container, after the database has analysed the new rows; `IssueFilterApiTests` prints the times).
 
 ### Rules and success criteria
 
