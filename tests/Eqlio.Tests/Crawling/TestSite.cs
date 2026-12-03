@@ -34,6 +34,9 @@ public sealed class TestSite : IAsyncDisposable
     /// <summary>How long each <c>/slow/…</c> page takes to answer.</summary>
     public TimeSpan SlowDelay { get; set; } = TimeSpan.FromSeconds(1);
 
+    /// <summary>Whether <c>/fixable</c> has its photo's text alternative.</summary>
+    public bool PhotoFixed { get; set; }
+
     public string Url(string path) => Origin + path;
 
     /// <summary>Forgets the requests so far; called before each test.</summary>
@@ -42,6 +45,7 @@ public sealed class TestSite : IAsyncDisposable
         Requests.Clear();
         UserAgents.Clear();
         SlowDelay = TimeSpan.FromSeconds(1);
+        PhotoFixed = false;
         return this;
     }
 
@@ -148,6 +152,10 @@ public sealed class TestSite : IAsyncDisposable
         _app.MapGet("/logo.png", Pixel);
         _app.MapGet("/badge.png", Pixel);
         _app.MapGet("/photos/{n:int}.png", (int n) => Pixel());
+        // A photo without a text alternative until PhotoFixed, and a button without a name.
+        _app.MapGet("/fixable", () => Page("Fixable", PhotoFixed
+            ? """<img src="/pixel.png" alt="A photo"> <button></button>"""
+            : """<img src="/pixel.png"> <button></button>"""));
         _app.MapGet("/m", () => Page("Mobile menu", "Menu."));
         _app.MapGet("/b", () => Page("B", """<a href="/">Home</a>"""));
         _app.MapGet("/c", () => Page("C", """<a href="/b">B</a>"""));

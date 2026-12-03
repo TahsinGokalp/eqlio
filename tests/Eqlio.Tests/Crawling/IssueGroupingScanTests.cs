@@ -1,4 +1,5 @@
 using Eqlio.Core.Data;
+using Eqlio.Core.Issues;
 using Eqlio.Core.Scans;
 using Microsoft.EntityFrameworkCore;
 using Xunit.Abstractions;
@@ -79,6 +80,59 @@ public sealed class IssueGroupingScanTests(CrawlFixture fixture, ITestOutputHelp
         var logo = Assert.Single(await ImageIssuesAsync(db, first.ProjectId), issue => issue.Signature.Contains("header"));
         Assert.Equal(20, logo.Occurrences);
     }
+
+    [Fact]
+    public async Task A_fixed_page_scanned_again_fixes_its_issue_and_a_false_positive_stays()
+    {
+        await using var db = await fixture.NewDatabaseAsync();
+        var first = await CrawlFixture.QueueScanAsync(db, Site.Url("/fixable"), mode: ScanMode.Page);
+        await fixture.Runner(db, output).RunAsync(first.Id, CancellationToken.None);
+
+        var photo = await db.Issues.AsNoTracking().SingleAsync(i => i.ProjectId == first.ProjectId && i.RuleId == "image-alt");
+        var button = await db.Issues.AsNoTracking().SingleAsync(i => i.ProjectId == first.ProjectId && i.RuleId == "button-name");
+        Assert.Equal(IssueStatus.Open, photo.Status);
+        await IssueStatusRules.SetAsync(db, [button.Id], IssueStatus.FalsePositive, "Has a name in the real widget", userId: null);
+
+        // The photo gets its text alternative.
+        Site.PhotoFixed = true;
+        var second = await RescanAsync(db, first);
+        Assert.Equal(IssueStatus.Fixed, await StatusAsync(db, photo.Id));
+        Assert.Equal(IssueStatus.FalsePositive, await StatusAsync(db, button.Id));
+        var fixedChange = await db.IssueStatusChanges.AsNoTracking().SingleAsync(c => c.IssueId == photo.Id);
+        Assert.Equal((IssueStatusCause.NotFound, (Guid?)second.Id), (fixedChange.Cause, fixedChange.ScanId));
+
+        // It loses it again: the issue is open again and says so; the false positive is still one.
+        Site.PhotoFixed = false;
+        var third = await RescanAsync(db, first);
+        var reopened = await db.Issues.AsNoTracking().SingleAsync(i => i.Id == photo.Id);
+        Assert.Equal(IssueStatus.Open, reopened.Status);
+        Assert.NotNull(reopened.ReopenedAt);
+        Assert.Equal(third.Id, reopened.LastScanId);
+        Assert.Equal(IssueStatus.FalsePositive, await StatusAsync(db, button.Id));
+        Assert.Equal(1, await db.IssueStatusChanges.CountAsync(c => c.IssueId == button.Id));
+    }
+
+    private async Task<Scan> RescanAsync(EqlioDbContext db, Scan first)
+    {
+        var scan = new Scan
+        {
+            Id = Guid.CreateVersion7(),
+            ProjectId = first.ProjectId,
+            Url = first.Url,
+            Mode = first.Mode,
+            Settings = first.Settings.Copy(),
+            CreatedAt = DateTimeOffset.UtcNow,
+        };
+        db.Scans.Add(scan);
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        await fixture.Runner(db, output).RunAsync(scan.Id, CancellationToken.None);
+        Assert.Equal(ScanStatus.Completed, (await db.Scans.AsNoTracking().FirstAsync(s => s.Id == scan.Id)).Status);
+        return scan;
+    }
+
+    private static Task<IssueStatus> StatusAsync(EqlioDbContext db, long issueId) =>
+        db.Issues.AsNoTracking().Where(i => i.Id == issueId).Select(i => i.Status).SingleAsync();
 
     private async Task<Scan> QueueAsync(EqlioDbContext db) => await CrawlFixture.QueueScanAsync(db, Site.Url("/shared/1"), settings =>
     {
