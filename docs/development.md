@@ -148,7 +148,9 @@ Migrations are applied when the API starts.
 
 ## API
 
-Apart from the health check, first-run setup, sign-in and the session state, every `/api` endpoint needs a signed-in user and answers `401` otherwise.
+Apart from the health check, first-run setup, sign-in and the session state, every `/api` endpoint needs a signed-in user or an [API token](#api-tokens) and answers `401` otherwise. Errors are answered as problem details (RFC 9457, `application/problem+json`); invalid input as validation problem details with an `errors` object by field.
+
+The OpenAPI description of every endpoint, with its parameters, answers and error shapes, is at `/openapi/v1.json`. The interface lists it under **API access**.
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -156,7 +158,10 @@ Apart from the health check, first-run setup, sign-in and the session state, eve
 | `POST` | `/api/setup` | Create the first administrator and sign in. Body: `{ "email", "password" }`. Public; answers `409` once any account exists. |
 | `POST` | `/api/auth/login` | Sign in. Body: `{ "email", "password" }`. Public. |
 | `POST` | `/api/auth/logout` | Sign out |
-| `POST` | `/api/auth/password` | Change the password. Body: `{ "currentPassword", "newPassword" }` |
+| `POST` | `/api/auth/password` | Change the password. Body: `{ "currentPassword", "newPassword" }`. Not with an API token (`403`) |
+| `GET` | `/api/tokens` | The user's API tokens, newest first, without their secrets. Session only |
+| `POST` | `/api/tokens` | Create an API token (`201`). Body: `{ "name" }`. The answer carries `secret`, shown only this once. Session only |
+| `DELETE` | `/api/tokens/{id}` | Revoke an API token (`204`). Session only |
 | `GET` | `/api/projects` | All projects, by name, each with its number of scans and its latest scan |
 | `POST` | `/api/projects` | Create a project. Body: see [Projects](#projects) |
 | `GET` | `/api/projects/{id}` | One project with its settings and its `score`, taken from its latest finished scan that checked a page |
@@ -194,6 +199,7 @@ Apart from the health check, first-run setup, sign-in and the session state, eve
 | `DELETE` | `/api/reports/{id}` | Delete a report and its files (`204`) |
 | `GET` | `/api/ai/usage` | Requests, failures and tokens per provider, task and model over the last `?days=` (1 to 365, default 30), and the 20 latest requests |
 | `GET` | `/healthz` | Health check |
+| `GET` | `/openapi/v1.json` | The OpenAPI description. Public |
 
 ### Projects
 
@@ -567,6 +573,33 @@ Measured in `ReportScanTests` (local run, one browser):
 |---|---|---|
 | 10 pages, 14 issues | 10 to 20 ms, 31 KiB | 140 to 170 ms, 330 KiB |
 | 100 pages, 500 issues with 5,250 occurrences | 0.6 s, 1.7 MiB | 4.9 s, 12.4 MiB, 964 pages |
+
+### API tokens
+
+Scripts and build pipelines use the API with a personal token instead of a session. Create one under **API access** in the interface (or `POST /api/tokens` from a session) and send it in the `Authorization` header:
+
+```sh
+TOKEN=eqlio_…            # shown once, when the token is created
+BASE=https://eqlio.example.org
+
+# start a scan of the project's whole site
+curl -s -X POST "$BASE/api/projects/<project-id>/scans" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{}'
+
+# read the scan with its pages and issues (repeat until "status" is completed or failed)
+curl -s "$BASE/api/scans/<scan-id>" -H "Authorization: Bearer $TOKEN"
+
+# the issues found, grouped, as JSON or a CSV download
+curl -s "$BASE/api/scans/<scan-id>/issue-groups" -H "Authorization: Bearer $TOKEN"
+curl -s -o issues.csv "$BASE/api/scans/<scan-id>/issue-groups/export?format=csv" -H "Authorization: Bearer $TOKEN"
+```
+
+- A token acts as the user who created it and works with every `/api` endpoint, except managing tokens and changing the password (`403`), so a leaked token cannot create new ones or take the account over.
+- Requests with a token need no request token (`X-XSRF-TOKEN`) and set no cookie. A browser never adds the `Authorization` header by itself, so such a request cannot be forged from another site.
+- Tokens start with `eqlio_` followed by 256 random bits. Only a SHA-256 hash is stored, with the first 10 characters to tell tokens apart; the token is neither stored nor logged. The time of last use is kept, to the minute.
+- A revoked or unknown token gets `401` with `WWW-Authenticate: Bearer`, even if a session cookie is sent along.
+- Each token may make 120 requests a minute; beyond that the answer is `429` with `Retry-After`. Change it with `Accounts__TokenRequestLimit` and `Accounts__TokenRequestWindow`. Sessions are not limited by this.
+- A user may hold 50 tokens that are not revoked.
 
 ### Accounts and sessions
 
