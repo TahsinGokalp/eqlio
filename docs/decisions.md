@@ -28,6 +28,7 @@ A running record of what has been decided for Eqlio and what is still open. The 
 | 20 | Accessibility score | Computed on request from severity and the share of checked pages each issue affects; versioned, best practices left out, shown everywhere with a note that it is not a statement of conformance ([score.md](score.md)) | Scans stay comparable over time, and the number cannot be mistaken for a conformance claim. |
 | 21 | First AI providers | An OpenAI-compatible endpoint (which also covers local model servers) and Anthropic, several side by side, with the model chosen per task and model ids taken from the settings only | One generic protocol reaches most services and local models; nothing is sent anywhere until the operator sets a provider up. |
 | 22 | Stored secrets | API keys are encrypted with Data Protection using a key ring kept in its own volume, apart from the database and from the session keys | A database backup alone does not reveal the keys. |
+| 23 | Checking suggested fixes | The worker checks each AI fix with the same rule on the element alone, in an offline page where nothing can run, before it is shown; rules that depend on the rest of the page are never shown as verified, and fixes needing human wording are drafts | A model's fix is only as good as the rule says; the check cannot see the page, so it must not claim more than it checked. |
 
 ### Alternatives considered for the backend
 

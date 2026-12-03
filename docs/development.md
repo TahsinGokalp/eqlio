@@ -185,6 +185,7 @@ Apart from the health check, first-run setup, sign-in and the session state, eve
 | `POST` | `/api/ai/providers/{id}/test` | Test the connection: list the provider's models and, with `{ "model": "…" }`, ask that model for a one-word answer |
 | `PUT` | `/api/ai/tasks` | Set the model of every task: `{ "explain": { "providerId", "model" }, "fix": null }`; a task left out or `null` is switched off |
 | `POST` | `/api/issues/{id}/explanation` | Explain an issue in plain language with the model of the `explain` task, streamed as it is written (see [Issue explanations](#issue-explanations)) |
+| `POST` | `/api/issues/{id}/fix` | Suggest a fix for an issue's element with the model of the `fix` task, checked with the same rule before it is shown (see [Fix suggestions](#fix-suggestions)) |
 | `GET` | `/api/ai/usage` | Requests, failures and tokens per provider, task and model over the last `?days=` (1 to 365, default 30), and the 20 latest requests |
 | `GET` | `/healthz` | Health check |
 
@@ -487,6 +488,41 @@ The element is the first one the chosen scan found for the issue (by default the
 **Streaming.** `POST /api/issues/{id}/explanation` takes `{ "lang": "tr", "scan": "<scan id>", "regenerate": false }` (all optional; `lang` defaults to `en`) and answers newline-delimited JSON (`application/x-ndjson`): one `{ "type": "text", "text": "…" }` line per piece as the model writes it, then `{ "type": "done", "text", "cached", "model", "createdAt" }`. A stored answer comes as the `done` line alone. Before any text has arrived, failures answer with a status code: `400` for an unknown language, `404` when the issue or scan does not exist, `409` with `{ "code": "notConfigured" }` when the task has no model, `502` with `{ "code": "failed" }` when every attempt failed (the reason is in the usage records). An attempt is retried only before any text has been passed on; a stream that breaks after that ends with `{ "type": "error", "code": "failed" }` and nothing is stored. Both protocols ask the provider to stream (server-sent events); a server that answers in one piece instead is read as one piece.
 
 In the interface the text appears as it is written, inside a region marked busy until it is complete. Screen readers are not given every piece: a status message says once that the explanation is being written and once that it is ready, and the text itself is not a live region, so it can be read at the user's own pace. A failure is shown as an alert with a link to the AI settings; the rest of the page keeps working.
+
+### Fix suggestions
+
+With a model set for the `fix` task, the issue page has an **AI fix suggestion** section with a **Suggest a fix** button. The model rewrites the issue's element so that it passes the rule, and gives a short reason in the interface language. Before the fix is shown, the worker checks it with the same rule. The fix is only shown and can be copied: nothing is applied to the site or to any code.
+
+**What is sent to the provider.** The same as for [explanations](#issue-explanations): the rule, its success criteria and one element's selector and HTML, set apart as untrusted data. Nothing else about the page.
+
+**The check.** The API stores the fix and queues a check on the worker's `fixes` queue, which has its own workers (`Scanner:FixCheckConcurrency`, default 2) so that checks do not wait behind scans. The worker opens a page that holds nothing but the element and runs the rule engine with that one rule, first on the original element and then on the fix. The page is isolated:
+
+- its browser context is offline and every request it makes is aborted, so it reaches nothing, neither the scanned site nor the internal network;
+- it starts with a content security policy that allows no source (`default-src 'none'`, inline styles only), so no script, event handler or `javascript:` link in the markup runs;
+- the element is parsed with `DOMParser`, which builds an inert document whose scripts never run, and then moved into the page; `meta` elements with `http-equiv` (a refresh or a policy) are left out.
+
+The rule engine itself is put in by the browser driver, which the policy does not apply to. The context does not switch scripts off as a whole, because the engine needs timers a context without scripts never runs.
+
+| Check outcome (`check`) | Meaning | Shown as |
+|---|---|---|
+| `passed` | The original fails the rule on its own and the fix passes it | `verified`, or `limited` for rules that depend on the rest of the page |
+| `failed` | The fix still fails the rule; the engine's message is kept | `notVerified` |
+| `inconclusive` | The engine could not decide on the fix | `notVerified` |
+| `notApplicable` | The rule no longer applies to the fix (for example the element was replaced by another kind) | `notVerified` |
+| `notReproduced` | The original passes on its own, so the check cannot show the fix makes a difference | `notVerified` |
+| `notChecked` | The check failed or did not finish within `Ai:FixCheckTimeout` (default 60 seconds) | `notVerified` |
+
+After `failed`, `inconclusive` or `notApplicable`, the model is asked once more, with the fix it gave and the engine's message; the second fix is checked the same way and shown whatever its outcome. An answer that holds no fix is also asked for once more.
+
+**Limits of the check, as shown.** The check has the element alone, without the page's styles, headings, landmarks or other elements. For rules that depend on them (`FixRules.DependsOnContext`: colour contrast, heading order, landmarks, lists and tables split across elements, duplicate ids and others) a passing fix is shown as *checked on the element alone* (`limited`), never as verified, with a note on the limit. Only the rule of the issue is checked; a fix may break another rule, so the page should be scanned again after a fix is applied.
+
+**Drafts.** Fixes that need words only the site's authors know, such as a text alternative, an accessible name, a label or a page language (`FixRules.NeedsMeaning`), and fixes the model says it had to guess, are marked as drafts that need human approval.
+
+**Stored fixes.** A fix is stored with its check result, keyed like explanations by rule, element signature, language, provider, model and prompt version (`FixPrompt.Version`), so asking again about the same element answers from the database. **Suggest again** asks the model anew and replaces the stored fix. Deleting a provider deletes its fixes.
+
+**Streaming.** `POST /api/issues/{id}/fix` takes `{ "lang", "scan", "regenerate" }` like the explanation endpoint and answers newline-delimited JSON: `{ "type": "status", "stage": "writing" | "checking", "attempt": 1 | 2 }` as the work goes on, then `{ "type": "done", "fix": { … } }` with `original`, `fixed`, `rationale`, `verification`, `check`, `checkMessage` (in English), `contextDependent`, `draft`, `attempt`, `model`, `cached` and `createdAt`. A stored fix comes as the `done` line alone. `400`, `404` and `409` (`notConfigured`) answer with a status code; when the provider fails or gives no usable fix, the stream ends with `{ "type": "error", "code": "failed" }`.
+
+In the interface the progress is announced in a status message (writing, checking, writing again, ready with the result). The diff lists the changed lines in order; every removed or added line starts with the word *Removed* or *Added* and is marked up with `del` or `ins`, so the colours are not the only cue. The fixed HTML has a copy button. Markup in the fix and in the reason is shown as text, never run.
 
 ### Accounts and sessions
 
