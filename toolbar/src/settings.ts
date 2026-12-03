@@ -15,6 +15,9 @@ export const LETTER_SPACING = ['', '0.06em', '0.12em', '0.2em']
 export const WORD_SPACING = ['', '0.08em', '0.16em', '0.32em']
 export const LINE_HEIGHT = ['', '1.5', '1.8', '2.2']
 
+/** Read-aloud speeds, as a factor of the voice's normal speed. */
+export const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2]
+
 export interface Prefs {
   /** Index into TEXT_SIZES. */
   text: number
@@ -27,6 +30,8 @@ export interface Prefs {
   links: boolean
   motion: boolean
   guide: boolean
+  /** Index into RATES. */
+  rate: number
   /** The toolbar's language when the visitor picked one; empty follows the page. */
   lang: Lang | ''
 }
@@ -41,13 +46,14 @@ export const DEFAULTS: Readonly<Prefs> = {
   links: false,
   motion: false,
   guide: false,
+  rate: 2,
   lang: '',
 }
 
 export const STORAGE_KEY = 'eqlio-toolbar'
 
-function step(value: unknown, count: number): number {
-  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < count ? value : 0
+function step(value: unknown, count: number, fallback = 0): number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < count ? value : fallback
 }
 
 /** Turns stored data of any shape into valid preferences; unknown or broken values fall back to the defaults. */
@@ -63,6 +69,7 @@ export function sanitize(data: unknown): Prefs {
     links: d.links === true,
     motion: d.motion === true,
     guide: d.guide === true,
+    rate: step(d.rate, RATES.length, DEFAULTS.rate),
     lang: LANGS.includes(d.lang as Lang) ? (d.lang as Lang) : '',
   }
 }

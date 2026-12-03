@@ -29,6 +29,11 @@ legend{font-size:15px;font-weight:600;padding:0 4px}
 .check{display:flex;align-items:center;gap:10px;min-height:36px;margin:0}
 input{width:24px;height:24px;margin:0;flex:none;accent-color:#1d4ed8;cursor:pointer}
 .toggles{margin:0 0 12px}
+.hint{margin:0 0 8px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.btn{min-height:40px;font:inherit;font-size:15px;font-weight:600;padding:4px 8px;border:2px solid #1d4ed8;border-radius:8px;background:#1d4ed8;color:#fff;cursor:pointer}
+#r-stop{background:#fff;color:#1d4ed8}
+.btn:hover{background:#1e40af;color:#fff}
 .reset{width:100%;min-height:44px;font:inherit;font-weight:600;border:2px solid #1d4ed8;border-radius:8px;background:#fff;color:#1d4ed8;cursor:pointer;margin-top:4px}
 .reset:hover,.close:hover{background:#eff6ff}
 .status{font-size:14px;margin:8px 0 0;min-height:1px}
@@ -38,7 +43,8 @@ input{width:24px;height:24px;margin:0;flex:none;accent-color:#1d4ed8;cursor:poin
 .guide{position:fixed;z-index:2147483645;left:0;right:0;height:12px;margin-top:-6px;pointer-events:none;background:rgba(0,0,0,.08);border-top:3px solid #1a1a1a;border-bottom:3px solid #ffbf47}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 @media (forced-colors:active){
-.launch,.close,.reset,select,.panel,fieldset{border-color:ButtonText}
+.launch,.close,.reset,.btn,select,.panel,fieldset{border-color:ButtonText}
+.btn{background:ButtonFace;color:ButtonText}
 .launch{background:ButtonFace;color:ButtonText}
 .guide{background:Highlight;border-color:CanvasText}
 :focus-visible{outline-color:Highlight}

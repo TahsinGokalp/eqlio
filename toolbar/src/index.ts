@@ -9,6 +9,7 @@
 
 import { HOST_ID, PageEffects } from './page'
 import { load, save } from './settings'
+import { Reader, speechSupported } from './speech'
 import { Toolbar } from './ui'
 
 function start(script: HTMLOrSVGScriptElement | null): void {
@@ -17,11 +18,13 @@ function start(script: HTMLOrSVGScriptElement | null): void {
   const prefs = load()
   let toolbar: Toolbar | null = null
   const effects = new PageEffects(doc, () => toolbar?.host ?? null)
+  const reader = speechSupported(doc.defaultView) ? new Reader(doc, () => toolbar?.host ?? null) : null
   const ready = () => {
     if (doc.getElementById(HOST_ID)) return
     toolbar = new Toolbar(doc, prefs, {
       position: script?.dataset.position === 'left' ? 'left' : 'right',
       lang: script?.dataset.lang,
+      reader,
       onChange: (next) => {
         save(next)
         effects.apply(next)

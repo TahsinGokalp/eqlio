@@ -7,12 +7,14 @@ import {
   COLOR_MODES,
   DEFAULTS,
   LANGS,
+  RATES,
   TEXT_SIZES,
   pickLang,
   type ColorMode,
   type Lang,
   type Prefs,
 } from './settings'
+import type { Reader, ReadState } from './speech'
 import { TOOLBAR_CSS } from './styles'
 
 type Attrs = Record<string, string | boolean | number | undefined>
@@ -59,6 +61,8 @@ export interface ToolbarOptions {
   /** A language set by the site on the script tag; the page's lang attribute otherwise. */
   lang?: string | null
   onChange: (prefs: Prefs) => void
+  /** Read aloud; null when the browser cannot speak, and the controls are left out. */
+  reader?: Reader | null
 }
 
 export class Toolbar {
@@ -72,6 +76,7 @@ export class Toolbar {
   private panel!: HTMLElement
   private guide!: HTMLElement
   private status!: HTMLElement
+  private play: HTMLButtonElement | null = null
   private open = false
   private guideY = -1
 
@@ -87,6 +92,16 @@ export class Toolbar {
       this.root.adoptedStyleSheets = [sheet]
     } catch {
       this.root.append(h(doc, 'style', {}, TOOLBAR_CSS))
+    }
+    const reader = options.reader
+    if (reader) {
+      reader.rate = RATES[prefs.rate]
+      reader.events = {
+        onState: () => this.syncReading(),
+        onMissingVoices: (langs) => this.say(langs.map((lang) => this.t.noVoice.replace('{lang}', this.langName(lang))).join(' ')),
+        onEmpty: () => this.say(this.t.nothingToRead),
+        onError: () => this.say(this.t.readFailed),
+      }
     }
     this.render()
     const win = doc.defaultView
@@ -179,6 +194,8 @@ export class Toolbar {
 
     this.status = h(doc, 'p', { class: 'status', role: 'status' })
 
+    const reading = this.readingControls(t)
+
     this.panel = h(
       doc,
       'div',
@@ -203,6 +220,7 @@ export class Toolbar {
         toggle('motion', t.motion),
         toggle('guide', t.guide),
       ),
+      ...reading,
       h(doc, 'div', { class: 'field' }, h(doc, 'label', { for: 's-lang' }, t.lang), langSelect),
       reset,
       this.status,
@@ -218,6 +236,61 @@ export class Toolbar {
     this.root.replaceChildren(h(doc, 'div', { class: 'root' }, this.wrap))
 
     if (focused) (this.root.getElementById(focused) as HTMLElement | null)?.focus()
+  }
+
+  /** Start/pause/resume, stop and speed; nothing when the browser cannot speak. */
+  private readingControls(t: Messages): Node[] {
+    const reader = this.options.reader
+    const doc = this.doc
+    this.play = null
+    if (!reader) return []
+    const play = h(doc, 'button', { type: 'button', id: 'r-play', class: 'btn', 'aria-describedby': 'r-hint' })
+    play.addEventListener('click', () => {
+      this.status.textContent = ''
+      if (reader.state === 'playing') reader.pause()
+      else if (reader.state === 'paused') reader.resume()
+      else void reader.start()
+    })
+    const stop = h(doc, 'button', { type: 'button', id: 'r-stop', class: 'btn' }, t.stop)
+    stop.addEventListener('click', () => reader.stop())
+    const rate = h(doc, 'select', { id: 's-rate' })
+    let number: Intl.NumberFormat | null = null
+    try {
+      number = new Intl.NumberFormat(this.lang)
+    } catch {
+      // Plain numbers below.
+    }
+    RATES.forEach((r, value) => {
+      rate.append(h(doc, 'option', { value, selected: this.prefs.rate === value }, `${number ? number.format(r) : r} ×`))
+    })
+    rate.addEventListener('change', () => this.update({ rate: Number(rate.value) }))
+    this.play = play
+    this.syncReading()
+    return [
+      h(
+        doc,
+        'fieldset',
+        { class: 'reading' },
+        h(doc, 'legend', {}, t.read),
+        h(doc, 'p', { id: 'r-hint', class: 'hint' }, t.readHint),
+        h(doc, 'div', { class: 'btns' }, play, stop),
+        h(doc, 'div', { class: 'field' }, h(doc, 'label', { for: 's-rate' }, t.speed), rate),
+      ),
+    ]
+  }
+
+  /** The play button says what it will do next. */
+  private syncReading(): void {
+    const state: ReadState = this.options.reader?.state ?? 'idle'
+    if (this.play) this.play.textContent = state === 'playing' ? this.t.pause : state === 'paused' ? this.t.resume : this.t.start
+  }
+
+  private langName(lang: string): string {
+    try {
+      return new Intl.DisplayNames([this.lang], { type: 'language' }).of(lang) ?? lang
+    } catch {
+      return lang
+    }
   }
 
   private classes(): string {
@@ -240,7 +313,9 @@ export class Toolbar {
     this.launch.setAttribute('aria-expanded', String(open))
     if (open) {
       this.status.textContent = ''
-      ;(this.root.getElementById('s-text') as HTMLElement).focus()
+      // While reading, the visitor most likely opens the panel to pause or stop.
+      const reading = this.play && this.options.reader?.state !== 'idle'
+      ;((reading ? this.play : this.root.getElementById('s-text')) as HTMLElement).focus()
     } else {
       this.launch.focus()
     }
@@ -249,6 +324,8 @@ export class Toolbar {
   private update(change: Partial<Prefs>, rerender = false): void {
     this.prefs = { ...this.prefs, ...change }
     this.options.onChange(this.prefs)
+    const reader = this.options.reader
+    if (reader && reader.rate !== RATES[this.prefs.rate]) reader.setRate(RATES[this.prefs.rate])
     if (rerender) {
       this.render()
     } else {
@@ -259,8 +336,9 @@ export class Toolbar {
   /** Brings the controls in line with the preferences without rebuilding them. */
   private sync(): void {
     const p = this.prefs
-    for (const id of ['text', 'letter', 'word', 'line'] as const) {
-      ;(this.root.getElementById(`s-${id}`) as HTMLSelectElement).value = String(p[id])
+    for (const id of ['text', 'letter', 'word', 'line', 'rate'] as const) {
+      const select = this.root.getElementById(`s-${id}`) as HTMLSelectElement | null
+      if (select) select.value = String(p[id])
     }
     for (const mode of COLOR_MODES) {
       ;(this.root.getElementById(`c-${mode}`) as HTMLInputElement).checked = p.color === mode
