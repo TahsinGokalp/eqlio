@@ -75,20 +75,82 @@ public sealed class AiService(
     /// <exception cref="AiRequestFailedException">Every attempt failed.</exception>
     public async Task<AiResult> CompleteAsync(AiTask task, AiPrompt prompt, CancellationToken cancellationToken)
     {
-        var setting = await db.AiTaskModels
-            .AsNoTracking()
-            .Include(model => model.Provider)
-            .FirstOrDefaultAsync(model => model.Task == task, cancellationToken);
-        if (setting?.Provider is not { } provider)
-        {
-            throw new AiNotConfiguredException(task);
-        }
-
+        var (setting, provider) = await ModelAsync(task, cancellationToken);
         var endpoint = Endpoint(provider);
         var protocol = AiProtocol.For(provider.Kind);
         var outcome = await RunAsync(
             provider, endpoint, task, setting.Model,
             token => protocol.CompleteAsync(Http(), endpoint, setting.Model, prompt, token),
+            completion => (completion.InputTokens, completion.OutputTokens),
+            cancellationToken);
+
+        return outcome.Value is { } answer
+            ? new AiResult(answer.Text, provider.Id, setting.Model, answer.InputTokens, answer.OutputTokens)
+            : throw new AiRequestFailedException(outcome.Error!);
+    }
+
+    /// <summary>The model set for <paramref name="task"/>, with its provider.</summary>
+    /// <exception cref="AiNotConfiguredException">No model is set for the task.</exception>
+    public async Task<(AiTaskModel Setting, AiProvider Provider)> ModelAsync(AiTask task, CancellationToken cancellationToken)
+    {
+        var setting = await db.AiTaskModels
+            .AsNoTracking()
+            .Include(model => model.Provider)
+            .FirstOrDefaultAsync(model => model.Task == task, cancellationToken);
+        return setting?.Provider is { } provider ? (setting, provider) : throw new AiNotConfiguredException(task);
+    }
+
+    /// <summary>
+    /// Asks the model set for <paramref name="task"/> for a streamed answer, handing each piece of text to
+    /// <paramref name="onText"/> as it arrives. An attempt is retried only while no text has been handed on; once
+    /// some has, a failure ends the request.
+    /// </summary>
+    /// <exception cref="AiNotConfiguredException">No model is set for the task.</exception>
+    /// <exception cref="AiRequestFailedException">Every attempt failed, or the stream broke off.</exception>
+    public async Task<AiResult> StreamAsync(
+        AiTask task, AiPrompt prompt, Func<string, Task> onText, CancellationToken cancellationToken)
+    {
+        var (setting, provider) = await ModelAsync(task, cancellationToken);
+        var endpoint = Endpoint(provider);
+        var protocol = AiProtocol.For(provider.Kind);
+        var emitted = false;
+
+        async Task<AiCompletion> Attempt(CancellationToken token)
+        {
+            try
+            {
+                return await protocol.StreamAsync(
+                    Http(),
+                    endpoint,
+                    setting.Model,
+                    prompt,
+                    piece =>
+                    {
+                        emitted = true;
+                        return onText(piece);
+                    },
+                    token);
+            }
+            catch (IOException exception) when (!cancellationToken.IsCancellationRequested)
+            {
+                throw new AiProviderException($"The connection broke off: {exception.Message}", transient: !emitted);
+            }
+            catch (Exception exception) when (emitted
+                && !cancellationToken.IsCancellationRequested
+                && exception is OperationCanceledException or HttpRequestException or AiProviderException { Transient: true })
+            {
+                // Part of the answer has been shown; a retry would repeat it.
+                throw new AiProviderException(
+                    exception is OperationCanceledException
+                        ? $"The answer was not finished within {provider.TimeoutSeconds} seconds."
+                        : exception.Message,
+                    transient: false);
+            }
+        }
+
+        var outcome = await RunAsync(
+            provider, endpoint, task, setting.Model,
+            Attempt,
             completion => (completion.InputTokens, completion.OutputTokens),
             cancellationToken);
 

@@ -49,6 +49,7 @@ api.MapScanEndpoints();
 api.MapIssueEndpoints();
 api.MapRuleEndpoints();
 api.MapAiEndpoints();
+api.MapExplanationEndpoints();
 api.MapFallback(() => Results.NotFound());
 
 app.MapFallbackToFile("index.html");

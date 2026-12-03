@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203034129_AiProviders";
+    public override string LastMigrationId => "20261203040751_AiExplanations";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -120,6 +120,58 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("UserNameIndex");
 
                 b.ToTable("AspNetUsers");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Ai.AiExplanation", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("ElementSignature")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<string>("Language")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Model")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<int>("PromptVersion")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("ProviderId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("RuleId")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)");
+
+                b.Property<string>("Text")
+                    .IsRequired()
+                    .HasMaxLength(20000)
+                    .HasColumnType("character varying(20000)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ProviderId");
+
+                b.HasIndex("RuleId", "ElementSignature", "Language", "ProviderId", "Model", "PromptVersion")
+                    .IsUnique();
+
+                b.ToTable("AiExplanations");
             });
 
         modelBuilder.Entity("Eqlio.Core.Ai.AiProvider", b =>
@@ -827,6 +879,15 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("UserId", "LoginProvider", "Name");
 
                 b.ToTable("AspNetUserTokens");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Ai.AiExplanation", b =>
+            {
+                b.HasOne("Eqlio.Core.Ai.AiProvider", null)
+                    .WithMany()
+                    .HasForeignKey("ProviderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("Eqlio.Core.Ai.AiTaskModel", b =>

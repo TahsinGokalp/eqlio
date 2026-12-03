@@ -37,6 +37,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<AiUsage> AiUsages => Set<AiUsage>();
 
+    public DbSet<AiExplanation> AiExplanations => Set<AiExplanation>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -163,6 +165,18 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             usage.Property(u => u.Error).HasMaxLength(AiUsage.ErrorMaxLength);
             usage.HasIndex(u => u.StartedAt);
             usage.HasOne<AiProvider>().WithMany().HasForeignKey(u => u.ProviderId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<AiExplanation>(explanation =>
+        {
+            explanation.Property(e => e.RuleId).HasMaxLength(AiExplanation.RuleIdMaxLength);
+            explanation.Property(e => e.ElementSignature).HasMaxLength(64);
+            explanation.Property(e => e.Language).HasMaxLength(16);
+            explanation.Property(e => e.Model).HasMaxLength(AiTaskModel.ModelMaxLength);
+            explanation.Property(e => e.Text).HasMaxLength(AiExplanation.TextMaxLength);
+            explanation.HasIndex(e => new { e.RuleId, e.ElementSignature, e.Language, e.ProviderId, e.Model, e.PromptVersion })
+                .IsUnique();
+            explanation.HasOne<AiProvider>().WithMany().HasForeignKey(e => e.ProviderId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

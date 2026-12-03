@@ -8,7 +8,8 @@ namespace Eqlio.Tests.Ai;
 /// <summary>
 /// Answers in place of AI providers: the chat completions API under any address, and the Messages API under paths
 /// starting with <c>/v1/messages</c>. It records every request, checks the key each protocol sends, and can be told
-/// to fail, to be slow, or to echo the key in an error.
+/// to fail, to be slow, or to echo the key in an error. A request with <c>"stream": true</c> is answered with
+/// server-sent events in the shape of each protocol, unless its host ignores streaming.
 /// </summary>
 public sealed class FakeAiProvider
 {
@@ -26,6 +27,15 @@ public sealed class FakeAiProvider
     /// <summary>Hosts that have no model list (404), as some servers do.</summary>
     public ConcurrentDictionary<string, bool> NoModelList { get; } = new();
 
+    /// <summary>The text of each answer; by default the protocol and the model, such as <c>openai:model-a</c>.</summary>
+    public Func<RecordedRequest, string>? Answer { get; set; }
+
+    /// <summary>Hosts that answer in one piece even when asked to stream, as some servers do.</summary>
+    public ConcurrentDictionary<string, bool> IgnoreStream { get; } = new();
+
+    /// <summary>Break the connection after the first piece of a stream.</summary>
+    public bool BreakStream { get; set; }
+
     public int InFlight => inFlight;
 
     public int MaxInFlight => maxInFlight;
@@ -41,7 +51,8 @@ public sealed class FakeAiProvider
     {
         var body = request.Content is null ? null : JsonNode.Parse(await request.Content.ReadAsStringAsync(cancellationToken));
         var headers = request.Headers.ToDictionary(h => h.Key.ToLowerInvariant(), h => string.Join(",", h.Value));
-        Requests.Enqueue(new RecordedRequest(request.Method, request.RequestUri!, headers, body));
+        var recorded = new RecordedRequest(request.Method, request.RequestUri!, headers, body);
+        Requests.Enqueue(recorded);
 
         var now = Interlocked.Increment(ref inFlight);
         int seen;
@@ -88,11 +99,29 @@ public sealed class FakeAiProvider
             }
 
             var model = body?["model"]?.GetValue<string>();
+            var text = Answer?.Invoke(recorded) ?? $"{(anthropic ? "anthropic" : "openai")}:{model}";
+            var stream = body?["stream"]?.GetValue<bool>() == true && !IgnoreStream.ContainsKey(uri.Host);
+            if (stream)
+            {
+                return Events(Pieces(text).Select(piece => anthropic
+                    ? new JsonObject
+                    {
+                        ["type"] = "content_block_delta",
+                        ["index"] = 0,
+                        ["delta"] = new JsonObject { ["type"] = "text_delta", ["text"] = piece },
+                    }
+                    : new JsonObject
+                    {
+                        ["choices"] = new JsonArray(new JsonObject { ["index"] = 0, ["delta"] = new JsonObject { ["content"] = piece } }),
+                    }),
+                    anthropic);
+            }
+
             if (anthropic)
             {
                 return Json(HttpStatusCode.OK, new JsonObject
                 {
-                    ["content"] = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = $"anthropic:{model}" }),
+                    ["content"] = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = text }),
                     ["usage"] = new JsonObject { ["input_tokens"] = 11, ["output_tokens"] = 7 },
                 });
             }
@@ -103,7 +132,7 @@ public sealed class FakeAiProvider
                 {
                     ["choices"] = new JsonArray(new JsonObject
                     {
-                        ["message"] = new JsonObject { ["role"] = "assistant", ["content"] = $"openai:{model}" },
+                        ["message"] = new JsonObject { ["role"] = "assistant", ["content"] = text },
                     }),
                     ["usage"] = new JsonObject { ["prompt_tokens"] = 13, ["completion_tokens"] = 5 },
                 });
@@ -115,6 +144,57 @@ public sealed class FakeAiProvider
         {
             Interlocked.Decrement(ref inFlight);
         }
+    }
+
+    /// <summary>The text in three pieces, or fewer when it is short.</summary>
+    private static IEnumerable<string> Pieces(string text)
+    {
+        var size = Math.Max(1, (text.Length + 2) / 3);
+        for (var start = 0; start < text.Length; start += size)
+        {
+            yield return text.Substring(start, Math.Min(size, text.Length - start));
+        }
+    }
+
+    private HttpResponseMessage Events(IEnumerable<JsonObject> pieces, bool anthropic)
+    {
+        var events = new List<string>();
+        if (anthropic)
+        {
+            events.Add("event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"usage\":{\"input_tokens\":11,\"output_tokens\":1}}}\n\n");
+        }
+
+        events.AddRange(pieces.Select(piece => $"data: {piece.ToJsonString()}\n\n"));
+        events.Add(anthropic
+            ? "event: message_delta\ndata: {\"type\":\"message_delta\",\"usage\":{\"output_tokens\":7}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+            : "data: {\"choices\":[],\"usage\":{\"prompt_tokens\":13,\"completion_tokens\":5}}\n\ndata: [DONE]\n\n");
+
+        var bytes = Encoding.UTF8.GetBytes(string.Concat(events));
+        Stream content = BreakStream
+            ? new BrokenStream(Encoding.UTF8.GetBytes(string.Concat(events.Take(anthropic ? 2 : 1))))
+            : new MemoryStream(bytes);
+        var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(content) };
+        response.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("text/event-stream");
+        return response;
+    }
+
+    /// <summary>Reads its bytes, then fails as a dropped connection does.</summary>
+    private sealed class BrokenStream(byte[] bytes) : MemoryStream(bytes)
+    {
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            var read = base.Read(buffer, offset, count);
+            return read > 0 ? read : throw new IOException("The connection was reset.");
+        }
+
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            var read = base.Read(buffer.Span);
+            return read > 0 ? ValueTask.FromResult(read) : ValueTask.FromException<int>(new IOException("The connection was reset."));
+        }
+
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
+            ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
     }
 
     private static HttpResponseMessage Json(HttpStatusCode status, JsonNode body) =>
