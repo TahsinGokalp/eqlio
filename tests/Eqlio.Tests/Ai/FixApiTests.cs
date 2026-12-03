@@ -259,7 +259,7 @@ public sealed class FixApiTests(PostgresFixture postgres) : IAsyncLifetime
     {
         if (projectId is null)
         {
-            var created = await admin.PostAsync("/api/projects", new { name = "Example", baseUrl = "https://example.com/" });
+            var created = await admin.PostAsync("/api/projects", new { name = $"Example {Guid.NewGuid():N}", baseUrl = "https://example.com/" });
             projectId = (await created.Content.ReadFromJsonAsync<JsonObject>())!["id"]!.GetValue<Guid>();
         }
 

@@ -28,7 +28,7 @@ public sealed class IssueExportApiTests(PostgresFixture postgres) : IAsyncLifeti
     {
         app = new EqlioApp(postgres.NewDatabase());
         admin = await app.AdminClientAsync();
-        var created = await admin.PostAsync("/api/projects", new { name = "Örnek", baseUrl = "https://example.com/" });
+        var created = await admin.PostAsync("/api/projects", new { name = $"Örnek {Guid.NewGuid():N}", baseUrl = "https://example.com/" });
         projectId = (await created.Content.ReadFromJsonAsync<IdOnly>())!.Id;
         var queued = await admin.PostAsync($"/api/projects/{projectId}/scans", new { });
         scanId = (await queued.Content.ReadFromJsonAsync<IdOnly>())!.Id;

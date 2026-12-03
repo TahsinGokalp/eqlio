@@ -86,7 +86,7 @@ public sealed class IssueApiTests(PostgresFixture postgres) : IAsyncLifetime
 
     private async Task<Guid> CreateProjectAsync()
     {
-        var created = await admin.PostAsync("/api/projects", new { name = "Example", baseUrl = "https://example.com/" });
+        var created = await admin.PostAsync("/api/projects", new { name = $"Example {Guid.NewGuid():N}", baseUrl = "https://example.com/" });
         return (await created.Content.ReadFromJsonAsync<IdOnly>())!.Id;
     }
 

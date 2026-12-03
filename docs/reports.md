@@ -40,3 +40,7 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/jso
 ```
 
 While a report of a scan in the same language and detail is being built, asking again answers that one.
+
+## Deleting a report
+
+A ready or failed report can be deleted with its files from the scan results, after a confirmation, or with `DELETE /api/reports/{id}`; the scan and its results stay. A report still being prepared offers no delete button.

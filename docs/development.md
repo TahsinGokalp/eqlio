@@ -123,7 +123,7 @@ A custom colour must reach 4.5:1 against the light theme's surfaces (white, the 
 
 `npm test` runs Vitest in jsdom: page and flow tests, axe-core on every page in the light and dark theme, the contrast test, and a check that every language has exactly the English keys and that every key used in the code exists.
 
-jsdom has no layout, so colour contrast, target size, reflow and focus visibility are checked in a real browser by a second script. It serves the built interface against a fake API, then checks every page and open menu or dialog in both themes at 1280 px, at 320 px and at 200 % zoom: axe-core with all WCAG A and AA rules, no sideways scrolling, and a visible focus indicator on every element reached with Tab.
+jsdom has no layout, so colour contrast, target size, reflow and focus visibility are checked in a real browser by a second script. It serves the built interface against a fake API, then checks every page and open menu or dialog in both themes at 1280 px, at 320 px and at 200 % zoom: axe-core with all WCAG A and AA rules, no sideways scrolling, and a visible focus indicator on every element reached with Tab. At 320 px and 200 % zoom a table may not scroll sideways inside its box either: narrow tables hide their secondary columns and show those values under the first cell. The issue list is the exception: its sortable columns need the two-dimensional layout, so its table is marked `data-two-dimensional` and scrolls within its box.
 
 ```sh
 cd web
@@ -216,8 +216,8 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `DELETE` | `/api/tokens/{id}` | Revoke an API token (`204`). Session only |
 | `GET` | `/api/appearance` | The panel's theme colour: `{ "palette": "indigo", "customColor": null }`. Public, so the sign-in page shows it too |
 | `PUT` | `/api/appearance` | Set the theme colour. Body: `{ "palette": "teal" }`, or `{ "palette": "custom", "customColor": "#7a1fa2" }`; a custom colour needs 4.5:1 against the light theme's backgrounds (see [Theme colours](#theme-colours)) |
-| `GET` | `/api/projects` | All projects, by name, each with its number of scans and its latest scan |
-| `POST` | `/api/projects` | Create a project. Body: see [Projects](#projects) |
+| `GET` | `/api/projects` | All projects, by name, each with its number of scans, its latest scan and its `score` (as in `GET /api/projects/{id}`) |
+| `POST` | `/api/projects` | Create a project. Body: see [Projects](#projects); `409` when another project has the name |
 | `GET` | `/api/projects/{id}` | One project with its settings and its `score`, taken from its latest finished scan that checked a page |
 | `PUT` | `/api/projects/{id}` | Replace a project's name, home address, language and settings. Same body as create |
 | `DELETE` | `/api/projects/{id}` | Delete a project together with all of its scans and their results |
@@ -284,7 +284,7 @@ A project is one website. Every scan belongs to a project, and scans can only be
 
 | Field | Rule | Default |
 |---|---|---|
-| `name` | 1 to 100 characters | required |
+| `name` | 1 to 100 characters, unique (ignoring case); a name another project has is answered with `409` and `{ "code": "projectNameTaken" }` | required |
 | `baseUrl` | A full `http` or `https` address without user name or password | required |
 | `defaultLanguage` | The language of the project's reports: `en`, `tr` or `de` | `en` |
 | `settings.maxPages` | 1 to 10,000 | 100 |

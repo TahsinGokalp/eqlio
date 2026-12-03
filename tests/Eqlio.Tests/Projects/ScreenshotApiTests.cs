@@ -108,7 +108,7 @@ public sealed class ScreenshotApiTests(PostgresFixture postgres) : IAsyncLifetim
     /// <summary>A queued scan with one page, an issue with a screenshot, a hidden one without, and a full-page screenshot.</summary>
     private async Task<(Guid ProjectId, Guid ScanId, long PageId, long IssueId)> CreateScanWithScreenshotsAsync()
     {
-        var created = await admin.PostAsync("/api/projects", new { name = "Example", baseUrl = "https://example.com/" });
+        var created = await admin.PostAsync("/api/projects", new { name = $"Example {Guid.NewGuid():N}", baseUrl = "https://example.com/" });
         var projectId = (await created.Content.ReadFromJsonAsync<IdOnly>())!.Id;
         var queued = await admin.PostAsync($"/api/projects/{projectId}/scans", new { url = "https://example.com/" });
         Assert.Equal(HttpStatusCode.Created, queued.StatusCode);

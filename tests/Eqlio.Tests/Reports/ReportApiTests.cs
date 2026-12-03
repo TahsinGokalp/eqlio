@@ -142,7 +142,7 @@ public sealed class ReportApiTests(PostgresFixture postgres) : IAsyncLifetime
 
     private async Task<Guid> CreateScanAsync(string defaultLanguage)
     {
-        var created = await admin.PostAsync("/api/projects", new { name = "Example", baseUrl = "https://example.com/", defaultLanguage });
+        var created = await admin.PostAsync("/api/projects", new { name = $"Example {Guid.NewGuid():N}", baseUrl = "https://example.com/", defaultLanguage });
         var projectId = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
         var queued = await admin.PostAsync($"/api/projects/{projectId}/scans", new { url = "https://example.com/" });
         return (await queued.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();

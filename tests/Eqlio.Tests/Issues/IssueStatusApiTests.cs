@@ -112,7 +112,7 @@ public sealed class IssueStatusApiTests(PostgresFixture postgres) : IAsyncLifeti
     /// <summary>A project with one scan of one page that found these elements' issues.</summary>
     private async Task<(Guid ScanId, Guid ProjectId, List<long> Ids)> StoreAsync(params string[] elements)
     {
-        var created = await admin.PostAsync("/api/projects", new { name = "Example", baseUrl = "https://example.com/" });
+        var created = await admin.PostAsync("/api/projects", new { name = $"Example {Guid.NewGuid():N}", baseUrl = "https://example.com/" });
         var projectId = (await created.Content.ReadFromJsonAsync<IdOnly>())!.Id;
         var queued = await admin.PostAsync($"/api/projects/{projectId}/scans", new { });
         var scanId = (await queued.Content.ReadFromJsonAsync<IdOnly>())!.Id;

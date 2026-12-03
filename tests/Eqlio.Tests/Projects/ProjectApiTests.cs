@@ -191,6 +191,28 @@ public sealed class ProjectApiTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Project_names_are_unique_whatever_the_case()
+    {
+        var first = await CreateAsync("Example Shop", "https://example.com");
+        var second = await CreateAsync("Docs", "https://docs.example.com");
+
+        var taken = await admin.PostAsync("/api/projects", new { name = "  example SHOP ", baseUrl = "https://example.org" });
+        Assert.Equal(HttpStatusCode.Conflict, taken.StatusCode);
+        Assert.Equal("projectNameTaken", (await taken.Content.ReadFromJsonAsync<ErrorCode>())!.Code);
+
+        // Renaming onto another project's name is refused too, keeping one's own name (in another case) is not.
+        var renamed = await admin.PutAsync($"/api/projects/{second}", new { name = "EXAMPLE shop", baseUrl = "https://docs.example.com" });
+        Assert.Equal(HttpStatusCode.Conflict, renamed.StatusCode);
+        Assert.Equal("Docs", (await admin.Http.GetFromJsonAsync<Project>($"/api/projects/{second}"))!.Name);
+        var kept = await admin.PutAsync($"/api/projects/{first}", new { name = "example shop", baseUrl = "https://example.com" });
+        Assert.Equal(HttpStatusCode.OK, kept.StatusCode);
+
+        Assert.Equal(2, (await admin.Http.GetFromJsonAsync<List<ProjectListItem>>("/api/projects"))!.Count);
+    }
+
+    private sealed record ErrorCode(string Code);
+
+    [Fact]
     public async Task Unknown_projects_answer_404()
     {
         var path = $"/api/projects/{Guid.NewGuid()}";

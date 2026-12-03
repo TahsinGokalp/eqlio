@@ -65,8 +65,7 @@ public static class ScoreQuery
             return null;
         }
 
-        var score = (await ForScansAsync(db, [scan.Id], cancellationToken))[scan.Id];
-        return new ProjectScore(scan.Id, scan.CreatedAt, score.Value, score.Version, score.Issues);
+        return ProjectScore.From(scan.Id, scan.CreatedAt, (await ForScansAsync(db, [scan.Id], cancellationToken))[scan.Id]);
     }
 }
 
@@ -81,7 +80,11 @@ public record ScanScore(int? Value, int Version, SeverityCounts Issues)
 
 /// <param name="ScanId">The scan the score is taken from.</param>
 /// <param name="ScannedAt">When that scan was started.</param>
-public record ProjectScore(Guid ScanId, DateTimeOffset ScannedAt, int? Value, int Version, SeverityCounts Issues);
+public record ProjectScore(Guid ScanId, DateTimeOffset ScannedAt, int? Value, int Version, SeverityCounts Issues)
+{
+    public static ProjectScore From(Guid scanId, DateTimeOffset scannedAt, ScanScore score) =>
+        new(scanId, scannedAt, score.Value, score.Version, score.Issues);
+}
 
 public record SeverityCounts(int Critical, int Serious, int Moderate, int Minor)
 {

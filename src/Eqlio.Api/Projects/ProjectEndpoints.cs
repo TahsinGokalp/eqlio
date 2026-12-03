@@ -15,12 +15,13 @@ public static class ProjectEndpoints
         var projects = api.MapGroup("/projects").WithTags("Projects");
 
         projects.MapGet("/", List)
-            .WithSummary("All projects by name, each with its number of scans and its latest scan")
+            .WithSummary("All projects by name, each with its number of scans, its latest scan and its score")
             .Produces<IReadOnlyList<ProjectSummary>>();
         projects.MapPost("/", Create)
-            .WithSummary("Create a project")
+            .WithSummary("Create a project; its name must not be taken by another project, whatever the case")
             .Produces<ProjectDetail>(StatusCodes.Status201Created)
-            .ProducesValidationProblem();
+            .ProducesValidationProblem()
+            .Produces<ErrorCodeDto>(StatusCodes.Status409Conflict);
         projects.MapGet("/{id:guid}", Show)
             .WithSummary("One project with its settings and its score")
             .Produces<ProjectDetail>()
@@ -29,6 +30,7 @@ public static class ProjectEndpoints
             .WithSummary("Replace a project's name, home address, language and settings")
             .Produces<ProjectDetail>()
             .ProducesValidationProblem()
+            .Produces<ErrorCodeDto>(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status404NotFound);
         projects.MapPut("/{id:guid}/toolbar", UpdateToolbar)
             .WithTags("Toolbar")
@@ -75,11 +77,23 @@ public static class ProjectEndpoints
                                                              page.Status != ScanPageStatus.Running),
                     })
                     .FirstOrDefault(),
+                // The scan the project's score comes from (see ScoreQuery.ForProjectAsync).
+                ScoredScan = project.Scans
+                    .Where(scan => (scan.Status == ScanStatus.Completed || scan.Status == ScanStatus.Cancelled || scan.Status == ScanStatus.Interrupted) &&
+                                   scan.Pages.Any(page => page.Status == ScanPageStatus.Completed))
+                    .OrderByDescending(scan => scan.CreatedAt)
+                    .Select(scan => new { scan.Id, scan.CreatedAt })
+                    .FirstOrDefault(),
             })
             .ToListAsync(cancellationToken);
 
         var scores = await ScoreQuery.ForScansAsync(
-            db, [.. rows.Where(row => row.LastScan is not null).Select(row => row.LastScan!.Scan.Id)], cancellationToken);
+            db,
+            [
+                .. rows.Where(row => row.LastScan is not null).Select(row => row.LastScan!.Scan.Id),
+                .. rows.Where(row => row.ScoredScan is not null).Select(row => row.ScoredScan!.Id),
+            ],
+            cancellationToken);
         return Results.Ok(rows.Select(row => new ProjectSummary(
             row.Project.Id,
             row.Project.Name,
@@ -87,7 +101,10 @@ public static class ProjectEndpoints
             row.ScanCount,
             row.LastScan is null
                 ? null
-                : ScanSummary.From(row.LastScan.Scan, row.Project, row.LastScan.IssueCount, row.LastScan.NeedsReviewCount, row.LastScan.PageCount, row.LastScan.PagesDone, scores[row.LastScan.Scan.Id]))));
+                : ScanSummary.From(row.LastScan.Scan, row.Project, row.LastScan.IssueCount, row.LastScan.NeedsReviewCount, row.LastScan.PageCount, row.LastScan.PagesDone, scores[row.LastScan.Scan.Id]),
+            row.ScoredScan is null
+                ? null
+                : ProjectScore.From(row.ScoredScan.Id, row.ScoredScan.CreatedAt, scores[row.ScoredScan.Id]))));
     }
 
     private static async Task<IResult> Create(ProjectRequest request, EqlioDbContext db, CancellationToken cancellationToken)
@@ -95,6 +112,11 @@ public static class ProjectEndpoints
         if (!request.TryValidate(out var valid, out var errors))
         {
             return Results.ValidationProblem(errors);
+        }
+
+        if (await NameTakenAsync(db, valid.Name, except: null, cancellationToken))
+        {
+            return NameTaken();
         }
 
         var now = DateTimeOffset.UtcNow;
@@ -114,6 +136,13 @@ public static class ProjectEndpoints
 
         return Results.Created($"/api/projects/{project.Id}", ProjectDetail.From(project, scanCount: 0));
     }
+
+    /// <summary>Whether another project already has this name; case does not count, so "Shop" and "shop" clash.</summary>
+    private static Task<bool> NameTakenAsync(EqlioDbContext db, string name, Guid? except, CancellationToken cancellationToken) =>
+        // Both sides are lowered by the database, so they follow the same rules.
+        db.Projects.AnyAsync(project => project.Id != except && project.Name.ToLower() == name.ToLower(), cancellationToken);
+
+    private static IResult NameTaken() => Results.Conflict(new ErrorCodeDto("projectNameTaken"));
 
     private static async Task<IResult> Show(Guid id, EqlioDbContext db, CancellationToken cancellationToken)
     {
@@ -143,6 +172,11 @@ public static class ProjectEndpoints
         if (!request.TryValidate(out var valid, out var errors))
         {
             return Results.ValidationProblem(errors);
+        }
+
+        if (await NameTakenAsync(db, valid.Name, except: id, cancellationToken))
+        {
+            return NameTaken();
         }
 
         project.Name = valid.Name;
@@ -291,7 +325,8 @@ public static class ProjectEndpoints
 /// <param name="Mode"><c>site</c> or <c>page</c>; <c>page</c> when an address is given, <c>site</c> otherwise.</param>
 public record StartScanRequest(string? Url, string? Mode = null);
 
-public record ProjectSummary(Guid Id, string Name, string BaseUrl, int ScanCount, ScanSummary? LastScan);
+/// <param name="Score">The project's score: that of its latest finished scan that checked at least one page.</param>
+public record ProjectSummary(Guid Id, string Name, string BaseUrl, int ScanCount, ScanSummary? LastScan, ProjectScore? Score = null);
 
 public record ProjectDetail(
     Guid Id,
