@@ -1,0 +1,37 @@
+using Eqlio.Core.Scans;
+
+namespace Eqlio.Core.Issues;
+
+/// <summary>
+/// One issue of a project: a rule failing on one element, wherever and however often it is found. Every finding
+/// (<see cref="ScanIssue"/>, one per scan, page and element, with the viewports it was found in) is an occurrence of
+/// the issue with the same fingerprint, so an error in a shared header is one issue with an occurrence on each page,
+/// and a later scan adds occurrences to the same issue.
+/// </summary>
+public class Issue
+{
+    public long Id { get; set; }
+
+    public Guid ProjectId { get; set; }
+
+    /// <summary>The SHA-256 of <see cref="Signature"/> in hexadecimal; unique within a project.</summary>
+    public required string Fingerprint { get; set; }
+
+    /// <summary>The normalised kind, rule, element path and markup the fingerprint is computed from.</summary>
+    public required string Signature { get; set; }
+
+    public ScanIssueKind Kind { get; set; }
+
+    public required string RuleId { get; set; }
+
+    public DateTimeOffset FirstSeenAt { get; set; }
+
+    public DateTimeOffset LastSeenAt { get; set; }
+
+    /// <summary>The scan that last found the issue; empty once that scan is deleted.</summary>
+    public Guid? LastScanId { get; set; }
+
+    public List<ScanIssue> Occurrences { get; set; } = [];
+
+    public const int SignatureMaxLength = 4000;
+}

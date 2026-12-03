@@ -1,5 +1,6 @@
 using Deque.AxeCore.Commons;
 using Deque.AxeCore.Playwright;
+using Eqlio.Core.Issues;
 using Eqlio.Core.Scans;
 using Eqlio.Scanner.Network;
 using Microsoft.Extensions.Logging;
@@ -183,6 +184,8 @@ public sealed class BrowserSlot : IAsyncDisposable
         var result = await page.RunAxe(new AxeRunOptions
         {
             RunOnly = new RunOnlyOptions { Type = "rule", Values = [.. ruleIds] },
+            // The full path of each element, which stays the same across pages; the selector is only unique on one.
+            Ancestry = true,
         });
 
         var issues = new List<ScanIssue>();
@@ -210,8 +213,13 @@ public sealed class BrowserSlot : IAsyncDisposable
         {
             foreach (var node in item.Nodes ?? [])
             {
+                var html = Truncate(node.Html);
+                var (fingerprint, signature) = IssueFingerprint.Compute(
+                    kind, item.Id, node.Ancestry?.ToString() ?? node.Target?.ToString(), html);
                 issues.Add(new ScanIssue
                 {
+                    Fingerprint = fingerprint,
+                    Signature = signature,
                     Kind = kind,
                     RuleId = item.Id,
                     Impact = node.Impact ?? item.Impact ?? "minor",
@@ -220,7 +228,7 @@ public sealed class BrowserSlot : IAsyncDisposable
                     HelpUrl = item.HelpUrl,
                     Viewports = [viewport.Name],
                     Selector = node.Target?.ToString(),
-                    Html = Truncate(node.Html),
+                    Html = html,
                 });
             }
         }

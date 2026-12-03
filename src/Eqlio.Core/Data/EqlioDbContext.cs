@@ -1,4 +1,5 @@
 using Eqlio.Core.Accounts;
+using Eqlio.Core.Issues;
 using Eqlio.Core.Projects;
 using Eqlio.Core.Rules;
 using Eqlio.Core.Scans;
@@ -20,6 +21,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
     public DbSet<ScanPage> ScanPages => Set<ScanPage>();
 
     public DbSet<ScanIssue> ScanIssues => Set<ScanIssue>();
+
+    public DbSet<Issue> Issues => Set<Issue>();
 
     public DbSet<RuleCatalog> RuleCatalogs => Set<RuleCatalog>();
 
@@ -74,9 +77,24 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             issue.Property(i => i.Kind).HasConversion<string>().HasMaxLength(16);
             issue.Property(i => i.ScreenshotPath).HasMaxLength(256);
             issue.Property(i => i.ScreenshotSkip).HasConversion<string>().HasMaxLength(16);
+            issue.Property(i => i.Fingerprint).HasMaxLength(64);
+            issue.Ignore(i => i.Signature);
+            issue.HasOne(i => i.Issue).WithMany(i => i.Occurrences).HasForeignKey(i => i.IssueId).OnDelete(DeleteBehavior.SetNull);
+            issue.HasIndex(i => i.IssueId);
             issue.HasOne(i => i.EngineRule).WithMany().HasForeignKey(i => i.EngineRuleId).OnDelete(DeleteBehavior.Restrict);
             issue.HasIndex(i => new { i.ScanId, i.RuleId });
             issue.HasIndex(i => i.PageId);
+        });
+
+        modelBuilder.Entity<Issue>(issue =>
+        {
+            issue.Property(i => i.Fingerprint).HasMaxLength(64);
+            issue.Property(i => i.Signature).HasMaxLength(Issue.SignatureMaxLength);
+            issue.Property(i => i.RuleId).HasMaxLength(128);
+            issue.Property(i => i.Kind).HasConversion<string>().HasMaxLength(16);
+            issue.HasIndex(i => new { i.ProjectId, i.Fingerprint }).IsUnique();
+            issue.HasOne<Project>().WithMany().HasForeignKey(i => i.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            issue.HasOne<Scan>().WithMany().HasForeignKey(i => i.LastScanId).OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<RuleCatalog>(catalog =>

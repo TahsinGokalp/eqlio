@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203005352_Screenshots";
+    public override string LastMigrationId => "20261203011806_IssueGrouping";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -120,6 +120,56 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("UserNameIndex");
 
                 b.ToTable("AspNetUsers");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Issues.Issue", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Fingerprint")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<DateTimeOffset>("FirstSeenAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<Guid?>("LastScanId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("LastSeenAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("ProjectId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("RuleId")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)");
+
+                b.Property<string>("Signature")
+                    .IsRequired()
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("LastScanId");
+
+                b.HasIndex("ProjectId", "Fingerprint")
+                    .IsUnique();
+
+                b.ToTable("Issues");
             });
 
         modelBuilder.Entity("Eqlio.Core.Projects.Project", b =>
@@ -311,6 +361,10 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<long?>("EngineRuleId")
                     .HasColumnType("bigint");
 
+                b.Property<string>("Fingerprint")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
                 b.Property<string>("Help")
                     .IsRequired()
                     .HasColumnType("text");
@@ -325,6 +379,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(16)
                     .HasColumnType("character varying(16)");
+
+                b.Property<long?>("IssueId")
+                    .HasColumnType("bigint");
 
                 b.Property<string>("Kind")
                     .IsRequired()
@@ -364,6 +421,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("EngineRuleId");
+
+                b.HasIndex("IssueId");
 
                 b.HasIndex("PageId");
 
@@ -561,6 +620,20 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUserTokens");
             });
 
+        modelBuilder.Entity("Eqlio.Core.Issues.Issue", b =>
+            {
+                b.HasOne("Eqlio.Core.Scans.Scan", null)
+                    .WithMany()
+                    .HasForeignKey("LastScanId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Eqlio.Core.Projects.Project", null)
+                    .WithMany()
+                    .HasForeignKey("ProjectId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Eqlio.Core.Projects.Project", b =>
             {
                 b.OwnsOne("Eqlio.Core.Projects.ScanSettings", "Settings", b1 =>
@@ -691,6 +764,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("EngineRuleId")
                     .OnDelete(DeleteBehavior.Restrict);
 
+                b.HasOne("Eqlio.Core.Issues.Issue", "Issue")
+                    .WithMany("Occurrences")
+                    .HasForeignKey("IssueId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 b.HasOne("Eqlio.Core.Scans.ScanPage", null)
                     .WithMany("Issues")
                     .HasForeignKey("PageId")
@@ -703,6 +781,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("EngineRule");
+
+                b.Navigation("Issue");
             });
 
         modelBuilder.Entity("Eqlio.Core.Scans.ScanPage", b =>
@@ -763,6 +843,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Issues.Issue", b =>
+            {
+                b.Navigation("Occurrences");
             });
 
         modelBuilder.Entity("Eqlio.Core.Projects.Project", b =>

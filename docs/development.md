@@ -168,6 +168,8 @@ Apart from the health check, first-run setup, sign-in and the session state, eve
 | `GET` | `/api/scans/{id}` | One scan with its screen sizes (`viewports`), its pages and its issues; each page and issue lists the screen sizes it was checked or found at. `?lang=tr` or `de` names the success criteria in that language |
 | `POST` | `/api/scans/{id}/cancel` | Stop a waiting or running scan (`202`); `409` if it has ended already |
 | `DELETE` | `/api/scans/{id}` | Delete a scan with its pages, issues and screenshots (`204`). A running scan stops when its worker notices |
+| `GET` | `/api/scans/{id}/issue-groups` | The scan's findings grouped by issue (see [Issue grouping](issue-grouping.md)), most affected pages first: each with its number of occurrences and affected pages, up to five of those pages, its most severe impact and its screen sizes. `?lang=` as above |
+| `GET` | `/api/projects/{id}/issues` | The project's issues, each counted in the latest scan that found it. Same shape as above |
 | `GET` | `/api/scans/{id}/issues/{issueId}/screenshot` | The framed screenshot of an issue's element (`image/webp`); `404` if it has none |
 | `GET` | `/api/scans/{id}/pages/{pageId}/screenshot` | The whole-page screenshot of a page, when the project asks for them |
 | `GET` | `/api/wcag/criteria` | The success criteria of `?version=` (`2.0`, `2.1`, `2.2`; default `2.2`) and `?level=` (`A`, `AA`, `AAA`; default `AA`), each with its automation status and the rules that check it. `?lang=` as above |

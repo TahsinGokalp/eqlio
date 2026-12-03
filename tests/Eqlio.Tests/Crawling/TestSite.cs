@@ -131,6 +131,23 @@ public sealed class TestSite : IAsyncDisposable
         // A page with the given number of failing elements, for measuring screenshot cost.
         _app.MapGet("/evidence/{count:int}", (int count) => Page("Evidence " + count, string.Concat(
             Enumerable.Range(1, count).Select(i => $"<p>Item {i} <img src=\"/pixel.png\" width=\"60\" height=\"30\"></p>"))));
+        // Ten pages sharing a header and a footer. The header's logo and the footer's badge have no text
+        // alternative on every page; each page also has its own photo without one. The header's id changes on every
+        // load, its classes carry build hashes, and on even pages a banner comes first, which moves the logo down.
+        _app.MapGet("/shared/{n:int}", (int n) =>
+        {
+            var nav = string.Concat(Enumerable.Range(1, 10).Select(i => $"""<a href="/shared/{i}">Page {i}</a> """));
+            var banner = n % 2 == 0 ? $"""<p class="banner">Offer {n}</p>""" : string.Empty;
+            return Results.Content(
+                $"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Shared {n}</title></head><body>""" +
+                $"""<header id="header-{Guid.NewGuid():N}" class="site-header css-{n}f3a9">{banner}<a href="/shared/1" class="brand"><img src="/logo.png?v={n}" class="logo-{n}"></a><nav>{nav}</nav></header>""" +
+                $"""<main><h1>Shared {n}</h1><p>Text of page {n}. <img src="/photos/{n}.png"></p></main>""" +
+                """<footer><img src="/badge.png"></footer></body></html>""",
+                "text/html; charset=utf-8");
+        });
+        _app.MapGet("/logo.png", Pixel);
+        _app.MapGet("/badge.png", Pixel);
+        _app.MapGet("/photos/{n:int}.png", (int n) => Pixel());
         _app.MapGet("/m", () => Page("Mobile menu", "Menu."));
         _app.MapGet("/b", () => Page("B", """<a href="/">Home</a>"""));
         _app.MapGet("/c", () => Page("C", """<a href="/b">B</a>"""));
@@ -158,6 +175,9 @@ public sealed class TestSite : IAsyncDisposable
             return Page($"Slow {n}", """<img src="/pixel.png">""");
         });
     }
+
+    private static IResult Pixel() => Results.Bytes(Convert.FromBase64String(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="), "image/png");
 
     private static IResult Page(string title, string body) => Results.Content(
         $"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{title}</title></head><body><main><h1>{title}</h1>{body}</main></body></html>""",

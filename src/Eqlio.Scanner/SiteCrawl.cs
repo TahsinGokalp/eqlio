@@ -1,11 +1,13 @@
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
+using Eqlio.Core.Issues;
 using Eqlio.Core.Projects;
 using Eqlio.Core.Rules;
 using Eqlio.Core.Scans;
 using Eqlio.Scanner.Crawling;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Npgsql;
 
 namespace Eqlio.Scanner;
 
@@ -800,8 +802,10 @@ internal sealed class SiteCrawl : IAsyncDisposable
     }
 
     private Task SaveVisitAsync(
-        QueuedPage page, PageVisit visit, List<string> viewports, List<ScanPage> found, string? screenshotPath) => SaveAsync(() =>
+        QueuedPage page, PageVisit visit, List<string> viewports, List<ScanPage> found, string? screenshotPath) => SaveAsync(async () =>
     {
+        await LinkIssuesAsync(visit.Issues ?? []);
+
         var entity = new ScanPage { Id = page.Id, ScanId = _scan.Id, Url = page.Url };
         _db.ScanPages.Attach(entity);
         entity.Status = visit.Status;
@@ -825,16 +829,67 @@ internal sealed class SiteCrawl : IAsyncDisposable
         _db.ScanPages.AddRange(found);
     });
 
+    /// <summary>
+    /// Links each finding to the project's issue with the same fingerprint, creating the issues seen for the first
+    /// time. Runs inside the page's save, so the issues and their occurrences are stored together; an insert that
+    /// races another scan of the project ends on the same issue.
+    /// </summary>
+    private async Task LinkIssuesAsync(IReadOnlyList<ScanIssue> findings)
+    {
+        var keyed = findings.Where(finding => finding.Fingerprint is not null).ToList();
+        if (keyed.Count == 0)
+        {
+            return;
+        }
+
+        var distinct = keyed.DistinctBy(finding => finding.Fingerprint).ToList();
+        var now = DateTimeOffset.UtcNow;
+        var rows = await _db.Database.SqlQueryRaw<IssueKey>(
+            """
+            INSERT INTO "Issues" ("ProjectId", "Fingerprint", "Signature", "Kind", "RuleId", "FirstSeenAt", "LastSeenAt", "LastScanId")
+            SELECT @project, f.fingerprint, f.signature, f.kind, f.rule, @now, @now, @scan
+            FROM unnest(@fingerprints, @signatures, @kinds, @rules) AS f(fingerprint, signature, kind, rule)
+            ON CONFLICT ("ProjectId", "Fingerprint") DO UPDATE
+                SET "LastSeenAt" = EXCLUDED."LastSeenAt", "LastScanId" = EXCLUDED."LastScanId"
+            RETURNING "Id", "Fingerprint"
+            """,
+            new NpgsqlParameter("project", _scan.ProjectId),
+            new NpgsqlParameter("now", now),
+            new NpgsqlParameter("scan", _scan.Id),
+            new NpgsqlParameter("fingerprints", distinct.Select(f => f.Fingerprint!).ToArray()),
+            new NpgsqlParameter("signatures", distinct.Select(f => Truncate(f.Signature, Issue.SignatureMaxLength) ?? string.Empty).ToArray()),
+            new NpgsqlParameter("kinds", distinct.Select(f => f.Kind.ToString()).ToArray()),
+            new NpgsqlParameter("rules", distinct.Select(f => f.RuleId).ToArray()))
+            .ToListAsync(CancellationToken.None);
+
+        var ids = rows.ToDictionary(row => row.Fingerprint, row => row.Id, StringComparer.Ordinal);
+        foreach (var finding in keyed)
+        {
+            finding.IssueId = ids[finding.Fingerprint!];
+        }
+    }
+
+    private sealed record IssueKey(long Id, string Fingerprint);
+
     /// <summary>Saves in one transaction. A failure because the scan was deleted stops the crawl quietly.</summary>
-    private async Task SaveAsync(Action stage)
+    private Task SaveAsync(Action stage) => SaveAsync(() =>
+    {
+        stage();
+        return Task.CompletedTask;
+    });
+
+    /// <inheritdoc cref="SaveAsync(Action)"/>
+    private async Task SaveAsync(Func<Task> stage)
     {
         await _dbLock.WaitAsync(CancellationToken.None);
         try
         {
-            stage();
+            await using var transaction = await _db.Database.BeginTransactionAsync(CancellationToken.None);
+            await stage();
             await _db.SaveChangesAsync(CancellationToken.None);
+            await transaction.CommitAsync(CancellationToken.None);
         }
-        catch (DbUpdateException)
+        catch (Exception exception) when (exception is DbUpdateException or PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation })
         {
             _db.ChangeTracker.Clear();
             if (await _db.Scans.AnyAsync(scan => scan.Id == _scan.Id, CancellationToken.None))

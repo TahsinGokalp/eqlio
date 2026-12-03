@@ -26,11 +26,22 @@ public static class ScanEndpoints
     /// <summary>Deletes a scan with its pages, issues and screenshots. A running scan stops when its worker notices.</summary>
     private static async Task<IResult> Delete(Guid id, EqlioDbContext db, EvidenceStore evidence, CancellationToken cancellationToken)
     {
+        var projectId = await db.Scans.Where(scan => scan.Id == id).Select(scan => (Guid?)scan.ProjectId).FirstOrDefaultAsync(cancellationToken);
         var deleted = await db.Scans.Where(scan => scan.Id == id).ExecuteDeleteAsync(cancellationToken);
         if (deleted == 0)
         {
             return Results.NotFound();
         }
+
+        // Issues last found by the deleted scan now point at the latest remaining scan that found them.
+        await db.Issues
+            .Where(issue => issue.ProjectId == projectId && issue.LastScanId == null)
+            .ExecuteUpdateAsync(set => set.SetProperty(issue => issue.LastScanId, issue => db.ScanIssues
+                .Where(o => o.IssueId == issue.Id)
+                .Join(db.Scans, o => o.ScanId, scan => scan.Id, (o, scan) => scan)
+                .OrderByDescending(scan => scan.CreatedAt)
+                .Select(scan => (Guid?)scan.Id)
+                .FirstOrDefault()), cancellationToken);
 
         evidence.DeleteScan(id);
         return Results.NoContent();
@@ -134,6 +145,7 @@ public static class ScanEndpoints
             {
                 issue.Id,
                 issue.PageId,
+                issue.IssueId,
                 issue.Kind,
                 issue.RuleId,
                 issue.Impact,
@@ -159,6 +171,7 @@ public static class ScanEndpoints
             return new ScanIssueDto(
                 issue.Id,
                 issue.PageId,
+                issue.IssueId,
                 issue.Kind,
                 issue.RuleId,
                 issue.Impact,
@@ -299,6 +312,8 @@ public record ScanPageDto(
     int IssueCount,
     bool HasScreenshot);
 
+/// <param name="Id">The finding: one element on one page, an occurrence of the issue <paramref name="IssueId"/>.</param>
+/// <param name="IssueId">The project's issue (the same rule on the same element on any page and in any scan); empty for findings stored before issues were grouped. See <c>GET /api/scans/{id}/issue-groups</c>.</param>
 /// <param name="Kind"><c>violation</c> when the element failed the rule, <c>needsReview</c> when the engine could not decide.</param>
 /// <param name="BestPractice">The rule checks good practice that no success criterion requires.</param>
 /// <param name="Criteria">The WCAG success criteria the rule checks; empty for best practices.</param>
@@ -308,6 +323,7 @@ public record ScanPageDto(
 public record ScanIssueDto(
     long Id,
     long? PageId,
+    long? IssueId,
     ScanIssueKind Kind,
     string RuleId,
     string Impact,

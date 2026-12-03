@@ -1,9 +1,13 @@
 using Eqlio.Core.Evidence;
+using Eqlio.Core.Issues;
 using Eqlio.Core.Rules;
 
 namespace Eqlio.Core.Scans;
 
-/// <summary>One element on a scanned page that failed a rule, or that the engine could not decide on.</summary>
+/// <summary>
+/// One element on a scanned page that failed a rule, or that the engine could not decide on: an occurrence of a
+/// project's <see cref="Issues.Issue"/>.
+/// </summary>
 public class ScanIssue
 {
     public long Id { get; set; }
@@ -12,6 +16,17 @@ public class ScanIssue
 
     /// <summary>The page the element is on.</summary>
     public long? PageId { get; set; }
+
+    /// <summary>The project's issue this is an occurrence of; empty for findings stored before issues were grouped.</summary>
+    public long? IssueId { get; set; }
+
+    public Issue? Issue { get; set; }
+
+    /// <summary>The fingerprint of the rule and element (see <see cref="IssueFingerprint"/>).</summary>
+    public string? Fingerprint { get; set; }
+
+    /// <summary>The text the fingerprint was computed from; not stored here, but on the issue.</summary>
+    public string? Signature { get; set; }
 
     public ScanIssueKind Kind { get; set; } = ScanIssueKind.Violation;
 
