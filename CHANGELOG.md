@@ -17,7 +17,7 @@ Each release names the database migrations that rewrite existing data (see the [
 - Personal API tokens and an OpenAPI description of the API.
 - A theme colour for the panel, chosen from palettes checked for contrast or entered as the organisation's own colour.
 - A visitor toolbar with display settings and reading aloud, served by the installation or hosted by the site itself.
-- A production Docker Compose stack with backup and restore scripts.
+- A production Docker Compose stack with backup and restore scripts. It pulls the API and worker images, which each release publishes to the GitHub Container Registry; building them from source stays possible with `compose.build.yml`.
 - Contribution guide, code of conduct, security policy, and issue and pull request templates.
 - An end-to-end test of the whole scenario in English, Turkish and German against a clean installation.
 

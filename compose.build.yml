@@ -1,0 +1,16 @@
+# Builds the api and worker images from this copy of the source instead of pulling the published ones.
+# Use it together with compose.yml, for example by adding this line to .env:
+#   COMPOSE_FILE=compose.yml:compose.build.yml
+# and then: docker compose up -d --build --wait
+# The images are named after the Compose project (eqlio-api, eqlio-worker). See docs/install.md.
+services:
+  api:
+    image: !reset null
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+  worker:
+    image: !reset null
+    build:
+      context: .
+      dockerfile: docker/worker.Dockerfile

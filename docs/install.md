@@ -1,9 +1,10 @@
 # Installing Eqlio
 
-Eqlio runs on your own server with Docker Compose: a PostgreSQL database, the API (which also serves the web interface) and a scan worker with a headless browser. One installation serves one organisation.
+Eqlio runs on your own server with Docker Compose: a PostgreSQL database, the API (which also serves the web interface) and a scan worker with a headless browser. One installation serves one organisation. The API and worker images of every release are published to the GitHub Container Registry (`ghcr.io/tahsingokalp/eqlio-api`, `ghcr.io/tahsingokalp/eqlio-worker`), so an installation does not need to build anything.
 
 - [Requirements](#requirements)
 - [Install](#install)
+- [Building the images from source](#building-the-images-from-source)
 - [Settings](#settings)
 - [Behind a reverse proxy](#behind-a-reverse-proxy)
 - [Outgoing proxy](#outgoing-proxy)
@@ -19,21 +20,24 @@ Eqlio runs on your own server with Docker Compose: a PostgreSQL database, the AP
 
 - Linux on x86-64 with Docker Engine 24 or newer and the Compose plugin 2.24 or newer (`docker compose version`).
 - 2 CPU cores and 4 GB of memory at least; scans of large sites are faster with more.
-- About 6 GB of disk for the images while they are built, plus room for the database and screenshots.
-- Internet access while the images are built (packages and the browser are downloaded). Running Eqlio afterwards needs none; see [Network access and privacy](#network-access-and-privacy).
+- About 3 GB of disk for the images, plus room for the database and screenshots.
+- Internet access while the images are pulled. Running Eqlio afterwards needs none; see [Network access and privacy](#network-access-and-privacy).
 - `git` and `openssl` for the steps below.
 
 ## Install
 
+Pick the latest version on the [releases page](https://github.com/TahsinGokalp/eqlio/releases) and use it in place of `0.1.0` below:
+
 ```sh
-git clone https://github.com/TahsinGokalp/eqlio.git
+git clone --depth 1 --branch v0.1.0 https://github.com/TahsinGokalp/eqlio.git
 cd eqlio
 cp .env.example .env
 sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" .env
-docker compose up -d --build --wait
+sed -i "s/^EQLIO_VERSION=.*/EQLIO_VERSION=0.1.0/" .env
+docker compose up -d --wait
 ```
 
-The first build takes a few minutes. When the command returns, every container is running and healthy. Open <http://localhost:8080> on the server (or through an SSH tunnel, `ssh -L 8080:localhost:8080 <server>`): the first visit asks you to create the administrator account.
+The repository gives `compose.yml`, the backup scripts and `.env.example` of that version; `EQLIO_VERSION` makes Compose pull the images of the same version. Pulling them takes a few minutes at most. When the command returns, every container is running and healthy. Open <http://localhost:8080> on the server (or through an SSH tunnel, `ssh -L 8080:localhost:8080 <server>`): the first visit asks you to create the administrator account.
 
 The web interface is bound to `127.0.0.1` only. To reach it from other machines, put a [reverse proxy](#behind-a-reverse-proxy) with HTTPS in front of it.
 
@@ -47,6 +51,18 @@ Use letters and digits only (as `openssl rand -hex 24` gives), because the passw
 
 `compose.dev.yml` is for development only: it has a fixed password and none of the limits below.
 
+## Building the images from source
+
+To build the API and worker images from your copy of the repository instead of pulling them, for example to run changes of your own, add `compose.build.yml` to `.env`:
+
+```sh
+COMPOSE_FILE=compose.yml:compose.build.yml
+```
+
+Then build and start with `docker compose up -d --build --wait`. With the line in `.env`, every `docker compose` command and the backup scripts use the built images, which are named `eqlio-api` and `eqlio-worker`. `EQLIO_VERSION` is not used then. Building needs internet access (packages and the browser are downloaded), about 6 GB of disk while it runs, and takes several minutes.
+
+To build behind an [outgoing proxy](#outgoing-proxy), pass it to the build: `docker compose build --build-arg HTTP_PROXY=http://proxy.example.org:3128 --build-arg HTTPS_PROXY=http://proxy.example.org:3128`, then `docker compose up -d --wait`.
+
 ## Settings
 
 All settings are in `.env`, next to `compose.yml`. Apply a change with `docker compose up -d`.
@@ -54,6 +70,7 @@ All settings are in `.env`, next to `compose.yml`. Apply a change with `docker c
 | Setting | Meaning | Default |
 |---|---|---|
 | `POSTGRES_PASSWORD` | The database password | required |
+| `EQLIO_VERSION` | The version of the images to pull, for example `0.1.0`. `0.1` follows that version's fixes, `latest` follows every release | `latest` |
 | `EQLIO_BIND` | The host address the web interface listens on | `127.0.0.1` |
 | `EQLIO_PORT` | The host port of the web interface | `8080` |
 | `EQLIO_PUBLIC_URL` | The address people and other sites use to reach Eqlio, for example `https://eqlio.example.org`. Used in the visitor toolbar's embed code; without it the code uses the address the interface was opened at | none |
@@ -134,7 +151,7 @@ NO_PROXY=intranet.example.org,.corp.example.org,10.0.0.0/8
 - Only `http://` proxy addresses are supported, optionally with a user name and password (`http://user:password@proxy:3128`, special characters percent-encoded). `ALL_PROXY` is used when the others are not set. `NO_PROXY` takes host names (which also match their subdomains), addresses, networks in CIDR notation, each optionally with `:port`, or `*`.
 - A proxy that refuses a connection makes that page fail with a message naming the host.
 
-To build the images behind a proxy, pass it to the build: `docker compose build --build-arg HTTP_PROXY=http://proxy.example.org:3128 --build-arg HTTPS_PROXY=http://proxy.example.org:3128`, then `docker compose up -d --wait`.
+The images are pulled by Docker itself, which does not read `.env`: behind a proxy, set it in [Docker's own proxy settings](https://docs.docker.com/engine/daemon/proxy/). To build the images instead, see [Building the images from source](#building-the-images-from-source).
 
 ## Network access and privacy
 
@@ -147,14 +164,14 @@ Eqlio sends no telemetry, checks for no updates and loads nothing from the inter
 
 So Eqlio works without internet access, for example to scan sites on an internal network. The repository includes a check that starts the stack on a Docker network without any route outside and scans a test site on that network ([Checking an installation](#checking-an-installation)).
 
-The images need internet access while they are built. For a server without any, build them on another machine and copy them over:
+The images need internet access while they are pulled. For a server without any, pull them on another machine and copy them over:
 
 ```sh
-# on a machine with internet access, in the repository
-docker compose build
-docker save eqlio-api eqlio-worker postgres:17-alpine | gzip > eqlio-images.tar.gz
+# on a machine with internet access, in a copy of the repository with .env set to the version
+docker compose pull
+docker save $(docker compose config --images) | gzip > eqlio-images.tar.gz
 
-# on the server, in a copy of the repository with the same version
+# on the server, in a copy of the repository with the same version and EQLIO_VERSION
 gunzip -c eqlio-images.tar.gz | docker load
 docker compose up -d --wait
 ```
@@ -216,21 +233,25 @@ To restore by hand: `pg_restore --no-owner` the dump into an empty `eqlio` datab
 
 1. Make a backup: `scripts/backup.sh`.
 2. Read the [changelog](../CHANGELOG.md) and the [migration notes](#migration-notes) of every version you skip over.
-3. Get the new version and rebuild:
+3. Get the files of the new version, set it in `.env` and pull its images (here `0.2.0`):
 
    ```sh
-   git fetch --tags
-   git checkout <version>
-   docker compose up -d --build --wait
+   git fetch --depth 1 origin tag v0.2.0
+   git checkout v0.2.0
+   sed -i "s/^EQLIO_VERSION=.*/EQLIO_VERSION=0.2.0/" .env
+   docker compose pull
+   docker compose up -d --wait
    ```
+
+   When [building from source](#building-the-images-from-source), use `docker compose up -d --build --wait` instead of the last two commands.
 
 4. Compare `.env` with `.env.example` for new settings.
 
-Database migrations are applied when the API starts; the worker waits for the API to be healthy. Migrations are only applied forwards. To go back to an older version, check it out and restore the backup made before the upgrade.
+Database migrations are applied when the API starts; the worker waits for the API to be healthy. Migrations are only applied forwards. To go back to an older version, check it out, set it in `EQLIO_VERSION` and restore the backup made before the upgrade.
 
 After an upgrade that changes the visitor toolbar, only the new version is served: sites that load the toolbar from this installation need the new embed code from the project page ([toolbar.md](toolbar.md#adding-it-to-a-site)).
 
-Unused images from earlier builds can be removed with `docker image prune`.
+Images of earlier versions can be removed with `docker image prune -a` (it removes every image no container uses).
 
 ### Migration notes
 
@@ -247,7 +268,7 @@ From the first release on, every release's notes name its migrations of this kin
 
 ## Checking an installation
 
-Two scripts in the repository start their own, separate stacks from `compose.yml` on a Docker network without any route outside, and remove them afterwards (they need Docker, `openssl` and the images' build dependencies, and take a few minutes):
+Two scripts in the repository start their own, separate stacks from `compose.yml` on a Docker network without any route outside, and remove them afterwards. They build the images from the repository with `compose.build.yml`, so they check that copy of the source; they need Docker, `openssl` and internet access for the build, and take a few minutes:
 
 ```sh
 tests/install/offline-check.sh   # starts with no route outside and scans a test site on the internal network

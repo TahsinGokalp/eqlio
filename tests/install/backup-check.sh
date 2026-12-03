@@ -7,7 +7,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-export COMPOSE_FILE=compose.yml:tests/install/compose.offline.yml
+export COMPOSE_FILE=compose.yml:compose.build.yml:tests/install/compose.offline.yml
 export PROBE_STATE=$(mktemp -d)
 backups=$(mktemp -d)
 chmod 777 "$PROBE_STATE"
