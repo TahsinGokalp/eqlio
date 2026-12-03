@@ -98,3 +98,13 @@ jobs:
           push: false
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+
+  install:
+    name: Compose checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start without any route outside and scan a site on the internal network
+        run: tests/install/offline-check.sh
+      - name: Back up and restore into a new installation
+        run: tests/install/backup-check.sh

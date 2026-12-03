@@ -20,9 +20,10 @@ The project page in Eqlio has a *Visitor toolbar* section. There you choose wher
 - The address holds the toolbar's version and a short hash of the file. It never changes its content, so it is sent with `Cache-Control: public, max-age=31536000, immutable`.
 - `integrity` is the file's Subresource Integrity value: the browser refuses the file if it differs. Because of `crossorigin="anonymous"`, the browser fetches it without cookies, and the installation answers with `Access-Control-Allow-Origin: *`, which the integrity check needs. The file is sent as `text/javascript; charset=utf-8` with `X-Content-Type-Options: nosniff` and `Cross-Origin-Resource-Policy: cross-origin`. No session is needed and no cookie is set.
 - An address with an older version answers 404. **After Eqlio is upgraded, copy the embed code again**; until then, sites with the old code show no toolbar.
+- The address starts with the installation's public address, `PublicUrl` (`EQLIO_PUBLIC_URL` in Compose, see [install.md](install.md#settings)). Without it, the code uses the address the interface was opened at, which may be an internal one.
 - `/toolbar/eqlio-toolbar.js` always serves the current file, cached for an hour. It cannot be used with an integrity value, because its content changes with upgrades.
 
-The API image carries the built file. When the API runs outside Docker, `Toolbar:ScriptPath` names the file (relative to the API's content root; the development settings point at `toolbar/dist/eqlio-toolbar.js`). Without the file the project page says that there is no code to show. `GET /api/toolbar` returns the versioned address, the integrity value and the size.
+The API image carries the built file. When the API runs outside Docker, `Toolbar:ScriptPath` names the file (relative to the API's content root; the development settings point at `toolbar/dist/eqlio-toolbar.js`). Without the file the project page says that there is no code to show. `GET /api/toolbar` returns the versioned address, the integrity value, the size and the public address.
 
 ### Hosted on the site itself
 
