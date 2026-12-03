@@ -43,7 +43,7 @@ function pages(scan: ScanSummary) {
             <TableHead scope="col" class="hidden text-right sm:table-cell">{{ t('scans.list.pages') }}</TableHead>
             <TableHead scope="col" class="hidden text-right sm:table-cell">{{ t('scans.list.issues') }}</TableHead>
             <TableHead scope="col" class="hidden text-right sm:table-cell" :aria-describedby="noteId">{{ t('score.column') }}</TableHead>
-            <TableHead scope="col" class="hidden sm:table-cell">{{ t('scans.list.started') }}</TableHead>
+            <TableHead scope="col" class="hidden md:table-cell">{{ t('scans.list.started') }}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -61,7 +61,7 @@ function pages(scan: ScanSummary) {
               <span class="mt-1 block sm:hidden"><StatusBadge :status="scan.status" /></span>
               <span class="block text-xs tabular-nums sm:hidden">{{ t('scans.list.pagesInline', { value: pages(scan) }) }}</span>
               <span class="block text-xs tabular-nums sm:hidden">{{ t('scans.list.issuesInline', { value: hasResults(scan) ? scan.issueCount : '–' }) }}</span>
-              <span class="text-muted-foreground block text-xs sm:hidden">
+              <span class="text-muted-foreground block text-xs md:hidden">
                 {{ d(new Date(scan.createdAt), { dateStyle: 'medium', timeStyle: 'short' }) }}
               </span>
               <span v-if="hasResults(scan) && scan.score?.value != null" class="block text-xs sm:hidden">
@@ -82,7 +82,7 @@ function pages(scan: ScanSummary) {
             <TableCell class="hidden text-right tabular-nums sm:table-cell" data-testid="scan-score">
               {{ hasResults(scan) && scan.score?.value != null ? scan.score.value : '–' }}
             </TableCell>
-            <TableCell class="hidden sm:table-cell">
+            <TableCell class="hidden md:table-cell">
               {{ d(new Date(scan.createdAt), { dateStyle: 'medium', timeStyle: 'short' }) }}
             </TableCell>
           </TableRow>
