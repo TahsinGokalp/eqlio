@@ -111,6 +111,39 @@ public sealed class HostingTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Unknown_api_paths_are_not_found_even_when_they_look_like_files()
+    {
+        var webRoot = Directory.CreateTempSubdirectory("eqlio-webroot-").FullName;
+        try
+        {
+            await File.WriteAllTextAsync(Path.Combine(webRoot, "index.html"), "<!doctype html><title>Eqlio</title>");
+            await using var app = new EqlioApp(postgres.NewDatabase(), new Dictionary<string, string?> { ["webroot"] = webRoot });
+            var admin = await app.AdminClientAsync();
+
+            // The interface's own addresses still get index.html.
+            var page = await admin.Http.GetAsync("/projects");
+            Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+            Assert.Equal("text/html", page.Content.Headers.ContentType?.MediaType);
+
+            foreach (var path in new[] { "/api/nothing", "/api/x.json", "/api/scans/x.json", "/api/a/b.txt", "/api/index.html" })
+            {
+                var response = await admin.Http.GetAsync(path);
+                Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+                Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+            }
+
+            // Without a session the answer is still JSON, never the interface.
+            var anonymous = await app.NewClient().Http.GetAsync("/api/x.json");
+            Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
+            Assert.NotEqual("text/html", anonymous.Content.Headers.ContentType?.MediaType);
+        }
+        finally
+        {
+            Directory.Delete(webRoot, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task The_health_check_reports_the_database()
     {
         await using var app = new EqlioApp(postgres.NewDatabase());

@@ -66,6 +66,17 @@ public sealed class OpenApiTests(PostgresFixture postgres)
         Assert.DoesNotContain(null, operationIds);
         Assert.Equal(operationIds.Count, operationIds.Distinct().Count());
 
+        // Every operation names an error answer, and the server is the installation itself.
+        foreach (var (path, item) in document.Paths)
+        {
+            foreach (var (method, operation) in item.Operations!)
+            {
+                Assert.True(operation.Responses!.Keys.Any(key => key.StartsWith('4')), $"{method} {path} has no 4xx answer");
+            }
+        }
+
+        Assert.Equal("/", Assert.Single(document.Servers!).Url);
+
         var issues = document.Paths["/api/projects/{id}/issues"].Operations![HttpMethod.Get];
         Assert.Contains(issues.Parameters!, parameter => parameter.Name == "status");
     }

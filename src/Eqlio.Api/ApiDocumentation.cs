@@ -29,6 +29,9 @@ public static class ApiDocumentation
                     License = new OpenApiLicense { Name = "AGPL-3.0-only", Identifier = "AGPL-3.0-only" },
                 };
 
+                // Relative to the description itself, so it stays right behind a reverse proxy.
+                document.Servers = [new OpenApiServer { Url = "/", Description = "This installation" }];
+
                 document.Tags = new HashSet<OpenApiTag>(
                     TagDescriptions.Select(tag => new OpenApiTag { Name = tag.Key, Description = tag.Value }));
 
@@ -73,6 +76,8 @@ public static class ApiDocumentation
                 {
                     // No credentials needed: an empty requirement.
                     operation.Security = [new OpenApiSecurityRequirement()];
+                    // An API token sent along still counts against its request limit.
+                    AddProblem(operation, context, StatusCodes.Status429TooManyRequests, "Too many requests with the API token sent along; see Retry-After.");
                 }
 
                 var method = context.Description.HttpMethod;
@@ -96,6 +101,8 @@ public static class ApiDocumentation
         ["Reports"] = "HTML and PDF reports of finished scans",
         ["Rules"] = "WCAG success criteria and the rule engine's rules",
         ["AI"] = "Optional AI providers, explanations and fix suggestions",
+        ["Appearance"] = "The panel's theme colour",
+        ["Toolbar"] = "The visitor toolbar script and its settings per project",
         ["Health"] = "Health check",
     };
 
