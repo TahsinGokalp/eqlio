@@ -56,6 +56,28 @@ jobs:
       - name: Build
         run: npm --prefix web run build
 
+  toolbar:
+    name: Visitor toolbar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: toolbar/package-lock.json
+      - name: Install
+        run: npm --prefix toolbar ci
+      - name: Test
+        run: npm --prefix toolbar test
+      - name: Build and check the size budget
+        run: npm --prefix toolbar run build
+      - name: Install the browser
+        working-directory: toolbar
+        run: npx playwright-core install --with-deps chromium
+      - name: Check in a real browser
+        run: npm --prefix toolbar run check:browser
+
   images:
     name: Image build (${{ matrix.image }})
     runs-on: ubuntu-latest

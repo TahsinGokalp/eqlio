@@ -27,7 +27,7 @@ fieldset{border:2px solid #6b6b6b;border-radius:8px;margin:4px 0 12px;padding:8p
 legend{font-size:15px;font-weight:600;padding:0 4px}
 .radios{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
 .check{display:flex;align-items:center;gap:10px;min-height:36px;margin:0}
-input{width:22px;height:22px;margin:0;flex:none;accent-color:#1d4ed8;cursor:pointer}
+input{width:24px;height:24px;margin:0;flex:none;accent-color:#1d4ed8;cursor:pointer}
 .toggles{margin:0 0 12px}
 .reset{width:100%;min-height:44px;font:inherit;font-weight:600;border:2px solid #1d4ed8;border-radius:8px;background:#fff;color:#1d4ed8;cursor:pointer;margin-top:4px}
 .reset:hover,.close:hover{background:#eff6ff}

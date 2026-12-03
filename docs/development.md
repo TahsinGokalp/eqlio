@@ -8,6 +8,7 @@
 | `src/Eqlio.Scanner` | Opens pages in a browser (Playwright) and runs the rule engine (axe-core) |
 | `src/Eqlio.Api` | HTTP API; also serves the built web interface |
 | `src/Eqlio.Worker` | Background worker that runs queued scans (Hangfire) |
+| `toolbar` | Visitor toolbar: one dependency-free script a site adds for its visitors, built and tested on its own ([toolbar.md](toolbar.md)) |
 | `web` | Web interface: Vue, TypeScript, Vite, vue-router, vue-i18n (English, Turkish, German), shadcn-vue components on Tailwind CSS |
 | `tests/Eqlio.Tests` | Unit tests, and API integration tests that start a PostgreSQL container (Docker required) |
 | `docker`, `compose.yml` | Container images and the Compose stack |
@@ -50,11 +51,13 @@ dotnet build Eqlio.slnx
 dotnet test Eqlio.slnx
 npm --prefix web test
 npm --prefix web run build
+npm --prefix toolbar test
+npm --prefix toolbar run build
 ```
 
 The crawl tests in `tests/Eqlio.Tests/Crawling` run whole scans in a real browser against a small site with fixed HTML that the tests start on the loopback interface. They need the scanner's browser once: `dotnet run --project src/Eqlio.Worker -- install-browsers` (or, without installing system packages, `tests/Eqlio.Tests/bin/Debug/net11.0/.playwright/node/linux-x64/node tests/Eqlio.Tests/bin/Debug/net11.0/.playwright/package/cli.js install --only-shell chromium`).
 
-Continuous integration (`.github/workflows/ci.yml`) runs on every pull request and on pushes to `develop` and `main`. It restores and builds `Eqlio.slnx` in Release mode, installs the scanner's browser and runs the tests, installs the web dependencies with `npm ci`, tests and builds the web interface, and builds the API and worker images from `docker/api.Dockerfile` and `docker/worker.Dockerfile` without pushing them. NuGet packages, npm downloads and Docker layers are cached between runs. A failing step marks the pull request as failed.
+Continuous integration (`.github/workflows/ci.yml`) runs on every pull request and on pushes to `develop` and `main`. It restores and builds `Eqlio.slnx` in Release mode, installs the scanner's browser and runs the tests, installs the web dependencies with `npm ci`, tests and builds the web interface, tests and builds the visitor toolbar (within its size budget) and checks it in a real browser, and builds the API and worker images from `docker/api.Dockerfile` and `docker/worker.Dockerfile` without pushing them. NuGet packages, npm downloads and Docker layers are cached between runs. A failing step marks the pull request as failed.
 
 ## Web interface
 

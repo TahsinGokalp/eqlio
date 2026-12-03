@@ -167,7 +167,7 @@ Within **Later**, mobile app features come last.
 
 ## 11. Visitor toolbar
 
-A toolbar that lets a visitor adjust how a site is shown. It is a comfort feature and does not make a site conformant.
+A toolbar that lets a visitor adjust how a site is shown. It is a comfort feature and does not make a site conformant. See [toolbar.md](toolbar.md).
 
 | ID | Feature | Phase |
 |---|---|---|

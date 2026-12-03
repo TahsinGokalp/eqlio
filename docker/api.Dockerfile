@@ -5,6 +5,13 @@ RUN npm ci
 COPY web/ ./
 RUN npm run build
 
+FROM node:24-slim AS toolbar
+WORKDIR /toolbar
+COPY toolbar/package.json toolbar/package-lock.json ./
+RUN npm ci
+COPY toolbar/ ./
+RUN npm run build
+
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /source
 COPY src/Eqlio.Core/Eqlio.Core.csproj src/Eqlio.Core/
@@ -18,6 +25,8 @@ FROM mcr.microsoft.com/dotnet/aspnet:11.0
 WORKDIR /app
 COPY --from=build /app ./
 COPY --from=web /web/dist ./wwwroot
+# The visitor toolbar, for sites that load it from this installation.
+COPY --from=toolbar /toolbar/dist/eqlio-toolbar.js ./wwwroot/toolbar/eqlio-toolbar.js
 ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
 # The storage and keys volumes take these directories' owner when they are first created.
