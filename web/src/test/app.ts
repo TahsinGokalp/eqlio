@@ -53,6 +53,7 @@ export const completedScan: ScanSummary = {
   pageTitle: 'Example Domain',
   error: null,
   issueCount: 2,
+  needsReviewCount: 1,
   pageCount: 3,
   pagesDone: 3,
   limitReached: true,
@@ -70,6 +71,7 @@ export const failedScan: ScanSummary = {
   pageTitle: null,
   error: 'The page could not be opened.',
   issueCount: 0,
+  needsReviewCount: 0,
   pageCount: 1,
   pagesDone: 1,
   limitReached: false,
@@ -82,6 +84,7 @@ export const runningScan: ScanSummary = {
   status: 'running',
   pageTitle: null,
   issueCount: 1,
+  needsReviewCount: 0,
   pageCount: 10,
   pagesDone: 4,
   limitReached: false,
@@ -127,7 +130,9 @@ export const completedDetail: ScanDetail = {
       help: 'Images must have alternative text',
       description: 'Ensure <img> elements have alternative text or a role of none or presentation',
       helpUrl: 'https://example.com/rules/image-alt',
-      tags: ['wcag2a', 'wcag111'],
+      kind: 'violation',
+      bestPractice: false,
+      criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }],
       selector: 'img.logo',
       html: '<img class="logo" src="logo.png">',
     },
@@ -138,9 +143,24 @@ export const completedDetail: ScanDetail = {
       help: 'All page content should be contained by landmarks',
       description: null,
       helpUrl: null,
-      tags: ['best-practice'],
+      kind: 'violation',
+      bestPractice: true,
+      criteria: [],
       selector: 'body > p',
       html: '<p>Hello</p>',
+    },
+    {
+      pageId: 1,
+      kind: 'needsReview',
+      ruleId: 'color-contrast',
+      impact: 'serious',
+      help: 'Elements must meet minimum color contrast ratio thresholds',
+      description: null,
+      helpUrl: null,
+      bestPractice: false,
+      criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0' }],
+      selector: 'header > p',
+      html: '<p>On a picture</p>',
     },
   ],
 }
@@ -210,7 +230,7 @@ function validateProject(body: ProjectInput): Record<string, string[]> | undefin
 /** Replaces `fetch` with an in-memory version of the API. */
 export function installFakeApi(state: FakeApi) {
   const handler = async (input: RequestInfo | URL, init?: RequestInit) => {
-    const path = typeof input === 'string' ? input : input.toString()
+    const path = (typeof input === 'string' ? input : input.toString()).split('?')[0]!
     const method = (init?.method ?? 'GET').toUpperCase()
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
     state.calls.push({ method, path, body })

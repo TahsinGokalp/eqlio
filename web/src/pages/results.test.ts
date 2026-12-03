@@ -21,6 +21,19 @@ describe('scan results', () => {
     expect(wrapper.text()).toContain('On 1 page')
   })
 
+  it('names the success criteria of each issue and counts undecided results apart', async () => {
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}`)
+
+    expect(wrapper.text()).toContain('WCAG 1.1.1 Non-text Content, Level A')
+    expect(wrapper.text()).toContain('Best practice: no WCAG success criterion requires this')
+    // The undecided contrast result is not listed as an issue.
+    expect(wrapper.text()).not.toContain('Elements must meet minimum color contrast ratio thresholds')
+    expect(wrapper.find('[data-testid="needs-review"]').text()).toBe(
+      'The automated checks could not decide on 1 element; a person needs to check it.',
+    )
+    expect(await axeViolations()).toEqual([])
+  })
+
   it('shows the issues of one page', async () => {
     const { wrapper } = await mountApp(`/scans/${completedScan.id}`)
 

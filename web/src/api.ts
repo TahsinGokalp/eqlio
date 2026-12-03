@@ -12,7 +12,10 @@ export interface ScanSummary {
   status: ScanStatus
   pageTitle: string | null
   error: string | null
+  /** Elements that failed a rule. */
   issueCount: number
+  /** Elements the rule engine could not decide on; a person needs to check them. */
+  needsReviewCount: number
   /** Pages found so far that the scan visits (pages robots.txt leaves out are not counted). */
   pageCount: number
   /** Of those, the pages already visited. */
@@ -43,15 +46,29 @@ export interface ScanPage {
   issueCount: number
 }
 
+/** A WCAG success criterion, named in the language the results were asked for. */
+export interface WcagCriterion {
+  number: string
+  name: string
+  level: 'A' | 'AA' | 'AAA'
+  /** The WCAG version that introduced it. */
+  version: string
+}
+
 export interface ScanIssue {
   /** The page the element is on. */
   pageId: number | null
+  /** `violation`: the element failed the rule; `needsReview`: the engine could not decide. */
+  kind: 'violation' | 'needsReview'
   ruleId: string
   impact: 'critical' | 'serious' | 'moderate' | 'minor'
   help: string
   description: string | null
   helpUrl: string | null
-  tags: string[]
+  /** The rule checks good practice that no success criterion requires. */
+  bestPractice: boolean
+  /** The success criteria the rule checks. */
+  criteria: WcagCriterion[]
   selector: string | null
   html: string | null
 }
@@ -244,7 +261,9 @@ export const api = {
     request<void>('/api/auth/password', { method: 'POST', body: json({ currentPassword, newPassword }) }),
 
   listScans: () => request<ScanSummary[]>('/api/scans'),
-  getScan: (id: string) => request<ScanDetail>(`/api/scans/${encodeURIComponent(id)}`),
+  /** `language` names the success criteria. */
+  getScan: (id: string, language: string) =>
+    request<ScanDetail>(`/api/scans/${encodeURIComponent(id)}?lang=${encodeURIComponent(language)}`),
   cancelScan: (id: string) => request<ScanSummary>(`/api/scans/${encodeURIComponent(id)}/cancel`, { method: 'POST' }),
 
   listProjects: () => request<ProjectSummary[]>('/api/projects'),

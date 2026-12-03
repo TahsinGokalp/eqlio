@@ -15,7 +15,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { usePolling } from '@/composables/usePolling'
 import { commonErrorMessage } from '@/lib/errors'
 
-const { t, d } = useI18n()
+const { t, d, locale } = useI18n()
 const route = useRoute()
 
 const scan = ref<ScanDetail | null>(null)
@@ -35,8 +35,9 @@ const checkedPages = computed(() => (scan.value?.pages ?? []).filter((page) => p
 
 const impactOrder: ScanIssue['impact'][] = ['critical', 'serious', 'moderate', 'minor']
 
+/** Elements that failed a rule; results the engine could not decide on are counted separately. */
 const shownIssues = computed(() => {
-  const issues = scan.value?.issues ?? []
+  const issues = (scan.value?.issues ?? []).filter((issue) => issue.kind === 'violation')
   return pageFilter.value ? issues.filter((issue) => String(issue.pageId) === pageFilter.value) : issues
 })
 
@@ -71,7 +72,7 @@ function reasonText(page: ScanPage): string {
 
 async function load() {
   try {
-    scan.value = await api.getScan(id.value)
+    scan.value = await api.getScan(id.value, locale.value)
     error.value = null
   } catch (failure) {
     if (failure instanceof NotFoundError) {
@@ -87,6 +88,9 @@ const { refreshNow } = usePolling(async () => {
   await load()
   return active.value ? 2000 : 60000
 })
+
+// Success criterion names come from the API in the interface language.
+watch(locale, () => void refreshNow())
 
 watch(id, () => {
   scan.value = null
@@ -183,6 +187,9 @@ async function cancel() {
         <Alert>
           <AlertDescription>{{ t('results.notice') }}</AlertDescription>
         </Alert>
+        <p v-if="summary.needsReviewCount > 0" data-testid="needs-review">
+          {{ t('results.needsReview', summary.needsReviewCount) }}
+        </p>
 
         <div v-if="checkedPages.length > 1" class="grid gap-2">
           <label for="page-filter" class="text-sm font-medium">{{ t('results.pageFilter') }}</label>
@@ -215,6 +222,12 @@ async function cancel() {
               <span class="min-w-0 break-words">{{ group.rule.help }}</span>
             </h3>
             <p v-if="group.rule.description" class="text-sm">{{ group.rule.description }}</p>
+            <ul v-if="group.rule.criteria.length > 0" class="grid gap-1 text-sm" :aria-label="t('results.criteria')">
+              <li v-for="criterion in group.rule.criteria" :key="criterion.number">
+                {{ t('results.criterion', { number: criterion.number, name: criterion.name, level: criterion.level }) }}
+              </li>
+            </ul>
+            <p v-else-if="group.rule.bestPractice" class="text-sm">{{ t('results.bestPractice') }}</p>
             <p class="flex flex-wrap items-center gap-3 text-sm">
               <code class="bg-muted rounded px-1.5 py-0.5 text-xs">{{ group.rule.ruleId }}</code>
               <span v-if="!pageFilter && checkedPages.length > 1" class="text-muted-foreground">
