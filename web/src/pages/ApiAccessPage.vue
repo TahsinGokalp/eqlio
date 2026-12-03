@@ -3,7 +3,17 @@ import { CopyIcon, ExternalLinkIcon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { api, openApiPath, UnauthorizedError, ValidationError, type ApiToken, type CreatedApiToken, type OpenApiDescription } from '@/api'
+import {
+  api,
+  openApiPath,
+  UnauthorizedError,
+  ValidationError,
+  type ApiToken,
+  type ApiTokenLifetime,
+  type ApiTokenScope,
+  type CreatedApiToken,
+  type OpenApiDescription,
+} from '@/api'
 import FormField from '@/components/form/FormField.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import RevokeApiTokenDialog from '@/components/tokens/RevokeApiTokenDialog.vue'
@@ -18,11 +28,18 @@ const { t, d } = useI18n()
 
 const nameMaxLength = 100
 const methods = ['get', 'post', 'put', 'patch', 'delete'] as const
+const scopes: ApiTokenScope[] = ['readWrite', 'read']
+const lifetimes: ApiTokenLifetime[] = [7, 30, 90, 365, null]
+const selectClass =
+  'border-input bg-background focus-visible:ring-ring h-9 w-full rounded-md border px-3 text-sm outline-hidden focus-visible:ring-2 aria-invalid:border-destructive'
 
 const tokens = ref<ApiToken[]>([])
 const loadState = ref<'loading' | 'ready' | 'loadFailed'>('loading')
 
 const name = ref('')
+const scope = ref<ApiTokenScope>('readWrite')
+/** The select's value: the number of days, or 'never'. */
+const lifetime = ref<string>('90')
 const nameError = ref('')
 const formError = ref('')
 const creating = ref(false)
@@ -35,16 +52,29 @@ const description = ref<OpenApiDescription | null>(null)
 const descriptionFailed = ref(false)
 
 const origin = window.location.origin
-const example = computed(() =>
-  [
+/** A read-only token cannot start a scan, so its example only reads one. */
+const readOnlyExample = computed(() => created.value?.token.scope === 'read')
+const example = computed(() => {
+  const secret = created.value?.secret ?? '<token>'
+  const read = [`curl ${origin}/api/scans/<scan-id> \\`, `  -H "Authorization: Bearer ${secret}"`]
+  if (readOnlyExample.value) {
+    return read.join('\n')
+  }
+  return [
     `curl -X POST ${origin}/api/projects/<project-id>/scans \\`,
-    `  -H "Authorization: Bearer ${created.value?.secret ?? '<token>'}" \\`,
+    `  -H "Authorization: Bearer ${secret}" \\`,
     `  -H "Content-Type: application/json" -d '{}'`,
     '',
-    `curl ${origin}/api/scans/<scan-id> \\`,
-    `  -H "Authorization: Bearer ${created.value?.secret ?? '<token>'}"`,
-  ].join('\n'),
-)
+    ...read,
+  ].join('\n')
+})
+
+/** Read once per load, so an expired token's row does not change while the page is open. */
+const now = ref(Date.now())
+
+function isExpired(token: ApiToken): boolean {
+  return token.expiresAt !== null && Date.parse(token.expiresAt) <= now.value
+}
 
 /** Operations grouped by their first tag, in the order the description lists them. */
 const groups = computed(() => {
@@ -68,6 +98,7 @@ const groups = computed(() => {
 async function loadTokens() {
   try {
     tokens.value = await api.listApiTokens()
+    now.value = Date.now()
     loadState.value = 'ready'
   } catch (failure) {
     if (!(failure instanceof UnauthorizedError)) {
@@ -104,7 +135,11 @@ async function create() {
 
   creating.value = true
   try {
-    created.value = await api.createApiToken(value)
+    created.value = await api.createApiToken({
+      name: value,
+      scope: scope.value,
+      expiresInDays: lifetime.value === 'never' ? null : (Number(lifetime.value) as ApiTokenLifetime),
+    })
     name.value = ''
     await loadTokens()
     await nextTick()
@@ -172,6 +207,20 @@ function formatDate(value: string | null): string {
             <FormField id="token-name" v-slot="field" :label="t('api.tokens.name')" :hint="t('api.tokens.nameHint')" :error="nameError">
               <Input v-bind="field" v-model="name" autocomplete="off" :maxlength="nameMaxLength + 50" class="h-9" />
             </FormField>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <FormField id="token-scope" v-slot="field" :label="t('api.tokens.scope')" :hint="t('api.tokens.scopeHint')">
+                <select v-bind="field" v-model="scope" :class="selectClass" data-testid="token-scope">
+                  <option v-for="option in scopes" :key="option" :value="option">{{ t(`api.tokens.scopes.${option}`) }}</option>
+                </select>
+              </FormField>
+              <FormField id="token-lifetime" v-slot="field" :label="t('api.tokens.lifetime')" :hint="t('api.tokens.lifetimeHint')">
+                <select v-bind="field" v-model="lifetime" :class="selectClass" data-testid="token-lifetime">
+                  <option v-for="option in lifetimes" :key="option ?? 'never'" :value="option === null ? 'never' : String(option)">
+                    {{ t(`api.tokens.lifetimes.${option ?? 'never'}`) }}
+                  </option>
+                </select>
+              </FormField>
+            </div>
             <div>
               <Button type="submit" :disabled="creating" data-testid="create-token">
                 {{ creating ? t('api.tokens.creating') : t('api.tokens.create') }}
@@ -206,7 +255,9 @@ function formatDate(value: string | null): string {
               <TableRow>
                 <TableHead scope="col">{{ t('api.tokens.name') }}</TableHead>
                 <TableHead scope="col" class="hidden sm:table-cell">{{ t('api.tokens.start') }}</TableHead>
+                <TableHead scope="col" class="hidden sm:table-cell">{{ t('api.tokens.scope') }}</TableHead>
                 <TableHead scope="col" class="hidden md:table-cell">{{ t('api.tokens.createdAt') }}</TableHead>
+                <TableHead scope="col" class="hidden lg:table-cell">{{ t('api.tokens.expiresAt') }}</TableHead>
                 <TableHead scope="col">{{ t('api.tokens.lastUsedAt') }}</TableHead>
                 <TableHead scope="col" class="text-right">{{ t('api.tokens.actions') }}</TableHead>
               </TableRow>
@@ -218,13 +269,21 @@ function formatDate(value: string | null): string {
                   <span v-if="token.revokedAt" class="text-muted-foreground block text-xs font-normal">
                     {{ t('api.tokens.revokedAt', { date: formatDate(token.revokedAt) }) }}
                   </span>
+                  <span v-else-if="isExpired(token)" class="text-muted-foreground block text-xs font-normal" data-testid="token-expired">
+                    {{ t('api.tokens.expiredAt', { date: formatDate(token.expiresAt) }) }}
+                  </span>
+                  <span class="text-muted-foreground block text-xs font-normal sm:hidden">{{ t(`api.tokens.scopes.${token.scope}`) }}</span>
                 </TableCell>
                 <TableCell class="hidden font-mono sm:table-cell">{{ token.hint }}…</TableCell>
+                <TableCell class="hidden whitespace-normal sm:table-cell" data-testid="token-scope-cell">{{ t(`api.tokens.scopes.${token.scope}`) }}</TableCell>
                 <TableCell class="hidden whitespace-normal md:table-cell">{{ formatDate(token.createdAt) }}</TableCell>
+                <TableCell class="hidden whitespace-normal lg:table-cell" data-testid="token-expires-cell">
+                  {{ token.expiresAt ? formatDate(token.expiresAt) : t('api.tokens.noExpiry') }}
+                </TableCell>
                 <TableCell class="whitespace-normal">{{ formatDate(token.lastUsedAt) }}</TableCell>
                 <TableCell class="text-right">
                   <Button
-                    v-if="!token.revokedAt"
+                    v-if="!token.revokedAt && !isExpired(token)"
                     type="button"
                     variant="outline"
                     size="icon"
@@ -235,7 +294,7 @@ function formatDate(value: string | null): string {
                   >
                     <Trash2Icon aria-hidden="true" />
                   </Button>
-                  <span v-else class="text-muted-foreground text-sm">{{ t('api.tokens.revoked') }}</span>
+                  <span v-else class="text-muted-foreground text-sm">{{ token.revokedAt ? t('api.tokens.revoked') : t('api.tokens.expired') }}</span>
                 </TableCell>
               </TableRow>
             </TableBody>
@@ -251,6 +310,7 @@ function formatDate(value: string | null): string {
           <CardDescription>{{ t('api.usage.hint') }}</CardDescription>
         </CardHeader>
         <CardContent class="grid gap-3">
+          <p v-if="readOnlyExample" class="text-muted-foreground text-sm" data-testid="read-only-example">{{ t('api.usage.readOnly') }}</p>
           <pre
             class="bg-muted overflow-x-auto rounded-md p-3 font-mono text-sm"
             tabindex="0"

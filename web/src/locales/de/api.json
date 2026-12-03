@@ -1,7 +1,7 @@
 {
   "title": "API-Zugriff",
   "intro": "Mit der REST-API starten Sie Prüfungen und lesen Ergebnisse aus Skripten und Build-Pipelines. Signieren Sie Anfragen mit einem persönlichen API-Token im Authorization-Header.",
-  "security": "Ein Token handelt mit Ihrem Konto; halten Sie es so geheim wie ein Passwort. Mit einem Token lassen sich keine Tokens erstellen und das Passwort nicht ändern. Widerrufen Sie ein Token, sobald Sie es nicht mehr brauchen.",
+  "security": "Ein Token handelt mit Ihrem Konto; halten Sie es so geheim wie ein Passwort. Geben Sie ihm nur den nötigen Zugriff und ein Ablaufdatum. Mit einem Token lassen sich keine Tokens erstellen und das Passwort nicht ändern. Widerrufen Sie ein Token, sobald Sie es nicht mehr brauchen.",
   "copyFailed": "Kopieren fehlgeschlagen. Markieren und kopieren Sie den Text selbst.",
   "tokens": {
     "title": "Persönliche API-Tokens",
@@ -27,6 +27,25 @@
     "revoke": "{name} widerrufen",
     "revoked": "Widerrufen",
     "revokedAt": "Widerrufen am {date}",
+    "scope": "Zugriff",
+    "scopeHint": "Ein Token nur zum Lesen kann Projekte, Prüfungen und Ergebnisse lesen, wird aber abgewiesen, sobald es etwas ändern will.",
+    "scopes": {
+      "readWrite": "Lesen und schreiben",
+      "read": "Nur lesen"
+    },
+    "lifetime": "Gültig für",
+    "lifetimeHint": "Danach werden Anfragen mit dem Token abgewiesen. Wählen Sie die kürzeste Zeit, die ausreicht.",
+    "lifetimes": {
+      "7": "7 Tage",
+      "30": "30 Tage",
+      "90": "90 Tage",
+      "365": "1 Jahr",
+      "never": "Unbegrenzt"
+    },
+    "expiresAt": "Läuft ab",
+    "noExpiry": "Nie",
+    "expired": "Abgelaufen",
+    "expiredAt": "Abgelaufen am {date}",
     "errors": {
       "nameRequired": "Geben Sie einen Namen ein.",
       "nameTooLong": "Verwenden Sie höchstens {max} Zeichen.",
@@ -46,7 +65,8 @@
     "hint": "Starten Sie eine Prüfung der ganzen Website eines Projekts und lesen Sie dann die Prüfung mit ihren Ergebnissen. Anfragen mit Token brauchen keinen weiteren Header.",
     "exampleLabel": "Beispielbefehle",
     "copy": "Beispiel kopieren",
-    "copied": "Beispiel kopiert."
+    "copied": "Beispiel kopiert.",
+    "readOnly": "Dieses Token kann nur lesen, daher liest das Beispiel nur eine Prüfung."
   },
   "reference": {
     "title": "API-Referenz",

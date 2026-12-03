@@ -670,6 +670,21 @@ export interface ApiToken {
   createdAt: string
   lastUsedAt: string | null
   revokedAt: string | null
+  /** When the token stops working; null if it does not expire. */
+  expiresAt: string | null
+  /** `read` may only send GET and HEAD requests. */
+  scope: ApiTokenScope
+}
+
+export type ApiTokenScope = 'read' | 'readWrite'
+
+/** Days a token may live; null for a token that does not expire. */
+export type ApiTokenLifetime = 7 | 30 | 90 | 365 | null
+
+export interface CreateApiTokenRequest {
+  name: string
+  expiresInDays: ApiTokenLifetime
+  scope: ApiTokenScope
 }
 
 export interface CreatedApiToken {
@@ -990,7 +1005,7 @@ export const api = {
     request<AiSettings>('/api/ai/tasks', { method: 'PUT', body: json(tasks) }),
   getAiUsage: () => request<AiUsage>('/api/ai/usage'),
   listApiTokens: () => request<ApiToken[]>('/api/tokens'),
-  createApiToken: (name: string) => request<CreatedApiToken>('/api/tokens', { method: 'POST', body: json({ name }) }),
+  createApiToken: (token: CreateApiTokenRequest) => request<CreatedApiToken>('/api/tokens', { method: 'POST', body: json(token) }),
   revokeApiToken: (id: string) => request<void>(`/api/tokens/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   getOpenApi: () => request<OpenApiDescription>(openApiPath),
   getAppearance: () => request<Appearance>('/api/appearance'),

@@ -212,7 +212,7 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `POST` | `/api/auth/logout` | Sign out |
 | `POST` | `/api/auth/password` | Change the password. Body: `{ "currentPassword", "newPassword" }`. Not with an API token (`403`) |
 | `GET` | `/api/tokens` | The user's API tokens, newest first, without their secrets. Session only |
-| `POST` | `/api/tokens` | Create an API token (`201`). Body: `{ "name" }`. The answer carries `secret`, shown only this once. Session only |
+| `POST` | `/api/tokens` | Create an API token (`201`). Body: `{ "name", "expiresInDays", "scope" }`; `expiresInDays` is 7, 30, 90 or 365 (left out or `null`: does not expire), `scope` is `read` or `readWrite` (the default). The answer carries `secret`, shown only this once. Session only |
 | `DELETE` | `/api/tokens/{id}` | Revoke an API token (`204`). Session only |
 | `GET` | `/api/appearance` | The panel's theme colour: `{ "palette": "indigo", "customColor": null }`. Public, so the sign-in page shows it too |
 | `PUT` | `/api/appearance` | Set the theme colour. Body: `{ "palette": "teal" }`, or `{ "palette": "custom", "customColor": "#7a1fa2" }`; a custom colour needs 4.5:1 against the light theme's backgrounds (see [Theme colours](#theme-colours)) |
@@ -660,11 +660,13 @@ curl -s -o issues.csv "$BASE/api/scans/<scan-id>/issue-groups/export?format=csv"
 ```
 
 - A token acts as the user who created it and works with every `/api` endpoint, except managing tokens and changing the password (`403`), so a leaked token cannot create new ones or take the account over.
+- A token is created with a scope: `readWrite` (the default) or `read`. A read-only token may send only `GET` and `HEAD` requests; any other method gets `403`, before the endpoint runs.
+- A token may be given a lifetime of 7, 30, 90 or 365 days (the interface suggests 90), or none. From its `expiresAt` on it gets `401` like a revoked token. Tokens created before expiry and scope existed keep full access and do not expire.
 - Requests with a token need no request token (`X-XSRF-TOKEN`) and set no cookie. A browser never adds the `Authorization` header by itself, so such a request cannot be forged from another site.
 - Tokens start with `eqlio_` followed by 256 random bits. Only a SHA-256 hash is stored, with the first 10 characters to tell tokens apart; the token is neither stored nor logged. The time of last use is kept, to the minute.
-- A revoked or unknown token gets `401` with `WWW-Authenticate: Bearer`, even if a session cookie is sent along.
+- A revoked, expired or unknown token gets `401` with `WWW-Authenticate: Bearer`, even if a session cookie is sent along.
 - Each token may make 120 requests a minute; beyond that the answer is `429` with `Retry-After`. Change it with `Accounts__TokenRequestLimit` and `Accounts__TokenRequestWindow`. Sessions are not limited by this.
-- A user may hold 50 tokens that are not revoked.
+- A user may hold 50 tokens that are neither revoked nor expired.
 - Tokens are independent of the password: changing the password does not revoke them. After a suspected compromise, revoke the tokens under **API access** as well.
 
 ### Accounts and sessions

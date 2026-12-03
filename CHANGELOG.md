@@ -14,7 +14,7 @@ Each release names the database migrations that rewrite existing data (see the [
 - Rule help pages and rule texts in English, Turkish and German.
 - Explanations and suggested fixes from AI providers set up by the operator, each fix checked against the rule before it is shown.
 - HTML and tagged PDF reports, with rule names and descriptions in the report's language, links to the rules' help pages in the installation, and a summary report without element examples for large scans.
-- Personal API tokens and an OpenAPI description of the API.
+- Personal API tokens and an OpenAPI description of the API. A token can be given a lifetime (7, 30, 90 or 365 days, or none) and be limited to reading.
 - A theme colour for the panel, chosen from palettes checked for contrast or entered as the organisation's own colour.
 - A visitor toolbar with display settings and reading aloud, served by the installation or hosted by the site itself.
 - A production Docker Compose stack with backup and restore scripts. It pulls the API and worker images, which each release publishes to the GitHub Container Registry; building them from source stays possible with `compose.build.yml`.

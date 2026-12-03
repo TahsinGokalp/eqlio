@@ -731,6 +731,8 @@ export const apiToken: ApiToken = {
   createdAt: '2026-12-01T10:00:00Z',
   lastUsedAt: '2026-12-02T08:30:00Z',
   revokedAt: null,
+  expiresAt: '2027-03-01T10:00:00Z',
+  scope: 'readWrite',
 }
 
 export const openApiDescription: OpenApiDescription = {
@@ -888,6 +890,8 @@ export function installFakeApi(state: FakeApi) {
         createdAt: '2026-12-03T09:00:00Z',
         lastUsedAt: null,
         revokedAt: null,
+        expiresAt: body.expiresInDays ? new Date(Date.parse('2026-12-03T09:00:00Z') + body.expiresInDays * 86_400_000).toISOString() : null,
+        scope: body.scope ?? 'readWrite',
       }
       state.apiTokens.unshift(token)
       return respond(201, { token, secret })

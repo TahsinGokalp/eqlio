@@ -12,6 +12,8 @@ describe('API access', () => {
     const row = wrapper.find(`[data-token="${apiToken.id}"]`)
     expect(row.text()).toContain('CI pipeline')
     expect(row.text()).toContain('eqlio_AbCd…')
+    expect(row.find('[data-testid="token-scope-cell"]').text()).toBe('Read and write')
+    expect(row.find('[data-testid="token-expires-cell"]').text()).toContain('2027')
     expect(wrapper.text()).toContain('Queue a scan')
     expect(wrapper.find('[data-testid="openapi-link"]').attributes('href')).toBe('/openapi/v1.json')
     expect(wrapper.find('[data-testid="curl-example"]').text()).toContain('Authorization: Bearer <token>')
@@ -31,7 +33,7 @@ describe('API access', () => {
     await wrapper.find('form').trigger('submit')
     await flushPromises()
 
-    expect(api.calls).toContainEqual({ method: 'POST', path: '/api/tokens', body: { name: 'Nightly' } })
+    expect(api.calls).toContainEqual({ method: 'POST', path: '/api/tokens', body: { name: 'Nightly', scope: 'readWrite', expiresInDays: 90 } })
     const secret = wrapper.find('#token-secret').element as HTMLInputElement
     expect(secret.value).toMatch(/^eqlio_/)
     expect(secret.readOnly).toBe(true)
@@ -40,6 +42,37 @@ describe('API access', () => {
     expect(wrapper.find('[data-testid="curl-example"]').text()).toContain(`Bearer ${secret.value}`)
     expect(wrapper.findAll('tbody tr').some((tr) => tr.text().includes('Nightly'))).toBe(true)
     expect(await axeViolations()).toEqual([])
+  })
+
+  it('creates a read-only token that never expires and shows a read-only example', async () => {
+    const { wrapper, api } = await mountApp('/settings/api')
+
+    expect(wrapper.find('#token-scope').attributes('aria-describedby')).toBe('token-scope-hint')
+    expect(wrapper.find('label[for="token-lifetime"]').text()).toBe('Expires after')
+    await wrapper.find('#token-name').setValue('Dashboard')
+    await wrapper.find('#token-scope').setValue('read')
+    await wrapper.find('#token-lifetime').setValue('never')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(api.calls).toContainEqual({ method: 'POST', path: '/api/tokens', body: { name: 'Dashboard', scope: 'read', expiresInDays: null } })
+    const example = wrapper.find('[data-testid="curl-example"]').text()
+    expect(example).not.toContain('-X POST')
+    expect(example).toContain('/api/scans/<scan-id>')
+    expect(wrapper.find('[data-testid="read-only-example"]').exists()).toBe(true)
+    const row = wrapper.findAll('tbody tr').find((tr) => tr.text().includes('Dashboard'))!
+    expect(row.find('[data-testid="token-scope-cell"]').text()).toBe('Read only')
+    expect(row.find('[data-testid="token-expires-cell"]').text()).toBe('Never')
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('marks an expired token and offers no revoke button for it', async () => {
+    const expired = { ...apiToken, expiresAt: '2026-01-01T00:00:00Z' }
+    const { wrapper } = await mountApp('/settings/api', fakeApi({ apiTokens: [expired] }))
+
+    const row = wrapper.find(`[data-token="${apiToken.id}"]`)
+    expect(row.find('[data-testid="token-expired"]').text()).toContain('Expired')
+    expect(row.find('[data-testid="revoke-token"]').exists()).toBe(false)
   })
 
   it('revokes a token after confirmation', async () => {
@@ -64,5 +97,7 @@ describe('API access', () => {
 
     expect(wrapper.find('h1').text()).toBe('API erişimi')
     expect(wrapper.text()).toContain('Henüz jeton yok.')
+    expect(wrapper.find('label[for="token-scope"]').text()).toBe('Erişim')
+    expect(wrapper.find('#token-lifetime option[value="never"]').text()).toBe('Süresiz')
   })
 })
