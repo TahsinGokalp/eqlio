@@ -26,7 +26,7 @@ WORKDIR /app
 COPY --from=build /app ./
 COPY --from=web /web/dist ./wwwroot
 # The visitor toolbar, for sites that load it from this installation.
-COPY --from=toolbar /toolbar/dist/eqlio-toolbar.js ./wwwroot/toolbar/eqlio-toolbar.js
+COPY --from=toolbar /toolbar/dist/eqlio-toolbar.js ./toolbar/eqlio-toolbar.js
 ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
 # The storage and keys volumes take these directories' owner when they are first created.

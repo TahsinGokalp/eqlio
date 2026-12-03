@@ -30,6 +30,12 @@ public static class ProjectEndpoints
             .Produces<ProjectDetail>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
+        projects.MapPut("/{id:guid}/toolbar", UpdateToolbar)
+            .WithTags("Toolbar")
+            .WithSummary("Replace the project's visitor toolbar settings: position, colour, language and the settings it offers")
+            .Produces<ToolbarSettings>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound);
         projects.MapDelete("/{id:guid}", Delete)
             .WithSummary("Delete a project with all of its scans and their results")
             .Produces(StatusCodes.Status204NoContent)
@@ -148,6 +154,25 @@ public static class ProjectEndpoints
 
         var scanCount = await db.Scans.CountAsync(scan => scan.ProjectId == id, cancellationToken);
         return Results.Ok(ProjectDetail.From(project, scanCount));
+    }
+
+    private static async Task<IResult> UpdateToolbar(Guid id, ToolbarRequest request, EqlioDbContext db, CancellationToken cancellationToken)
+    {
+        var project = await db.Projects.FirstOrDefaultAsync(project => project.Id == id, cancellationToken);
+        if (project is null)
+        {
+            return Results.NotFound();
+        }
+
+        if (!request.TryValidate(out var toolbar, out var errors))
+        {
+            return Results.ValidationProblem(errors);
+        }
+
+        project.Toolbar = toolbar;
+        project.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        return Results.Ok(toolbar);
     }
 
     /// <summary>Deletes the project with all of its scans and their results.</summary>
@@ -274,6 +299,7 @@ public record ProjectDetail(
     string BaseUrl,
     string DefaultLanguage,
     ScanSettings Settings,
+    ToolbarSettings Toolbar,
     int ScanCount,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt,
@@ -286,6 +312,7 @@ public record ProjectDetail(
             project.BaseUrl,
             project.DefaultLanguage,
             project.Settings,
+            project.Toolbar ?? new ToolbarSettings(),
             scanCount,
             project.CreatedAt,
             project.UpdatedAt,

@@ -147,3 +147,52 @@ public record ScanSettingsRequest(
 }
 
 public record ValidProject(string Name, string BaseUrl, string DefaultLanguage, ScanSettings Settings);
+
+/// <summary>The body of the toolbar settings update. A missing value takes its default.</summary>
+/// <param name="Features">The settings the toolbar offers; at least one of text, spacing, font, colors, links, motion, guide, read.</param>
+public record ToolbarRequest(string? Position = null, string? Color = null, string? Language = null, List<string?>? Features = null)
+{
+    public bool TryValidate(out ToolbarSettings toolbar, out Dictionary<string, string[]> errors)
+    {
+        errors = [];
+        var position = Position?.Trim().ToLowerInvariant() ?? ToolbarRules.DefaultPosition;
+        var language = Language?.Trim().ToLowerInvariant() ?? ToolbarRules.DefaultLanguage;
+        var color = Color is null ? ToolbarRules.DefaultColor : ToolbarRules.NormalizeColor(Color);
+        var features = Features is null
+            ? [.. ToolbarRules.Features]
+            : Features.Select(f => f?.Trim().ToLowerInvariant() ?? string.Empty).Distinct().ToList();
+
+        if (!ToolbarRules.Positions.Contains(position))
+        {
+            errors["position"] = [$"Choose one of: {string.Join(", ", ToolbarRules.Positions)}."];
+        }
+
+        if (!ToolbarRules.Languages.Contains(language))
+        {
+            errors["language"] = [$"Choose one of: {string.Join(", ", ToolbarRules.Languages)}."];
+        }
+
+        if (color is null)
+        {
+            errors["color"] = ["Enter a colour as #rrggbb."];
+        }
+        else if (ToolbarRules.Contrast(color, "#ffffff") < ToolbarRules.MinContrast)
+        {
+            errors["color"] = [$"Choose a darker colour: white text on it needs a contrast of at least {ToolbarRules.MinContrast}:1."];
+        }
+
+        if (features.Count == 0 || features.Any(f => !ToolbarRules.Features.Contains(f)))
+        {
+            errors["features"] = [$"Choose at least one of: {string.Join(", ", ToolbarRules.Features)}."];
+        }
+
+        toolbar = new ToolbarSettings
+        {
+            Position = position,
+            Color = color ?? ToolbarRules.DefaultColor,
+            Language = language,
+            Features = [.. ToolbarRules.Features.Where(features.Contains)],
+        };
+        return errors.Count == 0;
+    }
+}

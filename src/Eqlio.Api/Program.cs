@@ -3,6 +3,7 @@ using Eqlio.Api;
 using Eqlio.Api.Accounts;
 using Eqlio.Api.Ai;
 using Eqlio.Api.Projects;
+using Eqlio.Api.Toolbar;
 using Eqlio.Core;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
@@ -22,6 +23,7 @@ builder.Services.AddSingleton(EvidenceStore.FromConfiguration(builder.Configurat
 builder.Services.AddProblemDetails(options =>
     // Without a trace id, the same failure gets the same answer (sign-in relies on this).
     options.CustomizeProblemDetails = context => context.ProblemDetails.Extensions.Remove("traceId"));
+builder.Services.AddSingleton(ToolbarScript.Load(builder.Configuration, builder.Environment.ContentRootPath));
 builder.Services.AddEqlioOpenApi();
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
@@ -48,6 +50,8 @@ app.MapGet("/healthz", () => Results.Ok(new HealthDto("ok")))
     .WithTags("Health")
     .WithSummary("Health check")
     .Produces<HealthDto>();
+// The visitor toolbar for other sites; no session and readable from any origin.
+app.MapToolbarScript();
 app.MapOpenApi(ApiDocumentation.DocumentPath).ExcludeFromDescription();
 
 // Every API endpoint needs a signed-in user and, for changes, a request token,
@@ -65,6 +69,7 @@ api.MapAiEndpoints();
 api.MapExplanationEndpoints();
 api.MapFixEndpoints();
 api.MapReportEndpoints();
+api.MapToolbarEndpoints();
 api.MapFallback(() => Results.NotFound()).ExcludeFromDescription();
 
 app.MapFallbackToFile("index.html").ExcludeFromDescription();

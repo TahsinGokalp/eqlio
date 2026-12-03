@@ -56,6 +56,7 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             project.Property(p => p.BaseUrl).HasMaxLength(ScanUrl.MaxLength);
             project.Property(p => p.DefaultLanguage).HasMaxLength(16);
             project.OwnsOne(p => p.Settings, settings => settings.ToJson());
+            project.OwnsOne(p => p.Toolbar, toolbar => toolbar.ToJson());
             project.HasIndex(p => p.Name);
             project.HasMany(p => p.Scans).WithOne(s => s.Project).HasForeignKey(s => s.ProjectId).OnDelete(DeleteBehavior.Cascade);
         });

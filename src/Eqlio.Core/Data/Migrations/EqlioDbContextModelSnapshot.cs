@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203063353_ApiTokens";
+    public override string LastMigrationId => "20261203094341_ProjectToolbar";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1197,8 +1197,38 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                             .HasForeignKey("ProjectId");
                     });
 
+                b.OwnsOne("Eqlio.Core.Projects.ToolbarSettings", "Toolbar", b1 =>
+                    {
+                        b1.Property<Guid>("ProjectId");
+
+                        b1.Property<string>("Color")
+                            .IsRequired();
+
+                        b1.PrimitiveCollection<string>("Features")
+                            .IsRequired();
+
+                        b1.Property<string>("Language")
+                            .IsRequired();
+
+                        b1.Property<string>("Position")
+                            .IsRequired();
+
+                        b1.HasKey("ProjectId");
+
+                        b1.ToTable("Projects");
+
+                        b1
+                            .ToJson("Toolbar")
+                            .HasColumnType("jsonb");
+
+                        b1.WithOwner()
+                            .HasForeignKey("ProjectId");
+                    });
+
                 b.Navigation("Settings")
                     .IsRequired();
+
+                b.Navigation("Toolbar");
             });
 
         modelBuilder.Entity("Eqlio.Core.Reports.ScanReport", b =>

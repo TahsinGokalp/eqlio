@@ -19,6 +19,9 @@ public class Project
 
     public ScanSettings Settings { get; set; } = new();
 
+    /// <summary>The visitor toolbar's settings; null until they are first saved, which means the defaults.</summary>
+    public ToolbarSettings? Toolbar { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }
