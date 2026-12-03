@@ -165,7 +165,7 @@ Apart from the health check, first-run setup, sign-in and the session state, eve
 | `GET` | `/api/projects/{id}/scans` | The project's 50 most recent scans |
 | `POST` | `/api/projects/{id}/scans` | Queue a scan. Body: `{}` scans the whole site from the home address; `{ "url": "https://example.com/contact" }` scans only that page (it must be on the same host); add `"mode": "site"` to crawl from that page instead |
 | `GET` | `/api/scans` | The 50 most recent scans of all projects |
-| `GET` | `/api/scans/{id}` | One scan with its pages and issues. `?lang=tr` or `de` names the success criteria in that language |
+| `GET` | `/api/scans/{id}` | One scan with its screen sizes (`viewports`), its pages and its issues; each page and issue lists the screen sizes it was checked or found at. `?lang=tr` or `de` names the success criteria in that language |
 | `POST` | `/api/scans/{id}/cancel` | Stop a waiting or running scan (`202`); `409` if it has ended already |
 | `GET` | `/api/wcag/criteria` | The success criteria of `?version=` (`2.0`, `2.1`, `2.2`; default `2.2`) and `?level=` (`A`, `AA`, `AAA`; default `AA`), each with its automation status and the rules that check it. `?lang=` as above |
 | `GET` | `/api/rules` | The rules of the latest rule catalog with their severity and success criteria |
@@ -209,14 +209,14 @@ A project is one website. Every scan belongs to a project, and scans can only be
 | `settings.respectRobotsTxt` | Leave out what the site's `robots.txt` disallows | `true` |
 | `settings.requestDelayMs` | 0 to 60,000 milliseconds between two page requests of a scan | 500 |
 | `settings.includePatterns`, `settings.excludePatterns` | Up to 50 each. A pattern is a path that starts with `/`, has no spaces and may use `*` for any characters; blank entries and duplicates are dropped | none |
-| `settings.viewports` | At least one of `desktop`, `mobile` | `desktop` |
+| `settings.viewports` | At least one of `desktop`, `mobile` (see [Screen sizes](#screen-sizes)) | both |
 | `settings.wcagVersion` | `2.1` or `2.2` | `2.2` |
 | `settings.wcagLevel` | `A` or `AA` | `AA` |
 | `settings.concurrency` | 1 to 10 pages at the same time | 2 |
 
 A missing setting takes its default. Invalid values are refused with `400` and the errors per field, keyed as in the body (`name`, `baseUrl`, `settings.maxPages`, …).
 
-The WCAG version and level choose which rules the engine runs (see [Rules and success criteria](#rules-and-success-criteria)). Pages are checked at desktop size for now; the mobile viewport is stored for later.
+The WCAG version and level choose which rules the engine runs (see [Rules and success criteria](#rules-and-success-criteria)).
 
 A scan keeps a copy of the settings it was queued with, so changing the project does not change a scan that is waiting or running.
 
@@ -247,7 +247,7 @@ The worker is polite to the site it scans:
 
 - `robots.txt` is read once per site and followed as RFC 9309 describes: the group for `Eqlio` applies, otherwise the `*` group; the longest matching rule wins; a missing file (`4xx`) allows everything; a server error or an unreachable file allows nothing. A `crawl-delay` longer than the project's wait is used instead, up to 30 seconds.
 - Page requests of one scan start at least the project's wait apart, and at most as many pages as the concurrency setting are open at once.
-- Requests carry a Chrome User-Agent with `Eqlio/<version>` and a link to this repository appended. Set `Scanner:UserAgent` to replace it.
+- Requests carry a Chrome User-Agent with `Eqlio/<version>` and a link to this repository appended; the mobile screen size sends a Chrome for Android one. Set `Scanner:UserAgent` to replace both, or `Scanner:MobileUserAgent` to replace only the mobile one. `robots.txt` and sitemaps are always read with the desktop one.
 - `robots.txt` and sitemaps are fetched through the same filtering proxy as the browser, so the internal-network rules below apply to them and to their redirects too.
 
 Progress is in the scan summary: `pageCount` (pages found so far that the scan visits) and `pagesDone` (of those, the ones visited). The interface shows it and updates every two seconds while a scan runs.
@@ -263,6 +263,24 @@ Progress is in the scan summary: `pageCount` (pages found so far that the scan v
 Two workers never run the same scan: a worker can only take over a scan that is waiting or whose heartbeat is stale.
 
 To keep the browser's memory in check, each set of concurrent pages runs in its own browser context, every page is closed after it is checked, and a context is replaced after 25 pages (`Scanner:PagesPerBrowserContext`).
+
+### Screen sizes
+
+Each page is checked at every screen size the project chooses, one after the other in the same browser slot:
+
+| Size | Viewport | Device |
+|---|---|---|
+| `desktop` | 1280 × 800 | Mouse, Chrome User-Agent |
+| `mobile` | 390 × 844, pixel ratio 2 | Phone: mobile layout, touch input, Chrome for Android User-Agent |
+
+So a menu shown only on phones, or a layout that changes at a breakpoint, is checked as phone users see it. A page without `<meta name="viewport">` is laid out by the mobile browser at its default width of 980 pixels, as on a real phone. Each size counts as one page request for the wait between requests, so a scan with both sizes takes about twice as long.
+
+- The first size (desktop when chosen) decides the page's result: its status, redirects and title. The other sizes are checked only when it was checked. If the page fails at another size, it keeps the results of the sizes that worked, `viewports` on the page lists those, and the page's `error` says which size failed and why.
+- Links found at every size are followed, so pages reachable only from a phone menu are found too.
+- An element that fails the same rule at several sizes (same result kind, rule and selector) is stored as one issue listing those sizes, with the more severe impact of the two. Issue counts therefore count it once.
+- Scans stored before the mobile size was checked keep their results as found at desktop size.
+
+The results page has a screen size filter next to the page filter, and each element says the sizes it was found at.
 
 ### Rules and success criteria
 
