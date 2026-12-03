@@ -1,0 +1,44 @@
+# The stack of the end-to-end test: compose.dev.yml with a small test site, a fake AI provider and the
+# Playwright runner, all on the Compose network. Used by tests/e2e/run.sh:
+#   docker compose -f compose.dev.yml -f tests/e2e/compose.e2e.yml ...
+# Relative paths are resolved from the directory of compose.dev.yml.
+name: eqlio-e2e
+
+services:
+  api:
+    ports: !reset []
+    environment:
+      PublicUrl: http://api:8080
+  worker:
+    environment:
+      Scanner__AllowedPrivateTargets: site
+  site:
+    image: nginx:1.29-alpine
+    read_only: true
+    tmpfs: [/var/cache/nginx, /var/run, /tmp]
+    volumes:
+      - ./tests/e2e/site:/usr/share/nginx/html:ro
+  fakeai:
+    image: node:24-alpine
+    read_only: true
+    volumes:
+      - ./tests/e2e/fake-ai.mjs:/fake-ai.mjs:ro
+    command: ["node", "/fake-ai.mjs"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/v1/models').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  runner:
+    image: mcr.microsoft.com/playwright:v1.65.2-noble
+    profiles: [e2e]
+    user: ${E2E_UID:-1000}:${E2E_GID:-1000}
+    ipc: host
+    working_dir: /repo/tests/e2e
+    environment:
+      HOME: /tmp
+      CI: ${CI:-}
+      BASE_URL: http://api:8080
+    volumes:
+      - .:/repo
+    command: ["sh", "-c", "npm ci --no-audit --no-fund && npx playwright test"]

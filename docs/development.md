@@ -128,6 +128,27 @@ npm run check:browser -- ../screenshots   # the directory for screenshots is opt
 
 `ONLY=<regular expression>` checks only the page states whose name matches, for example `ONLY=^project npm run check:browser`.
 
+### End-to-end test
+
+`tests/e2e` runs the whole first-release scenario in a real browser against a clean installation, once in each interface language:
+
+1. first-run setup and an AI provider (`tests/e2e/fake-ai.mjs`, an OpenAI-compatible fake that streams fixed answers);
+2. a project for a small test site (`tests/e2e/site`), a site scan at both screen sizes;
+3. the issue list with its filters, a status change with a note;
+4. an AI explanation and a fix suggestion, checked by the worker before it is shown;
+5. an HTML and a PDF report in that language, CSV and JSON export;
+6. an API token: a scan, its issues and the CSV export through the API, then the token revoked;
+7. the toolbar's embed code on a page of another origin.
+
+On every page on the way it checks the document language, that no message key is shown instead of text, and runs axe-core with all WCAG 2.0 to 2.2 A and AA rules and best practices: a single violation fails the test.
+
+```sh
+tests/e2e/run.sh            # builds, starts compose.dev.yml with compose.e2e.yml, runs, removes everything
+KEEP=1 tests/e2e/run.sh     # leaves the stack running afterwards
+```
+
+The Playwright runner runs in its own container on the Compose network, so nothing is published on the host. The report is written to `tests/e2e/report`, traces of failed steps to `tests/e2e/results`. CI runs it on every push and pull request.
+
 ## Scan targets and internal networks
 
 The worker opens every address a user submits from inside your network, so by default it refuses addresses that are not on the public internet:

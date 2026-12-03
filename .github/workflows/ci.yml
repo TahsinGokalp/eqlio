@@ -108,3 +108,20 @@ jobs:
         run: tests/install/offline-check.sh
       - name: Back up and restore into a new installation
         run: tests/install/backup-check.sh
+
+  e2e:
+    name: End-to-end test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run the MVP scenario in English, Turkish and German against a clean installation
+        run: tests/e2e/run.sh
+      - name: Keep the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: e2e-report
+          path: |
+            tests/e2e/report
+            tests/e2e/results
+          retention-days: 14
