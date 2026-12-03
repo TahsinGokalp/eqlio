@@ -30,8 +30,14 @@ public class ScanPage
     /// <summary>The viewports the page was checked in; a page can miss one if it failed to load in it.</summary>
     public string[] Viewports { get; set; } = [];
 
-    /// <summary>Details for a failed or skipped page, in English.</summary>
+    /// <summary>Details for a failed or skipped page, or for viewports a checked page missed, in English.</summary>
     public string? Error { get; set; }
+
+    /// <summary>Why a page failed or was skipped, as a code the interface translates.</summary>
+    public ScanProblem? Problem { get; set; }
+
+    /// <summary>The viewports after the first that a checked page could not be checked in, and why.</summary>
+    public List<ViewportProblem>? ViewportProblems { get; set; }
 
     /// <summary>A screenshot of the whole page in the first viewport, when the project asks for one.</summary>
     public string? ScreenshotPath { get; set; }

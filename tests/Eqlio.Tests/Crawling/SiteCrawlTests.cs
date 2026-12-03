@@ -78,8 +78,10 @@ public sealed class SiteCrawlTests(CrawlFixture fixture, ITestOutputHelper outpu
         Assert.Equal(ScanPageStatus.Failed, pages["/missing"].Status);
         Assert.Equal(ScanPageReason.HttpError, pages["/missing"].Reason);
         Assert.Equal(404, pages["/missing"].HttpStatus);
+        Assert.Equal(ScanProblem.Of(ScanProblemCode.HttpStatus, ("status", 404)).Message, pages["/missing"].Problem!.Message);
         Assert.Equal(ScanPageStatus.Skipped, pages["/download"].Status);
         Assert.Equal(ScanPageReason.NotHtml, pages["/download"].Reason);
+        Assert.Equal(ScanProblemCode.Download, pages["/download"].Problem!.Code);
 
         // Depth 2 is the last level followed: /a/deep (2) is visited, /a/deeper (3) is not.
         Assert.False(Site.WasRequested("/a/deeper"));
@@ -105,6 +107,7 @@ public sealed class SiteCrawlTests(CrawlFixture fixture, ITestOutputHelper outpu
         Assert.All(result.Pages.Where(p => p.Reason == ScanPageReason.Robots), page =>
         {
             Assert.Equal(ScanPageStatus.Skipped, page.Status);
+            Assert.Equal(ScanProblemCode.RobotsDisallowed, page.Problem!.Code);
             Assert.Empty(result.Issues.Where(issue => issue.PageId == page.Id));
         });
     }
@@ -153,6 +156,8 @@ public sealed class SiteCrawlTests(CrawlFixture fixture, ITestOutputHelper outpu
         var result = await ReloadAsync(db, scan.Id);
         Assert.Equal(ScanStatus.Failed, result.Status);
         Assert.Equal("The page answered with HTTP status 404.", result.Error);
+        Assert.Equal(ScanProblemCode.HttpStatus, result.Problem!.Code);
+        Assert.Equal("404", result.Problem.Args!["status"]);
     }
 
     [Fact]
@@ -253,6 +258,8 @@ public sealed class SiteCrawlTests(CrawlFixture fixture, ITestOutputHelper outpu
         var result = await ReloadAsync(db, scan.Id);
         Assert.Equal(ScanStatus.Interrupted, result.Status);
         Assert.Contains("interrupted", result.Error);
+        Assert.Equal(ScanProblemCode.Interrupted, result.Problem!.Code);
+        Assert.Equal(ScanLease.MaxAttempts.ToString(System.Globalization.CultureInfo.InvariantCulture), result.Problem.Args!["count"]);
     }
 
     /// <summary>Measures the worker's memory over a 50-page crawl; the numbers go into the test output.</summary>

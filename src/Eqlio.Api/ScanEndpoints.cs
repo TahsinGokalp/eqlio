@@ -151,6 +151,8 @@ public static class ScanEndpoints
                 page.HttpStatus,
                 page.Title,
                 page.Error,
+                page.Problem,
+                page.ViewportProblems,
                 page.Depth,
                 page.Viewports,
                 page.Issues.Count(issue => issue.Kind == ScanIssueKind.Violation),
@@ -272,6 +274,8 @@ public sealed record ScanRow(Scan Scan, Project Project, int IssueCount, int Nee
 /// <param name="NeedsReviewCount">Elements the engine could not decide on, which a person needs to check.</param>
 /// <param name="PageCount">Pages found so far that the scan visits (pages left out by robots.txt are not counted).</param>
 /// <param name="PagesDone">Of those, the pages that have been visited.</param>
+/// <param name="Error">Why the scan failed or was interrupted, in English; kept for older clients.</param>
+/// <param name="Problem">Why the scan failed or was interrupted, as a code and values to show in any language; empty for scans that ended before codes were stored.</param>
 /// <param name="Score">The accessibility score and the issue counts by severity (see <c>docs/score.md</c>); left out where a list does not carry it.</param>
 public record ScanSummary(
     Guid Id,
@@ -282,6 +286,7 @@ public record ScanSummary(
     ScanStatus Status,
     string? PageTitle,
     string? Error,
+    ScanProblem? Problem,
     int IssueCount,
     int NeedsReviewCount,
     int PageCount,
@@ -303,6 +308,7 @@ public record ScanSummary(
             scan.Status,
             scan.PageTitle,
             scan.Error,
+            scan.Problem,
             issueCount,
             needsReviewCount,
             pageCount,
@@ -322,6 +328,9 @@ public record ScanDetail(
     IReadOnlyList<ScanPageDto> Pages,
     IReadOnlyList<ScanIssueDto> Issues);
 
+/// <param name="Error">Why the page failed or was skipped, or the viewports it was not checked in, in English; kept for older clients.</param>
+/// <param name="Problem">Why the page failed or was skipped, as a code and values to show in any language.</param>
+/// <param name="ViewportProblems">For a checked page, the viewports it could not be checked in, and why.</param>
 /// <param name="Viewports">The viewports the page was checked in; empty until it is checked.</param>
 /// <param name="HasScreenshot">A full-page screenshot is at <c>/api/scans/{scan}/pages/{id}/screenshot</c>.</param>
 public record ScanPageDto(
@@ -333,6 +342,8 @@ public record ScanPageDto(
     int? HttpStatus,
     string? Title,
     string? Error,
+    ScanProblem? Problem,
+    IReadOnlyList<ViewportProblem>? ViewportProblems,
     int Depth,
     IReadOnlyList<string> Viewports,
     int IssueCount,

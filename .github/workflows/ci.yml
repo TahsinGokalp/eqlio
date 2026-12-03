@@ -28,10 +28,10 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'dotnet-tools.json') }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/packages.lock.json', 'dotnet-tools.json') }}
           restore-keys: nuget-${{ runner.os }}-
       - name: Restore
-        run: dotnet restore Eqlio.slnx
+        run: dotnet restore Eqlio.slnx --locked-mode
       - name: Build
         run: dotnet build Eqlio.slnx --no-restore -c Release
       - name: Install the browser for the crawl tests
@@ -56,9 +56,39 @@ jobs:
       - name: Build
         run: npm --prefix web run build
 
-  toolbar:
-    name: Visitor toolbar
+  web-browser:
+    name: Web pages in a real browser (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install
+        run: npm --prefix web ci
+      - name: Build
+        run: npm --prefix web run build
+      - name: Install the browser
+        working-directory: web
+        run: npx playwright-core install --with-deps chromium
+      - name: Check every page in both themes at desktop width, 320 px and 200 % zoom
+        run: npm --prefix web run check:browser
+        env:
+          SHARD: ${{ matrix.shard }}/4
+
+  toolbar:
+    name: Visitor toolbar (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -74,10 +104,13 @@ jobs:
         run: npm --prefix toolbar run build
       - name: Install the browser
         working-directory: toolbar
-        run: npx playwright-core install --with-deps chromium
+        run: npx playwright-core install --with-deps ${{ matrix.browser }}
       - name: Check in a real browser
         run: npm --prefix toolbar run check:browser
+        env:
+          BROWSER: ${{ matrix.browser }}
       - name: Check the self-hosted embed code on another origin
+        if: matrix.browser == 'chromium'
         run: npm --prefix toolbar run check:embed
 
   images:
@@ -101,10 +134,48 @@ jobs:
 
   install:
     name: Compose checks
+    needs: images
     runs-on: ubuntu-latest
+    env:
+      EQLIO_PREBUILT: 1
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/images
+        with:
+          projects: eqlio-offline-check eqlio-backup-source eqlio-backup-target eqlio-embed-check
       - name: Start without any route outside and scan a site on the internal network
         run: tests/install/offline-check.sh
       - name: Back up and restore into a new installation
         run: tests/install/backup-check.sh
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: toolbar/package-lock.json
+      - name: Build the toolbar and install its browser
+        run: npm --prefix toolbar ci && npm --prefix toolbar run build && (cd toolbar && npx playwright-core install --with-deps chromium)
+      - name: Load the toolbar from the installation on another origin
+        run: tests/install/embed-check.sh
+
+  e2e:
+    name: End-to-end test
+    needs: images
+    runs-on: ubuntu-latest
+    env:
+      EQLIO_PREBUILT: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/images
+        with:
+          projects: eqlio-e2e
+      - name: Run the MVP scenario in English, Turkish and German against a clean installation
+        run: tests/e2e/run.sh
+      - name: Keep the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: e2e-report
+          path: |
+            tests/e2e/report
+            tests/e2e/results
+          retention-days: 14

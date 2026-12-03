@@ -3,6 +3,7 @@ import AppLayout from '@/layouts/AppLayout.vue'
 import AiProviderFormPage from '@/pages/AiProviderFormPage.vue'
 import AiSettingsPage from '@/pages/AiSettingsPage.vue'
 import ApiAccessPage from '@/pages/ApiAccessPage.vue'
+import AppearancePage from '@/pages/AppearancePage.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import LoginPage from '@/pages/LoginPage.vue'
 import NotFoundPage from '@/pages/NotFoundPage.vue'
@@ -100,6 +101,12 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'scan',
             component: ScanDetailPage,
             meta: { title: 'results.title', section: 'scans' },
+          },
+          {
+            path: 'settings/appearance',
+            name: 'appearance',
+            component: AppearancePage,
+            meta: { title: 'appearance.title', section: 'appearance' },
           },
           {
             path: 'settings/ai',

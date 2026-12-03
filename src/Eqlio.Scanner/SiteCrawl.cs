@@ -44,7 +44,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
     private readonly HashSet<string> _known = new(StringComparer.Ordinal);
     private readonly Queue<QueuedPage> _queue = new();
     private readonly SemaphoreSlim _available = new(0);
-    private readonly Dictionary<string, Task<(RobotsTxt Robots, string? Problem)>> _robots = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Task<(RobotsTxt Robots, ScanProblem? Problem)>> _robots = new(StringComparer.Ordinal);
 
     private SiteFetcher? _fetcher;
     private RequestGate _gate = null!;
@@ -138,7 +138,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
         if (failure is not null)
         {
             _logger.LogError(failure, "Scan {ScanId} failed", _scan.Id);
-            await WithDbAsync(() => ScanStore.FinishStoppedAsync(_db, _scan.Id, ScanStatus.Failed, "The scan stopped because of an internal error."));
+            await WithDbAsync(() => ScanStore.FinishStoppedAsync(_db, _scan.Id, ScanStatus.Failed, ScanProblem.Of(ScanProblemCode.InternalError)));
             return;
         }
 
@@ -272,7 +272,8 @@ internal sealed class SiteCrawl : IAsyncDisposable
             {
                 startPage.Status = ScanPageStatus.Skipped;
                 startPage.Reason = ScanPageReason.Robots;
-                startPage.Error = problem ?? "The site's robots.txt does not allow this address.";
+                startPage.Problem = problem ?? ScanProblem.Of(ScanProblemCode.RobotsDisallowed);
+                startPage.Error = startPage.Problem.Message;
                 startPage.FinishedAt = DateTimeOffset.UtcNow;
             }
         }
@@ -460,7 +461,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
         var issues = new List<ScanIssue>();
         var screenshots = new Dictionary<ScanIssue, byte[]>(ReferenceEqualityComparer.Instance);
         var links = new List<string>();
-        var problems = new List<string>();
+        var problems = new List<ViewportProblem>();
 
         if (visit.Status == ScanPageStatus.Completed)
         {
@@ -479,7 +480,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
                 }
                 else
                 {
-                    problems.Add($"Not checked in the {viewport.Name} viewport: {other.Error}");
+                    problems.Add(new ViewportProblem(viewport.Name, other.Problem ?? ScanProblem.Of(ScanProblemCode.CheckFailed)));
                 }
             }
 
@@ -487,7 +488,8 @@ internal sealed class SiteCrawl : IAsyncDisposable
             {
                 Issues = issues,
                 Links = links,
-                Error = problems.Count > 0 ? string.Join(" ", problems) : null,
+                Problem = null,
+                ViewportProblems = problems.Count > 0 ? problems : null,
             };
         }
 
@@ -512,7 +514,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
         return healthy;
 
         async Task<PageVisit> VisitAsync(
-            ScanViewport viewport, Func<Uri, (ScanPageReason Reason, string Error)?> checkFinalUrl, bool fullPage)
+            ScanViewport viewport, Func<Uri, (ScanPageReason Reason, ScanProblem Problem)?> checkFinalUrl, bool fullPage)
         {
             await _gate.WaitTurnAsync(token);
             PageVisit result;
@@ -524,7 +526,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
             {
                 _logger.LogWarning(exception, "Checking {Url} in the {Viewport} viewport failed in scan {ScanId}", page.Url, viewport.Name, _scan.Id);
                 healthy = false;
-                return PageVisit.Failed(ScanPageReason.LoadFailed, "The page could not be checked.");
+                return PageVisit.Failed(ScanPageReason.LoadFailed, ScanProblem.Of(ScanProblemCode.CheckFailed));
             }
 
             if (result.Status == ScanPageStatus.Completed && result.EngineVersion is { } version && version != _engineVersion)
@@ -540,14 +542,14 @@ internal sealed class SiteCrawl : IAsyncDisposable
     /// In a viewport after the first, a page may still redirect (for example to a mobile address); it is checked
     /// there only if it stays on the site.
     /// </summary>
-    private (ScanPageReason Reason, string Error)? CheckOtherViewport(Uri final)
+    private (ScanPageReason Reason, ScanProblem Problem)? CheckOtherViewport(Uri final)
     {
         if (!_site || !CrawlUrl.TryNormalize(final.AbsoluteUri, null, out var normalized) || IsOnSite(normalized))
         {
             return null;
         }
 
-        return (ScanPageReason.OffSite, $"The address redirected to another site: {normalized.AbsoluteUri}");
+        return (ScanPageReason.OffSite, ScanProblem.Of(ScanProblemCode.OffSite, ("url", normalized.AbsoluteUri)));
     }
 
     /// <summary>
@@ -604,7 +606,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
     };
 
     /// <summary>Decides whether a page that ended on another address after redirects is still checked.</summary>
-    private (ScanPageReason Reason, string Error)? CheckFinalUrl(QueuedPage page, Uri final)
+    private (ScanPageReason Reason, ScanProblem Problem)? CheckFinalUrl(QueuedPage page, Uri final)
     {
         if (!_site || !CrawlUrl.TryNormalize(final.AbsoluteUri, null, out var normalized) || normalized.AbsoluteUri == page.Url)
         {
@@ -625,12 +627,12 @@ internal sealed class SiteCrawl : IAsyncDisposable
                     return null;
                 }
 
-                return (ScanPageReason.OffSite, $"The address redirected to another site: {normalized.AbsoluteUri}");
+                return (ScanPageReason.OffSite, ScanProblem.Of(ScanProblemCode.OffSite, ("url", normalized.AbsoluteUri)));
             }
 
             if (!_known.Add(normalized.AbsoluteUri))
             {
-                return (ScanPageReason.Duplicate, $"The address redirected to {normalized.AbsoluteUri}, which this scan checks already.");
+                return (ScanPageReason.Duplicate, ScanProblem.Of(ScanProblemCode.Duplicate, ("url", normalized.AbsoluteUri)));
             }
         }
 
@@ -679,7 +681,8 @@ internal sealed class SiteCrawl : IAsyncDisposable
                         Sequence = _nextSequence++,
                         Status = ScanPageStatus.Skipped,
                         Reason = ScanPageReason.Robots,
-                        Error = problem ?? "The site's robots.txt does not allow this address.",
+                        Problem = problem ?? ScanProblem.Of(ScanProblemCode.RobotsDisallowed),
+                        Error = (problem ?? ScanProblem.Of(ScanProblemCode.RobotsDisallowed)).Message,
                         FinishedAt = DateTimeOffset.UtcNow,
                     });
                 }
@@ -716,7 +719,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
         }
     }
 
-    private Task<(RobotsTxt Robots, string? Problem)> RobotsForAsync(string origin)
+    private Task<(RobotsTxt Robots, ScanProblem? Problem)> RobotsForAsync(string origin)
     {
         lock (_state)
         {
@@ -811,6 +814,8 @@ internal sealed class SiteCrawl : IAsyncDisposable
         entity.Status = visit.Status;
         entity.Reason = visit.Reason;
         entity.Error = Truncate(visit.Error, 1000);
+        entity.Problem = visit.Problem;
+        entity.ViewportProblems = visit.ViewportProblems is { Count: > 0 } missed ? [.. missed] : null;
         entity.HttpStatus = visit.HttpStatus;
         entity.FinalUrl = visit.FinalUrl is { Length: <= ScanUrl.MaxLength } final && final != page.Url ? final : null;
         entity.Title = Truncate(visit.Title, 500);
@@ -951,15 +956,17 @@ internal sealed class SiteCrawl : IAsyncDisposable
             var start = await pages.OrderBy(page => page.Sequence).Select(page => new { page.Title }).FirstOrDefaultAsync();
             var firstProblem = anyCompleted
                 ? null
-                : await pages.Where(page => page.Error != null).OrderBy(page => page.Sequence).Select(page => page.Error).FirstOrDefaultAsync();
+                : await pages.Where(page => page.Problem != null).OrderBy(page => page.Sequence).Select(page => page.Problem).FirstOrDefaultAsync();
 
             var status = anyCompleted ? ScanStatus.Completed : ScanStatus.Failed;
-            var error = anyCompleted ? null : firstProblem ?? "No page could be scanned.";
+            var problem = anyCompleted ? null : firstProblem ?? ScanProblem.Of(ScanProblemCode.NoPageScanned);
+            var error = problem?.Message;
             var updated = await _db.Scans
                 .Where(scan => scan.Id == _scan.Id)
                 .ExecuteUpdateAsync(set => set
                     .SetProperty(scan => scan.Status, status)
                     .SetProperty(scan => scan.Error, error)
+                    .SetProperty(scan => scan.Problem, problem)
                     .SetProperty(scan => scan.PageTitle, start == null ? null : start.Title)
                     .SetProperty(scan => scan.EngineVersion, _engineVersion)
                     .SetProperty(scan => scan.HeartbeatAt, (DateTimeOffset?)null)

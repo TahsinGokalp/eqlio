@@ -8,7 +8,7 @@ namespace Eqlio.Scanner;
 public sealed record PageVisit(
     ScanPageStatus Status,
     ScanPageReason? Reason = null,
-    string? Error = null,
+    ScanProblem? Problem = null,
     int? HttpStatus = null,
     string? FinalUrl = null,
     string? Title = null,
@@ -16,11 +16,18 @@ public sealed record PageVisit(
     IReadOnlyList<ScanIssue>? Issues = null,
     IReadOnlyList<string>? Links = null,
     IReadOnlyDictionary<ScanIssue, byte[]>? Screenshots = null,
-    byte[]? FullPageScreenshot = null)
+    byte[]? FullPageScreenshot = null,
+    IReadOnlyList<ViewportProblem>? ViewportProblems = null)
 {
-    public static PageVisit Failed(ScanPageReason reason, string error, int? httpStatus = null, string? finalUrl = null) =>
-        new(ScanPageStatus.Failed, reason, error, httpStatus, finalUrl);
+    /// <summary>The problem in English, or for a checked page the viewports it missed.</summary>
+    public string? Error => Problem?.Message ??
+        (ViewportProblems is { Count: > 0 } missed
+            ? string.Join(" ", missed.Select(m => $"Not checked in the {m.Viewport} viewport: {m.Problem.Message}"))
+            : null);
 
-    public static PageVisit Skipped(ScanPageReason reason, string error, int? httpStatus = null, string? finalUrl = null) =>
-        new(ScanPageStatus.Skipped, reason, error, httpStatus, finalUrl);
+    public static PageVisit Failed(ScanPageReason reason, ScanProblem problem, int? httpStatus = null, string? finalUrl = null) =>
+        new(ScanPageStatus.Failed, reason, problem, httpStatus, finalUrl);
+
+    public static PageVisit Skipped(ScanPageReason reason, ScanProblem problem, int? httpStatus = null, string? finalUrl = null) =>
+        new(ScanPageStatus.Skipped, reason, problem, httpStatus, finalUrl);
 }

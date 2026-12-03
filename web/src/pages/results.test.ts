@@ -5,7 +5,8 @@ import { setLocale } from '@/i18n'
 import { loadRuleTexts } from '@/rules/ruleText'
 import de from '@/rules/texts/de'
 import tr from '@/rules/texts/tr'
-import { cancelledScan, completedDetail, completedScan, fakeApi, mountApp, runningScan } from '@/test/app'
+import type { ScanDetail } from '@/api'
+import { cancelledScan, completedDetail, completedScan, failedScan, fakeApi, mountApp, runningScan } from '@/test/app'
 
 describe('scan results', () => {
   it('lists every page with its result and groups issues across pages', async () => {
@@ -18,7 +19,7 @@ describe('scan results', () => {
     const rows = wrapper.findAll('tbody tr')
     expect(rows.map((row) => row.attributes('data-page-status'))).toEqual(['completed', 'completed', 'skipped', 'failed'])
     expect(rows[1]!.text()).toContain('Redirected to https://example.com/about/')
-    expect(rows[2]!.text()).toContain('Not allowed by the site’s robots.txt')
+    expect(rows[2]!.text()).toContain('The site’s robots.txt does not allow this address.')
     expect(rows[3]!.text()).toContain('The site answered with HTTP status 404')
 
     expect(wrapper.find('#issues-heading').text()).toBe('2 issues')
@@ -116,7 +117,9 @@ describe('scan results', () => {
     expect(wrapper.text()).toContain('The scan is still running.')
     // Results of the pages checked so far are shown already.
     expect(wrapper.find('#issues-heading').text()).toBe('1 issue')
-    expect(wrapper.find('tbody tr').text()).toContain('Not checked at: Mobile')
+    expect(wrapper.find('[data-testid="viewport-problem"]').text()).toBe(
+      'Not checked at Mobile: The page did not finish loading within 45 seconds.',
+    )
 
     await wrapper.find('[data-testid="cancel-scan"]').trigger('click')
     await flushPromises()
@@ -199,6 +202,63 @@ describe('scan results', () => {
     }
     expect(wrapper.find('[data-testid="element-screenshot"]').attributes('alt')).toContain(texts['image-alt']!.help)
     expect(await axeViolations()).toEqual([])
+  })
+
+  it.each([
+    ['en', 'The host name unreachable.example could not be found.'],
+    ['tr', 'unreachable.example sunucu adı bulunamadı.'],
+    ['de', 'Der Hostname unreachable.example wurde nicht gefunden.'],
+  ] as const)('shows why a scan failed in %s', async (language, text) => {
+    const { wrapper } = await mountApp(`/scans/${failedScan.id}`)
+    setLocale(language)
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="scan-problem"]').text()).toBe(text)
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it.each([
+    ['en', 'Not checked at Mobile: The page did not finish loading within 45 seconds.'],
+    ['tr', 'Mobil boyutunda denetlenemedi: Sayfanın yüklenmesi 45 saniye içinde bitmedi.'],
+    ['de', 'Nicht geprüft bei Mobil: Die Seite war nicht innerhalb von 45 Sekunden fertig geladen.'],
+  ] as const)('shows in %s why a page was not checked at a screen size', async (language, text) => {
+    const { wrapper } = await mountApp(`/scans/${runningScan.id}`)
+    setLocale(language)
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="viewport-problem"]').text()).toBe(text)
+  })
+
+  it('names the address a private network block refers to', async () => {
+    const detail: ScanDetail = structuredClone(completedDetail)
+    detail.pages[3] = {
+      ...detail.pages[3]!,
+      reason: 'blocked',
+      problem: { code: 'privateAddress', args: { host: 'intranet.example', address: '10.0.0.5', setting: 'Scanner:AllowedPrivateTargets' } },
+    }
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}`, fakeApi({ details: { [completedScan.id]: detail } }))
+    setLocale('tr')
+    await flushPromises()
+
+    expect(wrapper.findAll('[data-testid="page-problem"]')[1]!.text()).toBe(
+      'intranet.example (10.0.0.5) özel ya da iç ağ adresi olduğu için taranamaz. Yönetici bu adrese Scanner:AllowedPrivateTargets ayarıyla izin verebilir.',
+    )
+  })
+
+  it('shows a problem this version does not know, or one stored only in English, as a general message with the details', async () => {
+    const detail: ScanDetail = structuredClone(completedDetail)
+    detail.pages[2] = { ...detail.pages[2]!, problem: { code: 'somethingNew', args: { detail: 'The proxy refused the request.' } } }
+    detail.pages[3] = { ...detail.pages[3]!, problem: { code: 'otherThing' }, error: 'Old English text.' }
+    detail.summary = { ...detail.summary, status: 'failed', problem: null, error: 'No page could be opened.' }
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}`, fakeApi({ details: { [completedScan.id]: detail } }))
+    setLocale('de')
+    await flushPromises()
+
+    expect(wrapper.findAll('[data-testid="page-problem"]').map((el) => el.text())).toEqual([
+      'Etwas ist schiefgelaufen. Details: The proxy refused the request.',
+      'Etwas ist schiefgelaufen. Details: Old English text.',
+    ])
+    expect(wrapper.find('[data-testid="scan-problem"]').text()).toBe('Etwas ist schiefgelaufen. Details: No page could be opened.')
   })
 
   it('shows a rule without a translation in English, marked as English', async () => {

@@ -1,7 +1,7 @@
 # Runs Eqlio without any route outside: every container is on an internal network only, together with a
 # small test site and a probe that drives the API. Used by offline-check.sh and backup-check.sh with
-# compose.yml:
-#   docker compose -f compose.yml -f tests/install/compose.offline.yml ...
+# compose.yml and compose.build.yml:
+#   docker compose -f compose.yml -f compose.build.yml -f tests/install/compose.offline.yml ...
 # Relative paths are resolved from the directory of compose.yml.
 services:
   db:

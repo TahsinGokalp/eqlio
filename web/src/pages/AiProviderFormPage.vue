@@ -126,6 +126,8 @@ function validate(): Partial<Record<Field, string>> {
   const key = form.value.apiKey.trim()
   if (key.length > limits.apiKeyMaxLength || /[\u0000-\u001f\u007f]/.test(key)) {
     result.apiKey = t('ai.form.errors.apiKey', { max: limits.apiKeyMaxLength })
+  } else if (keyNeededAgain()) {
+    result.apiKey = t('ai.form.errors.apiKeyAgain')
   }
 
   if (wholeNumber(form.value.timeoutSeconds, limits.minTimeout, limits.maxTimeout) === null) {
@@ -138,6 +140,16 @@ function validate(): Partial<Record<Field, string>> {
     result.maxConcurrency = t('ai.form.errors.concurrency', { max: limits.maxConcurrency })
   }
   return result
+}
+
+/** A stored key is only sent to the address and type it was entered for (the API refuses to keep it otherwise). */
+function keyNeededAgain(): boolean {
+  const stored = existing.value
+  if (!stored?.hasApiKey || form.value.apiKey.trim() || form.value.removeKey.includes('remove')) {
+    return false
+  }
+  const address = form.value.baseUrl.trim().replace(/\/+$/, '')
+  return form.value.kind !== stored.kind || (address !== '' && address.toLowerCase() !== stored.baseUrl.toLowerCase())
 }
 
 function fromServer(fieldErrors: Record<string, string[]>): Partial<Record<Field, string>> {
@@ -156,7 +168,9 @@ function fromServer(fieldErrors: Record<string, string[]>): Partial<Record<Field
         result.baseUrl = t('ai.form.errors.baseUrl')
         break
       case 'apiKey':
-        result.apiKey = t('ai.form.errors.apiKey', { max: limits.apiKeyMaxLength })
+        result.apiKey = messages.some((m) => m.startsWith('Enter the key again'))
+          ? t('ai.form.errors.apiKeyAgain')
+          : t('ai.form.errors.apiKey', { max: limits.apiKeyMaxLength })
         break
       case 'timeoutSeconds':
         result.timeoutSeconds = t('ai.form.errors.timeout', { min: limits.minTimeout, max: limits.maxTimeout })

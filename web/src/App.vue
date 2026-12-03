@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { Toaster } from '@/components/ui/sonner'
 import { handleUnauthorized } from './api'
+import { followAppearance } from './appearance'
 import { clearSession } from './session'
 
 const { t, locale } = useI18n()
@@ -27,6 +28,8 @@ router.afterEach(async (to, from, failure) => {
   const heading = document.querySelector<HTMLElement>('[data-page-heading]')
   ;(heading ?? document.getElementById('main'))?.focus()
 })
+
+followAppearance()
 
 handleUnauthorized(() => {
   clearSession()

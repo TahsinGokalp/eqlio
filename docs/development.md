@@ -11,7 +11,7 @@
 | `toolbar` | Visitor toolbar: one dependency-free script a site adds for its visitors, built and tested on its own ([toolbar.md](toolbar.md)) |
 | `web` | Web interface: Vue, TypeScript, Vite, vue-router, vue-i18n (English, Turkish, German), shadcn-vue components on Tailwind CSS |
 | `tests/Eqlio.Tests` | Unit tests, and API integration tests that start a PostgreSQL container (Docker required) |
-| `docker`, `compose.yml` | Container images and the production Compose stack ([install.md](install.md)) |
+| `docker`, `compose.yml`, `compose.build.yml` | Container images and the production Compose stack, which pulls the published images; `compose.build.yml` builds them from source instead ([install.md](install.md)) |
 | `compose.dev.yml` | A Compose stack for development, with a fixed database password and no limits |
 | `scripts` | Backup and restore of an installation ([install.md](install.md#backups)) |
 | `tests/install` | Checks of the Compose stack: offline start and scan, backup and restore into a new installation |
@@ -60,9 +60,15 @@ npm --prefix toolbar run build
 
 The crawl tests in `tests/Eqlio.Tests/Crawling` run whole scans in a real browser against a small site with fixed HTML that the tests start on the loopback interface. They need the scanner's browser once: `dotnet run --project src/Eqlio.Worker -- install-browsers` (or, without installing system packages, `tests/Eqlio.Tests/bin/Debug/net11.0/.playwright/node/linux-x64/node tests/Eqlio.Tests/bin/Debug/net11.0/.playwright/package/cli.js install --only-shell chromium`).
 
-`tests/install/offline-check.sh` and `tests/install/backup-check.sh` check the production Compose stack: the first starts it on a network without any route outside and scans a test site there, the second backs up one installation and restores it into a new one ([install.md](install.md#checking-an-installation)).
+`tests/install/offline-check.sh` and `tests/install/backup-check.sh` check the production Compose stack, with the images built from source (`compose.build.yml`): the first starts it on a network without any route outside and scans a test site there, the second backs up one installation and restores it into a new one ([install.md](install.md#checking-an-installation)). `tests/install/embed-check.sh` starts the API from `compose.yml`, takes the embed code that loads the visitor toolbar from the installation, and runs the toolbar's embed check with it on a page of another origin ([toolbar.md](toolbar.md)).
 
-Continuous integration (`.github/workflows/ci.yml`) runs on every pull request and on pushes to `develop` and `main`. It restores and builds `Eqlio.slnx` in Release mode, installs the scanner's browser and runs the tests, installs the web dependencies with `npm ci`, tests and builds the web interface, tests and builds the visitor toolbar (within its size budget) and checks it in a real browser, builds the API and worker images from `docker/api.Dockerfile` and `docker/worker.Dockerfile` without pushing them, and runs the two Compose checks above. NuGet packages, npm downloads and Docker layers are cached between runs. A failing step marks the pull request as failed.
+Continuous integration (`.github/workflows/ci.yml`) runs on every pull request and on pushes to `develop` and `main`. It restores `Eqlio.slnx` in locked mode, builds it in Release mode, installs the scanner's browser and runs the tests; installs the web dependencies with `npm ci`, tests and builds the web interface and checks every page in a real browser (in four parallel parts); tests and builds the visitor toolbar (within its size budget) and checks it in Chromium and Firefox; builds the API and worker images from `docker/api.Dockerfile` and `docker/worker.Dockerfile` without pushing them; and runs the three Compose checks above and the end-to-end test with those images. NuGet packages, npm downloads and Docker layers are cached between runs: the image job writes the layer cache, and the Compose and end-to-end jobs build from it (`.github/actions/images`) and set `EQLIO_PREBUILT=1` so the scripts use those images instead of building again. In the worker image the browser is installed before the application is copied in, so its layer is only built again when the Playwright package changes.
+
+Releases (`.github/workflows/release.yml`): pushing a tag `vX.Y.Z` publishes the API and worker images to the GitHub Container Registry as `ghcr.io/tahsingokalp/eqlio-api` and `ghcr.io/tahsingokalp/eqlio-worker`, tagged `X.Y.Z`, `X.Y` and `latest`; a pre-release tag such as `v0.2.0-rc.1` is published under its own tag only. The workflow can also be run by hand with a version: with "check" on (the default) it builds the selected branch and pushes to the separate `eqlio-check-api` and `eqlio-check-worker` packages, to check the workflow without touching the published images; with "check" off it publishes the tagged version `vX.Y.Z` again. Newly created packages may be private; make `eqlio-api` and `eqlio-worker` public in the package settings after the first release.
+
+NuGet restores from the `packages.lock.json` file next to each project (`RestorePackagesWithLockFile` in `Directory.Build.props`); CI and the images restore with `--locked-mode`, which fails when a lock file is out of date. After changing a package reference, run `dotnet restore Eqlio.slnx` and commit the changed lock files.
+
+A failing step marks the pull request as failed.
 
 ## Web interface
 
@@ -101,6 +107,18 @@ The command may rewrite imports of `@/lib/utils` to a package called `cn` and ad
 
 Every text and control colour pair is measured in `src/styles/theme.test.ts`: text needs 4.5:1, field borders and focus rings 3:1, in both themes. The test names show the measured ratios (`npx vitest run src/styles/theme.test.ts --reporter=verbose`). Decorative separators are listed but not required to meet 3:1.
 
+The panel's theme colour is chosen under **Appearance**, for the whole installation, and stored in the database. `src/lib/palette.ts` turns one colour into the tokens `--primary`, `--primary-hover`, `--primary-active`, `--primary-foreground` and `--ring` (and their side menu twins) for both themes:
+
+- in the light theme the colour is used as it is; hover and pressed states are darker tones of it
+- the dark theme gets the lightest tone of the same hue that reaches 4.5:1 (with a small margin) against every dark surface it is used as text on; hover and pressed states are lighter still
+- a darker tone in the light theme and a lighter one in the dark theme only raise the contrast, so the derived tones keep what the colour itself passes
+
+The app writes the tokens into a `<style>` element at run time, so no rebuild is needed. `style.css` carries the default palette (indigo) so the first paint is right, and the last colour seen is kept in `localStorage` for the next load. The colour is loaded again whenever the tab comes back into view, so a change made in another session shows without a reload. Light or dark stays a choice of each browser.
+
+A custom colour must reach 4.5:1 against the light theme's surfaces (white, the side menu and the muted grey) and with white text on it; the API checks the same rule (`AppearanceRules`). If it does not, the interface offers the nearest tone of the same hue and chroma that does. The status and severity colours (`destructive`, `success`) do not follow the theme colour, and statuses and severities are always named in text.
+
+`src/lib/palette.test.ts` checks every ready palette, and a set of custom colours, in both themes; the browser check below runs axe on the main pages in every palette and in both themes. To add a palette, add it to `paletteIds` and `paletteColors` in `palette.ts`, to `AppearanceRules.Palettes` in the API and to the three `appearance.json` files.
+
 ### Tests
 
 `npm test` runs Vitest in jsdom: page and flow tests, axe-core on every page in the light and dark theme, the contrast test, and a check that every language has exactly the English keys and that every key used in the code exists.
@@ -114,7 +132,29 @@ npm run build
 npm run check:browser -- ../screenshots   # the directory for screenshots is optional
 ```
 
-`ONLY=<regular expression>` checks only the page states whose name matches, for example `ONLY=^project npm run check:browser`.
+`ONLY=<regular expression>` checks only the page states whose name matches, for example `ONLY=^project npm run check:browser`. `SHARD=<k>/<n>` checks every n-th page state starting with the k-th; CI runs the whole set in four parts at once.
+
+### End-to-end test
+
+`tests/e2e` runs the whole first-release scenario in a real browser against a clean installation, once in each interface language:
+
+1. first-run setup and an AI provider (`tests/e2e/fake-ai.mjs`, an OpenAI-compatible fake that streams fixed answers);
+2. a project for a small test site (`tests/e2e/site`), a site scan at both screen sizes;
+3. the issue list with its filters, a status change with a note;
+4. an AI explanation and a fix suggestion, checked by the worker before it is shown;
+5. an HTML and a PDF report in that language, CSV and JSON export;
+6. an API token: a scan, its issues and the CSV export through the API, then the token revoked;
+7. the toolbar's embed code on a page of another origin;
+8. every page again with the scenario's data at 320 px in the dark theme, at 200 % zoom and at desktop width in the dark theme, with reduced motion: no sideways scrolling, and every element reached with Tab shows a focus indicator and is not covered by another element.
+
+On every page on the way it checks the document language, that no message key is shown instead of text, and runs axe-core with all WCAG 2.0 to 2.2 A and AA rules and best practices: a single violation fails the test.
+
+```sh
+tests/e2e/run.sh            # builds, starts compose.dev.yml with compose.e2e.yml, runs, removes everything
+KEEP=1 tests/e2e/run.sh     # leaves the stack running afterwards
+```
+
+The Playwright runner runs in its own container on the Compose network, so nothing is published on the host. The report is written to `tests/e2e/report`, traces of failed steps to `tests/e2e/results`. CI runs it on every push and pull request.
 
 ## Scan targets and internal networks
 
@@ -160,7 +200,7 @@ Migrations are applied when the API starts, and only forwards. A migration that 
 
 ## API
 
-Apart from the health check, first-run setup, sign-in and the session state, every `/api` endpoint needs a signed-in user or an [API token](#api-tokens) and answers `401` otherwise. Errors are answered as problem details (RFC 9457, `application/problem+json`); invalid input as validation problem details with an `errors` object by field.
+Apart from the health check, first-run setup, sign-in, the session state and the theme colour, every `/api` endpoint needs a signed-in user or an [API token](#api-tokens) and answers `401` otherwise. Errors are answered as problem details (RFC 9457, `application/problem+json`); invalid input as validation problem details with an `errors` object by field.
 
 The OpenAPI description of every endpoint, with its parameters, answers and error shapes, is at `/openapi/v1.json`. The interface lists it under **API access**.
 
@@ -174,6 +214,8 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `GET` | `/api/tokens` | The user's API tokens, newest first, without their secrets. Session only |
 | `POST` | `/api/tokens` | Create an API token (`201`). Body: `{ "name" }`. The answer carries `secret`, shown only this once. Session only |
 | `DELETE` | `/api/tokens/{id}` | Revoke an API token (`204`). Session only |
+| `GET` | `/api/appearance` | The panel's theme colour: `{ "palette": "indigo", "customColor": null }`. Public, so the sign-in page shows it too |
+| `PUT` | `/api/appearance` | Set the theme colour. Body: `{ "palette": "teal" }`, or `{ "palette": "custom", "customColor": "#7a1fa2" }`; a custom colour needs 4.5:1 against the light theme's backgrounds (see [Theme colours](#theme-colours)) |
 | `GET` | `/api/projects` | All projects, by name, each with its number of scans and its latest scan |
 | `POST` | `/api/projects` | Create a project. Body: see [Projects](#projects) |
 | `GET` | `/api/projects/{id}` | One project with its settings and its `score`, taken from its latest finished scan that checked a page |
@@ -287,6 +329,8 @@ Addresses are normalised before they are compared: the fragment is dropped, the 
 
 Each page gets its own result: `completed` with its title, HTTP status and issues, `failed` (HTTP error status, refused address, did not load) or `skipped` (not allowed by `robots.txt`, not HTML, redirects to another site or to a page the scan has already). Pages left out by `robots.txt` are listed, up to as many as the page limit, so the result shows why they are missing; they are not counted as scanned pages. A scan is `completed` when at least one page was checked, otherwise `failed` with the first page's reason.
 
+**Problems as codes.** Why a scan failed or was interrupted, and why a page failed or was skipped, is stored as a code with named values (`problem`: `{ "code": "hostNotFound", "args": { "host": "intranet.example" } }`), so the interface shows it in its own language. The codes are listed in `src/Eqlio.Core/Scans/ScanProblem.cs` with their English text, and each has a message under `results.problem` in the web locales (`ScanProblemTests` checks all three languages). The English text stays in `error` for older clients and logs. A code the interface does not know, and a result stored before the codes, is shown as a general message with the details (the `detail` value, or the English `error`). A new code needs its English text in `ScanProblem.Message` and a message in all three locale files.
+
 The worker is polite to the site it scans:
 
 - `robots.txt` is read once per site and followed as RFC 9309 describes: the group for `Eqlio` applies, otherwise the `*` group; the longest matching rule wins; a missing file (`4xx`) allows everything; a server error or an unreachable file allows nothing. A `crawl-delay` longer than the project's wait is used instead, up to 30 seconds.
@@ -319,7 +363,7 @@ Each page is checked at every screen size the project chooses, one after the oth
 
 So a menu shown only on phones, or a layout that changes at a breakpoint, is checked as phone users see it. A page without `<meta name="viewport">` is laid out by the mobile browser at its default width of 980 pixels, as on a real phone. Each size counts as one page request for the wait between requests, so a scan with both sizes takes about twice as long.
 
-- The first size (desktop when chosen) decides the page's result: its status, redirects and title. The other sizes are checked only when it was checked. If the page fails at another size, it keeps the results of the sizes that worked, `viewports` on the page lists those, and the page's `error` says which size failed and why.
+- The first size (desktop when chosen) decides the page's result: its status, redirects and title. The other sizes are checked only when it was checked. If the page fails at another size, it keeps the results of the sizes that worked, `viewports` on the page lists those, and `viewportProblems` on the page names each size that failed with its `problem` (the page's `error` says the same in English). The results page shows the reason under the page's result.
 - Links found at every size are followed, so pages reachable only from a phone menu are found too.
 - An element that fails the same rule at several sizes (same result kind, rule and selector) is stored as one issue listing those sizes, with the more severe impact of the two. Issue counts therefore count it once.
 - Scans stored before the mobile size was checked keep their results as found at desktop size.
@@ -481,7 +525,7 @@ The interface has the settings at **AI assistance** (`/settings/ai`): the provid
 | `maxRetries` | 0 to 5; further attempts after a time-out, a connection error, `408`, `429` or a `5xx` answer. The wait starts at one second and doubles, or follows the provider's `Retry-After`, up to 30 seconds (`Ai:RetryDelay`, `Ai:MaxRetryDelay`). Other errors are not retried | 2 |
 | `maxConcurrency` | 1 to 20 requests to this provider at the same time, per API process; more wait their turn | 2 |
 
-The provider address is called from the API's process, so a local model server must be reachable from there (in Compose, not as `localhost` but by a name or address the `api` container can reach). Only signed-in users can set the address.
+The provider address is called from the API's process, so a local model server must be reachable from there (in Compose, not as `localhost` but by a name or address the `api` container can reach). Only signed-in users (or API tokens) can set the address. Unlike scan targets, it is not checked against internal networks, because local model servers usually live there: whoever can sign in can make the API send requests to an address of their choice and see whether it answers like a model server. Redirects from a provider are not followed. A stored key is only sent to the address and type it was entered for: changing either needs the key again (or its removal), so the key cannot be sent to another server.
 
 **Models per task.** Each task is given a provider and a model id, exactly as the provider names it; model ids are never built into Eqlio. The tasks are `explain` (explain an issue) and `fix` (suggest a fix). Two tasks can use different models on different providers. A task without a model is switched off, and so are the tasks of a deleted provider.
 
@@ -573,7 +617,7 @@ Results the engine could not decide on, ignored issues and false positives are c
 - a description (`/Contents`) on every link annotation: the link's text, taken from the HTML;
 - a list body (`LBody`) around the content of list items, which Chromium puts directly under `LI` when an item holds more than text.
 
-The page itself has no background colour, because Chromium would print it as a fill that is neither content nor marked as an artifact. The tests check every report with [veraPDF](https://verapdf.org/) (the `verapdf/cli` container image, PDF/UA-1 profile; Docker is needed for the tests anyway) and read the PDF's text back to check that Turkish letters (`ığüşöçİ`) come out as written. veraPDF checks what a machine can check; reading order and the meaning of tags still need a person with a screen reader.
+The page itself has no background colour, because Chromium would print it as a fill that is neither content nor marked as an artifact. The tests check every report with [veraPDF](https://verapdf.org/) (the `verapdf/cli` container image at a fixed version, PDF/UA-1 profile; Docker is needed for the tests anyway) and read the PDF's text back to check that Turkish letters (`ığüşöçİ`) come out as written. veraPDF checks what a machine can check; reading order and the meaning of tags still need a person with a screen reader.
 
 **Building.** `POST /api/scans/{id}/reports` stores a waiting report and queues it on the worker's `reports` queue, which has its own worker (`Scanner:ReportConcurrency`, default 1) so that reports do not wait behind scans. While a report of the scan in that language waits or is being built, asking again answers that report. The worker reads the results, writes `scans/<scan>/reports/<report>.html` and `.pdf` into the evidence storage and marks the report `ready`, with the issue count, file sizes and the time each step took; on an error it is `failed` (the reason is logged and kept in English). The interface polls the list every two seconds while a report is being prepared and announces once that it is ready. Reports go with their scan; deleting a scan or a project deletes them.
 
@@ -612,6 +656,7 @@ curl -s -o issues.csv "$BASE/api/scans/<scan-id>/issue-groups/export?format=csv"
 - A revoked or unknown token gets `401` with `WWW-Authenticate: Bearer`, even if a session cookie is sent along.
 - Each token may make 120 requests a minute; beyond that the answer is `429` with `Retry-After`. Change it with `Accounts__TokenRequestLimit` and `Accounts__TokenRequestWindow`. Sessions are not limited by this.
 - A user may hold 50 tokens that are not revoked.
+- Tokens are independent of the password: changing the password does not revoke them. After a suspected compromise, revoke the tokens under **API access** as well.
 
 ### Accounts and sessions
 

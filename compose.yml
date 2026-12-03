@@ -1,5 +1,6 @@
 # Eqlio for production. Set POSTGRES_PASSWORD in .env first; see docs/install.md.
-# For development there is compose.dev.yml.
+# The api and worker images are pulled from the GitHub Container Registry; to build them from this copy of the
+# source instead, add compose.build.yml. For development there is compose.dev.yml.
 name: eqlio
 
 x-database: &database
@@ -50,9 +51,7 @@ services:
 
   api:
     <<: *hardening
-    build:
-      context: .
-      dockerfile: docker/api.Dockerfile
+    image: ghcr.io/tahsingokalp/eqlio-api:${EQLIO_VERSION:-latest}
     environment:
       <<: [*database, *outbound-proxy]
       PublicUrl: ${EQLIO_PUBLIC_URL:-}
@@ -85,9 +84,7 @@ services:
 
   worker:
     <<: *hardening
-    build:
-      context: .
-      dockerfile: docker/worker.Dockerfile
+    image: ghcr.io/tahsingokalp/eqlio-worker:${EQLIO_VERSION:-latest}
     environment:
       <<: [*database, *outbound-proxy]
       Scanner__AllowedPrivateTargets: ${EQLIO_ALLOWED_PRIVATE_TARGETS:-}

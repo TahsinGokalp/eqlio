@@ -15,8 +15,17 @@ Each release names the database migrations that rewrite existing data (see the [
 - Explanations and suggested fixes from AI providers set up by the operator, each fix checked against the rule before it is shown.
 - HTML and tagged PDF reports.
 - Personal API tokens and an OpenAPI description of the API.
+- A theme colour for the panel, chosen from palettes checked for contrast or entered as the organisation's own colour.
 - A visitor toolbar with display settings and reading aloud, served by the installation or hosted by the site itself.
-- A production Docker Compose stack with backup and restore scripts.
+- A production Docker Compose stack with backup and restore scripts. It pulls the API and worker images, which each release publishes to the GitHub Container Registry; building them from source stays possible with `compose.build.yml`.
 - Contribution guide, code of conduct, security policy, and issue and pull request templates.
+- An end-to-end test of the whole scenario in English, Turkish and German against a clean installation.
+- Why a scan or a page failed, and why a page could not be checked at a screen size, is stored as a code with values and shown in English, Turkish and German.
+
+### Security
+
+- A stored AI provider key is only sent to the address and type it was entered for; moving a provider needs the key again. Provider redirects are not followed.
+- The web interface is sent with a content security policy, may not be framed, and sends no referrer to other sites.
+- With `EQLIO_TRUSTED_PROXIES=*`, only the nearest proxy's entry in `X-Forwarded-For` is used, so the sign-in limits per address cannot be avoided with a forged header. The nginx example no longer passes on a client's header.
 
 [Unreleased]: https://github.com/TahsinGokalp/eqlio/commits/develop

@@ -1,0 +1,104 @@
+name: Release images
+
+# Publishes the api and worker images to the GitHub Container Registry when a version is tagged (vX.Y.Z), as
+# X.Y.Z, X.Y and latest. A pre-release version (vX.Y.Z-rc.1) is published under its own tag only.
+#
+# Run by hand ("Run workflow") to check the workflow or to publish a tagged version again. With "check" on,
+# the images go to the separate eqlio-check-api and eqlio-check-worker packages, built from the selected
+# branch, so the published images stay untouched.
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+', 'v[0-9]+.[0-9]+.[0-9]+-*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version without the leading v, for example 0.1.0
+        required: true
+      check:
+        description: Publish to the eqlio-check-* packages instead of the real ones
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-images
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [api, worker]
+    steps:
+      - name: Version and source
+        id: release
+        env:
+          EVENT: ${{ github.event_name }}
+          TAG: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          CHECK: ${{ inputs.check }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          if [ "$EVENT" = push ]; then
+            version=${TAG#v}; check=false; ref=refs/tags/$TAG
+          else
+            version=$INPUT_VERSION; check=$CHECK
+            if [ "$check" = true ]; then ref=$GITHUB_SHA; else ref=refs/tags/v$version; fi
+          fi
+          if ! [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Not a version: $version" >&2
+            exit 1
+          fi
+          package=eqlio; [ "$check" = true ] && package=eqlio-check
+          prerelease=false; [[ $version == *-* ]] && prerelease=true
+          {
+            echo "version=$version"
+            echo "ref=$ref"
+            echo "image=ghcr.io/${OWNER,,}/$package-${{ matrix.image }}"
+            echo "prerelease=$prerelease"
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.release.outputs.ref }}
+      - name: Image tags and labels
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ steps.release.outputs.image }}
+          flavor: latest=false
+          tags: |
+            type=semver,pattern={{version}},value=${{ steps.release.outputs.version }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ steps.release.outputs.version }}
+            type=raw,value=latest,enable=${{ steps.release.outputs.prerelease == 'false' }}
+          labels: |
+            org.opencontainers.image.title=eqlio-${{ matrix.image }}
+            org.opencontainers.image.description=Eqlio ${{ matrix.image }}
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/${{ matrix.image }}.Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+      - name: Published tags
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: echo "$TAGS" >> "$GITHUB_STEP_SUMMARY"

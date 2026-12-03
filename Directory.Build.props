@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- Restore from packages.lock.json; CI and the images restore with locked mode. -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+</Project>

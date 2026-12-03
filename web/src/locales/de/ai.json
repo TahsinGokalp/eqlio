@@ -106,6 +106,7 @@
       "baseUrl": "Geben Sie eine vollständige http- oder https-Adresse ohne Benutzernamen, Abfrage oder Fragment ein.",
       "kind": "Wählen Sie eine Art.",
       "apiKey": "Geben Sie den Schlüssel in einer Zeile ein, höchstens {max} Zeichen.",
+      "apiKeyAgain": "Der gespeicherte Schlüssel gilt für die bisherige Adresse. Geben Sie ihn erneut ein oder entfernen Sie ihn, um die neue Adresse oder Art zu verwenden.",
       "timeout": "Geben Sie eine ganze Zahl von {min} bis {max} ein.",
       "retries": "Geben Sie eine ganze Zahl von 0 bis {max} ein.",
       "concurrency": "Geben Sie eine ganze Zahl von 1 bis {max} ein."

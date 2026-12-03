@@ -15,6 +15,7 @@ namespace Eqlio.Scanner;
 public sealed class BrowserSlot : IAsyncDisposable
 {
     private const int HtmlSnippetLimit = 2000;
+    private const int LoadTimeoutMs = 45_000;
     private const int LinkLimit = 5000;
 
     private const string CollectLinks =
@@ -56,7 +57,7 @@ public sealed class BrowserSlot : IAsyncDisposable
         Uri url,
         ScanViewport viewport,
         IReadOnlyList<string> ruleIds,
-        Func<Uri, (ScanPageReason Reason, string Error)?> checkFinalUrl,
+        Func<Uri, (ScanPageReason Reason, ScanProblem Problem)?> checkFinalUrl,
         bool fullPage,
         CancellationToken cancellationToken)
     {
@@ -64,7 +65,7 @@ public sealed class BrowserSlot : IAsyncDisposable
         var decision = await _policy.CheckUrlAsync(url.AbsoluteUri, cancellationToken);
         if (!decision.Allowed)
         {
-            return PageVisit.Failed(ScanPageReason.Blocked, decision.Reason!);
+            return PageVisit.Failed(ScanPageReason.Blocked, decision.Problem!);
         }
 
         if (!_contexts.TryGetValue(viewport.Name, out var context))
@@ -102,7 +103,7 @@ public sealed class BrowserSlot : IAsyncDisposable
         Uri url,
         ScanViewport viewport,
         IReadOnlyList<string> ruleIds,
-        Func<Uri, (ScanPageReason Reason, string Error)?> checkFinalUrl,
+        Func<Uri, (ScanPageReason Reason, ScanProblem Problem)?> checkFinalUrl,
         bool fullPage,
         CancellationToken cancellationToken)
     {
@@ -111,31 +112,31 @@ public sealed class BrowserSlot : IAsyncDisposable
         IResponse? response;
         try
         {
-            response = await page.GotoAsync(url.AbsoluteUri, new PageGotoOptions { WaitUntil = WaitUntilState.Load, Timeout = 45_000 });
+            response = await page.GotoAsync(url.AbsoluteUri, new PageGotoOptions { WaitUntil = WaitUntilState.Load, Timeout = LoadTimeoutMs });
         }
         catch (PlaywrightException exception) when (!cancellationToken.IsCancellationRequested)
         {
             if (exception.Message.Contains("Download is starting", StringComparison.OrdinalIgnoreCase))
             {
-                return PageVisit.Skipped(ScanPageReason.NotHtml, "The address starts a download instead of showing a page.");
+                return PageVisit.Skipped(ScanPageReason.NotHtml, ScanProblem.Of(ScanProblemCode.Download));
             }
 
             // A refused https tunnel surfaces as a network error; report why instead.
             if (_proxy.Blocked.Count > blockedBefore)
             {
-                return PageVisit.Failed(ScanPageReason.Blocked, _proxy.Blocked.Last().Reason!);
+                return PageVisit.Failed(ScanPageReason.Blocked, _proxy.Blocked.Last().Problem!);
             }
 
-            return PageVisit.Failed(ScanPageReason.LoadFailed, FirstLine(exception.Message));
+            return PageVisit.Failed(ScanPageReason.LoadFailed, ScanProblem.Of(ScanProblemCode.NetworkError, ("detail", FirstLine(exception.Message))));
         }
         catch (TimeoutException) when (!cancellationToken.IsCancellationRequested)
         {
-            return PageVisit.Failed(ScanPageReason.LoadFailed, "The page did not finish loading within 45 seconds.");
+            return PageVisit.Failed(ScanPageReason.LoadFailed, ScanProblem.Of(ScanProblemCode.Timeout, ("seconds", LoadTimeoutMs / 1000)));
         }
 
         if (response is null)
         {
-            return PageVisit.Failed(ScanPageReason.LoadFailed, "The page did not answer.");
+            return PageVisit.Failed(ScanPageReason.LoadFailed, ScanProblem.Of(ScanProblemCode.NoResponse));
         }
 
         var finalUrl = response.Url;
@@ -145,17 +146,17 @@ public sealed class BrowserSlot : IAsyncDisposable
         if (Uri.TryCreate(finalUrl, UriKind.Absolute, out var final) && status == 403 &&
             _proxy.FindBlocked(final.IdnHost) is { } refused)
         {
-            return PageVisit.Failed(ScanPageReason.Blocked, refused.Reason!, status, finalUrl);
+            return PageVisit.Failed(ScanPageReason.Blocked, refused.Problem!, status, finalUrl);
         }
 
         if (final is not null && checkFinalUrl(final) is { } skip)
         {
-            return PageVisit.Skipped(skip.Reason, skip.Error, status, finalUrl);
+            return PageVisit.Skipped(skip.Reason, skip.Problem, status, finalUrl);
         }
 
         if (status >= 400)
         {
-            return PageVisit.Failed(ScanPageReason.HttpError, $"The page answered with HTTP status {status}.", status, finalUrl);
+            return PageVisit.Failed(ScanPageReason.HttpError, ScanProblem.Of(ScanProblemCode.HttpStatus, ("status", status)), status, finalUrl);
         }
 
         var contentType = await response.HeaderValueAsync("content-type") ?? string.Empty;
@@ -164,7 +165,9 @@ public sealed class BrowserSlot : IAsyncDisposable
             var type = contentType.Split(';')[0].Trim();
             return PageVisit.Skipped(
                 ScanPageReason.NotHtml,
-                type.Length > 0 ? $"The address is not an HTML page ({type})." : "The address is not an HTML page.",
+                type.Length > 0
+                    ? ScanProblem.Of(ScanProblemCode.NotHtmlType, ("type", type.Length > 100 ? type[..100] : type))
+                    : ScanProblem.Of(ScanProblemCode.NotHtml),
                 status,
                 finalUrl);
         }
@@ -246,7 +249,7 @@ public sealed class BrowserSlot : IAsyncDisposable
     private static string FirstLine(string message)
     {
         var line = message.Split('\n', 2)[0].Trim();
-        return line.Length > 500 ? line[..500] : line;
+        return line.Length > ScanProblem.DetailMaxLength ? line[..ScanProblem.DetailMaxLength] : line;
     }
 
     private static string? Truncate(string? value) =>

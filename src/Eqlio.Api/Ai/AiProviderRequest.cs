@@ -15,6 +15,9 @@ public record AiProviderRequest(
     int? MaxRetries,
     int? MaxConcurrency)
 {
+    public const string KeyAgainMessage =
+        "Enter the key again or remove it: a stored key is only sent to the address and type it was entered for.";
+
     public static readonly IReadOnlyDictionary<string, AiProviderKind> Kinds = new Dictionary<string, AiProviderKind>
     {
         ["openAiCompatible"] = AiProviderKind.OpenAiCompatible,

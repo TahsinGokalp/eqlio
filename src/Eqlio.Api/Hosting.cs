@@ -28,7 +28,9 @@ public static class Hosting
                 : ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
             options.KnownIPNetworks.Clear();
             options.KnownProxies.Clear();
-            options.ForwardLimit = null;
+            // With "*" every sender counts as a proxy, so the whole X-Forwarded-For chain would be followed back to
+            // its first entry, which the client writes itself. Then only the nearest proxy's entry is used.
+            options.ForwardLimit = entries.Contains("*") ? 1 : null;
 
             foreach (var entry in entries)
             {

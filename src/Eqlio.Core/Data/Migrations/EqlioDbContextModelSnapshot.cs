@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203110356_OrganizationAppearance";
+    public override string LastMigrationId => "20261203140422_ScanProblems";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -780,6 +780,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("PageTitle")
                     .HasColumnType("text");
 
+                b.Property<string>("Problem")
+                    .HasColumnType("jsonb");
+
                 b.Property<Guid>("ProjectId")
                     .HasColumnType("uuid");
 
@@ -916,6 +919,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<int?>("HttpStatus")
                     .HasColumnType("integer");
 
+                b.Property<string>("Problem")
+                    .HasColumnType("jsonb");
+
                 b.Property<string>("Reason")
                     .HasMaxLength(16)
                     .HasColumnType("character varying(16)");
@@ -943,6 +949,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(2048)
                     .HasColumnType("character varying(2048)");
+
+                b.Property<string>("ViewportProblems")
+                    .HasColumnType("jsonb");
 
                 b.PrimitiveCollection<string[]>("Viewports")
                     .IsRequired()
