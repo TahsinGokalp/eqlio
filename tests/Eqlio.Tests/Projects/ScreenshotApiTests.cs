@@ -33,14 +33,15 @@ public sealed class ScreenshotApiTests(PostgresFixture postgres) : IAsyncLifetim
     {
         var (_, scanId, pageId, issueId) = await CreateScanWithScreenshotsAsync();
 
-        var detail = await admin.Http.GetFromJsonAsync<ScanDetail>($"/api/scans/{scanId}");
-        var issue = Assert.Single(detail!.Issues, i => i.Id == issueId);
+        var findings = await admin.Http.GetFromJsonAsync<Paged<Issue>>($"/api/scans/{scanId}/findings");
+        var issue = Assert.Single(findings!.Items, i => i.Id == issueId);
         Assert.True(issue.HasScreenshot);
         Assert.Null(issue.ScreenshotSkip);
-        var hidden = Assert.Single(detail.Issues, i => i.Id != issueId);
+        var hidden = Assert.Single(findings.Items, i => i.Id != issueId);
         Assert.False(hidden.HasScreenshot);
         Assert.Equal("hidden", hidden.ScreenshotSkip);
-        Assert.True(Assert.Single(detail.Pages).HasScreenshot);
+        var pages = await admin.Http.GetFromJsonAsync<Paged<Page>>($"/api/scans/{scanId}/pages");
+        Assert.True(Assert.Single(pages!.Items).HasScreenshot);
 
         var response = await admin.Http.GetAsync($"/api/scans/{scanId}/issues/{issueId}/screenshot");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -155,5 +156,5 @@ public sealed class ScreenshotApiTests(PostgresFixture postgres) : IAsyncLifetim
 
     private sealed record Issue(long Id, bool HasScreenshot, string? ScreenshotSkip);
 
-    private sealed record ScanDetail(List<Page> Pages, List<Issue> Issues);
+    private sealed record Paged<T>(List<T> Items, int Total);
 }

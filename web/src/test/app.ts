@@ -19,9 +19,13 @@ import type {
   ProjectDetail,
   ProjectInput,
   ScanDetail,
+  ScanIssue,
   ScanPage,
   ScanReport,
+  ScanRuleGroup,
+  ScanRuleGroupList,
   ScanSummary,
+  Viewport,
 } from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
@@ -34,7 +38,8 @@ export interface FakeApi {
   password: string
   projects: ProjectDetail[]
   scans: ScanSummary[]
-  details: Record<string, ScanDetail>
+  /** Every scan with all its pages and findings; the fake answers them a page at a time. */
+  details: Record<string, ScanFixture>
   /** The issues of every project and scan list. */
   issues: IssueGroup[]
   issueDetails: Record<number, IssueDetail>
@@ -176,7 +181,13 @@ const page = (id: number, url: string, extra: Partial<ScanPage> = {}): ScanPage 
   ...extra,
 })
 
-export const completedDetail: ScanDetail = {
+/** A scan as the fake API stores it: the summary with every page and finding. */
+export interface ScanFixture extends Omit<ScanDetail, 'checkedPageCount'> {
+  pages: ScanPage[]
+  issues: Omit<ScanIssue, 'pageUrl'>[]
+}
+
+export const completedDetail: ScanFixture = {
   summary: completedScan,
   engineVersion: '4.11.0',
   viewports: ['desktop', 'mobile'],
@@ -419,6 +430,74 @@ export const wcagCriteria: CriterionListItem[] = [
 const impactRank = ['critical', 'serious', 'moderate', 'minor']
 
 /** A small version of the API's issue list: the filters, sort orders and pages the interface uses. */
+function paged<T>(items: T[], query: URLSearchParams) {
+  const page = Number(query.get('page') ?? 1)
+  const pageSize = Number(query.get('pageSize') ?? 50)
+  return { items: items.slice((page - 1) * pageSize, page * pageSize), total: items.length, page, pageSize }
+}
+
+/** The findings of a scan the query's page, screen size and kind filters ask for. */
+function filterFindings(scan: ScanFixture, query: URLSearchParams, withViewport = true): ScanIssue[] {
+  const pageId = query.get('pageId')
+  const viewport = query.get('viewport') as Viewport | null
+  const kind = query.get('kind')
+  return scan.issues
+    .filter((issue) =>
+      (!pageId || String(issue.pageId) === pageId) &&
+      (!kind || issue.kind === kind) &&
+      (!withViewport || !viewport || issue.viewports.includes(viewport)))
+    .map((issue) => ({ ...issue, pageUrl: scan.pages.find((p) => p.id === issue.pageId)?.url ?? null }))
+}
+
+function scanPages(scan: ScanFixture, query: URLSearchParams) {
+  const viewport = query.get('viewport') as Viewport | null
+  const pages = scan.pages.map((page) =>
+    viewport
+      ? { ...page, issueCount: scan.issues.filter((i) => i.pageId === page.id && i.kind === 'violation' && i.viewports.includes(viewport)).length }
+      : page,
+  )
+  return paged(pages, query)
+}
+
+function scanFindings(scan: ScanFixture, query: URLSearchParams) {
+  const rule = query.get('rule')
+  return paged(filterFindings(scan, query).filter((issue) => !rule || issue.ruleId === rule), query)
+}
+
+function scanRuleGroups(scan: ScanFixture, query: URLSearchParams): ScanRuleGroupList {
+  const unsized = filterFindings(scan, query, false)
+  const shown = filterFindings(scan, query)
+  const viewport = query.get('viewport') as Viewport | null
+  const groups = new Map<string, ScanRuleGroup>()
+  for (const issue of shown) {
+    const group = groups.get(issue.ruleId) ?? {
+      ruleId: issue.ruleId,
+      impact: issue.impact,
+      help: issue.help,
+      description: issue.description,
+      helpUrl: issue.helpUrl,
+      bestPractice: issue.bestPractice,
+      criteria: issue.criteria,
+      viewports: [],
+      elementCount: 0,
+      pageCount: 0,
+    }
+    group.elementCount++
+    groups.set(issue.ruleId, group)
+  }
+  for (const group of groups.values()) {
+    const ofRule = shown.filter((issue) => issue.ruleId === group.ruleId)
+    group.pageCount = new Set(ofRule.map((issue) => issue.pageId)).size
+    group.viewports = scan.viewports.filter((v) => (!viewport || v === viewport) && ofRule.some((issue) => issue.viewports.includes(v)))
+  }
+  return {
+    items: [...groups.values()].sort((a, b) => impactRank.indexOf(a.impact) - impactRank.indexOf(b.impact)),
+    total: shown.length,
+    anyViewportTotal: unsized.length,
+    viewports: scan.viewports.map((v) => ({ viewport: v, count: unsized.filter((issue) => issue.viewports.includes(v)).length })),
+  }
+}
+
 function issueList(state: FakeApi, query: URLSearchParams) {
   let items = state.issues.filter((issue) => {
     const criterion = query.get('criterion')
@@ -647,7 +726,7 @@ export const openApiDescription: OpenApiDescription = {
       get: { summary: "The project's 50 most recent scans", tags: ['Scans'] },
       post: { summary: 'Queue a scan', tags: ['Scans'] },
     },
-    '/api/scans/{id}': { get: { summary: 'One scan with its screen sizes, pages and issues', tags: ['Scans'] } },
+    '/api/scans/{id}': { get: { summary: 'One scan with its screen sizes and counts; its pages and findings are listed in pages', tags: ['Scans'] } },
     '/api/tokens': { get: { summary: "The signed-in user's API tokens", tags: ['API tokens'] } },
   },
 }
@@ -1153,10 +1232,27 @@ export function installFakeApi(state: FakeApi) {
       return respond(202, found.summary)
     }
 
+    const scanList = /^\/api\/scans\/([\w-]+)\/(pages|findings|rule-groups)$/.exec(path)
+    if (scanList && method === 'GET') {
+      const found = state.details[scanList[1]!]
+      if (!found) {
+        return respond(404)
+      }
+      const query = address.searchParams
+      return respond(
+        200,
+        scanList[2] === 'pages' ? scanPages(found, query) : scanList[2] === 'findings' ? scanFindings(found, query) : scanRuleGroups(found, query),
+      )
+    }
+
     const detail = /^\/api\/scans\/([\w-]+)$/.exec(path)
     if (detail && method === 'GET') {
       const found = state.details[detail[1]!]
-      return found ? respond(200, found) : respond(404)
+      if (!found) {
+        return respond(404)
+      }
+      const { summary, engineVersion, viewports, pages } = found
+      return respond(200, { summary, engineVersion, viewports, checkedPageCount: pages.filter((p) => p.status === 'completed').length })
     }
 
     if (detail && method === 'DELETE') {

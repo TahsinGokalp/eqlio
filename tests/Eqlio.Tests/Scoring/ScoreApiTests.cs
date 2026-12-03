@@ -114,8 +114,8 @@ public sealed class ScoreApiTests(PostgresFixture postgres) : IAsyncLifetime
 
     private async Task<(long Review, long Alt)> IssueIdsAsync(Guid scanId)
     {
-        var scan = await ScanAsync(scanId);
-        return (scan.Issues.Single(i => i.RuleId == "color-contrast").IssueId, scan.Issues.Single(i => i.RuleId == "image-alt").IssueId);
+        var findings = (await admin.Http.GetFromJsonAsync<FindingList>($"/api/scans/{scanId}/findings"))!.Items;
+        return (findings.Single(i => i.RuleId == "color-contrast").IssueId, findings.Single(i => i.RuleId == "image-alt").IssueId);
     }
 
     private async Task<Detail> ScanAsync(Guid scanId) => (await admin.Http.GetFromJsonAsync<Detail>($"/api/scans/{scanId}"))!;
@@ -216,7 +216,9 @@ public sealed class ScoreApiTests(PostgresFixture postgres) : IAsyncLifetime
 
     private sealed record IssueRow(long IssueId, string RuleId);
 
-    private sealed record Detail(Summary Summary, List<IssueRow> Issues);
+    private sealed record Detail(Summary Summary);
+
+    private sealed record FindingList(List<IssueRow> Items);
 
     private sealed record Project(Guid Id, ProjectScore? Score);
 

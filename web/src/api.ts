@@ -130,6 +130,8 @@ export interface ScanIssue {
   id: number
   /** The page the element is on. */
   pageId: number | null
+  /** The address of that page. */
+  pageUrl: string | null
   /** `violation`: the element failed the rule; `needsReview`: the engine could not decide. */
   kind: 'violation' | 'needsReview'
   ruleId: string
@@ -156,8 +158,52 @@ export interface ScanDetail {
   engineVersion: string | null
   /** The screen sizes every page of the scan is checked at, desktop first. */
   viewports: Viewport[]
-  pages: ScanPage[]
-  issues: ScanIssue[]
+  /** Pages checked so far; the pages and findings themselves are read a page at a time. */
+  checkedPageCount: number
+}
+
+/** One page of a longer list. */
+export interface PagedList<T> {
+  items: T[]
+  /** Items on every page of the list. */
+  total: number
+  page: number
+  pageSize: number
+}
+
+/** The findings of one rule in a scan. */
+export interface ScanRuleGroup {
+  ruleId: string
+  /** The severity of the rule's first finding. */
+  impact: Impact
+  help: string
+  description: string | null
+  helpUrl: string | null
+  bestPractice: boolean
+  criteria: WcagCriterion[]
+  /** The screen sizes the elements failed the rule at. */
+  viewports: Viewport[]
+  /** One per element and page. */
+  elementCount: number
+  pageCount: number
+}
+
+export interface ScanRuleGroupList {
+  /** Most severe first. */
+  items: ScanRuleGroup[]
+  /** Findings that match the filters. */
+  total: number
+  /** Findings that match the filters other than the screen size. */
+  anyViewportTotal: number
+  /** For each screen size of the scan, the findings at it that match the other filters. */
+  viewports: { viewport: Viewport; count: number }[]
+}
+
+/** Filters of a scan's findings; `kind` defaults to both kinds. */
+export interface ScanFindingFilter {
+  pageId?: number | null
+  viewport?: Viewport | null
+  kind?: FindingKind
 }
 
 export type Viewport = 'desktop' | 'mobile'
@@ -304,10 +350,10 @@ export interface IssueDetail {
   }
 }
 
-function queryString(values: Record<string, string | number | undefined>): string {
+function queryString(values: Record<string, string | number | null | undefined>): string {
   const params = new URLSearchParams()
   for (const [key, value] of Object.entries(values)) {
-    if (value !== undefined && value !== '') {
+    if (value !== undefined && value !== null && value !== '') {
       params.set(key, String(value))
     }
   }
@@ -844,9 +890,18 @@ export const api = {
     request<void>('/api/auth/password', { method: 'POST', body: json({ currentPassword, newPassword }) }),
 
   listScans: () => request<ScanSummary[]>('/api/scans'),
-  /** `language` names the success criteria. */
-  getScan: (id: string, language: string) =>
-    request<ScanDetail>(`/api/scans/${encodeURIComponent(id)}?lang=${encodeURIComponent(language)}`),
+  getScan: (id: string) => request<ScanDetail>(`/api/scans/${encodeURIComponent(id)}`),
+  /** The scan's pages in visiting order; with a `viewport`, each page counts the issues found at it. */
+  listScanPages: (id: string, page: number, viewport: Viewport | null) =>
+    request<PagedList<ScanPage>>(`/api/scans/${encodeURIComponent(id)}/pages?${queryString({ page, viewport })}`),
+  /** The scan's findings counted by rule; `language` names the success criteria. */
+  listScanRuleGroups: (id: string, filter: ScanFindingFilter, language: string) =>
+    request<ScanRuleGroupList>(`/api/scans/${encodeURIComponent(id)}/rule-groups?${queryString({ ...filter, lang: language })}`),
+  /** One page of the scan's findings of one rule. */
+  listScanFindings: (id: string, rule: string, filter: ScanFindingFilter, page: number, language: string) =>
+    request<PagedList<ScanIssue>>(
+      `/api/scans/${encodeURIComponent(id)}/findings?${queryString({ rule, ...filter, page, lang: language })}`,
+    ),
   cancelScan: (id: string) => request<ScanSummary>(`/api/scans/${encodeURIComponent(id)}/cancel`, { method: 'POST' }),
   deleteScan: (id: string) => request<void>(`/api/scans/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   /** Image addresses; the browser sends the session cookie with them. */

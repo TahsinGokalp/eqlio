@@ -5,6 +5,8 @@
   "issueCount": "No issues | 1 issue | {count} issues",
   "notice": "Automated checks cover only part of WCAG. A page with no issues here can still have barriers that need a person to find.",
   "element": "Elements",
+  "moreElements": "Show more elements",
+  "elementsShown": "{shown} of {total} shown",
   "learnMore": "How to fix this",
   "newTab": "(opens in a new tab)",
   "criteria": "WCAG success criteria",
@@ -33,8 +35,9 @@
   "cancelledNotice": "This scan was stopped. The results cover the pages checked until then.",
   "interrupted": "This scan was interrupted:",
   "limitReached": "The page limit was reached, so some pages of the site were not checked. You can raise the limit in the project settings.",
-  "pageFilter": "Show issues for",
-  "allPages": "All pages | All pages (1) | All pages ({count})",
+  "pageFilterShown": "Showing the issues of one page: {page}",
+  "showAllPages": "Show the issues of all pages",
+  "showPageIssues": "Show this page’s issues",
   "noIssuesSite": "The automated checks found no issues on the checked pages.",
   "onPages": "On no pages | On 1 page | On {count} pages",
   "onPage": "Page: {page}",
@@ -53,7 +56,8 @@
     "screenshotOf": "of {page}",
     "notCheckedAtBecause": "Not checked at {viewport}: {reason}",
     "issuesAt": "Issues at {viewport}",
-    "issuesAtInline": "Issues at {viewport}: {value}"
+    "issuesAtInline": "Issues at {viewport}: {value}",
+    "pagination": "Browse the page list"
   },
   "pageStatus": {
     "queued": "Waiting",

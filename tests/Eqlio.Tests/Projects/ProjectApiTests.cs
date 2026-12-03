@@ -352,29 +352,38 @@ public sealed class ProjectApiTests(PostgresFixture postgres) : IAsyncLifetime
         var detail = (await admin.Http.GetFromJsonAsync<ScanDetail>($"/api/scans/{running.Id}"))!;
         Assert.Equal(2, detail.Summary.PageCount);
         Assert.Equal(1, detail.Summary.PagesDone);
-        Assert.Equal(["completed", "queued", "skipped"], detail.Pages.Select(p => p.Status));
-        Assert.Equal("robots", detail.Pages[2].Reason);
-        Assert.Equal(1, detail.Pages[0].IssueCount);
+        Assert.Equal(1, detail.CheckedPageCount);
         Assert.Equal(1, detail.Summary.IssueCount);
         Assert.Equal(1, detail.Summary.NeedsReviewCount);
-        Assert.Equal(2, detail.Issues.Count);
-        Assert.All(detail.Issues, issue => Assert.Equal(pageId, issue.PageId));
         Assert.Equal(["desktop", "mobile"], detail.Viewports);
-        Assert.Equal(["desktop", "mobile"], detail.Pages[0].Viewports);
-        Assert.Empty(detail.Pages[1].Viewports);
-        Assert.Equal(["mobile"], detail.Issues[0].Viewports);
+
+        var pages = (await admin.Http.GetFromJsonAsync<PageList>($"/api/scans/{running.Id}/pages"))!;
+        Assert.Equal(3, pages.Total);
+        Assert.Equal(["completed", "queued", "skipped"], pages.Items.Select(p => p.Status));
+        Assert.Equal("robots", pages.Items[2].Reason);
+        Assert.Equal(1, pages.Items[0].IssueCount);
+        Assert.Equal(["desktop", "mobile"], pages.Items[0].Viewports);
+        Assert.Empty(pages.Items[1].Viewports);
+        var desktopPages = (await admin.Http.GetFromJsonAsync<PageList>($"/api/scans/{running.Id}/pages?viewport=desktop"))!;
+        Assert.Equal(0, desktopPages.Items[0].IssueCount);
+
+        var findings = (await admin.Http.GetFromJsonAsync<FindingList>($"/api/scans/{running.Id}/findings"))!;
+        Assert.Equal(2, findings.Total);
+        Assert.All(findings.Items, issue => Assert.Equal(pageId, issue.PageId));
+        Assert.All(findings.Items, issue => Assert.Equal("https://example.com/", issue.PageUrl));
+        Assert.Equal(["mobile"], findings.Items[0].Viewports);
 
         // Criteria come from the rule catalog, or from the tags of issues stored before it.
-        var violation = detail.Issues[0];
+        var violation = findings.Items[0];
         Assert.Equal("violation", violation.Kind);
         var nonText = Assert.Single(violation.Criteria);
         Assert.Equal(new Criterion("1.1.1", "Non-text Content", "A", "2.0"), nonText);
-        var review = detail.Issues[1];
+        var review = findings.Items[1];
         Assert.Equal("needsReview", review.Kind);
         Assert.Equal("1.4.3", Assert.Single(review.Criteria).Number);
 
-        var turkish = (await admin.Http.GetFromJsonAsync<ScanDetail>($"/api/scans/{running.Id}?lang=tr"))!;
-        Assert.Equal("Metin Dışı İçerik", turkish.Issues[0].Criteria[0].Name);
+        var turkish = (await admin.Http.GetFromJsonAsync<FindingList>($"/api/scans/{running.Id}/findings?lang=tr"))!;
+        Assert.Equal("Metin Dışı İçerik", turkish.Items[0].Criteria[0].Name);
 
         // A waiting scan is closed at once.
         var cancelWaiting = await admin.PostAsync($"/api/scans/{waiting.Id}/cancel", null);
@@ -472,9 +481,13 @@ public sealed class ProjectApiTests(PostgresFixture postgres) : IAsyncLifetime
 
     private sealed record Criterion(string Number, string Name, string Level, string Version);
 
-    private sealed record Issue(long? PageId, string Kind, string RuleId, List<Criterion> Criteria, List<string> Viewports);
+    private sealed record Issue(long? PageId, string? PageUrl, string Kind, string RuleId, List<Criterion> Criteria, List<string> Viewports);
 
-    private sealed record ScanDetail(Scan Summary, List<string> Viewports, List<Page> Pages, List<Issue> Issues);
+    private sealed record ScanDetail(Scan Summary, List<string> Viewports, int CheckedPageCount);
+
+    private sealed record PageList(List<Page> Items, int Total, int Page, int PageSize);
+
+    private sealed record FindingList(List<Issue> Items, int Total, int Page, int PageSize);
 
     private sealed record ProjectListItem(Guid Id, string Name, string BaseUrl, int ScanCount, Scan? LastScan);
 }

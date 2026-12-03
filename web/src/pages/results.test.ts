@@ -1,12 +1,11 @@
-import { flushPromises } from '@vue/test-utils'
+import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { axeViolations } from '@/test/axe'
 import { setLocale } from '@/i18n'
 import { loadRuleTexts } from '@/rules/ruleText'
 import de from '@/rules/texts/de'
 import tr from '@/rules/texts/tr'
-import type { ScanDetail } from '@/api'
-import { cancelledScan, completedDetail, completedScan, failedScan, fakeApi, mountApp, runningScan } from '@/test/app'
+import { cancelledScan, completedDetail, completedScan, failedScan, fakeApi, mountApp, runningScan, type ScanFixture } from '@/test/app'
 
 describe('scan results', () => {
   it('lists every page with its result and groups issues across pages', async () => {
@@ -58,20 +57,27 @@ describe('scan results', () => {
   it('shows the issues of one page', async () => {
     const { wrapper } = await mountApp(`/scans/${completedScan.id}`)
 
-    const filter = wrapper.find('#page-filter')
-    expect(filter.findAll('option').map((option) => option.text())).toEqual([
-      'All pages (2)',
-      'Example Domain (1)',
-      'About us (1)',
+    // Checked pages offer their issues; pages that were not checked do not.
+    const buttons = wrapper.findAll('[data-testid="show-page-issues"]')
+    expect(buttons.map((button) => button.text())).toEqual([
+      'Show this page’s issues: Example Domain',
+      'Show this page’s issues: About us',
     ])
 
-    await filter.setValue('2')
+    await buttons[1]!.trigger('click')
     await flushPromises()
 
     expect(wrapper.find('#issues-heading').text()).toBe('1 issue')
+    expect(document.activeElement?.id).toBe('issues-heading')
+    expect(wrapper.find('[data-testid="page-filter"]').text()).toContain('Showing the issues of one page: About us')
     expect(wrapper.text()).toContain('All page content should be contained by landmarks')
     expect(wrapper.text()).not.toContain('Images must have alternative text')
     expect(await axeViolations()).toEqual([])
+
+    await wrapper.find('[data-testid="all-pages"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('#issues-heading').text()).toBe('2 issues')
+    expect(wrapper.find('[data-testid="page-filter"]').exists()).toBe(false)
   })
 
   it('shows issues by screen size and names the sizes each was found at', async () => {
@@ -83,6 +89,7 @@ describe('scan results', () => {
       'Desktop (1)',
       'Mobile (2)',
     ])
+    await openElementLists(wrapper)
     // An image missing its text alternative at both sizes is one issue.
     expect(wrapper.findAll('[data-testid="element-viewports"]').map((el) => el.text())).toEqual([
       'Found at: Desktop, Mobile',
@@ -95,22 +102,68 @@ describe('scan results', () => {
     await flushPromises()
 
     expect(wrapper.find('#issues-heading').text()).toBe('1 issue')
-    // The page filter and the page table count the issues at the chosen size too.
-    expect(wrapper.find('#page-filter').findAll('option').map((option) => option.text())).toEqual([
-      'All pages (2)',
-      'Example Domain (1)',
-      'About us (0)',
-    ])
+    // The page table counts the issues at the chosen size too.
     expect(wrapper.find('[data-testid="page-issues-heading"]').text()).toBe('Issues at Desktop')
     expect(wrapper.findAll('[data-testid="page-issue-count"]').map((cell) => cell.text())).toEqual(['1', '0', '–', '–'])
     expect(wrapper.text()).toContain('Images must have alternative text')
     expect(wrapper.text()).not.toContain('All page content should be contained by landmarks')
 
     // Both filters together: the about page has no desktop issues.
-    await wrapper.find('#page-filter').setValue('2')
+    await wrapper.findAll('[data-testid="show-page-issues"]')[1]!.trigger('click')
     await flushPromises()
     expect(wrapper.find('#issues-heading').text()).toBe('No issues')
     expect(await axeViolations()).toEqual([])
+  })
+
+  it('reads a long page list a page at a time', async () => {
+    const detail: ScanFixture = structuredClone(completedDetail)
+    detail.pages = Array.from({ length: 120 }, (_, index) =>
+      ({ ...completedDetail.pages[0]!, id: index + 1, url: `https://example.com/${index + 1}`, title: `Page ${index + 1}`, hasScreenshot: false }))
+    const api = fakeApi({ details: { [completedScan.id]: detail } })
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}`, api)
+
+    expect(wrapper.find('#pages-heading').text()).toBe('Pages (120)')
+    expect(wrapper.findAll('tbody tr')).toHaveLength(50)
+    const pager = wrapper.find('[data-testid="list-pager"]')
+    expect(pager.attributes('aria-label')).toBe('Browse the page list')
+    expect(pager.find('[data-testid="pager-status"]').text()).toBe('Page 1 of 3')
+    expect(pager.find('[data-testid="pager-previous"]').attributes('aria-disabled')).toBe('true')
+
+    const next = pager.find('[data-testid="pager-next"]')
+    await next.trigger('click')
+    await flushPromises()
+    await next.trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="pager-status"]').text()).toBe('Page 3 of 3')
+    expect(wrapper.findAll('tbody tr').map((row) => row.find('.font-medium').text())).toEqual(
+      Array.from({ length: 20 }, (_, index) => `Page ${index + 101}`),
+    )
+    // The next button stays in place, marked unavailable, so focus is not lost.
+    expect(next.attributes('aria-disabled')).toBe('true')
+    expect(api.calls.filter((call) => call.path.startsWith(`/api/scans/${completedScan.id}/pages`)).length).toBeGreaterThanOrEqual(3)
+    // The browser check runs axe on this state (results-long).
+  })
+
+  it('reads the elements of a rule when its list opens, and more on request', async () => {
+    const detail: ScanFixture = structuredClone(completedDetail)
+    detail.issues = Array.from({ length: 60 }, (_, index) => ({ ...completedDetail.issues[0]!, id: 100 + index, selector: `img.n${index}` }))
+    const api = fakeApi({ details: { [completedScan.id]: detail } })
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}`, api)
+
+    expect(wrapper.find('summary').text()).toBe('Elements (60)')
+    expect(api.calls.some((call) => call.path.startsWith(`/api/scans/${completedScan.id}/findings`))).toBe(false)
+
+    await openElementLists(wrapper)
+    expect(wrapper.findAll('[data-element-index]')).toHaveLength(50)
+    expect(wrapper.text()).toContain('50 of 60 shown')
+
+    await wrapper.find('[data-testid="more-elements"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.findAll('[data-element-index]')).toHaveLength(60)
+    expect(wrapper.find('[data-testid="more-elements"]').exists()).toBe(false)
+    // Focus moves to the first element read.
+    expect(document.activeElement?.getAttribute('data-element-index')).toBe('50')
   })
 
   it('has no screen size filter when the scan checked one size', async () => {
@@ -149,6 +202,7 @@ describe('scan results', () => {
 
   it('shows each element with its framed screenshot, or why it has none', async () => {
     const { wrapper } = await mountApp(`/scans/${completedScan.id}`)
+    await openElementLists(wrapper)
 
     const image = wrapper.find('[data-testid="element-screenshot"]')
     expect(image.attributes('src')).toBe(`/api/scans/${completedScan.id}/issues/11/screenshot`)
@@ -199,6 +253,7 @@ describe('scan results', () => {
     const { wrapper } = await mountApp(`/scans/${completedScan.id}`)
     setLocale(language)
     await flushPromises()
+    await openElementLists(wrapper)
 
     const names = wrapper.findAll('[data-testid="rule-help-text"]')
     expect(names.map((name) => name.text())).toEqual([texts['image-alt']!.help, texts.region!.help])
@@ -240,7 +295,7 @@ describe('scan results', () => {
   })
 
   it('names the address a private network block refers to', async () => {
-    const detail: ScanDetail = structuredClone(completedDetail)
+    const detail: ScanFixture = structuredClone(completedDetail)
     detail.pages[3] = {
       ...detail.pages[3]!,
       reason: 'blocked',
@@ -256,7 +311,7 @@ describe('scan results', () => {
   })
 
   it('shows a problem this version does not know, or one stored only in English, as a general message with the details', async () => {
-    const detail: ScanDetail = structuredClone(completedDetail)
+    const detail: ScanFixture = structuredClone(completedDetail)
     detail.pages[2] = { ...detail.pages[2]!, problem: { code: 'somethingNew', args: { detail: 'The proxy refused the request.' } } }
     detail.pages[3] = { ...detail.pages[3]!, problem: { code: 'otherThing' }, error: 'Old English text.' }
     detail.summary = { ...detail.summary, status: 'failed', problem: null, error: 'No page could be opened.' }
@@ -285,3 +340,12 @@ describe('scan results', () => {
     expect(wrapper.find('[data-testid="rule-description"]').attributes('lang')).toBe('en')
   })
 })
+
+/** Opens every element list and waits for its elements. */
+async function openElementLists(wrapper: VueWrapper) {
+  for (const details of wrapper.findAll('details')) {
+    ;(details.element as HTMLDetailsElement).open = true
+    await details.trigger('toggle')
+  }
+  await flushPromises()
+}

@@ -135,6 +135,48 @@ const details = {
     issues: [issues[0]],
   },
   a5: { summary: cancelled, engineVersion: '4.11.0', viewports: ['desktop'], pages: [sitePages[0], page(2, 'https://example.com/b', { status: 'cancelled', httpStatus: null })], issues: issues.filter((issue) => issue.pageId === 1) },
+  // A long scan, read a page at a time.
+  a6: {
+    summary: { ...completed, id: 'a6', pageCount: 120, pagesDone: 120, limitReached: false },
+    engineVersion: '4.11.0',
+    viewports: ['desktop', 'mobile'],
+    pages: Array.from({ length: 120 }, (_, index) => page(index + 1, `https://example.com/docs/${index + 1}`, { title: `Guide ${index + 1}`, issueCount: 1, hasScreenshot: false })),
+    issues: Array.from({ length: 120 }, (_, index) => ({ ...issues[0], id: 100 + index, pageId: index + 1, selector: `img.n${index}` })),
+  },
+}
+
+/** The scan lists the scan page reads a page at a time, as the API answers them. */
+function scanList(scan, kind, query) {
+  const paged = (items) => {
+    const number = Number(query.get('page') ?? 1)
+    return { items: items.slice((number - 1) * 50, number * 50), total: items.length, page: number, pageSize: 50 }
+  }
+  const viewport = query.get('viewport')
+  const pageId = query.get('pageId')
+  const unsized = scan.issues
+    .filter((issue) => (!pageId || String(issue.pageId) === pageId) && (!query.get('kind') || issue.kind === query.get('kind')))
+    .map((issue) => ({ ...issue, pageUrl: scan.pages.find((p) => p.id === issue.pageId)?.url ?? null }))
+  const shown = unsized.filter((issue) => !viewport || issue.viewports.includes(viewport))
+  if (kind === 'pages') {
+    return paged(scan.pages.map((p) => (viewport ? { ...p, issueCount: scan.issues.filter((i) => i.pageId === p.id && i.viewports.includes(viewport)).length } : p)))
+  }
+  if (kind === 'findings') return paged(shown.filter((issue) => issue.ruleId === query.get('rule')))
+  const rules = [...new Set(shown.map((issue) => issue.ruleId))].map((ruleId) => {
+    const ofRule = shown.filter((issue) => issue.ruleId === ruleId)
+    const { impact, help, description, helpUrl, bestPractice, criteria } = ofRule[0]
+    return {
+      ruleId, impact, help, description, helpUrl, bestPractice, criteria,
+      viewports: scan.viewports.filter((v) => ofRule.some((issue) => issue.viewports.includes(v))),
+      elementCount: ofRule.length,
+      pageCount: new Set(ofRule.map((issue) => issue.pageId)).size,
+    }
+  })
+  return {
+    items: rules,
+    total: shown.length,
+    anyViewportTotal: unsized.length,
+    viewports: scan.viewports.map((v) => ({ viewport: v, count: unsized.filter((issue) => issue.viewports.includes(v)).length })),
+  }
 }
 
 const issueGroups = issues.map((issue, index) => ({
@@ -323,8 +365,14 @@ async function fakeApi(route, state) {
       body: '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600"><rect width="1200" height="600" fill="#eee"/><rect x="560" y="280" width="80" height="40" fill="none" stroke="#d1006a" stroke-width="3"/></svg>',
     })
   }
+  const list = /^\/api\/scans\/(\w+)\/(pages|findings|rule-groups)$/.exec(url.pathname)
+  if (list) return details[list[1]] ? json(200, scanList(details[list[1]], list[2], url.searchParams)) : json(404)
   const id = /^\/api\/scans\/(\w+)$/.exec(url.pathname)?.[1]
-  if (id) return details[id] ? json(200, details[id]) : json(404)
+  if (id && details[id]) {
+    const { summary, engineVersion, viewports, pages: scanPages } = details[id]
+    return json(200, { summary, engineVersion, viewports, checkedPageCount: scanPages.filter((p) => p.status === 'completed').length })
+  }
+  if (id) return json(404)
   return json(404)
 }
 
@@ -367,12 +415,13 @@ const pages = [
   { name: 'issue-fix-unverified', path: '/issues/101', state: { ...signedIn, fixUnverified: true }, act: async (page) => { await page.getByTestId('suggest-fix').click(); await page.getByTestId('fix-result').waitFor() } },
   { name: 'review', path: '/projects/p1/review', state: signedIn },
   { name: 'review-issue', path: '/issues/103', state: signedIn },
-  { name: 'results', path: '/scans/a1', state: signedIn, act: (page) => page.locator('details summary').first().click() },
+  { name: 'results', path: '/scans/a1', state: signedIn, act: async (page) => { await page.locator('details summary').first().click(); await page.locator('[data-element-index]').first().waitFor() } },
   { name: 'results-failed', path: '/scans/a2', state: signedIn },
   { name: 'results-running', path: '/scans/a3', state: signedIn },
   { name: 'results-cancelled', path: '/scans/a5', state: signedIn },
   { name: 'results-delete-report', path: '/scans/a1', state: signedIn, act: async (page) => { await page.getByTestId('delete-report-r1').click(); await page.getByTestId('delete-report-dialog').waitFor() } },
-  { name: 'results-one-page', path: '/scans/a1', state: signedIn, act: (page) => page.locator('#page-filter').selectOption('2') },
+  { name: 'results-one-page', path: '/scans/a1', state: signedIn, act: async (page) => { await page.getByTestId('show-page-issues').nth(1).click(); await page.getByTestId('page-filter').waitFor() } },
+  { name: 'results-long', path: '/scans/a6', state: signedIn, act: async (page) => { await page.getByTestId('pager-next').click(); await page.getByText('Page 2 of 3').waitFor(); await page.locator('details summary').first().click(); await page.getByTestId('more-elements').waitFor() } },
   { name: 'ai', path: '/settings/ai', state: signedIn },
   { name: 'ai-none', path: '/settings/ai', state: { ...signedIn, noAi: true } },
   { name: 'ai-test', path: '/settings/ai', state: signedIn, act: (page) => page.getByRole('button', { name: /^Test connection to Local/ }).click() },
