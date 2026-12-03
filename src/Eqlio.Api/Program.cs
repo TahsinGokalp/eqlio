@@ -19,6 +19,10 @@ builder.Services.AddEqlioAi(builder.Configuration, builder.Environment.ContentRo
 builder.Services.AddScoped<Eqlio.Core.Ai.IFixCheckQueue, Eqlio.Core.Ai.HangfireFixCheckQueue>();
 builder.Services.AddScoped<Eqlio.Core.Reports.IReportQueue, Eqlio.Core.Reports.HangfireReportQueue>();
 builder.Services.AddSingleton(EvidenceStore.FromConfiguration(builder.Configuration, builder.Environment.ContentRootPath));
+builder.Services.AddProblemDetails(options =>
+    // Without a trace id, the same failure gets the same answer (sign-in relies on this).
+    options.CustomizeProblemDetails = context => context.ProblemDetails.Extensions.Remove("traceId"));
+builder.Services.AddEqlioOpenApi();
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(System.Text.Json.JsonNamingPolicy.CamelCase));
@@ -31,6 +35,8 @@ await using (var scope = app.Services.CreateAsyncScope())
     await scope.ServiceProvider.GetRequiredService<EqlioDbContext>().Database.MigrateAsync();
 }
 
+// Error answers without a body (404, 401, 409 …) become problem details.
+app.UseStatusCodePages();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
@@ -38,7 +44,11 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
 
-app.MapGet("/healthz", () => Results.Ok(new { status = "ok" }));
+app.MapGet("/healthz", () => Results.Ok(new HealthDto("ok")))
+    .WithTags("Health")
+    .WithSummary("Health check")
+    .Produces<HealthDto>();
+app.MapOpenApi(ApiDocumentation.DocumentPath).ExcludeFromDescription();
 
 // Every API endpoint needs a signed-in user and, for changes, a request token,
 // unless it opts out explicitly (first-run setup, sign-in, session state).
@@ -46,6 +56,7 @@ var api = app.MapGroup("/api")
     .RequireAuthorization()
     .AddEndpointFilter<AntiforgeryFilter>();
 api.MapAccountEndpoints();
+api.MapApiTokenEndpoints();
 api.MapProjectEndpoints();
 api.MapScanEndpoints();
 api.MapIssueEndpoints();
@@ -54,8 +65,13 @@ api.MapAiEndpoints();
 api.MapExplanationEndpoints();
 api.MapFixEndpoints();
 api.MapReportEndpoints();
-api.MapFallback(() => Results.NotFound());
+api.MapFallback(() => Results.NotFound()).ExcludeFromDescription();
 
-app.MapFallbackToFile("index.html");
+app.MapFallbackToFile("index.html").ExcludeFromDescription();
 
 app.Run();
+
+public record HealthDto(string Status);
+
+/// <summary>An error answered with a machine-readable code, for example <c>notConfigured</c>.</summary>
+public record ErrorCodeDto(string Code);

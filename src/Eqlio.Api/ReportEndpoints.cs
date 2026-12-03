@@ -15,14 +15,35 @@ public static class ReportEndpoints
 
     public static void MapReportEndpoints(this RouteGroupBuilder api)
     {
-        api.MapGet("/scans/{id:guid}/reports", List);
-        api.MapPost("/scans/{id:guid}/reports", Create);
+        var tagged = api.MapGroup("").WithTags("Reports");
+        tagged.MapGet("/scans/{id:guid}/reports", List)
+            .WithSummary("The scan's latest reports and the project's report language")
+            .Produces<ReportList>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        tagged.MapPost("/scans/{id:guid}/reports", Create)
+            .WithSummary("Queue a report of a finished scan")
+            .Produces<ReportDto>(StatusCodes.Status202Accepted)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .Produces<ErrorCodeDto>(StatusCodes.Status409Conflict);
 
-        var reports = api.MapGroup("/reports");
-        reports.MapGet("/{id:guid}", Show);
-        reports.MapGet("/{id:guid}/html", Html);
-        reports.MapGet("/{id:guid}/pdf", Pdf);
-        reports.MapDelete("/{id:guid}", Delete);
+        var reports = tagged.MapGroup("/reports");
+        reports.MapGet("/{id:guid}", Show)
+            .WithSummary("One report and its status")
+            .Produces<ReportDto>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        reports.MapGet("/{id:guid}/html", Html)
+            .WithSummary("Download a ready report as HTML")
+            .Produces(StatusCodes.Status200OK, contentType: "text/html")
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        reports.MapGet("/{id:guid}/pdf", Pdf)
+            .WithSummary("Download a ready report as PDF")
+            .Produces(StatusCodes.Status200OK, contentType: "application/pdf")
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        reports.MapDelete("/{id:guid}", Delete)
+            .WithSummary("Delete a report and its files")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status404NotFound);
     }
 
     /// <summary>The scan's reports, and the project's report language to suggest for a new one.</summary>

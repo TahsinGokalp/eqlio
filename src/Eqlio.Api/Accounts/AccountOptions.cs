@@ -16,4 +16,9 @@ public class AccountOptions
     public TimeSpan LockoutDuration { get; set; } = TimeSpan.FromMinutes(15);
 
     public TimeSpan SessionLifetime { get; set; } = TimeSpan.FromHours(8);
+
+    /// <summary>Requests allowed per API token in one <see cref="TokenRequestWindow"/>.</summary>
+    public int TokenRequestLimit { get; set; } = 120;
+
+    public TimeSpan TokenRequestWindow { get; set; } = TimeSpan.FromMinutes(1);
 }

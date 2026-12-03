@@ -20,7 +20,14 @@ public static class FixEndpoints
     /// <summary>Check outcomes after which the model is asked once more.</summary>
     private static readonly FixCheckStatus[] Retryable = [FixCheckStatus.Failed, FixCheckStatus.Inconclusive, FixCheckStatus.NotApplicable];
 
-    public static void MapFixEndpoints(this RouteGroupBuilder api) => api.MapPost("/issues/{issueId:long}/fix", Suggest);
+    public static void MapFixEndpoints(this RouteGroupBuilder api) =>
+        api.MapPost("/issues/{issueId:long}/fix", Suggest)
+            .WithTags("AI")
+            .WithSummary("Suggest a fix for an issue's element, checked with the same rule; streamed as NDJSON lines")
+            .Produces(StatusCodes.Status200OK, contentType: "application/x-ndjson")
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .Produces<ErrorCodeDto>(StatusCodes.Status409Conflict);
 
     /// <summary>
     /// Answers newline-delimited JSON: <c>{"type":"status","stage":"writing"|"checking","attempt":1|2}</c> as the work

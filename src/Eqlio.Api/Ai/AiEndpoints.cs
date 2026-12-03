@@ -13,14 +13,39 @@ public static class AiEndpoints
     public static void MapAiEndpoints(this RouteGroupBuilder api)
     {
         var ai = api.MapGroup("/ai");
-        ai.MapGet("/", Settings);
-        ai.MapGet("/status", Status);
-        ai.MapPost("/providers", CreateProvider);
-        ai.MapPut("/providers/{id:guid}", UpdateProvider);
-        ai.MapDelete("/providers/{id:guid}", DeleteProvider);
-        ai.MapPost("/providers/{id:guid}/test", TestProvider);
-        ai.MapPut("/tasks", SetTasks);
-        ai.MapGet("/usage", Usage);
+        ai.WithTags("AI");
+        ai.MapGet("/", Settings)
+            .WithSummary("AI providers (without their keys) and the model of each task")
+            .Produces<AiSettingsDto>();
+        ai.MapGet("/status", Status)
+            .WithSummary("Which AI tasks have a model")
+            .Produces<AiStatusDto>();
+        ai.MapPost("/providers", CreateProvider)
+            .WithSummary("Add an AI provider")
+            .Produces<AiProviderDto>(StatusCodes.Status201Created)
+            .ProducesValidationProblem();
+        ai.MapPut("/providers/{id:guid}", UpdateProvider)
+            .WithSummary("Replace a provider's settings; the key is kept unless apiKey is given")
+            .Produces<AiProviderDto>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        ai.MapDelete("/providers/{id:guid}", DeleteProvider)
+            .WithSummary("Delete a provider; the tasks that used it are switched off")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        ai.MapPost("/providers/{id:guid}/test", TestProvider)
+            .WithSummary("Test the connection to a provider, and optionally a model")
+            .Produces<Eqlio.Core.Ai.AiTestResult>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        ai.MapPut("/tasks", SetTasks)
+            .WithSummary("Set the model of every AI task")
+            .Produces<AiSettingsDto>()
+            .ProducesValidationProblem();
+        ai.MapGet("/usage", Usage)
+            .WithSummary("Requests, failures and tokens per provider, task and model")
+            .Produces<AiUsageDto>()
+            .ProducesValidationProblem();
     }
 
     private static async Task<IResult> Settings(EqlioDbContext db, SecretProtector secrets, CancellationToken cancellationToken) =>

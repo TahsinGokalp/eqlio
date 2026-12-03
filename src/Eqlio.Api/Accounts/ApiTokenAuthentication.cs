@@ -1,0 +1,89 @@
+using System.Security.Claims;
+using System.Text.Encodings.Web;
+using Eqlio.Core.Accounts;
+using Eqlio.Core.Data;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+
+namespace Eqlio.Api.Accounts;
+
+public static class ApiTokenDefaults
+{
+    public const string Scheme = "ApiToken";
+
+    /// <summary>Picks the token scheme for requests with an <c>Authorization: Bearer</c> header and the session cookie otherwise.</summary>
+    public const string SelectorScheme = "SessionOrToken";
+
+    /// <summary>The claim carrying the id of the token a request was signed with.</summary>
+    public const string TokenIdClaim = "eqlio:token";
+
+    /// <summary>How long a token's last use may lag behind, so every request does not write to the database.</summary>
+    public static readonly TimeSpan LastUsedPrecision = TimeSpan.FromMinutes(1);
+
+    public static bool HasBearer(HttpRequest request) =>
+        request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The id of the token the request was signed with, or null for a session.</summary>
+    public static Guid? TokenId(this ClaimsPrincipal user) =>
+        Guid.TryParse(user.FindFirstValue(TokenIdClaim), out var id) ? id : null;
+}
+
+/// <summary>
+/// Signs a request in with a personal API token from the <c>Authorization: Bearer</c> header.
+/// The token is looked up by its hash; neither the token nor its hash is ever logged.
+/// </summary>
+public class ApiTokenHandler(
+    IOptionsMonitor<AuthenticationSchemeOptions> options,
+    ILoggerFactory logger,
+    UrlEncoder encoder,
+    EqlioDbContext db,
+    IUserClaimsPrincipalFactory<EqlioUser> principals,
+    TimeProvider time)
+    : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
+{
+    protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
+    {
+        var header = Request.Headers.Authorization.ToString();
+        if (!header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+        {
+            return AuthenticateResult.NoResult();
+        }
+
+        var secret = header["Bearer ".Length..].Trim();
+        if (secret.Length == 0 || secret.Length > 200)
+        {
+            return AuthenticateResult.Fail("Invalid token.");
+        }
+
+        var hash = ApiToken.HashSecret(secret);
+        var token = await db.ApiTokens
+            .Include(t => t.User)
+            .FirstOrDefaultAsync(t => t.Hash == hash && t.RevokedAt == null, Context.RequestAborted);
+        if (token?.User is null)
+        {
+            return AuthenticateResult.Fail("Invalid token.");
+        }
+
+        var now = time.GetUtcNow();
+        if (token.LastUsedAt is null || now - token.LastUsedAt >= ApiTokenDefaults.LastUsedPrecision)
+        {
+            await db.ApiTokens
+                .Where(t => t.Id == token.Id)
+                .ExecuteUpdateAsync(set => set.SetProperty(t => t.LastUsedAt, now), Context.RequestAborted);
+        }
+
+        var principal = await principals.CreateAsync(token.User);
+        var identity = new ClaimsIdentity(principal.Claims, ApiTokenDefaults.Scheme);
+        identity.AddClaim(new Claim(ApiTokenDefaults.TokenIdClaim, token.Id.ToString()));
+        return AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), ApiTokenDefaults.Scheme));
+    }
+
+    protected override Task HandleChallengeAsync(AuthenticationProperties properties)
+    {
+        Response.StatusCode = StatusCodes.Status401Unauthorized;
+        Response.Headers.WWWAuthenticate = "Bearer";
+        return Task.CompletedTask;
+    }
+}

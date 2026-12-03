@@ -44,6 +44,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<ScanReport> ScanReports => Set<ScanReport>();
 
+    public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -160,6 +162,16 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             model.Property(m => m.Task).HasConversion<string>().HasMaxLength(32);
             model.Property(m => m.Model).HasMaxLength(AiTaskModel.ModelMaxLength);
             model.HasOne(m => m.Provider).WithMany().HasForeignKey(m => m.ProviderId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ApiToken>(token =>
+        {
+            token.Property(t => t.Name).HasMaxLength(ApiToken.NameMaxLength);
+            token.Property(t => t.Hash).HasMaxLength(64);
+            token.Property(t => t.Hint).HasMaxLength(ApiToken.HintLength);
+            token.HasIndex(t => t.Hash).IsUnique();
+            token.HasIndex(t => new { t.UserId, t.CreatedAt });
+            token.HasOne(t => t.User).WithMany().HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<AiUsage>(usage =>

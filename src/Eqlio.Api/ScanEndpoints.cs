@@ -14,14 +14,32 @@ public static class ScanEndpoints
     /// <summary>Scans are read and cancelled here; they are started under a project (see the project endpoints).</summary>
     public static void MapScanEndpoints(this RouteGroupBuilder api)
     {
-        var scans = api.MapGroup("/scans");
+        var scans = api.MapGroup("/scans").WithTags("Scans");
 
-        scans.MapGet("/", List);
-        scans.MapGet("/{id:guid}", Show);
-        scans.MapPost("/{id:guid}/cancel", Cancel);
-        scans.MapDelete("/{id:guid}", Delete);
-        scans.MapGet("/{id:guid}/issues/{issueId:long}/screenshot", IssueScreenshot);
-        scans.MapGet("/{id:guid}/pages/{pageId:long}/screenshot", PageScreenshot);
+        scans.MapGet("/", List)
+            .WithSummary("The 50 most recent scans of all projects")
+            .Produces<IReadOnlyList<ScanSummary>>();
+        scans.MapGet("/{id:guid}", Show)
+            .WithSummary("One scan with its screen sizes, pages and issues")
+            .Produces<ScanDetail>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        scans.MapPost("/{id:guid}/cancel", Cancel)
+            .WithSummary("Stop a waiting or running scan")
+            .Produces<ScanSummary>(StatusCodes.Status202Accepted)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+        scans.MapDelete("/{id:guid}", Delete)
+            .WithSummary("Delete a scan with its pages, issues and screenshots")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        scans.MapGet("/{id:guid}/issues/{issueId:long}/screenshot", IssueScreenshot)
+            .WithSummary("The framed screenshot of an issue's element")
+            .Produces(StatusCodes.Status200OK, contentType: EvidenceStore.ContentType)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        scans.MapGet("/{id:guid}/pages/{pageId:long}/screenshot", PageScreenshot)
+            .WithSummary("The whole-page screenshot of a page")
+            .Produces(StatusCodes.Status200OK, contentType: EvidenceStore.ContentType)
+            .ProducesProblem(StatusCodes.Status404NotFound);
     }
 
     /// <summary>Deletes a scan with its pages, issues and screenshots. A running scan stops when its worker notices.</summary>

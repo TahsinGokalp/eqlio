@@ -2,6 +2,7 @@ using System.Threading.RateLimiting;
 using Eqlio.Core.Accounts;
 using Eqlio.Core.Data;
 using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
@@ -28,7 +29,12 @@ public static class AccountServices
             .SetApplicationName("Eqlio")
             .PersistKeysToDbContext<EqlioDbContext>();
 
-        services.AddAuthentication(IdentityConstants.ApplicationScheme)
+        services.AddAuthentication(ApiTokenDefaults.SelectorScheme)
+            .AddPolicyScheme(ApiTokenDefaults.SelectorScheme, null, selector =>
+                selector.ForwardDefaultSelector = context => ApiTokenDefaults.HasBearer(context.Request)
+                    ? ApiTokenDefaults.Scheme
+                    : IdentityConstants.ApplicationScheme)
+            .AddScheme<AuthenticationSchemeOptions, ApiTokenHandler>(ApiTokenDefaults.Scheme, null)
             .AddIdentityCookies();
 
         services.AddIdentityCore<EqlioUser>(identity =>
@@ -91,6 +97,25 @@ public static class AccountServices
         services.AddRateLimiter(limiter =>
         {
             limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            // Requests signed with an API token share a budget per token; sessions are not limited here.
+            limiter.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+                context.User.TokenId() is { } tokenId
+                    ? RateLimitPartition.GetFixedWindowLimiter("token:" + tokenId, _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = options.TokenRequestLimit,
+                        Window = options.TokenRequestWindow,
+                        QueueLimit = 0,
+                    })
+                    : RateLimitPartition.GetNoLimiter(string.Empty));
+            limiter.OnRejected = (context, _) =>
+            {
+                if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+                {
+                    context.HttpContext.Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                }
+
+                return ValueTask.CompletedTask;
+            };
             limiter.AddPolicy(AttemptsPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter(
                     context.Connection.RemoteIpAddress?.ToString() ?? "unknown",

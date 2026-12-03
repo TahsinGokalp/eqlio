@@ -15,13 +15,34 @@ public static class AccountEndpoints
 
     public static void MapAccountEndpoints(this RouteGroupBuilder api)
     {
-        api.MapGet("/session", GetSession).AllowAnonymous();
-        api.MapPost("/setup", Setup).AllowAnonymous().RequireRateLimiting(AccountServices.AttemptsPolicy);
+        var account = api.MapGroup("").WithTags("Account");
+        account.MapGet("/session", GetSession).AllowAnonymous()
+            .WithSummary("Whether first-run setup is needed, and the signed-in user; also issues the request token")
+            .Produces<SessionResponse>();
+        account.MapPost("/setup", Setup).AllowAnonymous().RequireRateLimiting(AccountServices.AttemptsPolicy)
+            .WithSummary("Create the first administrator and sign in")
+            .Produces<AccountUser>(StatusCodes.Status201Created)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
-        var auth = api.MapGroup("/auth");
-        auth.MapPost("/login", Login).AllowAnonymous().RequireRateLimiting(AccountServices.AttemptsPolicy);
-        auth.MapPost("/logout", Logout);
-        auth.MapPost("/password", ChangePassword).RequireRateLimiting(AccountServices.AttemptsPolicy);
+        var auth = account.MapGroup("/auth");
+        auth.MapPost("/login", Login).AllowAnonymous().RequireRateLimiting(AccountServices.AttemptsPolicy)
+            .WithSummary("Sign in with e-mail address and password; sets the session cookie")
+            .Produces<AccountUser>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+        auth.MapPost("/logout", Logout)
+            .WithSummary("Sign out")
+            .Produces(StatusCodes.Status204NoContent);
+
+        // A leaked API token must not be enough to take the account over.
+        auth.MapPost("/password", ChangePassword).RequireRateLimiting(AccountServices.AttemptsPolicy)
+            .AddEndpointFilter(ApiTokenEndpoints.SessionOnly)
+            .WithSummary("Change the password (session only); other sessions end within a minute")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status403Forbidden);
     }
 
     /// <summary>

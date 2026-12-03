@@ -11,8 +11,14 @@ public static class RuleEndpoints
 {
     public static void MapRuleEndpoints(this RouteGroupBuilder api)
     {
-        api.MapGet("/wcag/criteria", Criteria);
-        api.MapGet("/rules", Rules);
+        var rules = api.MapGroup("").WithTags("Rules");
+        rules.MapGet("/wcag/criteria", Criteria)
+            .WithSummary("The success criteria of a WCAG version and level, with their automation status and rules")
+            .Produces<CriterionList>()
+            .ProducesValidationProblem();
+        rules.MapGet("/rules", Rules)
+            .WithSummary("The rules of the latest rule catalog with their severity and success criteria")
+            .Produces<RuleList>();
     }
 
     /// <summary>

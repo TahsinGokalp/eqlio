@@ -24,13 +24,47 @@ public static partial class IssueEndpoints
 
     public static void MapIssueEndpoints(this RouteGroupBuilder api)
     {
-        api.MapGet("/scans/{id:guid}/issue-groups", ScanIssues);
-        api.MapGet("/projects/{id:guid}/issues", ProjectIssues);
-        api.MapGet("/issues/{issueId:long}", Show);
-        api.MapPatch("/issues/{issueId:long}", Update);
-        api.MapPost("/issues/status", UpdateMany);
-        api.MapGet("/scans/{id:guid}/issue-groups/export", ExportScanIssues);
-        api.MapGet("/projects/{id:guid}/issues/export", ExportProjectIssues);
+        var issues = api.MapGroup("").WithTags("Issues");
+        issues.MapGet("/scans/{id:guid}/issue-groups", ScanIssues)
+            .WithSummary("The scan's findings grouped by issue, filtered, sorted and in pages")
+            .WithQuery(ApiDocumentation.IssueListQuery)
+            .Produces<IssueListDto>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        issues.MapGet("/projects/{id:guid}/issues", ProjectIssues)
+            .WithSummary("The project's issues, each counted in the latest scan that found it")
+            .WithQuery(ApiDocumentation.IssueListQuery)
+            .Produces<IssueListDto>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        issues.MapGet("/issues/{issueId:long}", Show)
+            .WithSummary("One issue with its rule, success criteria, scans and affected pages")
+            .Produces<IssueDetailDto>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        issues.MapPatch("/issues/{issueId:long}", Update)
+            .WithSummary("Change an issue's status, note or review decision")
+            .Produces<IssueStateDto>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        issues.MapPost("/issues/status", UpdateMany)
+            .WithSummary("Change the status, note or review decision of several issues")
+            .Produces<IssueBulkResultDto>()
+            .ProducesValidationProblem();
+        issues.MapGet("/scans/{id:guid}/issue-groups/export", ExportScanIssues)
+            .WithSummary("The scan's whole filtered issue list as a CSV or JSON download")
+            .WithQuery([.. ApiDocumentation.ExportQuery, .. ApiDocumentation.IssueListQuery.Where(p => p.Item1 is not ("page" or "pageSize"))])
+            .Produces(StatusCodes.Status200OK, contentType: "text/csv")
+            .Produces<IssueExportDto>(StatusCodes.Status200OK, "application/json")
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        issues.MapGet("/projects/{id:guid}/issues/export", ExportProjectIssues)
+            .WithSummary("The project's whole filtered issue list as a CSV or JSON download")
+            .WithQuery([.. ApiDocumentation.ExportQuery, .. ApiDocumentation.IssueListQuery.Where(p => p.Item1 is not ("page" or "pageSize"))])
+            .Produces(StatusCodes.Status200OK, contentType: "text/csv")
+            .Produces<IssueExportDto>(StatusCodes.Status200OK, "application/json")
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound);
     }
 
     /// <summary>How many status changes an issue's detail lists.</summary>

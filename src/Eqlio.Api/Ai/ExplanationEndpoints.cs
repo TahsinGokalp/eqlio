@@ -23,7 +23,14 @@ public static class ExplanationEndpoints
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     public static void MapExplanationEndpoints(this RouteGroupBuilder api) =>
-        api.MapPost("/issues/{issueId:long}/explanation", Explain);
+        api.MapPost("/issues/{issueId:long}/explanation", Explain)
+            .WithTags("AI")
+            .WithSummary("Explain an issue in plain language; streamed as NDJSON lines")
+            .Produces(StatusCodes.Status200OK, contentType: "application/x-ndjson")
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .Produces<ErrorCodeDto>(StatusCodes.Status409Conflict)
+            .Produces<ErrorCodeDto>(StatusCodes.Status502BadGateway);
 
     /// <summary>
     /// Answers newline-delimited JSON: <c>{"type":"text","text":…}</c> for each piece of a new answer as the model

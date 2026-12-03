@@ -12,15 +12,39 @@ public static class ProjectEndpoints
 {
     public static void MapProjectEndpoints(this RouteGroupBuilder api)
     {
-        var projects = api.MapGroup("/projects");
+        var projects = api.MapGroup("/projects").WithTags("Projects");
 
-        projects.MapGet("/", List);
-        projects.MapPost("/", Create);
-        projects.MapGet("/{id:guid}", Show);
-        projects.MapPut("/{id:guid}", Update);
-        projects.MapDelete("/{id:guid}", Delete);
-        projects.MapGet("/{id:guid}/scans", ListScans);
-        projects.MapPost("/{id:guid}/scans", StartScan);
+        projects.MapGet("/", List)
+            .WithSummary("All projects by name, each with its number of scans and its latest scan")
+            .Produces<IReadOnlyList<ProjectSummary>>();
+        projects.MapPost("/", Create)
+            .WithSummary("Create a project")
+            .Produces<ProjectDetail>(StatusCodes.Status201Created)
+            .ProducesValidationProblem();
+        projects.MapGet("/{id:guid}", Show)
+            .WithSummary("One project with its settings and its score")
+            .Produces<ProjectDetail>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        projects.MapPut("/{id:guid}", Update)
+            .WithSummary("Replace a project's name, home address, language and settings")
+            .Produces<ProjectDetail>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        projects.MapDelete("/{id:guid}", Delete)
+            .WithSummary("Delete a project with all of its scans and their results")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        projects.MapGet("/{id:guid}/scans", ListScans)
+            .WithTags("Scans")
+            .WithSummary("The project's 50 most recent scans")
+            .Produces<IReadOnlyList<ScanSummary>>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        projects.MapPost("/{id:guid}/scans", StartScan)
+            .WithTags("Scans")
+            .WithSummary("Queue a scan: the whole site, one page (url), or a crawl from a page (url and mode site)")
+            .Produces<ScanSummary>(StatusCodes.Status201Created)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> List(EqlioDbContext db, CancellationToken cancellationToken)
