@@ -153,7 +153,10 @@
       "changed": "Decision: {decision}",
       "removed": "Decision removed"
     },
-    "backToList": "Results to review in {name}"
+    "backToList": "Results to review in {name}",
+    "export": {
+      "context": "(all {count} results matching the filters) | (the result matching the filters) | (all {count} results matching the filters)"
+    }
   },
   "explain": {
     "heading": "AI explanation",
@@ -216,5 +219,10 @@
     "saved": "Saved suggestion from {date}.",
     "notConfigured": "No model is set for suggesting fixes. Choose one in the AI assistance settings.",
     "failed": "The AI provider did not give a usable fix. Try again later, or check the provider in the AI assistance settings."
+  },
+  "export": {
+    "csv": "Download as CSV",
+    "json": "Download as JSON",
+    "context": "(all {count} issues matching the filters) | (the issue matching the filters) | (all {count} issues matching the filters)"
   }
 }

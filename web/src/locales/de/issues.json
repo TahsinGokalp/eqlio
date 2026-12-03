@@ -153,7 +153,10 @@
       "changed": "Entscheidung: {decision}",
       "removed": "Entscheidung entfernt"
     },
-    "backToList": "Zu prüfende Ergebnisse von {name}"
+    "backToList": "Zu prüfende Ergebnisse von {name}",
+    "export": {
+      "context": "(alle {count} Ergebnisse, die zu den Filtern passen) | (das Ergebnis, das zu den Filtern passt) | (alle {count} Ergebnisse, die zu den Filtern passen)"
+    }
   },
   "explain": {
     "heading": "KI-Erklärung",
@@ -216,5 +219,10 @@
     "saved": "Gespeicherter Vorschlag vom {date}.",
     "notConfigured": "Für Korrekturvorschläge ist kein Modell festgelegt. Wählen Sie eines in den Einstellungen der KI-Unterstützung.",
     "failed": "Der KI-Anbieter hat keine brauchbare Korrektur geliefert. Versuchen Sie es später erneut oder prüfen Sie den Anbieter in den Einstellungen der KI-Unterstützung."
+  },
+  "export": {
+    "csv": "Als CSV herunterladen",
+    "json": "Als JSON herunterladen",
+    "context": "(alle {count} Probleme, die zu den Filtern passen) | (das Problem, das zu den Filtern passt) | (alle {count} Probleme, die zu den Filtern passen)"
   }
 }

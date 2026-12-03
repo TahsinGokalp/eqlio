@@ -187,6 +187,38 @@ describe('issue list', () => {
     expect(document.activeElement?.tagName).toBe('H1')
   })
 
+  it('offers the whole filtered list, in its order, as CSV and JSON downloads', async () => {
+    const { wrapper } = await mountApp(`${listPath}?impact=critical&sort=rule&page=2`)
+
+    const links = wrapper.findAll('[data-testid="issue-export"] a')
+    expect(links.map((link) => link.text())).toEqual([
+      'Download as CSV (the issue matching the filters)',
+      'Download as JSON (the issue matching the filters)',
+    ])
+    for (const [index, format] of (['csv', 'json'] as const).entries()) {
+      const url = new URL(links[index]!.attributes('href')!, 'http://localhost')
+      expect(url.pathname).toBe(`/api/projects/${project.id}/issues/export`)
+      expect(Object.fromEntries(url.searchParams)).toEqual({ impact: 'critical', sort: 'rule', kind: 'violation', format, lang: 'en' })
+      expect(links[index]!.attributes('download')).toBeDefined()
+    }
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('offers no download when no issue matches', async () => {
+    const { wrapper } = await mountApp(`${listPath}?level=AAA`)
+    expect(wrapper.find('[data-testid="issue-export"]').exists()).toBe(false)
+  })
+
+  it('offers the undecided results of one scan as downloads in the interface language', async () => {
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}/review`)
+
+    const link = wrapper.find('[data-testid="export-csv"]')
+    expect(link.text()).toBe('Download as CSV (the result matching the filters)')
+    const url = new URL(link.attributes('href')!, 'http://localhost')
+    expect(url.pathname).toBe(`/api/scans/${completedScan.id}/issue-groups/export`)
+    expect(url.searchParams.get('kind')).toBe('needsReview')
+  })
+
   it('says so when the project does not exist', async () => {
     const { wrapper } = await mountApp('/projects/0193b0e0-0000-7000-8000-00000000ffff/issues')
     expect(wrapper.text()).toContain('This list does not exist.')

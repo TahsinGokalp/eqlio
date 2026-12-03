@@ -153,7 +153,10 @@
       "changed": "Karar: {decision}",
       "removed": "Karar kaldırıldı"
     },
-    "backToList": "{name} projesinde bakılacak sonuçlar"
+    "backToList": "{name} projesinde bakılacak sonuçlar",
+    "export": {
+      "context": "(süzgeçlere uyan {count} sonucun tümü) | (süzgeçlere uyan sonuç) | (süzgeçlere uyan {count} sonucun tümü)"
+    }
   },
   "explain": {
     "heading": "Yapay zekâ açıklaması",
@@ -216,5 +219,10 @@
     "saved": "{date} tarihli kayıtlı öneri.",
     "notConfigured": "Düzeltme önermek için bir model seçilmemiş. Yapay zekâ yardımı ayarlarından birini seçin.",
     "failed": "Yapay zekâ sağlayıcısı kullanılabilir bir düzeltme vermedi. Daha sonra yeniden deneyin ya da yapay zekâ yardımı ayarlarından sağlayıcıyı denetleyin."
+  },
+  "export": {
+    "csv": "CSV olarak indir",
+    "json": "JSON olarak indir",
+    "context": "(süzgeçlere uyan {count} sorunun tümü) | (süzgeçlere uyan sorun) | (süzgeçlere uyan {count} sorunun tümü)"
   }
 }

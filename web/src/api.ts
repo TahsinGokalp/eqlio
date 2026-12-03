@@ -774,6 +774,15 @@ export const api = {
         ? `/api/projects/${encodeURIComponent(scope.projectId)}/issues?`
         : `/api/scans/${encodeURIComponent(scope.scanId)}/issue-groups?`) + queryString({ ...query, lang: language }),
     ),
+  /**
+   * Download address of the whole filtered list (every page of it, in the same order) as CSV or JSON; the browser
+   * sends the session cookie with it.
+   */
+  issueExportUrl: (scope: { projectId: string } | { scanId: string }, query: IssueQuery, format: 'csv' | 'json', language: string) =>
+    ('projectId' in scope
+      ? `/api/projects/${encodeURIComponent(scope.projectId)}/issues/export?`
+      : `/api/scans/${encodeURIComponent(scope.scanId)}/issue-groups/export?`) +
+    queryString({ ...query, page: undefined, format, lang: language }),
   /** One issue as `scanId` (by default the latest scan that found it) found it, one page of its pages at a time. */
   getIssue: (id: number, options: { scanId?: string; page?: number }, language: string) =>
     request<IssueDetail>(

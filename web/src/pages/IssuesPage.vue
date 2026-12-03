@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDownIcon, ArrowLeftIcon, ArrowUpDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon } from '@lucide/vue'
+import { ArrowDownIcon, ArrowLeftIcon, ArrowUpDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
@@ -68,6 +68,8 @@ const query = computed<IssueQuery>(() => {
 const sort = computed<IssueSort>(() => query.value.sort ?? 'pages')
 const direction = computed(() => query.value.dir ?? defaultDirection(sort.value))
 const filtered = computed(() => keys.value.some((key) => query.value[key] !== undefined))
+/** The list's filters and order as the API takes them, with the finding type this list shows. */
+const apiQuery = computed<IssueQuery>(() => ({ ...query.value, kind: reviewMode.value ? 'needsReview' : 'violation' }))
 const pageCount = computed(() => (list.value ? Math.max(1, Math.ceil(list.value.total / list.value.pageSize)) : 1))
 
 /** The page address filter is applied on submit, not on every key press. */
@@ -142,7 +144,7 @@ async function load() {
   try {
     const projectId = 'projectId' in scope.value ? scope.value.projectId : null
     const [loaded, loadedProject] = await Promise.all([
-      api.listIssues(scope.value, { ...query.value, kind: reviewMode.value ? 'needsReview' : 'violation' }, locale.value),
+      api.listIssues(scope.value, apiQuery.value, locale.value),
       projectId && project.value?.id !== projectId ? api.getProject(projectId) : Promise.resolve(project.value),
     ])
     if (current !== request) {
@@ -317,6 +319,21 @@ const selectClass =
         </p>
 
         <p v-if="list && list.items.length === 0 && list.total === 0" class="text-muted-foreground">{{ t(tr('empty')) }}</p>
+
+        <p v-if="list && list.total > 0" class="flex flex-wrap gap-x-4 gap-y-1" data-testid="issue-export">
+          <a
+            v-for="format in ['csv', 'json'] as const"
+            :key="format"
+            :href="api.issueExportUrl(scope, apiQuery, format, locale)"
+            download
+            class="text-primary inline-flex min-h-6 items-center gap-1 underline underline-offset-4"
+            :data-testid="`export-${format}`"
+          >
+            <DownloadIcon class="size-4" aria-hidden="true" />
+            {{ t(`issues.export.${format}`) }}
+            <span class="sr-only">{{ t(tr('export.context'), list.total) }}</span>
+          </a>
+        </p>
 
         <form
           v-if="list && list.items.length > 0"
