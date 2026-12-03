@@ -125,3 +125,37 @@ describe('toolbar', () => {
     }
   })
 })
+
+describe('options from the site', () => {
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  it('offers only the settings the site chose and focuses the first of them', () => {
+    document.documentElement.lang = 'en'
+    const toolbar = new Toolbar(document, { ...DEFAULTS }, {
+      position: 'left',
+      onChange: vi.fn(),
+      features: new Set(['links', 'guide'] as const),
+    })
+    document.body.append(toolbar.host)
+    const root = toolbar.host.shadowRoot!
+    expect(root.getElementById('s-text')).toBeNull()
+    expect(root.getElementById('s-letter')).toBeNull()
+    expect(root.getElementById('c-default')).toBeNull()
+    expect(root.getElementById('t-font')).toBeNull()
+    expect(root.getElementById('t-links')).not.toBeNull()
+    expect(root.getElementById('s-lang')).not.toBeNull()
+    ;(root.getElementById('launch') as HTMLButtonElement).click()
+    expect(root.activeElement?.id).toBe('t-links')
+    ;(root.getElementById('reset') as HTMLButtonElement).click()
+  })
+
+  it('uses the site colour for its buttons', () => {
+    const toolbar = new Toolbar(document, { ...DEFAULTS }, { position: 'right', onChange: vi.fn(), color: '#0f766e' })
+    document.body.append(toolbar.host)
+    const root = toolbar.host.shadowRoot!.querySelector<HTMLElement>('.root')!
+    expect(root.style.getPropertyValue('--c')).toBe('#0f766e')
+    expect(root.style.getPropertyValue('--ch')).toMatch(/^#[0-9a-f]{6}$/)
+  })
+})

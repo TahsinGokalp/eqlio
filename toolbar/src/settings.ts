@@ -1,6 +1,8 @@
 // Visitor preferences and their storage. They are kept only in the visitor's own browser
 // (localStorage); nothing is sent anywhere.
 
+import type { Feature } from './config'
+
 export const LANGS = ['en', 'tr', 'de'] as const
 export type Lang = (typeof LANGS)[number]
 
@@ -93,6 +95,23 @@ export function save(prefs: Prefs): void {
     }
   } catch {
     // See load().
+  }
+}
+
+/** Puts the settings the site left out of the panel back to their defaults, so none stays on unseen. */
+export function restrict(prefs: Prefs, features: ReadonlySet<Feature>): Prefs {
+  const off = (feature: Feature) => !features.has(feature)
+  return {
+    ...prefs,
+    text: off('text') ? DEFAULTS.text : prefs.text,
+    letter: off('spacing') ? DEFAULTS.letter : prefs.letter,
+    word: off('spacing') ? DEFAULTS.word : prefs.word,
+    line: off('spacing') ? DEFAULTS.line : prefs.line,
+    font: off('font') ? DEFAULTS.font : prefs.font,
+    color: off('colors') ? DEFAULTS.color : prefs.color,
+    links: off('links') ? DEFAULTS.links : prefs.links,
+    motion: off('motion') ? DEFAULTS.motion : prefs.motion,
+    guide: off('guide') ? DEFAULTS.guide : prefs.guide,
   }
 }
 

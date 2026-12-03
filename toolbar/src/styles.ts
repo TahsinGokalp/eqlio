@@ -4,11 +4,11 @@
 export const TOOLBAR_CSS = `
 :host{all:initial!important;display:block!important}
 *{box-sizing:border-box}
-.root{font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1a1a1a;letter-spacing:normal;word-spacing:normal;text-align:start}
+.root{--c:#1d4ed8;--ch:#173eb1;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1a1a1a;letter-spacing:normal;word-spacing:normal;text-align:start}
 .inv .launch,.inv .panel{filter:invert(1) hue-rotate(180deg)}
-.launch{position:fixed;z-index:2147483646;bottom:16px;right:16px;width:48px;height:48px;padding:0;margin:0;border:2px solid #fff;border-radius:50%;background:#1d4ed8;color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.launch{position:fixed;z-index:2147483646;bottom:16px;right:16px;width:48px;height:48px;padding:0;margin:0;border:2px solid #fff;border-radius:50%;background:var(--c);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .left .launch{right:auto;left:16px}
-.launch:hover{background:#1e40af}
+.launch:hover{background:var(--ch)}
 .launch svg{width:28px;height:28px}
 .panel{position:fixed;z-index:2147483647;bottom:76px;right:16px;width:min(352px,calc(100vw - 16px));max-height:calc(100vh - 92px);overflow:auto;background:#fff;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:12px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .left .panel{right:auto;left:16px}
@@ -27,18 +27,19 @@ fieldset{border:2px solid #6b6b6b;border-radius:8px;margin:4px 0 12px;padding:8p
 legend{font-size:15px;font-weight:600;padding:0 4px}
 .radios{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
 .check{display:flex;align-items:center;gap:10px;min-height:36px;margin:0}
-input{width:24px;height:24px;margin:0;flex:none;accent-color:#1d4ed8;cursor:pointer}
+input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--c);cursor:pointer}
 .toggles{margin:0 0 12px}
 .hint{margin:0 0 8px}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
-.btn{min-height:40px;font:inherit;font-size:15px;font-weight:600;padding:4px 8px;border:2px solid #1d4ed8;border-radius:8px;background:#1d4ed8;color:#fff;cursor:pointer}
-#r-stop{background:#fff;color:#1d4ed8}
-.btn:hover{background:#1e40af;color:#fff}
-.reset{width:100%;min-height:44px;font:inherit;font-weight:600;border:2px solid #1d4ed8;border-radius:8px;background:#fff;color:#1d4ed8;cursor:pointer;margin-top:4px}
-.reset:hover,.close:hover{background:#eff6ff}
+.btn{min-height:40px;font:inherit;font-size:15px;font-weight:600;padding:4px 8px;border:2px solid var(--c);border-radius:8px;background:var(--c);color:#fff;cursor:pointer}
+#r-stop{background:#fff;color:var(--c)}
+.btn:hover{background:var(--ch);color:#fff}
+.reset{width:100%;min-height:44px;font:inherit;font-weight:600;border:2px solid var(--c);border-radius:8px;background:#fff;color:var(--c);cursor:pointer;margin-top:4px}
+.reset:hover{background:var(--c);color:#fff}
+.close:hover{background:#f0f0f0}
 .status{font-size:14px;margin:8px 0 0;min-height:1px}
 :focus{outline:none}
-:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;box-shadow:0 0 0 2px #fff}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px;box-shadow:0 0 0 2px #fff}
 .launch:focus-visible{outline:3px solid #1a1a1a;box-shadow:0 0 0 2px #fff,0 0 0 7px #ffbf47}
 .guide{position:fixed;z-index:2147483645;left:0;right:0;height:12px;margin-top:-6px;pointer-events:none;background:rgba(0,0,0,.08);border-top:3px solid #1a1a1a;border-bottom:3px solid #ffbf47}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}

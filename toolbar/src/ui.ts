@@ -1,6 +1,7 @@
 // The toolbar itself: a launcher button and a non-modal dialog with the settings, inside a
 // shadow root so the page's styles do not reach it and its styles do not reach the page.
 
+import { DEFAULT_COLOR, FEATURES, darken, type Feature } from './config'
 import { LANG_NAMES, MESSAGES, type Messages } from './i18n'
 import { HOST_ID } from './page'
 import {
@@ -63,6 +64,11 @@ export interface ToolbarOptions {
   onChange: (prefs: Prefs) => void
   /** Read aloud; null when the browser cannot speak, and the controls are left out. */
   reader?: Reader | null
+  /** The accent colour, checked against white beforehand, and its darker hover colour. */
+  color?: string
+  hover?: string
+  /** The settings the panel offers; all when left out. */
+  features?: ReadonlySet<Feature>
 }
 
 export class Toolbar {
@@ -113,6 +119,10 @@ export class Toolbar {
         this.moveGuide(box.bottom + 4)
       }
     })
+  }
+
+  private has(feature: Feature): boolean {
+    return (this.options.features ?? new Set(FEATURES)).has(feature)
   }
 
   private get t(): Messages {
@@ -194,7 +204,23 @@ export class Toolbar {
 
     this.status = h(doc, 'p', { class: 'status', role: 'status' })
 
-    const reading = this.readingControls(t)
+    const reading = this.has('read') ? this.readingControls(t) : []
+    const toggles = (['font', 'links', 'motion', 'guide'] as const).filter((id) => this.has(id))
+    const sections: Node[] = []
+    if (this.has('text')) {
+      sections.push(
+        select(
+          'text',
+          t.textSize,
+          TEXT_SIZES.map((size) => `${Math.round(size * 100)} %`),
+        ),
+      )
+    }
+    if (this.has('spacing')) {
+      sections.push(select('letter', t.letter, levelNames), select('word', t.word, levelNames), select('line', t.line, levelNames))
+    }
+    if (this.has('colors')) sections.push(colors)
+    if (toggles.length > 0) sections.push(h(doc, 'div', { class: 'toggles' }, ...toggles.map((id) => toggle(id, t[id]))))
 
     this.panel = h(
       doc,
@@ -202,24 +228,7 @@ export class Toolbar {
       { id: 'panel', class: 'panel', role: 'dialog', 'aria-labelledby': 'title', hidden: !this.open },
       h(doc, 'div', { class: 'head' }, h(doc, 'h2', { id: 'title' }, t.title), close),
       h(doc, 'p', {}, t.intro),
-      select(
-        'text',
-        t.textSize,
-        TEXT_SIZES.map((size) => `${Math.round(size * 100)} %`),
-      ),
-      select('letter', t.letter, levelNames),
-      select('word', t.word, levelNames),
-      select('line', t.line, levelNames),
-      colors,
-      h(
-        doc,
-        'div',
-        { class: 'toggles' },
-        toggle('font', t.font),
-        toggle('links', t.links),
-        toggle('motion', t.motion),
-        toggle('guide', t.guide),
-      ),
+      ...sections,
       ...reading,
       h(doc, 'div', { class: 'field' }, h(doc, 'label', { for: 's-lang' }, t.lang), langSelect),
       reset,
@@ -233,7 +242,11 @@ export class Toolbar {
 
     // A named region, so the launcher is not content outside every landmark.
     this.wrap = h(doc, 'section', { class: this.classes(), 'aria-label': t.title }, this.launch, this.panel, this.guide)
-    this.root.replaceChildren(h(doc, 'div', { class: 'root' }, this.wrap))
+    const color = this.options.color ?? DEFAULT_COLOR
+    const rootEl = h(doc, 'div', { class: 'root' }, this.wrap)
+    rootEl.style.setProperty('--c', color)
+    rootEl.style.setProperty('--ch', this.options.hover ?? darken(color))
+    this.root.replaceChildren(rootEl)
 
     if (focused) (this.root.getElementById(focused) as HTMLElement | null)?.focus()
   }
@@ -315,7 +328,9 @@ export class Toolbar {
       this.status.textContent = ''
       // While reading, the visitor most likely opens the panel to pause or stop.
       const reading = this.play && this.options.reader?.state !== 'idle'
-      ;((reading ? this.play : this.root.getElementById('s-text')) as HTMLElement).focus()
+      // Otherwise focus goes to the first setting, whichever settings the site offers.
+      const first = this.panel.querySelector<HTMLElement>('select, input, .btn')
+      ;((reading ? this.play : first) as HTMLElement | null)?.focus()
     } else {
       this.launch.focus()
     }
@@ -341,10 +356,12 @@ export class Toolbar {
       if (select) select.value = String(p[id])
     }
     for (const mode of COLOR_MODES) {
-      ;(this.root.getElementById(`c-${mode}`) as HTMLInputElement).checked = p.color === mode
+      const radio = this.root.getElementById(`c-${mode}`) as HTMLInputElement | null
+      if (radio) radio.checked = p.color === mode
     }
     for (const id of ['font', 'links', 'motion', 'guide'] as const) {
-      ;(this.root.getElementById(`t-${id}`) as HTMLInputElement).checked = p[id]
+      const box = this.root.getElementById(`t-${id}`) as HTMLInputElement | null
+      if (box) box.checked = p[id]
     }
     this.wrap.className = this.classes()
     this.guide.hidden = !p.guide || this.guideY < 0
