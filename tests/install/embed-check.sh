@@ -4,8 +4,9 @@
 # a changed integrity value must make the browser refuse the script.
 #
 #   tests/install/embed-check.sh            (from the repository root; needs Node and the toolbar's
-#                                            dependencies and browser: npm --prefix toolbar ci,
-#                                            npx playwright-core install chromium in toolbar/)
+#                                            toolbar built and its browser: npm --prefix toolbar ci,
+#                                            npm --prefix toolbar run build, npx playwright-core
+#                                            install chromium in toolbar/)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 

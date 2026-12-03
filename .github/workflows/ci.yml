@@ -152,8 +152,8 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: toolbar/package-lock.json
-      - name: Install the toolbar's dependencies and browser
-        run: npm --prefix toolbar ci && (cd toolbar && npx playwright-core install --with-deps chromium)
+      - name: Build the toolbar and install its browser
+        run: npm --prefix toolbar ci && npm --prefix toolbar run build && (cd toolbar && npx playwright-core install --with-deps chromium)
       - name: Load the toolbar from the installation on another origin
         run: tests/install/embed-check.sh
 
