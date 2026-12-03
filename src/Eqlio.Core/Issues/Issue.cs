@@ -20,7 +20,14 @@ public class Issue
     /// <summary>The normalised kind, rule, element path and markup the fingerprint is computed from.</summary>
     public required string Signature { get; set; }
 
+    /// <summary>
+    /// The kind the engine reported. A <see cref="ScanIssueKind.NeedsReview"/> issue keeps it after a person decided
+    /// it is a <see cref="IssueReview.Problem"/>; its occurrences then count as violations.
+    /// </summary>
     public ScanIssueKind Kind { get; set; }
+
+    /// <summary>A person's decision on an issue the engine could not decide on; empty while there is none.</summary>
+    public IssueReview? Review { get; set; }
 
     public required string RuleId { get; set; }
 

@@ -42,6 +42,7 @@ public enum IssueSort
 /// <param name="Viewports">Screen sizes; only occurrences found at them are counted.</param>
 /// <param name="Kinds">Finding types: <c>violation</c>, <c>needsReview</c>.</param>
 /// <param name="Statuses">Issue statuses: <c>open</c>, <c>fixed</c>, <c>ignored</c>, <c>falsePositive</c>.</param>
+/// <param name="Reviews">Review decisions: <c>pending</c> (none yet), <c>later</c>, <c>notProblem</c>, <c>problem</c>.</param>
 public sealed record IssueQuery(
     IReadOnlyList<string> Impacts,
     IReadOnlyList<string> Criteria,
@@ -50,6 +51,7 @@ public sealed record IssueQuery(
     IReadOnlyList<string> Viewports,
     IReadOnlyList<ScanIssueKind> Kinds,
     IReadOnlyList<IssueStatus> Statuses,
+    IReadOnlyList<IssueReview?> Reviews,
     IssueSort Sort,
     bool Descending,
     int Page,
@@ -64,6 +66,26 @@ public sealed record IssueQuery(
 
     /// <summary>The status names the API uses, in the order of <see cref="IssueStatus"/>.</summary>
     public static readonly IReadOnlyList<string> StatusNames = ["open", "fixed", "ignored", "falsePositive"];
+
+    /// <summary>The review decision names the API uses, in the order of <see cref="IssueReview"/>.</summary>
+    public static readonly IReadOnlyList<string> ReviewNames = ["problem", "notProblem", "later"];
+
+    /// <summary>The name of the review filter value for issues without a decision.</summary>
+    public const string PendingReview = "pending";
+
+    /// <summary>The review decision with this API name (<c>problem</c>, <c>notProblem</c>, <c>later</c>), or null.</summary>
+    public static IssueReview? ParseReview(string? name)
+    {
+        for (var index = 0; index < ReviewNames.Count; index++)
+        {
+            if (string.Equals(ReviewNames[index], name, StringComparison.Ordinal))
+            {
+                return (IssueReview)index;
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>The status with this API name (<c>open</c>, <c>fixed</c>, <c>ignored</c>, <c>falsePositive</c>), or null.</summary>
     public static IssueStatus? ParseStatus(string? name)
@@ -104,6 +126,10 @@ public sealed record IssueQuery(
         Check(errors, "status", statusNames, StatusNames);
         var statuses = statusNames.Select(ParseStatus).OfType<IssueStatus>().ToList();
 
+        var reviewNames = Values(query, "review");
+        Check(errors, "review", reviewNames, [PendingReview, .. ReviewNames]);
+        var reviews = reviewNames.Select(ParseReview).ToList();
+
         var url = query["url"].ToString().Trim();
         if (url.Length > MaxUrlLength)
         {
@@ -130,7 +156,7 @@ public sealed record IssueQuery(
         var pageSize = Number(query, "pageSize", 1, MaxPageSize, DefaultPageSize, errors);
 
         return new IssueQuery(
-            impacts, criteria, levels, url.Length > 0 ? url : null, viewports, kinds, statuses, sort, descending, page, pageSize,
+            impacts, criteria, levels, url.Length > 0 ? url : null, viewports, kinds, statuses, reviews, sort, descending, page, pageSize,
             CriterionDto.Language(query["lang"].ToString()));
     }
 

@@ -112,6 +112,29 @@ public sealed class IssueGroupingScanTests(CrawlFixture fixture, ITestOutputHelp
         Assert.Equal(1, await db.IssueStatusChanges.CountAsync(c => c.IssueId == button.Id));
     }
 
+    [Fact]
+    public async Task An_undecided_result_a_person_called_a_problem_counts_as_a_failure_in_later_scans()
+    {
+        await using var db = await fixture.NewDatabaseAsync();
+        var first = await CrawlFixture.QueueScanAsync(db, Site.Url("/rules"), mode: ScanMode.Page);
+        await fixture.Runner(db, output).RunAsync(first.Id, CancellationToken.None);
+
+        var contrast = await db.Issues.AsNoTracking().OrderBy(i => i.Id).FirstAsync(i =>
+            i.ProjectId == first.ProjectId && i.RuleId == "color-contrast" && i.Kind == ScanIssueKind.NeedsReview);
+        await IssueStatusRules.SetAsync(
+            db, [contrast.Id], new IssueChange(null, null, new ReviewDecision(IssueReview.Problem)), userId: null);
+        Assert.All(
+            await db.ScanIssues.AsNoTracking().Where(o => o.IssueId == contrast.Id).ToListAsync(),
+            o => Assert.Equal(ScanIssueKind.Violation, o.Kind));
+
+        // The engine still cannot decide, but the finding is stored as a failure of the same issue.
+        var second = await RescanAsync(db, first);
+        var found = await db.ScanIssues.AsNoTracking().Where(o => o.ScanId == second.Id && o.IssueId == contrast.Id).ToListAsync();
+        Assert.NotEmpty(found);
+        Assert.All(found, o => Assert.Equal(ScanIssueKind.Violation, o.Kind));
+        Assert.Equal(IssueReview.Problem, (await db.Issues.AsNoTracking().SingleAsync(i => i.Id == contrast.Id)).Review);
+    }
+
     private async Task<Scan> RescanAsync(EqlioDbContext db, Scan first)
     {
         var scan = new Scan

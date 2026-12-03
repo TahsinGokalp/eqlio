@@ -29,6 +29,11 @@ public class IssueStatusChange
 
     public string? Note { get; set; }
 
+    /// <summary>Whether the review decision was changed; <see cref="Review"/> is then the new one (empty when it was removed).</summary>
+    public bool ReviewChanged { get; set; }
+
+    public IssueReview? Review { get; set; }
+
     public IssueStatusCause Cause { get; set; }
 
     /// <summary>The person who made a manual change; empty for changes made by a scan, or once the account is deleted.</summary>

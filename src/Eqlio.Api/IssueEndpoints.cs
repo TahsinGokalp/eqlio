@@ -50,8 +50,16 @@ public static class IssueEndpoints
             return Results.NotFound();
         }
 
-        await IssueStatusRules.SetAsync(
-            db, [issueId], IssueQuery.ParseStatus(request.Status), request.Note, UserId(context, users), cancellationToken);
+        if (request.Review is not null &&
+            !await db.Issues.AnyAsync(issue => issue.Id == issueId && issue.Kind == ScanIssueKind.NeedsReview, cancellationToken))
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["review"] = ["Only results the rule engine could not decide on take a review decision."],
+            });
+        }
+
+        await IssueStatusRules.SetAsync(db, [issueId], request.ToChange(), UserId(context, users), cancellationToken);
         return Results.Ok(await StateAsync(db, issueId, cancellationToken));
     }
 
@@ -72,17 +80,27 @@ public static class IssueEndpoints
             return Results.ValidationProblem(errors);
         }
 
-        var known = await db.Issues.Where(issue => ids.Contains(issue.Id)).Select(issue => issue.Id).ToListAsync(cancellationToken);
+        var known = await db.Issues
+            .Where(issue => ids.Contains(issue.Id))
+            .Select(issue => new { issue.Id, issue.Kind })
+            .ToListAsync(cancellationToken);
         if (known.Count != ids.Length)
         {
             return Results.ValidationProblem(new Dictionary<string, string[]>
             {
-                ["ids"] = [$"Unknown issues: {string.Join(", ", ids.Except(known))}."],
+                ["ids"] = [$"Unknown issues: {string.Join(", ", ids.Except(known.Select(issue => issue.Id)))}."],
             });
         }
 
-        var changed = await IssueStatusRules.SetAsync(
-            db, ids, IssueQuery.ParseStatus(request.Status), request.Note, UserId(context, users), cancellationToken);
+        if (request.Review is not null && known.Any(issue => issue.Kind != ScanIssueKind.NeedsReview))
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["review"] = ["Only results the rule engine could not decide on take a review decision."],
+            });
+        }
+
+        var changed = await IssueStatusRules.SetAsync(db, ids, request.ToChange(), UserId(context, users), cancellationToken);
         return Results.Ok(new IssueBulkResultDto(changed.Count));
     }
 
@@ -95,7 +113,7 @@ public static class IssueEndpoints
         var issue = await db.Issues
             .AsNoTracking()
             .Where(i => i.Id == issueId)
-            .Select(i => new { i.Status, i.Note, i.StatusChangedAt, i.ReopenedAt })
+            .Select(i => new { i.Status, i.Note, i.StatusChangedAt, i.ReopenedAt, i.Review })
             .FirstAsync(cancellationToken);
         var history = await db.IssueStatusChanges
             .AsNoTracking()
@@ -108,12 +126,14 @@ public static class IssueEndpoints
                 c.ToStatus,
                 c.NoteChanged,
                 c.Note,
+                c.ReviewChanged,
+                c.Review,
                 c.Cause,
                 db.Users.Where(u => u.Id == c.UserId).Select(u => u.Email).FirstOrDefault(),
                 c.ScanId,
                 c.ChangedAt))
             .ToListAsync(cancellationToken);
-        return new IssueStateDto(issue.Status, issue.Note, issue.StatusChangedAt, issue.ReopenedAt, history);
+        return new IssueStateDto(issue.Status, issue.Note, issue.StatusChangedAt, issue.ReopenedAt, issue.Review, history);
     }
 
     /// <summary>The issues a scan found, filtered, sorted and one page of them.</summary>
@@ -183,12 +203,20 @@ public static class IssueEndpoints
                 FirstSeenAt = issue.FirstSeenAt,
                 LastSeenAt = issue.LastSeenAt,
                 Status = issue.Status,
+                Review = issue.Review,
             };
 
         if (query.Statuses.Count > 0)
         {
             var statuses = query.Statuses.ToArray();
             rows = rows.Where(row => statuses.Contains(row.Status));
+        }
+
+        if (query.Reviews.Count > 0)
+        {
+            var pending = query.Reviews.Contains(null);
+            var reviews = query.Reviews.OfType<IssueReview>().ToArray();
+            rows = rows.Where(row => (pending && row.Review == null) || (row.Review != null && reviews.Contains(row.Review.Value)));
         }
 
         if (query.Impacts.Count > 0)
@@ -290,6 +318,7 @@ public static class IssueEndpoints
                 i.ProjectId,
                 ProjectName = db.Projects.Where(p => p.Id == i.ProjectId).Select(p => p.Name).First(),
                 i.Kind,
+                i.Review,
                 i.RuleId,
                 i.FirstSeenAt,
                 i.LastSeenAt,
@@ -370,7 +399,8 @@ public static class IssueEndpoints
             issue.ProjectName,
             scanId!.Value,
             createdAt,
-            issue.Kind,
+            // A result a person decided is a problem counts as a failure.
+            issue.Review == IssueReview.Problem ? ScanIssueKind.Violation : issue.Kind,
             issue.RuleId,
             light.Select(o => o.Impact).MinBy(ImpactRank)!,
             rule.Help,
@@ -422,7 +452,8 @@ public static class IssueEndpoints
             o.Issue!.FirstSeenAt,
             o.Issue.LastSeenAt,
             o.Issue.Status,
-            o.Issue.ReopenedAt);
+            o.Issue.ReopenedAt,
+            o.Issue.Review);
 
     private static IEnumerable<IssueGroupDto> Group(List<OccurrenceRow> occurrences, string language) =>
         occurrences
@@ -454,7 +485,8 @@ public static class IssueEndpoints
                     first.FirstSeenAt,
                     first.LastSeenAt,
                     first.Status,
-                    first.ReopenedAt);
+                    first.ReopenedAt,
+                    first.Review);
             });
 
     private static int ImpactRank(string impact) => impact switch
@@ -484,6 +516,8 @@ public static class IssueEndpoints
         public DateTimeOffset LastSeenAt { get; init; }
 
         public IssueStatus Status { get; init; }
+
+        public IssueReview? Review { get; init; }
     }
 
     private sealed record OccurrenceRow(
@@ -503,7 +537,8 @@ public static class IssueEndpoints
         DateTimeOffset FirstSeenAt,
         DateTimeOffset LastSeenAt,
         IssueStatus Status,
-        DateTimeOffset? ReopenedAt);
+        DateTimeOffset? ReopenedAt,
+        IssueReview? Review);
 }
 
 /// <summary>One page of an issue list.</summary>
@@ -528,6 +563,7 @@ public record IssueListDto(
 /// <param name="LastSeenAt">When a scan of the project found it last.</param>
 /// <param name="Status">Where the issue stands now, whatever scan the list comes from.</param>
 /// <param name="ReopenedAt">When a scan found it again after it had been fixed; empty otherwise.</param>
+/// <param name="Review">A person's decision on a result the engine could not decide on; empty while there is none.</param>
 public record IssueGroupDto(
     long Id,
     Guid ScanId,
@@ -545,7 +581,8 @@ public record IssueGroupDto(
     DateTimeOffset FirstSeenAt,
     DateTimeOffset LastSeenAt,
     IssueStatus Status,
-    DateTimeOffset? ReopenedAt);
+    DateTimeOffset? ReopenedAt,
+    IssueReview? Review);
 
 public record IssuePageDto(long Id, string Url);
 
@@ -579,16 +616,19 @@ public record IssueDetailDto(
 /// <summary>Where an issue stands, and how it got there.</summary>
 /// <param name="StatusChangedAt">When the status or note last changed; empty while neither ever has.</param>
 /// <param name="ReopenedAt">When a scan found the issue again after it had been fixed; empty otherwise.</param>
+/// <param name="Review">A person's decision on a result the engine could not decide on; empty while there is none.</param>
 /// <param name="History">The most recent changes, newest first.</param>
 public record IssueStateDto(
     IssueStatus Status,
     string? Note,
     DateTimeOffset? StatusChangedAt,
     DateTimeOffset? ReopenedAt,
+    IssueReview? Review,
     IReadOnlyList<IssueStatusChangeDto> History);
 
 /// <summary>One change of an issue's status or note.</summary>
 /// <param name="Note">The new note when <paramref name="NoteChanged"/>; empty when the note was removed.</param>
+/// <param name="Review">The new review decision when <paramref name="ReviewChanged"/>; empty when it was removed.</param>
 /// <param name="Cause"><c>manual</c>, or a scan's <c>foundAgain</c> or <c>notFound</c>.</param>
 /// <param name="ChangedBy">The e-mail address of the person who made a manual change, while the account exists.</param>
 /// <param name="ScanId">The scan that made an automatic change, while it exists.</param>
@@ -597,22 +637,36 @@ public record IssueStatusChangeDto(
     IssueStatus ToStatus,
     bool NoteChanged,
     string? Note,
+    bool ReviewChanged,
+    IssueReview? Review,
     IssueStatusCause Cause,
     string? ChangedBy,
     Guid? ScanId,
     DateTimeOffset ChangedAt);
 
-/// <summary>A change of status or note: for one issue (<c>PATCH /api/issues/{id}</c>, either field) or several (<c>POST /api/issues/status</c>, with <c>ids</c> and <c>status</c>).</summary>
+/// <summary>
+/// A change of status, note or review decision: for one issue (<c>PATCH /api/issues/{id}</c>, any field) or several
+/// (<c>POST /api/issues/status</c>, with <c>ids</c> and a status or a review decision).
+/// </summary>
 /// <param name="Status"><c>open</c>, <c>fixed</c>, <c>ignored</c> or <c>falsePositive</c>; leave out to keep it.</param>
 /// <param name="Note">The new note; an empty text removes it, leaving it out keeps it.</param>
-public record IssueStatusRequest(string? Status, string? Note, IReadOnlyList<long>? Ids)
+/// <param name="Review">
+/// For results the engine could not decide on: <c>problem</c>, <c>notProblem</c>, <c>later</c>, or <c>pending</c> to
+/// remove the decision; leave out to keep it.
+/// </param>
+public record IssueStatusRequest(string? Status, string? Note, IReadOnlyList<long>? Ids, string? Review = null)
 {
     public Dictionary<string, string[]> Validate(bool requireStatus)
     {
         var errors = new Dictionary<string, string[]>();
-        if (Status is null ? requireStatus : IssueQuery.ParseStatus(Status) is null)
+        if (Status is null ? requireStatus && Review is null : IssueQuery.ParseStatus(Status) is null)
         {
             errors["status"] = ["Use open, fixed, ignored or falsePositive."];
+        }
+
+        if (Review is not null && Review != IssueQuery.PendingReview && IssueQuery.ParseReview(Review) is null)
+        {
+            errors["review"] = ["Use problem, notProblem, later or pending."];
         }
 
         if (Note is { Length: > Issue.NoteMaxLength })
@@ -620,13 +674,18 @@ public record IssueStatusRequest(string? Status, string? Note, IReadOnlyList<lon
             errors["note"] = [$"Enter at most {Issue.NoteMaxLength} characters."];
         }
 
-        if (!requireStatus && Status is null && Note is null)
+        if (!requireStatus && Status is null && Note is null && Review is null)
         {
-            errors["status"] = ["Give a status, a note or both."];
+            errors["status"] = ["Give a status, a note, a review decision or a combination."];
         }
 
         return errors;
     }
+
+    public IssueChange ToChange() => new(
+        IssueQuery.ParseStatus(Status),
+        Note,
+        Review is null ? null : new ReviewDecision(IssueQuery.ParseReview(Review)));
 }
 
 /// <param name="Changed">Issues whose status or note changed; issues already in that state are left alone.</param>

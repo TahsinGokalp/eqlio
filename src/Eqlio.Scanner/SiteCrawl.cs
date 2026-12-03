@@ -851,7 +851,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
             FROM unnest(@fingerprints, @signatures, @kinds, @rules) AS f(fingerprint, signature, kind, rule)
             ON CONFLICT ("ProjectId", "Fingerprint") DO UPDATE
                 SET "LastSeenAt" = EXCLUDED."LastSeenAt", "LastScanId" = EXCLUDED."LastScanId"
-            RETURNING "Id", "Fingerprint"
+            RETURNING "Id", "Fingerprint", "Review" IS NOT NULL AND "Review" = 'Problem' AS "Confirmed"
             """,
             new NpgsqlParameter("project", _scan.ProjectId),
             new NpgsqlParameter("now", now),
@@ -862,15 +862,22 @@ internal sealed class SiteCrawl : IAsyncDisposable
             new NpgsqlParameter("rules", distinct.Select(f => f.RuleId).ToArray()))
             .ToListAsync(CancellationToken.None);
 
-        var ids = rows.ToDictionary(row => row.Fingerprint, row => row.Id, StringComparer.Ordinal);
-        await IssueStatusRules.ReopenFoundAsync(_db, _scan.Id, [.. ids.Values], CancellationToken.None);
+        var byFingerprint = rows.ToDictionary(row => row.Fingerprint, StringComparer.Ordinal);
+        await IssueStatusRules.ReopenFoundAsync(_db, _scan.Id, [.. rows.Select(row => row.Id)], CancellationToken.None);
         foreach (var finding in keyed)
         {
-            finding.IssueId = ids[finding.Fingerprint!];
+            var row = byFingerprint[finding.Fingerprint!];
+            finding.IssueId = row.Id;
+
+            // A person decided that this undecided result is a barrier, so it counts as a failure here too.
+            if (row.Confirmed && finding.Kind == ScanIssueKind.NeedsReview)
+            {
+                finding.Kind = ScanIssueKind.Violation;
+            }
         }
     }
 
-    private sealed record IssueKey(long Id, string Fingerprint);
+    private sealed record IssueKey(long Id, string Fingerprint, bool Confirmed);
 
     /// <summary>Saves in one transaction. A failure because the scan was deleted stops the crawl quietly.</summary>
     private Task SaveAsync(Action stage) => SaveAsync(() =>
