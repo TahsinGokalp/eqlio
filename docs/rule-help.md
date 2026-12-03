@@ -12,7 +12,7 @@ web/src/help/rules/<language>/<rule id>.md
 
 One file per rule and language, for example `web/src/help/rules/en/image-alt.md`. The rule id is the rule engine's id, the same one shown next to each issue. The files are bundled into the web interface when it is built; each page is loaded only when it is opened. The page is at `/rules/<rule id>/help`.
 
-When a page has no file in the interface language, the English page is shown with a note that it has not been translated yet, and the text is marked `lang="en"` so screen readers read it with an English voice.
+Every page exists in English, Turkish and German. When a page has no file in the interface language, the English page is shown with a note that it has not been translated yet, and the text is marked `lang="en"` so screen readers read it with an English voice.
 
 Rules that are not WCAG A or AA (best practices, AAA-only rules) may have no page yet; for those, "How to fix this" opens the rule engine's own page in a new tab, as before.
 
@@ -57,7 +57,8 @@ What the rule found and why it is a barrier.
 
 1. Create `web/src/help/rules/<language>/`, with the same language code as `web/src/locales/<language>`.
 2. Copy an English file, keep its name, and translate the title and the text. Keep `criteria`, the number of sections and the example blocks as they are.
-3. Run `npm --prefix web test`. The tests check that every translated page has an English page with the same criteria, the same number of sections and the same kinds of examples.
+3. Follow the [glossary](glossary.md); add the language's column there first.
+4. Run `npm --prefix web test`. The tests check that every translated page has an English page with the same criteria, the same number of sections and the same kinds of examples, and list every English page that the interface languages do not have yet.
 
 Translations can be added one page at a time; untranslated pages fall back to English. No code changes are needed.
 
@@ -68,3 +69,18 @@ Translations can be added one page at a time; untranslated pages fall back to En
 - `web/src/pages/ruleHelp.test.ts` runs axe-core on every help page, and `npm run check:browser` checks every page in a real browser (contrast, reflow at 320 px and 200 % zoom, visible focus) and fails when the interface requests anything from another origin.
 
 After an engine upgrade, write the pages for new rules until both tests pass.
+
+## Rule names and descriptions
+
+The short rule name ("Images must have alternative text") and the description shown with each issue come from the rule engine, in English. Scans store them in English; the interface shows them in its own language, looked up by rule id:
+
+| Language | Source |
+|---|---|
+| German | The rule engine's German translation (`axe-core/locales/de.json`), with Eqlio's own text in `web/src/rules/locales/de.json` where a rule is missing there or where its wording conflicts with the [glossary](glossary.md). The engine's file is not changed. |
+| Turkish | `web/src/rules/locales/tr.json`, Eqlio's own translation of the whole rule engine (rules, check messages and summaries) in the engine's locale format, so it can be offered to the engine project as it is. |
+
+A text without a translation is shown in English and marked `lang="en"`. `web/src/rules/ruleText.test.ts` lists every rule of the engine without a name or description in each language, and every message of the engine's template (`axe-core/locales/_template.json`) missing from the Turkish file or with different placeholders; both lists must be empty. After an engine upgrade, translate the new texts until the tests pass.
+
+## Terms
+
+Translations follow the [glossary](glossary.md). `web/src/rules/glossary.test.ts` fails when a Turkish or German rule text or help page uses one of its words to avoid outside code.

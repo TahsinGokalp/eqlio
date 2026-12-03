@@ -65,6 +65,22 @@ The accessibility terms Eqlio uses in English, Turkish and German. The interface
 | decorative image | süs amaçlı görsel | dekoratives Bild | |
 | image | görsel | Bild | |
 | viewport | görüntü alanı | Viewport | |
+| control (user interface) | kontrol, kontrol öğesi | Bedienelement | Not "check": that is "denetim" / "Prüfung". |
+| checkbox | onay kutusu | Kontrollkästchen | |
+| radio button | seçenek düğmesi | Optionsfeld | |
+| drop-down list | açılır liste | Auswahlliste | |
+| dialog | iletişim kutusu | Dialog | |
+| tab, tab list | sekme, sekme listesi | Tab, Registerkartengruppe | ARIA `tab` role. |
+| tooltip | araç ipucu | Tooltip | |
+| meter | ölçer | Messanzeige | ARIA `meter` role. |
+| progress bar | ilerleme çubuğu | Fortschrittsanzeige | |
+| tree grid | ağaç tablo | Tree Grid | |
+| description list | tanım listesi | Beschreibungsliste | `<dl>` |
+| image map | görsel harita | Imagemap | |
+| accessibility tree | erişilebilirlik ağacı | Barrierefreiheitsbaum | |
+| switch device | anahtar cihazı | Schaltersteuerung | An input device with one or a few buttons. |
+| deprecated | kullanımdan kaldırılmış | veraltet | |
+| script | betik | Skript | |
 
 ## Words to avoid
 

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { ruleHelpIds } from '@/help/ruleHelp'
-import { setLocale } from '@/i18n'
+import { i18n, setLocale } from '@/i18n'
 import { axeViolations } from '@/test/axe'
 import { completedScan, fakeApi, mountApp } from '@/test/app'
 
@@ -35,18 +35,31 @@ describe('rule help page', () => {
     wrapper.unmount()
   })
 
+  it.each([
+    ['tr', 'Kural yardımı', 'Ne anlama geliyor'],
+    ['de', 'Regelhilfe', 'Was das bedeutet'],
+  ] as const)('shows the page in %s when the interface is in that language', async (language, heading, firstSection) => {
+    const { wrapper } = await mountApp('/rules/image-alt/help')
+    setLocale(language)
+    await vi.waitFor(() => expect(wrapper.find(`[data-testid="rule-help"][lang="${language}"]`).exists()).toBe(true))
+
+    expect(wrapper.find('[data-testid="help-untranslated"]').exists()).toBe(false)
+    expect(wrapper.find('h1').text()).toMatch(new RegExp(`^${heading}: `))
+    expect(wrapper.find('h1 [lang]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="rule-help"] h2').text()).toBe(firstSection)
+    expect(await axeViolations()).toEqual([])
+    setLocale('en')
+  })
+
   it('shows the English page with a note when there is no translation yet', async () => {
     const { wrapper } = await mountApp('/rules/image-alt/help')
-    setLocale('tr')
+    // Every page is translated into the interface languages, so a language without pages stands in for a gap.
+    i18n.global.locale.value = 'fr' as never
     await vi.waitFor(() => expect(wrapper.find('[data-testid="help-untranslated"]').exists()).toBe(true))
 
-    expect(wrapper.find('[data-testid="help-untranslated"]').text()).toBe(
-      'Bu sayfa henüz Türkçe diline çevrilmedi, bu yüzden İngilizce gösteriliyor.',
-    )
     expect(wrapper.find('[data-testid="rule-help"]').attributes('lang')).toBe('en')
     expect(wrapper.find('h1 [lang="en"]').exists()).toBe(true)
     setLocale('en')
-    wrapper.unmount()
   })
 
   it('still shows the criterion numbers when the criteria cannot be read', async () => {

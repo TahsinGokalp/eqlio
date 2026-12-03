@@ -5,6 +5,7 @@ import MarkdownIt from 'markdown-it'
 import { describe, expect, it } from 'vitest'
 import { renderRuleHelp } from '@/help/renderRuleHelp'
 import { hasRuleHelp, parseRuleHelp, ruleHelpIds } from '@/help/ruleHelp'
+import { locales } from '@/i18n'
 
 const sources = import.meta.glob<string>('./rules/*/*.md', { query: '?raw', import: 'default', eager: true })
 
@@ -73,6 +74,11 @@ describe('rule help content', () => {
     expect(examples).toContain('correct')
     expect(examples.every((kind) => kind === 'incorrect' || kind === 'correct')).toBe(true)
     expect(rawHtml).toBe(false)
+  })
+
+  it.each(locales.map((locale) => locale.code).filter((code) => code !== 'en'))('has every help page in %s', (language) => {
+    // An untranslated page falls back to English in the interface; this lists every such page so none goes unnoticed.
+    expect(ruleHelpIds('en').filter((ruleId) => source(language, ruleId) === undefined)).toEqual([])
   })
 
   it.each(languages.filter((l) => l !== 'en'))('translations into %s match their English page', (language) => {
