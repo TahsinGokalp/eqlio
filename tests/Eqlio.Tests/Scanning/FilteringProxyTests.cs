@@ -122,6 +122,93 @@ public sealed class FilteringProxyTests : IAsyncLifetime
         Assert.StartsWith("HTTP/1.1 200", response);
     }
 
+    [Fact]
+    public async Task Checked_requests_are_passed_on_through_the_organisations_proxy()
+    {
+        await using var upstream = new FakeUpstreamProxy();
+        var policy = new ScanTargetPolicy(resolve: Resolver(("public.test", "93.184.216.34")))
+        {
+            Outbound = OutboundProxy.Create(upstream.Address, upstream.Address, null),
+        };
+        await using var proxy = FilteringProxy.Start(policy);
+        using var client = ClientThrough(proxy);
+
+        var body = await client.GetStringAsync("http://public.test/page?x=1");
+
+        Assert.Equal("via proxy", body);
+        var request = Assert.Single(upstream.Requests);
+        Assert.StartsWith("GET http://public.test/page?x=1 HTTP/1.1\r\n", request);
+        Assert.Contains($"Proxy-Authorization: Basic {Convert.ToBase64String(Encoding.UTF8.GetBytes("user:secret"))}\r\n", request);
+    }
+
+    [Fact]
+    public async Task Tunnels_are_opened_through_the_organisations_proxy()
+    {
+        await using var upstream = new FakeUpstreamProxy();
+        var policy = new ScanTargetPolicy(resolve: Resolver(("public.test", "93.184.216.34")))
+        {
+            Outbound = OutboundProxy.Create(null, upstream.Address, null),
+        };
+        await using var proxy = FilteringProxy.Start(policy);
+
+        using var socket = new TcpClient();
+        await socket.ConnectAsync(IPAddress.Loopback, new Uri(proxy.Address).Port);
+        var stream = socket.GetStream();
+        await stream.WriteAsync(Encoding.ASCII.GetBytes("CONNECT public.test:443 HTTP/1.1\r\nHost: public.test:443\r\n\r\n"));
+        Assert.StartsWith("HTTP/1.1 200", await ReadUntilAsync(stream, "\r\n\r\n"));
+
+        await stream.WriteAsync(Encoding.ASCII.GetBytes("GET / HTTP/1.1\r\nHost: public.test\r\n\r\n"));
+        Assert.Contains("via proxy", await ReadUntilAsync(stream, "via proxy"));
+        Assert.StartsWith("CONNECT public.test:443 HTTP/1.1\r\n", upstream.Requests.First());
+    }
+
+    [Fact]
+    public async Task A_tunnel_the_organisations_proxy_refuses_fails_with_bad_gateway()
+    {
+        await using var upstream = new FakeUpstreamProxy { RefuseTunnelsWith = 407 };
+        var policy = new ScanTargetPolicy(resolve: Resolver(("public.test", "93.184.216.34")))
+        {
+            Outbound = OutboundProxy.Create(null, upstream.Address, null),
+        };
+        await using var proxy = FilteringProxy.Start(policy);
+
+        using var socket = new TcpClient();
+        await socket.ConnectAsync(IPAddress.Loopback, new Uri(proxy.Address).Port);
+        var stream = socket.GetStream();
+        await stream.WriteAsync(Encoding.ASCII.GetBytes("CONNECT public.test:443 HTTP/1.1\r\nHost: public.test:443\r\n\r\n"));
+
+        Assert.StartsWith("HTTP/1.1 502", await ReadUntilAsync(stream, "\r\n\r\n"));
+    }
+
+    [Fact]
+    public async Task Refused_hosts_never_reach_the_organisations_proxy()
+    {
+        await using var upstream = new FakeUpstreamProxy();
+        var policy = new ScanTargetPolicy { Outbound = OutboundProxy.Create(upstream.Address, upstream.Address, null) };
+        await using var proxy = FilteringProxy.Start(policy);
+        using var client = ClientThrough(proxy);
+
+        var response = await client.GetAsync($"http://127.0.0.1:{_port}/");
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Empty(upstream.Requests);
+    }
+
+    [Fact]
+    public async Task Hosts_listed_in_no_proxy_are_reached_directly()
+    {
+        await using var upstream = new FakeUpstreamProxy();
+        var policy = new ScanTargetPolicy(["127.0.0.1"])
+        {
+            Outbound = OutboundProxy.Create(upstream.Address, upstream.Address, "127.0.0.0/8"),
+        };
+        await using var proxy = FilteringProxy.Start(policy);
+        using var client = ClientThrough(proxy);
+
+        Assert.Equal("hello", await client.GetStringAsync($"http://127.0.0.1:{_port}/"));
+        Assert.Empty(upstream.Requests);
+    }
+
     private static HttpClient ClientThrough(FilteringProxy proxy) =>
         new(new SocketsHttpHandler
         {

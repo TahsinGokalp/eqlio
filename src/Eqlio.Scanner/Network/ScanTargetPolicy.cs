@@ -111,8 +111,14 @@ public sealed class ScanTargetPolicy
             ? single.Split([',', ';', ' '], StringSplitOptions.RemoveEmptyEntries)
             : section.GetChildren().Select(child => child.Value).OfType<string>();
 
-        return new ScanTargetPolicy(entries);
+        return new ScanTargetPolicy(entries) { Outbound = OutboundProxy.FromEnvironment() };
     }
+
+    /// <summary>
+    /// The organisation's proxy that checked connections are passed on through, if any. The check is made here
+    /// either way; through a proxy, the proxy resolves the name again and connects itself.
+    /// </summary>
+    public OutboundProxy Outbound { get; init; } = OutboundProxy.None;
 
     public bool HasAllowList => _allowedHosts.Count + _allowedDomainSuffixes.Count + _allowedNetworks.Count > 0;
 
