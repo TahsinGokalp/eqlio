@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { ArrowLeftIcon, ExternalLinkIcon, SquareIcon } from '@lucide/vue'
+import { ArrowLeftIcon, ExternalLinkIcon, SquareIcon, Trash2Icon } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { api, NotFoundError, UnauthorizedError, type ScanDetail, type ScanIssue, type ScanPage, type Viewport } from '@/api'
 import PageHeading from '@/components/PageHeading.vue'
+import DeleteScanDialog from '@/components/scans/DeleteScanDialog.vue'
 import PageStatus from '@/components/scans/PageStatus.vue'
 import StatusBadge from '@/components/scans/StatusBadge.vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -17,10 +18,12 @@ import { commonErrorMessage } from '@/lib/errors'
 
 const { t, d, locale } = useI18n()
 const route = useRoute()
+const router = useRouter()
 
 const scan = ref<ScanDetail | null>(null)
 const error = ref<'notFound' | 'loadFailed' | null>(null)
 const cancelling = ref(false)
+const deleteOpen = ref(false)
 /** The page whose issues are shown; empty for all pages. */
 const pageFilter = ref('')
 /** The screen size whose issues are shown; empty for all sizes. */
@@ -82,6 +85,19 @@ const groupedIssues = computed(() => {
 
   return [...groups.values()].sort((a, b) => impactOrder.indexOf(a.rule.impact) - impactOrder.indexOf(b.rule.impact))
 })
+
+/** The text alternative of an element's screenshot: which element, and which rule it fails. */
+function screenshotAlt(element: ScanIssue, rule: string): string {
+  return element.selector
+    ? t('results.screenshot.alt', { selector: element.selector, rule })
+    : t('results.screenshot.altNoSelector', { rule })
+}
+
+async function deleted() {
+  const projectId = summary.value?.projectId
+  toast.success(t('results.delete.done'))
+  await router.push(projectId ? { name: 'project', params: { id: projectId } } : { name: 'scans' })
+}
 
 function pageLabel(page: ScanPage | undefined): string {
   return page ? page.title || page.url : ''
@@ -191,6 +207,13 @@ async function cancel() {
           <SquareIcon aria-hidden="true" />
           {{ t('results.cancel') }}
         </Button>
+      </div>
+      <div v-else>
+        <Button variant="outline" data-testid="delete-scan" @click="deleteOpen = true">
+          <Trash2Icon aria-hidden="true" />
+          {{ t('results.delete.button') }}
+        </Button>
+        <DeleteScanDialog v-model:open="deleteOpen" :scan-id="summary.id" @deleted="deleted" />
       </div>
 
       <Alert v-if="summary.status === 'failed'" variant="destructive">
@@ -311,6 +334,18 @@ async function cancel() {
                     v-if="element.html"
                     class="bg-muted overflow-x-auto rounded-md p-2 text-xs whitespace-pre-wrap break-all"
                   ><code>{{ element.html }}</code></pre>
+                  <img
+                    v-if="element.hasScreenshot"
+                    :src="api.issueScreenshotUrl(summary.id, element.id)"
+                    :alt="screenshotAlt(element, group.rule.help)"
+                    loading="lazy"
+                    decoding="async"
+                    class="h-auto max-w-full justify-self-start rounded-md border"
+                    data-testid="element-screenshot"
+                  />
+                  <p v-else-if="element.screenshotSkip" class="text-muted-foreground text-xs" data-testid="screenshot-skip">
+                    {{ t(`results.screenshot.skip.${element.screenshotSkip}`) }}
+                  </p>
                 </li>
               </ul>
             </details>
@@ -338,6 +373,18 @@ async function cancel() {
                   <span v-if="page.finalUrl" class="text-muted-foreground block text-xs break-all">
                     {{ t('results.pages.redirected', { url: page.finalUrl }) }}
                   </span>
+                  <a
+                    v-if="page.hasScreenshot"
+                    :href="api.pageScreenshotUrl(summary.id, page.id)"
+                    target="_blank"
+                    rel="noopener"
+                    class="text-primary inline-flex min-h-6 items-center gap-1 text-xs underline underline-offset-4"
+                    data-testid="page-screenshot"
+                  >
+                    {{ t('results.pages.screenshot') }}
+                    <span class="sr-only">{{ t('results.pages.screenshotOf', { page: pageLabel(page) }) }} {{ t('results.newTab') }}</span>
+                    <ExternalLinkIcon class="size-3.5" aria-hidden="true" />
+                  </a>
                 </TableCell>
                 <TableCell class="whitespace-normal">
                   <PageStatus :status="page.status" />

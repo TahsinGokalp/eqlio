@@ -63,6 +63,7 @@ const project = {
     wcagVersion: '2.2',
     wcagLevel: 'AA',
     concurrency: 2,
+    fullPageScreenshots: true,
   },
   scanCount: 4,
   createdAt: '2026-11-30T10:00:00Z',
@@ -90,11 +91,11 @@ const failed = { ...completed, id: 'a2', mode: 'page', url: 'https://unreachable
 const running = { ...completed, id: 'a3', url: 'https://example.org/a/very/long/path/that/has/to/wrap/on/narrow/screens?with=query', status: 'running', pageTitle: null, issueCount: 1, pageCount: 40, pagesDone: 12, limitReached: false }
 const pending = { ...completed, id: 'a4', url: 'https://example.net/', status: 'pending', pageTitle: null, issueCount: 0, pageCount: 0, pagesDone: 0, limitReached: false }
 const cancelled = { ...completed, id: 'a5', status: 'cancelled', pageCount: 2, pagesDone: 2, limitReached: false }
-const page = (id, url, extra = {}) => ({ id, url, finalUrl: null, status: 'completed', reason: null, httpStatus: 200, title: null, error: null, depth: 1, viewports: (extra.status ?? 'completed') === 'completed' ? ['desktop', 'mobile'] : [], issueCount: 0, ...extra })
+const page = (id, url, extra = {}) => ({ id, url, finalUrl: null, status: 'completed', reason: null, httpStatus: 200, title: null, error: null, depth: 1, viewports: (extra.status ?? 'completed') === 'completed' ? ['desktop', 'mobile'] : [], issueCount: 0, hasScreenshot: id === 1, ...extra })
 const issues = [
-  { pageId: 1, ruleId: 'image-alt', impact: 'critical', help: 'Images must have alternative text', description: 'Ensure <img> elements have alternative text or a role of none or presentation', helpUrl: 'https://example.com/rules/image-alt', kind: 'violation', bestPractice: false, criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }], viewports: ['desktop', 'mobile'], selector: 'img.logo', html: '<img class="logo" src="/assets/images/a-very-long-file-name-that-should-wrap.png">' },
-  { pageId: 2, ruleId: 'color-contrast', impact: 'serious', help: 'Elements must meet minimum color contrast ratio thresholds', description: null, helpUrl: 'https://example.com/rules/color-contrast', kind: 'violation', bestPractice: false, criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0' }], viewports: ['mobile'], selector: 'footer > p', html: '<p>Fine print</p>' },
-  { pageId: 1, ruleId: 'region', impact: 'moderate', help: 'All page content should be contained by landmarks', description: null, helpUrl: null, kind: 'violation', bestPractice: true, criteria: [], viewports: ['desktop'], selector: 'body > p', html: '<p>Hello</p>' },
+  { id: 1, hasScreenshot: true, screenshotSkip: null, pageId: 1, ruleId: 'image-alt', impact: 'critical', help: 'Images must have alternative text', description: 'Ensure <img> elements have alternative text or a role of none or presentation', helpUrl: 'https://example.com/rules/image-alt', kind: 'violation', bestPractice: false, criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }], viewports: ['desktop', 'mobile'], selector: 'img.logo', html: '<img class="logo" src="/assets/images/a-very-long-file-name-that-should-wrap.png">' },
+  { id: 2, hasScreenshot: false, screenshotSkip: 'limit', pageId: 2, ruleId: 'color-contrast', impact: 'serious', help: 'Elements must meet minimum color contrast ratio thresholds', description: null, helpUrl: 'https://example.com/rules/color-contrast', kind: 'violation', bestPractice: false, criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0' }], viewports: ['mobile'], selector: 'footer > p', html: '<p>Fine print</p>' },
+  { id: 3, hasScreenshot: false, screenshotSkip: 'hidden', pageId: 1, ruleId: 'region', impact: 'moderate', help: 'All page content should be contained by landmarks', description: null, helpUrl: null, kind: 'violation', bestPractice: true, criteria: [], viewports: ['desktop'], selector: 'body > p', html: '<p>Hello</p>' },
 ]
 const sitePages = [
   page(1, 'https://example.com/', { title: 'Example Domain', depth: 0, issueCount: 2 }),
@@ -134,6 +135,14 @@ async function fakeApi(route, state) {
     return route.request().method() === 'POST'
       ? json(400, { errors: { url: ['Enter an address on example.com.'] } })
       : json(200, [pending, running, completed, failed])
+  }
+  // A screenshot as wide as the desktop viewport, to check that it shrinks on narrow screens.
+  if (/^\/api\/scans\/\w+\/(issues|pages)\/\d+\/screenshot$/.test(url.pathname)) {
+    return route.fulfill({
+      status: 200,
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600"><rect width="1200" height="600" fill="#eee"/><rect x="560" y="280" width="80" height="40" fill="none" stroke="#d1006a" stroke-width="3"/></svg>',
+    })
   }
   const id = /^\/api\/scans\/(\w+)$/.exec(url.pathname)?.[1]
   if (id) return details[id] ? json(200, details[id]) : json(404)

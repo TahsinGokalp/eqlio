@@ -48,7 +48,9 @@
     "page": "Seite",
     "status": "Ergebnis",
     "redirected": "Weitergeleitet zu {url}",
-    "notCheckedAt": "Nicht geprüft bei: {viewports}"
+    "notCheckedAt": "Nicht geprüft bei: {viewports}",
+    "screenshot": "Screenshot der ganzen Seite",
+    "screenshotOf": "von {page}"
   },
   "pageStatus": {
     "queued": "Wartet",
@@ -66,5 +68,26 @@
     "httpError": "Die Website antwortete mit dem HTTP-Status {status}",
     "blocked": "In einem Netz, das die Prüfung nicht erreichen darf",
     "loadFailed": "Die Seite konnte nicht geladen werden"
+  },
+  "screenshot": {
+    "alt": "Screenshot der Seite mit dem Element {selector} eingerahmt. Fehler: {rule}",
+    "altNoSelector": "Screenshot der Seite mit dem Element eingerahmt. Fehler: {rule}",
+    "skip": {
+      "notFound": "Kein Screenshot: Das Element wurde nicht wiedergefunden, etwa weil es in einem Frame liegt.",
+      "hidden": "Kein Screenshot: Das Element ist auf der Seite nicht sichtbar.",
+      "zeroSize": "Kein Screenshot: Das Element hat keine Breite oder Höhe.",
+      "limit": "Kein Screenshot: Für diese Regel sind auf dieser Seite schon so viele Screenshots gespeichert wie erlaubt.",
+      "tooLarge": "Kein Screenshot: Das Bild wäre zu groß geworden.",
+      "failed": "Kein Screenshot: Die Aufnahme ist fehlgeschlagen."
+    }
+  },
+  "delete": {
+    "button": "Scan löschen",
+    "title": "Diesen Scan löschen?",
+    "body": "Der Scan wird mit seinen Ergebnissen und Screenshots gelöscht. Das kann nicht rückgängig gemacht werden.",
+    "confirm": "Scan löschen",
+    "deleting": "Wird gelöscht…",
+    "done": "Der Scan wurde gelöscht.",
+    "failed": "Der Scan konnte nicht gelöscht werden. Versuchen Sie es erneut."
   }
 }

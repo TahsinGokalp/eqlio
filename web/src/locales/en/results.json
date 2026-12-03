@@ -48,7 +48,9 @@
     "page": "Page",
     "status": "Result",
     "redirected": "Redirected to {url}",
-    "notCheckedAt": "Not checked at: {viewports}"
+    "notCheckedAt": "Not checked at: {viewports}",
+    "screenshot": "Whole-page screenshot",
+    "screenshotOf": "of {page}"
   },
   "pageStatus": {
     "queued": "Waiting",
@@ -66,5 +68,26 @@
     "httpError": "The site answered with HTTP status {status}",
     "blocked": "On a network the scanner may not reach",
     "loadFailed": "The page could not be loaded"
+  },
+  "screenshot": {
+    "alt": "Screenshot of the page with the element {selector} framed. It fails: {rule}",
+    "altNoSelector": "Screenshot of the page with the element framed. It fails: {rule}",
+    "skip": {
+      "notFound": "No screenshot: the element could not be found again, for example because it is inside a frame.",
+      "hidden": "No screenshot: the element is not visible on the page.",
+      "zeroSize": "No screenshot: the element has no width or height.",
+      "limit": "No screenshot: the page already has the most screenshots kept for this rule.",
+      "tooLarge": "No screenshot: the image would have been too large.",
+      "failed": "No screenshot: taking it failed."
+    }
+  },
+  "delete": {
+    "button": "Delete scan",
+    "title": "Delete this scan?",
+    "body": "The scan is deleted with its results and screenshots. This cannot be undone.",
+    "confirm": "Delete scan",
+    "deleting": "Deleting…",
+    "done": "The scan has been deleted.",
+    "failed": "The scan could not be deleted. Try again."
   }
 }

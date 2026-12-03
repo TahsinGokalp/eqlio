@@ -78,6 +78,7 @@ describe('project form', () => {
     await wrapper.find('#project-requestDelayMs').setValue('1000')
     await wrapper.find('#project-robots').setValue(false)
     await wrapper.find('#project-viewports-1').setValue(false)
+    await wrapper.find('#project-screenshots').setValue(true)
     await wrapper.find('#project-wcagVersion-1').setValue(true)
     await wrapper.find('#project-wcagLevel').setValue(true)
     await wrapper.find('#project-includePatterns').setValue('/guide/*\n\n /api/* ')
@@ -100,6 +101,7 @@ describe('project form', () => {
           requestDelayMs: 1000,
           concurrency: 2,
           viewports: ['desktop'],
+          fullPageScreenshots: true,
           wcagVersion: '2.1',
           wcagLevel: 'A',
           includePatterns: ['/guide/*', '/api/*'],

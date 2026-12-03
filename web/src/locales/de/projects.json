@@ -49,7 +49,10 @@
     "requestDelay": "Wartezeit zwischen Seiten (Millisekunden)",
     "requestDelayHint": "Von 0 bis {max}. Eine längere Wartezeit belastet die Website weniger.",
     "robotsHint": "Die robots.txt der Website kann Crawler bitten, manche Pfade auszulassen.",
-    "robotsRespect": "robots.txt der Website beachten"
+    "robotsRespect": "robots.txt der Website beachten",
+    "screenshots": "Screenshots",
+    "screenshotsFullPage": "Auch einen Screenshot jeder ganzen Seite speichern",
+    "screenshotsHint": "Fehlerhafte Elemente werden immer in einem Screenshot mit Rahmen gezeigt. Screenshots ganzer Seiten belegen mehr Speicherplatz."
   },
   "viewport": {
     "desktop": "Desktop",

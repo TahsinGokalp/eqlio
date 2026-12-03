@@ -167,6 +167,9 @@ Apart from the health check, first-run setup, sign-in and the session state, eve
 | `GET` | `/api/scans` | The 50 most recent scans of all projects |
 | `GET` | `/api/scans/{id}` | One scan with its screen sizes (`viewports`), its pages and its issues; each page and issue lists the screen sizes it was checked or found at. `?lang=tr` or `de` names the success criteria in that language |
 | `POST` | `/api/scans/{id}/cancel` | Stop a waiting or running scan (`202`); `409` if it has ended already |
+| `DELETE` | `/api/scans/{id}` | Delete a scan with its pages, issues and screenshots (`204`). A running scan stops when its worker notices |
+| `GET` | `/api/scans/{id}/issues/{issueId}/screenshot` | The framed screenshot of an issue's element (`image/webp`); `404` if it has none |
+| `GET` | `/api/scans/{id}/pages/{pageId}/screenshot` | The whole-page screenshot of a page, when the project asks for them |
 | `GET` | `/api/wcag/criteria` | The success criteria of `?version=` (`2.0`, `2.1`, `2.2`; default `2.2`) and `?level=` (`A`, `AA`, `AAA`; default `AA`), each with its automation status and the rules that check it. `?lang=` as above |
 | `GET` | `/api/rules` | The rules of the latest rule catalog with their severity and success criteria |
 | `GET` | `/healthz` | Health check |
@@ -190,6 +193,7 @@ A project is one website. Every scan belongs to a project, and scans can only be
     "includePatterns": ["/blog/*"],
     "excludePatterns": ["/admin/*"],
     "viewports": ["desktop", "mobile"],
+    "fullPageScreenshots": false,
     "wcagVersion": "2.2",
     "wcagLevel": "AA",
     "concurrency": 2
@@ -210,6 +214,7 @@ A project is one website. Every scan belongs to a project, and scans can only be
 | `settings.requestDelayMs` | 0 to 60,000 milliseconds between two page requests of a scan | 500 |
 | `settings.includePatterns`, `settings.excludePatterns` | Up to 50 each. A pattern is a path that starts with `/`, has no spaces and may use `*` for any characters; blank entries and duplicates are dropped | none |
 | `settings.viewports` | At least one of `desktop`, `mobile` (see [Screen sizes](#screen-sizes)) | both |
+| `settings.fullPageScreenshots` | Also store a screenshot of each whole page (see [Screenshots](#screenshots)) | `false` |
 | `settings.wcagVersion` | `2.1` or `2.2` | `2.2` |
 | `settings.wcagLevel` | `A` or `AA` | `AA` |
 | `settings.concurrency` | 1 to 10 pages at the same time | 2 |
@@ -281,6 +286,41 @@ So a menu shown only on phones, or a layout that changes at a breakpoint, is che
 - Scans stored before the mobile size was checked keep their results as found at desktop size.
 
 The results page has a screen size filter next to the page filter, and each element says the sizes it was found at.
+
+### Screenshots
+
+After the rule engine has checked a page, the worker takes a screenshot of each failing or undecided element, so the results show where on the page it is:
+
+- The element is scrolled to the middle of the viewport, framed with a magenta border with a white and a dark edge, and cropped with about 96 CSS pixels of its surroundings, at most the size of the viewport. Elements fixed to the viewport (such as sticky headers) are framed where they show.
+- Screenshots are WebP, in CSS pixels (a phone's pixel ratio does not double them), encoded by the browser itself.
+- No screenshot is taken of an element that is not visible (hidden, fully transparent, or outside the page), has no width or height, or cannot be found again by its selector (for example inside a frame or shadow root). The issue then says why (`screenshotSkip`: `hidden`, `zeroSize`, `notFound`), and so it does when the limits below were reached (`limit`, `tooLarge`) or taking the screenshot failed (`failed`).
+- An element found at several screen sizes keeps the screenshot of the first size it was taken at.
+- With `settings.fullPageScreenshots`, each checked page also gets one screenshot of the whole page at the first screen size, cut off at 8,000 CSS pixels.
+
+The results page shows each element's screenshot under its HTML, with a text alternative that names the element's selector and the rule it fails, or the reason it has none. A page with a whole-page screenshot links to it from the page table. A finished scan can be deleted from its results page.
+
+Limits, set in the worker's `Scanner` configuration section:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `ScreenshotsPerRule` | 5 | Element screenshots per rule, page and screen size; failures are taken before undecided results. `0` takes none |
+| `ScreenshotMaxBytes` | 524288 | Largest file kept. A larger one is taken again at quality 40, then dropped |
+| `ScreenshotQuality` | 75 | WebP quality, 1 to 100 |
+| `FullPageMaxHeight` | 8000 | Tallest whole-page screenshot, in CSS pixels |
+
+The screenshots of one page and screen size may take 60 seconds together; elements after that are skipped as `limit`.
+
+**Storage.** Files are kept under `Storage:Path` (default `storage` next to the application, `/app/storage` in the images), as `scans/<scan>/<page>/<n>.webp`; the database holds only these relative paths. The API serves them and the worker writes them, so both need the same directory: Compose mounts the `storage` volume into both. For local runs the development settings of both point at `storage/` in the repository root.
+
+Files go with their scan: deleting a scan or a project removes them, a page checked again after a worker restart replaces its files, and the worker removes every 30 seconds the files of scans that no longer exist.
+
+Measured on a page with 100 failing elements of one rule, desktop size, whole-page screenshot on (local run, one browser):
+
+| Element screenshots | Scan time | Disk |
+|---|---|---|
+| none (`ScreenshotsPerRule` 0) | 2.0 s | 53 KiB (whole page only) |
+| 5 (default) | 2.9 s | 67 KiB |
+| all 100 | 5.6 s | 342 KiB |
 
 ### Rules and success criteria
 

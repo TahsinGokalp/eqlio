@@ -113,4 +113,48 @@ describe('scan results', () => {
     expect(wrapper.text()).toContain('This scan was stopped.')
     expect(wrapper.find('[data-testid="cancel-scan"]').exists()).toBe(false)
   })
+
+  it('shows each element with its framed screenshot, or why it has none', async () => {
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}`)
+
+    const image = wrapper.find('[data-testid="element-screenshot"]')
+    expect(image.attributes('src')).toBe(`/api/scans/${completedScan.id}/issues/11/screenshot`)
+    expect(image.attributes('alt')).toBe(
+      'Screenshot of the page with the element img.logo framed. It fails: Images must have alternative text',
+    )
+    expect(image.attributes('loading')).toBe('lazy')
+    expect(wrapper.find('[data-testid="screenshot-skip"]').text()).toBe(
+      'No screenshot: the element is not visible on the page.',
+    )
+
+    // A page with a whole-page screenshot links to it.
+    const link = wrapper.find('[data-testid="page-screenshot"]')
+    expect(link.attributes('href')).toBe(`/api/scans/${completedScan.id}/pages/1/screenshot`)
+    expect(link.text()).toContain('Whole-page screenshot')
+    expect(link.text()).toContain('of Example Domain')
+    expect(wrapper.findAll('[data-testid="page-screenshot"]')).toHaveLength(1)
+
+    for (const details of wrapper.findAll('details')) {
+      details.element.setAttribute('open', '')
+    }
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('deletes a finished scan after confirmation', async () => {
+    const { wrapper, api, router } = await mountApp(`/scans/${completedScan.id}`)
+
+    await wrapper.find('[data-testid="delete-scan"]').trigger('click')
+    await flushPromises()
+    ;(document.querySelector('[data-testid="delete-confirm"]') as HTMLElement).click()
+    await flushPromises()
+
+    expect(api.calls).toContainEqual({ method: 'DELETE', path: `/api/scans/${completedScan.id}`, body: undefined })
+    expect(router.currentRoute.value.name).toBe('project')
+    expect(api.scans.some((scan) => scan.id === completedScan.id)).toBe(false)
+  })
+
+  it('offers no delete button while a scan runs', async () => {
+    const { wrapper } = await mountApp(`/scans/${runningScan.id}`)
+    expect(wrapper.find('[data-testid="delete-scan"]').exists()).toBe(false)
+  })
 })

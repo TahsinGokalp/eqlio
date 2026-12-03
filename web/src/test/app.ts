@@ -37,6 +37,7 @@ export const project: ProjectDetail = {
     wcagVersion: '2.2',
     wcagLevel: 'AA',
     concurrency: 2,
+    fullPageScreenshots: false,
   },
   scanCount: 3,
   createdAt: '2026-11-30T10:00:00Z',
@@ -111,6 +112,7 @@ const page = (id: number, url: string, extra: Partial<ScanPage> = {}): ScanPage 
   depth: id === 1 ? 0 : 1,
   viewports: (extra.status ?? 'completed') === 'completed' ? ['desktop', 'mobile'] : [],
   issueCount: 0,
+  hasScreenshot: false,
   ...extra,
 })
 
@@ -119,13 +121,14 @@ export const completedDetail: ScanDetail = {
   engineVersion: '4.11.0',
   viewports: ['desktop', 'mobile'],
   pages: [
-    page(1, 'https://example.com/', { title: 'Example Domain', issueCount: 1 }),
+    page(1, 'https://example.com/', { title: 'Example Domain', issueCount: 1, hasScreenshot: true }),
     page(2, 'https://example.com/about', { title: 'About us', issueCount: 1, finalUrl: 'https://example.com/about/' }),
     page(3, 'https://example.com/private/', { status: 'skipped', reason: 'robots', httpStatus: null, error: 'The site’s robots.txt does not allow this address.' }),
     page(4, 'https://example.com/missing', { status: 'failed', reason: 'httpError', httpStatus: 404, error: 'The page answered with HTTP status 404.' }),
   ],
   issues: [
     {
+      id: 11,
       pageId: 1,
       ruleId: 'image-alt',
       impact: 'critical',
@@ -138,8 +141,11 @@ export const completedDetail: ScanDetail = {
       viewports: ['desktop', 'mobile'],
       selector: 'img.logo',
       html: '<img class="logo" src="logo.png">',
+      hasScreenshot: true,
+      screenshotSkip: null,
     },
     {
+      id: 12,
       pageId: 2,
       ruleId: 'region',
       impact: 'moderate',
@@ -152,8 +158,11 @@ export const completedDetail: ScanDetail = {
       viewports: ['mobile'],
       selector: 'body > p',
       html: '<p>Hello</p>',
+      hasScreenshot: false,
+      screenshotSkip: 'hidden',
     },
     {
+      id: 13,
       pageId: 1,
       kind: 'needsReview',
       ruleId: 'color-contrast',
@@ -166,6 +175,8 @@ export const completedDetail: ScanDetail = {
       viewports: ['desktop'],
       selector: 'header > p',
       html: '<p>On a picture</p>',
+      hasScreenshot: false,
+      screenshotSkip: null,
     },
   ],
 }
@@ -382,6 +393,17 @@ export function installFakeApi(state: FakeApi) {
     if (detail && method === 'GET') {
       const found = state.details[detail[1]!]
       return found ? respond(200, found) : respond(404)
+    }
+
+    if (detail && method === 'DELETE') {
+      const found = state.details[detail[1]!]
+      if (!found) {
+        return respond(404)
+      }
+
+      delete state.details[detail[1]!]
+      state.scans = state.scans.filter((scan) => scan.id !== detail[1])
+      return respond(204)
     }
 
     return respond(404)

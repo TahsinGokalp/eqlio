@@ -46,6 +46,8 @@ export interface ScanPage {
   /** The screen sizes the page was checked at; empty until it is checked. */
   viewports: Viewport[]
   issueCount: number
+  /** A screenshot of the whole page is stored (only when the project asks for one). */
+  hasScreenshot: boolean
 }
 
 /** A WCAG success criterion, named in the language the results were asked for. */
@@ -57,7 +59,11 @@ export interface WcagCriterion {
   version: string
 }
 
+/** Why an element has no screenshot. */
+export type ScreenshotSkip = 'notFound' | 'hidden' | 'zeroSize' | 'limit' | 'tooLarge' | 'failed'
+
 export interface ScanIssue {
+  id: number
   /** The page the element is on. */
   pageId: number | null
   /** `violation`: the element failed the rule; `needsReview`: the engine could not decide. */
@@ -75,6 +81,10 @@ export interface ScanIssue {
   viewports: Viewport[]
   selector: string | null
   html: string | null
+  /** A framed screenshot of the element is stored; see `api.issueScreenshotUrl`. */
+  hasScreenshot: boolean
+  /** Why there is no screenshot; null when there is one, or for results stored before screenshots. */
+  screenshotSkip: ScreenshotSkip | null
 }
 
 export interface ScanDetail {
@@ -108,6 +118,8 @@ export interface ScanSettings {
   wcagVersion: WcagVersion
   wcagLevel: WcagLevel
   concurrency: number
+  /** Also store a screenshot of every whole page. */
+  fullPageScreenshots: boolean
 }
 
 /** The body of create and update. */
@@ -271,6 +283,12 @@ export const api = {
   getScan: (id: string, language: string) =>
     request<ScanDetail>(`/api/scans/${encodeURIComponent(id)}?lang=${encodeURIComponent(language)}`),
   cancelScan: (id: string) => request<ScanSummary>(`/api/scans/${encodeURIComponent(id)}/cancel`, { method: 'POST' }),
+  deleteScan: (id: string) => request<void>(`/api/scans/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  /** Image addresses; the browser sends the session cookie with them. */
+  issueScreenshotUrl: (scanId: string, issueId: number) =>
+    `/api/scans/${encodeURIComponent(scanId)}/issues/${issueId}/screenshot`,
+  pageScreenshotUrl: (scanId: string, pageId: number) =>
+    `/api/scans/${encodeURIComponent(scanId)}/pages/${pageId}/screenshot`,
 
   listProjects: () => request<ProjectSummary[]>('/api/projects'),
   getProject: (id: string) => request<ProjectDetail>(`/api/projects/${encodeURIComponent(id)}`),

@@ -49,7 +49,10 @@
     "requestDelay": "Wait between pages (milliseconds)",
     "requestDelayHint": "From 0 to {max}. A longer wait puts less load on the site.",
     "robotsHint": "The site’s robots.txt can ask crawlers to leave out some paths.",
-    "robotsRespect": "Follow the site’s robots.txt"
+    "robotsRespect": "Follow the site’s robots.txt",
+    "screenshots": "Screenshots",
+    "screenshotsFullPage": "Also store a screenshot of each whole page",
+    "screenshotsHint": "Failing elements are always shown in a framed screenshot. Whole-page screenshots use more disk space."
   },
   "viewport": {
     "desktop": "Desktop",

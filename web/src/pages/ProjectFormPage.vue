@@ -51,6 +51,7 @@ const discoveryOptions = computed(() => [
   { value: 'links', label: t('projects.form.discoveryLinks') },
 ])
 const robotsOptions = computed(() => [{ value: 'respect', label: t('projects.form.robotsRespect') }])
+const screenshotOptions = computed(() => [{ value: 'fullPage', label: t('projects.form.screenshotsFullPage') }])
 const versionOptions = [
   { value: '2.2', label: 'WCAG 2.2' },
   { value: '2.1', label: 'WCAG 2.1' },
@@ -278,6 +279,14 @@ const backLink = computed(() =>
                 :hint="t('projects.form.viewportsHint')"
                 :options="viewportOptions"
                 :error="error('viewports')"
+              />
+              <ChoiceGroup
+                id="project-screenshots"
+                v-model="form.screenshots"
+                type="checkbox"
+                :legend="t('projects.form.screenshots')"
+                :hint="t('projects.form.screenshotsHint')"
+                :options="screenshotOptions"
               />
               <ChoiceGroup
                 id="project-wcagVersion"

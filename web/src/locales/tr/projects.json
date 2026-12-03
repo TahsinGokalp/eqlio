@@ -49,7 +49,10 @@
     "requestDelay": "Sayfalar arası bekleme (milisaniye)",
     "requestDelayHint": "0 ile {max} arasında. Daha uzun bekleme siteye daha az yük bindirir.",
     "robotsHint": "Sitenin robots.txt dosyası tarayıcılardan bazı yolları atlamalarını isteyebilir.",
-    "robotsRespect": "Sitenin robots.txt dosyasına uy"
+    "robotsRespect": "Sitenin robots.txt dosyasına uy",
+    "screenshots": "Ekran görüntüleri",
+    "screenshotsFullPage": "Her sayfanın tamamının ekran görüntüsünü de sakla",
+    "screenshotsHint": "Sorunlu öğeler her zaman çerçeveli bir ekran görüntüsüyle gösterilir. Tam sayfa görüntüleri daha çok disk alanı kullanır."
   },
   "viewport": {
     "desktop": "Masaüstü",

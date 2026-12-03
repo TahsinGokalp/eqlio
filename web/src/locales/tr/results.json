@@ -48,7 +48,9 @@
     "page": "Sayfa",
     "status": "Sonuç",
     "redirected": "{url} adresine yönlendirildi",
-    "notCheckedAt": "Şu boyutta denetlenemedi: {viewports}"
+    "notCheckedAt": "Şu boyutta denetlenemedi: {viewports}",
+    "screenshot": "Tam sayfa ekran görüntüsü",
+    "screenshotOf": "({page})"
   },
   "pageStatus": {
     "queued": "Bekliyor",
@@ -66,5 +68,26 @@
     "httpError": "Site HTTP {status} durum koduyla yanıt verdi",
     "blocked": "Tarayıcının erişmesine izin verilmeyen bir ağda",
     "loadFailed": "Sayfa yüklenemedi"
+  },
+  "screenshot": {
+    "alt": "{selector} öğesi çerçevelenmiş sayfa ekran görüntüsü. Sorun: {rule}",
+    "altNoSelector": "Öğesi çerçevelenmiş sayfa ekran görüntüsü. Sorun: {rule}",
+    "skip": {
+      "notFound": "Ekran görüntüsü yok: öğe yeniden bulunamadı, örneğin bir çerçevenin (frame) içinde olduğu için.",
+      "hidden": "Ekran görüntüsü yok: öğe sayfada görünmüyor.",
+      "zeroSize": "Ekran görüntüsü yok: öğenin genişliği ya da yüksekliği yok.",
+      "limit": "Ekran görüntüsü yok: bu sayfada bu kural için saklanan en çok görüntü sayısına ulaşıldı.",
+      "tooLarge": "Ekran görüntüsü yok: görüntü çok büyük olurdu.",
+      "failed": "Ekran görüntüsü yok: görüntü alınamadı."
+    }
+  },
+  "delete": {
+    "button": "Taramayı sil",
+    "title": "Bu tarama silinsin mi?",
+    "body": "Tarama, sonuçları ve ekran görüntüleriyle birlikte silinir. Bu işlem geri alınamaz.",
+    "confirm": "Taramayı sil",
+    "deleting": "Siliniyor…",
+    "done": "Tarama silindi.",
+    "failed": "Tarama silinemedi. Yeniden deneyin."
   }
 }

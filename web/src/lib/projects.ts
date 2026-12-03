@@ -24,6 +24,7 @@ export const defaultSettings = (): ScanSettings => ({
   wcagVersion: '2.2',
   wcagLevel: 'AA',
   concurrency: 2,
+  fullPageScreenshots: false,
 })
 
 /** The form keeps numbers and pattern lists as the text the user typed. */
@@ -40,6 +41,8 @@ export interface ProjectForm {
   /** `respect` when ticked. */
   robots: string[]
   viewports: string[]
+  /** `fullPage` when ticked. */
+  screenshots: string[]
   wcagVersion: string
   wcagLevel: string
   includePatterns: string
@@ -96,6 +99,7 @@ export function toForm(project?: ProjectInput): ProjectForm {
     requestDelayMs: String(settings.requestDelayMs),
     robots: settings.respectRobotsTxt ? ['respect'] : [],
     viewports: [...settings.viewports],
+    screenshots: settings.fullPageScreenshots ? ['fullPage'] : [],
     wcagVersion: settings.wcagVersion,
     wcagLevel: settings.wcagLevel,
     includePatterns: settings.includePatterns.join('\n'),
@@ -121,6 +125,7 @@ export function toInput(form: ProjectForm): ProjectInput {
       requestDelayMs: Number(form.requestDelayMs),
       concurrency: Number(form.concurrency),
       viewports: form.viewports as ScanSettings['viewports'],
+      fullPageScreenshots: form.screenshots.includes('fullPage'),
       wcagVersion: form.wcagVersion as ScanSettings['wcagVersion'],
       wcagLevel: form.wcagLevel as ScanSettings['wcagLevel'],
       includePatterns: patternLines(form.includePatterns),
