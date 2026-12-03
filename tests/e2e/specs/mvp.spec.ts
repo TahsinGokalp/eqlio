@@ -58,6 +58,10 @@ test('list and filter the issues', async () => {
   for (const rule of ['image-alt', 'color-contrast', 'label']) {
     await expect(page.getByTestId('issue-row').filter({ hasText: rule })).toHaveCount(1)
   }
+  // Found at both screen sizes (desktop and mobile), on both pages, as one grouped issue.
+  const imageAlt = page.getByTestId('issue-row').filter({ hasText: 'image-alt' })
+  await expect(imageAlt).toContainText(t(language, 'projects.viewport.desktop'))
+  await expect(imageAlt).toContainText(t(language, 'projects.viewport.mobile'))
   await checkPage(page, language, 'issue list')
 
   await page.locator('#filter-impact').selectOption('critical')
@@ -80,6 +84,11 @@ test('change an issue status', async () => {
   await page.waitForURL(/\/issues\/\d+/)
   issuePath = new URL(page.url()).pathname + new URL(page.url()).search
   await expect(page.getByTestId('affected-page').filter({ hasText: 'contact.html' })).toHaveCount(1)
+  // Evidence: the element's selector, its HTML and a framed screenshot.
+  await expect(page.getByTestId('affected-page').first()).toContainText('<img')
+  const shot = page.getByTestId('element-screenshot').first()
+  await shot.scrollIntoViewIfNeeded()
+  await expect.poll(() => shot.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
   await checkPage(page, language, 'issue')
 
   await page.locator('input[name=issue-status][value=ignored]').check()
