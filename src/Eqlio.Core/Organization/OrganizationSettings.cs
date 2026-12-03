@@ -1,0 +1,82 @@
+namespace Eqlio.Core.Organization;
+
+/// <summary>
+/// Settings of the organisation that runs the installation (one per installation). A single row; the
+/// appearance is stored as JSON, so report branding (name, logo) can be added next to it later.
+/// </summary>
+public class OrganizationSettings
+{
+    /// <summary>Always <see cref="SingletonId"/>.</summary>
+    public int Id { get; set; } = SingletonId;
+
+    public const int SingletonId = 1;
+
+    public AppearanceSettings Appearance { get; set; } = new();
+
+    public DateTimeOffset UpdatedAt { get; set; }
+}
+
+/// <summary>The panel's theme colour, for every user of the installation.</summary>
+public class AppearanceSettings
+{
+    /// <summary>One of <see cref="AppearanceRules.Palettes"/>, or <c>custom</c>.</summary>
+    public string Palette { get; set; } = AppearanceRules.DefaultPalette;
+
+    /// <summary>The organisation's own colour as <c>#rrggbb</c>; set only when <see cref="Palette"/> is <c>custom</c>.</summary>
+    public string? CustomColor { get; set; }
+}
+
+/// <summary>
+/// Allowed theme colours. The interface derives the dark theme and the hover and pressed tones from the colour;
+/// the colour itself must work as text on the light theme's surfaces, which the interface checks the same way.
+/// </summary>
+public static class AppearanceRules
+{
+    public const string DefaultPalette = "indigo";
+    public const string Custom = "custom";
+
+    /// <summary>The ready palettes, each checked in both themes by the interface's tests.</summary>
+    public static readonly IReadOnlyList<string> Palettes = ["indigo", "blue", "teal", "green", "violet", "magenta", "orange", "graphite"];
+
+    /// <summary>Text in the theme colour and text on it (WCAG 1.4.3).</summary>
+    public const double MinContrast = 4.5;
+
+    /// <summary>
+    /// Lightness of the light theme's neutral surfaces, as <c>oklch(L 0 0)</c> in the interface's style sheet: page,
+    /// side menu, muted and accent backgrounds, and the text on the theme colour. Such a grey has the relative
+    /// luminance L³.
+    /// </summary>
+    private static readonly double[] LightSurfaces = [1, 0.985, 0.96];
+
+    /// <summary>The lowest contrast of a <c>#rrggbb</c> colour against the light theme's surfaces.</summary>
+    public static double LowestContrast(string color)
+    {
+        var luminance = Luminance(color);
+        return LightSurfaces
+            .Select(l => Math.Pow(l, 3))
+            .Min(surface => (Math.Max(luminance, surface) + 0.05) / (Math.Min(luminance, surface) + 0.05));
+    }
+
+    /// <summary>Reads <c>#rgb</c> or <c>#rrggbb</c>; returns the lower-case long form, or null.</summary>
+    public static string? NormalizeColor(string? value)
+    {
+        var text = value?.Trim().ToLowerInvariant() ?? string.Empty;
+        if (text.Length == 4 && text[0] == '#' && text.Skip(1).All(char.IsAsciiHexDigit))
+        {
+            text = $"#{text[1]}{text[1]}{text[2]}{text[2]}{text[3]}{text[3]}";
+        }
+
+        return text.Length == 7 && text[0] == '#' && text.Skip(1).All(char.IsAsciiHexDigit) ? text : null;
+    }
+
+    private static double Luminance(string hex)
+    {
+        double Channel(int index)
+        {
+            var c = Convert.ToInt32(hex.Substring(index, 2), 16) / 255.0;
+            return c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+        }
+
+        return (0.2126 * Channel(1)) + (0.7152 * Channel(3)) + (0.0722 * Channel(5));
+    }
+}

@@ -1,6 +1,7 @@
 using Eqlio.Core.Accounts;
 using Eqlio.Core.Ai;
 using Eqlio.Core.Issues;
+using Eqlio.Core.Organization;
 using Eqlio.Core.Projects;
 using Eqlio.Core.Reports;
 using Eqlio.Core.Rules;
@@ -45,6 +46,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
     public DbSet<ScanReport> ScanReports => Set<ScanReport>();
 
     public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
+
+    public DbSet<OrganizationSettings> OrganizationSettings => Set<OrganizationSettings>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -212,6 +215,12 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             // Not unique: a fix waiting for its check sits next to the stored one until it replaces it.
             fix.HasIndex(f => new { f.RuleId, f.ElementSignature, f.Language, f.ProviderId, f.Model, f.PromptVersion });
             fix.HasOne<AiProvider>().WithMany().HasForeignKey(f => f.ProviderId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<OrganizationSettings>(settings =>
+        {
+            settings.Property(s => s.Id).ValueGeneratedNever();
+            settings.OwnsOne(s => s.Appearance, appearance => appearance.ToJson());
         });
 
         modelBuilder.Entity<ScanReport>(report =>

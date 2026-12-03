@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Eqlio.Api;
 using Eqlio.Api.Accounts;
 using Eqlio.Api.Ai;
+using Eqlio.Api.Organization;
 using Eqlio.Api.Projects;
 using Eqlio.Api.Toolbar;
 using Eqlio.Core;
@@ -79,6 +80,7 @@ api.MapExplanationEndpoints();
 api.MapFixEndpoints();
 api.MapReportEndpoints();
 api.MapToolbarEndpoints();
+api.MapAppearanceEndpoints();
 api.MapFallback(() => Results.NotFound()).ExcludeFromDescription();
 
 app.MapFallbackToFile("index.html").ExcludeFromDescription();

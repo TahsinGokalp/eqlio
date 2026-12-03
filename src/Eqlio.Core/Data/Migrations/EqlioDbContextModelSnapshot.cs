@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203094341_ProjectToolbar";
+    public override string LastMigrationId => "20261203110356_OrganizationAppearance";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -555,6 +555,19 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("IssueId", "ChangedAt");
 
                 b.ToTable("IssueStatusChanges");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Organization.OrganizationSettings", b =>
+            {
+                b.Property<int>("Id")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.ToTable("OrganizationSettings");
             });
 
         modelBuilder.Entity("Eqlio.Core.Projects.Project", b =>
@@ -1146,6 +1159,33 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.SetNull);
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Organization.OrganizationSettings", b =>
+            {
+                b.OwnsOne("Eqlio.Core.Organization.AppearanceSettings", "Appearance", b1 =>
+                    {
+                        b1.Property<int>("OrganizationSettingsId");
+
+                        b1.Property<string>("CustomColor");
+
+                        b1.Property<string>("Palette")
+                            .IsRequired();
+
+                        b1.HasKey("OrganizationSettingsId");
+
+                        b1.ToTable("OrganizationSettings");
+
+                        b1
+                            .ToJson("Appearance")
+                            .HasColumnType("jsonb");
+
+                        b1.WithOwner()
+                            .HasForeignKey("OrganizationSettingsId");
+                    });
+
+                b.Navigation("Appearance")
+                    .IsRequired();
             });
 
         modelBuilder.Entity("Eqlio.Core.Projects.Project", b =>
