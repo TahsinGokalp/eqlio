@@ -4,6 +4,7 @@ using Eqlio.Api.Accounts;
 using Eqlio.Api.Projects;
 using Eqlio.Core;
 using Eqlio.Core.Data;
+using Eqlio.Core.Evidence;
 using Hangfire;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,6 +14,7 @@ var connectionString = builder.Configuration.GetEqlioConnectionString();
 builder.Services.AddEqlioData(connectionString);
 builder.Services.AddHangfire(configuration => configuration.UseEqlioStorage(connectionString));
 builder.Services.AddEqlioAccounts(builder.Configuration);
+builder.Services.AddSingleton(EvidenceStore.FromConfiguration(builder.Configuration, builder.Environment.ContentRootPath));
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(System.Text.Json.JsonNamingPolicy.CamelCase));

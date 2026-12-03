@@ -20,5 +20,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && chmod -R a+rX /ms-playwright /app/.playwright \
     && chmod a+x /app/.playwright/node/*/node
+# The storage volume takes this directory's owner when it is first created.
+RUN mkdir -p /app/storage && chown $APP_UID /app/storage
 USER $APP_UID
 ENTRYPOINT ["dotnet", "Eqlio.Worker.dll"]

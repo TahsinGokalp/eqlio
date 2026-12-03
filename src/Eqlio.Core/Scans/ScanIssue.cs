@@ -1,3 +1,4 @@
+using Eqlio.Core.Evidence;
 using Eqlio.Core.Rules;
 
 namespace Eqlio.Core.Scans;
@@ -45,4 +46,10 @@ public class ScanIssue
     public string? Selector { get; set; }
 
     public string? Html { get; set; }
+
+    /// <summary>A framed screenshot of the element, relative to the evidence storage directory.</summary>
+    public string? ScreenshotPath { get; set; }
+
+    /// <summary>Why there is no screenshot; empty when there is one, or for issues stored before screenshots.</summary>
+    public ScreenshotSkip? ScreenshotSkip { get; set; }
 }

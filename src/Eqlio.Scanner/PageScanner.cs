@@ -51,7 +51,7 @@ public sealed class PageScanner(ScanTargetPolicy policy, ScannerOptions options,
         var proxy = FilteringProxy.Start(policy, logger);
 
         // Contexts are opened when a viewport is first needed; all of them send their traffic through the slot's proxy.
-        return new BrowserSlot(policy, proxy, viewport => browser.NewContextAsync(new BrowserNewContextOptions
+        return new BrowserSlot(policy, options, proxy, viewport => browser.NewContextAsync(new BrowserNewContextOptions
         {
             ViewportSize = new ViewportSize { Width = viewport.Width, Height = viewport.Height },
             ScreenSize = new ScreenSize { Width = viewport.Width, Height = viewport.Height },

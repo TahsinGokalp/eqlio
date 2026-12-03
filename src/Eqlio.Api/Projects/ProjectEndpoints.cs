@@ -1,4 +1,5 @@
 using Eqlio.Core.Data;
+using Eqlio.Core.Evidence;
 using Eqlio.Core.Projects;
 using Eqlio.Core.Scans;
 using Hangfire;
@@ -117,11 +118,24 @@ public static class ProjectEndpoints
     }
 
     /// <summary>Deletes the project with all of its scans and their results.</summary>
-    private static async Task<IResult> Delete(Guid id, EqlioDbContext db, CancellationToken cancellationToken)
+    private static async Task<IResult> Delete(Guid id, EqlioDbContext db, EvidenceStore evidence, CancellationToken cancellationToken)
     {
+        var scans = await db.Scans.Where(scan => scan.ProjectId == id).Select(scan => scan.Id).ToListAsync(cancellationToken);
+
         // Scans and their issues go with the project through the database's cascading delete.
         var deleted = await db.Projects.Where(project => project.Id == id).ExecuteDeleteAsync(cancellationToken);
-        return deleted == 0 ? Results.NotFound() : Results.NoContent();
+        if (deleted == 0)
+        {
+            return Results.NotFound();
+        }
+
+        // A scan still running removes what it writes later itself; the worker also clears leftovers.
+        foreach (var scan in scans)
+        {
+            evidence.DeleteScan(scan);
+        }
+
+        return Results.NoContent();
     }
 
     private static async Task<IResult> ListScans(Guid id, EqlioDbContext db, CancellationToken cancellationToken)

@@ -33,6 +33,9 @@ public class ScanPage
     /// <summary>Details for a failed or skipped page, in English.</summary>
     public string? Error { get; set; }
 
+    /// <summary>A screenshot of the whole page in the first viewport, when the project asks for one.</summary>
+    public string? ScreenshotPath { get; set; }
+
     public DateTimeOffset? FinishedAt { get; set; }
 
     public List<ScanIssue> Issues { get; set; } = [];

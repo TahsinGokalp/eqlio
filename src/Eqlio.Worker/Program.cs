@@ -1,4 +1,5 @@
 using Eqlio.Core;
+using Eqlio.Core.Evidence;
 using Eqlio.Core.Scans;
 using Eqlio.Scanner;
 using Eqlio.Scanner.Network;
@@ -16,6 +17,7 @@ var connectionString = builder.Configuration.GetEqlioConnectionString();
 builder.Services.AddEqlioData(connectionString);
 builder.Services.AddSingleton(ScanTargetPolicy.FromConfiguration(builder.Configuration));
 builder.Services.AddSingleton(ScannerOptions.FromConfiguration(builder.Configuration));
+builder.Services.AddSingleton(EvidenceStore.FromConfiguration(builder.Configuration, builder.Environment.ContentRootPath));
 builder.Services.AddSingleton<PageScanner>();
 builder.Services.AddHostedService<Eqlio.Worker.ScanRecoveryService>();
 builder.Services.AddScoped<IScanRunner, ScanRunner>();

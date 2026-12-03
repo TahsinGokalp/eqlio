@@ -1,4 +1,5 @@
 using Eqlio.Core.Data;
+using Eqlio.Core.Evidence;
 using Eqlio.Core.Projects;
 using Eqlio.Core.Scans;
 using Eqlio.Scanner;
@@ -25,6 +26,9 @@ public sealed class CrawlFixture : IAsyncLifetime
         new ScannerOptions(),
         NullLogger<PageScanner>.Instance);
 
+    /// <summary>Screenshots of the crawl tests, in a directory removed afterwards.</summary>
+    public EvidenceStore Evidence { get; } = new(Path.Combine(Path.GetTempPath(), "eqlio-tests-" + Guid.NewGuid().ToString("N")));
+
     public async Task InitializeAsync()
     {
         await _postgres.InitializeAsync();
@@ -36,6 +40,10 @@ public sealed class CrawlFixture : IAsyncLifetime
         await Scanner.DisposeAsync();
         await Site.DisposeAsync();
         await _postgres.DisposeAsync();
+        if (Directory.Exists(Evidence.Root))
+        {
+            Directory.Delete(Evidence.Root, recursive: true);
+        }
     }
 
     public async Task<EqlioDbContext> NewDatabaseAsync()
@@ -82,7 +90,7 @@ public sealed class CrawlFixture : IAsyncLifetime
     }
 
     public ScanRunner Runner(EqlioDbContext db, Xunit.Abstractions.ITestOutputHelper? output = null) =>
-        new(db, Scanner, output is null ? NullLogger<ScanRunner>.Instance : new TestOutputLogger<ScanRunner>(output));
+        new(db, Scanner, Evidence, output is null ? NullLogger<ScanRunner>.Instance : new TestOutputLogger<ScanRunner>(output));
 }
 
 [CollectionDefinition(Name)]

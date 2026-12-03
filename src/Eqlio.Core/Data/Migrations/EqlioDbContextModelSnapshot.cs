@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203003047_Viewports";
+    public override string LastMigrationId => "20261203005352_Screenshots";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -342,6 +342,14 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("ScanId")
                     .HasColumnType("uuid");
 
+                b.Property<string>("ScreenshotPath")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<string>("ScreenshotSkip")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
                 b.Property<string>("Selector")
                     .HasColumnType("text");
 
@@ -395,6 +403,10 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<Guid>("ScanId")
                     .HasColumnType("uuid");
+
+                b.Property<string>("ScreenshotPath")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
 
                 b.Property<int>("Sequence")
                     .HasColumnType("integer");
@@ -562,6 +574,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                         b1.Property<bool>("FollowLinks");
 
+                        b1.Property<bool>("FullPageScreenshots");
+
                         b1.PrimitiveCollection<string>("IncludePatterns")
                             .IsRequired();
 
@@ -627,6 +641,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                             .IsRequired();
 
                         b1.Property<bool>("FollowLinks");
+
+                        b1.Property<bool>("FullPageScreenshots");
 
                         b1.PrimitiveCollection<string>("IncludePatterns")
                             .IsRequired();

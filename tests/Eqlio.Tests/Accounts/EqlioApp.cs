@@ -18,10 +18,14 @@ public sealed class EqlioApp(string connectionString, IDictionary<string, string
 
     public ConcurrentQueue<string> Logs { get; } = new();
 
+    /// <summary>Where this app keeps screenshots; a fresh temporary directory.</summary>
+    public string StoragePath { get; } = Path.Combine(Path.GetTempPath(), "eqlio-api-tests-" + Guid.NewGuid().ToString("N"));
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", connectionString);
+        builder.UseSetting("Storage:Path", StoragePath);
         foreach (var (key, value) in settings ?? new Dictionary<string, string?>())
         {
             builder.UseSetting(key, value);
@@ -32,6 +36,15 @@ public sealed class EqlioApp(string connectionString, IDictionary<string, string
             logging.SetMinimumLevel(LogLevel.Trace);
             logging.AddProvider(new CapturingLoggerProvider(Logs));
         });
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        await base.DisposeAsync();
+        if (Directory.Exists(StoragePath))
+        {
+            Directory.Delete(StoragePath, recursive: true);
+        }
     }
 
     public TestClient NewClient()

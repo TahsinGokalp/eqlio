@@ -1,4 +1,5 @@
 using Eqlio.Core.Data;
+using Eqlio.Core.Evidence;
 using Eqlio.Core.Scans;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -6,7 +7,7 @@ using Microsoft.Extensions.Logging;
 namespace Eqlio.Scanner;
 
 /// <summary>Runs a queued scan: claims it, crawls it with <see cref="SiteCrawl"/> and records how it ended.</summary>
-public sealed class ScanRunner(EqlioDbContext db, PageScanner scanner, ILogger<ScanRunner> logger) : IScanRunner
+public sealed class ScanRunner(EqlioDbContext db, PageScanner scanner, EvidenceStore evidence, ILogger<ScanRunner> logger) : IScanRunner
 {
     public async Task RunAsync(Guid scanId, CancellationToken cancellationToken)
     {
@@ -33,7 +34,7 @@ public sealed class ScanRunner(EqlioDbContext db, PageScanner scanner, ILogger<S
             logger.LogInformation("Resuming scan {ScanId} (attempt {Attempt})", scanId, scan.Attempts);
         }
 
-        await using var crawl = new SiteCrawl(db, scanner, scan, logger);
+        await using var crawl = new SiteCrawl(db, scanner, evidence, scan, logger);
         await crawl.RunAsync(cancellationToken);
     }
 

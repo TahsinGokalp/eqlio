@@ -30,6 +30,9 @@ public class ScanSettings
     /// <summary>Viewports each page is scanned in: <c>desktop</c>, <c>mobile</c>.</summary>
     public List<string> Viewports { get; set; } = [.. ProjectRules.Viewports];
 
+    /// <summary>Store a screenshot of the whole of every checked page, besides those of the failing elements.</summary>
+    public bool FullPageScreenshots { get; set; }
+
     /// <summary><c>2.1</c> or <c>2.2</c>.</summary>
     public string WcagVersion { get; set; } = ProjectRules.DefaultWcagVersion;
 
@@ -50,6 +53,7 @@ public class ScanSettings
         RespectRobotsTxt = RespectRobotsTxt,
         RequestDelayMs = RequestDelayMs,
         Viewports = [.. Viewports],
+        FullPageScreenshots = FullPageScreenshots,
         WcagVersion = WcagVersion,
         WcagLevel = WcagLevel,
         Concurrency = Concurrency,

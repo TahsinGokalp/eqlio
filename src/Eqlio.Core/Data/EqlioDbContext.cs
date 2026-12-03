@@ -61,6 +61,7 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             page.Property(p => p.Reason).HasConversion<string>().HasMaxLength(16);
             page.Property(p => p.Error).HasMaxLength(1000);
             page.Property(p => p.Title).HasMaxLength(500);
+            page.Property(p => p.ScreenshotPath).HasMaxLength(256);
             page.HasIndex(p => new { p.ScanId, p.Url }).IsUnique();
             page.HasIndex(p => new { p.ScanId, p.Sequence });
             page.HasMany(p => p.Issues).WithOne().HasForeignKey(i => i.PageId).OnDelete(DeleteBehavior.Cascade);
@@ -71,6 +72,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             issue.Property(i => i.RuleId).HasMaxLength(128);
             issue.Property(i => i.Impact).HasMaxLength(16);
             issue.Property(i => i.Kind).HasConversion<string>().HasMaxLength(16);
+            issue.Property(i => i.ScreenshotPath).HasMaxLength(256);
+            issue.Property(i => i.ScreenshotSkip).HasConversion<string>().HasMaxLength(16);
             issue.HasOne(i => i.EngineRule).WithMany().HasForeignKey(i => i.EngineRuleId).OnDelete(DeleteBehavior.Restrict);
             issue.HasIndex(i => new { i.ScanId, i.RuleId });
             issue.HasIndex(i => i.PageId);

@@ -119,6 +119,18 @@ public sealed class TestSite : IAsyncDisposable
             <nav class="narrow"><button></button> <a href="/m">Mobile menu</a></nav>
             <p class="wide"><a href="/b"></a></p>
             """));
+        // Elements for screenshots: seven images of one rule, one far down, one fixed to the viewport, a hidden one.
+        _app.MapGet("/evidence", () => Page("Evidence", $$"""
+            <p>{{string.Concat(Enumerable.Range(1, 7).Select(i => $"<img src=\"/pixel.png\" width=\"40\" height=\"40\"> "))}}</p>
+            <div style="height: 3000px">Tall content.</div>
+            <button id="far"></button>
+            <button id="fixed" style="position: fixed; bottom: 0; right: 0; width: 60px; height: 30px"></button>
+            <div aria-hidden="true" style="opacity: 0"><a href="/b" id="invisible">B</a></div>
+            """));
+
+        // A page with the given number of failing elements, for measuring screenshot cost.
+        _app.MapGet("/evidence/{count:int}", (int count) => Page("Evidence " + count, string.Concat(
+            Enumerable.Range(1, count).Select(i => $"<p>Item {i} <img src=\"/pixel.png\" width=\"60\" height=\"30\"></p>"))));
         _app.MapGet("/m", () => Page("Mobile menu", "Menu."));
         _app.MapGet("/b", () => Page("B", """<a href="/">Home</a>"""));
         _app.MapGet("/c", () => Page("C", """<a href="/b">B</a>"""));

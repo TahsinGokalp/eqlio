@@ -1,0 +1,100 @@
+using Microsoft.Extensions.Configuration;
+
+namespace Eqlio.Core.Evidence;
+
+/// <summary>
+/// Screenshot files on disk, under <c>Storage:Path</c> (default <c>storage</c> next to the application). The
+/// database keeps only paths relative to this root: <c>scans/{scan}/{page}/{name}.webp</c>.
+/// </summary>
+/// <remarks>The API and the worker share the directory (a Docker volume), so both must point at the same place.</remarks>
+public sealed class EvidenceStore
+{
+    public const string ContentType = "image/webp";
+
+    private const string ScansDirectory = "scans";
+
+    public EvidenceStore(string root)
+    {
+        Root = Path.GetFullPath(root);
+    }
+
+    /// <summary>The absolute storage directory.</summary>
+    public string Root { get; }
+
+    /// <param name="contentRoot">The directory a relative <c>Storage:Path</c> is resolved against.</param>
+    public static EvidenceStore FromConfiguration(IConfiguration configuration, string contentRoot) =>
+        new(Path.Combine(contentRoot, configuration["Storage:Path"] is { Length: > 0 } path ? path : "storage"));
+
+    /// <summary>The relative path of a screenshot of one page of a scan.</summary>
+    public static string PathFor(Guid scanId, long pageId, string name) =>
+        $"{ScansDirectory}/{scanId:N}/{pageId}/{name}.webp";
+
+    /// <summary>Writes a file and returns its relative path.</summary>
+    public async Task<string> WriteAsync(Guid scanId, long pageId, string name, byte[] content, CancellationToken cancellationToken)
+    {
+        var relative = PathFor(scanId, pageId, name);
+        var full = Resolve(relative) ?? throw new InvalidOperationException("Invalid evidence path.");
+        Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+
+        // Written next to the target and moved, so a reader never sees half a file.
+        var temporary = full + ".tmp";
+        await File.WriteAllBytesAsync(temporary, content, cancellationToken);
+        File.Move(temporary, full, overwrite: true);
+        return relative;
+    }
+
+    /// <summary>The absolute path of a stored relative path, or null if it points outside the storage directory.</summary>
+    public string? Resolve(string? relative)
+    {
+        if (string.IsNullOrEmpty(relative) || Path.IsPathRooted(relative))
+        {
+            return null;
+        }
+
+        var full = Path.GetFullPath(Path.Combine(Root, relative));
+        return full.StartsWith(Root + Path.DirectorySeparatorChar, StringComparison.Ordinal) ? full : null;
+    }
+
+    /// <summary>Removes the files of one page, for example before the page is checked again.</summary>
+    public void DeletePage(Guid scanId, long pageId) =>
+        DeleteDirectory(Path.Combine(Root, ScansDirectory, scanId.ToString("N"), pageId.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+
+    /// <summary>Removes every file of a scan.</summary>
+    public void DeleteScan(Guid scanId) => DeleteDirectory(Path.Combine(Root, ScansDirectory, scanId.ToString("N")));
+
+    /// <summary>The scans that have files.</summary>
+    public IReadOnlyList<Guid> StoredScans()
+    {
+        var directory = Path.Combine(Root, ScansDirectory);
+        if (!Directory.Exists(directory))
+        {
+            return [];
+        }
+
+        return [.. Directory.EnumerateDirectories(directory)
+            .Select(Path.GetFileName)
+            .Select(name => Guid.TryParseExact(name, "N", out var id) ? id : Guid.Empty)
+            .Where(id => id != Guid.Empty)];
+    }
+
+    /// <summary>Bytes stored for a scan.</summary>
+    public long ScanSize(Guid scanId)
+    {
+        var directory = Path.Combine(Root, ScansDirectory, scanId.ToString("N"));
+        return Directory.Exists(directory)
+            ? Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories).Sum(file => new FileInfo(file).Length)
+            : 0;
+    }
+
+    private static void DeleteDirectory(string directory)
+    {
+        try
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+        catch (DirectoryNotFoundException)
+        {
+            // Nothing stored.
+        }
+    }
+}

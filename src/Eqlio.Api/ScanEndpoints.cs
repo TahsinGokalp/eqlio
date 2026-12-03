@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using Eqlio.Core.Data;
+using Eqlio.Core.Evidence;
 using Eqlio.Core.Projects;
 using Eqlio.Core.Wcag;
 using Eqlio.Core.Scans;
@@ -17,6 +18,68 @@ public static class ScanEndpoints
         scans.MapGet("/", List);
         scans.MapGet("/{id:guid}", Show);
         scans.MapPost("/{id:guid}/cancel", Cancel);
+        scans.MapDelete("/{id:guid}", Delete);
+        scans.MapGet("/{id:guid}/issues/{issueId:long}/screenshot", IssueScreenshot);
+        scans.MapGet("/{id:guid}/pages/{pageId:long}/screenshot", PageScreenshot);
+    }
+
+    /// <summary>Deletes a scan with its pages, issues and screenshots. A running scan stops when its worker notices.</summary>
+    private static async Task<IResult> Delete(Guid id, EqlioDbContext db, EvidenceStore evidence, CancellationToken cancellationToken)
+    {
+        var deleted = await db.Scans.Where(scan => scan.Id == id).ExecuteDeleteAsync(cancellationToken);
+        if (deleted == 0)
+        {
+            return Results.NotFound();
+        }
+
+        evidence.DeleteScan(id);
+        return Results.NoContent();
+    }
+
+    /// <summary>The framed screenshot of an issue's element.</summary>
+    private static async Task<IResult> IssueScreenshot(
+        Guid id, long issueId, EqlioDbContext db, EvidenceStore evidence, CancellationToken cancellationToken)
+    {
+        var path = await db.ScanIssues
+            .AsNoTracking()
+            .Where(issue => issue.Id == issueId && issue.ScanId == id)
+            .Select(issue => issue.ScreenshotPath)
+            .FirstOrDefaultAsync(cancellationToken);
+        return Screenshot(evidence, path);
+    }
+
+    /// <summary>The screenshot of a whole page, when the scan took one.</summary>
+    private static async Task<IResult> PageScreenshot(
+        Guid id, long pageId, EqlioDbContext db, EvidenceStore evidence, CancellationToken cancellationToken)
+    {
+        var path = await db.ScanPages
+            .AsNoTracking()
+            .Where(page => page.Id == pageId && page.ScanId == id)
+            .Select(page => page.ScreenshotPath)
+            .FirstOrDefaultAsync(cancellationToken);
+        return Screenshot(evidence, path);
+    }
+
+    private static IResult Screenshot(EvidenceStore evidence, string? path)
+    {
+        if (evidence.Resolve(path) is not { } file || !File.Exists(file))
+        {
+            return Results.NotFound();
+        }
+
+        // Screenshots never change once stored; they are private to signed-in users.
+        return new PrivateCache(Results.File(file, EvidenceStore.ContentType, lastModified: File.GetLastWriteTimeUtc(file)));
+    }
+
+    /// <summary>Lets the browser keep a screenshot for a day, but never a shared cache.</summary>
+    private sealed class PrivateCache(IResult inner) : IResult
+    {
+        public Task ExecuteAsync(HttpContext httpContext)
+        {
+            httpContext.Response.Headers.CacheControl = "private, max-age=86400";
+            httpContext.Response.Headers.XContentTypeOptions = "nosniff";
+            return inner.ExecuteAsync(httpContext);
+        }
     }
 
     private static async Task<IResult> List(EqlioDbContext db, CancellationToken cancellationToken)
@@ -59,7 +122,8 @@ public static class ScanEndpoints
                 page.Error,
                 page.Depth,
                 page.Viewports,
-                page.Issues.Count(issue => issue.Kind == ScanIssueKind.Violation)))
+                page.Issues.Count(issue => issue.Kind == ScanIssueKind.Violation),
+                page.ScreenshotPath != null))
             .ToListAsync(cancellationToken);
 
         var rows = await db.ScanIssues
@@ -68,6 +132,7 @@ public static class ScanEndpoints
             .OrderBy(issue => issue.Id)
             .Select(issue => new
             {
+                issue.Id,
                 issue.PageId,
                 issue.Kind,
                 issue.RuleId,
@@ -79,6 +144,8 @@ public static class ScanEndpoints
                 issue.Viewports,
                 issue.Selector,
                 issue.Html,
+                HasScreenshot = issue.ScreenshotPath != null,
+                issue.ScreenshotSkip,
                 Criteria = issue.EngineRule == null ? null : issue.EngineRule.Criteria,
                 BestPractice = issue.EngineRule == null ? (bool?)null : issue.EngineRule.BestPractice,
             })
@@ -90,6 +157,7 @@ public static class ScanEndpoints
             // Issues stored before the rule catalog existed carry the engine's tags instead.
             var numbers = issue.Criteria ?? [.. issue.Tags.Select(WcagCatalog.FromTag).OfType<WcagCriterion>().Select(c => c.Number)];
             return new ScanIssueDto(
+                issue.Id,
                 issue.PageId,
                 issue.Kind,
                 issue.RuleId,
@@ -101,7 +169,9 @@ public static class ScanEndpoints
                 CriterionDto.For(numbers, language),
                 issue.Viewports,
                 issue.Selector,
-                issue.Html);
+                issue.Html,
+                issue.HasScreenshot,
+                issue.ScreenshotSkip);
         }).ToList();
 
         var viewports = ProjectRules.OrderViewports(row.Scan.Settings.Viewports);
@@ -214,7 +284,7 @@ public record ScanDetail(
     IReadOnlyList<ScanIssueDto> Issues);
 
 /// <param name="Viewports">The viewports the page was checked in; empty until it is checked.</param>
-
+/// <param name="HasScreenshot">A full-page screenshot is at <c>/api/scans/{scan}/pages/{id}/screenshot</c>.</param>
 public record ScanPageDto(
     long Id,
     string Url,
@@ -226,13 +296,17 @@ public record ScanPageDto(
     string? Error,
     int Depth,
     IReadOnlyList<string> Viewports,
-    int IssueCount);
+    int IssueCount,
+    bool HasScreenshot);
 
 /// <param name="Kind"><c>violation</c> when the element failed the rule, <c>needsReview</c> when the engine could not decide.</param>
 /// <param name="BestPractice">The rule checks good practice that no success criterion requires.</param>
 /// <param name="Criteria">The WCAG success criteria the rule checks; empty for best practices.</param>
 /// <param name="Viewports">The viewports the element failed the rule in.</param>
+/// <param name="HasScreenshot">A framed screenshot of the element is at <c>/api/scans/{scan}/issues/{id}/screenshot</c>.</param>
+/// <param name="ScreenshotSkip">Why there is no screenshot; null when there is one or for issues stored before screenshots.</param>
 public record ScanIssueDto(
+    long Id,
     long? PageId,
     ScanIssueKind Kind,
     string RuleId,
@@ -244,4 +318,6 @@ public record ScanIssueDto(
     IReadOnlyList<CriterionDto> Criteria,
     IReadOnlyList<string> Viewports,
     string? Selector,
-    string? Html);
+    string? Html,
+    bool HasScreenshot,
+    ScreenshotSkip? ScreenshotSkip);

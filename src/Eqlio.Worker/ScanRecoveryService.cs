@@ -1,4 +1,5 @@
 using Eqlio.Core.Data;
+using Eqlio.Core.Evidence;
 using Eqlio.Core.Scans;
 using Hangfire;
 using Microsoft.EntityFrameworkCore;
@@ -7,10 +8,12 @@ namespace Eqlio.Worker;
 
 /// <summary>
 /// Finds scans whose worker stopped without finishing them (a crash, a killed container) and queues them again,
-/// so they resume where they stopped. A scan cancelled while no worker ran it is closed here.
+/// so they resume where they stopped. A scan cancelled while no worker ran it is closed here. Also removes
+/// screenshots of scans that no longer exist.
 /// </summary>
 public sealed class ScanRecoveryService(
     IServiceScopeFactory scopes,
+    EvidenceStore evidence,
     IBackgroundJobClient jobs,
     ILogger<ScanRecoveryService> logger) : BackgroundService
 {
@@ -23,7 +26,9 @@ public sealed class ScanRecoveryService(
             try
             {
                 await using var scope = scopes.CreateAsyncScope();
-                await RecoverAsync(scope.ServiceProvider.GetRequiredService<EqlioDbContext>(), jobs, logger, stoppingToken);
+                var db = scope.ServiceProvider.GetRequiredService<EqlioDbContext>();
+                await RecoverAsync(db, jobs, logger, stoppingToken);
+                await RemoveOrphanedEvidenceAsync(db, evidence, logger, stoppingToken);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
@@ -67,5 +72,35 @@ public sealed class ScanRecoveryService(
         }
 
         return stalled.Count;
+    }
+
+    /// <summary>
+    /// Deletes the screenshot directories of scans that are gone, for example when the API removed a scan while
+    /// the shared storage was not mounted, or a worker wrote a file just after the scan was deleted.
+    /// </summary>
+    public static async Task<int> RemoveOrphanedEvidenceAsync(
+        EqlioDbContext db, EvidenceStore evidence, ILogger logger, CancellationToken cancellationToken)
+    {
+        var stored = evidence.StoredScans();
+        if (stored.Count == 0)
+        {
+            return 0;
+        }
+
+        var existing = new HashSet<Guid>();
+        foreach (var chunk in stored.Chunk(500))
+        {
+            existing.UnionWith(await db.Scans.Where(scan => chunk.Contains(scan.Id)).Select(scan => scan.Id).ToListAsync(cancellationToken));
+        }
+
+        var removed = 0;
+        foreach (var id in stored.Where(id => !existing.Contains(id)))
+        {
+            evidence.DeleteScan(id);
+            removed++;
+            logger.LogInformation("Removed the screenshots of deleted scan {ScanId}", id);
+        }
+
+        return removed;
     }
 }

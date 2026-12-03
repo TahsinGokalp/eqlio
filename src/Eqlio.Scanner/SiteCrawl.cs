@@ -1,4 +1,5 @@
 using Eqlio.Core.Data;
+using Eqlio.Core.Evidence;
 using Eqlio.Core.Projects;
 using Eqlio.Core.Rules;
 using Eqlio.Core.Scans;
@@ -27,6 +28,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
 
     private readonly EqlioDbContext _db;
     private readonly PageScanner _scanner;
+    private readonly EvidenceStore _evidence;
     private readonly ILogger _logger;
     private readonly Scan _scan;
     private readonly ScanSettings _settings;
@@ -55,9 +57,10 @@ internal sealed class SiteCrawl : IAsyncDisposable
     private string[] _ruleIds = [];
     private StopReason _stopReason;
 
-    public SiteCrawl(EqlioDbContext db, PageScanner scanner, Scan scan, ILogger logger)
+    public SiteCrawl(EqlioDbContext db, PageScanner scanner, EvidenceStore evidence, Scan scan, ILogger logger)
     {
         _db = db;
+        _evidence = evidence;
         _scanner = scanner;
         _scan = scan;
         _logger = logger;
@@ -106,6 +109,8 @@ internal sealed class SiteCrawl : IAsyncDisposable
         switch (_stopReason)
         {
             case StopReason.Deleted:
+                // Screenshots written after the scan was deleted would otherwise stay behind.
+                _evidence.DeleteScan(_scan.Id);
                 _logger.LogInformation("Scan {ScanId} was deleted while it ran", _scan.Id);
                 return;
             case StopReason.LostLease:
@@ -444,26 +449,30 @@ internal sealed class SiteCrawl : IAsyncDisposable
             .Where(p => p.Id == page.Id)
             .ExecuteUpdateAsync(set => set.SetProperty(p => p.Status, ScanPageStatus.Running), CancellationToken.None));
 
+        // A page checked again after a restart starts without the screenshots of the earlier attempt.
+        _evidence.DeletePage(_scan.Id, page.Id);
+
         var healthy = true;
-        var visit = await VisitAsync(_viewports[0], final => CheckFinalUrl(page, final));
+        var visit = await VisitAsync(_viewports[0], final => CheckFinalUrl(page, final), _settings.FullPageScreenshots);
         var checkedIn = new List<string>();
         var issues = new List<ScanIssue>();
+        var screenshots = new Dictionary<ScanIssue, byte[]>(ReferenceEqualityComparer.Instance);
         var links = new List<string>();
         var problems = new List<string>();
 
         if (visit.Status == ScanPageStatus.Completed)
         {
             checkedIn.Add(_viewports[0].Name);
-            MergeIssues(issues, visit.Issues, _viewports[0].Name);
+            MergeIssues(issues, screenshots, visit, _viewports[0].Name);
             links.AddRange(visit.Links ?? []);
 
             foreach (var viewport in _viewports.Skip(1))
             {
-                var other = await VisitAsync(viewport, CheckOtherViewport);
+                var other = await VisitAsync(viewport, CheckOtherViewport, false);
                 if (other.Status == ScanPageStatus.Completed)
                 {
                     checkedIn.Add(viewport.Name);
-                    MergeIssues(issues, other.Issues, viewport.Name);
+                    MergeIssues(issues, screenshots, other, viewport.Name);
                     links.AddRange(other.Links ?? []);
                 }
                 else
@@ -494,18 +503,20 @@ internal sealed class SiteCrawl : IAsyncDisposable
             }
         }
 
-        await SaveVisitAsync(page, visit, checkedIn, found);
+        var screenshotPath = await WriteScreenshotsAsync(page, issues, screenshots, visit.FullPageScreenshot);
+        await SaveVisitAsync(page, visit, checkedIn, found, screenshotPath);
         EnqueueQueued(found);
         await SaveLimitAsync();
         return healthy;
 
-        async Task<PageVisit> VisitAsync(ScanViewport viewport, Func<Uri, (ScanPageReason Reason, string Error)?> checkFinalUrl)
+        async Task<PageVisit> VisitAsync(
+            ScanViewport viewport, Func<Uri, (ScanPageReason Reason, string Error)?> checkFinalUrl, bool fullPage)
         {
             await _gate.WaitTurnAsync(token);
             PageVisit result;
             try
             {
-                result = await slot.VisitAsync(new Uri(page.Url), viewport, _ruleIds, checkFinalUrl, token);
+                result = await slot.VisitAsync(new Uri(page.Url), viewport, _ruleIds, checkFinalUrl, fullPage, token);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
@@ -539,10 +550,14 @@ internal sealed class SiteCrawl : IAsyncDisposable
 
     /// <summary>
     /// Adds the issues one viewport found. An element that fails the same rule in an earlier viewport (same kind,
-    /// rule and selector) stays one issue, with this viewport added to its list.
+    /// rule and selector) stays one issue, with this viewport added to its list; it keeps the earlier viewport's
+    /// screenshot, or takes this one's if it had none.
     /// </summary>
-    private static void MergeIssues(List<ScanIssue> merged, IReadOnlyList<ScanIssue>? found, string viewport)
+    private static void MergeIssues(
+        List<ScanIssue> merged, Dictionary<ScanIssue, byte[]> screenshots, PageVisit visit, string viewport)
     {
+        var found = visit.Issues;
+        var shots = visit.Screenshots ?? new Dictionary<ScanIssue, byte[]>();
         var earlier = merged
             .Where(issue => !issue.Viewports.Contains(viewport))
             .GroupBy(IssueKey)
@@ -553,6 +568,12 @@ internal sealed class SiteCrawl : IAsyncDisposable
             if (earlier.TryGetValue(IssueKey(issue), out var same) && same.TryDequeue(out var match))
             {
                 match.Viewports = [.. match.Viewports, viewport];
+                if (!screenshots.ContainsKey(match) && shots.TryGetValue(issue, out var image))
+                {
+                    screenshots[match] = image;
+                    match.ScreenshotSkip = null;
+                }
+
                 if (ImpactRank(issue.Impact) < ImpactRank(match.Impact))
                 {
                     match.Impact = issue.Impact;
@@ -562,6 +583,10 @@ internal sealed class SiteCrawl : IAsyncDisposable
             {
                 issue.Viewports = [viewport];
                 merged.Add(issue);
+                if (shots.TryGetValue(issue, out var image))
+                {
+                    screenshots[issue] = image;
+                }
             }
         }
 
@@ -731,7 +756,51 @@ internal sealed class SiteCrawl : IAsyncDisposable
         await SaveAsync(() => _db.ScanPages.AddRange(pages));
     }
 
-    private Task SaveVisitAsync(QueuedPage page, PageVisit visit, List<string> viewports, List<ScanPage> found) => SaveAsync(() =>
+    /// <summary>
+    /// Writes the page's screenshots and records their paths on the issues; returns the full-page screenshot's
+    /// path. A file that cannot be written leaves its issue without a screenshot rather than failing the page.
+    /// </summary>
+    private async Task<string?> WriteScreenshotsAsync(
+        QueuedPage page, List<ScanIssue> issues, Dictionary<ScanIssue, byte[]> screenshots, byte[]? fullPage)
+    {
+        for (var index = 0; index < issues.Count; index++)
+        {
+            var issue = issues[index];
+            if (!screenshots.TryGetValue(issue, out var image))
+            {
+                continue;
+            }
+
+            try
+            {
+                issue.ScreenshotPath = await _evidence.WriteAsync(_scan.Id, page.Id, index.ToString(System.Globalization.CultureInfo.InvariantCulture), image, CancellationToken.None);
+                issue.ScreenshotSkip = null;
+            }
+            catch (IOException exception)
+            {
+                _logger.LogWarning(exception, "Storing a screenshot of scan {ScanId} failed", _scan.Id);
+                issue.ScreenshotSkip = ScreenshotSkip.Failed;
+            }
+        }
+
+        if (fullPage is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            return await _evidence.WriteAsync(_scan.Id, page.Id, "page", fullPage, CancellationToken.None);
+        }
+        catch (IOException exception)
+        {
+            _logger.LogWarning(exception, "Storing a full-page screenshot of scan {ScanId} failed", _scan.Id);
+            return null;
+        }
+    }
+
+    private Task SaveVisitAsync(
+        QueuedPage page, PageVisit visit, List<string> viewports, List<ScanPage> found, string? screenshotPath) => SaveAsync(() =>
     {
         var entity = new ScanPage { Id = page.Id, ScanId = _scan.Id, Url = page.Url };
         _db.ScanPages.Attach(entity);
@@ -742,6 +811,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
         entity.FinalUrl = visit.FinalUrl is { Length: <= ScanUrl.MaxLength } final && final != page.Url ? final : null;
         entity.Title = Truncate(visit.Title, 500);
         entity.Viewports = [.. viewports];
+        entity.ScreenshotPath = screenshotPath;
         entity.FinishedAt = DateTimeOffset.UtcNow;
 
         foreach (var issue in visit.Issues ?? [])

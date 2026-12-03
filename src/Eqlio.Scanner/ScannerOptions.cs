@@ -19,8 +19,24 @@ public sealed class ScannerOptions
     /// <summary>Pages one browser context loads before it is replaced, which keeps the browser's memory in check.</summary>
     public int PagesPerBrowserContext { get; init; } = 25;
 
+    /// <summary>Most screenshots of one rule's elements per page and viewport; 0 takes none.</summary>
+    public int ScreenshotsPerRule { get; init; } = 5;
+
+    /// <summary>Largest screenshot file kept, in bytes; a larger one is retried at a lower quality, then dropped.</summary>
+    public int ScreenshotMaxBytes { get; init; } = 512 * 1024;
+
+    /// <summary>WebP quality of screenshots, 1 to 100.</summary>
+    public int ScreenshotQuality { get; init; } = 75;
+
+    /// <summary>Tallest full-page screenshot, in CSS pixels; a longer page is cut off there.</summary>
+    public int FullPageMaxHeight { get; init; } = 8000;
+
     public static ScannerOptions FromConfiguration(IConfiguration configuration) => new()
     {
+        ScreenshotsPerRule = Math.Max(0, configuration.GetValue("Scanner:ScreenshotsPerRule", 5)),
+        ScreenshotMaxBytes = Math.Max(16 * 1024, configuration.GetValue("Scanner:ScreenshotMaxBytes", 512 * 1024)),
+        ScreenshotQuality = Math.Clamp(configuration.GetValue("Scanner:ScreenshotQuality", 75), 1, 100),
+        FullPageMaxHeight = Math.Clamp(configuration.GetValue("Scanner:FullPageMaxHeight", 8000), 800, 30000),
         UserAgent = configuration["Scanner:UserAgent"] is { Length: > 0 } agent ? agent : null,
         MobileUserAgent = configuration["Scanner:MobileUserAgent"] is { Length: > 0 } mobileAgent ? mobileAgent : null,
         PagesPerBrowserContext = Math.Max(1, configuration.GetValue("Scanner:PagesPerBrowserContext", 25)),

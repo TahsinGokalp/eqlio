@@ -23,11 +23,18 @@ public sealed class BrowserSlot : IAsyncDisposable
     private readonly FilteringProxy _proxy;
     private readonly Func<ScanViewport, Task<IBrowserContext>> _openContext;
     private readonly Dictionary<string, IBrowserContext> _contexts = new(StringComparer.Ordinal);
+    private readonly ScannerOptions _options;
     private readonly ILogger _logger;
 
-    internal BrowserSlot(ScanTargetPolicy policy, FilteringProxy proxy, Func<ScanViewport, Task<IBrowserContext>> openContext, ILogger logger)
+    internal BrowserSlot(
+        ScanTargetPolicy policy,
+        ScannerOptions options,
+        FilteringProxy proxy,
+        Func<ScanViewport, Task<IBrowserContext>> openContext,
+        ILogger logger)
     {
         _policy = policy;
+        _options = options;
         _proxy = proxy;
         _openContext = openContext;
         _logger = logger;
@@ -36,15 +43,20 @@ public sealed class BrowserSlot : IAsyncDisposable
     /// <summary>Pages loaded in this slot so far, in all viewports.</summary>
     public int PagesVisited { get; private set; }
 
-    /// <summary>Opens the page in <paramref name="viewport"/>, runs the rule engine on it and collects its links.</summary>
+    /// <summary>
+    /// Opens the page in <paramref name="viewport"/>, runs the rule engine on it, collects its links and takes
+    /// screenshots of the failing elements.
+    /// </summary>
     /// <param name="checkFinalUrl">
     /// Called with the address the page ended on after redirects; a returned reason skips the page without checking it.
     /// </param>
+    /// <param name="fullPage">Also take a screenshot of the whole page.</param>
     public async Task<PageVisit> VisitAsync(
         Uri url,
         ScanViewport viewport,
         IReadOnlyList<string> ruleIds,
         Func<Uri, (ScanPageReason Reason, string Error)?> checkFinalUrl,
+        bool fullPage,
         CancellationToken cancellationToken)
     {
         // Checked here first for a clear message; the proxy repeats the check on every connection.
@@ -65,7 +77,7 @@ public sealed class BrowserSlot : IAsyncDisposable
         try
         {
             await using var cancel = cancellationToken.Register(() => _ = page.CloseAsync());
-            return await VisitAsync(page, url, viewport, ruleIds, checkFinalUrl, cancellationToken);
+            return await VisitAsync(page, url, viewport, ruleIds, checkFinalUrl, fullPage, cancellationToken);
         }
         catch (Exception) when (cancellationToken.IsCancellationRequested)
         {
@@ -90,6 +102,7 @@ public sealed class BrowserSlot : IAsyncDisposable
         ScanViewport viewport,
         IReadOnlyList<string> ruleIds,
         Func<Uri, (ScanPageReason Reason, string Error)?> checkFinalUrl,
+        bool fullPage,
         CancellationToken cancellationToken)
     {
         var blockedBefore = _proxy.Blocked.Count;
@@ -176,6 +189,9 @@ public sealed class BrowserSlot : IAsyncDisposable
         AddIssues(issues, result.Violations, ScanIssueKind.Violation, viewport);
         AddIssues(issues, result.Incomplete, ScanIssueKind.NeedsReview, viewport);
 
+        var camera = new EvidenceCamera(page, viewport, _options, _logger);
+        var (screenshots, wholePage) = await camera.CaptureAsync(issues, fullPage, cancellationToken);
+
         return new PageVisit(
             ScanPageStatus.Completed,
             HttpStatus: status,
@@ -183,7 +199,9 @@ public sealed class BrowserSlot : IAsyncDisposable
             Title: title,
             EngineVersion: result.TestEngine?.Version,
             Issues: issues,
-            Links: links);
+            Links: links,
+            Screenshots: screenshots,
+            FullPageScreenshot: wholePage);
     }
 
     private static void AddIssues(List<ScanIssue> issues, AxeResultItem[]? items, ScanIssueKind kind, ScanViewport viewport)
