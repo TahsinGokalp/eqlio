@@ -22,6 +22,7 @@ Each release names the database migrations that rewrite existing data (see the [
 - An end-to-end test of the whole scenario in English, Turkish and German against a clean installation.
 - Why a scan or a page failed, and why a page could not be checked at a screen size, is stored as a code with values and shown in English, Turkish and German.
 - The scan page reads its page table, its issues and each rule's elements a page at a time from the API (`/api/scans/{id}/pages`, `/rule-groups` and `/findings`), so a scan of thousands of pages opens quickly.
+- A status or review decision can be given to every issue that matches the list's filters at once, after confirming how many will change (`POST /api/scans/{id}/issue-groups/status`, `/api/projects/{id}/issues/status`).
 
 ### Security
 

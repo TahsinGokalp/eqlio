@@ -51,6 +51,7 @@ public static partial class IssueEndpoints
             .WithSummary("Change the status, note or review decision of several issues")
             .Produces<IssueBulkResultDto>()
             .ProducesValidationProblem();
+        MapFilteredChangeEndpoints(issues);
         issues.MapGet("/scans/{id:guid}/issue-groups/export", ExportScanIssues)
             .WithSummary("The scan's whole filtered issue list as a CSV or JSON download")
             .WithQuery([.. ApiDocumentation.ExportQuery, .. ApiDocumentation.IssueListQuery.Where(p => p.Item1 is not ("page" or "pageSize"))])
