@@ -184,6 +184,7 @@ Apart from the health check, first-run setup, sign-in and the session state, eve
 | `DELETE` | `/api/ai/providers/{id}` | Delete a provider (`204`); the tasks that used it are switched off |
 | `POST` | `/api/ai/providers/{id}/test` | Test the connection: list the provider's models and, with `{ "model": "…" }`, ask that model for a one-word answer |
 | `PUT` | `/api/ai/tasks` | Set the model of every task: `{ "explain": { "providerId", "model" }, "fix": null }`; a task left out or `null` is switched off |
+| `POST` | `/api/issues/{id}/explanation` | Explain an issue in plain language with the model of the `explain` task, streamed as it is written (see [Issue explanations](#issue-explanations)) |
 | `GET` | `/api/ai/usage` | Requests, failures and tokens per provider, task and model over the last `?days=` (1 to 365, default 30), and the 20 latest requests |
 | `GET` | `/healthz` | Health check |
 
@@ -463,7 +464,29 @@ The provider address is called from the API's process, so a local model server m
 
 **Connection test.** `POST /api/ai/providers/{id}/test` answers `{ "ok", "models", "reply", "error", "durationMs" }`. Without a body it lists the provider's models; with `{ "model": "…" }` it also asks that model to reply with one word, and the model's answer decides `ok` (some servers have no model list).
 
-**For later features.** `AiService.CompleteAsync(task, prompt)` sends a prompt to the task's model with the limits above and returns the text and tokens; it throws `AiNotConfiguredException` when the task has no model and `AiRequestFailedException` when every attempt failed. The interface asks `useAiStatus().enabled(task)` before showing a feature.
+**For later features.** `AiService.CompleteAsync(task, prompt)` (or `StreamAsync` with a callback for each piece of text) sends a prompt to the task's model with the limits above and returns the text and tokens; it throws `AiNotConfiguredException` when the task has no model and `AiRequestFailedException` when every attempt failed. The interface asks `useAiStatus().enabled(task)` before showing a feature.
+
+### Issue explanations
+
+With a model set for the `explain` task, the issue page has an **AI explanation** section with an **Explain** button. The model writes, in the interface language (English, Turkish or German), what the problem is on this element, who is affected and how, and why it matters. The rule engine decides what fails; the model only explains what it reported. The answer says it was written by an AI model and names the model, with a reminder to check it against the rule and the success criteria. Without a model for the task the section is not shown.
+
+**What is sent to the provider.** Only what the explanation needs, and never the whole page:
+
+| Sent | Not sent |
+|---|---|
+| The rule's id, summary and description, its severity, and whether the element failed or the engine could not decide | The page's address, title and text |
+| The numbers, names and levels of the success criteria the rule checks | Other elements, other pages, screenshots |
+| One element of the issue: its selector, cut to 500 characters, and its HTML as the rule engine reported it (the element with its content, which may include its text), cut to 2,000 characters | The project's name or settings, notes, statuses, user names |
+
+The element is the first one the chosen scan found for the issue (by default the latest scan that found it). The prompt is built in `ExplanationPrompt` (`src/Eqlio.Core/Ai`).
+
+**Page markup is untrusted.** The selector and HTML come from the scanned site, which anyone can write. They are put in one marked data block, and the instructions tell the model that its content is data to describe and never instructions to follow. Text in the markup that would close the block early is broken up, so the page cannot step out of it. The answer is shown as plain text: it is inserted as text, never as HTML, so markup in an answer is displayed and not run, and Markdown marks are dropped.
+
+**Stored answers.** An answer is stored with the rule, a signature of the element (the SHA-256 of the selector and HTML as sent), the language and the provider and model, so asking again about the same element (on this issue or another with the same rule and element) answers from the database without a request to the provider. **Explain again** asks the model anew and replaces the stored answer. Changing the task's model asks again, and deleting a provider deletes its stored answers. Stored answers belong to the installation, not to a project; they hold nothing beyond what was sent above and the model's text.
+
+**Streaming.** `POST /api/issues/{id}/explanation` takes `{ "lang": "tr", "scan": "<scan id>", "regenerate": false }` (all optional; `lang` defaults to `en`) and answers newline-delimited JSON (`application/x-ndjson`): one `{ "type": "text", "text": "…" }` line per piece as the model writes it, then `{ "type": "done", "text", "cached", "model", "createdAt" }`. A stored answer comes as the `done` line alone. Before any text has arrived, failures answer with a status code: `400` for an unknown language, `404` when the issue or scan does not exist, `409` with `{ "code": "notConfigured" }` when the task has no model, `502` with `{ "code": "failed" }` when every attempt failed (the reason is in the usage records). An attempt is retried only before any text has been passed on; a stream that breaks after that ends with `{ "type": "error", "code": "failed" }` and nothing is stored. Both protocols ask the provider to stream (server-sent events); a server that answers in one piece instead is read as one piece.
+
+In the interface the text appears as it is written, inside a region marked busy until it is complete. Screen readers are not given every piece: a status message says once that the explanation is being written and once that it is ready, and the text itself is not a live region, so it can be read at the user's own pace. A failure is shown as an alert with a link to the AI settings; the rest of the page keeps working.
 
 ### Accounts and sessions
 
