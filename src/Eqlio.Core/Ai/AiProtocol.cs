@@ -31,6 +31,9 @@ public sealed class AiProviderException(string message, bool transient, TimeSpan
     public bool Transient { get; } = transient;
 
     public TimeSpan? RetryAfter { get; } = retryAfter;
+
+    /// <summary>The HTTP status of the error answer, when there was one.</summary>
+    public int? Status { get; init; }
 }
 
 /// <summary>One provider API: how to ask a model and how to list the models.</summary>
@@ -80,7 +83,7 @@ public abstract class AiProtocol
         var status = (int)response.StatusCode;
         var transient = response.StatusCode is HttpStatusCode.RequestTimeout or HttpStatusCode.TooManyRequests
             || status >= 500;
-        throw new AiProviderException($"HTTP {status}: {ErrorText(body)}", transient, RetryAfter(response.Headers));
+        throw new AiProviderException($"HTTP {status}: {ErrorText(body)}", transient, RetryAfter(response.Headers)) { Status = status };
     }
 
     private static JsonNode ParseJson(string body)
@@ -211,24 +214,71 @@ public abstract class AiProtocol
     {
         public static readonly OpenAiCompatible Instance = new();
 
-        public override async Task<AiCompletion> CompleteAsync(
-            HttpClient http, AiEndpoint endpoint, string model, AiPrompt prompt, CancellationToken cancellationToken)
+        private const string MaxTokens = "max_tokens";
+        private const string MaxCompletionTokens = "max_completion_tokens";
+
+        /// <summary>Models (by address and name) that refused <c>max_tokens</c>, so later requests skip the refusal.</summary>
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string BaseUrl, string Model), bool> NeedCompletionTokens = new();
+
+        public override Task<AiCompletion> CompleteAsync(
+            HttpClient http, AiEndpoint endpoint, string model, AiPrompt prompt, CancellationToken cancellationToken) =>
+            WithTokenLimitAsync(endpoint, model, async limit =>
+            {
+                using var request = Request(HttpMethod.Post, endpoint, "/chat/completions");
+                request.Content = JsonContent.Create(Body(model, prompt, stream: false, limit));
+                return Read(await SendAsync(http, request, cancellationToken));
+            });
+
+        /// <summary>
+        /// Sends with the name of the answer length limit the server takes. OpenAI's own API takes
+        /// <c>max_completion_tokens</c> for every model, and its reasoning models refuse <c>max_tokens</c>; many other
+        /// servers know only <c>max_tokens</c>. Elsewhere a refusal that asks for <c>max_completion_tokens</c> is
+        /// answered by asking once more with it.
+        /// </summary>
+        private static async Task<T> WithTokenLimitAsync<T>(AiEndpoint endpoint, string model, Func<string, Task<T>> send)
         {
-            using var request = Request(HttpMethod.Post, endpoint, "/chat/completions");
-            request.Content = JsonContent.Create(Body(model, prompt, stream: false));
-            return Read(await SendAsync(http, request, cancellationToken));
+            var key = (endpoint.BaseUrl.TrimEnd('/'), model);
+            var limit = IsOpenAi(endpoint) || NeedCompletionTokens.ContainsKey(key) ? MaxCompletionTokens : MaxTokens;
+            try
+            {
+                return await send(limit);
+            }
+            catch (AiProviderException exception) when (limit == MaxTokens && AsksForCompletionTokens(exception))
+            {
+                var answer = await send(MaxCompletionTokens);
+                NeedCompletionTokens[key] = true;
+                return answer;
+            }
         }
 
-        public override async Task<AiCompletion> StreamAsync(
+        private static bool IsOpenAi(AiEndpoint endpoint) =>
+            Uri.TryCreate(endpoint.BaseUrl, UriKind.Absolute, out var uri)
+            && uri.Host.Equals("api.openai.com", StringComparison.OrdinalIgnoreCase);
+
+        private static bool AsksForCompletionTokens(AiProviderException exception) =>
+            exception.Status == 400 && exception.Message.Contains(MaxCompletionTokens, StringComparison.Ordinal);
+
+        public override Task<AiCompletion> StreamAsync(
             HttpClient http,
             AiEndpoint endpoint,
             string model,
             AiPrompt prompt,
             Func<string, Task> onText,
+            CancellationToken cancellationToken) =>
+            // A refusal comes before the stream starts, so nothing has been handed on yet when asking again.
+            WithTokenLimitAsync(endpoint, model, limit => StreamOnceAsync(http, endpoint, model, prompt, limit, onText, cancellationToken));
+
+        private static async Task<AiCompletion> StreamOnceAsync(
+            HttpClient http,
+            AiEndpoint endpoint,
+            string model,
+            AiPrompt prompt,
+            string limit,
+            Func<string, Task> onText,
             CancellationToken cancellationToken)
         {
             using var request = Request(HttpMethod.Post, endpoint, "/chat/completions");
-            request.Content = JsonContent.Create(Body(model, prompt, stream: true));
+            request.Content = JsonContent.Create(Body(model, prompt, stream: true, limit));
 
             var text = new System.Text.StringBuilder();
             int? input = null, output = null;
@@ -271,7 +321,7 @@ public abstract class AiProtocol
             return whole ?? new AiCompletion(text.ToString(), input, output);
         }
 
-        private static JsonObject Body(string model, AiPrompt prompt, bool stream)
+        private static JsonObject Body(string model, AiPrompt prompt, bool stream, string limit)
         {
             var messages = new JsonArray();
             if (!string.IsNullOrWhiteSpace(prompt.System))
@@ -288,7 +338,7 @@ public abstract class AiProtocol
             {
                 ["model"] = model,
                 ["messages"] = messages,
-                ["max_tokens"] = prompt.MaxTokens,
+                [limit] = prompt.MaxTokens,
                 ["stream"] = stream,
             };
             if (stream)
