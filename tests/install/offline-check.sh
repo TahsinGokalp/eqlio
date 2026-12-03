@@ -15,7 +15,11 @@ files=(-f compose.yml -f tests/install/compose.offline.yml)
 cleanup() { docker compose "${files[@]}" --profile probe down -v --remove-orphans >/dev/null 2>&1 || true; rm -rf "$PROBE_STATE"; }
 trap cleanup EXIT
 
-docker compose "${files[@]}" --profile probe build
+# EQLIO_PREBUILT=1: the api and worker images are already there under the project's names (CI builds them
+# with its layer cache).
+if [ -z "${EQLIO_PREBUILT:-}" ]; then
+  docker compose "${files[@]}" --profile probe build
+fi
 docker compose "${files[@]}" --profile probe pull --ignore-buildable --quiet
 
 docker compose "${files[@]}" up -d --wait

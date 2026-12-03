@@ -22,7 +22,11 @@ trap cleanup EXIT
 
 echo "== Source installation"
 export COMPOSE_PROJECT_NAME=eqlio-backup-source POSTGRES_PASSWORD=$(openssl rand -hex 24)
-docker compose --profile probe build
+# EQLIO_PREBUILT=1: the api and worker images are already there under the project's names (CI builds them
+# with its layer cache).
+if [ -z "${EQLIO_PREBUILT:-}" ]; then
+  docker compose --profile probe build
+fi
 docker compose up -d --wait
 docker compose run --rm -T probe seed
 scripts/backup.sh "$backups"

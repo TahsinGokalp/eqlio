@@ -60,9 +60,13 @@ npm --prefix toolbar run build
 
 The crawl tests in `tests/Eqlio.Tests/Crawling` run whole scans in a real browser against a small site with fixed HTML that the tests start on the loopback interface. They need the scanner's browser once: `dotnet run --project src/Eqlio.Worker -- install-browsers` (or, without installing system packages, `tests/Eqlio.Tests/bin/Debug/net11.0/.playwright/node/linux-x64/node tests/Eqlio.Tests/bin/Debug/net11.0/.playwright/package/cli.js install --only-shell chromium`).
 
-`tests/install/offline-check.sh` and `tests/install/backup-check.sh` check the production Compose stack: the first starts it on a network without any route outside and scans a test site there, the second backs up one installation and restores it into a new one ([install.md](install.md#checking-an-installation)).
+`tests/install/offline-check.sh` and `tests/install/backup-check.sh` check the production Compose stack: the first starts it on a network without any route outside and scans a test site there, the second backs up one installation and restores it into a new one ([install.md](install.md#checking-an-installation)). `tests/install/embed-check.sh` starts the API from `compose.yml`, takes the embed code that loads the visitor toolbar from the installation, and runs the toolbar's embed check with it on a page of another origin ([toolbar.md](toolbar.md)).
 
-Continuous integration (`.github/workflows/ci.yml`) runs on every pull request and on pushes to `develop` and `main`. It restores and builds `Eqlio.slnx` in Release mode, installs the scanner's browser and runs the tests, installs the web dependencies with `npm ci`, tests and builds the web interface, tests and builds the visitor toolbar (within its size budget) and checks it in a real browser, builds the API and worker images from `docker/api.Dockerfile` and `docker/worker.Dockerfile` without pushing them, and runs the two Compose checks above. NuGet packages, npm downloads and Docker layers are cached between runs. A failing step marks the pull request as failed.
+Continuous integration (`.github/workflows/ci.yml`) runs on every pull request and on pushes to `develop` and `main`. It restores `Eqlio.slnx` in locked mode, builds it in Release mode, installs the scanner's browser and runs the tests; installs the web dependencies with `npm ci`, tests and builds the web interface and checks every page in a real browser (in four parallel parts); tests and builds the visitor toolbar (within its size budget) and checks it in Chromium and Firefox; builds the API and worker images from `docker/api.Dockerfile` and `docker/worker.Dockerfile` without pushing them; and runs the three Compose checks above and the end-to-end test with those images. NuGet packages, npm downloads and Docker layers are cached between runs: the image job writes the layer cache, and the Compose and end-to-end jobs build from it (`.github/actions/images`) and set `EQLIO_PREBUILT=1` so the scripts use those images instead of building again. In the worker image the browser is installed before the application is copied in, so its layer is only built again when the Playwright package changes.
+
+NuGet restores from the `packages.lock.json` file next to each project (`RestorePackagesWithLockFile` in `Directory.Build.props`); CI and the images restore with `--locked-mode`, which fails when a lock file is out of date. After changing a package reference, run `dotnet restore Eqlio.slnx` and commit the changed lock files.
+
+A failing step marks the pull request as failed.
 
 ## Web interface
 
@@ -126,7 +130,7 @@ npm run build
 npm run check:browser -- ../screenshots   # the directory for screenshots is optional
 ```
 
-`ONLY=<regular expression>` checks only the page states whose name matches, for example `ONLY=^project npm run check:browser`.
+`ONLY=<regular expression>` checks only the page states whose name matches, for example `ONLY=^project npm run check:browser`. `SHARD=<k>/<n>` checks every n-th page state starting with the k-th; CI runs the whole set in four parts at once.
 
 ### End-to-end test
 
@@ -609,7 +613,7 @@ Results the engine could not decide on, ignored issues and false positives are c
 - a description (`/Contents`) on every link annotation: the link's text, taken from the HTML;
 - a list body (`LBody`) around the content of list items, which Chromium puts directly under `LI` when an item holds more than text.
 
-The page itself has no background colour, because Chromium would print it as a fill that is neither content nor marked as an artifact. The tests check every report with [veraPDF](https://verapdf.org/) (the `verapdf/cli` container image, PDF/UA-1 profile; Docker is needed for the tests anyway) and read the PDF's text back to check that Turkish letters (`ığüşöçİ`) come out as written. veraPDF checks what a machine can check; reading order and the meaning of tags still need a person with a screen reader.
+The page itself has no background colour, because Chromium would print it as a fill that is neither content nor marked as an artifact. The tests check every report with [veraPDF](https://verapdf.org/) (the `verapdf/cli` container image at a fixed version, PDF/UA-1 profile; Docker is needed for the tests anyway) and read the PDF's text back to check that Turkish letters (`ığüşöçİ`) come out as written. veraPDF checks what a machine can check; reading order and the meaning of tags still need a person with a screen reader.
 
 **Building.** `POST /api/scans/{id}/reports` stores a waiting report and queues it on the worker's `reports` queue, which has its own worker (`Scanner:ReportConcurrency`, default 1) so that reports do not wait behind scans. While a report of the scan in that language waits or is being built, asking again answers that report. The worker reads the results, writes `scans/<scan>/reports/<report>.html` and `.pdf` into the evidence storage and marks the report `ready`, with the issue count, file sizes and the time each step took; on an error it is `failed` (the reason is logged and kept in English). The interface polls the list every two seconds while a report is being prepared and announces once that it is ready. Reports go with their scan; deleting a scan or a project deletes them.
 

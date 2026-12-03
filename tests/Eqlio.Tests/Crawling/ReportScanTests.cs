@@ -254,7 +254,7 @@ public sealed class ReportScanTests(CrawlFixture fixture, ITestOutputHelper outp
 /// </summary>
 public static class VeraPdf
 {
-    public const string Image = "verapdf/cli:latest";
+    public const string Image = "verapdf/cli:v1.30.4";
 
     public sealed record Result(bool Passed, string Output);
 

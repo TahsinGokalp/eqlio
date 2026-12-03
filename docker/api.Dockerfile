@@ -1,4 +1,6 @@
 FROM node:24-slim AS web
+# A dropped connection to the registry is retried instead of failing the build.
+ENV npm_config_fetch_retries=5 npm_config_fetch_retry_mintimeout=20000 npm_config_fetch_retry_maxtimeout=120000
 WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
@@ -6,6 +8,7 @@ COPY web/ ./
 RUN npm run build
 
 FROM node:24-slim AS toolbar
+ENV npm_config_fetch_retries=5 npm_config_fetch_retry_mintimeout=20000 npm_config_fetch_retry_maxtimeout=120000
 WORKDIR /toolbar
 COPY toolbar/package.json toolbar/package-lock.json ./
 RUN npm ci
@@ -14,9 +17,10 @@ RUN npm run build
 
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /source
-COPY src/Eqlio.Core/Eqlio.Core.csproj src/Eqlio.Core/
-COPY src/Eqlio.Api/Eqlio.Api.csproj src/Eqlio.Api/
-RUN dotnet restore src/Eqlio.Api/Eqlio.Api.csproj
+COPY Directory.Build.props ./
+COPY src/Eqlio.Core/Eqlio.Core.csproj src/Eqlio.Core/packages.lock.json src/Eqlio.Core/
+COPY src/Eqlio.Api/Eqlio.Api.csproj src/Eqlio.Api/packages.lock.json src/Eqlio.Api/
+RUN dotnet restore src/Eqlio.Api/Eqlio.Api.csproj --locked-mode
 COPY src/Eqlio.Core/ src/Eqlio.Core/
 COPY src/Eqlio.Api/ src/Eqlio.Api/
 RUN dotnet publish src/Eqlio.Api/Eqlio.Api.csproj -c Release -o /app --no-restore

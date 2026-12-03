@@ -19,7 +19,11 @@ cleanup() {
 }
 trap cleanup EXIT
 
-docker compose "${files[@]}" build
+# EQLIO_PREBUILT=1: the api and worker images are already there under the project's names (CI builds them
+# with its layer cache).
+if [ -z "${EQLIO_PREBUILT:-}" ]; then
+  docker compose "${files[@]}" build
+fi
 # A clean installation every time.
 docker compose "${files[@]}" --profile e2e down -v --remove-orphans >/dev/null 2>&1 || true
 docker compose "${files[@]}" up -d --wait

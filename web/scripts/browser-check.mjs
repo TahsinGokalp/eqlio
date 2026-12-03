@@ -3,6 +3,7 @@
 // size), horizontal scrolling, and a visible focus indicator on every element reached with Tab.
 //
 // Usage: npm run build && npm run check:browser [-- <screenshot directory>]
+// ONLY=<regular expression> checks only some pages; SHARD=<k>/<n> checks the k-th of n parts.
 // Needs Chromium for playwright-core (npx playwright-core install chromium).
 
 import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs'
@@ -471,18 +472,30 @@ const themes = ['light', 'dark']
 
 // --- run ------------------------------------------------------------------------------------
 
+// ONLY=<regular expression> checks only the pages whose name matches. SHARD=<k>/<n> checks every n-th page
+// state starting with the k-th, so CI can run the whole set in n parts at once.
+const [shard, shards] = (process.env.SHARD ?? '1/1').split('/').map(Number)
+if (!(shards >= 1 && shard >= 1 && shard <= shards)) {
+  console.error(`SHARD must be <k>/<n> with 1 <= k <= n, not ${process.env.SHARD}`)
+  process.exit(2)
+}
+const runs = themes.flatMap((theme) =>
+  viewports.flatMap((viewport) =>
+    pages
+      .filter((spec) => !process.env.ONLY || new RegExp(process.env.ONLY).test(spec.name))
+      .filter((spec) => !(spec.narrowOnly && !viewport.narrow) && !(spec.wideOnly && viewport.narrow))
+      .map((spec) => ({ theme, viewport, spec })),
+  ),
+).filter((_, index) => index % shards === shard - 1)
+
 const browser = await chromium.launch()
 const problems = []
 let checked = 0
 let focused = 0
 
-for (const theme of themes) {
-  for (const viewport of viewports) {
-    for (const spec of pages) {
-      // ONLY=<regular expression> checks only the pages whose name matches.
-      if (process.env.ONLY && !new RegExp(process.env.ONLY).test(spec.name)) continue
-      if (spec.narrowOnly && !viewport.narrow) continue
-      if (spec.wideOnly && viewport.narrow) continue
+for (const { theme, viewport, spec } of runs) {
+  {
+    {
 
       const context = await browser.newContext({
         viewport: { width: viewport.width, height: viewport.height },
@@ -558,6 +571,7 @@ for (const theme of themes) {
       }
 
       checked++
+      if (checked % 50 === 0) console.log(`${checked} of ${runs.length} page states checked`)
       await context.close()
     }
   }
