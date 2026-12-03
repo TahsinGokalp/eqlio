@@ -14,7 +14,7 @@ namespace Eqlio.Api;
 /// Findings grouped by issue: the same rule failing on the same element (for example in a shared header) is one
 /// issue with an occurrence on every page it is on.
 /// </summary>
-public static class IssueEndpoints
+public static partial class IssueEndpoints
 {
     /// <summary>How many affected pages an issue lists by name.</summary>
     public const int SamplePageCount = 5;
@@ -29,6 +29,8 @@ public static class IssueEndpoints
         api.MapGet("/issues/{issueId:long}", Show);
         api.MapPatch("/issues/{issueId:long}", Update);
         api.MapPost("/issues/status", UpdateMany);
+        api.MapGet("/scans/{id:guid}/issue-groups/export", ExportScanIssues);
+        api.MapGet("/projects/{id:guid}/issues/export", ExportProjectIssues);
     }
 
     /// <summary>How many status changes an issue's detail lists.</summary>
@@ -179,8 +181,34 @@ public static class IssueEndpoints
         EqlioDbContext db, IQueryable<ScanIssue> scope, IssueQuery query, CancellationToken cancellationToken)
     {
         var filtered = query.FilterOccurrences(db, scope);
+        var rows = Rows(db, filtered, query);
 
-        // Counted and sorted in the database, so only one page of issues is read in full.
+        var total = await rows.CountAsync(cancellationToken);
+        var ids = await Sort(rows, query)
+            .Skip((query.Page - 1) * query.PageSize)
+            .Take(query.PageSize)
+            .Select(row => row.IssueId)
+            .ToListAsync(cancellationToken);
+
+        var occurrences = ids.Count == 0
+            ? []
+            : await Occurrences(db, filtered.Where(o => ids.Contains(o.IssueId!.Value))).ToListAsync(cancellationToken);
+        var groups = Group(occurrences, query.Language).ToDictionary(group => group.Id);
+
+        return new IssueListDto(
+            [.. ids.Select(id => groups[id])],
+            total,
+            query.Page,
+            query.PageSize,
+            await CriteriaAsync(scope, query.Language, cancellationToken));
+    }
+
+    /// <summary>
+    /// The issues of the filtered occurrences with their counts, filtered by the issue's own fields. Counted and sorted
+    /// in the database, so only the issues shown are read in full.
+    /// </summary>
+    private static IQueryable<IssueRow> Rows(EqlioDbContext db, IQueryable<ScanIssue> filtered, IssueQuery query)
+    {
         var rows =
             from g in filtered
                 .GroupBy(o => o.IssueId!.Value)
@@ -225,24 +253,7 @@ public static class IssueEndpoints
             rows = rows.Where(row => ranks.Contains(row.ImpactRank));
         }
 
-        var total = await rows.CountAsync(cancellationToken);
-        var ids = await Sort(rows, query)
-            .Skip((query.Page - 1) * query.PageSize)
-            .Take(query.PageSize)
-            .Select(row => row.IssueId)
-            .ToListAsync(cancellationToken);
-
-        var occurrences = ids.Count == 0
-            ? []
-            : await Occurrences(db, filtered.Where(o => ids.Contains(o.IssueId!.Value))).ToListAsync(cancellationToken);
-        var groups = Group(occurrences, query.Language).ToDictionary(group => group.Id);
-
-        return new IssueListDto(
-            [.. ids.Select(id => groups[id])],
-            total,
-            query.Page,
-            query.PageSize,
-            await CriteriaAsync(scope, query.Language, cancellationToken));
+        return rows;
     }
 
     /// <summary>Orders by the chosen column, then by severity, pages, rule and id, so pages never overlap.</summary>

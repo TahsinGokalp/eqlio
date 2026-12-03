@@ -406,6 +406,14 @@ public sealed class IssueFilterApiTests(PostgresFixture postgres, ITestOutputHel
         Assert.Equal(50, all.Items.Count);
         Assert.Equal(pageCount, all.Items[0].PageCount);
 
+        foreach (var format in new[] { "csv", "json" })
+        {
+            var exportWatch = Stopwatch.StartNew();
+            var bytes = await admin.Http.GetByteArrayAsync($"/api/projects/{projectId}/issues/export?format={format}");
+            output.WriteLine($"/api/projects/{{id}}/issues/export?format={format}: {bytes.Length / 1024} KiB, {exportWatch.Elapsed.TotalMilliseconds:F0} ms");
+            Assert.True(exportWatch.Elapsed.TotalSeconds < 30, $"The {format} export took {exportWatch.Elapsed.TotalSeconds:F0} s.");
+        }
+
         var detailWatch = Stopwatch.StartNew();
         var detail = await admin.Http.GetFromJsonAsync<Detail>($"/api/issues/{all.Items[0].Id}");
         output.WriteLine($"/api/issues/{{id}} on {detail!.PageCount} pages: {detailWatch.Elapsed.TotalMilliseconds:F0} ms");
