@@ -108,6 +108,7 @@ export const completedScan: ScanSummary = {
   status: 'completed',
   pageTitle: 'Example Domain',
   error: null,
+  problem: null,
   issueCount: 2,
   needsReviewCount: 1,
   pageCount: 3,
@@ -126,7 +127,8 @@ export const failedScan: ScanSummary = {
   mode: 'page',
   status: 'failed',
   pageTitle: null,
-  error: 'The page could not be opened.',
+  error: 'The host name unreachable.example could not be found.',
+  problem: { code: 'hostNotFound', args: { host: 'unreachable.example' } },
   issueCount: 0,
   needsReviewCount: 0,
   pageCount: 1,
@@ -165,6 +167,8 @@ const page = (id: number, url: string, extra: Partial<ScanPage> = {}): ScanPage 
   httpStatus: 200,
   title: null,
   error: null,
+  problem: null,
+  viewportProblems: null,
   depth: id === 1 ? 0 : 1,
   viewports: (extra.status ?? 'completed') === 'completed' ? ['desktop', 'mobile'] : [],
   issueCount: 0,
@@ -179,8 +183,20 @@ export const completedDetail: ScanDetail = {
   pages: [
     page(1, 'https://example.com/', { title: 'Example Domain', issueCount: 1, hasScreenshot: true }),
     page(2, 'https://example.com/about', { title: 'About us', issueCount: 1, finalUrl: 'https://example.com/about/' }),
-    page(3, 'https://example.com/private/', { status: 'skipped', reason: 'robots', httpStatus: null, error: 'The site’s robots.txt does not allow this address.' }),
-    page(4, 'https://example.com/missing', { status: 'failed', reason: 'httpError', httpStatus: 404, error: 'The page answered with HTTP status 404.' }),
+    page(3, 'https://example.com/private/', {
+      status: 'skipped',
+      reason: 'robots',
+      httpStatus: null,
+      error: 'The site’s robots.txt does not allow this address.',
+      problem: { code: 'robotsDisallowed' },
+    }),
+    page(4, 'https://example.com/missing', {
+      status: 'failed',
+      reason: 'httpError',
+      httpStatus: 404,
+      error: 'The page answered with HTTP status 404.',
+      problem: { code: 'httpStatus', args: { status: '404' } },
+    }),
   ],
   issues: [
     {
@@ -550,7 +566,7 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
         summary: failedScan,
         engineVersion: null,
         viewports: ['desktop'],
-        pages: [page(1, failedScan.url, { status: 'failed', reason: 'loadFailed', httpStatus: null, error: failedScan.error })],
+        pages: [page(1, failedScan.url, { status: 'failed', reason: 'blocked', httpStatus: null, error: failedScan.error, problem: failedScan.problem })],
         issues: [],
       },
       [runningScan.id]: {
@@ -559,7 +575,13 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
         viewports: ['desktop', 'mobile'],
         pages: [
           // The start page did not load at the mobile size.
-          page(1, 'https://example.org/', { title: 'Start', issueCount: 1, viewports: ['desktop'] }),
+          page(1, 'https://example.org/', {
+            title: 'Start',
+            issueCount: 1,
+            viewports: ['desktop'],
+            error: 'Not checked in the mobile viewport: The page did not finish loading within 45 seconds.',
+            viewportProblems: [{ viewport: 'mobile', problem: { code: 'timeout', args: { seconds: '45' } } }],
+          }),
           page(2, 'https://example.org/a', { status: 'running', httpStatus: null }),
           page(3, 'https://example.org/b', { status: 'queued', httpStatus: null }),
         ],

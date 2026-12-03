@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Sockets;
+using Eqlio.Core.Scans;
 using Microsoft.Extensions.Configuration;
 
 namespace Eqlio.Scanner.Network;
@@ -204,7 +205,7 @@ public sealed class ScanTargetPolicy
 
         if (host.Length == 0)
         {
-            return TargetDecision.Block(host, "The address has no host name.");
+            return TargetDecision.Block(host, ScanProblem.Of(ScanProblemCode.NoHost));
         }
 
         IPAddress[] addresses;
@@ -216,7 +217,7 @@ public sealed class ScanTargetPolicy
         {
             if (IsLocalName(host) && !IsAllowed(host))
             {
-                return TargetDecision.Block(host, $"{host} refers to this server and cannot be scanned.");
+                return TargetDecision.Block(host, ScanProblem.Of(ScanProblemCode.LocalHost, ("host", host)));
             }
 
             try
@@ -225,12 +226,12 @@ public sealed class ScanTargetPolicy
             }
             catch (SocketException)
             {
-                return TargetDecision.Block(host, $"The host name {host} could not be found.");
+                return TargetDecision.Block(host, ScanProblem.Of(ScanProblemCode.HostNotFound, ("host", host)));
             }
 
             if (addresses.Length == 0)
             {
-                return TargetDecision.Block(host, $"The host name {host} could not be found.");
+                return TargetDecision.Block(host, ScanProblem.Of(ScanProblemCode.HostNotFound, ("host", host)));
             }
         }
 
@@ -241,11 +242,10 @@ public sealed class ScanTargetPolicy
             if (IsInternal(address) && !IsAllowed(host, address))
             {
                 var shown = address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address;
-                var name = host == shown.ToString() ? host : $"{host} ({shown})";
+                var shownAddress = host == shown.ToString() ? string.Empty : shown.ToString();
                 return TargetDecision.Block(
                     host,
-                    $"{name} is a private or internal network address and cannot be scanned. " +
-                    $"An administrator can allow it with the {ConfigurationKey} setting.");
+                    ScanProblem.Of(ScanProblemCode.PrivateAddress, ("host", host), ("address", shownAddress), ("setting", ConfigurationKey)));
             }
         }
 
@@ -257,12 +257,12 @@ public sealed class ScanTargetPolicy
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri))
         {
-            return Task.FromResult(TargetDecision.Block(url, "The address is not a valid URL."));
+            return Task.FromResult(TargetDecision.Block(url, ScanProblem.Of(ScanProblemCode.InvalidUrl)));
         }
 
         if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
         {
-            return Task.FromResult(TargetDecision.Block(uri.Host, "Only http and https addresses can be scanned."));
+            return Task.FromResult(TargetDecision.Block(uri.Host, ScanProblem.Of(ScanProblemCode.UnsupportedScheme)));
         }
 
         return CheckHostAsync(uri.IdnHost, cancellationToken);
@@ -276,9 +276,12 @@ public sealed class ScanTargetPolicy
         host.Equals("ip6-loopback", StringComparison.OrdinalIgnoreCase);
 }
 
-public sealed record TargetDecision(bool Allowed, string Host, IPAddress[] Addresses, string? Reason)
+public sealed record TargetDecision(bool Allowed, string Host, IPAddress[] Addresses, ScanProblem? Problem)
 {
+    /// <summary>Why the address is refused, in English.</summary>
+    public string? Reason => Problem?.Message;
+
     public static TargetDecision Allow(string host, IPAddress[] addresses) => new(true, host, addresses, null);
 
-    public static TargetDecision Block(string host, string reason) => new(false, host, [], reason);
+    public static TargetDecision Block(string host, ScanProblem problem) => new(false, host, [], problem);
 }

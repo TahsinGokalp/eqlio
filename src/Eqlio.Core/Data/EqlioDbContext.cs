@@ -70,6 +70,7 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             scan.Property(s => s.Status).HasConversion<string>().HasMaxLength(16);
             scan.Property(s => s.Mode).HasConversion<string>().HasMaxLength(16);
             scan.Property(s => s.EngineVersion).HasMaxLength(64);
+            scan.Property(s => s.Problem).HasColumnType("jsonb").HasConversion(JsonColumn.Converter<ScanProblem?>(), JsonColumn.Comparer<ScanProblem?>());
             scan.OwnsOne(s => s.Settings, settings => settings.ToJson());
             scan.HasIndex(s => s.CreatedAt);
             scan.HasIndex(s => new { s.ProjectId, s.CreatedAt });
@@ -85,6 +86,9 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             page.Property(p => p.Status).HasConversion<string>().HasMaxLength(16);
             page.Property(p => p.Reason).HasConversion<string>().HasMaxLength(16);
             page.Property(p => p.Error).HasMaxLength(1000);
+            page.Property(p => p.Problem).HasColumnType("jsonb").HasConversion(JsonColumn.Converter<ScanProblem?>(), JsonColumn.Comparer<ScanProblem?>());
+            page.Property(p => p.ViewportProblems).HasColumnType("jsonb")
+                .HasConversion(JsonColumn.Converter<List<ViewportProblem>?>(), JsonColumn.Comparer<List<ViewportProblem>?>());
             page.Property(p => p.Title).HasMaxLength(500);
             page.Property(p => p.ScreenshotPath).HasMaxLength(256);
             page.HasIndex(p => new { p.ScanId, p.Url }).IsUnique();

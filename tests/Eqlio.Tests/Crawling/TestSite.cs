@@ -123,6 +123,10 @@ public sealed class TestSite : IAsyncDisposable
             <nav class="narrow"><button></button> <a href="/m">Mobile menu</a></nav>
             <p class="wide"><a href="/b"></a></p>
             """));
+        // A page whose server refuses phones.
+        _app.MapGet("/desktop-only", (HttpContext context) => context.Request.Headers.UserAgent.ToString().Contains("Mobile")
+            ? Results.StatusCode(503)
+            : Page("Desktop only", """<img src="/pixel.png">"""));
         // Elements for screenshots: seven images of one rule, one far down, one fixed to the viewport, a hidden one.
         _app.MapGet("/evidence", () => Page("Evidence", $$"""
             <p>{{string.Concat(Enumerable.Range(1, 7).Select(i => $"<img src=\"/pixel.png\" width=\"40\" height=\"40\"> "))}}</p>

@@ -11,7 +11,7 @@ public static class ScanStore
     /// cancelled, and pages already checked stay with their results.
     /// </summary>
     /// <returns>False when the scan no longer exists.</returns>
-    public static async Task<bool> FinishStoppedAsync(EqlioDbContext db, Guid scanId, ScanStatus status, string? error)
+    public static async Task<bool> FinishStoppedAsync(EqlioDbContext db, Guid scanId, ScanStatus status, ScanProblem? problem)
     {
         await using var transaction = await db.Database.BeginTransactionAsync();
 
@@ -28,7 +28,8 @@ public static class ScanStore
             .Where(scan => scan.Id == scanId)
             .ExecuteUpdateAsync(set => set
                 .SetProperty(scan => scan.Status, status)
-                .SetProperty(scan => scan.Error, error)
+                .SetProperty(scan => scan.Error, problem == null ? null : problem.Message)
+                .SetProperty(scan => scan.Problem, problem)
                 .SetProperty(scan => scan.HeartbeatAt, (DateTimeOffset?)null)
                 .SetProperty(scan => scan.FinishedAt, DateTimeOffset.UtcNow)
                 .SetProperty(scan => scan.PageTitle, scan => db.ScanPages

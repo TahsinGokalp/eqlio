@@ -23,7 +23,11 @@ public class Scan
     /// <summary>The start page's title.</summary>
     public string? PageTitle { get; set; }
 
+    /// <summary>Why the scan failed or was interrupted, in English; see <see cref="Problem"/>.</summary>
     public string? Error { get; set; }
+
+    /// <summary>Why the scan failed or was interrupted, as a code the interface translates.</summary>
+    public ScanProblem? Problem { get; set; }
 
     public string? EngineVersion { get; set; }
 

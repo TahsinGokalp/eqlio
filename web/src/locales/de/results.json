@@ -50,7 +50,8 @@
     "redirected": "Weitergeleitet zu {url}",
     "notCheckedAt": "Nicht geprüft bei: {viewports}",
     "screenshot": "Screenshot der ganzen Seite",
-    "screenshotOf": "von {page}"
+    "screenshotOf": "von {page}",
+    "notCheckedAtBecause": "Nicht geprüft bei {viewport}: {reason}"
   },
   "pageStatus": {
     "queued": "Wartet",
@@ -68,6 +69,31 @@
     "httpError": "Die Website antwortete mit dem HTTP-Status {status}",
     "blocked": "In einem Netz, das die Prüfung nicht erreichen darf",
     "loadFailed": "Die Seite konnte nicht geladen werden"
+  },
+  "problem": {
+    "invalidUrl": "Die Adresse ist keine gültige URL.",
+    "unsupportedScheme": "Nur http- und https-Adressen können geprüft werden.",
+    "noHost": "Die Adresse hat keinen Hostnamen.",
+    "localHost": "{host} verweist auf diesen Server und kann nicht geprüft werden.",
+    "hostNotFound": "Der Hostname {host} wurde nicht gefunden.",
+    "privateAddress": "{host} ist eine private oder interne Netzwerkadresse und kann nicht geprüft werden. Eine Administratorin oder ein Administrator kann sie mit der Einstellung {setting} erlauben.",
+    "download": "Die Adresse startet einen Download, statt eine Seite anzuzeigen.",
+    "timeout": "Die Seite war nicht innerhalb von {seconds} Sekunden fertig geladen.",
+    "noResponse": "Die Seite hat nicht geantwortet.",
+    "networkError": "Die Seite konnte nicht geladen werden. Details: {detail}",
+    "checkFailed": "Die Seite konnte nicht geprüft werden.",
+    "httpStatus": "Die Website antwortete mit dem HTTP-Status {status}.",
+    "notHtml": "Die Adresse ist keine HTML-Seite.",
+    "notHtmlType": "Die Adresse ist keine HTML-Seite ({type}).",
+    "offSite": "Die Adresse leitet zu einer anderen Website weiter: {url}",
+    "duplicate": "Die Adresse leitet zu {url} weiter, die dieser Scan bereits prüft.",
+    "robotsDisallowed": "Die robots.txt der Website erlaubt diese Adresse nicht.",
+    "robotsUnreadable": "Die robots.txt der Website konnte nicht gelesen werden, daher wird keine Seite geprüft.",
+    "robotsStatus": "Die robots.txt der Website konnte nicht gelesen werden (HTTP-Status {status}), daher wird keine Seite geprüft.",
+    "internalError": "Der Scan wurde wegen eines internen Fehlers beendet.",
+    "interrupted": "Der Scan wurde {count}-mal unterbrochen, etwa durch Neustarts des Workers, und nicht mehr fortgesetzt.",
+    "noPageScanned": "Keine Seite konnte geprüft werden.",
+    "unknown": "Etwas ist schiefgelaufen. Details: {detail}"
   },
   "screenshot": {
     "alt": "Screenshot der Seite mit dem Element {selector} eingerahmt. Fehler: {rule}",

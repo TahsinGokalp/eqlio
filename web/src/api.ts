@@ -36,7 +36,10 @@ export interface ScanSummary {
   mode: ScanMode
   status: ScanStatus
   pageTitle: string | null
+  /** Why the scan failed or was interrupted, in English; see `problem`. */
   error: string | null
+  /** Why the scan failed or was interrupted, as a code to translate; empty for scans that ended before codes were stored. */
+  problem: ScanProblem | null
   /** Elements that failed a rule. */
   issueCount: number
   /** Elements the rule engine could not decide on; a person needs to check them. */
@@ -54,6 +57,18 @@ export interface ScanSummary {
   score?: Score | null
 }
 
+/** Why a scan or a page went wrong: a code the interface translates, and the values its text names. */
+export interface ScanProblem {
+  code: string
+  args?: Record<string, string> | null
+}
+
+/** A screen size a checked page could not be checked at, and why. */
+export interface ViewportProblem {
+  viewport: Viewport
+  problem: ScanProblem
+}
+
 export type ScanPageStatus = 'queued' | 'running' | 'completed' | 'failed' | 'skipped' | 'cancelled'
 
 export type ScanPageReason = 'robots' | 'notHtml' | 'offSite' | 'duplicate' | 'httpError' | 'blocked' | 'loadFailed'
@@ -67,8 +82,12 @@ export interface ScanPage {
   reason: ScanPageReason | null
   httpStatus: number | null
   title: string | null
-  /** Details in English for a failed or skipped page. */
+  /** Details in English for a failed or skipped page; see `problem`. */
   error: string | null
+  /** Why the page failed or was skipped, as a code to translate. */
+  problem: ScanProblem | null
+  /** For a checked page, the screen sizes it could not be checked at, and why. */
+  viewportProblems: ViewportProblem[] | null
   depth: number
   /** The screen sizes the page was checked at; empty until it is checked. */
   viewports: Viewport[]

@@ -25,7 +25,7 @@ public sealed class ScanRunner(EqlioDbContext db, PageScanner scanner, EvidenceS
                 db,
                 scanId,
                 ScanStatus.Interrupted,
-                $"The scan was interrupted {scan.Attempts - 1} times, for example by worker restarts, and was not resumed again.");
+                ScanProblem.Of(ScanProblemCode.Interrupted, ("count", scan.Attempts - 1)));
             return;
         }
 
@@ -56,7 +56,8 @@ public sealed class ScanRunner(EqlioDbContext db, PageScanner scanner, EvidenceS
                     .SetProperty(scan => scan.HeartbeatAt, now)
                     .SetProperty(scan => scan.Attempts, scan => scan.Attempts + 1)
                     .SetProperty(scan => scan.StartedAt, scan => scan.StartedAt ?? now)
-                    .SetProperty(scan => scan.Error, (string?)null),
+                    .SetProperty(scan => scan.Error, (string?)null)
+                    .SetProperty(scan => scan.Problem, (ScanProblem?)null),
                 cancellationToken);
 
         return claimed > 0;

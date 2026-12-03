@@ -329,6 +329,8 @@ Addresses are normalised before they are compared: the fragment is dropped, the 
 
 Each page gets its own result: `completed` with its title, HTTP status and issues, `failed` (HTTP error status, refused address, did not load) or `skipped` (not allowed by `robots.txt`, not HTML, redirects to another site or to a page the scan has already). Pages left out by `robots.txt` are listed, up to as many as the page limit, so the result shows why they are missing; they are not counted as scanned pages. A scan is `completed` when at least one page was checked, otherwise `failed` with the first page's reason.
 
+**Problems as codes.** Why a scan failed or was interrupted, and why a page failed or was skipped, is stored as a code with named values (`problem`: `{ "code": "hostNotFound", "args": { "host": "intranet.example" } }`), so the interface shows it in its own language. The codes are listed in `src/Eqlio.Core/Scans/ScanProblem.cs` with their English text, and each has a message under `results.problem` in the web locales (`ScanProblemTests` checks all three languages). The English text stays in `error` for older clients and logs. A code the interface does not know, and a result stored before the codes, is shown as a general message with the details (the `detail` value, or the English `error`). A new code needs its English text in `ScanProblem.Message` and a message in all three locale files.
+
 The worker is polite to the site it scans:
 
 - `robots.txt` is read once per site and followed as RFC 9309 describes: the group for `Eqlio` applies, otherwise the `*` group; the longest matching rule wins; a missing file (`4xx`) allows everything; a server error or an unreachable file allows nothing. A `crawl-delay` longer than the project's wait is used instead, up to 30 seconds.
@@ -361,7 +363,7 @@ Each page is checked at every screen size the project chooses, one after the oth
 
 So a menu shown only on phones, or a layout that changes at a breakpoint, is checked as phone users see it. A page without `<meta name="viewport">` is laid out by the mobile browser at its default width of 980 pixels, as on a real phone. Each size counts as one page request for the wait between requests, so a scan with both sizes takes about twice as long.
 
-- The first size (desktop when chosen) decides the page's result: its status, redirects and title. The other sizes are checked only when it was checked. If the page fails at another size, it keeps the results of the sizes that worked, `viewports` on the page lists those, and the page's `error` says which size failed and why.
+- The first size (desktop when chosen) decides the page's result: its status, redirects and title. The other sizes are checked only when it was checked. If the page fails at another size, it keeps the results of the sizes that worked, `viewports` on the page lists those, and `viewportProblems` on the page names each size that failed with its `problem` (the page's `error` says the same in English). The results page shows the reason under the page's result.
 - Links found at every size are followed, so pages reachable only from a phone menu are found too.
 - An element that fails the same rule at several sizes (same result kind, rule and selector) is stored as one issue listing those sizes, with the more severe impact of the two. Issue counts therefore count it once.
 - Scans stored before the mobile size was checked keep their results as found at desktop size.

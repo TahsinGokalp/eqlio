@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Sockets;
+using Eqlio.Core.Scans;
 using Eqlio.Scanner.Network;
 using Microsoft.Extensions.Configuration;
 
@@ -98,6 +99,7 @@ public class ScanTargetPolicyTests
         var decision = await policy.CheckUrlAsync(url, CancellationToken.None);
 
         Assert.False(decision.Allowed);
+        Assert.Equal(ScanProblemCode.UnsupportedScheme, decision.Problem!.Code);
     }
 
     [Fact]
@@ -121,6 +123,9 @@ public class ScanTargetPolicyTests
         Assert.False(decision.Allowed);
         Assert.Contains("169.254.169.254", decision.Reason);
         Assert.Contains(ScanTargetPolicy.ConfigurationKey, decision.Reason);
+        Assert.Equal(ScanProblemCode.PrivateAddress, decision.Problem!.Code);
+        Assert.Equal("evil.example", decision.Problem.Args!["host"]);
+        Assert.Equal("169.254.169.254", decision.Problem.Args["address"]);
     }
 
     [Fact]

@@ -18,9 +18,10 @@ import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { usePolling } from '@/composables/usePolling'
 import { commonErrorMessage } from '@/lib/errors'
+import { scanProblemText } from '@/lib/scanProblem'
 import { useRuleText } from '@/rules/ruleText'
 
-const { t, d, locale } = useI18n()
+const { t, te, d, locale } = useI18n()
 const { ruleHelp, ruleDescription } = useRuleText()
 const route = useRoute()
 const router = useRouter()
@@ -75,6 +76,18 @@ function missedViewports(page: ScanPage): Viewport[] {
   return page.status === 'completed' ? (scan.value?.viewports ?? []).filter((v) => !page.viewports.includes(v)) : []
 }
 
+/** A missed screen size with the reason, when the scan stored one (older scans did not). */
+function missedViewportReasons(page: ScanPage): { viewport: Viewport; reason: string | null }[] {
+  return missedViewports(page).map((viewport) => {
+    const missed = page.viewportProblems?.find((entry) => entry.viewport === viewport)
+    return { viewport, reason: missed ? problemText(missed.problem, null) : null }
+  })
+}
+
+function problemText(problem: ScanPage['problem'], error: string | null): string {
+  return scanProblemText(problem, error, t, te)
+}
+
 const groupedIssues = computed(() => {
   const groups = new Map<string, { rule: ScanIssue; elements: ScanIssue[]; pages: Set<number>; viewports: Set<Viewport> }>()
 
@@ -110,6 +123,9 @@ function pageLabel(page: ScanPage | undefined): string {
 
 /** Why a page was not checked, in the interface language. */
 function reasonText(page: ScanPage): string {
+  if (page.problem) {
+    return problemText(page.problem, page.error)
+  }
   if (!page.reason) {
     return ''
   }
@@ -223,14 +239,14 @@ async function cancel() {
 
       <Alert v-if="summary.status === 'failed'" variant="destructive">
         <AlertTitle>{{ t('results.failed') }}</AlertTitle>
-        <AlertDescription>{{ summary.error }}</AlertDescription>
+        <AlertDescription data-testid="scan-problem">{{ problemText(summary.problem, summary.error) }}</AlertDescription>
       </Alert>
       <Alert v-else-if="summary.status === 'cancelled'">
         <AlertDescription>{{ t('results.cancelledNotice') }}</AlertDescription>
       </Alert>
       <Alert v-else-if="summary.status === 'interrupted'" variant="destructive">
         <AlertTitle>{{ t('results.interrupted') }}</AlertTitle>
-        <AlertDescription>{{ summary.error }}</AlertDescription>
+        <AlertDescription data-testid="scan-problem">{{ problemText(summary.problem, summary.error) }}</AlertDescription>
       </Alert>
       <Alert v-if="summary.limitReached">
         <AlertDescription>{{ t('results.limitReached') }}</AlertDescription>
@@ -400,9 +416,20 @@ async function cancel() {
                 </TableCell>
                 <TableCell class="whitespace-normal">
                   <PageStatus :status="page.status" />
-                  <span v-if="page.reason" class="text-muted-foreground block text-xs">{{ reasonText(page) }}</span>
-                  <span v-if="missedViewports(page).length > 0" class="text-muted-foreground block text-xs">
-                    {{ t('results.pages.notCheckedAt', { viewports: viewportNames(missedViewports(page)) }) }}
+                  <span v-if="page.reason || page.problem" class="text-muted-foreground block text-xs wrap-anywhere" data-testid="page-problem">
+                    {{ reasonText(page) }}
+                  </span>
+                  <span
+                    v-for="missed in missedViewportReasons(page)"
+                    :key="missed.viewport"
+                    class="text-muted-foreground block text-xs wrap-anywhere"
+                    data-testid="viewport-problem"
+                  >
+                    {{
+                      missed.reason
+                        ? t('results.pages.notCheckedAtBecause', { viewport: t(`projects.viewport.${missed.viewport}`), reason: missed.reason })
+                        : t('results.pages.notCheckedAt', { viewports: t(`projects.viewport.${missed.viewport}`) })
+                    }}
                   </span>
                 </TableCell>
                 <TableCell class="text-right tabular-nums">{{ page.status === 'completed' ? page.issueCount : '–' }}</TableCell>

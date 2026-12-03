@@ -20,6 +20,7 @@ Each release names the database migrations that rewrite existing data (see the [
 - A production Docker Compose stack with backup and restore scripts. It pulls the API and worker images, which each release publishes to the GitHub Container Registry; building them from source stays possible with `compose.build.yml`.
 - Contribution guide, code of conduct, security policy, and issue and pull request templates.
 - An end-to-end test of the whole scenario in English, Turkish and German against a clean installation.
+- Why a scan or a page failed, and why a page could not be checked at a screen size, is stored as a code with values and shown in English, Turkish and German.
 
 ### Security
 

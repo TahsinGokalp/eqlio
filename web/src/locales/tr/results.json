@@ -50,7 +50,8 @@
     "redirected": "{url} adresine yönlendirildi",
     "notCheckedAt": "Şu boyutta denetlenemedi: {viewports}",
     "screenshot": "Tam sayfa ekran görüntüsü",
-    "screenshotOf": "({page})"
+    "screenshotOf": "({page})",
+    "notCheckedAtBecause": "{viewport} boyutunda denetlenemedi: {reason}"
   },
   "pageStatus": {
     "queued": "Bekliyor",
@@ -68,6 +69,31 @@
     "httpError": "Site HTTP {status} durum koduyla yanıt verdi",
     "blocked": "Tarayıcının erişmesine izin verilmeyen bir ağda",
     "loadFailed": "Sayfa yüklenemedi"
+  },
+  "problem": {
+    "invalidUrl": "Adres geçerli bir URL değil.",
+    "unsupportedScheme": "Yalnızca http ve https adresleri taranabilir.",
+    "noHost": "Adreste sunucu adı yok.",
+    "localHost": "{host} bu sunucunun kendisini gösteriyor, taranamaz.",
+    "hostNotFound": "{host} sunucu adı bulunamadı.",
+    "privateAddress": "{host} özel ya da iç ağ adresi olduğu için taranamaz. Yönetici bu adrese {setting} ayarıyla izin verebilir.",
+    "download": "Adres bir sayfa göstermek yerine dosya indirmeyi başlatıyor.",
+    "timeout": "Sayfanın yüklenmesi {seconds} saniye içinde bitmedi.",
+    "noResponse": "Sayfa yanıt vermedi.",
+    "networkError": "Sayfa yüklenemedi. Ayrıntı: {detail}",
+    "checkFailed": "Sayfa denetlenemedi.",
+    "httpStatus": "Site HTTP {status} durum koduyla yanıt verdi.",
+    "notHtml": "Adres bir HTML sayfası değil.",
+    "notHtmlType": "Adres bir HTML sayfası değil ({type}).",
+    "offSite": "Adres başka bir siteye yönlendiriyor: {url}",
+    "duplicate": "Adres, bu taramada zaten denetlenen {url} adresine yönlendiriyor.",
+    "robotsDisallowed": "Sitenin robots.txt dosyası bu adrese izin vermiyor.",
+    "robotsUnreadable": "Sitenin robots.txt dosyası okunamadığı için hiçbir sayfa taranmıyor.",
+    "robotsStatus": "Sitenin robots.txt dosyası okunamadığı için (HTTP {status} durum kodu) hiçbir sayfa taranmıyor.",
+    "internalError": "Tarama bir iç hata yüzünden durdu.",
+    "interrupted": "Tarama, örneğin işçi yeniden başladığı için {count} kez yarıda kesildi ve bir daha sürdürülmedi.",
+    "noPageScanned": "Hiçbir sayfa taranamadı.",
+    "unknown": "Bir sorun oluştu. Ayrıntı: {detail}"
   },
   "screenshot": {
     "alt": "{selector} öğesi çerçevelenmiş sayfa ekran görüntüsü. Sorun: {rule}",

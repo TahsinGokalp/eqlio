@@ -50,7 +50,8 @@
     "redirected": "Redirected to {url}",
     "notCheckedAt": "Not checked at: {viewports}",
     "screenshot": "Whole-page screenshot",
-    "screenshotOf": "of {page}"
+    "screenshotOf": "of {page}",
+    "notCheckedAtBecause": "Not checked at {viewport}: {reason}"
   },
   "pageStatus": {
     "queued": "Waiting",
@@ -68,6 +69,31 @@
     "httpError": "The site answered with HTTP status {status}",
     "blocked": "On a network the scanner may not reach",
     "loadFailed": "The page could not be loaded"
+  },
+  "problem": {
+    "invalidUrl": "The address is not a valid URL.",
+    "unsupportedScheme": "Only http and https addresses can be scanned.",
+    "noHost": "The address has no host name.",
+    "localHost": "{host} refers to this server and cannot be scanned.",
+    "hostNotFound": "The host name {host} could not be found.",
+    "privateAddress": "{host} is a private or internal network address and cannot be scanned. An administrator can allow it with the {setting} setting.",
+    "download": "The address starts a download instead of showing a page.",
+    "timeout": "The page did not finish loading within {seconds} seconds.",
+    "noResponse": "The page did not answer.",
+    "networkError": "The page could not be loaded. Details: {detail}",
+    "checkFailed": "The page could not be checked.",
+    "httpStatus": "The site answered with HTTP status {status}.",
+    "notHtml": "The address is not an HTML page.",
+    "notHtmlType": "The address is not an HTML page ({type}).",
+    "offSite": "The address redirects to another site: {url}",
+    "duplicate": "The address redirects to {url}, which this scan checks already.",
+    "robotsDisallowed": "The site’s robots.txt does not allow this address.",
+    "robotsUnreadable": "The site’s robots.txt could not be read, so no page is scanned.",
+    "robotsStatus": "The site’s robots.txt could not be read (HTTP status {status}), so no page is scanned.",
+    "internalError": "The scan stopped because of an internal error.",
+    "interrupted": "The scan was interrupted {count} times, for example by worker restarts, and was not resumed again.",
+    "noPageScanned": "No page could be scanned.",
+    "unknown": "Something went wrong. Details: {detail}"
   },
   "screenshot": {
     "alt": "Screenshot of the page with the element {selector} framed. It fails: {rule}",

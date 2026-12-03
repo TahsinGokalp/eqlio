@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using Eqlio.Core.Scans;
 using Eqlio.Scanner.Network;
 using Microsoft.Extensions.Logging;
 
@@ -39,7 +40,7 @@ public sealed class SiteFetcher : IAsyncDisposable
     /// As RFC 9309 says: a missing file (4xx) allows everything; a server error or an unreachable site allows
     /// nothing, because the site may be overloaded.
     /// </remarks>
-    public async Task<(RobotsTxt Robots, string? Problem)> GetRobotsAsync(string origin, CancellationToken cancellationToken)
+    public async Task<(RobotsTxt Robots, ScanProblem? Problem)> GetRobotsAsync(string origin, CancellationToken cancellationToken)
     {
         try
         {
@@ -52,7 +53,7 @@ public sealed class SiteFetcher : IAsyncDisposable
 
             if (!response.IsSuccessStatusCode)
             {
-                return (RobotsTxt.DisallowAll, $"robots.txt could not be read (HTTP status {status}), so no page is scanned.");
+                return (RobotsTxt.DisallowAll, ScanProblem.Of(ScanProblemCode.RobotsStatus, ("status", status)));
             }
 
             await using var body = await response.Content.ReadAsStreamAsync(cancellationToken);
@@ -70,7 +71,7 @@ public sealed class SiteFetcher : IAsyncDisposable
                                           (exception is TaskCanceledException && !cancellationToken.IsCancellationRequested))
         {
             _logger.LogInformation("robots.txt of {Origin} could not be read: {Message}", origin, exception.Message);
-            return (RobotsTxt.DisallowAll, "robots.txt could not be read, so no page is scanned.");
+            return (RobotsTxt.DisallowAll, ScanProblem.Of(ScanProblemCode.RobotsUnreadable));
         }
     }
 

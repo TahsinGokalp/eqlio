@@ -97,6 +97,7 @@ const completed = {
   status: 'completed',
   pageTitle: 'Example Domain',
   error: null,
+  problem: null,
   issueCount: 3,
   needsReviewCount: 2,
   pageCount: 3,
@@ -107,11 +108,11 @@ const completed = {
   finishedAt: '2026-12-01T10:00:20Z',
   score: { value: 46, version: 1, issues: { critical: 1, serious: 1, moderate: 0, minor: 0 } },
 }
-const failed = { ...completed, id: 'a2', mode: 'page', url: 'https://unreachable.example/', status: 'failed', pageTitle: null, error: 'The page could not be opened.', issueCount: 0, pageCount: 1, pagesDone: 1, limitReached: false }
+const failed = { ...completed, id: 'a2', mode: 'page', url: 'https://unreachable.example/', status: 'failed', pageTitle: null, error: 'The host name unreachable.example could not be found.', problem: { code: 'hostNotFound', args: { host: 'unreachable.example' } }, issueCount: 0, pageCount: 1, pagesDone: 1, limitReached: false }
 const running = { ...completed, id: 'a3', url: 'https://example.org/a/very/long/path/that/has/to/wrap/on/narrow/screens?with=query', status: 'running', pageTitle: null, issueCount: 1, pageCount: 40, pagesDone: 12, limitReached: false }
 const pending = { ...completed, id: 'a4', url: 'https://example.net/', status: 'pending', pageTitle: null, issueCount: 0, pageCount: 0, pagesDone: 0, limitReached: false }
 const cancelled = { ...completed, id: 'a5', status: 'cancelled', pageCount: 2, pagesDone: 2, limitReached: false }
-const page = (id, url, extra = {}) => ({ id, url, finalUrl: null, status: 'completed', reason: null, httpStatus: 200, title: null, error: null, depth: 1, viewports: (extra.status ?? 'completed') === 'completed' ? ['desktop', 'mobile'] : [], issueCount: 0, hasScreenshot: id === 1, ...extra })
+const page = (id, url, extra = {}) => ({ id, url, finalUrl: null, status: 'completed', reason: null, httpStatus: 200, title: null, error: null, problem: null, viewportProblems: null, depth: 1, viewports: (extra.status ?? 'completed') === 'completed' ? ['desktop', 'mobile'] : [], issueCount: 0, hasScreenshot: id === 1, ...extra })
 const issues = [
   { id: 1, hasScreenshot: true, screenshotSkip: null, pageId: 1, ruleId: 'image-alt', impact: 'critical', help: 'Images must have alternative text', description: 'Ensure <img> elements have alternative text or a role of none or presentation', helpUrl: 'https://example.com/rules/image-alt', kind: 'violation', bestPractice: false, criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }], viewports: ['desktop', 'mobile'], selector: 'img.logo', html: '<img class="logo" src="/assets/images/a-very-long-file-name-that-should-wrap.png">' },
   { id: 2, hasScreenshot: false, screenshotSkip: 'limit', pageId: 2, ruleId: 'color-contrast', impact: 'serious', help: 'Elements must meet minimum color contrast ratio thresholds', description: null, helpUrl: 'https://example.com/rules/color-contrast', kind: 'violation', bestPractice: false, criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0' }], viewports: ['mobile'], selector: 'footer > p', html: '<p>Fine print</p>' },
@@ -119,13 +120,13 @@ const issues = [
 ]
 const sitePages = [
   page(1, 'https://example.com/', { title: 'Example Domain', depth: 0, issueCount: 2 }),
-  page(2, 'https://example.com/a/very/long/path/that/has/to/wrap/on/narrow/screens/about', { title: 'About us', issueCount: 1, finalUrl: 'https://example.com/a/very/long/path/that/has/to/wrap/on/narrow/screens/about/' }),
-  page(3, 'https://example.com/private/', { status: 'skipped', reason: 'robots', httpStatus: null }),
-  page(4, 'https://example.com/missing', { status: 'failed', reason: 'httpError', httpStatus: 404 }),
+  page(2, 'https://example.com/a/very/long/path/that/has/to/wrap/on/narrow/screens/about', { title: 'About us', issueCount: 1, viewports: ['desktop'], viewportProblems: [{ viewport: 'mobile', problem: { code: 'networkError', args: { detail: 'net::ERR_CONNECTION_RESET at https://example.com/a/very/long/path/that/has/to/wrap/on/narrow/screens/about' } } }], finalUrl: 'https://example.com/a/very/long/path/that/has/to/wrap/on/narrow/screens/about/' }),
+  page(3, 'https://example.com/private/', { status: 'skipped', reason: 'robots', httpStatus: null, problem: { code: 'robotsDisallowed' } }),
+  page(4, 'https://example.com/missing', { status: 'failed', reason: 'httpError', httpStatus: 404, problem: { code: 'httpStatus', args: { status: '404' } } }),
 ]
 const details = {
   a1: { summary: completed, engineVersion: '4.11.0', viewports: ['desktop', 'mobile'], pages: sitePages, issues },
-  a2: { summary: failed, engineVersion: null, viewports: ['desktop'], pages: [page(1, failed.url, { status: 'failed', reason: 'loadFailed', httpStatus: null })], issues: [] },
+  a2: { summary: failed, engineVersion: null, viewports: ['desktop'], pages: [page(1, failed.url, { status: 'failed', reason: 'blocked', httpStatus: null, problem: failed.problem })], issues: [] },
   a3: {
     summary: running,
     engineVersion: '4.11.0',
