@@ -263,6 +263,15 @@ describe('project visitor toolbar', () => {
     expect(await axeViolations()).toEqual([])
   })
 
+  it('uses the installation\'s public address in the embed code when it is set', async () => {
+    const { wrapper } = await mountApp(`/projects/${project.id}`, fakeApi({ publicUrl: 'https://eqlio.example.org' }))
+    await flushPromises()
+
+    const hosted = wrapper.find('[data-testid="toolbar-hosted"]').text()
+    expect(hosted).toContain('src="https://eqlio.example.org/toolbar/0.1.0-3f2a9c41d0/eqlio-toolbar.js"')
+    expect(hosted).not.toContain(window.location.origin)
+  })
+
   it('puts position, colour, language and the chosen settings into the code and saves them', async () => {
     const { wrapper, api } = await mountApp(`/projects/${project.id}`)
     await flushPromises()

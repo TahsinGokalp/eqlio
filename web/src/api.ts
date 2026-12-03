@@ -350,6 +350,8 @@ export interface ToolbarScriptInfo {
   /** Subresource Integrity value, `sha384-…`. */
   integrity: string | null
   bytes: number | null
+  /** The installation's public address (the `PublicUrl` setting), used in the embed code when set. */
+  publicUrl?: string | null
 }
 
 export interface ProjectDetail extends ProjectInput {

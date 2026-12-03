@@ -29,13 +29,14 @@ public static class ToolbarEndpoints
     /// <summary>What a project page needs to write the embed code.</summary>
     public static void MapToolbarEndpoints(this RouteGroupBuilder api)
     {
-        api.MapGet("/toolbar", (ToolbarScript script) => Results.Ok(new ToolbarScriptInfo(
+        api.MapGet("/toolbar", (ToolbarScript script, PublicAddress publicAddress) => Results.Ok(new ToolbarScriptInfo(
                 script.Available,
                 script.Version,
                 script.VersionedPath,
                 $"/toolbar/{ToolbarScript.FileName}",
                 script.Integrity,
-                script.Contents?.Length)))
+                script.Contents?.Length,
+                publicAddress.Url)))
             .WithTags("Toolbar")
             .WithSummary("The visitor toolbar script on this installation: its versioned address and integrity value")
             .Produces<ToolbarScriptInfo>();
@@ -72,4 +73,6 @@ public static class ToolbarEndpoints
 /// <param name="LatestPath">The address that always serves the current script.</param>
 /// <param name="Integrity">The Subresource Integrity value of the script.</param>
 /// <param name="Bytes">The script's size.</param>
-public record ToolbarScriptInfo(bool Available, string? Version, string? Path, string LatestPath, string? Integrity, int? Bytes);
+/// <param name="PublicUrl">The installation's public address (the <c>PublicUrl</c> setting) for the embed code; null when not set.</param>
+public record ToolbarScriptInfo(
+    bool Available, string? Version, string? Path, string LatestPath, string? Integrity, int? Bytes, string? PublicUrl);

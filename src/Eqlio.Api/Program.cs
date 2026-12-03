@@ -25,6 +25,8 @@ builder.Services.AddProblemDetails(options =>
     options.CustomizeProblemDetails = context => context.ProblemDetails.Extensions.Remove("traceId"));
 builder.Services.AddSingleton(ToolbarScript.Load(builder.Configuration, builder.Environment.ContentRootPath));
 builder.Services.AddEqlioOpenApi();
+builder.Services.AddEqlioReverseProxy(builder.Configuration);
+builder.Services.AddSingleton(new PublicAddress(Hosting.PublicUrl(builder.Configuration)));
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(System.Text.Json.JsonNamingPolicy.CamelCase));
@@ -37,6 +39,9 @@ await using (var scope = app.Services.CreateAsyncScope())
     await scope.ServiceProvider.GetRequiredService<EqlioDbContext>().Database.MigrateAsync();
 }
 
+// Behind a reverse proxy: the client's address and scheme, when the proxy is trusted (see Hosting).
+app.UseForwardedHeaders();
+
 // Error answers without a body (404, 401, 409 …) become problem details.
 app.UseStatusCodePages();
 app.UseDefaultFiles();
@@ -46,10 +51,14 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
 
-app.MapGet("/healthz", () => Results.Ok(new HealthDto("ok")))
+app.MapGet("/healthz", async (EqlioDbContext db, CancellationToken cancellationToken) =>
+        await db.Database.CanConnectAsync(cancellationToken)
+            ? Results.Ok(new HealthDto("ok"))
+            : Results.Json(new HealthDto("database unavailable"), statusCode: StatusCodes.Status503ServiceUnavailable))
     .WithTags("Health")
-    .WithSummary("Health check")
-    .Produces<HealthDto>();
+    .WithSummary("Health check: the API is running and can reach the database")
+    .Produces<HealthDto>()
+    .Produces<HealthDto>(StatusCodes.Status503ServiceUnavailable);
 // The visitor toolbar for other sites; no session and readable from any origin.
 app.MapToolbarScript();
 app.MapOpenApi(ApiDocumentation.DocumentPath).ExcludeFromDescription();
@@ -77,6 +86,9 @@ app.MapFallbackToFile("index.html").ExcludeFromDescription();
 app.Run();
 
 public record HealthDto(string Status);
+
+/// <summary>The installation's public address from the <c>PublicUrl</c> setting, or null.</summary>
+public record PublicAddress(string? Url);
 
 /// <summary>An error answered with a machine-readable code, for example <c>notConfigured</c>.</summary>
 public record ErrorCodeDto(string Code);

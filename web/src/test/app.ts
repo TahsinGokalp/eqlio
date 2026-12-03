@@ -51,6 +51,8 @@ export interface FakeApi {
   apiTokens: ApiToken[]
   /** Answer the success criteria list with a server error. */
   failCriteria?: boolean
+  /** The installation's public address the toolbar endpoint reports. */
+  publicUrl?: string | null
   calls: { method: string; path: string; body?: unknown }[]
 }
 
@@ -977,6 +979,7 @@ export function installFakeApi(state: FakeApi) {
         latestPath: '/toolbar/eqlio-toolbar.js',
         integrity: 'sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
         bytes: 28000,
+        publicUrl: state.publicUrl ?? null,
       })
     }
 

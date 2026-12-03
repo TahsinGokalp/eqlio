@@ -110,7 +110,7 @@ const positionOptions = computed(() => [
 ])
 
 const ready = computed(() => script.value?.available && script.value.path && script.value.integrity)
-const hosted = computed(() => (ready.value ? hostedEmbed(form.value, script.value!, window.location.origin) : ''))
+const hosted = computed(() => (ready.value ? hostedEmbed(form.value, script.value!, script.value!.publicUrl || window.location.origin) : ''))
 const selfHosted = computed(() => (ready.value ? selfHostedEmbed(form.value, script.value!) : ''))
 const sizeKb = computed(() => n(Math.max(1, Math.round((script.value?.bytes ?? 0) / 1024))))
 
