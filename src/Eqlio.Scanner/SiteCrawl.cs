@@ -974,7 +974,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
 
             if (updated > 0 && status == ScanStatus.Completed)
             {
-                var fixedCount = await IssueStatusRules.FixMissingAsync(_db, _scan.Id, CancellationToken.None);
+                var fixedCount = await IssueStatusRules.FixMissingAsync(_db, _scan.Id, _ruleIds, CancellationToken.None);
                 if (fixedCount > 0)
                 {
                     _logger.LogInformation("Scan {ScanId} no longer found {Count} issues", _scan.Id, fixedCount);

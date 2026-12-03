@@ -6,14 +6,6 @@ namespace Eqlio.Scanner.Crawling;
 /// <summary>Address handling for crawling: normalisation, origins and file types that are not pages.</summary>
 public static class CrawlUrl
 {
-    /// <summary>Query parameters that only track visitors; dropped so the same page is not visited twice.</summary>
-    private static readonly HashSet<string> TrackingParameters = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "gclid", "gclsrc", "dclid", "gbraid", "wbraid", "fbclid", "msclkid", "yclid", "twclid", "ttclid", "li_fat_id",
-        "igshid", "mc_cid", "mc_eid", "_ga", "_gl", "_hsenc", "_hsmi", "mkt_tok", "srsltid", "oly_anon_id", "oly_enc_id",
-        "vero_id", "rb_clickid", "s_cid",
-    };
-
     /// <summary>Extensions of files that are not HTML pages; such links are not visited.</summary>
     private static readonly HashSet<string> NonPageExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -95,7 +87,7 @@ public static class CrawlUrl
             .Where(part =>
             {
                 var name = Uri.UnescapeDataString(part.Split('=', 2)[0]);
-                return !name.StartsWith("utm_", StringComparison.OrdinalIgnoreCase) && !TrackingParameters.Contains(name);
+                return !PageAddress.IsTrackingParameter(name);
             });
 
         return string.Join('&', kept);

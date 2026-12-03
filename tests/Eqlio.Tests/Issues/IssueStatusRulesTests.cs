@@ -11,6 +11,9 @@ namespace Eqlio.Tests.Issues;
 [Collection(PostgresCollection.Name)]
 public sealed class IssueStatusRulesTests(PostgresFixture postgres) : IAsyncLifetime
 {
+    /// <summary>The rules the test scans run.</summary>
+    private static readonly string[] Rules = ["image-alt", "target-size"];
+
     private EqlioDbContext db = null!;
     private Guid projectId;
 
@@ -33,7 +36,7 @@ public sealed class IssueStatusRulesTests(PostgresFixture postgres) : IAsyncLife
         var issue = await IssueAsync(first, "/a", "/b");
         var second = await ScanAsync(("/a", ["desktop"]), ("/b", ["desktop"]), ("/c", ["desktop"]));
 
-        Assert.Equal(1, await IssueStatusRules.FixMissingAsync(db, second));
+        Assert.Equal(1, await IssueStatusRules.FixMissingAsync(db, second, Rules));
 
         var stored = await ReloadAsync(issue);
         Assert.Equal(IssueStatus.Fixed, stored.Status);
@@ -44,7 +47,83 @@ public sealed class IssueStatusRulesTests(PostgresFixture postgres) : IAsyncLife
         Assert.Null(change.UserId);
 
         // Running the rule again changes nothing.
-        Assert.Equal(0, await IssueStatusRules.FixMissingAsync(db, second));
+        Assert.Equal(0, await IssueStatusRules.FixMissingAsync(db, second, Rules));
+    }
+
+    [Fact]
+    public async Task An_issue_whose_rule_the_scan_did_not_run_stays_open()
+    {
+        var first = await ScanAsync(("/a", ["desktop"]));
+        var image = await IssueAsync(first, "/a");
+        var target = await IssueAsync(first, "button", ["desktop"], "/a", ruleId: "target-size");
+
+        // The project moved from WCAG 2.2 to 2.1, so the scan no longer runs the 2.2 target size rule.
+        var narrower = await ScanAsync(("/a", ["desktop"]));
+        Assert.Equal(1, await IssueStatusRules.FixMissingAsync(db, narrower, ["image-alt"]));
+        Assert.Equal(IssueStatus.Fixed, (await ReloadAsync(image)).Status);
+        Assert.Equal(IssueStatus.Open, (await ReloadAsync(target)).Status);
+
+        // A scan that runs no rule at all fixes nothing.
+        Assert.Equal(0, await IssueStatusRules.FixMissingAsync(db, narrower, []));
+
+        // Back to WCAG 2.2: a scan that runs the rule and does not find it fixes it.
+        var wider = await ScanAsync(("/a", ["desktop"]));
+        Assert.Equal(1, await IssueStatusRules.FixMissingAsync(db, wider, Rules));
+        Assert.Equal(IssueStatus.Fixed, (await ReloadAsync(target)).Status);
+    }
+
+    [Fact]
+    public async Task An_issue_on_a_page_that_now_redirects_is_fixed_when_the_page_it_ends_on_was_checked()
+    {
+        var first = await ScanAsync(("/a", ["desktop"]), ("/b", ["desktop"]));
+        var issue = await IssueAsync(first, "/a", "/b");
+
+        // "/a" now redirects to "/a-new", and "/b" is reached from "/old-b", which redirects to it.
+        var second = await ScanAsync();
+        await PageAsync(second, "https://example.com/a", "https://example.com/a-new", ["desktop"]);
+        await PageAsync(second, "https://example.com/old-b", "https://example.com/b", ["desktop"]);
+
+        Assert.Equal(1, await IssueStatusRules.FixMissingAsync(db, second, Rules));
+        Assert.Equal(IssueStatus.Fixed, (await ReloadAsync(issue)).Status);
+    }
+
+    [Fact]
+    public async Task An_issue_found_on_a_page_that_redirected_is_fixed_when_that_address_is_checked_directly()
+    {
+        var first = await ScanAsync();
+        await PageAsync(first, "https://example.com/start", "https://example.com/home", ["desktop"]);
+        var issue = await IssueOnAsync(first, "https://example.com/start");
+
+        var second = await ScanAsync(("/home", ["desktop"]));
+        Assert.Equal(1, await IssueStatusRules.FixMissingAsync(db, second, Rules));
+        Assert.Equal(IssueStatus.Fixed, (await ReloadAsync(issue)).Status);
+    }
+
+    [Fact]
+    public async Task An_issue_is_fixed_when_its_page_was_checked_at_an_address_of_another_form()
+    {
+        var first = await ScanAsync();
+        await PageAsync(first, "https://Example.com:443/docs/?b=2&a=1&utm_source=mail#top", null, ["desktop"]);
+        var issue = await IssueOnAsync(first, "https://Example.com:443/docs/?b=2&a=1&utm_source=mail#top");
+
+        var second = await ScanAsync();
+        await PageAsync(second, "http://example.com/docs?a=1&b=2", null, ["desktop"]);
+        Assert.Equal(1, await IssueStatusRules.FixMissingAsync(db, second, Rules));
+        Assert.Equal(IssueStatus.Fixed, (await ReloadAsync(issue)).Status);
+    }
+
+    [Fact]
+    public async Task A_different_page_does_not_fix_an_issue()
+    {
+        var first = await ScanAsync(("/docs", ["desktop"]));
+        var issue = await IssueAsync(first, "/docs");
+
+        // Another path, another query value and another port are other pages.
+        var second = await ScanAsync(("/docs/intro", ["desktop"]));
+        await PageAsync(second, "https://example.com/docs?page=2", null, ["desktop"]);
+        await PageAsync(second, "https://example.com:8443/docs", null, ["desktop"]);
+        Assert.Equal(0, await IssueStatusRules.FixMissingAsync(db, second, Rules));
+        Assert.Equal(IssueStatus.Open, (await ReloadAsync(issue)).Status);
     }
 
     [Fact]
@@ -59,8 +138,8 @@ public sealed class IssueStatusRulesTests(PostgresFixture postgres) : IAsyncLife
         var failed = await ScanAsync(("/a", ["desktop"]), ("/b", ["desktop"]));
         await db.ScanPages.Where(p => p.ScanId == failed && p.Url.EndsWith("/b")).ExecuteUpdateAsync(set => set.SetProperty(p => p.Status, ScanPageStatus.Failed));
 
-        Assert.Equal(0, await IssueStatusRules.FixMissingAsync(db, onePage));
-        Assert.Equal(0, await IssueStatusRules.FixMissingAsync(db, failed));
+        Assert.Equal(0, await IssueStatusRules.FixMissingAsync(db, onePage, Rules));
+        Assert.Equal(0, await IssueStatusRules.FixMissingAsync(db, failed, Rules));
         Assert.Equal(IssueStatus.Open, (await ReloadAsync(issue)).Status);
     }
 
@@ -70,10 +149,10 @@ public sealed class IssueStatusRulesTests(PostgresFixture postgres) : IAsyncLife
         var first = await ScanAsync(("/a", ["desktop", "mobile"]));
         var issue = await IssueAsync(first, ["mobile"], "/a");
         var desktopOnly = await ScanAsync(("/a", ["desktop"]));
-        Assert.Equal(0, await IssueStatusRules.FixMissingAsync(db, desktopOnly));
+        Assert.Equal(0, await IssueStatusRules.FixMissingAsync(db, desktopOnly, Rules));
 
         var both = await ScanAsync(("/a", ["desktop", "mobile"]));
-        Assert.Equal(1, await IssueStatusRules.FixMissingAsync(db, both));
+        Assert.Equal(1, await IssueStatusRules.FixMissingAsync(db, both, Rules));
         Assert.Equal(IssueStatus.Fixed, (await ReloadAsync(issue)).Status);
     }
 
@@ -86,7 +165,7 @@ public sealed class IssueStatusRulesTests(PostgresFixture postgres) : IAsyncLife
         foreach (var status in new[] { ScanStatus.Cancelled, ScanStatus.Interrupted, ScanStatus.Running })
         {
             var scan = await ScanAsync(status, ("/a", ["desktop"]));
-            Assert.Equal(0, await IssueStatusRules.FixMissingAsync(db, scan));
+            Assert.Equal(0, await IssueStatusRules.FixMissingAsync(db, scan, Rules));
         }
 
         Assert.Equal(IssueStatus.Open, (await ReloadAsync(issue)).Status);
@@ -100,7 +179,7 @@ public sealed class IssueStatusRulesTests(PostgresFixture postgres) : IAsyncLife
         var slow = await ScanAsync(("/a", ["desktop"]));
         await db.Scans.Where(s => s.Id == slow).ExecuteUpdateAsync(set => set.SetProperty(s => s.StartedAt, DateTimeOffset.UtcNow.AddMinutes(-10)));
 
-        Assert.Equal(0, await IssueStatusRules.FixMissingAsync(db, slow));
+        Assert.Equal(0, await IssueStatusRules.FixMissingAsync(db, slow, Rules));
         Assert.Equal(IssueStatus.Open, (await ReloadAsync(issue)).Status);
     }
 
@@ -115,7 +194,7 @@ public sealed class IssueStatusRulesTests(PostgresFixture postgres) : IAsyncLife
 
         // Not found any more: not fixed.
         var missing = await ScanAsync(("/a", ["desktop"]));
-        Assert.Equal(0, await IssueStatusRules.FixMissingAsync(db, missing));
+        Assert.Equal(0, await IssueStatusRules.FixMissingAsync(db, missing, Rules));
 
         // Found again: not reopened.
         var again = await ScanAsync(("/a", ["desktop"]));
@@ -134,7 +213,7 @@ public sealed class IssueStatusRulesTests(PostgresFixture postgres) : IAsyncLife
         var first = await ScanAsync(("/a", ["desktop"]));
         var issue = await IssueAsync(first, "/a");
         var missing = await ScanAsync(("/a", ["desktop"]));
-        await IssueStatusRules.FixMissingAsync(db, missing);
+        await IssueStatusRules.FixMissingAsync(db, missing, Rules);
 
         var again = await ScanAsync(("/a", ["desktop"]));
         await IssueAsync(again, "/a");
@@ -152,7 +231,7 @@ public sealed class IssueStatusRulesTests(PostgresFixture postgres) : IAsyncLife
 
         // Fixed again, the reopened mark goes.
         var fixedAgain = await ScanAsync(("/a", ["desktop"]));
-        Assert.Equal(1, await IssueStatusRules.FixMissingAsync(db, fixedAgain));
+        Assert.Equal(1, await IssueStatusRules.FixMissingAsync(db, fixedAgain, Rules));
         Assert.Null((await ReloadAsync(issue)).ReopenedAt);
     }
 
@@ -240,14 +319,39 @@ public sealed class IssueStatusRulesTests(PostgresFixture postgres) : IAsyncLife
         return scan.Id;
     }
 
+    /// <summary>Adds a checked page with any address to a scan.</summary>
+    private async Task PageAsync(Guid scanId, string url, string? finalUrl, string[] viewports)
+    {
+        var sequence = await db.ScanPages.CountAsync(p => p.ScanId == scanId);
+        db.ScanPages.Add(new ScanPage
+        {
+            ScanId = scanId,
+            Url = url,
+            FinalUrl = finalUrl,
+            Sequence = sequence,
+            Status = ScanPageStatus.Completed,
+            Viewports = viewports,
+        });
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+    }
+
+    private Task<long> IssueOnAsync(Guid scanId, string url) => IssueAsync(scanId, "logo", ["desktop"], [url], "image-alt", fullUrls: true);
+
     private Task<long> IssueAsync(Guid scanId, params string[] paths) => IssueAsync(scanId, "logo", ["desktop"], paths);
 
     private Task<long> IssueAsync(Guid scanId, string[] viewports, params string[] paths) => IssueAsync(scanId, "logo", viewports, paths);
 
     /// <summary>Records that <paramref name="scanId"/> found the element's issue on these pages, as a scan does.</summary>
-    private async Task<long> IssueAsync(Guid scanId, string element, string[] viewports, params string[] paths)
+    private Task<long> IssueAsync(Guid scanId, string element, string[] viewports, params string[] paths) =>
+        IssueAsync(scanId, element, viewports, paths, "image-alt");
+
+    private Task<long> IssueAsync(Guid scanId, string element, string[] viewports, string path, string ruleId) =>
+        IssueAsync(scanId, element, viewports, [path], ruleId);
+
+    private async Task<long> IssueAsync(Guid scanId, string element, string[] viewports, string[] paths, string ruleId, bool fullUrls = false)
     {
-        var fingerprint = IssueFingerprint.Compute(ScanIssueKind.Violation, "image-alt", element, null);
+        var fingerprint = IssueFingerprint.Compute(ScanIssueKind.Violation, ruleId, element, null);
         var now = DateTimeOffset.UtcNow;
         var issue = await db.Issues.FirstOrDefaultAsync(i => i.ProjectId == projectId && i.Fingerprint == fingerprint.Fingerprint);
         if (issue is null)
@@ -257,7 +361,7 @@ public sealed class IssueStatusRulesTests(PostgresFixture postgres) : IAsyncLife
                 ProjectId = projectId,
                 Fingerprint = fingerprint.Fingerprint,
                 Signature = fingerprint.Signature,
-                RuleId = "image-alt",
+                RuleId = ruleId,
                 FirstSeenAt = now,
             };
             db.Issues.Add(issue);
@@ -269,13 +373,14 @@ public sealed class IssueStatusRulesTests(PostgresFixture postgres) : IAsyncLife
 
         foreach (var path in paths)
         {
-            var pageId = await db.ScanPages.Where(p => p.ScanId == scanId && p.Url == "https://example.com" + path).Select(p => p.Id).SingleAsync();
+            var url = fullUrls ? path : "https://example.com" + path;
+            var pageId = await db.ScanPages.Where(p => p.ScanId == scanId && p.Url == url).Select(p => p.Id).SingleAsync();
             db.ScanIssues.Add(new ScanIssue
             {
                 ScanId = scanId,
                 PageId = pageId,
                 IssueId = issue.Id,
-                RuleId = "image-alt",
+                RuleId = ruleId,
                 Impact = "critical",
                 Help = "Images must have alternative text",
                 Viewports = viewports,
