@@ -30,7 +30,9 @@ describe('project form', () => {
     await wrapper.find('#project-maxDepth').setValue('101')
     await wrapper.find('#project-concurrency').setValue('2.5')
     await wrapper.find('#project-requestDelayMs').setValue('-5')
+    // Both sizes are chosen for a new project; clear them.
     await wrapper.find('#project-viewports').setValue(false)
+    await wrapper.find('#project-viewports-1').setValue(false)
     await wrapper.find('#project-includePatterns').setValue('blog/*')
     await wrapper.find('form').trigger('submit')
     await flushPromises()
@@ -75,7 +77,7 @@ describe('project form', () => {
     await wrapper.find('#project-maxDepth').setValue('3')
     await wrapper.find('#project-requestDelayMs').setValue('1000')
     await wrapper.find('#project-robots').setValue(false)
-    await wrapper.find('#project-viewports-1').setValue(true)
+    await wrapper.find('#project-viewports-1').setValue(false)
     await wrapper.find('#project-wcagVersion-1').setValue(true)
     await wrapper.find('#project-wcagLevel').setValue(true)
     await wrapper.find('#project-includePatterns').setValue('/guide/*\n\n /api/* ')
@@ -97,7 +99,7 @@ describe('project form', () => {
           respectRobotsTxt: false,
           requestDelayMs: 1000,
           concurrency: 2,
-          viewports: ['desktop', 'mobile'],
+          viewports: ['desktop'],
           wcagVersion: '2.1',
           wcagLevel: 'A',
           includePatterns: ['/guide/*', '/api/*'],

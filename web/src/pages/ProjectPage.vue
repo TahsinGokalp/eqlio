@@ -237,9 +237,6 @@ async function deleted() {
           <dt class="text-muted-foreground">{{ t('projects.form.exclude') }}</dt>
           <dd class="font-mono break-all">{{ project.settings.excludePatterns.join(', ') || t('projects.detail.none') }}</dd>
         </dl>
-        <p v-if="project.settings.viewports.includes('mobile')" class="text-muted-foreground text-sm">
-          {{ t('projects.detail.viewportNote') }}
-        </p>
       </section>
 
       <section class="grid grid-cols-1 gap-3">

@@ -109,6 +109,7 @@ const page = (id: number, url: string, extra: Partial<ScanPage> = {}): ScanPage 
   title: null,
   error: null,
   depth: id === 1 ? 0 : 1,
+  viewports: (extra.status ?? 'completed') === 'completed' ? ['desktop', 'mobile'] : [],
   issueCount: 0,
   ...extra,
 })
@@ -116,6 +117,7 @@ const page = (id: number, url: string, extra: Partial<ScanPage> = {}): ScanPage 
 export const completedDetail: ScanDetail = {
   summary: completedScan,
   engineVersion: '4.11.0',
+  viewports: ['desktop', 'mobile'],
   pages: [
     page(1, 'https://example.com/', { title: 'Example Domain', issueCount: 1 }),
     page(2, 'https://example.com/about', { title: 'About us', issueCount: 1, finalUrl: 'https://example.com/about/' }),
@@ -133,6 +135,7 @@ export const completedDetail: ScanDetail = {
       kind: 'violation',
       bestPractice: false,
       criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }],
+      viewports: ['desktop', 'mobile'],
       selector: 'img.logo',
       html: '<img class="logo" src="logo.png">',
     },
@@ -146,6 +149,7 @@ export const completedDetail: ScanDetail = {
       kind: 'violation',
       bestPractice: true,
       criteria: [],
+      viewports: ['mobile'],
       selector: 'body > p',
       html: '<p>Hello</p>',
     },
@@ -159,6 +163,7 @@ export const completedDetail: ScanDetail = {
       helpUrl: null,
       bestPractice: false,
       criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0' }],
+      viewports: ['desktop'],
       selector: 'header > p',
       html: '<p>On a picture</p>',
     },
@@ -177,22 +182,26 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
       [failedScan.id]: {
         summary: failedScan,
         engineVersion: null,
+        viewports: ['desktop'],
         pages: [page(1, failedScan.url, { status: 'failed', reason: 'loadFailed', httpStatus: null, error: failedScan.error })],
         issues: [],
       },
       [runningScan.id]: {
         summary: runningScan,
         engineVersion: '4.11.0',
+        viewports: ['desktop', 'mobile'],
         pages: [
-          page(1, 'https://example.org/', { title: 'Start', issueCount: 1 }),
+          // The start page did not load at the mobile size.
+          page(1, 'https://example.org/', { title: 'Start', issueCount: 1, viewports: ['desktop'] }),
           page(2, 'https://example.org/a', { status: 'running', httpStatus: null }),
           page(3, 'https://example.org/b', { status: 'queued', httpStatus: null }),
         ],
-        issues: [{ ...completedDetail.issues[0]!, pageId: 1 }],
+        issues: [{ ...completedDetail.issues[0]!, pageId: 1, viewports: ['desktop'] }],
       },
       [cancelledScan.id]: {
         summary: cancelledScan,
         engineVersion: '4.11.0',
+        viewports: ['desktop'],
         pages: [
           page(1, 'https://example.com/', { title: 'Example Domain' }),
           page(2, 'https://example.com/a', { status: 'cancelled', httpStatus: null }),
@@ -329,7 +338,7 @@ export function installFakeApi(state: FakeApi) {
           pagesDone: 0,
         }
         state.scans = [scan, ...state.scans]
-        state.details[scan.id] = { summary: scan, engineVersion: null, pages: [], issues: [] }
+        state.details[scan.id] = { summary: scan, engineVersion: null, viewports: ['desktop', 'mobile'], pages: [], issues: [] }
         return respond(201, scan)
       }
 

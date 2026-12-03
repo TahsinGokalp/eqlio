@@ -4,7 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
-import { api, NotFoundError, UnauthorizedError, type ScanDetail, type ScanIssue, type ScanPage } from '@/api'
+import { api, NotFoundError, UnauthorizedError, type ScanDetail, type ScanIssue, type ScanPage, type Viewport } from '@/api'
 import PageHeading from '@/components/PageHeading.vue'
 import PageStatus from '@/components/scans/PageStatus.vue'
 import StatusBadge from '@/components/scans/StatusBadge.vue'
@@ -23,6 +23,8 @@ const error = ref<'notFound' | 'loadFailed' | null>(null)
 const cancelling = ref(false)
 /** The page whose issues are shown; empty for all pages. */
 const pageFilter = ref('')
+/** The screen size whose issues are shown; empty for all sizes. */
+const viewportFilter = ref<Viewport | ''>('')
 
 const id = computed(() => String(route.params.id))
 const summary = computed(() => scan.value?.summary)
@@ -35,21 +37,46 @@ const checkedPages = computed(() => (scan.value?.pages ?? []).filter((page) => p
 
 const impactOrder: ScanIssue['impact'][] = ['critical', 'serious', 'moderate', 'minor']
 
-/** Elements that failed a rule; results the engine could not decide on are counted separately. */
-const shownIssues = computed(() => {
+/** The scan checks more than one screen size, so issues name the sizes they were found at. */
+const manyViewports = computed(() => (scan.value?.viewports.length ?? 0) > 1)
+
+/** Elements that failed a rule on the chosen page; results the engine could not decide on are counted separately. */
+const pageIssues = computed(() => {
   const issues = (scan.value?.issues ?? []).filter((issue) => issue.kind === 'violation')
   return pageFilter.value ? issues.filter((issue) => String(issue.pageId) === pageFilter.value) : issues
 })
 
+const shownIssues = computed(() => {
+  const viewport = viewportFilter.value
+  return viewport ? pageIssues.value.filter((issue) => issue.viewports.includes(viewport)) : pageIssues.value
+})
+
+const viewportOptions = computed(() =>
+  (scan.value?.viewports ?? []).map((viewport) => ({
+    value: viewport,
+    count: pageIssues.value.filter((issue) => issue.viewports.includes(viewport)).length,
+  })),
+)
+
+function viewportNames(viewports: Viewport[]): string {
+  return viewports.map((viewport) => t(`projects.viewport.${viewport}`)).join(', ')
+}
+
+/** The scan's screen sizes a checked page could not be checked at. */
+function missedViewports(page: ScanPage): Viewport[] {
+  return page.status === 'completed' ? (scan.value?.viewports ?? []).filter((v) => !page.viewports.includes(v)) : []
+}
+
 const groupedIssues = computed(() => {
-  const groups = new Map<string, { rule: ScanIssue; elements: ScanIssue[]; pages: Set<number> }>()
+  const groups = new Map<string, { rule: ScanIssue; elements: ScanIssue[]; pages: Set<number>; viewports: Set<Viewport> }>()
 
   for (const issue of shownIssues.value) {
-    const group = groups.get(issue.ruleId) ?? { rule: issue, elements: [], pages: new Set<number>() }
+    const group = groups.get(issue.ruleId) ?? { rule: issue, elements: [], pages: new Set<number>(), viewports: new Set<Viewport>() }
     group.elements.push(issue)
     if (issue.pageId !== null) {
       group.pages.add(issue.pageId)
     }
+    issue.viewports.forEach((viewport) => group.viewports.add(viewport))
     groups.set(issue.ruleId, group)
   }
 
@@ -95,6 +122,7 @@ watch(locale, () => void refreshNow())
 watch(id, () => {
   scan.value = null
   pageFilter.value = ''
+  viewportFilter.value = ''
   void refreshNow()
 })
 
@@ -191,18 +219,33 @@ async function cancel() {
           {{ t('results.needsReview', summary.needsReviewCount) }}
         </p>
 
-        <div v-if="checkedPages.length > 1" class="grid gap-2">
-          <label for="page-filter" class="text-sm font-medium">{{ t('results.pageFilter') }}</label>
-          <select
-            id="page-filter"
-            v-model="pageFilter"
-            class="border-input bg-background focus-visible:ring-ring h-9 w-full max-w-xl rounded-md border px-3 text-sm outline-hidden focus-visible:ring-2"
-          >
-            <option value="">{{ t('results.allPages', checkedPages.length) }}</option>
-            <option v-for="page in checkedPages" :key="page.id" :value="String(page.id)">
-              {{ pageLabel(page) }} ({{ page.issueCount }})
-            </option>
-          </select>
+        <div v-if="checkedPages.length > 1 || manyViewports" class="flex flex-wrap gap-4">
+          <div v-if="checkedPages.length > 1" class="grid w-full max-w-xl gap-2">
+            <label for="page-filter" class="text-sm font-medium">{{ t('results.pageFilter') }}</label>
+            <select
+              id="page-filter"
+              v-model="pageFilter"
+              class="border-input bg-background focus-visible:ring-ring h-9 w-full rounded-md border px-3 text-sm outline-hidden focus-visible:ring-2"
+            >
+              <option value="">{{ t('results.allPages', checkedPages.length) }}</option>
+              <option v-for="page in checkedPages" :key="page.id" :value="String(page.id)">
+                {{ pageLabel(page) }} ({{ page.issueCount }})
+              </option>
+            </select>
+          </div>
+          <div v-if="manyViewports" class="grid w-full max-w-60 gap-2">
+            <label for="viewport-filter" class="text-sm font-medium">{{ t('results.viewportFilter') }}</label>
+            <select
+              id="viewport-filter"
+              v-model="viewportFilter"
+              class="border-input bg-background focus-visible:ring-ring h-9 w-full rounded-md border px-3 text-sm outline-hidden focus-visible:ring-2"
+            >
+              <option value="">{{ t('results.allViewports') }} ({{ pageIssues.length }})</option>
+              <option v-for="option in viewportOptions" :key="option.value" :value="option.value">
+                {{ t(`projects.viewport.${option.value}`) }} ({{ option.count }})
+              </option>
+            </select>
+          </div>
         </div>
 
         <p v-if="shownIssues.length === 0">
@@ -233,6 +276,9 @@ async function cancel() {
               <span v-if="!pageFilter && checkedPages.length > 1" class="text-muted-foreground">
                 {{ t('results.onPages', group.pages.size) }}
               </span>
+              <span v-if="manyViewports" class="text-muted-foreground" data-testid="group-viewports">
+                {{ t('results.foundAt', { viewports: viewportNames(scan.viewports.filter((v) => group.viewports.has(v))) }) }}
+              </span>
               <a
                 v-if="group.rule.helpUrl"
                 :href="group.rule.helpUrl"
@@ -256,6 +302,9 @@ async function cancel() {
                     class="text-muted-foreground text-xs break-all"
                   >
                     {{ t('results.onPage', { page: pagesById.get(element.pageId)?.url ?? '' }) }}
+                  </span>
+                  <span v-if="manyViewports" class="text-muted-foreground text-xs" data-testid="element-viewports">
+                    {{ t('results.foundAt', { viewports: viewportNames(element.viewports) }) }}
                   </span>
                   <code class="text-xs break-all">{{ element.selector }}</code>
                   <pre
@@ -293,6 +342,9 @@ async function cancel() {
                 <TableCell class="whitespace-normal">
                   <PageStatus :status="page.status" />
                   <span v-if="page.reason" class="text-muted-foreground block text-xs">{{ reasonText(page) }}</span>
+                  <span v-if="missedViewports(page).length > 0" class="text-muted-foreground block text-xs">
+                    {{ t('results.pages.notCheckedAt', { viewports: viewportNames(missedViewports(page)) }) }}
+                  </span>
                 </TableCell>
                 <TableCell class="text-right tabular-nums">{{ page.status === 'completed' ? page.issueCount : '–' }}</TableCell>
               </TableRow>

@@ -27,7 +27,7 @@
     "concurrency": "Gleichzeitige Seiten",
     "concurrencyHint": "Von 1 bis {max}. Niedrigere Werte belasten die Website weniger.",
     "viewports": "Bildschirmgrößen",
-    "viewportsHint": "Jede Seite wird in jeder gewählten Größe geprüft.",
+    "viewportsHint": "Jede Seite wird in jeder gewählten Größe geprüft: Desktop mit 1280 × 800 Pixeln, Mobil als Touchscreen mit 390 × 844 Pixeln.",
     "wcagVersion": "WCAG-Version",
     "wcagLevel": "Zu prüfende Konformitätsstufe",
     "include": "Nur diese Pfade prüfen",
@@ -81,8 +81,7 @@
     "homeOnly": "Nur die Startadresse",
     "milliseconds": "{count} ms",
     "robotsFollowed": "Beachtet",
-    "robotsIgnored": "Ignoriert",
-    "viewportNote": "Derzeit werden Seiten nur in Desktop-Größe geprüft; die mobile Größe wird verwendet, sobald diese Prüfung verfügbar ist."
+    "robotsIgnored": "Ignoriert"
   },
   "scan": {
     "heading": "Prüfung starten",

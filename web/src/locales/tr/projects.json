@@ -27,7 +27,7 @@
     "concurrency": "Aynı anda açılan sayfa",
     "concurrencyHint": "1 ile {max} arasında. Düşük değer siteye daha az yük bindirir.",
     "viewports": "Ekran boyutları",
-    "viewportsHint": "Her sayfa seçtiğiniz her boyutta denetlenir.",
+    "viewportsHint": "Her sayfa seçtiğiniz her boyutta denetlenir: masaüstü 1280 × 800 piksel, mobil 390 × 844 piksel dokunmatik ekrandır.",
     "wcagVersion": "WCAG sürümü",
     "wcagLevel": "Denetlenecek uyum düzeyi",
     "include": "Yalnızca bu yolları tara",
@@ -81,8 +81,7 @@
     "homeOnly": "Yalnızca ana adres",
     "milliseconds": "{count} ms",
     "robotsFollowed": "Uyuluyor",
-    "robotsIgnored": "Yok sayılıyor",
-    "viewportNote": "Şimdilik sayfalar yalnızca masaüstü boyutunda denetleniyor; mobil boyut, o denetim eklenince kullanılacak."
+    "robotsIgnored": "Yok sayılıyor"
   },
   "scan": {
     "heading": "Tarama başlat",

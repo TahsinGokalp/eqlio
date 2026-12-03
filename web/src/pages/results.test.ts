@@ -53,6 +53,42 @@ describe('scan results', () => {
     expect(await axeViolations()).toEqual([])
   })
 
+  it('shows issues by screen size and names the sizes each was found at', async () => {
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}`)
+
+    const filter = wrapper.find('#viewport-filter')
+    expect(filter.findAll('option').map((option) => option.text())).toEqual([
+      'All screen sizes (2)',
+      'Desktop (1)',
+      'Mobile (2)',
+    ])
+    // An image missing its text alternative at both sizes is one issue.
+    expect(wrapper.findAll('[data-testid="element-viewports"]').map((el) => el.text())).toEqual([
+      'Found at: Desktop, Mobile',
+      'Found at: Mobile',
+    ])
+
+    await filter.setValue('desktop')
+    await flushPromises()
+
+    expect(wrapper.find('#issues-heading').text()).toBe('1 issue')
+    expect(wrapper.text()).toContain('Images must have alternative text')
+    expect(wrapper.text()).not.toContain('All page content should be contained by landmarks')
+
+    // Both filters together: the about page has no desktop issues.
+    await wrapper.find('#page-filter').setValue('2')
+    await flushPromises()
+    expect(wrapper.find('#issues-heading').text()).toBe('No issues')
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('has no screen size filter when the scan checked one size', async () => {
+    const { wrapper } = await mountApp(`/scans/${cancelledScan.id}`)
+
+    expect(wrapper.find('#viewport-filter').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="element-viewports"]').exists()).toBe(false)
+  })
+
   it('shows progress while running and stops the scan on request', async () => {
     const { wrapper, api } = await mountApp(`/scans/${runningScan.id}`)
 
@@ -60,6 +96,7 @@ describe('scan results', () => {
     expect(wrapper.text()).toContain('The scan is still running.')
     // Results of the pages checked so far are shown already.
     expect(wrapper.find('#issues-heading').text()).toBe('1 issue')
+    expect(wrapper.find('tbody tr').text()).toContain('Not checked at: Mobile')
 
     await wrapper.find('[data-testid="cancel-scan"]').trigger('click')
     await flushPromises()

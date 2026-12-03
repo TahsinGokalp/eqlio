@@ -27,7 +27,7 @@
     "concurrency": "Pages at the same time",
     "concurrencyHint": "From 1 to {max}. Lower values put less load on the site.",
     "viewports": "Screen sizes",
-    "viewportsHint": "Each page is checked at every size you choose.",
+    "viewportsHint": "Each page is checked at every size you choose: desktop is 1280 × 800 pixels, mobile is a 390 × 844 pixel touch screen.",
     "wcagVersion": "WCAG version",
     "wcagLevel": "Conformance level to test",
     "include": "Only scan these paths",
@@ -81,8 +81,7 @@
     "homeOnly": "Home address only",
     "milliseconds": "{count} ms",
     "robotsFollowed": "Followed",
-    "robotsIgnored": "Ignored",
-    "viewportNote": "For now pages are checked at the desktop size only; the mobile size is used once that check is available."
+    "robotsIgnored": "Ignored"
   },
   "scan": {
     "heading": "Start a scan",

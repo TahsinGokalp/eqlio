@@ -38,13 +38,17 @@
   "noIssuesSite": "The automated checks found no issues on the checked pages.",
   "onPages": "On no pages | On 1 page | On {count} pages",
   "onPage": "Page: {page}",
+  "viewportFilter": "Show issues found at",
+  "allViewports": "All screen sizes",
+  "foundAt": "Found at: {viewports}",
   "pages": {
     "heading": "Pages | Page | Pages ({count})",
     "label": "Pages of this scan",
     "none": "No pages have been found yet.",
     "page": "Page",
     "status": "Result",
-    "redirected": "Redirected to {url}"
+    "redirected": "Redirected to {url}",
+    "notCheckedAt": "Not checked at: {viewports}"
   },
   "pageStatus": {
     "queued": "Waiting",

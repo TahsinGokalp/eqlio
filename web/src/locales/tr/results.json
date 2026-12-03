@@ -38,13 +38,17 @@
   "noIssuesSite": "Otomatik denetimler denetlenen sayfalarda sorun bulmadı.",
   "onPages": "Hiçbir sayfada | 1 sayfada | {count} sayfada",
   "onPage": "Sayfa: {page}",
+  "viewportFilter": "Şu ekran boyutunda bulunan sorunlar",
+  "allViewports": "Tüm ekran boyutları",
+  "foundAt": "Bulunduğu boyut: {viewports}",
   "pages": {
     "heading": "Sayfalar | Sayfa | Sayfalar ({count})",
     "label": "Bu taramanın sayfaları",
     "none": "Henüz sayfa bulunmadı.",
     "page": "Sayfa",
     "status": "Sonuç",
-    "redirected": "{url} adresine yönlendirildi"
+    "redirected": "{url} adresine yönlendirildi",
+    "notCheckedAt": "Şu boyutta denetlenemedi: {viewports}"
   },
   "pageStatus": {
     "queued": "Bekliyor",

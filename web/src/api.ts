@@ -43,6 +43,8 @@ export interface ScanPage {
   /** Details in English for a failed or skipped page. */
   error: string | null
   depth: number
+  /** The screen sizes the page was checked at; empty until it is checked. */
+  viewports: Viewport[]
   issueCount: number
 }
 
@@ -69,6 +71,8 @@ export interface ScanIssue {
   bestPractice: boolean
   /** The success criteria the rule checks. */
   criteria: WcagCriterion[]
+  /** The screen sizes the element failed the rule at; an element failing at several sizes is listed once. */
+  viewports: Viewport[]
   selector: string | null
   html: string | null
 }
@@ -76,6 +80,8 @@ export interface ScanIssue {
 export interface ScanDetail {
   summary: ScanSummary
   engineVersion: string | null
+  /** The screen sizes every page of the scan is checked at, desktop first. */
+  viewports: Viewport[]
   pages: ScanPage[]
   issues: ScanIssue[]
 }

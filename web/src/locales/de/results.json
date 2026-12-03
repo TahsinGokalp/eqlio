@@ -38,13 +38,17 @@
   "noIssuesSite": "Die automatischen Prüfungen haben auf den geprüften Seiten keine Probleme gefunden.",
   "onPages": "Auf keiner Seite | Auf 1 Seite | Auf {count} Seiten",
   "onPage": "Seite: {page}",
+  "viewportFilter": "Probleme anzeigen für",
+  "allViewports": "Alle Bildschirmgrößen",
+  "foundAt": "Gefunden bei: {viewports}",
   "pages": {
     "heading": "Seiten | Seite | Seiten ({count})",
     "label": "Seiten dieser Prüfung",
     "none": "Es wurden noch keine Seiten gefunden.",
     "page": "Seite",
     "status": "Ergebnis",
-    "redirected": "Weitergeleitet zu {url}"
+    "redirected": "Weitergeleitet zu {url}",
+    "notCheckedAt": "Nicht geprüft bei: {viewports}"
   },
   "pageStatus": {
     "queued": "Wartet",

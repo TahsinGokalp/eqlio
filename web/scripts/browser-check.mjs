@@ -90,11 +90,11 @@ const failed = { ...completed, id: 'a2', mode: 'page', url: 'https://unreachable
 const running = { ...completed, id: 'a3', url: 'https://example.org/a/very/long/path/that/has/to/wrap/on/narrow/screens?with=query', status: 'running', pageTitle: null, issueCount: 1, pageCount: 40, pagesDone: 12, limitReached: false }
 const pending = { ...completed, id: 'a4', url: 'https://example.net/', status: 'pending', pageTitle: null, issueCount: 0, pageCount: 0, pagesDone: 0, limitReached: false }
 const cancelled = { ...completed, id: 'a5', status: 'cancelled', pageCount: 2, pagesDone: 2, limitReached: false }
-const page = (id, url, extra = {}) => ({ id, url, finalUrl: null, status: 'completed', reason: null, httpStatus: 200, title: null, error: null, depth: 1, issueCount: 0, ...extra })
+const page = (id, url, extra = {}) => ({ id, url, finalUrl: null, status: 'completed', reason: null, httpStatus: 200, title: null, error: null, depth: 1, viewports: (extra.status ?? 'completed') === 'completed' ? ['desktop', 'mobile'] : [], issueCount: 0, ...extra })
 const issues = [
-  { pageId: 1, ruleId: 'image-alt', impact: 'critical', help: 'Images must have alternative text', description: 'Ensure <img> elements have alternative text or a role of none or presentation', helpUrl: 'https://example.com/rules/image-alt', kind: 'violation', bestPractice: false, criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }], selector: 'img.logo', html: '<img class="logo" src="/assets/images/a-very-long-file-name-that-should-wrap.png">' },
-  { pageId: 2, ruleId: 'color-contrast', impact: 'serious', help: 'Elements must meet minimum color contrast ratio thresholds', description: null, helpUrl: 'https://example.com/rules/color-contrast', kind: 'violation', bestPractice: false, criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0' }], selector: 'footer > p', html: '<p>Fine print</p>' },
-  { pageId: 1, ruleId: 'region', impact: 'moderate', help: 'All page content should be contained by landmarks', description: null, helpUrl: null, kind: 'violation', bestPractice: true, criteria: [], selector: 'body > p', html: '<p>Hello</p>' },
+  { pageId: 1, ruleId: 'image-alt', impact: 'critical', help: 'Images must have alternative text', description: 'Ensure <img> elements have alternative text or a role of none or presentation', helpUrl: 'https://example.com/rules/image-alt', kind: 'violation', bestPractice: false, criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }], viewports: ['desktop', 'mobile'], selector: 'img.logo', html: '<img class="logo" src="/assets/images/a-very-long-file-name-that-should-wrap.png">' },
+  { pageId: 2, ruleId: 'color-contrast', impact: 'serious', help: 'Elements must meet minimum color contrast ratio thresholds', description: null, helpUrl: 'https://example.com/rules/color-contrast', kind: 'violation', bestPractice: false, criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0' }], viewports: ['mobile'], selector: 'footer > p', html: '<p>Fine print</p>' },
+  { pageId: 1, ruleId: 'region', impact: 'moderate', help: 'All page content should be contained by landmarks', description: null, helpUrl: null, kind: 'violation', bestPractice: true, criteria: [], viewports: ['desktop'], selector: 'body > p', html: '<p>Hello</p>' },
 ]
 const sitePages = [
   page(1, 'https://example.com/', { title: 'Example Domain', depth: 0, issueCount: 2 }),
@@ -103,15 +103,16 @@ const sitePages = [
   page(4, 'https://example.com/missing', { status: 'failed', reason: 'httpError', httpStatus: 404 }),
 ]
 const details = {
-  a1: { summary: completed, engineVersion: '4.11.0', pages: sitePages, issues },
-  a2: { summary: failed, engineVersion: null, pages: [page(1, failed.url, { status: 'failed', reason: 'loadFailed', httpStatus: null })], issues: [] },
+  a1: { summary: completed, engineVersion: '4.11.0', viewports: ['desktop', 'mobile'], pages: sitePages, issues },
+  a2: { summary: failed, engineVersion: null, viewports: ['desktop'], pages: [page(1, failed.url, { status: 'failed', reason: 'loadFailed', httpStatus: null })], issues: [] },
   a3: {
     summary: running,
     engineVersion: '4.11.0',
-    pages: [sitePages[0], page(2, 'https://example.org/b', { status: 'running', httpStatus: null }), page(3, 'https://example.org/c', { status: 'queued', httpStatus: null })],
+    viewports: ['desktop', 'mobile'],
+    pages: [{ ...sitePages[0], viewports: ['desktop'] }, page(2, 'https://example.org/b', { status: 'running', httpStatus: null }), page(3, 'https://example.org/c', { status: 'queued', httpStatus: null })],
     issues: [issues[0]],
   },
-  a5: { summary: cancelled, engineVersion: '4.11.0', pages: [sitePages[0], page(2, 'https://example.com/b', { status: 'cancelled', httpStatus: null })], issues: issues.filter((issue) => issue.pageId === 1) },
+  a5: { summary: cancelled, engineVersion: '4.11.0', viewports: ['desktop'], pages: [sitePages[0], page(2, 'https://example.com/b', { status: 'cancelled', httpStatus: null })], issues: issues.filter((issue) => issue.pageId === 1) },
 }
 
 async function fakeApi(route, state) {

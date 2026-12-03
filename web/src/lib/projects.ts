@@ -20,7 +20,7 @@ export const defaultSettings = (): ScanSettings => ({
   requestDelayMs: 500,
   includePatterns: [],
   excludePatterns: [],
-  viewports: ['desktop'],
+  viewports: ['desktop', 'mobile'],
   wcagVersion: '2.2',
   wcagLevel: 'AA',
   concurrency: 2,
