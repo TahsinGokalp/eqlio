@@ -66,7 +66,8 @@ Continuous integration (`.github/workflows/ci.yml`) runs on every pull request a
 | `components/form/ChoiceGroup.vue` | Radio buttons or checkboxes in a fieldset with a legend, hint and error |
 | `pages` | One component per page; each starts with `PageHeading` |
 | `router` | Routes and the guard: first-run setup while no account exists, otherwise sign-in for every page but the sign-in page |
-| `locales/<language>/<area>.json` | Messages, one file per area (`common`, `ui`, `shell`, `auth`, `projects`, `scans`, `results`, `issues`); the file name is the key prefix |
+| `locales/<language>/<area>.json` | Messages, one file per area (`common`, `ui`, `shell`, `auth`, `projects`, `scans`, `results`, `issues`, `help` …); the file name is the key prefix |
+| `help/rules/<language>/<rule id>.md` | Rule help pages, one Markdown file per rule and language, bundled into the interface ([rule-help.md](rule-help.md)) |
 | `style.css` | Tailwind CSS and the light and dark theme colours |
 
 After a page change the document title is updated and focus moves to the page's `h1`, so keyboard and screen reader users start at the new content.
