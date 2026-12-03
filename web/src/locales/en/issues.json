@@ -170,5 +170,51 @@
     "notConfigured": "No model is set for explaining issues. Choose one in the AI assistance settings.",
     "failed": "The AI provider did not answer. Try again later, or check the provider in the AI assistance settings.",
     "settingsLink": "AI assistance settings"
+  },
+  "fix": {
+    "heading": "AI fix suggestion",
+    "intro": "Ask the AI model for a corrected version of this element. Before it is shown, the fix is checked with the same rule on the element alone, in a page without network access where scripts cannot run. Nothing is changed on your site: you review the fix and copy it into your code yourself. Only the rule and the element's selector and HTML are sent to the provider.",
+    "suggest": "Suggest a fix",
+    "again": "Suggest again",
+    "againHint": "Asks the model again instead of showing the saved fix.",
+    "writing": "Writing a fix…",
+    "writingAgain": "The first fix did not pass the check. Writing another one…",
+    "checking": "Checking the fix with the rule…",
+    "ready": "The fix is ready. {result}",
+    "label": "Suggested fix",
+    "verification": {
+      "verified": "Verified: the fix passes the rule.",
+      "limited": "Checked on the element alone: it passes there, but this is not verified for the page.",
+      "notVerified": "Not verified: do not rely on this fix without checking it."
+    },
+    "passed": "The original element fails the rule \"{rule}\" on its own and the fixed element passes it. Only this one rule was checked; scan the page again after you apply the fix.",
+    "reasons": {
+      "failed": "The fixed element still fails the rule when checked on its own.",
+      "inconclusive": "The rule engine could not decide whether the fixed element passes. A person has to check it.",
+      "notApplicable": "The rule no longer applies to the fixed element (for example the element was replaced by another kind), so the check cannot show that the problem is solved.",
+      "notReproduced": "The original element passes the rule when checked on its own, so the check cannot show that the fix makes a difference. The problem probably depends on the rest of the page.",
+      "notChecked": "The fix could not be checked. Try again later."
+    },
+    "engineSaid": "The rule engine said:",
+    "contextLimit": "Limit of this check: this rule depends on the rest of the page, such as its styles, headings or surrounding elements. The check had only this element, so it cannot show that the rule passes on your page.",
+    "secondAttempt": "The first suggestion did not pass the check; this is the model's second suggestion.",
+    "draft": "Draft: needs human approval",
+    "draftHint": "This fix contains words the model had to guess, such as a text alternative, a name, a label or a language. Make sure they describe your content before you use it.",
+    "reason": "Reason given by the model",
+    "diff": "Changes, line by line",
+    "diffSummary": "(no lines changed) | (1 line changed) | ({count} lines changed)",
+    "lines": {
+      "same": "Unchanged",
+      "removed": "Removed",
+      "added": "Added"
+    },
+    "fixedCode": "Fixed HTML",
+    "copy": "Copy fixed HTML",
+    "copied": "The fixed HTML was copied.",
+    "copyFailed": "The fixed HTML could not be copied. Select it and copy it yourself.",
+    "notice": "Suggested by an AI model ({model}). It can be wrong and it is not applied anywhere: review it before you use it.",
+    "saved": "Saved suggestion from {date}.",
+    "notConfigured": "No model is set for suggesting fixes. Choose one in the AI assistance settings.",
+    "failed": "The AI provider did not give a usable fix. Try again later, or check the provider in the AI assistance settings."
   }
 }

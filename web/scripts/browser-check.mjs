@@ -241,7 +241,7 @@ async function fakeApi(route, state) {
   }
   if (url.pathname === '/api/projects/p1') return json(200, project)
   if (url.pathname === '/api/ai') return json(200, state.noAi ? { enabled: false, providers: [], tasks: aiSettings.tasks.map((t) => ({ ...t, providerId: null, model: null })) } : aiSettings)
-  if (url.pathname === '/api/ai/status') return json(200, { enabled: !state.noAi, tasks: { explain: !state.noAi, fix: false } })
+  if (url.pathname === '/api/ai/status') return json(200, { enabled: !state.noAi, tasks: { explain: !state.noAi, fix: !state.noAi } })
   if (url.pathname === '/api/issues/101/explanation') {
     if (state.explainFails) return json(502, { code: 'failed' })
     const text = 'What is wrong: the logo image has no text alternative, so its meaning is lost.\n\nWho is affected: people who use a screen reader hear only “image” or the file name, such as logo-header-final-version-2.png.\n\nWhy it matters: they cannot tell that the image links to the home page.'
@@ -249,6 +249,23 @@ async function fakeApi(route, state) {
       status: 200,
       contentType: 'application/x-ndjson',
       body: [{ type: 'text', text }, { type: 'done', text, cached: true, model: 'qwen3:4b-instruct-a-very-long-model-name-2507', createdAt: '2026-12-02T10:00:00Z' }]
+        .map((line) => JSON.stringify(line) + '\n')
+        .join(''),
+    })
+  }
+  if (url.pathname === '/api/issues/101/fix') {
+    const original = '<a href="/" class="site-logo header-logo-link"><img src="/images/logo-header-final-version-2.png" class="logo logo--large" width="240" height="60"></a>'
+    const fix = state.fixUnverified
+      ? { verification: 'notVerified', check: 'failed', checkMessage: 'Element does not have an alt attribute; aria-label attribute does not exist or is empty', attempt: 2, contextDependent: true, draft: false, fixed: original.replace('<img ', '<img title="Logo" ') }
+      : { verification: 'verified', check: 'passed', checkMessage: null, attempt: 1, contextDependent: false, draft: true, fixed: original.replace('<img ', '<img alt="Example company, home page" ') }
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/x-ndjson',
+      body: [
+        { type: 'status', stage: 'writing', attempt: 1 },
+        { type: 'status', stage: 'checking', attempt: 1 },
+        { type: 'done', fix: { id: 'f1', ruleId: 'image-alt', original, rationale: 'Added a text alternative that says where the logo link goes, because the image is the only content of the link.', model: 'qwen3:4b-instruct-a-very-long-model-name-2507', cached: true, createdAt: '2026-12-02T10:00:00Z', ...fix } },
+      ]
         .map((line) => JSON.stringify(line) + '\n')
         .join(''),
     })
@@ -307,6 +324,8 @@ const pages = [
   { name: 'issue', path: '/issues/101', state: signedIn },
   { name: 'issue-explained', path: '/issues/101', state: signedIn, act: async (page) => { await page.getByTestId('explain').click(); await page.getByTestId('explanation-text').waitFor() } },
   { name: 'issue-explain-error', path: '/issues/101', state: { ...signedIn, explainFails: true }, act: async (page) => { await page.getByTestId('explain').click(); await page.getByTestId('explain-error').waitFor() } },
+  { name: 'issue-fixed', path: '/issues/101', state: signedIn, act: async (page) => { await page.getByTestId('suggest-fix').click(); await page.getByTestId('fix-result').waitFor() } },
+  { name: 'issue-fix-unverified', path: '/issues/101', state: { ...signedIn, fixUnverified: true }, act: async (page) => { await page.getByTestId('suggest-fix').click(); await page.getByTestId('fix-result').waitFor() } },
   { name: 'review', path: '/projects/p1/review', state: signedIn },
   { name: 'review-issue', path: '/issues/103', state: signedIn },
   { name: 'results', path: '/scans/a1', state: signedIn, act: (page) => page.locator('details summary').first().click() },

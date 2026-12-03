@@ -8,6 +8,7 @@ import type {
   AiTaskName,
   AiUsage,
   CriterionListItem,
+  FixSuggestion,
   IssueDetail,
   IssueGroup,
   IssueReviewFilter,
@@ -39,6 +40,8 @@ export interface FakeApi {
   aiKeys: Record<string, string>
   /** The answer to an explanation request: the lines of a streamed answer, or a status code with a body. */
   explanation: { lines: unknown[] } | { status: number; body?: unknown }
+  /** The answer to a fix request, in the same shapes. */
+  fix: { lines: unknown[] } | { status: number; body?: unknown }
   calls: { method: string; path: string; body?: unknown }[]
 }
 
@@ -438,6 +441,34 @@ export const cloudProvider: AiProvider = {
   hasApiKey: true,
 }
 
+/** A suggested fix for the image of `issueDetail`, checked and verified. */
+export function fixSuggestion(overrides: Partial<FixSuggestion> = {}): FixSuggestion {
+  return {
+    id: '0193b0e0-0000-7000-8000-0000000000f1',
+    ruleId: 'image-alt',
+    original: '<img class="logo" src="logo.png">',
+    fixed: '<img class="logo" src="logo.png" alt="Example company">',
+    rationale: 'Added a text alternative that names the logo.',
+    verification: 'verified',
+    check: 'passed',
+    checkMessage: null,
+    contextDependent: false,
+    draft: true,
+    attempt: 1,
+    model: 'qwen3:4b-instruct',
+    cached: false,
+    createdAt: '2026-12-03T09:00:00Z',
+    ...overrides,
+  }
+}
+
+/** AI settings with a model for both tasks. */
+export function aiSettingsWithFix(): AiSettings {
+  const settings = aiSettings()
+  settings.tasks = settings.tasks.map((task) => ({ ...task, providerId: aiProvider.id, model: 'qwen3:4b-instruct' }))
+  return settings
+}
+
 export function aiSettings(withProviders = true): AiSettings {
   return withProviders
     ? {
@@ -543,6 +574,13 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
         },
       ],
     },
+    fix: {
+      lines: [
+        { type: 'status', stage: 'writing', attempt: 1 },
+        { type: 'status', stage: 'checking', attempt: 1 },
+        { type: 'done', fix: fixSuggestion() },
+      ],
+    },
     calls: [],
     ...overrides,
   }
@@ -626,8 +664,8 @@ export function installFakeApi(state: FakeApi) {
       return respond(200, { enabled: state.ai.enabled, tasks })
     }
 
-    if (/^\/api\/issues\/\d+\/explanation$/.test(path) && method === 'POST') {
-      const answer = state.explanation
+    if (/^\/api\/issues\/\d+\/(explanation|fix)$/.test(path) && method === 'POST') {
+      const answer = path.endsWith('/fix') ? state.fix : state.explanation
       if ('status' in answer) {
         return respond(answer.status, answer.body)
       }

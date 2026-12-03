@@ -439,6 +439,42 @@ export interface Explanation {
   createdAt: string
 }
 
+/** How the rule engine judged a suggested fix on its own, in a page without network and scripts. */
+export type FixCheck = 'passed' | 'failed' | 'inconclusive' | 'notApplicable' | 'notReproduced' | 'notChecked'
+
+/** A model's suggested fix for an issue's element, checked with the same rule before it is shown. */
+export interface FixSuggestion {
+  id: string
+  ruleId: string
+  /** The element's HTML as the rule engine reported it. */
+  original: string
+  fixed: string
+  /** The model's short reason, in the language asked for. */
+  rationale: string
+  /**
+   * `verified`: the original fails the rule on its own and the fix passes it. `limited`: the fix passes, but the
+   * rule depends on the rest of the page, which the check does not have. `notVerified`: anything else.
+   */
+  verification: 'verified' | 'limited' | 'notVerified'
+  check: FixCheck
+  /** The engine's message when the fix did not pass, in English. */
+  checkMessage: string | null
+  contextDependent: boolean
+  /** The fix holds wording a person has to approve, such as a text alternative or a name. */
+  draft: boolean
+  /** 2 when the first suggestion did not pass and the model was asked once more. */
+  attempt: number
+  model: string
+  cached: boolean
+  createdAt: string
+}
+
+/** What the server is doing while a fix is suggested. */
+export interface FixProgress {
+  stage: 'writing' | 'checking'
+  attempt: number
+}
+
 export interface SessionState {
   setupRequired: boolean
   user: AccountUser | null
@@ -578,10 +614,10 @@ type ExplanationLine =
  * Reads newline-delimited JSON as it arrives, handing each line on. Falls back to reading the whole body where the
  * response has no readable stream.
  */
-async function readLines(response: Response, onLine: (line: ExplanationLine) => void): Promise<void> {
+async function readLines<Line>(response: Response, onLine: (line: Line) => void): Promise<void> {
   const handle = (text: string) => {
     if (text.trim()) {
-      onLine(JSON.parse(text) as ExplanationLine)
+      onLine(JSON.parse(text) as Line)
     }
   }
 
@@ -624,7 +660,7 @@ async function explainIssue(
 
   let result: Explanation | undefined
   let failed = false
-  await readLines(response, (line) => {
+  await readLines<ExplanationLine>(response, (line) => {
     if (line.type === 'text') {
       onText(line.text)
     } else if (line.type === 'done') {
@@ -635,6 +671,43 @@ async function explainIssue(
   })
 
   if (failed || !result) {
+    throw new ProviderError(502)
+  }
+  return result
+}
+
+/** One line of a fix being suggested. */
+type FixLine =
+  | ({ type: 'status' } & FixProgress)
+  | { type: 'done'; fix: FixSuggestion }
+  | { type: 'error'; code: string }
+
+/** Asks for a fix of an issue's element; `onProgress` hears when the model writes and when the fix is checked. */
+async function suggestFix(
+  id: number,
+  options: { language: string; scanId?: string; regenerate?: boolean },
+  onProgress: (progress: FixProgress) => void,
+  signal?: AbortSignal,
+): Promise<FixSuggestion> {
+  const response = await send(
+    `/api/issues/${id}/fix`,
+    { method: 'POST', body: json({ lang: options.language, scan: options.scanId, regenerate: options.regenerate ?? false }), signal },
+    'application/x-ndjson',
+  )
+  if (!response.ok) {
+    throw failure(response, await readBody(response))
+  }
+
+  let result: FixSuggestion | undefined
+  await readLines<FixLine>(response, (line) => {
+    if (line.type === 'status') {
+      onProgress({ stage: line.stage, attempt: line.attempt })
+    } else if (line.type === 'done') {
+      result = line.fix
+    }
+  })
+
+  if (!result) {
     throw new ProviderError(502)
   }
   return result
@@ -709,6 +782,7 @@ export const api = {
    * unless `regenerate` is set. Throws `ConflictError` when no model is set and `ProviderError` when the provider fails.
    */
   explainIssue,
+  suggestFix,
   listProjects: () => request<ProjectSummary[]>('/api/projects'),
   getProject: (id: string) => request<ProjectDetail>(`/api/projects/${encodeURIComponent(id)}`),
   createProject: (project: ProjectInput) =>

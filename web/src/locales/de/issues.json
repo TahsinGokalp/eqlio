@@ -170,5 +170,51 @@
     "notConfigured": "Für das Erklären von Problemen ist kein Modell festgelegt. Wählen Sie eines in den Einstellungen zur KI-Unterstützung.",
     "failed": "Der KI-Anbieter hat nicht geantwortet. Versuchen Sie es später erneut oder prüfen Sie den Anbieter in den Einstellungen zur KI-Unterstützung.",
     "settingsLink": "Einstellungen zur KI-Unterstützung"
+  },
+  "fix": {
+    "heading": "KI-Korrekturvorschlag",
+    "intro": "Lassen Sie das KI-Modell eine korrigierte Fassung dieses Elements vorschlagen. Bevor sie angezeigt wird, wird die Korrektur mit derselben Regel geprüft – am Element allein, in einer Seite ohne Netzwerkzugriff, in der keine Skripte laufen. Auf Ihrer Website wird nichts geändert: Sie prüfen die Korrektur und übernehmen sie selbst in Ihren Code. An den Anbieter gehen nur die Regel sowie Selektor und HTML des Elements.",
+    "suggest": "Korrektur vorschlagen",
+    "again": "Erneut vorschlagen",
+    "againHint": "Fragt das Modell erneut, statt die gespeicherte Korrektur zu zeigen.",
+    "writing": "Die Korrektur wird geschrieben …",
+    "writingAgain": "Die erste Korrektur hat die Prüfung nicht bestanden. Eine neue wird geschrieben …",
+    "checking": "Die Korrektur wird mit der Regel geprüft …",
+    "ready": "Die Korrektur ist fertig. {result}",
+    "label": "Vorgeschlagene Korrektur",
+    "verification": {
+      "verified": "Bestätigt: Die Korrektur besteht die Regel.",
+      "limited": "Nur am Element allein geprüft: Dort besteht sie, für die Seite ist das aber nicht bestätigt.",
+      "notVerified": "Nicht bestätigt: Verlassen Sie sich nicht ungeprüft auf diese Korrektur."
+    },
+    "passed": "Das ursprüngliche Element verstößt für sich allein gegen die Regel „{rule}“, das korrigierte Element besteht sie. Geprüft wurde nur diese eine Regel; scannen Sie die Seite erneut, nachdem Sie die Korrektur übernommen haben.",
+    "reasons": {
+      "failed": "Das korrigierte Element verstößt für sich allein geprüft weiterhin gegen die Regel.",
+      "inconclusive": "Die Regel-Engine konnte nicht entscheiden, ob das korrigierte Element die Regel besteht. Eine Person muss es prüfen.",
+      "notApplicable": "Die Regel gilt für das korrigierte Element nicht mehr (zum Beispiel wurde das Element durch eine andere Art ersetzt). Die Prüfung kann daher nicht zeigen, dass das Problem behoben ist.",
+      "notReproduced": "Das ursprüngliche Element besteht die Regel für sich allein geprüft. Die Prüfung kann daher nicht zeigen, dass die Korrektur etwas ändert. Das Problem hängt wahrscheinlich vom Rest der Seite ab.",
+      "notChecked": "Die Korrektur konnte nicht geprüft werden. Versuchen Sie es später erneut."
+    },
+    "engineSaid": "Meldung der Regel-Engine:",
+    "contextLimit": "Grenze dieser Prüfung: Diese Regel hängt vom Rest der Seite ab, etwa von Stilen, Überschriften oder umgebenden Elementen. Die Prüfung hatte nur dieses Element und kann daher nicht zeigen, dass die Regel auf Ihrer Seite besteht.",
+    "secondAttempt": "Der erste Vorschlag hat die Prüfung nicht bestanden; dies ist der zweite Vorschlag des Modells.",
+    "draft": "Entwurf: menschliche Freigabe nötig",
+    "draftHint": "Diese Korrektur enthält Wörter, die das Modell raten musste, etwa einen Alternativtext, einen Namen, eine Beschriftung oder eine Sprache. Stellen Sie vor der Verwendung sicher, dass sie Ihre Inhalte zutreffend beschreiben.",
+    "reason": "Begründung des Modells",
+    "diff": "Änderungen, Zeile für Zeile",
+    "diffSummary": "(keine Zeile geändert) | (1 Zeile geändert) | ({count} Zeilen geändert)",
+    "lines": {
+      "same": "Unverändert",
+      "removed": "Entfernt",
+      "added": "Hinzugefügt"
+    },
+    "fixedCode": "Korrigiertes HTML",
+    "copy": "Korrigiertes HTML kopieren",
+    "copied": "Das korrigierte HTML wurde kopiert.",
+    "copyFailed": "Das korrigierte HTML konnte nicht kopiert werden. Markieren und kopieren Sie es selbst.",
+    "notice": "Von einem KI-Modell ({model}) vorgeschlagen. Der Vorschlag kann falsch sein und wird nirgends angewendet: Prüfen Sie ihn vor der Verwendung.",
+    "saved": "Gespeicherter Vorschlag vom {date}.",
+    "notConfigured": "Für Korrekturvorschläge ist kein Modell festgelegt. Wählen Sie eines in den Einstellungen der KI-Unterstützung.",
+    "failed": "Der KI-Anbieter hat keine brauchbare Korrektur geliefert. Versuchen Sie es später erneut oder prüfen Sie den Anbieter in den Einstellungen der KI-Unterstützung."
   }
 }

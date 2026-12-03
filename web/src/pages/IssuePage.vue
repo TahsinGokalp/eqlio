@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import { api, NotFoundError, UnauthorizedError, type IssueDetail, type IssueElement, type IssueState } from '@/api'
 import IssueExplanationPanel from '@/components/issues/IssueExplanationPanel.vue'
+import IssueFixPanel from '@/components/issues/IssueFixPanel.vue'
 import IssueStatusBadge from '@/components/issues/IssueStatusBadge.vue'
 import IssueReviewPanel from '@/components/issues/IssueReviewPanel.vue'
 import IssueStatusPanel from '@/components/issues/IssueStatusPanel.vue'
@@ -18,7 +19,7 @@ const { t, d, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const ai = useAiStatus()
-// Read again on each visit, so a model set or removed in the meantime shows or hides the explanation.
+// Read again on each visit, so a model set or removed in the meantime shows or hides the AI sections.
 void refreshAiStatus()
 
 const issue = ref<IssueDetail | null>(null)
@@ -158,6 +159,8 @@ const selectClass =
       </section>
 
       <IssueExplanationPanel v-if="ai.enabled('explain')" :issue-id="issue.id" :scan-id="issue.scanId" />
+
+      <IssueFixPanel v-if="ai.enabled('fix')" :issue-id="issue.id" :scan-id="issue.scanId" />
 
       <IssueReviewPanel v-if="reviewable" :issue-id="issue.id" :state="issue.state" @updated="reviewed" />
 
