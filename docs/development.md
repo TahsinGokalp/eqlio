@@ -159,12 +159,12 @@ Apart from the health check, first-run setup, sign-in and the session state, eve
 | `POST` | `/api/auth/password` | Change the password. Body: `{ "currentPassword", "newPassword" }` |
 | `GET` | `/api/projects` | All projects, by name, each with its number of scans and its latest scan |
 | `POST` | `/api/projects` | Create a project. Body: see [Projects](#projects) |
-| `GET` | `/api/projects/{id}` | One project with its settings |
+| `GET` | `/api/projects/{id}` | One project with its settings and its `score`, taken from its latest finished scan that checked a page |
 | `PUT` | `/api/projects/{id}` | Replace a project's name, home address, language and settings. Same body as create |
 | `DELETE` | `/api/projects/{id}` | Delete a project together with all of its scans and their results |
 | `GET` | `/api/projects/{id}/scans` | The project's 50 most recent scans |
 | `POST` | `/api/projects/{id}/scans` | Queue a scan. Body: `{}` scans the whole site from the home address; `{ "url": "https://example.com/contact" }` scans only that page (it must be on the same host); add `"mode": "site"` to crawl from that page instead |
-| `GET` | `/api/scans` | The 50 most recent scans of all projects |
+| `GET` | `/api/scans` | The 50 most recent scans of all projects. Each scan summary carries its `score` (see [Accessibility score](score.md)) |
 | `GET` | `/api/scans/{id}` | One scan with its screen sizes (`viewports`), its pages and its issues; each page and issue lists the screen sizes it was checked or found at. `?lang=tr` or `de` names the success criteria in that language |
 | `POST` | `/api/scans/{id}/cancel` | Stop a waiting or running scan (`202`); `409` if it has ended already |
 | `DELETE` | `/api/scans/{id}` | Delete a scan with its pages, issues and screenshots (`204`). A running scan stops when its worker notices |
@@ -376,7 +376,7 @@ With 1,000 issues and 14,000 occurrences on 200 pages, a page of the project's i
 
 ### Needs review
 
-When the rule engine cannot decide whether an element passes a rule (for example text on a background image), the result is stored as `needsReview`. These results are not failures: they are left out of issue counts (`issueCount`) and will be left out of the score. They are listed apart, at `/projects/<id>/review` (from the project page) and `/scans/<id>/review` (from the scan results), with the same filters as the issue lists, a decision filter instead of the status filter, and a link to each result's page.
+When the rule engine cannot decide whether an element passes a rule (for example text on a background image), the result is stored as `needsReview`. These results are not failures: they are left out of issue counts (`issueCount`) and of the score (see [Accessibility score](score.md)). They are listed apart, at `/projects/<id>/review` (from the project page) and `/scans/<id>/review` (from the scan results), with the same filters as the issue lists, a decision filter instead of the status filter, and a link to each result's page.
 
 A person decides on each one, on its page or several at once in the list:
 
