@@ -67,6 +67,16 @@ public sealed class PageScanner(ScanTargetPolicy policy, ScannerOptions options,
     public async Task<IBrowserContext> OpenFixCheckContextAsync() =>
         await (await GetBrowserAsync()).NewContextAsync(Fixes.FixCheckPage.ContextOptions());
 
+    /// <summary>A context for printing a report: offline and without scripts, as the report has neither links to load nor code.</summary>
+    public async Task<IBrowserContext> OpenReportContextAsync() =>
+        await (await GetBrowserAsync()).NewContextAsync(new BrowserNewContextOptions
+        {
+            Offline = true,
+            JavaScriptEnabled = false,
+            ServiceWorkers = ServiceWorkerPolicy.Block,
+            AcceptDownloads = false,
+        });
+
     private async Task<IBrowser> GetBrowserAsync()
     {
         if (_browser is { IsConnected: true })

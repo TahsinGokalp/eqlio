@@ -2,6 +2,7 @@ using Eqlio.Core.Accounts;
 using Eqlio.Core.Ai;
 using Eqlio.Core.Issues;
 using Eqlio.Core.Projects;
+using Eqlio.Core.Reports;
 using Eqlio.Core.Rules;
 using Eqlio.Core.Scans;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
@@ -40,6 +41,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
     public DbSet<AiExplanation> AiExplanations => Set<AiExplanation>();
 
     public DbSet<AiFix> AiFixes => Set<AiFix>();
+
+    public DbSet<ScanReport> ScanReports => Set<ScanReport>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -196,6 +199,17 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             // Not unique: a fix waiting for its check sits next to the stored one until it replaces it.
             fix.HasIndex(f => new { f.RuleId, f.ElementSignature, f.Language, f.ProviderId, f.Model, f.PromptVersion });
             fix.HasOne<AiProvider>().WithMany().HasForeignKey(f => f.ProviderId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ScanReport>(report =>
+        {
+            report.Property(r => r.Language).HasMaxLength(16);
+            report.Property(r => r.Status).HasConversion<string>().HasMaxLength(16);
+            report.Property(r => r.HtmlPath).HasMaxLength(256);
+            report.Property(r => r.PdfPath).HasMaxLength(256);
+            report.Property(r => r.Error).HasMaxLength(ScanReport.ErrorMaxLength);
+            report.HasIndex(r => new { r.ScanId, r.CreatedAt });
+            report.HasOne<Scan>().WithMany().HasForeignKey(r => r.ScanId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

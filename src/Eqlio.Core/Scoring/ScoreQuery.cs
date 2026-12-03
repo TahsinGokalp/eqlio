@@ -1,10 +1,9 @@
 using Eqlio.Core.Data;
 using Eqlio.Core.Issues;
 using Eqlio.Core.Scans;
-using Eqlio.Core.Scoring;
 using Microsoft.EntityFrameworkCore;
 
-namespace Eqlio.Api.Scoring;
+namespace Eqlio.Core.Scoring;
 
 /// <summary>Reads what the accessibility score of scans is computed from (see <see cref="AccessibilityScore"/>).</summary>
 public static class ScoreQuery

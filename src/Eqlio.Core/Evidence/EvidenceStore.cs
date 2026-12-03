@@ -29,10 +29,17 @@ public sealed class EvidenceStore
     public static string PathFor(Guid scanId, long pageId, string name) =>
         $"{ScansDirectory}/{scanId:N}/{pageId}/{name}.webp";
 
+    /// <summary>The relative path of a file of a scan report; it is kept with the scan's other files.</summary>
+    public static string ReportPathFor(Guid scanId, Guid reportId, string extension) =>
+        $"{ScansDirectory}/{scanId:N}/reports/{reportId:N}.{extension}";
+
     /// <summary>Writes a file and returns its relative path.</summary>
-    public async Task<string> WriteAsync(Guid scanId, long pageId, string name, byte[] content, CancellationToken cancellationToken)
+    public Task<string> WriteAsync(Guid scanId, long pageId, string name, byte[] content, CancellationToken cancellationToken) =>
+        WriteAsync(PathFor(scanId, pageId, name), content, cancellationToken);
+
+    /// <summary>Writes a file at a relative path made by this class and returns the path.</summary>
+    public async Task<string> WriteAsync(string relative, byte[] content, CancellationToken cancellationToken)
     {
-        var relative = PathFor(scanId, pageId, name);
         var full = Resolve(relative) ?? throw new InvalidOperationException("Invalid evidence path.");
         Directory.CreateDirectory(Path.GetDirectoryName(full)!);
 
@@ -58,6 +65,15 @@ public sealed class EvidenceStore
     /// <summary>Removes the files of one page, for example before the page is checked again.</summary>
     public void DeletePage(Guid scanId, long pageId) =>
         DeleteDirectory(Path.Combine(Root, ScansDirectory, scanId.ToString("N"), pageId.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+
+    /// <summary>Removes a stored file, if it is there.</summary>
+    public void Delete(string? relative)
+    {
+        if (Resolve(relative) is { } full)
+        {
+            File.Delete(full);
+        }
+    }
 
     /// <summary>Removes every file of a scan.</summary>
     public void DeleteScan(Guid scanId) => DeleteDirectory(Path.Combine(Root, ScansDirectory, scanId.ToString("N")));

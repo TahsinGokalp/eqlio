@@ -1,4 +1,4 @@
-using Eqlio.Api.Scoring;
+using Eqlio.Core.Scoring;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
 using Eqlio.Core.Projects;
