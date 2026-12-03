@@ -365,7 +365,7 @@ async function cancel() {
         </ul>
       </template>
 
-      <section v-if="scan.pages.length > 1 || summary.mode === 'site'" class="grid gap-3" aria-labelledby="pages-heading">
+      <section v-if="scan.pages.length > 1 || summary.mode === 'site'" class="grid grid-cols-1 gap-3" aria-labelledby="pages-heading">
         <h2 id="pages-heading" class="text-lg font-semibold">{{ t('results.pages.heading', scan.pages.length) }}</h2>
         <p v-if="scan.pages.length === 0" class="text-muted-foreground">{{ t('results.pages.none') }}</p>
         <div v-else class="rounded-xl border">

@@ -397,12 +397,23 @@ const pages = [
   },
   { name: 'menu-drawer', path: '/', state: signedIn, narrowOnly: true, act: (page) => page.locator('[data-sidebar="trigger"]').click() },
   { name: 'rule-help-missing', path: '/rules/no-such-rule/help', state: signedIn, ready: '[role="alert"]' },
-  { name: 'rule-help-untranslated', path: '/rules/image-alt/help', state: signedIn, locale: 'tr', ready: '[data-testid="rule-help"]' },
-  // every rule help page, as shipped
-  ...readdirSync(join(root, 'src/help/rules/en'))
-    .filter((file) => file.endsWith('.md'))
-    .map((file) => file.slice(0, -3))
-    .map((rule) => ({ name: `rule-help-${rule}`, path: `/rules/${rule}/help`, state: signedIn, ready: '[data-testid="rule-help"]' })),
+  // scan results with the rule names and descriptions in the other interface languages
+  { name: 'results-tr', path: '/scans/a1', state: signedIn, locale: 'tr' },
+  { name: 'results-de', path: '/scans/a1', state: signedIn, locale: 'de' },
+  // every rule help page in every language, as shipped
+  ...readdirSync(join(root, 'src/help/rules'))
+    .flatMap((language) =>
+      readdirSync(join(root, 'src/help/rules', language))
+        .filter((file) => file.endsWith('.md'))
+        .map((file) => ({ language, rule: file.slice(0, -3) })),
+    )
+    .map(({ language, rule }) => ({
+      name: `rule-help-${language}-${rule}`,
+      path: `/rules/${rule}/help`,
+      state: signedIn,
+      locale: language,
+      ready: `[data-testid="rule-help"][lang="${language}"]`,
+    })),
 ]
 
 const viewports = [
