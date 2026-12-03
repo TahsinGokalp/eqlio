@@ -498,8 +498,9 @@ function scanRuleGroups(scan: ScanFixture, query: URLSearchParams): ScanRuleGrou
   }
 }
 
-function issueList(state: FakeApi, query: URLSearchParams) {
-  let items = state.issues.filter((issue) => {
+/** The issues the list's filters match, on every page. */
+function matchingIssues(state: FakeApi, query: URLSearchParams): IssueGroup[] {
+  return state.issues.filter((issue) => {
     const criterion = query.get('criterion')
     const level = query.get('level')
     const url = query.get('url')?.toLowerCase()
@@ -514,6 +515,19 @@ function issueList(state: FakeApi, query: URLSearchParams) {
       (!url || issue.samplePages.some((page) => page.url.toLowerCase().includes(url)))
     )
   })
+}
+
+/** Applies a status or review change to one issue; answers it unchanged when it already had that. */
+function changeIssue(issue: IssueGroup, change: { status?: IssueStatus; review?: IssueReviewFilter }): IssueGroup {
+  if (change.review) {
+    const review = change.review === 'pending' ? null : change.review
+    return issue.review === review ? issue : { ...issue, review, kind: review === 'problem' ? 'violation' : 'needsReview' }
+  }
+  return issue.status === change.status ? issue : { ...issue, status: change.status!, reopenedAt: null }
+}
+
+function issueList(state: FakeApi, query: URLSearchParams) {
+  let items = matchingIssues(state, query)
 
   const sort = query.get('sort') ?? 'pages'
   const descending = (query.get('dir') ?? (sort === 'rule' ? 'asc' : 'desc')) === 'desc'
@@ -1056,24 +1070,27 @@ export function installFakeApi(state: FakeApi) {
       const change = body as { ids: number[]; status?: IssueStatus; review?: IssueReviewFilter }
       let changed = 0
       state.issues = state.issues.map((issue) => {
-        if (!change.ids.includes(issue.id)) {
-          return issue
-        }
-        if (change.review) {
-          const review = change.review === 'pending' ? null : change.review
-          if (issue.review === review) {
-            return issue
-          }
-          changed++
-          return { ...issue, review, kind: review === 'problem' ? 'violation' : 'needsReview' }
-        }
-        if (issue.status === change.status) {
-          return issue
-        }
-        changed++
-        return { ...issue, status: change.status!, reopenedAt: null }
+        const next = change.ids.includes(issue.id) ? changeIssue(issue, change) : issue
+        changed += next === issue ? 0 : 1
+        return next
       })
       return respond(200, { changed })
+    }
+
+    const matchingChange = /^\/api\/(projects\/[\w-]+\/issues|scans\/[\w-]+\/issue-groups)\/status$/.exec(path)
+    if (matchingChange && method === 'POST') {
+      const change = body as { status?: IssueStatus; review?: IssueReviewFilter; expected?: number }
+      const ids = matchingIssues(state, address.searchParams).map((issue) => issue.id)
+      if (change.expected !== undefined && change.expected !== ids.length) {
+        return respond(409, { matched: ids.length })
+      }
+      let changed = 0
+      state.issues = state.issues.map((issue) => {
+        const next = ids.includes(issue.id) ? changeIssue(issue, change) : issue
+        changed += next === issue ? 0 : 1
+        return next
+      })
+      return respond(200, { matched: ids.length, changed })
     }
 
     if (path === '/api/wcag/criteria' && method === 'GET') {

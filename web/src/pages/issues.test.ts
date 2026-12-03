@@ -272,6 +272,123 @@ describe('issue status in the list', () => {
   })
 })
 
+describe('changing every issue that matches the filters', () => {
+  const many = () =>
+    Array.from({ length: 60 }, (_, n) => ({ ...issueGroups[0]!, id: 1000 + n, help: `Issue ${n}`, pageCount: 100 - n, impact: 'serious' as const, status: 'open' as const }))
+
+  // Two accessibility checks of a page of 50 rows take a while when every test file runs at once.
+  it('is offered once the whole page is ticked, and confirms the number before changing them all', async () => {
+    const api = fakeApi({ issues: many() })
+    const { wrapper } = await mountApp(`${listPath}?impact=serious`, api)
+
+    expect(wrapper.find('[data-testid="select-matching"]').exists()).toBe(false)
+    await wrapper.find('[data-testid="select-all"]').setValue(true)
+    expect(wrapper.find('[data-testid="select-matching"]').text()).toContain('All 50 issues on this page are selected.')
+
+    await wrapper.find('[data-testid="select-all-matching"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-testid="select-matching"] [role="status"]').text()).toBe(
+      'All 60 issues that match the filters are selected, on every page of the list.',
+    )
+    // The button that takes the place of the pressed one gets the focus.
+    expect(document.activeElement).toBe(wrapper.find('[data-testid="select-page-only"]').element)
+    expect(wrapper.find('label[for="bulk-status"]').text()).toBe('New status for all 60 matching issues')
+    expect(await axeViolations()).toEqual([])
+
+    await wrapper.find('#bulk-status').setValue('ignored')
+    await wrapper.find('[data-testid="bulk-form"]').trigger('submit')
+    await flushPromises()
+    expect(api.calls.some((c) => c.path.includes('/status'))).toBe(false)
+
+    const dialog = document.querySelector('[data-testid="bulk-confirm"]')!
+    expect(dialog.textContent).toContain('Change the status of 60 issues?')
+    expect(dialog.textContent).toContain('All 60 issues that match the filters, on every page of the list, will get the status “Ignored”.')
+    expect(await axeViolations()).toEqual([])
+    ;(document.querySelector('[data-testid="bulk-confirm-apply"]') as HTMLButtonElement).click()
+    await flushPromises()
+
+    const call = api.calls.find((c) => c.method === 'POST' && c.path.startsWith(`/api/projects/${project.id}/issues/status`))!
+    expect(new URL(call.path, 'http://localhost').searchParams.toString()).toBe('impact=serious&kind=violation')
+    expect(call.body).toEqual({ status: 'ignored', expected: 60 })
+    expect(api.issues.every((issue) => issue.status === 'ignored')).toBe(true)
+    expect(wrapper.find('[data-testid="bulk-message"]').text()).toBe('60 issues changed.')
+    expect(document.querySelector('[data-testid="bulk-confirm"]')).toBeNull()
+    expect(wrapper.find('[data-testid="select-matching"]').exists()).toBe(false)
+  }, 20_000)
+
+  it('asks again with the new number when the list changed meanwhile', async () => {
+    const api = fakeApi({ issues: many() })
+    const { wrapper } = await mountApp(listPath, api)
+
+    await wrapper.find('[data-testid="select-all"]').setValue(true)
+    await wrapper.find('[data-testid="select-all-matching"]').trigger('click')
+    await wrapper.find('#bulk-status').setValue('fixed')
+    await wrapper.find('[data-testid="bulk-form"]').trigger('submit')
+    await flushPromises()
+
+    // Another scan found two more issues meanwhile.
+    api.issues = [...api.issues, { ...issueGroups[0]!, id: 2000 }, { ...issueGroups[0]!, id: 2001 }]
+    ;(document.querySelector('[data-testid="bulk-confirm-apply"]') as HTMLButtonElement).click()
+    await flushPromises()
+
+    expect(api.issues.some((issue) => issue.status === 'fixed')).toBe(false)
+    expect(document.querySelector('[data-testid="bulk-confirm-changed"]')!.textContent).toContain(
+      'The list changed meanwhile: the filters now match 62 issues.',
+    )
+    expect(document.querySelector('[data-testid="bulk-confirm"]')!.textContent).toContain('Change the status of 62 issues?')
+
+    ;(document.querySelector('[data-testid="bulk-confirm-apply"]') as HTMLButtonElement).click()
+    await flushPromises()
+    expect(api.issues.every((issue) => issue.status === 'fixed')).toBe(true)
+    expect(wrapper.find('[data-testid="bulk-message"]').text()).toBe('62 issues changed.')
+  })
+
+  it('goes back to the ticked issues when one is unticked or the filters change', async () => {
+    const { wrapper } = await mountApp(listPath, fakeApi({ issues: many() }))
+
+    await wrapper.find('[data-testid="select-all"]').setValue(true)
+    await wrapper.find('[data-testid="select-all-matching"]').trigger('click')
+    await wrapper.find('[data-testid="select-page-only"]').trigger('click')
+    expect(wrapper.find('label[for="bulk-status"]').text()).toBe('New status for the 50 selected issues')
+
+    await wrapper.find('[data-testid="select-all-matching"]').trigger('click')
+    await wrapper.findAll('[data-testid="select-issue"]')[0]!.setValue(false)
+    expect(wrapper.find('label[for="bulk-status"]').text()).toBe('New status for the 49 selected issues')
+    expect(wrapper.find('[data-testid="select-matching"]').exists()).toBe(false)
+
+    await wrapper.find('[data-testid="select-all"]').setValue(true)
+    await wrapper.find('[data-testid="select-all-matching"]').trigger('click')
+    await wrapper.find('#filter-status').setValue('open')
+    await flushPromises()
+    expect(wrapper.find('label[for="bulk-status"]').text()).not.toContain('matching')
+  })
+
+  it('gives the decision to every matching result in the review list', async () => {
+    const results = Array.from({ length: 55 }, (_, n) => ({
+      ...issueGroups[0]!, id: 3000 + n, help: `Result ${n}`, kind: 'needsReview' as const, review: null,
+    }))
+    const api = fakeApi({ issues: results })
+    const { wrapper } = await mountApp(reviewPath, api)
+
+    await wrapper.find('[data-testid="select-all"]').setValue(true)
+    expect(wrapper.find('[data-testid="select-all-matching"]').text()).toBe('Select all 55 results that match the filters')
+    await wrapper.find('[data-testid="select-all-matching"]').trigger('click')
+    expect(wrapper.find('label[for="bulk-status"]').text()).toBe('Decision for all 55 matching results')
+    await wrapper.find('#bulk-status').setValue('notProblem')
+    await wrapper.find('[data-testid="bulk-form"]').trigger('submit')
+    await flushPromises()
+    expect(document.querySelector('[data-testid="bulk-confirm"]')!.textContent).toContain('Save the decision for 55 results?')
+    ;(document.querySelector('[data-testid="bulk-confirm-apply"]') as HTMLButtonElement).click()
+    await flushPromises()
+
+    const call = api.calls.find((c) => c.method === 'POST' && c.path.includes('/issues/status'))!
+    expect(new URL(call.path, 'http://localhost').searchParams.get('kind')).toBe('needsReview')
+    expect(call.body).toEqual({ review: 'notProblem', expected: 55 })
+    expect(api.issues.every((issue) => issue.review === 'notProblem')).toBe(true)
+    expect(wrapper.find('[data-testid="bulk-message"]').text()).toBe('55 results changed.')
+  })
+})
+
 describe('issue detail', () => {
   it('shows the rule, criteria, affected pages, elements and screenshots', async () => {
     const { wrapper } = await mountApp(`/issues/101?scan=${completedScan.id}`)

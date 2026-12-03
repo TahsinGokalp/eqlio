@@ -955,6 +955,24 @@ export const api = {
   /** Sets the review decision of several undecided results (`pending` removes it); answers how many changed. */
   reviewIssues: (ids: number[], review: IssueReviewFilter) =>
     request<{ changed: number }>('/api/issues/status', { method: 'POST', body: json({ ids, review }) }),
+  /**
+   * Sets the status or the review decision of every issue the list's filters match, on every page of the list.
+   * `expected` is the number the person agreed to; when the filters match another number by then, nothing changes and
+   * a `ConflictError` is thrown.
+   */
+  updateMatchingIssues: (
+    scope: { projectId: string } | { scanId: string },
+    query: IssueQuery,
+    change: { status: IssueStatus } | { review: IssueReviewFilter },
+    expected: number,
+  ) =>
+    request<{ matched: number; changed: number }>(
+      ('projectId' in scope
+        ? `/api/projects/${encodeURIComponent(scope.projectId)}/issues/status?`
+        : `/api/scans/${encodeURIComponent(scope.scanId)}/issue-groups/status?`) +
+        queryString({ ...query, page: undefined, pageSize: undefined, sort: undefined, dir: undefined }),
+      { method: 'POST', body: json({ ...change, expected }) },
+    ),
   /** The success criteria of a WCAG version and level, each with how much of it the rules check. */
   listCriteria: (version: string, level: string, language: string) =>
     request<CriterionList>('/api/wcag/criteria?' + queryString({ version, level, lang: language })),

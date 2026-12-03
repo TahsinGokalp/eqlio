@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ArrowDownIcon, ArrowLeftIcon, ArrowUpDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon } from '@lucide/vue'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import {
   api,
+  ConflictError,
   NotFoundError,
   UnauthorizedError,
   type IssueList,
@@ -19,6 +20,7 @@ import PageHeading from '@/components/PageHeading.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { commonErrorMessage } from '@/lib/errors'
@@ -108,32 +110,100 @@ const bulkMessage = ref('')
 const bulkFailed = ref(false)
 const allSelected = computed(() => !!list.value && list.value.items.length > 0 && list.value.items.every((item) => selected.value.includes(item.id)))
 
+/**
+ * Every issue the filters match is chosen, on every page of the list, not only the ticked ones. Offered once the whole
+ * page is ticked and the list has more pages; any change of the filters, the page or a tick ends it.
+ */
+const allMatching = ref(false)
+const morePages = computed(() => !!list.value && list.value.total > list.value.items.length)
+const selectedCount = computed(() => (allMatching.value && list.value ? list.value.total : selected.value.length))
+
 function toggleAll(event: Event) {
+  allMatching.value = false
   selected.value = (event.target as HTMLInputElement).checked && list.value ? list.value.items.map((item) => item.id) : []
 }
 
 function toggleOne(id: number, event: Event) {
+  allMatching.value = false
   const checked = (event.target as HTMLInputElement).checked
   selected.value = checked ? [...selected.value, id] : selected.value.filter((other) => other !== id)
 }
 
+/** The button that switches between the two takes the place of the other, so focus moves to it. */
+const matchingToggle = ref<{ $el: HTMLElement } | null>(null)
+
+async function chooseAllMatching() {
+  allMatching.value = true
+  bulkMessage.value = ''
+  await nextTick()
+  matchingToggle.value?.$el.focus()
+}
+
+async function choosePageOnly() {
+  allMatching.value = false
+  await nextTick()
+  matchingToggle.value?.$el.focus()
+}
+
+/** Changing every matching issue is confirmed first, with the number that will change. */
+const confirmOpen = ref(false)
+/** Set when the filters matched another number by the time the change was sent. */
+const confirmChanged = ref(false)
+const bulkLabel = computed(() => bulkOptions.value.find((option) => option.value === bulkValue.value)?.label ?? '')
+
+function submitBulk() {
+  if (bulkSaving.value || selectedCount.value === 0 || !bulkValue.value) {
+    return
+  }
+  if (allMatching.value) {
+    confirmChanged.value = false
+    confirmOpen.value = true
+    return
+  }
+  void applyBulk()
+}
+
 async function applyBulk() {
-  if (bulkSaving.value || selected.value.length === 0 || !bulkValue.value) {
+  if (bulkSaving.value || selectedCount.value === 0 || !bulkValue.value) {
     return
   }
   bulkSaving.value = true
   bulkMessage.value = ''
   bulkFailed.value = false
   try {
-    const result = reviewMode.value && bulkReview.value
-      ? await api.reviewIssues(selected.value, bulkReview.value)
-      : await api.updateIssues(selected.value, bulkStatus.value as IssueStatus)
-    bulkMessage.value = t(tr('bulk.done'), result.changed)
+    let changed: number
+    if (allMatching.value && list.value) {
+      const change = reviewMode.value
+        ? { review: bulkReview.value as IssueReviewFilter }
+        : { status: bulkStatus.value as IssueStatus }
+      changed = (await api.updateMatchingIssues(scope.value, apiQuery.value, change, list.value.total)).changed
+      confirmOpen.value = false
+      allMatching.value = false
+    } else {
+      changed = (reviewMode.value && bulkReview.value
+        ? await api.reviewIssues(selected.value, bulkReview.value)
+        : await api.updateIssues(selected.value, bulkStatus.value as IssueStatus)).changed
+    }
+    bulkMessage.value = t(tr('bulk.done'), changed)
     selected.value = []
     await load()
   } catch (failure) {
-    bulkFailed.value = true
-    bulkMessage.value = commonErrorMessage(failure, t, tr('bulk.failed'))
+    if (failure instanceof ConflictError && confirmOpen.value) {
+      // The list changed meanwhile: show the new number and ask again.
+      confirmChanged.value = true
+      await load()
+      if (list.value && list.value.total > 0) {
+        selected.value = list.value.items.map((item) => item.id)
+        allMatching.value = true
+      } else {
+        confirmOpen.value = false
+        allMatching.value = false
+      }
+    } else {
+      confirmOpen.value = false
+      bulkFailed.value = true
+      bulkMessage.value = commonErrorMessage(failure, t, tr('bulk.failed'))
+    }
   } finally {
     bulkSaving.value = false
   }
@@ -156,6 +226,9 @@ async function load() {
     }
     list.value = loaded
     selected.value = selected.value.filter((id) => loaded.items.some((item) => item.id === id))
+    if (selected.value.length < loaded.items.length || loaded.total <= loaded.items.length) {
+      allMatching.value = false
+    }
     project.value = projectId ? loadedProject : null
     error.value = null
   } catch (failure) {
@@ -175,7 +248,10 @@ async function load() {
   }
 }
 
-watch([() => route.fullPath, locale], () => {
+watch([() => route.fullPath, locale], ([path], [previousPath]) => {
+  if (path !== previousPath) {
+    allMatching.value = false
+  }
   if (listRoutes.includes(String(route.name))) {
     void load()
   }
@@ -184,6 +260,7 @@ watch([() => route.fullPath, locale], () => {
 /** Moving between the issue list and the review list starts with a fresh selection. */
 watch(reviewMode, () => {
   selected.value = []
+  allMatching.value = false
   bulkMessage.value = ''
 })
 
@@ -344,11 +421,14 @@ const selectClass =
           class="flex flex-wrap items-end gap-3"
           :aria-label="t(tr('bulk.label'))"
           data-testid="bulk-form"
-          @submit.prevent="applyBulk"
+          @submit.prevent="submitBulk"
         >
           <div class="grid gap-2">
             <label for="bulk-status" class="text-sm font-medium">
-              {{ reviewMode ? t('issues.review.bulk.decision', selected.length) : t('issues.bulk.status', selected.length) }}
+              <template v-if="allMatching">{{ t(tr('bulk.forAllMatching'), selectedCount) }}</template>
+              <template v-else>
+                {{ reviewMode ? t('issues.review.bulk.decision', selected.length) : t('issues.bulk.status', selected.length) }}
+              </template>
             </label>
             <select v-if="reviewMode" id="bulk-status" v-model="bulkReview" :class="selectClass">
               <option value="">{{ t('issues.review.bulk.choose') }}</option>
@@ -359,10 +439,37 @@ const selectClass =
               <option v-for="option in bulkOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
             </select>
           </div>
-          <Button type="submit" variant="outline" :disabled="bulkSaving || selected.length === 0 || !bulkValue">
+          <Button type="submit" variant="outline" :disabled="bulkSaving || selectedCount === 0 || !bulkValue">
             {{ t(tr('bulk.apply')) }}
           </Button>
         </form>
+        <p v-if="list && allSelected && morePages" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" data-testid="select-matching">
+          <span role="status">
+            {{ allMatching ? t(tr('bulk.allMatchingSelected'), list.total) : t(tr('bulk.pageSelected'), list.items.length) }}
+          </span>
+          <Button
+            v-if="allMatching"
+            ref="matchingToggle"
+            type="button"
+            variant="link"
+            class="h-auto min-h-6 p-0"
+            data-testid="select-page-only"
+            @click="choosePageOnly"
+          >
+            {{ t(tr('bulk.selectPageOnly')) }}
+          </Button>
+          <Button
+            v-else
+            ref="matchingToggle"
+            type="button"
+            variant="link"
+            class="h-auto min-h-6 p-0"
+            data-testid="select-all-matching"
+            @click="chooseAllMatching"
+          >
+            {{ t(tr('bulk.selectAllMatching'), list.total) }}
+          </Button>
+        </p>
         <p role="status" :class="bulkFailed ? 'text-destructive text-sm' : 'text-sm'" data-testid="bulk-message">{{ bulkMessage }}</p>
 
         <div v-if="list && list.items.length > 0" class="rounded-xl border" :aria-busy="loading">
@@ -459,6 +566,26 @@ const selectClass =
             </TableBody>
           </Table>
         </div>
+
+        <Dialog v-model:open="confirmOpen">
+          <DialogContent class="sm:max-w-md" role="alertdialog" data-testid="bulk-confirm">
+            <DialogHeader>
+              <DialogTitle>{{ t(tr('bulk.confirm.title'), list?.total ?? 0) }}</DialogTitle>
+              <DialogDescription>
+                {{ t(tr('bulk.confirm.body'), { count: list?.total ?? 0, value: bulkLabel }, list?.total ?? 0) }}
+              </DialogDescription>
+            </DialogHeader>
+            <Alert v-if="confirmChanged" role="alert" data-testid="bulk-confirm-changed">
+              <AlertDescription>{{ t(tr('bulk.confirm.changed'), list?.total ?? 0) }}</AlertDescription>
+            </Alert>
+            <DialogFooter>
+              <Button type="button" variant="outline" data-testid="bulk-confirm-cancel" @click="confirmOpen = false">{{ t('common.cancel') }}</Button>
+              <Button type="button" data-testid="bulk-confirm-apply" :disabled="bulkSaving" @click="applyBulk">
+                {{ t(tr('bulk.confirm.apply'), list?.total ?? 0) }}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         <nav v-if="list && pageCount > 1" :aria-label="t('issues.pagination.label')" class="flex flex-wrap items-center gap-3">
           <Button v-if="list.page > 1" as-child variant="outline">

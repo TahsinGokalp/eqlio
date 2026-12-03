@@ -84,7 +84,18 @@
     "selectAll": "Alle Probleme auf dieser Seite auswählen",
     "select": "Auswählen: {issue}",
     "done": "Kein Problem geändert; sie hatten diesen Status bereits. | 1 Problem geändert. | {count} Probleme geändert.",
-    "failed": "Der Status konnte nicht geändert werden."
+    "failed": "Der Status konnte nicht geändert werden.",
+    "pageSelected": "Das Problem auf dieser Seite ist ausgewählt. | Alle {count} Probleme auf dieser Seite sind ausgewählt.",
+    "selectAllMatching": "Das Problem auswählen, das den Filtern entspricht | Alle {count} Probleme auswählen, die den Filtern entsprechen",
+    "allMatchingSelected": "Das Problem, das den Filtern entspricht, ist auf allen Seiten der Liste ausgewählt. | Alle {count} Probleme, die den Filtern entsprechen, sind auf allen Seiten der Liste ausgewählt.",
+    "selectPageOnly": "Nur die Probleme auf dieser Seite auswählen",
+    "forAllMatching": "Neuer Status für das passende Problem | Neuer Status für alle {count} passenden Probleme",
+    "confirm": {
+      "title": "Status von 1 Problem ändern? | Status von {count} Problemen ändern?",
+      "body": "Das Problem, das den Filtern entspricht, erhält den Status „{value}“. | Alle {count} Probleme, die den Filtern entsprechen, auf allen Seiten der Liste, erhalten den Status „{value}“.",
+      "changed": "Die Liste hat sich inzwischen geändert: Den Filtern entspricht jetzt 1 Problem. Prüfen Sie die Zahl und bestätigen Sie erneut. | Die Liste hat sich inzwischen geändert: Den Filtern entsprechen jetzt {count} Probleme. Prüfen Sie die Zahl und bestätigen Sie erneut.",
+      "apply": "1 Problem ändern | {count} Probleme ändern"
+    }
   },
   "statusForm": {
     "heading": "Status",
@@ -137,7 +148,18 @@
       "apply": "Entscheidung speichern",
       "selectAll": "Alle Ergebnisse auf dieser Seite auswählen",
       "done": "Kein Ergebnis hat sich geändert; sie hatten diese Entscheidung schon. | 1 Ergebnis hat sich geändert. | {count} Ergebnisse haben sich geändert.",
-      "failed": "Die Entscheidung konnte nicht gespeichert werden."
+      "failed": "Die Entscheidung konnte nicht gespeichert werden.",
+      "pageSelected": "Das Ergebnis auf dieser Seite ist ausgewählt. | Alle {count} Ergebnisse auf dieser Seite sind ausgewählt.",
+      "selectAllMatching": "Das Ergebnis auswählen, das den Filtern entspricht | Alle {count} Ergebnisse auswählen, die den Filtern entsprechen",
+      "allMatchingSelected": "Das Ergebnis, das den Filtern entspricht, ist auf allen Seiten der Liste ausgewählt. | Alle {count} Ergebnisse, die den Filtern entsprechen, sind auf allen Seiten der Liste ausgewählt.",
+      "selectPageOnly": "Nur die Ergebnisse auf dieser Seite auswählen",
+      "forAllMatching": "Entscheidung für das passende Ergebnis | Entscheidung für alle {count} passenden Ergebnisse",
+      "confirm": {
+        "title": "Entscheidung für 1 Ergebnis speichern? | Entscheidung für {count} Ergebnisse speichern?",
+        "body": "Das Ergebnis, das den Filtern entspricht, erhält die Entscheidung „{value}“. | Alle {count} Ergebnisse, die den Filtern entsprechen, auf allen Seiten der Liste, erhalten die Entscheidung „{value}“.",
+        "changed": "Die Liste hat sich inzwischen geändert: Den Filtern entspricht jetzt 1 Ergebnis. Prüfen Sie die Zahl und bestätigen Sie erneut. | Die Liste hat sich inzwischen geändert: Den Filtern entsprechen jetzt {count} Ergebnisse. Prüfen Sie die Zahl und bestätigen Sie erneut.",
+        "apply": "Für 1 Ergebnis entscheiden | Für {count} Ergebnisse entscheiden"
+      }
     },
     "form": {
       "heading": "Prüfung",

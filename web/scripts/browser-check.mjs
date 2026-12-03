@@ -407,6 +407,28 @@ const pages = [
   { name: 'scans', path: '/scans', state: signedIn },
   { name: 'issues', path: '/projects/p1/issues?page=2&sort=impact&dir=desc', state: signedIn },
   { name: 'issues-none', path: '/projects/p1/issues?level=AAA', state: signedIn },
+  {
+    name: 'issues-all-matching',
+    path: '/projects/p1/issues',
+    state: signedIn,
+    act: async (page) => {
+      await page.getByTestId('select-all').check()
+      await page.getByTestId('select-all-matching').click()
+      await page.getByTestId('select-page-only').waitFor()
+    },
+  },
+  {
+    name: 'issues-all-matching-confirm',
+    path: '/projects/p1/issues',
+    state: signedIn,
+    act: async (page) => {
+      await page.getByTestId('select-all').check()
+      await page.getByTestId('select-all-matching').click()
+      await page.locator('#bulk-status').selectOption('ignored')
+      await page.getByTestId('bulk-form').getByRole('button').click()
+      await page.getByRole('alertdialog').waitFor()
+    },
+  },
   { name: 'scan-issues', path: '/scans/a1/issues', state: signedIn },
   { name: 'issue', path: '/issues/101', state: signedIn },
   { name: 'issue-explained', path: '/issues/101', state: signedIn, act: async (page) => { await page.getByTestId('explain').click(); await page.getByTestId('explanation-text').waitFor() } },
