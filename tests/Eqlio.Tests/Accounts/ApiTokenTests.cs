@@ -42,7 +42,7 @@ public sealed class ApiTokenTests(PostgresFixture postgres)
         // A request with the token is not tied to a session: it sets no cookie.
         Assert.False(detail.Headers.Contains("Set-Cookie"));
 
-        var tokens = await admin.Http.GetFromJsonAsync<List<ApiTokenDto>>("/api/tokens");
+        var tokens = await admin.Http.GetFromJsonAsync<List<ApiTokenDto>>("/api/tokens", JsonOptions);
         Assert.NotNull(Assert.Single(tokens!).LastUsedAt);
     }
 
@@ -62,7 +62,7 @@ public sealed class ApiTokenTests(PostgresFixture postgres)
         Assert.Equal("Bearer", refused.Headers.WwwAuthenticate.ToString());
         Assert.Equal("application/problem+json", refused.Content.Headers.ContentType?.MediaType);
 
-        var tokens = await admin.Http.GetFromJsonAsync<List<ApiTokenDto>>("/api/tokens");
+        var tokens = await admin.Http.GetFromJsonAsync<List<ApiTokenDto>>("/api/tokens", JsonOptions);
         Assert.NotNull(Assert.Single(tokens!).RevokedAt);
     }
 
@@ -175,12 +175,98 @@ public sealed class ApiTokenTests(PostgresFixture postgres)
         }
     }
 
-    private static async Task<CreatedApiTokenDto> CreateTokenAsync(TestClient client, string name)
+    [Fact]
+    public async Task An_expired_token_is_refused_with_401()
     {
-        var response = await client.PostAsync("/api/tokens", new { name });
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return (await response.Content.ReadFromJsonAsync<CreatedApiTokenDto>())!;
+        await using var app = new EqlioApp(postgres.NewDatabase());
+        var admin = await app.AdminClientAsync();
+        var before = DateTimeOffset.UtcNow;
+        var created = await CreateTokenAsync(admin, new { name = "Short-lived", expiresInDays = 7 });
+        Assert.NotNull(created.Token.ExpiresAt);
+        Assert.InRange(created.Token.ExpiresAt!.Value, before.AddDays(7).AddMinutes(-1), DateTimeOffset.UtcNow.AddDays(7).AddMinutes(1));
+
+        var api = BearerClient(app, created.Secret);
+        Assert.Equal(HttpStatusCode.OK, (await api.GetAsync("/api/projects")).StatusCode);
+
+        await using (var scope = app.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<EqlioDbContext>();
+            await db.ApiTokens.ExecuteUpdateAsync(set => set.SetProperty(t => t.ExpiresAt, DateTimeOffset.UtcNow.AddSeconds(-1)));
+        }
+
+        var refused = await api.GetAsync("/api/projects");
+        Assert.Equal(HttpStatusCode.Unauthorized, refused.StatusCode);
+        Assert.Equal("Bearer", refused.Headers.WwwAuthenticate.ToString());
+        Assert.Equal(HttpStatusCode.Unauthorized, (await api.PostAsJsonAsync("/api/projects", new { name = "Late", baseUrl = "https://example.org/" })).StatusCode);
+
+        // An expired token no longer counts against the limit of active tokens, and is listed with its expiry.
+        var tokens = await admin.Http.GetFromJsonAsync<List<ApiTokenDto>>("/api/tokens", JsonOptions);
+        Assert.True(Assert.Single(tokens!).ExpiresAt < DateTimeOffset.UtcNow);
     }
+
+    [Fact]
+    public async Task A_read_only_token_reads_but_is_refused_with_403_on_changes()
+    {
+        await using var app = new EqlioApp(postgres.NewDatabase());
+        var admin = await app.AdminClientAsync();
+        var project = await admin.PostAsync("/api/projects", new { name = "Example", baseUrl = "https://example.org/" });
+        var projectId = (await project.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+
+        var created = await CreateTokenAsync(admin, new { name = "Dashboard", scope = "read" });
+        Assert.Equal(ApiTokenScope.Read, created.Token.Scope);
+        Assert.Null(created.Token.ExpiresAt);
+        var api = BearerClient(app, created.Secret);
+
+        Assert.Equal(HttpStatusCode.OK, (await api.GetAsync("/api/projects")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await api.GetAsync($"/api/projects/{projectId}")).StatusCode);
+
+        var refused = await api.PostAsJsonAsync($"/api/projects/{projectId}/scans", new { });
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+        Assert.Equal("application/problem+json", refused.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(HttpStatusCode.Forbidden, (await api.PostAsJsonAsync("/api/projects", new { name = "Other", baseUrl = "https://example.com/" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await api.PutAsJsonAsync($"/api/projects/{projectId}", new { name = "Renamed", baseUrl = "https://example.org/" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await api.DeleteAsync($"/api/projects/{projectId}")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await api.PutAsJsonAsync("/api/appearance", new { })).StatusCode);
+
+        // Nothing was changed, and a read-write token still may.
+        Assert.Equal(HttpStatusCode.OK, (await admin.Http.GetAsync($"/api/projects/{projectId}")).StatusCode);
+        var writer = BearerClient(app, (await CreateTokenAsync(admin, new { name = "CI", scope = "readWrite" })).Secret);
+        Assert.Equal(HttpStatusCode.Created, (await writer.PostAsJsonAsync($"/api/projects/{projectId}/scans", new { })).StatusCode);
+    }
+
+    [Fact]
+    public async Task Tokens_are_read_write_without_expiry_unless_asked_and_refuse_other_lifetimes()
+    {
+        await using var app = new EqlioApp(postgres.NewDatabase());
+        var admin = await app.AdminClientAsync();
+
+        var plain = await CreateTokenAsync(admin, "Plain");
+        Assert.Equal(ApiTokenScope.ReadWrite, plain.Token.Scope);
+        Assert.Null(plain.Token.ExpiresAt);
+
+        foreach (var days in ApiTokenEndpoints.Lifetimes)
+        {
+            Assert.NotNull((await CreateTokenAsync(admin, new { name = $"{days} days", expiresInDays = days })).Token.ExpiresAt);
+        }
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync("/api/tokens", new { name = "Odd", expiresInDays = 3 })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync("/api/tokens", new { name = "Negative", expiresInDays = -30 })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync("/api/tokens", new { name = "Admin", scope = "admin" })).StatusCode);
+    }
+
+    private static Task<CreatedApiTokenDto> CreateTokenAsync(TestClient client, string name) => CreateTokenAsync(client, new { name });
+
+    private static async Task<CreatedApiTokenDto> CreateTokenAsync(TestClient client, object body)
+    {
+        var response = await client.PostAsync("/api/tokens", body);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<CreatedApiTokenDto>(JsonOptions))!;
+    }
+
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
+    };
 
     private static HttpClient BearerClient(EqlioApp app, string secret)
     {

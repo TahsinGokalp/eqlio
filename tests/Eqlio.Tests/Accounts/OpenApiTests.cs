@@ -54,6 +54,15 @@ public sealed class OpenApiTests(PostgresFixture postgres)
         Assert.Contains("201", projects.Responses!.Keys);
         Assert.Contains("application/problem+json", projects.Responses["401"].Content!.Keys);
         Assert.Contains("application/problem+json", projects.Responses["429"].Content!.Keys);
+
+        // A read-only token is refused on changes, and a token may expire or be read-only.
+        Assert.Contains("403", projects.Responses.Keys);
+        Assert.DoesNotContain("403", document.Paths["/api/projects"].Operations![HttpMethod.Get].Responses!.Keys);
+        Assert.Contains("expired", document.Paths["/api/projects"].Operations![HttpMethod.Get].Responses!["401"].Description, StringComparison.Ordinal);
+        var createToken = (OpenApiSchema)document.Components!.Schemas!["CreateApiTokenRequest"];
+        Assert.Contains("expiresInDays", createToken.Properties!.Keys);
+        Assert.Contains("scope", createToken.Properties.Keys);
+        Assert.Contains("expiresAt", ((OpenApiSchema)document.Components.Schemas["ApiTokenDto"]).Properties!.Keys);
         Assert.Contains("ProblemDetails", document.Components!.Schemas!.Keys);
         Assert.Contains("HttpValidationProblemDetails", document.Components.Schemas.Keys);
         Assert.Contains("ProjectDetail", document.Components.Schemas.Keys);

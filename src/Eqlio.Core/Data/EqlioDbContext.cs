@@ -177,6 +177,7 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             token.Property(t => t.Name).HasMaxLength(ApiToken.NameMaxLength);
             token.Property(t => t.Hash).HasMaxLength(64);
             token.Property(t => t.Hint).HasMaxLength(ApiToken.HintLength);
+            token.Property(t => t.Scope).HasConversion<string>().HasMaxLength(16);
             token.HasIndex(t => t.Hash).IsUnique();
             token.HasIndex(t => new { t.UserId, t.CreatedAt });
             token.HasOne(t => t.User).WithMany().HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);

@@ -25,7 +25,8 @@ public static class ApiDocumentation
                     Version = "v1",
                     Description =
                         "Send a personal API token as `Authorization: Bearer <token>`; create one under API access in the web interface. " +
-                        "Requests signed with a token need no request token (`X-XSRF-TOKEN`). Errors are problem details (RFC 9457).",
+                        "Requests signed with a token need no request token (`X-XSRF-TOKEN`). A token may expire, and a read-only token is refused " +
+                        "with 403 on every request but GET and HEAD. Errors are problem details (RFC 9457).",
                     License = new OpenApiLicense { Name = "AGPL-3.0-only", Identifier = "AGPL-3.0-only" },
                 };
 
@@ -68,7 +69,7 @@ public static class ApiDocumentation
                         new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference(BearerScheme, context.Document)] = [] },
                         new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference(CookieScheme, context.Document)] = [] },
                     ];
-                    AddProblem(operation, context, StatusCodes.Status401Unauthorized, "Not signed in, or the API token is unknown or revoked.");
+                    AddProblem(operation, context, StatusCodes.Status401Unauthorized, "Not signed in, or the API token is unknown, expired or revoked.");
                     AddProblem(operation, context, StatusCodes.Status429TooManyRequests, "Too many requests with this API token; see Retry-After.");
                 }
 
@@ -85,6 +86,7 @@ public static class ApiDocumentation
                 if (authorized && method is not ("GET" or "HEAD"))
                 {
                     AddProblem(operation, context, StatusCodes.Status400BadRequest, "The request token is missing or invalid (session only), or the request is invalid.");
+                    AddProblem(operation, context, StatusCodes.Status403Forbidden, "The API token is read-only.");
                 }
 
                 return Task.CompletedTask;
@@ -94,7 +96,7 @@ public static class ApiDocumentation
     private static readonly Dictionary<string, string> TagDescriptions = new()
     {
         ["Account"] = "Session state, first-run setup, sign-in and password",
-        ["API tokens"] = "Personal API tokens; managed from a signed-in session only",
+        ["API tokens"] = "Personal API tokens with an optional expiry and a read-only or read-write scope; managed from a signed-in session only",
         ["Projects"] = "Websites and their scan settings",
         ["Scans"] = "Queued, running and finished scans with their pages and screenshots",
         ["Issues"] = "Issues found by scans: lists, details, status, review decisions and export",

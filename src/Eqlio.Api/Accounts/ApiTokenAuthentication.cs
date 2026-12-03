@@ -19,6 +19,9 @@ public static class ApiTokenDefaults
     /// <summary>The claim carrying the id of the token a request was signed with.</summary>
     public const string TokenIdClaim = "eqlio:token";
 
+    /// <summary>The claim carrying the token's scope, <see cref="ApiTokenScope"/>.</summary>
+    public const string ScopeClaim = "eqlio:token-scope";
+
     /// <summary>How long a token's last use may lag behind, so every request does not write to the database.</summary>
     public static readonly TimeSpan LastUsedPrecision = TimeSpan.FromMinutes(1);
 
@@ -28,6 +31,10 @@ public static class ApiTokenDefaults
     /// <summary>The id of the token the request was signed with, or null for a session.</summary>
     public static Guid? TokenId(this ClaimsPrincipal user) =>
         Guid.TryParse(user.FindFirstValue(TokenIdClaim), out var id) ? id : null;
+
+    /// <summary>Whether the request was signed with a token that may only read.</summary>
+    public static bool IsReadOnlyToken(this ClaimsPrincipal user) =>
+        user.FindFirstValue(ScopeClaim) == nameof(ApiTokenScope.Read);
 }
 
 /// <summary>
@@ -67,6 +74,11 @@ public class ApiTokenHandler(
         }
 
         var now = time.GetUtcNow();
+        if (token.IsExpired(now))
+        {
+            return AuthenticateResult.Fail("Expired token.");
+        }
+
         if (token.LastUsedAt is null || now - token.LastUsedAt >= ApiTokenDefaults.LastUsedPrecision)
         {
             await db.ApiTokens
@@ -77,6 +89,7 @@ public class ApiTokenHandler(
         var principal = await principals.CreateAsync(token.User);
         var identity = new ClaimsIdentity(principal.Claims, ApiTokenDefaults.Scheme);
         identity.AddClaim(new Claim(ApiTokenDefaults.TokenIdClaim, token.Id.ToString()));
+        identity.AddClaim(new Claim(ApiTokenDefaults.ScopeClaim, token.Scope.ToString()));
         return AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), ApiTokenDefaults.Scheme));
     }
 

@@ -65,10 +65,11 @@ app.MapGet("/healthz", async (EqlioDbContext db, CancellationToken cancellationT
 app.MapToolbarScript();
 app.MapOpenApi(ApiDocumentation.DocumentPath).ExcludeFromDescription();
 
-// Every API endpoint needs a signed-in user and, for changes, a request token,
-// unless it opts out explicitly (first-run setup, sign-in, session state).
+// Every API endpoint needs a signed-in user and, for changes, a request token
+// (or an API token that may write), unless it opts out explicitly (first-run setup, sign-in, session state).
 var api = app.MapGroup("/api")
     .RequireAuthorization()
+    .AddEndpointFilter<TokenScopeFilter>()
     .AddEndpointFilter<AntiforgeryFilter>();
 api.MapAccountEndpoints();
 api.MapApiTokenEndpoints();

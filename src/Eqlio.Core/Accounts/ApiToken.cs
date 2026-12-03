@@ -36,6 +36,15 @@ public class ApiToken
 
     public DateTimeOffset? RevokedAt { get; set; }
 
+    /// <summary>When the token stops working; null for a token that does not expire.</summary>
+    public DateTimeOffset? ExpiresAt { get; set; }
+
+    /// <summary>What requests signed with the token may do.</summary>
+    public ApiTokenScope Scope { get; set; } = ApiTokenScope.ReadWrite;
+
+    /// <summary>Whether the token has expired at <paramref name="now"/>.</summary>
+    public bool IsExpired(DateTimeOffset now) => ExpiresAt is { } expiresAt && expiresAt <= now;
+
     /// <summary>Creates a new random secret: the prefix and 32 random bytes in URL-safe Base64.</summary>
     public static string NewSecret() =>
         SecretPrefix + Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
@@ -47,4 +56,14 @@ public class ApiToken
     /// </summary>
     public static string HashSecret(string secret) =>
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(secret)));
+}
+
+/// <summary>What requests signed with an API token may do.</summary>
+public enum ApiTokenScope
+{
+    /// <summary>Everything the user may do, except managing tokens and the password.</summary>
+    ReadWrite,
+
+    /// <summary>Read only: GET and HEAD requests.</summary>
+    Read,
 }
