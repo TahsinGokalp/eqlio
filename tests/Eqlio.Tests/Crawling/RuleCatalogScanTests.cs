@@ -42,6 +42,40 @@ public sealed class RuleCatalogScanTests(CrawlFixture fixture, ITestOutputHelper
         Assert.DoesNotContain("color-contrast-enhanced", wcag22);
     }
 
+    /// <summary>
+    /// Fails after an engine upgrade until every rule a WCAG A or AA project can run has an English help page in
+    /// <c>web/src/help/rules/en</c> (the web tests check the same against the web copy of the engine).
+    /// </summary>
+    [Fact]
+    public async Task Every_wcag_rule_of_the_bundled_engine_has_an_english_help_page()
+    {
+        var build = await fixture.Scanner.GetRuleCatalogAsync();
+        var help = Path.Combine(RepositoryRoot(), "web", "src", "help", "rules", "en");
+
+        var missing = new[] { "2.0", "2.1", "2.2" }
+            .SelectMany(version => RuleSelection.Select(build.Catalog.Rules, version, "AA"))
+            .Distinct()
+            .Where(id => !build.Catalog.Rules.Single(r => r.RuleId == id).BestPractice)
+            .Where(id => !File.Exists(Path.Combine(help, $"{id}.md")))
+            .Order(StringComparer.Ordinal)
+            .ToList();
+
+        Assert.Empty(missing);
+    }
+
+    private static string RepositoryRoot()
+    {
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+        {
+            if (File.Exists(Path.Combine(directory.FullName, "Eqlio.slnx")))
+            {
+                return directory.FullName;
+            }
+        }
+
+        throw new InvalidOperationException("The repository root was not found.");
+    }
+
     [Fact]
     public async Task Issues_link_to_the_stored_catalog_and_undecided_results_need_review()
     {

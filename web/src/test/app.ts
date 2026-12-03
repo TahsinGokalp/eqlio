@@ -49,6 +49,8 @@ export interface FakeApi {
   reports: Record<string, ScanReport[]>
   /** The user's API tokens, newest first. */
   apiTokens: ApiToken[]
+  /** Answer the success criteria list with a server error. */
+  failCriteria?: boolean
   calls: { method: string; path: string; body?: unknown }[]
 }
 
@@ -940,6 +942,9 @@ export function installFakeApi(state: FakeApi) {
     }
 
     if (path === '/api/wcag/criteria' && method === 'GET') {
+      if (state.failCriteria) {
+        return respond(500, {})
+      }
       return respond(200, {
         version: address.searchParams.get('version'),
         level: address.searchParams.get('level'),

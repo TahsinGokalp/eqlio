@@ -150,3 +150,46 @@
     }
   }
 }
+
+/* Rule help pages, rendered from Markdown. */
+@layer components {
+  .rule-help {
+    @apply grid max-w-3xl gap-4 leading-relaxed;
+  }
+
+  .rule-help h2 {
+    @apply mt-4 text-lg font-semibold;
+  }
+
+  .rule-help ul {
+    @apply list-disc space-y-1 ps-6;
+  }
+
+  .rule-help ol {
+    @apply list-decimal space-y-1 ps-6;
+  }
+
+  .rule-help :not(pre) > code {
+    @apply bg-muted rounded px-1 py-0.5 text-[0.875em] break-words;
+  }
+
+  .rule-help pre {
+    @apply bg-muted overflow-x-auto rounded-md border p-3 text-sm leading-normal;
+  }
+
+  .rule-help .code-example {
+    @apply grid gap-1 border-s-4 ps-3;
+  }
+
+  .rule-help .code-example-incorrect {
+    @apply border-destructive;
+  }
+
+  .rule-help .code-example-correct {
+    @apply border-success;
+  }
+
+  .rule-help .code-example-label {
+    @apply text-sm font-medium;
+  }
+}

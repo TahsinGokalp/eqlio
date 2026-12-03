@@ -1,0 +1,16 @@
+{
+  "title": "Regelhilfe",
+  "back": "Zurück",
+  "rule": "Regel",
+  "notFound": "Für die Regel {rule} gibt es keine Hilfeseite.",
+  "loadFailed": "Die Hilfeseite konnte nicht geladen werden.",
+  "untranslated": "Diese Seite ist noch nicht auf {language} übersetzt und wird daher auf Englisch angezeigt.",
+  "criterionNumber": "WCAG {number}",
+  "understanding": "Erläuterungsdokument",
+  "understandingOf": "(WCAG {number}, Englisch)",
+  "notice": "Automatische Prüfungen finden nur einen Teil der Verstöße gegen diese Erfolgskriterien. Den Rest muss ein Mensch prüfen.",
+  "example": {
+    "incorrect": "Falsches Beispiel",
+    "correct": "Richtiges Beispiel"
+  }
+}

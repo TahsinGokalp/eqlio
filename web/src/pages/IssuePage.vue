@@ -9,6 +9,7 @@ import IssueFixPanel from '@/components/issues/IssueFixPanel.vue'
 import IssueStatusBadge from '@/components/issues/IssueStatusBadge.vue'
 import IssueReviewPanel from '@/components/issues/IssueReviewPanel.vue'
 import IssueStatusPanel from '@/components/issues/IssueStatusPanel.vue'
+import RuleHelpLink from '@/components/help/RuleHelpLink.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -135,17 +136,7 @@ const selectClass =
         <p v-if="issue.description">{{ issue.description }}</p>
         <p class="flex flex-wrap items-center gap-3 text-sm">
           <code class="bg-muted rounded px-1.5 py-0.5 text-xs">{{ issue.ruleId }}</code>
-          <a
-            v-if="issue.helpUrl"
-            :href="issue.helpUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-primary inline-flex min-h-6 items-center gap-1 underline underline-offset-4"
-          >
-            {{ t('results.learnMore') }}
-            <span class="sr-only">: {{ issue.help }} {{ t('results.newTab') }}</span>
-            <ExternalLinkIcon class="size-3.5" aria-hidden="true" />
-          </a>
+          <RuleHelpLink :rule-id="issue.ruleId" :help="issue.help" :help-url="issue.helpUrl" />
         </p>
         <template v-if="issue.criteria.length > 0">
           <h3 class="font-medium">{{ t('results.criteria') }}</h3>

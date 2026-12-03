@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { api, NotFoundError, UnauthorizedError, type ScanDetail, type ScanIssue, type ScanPage, type Viewport } from '@/api'
+import RuleHelpLink from '@/components/help/RuleHelpLink.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import DeleteScanDialog from '@/components/scans/DeleteScanDialog.vue'
 import PageStatus from '@/components/scans/PageStatus.vue'
@@ -319,17 +320,7 @@ async function cancel() {
               <span v-if="manyViewports" class="text-muted-foreground" data-testid="group-viewports">
                 {{ t('results.foundAt', { viewports: viewportNames(scan.viewports.filter((v) => group.viewports.has(v))) }) }}
               </span>
-              <a
-                v-if="group.rule.helpUrl"
-                :href="group.rule.helpUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-primary inline-flex min-h-6 items-center gap-1 underline underline-offset-4"
-              >
-                {{ t('results.learnMore') }}
-                <span class="sr-only">: {{ group.rule.help }} {{ t('results.newTab') }}</span>
-                <ExternalLinkIcon class="size-3.5" aria-hidden="true" />
-              </a>
+              <RuleHelpLink :rule-id="group.rule.ruleId" :help="group.rule.help" :help-url="group.rule.helpUrl" />
             </p>
             <details class="text-sm">
               <summary class="min-h-6 cursor-pointer py-1 font-medium">

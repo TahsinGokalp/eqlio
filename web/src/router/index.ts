@@ -120,6 +120,13 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             meta: { title: 'ai.form.editTitle', section: 'ai' },
           },
           {
+            path: 'rules/:ruleId/help',
+            name: 'rule-help',
+            // Loaded on demand: the Markdown renderer is only needed here.
+            component: () => import('@/pages/RuleHelpPage.vue'),
+            meta: { title: 'help.title' },
+          },
+          {
             path: 'settings/api',
             name: 'api-access',
             component: ApiAccessPage,
