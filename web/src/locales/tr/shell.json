@@ -5,7 +5,8 @@
     "projects": "Projeler",
     "scans": "Taramalar",
     "ai": "Yapay zekâ",
-    "api": "API erişimi"
+    "api": "API erişimi",
+    "appearance": "Görünüm"
   },
   "userMenu": "{email} hesap menüsü",
   "signedInAs": "Giriş yapan",

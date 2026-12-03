@@ -5,7 +5,8 @@
     "projects": "Projects",
     "scans": "Scans",
     "ai": "AI assistance",
-    "api": "API access"
+    "api": "API access",
+    "appearance": "Appearance"
   },
   "userMenu": "Account menu for {email}",
   "signedInAs": "Signed in as",

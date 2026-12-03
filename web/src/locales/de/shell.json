@@ -5,7 +5,8 @@
     "projects": "Projekte",
     "scans": "Prüfungen",
     "ai": "KI-Unterstützung",
-    "api": "API-Zugriff"
+    "api": "API-Zugriff",
+    "appearance": "Darstellung"
   },
   "userMenu": "Kontomenü für {email}",
   "signedInAs": "Angemeldet als",

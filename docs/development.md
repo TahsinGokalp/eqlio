@@ -101,6 +101,18 @@ The command may rewrite imports of `@/lib/utils` to a package called `cn` and ad
 
 Every text and control colour pair is measured in `src/styles/theme.test.ts`: text needs 4.5:1, field borders and focus rings 3:1, in both themes. The test names show the measured ratios (`npx vitest run src/styles/theme.test.ts --reporter=verbose`). Decorative separators are listed but not required to meet 3:1.
 
+The panel's theme colour is chosen under **Appearance**, for the whole installation, and stored in the database. `src/lib/palette.ts` turns one colour into the tokens `--primary`, `--primary-hover`, `--primary-active`, `--primary-foreground` and `--ring` (and their side menu twins) for both themes:
+
+- in the light theme the colour is used as it is; hover and pressed states are darker tones of it
+- the dark theme gets the lightest tone of the same hue that reaches 4.5:1 (with a small margin) against every dark surface it is used as text on; hover and pressed states are lighter still
+- a darker tone in the light theme and a lighter one in the dark theme only raise the contrast, so the derived tones keep what the colour itself passes
+
+The app writes the tokens into a `<style>` element at run time, so no rebuild is needed. `style.css` carries the default palette (indigo) so the first paint is right, and the last colour seen is kept in `localStorage` for the next load. The colour is loaded again whenever the tab comes back into view, so a change made in another session shows without a reload. Light or dark stays a choice of each browser.
+
+A custom colour must reach 4.5:1 against the light theme's surfaces (white, the side menu and the muted grey) and with white text on it; the API checks the same rule (`AppearanceRules`). If it does not, the interface offers the nearest tone of the same hue and chroma that does. The status and severity colours (`destructive`, `success`) do not follow the theme colour, and statuses and severities are always named in text.
+
+`src/lib/palette.test.ts` checks every ready palette, and a set of custom colours, in both themes; the browser check below runs axe on the main pages in every palette and in both themes. To add a palette, add it to `paletteIds` and `paletteColors` in `palette.ts`, to `AppearanceRules.Palettes` in the API and to the three `appearance.json` files.
+
 ### Tests
 
 `npm test` runs Vitest in jsdom: page and flow tests, axe-core on every page in the light and dark theme, the contrast test, and a check that every language has exactly the English keys and that every key used in the code exists.
@@ -160,7 +172,7 @@ Migrations are applied when the API starts, and only forwards. A migration that 
 
 ## API
 
-Apart from the health check, first-run setup, sign-in and the session state, every `/api` endpoint needs a signed-in user or an [API token](#api-tokens) and answers `401` otherwise. Errors are answered as problem details (RFC 9457, `application/problem+json`); invalid input as validation problem details with an `errors` object by field.
+Apart from the health check, first-run setup, sign-in, the session state and the theme colour, every `/api` endpoint needs a signed-in user or an [API token](#api-tokens) and answers `401` otherwise. Errors are answered as problem details (RFC 9457, `application/problem+json`); invalid input as validation problem details with an `errors` object by field.
 
 The OpenAPI description of every endpoint, with its parameters, answers and error shapes, is at `/openapi/v1.json`. The interface lists it under **API access**.
 
@@ -174,6 +186,8 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `GET` | `/api/tokens` | The user's API tokens, newest first, without their secrets. Session only |
 | `POST` | `/api/tokens` | Create an API token (`201`). Body: `{ "name" }`. The answer carries `secret`, shown only this once. Session only |
 | `DELETE` | `/api/tokens/{id}` | Revoke an API token (`204`). Session only |
+| `GET` | `/api/appearance` | The panel's theme colour: `{ "palette": "indigo", "customColor": null }`. Public, so the sign-in page shows it too |
+| `PUT` | `/api/appearance` | Set the theme colour. Body: `{ "palette": "teal" }`, or `{ "palette": "custom", "customColor": "#7a1fa2" }`; a custom colour needs 4.5:1 against the light theme's backgrounds (see [Theme colours](#theme-colours)) |
 | `GET` | `/api/projects` | All projects, by name, each with its number of scans and its latest scan |
 | `POST` | `/api/projects` | Create a project. Body: see [Projects](#projects) |
 | `GET` | `/api/projects/{id}` | One project with its settings and its `score`, taken from its latest finished scan that checked a page |

@@ -215,6 +215,7 @@ A toolbar that lets a visitor adjust how a site is shown. It is a comfort featur
 | AD-09 | Kubernetes Helm chart | Later |
 | AD-10 | CMS plugins (WordPress, Drupal) that show issues next to the content | Later |
 | AD-11 | Data retention settings and deletion of scan data | Next |
+| AD-13 | Panel theme colour for the installation: ready palettes checked for contrast in both themes, or the organisation's own colour if it has enough contrast; light or dark chosen per browser | MVP |
 
 ## 16. Languages
 

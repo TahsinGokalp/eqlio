@@ -248,6 +248,7 @@ async function fakeApi(route, state) {
     route.fulfill({ status, contentType: 'application/json', body: body === undefined ? '' : JSON.stringify(body) })
 
   if (url.pathname === '/api/session') return json(200, { setupRequired: state.setup, user: state.signedIn ? user : null })
+  if (url.pathname === '/api/appearance' && route.request().method() === 'GET') return json(200, state.appearance ?? { palette: 'indigo', customColor: null })
   if (!state.signedIn) return json(401)
   if (url.pathname === '/api/scans') return json(200, [pending, running, completed, failed])
   if (url.pathname === '/api/projects') {
@@ -328,6 +329,10 @@ async function fakeApi(route, state) {
 // --- what to check --------------------------------------------------------------------------
 
 const signedIn = { setup: false, signedIn: true }
+
+// The ready palettes, read from the source so a new one is checked without changing this script.
+const paletteIds = [...readFileSync(join(root, 'src/lib/palette.ts'), 'utf8').match(/paletteIds = \[([^\]]+)\]/)[1].matchAll(/'(\w+)'/g)].map((match) => match[1])
+
 const pages = [
   { name: 'login', path: '/login', state: { setup: false, signedIn: false } },
   { name: 'setup', path: '/setup', state: { setup: true, signedIn: false } },
@@ -378,6 +383,18 @@ const pages = [
   { name: 'api-token-created', path: '/settings/api', state: signedIn, act: async (page) => { await page.locator('#token-name').fill('Nightly build'); await page.getByTestId('create-token').click(); await page.getByTestId('created-token').waitFor() } },
   { name: 'api-token-errors', path: '/settings/api', state: signedIn, act: (page) => page.getByTestId('create-token').click() },
   { name: 'api-token-revoke', path: '/settings/api', state: signedIn, act: (page) => page.getByTestId('revoke-token').first().click() },
+  { name: 'appearance', path: '/settings/appearance', state: signedIn },
+  {
+    name: 'appearance-custom-errors',
+    path: '/settings/appearance',
+    state: signedIn,
+    act: async (page) => {
+      await page.locator('#palette-custom').check()
+      await page.locator('#appearance-custom').fill('#ffcc00')
+      await page.getByTestId('save-appearance').click()
+      await page.getByTestId('use-suggestion').waitFor()
+    },
+  },
   { name: 'not-found', path: '/nowhere', state: signedIn },
   { name: 'user-menu', path: '/', state: signedIn, act: (page) => page.getByTestId('user-menu').click() },
   { name: 'language-menu', path: '/', state: signedIn, act: (page) => page.getByTestId('language-menu').click() },
@@ -407,6 +424,26 @@ const pages = [
   // scan results with the rule names and descriptions in the other interface languages
   { name: 'results-tr', path: '/scans/a1', state: signedIn, locale: 'tr' },
   { name: 'results-de', path: '/scans/a1', state: signedIn, locale: 'de' },
+  // every ready palette, and an organisation's own colour, on the pages that use the theme colour most
+  ...[...paletteIds.map((palette) => ({ palette, customColor: null })), { palette: 'custom', customColor: '#7a1fa2' }].flatMap((appearance) =>
+    [
+      { page: 'projects', path: '/' },
+      { page: 'project', path: '/projects/p1' },
+      { page: 'issues', path: '/projects/p1/issues' },
+      { page: 'issue', path: '/issues/101' },
+      { page: 'appearance', path: '/settings/appearance' },
+      { page: 'user-menu', path: '/', open: (page) => page.getByTestId('user-menu').click() },
+    ].map(({ page: name, path, open }) => ({
+      name: `palette-${appearance.palette}-${name}`,
+      path,
+      state: { ...signedIn, appearance },
+      wideOnly: true,
+      act: async (page) => {
+        await page.locator(appearance.palette === 'indigo' ? 'head' : 'style#eqlio-theme-colour').waitFor({ state: 'attached' })
+        if (open) await open(page)
+      },
+    })),
+  ),
   // every rule help page in every language, as shipped
   ...readdirSync(join(root, 'src/help/rules'))
     .flatMap((language) =>

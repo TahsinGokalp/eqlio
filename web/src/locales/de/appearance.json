@@ -1,0 +1,36 @@
+{
+  "title": "Darstellung",
+  "intro": "Wählen Sie die Farbe des Panels für alle, die diese Installation nutzen, und ob dieser Browser es hell oder dunkel zeigt.",
+  "colour": {
+    "heading": "Panelfarbe",
+    "hint": "Gilt für alle Nutzenden dieser Installation. Der Kontrast jeder vorgegebenen Farbe wurde im hellen und im dunklen Farbschema geprüft. Die Farben für Status und Schweregrade bleiben gleich und werden immer auch als Text genannt.",
+    "legend": "Farbe",
+    "palette": {
+      "indigo": "Indigo (Standard)",
+      "blue": "Blau",
+      "teal": "Petrol",
+      "green": "Grün",
+      "violet": "Violett",
+      "magenta": "Magenta",
+      "orange": "Orange",
+      "graphite": "Graphit",
+      "custom": "Eigene Farbe"
+    },
+    "custom": "Ihre Farbe",
+    "customHint": "Geben Sie eine Farbe als #rrggbb ein, zum Beispiel die Farbe Ihrer Organisation. Sie braucht mindestens {min}:1 Kontrast zu den Hintergründen des hellen Farbschemas. Der Ton im dunklen Farbschema und die Töne beim Überfahren und Drücken werden daraus berechnet.",
+    "picker": "Farbe auswählen",
+    "contrast": "Niedrigster Kontrast zu den Hintergründen des hellen Farbschemas: {ratio}:1. Ausreichend.",
+    "invalid": "Geben Sie eine Farbe als #rrggbb ein, zum Beispiel #3b3fd8.",
+    "lowContrast": "Diese Farbe ist zu hell: Ihr Kontrast beträgt {ratio}:1, nötig sind mindestens {min}:1.",
+    "suggestion": "Der nächstgelegene ausreichend dunkle Ton davon ist {colour}.",
+    "useSuggestion": "{colour} verwenden",
+    "save": "Farbe speichern",
+    "saved": "Die Panelfarbe wurde gespeichert.",
+    "saveFailed": "Die Panelfarbe konnte nicht gespeichert werden."
+  },
+  "mode": {
+    "heading": "Hell oder dunkel",
+    "legend": "Farbschema",
+    "hint": "Wird nur in diesem Browser gespeichert, so wählt jede Person selbst. Gilt sofort."
+  }
+}

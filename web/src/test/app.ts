@@ -3,6 +3,7 @@ import { vi } from 'vitest'
 import { createMemoryHistory, type Router } from 'vue-router'
 import type {
   ApiToken,
+  Appearance,
   OpenApiDescription,
   AccountUser,
   AiProvider,
@@ -51,6 +52,8 @@ export interface FakeApi {
   apiTokens: ApiToken[]
   /** Answer the success criteria list with a server error. */
   failCriteria?: boolean
+  /** The installation's theme colour. */
+  appearance: Appearance
   /** The installation's public address the toolbar endpoint reports. */
   publicUrl?: string | null
   calls: { method: string; path: string; body?: unknown }[]
@@ -600,6 +603,7 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     },
     reports: { [completedScan.id]: [readyReport()] },
     apiTokens: [structuredClone(apiToken)],
+    appearance: { palette: 'indigo', customColor: null },
     calls: [],
     ...overrides,
   }
@@ -696,8 +700,20 @@ export function installFakeApi(state: FakeApi) {
       return respond(401, { title: 'Sign-in failed.' })
     }
 
+    if (path === '/api/appearance' && method === 'GET') {
+      return respond(200, state.appearance)
+    }
+
     if (!state.user) {
       return respond(401)
+    }
+
+    if (path === '/api/appearance' && method === 'PUT') {
+      if (body.palette === 'custom' && !/^#[0-9a-f]{6}$/.test(body.customColor ?? '')) {
+        return respond(400, { errors: { customColor: ['Enter a colour as #rrggbb.'] } })
+      }
+      state.appearance = { palette: body.palette, customColor: body.palette === 'custom' ? body.customColor : null }
+      return respond(200, state.appearance)
     }
 
     if (path === '/api/auth/logout' && method === 'POST') {

@@ -1,0 +1,36 @@
+{
+  "title": "Appearance",
+  "intro": "Choose the panel's colour for everyone who uses this installation, and whether this browser shows it light or dark.",
+  "colour": {
+    "heading": "Theme colour",
+    "hint": "Applies to every user of this installation. Each ready colour has been checked for contrast in the light and the dark theme. The colours of statuses and severities stay the same, and they are always named in text too.",
+    "legend": "Colour",
+    "palette": {
+      "indigo": "Indigo (default)",
+      "blue": "Blue",
+      "teal": "Teal",
+      "green": "Green",
+      "violet": "Violet",
+      "magenta": "Magenta",
+      "orange": "Orange",
+      "graphite": "Graphite",
+      "custom": "Your own colour"
+    },
+    "custom": "Your colour",
+    "customHint": "Enter a colour as #rrggbb, for example your organisation's colour. It needs a contrast of at least {min}:1 with the light theme's backgrounds. The dark theme's tone and the hover and pressed tones are worked out from it.",
+    "picker": "Pick a colour",
+    "contrast": "Lowest contrast with the light theme's backgrounds: {ratio}:1. Enough.",
+    "invalid": "Enter a colour as #rrggbb, for example #3b3fd8.",
+    "lowContrast": "This colour is too light: its contrast is {ratio}:1, it needs at least {min}:1.",
+    "suggestion": "The nearest tone of it that is dark enough is {colour}.",
+    "useSuggestion": "Use {colour}",
+    "save": "Save colour",
+    "saved": "The theme colour has been saved.",
+    "saveFailed": "The theme colour could not be saved."
+  },
+  "mode": {
+    "heading": "Light or dark",
+    "legend": "Theme",
+    "hint": "Saved in this browser only, so each person chooses their own. It applies at once."
+  }
+}

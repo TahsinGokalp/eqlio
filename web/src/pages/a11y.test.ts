@@ -31,6 +31,8 @@ const pages = [
   { name: 'AI settings, no providers', path: '/settings/ai', api: () => fakeApi({ ai: aiSettings(false), aiUsage: { since: '', totals: [] } }) },
   { name: 'new AI provider', path: '/settings/ai/providers/new', api: () => fakeApi() },
   { name: 'edit AI provider', path: `/settings/ai/providers/${cloudProvider.id}/edit`, api: () => fakeApi() },
+  { name: 'appearance', path: '/settings/appearance', api: () => fakeApi() },
+  { name: 'appearance, own colour', path: '/settings/appearance', api: () => fakeApi({ appearance: { palette: 'custom', customColor: '#7a1fa2' } }) },
   { name: 'page not found', path: '/no/such/page', api: () => fakeApi() },
 ]
 

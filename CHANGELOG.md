@@ -15,6 +15,7 @@ Each release names the database migrations that rewrite existing data (see the [
 - Explanations and suggested fixes from AI providers set up by the operator, each fix checked against the rule before it is shown.
 - HTML and tagged PDF reports.
 - Personal API tokens and an OpenAPI description of the API.
+- A theme colour for the panel, chosen from palettes checked for contrast or entered as the organisation's own colour.
 - A visitor toolbar with display settings and reading aloud, served by the installation or hosted by the site itself.
 - A production Docker Compose stack with backup and restore scripts.
 - Contribution guide, code of conduct, security policy, and issue and pull request templates.

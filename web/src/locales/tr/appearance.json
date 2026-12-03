@@ -1,0 +1,36 @@
+{
+  "title": "Görünüm",
+  "intro": "Panelin rengini bu kurulumu kullanan herkes için seçin; bu tarayıcıda açık mı koyu mu görüneceğini de buradan belirleyin.",
+  "colour": {
+    "heading": "Tema rengi",
+    "hint": "Bu kurulumun bütün kullanıcıları için geçerlidir. Hazır renklerin her birinin kontrastı açık ve koyu temada denetlendi. Durum ve önem derecesi renkleri değişmez; bunlar her zaman metinle de belirtilir.",
+    "legend": "Renk",
+    "palette": {
+      "indigo": "Çivit (varsayılan)",
+      "blue": "Mavi",
+      "teal": "Camgöbeği",
+      "green": "Yeşil",
+      "violet": "Mor",
+      "magenta": "Eflatun",
+      "orange": "Turuncu",
+      "graphite": "Grafit",
+      "custom": "Kendi renginiz"
+    },
+    "custom": "Renginiz",
+    "customHint": "Rengi #rrggbb biçiminde girin, örneğin kurumunuzun rengini. Açık temanın zeminleriyle en az {min}:1 kontrastı olmalı. Koyu temadaki tonu ile üzerine gelme ve basılı tonları bu renkten hesaplanır.",
+    "picker": "Renk seç",
+    "contrast": "Açık temanın zeminleriyle en düşük kontrast: {ratio}:1. Yeterli.",
+    "invalid": "Rengi #rrggbb biçiminde girin, örneğin #3b3fd8.",
+    "lowContrast": "Bu renk çok açık: kontrastı {ratio}:1, en az {min}:1 olmalı.",
+    "suggestion": "Bu rengin yeterince koyu en yakın tonu {colour}.",
+    "useSuggestion": "{colour} kullan",
+    "save": "Rengi kaydet",
+    "saved": "Tema rengi kaydedildi.",
+    "saveFailed": "Tema rengi kaydedilemedi."
+  },
+  "mode": {
+    "heading": "Açık ya da koyu",
+    "legend": "Tema",
+    "hint": "Yalnızca bu tarayıcıda saklanır; herkes kendi tercihini seçer. Hemen uygulanır."
+  }
+}

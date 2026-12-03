@@ -1,3 +1,5 @@
+import type { PaletteId } from '@/lib/palette'
+
 export type ScanStatus = 'pending' | 'running' | 'completed' | 'failed' | 'cancelled' | 'interrupted'
 
 /** `site` crawls from the start address as the project's settings say; `page` checks only that address. */
@@ -618,6 +620,14 @@ export interface OpenApiDescription {
 
 export const openApiPath = '/openapi/v1.json'
 
+/** The panel's theme colour, the same for everyone on the installation. */
+export interface Appearance {
+  /** A ready palette, or `custom` for the organisation's own colour. */
+  palette: PaletteId | 'custom'
+  /** `#rrggbb`; only with the custom palette. */
+  customColor: string | null
+}
+
 interface RequestOptions extends RequestInit {
   /** Sign-in answers 401 for a wrong password; that is not a lost session. */
   expectUnauthorized?: boolean
@@ -880,6 +890,9 @@ export const api = {
   createApiToken: (name: string) => request<CreatedApiToken>('/api/tokens', { method: 'POST', body: json({ name }) }),
   revokeApiToken: (id: string) => request<void>(`/api/tokens/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   getOpenApi: () => request<OpenApiDescription>(openApiPath),
+  getAppearance: () => request<Appearance>('/api/appearance'),
+  updateAppearance: (appearance: Appearance) =>
+    request<Appearance>('/api/appearance', { method: 'PUT', body: json(appearance) }),
   /**
    * Explains an issue in plain language with the model of the `explain` task. A stored answer comes back at once
    * unless `regenerate` is set. Throws `ConflictError` when no model is set and `ProviderError` when the provider fails.
