@@ -91,11 +91,11 @@ Times are UTC: ISO 8601 with offset in JSON (`2026-12-03T06:28:57.804+00:00`), `
 
 ## CSV
 
-The file is UTF-8 with a byte order mark, so spreadsheets read letters such as ş, ğ, İ and ü correctly, and follows RFC 4180: the first row names the columns (the CSV column names above, in English whatever the language), rows end with CRLF, and a field holding the separator, a quote or a line break is quoted, with quotes doubled.
+The file is UTF-8 with a byte order mark, which tells spreadsheets that look for it (Excel does) to read letters such as ş, ğ, İ and ü as UTF-8; in LibreOffice's text import dialog, choose the character set *Unicode (UTF-8)* if it is not already chosen. It follows RFC 4180: the first row names the columns (the CSV column names above, in English whatever the language), rows end with CRLF, and a field holding the separator, a quote or a line break is quoted, with quotes doubled.
 
 **Separator.** Spreadsheets set up for a language that writes decimals with a comma (Turkish, German) expect fields separated by semicolons, and a comma file opens in a single column there. The separator therefore follows `lang`: a comma for `en`, a semicolon for `tr` and `de`. `delimiter=comma` or `delimiter=semicolon` chooses it explicitly.
 
-**Formulas.** A field that starts with `=`, `+`, `-`, `@`, a tab or a carriage return would be read as a formula by a spreadsheet; scanned pages decide the help texts, addresses and HTML, so such a field gets a leading apostrophe (`'=HYPERLINK(…)`) and stays text. Spreadsheets hide the apostrophe when they open the file as text input; other readers see it as part of the value. The JSON file holds the values unchanged.
+**Formulas.** A field that starts with `=`, `+`, `-`, `@`, a tab or a carriage return would be read as a formula by a spreadsheet; scanned pages decide the help texts, addresses and HTML, so such a field gets a leading apostrophe (`'=HYPERLINK(…)`) and stays text. Excel takes the apostrophe as its mark for text and hides it; LibreOffice and other readers show it as part of the value. The JSON file holds the values unchanged.
 
 ### Cell length
 
@@ -106,5 +106,7 @@ A spreadsheet cell holds at most 32,767 characters. A field longer than 32,000 c
 The issues are sorted in the database, then read and written 100 at a time straight to the response, so the API does not hold the whole file in memory and the download starts at once. With 1,000 issues and 14,000 occurrences on 200 pages, the CSV (830 KiB) takes about 0.3 s and the JSON (1.2 MB) about 0.3 s (in-memory API against PostgreSQL in a container; `IssueFilterApiTests` prints the times).
 
 ## Tests
+
+Checked by hand with LibreOffice Calc 7.4 (converting the downloads without its interface): with the character set UTF-8 and the separator the file was made with, the Turkish letters, the criterion names and the quoted note with a semicolon read correctly, and the escaped HTML stays text even with *Evaluate formulas* switched on, while the same HTML without the apostrophe becomes a `HYPERLINK` formula. Left to its defaults without the dialog, LibreOffice 7.4 read the file in the system's character set and the letters came out wrong, so the dialog's character set matters there. Excel was not available for testing.
 
 `IssueExportApiTests` checks that both formats hold the filtered list in the list's order and number (also across several batches), the byte order mark and Turkish letters, the separator per language, the escaping of a field that starts like a formula (`=HYPERLINK(…)` in an element's HTML) and the cell length limit, and that unknown formats and filters, unknown lists and signed-out requests are refused.
