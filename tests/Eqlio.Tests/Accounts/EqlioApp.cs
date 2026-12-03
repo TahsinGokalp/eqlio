@@ -5,6 +5,8 @@ using Eqlio.Api.Accounts;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Mvc.Testing.Handlers;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace Eqlio.Tests.Accounts;
@@ -18,10 +20,23 @@ public sealed class EqlioApp(string connectionString, IDictionary<string, string
 
     public ConcurrentQueue<string> Logs { get; } = new();
 
+    /// <summary>Where this app keeps screenshots and its secrets key ring; a fresh temporary directory.</summary>
+    public string StoragePath { get; } = Path.Combine(Path.GetTempPath(), "eqlio-api-tests-" + Guid.NewGuid().ToString("N"));
+
+    /// <summary>Replaces services after the app's own, for example the AI providers' HTTP handler.</summary>
+    public Action<IServiceCollection>? TestServices { get; init; }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", connectionString);
+        builder.UseSetting("Storage:Path", StoragePath);
+        builder.UseSetting("Secrets:KeysPath", Path.Combine(StoragePath, "keys"));
+        if (TestServices is not null)
+        {
+            builder.ConfigureTestServices(TestServices);
+        }
+
         foreach (var (key, value) in settings ?? new Dictionary<string, string?>())
         {
             builder.UseSetting(key, value);
@@ -32,6 +47,15 @@ public sealed class EqlioApp(string connectionString, IDictionary<string, string
             logging.SetMinimumLevel(LogLevel.Trace);
             logging.AddProvider(new CapturingLoggerProvider(Logs));
         });
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        await base.DisposeAsync();
+        if (Directory.Exists(StoragePath))
+        {
+            Directory.Delete(StoragePath, recursive: true);
+        }
     }
 
     public TestClient NewClient()
@@ -90,11 +114,20 @@ public sealed class TestClient(HttpClient http, CookieContainer cookies)
         return session!;
     }
 
-    public Task<HttpResponseMessage> PostAsync(string path, object? body, bool withToken = true)
+    public Task<HttpResponseMessage> PostAsync(string path, object? body, bool withToken = true) =>
+        SendAsync(HttpMethod.Post, path, body ?? new { }, withToken);
+
+    public Task<HttpResponseMessage> PutAsync(string path, object body, bool withToken = true) =>
+        SendAsync(HttpMethod.Put, path, body, withToken);
+
+    public Task<HttpResponseMessage> DeleteAsync(string path, bool withToken = true) =>
+        SendAsync(HttpMethod.Delete, path, body: null, withToken);
+
+    public Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, object? body, bool withToken = true)
     {
-        var request = new HttpRequestMessage(HttpMethod.Post, path)
+        var request = new HttpRequestMessage(method, path)
         {
-            Content = JsonContent.Create(body ?? new { }),
+            Content = body is null ? null : JsonContent.Create(body),
         };
 
         if (withToken && Cookie(AccountServices.RequestTokenCookieName) is { } token)

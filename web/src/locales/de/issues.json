@@ -1,0 +1,228 @@
+{
+  "title": "Probleme",
+  "detailTitle": "Problem",
+  "openList": "Problemliste",
+  "projectScope": "Projekt {name}: jedes Problem so, wie die letzte Prüfung es gefunden hat",
+  "scanScope": "Probleme einer Prüfung",
+  "backToScan": "Zurück zu den Prüfergebnissen",
+  "notFound": "Diese Liste gibt es nicht.",
+  "loadFailed": "Die Probleme konnten nicht geladen werden.",
+  "count": "Kein Problem passt zu den Filtern. | 1 Problem passt zu den Filtern. | {count} Probleme passen zu den Filtern.",
+  "empty": "Kein Problem passt zu diesen Filtern.",
+  "filters": {
+    "heading": "Filter",
+    "impact": "Schweregrad",
+    "allImpacts": "Alle Schweregrade",
+    "criterion": "WCAG-Erfolgskriterium",
+    "allCriteria": "Alle Erfolgskriterien",
+    "level": "WCAG-Stufe",
+    "allLevels": "Alle Stufen",
+    "levelOption": "Stufe {level}",
+    "viewport": "Bildschirmgröße",
+    "allViewports": "Alle Bildschirmgrößen",
+    "kind": "Befundart",
+    "allKinds": "Alle Befundarten",
+    "url": "Seitenadresse enthält",
+    "urlHint": "Zum Beispiel /blog/ oder eine ganze Adresse.",
+    "apply": "Anwenden",
+    "clear": "Filter zurücksetzen",
+    "status": "Status",
+    "allStatuses": "Alle Status"
+  },
+  "kind": {
+    "violation": "Verstoß",
+    "needsReview": "Manuell prüfen"
+  },
+  "table": {
+    "label": "Gefundene Probleme",
+    "issue": "Problem",
+    "impact": "Schweregrad",
+    "criteria": "Erfolgskriterien",
+    "pages": "Seiten",
+    "occurrences": "Elemente",
+    "viewports": "Bildschirmgrößen",
+    "kind": "Art",
+    "sortBy": "Nach {column} sortieren",
+    "bestPractice": "Bewährte Praxis",
+    "status": "Status"
+  },
+  "pagination": {
+    "label": "Seiten der Liste",
+    "previous": "Vorherige Seite",
+    "next": "Nächste Seite",
+    "pageOf": "Seite {page} von {pages}"
+  },
+  "detail": {
+    "notFound": "Dieses Problem gibt es nicht, oder die gewählte Prüfung hat es nicht gefunden.",
+    "loadFailed": "Das Problem konnte nicht geladen werden.",
+    "backToList": "Probleme von {name}",
+    "rule": "Regel",
+    "scan": "Prüfung",
+    "scanHint": "Die Seiten und Elemente unten stammen aus dieser Prüfung.",
+    "firstSeen": "Zuerst gefunden",
+    "lastSeen": "Zuletzt gefunden",
+    "viewports": "Bildschirmgrößen",
+    "kind": "Befundart",
+    "pagesHeading": "Betroffene Seiten | Betroffene Seite | Betroffene Seiten ({count})",
+    "pagesLabel": "Seiten der Liste betroffener Seiten",
+    "openPage": "Seite öffnen",
+    "html": "HTML",
+    "selector": "Selektor"
+  },
+  "status": {
+    "open": "Offen",
+    "fixed": "Behoben",
+    "ignored": "Ignoriert",
+    "falsePositive": "Fehlalarm",
+    "reopened": "Erneut gefunden"
+  },
+  "bulk": {
+    "label": "Status der ausgewählten Probleme ändern",
+    "status": "Neuer Status für die ausgewählten Probleme (keines ausgewählt) | Neuer Status für das ausgewählte Problem | Neuer Status für die {count} ausgewählten Probleme",
+    "choose": "Status wählen",
+    "apply": "Status ändern",
+    "selectAll": "Alle Probleme auf dieser Seite auswählen",
+    "select": "Auswählen: {issue}",
+    "done": "Kein Problem geändert; sie hatten diesen Status bereits. | 1 Problem geändert. | {count} Probleme geändert.",
+    "failed": "Der Status konnte nicht geändert werden."
+  },
+  "statusForm": {
+    "heading": "Status",
+    "current": "Aktueller Status:",
+    "reopened": "Ein Scan hat dieses Problem am {date} erneut gefunden, nachdem es als behoben galt.",
+    "noteLabel": "Notiz",
+    "status": "Status",
+    "statusHint": "Ignorierte Probleme und Fehlalarme behalten ihren Status in späteren Scans.",
+    "note": "Notiz",
+    "noteHint": "Optional, höchstens {max} Zeichen. Zum Beispiel, warum das Problem ignoriert wird.",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "statusInvalid": "Wählen Sie einen Status.",
+    "noteTooLong": "Die Notiz ist zu lang.",
+    "failed": "Die Änderung konnte nicht gespeichert werden."
+  },
+  "history": {
+    "heading": "Verlauf",
+    "empty": "Der Status hat sich noch nicht geändert.",
+    "byScan": "ein Scan",
+    "deletedUser": "ein gelöschtes Konto",
+    "foundAgain": "Von einem Scan erneut gefunden: Behoben → Offen",
+    "notFound": "Auf seinen Seiten nicht mehr gefunden: Offen → Behoben",
+    "changed": "{from} → {to}",
+    "noteChanged": "Notiz geändert",
+    "noteRemoved": "Notiz entfernt",
+    "note": "Notiz: {note}"
+  },
+  "review": {
+    "title": "Zu prüfen",
+    "openList": "Zu prüfen",
+    "intro": "Die automatischen Prüfungen konnten bei diesen Elementen nicht entscheiden, zum Beispiel bei Text auf einem Hintergrundbild. Sie zählen nicht als Verstöße. Sehen Sie sich jedes an und entscheiden Sie: Was Sie als Problem einstufen, kommt in die Problemliste.",
+    "projectScope": "Projekt {name}: jedes Ergebnis so, wie die letzte Prüfung es gefunden hat",
+    "scanScope": "Zu prüfende Ergebnisse einer Prüfung",
+    "count": "Kein Ergebnis passt zu den Filtern. | 1 Ergebnis passt zu den Filtern. | {count} Ergebnisse passen zu den Filtern.",
+    "empty": "Kein zu prüfendes Ergebnis passt zu diesen Filtern.",
+    "tableLabel": "Zu prüfende Ergebnisse",
+    "decision": "Entscheidung",
+    "allDecisions": "Alle Entscheidungen",
+    "decisions": {
+      "pending": "Nicht entschieden",
+      "problem": "Problem",
+      "notProblem": "Kein Problem",
+      "later": "Später"
+    },
+    "bulk": {
+      "label": "Über die ausgewählten Ergebnisse entscheiden",
+      "decision": "Entscheidung für die ausgewählten Ergebnisse (keines ausgewählt) | Entscheidung für das ausgewählte Ergebnis | Entscheidung für die {count} ausgewählten Ergebnisse",
+      "choose": "Entscheidung wählen",
+      "apply": "Entscheidung speichern",
+      "selectAll": "Alle Ergebnisse auf dieser Seite auswählen",
+      "done": "Kein Ergebnis hat sich geändert; sie hatten diese Entscheidung schon. | 1 Ergebnis hat sich geändert. | {count} Ergebnisse haben sich geändert.",
+      "failed": "Die Entscheidung konnte nicht gespeichert werden."
+    },
+    "form": {
+      "heading": "Prüfung",
+      "intro": "Die automatischen Prüfungen konnten nicht entscheiden, ob dieses Element die Regel erfüllt. Sehen Sie es sich auf der Seite an und entscheiden Sie.",
+      "current": "Entscheidung:",
+      "legend": "Ist das ein Problem?",
+      "hint": "Ein Problem zählt als Verstoß und kommt in die Problemliste. „Kein Problem“ und „Später“ bleiben in der Liste der zu prüfenden Ergebnisse und zählen nicht.",
+      "save": "Entscheidung speichern",
+      "saved": "Gespeichert.",
+      "failed": "Die Entscheidung konnte nicht gespeichert werden."
+    },
+    "history": {
+      "changed": "Entscheidung: {decision}",
+      "removed": "Entscheidung entfernt"
+    },
+    "backToList": "Zu prüfende Ergebnisse von {name}",
+    "export": {
+      "context": "(alle {count} Ergebnisse, die zu den Filtern passen) | (das Ergebnis, das zu den Filtern passt) | (alle {count} Ergebnisse, die zu den Filtern passen)"
+    }
+  },
+  "explain": {
+    "heading": "KI-Erklärung",
+    "intro": "Lassen Sie das KI-Modell in einfacher Sprache erklären, worum es bei diesem Problem geht, wen es betrifft und warum es wichtig ist. An den Anbieter gehen nur die Regel sowie Selektor und HTML des Elements.",
+    "explain": "Erklären",
+    "again": "Erneut erklären",
+    "againHint": "Fragt das Modell erneut, statt die gespeicherte Antwort zu zeigen.",
+    "writing": "Die Erklärung wird geschrieben …",
+    "ready": "Die Erklärung ist fertig.",
+    "label": "Erklärung",
+    "notice": "Von einem KI-Modell ({model}) geschrieben. Sie kann falsch sein: Prüfen Sie sie anhand der Regel und der Erfolgskriterien, bevor Sie sich darauf verlassen.",
+    "noticeWriting": "Von einem KI-Modell geschrieben. Sie kann falsch sein: Prüfen Sie sie anhand der Regel und der Erfolgskriterien, bevor Sie sich darauf verlassen.",
+    "saved": "Gespeicherte Antwort vom {date}.",
+    "notConfigured": "Für das Erklären von Problemen ist kein Modell festgelegt. Wählen Sie eines in den Einstellungen zur KI-Unterstützung.",
+    "failed": "Der KI-Anbieter hat nicht geantwortet. Versuchen Sie es später erneut oder prüfen Sie den Anbieter in den Einstellungen zur KI-Unterstützung.",
+    "settingsLink": "Einstellungen zur KI-Unterstützung"
+  },
+  "fix": {
+    "heading": "KI-Korrekturvorschlag",
+    "intro": "Lassen Sie das KI-Modell eine korrigierte Fassung dieses Elements vorschlagen. Bevor sie angezeigt wird, wird die Korrektur mit derselben Regel geprüft – am Element allein, in einer Seite ohne Netzwerkzugriff, in der keine Skripte laufen. Auf Ihrer Website wird nichts geändert: Sie prüfen die Korrektur und übernehmen sie selbst in Ihren Code. An den Anbieter gehen nur die Regel sowie Selektor und HTML des Elements.",
+    "suggest": "Korrektur vorschlagen",
+    "again": "Erneut vorschlagen",
+    "againHint": "Fragt das Modell erneut, statt die gespeicherte Korrektur zu zeigen.",
+    "writing": "Die Korrektur wird geschrieben …",
+    "writingAgain": "Die erste Korrektur hat die Prüfung nicht bestanden. Eine neue wird geschrieben …",
+    "checking": "Die Korrektur wird mit der Regel geprüft …",
+    "ready": "Die Korrektur ist fertig. {result}",
+    "label": "Vorgeschlagene Korrektur",
+    "verification": {
+      "verified": "Bestätigt: Die Korrektur besteht die Regel.",
+      "limited": "Nur am Element allein geprüft: Dort besteht sie, für die Seite ist das aber nicht bestätigt.",
+      "notVerified": "Nicht bestätigt: Verlassen Sie sich nicht ungeprüft auf diese Korrektur."
+    },
+    "passed": "Das ursprüngliche Element verstößt für sich allein gegen die Regel „{rule}“, das korrigierte Element besteht sie. Geprüft wurde nur diese eine Regel; scannen Sie die Seite erneut, nachdem Sie die Korrektur übernommen haben.",
+    "reasons": {
+      "failed": "Das korrigierte Element verstößt für sich allein geprüft weiterhin gegen die Regel.",
+      "inconclusive": "Die Regel-Engine konnte nicht entscheiden, ob das korrigierte Element die Regel besteht. Eine Person muss es prüfen.",
+      "notApplicable": "Die Regel gilt für das korrigierte Element nicht mehr (zum Beispiel wurde das Element durch eine andere Art ersetzt). Die Prüfung kann daher nicht zeigen, dass das Problem behoben ist.",
+      "notReproduced": "Das ursprüngliche Element besteht die Regel für sich allein geprüft. Die Prüfung kann daher nicht zeigen, dass die Korrektur etwas ändert. Das Problem hängt wahrscheinlich vom Rest der Seite ab.",
+      "notChecked": "Die Korrektur konnte nicht geprüft werden. Versuchen Sie es später erneut."
+    },
+    "engineSaid": "Meldung der Regel-Engine:",
+    "contextLimit": "Grenze dieser Prüfung: Diese Regel hängt vom Rest der Seite ab, etwa von Stilen, Überschriften oder umgebenden Elementen. Die Prüfung hatte nur dieses Element und kann daher nicht zeigen, dass die Regel auf Ihrer Seite besteht.",
+    "secondAttempt": "Der erste Vorschlag hat die Prüfung nicht bestanden; dies ist der zweite Vorschlag des Modells.",
+    "draft": "Entwurf: menschliche Freigabe nötig",
+    "draftHint": "Diese Korrektur enthält Wörter, die das Modell raten musste, etwa einen Alternativtext, einen Namen, eine Beschriftung oder eine Sprache. Stellen Sie vor der Verwendung sicher, dass sie Ihre Inhalte zutreffend beschreiben.",
+    "reason": "Begründung des Modells",
+    "diff": "Änderungen, Zeile für Zeile",
+    "diffSummary": "(keine Zeile geändert) | (1 Zeile geändert) | ({count} Zeilen geändert)",
+    "lines": {
+      "same": "Unverändert",
+      "removed": "Entfernt",
+      "added": "Hinzugefügt"
+    },
+    "fixedCode": "Korrigiertes HTML",
+    "copy": "Korrigiertes HTML kopieren",
+    "copied": "Das korrigierte HTML wurde kopiert.",
+    "copyFailed": "Das korrigierte HTML konnte nicht kopiert werden. Markieren und kopieren Sie es selbst.",
+    "notice": "Von einem KI-Modell ({model}) vorgeschlagen. Der Vorschlag kann falsch sein und wird nirgends angewendet: Prüfen Sie ihn vor der Verwendung.",
+    "saved": "Gespeicherter Vorschlag vom {date}.",
+    "notConfigured": "Für Korrekturvorschläge ist kein Modell festgelegt. Wählen Sie eines in den Einstellungen der KI-Unterstützung.",
+    "failed": "Der KI-Anbieter hat keine brauchbare Korrektur geliefert. Versuchen Sie es später erneut oder prüfen Sie den Anbieter in den Einstellungen der KI-Unterstützung."
+  },
+  "export": {
+    "csv": "Als CSV herunterladen",
+    "json": "Als JSON herunterladen",
+    "context": "(alle {count} Probleme, die zu den Filtern passen) | (das Problem, das zu den Filtern passt) | (alle {count} Probleme, die zu den Filtern passen)"
+  }
+}

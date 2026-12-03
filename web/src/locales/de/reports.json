@@ -1,0 +1,25 @@
+{
+  "heading": "Bericht",
+  "intro": "Laden Sie die Ergebnisse der Prüfung als barrierefreie HTML-Datei oder als getaggtes PDF herunter. Wählen Sie hier die Sprache des Berichts; sie muss nicht die Sprache der Oberfläche sein. Der Bericht ist das Ergebnis einer automatischen Prüfung und keine Konformitätserklärung.",
+  "language": "Sprache des Berichts",
+  "create": "Bericht erstellen",
+  "createFailed": "Der Bericht konnte nicht erstellt werden. Versuchen Sie es erneut.",
+  "scanNotFinished": "Ein Bericht kann erstellt werden, sobald die Prüfung beendet ist.",
+  "loadFailed": "Die Berichte konnten nicht geladen werden.",
+  "listLabel": "Berichte dieser Prüfung",
+  "preparing": "Wird vorbereitet…",
+  "failed": "Der Bericht konnte nicht erstellt werden. Versuchen Sie es erneut.",
+  "issueCount": "Keine Probleme aufgeführt | 1 Problem aufgeführt | {count} Probleme aufgeführt",
+  "kilobytes": "{size} KB",
+  "megabytes": "{size} MB",
+  "announce": {
+    "queued": "Der Bericht ({language}) wird vorbereitet.",
+    "ready": "Der Bericht ({language}) kann heruntergeladen werden.",
+    "failed": "Der Bericht ({language}) konnte nicht erstellt werden."
+  },
+  "download": {
+    "html": "HTML herunterladen",
+    "pdf": "PDF herunterladen",
+    "context": "des Berichts ({language}) vom {date}"
+  }
+}

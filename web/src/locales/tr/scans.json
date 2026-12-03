@@ -1,0 +1,32 @@
+{
+  "title": "Taramalar",
+  "intro": "Bütün projelerin en son taramaları. Taramalar bir projeden başlatılır.",
+  "toProjects": "Projelere git",
+  "form": {
+    "submit": "Taramayı başlat",
+    "submitting": "Başlatılıyor…",
+    "failedToStart": "Tarama başlatılamadı. Yeniden deneyin.",
+    "started": "Tarama başladı."
+  },
+  "list": {
+    "heading": "Son taramalar",
+    "empty": "Henüz tarama yok.",
+    "loadFailed": "Taramalar yüklenemedi.",
+    "page": "Sayfa",
+    "status": "Durum",
+    "issues": "Sorun",
+    "started": "Başlangıç",
+    "view": "{url} sonuçlarını göster",
+    "project": "Proje",
+    "pages": "Sayfa",
+    "pagesProgress": "{done} / {total}"
+  },
+  "status": {
+    "pending": "Bekliyor",
+    "running": "Taranıyor",
+    "completed": "Bitti",
+    "failed": "Başarısız",
+    "cancelled": "Durduruldu",
+    "interrupted": "Yarıda kesildi"
+  }
+}

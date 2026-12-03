@@ -1,0 +1,94 @@
+{
+  "title": "Scan results",
+  "back": "All scans",
+  "noIssues": "The automated checks found no issues on this page.",
+  "issueCount": "No issues | 1 issue | {count} issues",
+  "notice": "Automated checks cover only part of WCAG. A page with no issues here can still have barriers that need a person to find.",
+  "element": "Elements",
+  "learnMore": "How to fix this",
+  "newTab": "(opens in a new tab)",
+  "criteria": "WCAG success criteria",
+  "criterion": "WCAG {number} {name}, Level {level}",
+  "bestPractice": "Best practice: no WCAG success criterion requires this, but it helps people use the page.",
+  "needsReview": "The automated checks could not decide on any element. | The automated checks could not decide on 1 element; a person needs to check it. | The automated checks could not decide on {count} elements; a person needs to check them.",
+  "failed": "This scan failed:",
+  "loadFailed": "The results could not be loaded.",
+  "notFound": "This scan does not exist.",
+  "inProgress": "The scan is still running. This page updates on its own.",
+  "impact": {
+    "critical": "Critical",
+    "serious": "Serious",
+    "moderate": "Moderate",
+    "minor": "Minor"
+  },
+  "mode": {
+    "site": "Whole site",
+    "page": "One page"
+  },
+  "progress": "{done} of {total} pages checked",
+  "cancel": "Stop scan",
+  "stopping": "Stopping the scan…",
+  "cancelled": "The scan has been stopped.",
+  "cancelFailed": "The scan could not be stopped. Try again.",
+  "cancelledNotice": "This scan was stopped. The results cover the pages checked until then.",
+  "interrupted": "This scan was interrupted:",
+  "limitReached": "The page limit was reached, so some pages of the site were not checked. You can raise the limit in the project settings.",
+  "pageFilter": "Show issues for",
+  "allPages": "All pages | All pages (1) | All pages ({count})",
+  "noIssuesSite": "The automated checks found no issues on the checked pages.",
+  "onPages": "On no pages | On 1 page | On {count} pages",
+  "onPage": "Page: {page}",
+  "viewportFilter": "Show issues found at",
+  "allViewports": "All screen sizes",
+  "foundAt": "Found at: {viewports}",
+  "pages": {
+    "heading": "Pages | Page | Pages ({count})",
+    "label": "Pages of this scan",
+    "none": "No pages have been found yet.",
+    "page": "Page",
+    "status": "Result",
+    "redirected": "Redirected to {url}",
+    "notCheckedAt": "Not checked at: {viewports}",
+    "screenshot": "Whole-page screenshot",
+    "screenshotOf": "of {page}"
+  },
+  "pageStatus": {
+    "queued": "Waiting",
+    "running": "Checking",
+    "completed": "Checked",
+    "failed": "Failed",
+    "skipped": "Skipped",
+    "cancelled": "Stopped"
+  },
+  "reason": {
+    "robots": "Not allowed by the site’s robots.txt",
+    "notHtml": "Not an HTML page",
+    "offSite": "Redirects to another site",
+    "duplicate": "Redirects to a page checked already",
+    "httpError": "The site answered with HTTP status {status}",
+    "blocked": "On a network the scanner may not reach",
+    "loadFailed": "The page could not be loaded"
+  },
+  "screenshot": {
+    "alt": "Screenshot of the page with the element {selector} framed. It fails: {rule}",
+    "altNoSelector": "Screenshot of the page with the element framed. It fails: {rule}",
+    "skip": {
+      "notFound": "No screenshot: the element could not be found again, for example because it is inside a frame.",
+      "hidden": "No screenshot: the element is not visible on the page.",
+      "zeroSize": "No screenshot: the element has no width or height.",
+      "limit": "No screenshot: the page already has the most screenshots kept for this rule.",
+      "tooLarge": "No screenshot: the image would have been too large.",
+      "failed": "No screenshot: taking it failed."
+    }
+  },
+  "delete": {
+    "button": "Delete scan",
+    "title": "Delete this scan?",
+    "body": "The scan is deleted with its results and screenshots. This cannot be undone.",
+    "confirm": "Delete scan",
+    "deleting": "Deleting…",
+    "done": "The scan has been deleted.",
+    "failed": "The scan could not be deleted. Try again."
+  },
+  "reviewThem": "Review them"
+}

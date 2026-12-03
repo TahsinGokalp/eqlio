@@ -1,0 +1,228 @@
+{
+  "title": "Sorunlar",
+  "detailTitle": "Sorun",
+  "openList": "Sorun listesi",
+  "projectScope": "{name} projesi: her sorun, onu bulan son taramadaki haliyle",
+  "scanScope": "Tek bir taramanın sorunları",
+  "backToScan": "Tarama sonuçlarına dön",
+  "notFound": "Böyle bir liste yok.",
+  "loadFailed": "Sorunlar yüklenemedi.",
+  "count": "Süzgeçlere uyan sorun yok. | Süzgeçlere 1 sorun uyuyor. | Süzgeçlere {count} sorun uyuyor.",
+  "empty": "Bu süzgeçlere uyan sorun yok.",
+  "filters": {
+    "heading": "Süzgeçler",
+    "impact": "Önem derecesi",
+    "allImpacts": "Bütün önem dereceleri",
+    "criterion": "WCAG başarı ölçütü",
+    "allCriteria": "Bütün başarı ölçütleri",
+    "level": "WCAG düzeyi",
+    "allLevels": "Bütün düzeyler",
+    "levelOption": "Düzey {level}",
+    "viewport": "Ekran boyutu",
+    "allViewports": "Bütün ekran boyutları",
+    "kind": "Bulgu türü",
+    "allKinds": "Bütün bulgu türleri",
+    "url": "Sayfa adresinde geçen",
+    "urlHint": "Örneğin /blog/ ya da adresin tamamı.",
+    "apply": "Uygula",
+    "clear": "Süzgeçleri temizle",
+    "status": "Durum",
+    "allStatuses": "Tüm durumlar"
+  },
+  "kind": {
+    "violation": "İhlal",
+    "needsReview": "İnsan bakmalı"
+  },
+  "table": {
+    "label": "Bulunan sorunlar",
+    "issue": "Sorun",
+    "impact": "Önem",
+    "criteria": "Başarı ölçütleri",
+    "pages": "Sayfa",
+    "occurrences": "Öğe",
+    "viewports": "Ekran boyutları",
+    "kind": "Tür",
+    "sortBy": "{column} sütununa göre sırala",
+    "bestPractice": "İyi uygulama",
+    "status": "Durum"
+  },
+  "pagination": {
+    "label": "Listenin sayfaları",
+    "previous": "Önceki sayfa",
+    "next": "Sonraki sayfa",
+    "pageOf": "Sayfa {page} / {pages}"
+  },
+  "detail": {
+    "notFound": "Böyle bir sorun yok ya da seçilen tarama bu sorunu bulmamış.",
+    "loadFailed": "Sorun yüklenemedi.",
+    "backToList": "{name} sorunları",
+    "rule": "Kural",
+    "scan": "Tarama",
+    "scanHint": "Aşağıdaki sayfalar ve öğeler bu taramadan.",
+    "firstSeen": "İlk bulunduğu tarih",
+    "lastSeen": "Son bulunduğu tarih",
+    "viewports": "Ekran boyutları",
+    "kind": "Bulgu türü",
+    "pagesHeading": "Etkilenen sayfalar | Etkilenen sayfa | Etkilenen sayfalar ({count})",
+    "pagesLabel": "Etkilenen sayfa listesinin sayfaları",
+    "openPage": "Sayfayı aç",
+    "html": "HTML",
+    "selector": "Seçici"
+  },
+  "status": {
+    "open": "Açık",
+    "fixed": "Düzeldi",
+    "ignored": "Yok sayıldı",
+    "falsePositive": "Yanlış alarm",
+    "reopened": "Yeniden bulundu"
+  },
+  "bulk": {
+    "label": "Seçili sorunların durumunu değiştir",
+    "status": "Seçili sorunlar için yeni durum (seçili sorun yok) | Seçili sorun için yeni durum | Seçili {count} sorun için yeni durum",
+    "choose": "Bir durum seçin",
+    "apply": "Durumu değiştir",
+    "selectAll": "Bu sayfadaki tüm sorunları seç",
+    "select": "Seç: {issue}",
+    "done": "Hiçbir sorun değişmedi; zaten bu durumdaydılar. | 1 sorun değişti. | {count} sorun değişti.",
+    "failed": "Durum değiştirilemedi."
+  },
+  "statusForm": {
+    "heading": "Durum",
+    "current": "Şu anki durum:",
+    "reopened": "Bu sorun düzeldi sayıldıktan sonra {date} tarihinde bir taramada yeniden bulundu.",
+    "noteLabel": "Not",
+    "status": "Durum",
+    "statusHint": "Yok sayılan sorunlar ve yanlış alarmlar sonraki taramalarda durumlarını korur.",
+    "note": "Not",
+    "noteHint": "İsteğe bağlı, en çok {max} karakter. Örneğin sorunun neden yok sayıldığı.",
+    "save": "Kaydet",
+    "saved": "Kaydedildi.",
+    "statusInvalid": "Bir durum seçin.",
+    "noteTooLong": "Not çok uzun.",
+    "failed": "Değişiklik kaydedilemedi."
+  },
+  "history": {
+    "heading": "Geçmiş",
+    "empty": "Durum henüz değişmedi.",
+    "byScan": "bir tarama",
+    "deletedUser": "silinmiş bir hesap",
+    "foundAgain": "Bir taramada yeniden bulundu: Düzeldi → Açık",
+    "notFound": "Sayfalarında artık bulunmadı: Açık → Düzeldi",
+    "changed": "{from} → {to}",
+    "noteChanged": "Not değişti",
+    "noteRemoved": "Not kaldırıldı",
+    "note": "Not: {note}"
+  },
+  "review": {
+    "title": "İnsan bakmalı",
+    "openList": "İnsan bakmalı",
+    "intro": "Otomatik denetimler bu öğeler için karar veremedi; örneğin arka plan görseli üzerindeki metin. Bunlar ihlal sayılmaz. Her birine bakıp karar verin: “Sorun” dediğiniz kayıt sorun listesine geçer.",
+    "projectScope": "{name} projesi: her sonuç, onu bulan son taramadaki haliyle",
+    "scanScope": "Tek bir taramanın bakılması gereken sonuçları",
+    "count": "Süzgeçlere uyan sonuç yok. | Süzgeçlere 1 sonuç uyuyor. | Süzgeçlere {count} sonuç uyuyor.",
+    "empty": "Bu süzgeçlere uyan, bakılacak sonuç yok.",
+    "tableLabel": "Bakılacak sonuçlar",
+    "decision": "Karar",
+    "allDecisions": "Tüm kararlar",
+    "decisions": {
+      "pending": "Karar verilmedi",
+      "problem": "Sorun",
+      "notProblem": "Sorun değil",
+      "later": "Sonra"
+    },
+    "bulk": {
+      "label": "Seçili sonuçlar için karar ver",
+      "decision": "Seçili sonuçlar için karar (seçili yok) | Seçili sonuç için karar | Seçili {count} sonuç için karar",
+      "choose": "Bir karar seçin",
+      "apply": "Kararı kaydet",
+      "selectAll": "Bu sayfadaki bütün sonuçları seç",
+      "done": "Hiçbir sonuç değişmedi; zaten bu karara sahiptiler. | 1 sonuç değişti. | {count} sonuç değişti.",
+      "failed": "Karar kaydedilemedi."
+    },
+    "form": {
+      "heading": "İnceleme",
+      "intro": "Otomatik denetimler bu öğenin kuralı geçip geçmediğine karar veremedi. Sayfada öğeye bakıp karar verin.",
+      "current": "Karar:",
+      "legend": "Bu bir sorun mu?",
+      "hint": "“Sorun” ihlal sayılır ve sorun listesine geçer. “Sorun değil” ve “Sonra” bu listede kalır ve sayılmaz.",
+      "save": "Kararı kaydet",
+      "saved": "Kaydedildi.",
+      "failed": "Karar kaydedilemedi."
+    },
+    "history": {
+      "changed": "Karar: {decision}",
+      "removed": "Karar kaldırıldı"
+    },
+    "backToList": "{name} projesinde bakılacak sonuçlar",
+    "export": {
+      "context": "(süzgeçlere uyan {count} sonucun tümü) | (süzgeçlere uyan sonuç) | (süzgeçlere uyan {count} sonucun tümü)"
+    }
+  },
+  "explain": {
+    "heading": "Yapay zekâ açıklaması",
+    "intro": "Yapay zekâ modelinden bu sorunun ne olduğunu, kimi etkilediğini ve neden önemli olduğunu sade bir dille açıklamasını isteyin. Sağlayıcıya yalnızca kural ile öğenin seçicisi ve HTML'i gönderilir.",
+    "explain": "Açıkla",
+    "again": "Yeniden açıkla",
+    "againHint": "Kayıtlı yanıtı göstermek yerine modele yeniden sorar.",
+    "writing": "Açıklama yazılıyor…",
+    "ready": "Açıklama hazır.",
+    "label": "Açıklama",
+    "notice": "Bir yapay zekâ modeli ({model}) yazdı. Yanlış olabilir: güvenmeden önce kural ve başarı ölçütleriyle karşılaştırın.",
+    "noticeWriting": "Bir yapay zekâ modeli yazıyor. Yanlış olabilir: güvenmeden önce kural ve başarı ölçütleriyle karşılaştırın.",
+    "saved": "{date} tarihli kayıtlı yanıt.",
+    "notConfigured": "Sorunları açıklamak için model seçilmemiş. Yapay zekâ desteği ayarlarından bir model seçin.",
+    "failed": "Yapay zekâ sağlayıcısı yanıt vermedi. Daha sonra yeniden deneyin ya da yapay zekâ desteği ayarlarından sağlayıcıyı denetleyin.",
+    "settingsLink": "Yapay zekâ desteği ayarları"
+  },
+  "fix": {
+    "heading": "Yapay zekâ düzeltme önerisi",
+    "intro": "Yapay zekâ modelinden bu öğenin düzeltilmiş bir sürümünü isteyin. Düzeltme gösterilmeden önce aynı kuralla, yalnızca öğenin bulunduğu, ağ erişimi olmayan ve betiklerin çalışmadığı bir sayfada denetlenir. Sitenizde hiçbir şey değişmez: düzeltmeyi siz inceler, kendiniz kodunuza kopyalarsınız. Sağlayıcıya yalnızca kural ile öğenin seçicisi ve HTML'i gönderilir.",
+    "suggest": "Düzeltme öner",
+    "again": "Yeniden öner",
+    "againHint": "Kayıtlı düzeltmeyi göstermek yerine modele yeniden sorar.",
+    "writing": "Düzeltme yazılıyor…",
+    "writingAgain": "İlk düzeltme denetimi geçemedi. Yenisi yazılıyor…",
+    "checking": "Düzeltme kuralla denetleniyor…",
+    "ready": "Düzeltme hazır. {result}",
+    "label": "Önerilen düzeltme",
+    "verification": {
+      "verified": "Doğrulandı: düzeltme kuralı geçiyor.",
+      "limited": "Yalnızca öğe üzerinde denetlendi: orada geçiyor, ancak sayfa için doğrulanmış değil.",
+      "notVerified": "Doğrulanamadı: bu düzeltmeye denetlemeden güvenmeyin."
+    },
+    "passed": "Özgün öğe tek başına \"{rule}\" kuralını geçemiyor, düzeltilmiş öğe geçiyor. Yalnızca bu kural denetlendi; düzeltmeyi uyguladıktan sonra sayfayı yeniden tarayın.",
+    "reasons": {
+      "failed": "Düzeltilmiş öğe tek başına denetlendiğinde kuralı hâlâ geçemiyor.",
+      "inconclusive": "Kural motoru düzeltilmiş öğenin kuralı geçip geçmediğine karar veremedi. Bir kişinin denetlemesi gerekir.",
+      "notApplicable": "Kural artık düzeltilmiş öğeye uygulanmıyor (örneğin öğe başka türde bir öğeyle değiştirilmiş); bu yüzden denetim sorunun çözüldüğünü gösteremiyor.",
+      "notReproduced": "Özgün öğe tek başına denetlendiğinde kuralı geçiyor; bu yüzden denetim düzeltmenin bir fark yarattığını gösteremiyor. Sorun büyük olasılıkla sayfanın geri kalanına bağlı.",
+      "notChecked": "Düzeltme denetlenemedi. Daha sonra yeniden deneyin."
+    },
+    "engineSaid": "Kural motorunun iletisi:",
+    "contextLimit": "Bu denetimin sınırı: bu kural sayfanın geri kalanına (stillerine, başlıklarına ya da çevresindeki öğelere) bağlı. Denetimde yalnızca bu öğe vardı; bu yüzden kuralın sayfanızda geçtiğini gösteremez.",
+    "secondAttempt": "İlk öneri denetimi geçemedi; bu, modelin ikinci önerisi.",
+    "draft": "Taslak: insan onayı gerekir",
+    "draftHint": "Bu düzeltmede modelin tahmin etmek zorunda kaldığı sözcükler var (alternatif metin, ad, etiket ya da dil gibi). Kullanmadan önce içeriğinizi doğru anlattıklarından emin olun.",
+    "reason": "Modelin gerekçesi",
+    "diff": "Değişiklikler, satır satır",
+    "diffSummary": "(değişen satır yok) | (1 satır değişti) | ({count} satır değişti)",
+    "lines": {
+      "same": "Değişmedi",
+      "removed": "Silindi",
+      "added": "Eklendi"
+    },
+    "fixedCode": "Düzeltilmiş HTML",
+    "copy": "Düzeltilmiş HTML'i kopyala",
+    "copied": "Düzeltilmiş HTML kopyalandı.",
+    "copyFailed": "Düzeltilmiş HTML kopyalanamadı. Seçip kendiniz kopyalayın.",
+    "notice": "Bir yapay zekâ modeli ({model}) önerdi. Yanlış olabilir ve hiçbir yere uygulanmaz: kullanmadan önce inceleyin.",
+    "saved": "{date} tarihli kayıtlı öneri.",
+    "notConfigured": "Düzeltme önermek için bir model seçilmemiş. Yapay zekâ yardımı ayarlarından birini seçin.",
+    "failed": "Yapay zekâ sağlayıcısı kullanılabilir bir düzeltme vermedi. Daha sonra yeniden deneyin ya da yapay zekâ yardımı ayarlarından sağlayıcıyı denetleyin."
+  },
+  "export": {
+    "csv": "CSV olarak indir",
+    "json": "JSON olarak indir",
+    "context": "(süzgeçlere uyan {count} sorunun tümü) | (süzgeçlere uyan sorun) | (süzgeçlere uyan {count} sorunun tümü)"
+  }
+}

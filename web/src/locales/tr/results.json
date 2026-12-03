@@ -1,0 +1,94 @@
+{
+  "title": "Tarama sonuçları",
+  "back": "Tüm taramalar",
+  "noIssues": "Otomatik denetimler bu sayfada sorun bulmadı.",
+  "issueCount": "Sorun yok | 1 sorun | {count} sorun",
+  "notice": "Otomatik denetimler WCAG'in yalnızca bir kısmını kapsar. Burada sorun çıkmayan bir sayfada da ancak bir insanın bulabileceği engeller olabilir.",
+  "element": "Öğeler",
+  "learnMore": "Nasıl düzeltilir",
+  "newTab": "(yeni sekmede açılır)",
+  "criteria": "WCAG başarı ölçütleri",
+  "criterion": "WCAG {number} {name}, Düzey {level}",
+  "bestPractice": "İyi uygulama: Hiçbir WCAG başarı ölçütü bunu şart koşmuyor, ama sayfanın kullanımını kolaylaştırır.",
+  "needsReview": "Otomatik denetimlerin karar veremediği öğe yok. | Otomatik denetimler 1 öğe için karar veremedi; bir kişinin bakması gerekiyor. | Otomatik denetimler {count} öğe için karar veremedi; bir kişinin bakması gerekiyor.",
+  "failed": "Bu tarama başarısız oldu:",
+  "loadFailed": "Sonuçlar yüklenemedi.",
+  "notFound": "Böyle bir tarama yok.",
+  "inProgress": "Tarama sürüyor. Bu sayfa kendiliğinden güncellenir.",
+  "impact": {
+    "critical": "Kritik",
+    "serious": "Ciddi",
+    "moderate": "Orta",
+    "minor": "Düşük"
+  },
+  "mode": {
+    "site": "Bütün site",
+    "page": "Tek sayfa"
+  },
+  "progress": "{total} sayfanın {done} tanesi denetlendi",
+  "cancel": "Taramayı durdur",
+  "stopping": "Tarama durduruluyor…",
+  "cancelled": "Tarama durduruldu.",
+  "cancelFailed": "Tarama durdurulamadı. Yeniden deneyin.",
+  "cancelledNotice": "Bu tarama durduruldu. Sonuçlar o ana kadar denetlenen sayfaları kapsar.",
+  "interrupted": "Bu tarama yarıda kesildi:",
+  "limitReached": "Sayfa sınırına ulaşıldı, bu yüzden sitenin bazı sayfaları denetlenmedi. Sınırı proje ayarlarından yükseltebilirsiniz.",
+  "pageFilter": "Sorunları gösterilecek sayfa",
+  "allPages": "Bütün sayfalar | Bütün sayfalar (1) | Bütün sayfalar ({count})",
+  "noIssuesSite": "Otomatik denetimler denetlenen sayfalarda sorun bulmadı.",
+  "onPages": "Hiçbir sayfada | 1 sayfada | {count} sayfada",
+  "onPage": "Sayfa: {page}",
+  "viewportFilter": "Şu ekran boyutunda bulunan sorunlar",
+  "allViewports": "Tüm ekran boyutları",
+  "foundAt": "Bulunduğu boyut: {viewports}",
+  "pages": {
+    "heading": "Sayfalar | Sayfa | Sayfalar ({count})",
+    "label": "Bu taramanın sayfaları",
+    "none": "Henüz sayfa bulunmadı.",
+    "page": "Sayfa",
+    "status": "Sonuç",
+    "redirected": "{url} adresine yönlendirildi",
+    "notCheckedAt": "Şu boyutta denetlenemedi: {viewports}",
+    "screenshot": "Tam sayfa ekran görüntüsü",
+    "screenshotOf": "({page})"
+  },
+  "pageStatus": {
+    "queued": "Bekliyor",
+    "running": "Denetleniyor",
+    "completed": "Denetlendi",
+    "failed": "Başarısız",
+    "skipped": "Atlandı",
+    "cancelled": "Durduruldu"
+  },
+  "reason": {
+    "robots": "Sitenin robots.txt dosyası izin vermiyor",
+    "notHtml": "HTML sayfası değil",
+    "offSite": "Başka bir siteye yönlendiriyor",
+    "duplicate": "Zaten denetlenen bir sayfaya yönlendiriyor",
+    "httpError": "Site HTTP {status} durum koduyla yanıt verdi",
+    "blocked": "Tarayıcının erişmesine izin verilmeyen bir ağda",
+    "loadFailed": "Sayfa yüklenemedi"
+  },
+  "screenshot": {
+    "alt": "{selector} öğesi çerçevelenmiş sayfa ekran görüntüsü. Sorun: {rule}",
+    "altNoSelector": "Öğesi çerçevelenmiş sayfa ekran görüntüsü. Sorun: {rule}",
+    "skip": {
+      "notFound": "Ekran görüntüsü yok: öğe yeniden bulunamadı, örneğin bir çerçevenin (frame) içinde olduğu için.",
+      "hidden": "Ekran görüntüsü yok: öğe sayfada görünmüyor.",
+      "zeroSize": "Ekran görüntüsü yok: öğenin genişliği ya da yüksekliği yok.",
+      "limit": "Ekran görüntüsü yok: bu sayfada bu kural için saklanan en çok görüntü sayısına ulaşıldı.",
+      "tooLarge": "Ekran görüntüsü yok: görüntü çok büyük olurdu.",
+      "failed": "Ekran görüntüsü yok: görüntü alınamadı."
+    }
+  },
+  "delete": {
+    "button": "Taramayı sil",
+    "title": "Bu tarama silinsin mi?",
+    "body": "Tarama, sonuçları ve ekran görüntüleriyle birlikte silinir. Bu işlem geri alınamaz.",
+    "confirm": "Taramayı sil",
+    "deleting": "Siliniyor…",
+    "done": "Tarama silindi.",
+    "failed": "Tarama silinemedi. Yeniden deneyin."
+  },
+  "reviewThem": "Bunlara bakın"
+}

@@ -1,0 +1,504 @@
+// Opens the built interface in a real browser and checks every page in the light and dark theme,
+// at desktop width, at 320 px and at 200 % zoom: axe-core (including colour contrast and target
+// size), horizontal scrolling, and a visible focus indicator on every element reached with Tab.
+//
+// Usage: npm run build && npm run check:browser [-- <screenshot directory>]
+// Needs Chromium for playwright-core (npx playwright-core install chromium).
+
+import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { createRequire } from 'node:module'
+import { extname, join, resolve } from 'node:path'
+import { chromium } from 'playwright-core'
+
+const require = createRequire(import.meta.url)
+const root = resolve(import.meta.dirname, '..')
+const dist = join(root, 'dist')
+const shots = process.argv[2] ? resolve(process.argv[2]) : undefined
+const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8')
+
+if (!existsSync(join(dist, 'index.html'))) {
+  console.error('Build the interface first: npm run build')
+  process.exit(2)
+}
+
+if (shots) {
+  mkdirSync(shots, { recursive: true })
+}
+
+// --- static server for dist, with the single-page fallback the API also uses ---------------
+
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' }
+
+const server = createServer((request, response) => {
+  const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname)
+  let file = join(dist, path)
+  if (!file.startsWith(dist) || !existsSync(file) || statSync(file).isDirectory()) {
+    file = join(dist, 'index.html')
+  }
+  response.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream' })
+  createReadStream(file).pipe(response)
+})
+await new Promise((done) => server.listen(0, '127.0.0.1', done))
+const origin = `http://127.0.0.1:${server.address().port}`
+
+// --- fake API -------------------------------------------------------------------------------
+
+const apiTokens = [
+  { id: 't1', name: 'Continuous integration pipeline for the main website', hint: 'eqlio_AbCd', createdAt: '2026-12-01T10:00:00Z', lastUsedAt: '2026-12-02T08:30:00Z', revokedAt: null },
+  { id: 't2', name: 'Old script', hint: 'eqlio_XyZ1', createdAt: '2026-11-01T10:00:00Z', lastUsedAt: null, revokedAt: '2026-11-20T10:00:00Z' },
+]
+const openApi = {
+  info: { title: 'Eqlio API', version: 'v1' },
+  paths: {
+    '/api/projects/{id}/scans': {
+      get: { summary: "The project's 50 most recent scans", tags: ['Scans'] },
+      post: { summary: 'Queue a scan: the whole site, one page (url), or a crawl from a page (url and mode site)', tags: ['Scans'] },
+    },
+    '/api/scans/{id}/issue-groups/export': { get: { summary: "The scan's whole filtered issue list as a CSV or JSON download", tags: ['Issues'] } },
+    '/api/tokens/{id}': { delete: { summary: 'Revoke an API token; requests signed with it are refused from then on', tags: ['API tokens'] } },
+  },
+}
+
+const user = { id: '1', email: 'admin@example.com' }
+const project = {
+  id: 'p1',
+  name: 'Example site with a fairly long name for narrow screens',
+  baseUrl: 'https://example.com/',
+  defaultLanguage: 'en',
+  settings: {
+    maxPages: 100,
+    useSitemap: true,
+    followLinks: true,
+    maxDepth: 10,
+    respectRobotsTxt: true,
+    requestDelayMs: 500,
+    includePatterns: ['/guide/*'],
+    excludePatterns: ['/admin/*', '/a/very/long/path/pattern/that/has/to/wrap/on/narrow/screens/*'],
+    viewports: ['desktop', 'mobile'],
+    wcagVersion: '2.2',
+    wcagLevel: 'AA',
+    concurrency: 2,
+    fullPageScreenshots: true,
+  },
+  scanCount: 4,
+  createdAt: '2026-11-30T10:00:00Z',
+  updatedAt: '2026-11-30T10:00:00Z',
+  score: { scanId: 'a1', scannedAt: '2026-12-01T10:00:00Z', value: 46, version: 1, issues: { critical: 1, serious: 1, moderate: 0, minor: 0 } },
+}
+const completed = {
+  id: 'a1',
+  projectId: project.id,
+  projectName: project.name,
+  url: 'https://example.com/',
+  mode: 'site',
+  status: 'completed',
+  pageTitle: 'Example Domain',
+  error: null,
+  issueCount: 3,
+  needsReviewCount: 2,
+  pageCount: 3,
+  pagesDone: 3,
+  limitReached: true,
+  cancelRequested: false,
+  createdAt: '2026-12-01T10:00:00Z',
+  finishedAt: '2026-12-01T10:00:20Z',
+  score: { value: 46, version: 1, issues: { critical: 1, serious: 1, moderate: 0, minor: 0 } },
+}
+const failed = { ...completed, id: 'a2', mode: 'page', url: 'https://unreachable.example/', status: 'failed', pageTitle: null, error: 'The page could not be opened.', issueCount: 0, pageCount: 1, pagesDone: 1, limitReached: false }
+const running = { ...completed, id: 'a3', url: 'https://example.org/a/very/long/path/that/has/to/wrap/on/narrow/screens?with=query', status: 'running', pageTitle: null, issueCount: 1, pageCount: 40, pagesDone: 12, limitReached: false }
+const pending = { ...completed, id: 'a4', url: 'https://example.net/', status: 'pending', pageTitle: null, issueCount: 0, pageCount: 0, pagesDone: 0, limitReached: false }
+const cancelled = { ...completed, id: 'a5', status: 'cancelled', pageCount: 2, pagesDone: 2, limitReached: false }
+const page = (id, url, extra = {}) => ({ id, url, finalUrl: null, status: 'completed', reason: null, httpStatus: 200, title: null, error: null, depth: 1, viewports: (extra.status ?? 'completed') === 'completed' ? ['desktop', 'mobile'] : [], issueCount: 0, hasScreenshot: id === 1, ...extra })
+const issues = [
+  { id: 1, hasScreenshot: true, screenshotSkip: null, pageId: 1, ruleId: 'image-alt', impact: 'critical', help: 'Images must have alternative text', description: 'Ensure <img> elements have alternative text or a role of none or presentation', helpUrl: 'https://example.com/rules/image-alt', kind: 'violation', bestPractice: false, criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }], viewports: ['desktop', 'mobile'], selector: 'img.logo', html: '<img class="logo" src="/assets/images/a-very-long-file-name-that-should-wrap.png">' },
+  { id: 2, hasScreenshot: false, screenshotSkip: 'limit', pageId: 2, ruleId: 'color-contrast', impact: 'serious', help: 'Elements must meet minimum color contrast ratio thresholds', description: null, helpUrl: 'https://example.com/rules/color-contrast', kind: 'violation', bestPractice: false, criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0' }], viewports: ['mobile'], selector: 'footer > p', html: '<p>Fine print</p>' },
+  { id: 3, hasScreenshot: false, screenshotSkip: 'hidden', pageId: 1, ruleId: 'region', impact: 'moderate', help: 'All page content should be contained by landmarks', description: null, helpUrl: null, kind: 'violation', bestPractice: true, criteria: [], viewports: ['desktop'], selector: 'body > p', html: '<p>Hello</p>' },
+]
+const sitePages = [
+  page(1, 'https://example.com/', { title: 'Example Domain', depth: 0, issueCount: 2 }),
+  page(2, 'https://example.com/a/very/long/path/that/has/to/wrap/on/narrow/screens/about', { title: 'About us', issueCount: 1, finalUrl: 'https://example.com/a/very/long/path/that/has/to/wrap/on/narrow/screens/about/' }),
+  page(3, 'https://example.com/private/', { status: 'skipped', reason: 'robots', httpStatus: null }),
+  page(4, 'https://example.com/missing', { status: 'failed', reason: 'httpError', httpStatus: 404 }),
+]
+const details = {
+  a1: { summary: completed, engineVersion: '4.11.0', viewports: ['desktop', 'mobile'], pages: sitePages, issues },
+  a2: { summary: failed, engineVersion: null, viewports: ['desktop'], pages: [page(1, failed.url, { status: 'failed', reason: 'loadFailed', httpStatus: null })], issues: [] },
+  a3: {
+    summary: running,
+    engineVersion: '4.11.0',
+    viewports: ['desktop', 'mobile'],
+    pages: [{ ...sitePages[0], viewports: ['desktop'] }, page(2, 'https://example.org/b', { status: 'running', httpStatus: null }), page(3, 'https://example.org/c', { status: 'queued', httpStatus: null })],
+    issues: [issues[0]],
+  },
+  a5: { summary: cancelled, engineVersion: '4.11.0', viewports: ['desktop'], pages: [sitePages[0], page(2, 'https://example.com/b', { status: 'cancelled', httpStatus: null })], issues: issues.filter((issue) => issue.pageId === 1) },
+}
+
+const issueGroups = issues.map((issue, index) => ({
+  id: 101 + index,
+  scanId: 'a1',
+  kind: index === 2 ? 'needsReview' : 'violation',
+  ruleId: issue.ruleId,
+  impact: issue.impact,
+  help: issue.help,
+  helpUrl: issue.helpUrl,
+  bestPractice: issue.bestPractice,
+  criteria: issue.criteria,
+  viewports: issue.viewports,
+  occurrenceCount: 12 - index * 5,
+  pageCount: 8 - index * 3,
+  samplePages: [{ id: 1, url: 'https://example.com/' }],
+  firstSeenAt: '2026-11-30T10:00:00Z',
+  lastSeenAt: '2026-12-01T10:00:00Z',
+  status: ['open', 'ignored', 'falsePositive'][index] ?? 'open',
+  reopenedAt: index === 0 ? '2026-12-01T10:00:00Z' : null,
+  review: index === 2 ? 'later' : null,
+}))
+const issueList = (url) => ({
+  items: url.searchParams.get('level') === 'AAA' ? [] : issueGroups,
+  total: url.searchParams.get('level') === 'AAA' ? 0 : 120,
+  page: Number(url.searchParams.get('page') ?? 1),
+  pageSize: 50,
+  criteria: [issues[0].criteria[0], issues[1].criteria[0]],
+})
+const issueDetail = {
+  ...issueGroups[0],
+  projectId: project.id,
+  projectName: project.name,
+  scanCreatedAt: completed.createdAt,
+  description: issues[0].description,
+  state: {
+    status: 'open',
+    note: 'Checked with the content team; the logo needs a text alternative.',
+    statusChangedAt: '2026-12-01T10:00:00Z',
+    reopenedAt: '2026-12-01T10:00:00Z',
+    review: null,
+    history: [
+      { fromStatus: 'fixed', toStatus: 'open', noteChanged: false, note: null, reviewChanged: false, review: null, cause: 'foundAgain', changedBy: null, scanId: 'a1', changedAt: '2026-12-01T10:00:00Z' },
+      { fromStatus: 'open', toStatus: 'fixed', noteChanged: false, note: null, reviewChanged: false, review: null, cause: 'notFound', changedBy: null, scanId: 'a5', changedAt: '2026-11-30T10:00:00Z' },
+      { fromStatus: 'open', toStatus: 'open', noteChanged: true, note: 'Checked with the content team; the logo needs a text alternative.', reviewChanged: false, review: null, cause: 'manual', changedBy: 'admin@example.org', scanId: null, changedAt: '2026-11-29T10:00:00Z' },
+    ],
+  },
+  scans: [{ id: 'a1', createdAt: completed.createdAt }, { id: 'a5', createdAt: '2026-11-30T10:00:00Z' }],
+  pages: {
+    items: [
+      { id: 1, url: 'https://example.com/', title: 'Example Domain', elements: [{ id: 1, impact: 'critical', viewports: ['desktop', 'mobile'], selector: issues[0].selector, html: issues[0].html, hasScreenshot: true, screenshotSkip: null }] },
+      { id: 2, url: sitePages[1].url, title: null, elements: [{ id: 4, impact: 'critical', viewports: ['mobile'], selector: 'header > a > img', html: '<img src="logo.png">', hasScreenshot: false, screenshotSkip: 'hidden' }] },
+    ],
+    total: 60,
+    page: 1,
+    pageSize: 50,
+  },
+}
+
+/** An undecided result a person put aside for later. */
+const reviewDetail = {
+  ...issueDetail,
+  ...issueGroups[2],
+  id: 103,
+  kind: 'needsReview',
+  state: {
+    status: 'open',
+    note: null,
+    statusChangedAt: '2026-12-01T10:00:00Z',
+    reopenedAt: null,
+    review: 'later',
+    history: [
+      { fromStatus: 'open', toStatus: 'open', noteChanged: false, note: null, reviewChanged: true, review: 'later', cause: 'manual', changedBy: 'admin@example.org', scanId: null, changedAt: '2026-12-01T10:00:00Z' },
+    ],
+  },
+}
+const criterion = (number, name, level, automation) => ({
+  number, name, level, version: '2.0', automation, rules: [],
+  understandingUrl: `https://www.w3.org/WAI/WCAG22/Understanding/${name.toLowerCase().replaceAll(' ', '-')}`,
+})
+const wcagCriteria = [
+  criterion('1.1.1', 'Non-text Content', 'A', 'partial'),
+  criterion('1.2.1', 'Audio-only and Video-only (Prerecorded)', 'A', 'manual'),
+  criterion('1.2.2', 'Captions (Prerecorded)', 'A', 'manual'),
+  criterion('1.4.3', 'Contrast (Minimum)', 'AA', 'automated'),
+  criterion('2.4.7', 'Focus Visible', 'AA', 'manual'),
+  criterion('3.3.7', 'Redundant Entry', 'A', 'manual'),
+]
+
+const aiProviders = [
+  { id: 'e2', name: 'Cloud', kind: 'anthropic', baseUrl: 'https://api.anthropic.com', hasApiKey: true, apiKeyUnreadable: false, timeoutSeconds: 60, maxRetries: 2, maxConcurrency: 2, createdAt: '2026-12-01T10:00:00Z', updatedAt: '2026-12-01T10:00:00Z' },
+  { id: 'e1', name: 'Local models on a very long host name that has to wrap', kind: 'openAiCompatible', baseUrl: 'http://models.internal.example.org:11434/a/very/long/path/v1', hasApiKey: true, apiKeyUnreadable: true, timeoutSeconds: 120, maxRetries: 1, maxConcurrency: 4, createdAt: '2026-12-01T10:00:00Z', updatedAt: '2026-12-01T10:00:00Z' },
+]
+const aiSettings = {
+  enabled: true,
+  providers: aiProviders,
+  tasks: [
+    { task: 'explain', providerId: 'e1', model: 'qwen3:4b-instruct' },
+    { task: 'fix', providerId: null, model: null },
+  ],
+}
+const aiUsage = {
+  since: '2026-11-03T10:00:00Z',
+  totals: [
+    { providerId: 'e1', providerName: aiProviders[1].name, task: 'explain', model: 'qwen3:4b-instruct-a-very-long-model-name-2507', requests: 1200, failures: 3, inputTokens: 845000, outputTokens: 212000, lastAt: '2026-12-02T10:00:00Z' },
+    { providerId: 'e2', providerName: 'Cloud', task: null, model: null, requests: 2, failures: 1, inputTokens: 0, outputTokens: 0, lastAt: '2026-12-02T09:00:00Z' },
+  ],
+}
+
+async function fakeApi(route, state) {
+  const url = new URL(route.request().url())
+  const json = (status, body) =>
+    route.fulfill({ status, contentType: 'application/json', body: body === undefined ? '' : JSON.stringify(body) })
+
+  if (url.pathname === '/api/session') return json(200, { setupRequired: state.setup, user: state.signedIn ? user : null })
+  if (!state.signedIn) return json(401)
+  if (url.pathname === '/api/scans') return json(200, [pending, running, completed, failed])
+  if (url.pathname === '/api/projects') {
+    return json(200, [
+      { id: project.id, name: project.name, baseUrl: project.baseUrl, scanCount: 4, lastScan: pending },
+      { id: 'p2', name: 'Docs', baseUrl: 'https://docs.example.org/', scanCount: 0, lastScan: null },
+    ])
+  }
+  if (url.pathname === '/api/projects/p1') return json(200, project)
+  if (url.pathname === '/api/ai') return json(200, state.noAi ? { enabled: false, providers: [], tasks: aiSettings.tasks.map((t) => ({ ...t, providerId: null, model: null })) } : aiSettings)
+  if (url.pathname === '/api/ai/status') return json(200, { enabled: !state.noAi, tasks: { explain: !state.noAi, fix: !state.noAi } })
+  if (url.pathname === '/api/issues/101/explanation') {
+    if (state.explainFails) return json(502, { code: 'failed' })
+    const text = 'What is wrong: the logo image has no text alternative, so its meaning is lost.\n\nWho is affected: people who use a screen reader hear only “image” or the file name, such as logo-header-final-version-2.png.\n\nWhy it matters: they cannot tell that the image links to the home page.'
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/x-ndjson',
+      body: [{ type: 'text', text }, { type: 'done', text, cached: true, model: 'qwen3:4b-instruct-a-very-long-model-name-2507', createdAt: '2026-12-02T10:00:00Z' }]
+        .map((line) => JSON.stringify(line) + '\n')
+        .join(''),
+    })
+  }
+  if (url.pathname === '/api/issues/101/fix') {
+    const original = '<a href="/" class="site-logo header-logo-link"><img src="/images/logo-header-final-version-2.png" class="logo logo--large" width="240" height="60"></a>'
+    const fix = state.fixUnverified
+      ? { verification: 'notVerified', check: 'failed', checkMessage: 'Element does not have an alt attribute; aria-label attribute does not exist or is empty', attempt: 2, contextDependent: true, draft: false, fixed: original.replace('<img ', '<img title="Logo" ') }
+      : { verification: 'verified', check: 'passed', checkMessage: null, attempt: 1, contextDependent: false, draft: true, fixed: original.replace('<img ', '<img alt="Example company, home page" ') }
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/x-ndjson',
+      body: [
+        { type: 'status', stage: 'writing', attempt: 1 },
+        { type: 'status', stage: 'checking', attempt: 1 },
+        { type: 'done', fix: { id: 'f1', ruleId: 'image-alt', original, rationale: 'Added a text alternative that says where the logo link goes, because the image is the only content of the link.', model: 'qwen3:4b-instruct-a-very-long-model-name-2507', cached: true, createdAt: '2026-12-02T10:00:00Z', ...fix } },
+      ]
+        .map((line) => JSON.stringify(line) + '\n')
+        .join(''),
+    })
+  }
+  if (url.pathname === '/api/tokens' && route.request().method() === 'POST') {
+    return json(201, { token: { ...apiTokens[0], id: 't9', name: 'Nightly build', lastUsedAt: null }, secret: 'eqlio_k7Qm2xVb9LrT4nWp8YsZ1cHd6FgJ3aEu5oNiK0tRwq' })
+  }
+  if (url.pathname === '/api/tokens') return json(200, state.noTokens ? [] : apiTokens)
+  if (url.pathname === '/openapi/v1.json') return json(200, openApi)
+  if (url.pathname === '/api/ai/usage') return json(200, state.noAi ? { since: aiUsage.since, totals: [] } : aiUsage)
+  if (url.pathname === '/api/ai/providers/e1/test') return json(200, { ok: false, models: null, reply: null, error: 'Could not connect: Connection refused (models.internal.example.org:11434)', durationMs: 12 })
+  if (url.pathname === '/api/ai/providers') return json(400, { errors: { name: ['Enter a name.'] } })
+  if (url.pathname === '/api/projects/p1/issues' || url.pathname === '/api/scans/a1/issue-groups') return json(200, issueList(url))
+  if (url.pathname === '/api/issues/101') return json(200, issueDetail)
+  if (url.pathname === '/api/issues/103') return json(200, reviewDetail)
+  if (url.pathname === '/api/wcag/criteria') return json(200, { version: '2.2', level: 'AA', engineVersion: '4.11.0', criteria: wcagCriteria })
+  if (url.pathname === '/api/projects/p1/scans') {
+    return route.request().method() === 'POST'
+      ? json(400, { errors: { url: ['Enter an address on example.com.'] } })
+      : json(200, [pending, running, completed, failed])
+  }
+  if (/^\/api\/scans\/\w+\/reports$/.test(url.pathname)) {
+    const report = (overrides) => ({ id: 'r1', scanId: 'a1', language: 'tr', status: 'ready', createdAt: '2026-12-02T10:00:00Z', finishedAt: '2026-12-02T10:00:04Z', issueCount: 12, htmlBytes: 31_000, pdfBytes: 2_600_000, htmlMilliseconds: 12, pdfMilliseconds: 140, ...overrides })
+    return json(200, { defaultLanguage: 'de', items: [report({ id: 'r3', language: 'de', status: 'running', issueCount: null, htmlBytes: null, pdfBytes: null }), report({ id: 'r2', language: 'en', status: 'failed' }), report()] })
+  }
+  // A screenshot as wide as the desktop viewport, to check that it shrinks on narrow screens.
+  if (/^\/api\/scans\/\w+\/(issues|pages)\/\d+\/screenshot$/.test(url.pathname)) {
+    return route.fulfill({
+      status: 200,
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600"><rect width="1200" height="600" fill="#eee"/><rect x="560" y="280" width="80" height="40" fill="none" stroke="#d1006a" stroke-width="3"/></svg>',
+    })
+  }
+  const id = /^\/api\/scans\/(\w+)$/.exec(url.pathname)?.[1]
+  if (id) return details[id] ? json(200, details[id]) : json(404)
+  return json(404)
+}
+
+// --- what to check --------------------------------------------------------------------------
+
+const signedIn = { setup: false, signedIn: true }
+const pages = [
+  { name: 'login', path: '/login', state: { setup: false, signedIn: false } },
+  { name: 'setup', path: '/setup', state: { setup: true, signedIn: false } },
+  { name: 'setup-errors', path: '/setup', state: { setup: true, signedIn: false }, act: (page) => page.getByRole('button', { name: 'Create account' }).click() },
+  { name: 'projects', path: '/', state: signedIn },
+  { name: 'project-new', path: '/projects/new', state: signedIn },
+  { name: 'project-new-errors', path: '/projects/new', state: signedIn, act: (page) => page.getByRole('button', { name: 'Create project' }).click() },
+  { name: 'project-edit', path: '/projects/p1/edit', state: signedIn },
+  { name: 'project', path: '/projects/p1', state: signedIn },
+  { name: 'project-scan-error', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#scan-url').fill('https://example.org/'); await page.locator('#scan-url').press('Enter') } },
+  {
+    name: 'project-delete',
+    path: '/projects/p1',
+    state: signedIn,
+    act: async (page) => {
+      await page.getByTestId('delete-project').click()
+      await page.getByRole('alertdialog').waitFor()
+    },
+  },
+  { name: 'scans', path: '/scans', state: signedIn },
+  { name: 'issues', path: '/projects/p1/issues?page=2&sort=impact&dir=desc', state: signedIn },
+  { name: 'issues-none', path: '/projects/p1/issues?level=AAA', state: signedIn },
+  { name: 'scan-issues', path: '/scans/a1/issues', state: signedIn },
+  { name: 'issue', path: '/issues/101', state: signedIn },
+  { name: 'issue-explained', path: '/issues/101', state: signedIn, act: async (page) => { await page.getByTestId('explain').click(); await page.getByTestId('explanation-text').waitFor() } },
+  { name: 'issue-explain-error', path: '/issues/101', state: { ...signedIn, explainFails: true }, act: async (page) => { await page.getByTestId('explain').click(); await page.getByTestId('explain-error').waitFor() } },
+  { name: 'issue-fixed', path: '/issues/101', state: signedIn, act: async (page) => { await page.getByTestId('suggest-fix').click(); await page.getByTestId('fix-result').waitFor() } },
+  { name: 'issue-fix-unverified', path: '/issues/101', state: { ...signedIn, fixUnverified: true }, act: async (page) => { await page.getByTestId('suggest-fix').click(); await page.getByTestId('fix-result').waitFor() } },
+  { name: 'review', path: '/projects/p1/review', state: signedIn },
+  { name: 'review-issue', path: '/issues/103', state: signedIn },
+  { name: 'results', path: '/scans/a1', state: signedIn, act: (page) => page.locator('details summary').first().click() },
+  { name: 'results-failed', path: '/scans/a2', state: signedIn },
+  { name: 'results-running', path: '/scans/a3', state: signedIn },
+  { name: 'results-cancelled', path: '/scans/a5', state: signedIn },
+  { name: 'results-one-page', path: '/scans/a1', state: signedIn, act: (page) => page.locator('#page-filter').selectOption('2') },
+  { name: 'ai', path: '/settings/ai', state: signedIn },
+  { name: 'ai-none', path: '/settings/ai', state: { ...signedIn, noAi: true } },
+  { name: 'ai-test', path: '/settings/ai', state: signedIn, act: (page) => page.getByRole('button', { name: /^Test connection to Local/ }).click() },
+  { name: 'ai-delete', path: '/settings/ai', state: signedIn, act: (page) => page.getByRole('button', { name: 'Delete Cloud' }).click() },
+  { name: 'ai-task-errors', path: '/settings/ai', state: signedIn, act: async (page) => { await page.locator('#ai-task-fix-providerId').selectOption('e2'); await page.getByRole('button', { name: 'Save models' }).click() } },
+  { name: 'ai-provider-new', path: '/settings/ai/providers/new', state: signedIn },
+  { name: 'ai-provider-new-errors', path: '/settings/ai/providers/new', state: signedIn, act: (page) => page.getByRole('button', { name: 'Add provider' }).click() },
+  { name: 'ai-provider-edit', path: '/settings/ai/providers/e1/edit', state: signedIn },
+  { name: 'api-access', path: '/settings/api', state: signedIn },
+  { name: 'api-access-none', path: '/settings/api', state: { ...signedIn, noTokens: true } },
+  { name: 'api-token-created', path: '/settings/api', state: signedIn, act: async (page) => { await page.locator('#token-name').fill('Nightly build'); await page.getByTestId('create-token').click(); await page.getByTestId('created-token').waitFor() } },
+  { name: 'api-token-errors', path: '/settings/api', state: signedIn, act: (page) => page.getByTestId('create-token').click() },
+  { name: 'api-token-revoke', path: '/settings/api', state: signedIn, act: (page) => page.getByTestId('revoke-token').first().click() },
+  { name: 'not-found', path: '/nowhere', state: signedIn },
+  { name: 'user-menu', path: '/', state: signedIn, act: (page) => page.getByTestId('user-menu').click() },
+  { name: 'language-menu', path: '/', state: signedIn, act: (page) => page.getByTestId('language-menu').click() },
+  {
+    name: 'password-dialog',
+    path: '/',
+    state: signedIn,
+    act: async (page) => {
+      await page.getByTestId('user-menu').click()
+      await page.getByRole('menuitem', { name: 'Change password' }).click()
+      await page.getByRole('dialog').waitFor()
+    },
+  },
+  { name: 'menu-collapsed', path: '/', state: signedIn, wideOnly: true, act: (page) => page.locator('[data-sidebar="trigger"]').click() },
+  {
+    name: 'password-dialog-errors',
+    path: '/',
+    state: signedIn,
+    act: async (page) => {
+      await page.getByTestId('user-menu').click()
+      await page.getByRole('menuitem', { name: 'Change password' }).click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Change password' }).click()
+    },
+  },
+  { name: 'menu-drawer', path: '/', state: signedIn, narrowOnly: true, act: (page) => page.locator('[data-sidebar="trigger"]').click() },
+]
+
+const viewports = [
+  { name: 'desktop', width: 1280, height: 800, scale: 1 },
+  { name: '320px', width: 320, height: 640, scale: 1, narrow: true },
+  // 1280 CSS pixels at 200 % zoom leave 640 CSS pixels of layout width.
+  { name: 'zoom200', width: 640, height: 400, scale: 2, narrow: true },
+]
+
+const themes = ['light', 'dark']
+
+// --- run ------------------------------------------------------------------------------------
+
+const browser = await chromium.launch()
+const problems = []
+let checked = 0
+let focused = 0
+
+for (const theme of themes) {
+  for (const viewport of viewports) {
+    for (const spec of pages) {
+      if (spec.narrowOnly && !viewport.narrow) continue
+      if (spec.wideOnly && viewport.narrow) continue
+
+      const context = await browser.newContext({
+        viewport: { width: viewport.width, height: viewport.height },
+        deviceScaleFactor: viewport.scale,
+        colorScheme: theme,
+        locale: 'en-GB',
+        reducedMotion: 'reduce',
+      })
+      await context.addInitScript((choice) => {
+        localStorage.setItem('eqlio.theme', choice)
+        localStorage.setItem('eqlio.locale', 'en')
+      }, theme)
+      await context.route('**/api/**', (route) => fakeApi(route, spec.state))
+      await context.route('**/openapi/**', (route) => fakeApi(route, spec.state))
+
+      const page = await context.newPage()
+      const label = `${theme} ${viewport.name} ${spec.name}`
+      await page.goto(origin + spec.path)
+      await page.locator('[data-page-heading]').waitFor()
+      if (spec.act) await spec.act(page)
+      await page.waitForTimeout(300)
+
+      // axe-core, WCAG 2.0–2.2 A and AA plus best practices
+      await page.addScriptTag({ content: axeSource })
+      const violations = await page.evaluate(async () => {
+        const result = await window.axe.run(document, {
+          runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] },
+          resultTypes: ['violations'],
+        })
+        return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
+      })
+      for (const violation of violations) problems.push(`${label}: axe ${violation}`)
+
+      // no horizontal scrolling
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      if (overflow > 0) problems.push(`${label}: scrolls sideways by ${overflow}px`)
+
+      if (shots) await page.screenshot({ path: join(shots, `${theme}-${viewport.name}-${spec.name}.png`), fullPage: true })
+
+      // every element reached with Tab shows a focus indicator: an outline or ring it does not have at rest
+      if (!spec.act) {
+        await page.evaluate(() => {
+          const look = (element) => {
+            const style = getComputedStyle(element)
+            const outline = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0 && !/rgba\(0, 0, 0, 0\)|transparent/.test(style.outlineColor)
+            return { outline: outline ? `${style.outlineWidth} ${style.outlineColor}` : '', shadow: style.boxShadow }
+          }
+          window.__look = look
+          window.__rest = new Map([...document.querySelectorAll('*')].map((element) => [element, look(element)]))
+        })
+        const seen = new Set()
+        for (let step = 0; step < 40; step++) {
+          await page.keyboard.press('Tab')
+          const focus = await page.evaluate(() => {
+            const element = document.activeElement
+            if (!element || element === document.body) return null
+            const now = window.__look(element)
+            const rest = window.__rest.get(element) ?? { outline: '', shadow: 'none' }
+            const name = `${element.tagName.toLowerCase()}${element.id ? `#${element.id}` : ''} "${(element.getAttribute('aria-label') ?? element.textContent ?? '').trim().slice(0, 40)}"`
+            return { name, visible: (now.outline !== '' && now.outline !== rest.outline) || now.shadow !== rest.shadow }
+          })
+          if (!focus || seen.has(focus.name)) break
+          seen.add(focus.name)
+          focused++
+          if (!focus.visible) problems.push(`${label}: no visible focus on ${focus.name}`)
+        }
+      }
+
+      checked++
+      await context.close()
+    }
+  }
+}
+
+await browser.close()
+server.close()
+
+console.log(`Checked ${checked} page states and ${focused} focus stops.`)
+if (problems.length) {
+  console.log(problems.join('\n'))
+  process.exit(1)
+}
+console.log('No problems found.')

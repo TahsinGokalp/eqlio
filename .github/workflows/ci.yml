@@ -34,6 +34,8 @@ jobs:
         run: dotnet restore Eqlio.slnx
       - name: Build
         run: dotnet build Eqlio.slnx --no-restore -c Release
+      - name: Install the browser for the crawl tests
+        run: dotnet src/Eqlio.Worker/bin/Release/net11.0/Eqlio.Worker.dll install-browsers
       - name: Test
         run: dotnet test Eqlio.slnx --no-build -c Release
 
@@ -49,6 +51,8 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - name: Install
         run: npm --prefix web ci
+      - name: Test
+        run: npm --prefix web test
       - name: Build
         run: npm --prefix web run build
 

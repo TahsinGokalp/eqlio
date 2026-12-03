@@ -1,0 +1,20 @@
+{
+  "skipToContent": "Zum Inhalt springen",
+  "mainNavigation": "Hauptmenü",
+  "nav": {
+    "projects": "Projekte",
+    "scans": "Prüfungen",
+    "ai": "KI-Unterstützung",
+    "api": "API-Zugriff"
+  },
+  "userMenu": "Kontomenü für {email}",
+  "signedInAs": "Angemeldet als",
+  "changePassword": "Passwort ändern",
+  "signOut": "Abmelden",
+  "signedOut": "Sie haben sich abgemeldet.",
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "body": "Unter dieser Adresse gibt es keine Seite.",
+    "back": "Zu den Projekten"
+  }
+}

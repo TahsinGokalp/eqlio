@@ -1,0 +1,20 @@
+{
+  "skipToContent": "İçeriğe geç",
+  "mainNavigation": "Ana menü",
+  "nav": {
+    "projects": "Projeler",
+    "scans": "Taramalar",
+    "ai": "Yapay zekâ",
+    "api": "API erişimi"
+  },
+  "userMenu": "{email} hesap menüsü",
+  "signedInAs": "Giriş yapan",
+  "changePassword": "Parolayı değiştir",
+  "signOut": "Çıkış yap",
+  "signedOut": "Çıkış yaptınız.",
+  "notFound": {
+    "title": "Sayfa bulunamadı",
+    "body": "Bu adreste bir sayfa yok.",
+    "back": "Projelere git"
+  }
+}

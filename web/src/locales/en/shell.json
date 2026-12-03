@@ -1,0 +1,20 @@
+{
+  "skipToContent": "Skip to content",
+  "mainNavigation": "Main",
+  "nav": {
+    "projects": "Projects",
+    "scans": "Scans",
+    "ai": "AI assistance",
+    "api": "API access"
+  },
+  "userMenu": "Account menu for {email}",
+  "signedInAs": "Signed in as",
+  "changePassword": "Change password",
+  "signOut": "Sign out",
+  "signedOut": "You have signed out.",
+  "notFound": {
+    "title": "Page not found",
+    "body": "There is no page at this address.",
+    "back": "Go to projects"
+  }
+}

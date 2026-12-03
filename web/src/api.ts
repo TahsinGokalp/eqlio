@@ -1,36 +1,544 @@
-export type ScanStatus = 'pending' | 'running' | 'completed' | 'failed'
+export type ScanStatus = 'pending' | 'running' | 'completed' | 'failed' | 'cancelled' | 'interrupted'
+
+/** `site` crawls from the start address as the project's settings say; `page` checks only that address. */
+export type ScanMode = 'site' | 'page'
+
+/** Issues the score counts, by their most severe impact. */
+export interface SeverityCounts {
+  critical: number
+  serious: number
+  moderate: number
+  minor: number
+}
+
+/** The accessibility score: it reflects the automated checks only and is not a statement of conformance. */
+export interface Score {
+  /** 0 to 100; null while no page has been checked. */
+  value: number | null
+  /** The version of the formula; scores of different versions do not compare. */
+  version: number
+  issues: SeverityCounts
+}
+
+export interface ProjectScore extends Score {
+  /** The scan the score is taken from: the project's latest finished scan that checked a page. */
+  scanId: string
+  scannedAt: string
+}
 
 export interface ScanSummary {
   id: string
+  projectId: string
+  projectName: string
   url: string
+  mode: ScanMode
   status: ScanStatus
   pageTitle: string | null
   error: string | null
+  /** Elements that failed a rule. */
   issueCount: number
+  /** Elements the rule engine could not decide on; a person needs to check them. */
+  needsReviewCount: number
+  /** Pages found so far that the scan visits (pages robots.txt leaves out are not counted). */
+  pageCount: number
+  /** Of those, the pages already visited. */
+  pagesDone: number
+  /** More pages were found than the page limit allows. */
+  limitReached: boolean
+  cancelRequested: boolean
   createdAt: string
   finishedAt: string | null
+  /** Left out where a list does not carry it, for example right after a scan is queued. */
+  score?: Score | null
 }
 
+export type ScanPageStatus = 'queued' | 'running' | 'completed' | 'failed' | 'skipped' | 'cancelled'
+
+export type ScanPageReason = 'robots' | 'notHtml' | 'offSite' | 'duplicate' | 'httpError' | 'blocked' | 'loadFailed'
+
+export interface ScanPage {
+  id: number
+  url: string
+  /** Where the page ended up after redirects, if somewhere else. */
+  finalUrl: string | null
+  status: ScanPageStatus
+  reason: ScanPageReason | null
+  httpStatus: number | null
+  title: string | null
+  /** Details in English for a failed or skipped page. */
+  error: string | null
+  depth: number
+  /** The screen sizes the page was checked at; empty until it is checked. */
+  viewports: Viewport[]
+  issueCount: number
+  /** A screenshot of the whole page is stored (only when the project asks for one). */
+  hasScreenshot: boolean
+}
+
+/** A WCAG success criterion, named in the language the results were asked for. */
+export interface WcagCriterion {
+  number: string
+  name: string
+  level: 'A' | 'AA' | 'AAA'
+  /** The WCAG version that introduced it. */
+  version: string
+}
+
+/** How much of a success criterion the rule engine checks. */
+export type WcagAutomation = 'automated' | 'partial' | 'manual'
+
+export interface CriterionListItem extends WcagCriterion {
+  automation: WcagAutomation
+  /** The criterion's page in the WCAG Understanding documents. */
+  understandingUrl: string | null
+  /** The rules a project with this version and level runs for it. */
+  rules: string[]
+}
+
+export interface CriterionList {
+  version: string
+  level: string
+  engineVersion: string | null
+  criteria: CriterionListItem[]
+}
+
+/** Why an element has no screenshot. */
+export type ScreenshotSkip = 'notFound' | 'hidden' | 'zeroSize' | 'limit' | 'tooLarge' | 'failed'
+
 export interface ScanIssue {
+  id: number
+  /** The page the element is on. */
+  pageId: number | null
+  /** `violation`: the element failed the rule; `needsReview`: the engine could not decide. */
+  kind: 'violation' | 'needsReview'
   ruleId: string
   impact: 'critical' | 'serious' | 'moderate' | 'minor'
   help: string
   description: string | null
   helpUrl: string | null
-  tags: string[]
+  /** The rule checks good practice that no success criterion requires. */
+  bestPractice: boolean
+  /** The success criteria the rule checks. */
+  criteria: WcagCriterion[]
+  /** The screen sizes the element failed the rule at; an element failing at several sizes is listed once. */
+  viewports: Viewport[]
   selector: string | null
   html: string | null
+  /** A framed screenshot of the element is stored; see `api.issueScreenshotUrl`. */
+  hasScreenshot: boolean
+  /** Why there is no screenshot; null when there is one, or for results stored before screenshots. */
+  screenshotSkip: ScreenshotSkip | null
 }
 
 export interface ScanDetail {
   summary: ScanSummary
   engineVersion: string | null
+  /** The screen sizes every page of the scan is checked at, desktop first. */
+  viewports: Viewport[]
+  pages: ScanPage[]
   issues: ScanIssue[]
 }
 
-export class ValidationError extends Error {}
+export type Viewport = 'desktop' | 'mobile'
 
-export class UnauthorizedError extends Error {}
+export type Impact = ScanIssue['impact']
+export type FindingKind = ScanIssue['kind']
+
+/** One issue of a list: the same rule failing on the same element, on every page it is on. */
+export interface IssueGroup {
+  id: number
+  /** The scan the counts and pages come from. */
+  scanId: string
+  kind: FindingKind
+  ruleId: string
+  /** The most severe impact among the occurrences shown. */
+  impact: Impact
+  help: string
+  helpUrl: string | null
+  bestPractice: boolean
+  criteria: WcagCriterion[]
+  viewports: Viewport[]
+  /** Elements found, one per page and element. */
+  occurrenceCount: number
+  pageCount: number
+  /** Up to five of the affected pages, by address. */
+  samplePages: { id: number; url: string }[]
+  firstSeenAt: string
+  lastSeenAt: string
+  /** Where the issue stands now. */
+  status: IssueStatus
+  /** When a scan found it again after it had been fixed. */
+  reopenedAt: string | null
+  /** A person's decision on a result the rule engine could not decide on; null while there is none. */
+  review: IssueReview | null
+}
+
+export type IssueStatus = 'open' | 'fixed' | 'ignored' | 'falsePositive'
+
+/** A person's decision on a result the rule engine could not decide on. */
+export type IssueReview = 'problem' | 'notProblem' | 'later'
+
+/** The review filter: a decision, or `pending` for none yet. */
+export type IssueReviewFilter = IssueReview | 'pending'
+
+/** One change of an issue's status or note. */
+export interface IssueStatusChange {
+  fromStatus: IssueStatus
+  toStatus: IssueStatus
+  noteChanged: boolean
+  /** The new note when `noteChanged`; null when it was removed. */
+  note: string | null
+  reviewChanged: boolean
+  /** The new review decision when `reviewChanged`; null when it was removed. */
+  review: IssueReview | null
+  /** `manual`, or a scan's `foundAgain` or `notFound`. */
+  cause: 'manual' | 'foundAgain' | 'notFound'
+  /** The e-mail address of the person who made a manual change. */
+  changedBy: string | null
+  /** The scan that made an automatic change. */
+  scanId: string | null
+  changedAt: string
+}
+
+export interface IssueState {
+  status: IssueStatus
+  note: string | null
+  statusChangedAt: string | null
+  reopenedAt: string | null
+  review: IssueReview | null
+  /** The most recent changes, newest first. */
+  history: IssueStatusChange[]
+}
+
+export interface IssueList {
+  items: IssueGroup[]
+  /** Issues matching the filters, on every page of the list. */
+  total: number
+  page: number
+  pageSize: number
+  /** The success criteria of every issue in the list's scope, whatever the filters. */
+  criteria: WcagCriterion[]
+}
+
+export type IssueSort = 'pages' | 'impact' | 'occurrences' | 'rule' | 'firstSeen' | 'lastSeen'
+
+/** Filters, sort order and page of an issue list; empty fields are left out. */
+export interface IssueQuery {
+  impact?: Impact
+  criterion?: string
+  level?: 'A' | 'AA' | 'AAA'
+  /** Part of a page address. */
+  url?: string
+  viewport?: Viewport
+  kind?: FindingKind
+  status?: IssueStatus
+  review?: IssueReviewFilter
+  sort?: IssueSort
+  dir?: 'asc' | 'desc'
+  page?: number
+  pageSize?: number
+}
+
+/** One element an issue was found on. */
+export interface IssueElement {
+  /** The finding; its screenshot is at `api.issueScreenshotUrl(scanId, id)`. */
+  id: number
+  impact: Impact
+  viewports: Viewport[]
+  selector: string | null
+  html: string | null
+  hasScreenshot: boolean
+  screenshotSkip: ScreenshotSkip | null
+}
+
+export interface IssueDetail {
+  id: number
+  projectId: string
+  projectName: string
+  /** The scan the counts, pages and elements come from. */
+  scanId: string
+  scanCreatedAt: string
+  kind: FindingKind
+  ruleId: string
+  impact: Impact
+  help: string
+  description: string | null
+  helpUrl: string | null
+  bestPractice: boolean
+  criteria: WcagCriterion[]
+  viewports: Viewport[]
+  occurrenceCount: number
+  pageCount: number
+  firstSeenAt: string
+  lastSeenAt: string
+  state: IssueState
+  /** The most recent scans that found the issue, newest first. */
+  scans: { id: string; createdAt: string }[]
+  /** One page of the affected pages, each with its elements. */
+  pages: {
+    items: { id: number; url: string; title: string | null; elements: IssueElement[] }[]
+    total: number
+    page: number
+    pageSize: number
+  }
+}
+
+function queryString(values: Record<string, string | number | undefined>): string {
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(values)) {
+    if (value !== undefined && value !== '') {
+      params.set(key, String(value))
+    }
+  }
+  return params.toString()
+}
+export type WcagVersion = '2.1' | '2.2'
+export type WcagLevel = 'A' | 'AA'
+export type ProjectLanguage = 'en' | 'tr' | 'de'
+
+export interface ScanSettings {
+  maxPages: number
+  /** Find pages in the site's sitemap. */
+  useSitemap: boolean
+  /** Find pages by following links. */
+  followLinks: boolean
+  /** Most links followed from the start page. */
+  maxDepth: number
+  respectRobotsTxt: boolean
+  /** Wait between two page requests, in milliseconds. */
+  requestDelayMs: number
+  includePatterns: string[]
+  excludePatterns: string[]
+  viewports: Viewport[]
+  wcagVersion: WcagVersion
+  wcagLevel: WcagLevel
+  concurrency: number
+  /** Also store a screenshot of every whole page. */
+  fullPageScreenshots: boolean
+}
+
+/** The body of create and update. */
+export interface ProjectInput {
+  name: string
+  baseUrl: string
+  defaultLanguage: ProjectLanguage
+  settings: ScanSettings
+}
+
+export interface ProjectDetail extends ProjectInput {
+  id: string
+  scanCount: number
+  createdAt: string
+  updatedAt: string
+  /** Null until a scan has checked a page; left out right after the project is created or changed. */
+  score?: ProjectScore | null
+}
+
+export interface ProjectSummary {
+  id: string
+  name: string
+  baseUrl: string
+  scanCount: number
+  lastScan: ScanSummary | null
+}
+
+export type AiProviderKind = 'openAiCompatible' | 'anthropic'
+
+/** The kinds of work a model is chosen for. */
+export type AiTaskName = 'explain' | 'fix'
+
+export const aiTasks: readonly AiTaskName[] = ['explain', 'fix']
+
+/** An AI provider. Its API key is never sent back; `hasApiKey` says whether one is stored. */
+export interface AiProvider {
+  id: string
+  name: string
+  kind: AiProviderKind
+  baseUrl: string
+  hasApiKey: boolean
+  /** A key is stored but cannot be decrypted any more; it has to be entered again. */
+  apiKeyUnreadable: boolean
+  timeoutSeconds: number
+  maxRetries: number
+  maxConcurrency: number
+  createdAt: string
+  updatedAt: string
+}
+
+/** The body of create and update. `apiKey` left out keeps the stored key; an empty string removes it. */
+export interface AiProviderInput {
+  name: string
+  kind: AiProviderKind
+  baseUrl: string
+  apiKey?: string
+  timeoutSeconds: number
+  maxRetries: number
+  maxConcurrency: number
+}
+
+export interface AiTaskModel {
+  task: AiTaskName
+  /** Null while the task is switched off. */
+  providerId: string | null
+  model: string | null
+}
+
+export interface AiSettings {
+  /** At least one task has a model. */
+  enabled: boolean
+  providers: AiProvider[]
+  tasks: AiTaskModel[]
+}
+
+/** Which tasks have a model; the features of the others are hidden. */
+export interface AiStatus {
+  enabled: boolean
+  tasks: Record<AiTaskName, boolean>
+}
+
+export interface AiTestResult {
+  ok: boolean
+  /** The models the provider lists; null when it could not list them. */
+  models: string[] | null
+  /** The model's answer, when a model was given. */
+  reply: string | null
+  /** Why the test failed, in English, as the provider or the connection reported it. */
+  error: string | null
+  durationMs: number
+}
+
+export interface AiUsageTotal {
+  providerId: string | null
+  providerName: string
+  /** Null for connection tests. */
+  task: AiTaskName | null
+  model: string | null
+  requests: number
+  failures: number
+  inputTokens: number
+  outputTokens: number
+  lastAt: string
+}
+
+export interface AiUsage {
+  since: string
+  totals: AiUsageTotal[]
+}
+
+export interface AccountUser {
+  id: string
+  email: string
+}
+
+/** A model's explanation of an issue, written in the language it was asked for. */
+export interface Explanation {
+  text: string
+  /** Taken from the stored answers rather than asked again. */
+  cached: boolean
+  model: string
+  createdAt: string
+}
+
+/** How the rule engine judged a suggested fix on its own, in a page without network and scripts. */
+export type FixCheck = 'passed' | 'failed' | 'inconclusive' | 'notApplicable' | 'notReproduced' | 'notChecked'
+
+/** A model's suggested fix for an issue's element, checked with the same rule before it is shown. */
+export interface FixSuggestion {
+  id: string
+  ruleId: string
+  /** The element's HTML as the rule engine reported it. */
+  original: string
+  fixed: string
+  /** The model's short reason, in the language asked for. */
+  rationale: string
+  /**
+   * `verified`: the original fails the rule on its own and the fix passes it. `limited`: the fix passes, but the
+   * rule depends on the rest of the page, which the check does not have. `notVerified`: anything else.
+   */
+  verification: 'verified' | 'limited' | 'notVerified'
+  check: FixCheck
+  /** The engine's message when the fix did not pass, in English. */
+  checkMessage: string | null
+  contextDependent: boolean
+  /** The fix holds wording a person has to approve, such as a text alternative or a name. */
+  draft: boolean
+  /** 2 when the first suggestion did not pass and the model was asked once more. */
+  attempt: number
+  model: string
+  cached: boolean
+  createdAt: string
+}
+
+/** What the server is doing while a fix is suggested. */
+export interface FixProgress {
+  stage: 'writing' | 'checking'
+  attempt: number
+}
+
+export type ReportStatus = 'pending' | 'running' | 'ready' | 'failed'
+
+/** A report of one scan in one language; its files are at `api.reportFileUrl` once it is ready. */
+export interface ScanReport {
+  id: string
+  scanId: string
+  language: ProjectLanguage
+  status: ReportStatus
+  createdAt: string
+  finishedAt: string | null
+  issueCount: number | null
+  htmlBytes: number | null
+  pdfBytes: number | null
+  htmlMilliseconds: number | null
+  pdfMilliseconds: number | null
+}
+
+export interface ScanReportList {
+  /** The project's report language, suggested for a new report. */
+  defaultLanguage: ProjectLanguage
+  items: ScanReport[]
+}
+
+export interface SessionState {
+  setupRequired: boolean
+  user: AccountUser | null
+}
+
+export class ApiError extends Error {
+  readonly status: number
+
+  constructor(status: number, message = `Request failed with status ${status}`) {
+    super(message)
+    this.status = status
+  }
+}
+
+/** The request was refused because of the listed fields (HTTP 400 with field errors). */
+export class ValidationError extends ApiError {
+  readonly fields: Record<string, string[]>
+
+  constructor(fields: Record<string, string[]>) {
+    super(400, 'Validation failed')
+    this.fields = fields
+  }
+
+  has(field: string): boolean {
+    return (this.fields[field]?.length ?? 0) > 0
+  }
+}
+
+/** The request token was missing or stale (HTTP 400 without field errors). */
+export class RequestTokenError extends ApiError {}
+
+export class UnauthorizedError extends ApiError {}
+
+export class NotFoundError extends ApiError {}
+
+export class ConflictError extends ApiError {}
+
+export class TooManyRequestsError extends ApiError {}
+
+/** The AI provider failed or could not be reached (HTTP 502, or a failure part-way through a streamed answer). */
+export class ProviderError extends ApiError {}
 
 /** The API hands out a request token in this cookie; changes must echo it in the header below. */
 const requestTokenCookie = 'XSRF-TOKEN'
@@ -42,34 +550,324 @@ function requestToken(): string | undefined {
   return cookie ? decodeURIComponent(cookie.slice(prefix.length)) : undefined
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json' }
-  const method = (init?.method ?? 'GET').toUpperCase()
+type UnauthorizedHandler = () => void
+let onUnauthorized: UnauthorizedHandler | undefined
+
+/** Called when a request that needs a session is answered with 401, so the app can return to sign-in. */
+export function handleUnauthorized(handler: UnauthorizedHandler) {
+  onUnauthorized = handler
+}
+
+/** A personal API token, without its secret. */
+export interface ApiToken {
+  id: string
+  name: string
+  /** The first characters of the secret, to tell tokens apart. */
+  hint: string
+  createdAt: string
+  lastUsedAt: string | null
+  revokedAt: string | null
+}
+
+export interface CreatedApiToken {
+  token: ApiToken
+  /** Shown only in this answer; the server keeps a hash of it. */
+  secret: string
+}
+
+/** The parts of the OpenAPI description the interface lists. */
+export interface OpenApiOperation {
+  summary?: string
+  tags?: string[]
+}
+
+export interface OpenApiDescription {
+  info: { title: string; version: string }
+  paths: Record<string, Record<string, OpenApiOperation>>
+}
+
+export const openApiPath = '/openapi/v1.json'
+
+interface RequestOptions extends RequestInit {
+  /** Sign-in answers 401 for a wrong password; that is not a lost session. */
+  expectUnauthorized?: boolean
+}
+
+async function readBody(response: Response): Promise<unknown> {
+  const text = await response.text()
+  if (!text) {
+    return undefined
+  }
+
+  try {
+    return JSON.parse(text)
+  } catch {
+    return undefined
+  }
+}
+
+function send(path: string, init: RequestInit, accept = 'application/json'): Promise<Response> {
+  const headers: Record<string, string> = { Accept: accept }
+  if (init.body !== undefined) {
+    headers['Content-Type'] = 'application/json'
+  }
+
+  const method = (init.method ?? 'GET').toUpperCase()
   const token = requestToken()
   if (method !== 'GET' && method !== 'HEAD' && token) {
     headers[requestTokenHeader] = token
   }
 
-  const response = await fetch(path, { ...init, credentials: 'same-origin', headers })
-
-  if (response.status === 401) {
-    throw new UnauthorizedError()
-  }
-
-  if (response.status === 400) {
-    throw new ValidationError()
-  }
-
-  if (!response.ok) {
-    throw new Error(`Request failed with status ${response.status}`)
-  }
-
-  return (await response.json()) as T
+  return fetch(path, { ...init, credentials: 'same-origin', headers })
 }
 
+async function request<T>(path: string, init: RequestOptions = {}): Promise<T> {
+  const { expectUnauthorized, ...rest } = init
+  const response = await send(path, rest)
+  const body = await readBody(response)
+
+  if (response.ok) {
+    return body as T
+  }
+
+  throw failure(response, body, expectUnauthorized)
+}
+
+function failure(response: Response, body: unknown, expectUnauthorized?: boolean): ApiError {
+  switch (response.status) {
+    case 400: {
+      const errors = (body as { errors?: Record<string, string[]> } | undefined)?.errors
+      return errors ? new ValidationError(errors) : new RequestTokenError(400)
+    }
+    case 401:
+      if (!expectUnauthorized) {
+        onUnauthorized?.()
+      }
+      return new UnauthorizedError(401)
+    case 404:
+      return new NotFoundError(404)
+    case 409:
+      return new ConflictError(409)
+    case 429:
+      return new TooManyRequestsError(429)
+    case 502:
+      return new ProviderError(502)
+    default:
+      return new ApiError(response.status)
+  }
+}
+
+/** One line of a streamed explanation. */
+type ExplanationLine =
+  | { type: 'text'; text: string }
+  | ({ type: 'done' } & Explanation)
+  | { type: 'error'; code: string }
+
+/**
+ * Reads newline-delimited JSON as it arrives, handing each line on. Falls back to reading the whole body where the
+ * response has no readable stream.
+ */
+async function readLines<Line>(response: Response, onLine: (line: Line) => void): Promise<void> {
+  const handle = (text: string) => {
+    if (text.trim()) {
+      onLine(JSON.parse(text) as Line)
+    }
+  }
+
+  const reader = response.body?.getReader()
+  if (!reader) {
+    ;(await response.text()).split('\n').forEach(handle)
+    return
+  }
+
+  const decoder = new TextDecoder()
+  let buffered = ''
+  for (;;) {
+    const { done, value } = await reader.read()
+    buffered += decoder.decode(value, { stream: !done })
+    const lines = buffered.split('\n')
+    buffered = lines.pop() ?? ''
+    lines.forEach(handle)
+    if (done) {
+      handle(buffered)
+      return
+    }
+  }
+}
+
+/** Asks for an issue's explanation; `onText` receives each piece of a new answer as the model writes it. */
+async function explainIssue(
+  id: number,
+  options: { language: string; scanId?: string; regenerate?: boolean },
+  onText: (piece: string) => void,
+  signal?: AbortSignal,
+): Promise<Explanation> {
+  const response = await send(
+    `/api/issues/${id}/explanation`,
+    { method: 'POST', body: json({ lang: options.language, scan: options.scanId, regenerate: options.regenerate ?? false }), signal },
+    'application/x-ndjson',
+  )
+  if (!response.ok) {
+    throw failure(response, await readBody(response))
+  }
+
+  let result: Explanation | undefined
+  let failed = false
+  await readLines<ExplanationLine>(response, (line) => {
+    if (line.type === 'text') {
+      onText(line.text)
+    } else if (line.type === 'done') {
+      result = { text: line.text, cached: line.cached, model: line.model, createdAt: line.createdAt }
+    } else {
+      failed = true
+    }
+  })
+
+  if (failed || !result) {
+    throw new ProviderError(502)
+  }
+  return result
+}
+
+/** One line of a fix being suggested. */
+type FixLine =
+  | ({ type: 'status' } & FixProgress)
+  | { type: 'done'; fix: FixSuggestion }
+  | { type: 'error'; code: string }
+
+/** Asks for a fix of an issue's element; `onProgress` hears when the model writes and when the fix is checked. */
+async function suggestFix(
+  id: number,
+  options: { language: string; scanId?: string; regenerate?: boolean },
+  onProgress: (progress: FixProgress) => void,
+  signal?: AbortSignal,
+): Promise<FixSuggestion> {
+  const response = await send(
+    `/api/issues/${id}/fix`,
+    { method: 'POST', body: json({ lang: options.language, scan: options.scanId, regenerate: options.regenerate ?? false }), signal },
+    'application/x-ndjson',
+  )
+  if (!response.ok) {
+    throw failure(response, await readBody(response))
+  }
+
+  let result: FixSuggestion | undefined
+  await readLines<FixLine>(response, (line) => {
+    if (line.type === 'status') {
+      onProgress({ stage: line.stage, attempt: line.attempt })
+    } else if (line.type === 'done') {
+      result = line.fix
+    }
+  })
+
+  if (!result) {
+    throw new ProviderError(502)
+  }
+  return result
+}
+
+const json = (value: unknown) => JSON.stringify(value)
+
 export const api = {
+  session: () => request<SessionState>('/api/session'),
+  setup: (email: string, password: string) =>
+    request<AccountUser>('/api/setup', { method: 'POST', body: json({ email, password }), expectUnauthorized: true }),
+  login: (email: string, password: string) =>
+    request<AccountUser>('/api/auth/login', { method: 'POST', body: json({ email, password }), expectUnauthorized: true }),
+  logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    request<void>('/api/auth/password', { method: 'POST', body: json({ currentPassword, newPassword }) }),
+
   listScans: () => request<ScanSummary[]>('/api/scans'),
-  getScan: (id: string) => request<ScanDetail>(`/api/scans/${id}`),
-  createScan: (url: string) =>
-    request<ScanSummary>('/api/scans', { method: 'POST', body: JSON.stringify({ url }) }),
+  /** `language` names the success criteria. */
+  getScan: (id: string, language: string) =>
+    request<ScanDetail>(`/api/scans/${encodeURIComponent(id)}?lang=${encodeURIComponent(language)}`),
+  cancelScan: (id: string) => request<ScanSummary>(`/api/scans/${encodeURIComponent(id)}/cancel`, { method: 'POST' }),
+  deleteScan: (id: string) => request<void>(`/api/scans/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  /** Image addresses; the browser sends the session cookie with them. */
+  issueScreenshotUrl: (scanId: string, issueId: number) =>
+    `/api/scans/${encodeURIComponent(scanId)}/issues/${issueId}/screenshot`,
+  pageScreenshotUrl: (scanId: string, pageId: number) =>
+    `/api/scans/${encodeURIComponent(scanId)}/pages/${pageId}/screenshot`,
+
+  listReports: (scanId: string) => request<ScanReportList>(`/api/scans/${encodeURIComponent(scanId)}/reports`),
+  /** Queues a report of a finished scan; a report in that language already being prepared is answered instead. */
+  createReport: (scanId: string, language: ProjectLanguage) =>
+    request<ScanReport>(`/api/scans/${encodeURIComponent(scanId)}/reports`, { method: 'POST', body: json({ lang: language }) }),
+  /** Download addresses; the browser sends the session cookie with them. */
+  reportFileUrl: (reportId: string, format: 'html' | 'pdf') => `/api/reports/${encodeURIComponent(reportId)}/${format}`,
+
+  /** The issues of a project (each as the latest scan that found it) or of one scan. */
+  listIssues: (scope: { projectId: string } | { scanId: string }, query: IssueQuery, language: string) =>
+    request<IssueList>(
+      ('projectId' in scope
+        ? `/api/projects/${encodeURIComponent(scope.projectId)}/issues?`
+        : `/api/scans/${encodeURIComponent(scope.scanId)}/issue-groups?`) + queryString({ ...query, lang: language }),
+    ),
+  /**
+   * Download address of the whole filtered list (every page of it, in the same order) as CSV or JSON; the browser
+   * sends the session cookie with it.
+   */
+  issueExportUrl: (scope: { projectId: string } | { scanId: string }, query: IssueQuery, format: 'csv' | 'json', language: string) =>
+    ('projectId' in scope
+      ? `/api/projects/${encodeURIComponent(scope.projectId)}/issues/export?`
+      : `/api/scans/${encodeURIComponent(scope.scanId)}/issue-groups/export?`) +
+    queryString({ ...query, page: undefined, format, lang: language }),
+  /** One issue as `scanId` (by default the latest scan that found it) found it, one page of its pages at a time. */
+  getIssue: (id: number, options: { scanId?: string; page?: number }, language: string) =>
+    request<IssueDetail>(
+      `/api/issues/${id}?` + queryString({ scan: options.scanId, page: options.page, lang: language }),
+    ),
+  /**
+   * Changes one issue's status, its note (an empty text removes it), its review decision (`pending` removes it), or
+   * several of them.
+   */
+  updateIssue: (id: number, change: { status?: IssueStatus; note?: string; review?: IssueReviewFilter }) =>
+    request<IssueState>(`/api/issues/${id}`, { method: 'PATCH', body: json(change) }),
+  /** Sets the status of several issues; answers how many changed. */
+  updateIssues: (ids: number[], status: IssueStatus, note?: string) =>
+    request<{ changed: number }>('/api/issues/status', { method: 'POST', body: json({ ids, status, note }) }),
+  /** Sets the review decision of several undecided results (`pending` removes it); answers how many changed. */
+  reviewIssues: (ids: number[], review: IssueReviewFilter) =>
+    request<{ changed: number }>('/api/issues/status', { method: 'POST', body: json({ ids, review }) }),
+  /** The success criteria of a WCAG version and level, each with how much of it the rules check. */
+  listCriteria: (version: string, level: string, language: string) =>
+    request<CriterionList>('/api/wcag/criteria?' + queryString({ version, level, lang: language })),
+
+  getAiSettings: () => request<AiSettings>('/api/ai'),
+  getAiStatus: () => request<AiStatus>('/api/ai/status'),
+  createAiProvider: (provider: AiProviderInput) =>
+    request<AiProvider>('/api/ai/providers', { method: 'POST', body: json(provider) }),
+  updateAiProvider: (id: string, provider: AiProviderInput) =>
+    request<AiProvider>(`/api/ai/providers/${encodeURIComponent(id)}`, { method: 'PUT', body: json(provider) }),
+  deleteAiProvider: (id: string) => request<void>(`/api/ai/providers/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  testAiProvider: (id: string, model?: string) =>
+    request<AiTestResult>(`/api/ai/providers/${encodeURIComponent(id)}/test`, { method: 'POST', body: json({ model }) }),
+  setAiTasks: (tasks: Partial<Record<AiTaskName, { providerId: string; model: string } | null>>) =>
+    request<AiSettings>('/api/ai/tasks', { method: 'PUT', body: json(tasks) }),
+  getAiUsage: () => request<AiUsage>('/api/ai/usage'),
+  listApiTokens: () => request<ApiToken[]>('/api/tokens'),
+  createApiToken: (name: string) => request<CreatedApiToken>('/api/tokens', { method: 'POST', body: json({ name }) }),
+  revokeApiToken: (id: string) => request<void>(`/api/tokens/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  getOpenApi: () => request<OpenApiDescription>(openApiPath),
+  /**
+   * Explains an issue in plain language with the model of the `explain` task. A stored answer comes back at once
+   * unless `regenerate` is set. Throws `ConflictError` when no model is set and `ProviderError` when the provider fails.
+   */
+  explainIssue,
+  suggestFix,
+  listProjects: () => request<ProjectSummary[]>('/api/projects'),
+  getProject: (id: string) => request<ProjectDetail>(`/api/projects/${encodeURIComponent(id)}`),
+  createProject: (project: ProjectInput) =>
+    request<ProjectDetail>('/api/projects', { method: 'POST', body: json(project) }),
+  updateProject: (id: string, project: ProjectInput) =>
+    request<ProjectDetail>(`/api/projects/${encodeURIComponent(id)}`, { method: 'PUT', body: json(project) }),
+  deleteProject: (id: string) => request<void>(`/api/projects/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  listProjectScans: (id: string) => request<ScanSummary[]>(`/api/projects/${encodeURIComponent(id)}/scans`),
+  /** Scans the whole site from the home address, or only `url` when given (it must be on the same host). */
+  startScan: (projectId: string, url?: string) =>
+    request<ScanSummary>(`/api/projects/${encodeURIComponent(projectId)}/scans`, {
+      method: 'POST',
+      body: json(url ? { url } : {}),
+    }),
 }

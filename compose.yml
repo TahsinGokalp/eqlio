@@ -28,6 +28,9 @@ services:
       <<: *database
     ports:
       - "127.0.0.1:${EQLIO_PORT:-8080}:8080"
+    volumes:
+      - storage:/app/storage
+      - keys:/app/keys
     depends_on:
       db:
         condition: service_healthy
@@ -45,9 +48,15 @@ services:
     environment:
       <<: *database
     shm_size: 1gb
+    volumes:
+      - storage:/app/storage
     depends_on:
       api:
         condition: service_healthy
 
 volumes:
   db-data:
+  # Screenshots, shared by the API (serves them) and the worker (takes them).
+  storage:
+  # The key ring that encrypts stored secrets such as AI provider keys; kept apart from the database.
+  keys:

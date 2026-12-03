@@ -1,0 +1,28 @@
+namespace Eqlio.Core.Ai;
+
+/// <summary>The kinds of work Eqlio asks a model to do; each is given its own model.</summary>
+public enum AiTask
+{
+    /// <summary>Explain an issue in plain language.</summary>
+    Explain,
+
+    /// <summary>Suggest a fix for the failing code.</summary>
+    Fix,
+}
+
+/// <summary>The model a task uses. A task without one is switched off.</summary>
+public class AiTaskModel
+{
+    public const int ModelMaxLength = 200;
+
+    public AiTask Task { get; set; }
+
+    public Guid ProviderId { get; set; }
+
+    public AiProvider? Provider { get; set; }
+
+    /// <summary>The model id exactly as the provider expects it.</summary>
+    public required string Model { get; set; }
+
+    public DateTimeOffset UpdatedAt { get; set; }
+}

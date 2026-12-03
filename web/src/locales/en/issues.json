@@ -1,0 +1,228 @@
+{
+  "title": "Issues",
+  "detailTitle": "Issue",
+  "openList": "Issue list",
+  "projectScope": "Project {name}: each issue as the latest scan that found it",
+  "scanScope": "Issues of one scan",
+  "backToScan": "Back to the scan results",
+  "notFound": "This list does not exist.",
+  "loadFailed": "The issues could not be loaded.",
+  "count": "No issues match the filters. | 1 issue matches the filters. | {count} issues match the filters.",
+  "empty": "No issues match these filters.",
+  "filters": {
+    "heading": "Filters",
+    "impact": "Severity",
+    "allImpacts": "All severities",
+    "criterion": "WCAG success criterion",
+    "allCriteria": "All success criteria",
+    "level": "WCAG level",
+    "allLevels": "All levels",
+    "levelOption": "Level {level}",
+    "viewport": "Screen size",
+    "allViewports": "All screen sizes",
+    "kind": "Finding type",
+    "allKinds": "All finding types",
+    "url": "Page address contains",
+    "urlHint": "For example /blog/ or a whole address.",
+    "apply": "Apply",
+    "clear": "Clear filters",
+    "status": "Status",
+    "allStatuses": "All statuses"
+  },
+  "kind": {
+    "violation": "Failure",
+    "needsReview": "Needs review"
+  },
+  "table": {
+    "label": "Issues found",
+    "issue": "Issue",
+    "impact": "Severity",
+    "criteria": "Success criteria",
+    "pages": "Pages",
+    "occurrences": "Elements",
+    "viewports": "Screen sizes",
+    "kind": "Type",
+    "sortBy": "Sort by {column}",
+    "bestPractice": "Best practice",
+    "status": "Status"
+  },
+  "pagination": {
+    "label": "Pages of the list",
+    "previous": "Previous page",
+    "next": "Next page",
+    "pageOf": "Page {page} of {pages}"
+  },
+  "detail": {
+    "notFound": "This issue does not exist, or the chosen scan did not find it.",
+    "loadFailed": "The issue could not be loaded.",
+    "backToList": "Issues of {name}",
+    "rule": "Rule",
+    "scan": "Scan",
+    "scanHint": "The pages and elements below are from this scan.",
+    "firstSeen": "First found",
+    "lastSeen": "Last found",
+    "viewports": "Screen sizes",
+    "kind": "Finding type",
+    "pagesHeading": "Affected pages | Affected page | Affected pages ({count})",
+    "pagesLabel": "Pages of the affected page list",
+    "openPage": "Open the page",
+    "html": "HTML",
+    "selector": "Selector"
+  },
+  "status": {
+    "open": "Open",
+    "fixed": "Fixed",
+    "ignored": "Ignored",
+    "falsePositive": "False positive",
+    "reopened": "Found again"
+  },
+  "bulk": {
+    "label": "Change the status of the selected issues",
+    "status": "New status for the selected issues (none selected) | New status for the selected issue | New status for the {count} selected issues",
+    "choose": "Choose a status",
+    "apply": "Change status",
+    "selectAll": "Select all issues on this page",
+    "select": "Select: {issue}",
+    "done": "No issue changed; they already had this status. | 1 issue changed. | {count} issues changed.",
+    "failed": "The status could not be changed."
+  },
+  "statusForm": {
+    "heading": "Status",
+    "current": "Current status:",
+    "reopened": "A scan found this issue again on {date} after it had been counted as fixed.",
+    "noteLabel": "Note",
+    "status": "Status",
+    "statusHint": "Ignored issues and false positives keep their status in later scans.",
+    "note": "Note",
+    "noteHint": "Optional, up to {max} characters. For example why the issue is ignored.",
+    "save": "Save",
+    "saved": "Saved.",
+    "statusInvalid": "Choose a status.",
+    "noteTooLong": "The note is too long.",
+    "failed": "The change could not be saved."
+  },
+  "history": {
+    "heading": "History",
+    "empty": "The status has not changed yet.",
+    "byScan": "a scan",
+    "deletedUser": "a deleted account",
+    "foundAgain": "Found again by a scan: Fixed → Open",
+    "notFound": "Not found any more on its pages: Open → Fixed",
+    "changed": "{from} → {to}",
+    "noteChanged": "Note changed",
+    "noteRemoved": "Note removed",
+    "note": "Note: {note}"
+  },
+  "review": {
+    "title": "Needs review",
+    "openList": "Needs review",
+    "intro": "The automated checks could not decide on these elements, for example text on a background image. They are not counted as failures. Look at each one and decide: a result you call a problem becomes an issue in the issue list.",
+    "projectScope": "Project {name}: each result as the latest scan that found it",
+    "scanScope": "Results of one scan that need review",
+    "count": "No results match the filters. | 1 result matches the filters. | {count} results match the filters.",
+    "empty": "No results to review match these filters.",
+    "tableLabel": "Results to review",
+    "decision": "Decision",
+    "allDecisions": "All decisions",
+    "decisions": {
+      "pending": "Not decided",
+      "problem": "Problem",
+      "notProblem": "Not a problem",
+      "later": "Later"
+    },
+    "bulk": {
+      "label": "Decide on the selected results",
+      "decision": "Decision for the selected results (none selected) | Decision for the selected result | Decision for the {count} selected results",
+      "choose": "Choose a decision",
+      "apply": "Save decision",
+      "selectAll": "Select all results on this page",
+      "done": "No result changed; they already had this decision. | 1 result changed. | {count} results changed.",
+      "failed": "The decision could not be saved."
+    },
+    "form": {
+      "heading": "Review",
+      "intro": "The automated checks could not decide whether this element passes the rule. Look at it on the page and decide.",
+      "current": "Decision:",
+      "legend": "Is this a problem?",
+      "hint": "A problem counts as a failure and moves to the issue list. Not a problem and later stay in the review list and are not counted.",
+      "save": "Save decision",
+      "saved": "Saved.",
+      "failed": "The decision could not be saved."
+    },
+    "history": {
+      "changed": "Decision: {decision}",
+      "removed": "Decision removed"
+    },
+    "backToList": "Results to review in {name}",
+    "export": {
+      "context": "(all {count} results matching the filters) | (the result matching the filters) | (all {count} results matching the filters)"
+    }
+  },
+  "explain": {
+    "heading": "AI explanation",
+    "intro": "Ask the AI model to explain in plain language what this issue is, whom it affects and why it matters. Only the rule and the element's selector and HTML are sent to the provider.",
+    "explain": "Explain",
+    "again": "Explain again",
+    "againHint": "Asks the model again instead of showing the saved answer.",
+    "writing": "Writing the explanation…",
+    "ready": "The explanation is ready.",
+    "label": "Explanation",
+    "notice": "Written by an AI model ({model}). It can be wrong: check it against the rule and the success criteria before you rely on it.",
+    "noticeWriting": "Written by an AI model. It can be wrong: check it against the rule and the success criteria before you rely on it.",
+    "saved": "Saved answer from {date}.",
+    "notConfigured": "No model is set for explaining issues. Choose one in the AI assistance settings.",
+    "failed": "The AI provider did not answer. Try again later, or check the provider in the AI assistance settings.",
+    "settingsLink": "AI assistance settings"
+  },
+  "fix": {
+    "heading": "AI fix suggestion",
+    "intro": "Ask the AI model for a corrected version of this element. Before it is shown, the fix is checked with the same rule on the element alone, in a page without network access where scripts cannot run. Nothing is changed on your site: you review the fix and copy it into your code yourself. Only the rule and the element's selector and HTML are sent to the provider.",
+    "suggest": "Suggest a fix",
+    "again": "Suggest again",
+    "againHint": "Asks the model again instead of showing the saved fix.",
+    "writing": "Writing a fix…",
+    "writingAgain": "The first fix did not pass the check. Writing another one…",
+    "checking": "Checking the fix with the rule…",
+    "ready": "The fix is ready. {result}",
+    "label": "Suggested fix",
+    "verification": {
+      "verified": "Verified: the fix passes the rule.",
+      "limited": "Checked on the element alone: it passes there, but this is not verified for the page.",
+      "notVerified": "Not verified: do not rely on this fix without checking it."
+    },
+    "passed": "The original element fails the rule \"{rule}\" on its own and the fixed element passes it. Only this one rule was checked; scan the page again after you apply the fix.",
+    "reasons": {
+      "failed": "The fixed element still fails the rule when checked on its own.",
+      "inconclusive": "The rule engine could not decide whether the fixed element passes. A person has to check it.",
+      "notApplicable": "The rule no longer applies to the fixed element (for example the element was replaced by another kind), so the check cannot show that the problem is solved.",
+      "notReproduced": "The original element passes the rule when checked on its own, so the check cannot show that the fix makes a difference. The problem probably depends on the rest of the page.",
+      "notChecked": "The fix could not be checked. Try again later."
+    },
+    "engineSaid": "The rule engine said:",
+    "contextLimit": "Limit of this check: this rule depends on the rest of the page, such as its styles, headings or surrounding elements. The check had only this element, so it cannot show that the rule passes on your page.",
+    "secondAttempt": "The first suggestion did not pass the check; this is the model's second suggestion.",
+    "draft": "Draft: needs human approval",
+    "draftHint": "This fix contains words the model had to guess, such as a text alternative, a name, a label or a language. Make sure they describe your content before you use it.",
+    "reason": "Reason given by the model",
+    "diff": "Changes, line by line",
+    "diffSummary": "(no lines changed) | (1 line changed) | ({count} lines changed)",
+    "lines": {
+      "same": "Unchanged",
+      "removed": "Removed",
+      "added": "Added"
+    },
+    "fixedCode": "Fixed HTML",
+    "copy": "Copy fixed HTML",
+    "copied": "The fixed HTML was copied.",
+    "copyFailed": "The fixed HTML could not be copied. Select it and copy it yourself.",
+    "notice": "Suggested by an AI model ({model}). It can be wrong and it is not applied anywhere: review it before you use it.",
+    "saved": "Saved suggestion from {date}.",
+    "notConfigured": "No model is set for suggesting fixes. Choose one in the AI assistance settings.",
+    "failed": "The AI provider did not give a usable fix. Try again later, or check the provider in the AI assistance settings."
+  },
+  "export": {
+    "csv": "Download as CSV",
+    "json": "Download as JSON",
+    "context": "(all {count} issues matching the filters) | (the issue matching the filters) | (all {count} issues matching the filters)"
+  }
+}

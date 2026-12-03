@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261202221025_UserAccounts";
+    public override string LastMigrationId => "20261203063353_ApiTokens";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -26,6 +26,49 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("Eqlio.Core.Accounts.ApiToken", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Hash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<string>("Hint")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)");
+
+                b.Property<DateTimeOffset?>("LastUsedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<DateTimeOffset?>("RevokedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Hash")
+                    .IsUnique();
+
+                b.HasIndex("UserId", "CreatedAt");
+
+                b.ToTable("ApiTokens");
+            });
 
         modelBuilder.Entity("Eqlio.Core.Accounts.EqlioRole", b =>
             {
@@ -122,11 +165,580 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUsers");
             });
 
+        modelBuilder.Entity("Eqlio.Core.Ai.AiExplanation", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("ElementSignature")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<string>("Language")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Model")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<int>("PromptVersion")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("ProviderId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("RuleId")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)");
+
+                b.Property<string>("Text")
+                    .IsRequired()
+                    .HasMaxLength(20000)
+                    .HasColumnType("character varying(20000)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ProviderId");
+
+                b.HasIndex("RuleId", "ElementSignature", "Language", "ProviderId", "Model", "PromptVersion")
+                    .IsUnique();
+
+                b.ToTable("AiExplanations");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Ai.AiFix", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Attempt")
+                    .HasColumnType("integer");
+
+                b.Property<string>("CheckEngineVersion")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<string>("CheckMessage")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<string>("CheckStatus")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<DateTimeOffset?>("CheckedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("ElementSignature")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<string>("FixedHtml")
+                    .IsRequired()
+                    .HasMaxLength(8000)
+                    .HasColumnType("character varying(8000)");
+
+                b.Property<string>("Language")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Model")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<bool>("ModelAsksForReview")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("OriginalHtml")
+                    .IsRequired()
+                    .HasMaxLength(8000)
+                    .HasColumnType("character varying(8000)");
+
+                b.Property<int>("PromptVersion")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("ProviderId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Rationale")
+                    .IsRequired()
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)");
+
+                b.Property<string>("RuleId")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ProviderId");
+
+                b.HasIndex("RuleId", "ElementSignature", "Language", "ProviderId", "Model", "PromptVersion");
+
+                b.ToTable("AiFixes");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Ai.AiProvider", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<string>("ApiKeyCipher")
+                    .HasColumnType("text");
+
+                b.Property<string>("BaseUrl")
+                    .IsRequired()
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<int>("MaxConcurrency")
+                    .HasColumnType("integer");
+
+                b.Property<int>("MaxRetries")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<int>("TimeoutSeconds")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Name")
+                    .IsUnique();
+
+                b.ToTable("AiProviders");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Ai.AiTaskModel", b =>
+            {
+                b.Property<string>("Task")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<string>("Model")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<Guid>("ProviderId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Task");
+
+                b.HasIndex("ProviderId");
+
+                b.ToTable("AiTaskModels");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Ai.AiUsage", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int>("Attempts")
+                    .HasColumnType("integer");
+
+                b.Property<int>("DurationMs")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Error")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<int?>("InputTokens")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Model")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<int?>("OutputTokens")
+                    .HasColumnType("integer");
+
+                b.Property<Guid?>("ProviderId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("ProviderName")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<DateTimeOffset>("StartedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("Succeeded")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Task")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ProviderId");
+
+                b.HasIndex("StartedAt");
+
+                b.ToTable("AiUsages");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Issues.Issue", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Fingerprint")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<DateTimeOffset>("FirstSeenAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<Guid?>("LastScanId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("LastSeenAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<Guid>("ProjectId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("ReopenedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Review")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("RuleId")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)");
+
+                b.Property<string>("Signature")
+                    .IsRequired()
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)")
+                    .HasDefaultValue("Open");
+
+                b.Property<DateTimeOffset?>("StatusChangedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("LastScanId");
+
+                b.HasIndex("ProjectId", "Fingerprint")
+                    .IsUnique();
+
+                b.HasIndex("ProjectId", "Status");
+
+                b.ToTable("Issues");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Issues.IssueStatusChange", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Cause")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<DateTimeOffset>("ChangedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("FromStatus")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<long>("IssueId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<bool>("NoteChanged")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Review")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<bool>("ReviewChanged")
+                    .HasColumnType("boolean");
+
+                b.Property<Guid?>("ScanId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("ToStatus")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<Guid?>("UserId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ScanId");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("IssueId", "ChangedAt");
+
+                b.ToTable("IssueStatusChanges");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Projects.Project", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<string>("BaseUrl")
+                    .IsRequired()
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("DefaultLanguage")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Name");
+
+                b.ToTable("Projects");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Reports.ScanReport", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Error")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<DateTimeOffset?>("FinishedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long?>("HtmlBytes")
+                    .HasColumnType("bigint");
+
+                b.Property<int?>("HtmlMilliseconds")
+                    .HasColumnType("integer");
+
+                b.Property<string>("HtmlPath")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<int?>("IssueCount")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Language")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<long?>("PdfBytes")
+                    .HasColumnType("bigint");
+
+                b.Property<int?>("PdfMilliseconds")
+                    .HasColumnType("integer");
+
+                b.Property<string>("PdfPath")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<Guid>("ScanId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("StartedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ScanId", "CreatedAt");
+
+                b.ToTable("ScanReports");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Rules.EngineRule", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<bool>("BestPractice")
+                    .HasColumnType("boolean");
+
+                b.PrimitiveCollection<string[]>("Criteria")
+                    .IsRequired()
+                    .HasColumnType("text[]");
+
+                b.Property<bool>("Deprecated")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Description")
+                    .HasColumnType("text");
+
+                b.Property<bool>("EnabledByDefault")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("EngineVersion")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<bool>("Experimental")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Help")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("HelpUrl")
+                    .HasColumnType("text");
+
+                b.Property<string>("Impact")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("RuleId")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)");
+
+                b.PrimitiveCollection<string[]>("Tags")
+                    .IsRequired()
+                    .HasColumnType("text[]");
+
+                b.HasKey("Id");
+
+                b.HasIndex("EngineVersion", "RuleId")
+                    .IsUnique();
+
+                b.ToTable("EngineRules");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Rules.RuleCatalog", b =>
+            {
+                b.Property<string>("EngineVersion")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("EngineVersion");
+
+                b.ToTable("RuleCatalogs");
+            });
+
         modelBuilder.Entity("Eqlio.Core.Scans.Scan", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid");
+
+                b.Property<int>("Attempts")
+                    .HasColumnType("integer");
+
+                b.Property<bool>("CancelRequested")
+                    .HasColumnType("boolean");
 
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
@@ -141,8 +753,22 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset?>("FinishedAt")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<DateTimeOffset?>("HeartbeatAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("LimitReached")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Mode")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
                 b.Property<string>("PageTitle")
                     .HasColumnType("text");
+
+                b.Property<Guid>("ProjectId")
+                    .HasColumnType("uuid");
 
                 b.Property<DateTimeOffset?>("StartedAt")
                     .HasColumnType("timestamp with time zone");
@@ -161,6 +787,10 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CreatedAt");
 
+                b.HasIndex("Status");
+
+                b.HasIndex("ProjectId", "CreatedAt");
+
                 b.ToTable("Scans");
             });
 
@@ -174,6 +804,13 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Description")
                     .HasColumnType("text");
+
+                b.Property<long?>("EngineRuleId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Fingerprint")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
 
                 b.Property<string>("Help")
                     .IsRequired()
@@ -190,6 +827,17 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(16)
                     .HasColumnType("character varying(16)");
 
+                b.Property<long?>("IssueId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<long?>("PageId")
+                    .HasColumnType("bigint");
+
                 b.Property<string>("RuleId")
                     .IsRequired()
                     .HasMaxLength(128)
@@ -198,6 +846,14 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("ScanId")
                     .HasColumnType("uuid");
 
+                b.Property<string>("ScreenshotPath")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<string>("ScreenshotSkip")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
                 b.Property<string>("Selector")
                     .HasColumnType("text");
 
@@ -205,11 +861,88 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("text[]");
 
+                b.PrimitiveCollection<string[]>("Viewports")
+                    .IsRequired()
+                    .HasColumnType("text[]");
+
                 b.HasKey("Id");
+
+                b.HasIndex("EngineRuleId");
+
+                b.HasIndex("IssueId");
+
+                b.HasIndex("PageId");
 
                 b.HasIndex("ScanId", "RuleId");
 
                 b.ToTable("ScanIssues");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Scans.ScanPage", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int>("Depth")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Error")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<string>("FinalUrl")
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
+
+                b.Property<DateTimeOffset?>("FinishedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int?>("HttpStatus")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Reason")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<Guid>("ScanId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("ScreenshotPath")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<int>("Sequence")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Title")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<string>("Url")
+                    .IsRequired()
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
+
+                b.PrimitiveCollection<string[]>("Viewports")
+                    .IsRequired()
+                    .HasColumnType("text[]");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ScanId", "Sequence");
+
+                b.HasIndex("ScanId", "Url")
+                    .IsUnique();
+
+                b.ToTable("ScanPages");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
@@ -334,10 +1067,251 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUserTokens");
             });
 
-        modelBuilder.Entity("Eqlio.Core.Scans.ScanIssue", b =>
+        modelBuilder.Entity("Eqlio.Core.Accounts.ApiToken", b =>
+            {
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Ai.AiExplanation", b =>
+            {
+                b.HasOne("Eqlio.Core.Ai.AiProvider", null)
+                    .WithMany()
+                    .HasForeignKey("ProviderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Ai.AiFix", b =>
+            {
+                b.HasOne("Eqlio.Core.Ai.AiProvider", null)
+                    .WithMany()
+                    .HasForeignKey("ProviderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Ai.AiTaskModel", b =>
+            {
+                b.HasOne("Eqlio.Core.Ai.AiProvider", "Provider")
+                    .WithMany()
+                    .HasForeignKey("ProviderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Provider");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Ai.AiUsage", b =>
+            {
+                b.HasOne("Eqlio.Core.Ai.AiProvider", null)
+                    .WithMany()
+                    .HasForeignKey("ProviderId")
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Issues.Issue", b =>
             {
                 b.HasOne("Eqlio.Core.Scans.Scan", null)
+                    .WithMany()
+                    .HasForeignKey("LastScanId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Eqlio.Core.Projects.Project", null)
+                    .WithMany()
+                    .HasForeignKey("ProjectId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Issues.IssueStatusChange", b =>
+            {
+                b.HasOne("Eqlio.Core.Issues.Issue", null)
+                    .WithMany("StatusChanges")
+                    .HasForeignKey("IssueId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Eqlio.Core.Scans.Scan", null)
+                    .WithMany()
+                    .HasForeignKey("ScanId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Projects.Project", b =>
+            {
+                b.OwnsOne("Eqlio.Core.Projects.ScanSettings", "Settings", b1 =>
+                    {
+                        b1.Property<Guid>("ProjectId");
+
+                        b1.Property<int>("Concurrency");
+
+                        b1.PrimitiveCollection<string>("ExcludePatterns")
+                            .IsRequired();
+
+                        b1.Property<bool>("FollowLinks");
+
+                        b1.Property<bool>("FullPageScreenshots");
+
+                        b1.PrimitiveCollection<string>("IncludePatterns")
+                            .IsRequired();
+
+                        b1.Property<int>("MaxDepth");
+
+                        b1.Property<int>("MaxPages");
+
+                        b1.Property<int>("RequestDelayMs");
+
+                        b1.Property<bool>("RespectRobotsTxt");
+
+                        b1.Property<bool>("UseSitemap");
+
+                        b1.PrimitiveCollection<string>("Viewports")
+                            .IsRequired();
+
+                        b1.Property<string>("WcagLevel")
+                            .IsRequired();
+
+                        b1.Property<string>("WcagVersion")
+                            .IsRequired();
+
+                        b1.HasKey("ProjectId");
+
+                        b1.ToTable("Projects");
+
+                        b1
+                            .ToJson("Settings")
+                            .HasColumnType("jsonb");
+
+                        b1.WithOwner()
+                            .HasForeignKey("ProjectId");
+                    });
+
+                b.Navigation("Settings")
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Reports.ScanReport", b =>
+            {
+                b.HasOne("Eqlio.Core.Scans.Scan", null)
+                    .WithMany()
+                    .HasForeignKey("ScanId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Rules.EngineRule", b =>
+            {
+                b.HasOne("Eqlio.Core.Rules.RuleCatalog", null)
+                    .WithMany("Rules")
+                    .HasForeignKey("EngineVersion")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Scans.Scan", b =>
+            {
+                b.HasOne("Eqlio.Core.Projects.Project", "Project")
+                    .WithMany("Scans")
+                    .HasForeignKey("ProjectId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.OwnsOne("Eqlio.Core.Projects.ScanSettings", "Settings", b1 =>
+                    {
+                        b1.Property<Guid>("ScanId");
+
+                        b1.Property<int>("Concurrency");
+
+                        b1.PrimitiveCollection<string>("ExcludePatterns")
+                            .IsRequired();
+
+                        b1.Property<bool>("FollowLinks");
+
+                        b1.Property<bool>("FullPageScreenshots");
+
+                        b1.PrimitiveCollection<string>("IncludePatterns")
+                            .IsRequired();
+
+                        b1.Property<int>("MaxDepth");
+
+                        b1.Property<int>("MaxPages");
+
+                        b1.Property<int>("RequestDelayMs");
+
+                        b1.Property<bool>("RespectRobotsTxt");
+
+                        b1.Property<bool>("UseSitemap");
+
+                        b1.PrimitiveCollection<string>("Viewports")
+                            .IsRequired();
+
+                        b1.Property<string>("WcagLevel")
+                            .IsRequired();
+
+                        b1.Property<string>("WcagVersion")
+                            .IsRequired();
+
+                        b1.HasKey("ScanId");
+
+                        b1.ToTable("Scans");
+
+                        b1
+                            .ToJson("Settings")
+                            .HasColumnType("jsonb");
+
+                        b1.WithOwner()
+                            .HasForeignKey("ScanId");
+                    });
+
+                b.Navigation("Project");
+
+                b.Navigation("Settings")
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Scans.ScanIssue", b =>
+            {
+                b.HasOne("Eqlio.Core.Rules.EngineRule", "EngineRule")
+                    .WithMany()
+                    .HasForeignKey("EngineRuleId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("Eqlio.Core.Issues.Issue", "Issue")
+                    .WithMany("Occurrences")
+                    .HasForeignKey("IssueId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Eqlio.Core.Scans.ScanPage", null)
                     .WithMany("Issues")
+                    .HasForeignKey("PageId")
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                b.HasOne("Eqlio.Core.Scans.Scan", null)
+                    .WithMany("Issues")
+                    .HasForeignKey("ScanId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("EngineRule");
+
+                b.Navigation("Issue");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Scans.ScanPage", b =>
+            {
+                b.HasOne("Eqlio.Core.Scans.Scan", null)
+                    .WithMany("Pages")
                     .HasForeignKey("ScanId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
@@ -394,7 +1368,31 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("Eqlio.Core.Issues.Issue", b =>
+            {
+                b.Navigation("Occurrences");
+
+                b.Navigation("StatusChanges");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Projects.Project", b =>
+            {
+                b.Navigation("Scans");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Rules.RuleCatalog", b =>
+            {
+                b.Navigation("Rules");
+            });
+
         modelBuilder.Entity("Eqlio.Core.Scans.Scan", b =>
+            {
+                b.Navigation("Issues");
+
+                b.Navigation("Pages");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Scans.ScanPage", b =>
             {
                 b.Navigation("Issues");
             });

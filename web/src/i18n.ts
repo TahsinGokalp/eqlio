@@ -1,7 +1,4 @@
 import { createI18n } from 'vue-i18n'
-import de from './locales/de.json'
-import en from './locales/en.json'
-import tr from './locales/tr.json'
 
 export const locales = [
   { code: 'en', name: 'English' },
@@ -10,6 +7,31 @@ export const locales = [
 ] as const
 
 export type LocaleCode = (typeof locales)[number]['code']
+
+type Messages = Record<string, unknown>
+
+/**
+ * Messages are split by area: `locales/<language>/<area>.json`. Each file becomes
+ * the top-level key named after it, so `locales/en/auth.json` holds `auth.*`.
+ */
+const files = import.meta.glob<Messages>('./locales/*/*.json', { eager: true, import: 'default' })
+
+export function collectMessages(source: Record<string, Messages> = files): Record<string, Record<string, Messages>> {
+  const messages: Record<string, Record<string, Messages>> = {}
+
+  for (const [path, content] of Object.entries(source)) {
+    const match = /\/locales\/([\w-]+)\/([\w-]+)\.json$/.exec(path)
+    if (!match) {
+      continue
+    }
+
+    const [, language, area] = match
+    messages[language!] ??= {}
+    messages[language!]![area!] = content
+  }
+
+  return messages
+}
 
 const storageKey = 'eqlio.locale'
 
@@ -24,7 +46,7 @@ export const i18n = createI18n({
   legacy: false,
   locale: initialLocale(),
   fallbackLocale: 'en',
-  messages: { en, tr, de },
+  messages: collectMessages(),
 })
 
 export function setLocale(code: LocaleCode) {

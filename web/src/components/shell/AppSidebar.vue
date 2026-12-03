@@ -1,0 +1,76 @@
+<script setup lang="ts">
+import { FolderKanbanIcon, KeyRoundIcon, ScanSearchIcon, SparklesIcon } from '@lucide/vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarRail,
+  useSidebar,
+} from '@/components/ui/sidebar'
+
+const { t } = useI18n()
+const route = useRoute()
+const { isMobile, setOpenMobile } = useSidebar()
+
+const items = [
+  { name: 'projects', label: 'shell.nav.projects', icon: FolderKanbanIcon, section: 'projects' },
+  { name: 'scans', label: 'shell.nav.scans', icon: ScanSearchIcon, section: 'scans' },
+  { name: 'ai-settings', label: 'shell.nav.ai', icon: SparklesIcon, section: 'ai' },
+  { name: 'api-access', label: 'shell.nav.api', icon: KeyRoundIcon, section: 'api' },
+] as const
+
+function isCurrent(section: string) {
+  return route.meta.section === section
+}
+
+function navigated() {
+  if (isMobile.value) {
+    setOpenMobile(false)
+  }
+}
+</script>
+
+<template>
+  <Sidebar collapsible="icon">
+    <nav :aria-label="t('shell.mainNavigation')" class="flex min-h-0 flex-1 flex-col">
+      <SidebarHeader>
+        <div class="flex h-8 items-center gap-2 px-1 group-data-[collapsible=icon]:justify-center">
+          <img src="/favicon.svg" alt="" class="size-6 shrink-0" />
+          <span class="truncate font-semibold group-data-[collapsible=icon]:hidden">{{ t('common.appName') }}</span>
+        </div>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem v-for="item in items" :key="item.name">
+                <SidebarMenuButton
+                  as-child
+                  :is-active="isCurrent(item.section)"
+                  :tooltip="t(item.label)"
+                >
+                  <RouterLink
+                    :to="{ name: item.name }"
+                    :aria-current="route.name === item.name ? 'page' : isCurrent(item.section) ? 'true' : undefined"
+                    @click="navigated"
+                  >
+                    <component :is="item.icon" aria-hidden="true" />
+                    <span>{{ t(item.label) }}</span>
+                  </RouterLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+    </nav>
+    <SidebarRail />
+  </Sidebar>
+</template>

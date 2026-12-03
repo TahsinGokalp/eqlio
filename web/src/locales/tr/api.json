@@ -1,0 +1,62 @@
+{
+  "title": "API erişimi",
+  "intro": "REST API ile betiklerden ve derleme hatlarından tarama başlatabilir, sonuçları okuyabilirsiniz. İstekleri Authorization başlığındaki kişisel API jetonuyla imzalayın.",
+  "security": "Jeton sizin hesabınızla işlem yapar; onu parola gibi gizli tutun. Jetonla yeni jeton oluşturulamaz ve parola değiştirilemez. İhtiyacınız kalmayan jetonu hemen iptal edin.",
+  "copyFailed": "Kopyalanamadı. Metni seçip kendiniz kopyalayın.",
+  "tokens": {
+    "title": "Kişisel API jetonları",
+    "hint": "Jeton yalnızca oluşturulduğu anda bir kez gösterilir. Eqlio yalnızca jetonun parmak izini saklar.",
+    "name": "Ad",
+    "nameHint": "Jetonun ne için kullanılacağı, örneğin \"CI hattı\".",
+    "create": "Jeton oluştur",
+    "creating": "Oluşturuluyor…",
+    "createFailed": "Jeton oluşturulamadı. Yeniden deneyin.",
+    "createdTitle": "\"{name}\" jetonu oluşturuldu",
+    "createdBody": "Şimdi kopyalayın. Jetonu bir daha göremeyeceksiniz.",
+    "secret": "Jeton",
+    "copy": "Jetonu kopyala",
+    "copied": "Jeton kopyalandı.",
+    "loadFailed": "Jetonlar yüklenemedi.",
+    "empty": "Henüz jeton yok.",
+    "listLabel": "API jetonları",
+    "start": "Başlangıcı",
+    "createdAt": "Oluşturulma",
+    "lastUsedAt": "Son kullanım",
+    "never": "Hiç",
+    "actions": "İşlemler",
+    "revoke": "{name} jetonunu iptal et",
+    "revoked": "İptal edildi",
+    "revokedAt": "İptal: {date}",
+    "errors": {
+      "nameRequired": "Bir ad girin.",
+      "nameTooLong": "En çok {max} karakter kullanın.",
+      "rejected": "Jeton oluşturulmadı. Adı denetleyin ya da artık kullanmadığınız bir jetonu iptal edin."
+    }
+  },
+  "revoke": {
+    "title": "\"{name}\" iptal edilsin mi?",
+    "body": "Bu jetonla imzalanan istekler bundan sonra reddedilir. Bu işlem geri alınamaz.",
+    "confirm": "Jetonu iptal et",
+    "revoking": "İptal ediliyor…",
+    "revoked": "Jeton iptal edildi.",
+    "failed": "Jeton iptal edilemedi. Yeniden deneyin."
+  },
+  "usage": {
+    "title": "Örnek",
+    "hint": "Bir projenin bütün sitesini taramaya başlatın, sonra taramayı sonuçlarıyla birlikte okuyun. Jetonlu isteklerde başka başlık gerekmez.",
+    "exampleLabel": "Örnek komutlar",
+    "copy": "Örneği kopyala",
+    "copied": "Örnek kopyalandı."
+  },
+  "reference": {
+    "title": "API başvurusu",
+    "hint": "OpenAPI tanımındaki bütün uçlar. Hatalar problem details biçiminde döner.",
+    "open": "OpenAPI tanımı (JSON)",
+    "newTab": "(yeni sekmede açılır)",
+    "loadFailed": "API tanımı yüklenemedi.",
+    "method": "Yöntem",
+    "path": "Yol",
+    "summary": "Amaç",
+    "tableLabel": "Uçlar: {tag}"
+  }
+}

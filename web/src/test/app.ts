@@ -1,0 +1,1110 @@
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { vi } from 'vitest'
+import { createMemoryHistory, type Router } from 'vue-router'
+import type {
+  ApiToken,
+  OpenApiDescription,
+  AccountUser,
+  AiProvider,
+  AiSettings,
+  AiTaskName,
+  AiUsage,
+  CriterionListItem,
+  FixSuggestion,
+  IssueDetail,
+  IssueGroup,
+  IssueReviewFilter,
+  IssueStatus,
+  ProjectDetail,
+  ProjectInput,
+  ScanDetail,
+  ScanPage,
+  ScanReport,
+  ScanSummary,
+} from '@/api'
+import App from '@/App.vue'
+import { i18n, setLocale } from '@/i18n'
+import { buildRouter } from '@/router'
+import { loadSession } from '@/session'
+
+export interface FakeApi {
+  setupRequired: boolean
+  user: AccountUser | null
+  password: string
+  projects: ProjectDetail[]
+  scans: ScanSummary[]
+  details: Record<string, ScanDetail>
+  /** The issues of every project and scan list. */
+  issues: IssueGroup[]
+  issueDetails: Record<number, IssueDetail>
+  ai: AiSettings
+  aiUsage: AiUsage
+  /** Keys the fake stored, by provider; never sent back. */
+  aiKeys: Record<string, string>
+  /** The answer to an explanation request: the lines of a streamed answer, or a status code with a body. */
+  explanation: { lines: unknown[] } | { status: number; body?: unknown }
+  /** The answer to a fix request, in the same shapes. */
+  fix: { lines: unknown[] } | { status: number; body?: unknown }
+  /** The reports of each scan, newest first. */
+  reports: Record<string, ScanReport[]>
+  /** The user's API tokens, newest first. */
+  apiTokens: ApiToken[]
+  /** Answer the success criteria list with a server error. */
+  failCriteria?: boolean
+  calls: { method: string; path: string; body?: unknown }[]
+}
+
+export const user: AccountUser = { id: '0193b0e0-0000-7000-8000-000000000001', email: 'admin@example.com' }
+
+export const project: ProjectDetail = {
+  id: '0193b0e0-0000-7000-8000-0000000000c1',
+  name: 'Example site',
+  baseUrl: 'https://example.com/',
+  defaultLanguage: 'en',
+  settings: {
+    maxPages: 100,
+    useSitemap: true,
+    followLinks: true,
+    maxDepth: 10,
+    respectRobotsTxt: true,
+    requestDelayMs: 500,
+    includePatterns: [],
+    excludePatterns: ['/admin/*'],
+    viewports: ['desktop'],
+    wcagVersion: '2.2',
+    wcagLevel: 'AA',
+    concurrency: 2,
+    fullPageScreenshots: false,
+  },
+  scanCount: 3,
+  createdAt: '2026-11-30T10:00:00Z',
+  updatedAt: '2026-11-30T10:00:00Z',
+  score: {
+    scanId: '0193b0e0-0000-7000-8000-0000000000a1',
+    scannedAt: '2026-12-01T10:00:00Z',
+    value: 62,
+    version: 1,
+    issues: { critical: 0, serious: 1, moderate: 1, minor: 0 },
+  },
+}
+
+export const completedScan: ScanSummary = {
+  id: '0193b0e0-0000-7000-8000-0000000000a1',
+  projectId: project.id,
+  projectName: project.name,
+  url: 'https://example.com/',
+  mode: 'site',
+  status: 'completed',
+  pageTitle: 'Example Domain',
+  error: null,
+  issueCount: 2,
+  needsReviewCount: 1,
+  pageCount: 3,
+  pagesDone: 3,
+  limitReached: true,
+  cancelRequested: false,
+  createdAt: '2026-12-01T10:00:00Z',
+  finishedAt: '2026-12-01T10:00:20Z',
+  score: { value: 62, version: 1, issues: { critical: 0, serious: 1, moderate: 1, minor: 0 } },
+}
+
+export const failedScan: ScanSummary = {
+  ...completedScan,
+  id: '0193b0e0-0000-7000-8000-0000000000a2',
+  url: 'https://unreachable.example/',
+  mode: 'page',
+  status: 'failed',
+  pageTitle: null,
+  error: 'The page could not be opened.',
+  issueCount: 0,
+  needsReviewCount: 0,
+  pageCount: 1,
+  pagesDone: 1,
+  limitReached: false,
+}
+
+export const runningScan: ScanSummary = {
+  ...completedScan,
+  id: '0193b0e0-0000-7000-8000-0000000000a3',
+  url: 'https://example.org/a/very/long/path/that/should/wrap/on/small/screens',
+  status: 'running',
+  pageTitle: null,
+  issueCount: 1,
+  needsReviewCount: 0,
+  pageCount: 10,
+  pagesDone: 4,
+  limitReached: false,
+}
+
+export const cancelledScan: ScanSummary = {
+  ...completedScan,
+  id: '0193b0e0-0000-7000-8000-0000000000a4',
+  status: 'cancelled',
+  pageCount: 2,
+  pagesDone: 2,
+  limitReached: false,
+}
+
+const page = (id: number, url: string, extra: Partial<ScanPage> = {}): ScanPage => ({
+  id,
+  url,
+  finalUrl: null,
+  status: 'completed',
+  reason: null,
+  httpStatus: 200,
+  title: null,
+  error: null,
+  depth: id === 1 ? 0 : 1,
+  viewports: (extra.status ?? 'completed') === 'completed' ? ['desktop', 'mobile'] : [],
+  issueCount: 0,
+  hasScreenshot: false,
+  ...extra,
+})
+
+export const completedDetail: ScanDetail = {
+  summary: completedScan,
+  engineVersion: '4.11.0',
+  viewports: ['desktop', 'mobile'],
+  pages: [
+    page(1, 'https://example.com/', { title: 'Example Domain', issueCount: 1, hasScreenshot: true }),
+    page(2, 'https://example.com/about', { title: 'About us', issueCount: 1, finalUrl: 'https://example.com/about/' }),
+    page(3, 'https://example.com/private/', { status: 'skipped', reason: 'robots', httpStatus: null, error: 'The site’s robots.txt does not allow this address.' }),
+    page(4, 'https://example.com/missing', { status: 'failed', reason: 'httpError', httpStatus: 404, error: 'The page answered with HTTP status 404.' }),
+  ],
+  issues: [
+    {
+      id: 11,
+      pageId: 1,
+      ruleId: 'image-alt',
+      impact: 'critical',
+      help: 'Images must have alternative text',
+      description: 'Ensure <img> elements have alternative text or a role of none or presentation',
+      helpUrl: 'https://example.com/rules/image-alt',
+      kind: 'violation',
+      bestPractice: false,
+      criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }],
+      viewports: ['desktop', 'mobile'],
+      selector: 'img.logo',
+      html: '<img class="logo" src="logo.png">',
+      hasScreenshot: true,
+      screenshotSkip: null,
+    },
+    {
+      id: 12,
+      pageId: 2,
+      ruleId: 'region',
+      impact: 'moderate',
+      help: 'All page content should be contained by landmarks',
+      description: null,
+      helpUrl: null,
+      kind: 'violation',
+      bestPractice: true,
+      criteria: [],
+      viewports: ['mobile'],
+      selector: 'body > p',
+      html: '<p>Hello</p>',
+      hasScreenshot: false,
+      screenshotSkip: 'hidden',
+    },
+    {
+      id: 13,
+      pageId: 1,
+      kind: 'needsReview',
+      ruleId: 'color-contrast',
+      impact: 'serious',
+      help: 'Elements must meet minimum color contrast ratio thresholds',
+      description: null,
+      helpUrl: null,
+      bestPractice: false,
+      criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0' }],
+      viewports: ['desktop'],
+      selector: 'header > p',
+      html: '<p>On a picture</p>',
+      hasScreenshot: false,
+      screenshotSkip: null,
+    },
+  ],
+}
+
+const issueGroup = (id: number, extra: Partial<IssueGroup>): IssueGroup => ({
+  id,
+  scanId: completedScan.id,
+  kind: 'violation',
+  ruleId: 'image-alt',
+  impact: 'critical',
+  help: 'Images must have alternative text',
+  helpUrl: 'https://example.com/rules/image-alt',
+  bestPractice: false,
+  criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }],
+  viewports: ['desktop', 'mobile'],
+  occurrenceCount: 3,
+  pageCount: 2,
+  samplePages: [
+    { id: 1, url: 'https://example.com/' },
+    { id: 2, url: 'https://example.com/about' },
+  ],
+  firstSeenAt: '2026-12-01T10:00:00Z',
+  lastSeenAt: '2026-12-01T10:00:00Z',
+  status: 'open',
+  reopenedAt: null,
+  review: null,
+  ...extra,
+})
+
+export const issueGroups: IssueGroup[] = [
+  issueGroup(101, {}),
+  issueGroup(102, {
+    ruleId: 'region',
+    impact: 'moderate',
+    help: 'All page content should be contained by landmarks',
+    helpUrl: null,
+    bestPractice: true,
+    criteria: [],
+    viewports: ['mobile'],
+    occurrenceCount: 1,
+    pageCount: 1,
+    samplePages: [{ id: 2, url: 'https://example.com/about' }],
+    status: 'ignored',
+  }),
+  issueGroup(103, {
+    kind: 'needsReview',
+    ruleId: 'color-contrast',
+    impact: 'serious',
+    help: 'Elements must meet minimum color contrast ratio thresholds',
+    criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0' }],
+    viewports: ['desktop'],
+    occurrenceCount: 1,
+    pageCount: 1,
+    samplePages: [{ id: 1, url: 'https://example.com/' }],
+  }),
+]
+
+export const issueDetail: IssueDetail = {
+  id: 101,
+  projectId: project.id,
+  projectName: project.name,
+  scanId: completedScan.id,
+  scanCreatedAt: completedScan.createdAt,
+  kind: 'violation',
+  ruleId: 'image-alt',
+  impact: 'critical',
+  help: 'Images must have alternative text',
+  description: 'Ensure <img> elements have alternative text or a role of none or presentation',
+  helpUrl: 'https://example.com/rules/image-alt',
+  bestPractice: false,
+  criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }],
+  viewports: ['desktop', 'mobile'],
+  occurrenceCount: 3,
+  pageCount: 2,
+  firstSeenAt: '2026-11-30T10:00:00Z',
+  lastSeenAt: '2026-12-01T10:00:00Z',
+  state: {
+    status: 'open',
+    note: null,
+    statusChangedAt: '2026-12-01T10:05:00Z',
+    reopenedAt: '2026-12-01T10:05:00Z',
+    review: null,
+    history: [
+      { fromStatus: 'fixed', toStatus: 'open', noteChanged: false, note: null, reviewChanged: false, review: null, cause: 'foundAgain', changedBy: null, scanId: 'scan-1', changedAt: '2026-12-01T10:05:00Z' },
+      { fromStatus: 'open', toStatus: 'fixed', noteChanged: true, note: 'Alt text added', reviewChanged: false, review: null, cause: 'manual', changedBy: 'admin@example.org', scanId: null, changedAt: '2026-11-30T12:00:00Z' },
+    ],
+  },
+  scans: [
+    { id: completedScan.id, createdAt: completedScan.createdAt },
+    { id: cancelledScan.id, createdAt: '2026-11-30T10:00:00Z' },
+  ],
+  pages: {
+    items: [
+      {
+        id: 1,
+        url: 'https://example.com/',
+        title: 'Example Domain',
+        elements: [
+          { id: 11, impact: 'critical', viewports: ['desktop', 'mobile'], selector: 'img.logo', html: '<img class="logo" src="logo.png">', hasScreenshot: true, screenshotSkip: null },
+          { id: 14, impact: 'critical', viewports: ['desktop'], selector: 'footer img', html: '<img src="logo.png">', hasScreenshot: false, screenshotSkip: 'hidden' },
+        ],
+      },
+      {
+        id: 2,
+        url: 'https://example.com/about',
+        title: null,
+        elements: [
+          { id: 15, impact: 'serious', viewports: ['mobile'], selector: 'img.logo', html: '<img class="logo" src="logo.png">', hasScreenshot: false, screenshotSkip: null },
+        ],
+      },
+    ],
+    total: 2,
+    page: 1,
+    pageSize: 50,
+  },
+}
+
+/** The undecided contrast result of the lists, as its detail shows it. */
+export const reviewDetail: IssueDetail = {
+  ...issueDetail,
+  id: 103,
+  kind: 'needsReview',
+  ruleId: 'color-contrast',
+  impact: 'serious',
+  help: 'Elements must meet minimum color contrast ratio thresholds',
+  description: null,
+  helpUrl: null,
+  criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0' }],
+  viewports: ['desktop'],
+  occurrenceCount: 1,
+  pageCount: 1,
+  state: { status: 'open', note: null, statusChangedAt: null, reopenedAt: null, review: null, history: [] },
+  pages: {
+    items: [
+      {
+        id: 1,
+        url: 'https://example.com/',
+        title: 'Example Domain',
+        elements: [
+          { id: 13, impact: 'serious', viewports: ['desktop'], selector: 'header > p', html: '<p>On a picture</p>', hasScreenshot: false, screenshotSkip: null },
+        ],
+      },
+    ],
+    total: 1,
+    page: 1,
+    pageSize: 50,
+  },
+}
+
+const criterion = (number: string, name: string, level: 'A' | 'AA', automation: CriterionListItem['automation']): CriterionListItem => ({
+  number,
+  name,
+  level,
+  version: '2.0',
+  automation,
+  understandingUrl: `https://www.w3.org/WAI/WCAG22/Understanding/${name.toLowerCase().replaceAll(' ', '-')}`,
+  rules: automation === 'manual' ? [] : ['some-rule'],
+})
+
+/** A few success criteria of WCAG 2.2 AA with their automation status. */
+export const wcagCriteria: CriterionListItem[] = [
+  criterion('1.1.1', 'Non-text Content', 'A', 'partial'),
+  criterion('1.2.1', 'Audio-only and Video-only (Prerecorded)', 'A', 'manual'),
+  criterion('1.4.3', 'Contrast (Minimum)', 'AA', 'automated'),
+  criterion('2.4.7', 'Focus Visible', 'AA', 'manual'),
+]
+
+const impactRank = ['critical', 'serious', 'moderate', 'minor']
+
+/** A small version of the API's issue list: the filters, sort orders and pages the interface uses. */
+function issueList(state: FakeApi, query: URLSearchParams) {
+  let items = state.issues.filter((issue) => {
+    const criterion = query.get('criterion')
+    const level = query.get('level')
+    const url = query.get('url')?.toLowerCase()
+    return (
+      (!query.get('impact') || issue.impact === query.get('impact')) &&
+      (!query.get('kind') || issue.kind === query.get('kind')) &&
+      (!query.get('status') || issue.status === query.get('status')) &&
+      (!query.get('review') || (issue.review ?? 'pending') === query.get('review')) &&
+      (!query.get('viewport') || issue.viewports.includes(query.get('viewport') as never)) &&
+      (!criterion || issue.criteria.some((c) => c.number === criterion)) &&
+      (!level || issue.criteria.some((c) => c.level === level)) &&
+      (!url || issue.samplePages.some((page) => page.url.toLowerCase().includes(url)))
+    )
+  })
+
+  const sort = query.get('sort') ?? 'pages'
+  const descending = (query.get('dir') ?? (sort === 'rule' ? 'asc' : 'desc')) === 'desc'
+  const key = (issue: IssueGroup): number | string =>
+    sort === 'rule' ? issue.ruleId
+      : sort === 'impact' ? -impactRank.indexOf(issue.impact)
+      : sort === 'occurrences' ? issue.occurrenceCount
+      : issue.pageCount
+  items = [...items].sort((a, b) => {
+    const order = key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0
+    return (descending ? -order : order) || a.id - b.id
+  })
+
+  const page = Number(query.get('page') ?? 1)
+  const pageSize = 50
+  const criteria = [...new Map(state.issues.flatMap((issue) => issue.criteria).map((c) => [c.number, c])).values()]
+  return { items: items.slice((page - 1) * pageSize, page * pageSize), total: items.length, page, pageSize, criteria }
+}
+
+export const aiProvider: AiProvider = {
+  id: '0193b0e0-0000-7000-8000-0000000000e1',
+  name: 'Local models',
+  kind: 'openAiCompatible',
+  baseUrl: 'http://localhost:11434/v1',
+  hasApiKey: false,
+  apiKeyUnreadable: false,
+  timeoutSeconds: 60,
+  maxRetries: 2,
+  maxConcurrency: 2,
+  createdAt: '2026-12-01T10:00:00Z',
+  updatedAt: '2026-12-01T10:00:00Z',
+}
+
+export const cloudProvider: AiProvider = {
+  ...aiProvider,
+  id: '0193b0e0-0000-7000-8000-0000000000e2',
+  name: 'Cloud',
+  kind: 'anthropic',
+  baseUrl: 'https://api.anthropic.com',
+  hasApiKey: true,
+}
+
+/** A suggested fix for the image of `issueDetail`, checked and verified. */
+export function fixSuggestion(overrides: Partial<FixSuggestion> = {}): FixSuggestion {
+  return {
+    id: '0193b0e0-0000-7000-8000-0000000000f1',
+    ruleId: 'image-alt',
+    original: '<img class="logo" src="logo.png">',
+    fixed: '<img class="logo" src="logo.png" alt="Example company">',
+    rationale: 'Added a text alternative that names the logo.',
+    verification: 'verified',
+    check: 'passed',
+    checkMessage: null,
+    contextDependent: false,
+    draft: true,
+    attempt: 1,
+    model: 'qwen3:4b-instruct',
+    cached: false,
+    createdAt: '2026-12-03T09:00:00Z',
+    ...overrides,
+  }
+}
+
+/** AI settings with a model for both tasks. */
+export function aiSettingsWithFix(): AiSettings {
+  const settings = aiSettings()
+  settings.tasks = settings.tasks.map((task) => ({ ...task, providerId: aiProvider.id, model: 'qwen3:4b-instruct' }))
+  return settings
+}
+
+export function aiSettings(withProviders = true): AiSettings {
+  return withProviders
+    ? {
+        enabled: true,
+        providers: [structuredClone(cloudProvider), structuredClone(aiProvider)],
+        tasks: [
+          { task: 'explain', providerId: aiProvider.id, model: 'qwen3:4b-instruct' },
+          { task: 'fix', providerId: null, model: null },
+        ],
+      }
+    : {
+        enabled: false,
+        providers: [],
+        tasks: [
+          { task: 'explain', providerId: null, model: null },
+          { task: 'fix', providerId: null, model: null },
+        ],
+      }
+}
+
+export const aiUsage: AiUsage = {
+  since: '2026-11-03T10:00:00Z',
+  totals: [
+    {
+      providerId: aiProvider.id,
+      providerName: aiProvider.name,
+      task: 'explain',
+      model: 'qwen3:4b-instruct',
+      requests: 1200,
+      failures: 3,
+      inputTokens: 845000,
+      outputTokens: 212000,
+      lastAt: '2026-12-02T10:00:00Z',
+    },
+    {
+      providerId: aiProvider.id,
+      providerName: aiProvider.name,
+      task: null,
+      model: null,
+      requests: 2,
+      failures: 1,
+      inputTokens: 0,
+      outputTokens: 0,
+      lastAt: '2026-12-02T09:00:00Z',
+    },
+  ],
+}
+
+export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
+  return {
+    setupRequired: false,
+    user,
+    password: 'correct horse battery',
+    projects: [structuredClone(project)],
+    scans: [completedScan, failedScan, runningScan],
+    details: {
+      [completedScan.id]: completedDetail,
+      [failedScan.id]: {
+        summary: failedScan,
+        engineVersion: null,
+        viewports: ['desktop'],
+        pages: [page(1, failedScan.url, { status: 'failed', reason: 'loadFailed', httpStatus: null, error: failedScan.error })],
+        issues: [],
+      },
+      [runningScan.id]: {
+        summary: runningScan,
+        engineVersion: '4.11.0',
+        viewports: ['desktop', 'mobile'],
+        pages: [
+          // The start page did not load at the mobile size.
+          page(1, 'https://example.org/', { title: 'Start', issueCount: 1, viewports: ['desktop'] }),
+          page(2, 'https://example.org/a', { status: 'running', httpStatus: null }),
+          page(3, 'https://example.org/b', { status: 'queued', httpStatus: null }),
+        ],
+        issues: [{ ...completedDetail.issues[0]!, pageId: 1, viewports: ['desktop'] }],
+      },
+      [cancelledScan.id]: {
+        summary: cancelledScan,
+        engineVersion: '4.11.0',
+        viewports: ['desktop'],
+        pages: [
+          page(1, 'https://example.com/', { title: 'Example Domain' }),
+          page(2, 'https://example.com/a', { status: 'cancelled', httpStatus: null }),
+        ],
+        issues: [],
+      },
+    },
+    issues: structuredClone(issueGroups),
+    issueDetails: { [issueDetail.id]: structuredClone(issueDetail), [reviewDetail.id]: structuredClone(reviewDetail) },
+    ai: aiSettings(),
+    aiUsage: structuredClone(aiUsage),
+    aiKeys: {},
+    explanation: {
+      lines: [
+        { type: 'text', text: 'What is wrong: the image has ' },
+        { type: 'text', text: 'no text alternative.' },
+        {
+          type: 'done',
+          text: 'What is wrong: the image has no text alternative.',
+          cached: false,
+          model: 'qwen3:4b-instruct',
+          createdAt: '2026-12-03T09:00:00Z',
+        },
+      ],
+    },
+    fix: {
+      lines: [
+        { type: 'status', stage: 'writing', attempt: 1 },
+        { type: 'status', stage: 'checking', attempt: 1 },
+        { type: 'done', fix: fixSuggestion() },
+      ],
+    },
+    reports: { [completedScan.id]: [readyReport()] },
+    apiTokens: [structuredClone(apiToken)],
+    calls: [],
+    ...overrides,
+  }
+}
+
+export const apiToken: ApiToken = {
+  id: '0193b0e0-0000-7000-8000-0000000000f1',
+  name: 'CI pipeline',
+  hint: 'eqlio_AbCd',
+  createdAt: '2026-12-01T10:00:00Z',
+  lastUsedAt: '2026-12-02T08:30:00Z',
+  revokedAt: null,
+}
+
+export const openApiDescription: OpenApiDescription = {
+  info: { title: 'Eqlio API', version: 'v1' },
+  paths: {
+    '/api/projects/{id}/scans': {
+      get: { summary: "The project's 50 most recent scans", tags: ['Scans'] },
+      post: { summary: 'Queue a scan', tags: ['Scans'] },
+    },
+    '/api/scans/{id}': { get: { summary: 'One scan with its screen sizes, pages and issues', tags: ['Scans'] } },
+    '/api/tokens': { get: { summary: "The signed-in user's API tokens", tags: ['API tokens'] } },
+  },
+}
+
+/** A Turkish report of the completed scan, ready to download. */
+export function readyReport(overrides: Partial<ScanReport> = {}): ScanReport {
+  return {
+    id: '0193b0e0-0000-7000-8000-0000000000e1',
+    scanId: completedScan.id,
+    language: 'tr',
+    status: 'ready',
+    createdAt: '2026-12-01T10:05:00Z',
+    finishedAt: '2026-12-01T10:05:03Z',
+    issueCount: 2,
+    htmlBytes: 30 * 1024,
+    pdfBytes: 2.5 * 1024 * 1024,
+    htmlMilliseconds: 12,
+    pdfMilliseconds: 150,
+    ...overrides,
+  }
+}
+
+function respond(status: number, body?: unknown): Response {
+  return new Response(body === undefined ? null : JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  })
+}
+
+/** A small part of the API's checks, enough to exercise server-side field errors. */
+function validateProject(body: ProjectInput): Record<string, string[]> | undefined {
+  const errors: Record<string, string[]> = {}
+  if (!body.name?.trim()) {
+    errors.name = ['Enter a name.']
+  }
+  if (!/^https?:\/\/[^\s]+$/.test(body.baseUrl ?? '') || body.baseUrl.includes('@')) {
+    errors.baseUrl = ['Enter a full http or https address.']
+  }
+  if (body.settings.maxPages > 10000) {
+    errors['settings.maxPages'] = ['Enter a whole number from 1 to 10000.']
+  }
+  return Object.keys(errors).length > 0 ? errors : undefined
+}
+
+/** Replaces `fetch` with an in-memory version of the API. */
+export function installFakeApi(state: FakeApi) {
+  const handler = async (input: RequestInfo | URL, init?: RequestInit) => {
+    const address = new URL(typeof input === 'string' ? input : input.toString(), 'http://localhost')
+    const path = address.pathname
+    const method = (init?.method ?? 'GET').toUpperCase()
+    const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
+    state.calls.push({ method, path: path + address.search, body })
+
+    if (path === '/api/session') {
+      return respond(200, { setupRequired: state.setupRequired, user: state.user })
+    }
+
+    if (path === '/api/setup' && method === 'POST') {
+      if (!state.setupRequired) {
+        return respond(409, { title: 'Setup has already been completed.' })
+      }
+      state.setupRequired = false
+      state.user = { ...user, email: body.email }
+      return respond(201, state.user)
+    }
+
+    if (path === '/api/auth/login' && method === 'POST') {
+      if (body.email === user.email && body.password === state.password) {
+        state.user = user
+        return respond(200, user)
+      }
+      return respond(401, { title: 'Sign-in failed.' })
+    }
+
+    if (!state.user) {
+      return respond(401)
+    }
+
+    if (path === '/api/auth/logout' && method === 'POST') {
+      state.user = null
+      return respond(204)
+    }
+
+    if (path === '/api/auth/password' && method === 'POST') {
+      if (body.currentPassword !== state.password) {
+        return respond(400, { errors: { currentPassword: ['Incorrect password.'] } })
+      }
+      state.password = body.newPassword
+      return respond(204)
+    }
+
+    if (path === '/api/ai' && method === 'GET') {
+      return respond(200, state.ai)
+    }
+
+    if (path === '/api/ai/status' && method === 'GET') {
+      const tasks = Object.fromEntries(state.ai.tasks.map((task) => [task.task, task.providerId !== null]))
+      return respond(200, { enabled: state.ai.enabled, tasks })
+    }
+
+    if (/^\/api\/issues\/\d+\/(explanation|fix)$/.test(path) && method === 'POST') {
+      const answer = path.endsWith('/fix') ? state.fix : state.explanation
+      if ('status' in answer) {
+        return respond(answer.status, answer.body)
+      }
+      const body = answer.lines.map((line) => JSON.stringify(line) + '\n').join('')
+      return new Response(body, { status: 200, headers: { 'Content-Type': 'application/x-ndjson' } })
+    }
+
+    if (path === '/openapi/v1.json' && method === 'GET') {
+      return respond(200, openApiDescription)
+    }
+
+    if (path === '/api/tokens' && method === 'GET') {
+      return respond(200, state.apiTokens)
+    }
+
+    if (path === '/api/tokens' && method === 'POST') {
+      if (!body.name?.trim()) {
+        return respond(400, { errors: { name: ['Enter a name of 1 to 100 characters.'] } })
+      }
+      const secret = 'eqlio_NewSecretValue0123456789abcdefghijklmnopq'
+      const token: ApiToken = {
+        id: `0193b0e0-0000-7000-8000-${String(state.apiTokens.length + 0xf2).padStart(12, '0')}`,
+        name: body.name.trim(),
+        hint: secret.slice(0, 10),
+        createdAt: '2026-12-03T09:00:00Z',
+        lastUsedAt: null,
+        revokedAt: null,
+      }
+      state.apiTokens.unshift(token)
+      return respond(201, { token, secret })
+    }
+
+    const tokenMatch = /^\/api\/tokens\/([\w-]+)$/.exec(path)
+    if (tokenMatch && method === 'DELETE') {
+      const token = state.apiTokens.find((candidate) => candidate.id === tokenMatch[1])
+      if (!token) {
+        return respond(404)
+      }
+      token.revokedAt ??= '2026-12-03T10:00:00Z'
+      return respond(204)
+    }
+
+    if (path === '/api/ai/usage' && method === 'GET') {
+      return respond(200, state.aiUsage)
+    }
+
+    if (path === '/api/ai/tasks' && method === 'PUT') {
+      const errors: Record<string, string[]> = {}
+      const changes = body as Record<AiTaskName, { providerId: string; model: string } | null>
+      for (const [task, value] of Object.entries(changes)) {
+        if (value && !state.ai.providers.some((p) => p.id === value.providerId)) {
+          errors[`${task}.providerId`] = ['Choose a provider.']
+        }
+      }
+      if (Object.keys(errors).length > 0) {
+        return respond(400, { errors })
+      }
+      state.ai.tasks = state.ai.tasks.map((task) => {
+        const value = changes[task.task]
+        return { task: task.task, providerId: value?.providerId ?? null, model: value?.model ?? null }
+      })
+      state.ai.enabled = state.ai.tasks.some((task) => task.providerId !== null)
+      return respond(200, state.ai)
+    }
+
+    if (path === '/api/ai/providers' && method === 'POST') {
+      if (state.ai.providers.some((p) => p.name.toLowerCase() === String(body.name).toLowerCase())) {
+        return respond(400, { errors: { name: ['Another provider has this name.'] } })
+      }
+      const created: AiProvider = {
+        ...aiProvider,
+        ...body,
+        apiKey: undefined,
+        id: `0193b0e0-0000-7000-8000-0000000000e${state.ai.providers.length + 3}`,
+        hasApiKey: !!body.apiKey,
+      }
+      delete (created as Partial<AiProvider & { apiKey: string }>).apiKey
+      if (body.apiKey) {
+        state.aiKeys[created.id] = body.apiKey
+      }
+      state.ai.providers = [...state.ai.providers, created]
+      return respond(201, created)
+    }
+
+    const aiProviderPath = /^\/api\/ai\/providers\/([\w-]+)(\/test)?$/.exec(path)
+    if (aiProviderPath) {
+      const found = state.ai.providers.find((p) => p.id === aiProviderPath[1])
+      if (!found) {
+        return respond(404)
+      }
+      if (aiProviderPath[2] && method === 'POST') {
+        return found.kind === 'anthropic'
+          ? respond(200, { ok: false, models: null, reply: null, error: 'HTTP 401: invalid x-api-key', durationMs: 120 })
+          : respond(200, { ok: true, models: ['bge-m3:latest', 'qwen3:4b-instruct'], reply: null, error: null, durationMs: 40 })
+      }
+      if (method === 'PUT') {
+        const { apiKey, ...rest } = body as { apiKey?: string }
+        Object.assign(found, rest)
+        if (apiKey === '') {
+          found.hasApiKey = false
+          delete state.aiKeys[found.id]
+        } else if (apiKey) {
+          found.hasApiKey = true
+          found.apiKeyUnreadable = false
+          state.aiKeys[found.id] = apiKey
+        }
+        return respond(200, found)
+      }
+      if (method === 'DELETE') {
+        state.ai.providers = state.ai.providers.filter((p) => p.id !== found.id)
+        state.ai.tasks = state.ai.tasks.map((task) =>
+          task.providerId === found.id ? { task: task.task, providerId: null, model: null } : task,
+        )
+        state.ai.enabled = state.ai.tasks.some((task) => task.providerId !== null)
+        return respond(204)
+      }
+    }
+
+    if (path === '/api/scans' && method === 'GET') {
+      return respond(200, state.scans)
+    }
+
+    if (path === '/api/projects' && method === 'GET') {
+      return respond(200, state.projects.map((p) => {
+        const scans = state.scans.filter((scan) => scan.projectId === p.id)
+        return { id: p.id, name: p.name, baseUrl: p.baseUrl, scanCount: scans.length, lastScan: scans[0] ?? null }
+      }))
+    }
+
+    if (path === '/api/projects' && method === 'POST') {
+      const invalid = validateProject(body)
+      if (invalid) {
+        return respond(400, { errors: invalid })
+      }
+      const created: ProjectDetail = {
+        ...body,
+        id: `0193b0e0-0000-7000-8000-0000000000c${state.projects.length + 2}`,
+        scanCount: 0,
+        createdAt: '2026-12-01T10:00:00Z',
+        updatedAt: '2026-12-01T10:00:00Z',
+      }
+      state.projects = [...state.projects, created]
+      return respond(201, created)
+    }
+
+    const projectIssues = /^\/api\/projects\/([\w-]+)\/issues$/.exec(path)
+    if (projectIssues && method === 'GET') {
+      return state.projects.some((p) => p.id === projectIssues[1])
+        ? respond(200, issueList(state, address.searchParams))
+        : respond(404)
+    }
+
+    const scanIssues = /^\/api\/scans\/([\w-]+)\/issue-groups$/.exec(path)
+    if (scanIssues && method === 'GET') {
+      return state.details[scanIssues[1]!] ? respond(200, issueList(state, address.searchParams)) : respond(404)
+    }
+
+    const issuePath = /^\/api\/issues\/(\d+)$/.exec(path)
+    if (issuePath && method === 'PATCH') {
+      const found = state.issueDetails[Number(issuePath[1])]
+      if (!found) {
+        return respond(404)
+      }
+      const change = body as { status?: IssueStatus; note?: string; review?: IssueReviewFilter }
+      const from = found.state.status
+      const to = change.status ?? from
+      const note = change.note === undefined ? found.state.note : change.note || null
+      const noteChanged = note !== found.state.note
+      const review = change.review === undefined ? found.state.review : change.review === 'pending' ? null : change.review
+      const reviewChanged = review !== found.state.review
+      found.state = {
+        ...found.state,
+        status: to,
+        note,
+        review,
+        reopenedAt: to !== from ? null : found.state.reopenedAt,
+        history: [
+          {
+            fromStatus: from,
+            toStatus: to,
+            noteChanged,
+            note: noteChanged ? note : null,
+            reviewChanged,
+            review: reviewChanged ? review : null,
+            cause: 'manual',
+            changedBy: state.user?.email ?? null,
+            scanId: null,
+            changedAt: '2026-12-02T09:00:00Z',
+          },
+          ...found.state.history,
+        ],
+      }
+      if (reviewChanged) {
+        // A problem counts as a failure from now on.
+        const kind = review === 'problem' ? 'violation' : 'needsReview'
+        found.kind = kind
+        state.issues = state.issues.map((issue) => (issue.id === found.id ? { ...issue, kind, review } : issue))
+      }
+      return respond(200, found.state)
+    }
+
+    if (path === '/api/issues/status' && method === 'POST') {
+      const change = body as { ids: number[]; status?: IssueStatus; review?: IssueReviewFilter }
+      let changed = 0
+      state.issues = state.issues.map((issue) => {
+        if (!change.ids.includes(issue.id)) {
+          return issue
+        }
+        if (change.review) {
+          const review = change.review === 'pending' ? null : change.review
+          if (issue.review === review) {
+            return issue
+          }
+          changed++
+          return { ...issue, review, kind: review === 'problem' ? 'violation' : 'needsReview' }
+        }
+        if (issue.status === change.status) {
+          return issue
+        }
+        changed++
+        return { ...issue, status: change.status!, reopenedAt: null }
+      })
+      return respond(200, { changed })
+    }
+
+    if (path === '/api/wcag/criteria' && method === 'GET') {
+      if (state.failCriteria) {
+        return respond(500, {})
+      }
+      return respond(200, {
+        version: address.searchParams.get('version'),
+        level: address.searchParams.get('level'),
+        engineVersion: '4.11.0',
+        criteria: wcagCriteria,
+      })
+    }
+
+    if (issuePath && method === 'GET') {
+      const found = state.issueDetails[Number(issuePath[1])]
+      const scan = address.searchParams.get('scan')
+      if (!found || (scan && !found.scans.some((s) => s.id === scan))) {
+        return respond(404)
+      }
+      return respond(200, scan ? { ...found, scanId: scan } : found)
+    }
+
+    const projectPath = /^\/api\/projects\/([\w-]+)(\/scans)?$/.exec(path)
+    if (projectPath) {
+      const found = state.projects.find((p) => p.id === projectPath[1])
+      if (!found) {
+        return respond(404)
+      }
+
+      if (projectPath[2] && method === 'GET') {
+        return respond(200, state.scans.filter((scan) => scan.projectId === found.id))
+      }
+
+      if (projectPath[2] && method === 'POST') {
+        const url = body?.url ?? found.baseUrl
+        if (new URL(url, 'http://invalid').host !== new URL(found.baseUrl).host) {
+          return respond(400, { errors: { url: ['Enter an address on the project host.'] } })
+        }
+        const scan: ScanSummary = {
+          ...runningScan,
+          id: '0193b0e0-0000-7000-8000-0000000000b1',
+          projectId: found.id,
+          projectName: found.name,
+          url,
+          mode: body?.url ? 'page' : 'site',
+          status: 'pending',
+          issueCount: 0,
+          pageCount: 0,
+          pagesDone: 0,
+        }
+        state.scans = [scan, ...state.scans]
+        state.details[scan.id] = { summary: scan, engineVersion: null, viewports: ['desktop', 'mobile'], pages: [], issues: [] }
+        return respond(201, scan)
+      }
+
+      if (method === 'GET') {
+        return respond(200, found)
+      }
+
+      if (method === 'PUT') {
+        const invalid = validateProject(body)
+        if (invalid) {
+          return respond(400, { errors: invalid })
+        }
+        Object.assign(found, body)
+        return respond(200, found)
+      }
+
+      if (method === 'DELETE') {
+        state.projects = state.projects.filter((p) => p.id !== found.id)
+        state.scans = state.scans.filter((scan) => scan.projectId !== found.id)
+        return respond(204)
+      }
+    }
+
+    const reports = /^\/api\/scans\/([\w-]+)\/reports$/.exec(path)
+    if (reports) {
+      const found = state.details[reports[1]!]
+      if (!found) {
+        return respond(404)
+      }
+      const list = (state.reports[found.summary.id] ??= [])
+      if (method === 'GET') {
+        return respond(200, { defaultLanguage: state.projects[0]?.defaultLanguage ?? 'en', items: list })
+      }
+      if (found.summary.status === 'pending' || found.summary.status === 'running') {
+        return respond(409, { code: 'scanNotFinished' })
+      }
+      const report = readyReport({
+        id: `0193b0e0-0000-7000-8000-${String(list.length + 1).padStart(12, '0')}`,
+        scanId: found.summary.id,
+        language: body?.lang ?? 'en',
+        status: 'pending',
+        createdAt: '2026-12-03T10:00:00Z',
+        finishedAt: null,
+        issueCount: null,
+        htmlBytes: null,
+        pdfBytes: null,
+      })
+      list.unshift(report)
+      return respond(202, report)
+    }
+
+    const cancel = /^\/api\/scans\/([\w-]+)\/cancel$/.exec(path)
+    if (cancel && method === 'POST') {
+      const found = state.details[cancel[1]!]
+      if (!found) {
+        return respond(404)
+      }
+      if (found.summary.status !== 'pending' && found.summary.status !== 'running') {
+        return respond(409)
+      }
+      found.summary =
+        found.summary.status === 'pending'
+          ? { ...found.summary, status: 'cancelled', cancelRequested: true }
+          : { ...found.summary, cancelRequested: true }
+      return respond(202, found.summary)
+    }
+
+    const detail = /^\/api\/scans\/([\w-]+)$/.exec(path)
+    if (detail && method === 'GET') {
+      const found = state.details[detail[1]!]
+      return found ? respond(200, found) : respond(404)
+    }
+
+    if (detail && method === 'DELETE') {
+      const found = state.details[detail[1]!]
+      if (!found) {
+        return respond(404)
+      }
+
+      delete state.details[detail[1]!]
+      state.scans = state.scans.filter((scan) => scan.id !== detail[1])
+      return respond(204)
+    }
+
+    return respond(404)
+  }
+
+  vi.stubGlobal('fetch', vi.fn(handler))
+}
+
+export interface MountedApp {
+  wrapper: VueWrapper
+  router: Router
+  api: FakeApi
+}
+
+/** Mounts the whole app at `path` against a fake API, attached to the document so focus and axe work. */
+export async function mountApp(path: string, api: FakeApi = fakeApi()): Promise<MountedApp> {
+  installFakeApi(api)
+  setLocale('en')
+  await loadSession(true)
+
+  const router = buildRouter(createMemoryHistory())
+  await router.push(path)
+  await router.isReady()
+
+  const host = document.createElement('div')
+  document.body.appendChild(host)
+
+  const wrapper = mount(App, { attachTo: host, global: { plugins: [i18n, router] } })
+  await flushPromises()
+
+  return { wrapper, router, api }
+}
+
+export { i18n }

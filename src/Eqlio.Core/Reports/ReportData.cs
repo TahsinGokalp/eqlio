@@ -1,0 +1,87 @@
+using Eqlio.Core.Scans;
+using Eqlio.Core.Scoring;
+using Eqlio.Core.Wcag;
+
+namespace Eqlio.Core.Reports;
+
+/// <summary>Everything a scan report shows, read from the database once (see <see cref="ReportQuery"/>).</summary>
+public sealed record ReportData
+{
+    public required string Language { get; init; }
+
+    public required string ProjectName { get; init; }
+
+    public required string StartUrl { get; init; }
+
+    public required ScanMode Mode { get; init; }
+
+    public required ScanStatus Status { get; init; }
+
+    public required string WcagVersion { get; init; }
+
+    public required string WcagLevel { get; init; }
+
+    public required IReadOnlyList<string> Viewports { get; init; }
+
+    public string? EngineVersion { get; init; }
+
+    public bool LimitReached { get; init; }
+
+    public required DateTimeOffset ScanStartedAt { get; init; }
+
+    public DateTimeOffset? ScanFinishedAt { get; init; }
+
+    public required DateTimeOffset CreatedAt { get; init; }
+
+    public required ScanScore Score { get; init; }
+
+    /// <summary>The pages the scan found and visited, in visiting order; pages left out by robots.txt are not listed.</summary>
+    public required IReadOnlyList<ReportPage> Pages { get; init; }
+
+    /// <summary>Failures of rules that check a success criterion, most severe first.</summary>
+    public required IReadOnlyList<ReportIssue> Issues { get; init; }
+
+    /// <summary>Failures of best-practice rules, which no success criterion requires; not part of the score.</summary>
+    public required IReadOnlyList<ReportIssue> BestPractices { get; init; }
+
+    /// <summary>Issues the engine could not decide on that no person has called a problem.</summary>
+    public int NeedsReviewCount { get; init; }
+
+    /// <summary>Issues found by the scan that a person marked as ignored or a false positive; not listed.</summary>
+    public int LeftOutCount { get; init; }
+
+    /// <summary>The success criteria of the scan's WCAG version and level that no rule checks.</summary>
+    public required IReadOnlyList<WcagCriterion> ManualCriteria { get; init; }
+
+    /// <summary>How many criteria of the version and level the rules check only in part.</summary>
+    public int PartialCriteriaCount { get; init; }
+
+    public int CheckedPageCount => Pages.Count(page => page.Status == ScanPageStatus.Completed);
+}
+
+/// <param name="IssueCount">Listed issues found on the page.</param>
+public sealed record ReportPage(string Url, ScanPageStatus Status, ScanPageReason? Reason, int? HttpStatus, string? Title, int IssueCount);
+
+/// <summary>One issue as the scan found it.</summary>
+/// <param name="Id">The project's issue; a negative number for findings stored before issues were grouped.</param>
+/// <param name="Impact">The most severe impact of its occurrences in the scan.</param>
+/// <param name="Help">The rule's summary, in English as the rule engine words it.</param>
+/// <param name="Criteria">The numbers of the success criteria the rule checks, in order.</param>
+/// <param name="PageUrls">The checked pages it was found on, in visiting order.</param>
+/// <param name="Occurrences">Elements found, counted once per page.</param>
+/// <param name="Samples">A few of its elements.</param>
+public sealed record ReportIssue(
+    long Id,
+    string RuleId,
+    Severity Impact,
+    string Help,
+    string? Description,
+    string? HelpUrl,
+    IReadOnlyList<string> Criteria,
+    IReadOnlyList<string> PageUrls,
+    int Occurrences,
+    IReadOnlyList<string> Viewports,
+    IReadOnlyList<ReportElement> Samples);
+
+/// <param name="Html">The element's markup as the rule engine reported it, cut to <see cref="ReportQuery.SampleHtmlLength"/>.</param>
+public sealed record ReportElement(string PageUrl, string? Selector, string? Html, IReadOnlyList<string> Viewports);

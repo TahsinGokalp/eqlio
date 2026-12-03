@@ -1,18 +1,42 @@
+using Eqlio.Core.Projects;
+
 namespace Eqlio.Core.Scans;
 
 public class Scan
 {
     public Guid Id { get; set; }
 
+    public Guid ProjectId { get; set; }
+
+    public Project? Project { get; set; }
+
+    /// <summary>The address the scan starts at.</summary>
     public required string Url { get; set; }
+
+    public ScanMode Mode { get; set; } = ScanMode.Page;
+
+    /// <summary>The project's settings when the scan was queued, so a resumed scan keeps them.</summary>
+    public ScanSettings Settings { get; set; } = new();
 
     public ScanStatus Status { get; set; } = ScanStatus.Pending;
 
+    /// <summary>The start page's title.</summary>
     public string? PageTitle { get; set; }
 
     public string? Error { get; set; }
 
     public string? EngineVersion { get; set; }
+
+    /// <summary>More pages were found than the page limit allows.</summary>
+    public bool LimitReached { get; set; }
+
+    public bool CancelRequested { get; set; }
+
+    /// <summary>Last sign of life from the worker running the scan; a stale value means the worker stopped.</summary>
+    public DateTimeOffset? HeartbeatAt { get; set; }
+
+    /// <summary>How often a worker has started or resumed the scan.</summary>
+    public int Attempts { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
 
@@ -20,5 +44,9 @@ public class Scan
 
     public DateTimeOffset? FinishedAt { get; set; }
 
+    public List<ScanPage> Pages { get; set; } = [];
+
     public List<ScanIssue> Issues { get; set; } = [];
+
+    public bool IsFinished => Status is ScanStatus.Completed or ScanStatus.Failed or ScanStatus.Cancelled or ScanStatus.Interrupted;
 }

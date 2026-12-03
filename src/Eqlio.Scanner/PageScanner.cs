@@ -1,102 +1,81 @@
-using Deque.AxeCore.Commons;
-using Deque.AxeCore.Playwright;
-using Eqlio.Core.Scans;
+using Eqlio.Core.Rules;
 using Eqlio.Scanner.Network;
 using Microsoft.Extensions.Logging;
 using Microsoft.Playwright;
 
 namespace Eqlio.Scanner;
 
-/// <summary>Opens a page in a real browser and runs the rule engine against it.</summary>
+/// <summary>
+/// Owns the browser and hands out <see cref="BrowserSlot"/>s, each with its own proxy and a browser context per viewport.
+/// </summary>
 /// <remarks>
-/// All browser traffic goes through a <see cref="FilteringProxy"/> started for each scan, so internal addresses
-/// stay out of reach unless <see cref="ScanTargetPolicy"/> allows them.
+/// All browser traffic goes through a <see cref="FilteringProxy"/>, so internal addresses stay out of reach unless
+/// <see cref="ScanTargetPolicy"/> allows them.
 /// </remarks>
-public sealed class PageScanner(ScanTargetPolicy policy, ILogger<PageScanner> logger) : IAsyncDisposable
+public sealed class PageScanner(ScanTargetPolicy policy, ScannerOptions options, ILogger<PageScanner> logger) : IAsyncDisposable
 {
-    private static readonly string[] RuleTags =
-        ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
-
-    private const int HtmlSnippetLimit = 2000;
-
     private readonly SemaphoreSlim _startLock = new(1, 1);
     private IPlaywright? _playwright;
     private IBrowser? _browser;
+    private RuleCatalogBuild? _catalog;
 
-    public async Task<PageScanResult> ScanAsync(string url, CancellationToken cancellationToken)
+    public ScanTargetPolicy Policy => policy;
+
+    public ScannerOptions Options => options;
+
+    /// <summary>The User-Agent sent with every request of a scan.</summary>
+    public async Task<string> GetUserAgentAsync() => options.UserAgentFor((await GetBrowserAsync()).Version);
+
+    /// <summary>The bundled rule engine's catalog, read once per process.</summary>
+    public async Task<RuleCatalogBuild> GetRuleCatalogAsync()
     {
-        // Checked here first for a clear message; the proxy repeats the check on every connection.
-        var decision = await policy.CheckUrlAsync(url, cancellationToken);
-        if (!decision.Allowed)
+        if (_catalog is not null)
         {
-            throw new ScanTargetBlockedException(decision.Reason!);
+            return _catalog;
         }
 
         var browser = await GetBrowserAsync();
-        await using var proxy = FilteringProxy.Start(policy, logger);
-
-        await using var context = await browser.NewContextAsync(new BrowserNewContextOptions
+        await using var context = await browser.NewContextAsync();
+        var build = await RuleCatalogReader.ReadAsync(context);
+        foreach (var problem in build.Problems)
         {
-            ViewportSize = new ViewportSize { Width = 1280, Height = 800 },
-            Proxy = new Proxy { Server = proxy.Address },
-        });
-
-        var page = await context.NewPageAsync();
-        await using var cancel = cancellationToken.Register(() => _ = context.CloseAsync());
-
-        IResponse? response;
-        try
-        {
-            response = await page.GotoAsync(url, new PageGotoOptions { WaitUntil = WaitUntilState.Load, Timeout = 45_000 });
-        }
-        catch (PlaywrightException) when (proxy.Blocked.Count > 0 && !cancellationToken.IsCancellationRequested)
-        {
-            // A refused https tunnel surfaces as a network error; report why instead.
-            throw new ScanTargetBlockedException(proxy.Blocked.Last().Reason!);
+            logger.LogWarning("Rule catalog {EngineVersion}: {Problem}", build.Catalog.EngineVersion, problem);
         }
 
-        // A redirect to a refused plain-http address ends on the proxy's refusal page.
-        if (response is not null && Uri.TryCreate(response.Url, UriKind.Absolute, out var finalUrl) &&
-            proxy.FindBlocked(finalUrl.IdnHost) is { } refused && response.Status == 403)
-        {
-            throw new ScanTargetBlockedException(refused.Reason!);
-        }
-
-        try
-        {
-            await page.WaitForLoadStateAsync(LoadState.NetworkIdle, new PageWaitForLoadStateOptions { Timeout = 5_000 });
-        }
-        catch (TimeoutException)
-        {
-            // Pages that never go idle (polling, analytics) are scanned as they are...
-        }
-
-        var result = await page.RunAxe(new AxeRunOptions
-        {
-            RunOnly = new RunOnlyOptions { Type = "tag", Values = [.. RuleTags] },
-        });
-
-        var issues = new List<ScanIssue>();
-        foreach (var violation in result.Violations)
-        {
-            foreach (var node in violation.Nodes)
-            {
-                issues.Add(new ScanIssue
-                {
-                    RuleId = violation.Id,
-                    Impact = node.Impact ?? violation.Impact ?? "minor",
-                    Help = violation.Help,
-                    Description = violation.Description,
-                    HelpUrl = violation.HelpUrl,
-                    Tags = violation.Tags ?? [],
-                    Selector = node.Target?.ToString(),
-                    Html = Truncate(node.Html),
-                });
-            }
-        }
-
-        return new PageScanResult(await page.TitleAsync(), result.TestEngine?.Version, issues);
+        return _catalog = build;
     }
+
+    public async Task<BrowserSlot> OpenSlotAsync()
+    {
+        var browser = await GetBrowserAsync();
+        var proxy = FilteringProxy.Start(policy, logger);
+
+        // Contexts are opened when a viewport is first needed; all of them send their traffic through the slot's proxy.
+        return new BrowserSlot(policy, options, proxy, viewport => browser.NewContextAsync(new BrowserNewContextOptions
+        {
+            ViewportSize = new ViewportSize { Width = viewport.Width, Height = viewport.Height },
+            ScreenSize = new ScreenSize { Width = viewport.Width, Height = viewport.Height },
+            DeviceScaleFactor = viewport.DeviceScaleFactor,
+            IsMobile = viewport.IsMobile,
+            HasTouch = viewport.IsMobile,
+            Proxy = new Proxy { Server = proxy.Address },
+            UserAgent = options.UserAgentFor(viewport, browser.Version),
+        }), logger);
+    }
+
+    /// <summary>A context for checking a suggested fix: no scripts and no network (see <see cref="Fixes.FixCheckPage"/>).</summary>
+    public async Task<IBrowserContext> OpenFixCheckContextAsync() =>
+        await (await GetBrowserAsync()).NewContextAsync(Fixes.FixCheckPage.ContextOptions());
+
+    /// <summary>A context for printing a report: offline and without scripts, as the report has neither links to load nor code.</summary>
+    public async Task<IBrowserContext> OpenReportContextAsync() =>
+        await (await GetBrowserAsync()).NewContextAsync(new BrowserNewContextOptions
+        {
+            Offline = true,
+            JavaScriptEnabled = false,
+            ServiceWorkers = ServiceWorkerPolicy.Block,
+            AcceptDownloads = false,
+        });
 
     private async Task<IBrowser> GetBrowserAsync()
     {
@@ -128,9 +107,6 @@ public sealed class PageScanner(ScanTargetPolicy policy, ILogger<PageScanner> lo
             _startLock.Release();
         }
     }
-
-    private static string? Truncate(string? value) =>
-        value is { Length: > HtmlSnippetLimit } ? value[..HtmlSnippetLimit] : value;
 
     public async ValueTask DisposeAsync()
     {

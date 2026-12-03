@@ -1,0 +1,25 @@
+{
+  "heading": "Report",
+  "intro": "Download the scan's results as an accessible HTML file or a tagged PDF. Choose the report's language here; it does not have to be the interface language. The report is the result of an automated check and not a statement of conformance.",
+  "language": "Report language",
+  "create": "Create report",
+  "createFailed": "The report could not be created. Try again.",
+  "scanNotFinished": "A report can be created once the scan has finished.",
+  "loadFailed": "The reports could not be loaded.",
+  "listLabel": "Reports of this scan",
+  "preparing": "Being prepared…",
+  "failed": "The report could not be created. Try again.",
+  "issueCount": "No issues listed | 1 issue listed | {count} issues listed",
+  "kilobytes": "{size} KB",
+  "megabytes": "{size} MB",
+  "announce": {
+    "queued": "The {language} report is being prepared.",
+    "ready": "The {language} report is ready to download.",
+    "failed": "The {language} report could not be created."
+  },
+  "download": {
+    "html": "Download HTML",
+    "pdf": "Download PDF",
+    "context": "of the {language} report from {date}"
+  }
+}

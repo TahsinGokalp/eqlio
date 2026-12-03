@@ -1,0 +1,474 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+namespace Eqlio.Core.Ai;
+
+/// <summary>A message of a conversation; <see cref="Role"/> is <c>user</c> or <c>assistant</c>.</summary>
+public record AiMessage(string Role, string Content)
+{
+    public static AiMessage User(string content) => new("user", content);
+
+    public static AiMessage Assistant(string content) => new("assistant", content);
+}
+
+/// <summary>What to ask: the instructions, the conversation and the longest answer wanted.</summary>
+public record AiPrompt(string? System, IReadOnlyList<AiMessage> Messages, int MaxTokens = 1024);
+
+/// <summary>A model's answer and the tokens the provider counted, when it says.</summary>
+public record AiCompletion(string Text, int? InputTokens, int? OutputTokens);
+
+/// <summary>Where to send a request and the key to send with it.</summary>
+public record AiEndpoint(string BaseUrl, string? ApiKey);
+
+/// <summary>A provider answered with an error, or with something that is not an answer.</summary>
+public sealed class AiProviderException(string message, bool transient, TimeSpan? retryAfter = null)
+    : Exception(message)
+{
+    /// <summary>The same request may succeed later (rate limit, overload, server error).</summary>
+    public bool Transient { get; } = transient;
+
+    public TimeSpan? RetryAfter { get; } = retryAfter;
+}
+
+/// <summary>One provider API: how to ask a model and how to list the models.</summary>
+public abstract class AiProtocol
+{
+    public static AiProtocol For(AiProviderKind kind) => kind switch
+    {
+        AiProviderKind.Anthropic => Anthropic.Instance,
+        _ => OpenAiCompatible.Instance,
+    };
+
+    public abstract Task<AiCompletion> CompleteAsync(
+        HttpClient http, AiEndpoint endpoint, string model, AiPrompt prompt, CancellationToken cancellationToken);
+
+    public abstract Task<IReadOnlyList<string>> ListModelsAsync(
+        HttpClient http, AiEndpoint endpoint, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Asks a model for a streamed answer and hands each piece of text to <paramref name="onText"/> as it arrives.
+    /// A server that answers in one piece instead (some ignore the request to stream) is read as usual.
+    /// </summary>
+    public abstract Task<AiCompletion> StreamAsync(
+        HttpClient http,
+        AiEndpoint endpoint,
+        string model,
+        AiPrompt prompt,
+        Func<string, Task> onText,
+        CancellationToken cancellationToken);
+
+    protected static string Url(AiEndpoint endpoint, string path) => endpoint.BaseUrl.TrimEnd('/') + path;
+
+    protected static async Task<JsonNode> SendAsync(HttpClient http, HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseContentRead, cancellationToken);
+        var body = await response.Content.ReadAsStringAsync(cancellationToken);
+        ThrowIfFailed(response, body);
+        return ParseJson(body);
+    }
+
+    private static void ThrowIfFailed(HttpResponseMessage response, string body)
+    {
+        if (response.IsSuccessStatusCode)
+        {
+            return;
+        }
+
+        var status = (int)response.StatusCode;
+        var transient = response.StatusCode is HttpStatusCode.RequestTimeout or HttpStatusCode.TooManyRequests
+            || status >= 500;
+        throw new AiProviderException($"HTTP {status}: {ErrorText(body)}", transient, RetryAfter(response.Headers));
+    }
+
+    private static JsonNode ParseJson(string body)
+    {
+        try
+        {
+            return JsonNode.Parse(body) ?? throw new AiProviderException("The answer was empty.", transient: false);
+        }
+        catch (JsonException)
+        {
+            throw new AiProviderException("The answer was not JSON.", transient: false);
+        }
+    }
+
+    /// <summary>
+    /// Sends a request for a stream of server-sent events and hands the data of each event to
+    /// <paramref name="onEvent"/>. A JSON answer instead of a stream is parsed and handed to <paramref name="onJson"/>.
+    /// </summary>
+    protected static async Task StreamEventsAsync(
+        HttpClient http,
+        HttpRequestMessage request,
+        Func<JsonNode, Task<bool>> onEvent,
+        Func<JsonNode, Task> onJson,
+        CancellationToken cancellationToken)
+    {
+        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        if (!response.IsSuccessStatusCode
+            || response.Content.Headers.ContentType?.MediaType is not { } type
+            || !type.Equals("text/event-stream", StringComparison.OrdinalIgnoreCase))
+        {
+            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            ThrowIfFailed(response, body);
+            await onJson(ParseJson(body));
+            return;
+        }
+
+        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+        using var reader = new StreamReader(stream);
+        var data = new System.Text.StringBuilder();
+        while (await reader.ReadLineAsync(cancellationToken) is { } line)
+        {
+            if (line.Length == 0)
+            {
+                if (data.Length > 0 && !await Dispatch(data.ToString()))
+                {
+                    return;
+                }
+
+                data.Clear();
+            }
+            else if (line.StartsWith("data:", StringComparison.Ordinal))
+            {
+                if (data.Length > 0)
+                {
+                    data.Append('\n');
+                }
+
+                data.Append(line.AsSpan(line.StartsWith("data: ", StringComparison.Ordinal) ? 6 : 5));
+            }
+        }
+
+        if (data.Length > 0)
+        {
+            await Dispatch(data.ToString());
+        }
+
+        async Task<bool> Dispatch(string payload)
+        {
+            if (payload.Trim() == "[DONE]")
+            {
+                return false;
+            }
+
+            JsonNode? node;
+            try
+            {
+                node = JsonNode.Parse(payload);
+            }
+            catch (JsonException)
+            {
+                throw new AiProviderException("The stream held an event that was not JSON.", transient: false);
+            }
+
+            return node is null || await onEvent(node);
+        }
+    }
+
+    /// <summary>The message of an error a provider sent inside a stream.</summary>
+    protected static string StreamError(JsonNode error) =>
+        (error is JsonObject ? error["message"]?.GetValue<string>() : error.GetValue<string>()) ?? "The stream reported an error.";
+
+    /// <summary>The message of an error body in the shapes providers use, or the start of the body.</summary>
+    private static string ErrorText(string body)
+    {
+        try
+        {
+            var node = JsonNode.Parse(body);
+            var error = node?["error"];
+            var message = error is JsonObject ? error["message"]?.GetValue<string>() : error?.GetValue<string>();
+            message ??= node?["message"]?.GetValue<string>();
+            if (!string.IsNullOrWhiteSpace(message))
+            {
+                return message;
+            }
+        }
+        catch (Exception exception) when (exception is JsonException or InvalidOperationException)
+        {
+        }
+
+        var text = body.Trim();
+        return text.Length == 0 ? "no details" : text[..Math.Min(text.Length, 200)];
+    }
+
+    private static TimeSpan? RetryAfter(HttpResponseHeaders headers)
+    {
+        if (headers.RetryAfter?.Delta is { } delta)
+        {
+            return delta;
+        }
+
+        return headers.RetryAfter?.Date is { } date ? date - DateTimeOffset.UtcNow : null;
+    }
+
+    protected static int? Int(JsonNode? node) =>
+        node is JsonValue value && value.TryGetValue<int>(out var number) ? number : null;
+
+    private sealed class OpenAiCompatible : AiProtocol
+    {
+        public static readonly OpenAiCompatible Instance = new();
+
+        public override async Task<AiCompletion> CompleteAsync(
+            HttpClient http, AiEndpoint endpoint, string model, AiPrompt prompt, CancellationToken cancellationToken)
+        {
+            using var request = Request(HttpMethod.Post, endpoint, "/chat/completions");
+            request.Content = JsonContent.Create(Body(model, prompt, stream: false));
+            return Read(await SendAsync(http, request, cancellationToken));
+        }
+
+        public override async Task<AiCompletion> StreamAsync(
+            HttpClient http,
+            AiEndpoint endpoint,
+            string model,
+            AiPrompt prompt,
+            Func<string, Task> onText,
+            CancellationToken cancellationToken)
+        {
+            using var request = Request(HttpMethod.Post, endpoint, "/chat/completions");
+            request.Content = JsonContent.Create(Body(model, prompt, stream: true));
+
+            var text = new System.Text.StringBuilder();
+            int? input = null, output = null;
+            AiCompletion? whole = null;
+            await StreamEventsAsync(
+                http,
+                request,
+                async chunk =>
+                {
+                    if (chunk["error"] is { } error)
+                    {
+                        throw new AiProviderException(StreamError(error), transient: false);
+                    }
+
+                    if (chunk["usage"] is JsonObject usage)
+                    {
+                        input = Int(usage["prompt_tokens"]) ?? input;
+                        output = Int(usage["completion_tokens"]) ?? output;
+                    }
+
+                    // The last chunk, with the token counts, has an empty list of choices.
+                    if (chunk["choices"] is JsonArray { Count: > 0 } choices
+                        && choices[0]?["delta"]?["content"] is JsonValue content
+                        && content.TryGetValue<string>(out var piece)
+                        && piece.Length > 0)
+                    {
+                        text.Append(piece);
+                        await onText(piece);
+                    }
+
+                    return true;
+                },
+                async json =>
+                {
+                    whole = Read(json);
+                    await onText(whole.Text);
+                },
+                cancellationToken);
+
+            return whole ?? new AiCompletion(text.ToString(), input, output);
+        }
+
+        private static JsonObject Body(string model, AiPrompt prompt, bool stream)
+        {
+            var messages = new JsonArray();
+            if (!string.IsNullOrWhiteSpace(prompt.System))
+            {
+                messages.Add(new JsonObject { ["role"] = "system", ["content"] = prompt.System });
+            }
+
+            foreach (var message in prompt.Messages)
+            {
+                messages.Add(new JsonObject { ["role"] = message.Role, ["content"] = message.Content });
+            }
+
+            var body = new JsonObject
+            {
+                ["model"] = model,
+                ["messages"] = messages,
+                ["max_tokens"] = prompt.MaxTokens,
+                ["stream"] = stream,
+            };
+            if (stream)
+            {
+                // Asks for the token counts in the last chunk; servers that do not know it ignore it.
+                body["stream_options"] = new JsonObject { ["include_usage"] = true };
+            }
+
+            return body;
+        }
+
+        private static AiCompletion Read(JsonNode answer)
+        {
+            var text = answer["choices"]?[0]?["message"]?["content"]?.GetValue<string>()
+                ?? throw new AiProviderException("The answer had no message.", transient: false);
+            var usage = answer["usage"];
+            return new AiCompletion(text, Int(usage?["prompt_tokens"]), Int(usage?["completion_tokens"]));
+        }
+
+        public override async Task<IReadOnlyList<string>> ListModelsAsync(
+            HttpClient http, AiEndpoint endpoint, CancellationToken cancellationToken)
+        {
+            using var request = Request(HttpMethod.Get, endpoint, "/models");
+            var answer = await SendAsync(http, request, cancellationToken);
+            return Ids(answer["data"]);
+        }
+
+        private static HttpRequestMessage Request(HttpMethod method, AiEndpoint endpoint, string path)
+        {
+            var request = new HttpRequestMessage(method, Url(endpoint, path));
+            if (!string.IsNullOrEmpty(endpoint.ApiKey))
+            {
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", endpoint.ApiKey);
+            }
+
+            return request;
+        }
+    }
+
+    private sealed class Anthropic : AiProtocol
+    {
+        public static readonly Anthropic Instance = new();
+
+        private const string Version = "2023-06-01";
+
+        public override async Task<AiCompletion> CompleteAsync(
+            HttpClient http, AiEndpoint endpoint, string model, AiPrompt prompt, CancellationToken cancellationToken)
+        {
+            using var request = Request(HttpMethod.Post, endpoint, "/v1/messages");
+            request.Content = JsonContent.Create(Body(model, prompt, stream: false));
+            return Read(await SendAsync(http, request, cancellationToken));
+        }
+
+        public override async Task<AiCompletion> StreamAsync(
+            HttpClient http,
+            AiEndpoint endpoint,
+            string model,
+            AiPrompt prompt,
+            Func<string, Task> onText,
+            CancellationToken cancellationToken)
+        {
+            using var request = Request(HttpMethod.Post, endpoint, "/v1/messages");
+            request.Content = JsonContent.Create(Body(model, prompt, stream: true));
+
+            var text = new System.Text.StringBuilder();
+            int? input = null, output = null;
+            AiCompletion? whole = null;
+            await StreamEventsAsync(
+                http,
+                request,
+                async message =>
+                {
+                    switch (message["type"]?.GetValue<string>())
+                    {
+                        case "message_start":
+                            input = Int(message["message"]?["usage"]?["input_tokens"]) ?? input;
+                            output = Int(message["message"]?["usage"]?["output_tokens"]) ?? output;
+                            break;
+                        case "content_block_delta":
+                            var piece = message["delta"]?["type"]?.GetValue<string>() == "text_delta"
+                                ? message["delta"]?["text"]?.GetValue<string>()
+                                : null;
+                            if (!string.IsNullOrEmpty(piece))
+                            {
+                                text.Append(piece);
+                                await onText(piece);
+                            }
+
+                            break;
+                        case "message_delta":
+                            output = Int(message["usage"]?["output_tokens"]) ?? output;
+                            break;
+                        case "message_stop":
+                            return false;
+                        case "error":
+                            var error = message["error"];
+                            var overloaded = error?["type"]?.GetValue<string>() is "overloaded_error" or "api_error";
+                            throw new AiProviderException(
+                                error is null ? "The stream reported an error." : StreamError(error), overloaded);
+                    }
+
+                    return true;
+                },
+                async json =>
+                {
+                    whole = Read(json);
+                    await onText(whole.Text);
+                },
+                cancellationToken);
+
+            return whole ?? new AiCompletion(text.ToString(), input, output);
+        }
+
+        private static JsonObject Body(string model, AiPrompt prompt, bool stream)
+        {
+            var messages = new JsonArray();
+            foreach (var message in prompt.Messages)
+            {
+                messages.Add(new JsonObject { ["role"] = message.Role, ["content"] = message.Content });
+            }
+
+            var body = new JsonObject
+            {
+                ["model"] = model,
+                ["max_tokens"] = prompt.MaxTokens,
+                ["messages"] = messages,
+            };
+            if (!string.IsNullOrWhiteSpace(prompt.System))
+            {
+                body["system"] = prompt.System;
+            }
+
+            if (stream)
+            {
+                body["stream"] = true;
+            }
+
+            return body;
+        }
+
+        private static AiCompletion Read(JsonNode answer)
+        {
+            if (answer["content"] is not JsonArray blocks)
+            {
+                throw new AiProviderException("The answer had no content.", transient: false);
+            }
+
+            var text = string.Concat(blocks
+                .Where(block => block?["type"]?.GetValue<string>() == "text")
+                .Select(block => block!["text"]?.GetValue<string>()));
+            var usage = answer["usage"];
+            return new AiCompletion(text, Int(usage?["input_tokens"]), Int(usage?["output_tokens"]));
+        }
+
+        public override async Task<IReadOnlyList<string>> ListModelsAsync(
+            HttpClient http, AiEndpoint endpoint, CancellationToken cancellationToken)
+        {
+            using var request = Request(HttpMethod.Get, endpoint, "/v1/models?limit=1000");
+            var answer = await SendAsync(http, request, cancellationToken);
+            return Ids(answer["data"]);
+        }
+
+        private static HttpRequestMessage Request(HttpMethod method, AiEndpoint endpoint, string path)
+        {
+            var request = new HttpRequestMessage(method, Url(endpoint, path));
+            if (!string.IsNullOrEmpty(endpoint.ApiKey))
+            {
+                request.Headers.Add("x-api-key", endpoint.ApiKey);
+            }
+
+            request.Headers.Add("anthropic-version", Version);
+            return request;
+        }
+    }
+
+    private static IReadOnlyList<string> Ids(JsonNode? data) =>
+        data is JsonArray items
+            ? [.. items
+                .Select(item => item?["id"] is JsonValue id && id.TryGetValue<string>(out var value) ? value : null)
+                .OfType<string>()
+                .Order(StringComparer.Ordinal)]
+            : throw new AiProviderException("The answer had no model list.", transient: false);
+}

@@ -1,0 +1,27 @@
+using Eqlio.Core.Scans;
+
+namespace Eqlio.Core.Projects;
+
+/// <summary>A website that is scanned. Every scan belongs to one project.</summary>
+public class Project
+{
+    public const int NameMaxLength = 100;
+
+    public Guid Id { get; set; }
+
+    public required string Name { get; set; }
+
+    /// <summary>The site's home address; scans start here and stay on its host.</summary>
+    public required string BaseUrl { get; set; }
+
+    /// <summary>Language for reports and explanations of this project (an interface language code).</summary>
+    public required string DefaultLanguage { get; set; }
+
+    public ScanSettings Settings { get; set; } = new();
+
+    public DateTimeOffset CreatedAt { get; set; }
+
+    public DateTimeOffset UpdatedAt { get; set; }
+
+    public List<Scan> Scans { get; set; } = [];
+}

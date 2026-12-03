@@ -1,0 +1,32 @@
+{
+  "title": "Scans",
+  "intro": "The most recent scans of every project. Scans are started from a project.",
+  "toProjects": "Go to projects",
+  "form": {
+    "submit": "Start scan",
+    "submitting": "Starting…",
+    "failedToStart": "The scan could not be started. Try again.",
+    "started": "The scan has started."
+  },
+  "list": {
+    "heading": "Recent scans",
+    "empty": "No scans yet.",
+    "loadFailed": "The scans could not be loaded.",
+    "page": "Page",
+    "status": "Status",
+    "issues": "Issues",
+    "started": "Started",
+    "view": "View results for {url}",
+    "project": "Project",
+    "pages": "Pages",
+    "pagesProgress": "{done} of {total}"
+  },
+  "status": {
+    "pending": "Waiting",
+    "running": "Scanning",
+    "completed": "Done",
+    "failed": "Failed",
+    "cancelled": "Stopped",
+    "interrupted": "Interrupted"
+  }
+}

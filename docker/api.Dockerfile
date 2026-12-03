@@ -20,5 +20,7 @@ COPY --from=build /app ./
 COPY --from=web /web/dist ./wwwroot
 ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
+# The storage and keys volumes take these directories' owner when they are first created.
+RUN mkdir -p /app/storage /app/keys && chown $APP_UID /app/storage /app/keys
 USER $APP_UID
 ENTRYPOINT ["dotnet", "Eqlio.Api.dll"]

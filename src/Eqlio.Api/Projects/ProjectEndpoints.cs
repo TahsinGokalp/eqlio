@@ -1,0 +1,293 @@
+using Eqlio.Core.Scoring;
+using Eqlio.Core.Data;
+using Eqlio.Core.Evidence;
+using Eqlio.Core.Projects;
+using Eqlio.Core.Scans;
+using Hangfire;
+using Microsoft.EntityFrameworkCore;
+
+namespace Eqlio.Api.Projects;
+
+public static class ProjectEndpoints
+{
+    public static void MapProjectEndpoints(this RouteGroupBuilder api)
+    {
+        var projects = api.MapGroup("/projects").WithTags("Projects");
+
+        projects.MapGet("/", List)
+            .WithSummary("All projects by name, each with its number of scans and its latest scan")
+            .Produces<IReadOnlyList<ProjectSummary>>();
+        projects.MapPost("/", Create)
+            .WithSummary("Create a project")
+            .Produces<ProjectDetail>(StatusCodes.Status201Created)
+            .ProducesValidationProblem();
+        projects.MapGet("/{id:guid}", Show)
+            .WithSummary("One project with its settings and its score")
+            .Produces<ProjectDetail>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        projects.MapPut("/{id:guid}", Update)
+            .WithSummary("Replace a project's name, home address, language and settings")
+            .Produces<ProjectDetail>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        projects.MapDelete("/{id:guid}", Delete)
+            .WithSummary("Delete a project with all of its scans and their results")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        projects.MapGet("/{id:guid}/scans", ListScans)
+            .WithTags("Scans")
+            .WithSummary("The project's 50 most recent scans")
+            .Produces<IReadOnlyList<ScanSummary>>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        projects.MapPost("/{id:guid}/scans", StartScan)
+            .WithTags("Scans")
+            .WithSummary("Queue a scan: the whole site, one page (url), or a crawl from a page (url and mode site)")
+            .Produces<ScanSummary>(StatusCodes.Status201Created)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+    }
+
+    private static async Task<IResult> List(EqlioDbContext db, CancellationToken cancellationToken)
+    {
+        var rows = await db.Projects
+            .AsNoTracking()
+            .OrderBy(project => project.Name)
+            .Select(project => new
+            {
+                Project = project,
+                ScanCount = project.Scans.Count,
+                LastScan = project.Scans
+                    .OrderByDescending(scan => scan.CreatedAt)
+                    .Select(scan => new
+                    {
+                        Scan = scan,
+                        IssueCount = scan.Issues.Count(issue => issue.Kind == ScanIssueKind.Violation),
+                        NeedsReviewCount = scan.Issues.Count(issue => issue.Kind == ScanIssueKind.NeedsReview),
+                        PageCount = scan.Pages.Count(page => page.Reason != ScanPageReason.Robots),
+                        PagesDone = scan.Pages.Count(page => page.Reason != ScanPageReason.Robots &&
+                                                             page.Status != ScanPageStatus.Queued &&
+                                                             page.Status != ScanPageStatus.Running),
+                    })
+                    .FirstOrDefault(),
+            })
+            .ToListAsync(cancellationToken);
+
+        var scores = await ScoreQuery.ForScansAsync(
+            db, [.. rows.Where(row => row.LastScan is not null).Select(row => row.LastScan!.Scan.Id)], cancellationToken);
+        return Results.Ok(rows.Select(row => new ProjectSummary(
+            row.Project.Id,
+            row.Project.Name,
+            row.Project.BaseUrl,
+            row.ScanCount,
+            row.LastScan is null
+                ? null
+                : ScanSummary.From(row.LastScan.Scan, row.Project, row.LastScan.IssueCount, row.LastScan.NeedsReviewCount, row.LastScan.PageCount, row.LastScan.PagesDone, scores[row.LastScan.Scan.Id]))));
+    }
+
+    private static async Task<IResult> Create(ProjectRequest request, EqlioDbContext db, CancellationToken cancellationToken)
+    {
+        if (!request.TryValidate(out var valid, out var errors))
+        {
+            return Results.ValidationProblem(errors);
+        }
+
+        var now = DateTimeOffset.UtcNow;
+        var project = new Project
+        {
+            Id = Guid.CreateVersion7(),
+            Name = valid.Name,
+            BaseUrl = valid.BaseUrl,
+            DefaultLanguage = valid.DefaultLanguage,
+            Settings = valid.Settings,
+            CreatedAt = now,
+            UpdatedAt = now,
+        };
+
+        db.Projects.Add(project);
+        await db.SaveChangesAsync(cancellationToken);
+
+        return Results.Created($"/api/projects/{project.Id}", ProjectDetail.From(project, scanCount: 0));
+    }
+
+    private static async Task<IResult> Show(Guid id, EqlioDbContext db, CancellationToken cancellationToken)
+    {
+        var row = await db.Projects
+            .AsNoTracking()
+            .Where(project => project.Id == id)
+            .Select(project => new { Project = project, ScanCount = project.Scans.Count })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (row is null)
+        {
+            return Results.NotFound();
+        }
+
+        var score = await ScoreQuery.ForProjectAsync(db, id, cancellationToken);
+        return Results.Ok(ProjectDetail.From(row.Project, row.ScanCount, score));
+    }
+
+    private static async Task<IResult> Update(Guid id, ProjectRequest request, EqlioDbContext db, CancellationToken cancellationToken)
+    {
+        var project = await db.Projects.FirstOrDefaultAsync(project => project.Id == id, cancellationToken);
+        if (project is null)
+        {
+            return Results.NotFound();
+        }
+
+        if (!request.TryValidate(out var valid, out var errors))
+        {
+            return Results.ValidationProblem(errors);
+        }
+
+        project.Name = valid.Name;
+        project.BaseUrl = valid.BaseUrl;
+        project.DefaultLanguage = valid.DefaultLanguage;
+        project.Settings = valid.Settings;
+        project.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+
+        var scanCount = await db.Scans.CountAsync(scan => scan.ProjectId == id, cancellationToken);
+        return Results.Ok(ProjectDetail.From(project, scanCount));
+    }
+
+    /// <summary>Deletes the project with all of its scans and their results.</summary>
+    private static async Task<IResult> Delete(Guid id, EqlioDbContext db, EvidenceStore evidence, CancellationToken cancellationToken)
+    {
+        var scans = await db.Scans.Where(scan => scan.ProjectId == id).Select(scan => scan.Id).ToListAsync(cancellationToken);
+
+        // Scans and their issues go with the project through the database's cascading delete.
+        var deleted = await db.Projects.Where(project => project.Id == id).ExecuteDeleteAsync(cancellationToken);
+        if (deleted == 0)
+        {
+            return Results.NotFound();
+        }
+
+        // A scan still running removes what it writes later itself; the worker also clears leftovers.
+        foreach (var scan in scans)
+        {
+            evidence.DeleteScan(scan);
+        }
+
+        return Results.NoContent();
+    }
+
+    private static async Task<IResult> ListScans(Guid id, EqlioDbContext db, CancellationToken cancellationToken)
+    {
+        var project = await db.Projects.AsNoTracking().FirstOrDefaultAsync(project => project.Id == id, cancellationToken);
+        if (project is null)
+        {
+            return Results.NotFound();
+        }
+
+        var rows = await db.Scans
+            .AsNoTracking()
+            .Where(scan => scan.ProjectId == id)
+            .OrderByDescending(scan => scan.CreatedAt)
+            .Take(50)
+            .Select(ScanRow.Projection)
+            .ToListAsync(cancellationToken);
+
+        var scores = await ScoreQuery.ForScansAsync(db, [.. rows.Select(row => row.Scan.Id)], cancellationToken);
+        return Results.Ok(rows.Select(row => row.ToSummary(scores[row.Scan.Id])));
+    }
+
+    /// <summary>
+    /// Queues a scan. Without an address the whole site is scanned from the home address, as the project's
+    /// settings say; with an address only that page is scanned, unless <c>mode</c> is <c>site</c>.
+    /// </summary>
+    private static async Task<IResult> StartScan(
+        Guid id,
+        StartScanRequest? request,
+        EqlioDbContext db,
+        IBackgroundJobClient jobs,
+        CancellationToken cancellationToken)
+    {
+        var project = await db.Projects.FirstOrDefaultAsync(project => project.Id == id, cancellationToken);
+        if (project is null)
+        {
+            return Results.NotFound();
+        }
+
+        var url = project.BaseUrl;
+        if (!string.IsNullOrWhiteSpace(request?.Url))
+        {
+            if (!ScanUrl.TryNormalize(request.Url, out var normalized))
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    ["url"] = ["Enter a full http or https address."],
+                });
+            }
+
+            var host = new Uri(project.BaseUrl).IdnHost;
+            if (!string.Equals(new Uri(normalized).IdnHost, host, StringComparison.OrdinalIgnoreCase))
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    ["url"] = [$"Enter an address on {host}."],
+                });
+            }
+
+            url = normalized;
+        }
+
+        ScanMode mode;
+        if (string.IsNullOrWhiteSpace(request?.Mode))
+        {
+            mode = string.IsNullOrWhiteSpace(request?.Url) ? ScanMode.Site : ScanMode.Page;
+        }
+        else if (!Enum.TryParse(request.Mode.Trim(), ignoreCase: true, out mode) || !Enum.IsDefined(mode))
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["mode"] = ["Choose one of: site, page."],
+            });
+        }
+
+        var scan = new Scan
+        {
+            Id = Guid.CreateVersion7(),
+            ProjectId = project.Id,
+            Url = url,
+            Mode = mode,
+            Settings = project.Settings.Copy(),
+            CreatedAt = DateTimeOffset.UtcNow,
+        };
+        db.Scans.Add(scan);
+        await db.SaveChangesAsync(cancellationToken);
+
+        jobs.Enqueue<IScanRunner>(runner => runner.RunAsync(scan.Id, CancellationToken.None));
+
+        return Results.Created($"/api/scans/{scan.Id}", ScanSummary.From(scan, project, issueCount: 0, needsReviewCount: 0, pageCount: 0, pagesDone: 0));
+    }
+}
+
+/// <param name="Url">The address to start at; the project's home address when empty.</param>
+/// <param name="Mode"><c>site</c> or <c>page</c>; <c>page</c> when an address is given, <c>site</c> otherwise.</param>
+public record StartScanRequest(string? Url, string? Mode = null);
+
+public record ProjectSummary(Guid Id, string Name, string BaseUrl, int ScanCount, ScanSummary? LastScan);
+
+public record ProjectDetail(
+    Guid Id,
+    string Name,
+    string BaseUrl,
+    string DefaultLanguage,
+    ScanSettings Settings,
+    int ScanCount,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt,
+    ProjectScore? Score = null)
+{
+    public static ProjectDetail From(Project project, int scanCount, ProjectScore? score = null) =>
+        new(
+            project.Id,
+            project.Name,
+            project.BaseUrl,
+            project.DefaultLanguage,
+            project.Settings,
+            scanCount,
+            project.CreatedAt,
+            project.UpdatedAt,
+            score);
+}

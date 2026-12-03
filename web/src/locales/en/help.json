@@ -1,0 +1,16 @@
+{
+  "title": "Rule help",
+  "back": "Back",
+  "rule": "Rule",
+  "notFound": "There is no help page for the rule {rule}.",
+  "loadFailed": "The help page could not be loaded.",
+  "untranslated": "This page has not been translated into {language} yet, so it is shown in English.",
+  "criterionNumber": "WCAG {number}",
+  "understanding": "Understanding document",
+  "understandingOf": "(WCAG {number})",
+  "notice": "Automated checks find only some failures of these success criteria. A person still needs to check the rest.",
+  "example": {
+    "incorrect": "Incorrect example",
+    "correct": "Correct example"
+  }
+}

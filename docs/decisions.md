@@ -25,6 +25,13 @@ A running record of what has been decided for Eqlio and what is still open. The 
 | 17 | Visitor toolbar delivery | One script, usable both from an Eqlio installation and as a file a site hosts itself | |
 | 18 | Interface components | shadcn-vue (Tailwind CSS and Reka UI), copied into the repository as source | MIT licensed. Each component is checked against WCAG 2.2 AA before use; the library alone does not guarantee conformance. |
 | 19 | Theme colour | An administrator picks the panel's colour from verified palettes or enters a custom colour, which is accepted only if it meets contrast requirements | |
+| 20 | Accessibility score | Computed on request from severity and the share of checked pages each issue affects; versioned, best practices left out, shown everywhere with a note that it is not a statement of conformance ([score.md](score.md)) | Scans stay comparable over time, and the number cannot be mistaken for a conformance claim. |
+| 21 | First AI providers | An OpenAI-compatible endpoint (which also covers local model servers) and Anthropic, several side by side, with the model chosen per task and model ids taken from the settings only | One generic protocol reaches most services and local models; nothing is sent anywhere until the operator sets a provider up. |
+| 22 | Stored secrets | API keys are encrypted with Data Protection using a key ring kept in its own volume, apart from the database and from the session keys | A database backup alone does not reveal the keys. |
+| 23 | Checking suggested fixes | The worker checks each AI fix with the same rule on the element alone, in an offline page where nothing can run, before it is shown; rules that depend on the rest of the page are never shown as verified, and fixes needing human wording are drafts | A model's fix is only as good as the rule says; the check cannot see the page, so it must not claim more than it checked. |
+| 24 | Report PDF generation | The worker prints the HTML report with the browser it already has, as a tagged PDF, then adds what PDF/UA-1 asks for and the browser leaves out (metadata, link descriptions, list bodies) as an incremental update; every report is checked with veraPDF in the tests | No second rendering engine or PDF library to keep in step with the HTML; one document, one structure. |
+| 25 | API tokens | Personal tokens sent as `Authorization: Bearer`; only a SHA-256 hash is stored, the secret is shown once; requests with a token skip the request-token check, are rate limited per token and cannot manage tokens or change the password | A token is high-entropy, so a fast hash is enough and allows lookup; a browser never adds the header itself, so such requests cannot be forged from another site; a leaked token must not be able to outlive its revocation or take the account over. |
+| 26 | Rule help pages | Eqlio's own texts in Markdown files, one per rule and language, bundled into the web interface; "How to fix this" opens them instead of the rule engine's website, and an untranslated page falls back to English ([rule-help.md](rule-help.md)) | Works without internet access, can be translated without code changes, and tests can check that every WCAG rule has a page. |
 
 ### Alternatives considered for the backend
 
@@ -35,8 +42,6 @@ A running record of what has been decided for Eqlio and what is still open. The 
 
 | # | Topic | Options | Proposal |
 |---|---|---|---|
-| E | First AI providers | An OpenAI-compatible endpoint (covers local models) plus Anthropic | As listed |
-| G | Report PDF generation | Print from the browser already used for scanning, or a PDF library | Browser print, with tagged PDF output verified |
 | H | Rule help texts in Turkish | Write from scratch and offer upstream to the rule engine | To be decided |
 | I | Project governance | Contribution guide, code of conduct, security policy, issue templates | Add before the first public announcement |
 | J | Versioning and releases | Semantic versioning, changelog, published container images | As listed |

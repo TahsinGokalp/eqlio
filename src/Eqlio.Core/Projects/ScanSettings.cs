@@ -1,0 +1,61 @@
+namespace Eqlio.Core.Projects;
+
+/// <summary>How a project's site is scanned. Stored with the project as JSON.</summary>
+public class ScanSettings
+{
+    /// <summary>Most pages one scan visits.</summary>
+    public int MaxPages { get; set; } = ProjectRules.DefaultMaxPages;
+
+    /// <summary>Find pages in the site's sitemap.</summary>
+    public bool UseSitemap { get; set; } = true;
+
+    /// <summary>Find pages by following links on the scanned pages.</summary>
+    public bool FollowLinks { get; set; } = true;
+
+    /// <summary>Most links followed from the start page.</summary>
+    public int MaxDepth { get; set; } = ProjectRules.DefaultMaxDepth;
+
+    /// <summary>Path patterns a page must match to be scanned; empty means every page.</summary>
+    public List<string> IncludePatterns { get; set; } = [];
+
+    /// <summary>Path patterns of pages that are never scanned.</summary>
+    public List<string> ExcludePatterns { get; set; } = [];
+
+    /// <summary>Leave out pages the site's robots.txt does not allow.</summary>
+    public bool RespectRobotsTxt { get; set; } = true;
+
+    /// <summary>Milliseconds to wait between two page requests of one scan.</summary>
+    public int RequestDelayMs { get; set; } = ProjectRules.DefaultRequestDelayMs;
+
+    /// <summary>Viewports each page is scanned in: <c>desktop</c>, <c>mobile</c>.</summary>
+    public List<string> Viewports { get; set; } = [.. ProjectRules.Viewports];
+
+    /// <summary>Store a screenshot of the whole of every checked page, besides those of the failing elements.</summary>
+    public bool FullPageScreenshots { get; set; }
+
+    /// <summary><c>2.1</c> or <c>2.2</c>.</summary>
+    public string WcagVersion { get; set; } = ProjectRules.DefaultWcagVersion;
+
+    /// <summary><c>A</c> or <c>AA</c>.</summary>
+    public string WcagLevel { get; set; } = ProjectRules.DefaultWcagLevel;
+
+    /// <summary>Pages opened at the same time during one scan.</summary>
+    public int Concurrency { get; set; } = ProjectRules.DefaultConcurrency;
+
+    public ScanSettings Copy() => new()
+    {
+        MaxPages = MaxPages,
+        UseSitemap = UseSitemap,
+        FollowLinks = FollowLinks,
+        MaxDepth = MaxDepth,
+        IncludePatterns = [.. IncludePatterns],
+        ExcludePatterns = [.. ExcludePatterns],
+        RespectRobotsTxt = RespectRobotsTxt,
+        RequestDelayMs = RequestDelayMs,
+        Viewports = [.. Viewports],
+        FullPageScreenshots = FullPageScreenshots,
+        WcagVersion = WcagVersion,
+        WcagLevel = WcagLevel,
+        Concurrency = Concurrency,
+    };
+}

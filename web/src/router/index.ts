@@ -1,0 +1,173 @@
+import { createRouter, createWebHistory, type Router, type RouterHistory } from 'vue-router'
+import AppLayout from '@/layouts/AppLayout.vue'
+import AiProviderFormPage from '@/pages/AiProviderFormPage.vue'
+import AiSettingsPage from '@/pages/AiSettingsPage.vue'
+import ApiAccessPage from '@/pages/ApiAccessPage.vue'
+import PublicLayout from '@/layouts/PublicLayout.vue'
+import LoginPage from '@/pages/LoginPage.vue'
+import NotFoundPage from '@/pages/NotFoundPage.vue'
+import IssuePage from '@/pages/IssuePage.vue'
+import IssuesPage from '@/pages/IssuesPage.vue'
+import ScanDetailPage from '@/pages/ScanDetailPage.vue'
+import ProjectFormPage from '@/pages/ProjectFormPage.vue'
+import ProjectPage from '@/pages/ProjectPage.vue'
+import ProjectsPage from '@/pages/ProjectsPage.vue'
+import ScansPage from '@/pages/ScansPage.vue'
+import SetupPage from '@/pages/SetupPage.vue'
+import { loadSession, session } from '@/session'
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    /** Translation key of the page name, used in the document title. */
+    title: string
+    /** Reachable without signing in. */
+    public?: boolean
+    /** Menu entry to mark as current. */
+    section?: string
+  }
+}
+
+export function buildRouter(history: RouterHistory = createWebHistory()): Router {
+  const router = createRouter({
+    history,
+    routes: [
+      {
+        path: '/login',
+        component: PublicLayout,
+        children: [{ path: '', name: 'login', component: LoginPage, meta: { title: 'auth.login.title', public: true } }],
+      },
+      {
+        path: '/setup',
+        component: PublicLayout,
+        children: [{ path: '', name: 'setup', component: SetupPage, meta: { title: 'auth.setup.title', public: true } }],
+      },
+      {
+        path: '/',
+        component: AppLayout,
+        children: [
+          { path: '', name: 'projects', component: ProjectsPage, meta: { title: 'projects.title', section: 'projects' } },
+          {
+            path: 'projects/new',
+            name: 'project-new',
+            component: ProjectFormPage,
+            meta: { title: 'projects.form.createTitle', section: 'projects' },
+          },
+          {
+            path: 'projects/:id',
+            name: 'project',
+            component: ProjectPage,
+            meta: { title: 'projects.detail.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/edit',
+            name: 'project-edit',
+            component: ProjectFormPage,
+            meta: { title: 'projects.form.editTitle', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/issues',
+            name: 'project-issues',
+            component: IssuesPage,
+            meta: { title: 'issues.title', section: 'projects' },
+          },
+          {
+            path: 'scans/:id/issues',
+            name: 'scan-issues',
+            component: IssuesPage,
+            meta: { title: 'issues.title', section: 'scans' },
+          },
+          {
+            path: 'projects/:id/review',
+            name: 'project-review',
+            component: IssuesPage,
+            meta: { title: 'issues.review.title', section: 'projects' },
+          },
+          {
+            path: 'scans/:id/review',
+            name: 'scan-review',
+            component: IssuesPage,
+            meta: { title: 'issues.review.title', section: 'scans' },
+          },
+          {
+            path: 'issues/:issueId(\\d+)',
+            name: 'issue',
+            component: IssuePage,
+            meta: { title: 'issues.detailTitle', section: 'projects' },
+          },
+          { path: 'scans', name: 'scans', component: ScansPage, meta: { title: 'scans.title', section: 'scans' } },
+          {
+            path: 'scans/:id',
+            name: 'scan',
+            component: ScanDetailPage,
+            meta: { title: 'results.title', section: 'scans' },
+          },
+          {
+            path: 'settings/ai',
+            name: 'ai-settings',
+            component: AiSettingsPage,
+            meta: { title: 'ai.title', section: 'ai' },
+          },
+          {
+            path: 'settings/ai/providers/new',
+            name: 'ai-provider-new',
+            component: AiProviderFormPage,
+            meta: { title: 'ai.form.createTitle', section: 'ai' },
+          },
+          {
+            path: 'settings/ai/providers/:id/edit',
+            name: 'ai-provider-edit',
+            component: AiProviderFormPage,
+            meta: { title: 'ai.form.editTitle', section: 'ai' },
+          },
+          {
+            path: 'rules/:ruleId/help',
+            name: 'rule-help',
+            // Loaded on demand: the Markdown renderer is only needed here.
+            component: () => import('@/pages/RuleHelpPage.vue'),
+            meta: { title: 'help.title' },
+          },
+          {
+            path: 'settings/api',
+            name: 'api-access',
+            component: ApiAccessPage,
+            meta: { title: 'api.title', section: 'api' },
+          },
+          {
+            path: ':pathMatch(.*)*',
+            name: 'not-found',
+            component: NotFoundPage,
+            meta: { title: 'shell.notFound.title' },
+          },
+        ],
+      },
+    ],
+  })
+
+  router.beforeEach(async (to) => {
+    try {
+      await loadSession()
+    } catch {
+      // The API could not be reached; continue as signed out, and sign-in will report the error.
+    }
+
+    if (session.setupRequired) {
+      return to.name === 'setup' ? true : { name: 'setup' }
+    }
+
+    if (to.name === 'setup') {
+      return session.user ? { name: 'projects' } : { name: 'login' }
+    }
+
+    if (to.meta.public) {
+      return session.user ? { name: 'projects' } : true
+    }
+
+    if (!session.user) {
+      return to.fullPath === '/' ? { name: 'login' } : { name: 'login', query: { redirect: to.fullPath } }
+    }
+
+    return true
+  })
+
+  return router
+}

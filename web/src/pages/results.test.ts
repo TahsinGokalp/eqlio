@@ -1,0 +1,176 @@
+import { flushPromises } from '@vue/test-utils'
+import { describe, expect, it } from 'vitest'
+import { axeViolations } from '@/test/axe'
+import { cancelledScan, completedScan, mountApp, runningScan } from '@/test/app'
+
+describe('scan results', () => {
+  it('lists every page with its result and groups issues across pages', async () => {
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}`)
+
+    expect(wrapper.find('[data-testid="progress"]').text()).toBe('3 of 3 pages checked')
+    expect(wrapper.text()).toContain('Whole site')
+    expect(wrapper.text()).toContain('The page limit was reached')
+
+    const rows = wrapper.findAll('tbody tr')
+    expect(rows.map((row) => row.attributes('data-page-status'))).toEqual(['completed', 'completed', 'skipped', 'failed'])
+    expect(rows[1]!.text()).toContain('Redirected to https://example.com/about/')
+    expect(rows[2]!.text()).toContain('Not allowed by the site’s robots.txt')
+    expect(rows[3]!.text()).toContain('The site answered with HTTP status 404')
+
+    expect(wrapper.find('#issues-heading').text()).toBe('2 issues')
+    expect(wrapper.text()).toContain('On 1 page')
+  })
+
+  it('names the success criteria of each issue and counts undecided results apart', async () => {
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}`)
+
+    expect(wrapper.text()).toContain('WCAG 1.1.1 Non-text Content, Level A')
+    expect(wrapper.text()).toContain('Best practice: no WCAG success criterion requires this')
+    // The undecided contrast result is not listed as an issue.
+    expect(wrapper.text()).not.toContain('Elements must meet minimum color contrast ratio thresholds')
+    expect(wrapper.find('[data-testid="needs-review"]').text()).toBe(
+      'The automated checks could not decide on 1 element; a person needs to check it. Review them',
+    )
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('shows the scan score with the note on what it means', async () => {
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}`)
+
+    const score = wrapper.find('[data-testid="score"]')
+    expect(score.find('h2').text()).toBe('Accessibility score')
+    expect(score.find('[data-testid="score-value"]').text()).toBe('62 out of 100')
+    expect(score.find('[data-testid="score-note"]').text()).toBe(
+      'The score reflects only the automated checks. It is not a statement of conformance: automated checks cover only part of WCAG, and a person needs to check the rest.',
+    )
+  })
+
+  it('shows no score while the scan runs', async () => {
+    const { wrapper } = await mountApp(`/scans/${runningScan.id}`)
+    expect(wrapper.find('[data-testid="score"]').exists()).toBe(false)
+  })
+
+  it('shows the issues of one page', async () => {
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}`)
+
+    const filter = wrapper.find('#page-filter')
+    expect(filter.findAll('option').map((option) => option.text())).toEqual([
+      'All pages (2)',
+      'Example Domain (1)',
+      'About us (1)',
+    ])
+
+    await filter.setValue('2')
+    await flushPromises()
+
+    expect(wrapper.find('#issues-heading').text()).toBe('1 issue')
+    expect(wrapper.text()).toContain('All page content should be contained by landmarks')
+    expect(wrapper.text()).not.toContain('Images must have alternative text')
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('shows issues by screen size and names the sizes each was found at', async () => {
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}`)
+
+    const filter = wrapper.find('#viewport-filter')
+    expect(filter.findAll('option').map((option) => option.text())).toEqual([
+      'All screen sizes (2)',
+      'Desktop (1)',
+      'Mobile (2)',
+    ])
+    // An image missing its text alternative at both sizes is one issue.
+    expect(wrapper.findAll('[data-testid="element-viewports"]').map((el) => el.text())).toEqual([
+      'Found at: Desktop, Mobile',
+      'Found at: Mobile',
+    ])
+
+    await filter.setValue('desktop')
+    await flushPromises()
+
+    expect(wrapper.find('#issues-heading').text()).toBe('1 issue')
+    expect(wrapper.text()).toContain('Images must have alternative text')
+    expect(wrapper.text()).not.toContain('All page content should be contained by landmarks')
+
+    // Both filters together: the about page has no desktop issues.
+    await wrapper.find('#page-filter').setValue('2')
+    await flushPromises()
+    expect(wrapper.find('#issues-heading').text()).toBe('No issues')
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('has no screen size filter when the scan checked one size', async () => {
+    const { wrapper } = await mountApp(`/scans/${cancelledScan.id}`)
+
+    expect(wrapper.find('#viewport-filter').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="element-viewports"]').exists()).toBe(false)
+  })
+
+  it('shows progress while running and stops the scan on request', async () => {
+    const { wrapper, api } = await mountApp(`/scans/${runningScan.id}`)
+
+    expect(wrapper.find('[data-testid="progress"]').text()).toBe('4 of 10 pages checked')
+    expect(wrapper.text()).toContain('The scan is still running.')
+    // Results of the pages checked so far are shown already.
+    expect(wrapper.find('#issues-heading').text()).toBe('1 issue')
+    expect(wrapper.find('tbody tr').text()).toContain('Not checked at: Mobile')
+
+    await wrapper.find('[data-testid="cancel-scan"]').trigger('click')
+    await flushPromises()
+
+    expect(api.calls).toContainEqual({ method: 'POST', path: `/api/scans/${runningScan.id}/cancel`, body: undefined })
+    expect(wrapper.find('[data-testid="cancel-scan"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Stopping the scan…')
+  })
+
+  it('explains that a stopped scan covers the pages checked until then', async () => {
+    const { wrapper } = await mountApp(`/scans/${cancelledScan.id}`)
+
+    expect(wrapper.find('[data-status="cancelled"]').text()).toBe('Stopped')
+    expect(wrapper.text()).toContain('This scan was stopped.')
+    expect(wrapper.find('[data-testid="cancel-scan"]').exists()).toBe(false)
+  })
+
+  it('shows each element with its framed screenshot, or why it has none', async () => {
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}`)
+
+    const image = wrapper.find('[data-testid="element-screenshot"]')
+    expect(image.attributes('src')).toBe(`/api/scans/${completedScan.id}/issues/11/screenshot`)
+    expect(image.attributes('alt')).toBe(
+      'Screenshot of the page with the element img.logo framed. It fails: Images must have alternative text',
+    )
+    expect(image.attributes('loading')).toBe('lazy')
+    expect(wrapper.find('[data-testid="screenshot-skip"]').text()).toBe(
+      'No screenshot: the element is not visible on the page.',
+    )
+
+    // A page with a whole-page screenshot links to it.
+    const link = wrapper.find('[data-testid="page-screenshot"]')
+    expect(link.attributes('href')).toBe(`/api/scans/${completedScan.id}/pages/1/screenshot`)
+    expect(link.text()).toContain('Whole-page screenshot')
+    expect(link.text()).toContain('of Example Domain')
+    expect(wrapper.findAll('[data-testid="page-screenshot"]')).toHaveLength(1)
+
+    for (const details of wrapper.findAll('details')) {
+      details.element.setAttribute('open', '')
+    }
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('deletes a finished scan after confirmation', async () => {
+    const { wrapper, api, router } = await mountApp(`/scans/${completedScan.id}`)
+
+    await wrapper.find('[data-testid="delete-scan"]').trigger('click')
+    await flushPromises()
+    ;(document.querySelector('[data-testid="delete-confirm"]') as HTMLElement).click()
+    await flushPromises()
+
+    expect(api.calls).toContainEqual({ method: 'DELETE', path: `/api/scans/${completedScan.id}`, body: undefined })
+    expect(router.currentRoute.value.name).toBe('project')
+    expect(api.scans.some((scan) => scan.id === completedScan.id)).toBe(false)
+  })
+
+  it('offers no delete button while a scan runs', async () => {
+    const { wrapper } = await mountApp(`/scans/${runningScan.id}`)
+    expect(wrapper.find('[data-testid="delete-scan"]').exists()).toBe(false)
+  })
+})

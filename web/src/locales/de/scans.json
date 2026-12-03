@@ -1,0 +1,32 @@
+{
+  "title": "Prüfungen",
+  "intro": "Die neuesten Prüfungen aller Projekte. Prüfungen werden in einem Projekt gestartet.",
+  "toProjects": "Zu den Projekten",
+  "form": {
+    "submit": "Prüfung starten",
+    "submitting": "Wird gestartet …",
+    "failedToStart": "Die Prüfung konnte nicht gestartet werden. Versuchen Sie es erneut.",
+    "started": "Die Prüfung wurde gestartet."
+  },
+  "list": {
+    "heading": "Letzte Prüfungen",
+    "empty": "Noch keine Prüfungen.",
+    "loadFailed": "Die Prüfungen konnten nicht geladen werden.",
+    "page": "Seite",
+    "status": "Status",
+    "issues": "Probleme",
+    "started": "Gestartet",
+    "view": "Ergebnisse für {url} anzeigen",
+    "project": "Projekt",
+    "pages": "Seiten",
+    "pagesProgress": "{done} von {total}"
+  },
+  "status": {
+    "pending": "Wartet",
+    "running": "Wird geprüft",
+    "completed": "Fertig",
+    "failed": "Fehlgeschlagen",
+    "cancelled": "Angehalten",
+    "interrupted": "Unterbrochen"
+  }
+}

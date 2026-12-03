@@ -1,4 +1,9 @@
 using Eqlio.Core.Accounts;
+using Eqlio.Core.Ai;
+using Eqlio.Core.Issues;
+using Eqlio.Core.Projects;
+using Eqlio.Core.Reports;
+using Eqlio.Core.Rules;
 using Eqlio.Core.Scans;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -11,28 +16,212 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 {
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
+    public DbSet<Project> Projects => Set<Project>();
+
     public DbSet<Scan> Scans => Set<Scan>();
 
+    public DbSet<ScanPage> ScanPages => Set<ScanPage>();
+
     public DbSet<ScanIssue> ScanIssues => Set<ScanIssue>();
+
+    public DbSet<Issue> Issues => Set<Issue>();
+
+    public DbSet<IssueStatusChange> IssueStatusChanges => Set<IssueStatusChange>();
+
+    public DbSet<RuleCatalog> RuleCatalogs => Set<RuleCatalog>();
+
+    public DbSet<EngineRule> EngineRules => Set<EngineRule>();
+
+    public DbSet<AiProvider> AiProviders => Set<AiProvider>();
+
+    public DbSet<AiTaskModel> AiTaskModels => Set<AiTaskModel>();
+
+    public DbSet<AiUsage> AiUsages => Set<AiUsage>();
+
+    public DbSet<AiExplanation> AiExplanations => Set<AiExplanation>();
+
+    public DbSet<AiFix> AiFixes => Set<AiFix>();
+
+    public DbSet<ScanReport> ScanReports => Set<ScanReport>();
+
+    public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
+        modelBuilder.Entity<Project>(project =>
+        {
+            project.Property(p => p.Name).HasMaxLength(Project.NameMaxLength);
+            project.Property(p => p.BaseUrl).HasMaxLength(ScanUrl.MaxLength);
+            project.Property(p => p.DefaultLanguage).HasMaxLength(16);
+            project.OwnsOne(p => p.Settings, settings => settings.ToJson());
+            project.HasIndex(p => p.Name);
+            project.HasMany(p => p.Scans).WithOne(s => s.Project).HasForeignKey(s => s.ProjectId).OnDelete(DeleteBehavior.Cascade);
+        });
+
         modelBuilder.Entity<Scan>(scan =>
         {
             scan.Property(s => s.Url).HasMaxLength(ScanUrl.MaxLength);
             scan.Property(s => s.Status).HasConversion<string>().HasMaxLength(16);
+            scan.Property(s => s.Mode).HasConversion<string>().HasMaxLength(16);
             scan.Property(s => s.EngineVersion).HasMaxLength(64);
+            scan.OwnsOne(s => s.Settings, settings => settings.ToJson());
             scan.HasIndex(s => s.CreatedAt);
+            scan.HasIndex(s => new { s.ProjectId, s.CreatedAt });
+            scan.HasIndex(s => s.Status);
+            scan.HasMany(s => s.Pages).WithOne().HasForeignKey(p => p.ScanId).OnDelete(DeleteBehavior.Cascade);
             scan.HasMany(s => s.Issues).WithOne().HasForeignKey(i => i.ScanId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ScanPage>(page =>
+        {
+            page.Property(p => p.Url).HasMaxLength(ScanUrl.MaxLength);
+            page.Property(p => p.FinalUrl).HasMaxLength(ScanUrl.MaxLength);
+            page.Property(p => p.Status).HasConversion<string>().HasMaxLength(16);
+            page.Property(p => p.Reason).HasConversion<string>().HasMaxLength(16);
+            page.Property(p => p.Error).HasMaxLength(1000);
+            page.Property(p => p.Title).HasMaxLength(500);
+            page.Property(p => p.ScreenshotPath).HasMaxLength(256);
+            page.HasIndex(p => new { p.ScanId, p.Url }).IsUnique();
+            page.HasIndex(p => new { p.ScanId, p.Sequence });
+            page.HasMany(p => p.Issues).WithOne().HasForeignKey(i => i.PageId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<ScanIssue>(issue =>
         {
             issue.Property(i => i.RuleId).HasMaxLength(128);
             issue.Property(i => i.Impact).HasMaxLength(16);
+            issue.Property(i => i.Kind).HasConversion<string>().HasMaxLength(16);
+            issue.Property(i => i.ScreenshotPath).HasMaxLength(256);
+            issue.Property(i => i.ScreenshotSkip).HasConversion<string>().HasMaxLength(16);
+            issue.Property(i => i.Fingerprint).HasMaxLength(64);
+            issue.Ignore(i => i.Signature);
+            issue.HasOne(i => i.Issue).WithMany(i => i.Occurrences).HasForeignKey(i => i.IssueId).OnDelete(DeleteBehavior.SetNull);
+            issue.HasIndex(i => i.IssueId);
+            issue.HasOne(i => i.EngineRule).WithMany().HasForeignKey(i => i.EngineRuleId).OnDelete(DeleteBehavior.Restrict);
             issue.HasIndex(i => new { i.ScanId, i.RuleId });
+            issue.HasIndex(i => i.PageId);
+        });
+
+        modelBuilder.Entity<Issue>(issue =>
+        {
+            issue.Property(i => i.Fingerprint).HasMaxLength(64);
+            issue.Property(i => i.Signature).HasMaxLength(Issue.SignatureMaxLength);
+            issue.Property(i => i.RuleId).HasMaxLength(128);
+            issue.Property(i => i.Kind).HasConversion<string>().HasMaxLength(16);
+            issue.Property(i => i.Status).HasConversion<string>().HasMaxLength(16).HasDefaultValue(IssueStatus.Open).HasSentinel((IssueStatus)(-1));
+            issue.Property(i => i.Note).HasMaxLength(Issue.NoteMaxLength);
+            issue.Property(i => i.Review).HasConversion<string>().HasMaxLength(16);
+            issue.HasIndex(i => new { i.ProjectId, i.Fingerprint }).IsUnique();
+            issue.HasIndex(i => new { i.ProjectId, i.Status });
+            issue.HasMany(i => i.StatusChanges).WithOne().HasForeignKey(c => c.IssueId).OnDelete(DeleteBehavior.Cascade);
+            issue.HasOne<Project>().WithMany().HasForeignKey(i => i.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            issue.HasOne<Scan>().WithMany().HasForeignKey(i => i.LastScanId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<IssueStatusChange>(change =>
+        {
+            change.Property(c => c.FromStatus).HasConversion<string>().HasMaxLength(16);
+            change.Property(c => c.ToStatus).HasConversion<string>().HasMaxLength(16);
+            change.Property(c => c.Cause).HasConversion<string>().HasMaxLength(16);
+            change.Property(c => c.Note).HasMaxLength(Issue.NoteMaxLength);
+            change.Property(c => c.Review).HasConversion<string>().HasMaxLength(16);
+            change.HasIndex(c => new { c.IssueId, c.ChangedAt });
+            change.HasOne<EqlioUser>().WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.SetNull);
+            change.HasOne<Scan>().WithMany().HasForeignKey(c => c.ScanId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<RuleCatalog>(catalog =>
+        {
+            catalog.HasKey(c => c.EngineVersion);
+            catalog.Property(c => c.EngineVersion).HasMaxLength(64);
+            catalog.HasMany(c => c.Rules).WithOne().HasForeignKey(r => r.EngineVersion).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<EngineRule>(rule =>
+        {
+            rule.Property(r => r.EngineVersion).HasMaxLength(64);
+            rule.Property(r => r.RuleId).HasMaxLength(128);
+            rule.Property(r => r.Impact).HasMaxLength(16);
+            rule.HasIndex(r => new { r.EngineVersion, r.RuleId }).IsUnique();
+            rule.Ignore(r => r.Runnable);
+        });
+
+        modelBuilder.Entity<AiProvider>(provider =>
+        {
+            provider.Property(p => p.Name).HasMaxLength(AiProvider.NameMaxLength);
+            provider.Property(p => p.Kind).HasConversion<string>().HasMaxLength(32);
+            provider.Property(p => p.BaseUrl).HasMaxLength(AiProvider.BaseUrlMaxLength);
+            provider.HasIndex(p => p.Name).IsUnique();
+        });
+
+        modelBuilder.Entity<AiTaskModel>(model =>
+        {
+            model.HasKey(m => m.Task);
+            model.Property(m => m.Task).HasConversion<string>().HasMaxLength(32);
+            model.Property(m => m.Model).HasMaxLength(AiTaskModel.ModelMaxLength);
+            model.HasOne(m => m.Provider).WithMany().HasForeignKey(m => m.ProviderId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ApiToken>(token =>
+        {
+            token.Property(t => t.Name).HasMaxLength(ApiToken.NameMaxLength);
+            token.Property(t => t.Hash).HasMaxLength(64);
+            token.Property(t => t.Hint).HasMaxLength(ApiToken.HintLength);
+            token.HasIndex(t => t.Hash).IsUnique();
+            token.HasIndex(t => new { t.UserId, t.CreatedAt });
+            token.HasOne(t => t.User).WithMany().HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AiUsage>(usage =>
+        {
+            usage.Property(u => u.ProviderName).HasMaxLength(AiProvider.NameMaxLength);
+            usage.Property(u => u.Task).HasConversion<string>().HasMaxLength(32);
+            usage.Property(u => u.Model).HasMaxLength(AiTaskModel.ModelMaxLength);
+            usage.Property(u => u.Error).HasMaxLength(AiUsage.ErrorMaxLength);
+            usage.HasIndex(u => u.StartedAt);
+            usage.HasOne<AiProvider>().WithMany().HasForeignKey(u => u.ProviderId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<AiExplanation>(explanation =>
+        {
+            explanation.Property(e => e.RuleId).HasMaxLength(AiExplanation.RuleIdMaxLength);
+            explanation.Property(e => e.ElementSignature).HasMaxLength(64);
+            explanation.Property(e => e.Language).HasMaxLength(16);
+            explanation.Property(e => e.Model).HasMaxLength(AiTaskModel.ModelMaxLength);
+            explanation.Property(e => e.Text).HasMaxLength(AiExplanation.TextMaxLength);
+            explanation.HasIndex(e => new { e.RuleId, e.ElementSignature, e.Language, e.ProviderId, e.Model, e.PromptVersion })
+                .IsUnique();
+            explanation.HasOne<AiProvider>().WithMany().HasForeignKey(e => e.ProviderId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AiFix>(fix =>
+        {
+            fix.Property(f => f.RuleId).HasMaxLength(AiFix.RuleIdMaxLength);
+            fix.Property(f => f.ElementSignature).HasMaxLength(64);
+            fix.Property(f => f.Language).HasMaxLength(16);
+            fix.Property(f => f.Model).HasMaxLength(AiTaskModel.ModelMaxLength);
+            fix.Property(f => f.OriginalHtml).HasMaxLength(AiFix.HtmlMaxLength);
+            fix.Property(f => f.FixedHtml).HasMaxLength(AiFix.HtmlMaxLength);
+            fix.Property(f => f.Rationale).HasMaxLength(AiFix.RationaleMaxLength);
+            fix.Property(f => f.CheckStatus).HasConversion<string>().HasMaxLength(32);
+            fix.Property(f => f.CheckMessage).HasMaxLength(AiFix.MessageMaxLength);
+            fix.Property(f => f.CheckEngineVersion).HasMaxLength(32);
+            // Not unique: a fix waiting for its check sits next to the stored one until it replaces it.
+            fix.HasIndex(f => new { f.RuleId, f.ElementSignature, f.Language, f.ProviderId, f.Model, f.PromptVersion });
+            fix.HasOne<AiProvider>().WithMany().HasForeignKey(f => f.ProviderId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ScanReport>(report =>
+        {
+            report.Property(r => r.Language).HasMaxLength(16);
+            report.Property(r => r.Status).HasConversion<string>().HasMaxLength(16);
+            report.Property(r => r.HtmlPath).HasMaxLength(256);
+            report.Property(r => r.PdfPath).HasMaxLength(256);
+            report.Property(r => r.Error).HasMaxLength(ScanReport.ErrorMaxLength);
+            report.HasIndex(r => new { r.ScanId, r.CreatedAt });
+            report.HasOne<Scan>().WithMany().HasForeignKey(r => r.ScanId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

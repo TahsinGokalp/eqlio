@@ -1,0 +1,477 @@
+<script setup lang="ts">
+import { ArrowDownIcon, ArrowLeftIcon, ArrowUpDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon } from '@lucide/vue'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
+import {
+  api,
+  NotFoundError,
+  UnauthorizedError,
+  type IssueList,
+  type IssueQuery,
+  type IssueReviewFilter,
+  type IssueSort,
+  type IssueStatus,
+  type ProjectDetail,
+} from '@/api'
+import IssueStatusBadge from '@/components/issues/IssueStatusBadge.vue'
+import PageHeading from '@/components/PageHeading.vue'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { commonErrorMessage } from '@/lib/errors'
+import {
+  defaultDirection,
+  filterKeys,
+  impacts,
+  issueStatuses,
+  levels,
+  readIssueQuery,
+  reviewDecisions,
+  reviewFilters,
+  viewports,
+  writeIssueQuery,
+} from '@/lib/issueQuery'
+
+const { t, locale } = useI18n()
+const route = useRoute()
+const router = useRouter()
+
+const list = ref<IssueList | null>(null)
+const project = ref<ProjectDetail | null>(null)
+const error = ref<'notFound' | 'loadFailed' | null>(null)
+const loading = ref(false)
+
+const listRoutes = ['project-issues', 'scan-issues', 'project-review', 'scan-review']
+
+/**
+ * The review list shows the results the rule engine could not decide on, apart from the failures, with a decision
+ * on each instead of a status.
+ */
+const reviewMode = computed(() => route.name === 'project-review' || route.name === 'scan-review')
+const tr = (key: string) => (reviewMode.value ? `issues.review.${key}` : `issues.${key}`)
+
+/** The issues of a project, or of one scan. */
+const scope = computed(() =>
+  route.name === 'project-issues' || route.name === 'project-review'
+    ? { projectId: String(route.params.id) }
+    : { scanId: String(route.params.id) },
+)
+/** The filters of this list: a review decision in the review list, a status in the issue list. */
+const keys = computed(() => filterKeys.filter((key) => key !== (reviewMode.value ? 'status' : 'review')))
+const query = computed<IssueQuery>(() => {
+  const read = readIssueQuery(route.query)
+  return reviewMode.value ? { ...read, status: undefined } : { ...read, review: undefined }
+})
+const sort = computed<IssueSort>(() => query.value.sort ?? 'pages')
+const direction = computed(() => query.value.dir ?? defaultDirection(sort.value))
+const filtered = computed(() => keys.value.some((key) => query.value[key] !== undefined))
+/** The list's filters and order as the API takes them, with the finding type this list shows. */
+const apiQuery = computed<IssueQuery>(() => ({ ...query.value, kind: reviewMode.value ? 'needsReview' : 'violation' }))
+const pageCount = computed(() => (list.value ? Math.max(1, Math.ceil(list.value.total / list.value.pageSize)) : 1))
+
+/** The page address filter is applied on submit, not on every key press. */
+const urlInput = ref('')
+watch(() => query.value.url, (url) => (urlInput.value = url ?? ''), { immediate: true })
+
+/** Criteria to choose from: those in the list's scope, and one from a shared link even if it is not. */
+const criterionOptions = computed(() => {
+  const options = (list.value?.criteria ?? []).map((c) => ({ value: c.number, label: `${c.number} ${c.name} (${c.level})` }))
+  const chosen = query.value.criterion
+  return chosen && !options.some((o) => o.value === chosen) ? [{ value: chosen, label: chosen }, ...options] : options
+})
+
+const backLink = computed<RouteLocationRaw>(() =>
+  'projectId' in scope.value
+    ? { name: 'project', params: { id: scope.value.projectId } }
+    : { name: 'scan', params: { id: scope.value.scanId } },
+)
+
+/** Issues ticked on the current page, for changing their status together. */
+const selected = ref<number[]>([])
+const bulkStatus = ref<IssueStatus | ''>('')
+const bulkReview = ref<IssueReviewFilter | ''>('')
+const bulkValue = computed(() => (reviewMode.value ? bulkReview.value : bulkStatus.value))
+const bulkOptions = computed(() =>
+  reviewMode.value
+    ? reviewDecisions.map((value) => ({ value, label: t(`issues.review.decisions.${value}`) }))
+    : issueStatuses.map((value) => ({ value, label: t(`issues.status.${value}`) })),
+)
+const bulkSaving = ref(false)
+const bulkMessage = ref('')
+const bulkFailed = ref(false)
+const allSelected = computed(() => !!list.value && list.value.items.length > 0 && list.value.items.every((item) => selected.value.includes(item.id)))
+
+function toggleAll(event: Event) {
+  selected.value = (event.target as HTMLInputElement).checked && list.value ? list.value.items.map((item) => item.id) : []
+}
+
+function toggleOne(id: number, event: Event) {
+  const checked = (event.target as HTMLInputElement).checked
+  selected.value = checked ? [...selected.value, id] : selected.value.filter((other) => other !== id)
+}
+
+async function applyBulk() {
+  if (bulkSaving.value || selected.value.length === 0 || !bulkValue.value) {
+    return
+  }
+  bulkSaving.value = true
+  bulkMessage.value = ''
+  bulkFailed.value = false
+  try {
+    const result = reviewMode.value && bulkReview.value
+      ? await api.reviewIssues(selected.value, bulkReview.value)
+      : await api.updateIssues(selected.value, bulkStatus.value as IssueStatus)
+    bulkMessage.value = t(tr('bulk.done'), result.changed)
+    selected.value = []
+    await load()
+  } catch (failure) {
+    bulkFailed.value = true
+    bulkMessage.value = commonErrorMessage(failure, t, tr('bulk.failed'))
+  } finally {
+    bulkSaving.value = false
+  }
+}
+
+/** Every request is numbered so an older answer arriving late does not replace a newer one. */
+let request = 0
+
+async function load() {
+  const current = ++request
+  loading.value = true
+  try {
+    const projectId = 'projectId' in scope.value ? scope.value.projectId : null
+    const [loaded, loadedProject] = await Promise.all([
+      api.listIssues(scope.value, apiQuery.value, locale.value),
+      projectId && project.value?.id !== projectId ? api.getProject(projectId) : Promise.resolve(project.value),
+    ])
+    if (current !== request) {
+      return
+    }
+    list.value = loaded
+    selected.value = selected.value.filter((id) => loaded.items.some((item) => item.id === id))
+    project.value = projectId ? loadedProject : null
+    error.value = null
+  } catch (failure) {
+    if (current !== request) {
+      return
+    }
+    if (failure instanceof NotFoundError) {
+      error.value = 'notFound'
+      list.value = null
+    } else if (!(failure instanceof UnauthorizedError)) {
+      error.value = 'loadFailed'
+    }
+  } finally {
+    if (current === request) {
+      loading.value = false
+    }
+  }
+}
+
+watch([() => route.fullPath, locale], () => {
+  if (listRoutes.includes(String(route.name))) {
+    void load()
+  }
+}, { immediate: true })
+
+/** Moving between the issue list and the review list starts with a fresh selection. */
+watch(reviewMode, () => {
+  selected.value = []
+  bulkMessage.value = ''
+})
+
+/** Changes the address bar; a filter change starts again at the first page. */
+function update(change: Partial<IssueQuery>) {
+  const next: IssueQuery = { ...query.value, ...change }
+  if (!('page' in change)) {
+    next.page = undefined
+  }
+  void router.push({ query: writeIssueQuery(next) })
+}
+
+function setFilter(key: (typeof filterKeys)[number], event: Event) {
+  update({ [key]: (event.target as HTMLSelectElement).value || undefined })
+}
+
+function applyUrl() {
+  update({ url: urlInput.value.trim() || undefined })
+}
+
+function clearFilters() {
+  urlInput.value = ''
+  void router.push({ query: writeIssueQuery({ sort: query.value.sort, dir: query.value.dir }) })
+}
+
+function sortBy(column: IssueSort) {
+  const dir = sort.value === column ? (direction.value === 'asc' ? 'desc' : 'asc') : defaultDirection(column)
+  update({ sort: column, dir })
+}
+
+function ariaSort(column: IssueSort): 'ascending' | 'descending' | undefined {
+  return sort.value === column ? (direction.value === 'asc' ? 'ascending' : 'descending') : undefined
+}
+
+function pageLink(page: number): RouteLocationRaw {
+  return { query: writeIssueQuery({ ...query.value, page: page > 1 ? page : undefined }) }
+}
+
+const sortableColumns: { key: IssueSort; label: string; numeric?: boolean }[] = [
+  { key: 'rule', label: 'issues.table.issue' },
+  { key: 'impact', label: 'issues.table.impact' },
+  { key: 'pages', label: 'issues.table.pages', numeric: true },
+  { key: 'occurrences', label: 'issues.table.occurrences', numeric: true },
+]
+
+const selectClass =
+  'border-input bg-background focus-visible:ring-ring h-9 w-full rounded-md border px-3 text-sm outline-hidden focus-visible:ring-2'
+</script>
+
+<template>
+  <div class="grid grid-cols-1 gap-6">
+    <RouterLink
+      :to="backLink"
+      class="text-primary inline-flex min-h-6 w-fit items-center gap-1 text-sm underline underline-offset-4"
+    >
+      <ArrowLeftIcon class="size-4" aria-hidden="true" />
+      {{ project ? t('projects.backTo', { name: project.name }) : t('issues.backToScan') }}
+    </RouterLink>
+
+    <div class="grid gap-1">
+      <PageHeading>{{ t(tr('title')) }}</PageHeading>
+      <p class="text-muted-foreground text-sm">
+        {{ project ? t(tr('projectScope'), { name: project.name }) : 'scanId' in scope ? t(tr('scanScope')) : '' }}
+      </p>
+    </div>
+
+    <p v-if="reviewMode" class="max-w-3xl" data-testid="review-intro">{{ t('issues.review.intro') }}</p>
+
+    <Alert v-if="error" variant="destructive">
+      <AlertDescription>{{ error === 'notFound' ? t('issues.notFound') : t('issues.loadFailed') }}</AlertDescription>
+    </Alert>
+
+    <template v-if="error !== 'notFound'">
+      <section aria-labelledby="filters-heading" class="grid gap-3">
+        <h2 id="filters-heading" class="text-lg font-semibold">{{ t('issues.filters.heading') }}</h2>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="grid gap-2">
+            <label for="filter-impact" class="text-sm font-medium">{{ t('issues.filters.impact') }}</label>
+            <select id="filter-impact" :class="selectClass" :value="query.impact ?? ''" @change="setFilter('impact', $event)">
+              <option value="">{{ t('issues.filters.allImpacts') }}</option>
+              <option v-for="impact in impacts" :key="impact" :value="impact">{{ t(`results.impact.${impact}`) }}</option>
+            </select>
+          </div>
+          <div class="grid gap-2">
+            <label for="filter-criterion" class="text-sm font-medium">{{ t('issues.filters.criterion') }}</label>
+            <select id="filter-criterion" :class="selectClass" :value="query.criterion ?? ''" @change="setFilter('criterion', $event)">
+              <option value="">{{ t('issues.filters.allCriteria') }}</option>
+              <option v-for="option in criterionOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+            </select>
+          </div>
+          <div class="grid gap-2">
+            <label for="filter-level" class="text-sm font-medium">{{ t('issues.filters.level') }}</label>
+            <select id="filter-level" :class="selectClass" :value="query.level ?? ''" @change="setFilter('level', $event)">
+              <option value="">{{ t('issues.filters.allLevels') }}</option>
+              <option v-for="level in levels" :key="level" :value="level">{{ t('issues.filters.levelOption', { level }) }}</option>
+            </select>
+          </div>
+          <div class="grid gap-2">
+            <label for="filter-viewport" class="text-sm font-medium">{{ t('issues.filters.viewport') }}</label>
+            <select id="filter-viewport" :class="selectClass" :value="query.viewport ?? ''" @change="setFilter('viewport', $event)">
+              <option value="">{{ t('issues.filters.allViewports') }}</option>
+              <option v-for="viewport in viewports" :key="viewport" :value="viewport">{{ t(`projects.viewport.${viewport}`) }}</option>
+            </select>
+          </div>
+          <div v-if="reviewMode" class="grid gap-2">
+            <label for="filter-review" class="text-sm font-medium">{{ t('issues.review.decision') }}</label>
+            <select id="filter-review" :class="selectClass" :value="query.review ?? ''" @change="setFilter('review', $event)">
+              <option value="">{{ t('issues.review.allDecisions') }}</option>
+              <option v-for="review in reviewFilters" :key="review" :value="review">{{ t(`issues.review.decisions.${review}`) }}</option>
+            </select>
+          </div>
+          <div v-else class="grid gap-2">
+            <label for="filter-status" class="text-sm font-medium">{{ t('issues.filters.status') }}</label>
+            <select id="filter-status" :class="selectClass" :value="query.status ?? ''" @change="setFilter('status', $event)">
+              <option value="">{{ t('issues.filters.allStatuses') }}</option>
+              <option v-for="status in issueStatuses" :key="status" :value="status">{{ t(`issues.status.${status}`) }}</option>
+            </select>
+          </div>
+          <form class="grid gap-2" role="search" :aria-label="t('issues.filters.url')" @submit.prevent="applyUrl">
+            <label for="filter-url" class="text-sm font-medium">{{ t('issues.filters.url') }}</label>
+            <div class="flex gap-2">
+              <Input id="filter-url" v-model="urlInput" type="search" class="h-9" maxlength="500" aria-describedby="filter-url-hint" />
+              <Button type="submit" variant="outline">{{ t('issues.filters.apply') }}</Button>
+            </div>
+            <p id="filter-url-hint" class="text-muted-foreground text-xs">{{ t('issues.filters.urlHint') }}</p>
+          </form>
+        </div>
+        <div v-if="filtered">
+          <Button variant="outline" data-testid="clear-filters" @click="clearFilters">{{ t('issues.filters.clear') }}</Button>
+        </div>
+      </section>
+
+      <div class="grid min-w-0 grid-cols-1 gap-3">
+        <!-- Announced whenever the filters change the number of issues. -->
+        <p role="status" class="font-medium" data-testid="issue-count">
+          {{ list ? t(tr('count'), list.total) : loading ? t('common.loading') : '' }}
+        </p>
+
+        <p v-if="list && list.items.length === 0 && list.total === 0" class="text-muted-foreground">{{ t(tr('empty')) }}</p>
+
+        <p v-if="list && list.total > 0" class="flex flex-wrap gap-x-4 gap-y-1" data-testid="issue-export">
+          <a
+            v-for="format in ['csv', 'json'] as const"
+            :key="format"
+            :href="api.issueExportUrl(scope, apiQuery, format, locale)"
+            download
+            class="text-primary inline-flex min-h-6 items-center gap-1 underline underline-offset-4"
+            :data-testid="`export-${format}`"
+          >
+            <DownloadIcon class="size-4" aria-hidden="true" />
+            {{ t(`issues.export.${format}`) }}
+            <span class="sr-only">{{ t(tr('export.context'), list.total) }}</span>
+          </a>
+        </p>
+
+        <form
+          v-if="list && list.items.length > 0"
+          class="flex flex-wrap items-end gap-3"
+          :aria-label="t(tr('bulk.label'))"
+          data-testid="bulk-form"
+          @submit.prevent="applyBulk"
+        >
+          <div class="grid gap-2">
+            <label for="bulk-status" class="text-sm font-medium">
+              {{ reviewMode ? t('issues.review.bulk.decision', selected.length) : t('issues.bulk.status', selected.length) }}
+            </label>
+            <select v-if="reviewMode" id="bulk-status" v-model="bulkReview" :class="selectClass">
+              <option value="">{{ t('issues.review.bulk.choose') }}</option>
+              <option v-for="option in bulkOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+            </select>
+            <select v-else id="bulk-status" v-model="bulkStatus" :class="selectClass">
+              <option value="">{{ t('issues.bulk.choose') }}</option>
+              <option v-for="option in bulkOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+            </select>
+          </div>
+          <Button type="submit" variant="outline" :disabled="bulkSaving || selected.length === 0 || !bulkValue">
+            {{ t(tr('bulk.apply')) }}
+          </Button>
+        </form>
+        <p role="status" :class="bulkFailed ? 'text-destructive text-sm' : 'text-sm'" data-testid="bulk-message">{{ bulkMessage }}</p>
+
+        <div v-if="list && list.items.length > 0" class="rounded-xl border" :aria-busy="loading">
+          <Table :label="reviewMode ? t('issues.review.tableLabel') : t('issues.table.label')">
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col" class="w-10">
+                  <label class="inline-flex size-6 cursor-pointer items-center justify-center">
+                    <input
+                      type="checkbox"
+                      class="accent-primary focus-visible:ring-ring size-4 outline-hidden focus-visible:ring-3"
+                      :checked="allSelected"
+                      :aria-label="t(tr('bulk.selectAll'))"
+                      data-testid="select-all"
+                      @change="toggleAll"
+                    />
+                  </label>
+                </TableHead>
+                <TableHead
+                  v-for="column in sortableColumns"
+                  :key="column.key"
+                  scope="col"
+                  :aria-sort="ariaSort(column.key)"
+                  :class="column.numeric ? 'text-right' : undefined"
+                >
+                  <button
+                    type="button"
+                    class="focus-visible:ring-ring -mx-1 inline-flex min-h-6 items-center gap-1 rounded-sm px-1 font-medium outline-hidden focus-visible:ring-2"
+                    :data-testid="`sort-${column.key}`"
+                    @click="sortBy(column.key)"
+                  >
+                    {{ t(column.label) }}
+                    <ArrowUpIcon v-if="ariaSort(column.key) === 'ascending'" class="size-3.5" aria-hidden="true" />
+                    <ArrowDownIcon v-else-if="ariaSort(column.key) === 'descending'" class="size-3.5" aria-hidden="true" />
+                    <ArrowUpDownIcon v-else class="text-muted-foreground size-3.5" aria-hidden="true" />
+                  </button>
+                </TableHead>
+                <TableHead scope="col">{{ t('issues.table.criteria') }}</TableHead>
+                <TableHead scope="col">{{ t('issues.table.viewports') }}</TableHead>
+                <TableHead scope="col">{{ reviewMode ? t('issues.review.decision') : t('issues.table.status') }}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="item in list.items" :key="item.id" data-testid="issue-row">
+                <TableCell>
+                  <label class="inline-flex size-6 cursor-pointer items-center justify-center">
+                    <input
+                      type="checkbox"
+                      class="accent-primary focus-visible:ring-ring size-4 outline-hidden focus-visible:ring-3"
+                      :checked="selected.includes(item.id)"
+                      :aria-label="t('issues.bulk.select', { issue: item.help })"
+                      data-testid="select-issue"
+                      @change="toggleOne(item.id, $event)"
+                    />
+                  </label>
+                </TableCell>
+                <TableCell class="min-w-56 whitespace-normal">
+                  <RouterLink
+                    :to="{ name: 'issue', params: { issueId: item.id }, query: { scan: item.scanId } }"
+                    class="text-primary font-medium wrap-anywhere underline underline-offset-4"
+                  >
+                    {{ item.help }}
+                  </RouterLink>
+                  <code class="text-muted-foreground mt-1 block text-xs">{{ item.ruleId }}</code>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="item.impact === 'critical' || item.impact === 'serious' ? 'destructive' : 'secondary'">
+                    {{ t(`results.impact.${item.impact}`) }}
+                  </Badge>
+                </TableCell>
+                <TableCell class="text-right tabular-nums">{{ item.pageCount }}</TableCell>
+                <TableCell class="text-right tabular-nums">{{ item.occurrenceCount }}</TableCell>
+                <TableCell class="whitespace-normal">
+                  <template v-if="item.criteria.length > 0">
+                    <abbr
+                      v-for="(criterion, index) in item.criteria"
+                      :key="criterion.number"
+                      :title="criterion.name"
+                      class="no-underline"
+                    >{{ criterion.number }} ({{ criterion.level }}){{ index < item.criteria.length - 1 ? ', ' : '' }}</abbr>
+                  </template>
+                  <span v-else-if="item.bestPractice">{{ t('issues.table.bestPractice') }}</span>
+                </TableCell>
+                <TableCell class="whitespace-normal">
+                  {{ item.viewports.map((v) => t(`projects.viewport.${v}`)).join(', ') }}
+                </TableCell>
+                <TableCell class="whitespace-normal">
+                  <Badge v-if="reviewMode" :variant="item.review ? 'outline' : 'secondary'" data-testid="review-decision">
+                    {{ t(`issues.review.decisions.${item.review ?? 'pending'}`) }}
+                  </Badge>
+                  <IssueStatusBadge v-else :status="item.status" :reopened="item.reopenedAt !== null" />
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </div>
+
+        <nav v-if="list && pageCount > 1" :aria-label="t('issues.pagination.label')" class="flex flex-wrap items-center gap-3">
+          <Button v-if="list.page > 1" as-child variant="outline">
+            <RouterLink :to="pageLink(list.page - 1)" data-testid="previous-page">
+              <ChevronLeftIcon aria-hidden="true" />
+              {{ t('issues.pagination.previous') }}
+            </RouterLink>
+          </Button>
+          <span class="text-sm" data-testid="page-of">{{ t('issues.pagination.pageOf', { page: list.page, pages: pageCount }) }}</span>
+          <Button v-if="list.page < pageCount" as-child variant="outline">
+            <RouterLink :to="pageLink(list.page + 1)" data-testid="next-page">
+              {{ t('issues.pagination.next') }}
+              <ChevronRightIcon aria-hidden="true" />
+            </RouterLink>
+          </Button>
+        </nav>
+      </div>
+    </template>
+  </div>
+</template>

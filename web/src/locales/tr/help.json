@@ -1,0 +1,16 @@
+{
+  "title": "Kural yardımı",
+  "back": "Geri",
+  "rule": "Kural",
+  "notFound": "{rule} kuralı için yardım sayfası yok.",
+  "loadFailed": "Yardım sayfası yüklenemedi.",
+  "untranslated": "Bu sayfa henüz {language} diline çevrilmedi, bu yüzden İngilizce gösteriliyor.",
+  "criterionNumber": "WCAG {number}",
+  "understanding": "Açıklama belgesi",
+  "understandingOf": "(WCAG {number}, İngilizce)",
+  "notice": "Otomatik denetimler bu başarı ölçütlerine aykırılıkların yalnızca bir kısmını bulur. Geri kalanına bir insanın bakması gerekir.",
+  "example": {
+    "incorrect": "Yanlış örnek",
+    "correct": "Doğru örnek"
+  }
+}

@@ -30,7 +30,9 @@ public sealed class AccountFlowTests(PostgresFixture postgres) : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.Http.GetAsync("/api/scans")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.Http.GetAsync($"/api/scans/{Guid.NewGuid()}")).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsync("/api/scans", new { url = "https://example.com" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.Http.GetAsync("/api/projects")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsync("/api/projects", new { name = "Example", baseUrl = "https://example.com" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsync($"/api/projects/{Guid.NewGuid()}/scans", null)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.Http.GetAsync("/api/does-not-exist")).StatusCode);
     }
 
@@ -207,12 +209,13 @@ public sealed class AccountFlowTests(PostgresFixture postgres) : IAsyncLifetime
     {
         var admin = await app.AdminClientAsync();
 
-        var scan = await admin.PostAsync("/api/scans", new { url = "https://example.com" }, withToken: false);
-        Assert.Equal(HttpStatusCode.BadRequest, scan.StatusCode);
+        var project = new { name = "Example", baseUrl = "https://example.com" };
+        var created = await admin.PostAsync("/api/projects", project, withToken: false);
+        Assert.Equal(HttpStatusCode.BadRequest, created.StatusCode);
 
-        var forged = new HttpRequestMessage(HttpMethod.Post, "/api/scans")
+        var forged = new HttpRequestMessage(HttpMethod.Post, "/api/projects")
         {
-            Content = JsonContent.Create(new { url = "https://example.com" }),
+            Content = JsonContent.Create(project),
         };
         forged.Headers.Add(AccountServices.AntiforgeryHeaderName, "forged");
         Assert.Equal(HttpStatusCode.BadRequest, (await admin.Http.SendAsync(forged)).StatusCode);
@@ -224,7 +227,7 @@ public sealed class AccountFlowTests(PostgresFixture postgres) : IAsyncLifetime
             (await login.PostAsync("/api/auth/login", new { email = EqlioApp.AdminEmail, password = EqlioApp.AdminPassword }, withToken: false)).StatusCode);
 
         // With the token the same request goes through.
-        Assert.Equal(HttpStatusCode.Created, (await admin.PostAsync("/api/scans", new { url = "https://example.com" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await admin.PostAsync("/api/projects", project)).StatusCode);
     }
 
     [Fact]
@@ -287,7 +290,7 @@ public sealed class AccountFlowTests(PostgresFixture postgres) : IAsyncLifetime
     {
         const string newPassword = "a different long passphrase";
         var admin = await app.AdminClientAsync();
-        await admin.PostAsync("/api/scans", new { url = "https://example.com" });
+        await admin.PostAsync("/api/projects", new { name = "Example", baseUrl = "https://example.com" });
         await admin.PostAsync("/api/auth/password", new { currentPassword = EqlioApp.AdminPassword, newPassword });
 
         var client = app.NewClient();

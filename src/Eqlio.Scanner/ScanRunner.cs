@@ -1,51 +1,64 @@
 using Eqlio.Core.Data;
+using Eqlio.Core.Evidence;
 using Eqlio.Core.Scans;
-using Eqlio.Scanner.Network;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Eqlio.Scanner;
 
-public sealed class ScanRunner(EqlioDbContext db, PageScanner scanner, ILogger<ScanRunner> logger) : IScanRunner
+/// <summary>Runs a queued scan: claims it, crawls it with <see cref="SiteCrawl"/> and records how it ended.</summary>
+public sealed class ScanRunner(EqlioDbContext db, PageScanner scanner, EvidenceStore evidence, ILogger<ScanRunner> logger) : IScanRunner
 {
     public async Task RunAsync(Guid scanId, CancellationToken cancellationToken)
     {
-        var scan = await db.Scans.FindAsync([scanId], cancellationToken);
-        if (scan is null)
+        if (!await ClaimAsync(scanId, cancellationToken))
         {
-            logger.LogWarning("Scan {ScanId} no longer exists", scanId);
+            logger.LogInformation("Scan {ScanId} is finished, cancelled or running elsewhere; nothing to do", scanId);
             return;
         }
 
-        scan.Status = ScanStatus.Running;
-        scan.StartedAt = DateTimeOffset.UtcNow;
-        scan.Error = null;
-        await db.SaveChangesAsync(cancellationToken);
-
-        try
+        var scan = await db.Scans.AsNoTracking().FirstAsync(s => s.Id == scanId, cancellationToken);
+        if (scan.Attempts > ScanLease.MaxAttempts)
         {
-            var result = await scanner.ScanAsync(scan.Url, cancellationToken);
-
-            scan.PageTitle = result.PageTitle;
-            scan.EngineVersion = result.EngineVersion;
-            scan.Issues.AddRange(result.Issues);
-            scan.Status = ScanStatus.Completed;
-        }
-        catch (Exception exception) when (exception is not OperationCanceledException)
-        {
-            if (exception is ScanTargetBlockedException)
-            {
-                logger.LogWarning("Scan {ScanId} refused: {Reason}", scanId, exception.Message);
-            }
-            else
-            {
-                logger.LogError(exception, "Scan {ScanId} failed", scanId);
-            }
-
-            scan.Status = ScanStatus.Failed;
-            scan.Error = exception.Message;
+            logger.LogWarning("Scan {ScanId} was interrupted {Count} times; giving up", scanId, scan.Attempts - 1);
+            await ScanStore.FinishStoppedAsync(
+                db,
+                scanId,
+                ScanStatus.Interrupted,
+                $"The scan was interrupted {scan.Attempts - 1} times, for example by worker restarts, and was not resumed again.");
+            return;
         }
 
-        scan.FinishedAt = DateTimeOffset.UtcNow;
-        await db.SaveChangesAsync(CancellationToken.None);
+        if (scan.Attempts > 1)
+        {
+            logger.LogInformation("Resuming scan {ScanId} (attempt {Attempt})", scanId, scan.Attempts);
+        }
+
+        await using var crawl = new SiteCrawl(db, scanner, evidence, scan, logger);
+        await crawl.RunAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Marks the scan as running by this worker. Only a waiting scan, or a running one whose worker stopped
+    /// renewing it, can be claimed, so two workers never run the same scan.
+    /// </summary>
+    private async Task<bool> ClaimAsync(Guid scanId, CancellationToken cancellationToken)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var stale = now - ScanLease.StaleAfter;
+        var claimed = await db.Scans
+            .Where(scan => scan.Id == scanId && !scan.CancelRequested &&
+                           (scan.Status == ScanStatus.Pending ||
+                            (scan.Status == ScanStatus.Running && (scan.HeartbeatAt == null || scan.HeartbeatAt < stale))))
+            .ExecuteUpdateAsync(
+                set => set
+                    .SetProperty(scan => scan.Status, ScanStatus.Running)
+                    .SetProperty(scan => scan.HeartbeatAt, now)
+                    .SetProperty(scan => scan.Attempts, scan => scan.Attempts + 1)
+                    .SetProperty(scan => scan.StartedAt, scan => scan.StartedAt ?? now)
+                    .SetProperty(scan => scan.Error, (string?)null),
+                cancellationToken);
+
+        return claimed > 0;
     }
 }
