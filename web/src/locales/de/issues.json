@@ -1,0 +1,69 @@
+{
+  "title": "Probleme",
+  "detailTitle": "Problem",
+  "openList": "Problemliste",
+  "projectScope": "Projekt {name}: jedes Problem so, wie die letzte Prüfung es gefunden hat",
+  "scanScope": "Probleme einer Prüfung",
+  "backToScan": "Zurück zu den Prüfergebnissen",
+  "notFound": "Diese Liste gibt es nicht.",
+  "loadFailed": "Die Probleme konnten nicht geladen werden.",
+  "count": "Kein Problem passt zu den Filtern. | 1 Problem passt zu den Filtern. | {count} Probleme passen zu den Filtern.",
+  "empty": "Kein Problem passt zu diesen Filtern.",
+  "filters": {
+    "heading": "Filter",
+    "impact": "Schweregrad",
+    "allImpacts": "Alle Schweregrade",
+    "criterion": "WCAG-Erfolgskriterium",
+    "allCriteria": "Alle Erfolgskriterien",
+    "level": "WCAG-Stufe",
+    "allLevels": "Alle Stufen",
+    "levelOption": "Stufe {level}",
+    "viewport": "Bildschirmgröße",
+    "allViewports": "Alle Bildschirmgrößen",
+    "kind": "Befundart",
+    "allKinds": "Alle Befundarten",
+    "url": "Seitenadresse enthält",
+    "urlHint": "Zum Beispiel /blog/ oder eine ganze Adresse.",
+    "apply": "Anwenden",
+    "clear": "Filter zurücksetzen"
+  },
+  "kind": {
+    "violation": "Verstoß",
+    "needsReview": "Manuell prüfen"
+  },
+  "table": {
+    "label": "Gefundene Probleme",
+    "issue": "Problem",
+    "impact": "Schweregrad",
+    "criteria": "Erfolgskriterien",
+    "pages": "Seiten",
+    "occurrences": "Elemente",
+    "viewports": "Bildschirmgrößen",
+    "kind": "Art",
+    "sortBy": "Nach {column} sortieren",
+    "bestPractice": "Bewährte Praxis"
+  },
+  "pagination": {
+    "label": "Seiten der Liste",
+    "previous": "Vorherige Seite",
+    "next": "Nächste Seite",
+    "pageOf": "Seite {page} von {pages}"
+  },
+  "detail": {
+    "notFound": "Dieses Problem gibt es nicht, oder die gewählte Prüfung hat es nicht gefunden.",
+    "loadFailed": "Das Problem konnte nicht geladen werden.",
+    "backToList": "Probleme von {name}",
+    "rule": "Regel",
+    "scan": "Prüfung",
+    "scanHint": "Die Seiten und Elemente unten stammen aus dieser Prüfung.",
+    "firstSeen": "Zuerst gefunden",
+    "lastSeen": "Zuletzt gefunden",
+    "viewports": "Bildschirmgrößen",
+    "kind": "Befundart",
+    "pagesHeading": "Betroffene Seiten | Betroffene Seite | Betroffene Seiten ({count})",
+    "pagesLabel": "Seiten der Liste betroffener Seiten",
+    "openPage": "Seite öffnen",
+    "html": "HTML",
+    "selector": "Selektor"
+  }
+}

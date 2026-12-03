@@ -1,7 +1,7 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { vi } from 'vitest'
 import { createMemoryHistory, type Router } from 'vue-router'
-import type { AccountUser, ProjectDetail, ProjectInput, ScanDetail, ScanPage, ScanSummary } from '@/api'
+import type { AccountUser, IssueDetail, IssueGroup, ProjectDetail, ProjectInput, ScanDetail, ScanPage, ScanSummary } from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
 import { buildRouter } from '@/router'
@@ -14,6 +14,9 @@ export interface FakeApi {
   projects: ProjectDetail[]
   scans: ScanSummary[]
   details: Record<string, ScanDetail>
+  /** The issues of every project and scan list. */
+  issues: IssueGroup[]
+  issueDetails: Record<number, IssueDetail>
   calls: { method: string; path: string; body?: unknown }[]
 }
 
@@ -181,6 +184,140 @@ export const completedDetail: ScanDetail = {
   ],
 }
 
+const issueGroup = (id: number, extra: Partial<IssueGroup>): IssueGroup => ({
+  id,
+  scanId: completedScan.id,
+  kind: 'violation',
+  ruleId: 'image-alt',
+  impact: 'critical',
+  help: 'Images must have alternative text',
+  helpUrl: 'https://example.com/rules/image-alt',
+  bestPractice: false,
+  criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }],
+  viewports: ['desktop', 'mobile'],
+  occurrenceCount: 3,
+  pageCount: 2,
+  samplePages: [
+    { id: 1, url: 'https://example.com/' },
+    { id: 2, url: 'https://example.com/about' },
+  ],
+  firstSeenAt: '2026-12-01T10:00:00Z',
+  lastSeenAt: '2026-12-01T10:00:00Z',
+  ...extra,
+})
+
+export const issueGroups: IssueGroup[] = [
+  issueGroup(101, {}),
+  issueGroup(102, {
+    ruleId: 'region',
+    impact: 'moderate',
+    help: 'All page content should be contained by landmarks',
+    helpUrl: null,
+    bestPractice: true,
+    criteria: [],
+    viewports: ['mobile'],
+    occurrenceCount: 1,
+    pageCount: 1,
+    samplePages: [{ id: 2, url: 'https://example.com/about' }],
+  }),
+  issueGroup(103, {
+    kind: 'needsReview',
+    ruleId: 'color-contrast',
+    impact: 'serious',
+    help: 'Elements must meet minimum color contrast ratio thresholds',
+    criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0' }],
+    viewports: ['desktop'],
+    occurrenceCount: 1,
+    pageCount: 1,
+    samplePages: [{ id: 1, url: 'https://example.com/' }],
+  }),
+]
+
+export const issueDetail: IssueDetail = {
+  id: 101,
+  projectId: project.id,
+  projectName: project.name,
+  scanId: completedScan.id,
+  scanCreatedAt: completedScan.createdAt,
+  kind: 'violation',
+  ruleId: 'image-alt',
+  impact: 'critical',
+  help: 'Images must have alternative text',
+  description: 'Ensure <img> elements have alternative text or a role of none or presentation',
+  helpUrl: 'https://example.com/rules/image-alt',
+  bestPractice: false,
+  criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }],
+  viewports: ['desktop', 'mobile'],
+  occurrenceCount: 3,
+  pageCount: 2,
+  firstSeenAt: '2026-11-30T10:00:00Z',
+  lastSeenAt: '2026-12-01T10:00:00Z',
+  scans: [
+    { id: completedScan.id, createdAt: completedScan.createdAt },
+    { id: cancelledScan.id, createdAt: '2026-11-30T10:00:00Z' },
+  ],
+  pages: {
+    items: [
+      {
+        id: 1,
+        url: 'https://example.com/',
+        title: 'Example Domain',
+        elements: [
+          { id: 11, impact: 'critical', viewports: ['desktop', 'mobile'], selector: 'img.logo', html: '<img class="logo" src="logo.png">', hasScreenshot: true, screenshotSkip: null },
+          { id: 14, impact: 'critical', viewports: ['desktop'], selector: 'footer img', html: '<img src="logo.png">', hasScreenshot: false, screenshotSkip: 'hidden' },
+        ],
+      },
+      {
+        id: 2,
+        url: 'https://example.com/about',
+        title: null,
+        elements: [
+          { id: 15, impact: 'serious', viewports: ['mobile'], selector: 'img.logo', html: '<img class="logo" src="logo.png">', hasScreenshot: false, screenshotSkip: null },
+        ],
+      },
+    ],
+    total: 2,
+    page: 1,
+    pageSize: 50,
+  },
+}
+
+const impactRank = ['critical', 'serious', 'moderate', 'minor']
+
+/** A small version of the API's issue list: the filters, sort orders and pages the interface uses. */
+function issueList(state: FakeApi, query: URLSearchParams) {
+  let items = state.issues.filter((issue) => {
+    const criterion = query.get('criterion')
+    const level = query.get('level')
+    const url = query.get('url')?.toLowerCase()
+    return (
+      (!query.get('impact') || issue.impact === query.get('impact')) &&
+      (!query.get('kind') || issue.kind === query.get('kind')) &&
+      (!query.get('viewport') || issue.viewports.includes(query.get('viewport') as never)) &&
+      (!criterion || issue.criteria.some((c) => c.number === criterion)) &&
+      (!level || issue.criteria.some((c) => c.level === level)) &&
+      (!url || issue.samplePages.some((page) => page.url.toLowerCase().includes(url)))
+    )
+  })
+
+  const sort = query.get('sort') ?? 'pages'
+  const descending = (query.get('dir') ?? (sort === 'rule' ? 'asc' : 'desc')) === 'desc'
+  const key = (issue: IssueGroup): number | string =>
+    sort === 'rule' ? issue.ruleId
+      : sort === 'impact' ? -impactRank.indexOf(issue.impact)
+      : sort === 'occurrences' ? issue.occurrenceCount
+      : issue.pageCount
+  items = [...items].sort((a, b) => {
+    const order = key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0
+    return (descending ? -order : order) || a.id - b.id
+  })
+
+  const page = Number(query.get('page') ?? 1)
+  const pageSize = 50
+  const criteria = [...new Map(state.issues.flatMap((issue) => issue.criteria).map((c) => [c.number, c])).values()]
+  return { items: items.slice((page - 1) * pageSize, page * pageSize), total: items.length, page, pageSize, criteria }
+}
+
 export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
   return {
     setupRequired: false,
@@ -220,6 +357,8 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
         issues: [],
       },
     },
+    issues: structuredClone(issueGroups),
+    issueDetails: { [issueDetail.id]: structuredClone(issueDetail) },
     calls: [],
     ...overrides,
   }
@@ -250,10 +389,11 @@ function validateProject(body: ProjectInput): Record<string, string[]> | undefin
 /** Replaces `fetch` with an in-memory version of the API. */
 export function installFakeApi(state: FakeApi) {
   const handler = async (input: RequestInfo | URL, init?: RequestInit) => {
-    const path = (typeof input === 'string' ? input : input.toString()).split('?')[0]!
+    const address = new URL(typeof input === 'string' ? input : input.toString(), 'http://localhost')
+    const path = address.pathname
     const method = (init?.method ?? 'GET').toUpperCase()
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
-    state.calls.push({ method, path, body })
+    state.calls.push({ method, path: path + address.search, body })
 
     if (path === '/api/session') {
       return respond(200, { setupRequired: state.setupRequired, user: state.user })
@@ -318,6 +458,28 @@ export function installFakeApi(state: FakeApi) {
       }
       state.projects = [...state.projects, created]
       return respond(201, created)
+    }
+
+    const projectIssues = /^\/api\/projects\/([\w-]+)\/issues$/.exec(path)
+    if (projectIssues && method === 'GET') {
+      return state.projects.some((p) => p.id === projectIssues[1])
+        ? respond(200, issueList(state, address.searchParams))
+        : respond(404)
+    }
+
+    const scanIssues = /^\/api\/scans\/([\w-]+)\/issue-groups$/.exec(path)
+    if (scanIssues && method === 'GET') {
+      return state.details[scanIssues[1]!] ? respond(200, issueList(state, address.searchParams)) : respond(404)
+    }
+
+    const issuePath = /^\/api\/issues\/(\d+)$/.exec(path)
+    if (issuePath && method === 'GET') {
+      const found = state.issueDetails[Number(issuePath[1])]
+      const scan = address.searchParams.get('scan')
+      if (!found || (scan && !found.scans.some((s) => s.id === scan))) {
+        return respond(404)
+      }
+      return respond(200, scan ? { ...found, scanId: scan } : found)
     }
 
     const projectPath = /^\/api\/projects\/([\w-]+)(\/scans)?$/.exec(path)

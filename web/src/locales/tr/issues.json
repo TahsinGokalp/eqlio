@@ -1,0 +1,69 @@
+{
+  "title": "Sorunlar",
+  "detailTitle": "Sorun",
+  "openList": "Sorun listesi",
+  "projectScope": "{name} projesi: her sorun, onu bulan son taramadaki haliyle",
+  "scanScope": "Tek bir taramanın sorunları",
+  "backToScan": "Tarama sonuçlarına dön",
+  "notFound": "Böyle bir liste yok.",
+  "loadFailed": "Sorunlar yüklenemedi.",
+  "count": "Süzgeçlere uyan sorun yok. | Süzgeçlere 1 sorun uyuyor. | Süzgeçlere {count} sorun uyuyor.",
+  "empty": "Bu süzgeçlere uyan sorun yok.",
+  "filters": {
+    "heading": "Süzgeçler",
+    "impact": "Önem derecesi",
+    "allImpacts": "Bütün önem dereceleri",
+    "criterion": "WCAG başarı ölçütü",
+    "allCriteria": "Bütün başarı ölçütleri",
+    "level": "WCAG düzeyi",
+    "allLevels": "Bütün düzeyler",
+    "levelOption": "Düzey {level}",
+    "viewport": "Ekran boyutu",
+    "allViewports": "Bütün ekran boyutları",
+    "kind": "Bulgu türü",
+    "allKinds": "Bütün bulgu türleri",
+    "url": "Sayfa adresinde geçen",
+    "urlHint": "Örneğin /blog/ ya da adresin tamamı.",
+    "apply": "Uygula",
+    "clear": "Süzgeçleri temizle"
+  },
+  "kind": {
+    "violation": "İhlal",
+    "needsReview": "İnsan bakmalı"
+  },
+  "table": {
+    "label": "Bulunan sorunlar",
+    "issue": "Sorun",
+    "impact": "Önem",
+    "criteria": "Başarı ölçütleri",
+    "pages": "Sayfa",
+    "occurrences": "Öğe",
+    "viewports": "Ekran boyutları",
+    "kind": "Tür",
+    "sortBy": "{column} sütununa göre sırala",
+    "bestPractice": "İyi uygulama"
+  },
+  "pagination": {
+    "label": "Listenin sayfaları",
+    "previous": "Önceki sayfa",
+    "next": "Sonraki sayfa",
+    "pageOf": "Sayfa {page} / {pages}"
+  },
+  "detail": {
+    "notFound": "Böyle bir sorun yok ya da seçilen tarama bu sorunu bulmamış.",
+    "loadFailed": "Sorun yüklenemedi.",
+    "backToList": "{name} sorunları",
+    "rule": "Kural",
+    "scan": "Tarama",
+    "scanHint": "Aşağıdaki sayfalar ve öğeler bu taramadan.",
+    "firstSeen": "İlk bulunduğu tarih",
+    "lastSeen": "Son bulunduğu tarih",
+    "viewports": "Ekran boyutları",
+    "kind": "Bulgu türü",
+    "pagesHeading": "Etkilenen sayfalar | Etkilenen sayfa | Etkilenen sayfalar ({count})",
+    "pagesLabel": "Etkilenen sayfa listesinin sayfaları",
+    "openPage": "Sayfayı aç",
+    "html": "HTML",
+    "selector": "Seçici"
+  }
+}

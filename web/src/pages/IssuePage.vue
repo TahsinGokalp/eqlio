@@ -1,0 +1,242 @@
+<script setup lang="ts">
+import { ArrowLeftIcon, ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon } from '@lucide/vue'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
+import { api, NotFoundError, UnauthorizedError, type IssueDetail, type IssueElement } from '@/api'
+import PageHeading from '@/components/PageHeading.vue'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+
+const { t, d, locale } = useI18n()
+const route = useRoute()
+const router = useRouter()
+
+const issue = ref<IssueDetail | null>(null)
+const error = ref<'notFound' | 'loadFailed' | null>(null)
+
+const id = computed(() => Number(route.params.issueId))
+const scanId = computed(() => (typeof route.query.scan === 'string' && route.query.scan ? route.query.scan : undefined))
+const page = computed(() => {
+  const value = Number(route.query.page)
+  return Number.isInteger(value) && value > 1 ? value : undefined
+})
+const pageCount = computed(() => (issue.value ? Math.max(1, Math.ceil(issue.value.pages.total / issue.value.pages.pageSize)) : 1))
+
+let request = 0
+
+async function load() {
+  const current = ++request
+  try {
+    const loaded = await api.getIssue(id.value, { scanId: scanId.value, page: page.value }, locale.value)
+    if (current === request) {
+      issue.value = loaded
+      error.value = null
+    }
+  } catch (failure) {
+    if (current !== request) {
+      return
+    }
+    if (failure instanceof NotFoundError || Number.isNaN(id.value)) {
+      error.value = 'notFound'
+      issue.value = null
+    } else if (!(failure instanceof UnauthorizedError)) {
+      error.value = 'loadFailed'
+    }
+  }
+}
+
+watch([() => route.fullPath, locale], () => {
+  if (route.name === 'issue') {
+    void load()
+  }
+}, { immediate: true })
+
+function chooseScan(event: Event) {
+  void router.push({ query: { scan: (event.target as HTMLSelectElement).value } })
+}
+
+function pageLink(target: number): RouteLocationRaw {
+  return { query: { ...route.query, page: target > 1 ? String(target) : undefined } }
+}
+
+function dateTime(value: string): string {
+  return d(new Date(value), { dateStyle: 'medium', timeStyle: 'short' })
+}
+
+function viewportNames(viewports: string[]): string {
+  return viewports.map((viewport) => t(`projects.viewport.${viewport}`)).join(', ')
+}
+
+function screenshotAlt(element: IssueElement, rule: string): string {
+  return element.selector
+    ? t('results.screenshot.alt', { selector: element.selector, rule })
+    : t('results.screenshot.altNoSelector', { rule })
+}
+
+const selectClass =
+  'border-input bg-background focus-visible:ring-ring h-9 w-full max-w-sm rounded-md border px-3 text-sm outline-hidden focus-visible:ring-2'
+</script>
+
+<template>
+  <div class="grid grid-cols-1 gap-6">
+    <RouterLink
+      v-if="issue"
+      :to="{ name: 'project-issues', params: { id: issue.projectId } }"
+      class="text-primary inline-flex min-h-6 w-fit items-center gap-1 text-sm underline underline-offset-4"
+    >
+      <ArrowLeftIcon class="size-4" aria-hidden="true" />
+      {{ t('issues.detail.backToList', { name: issue.projectName }) }}
+    </RouterLink>
+
+    <div class="grid gap-2">
+      <PageHeading>
+        <span class="sr-only">{{ t('issues.detailTitle') }}: </span>{{ issue?.help ?? t('issues.detailTitle') }}
+      </PageHeading>
+      <div v-if="issue" class="flex flex-wrap items-center gap-2">
+        <Badge :variant="issue.impact === 'critical' || issue.impact === 'serious' ? 'destructive' : 'secondary'">
+          {{ t(`results.impact.${issue.impact}`) }}
+        </Badge>
+        <Badge variant="outline">{{ t(`issues.kind.${issue.kind}`) }}</Badge>
+      </div>
+    </div>
+
+    <Alert v-if="error" variant="destructive">
+      <AlertDescription>{{ error === 'notFound' ? t('issues.detail.notFound') : t('issues.detail.loadFailed') }}</AlertDescription>
+    </Alert>
+
+    <p v-if="!issue && !error" class="text-muted-foreground">{{ t('common.loading') }}</p>
+
+    <template v-if="issue">
+      <section class="grid gap-3" aria-labelledby="rule-heading">
+        <h2 id="rule-heading" class="text-lg font-semibold">{{ t('issues.detail.rule') }}</h2>
+        <p v-if="issue.description">{{ issue.description }}</p>
+        <p class="flex flex-wrap items-center gap-3 text-sm">
+          <code class="bg-muted rounded px-1.5 py-0.5 text-xs">{{ issue.ruleId }}</code>
+          <a
+            v-if="issue.helpUrl"
+            :href="issue.helpUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-primary inline-flex min-h-6 items-center gap-1 underline underline-offset-4"
+          >
+            {{ t('results.learnMore') }}
+            <span class="sr-only">: {{ issue.help }} {{ t('results.newTab') }}</span>
+            <ExternalLinkIcon class="size-3.5" aria-hidden="true" />
+          </a>
+        </p>
+        <template v-if="issue.criteria.length > 0">
+          <h3 class="font-medium">{{ t('results.criteria') }}</h3>
+          <ul class="grid gap-1 text-sm" data-testid="issue-criteria">
+            <li v-for="criterion in issue.criteria" :key="criterion.number">
+              {{ t('results.criterion', { number: criterion.number, name: criterion.name, level: criterion.level }) }}
+            </li>
+          </ul>
+        </template>
+        <p v-else-if="issue.bestPractice" class="text-sm">{{ t('results.bestPractice') }}</p>
+      </section>
+
+      <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[max-content_1fr]">
+        <dt class="text-muted-foreground">{{ t('issues.table.pages') }}</dt>
+        <dd class="tabular-nums" data-testid="issue-pages">{{ issue.pageCount }}</dd>
+        <dt class="text-muted-foreground">{{ t('issues.table.occurrences') }}</dt>
+        <dd class="tabular-nums">{{ issue.occurrenceCount }}</dd>
+        <dt class="text-muted-foreground">{{ t('issues.detail.viewports') }}</dt>
+        <dd>{{ viewportNames(issue.viewports) }}</dd>
+        <dt class="text-muted-foreground">{{ t('issues.detail.firstSeen') }}</dt>
+        <dd>{{ dateTime(issue.firstSeenAt) }}</dd>
+        <dt class="text-muted-foreground">{{ t('issues.detail.lastSeen') }}</dt>
+        <dd>{{ dateTime(issue.lastSeenAt) }}</dd>
+      </dl>
+
+      <div class="grid gap-2">
+        <label for="issue-scan" class="text-sm font-medium">{{ t('issues.detail.scan') }}</label>
+        <select
+          id="issue-scan"
+          :class="selectClass"
+          :value="issue.scanId"
+          aria-describedby="issue-scan-hint"
+          @change="chooseScan"
+        >
+          <option v-if="!issue.scans.some((s) => s.id === issue!.scanId)" :value="issue.scanId">
+            {{ dateTime(issue.scanCreatedAt) }}
+          </option>
+          <option v-for="scan in issue.scans" :key="scan.id" :value="scan.id">{{ dateTime(scan.createdAt) }}</option>
+        </select>
+        <p id="issue-scan-hint" class="text-muted-foreground text-xs">
+          {{ t('issues.detail.scanHint') }}
+          <RouterLink :to="{ name: 'scan', params: { id: issue.scanId } }" class="text-primary underline underline-offset-4">
+            {{ t('results.title') }}
+          </RouterLink>
+        </p>
+      </div>
+
+      <section class="grid gap-3" aria-labelledby="affected-heading">
+        <h2 id="affected-heading" class="text-lg font-semibold">{{ t('issues.detail.pagesHeading', issue.pages.total) }}</h2>
+        <ul class="grid gap-4">
+          <li
+            v-for="affected in issue.pages.items"
+            :key="affected.id"
+            class="bg-card text-card-foreground grid gap-3 rounded-xl border p-4"
+            data-testid="affected-page"
+          >
+            <h3 class="grid gap-1">
+              <span v-if="affected.title" class="font-medium wrap-anywhere">{{ affected.title }}</span>
+              <a
+                :href="affected.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-primary inline-flex min-h-6 w-fit items-center gap-1 text-xs break-all underline underline-offset-4"
+              >
+                {{ affected.url }}
+                <span class="sr-only">{{ t('results.newTab') }}</span>
+                <ExternalLinkIcon class="size-3.5 shrink-0" aria-hidden="true" />
+              </a>
+            </h3>
+            <ul class="grid gap-3 text-sm">
+              <li v-for="element in affected.elements" :key="element.id" class="grid gap-1">
+                <span class="text-muted-foreground text-xs">
+                  {{ t('results.foundAt', { viewports: viewportNames(element.viewports) }) }}
+                </span>
+                <code class="text-xs break-all">{{ element.selector }}</code>
+                <pre
+                  v-if="element.html"
+                  class="bg-muted overflow-x-auto rounded-md p-2 text-xs whitespace-pre-wrap break-all"
+                ><code>{{ element.html }}</code></pre>
+                <img
+                  v-if="element.hasScreenshot"
+                  :src="api.issueScreenshotUrl(issue.scanId, element.id)"
+                  :alt="screenshotAlt(element, issue.help)"
+                  loading="lazy"
+                  decoding="async"
+                  class="h-auto max-w-full justify-self-start rounded-md border"
+                  data-testid="element-screenshot"
+                />
+                <p v-else-if="element.screenshotSkip" class="text-muted-foreground text-xs">
+                  {{ t(`results.screenshot.skip.${element.screenshotSkip}`) }}
+                </p>
+              </li>
+            </ul>
+          </li>
+        </ul>
+
+        <nav v-if="pageCount > 1" :aria-label="t('issues.detail.pagesLabel')" class="flex flex-wrap items-center gap-3">
+          <Button v-if="issue.pages.page > 1" as-child variant="outline">
+            <RouterLink :to="pageLink(issue.pages.page - 1)">
+              <ChevronLeftIcon aria-hidden="true" />
+              {{ t('issues.pagination.previous') }}
+            </RouterLink>
+          </Button>
+          <span class="text-sm">{{ t('issues.pagination.pageOf', { page: issue.pages.page, pages: pageCount }) }}</span>
+          <Button v-if="issue.pages.page < pageCount" as-child variant="outline">
+            <RouterLink :to="pageLink(issue.pages.page + 1)">
+              {{ t('issues.pagination.next') }}
+              <ChevronRightIcon aria-hidden="true" />
+            </RouterLink>
+          </Button>
+        </nav>
+      </section>
+    </template>
+  </div>
+</template>

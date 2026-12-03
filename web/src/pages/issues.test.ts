@@ -1,0 +1,244 @@
+import { flushPromises } from '@vue/test-utils'
+import { describe, expect, it } from 'vitest'
+import { axeViolations } from '@/test/axe'
+import { cancelledScan, completedScan, fakeApi, issueGroups, mountApp, project } from '@/test/app'
+
+const listPath = `/projects/${project.id}/issues`
+
+function rowTitles(wrapper: Awaited<ReturnType<typeof mountApp>>['wrapper']): string[] {
+  return wrapper.findAll('[data-testid="issue-row"] a').map((link) => link.text())
+}
+
+function lastListCall(api: ReturnType<typeof fakeApi>): URLSearchParams {
+  const call = [...api.calls].reverse().find((c) => c.path.startsWith(`/api/projects/${project.id}/issues`))
+  return new URL(call!.path, 'http://localhost').searchParams
+}
+
+describe('issue list', () => {
+  it('lists the project issues with their severity, criteria, pages and type', async () => {
+    const { wrapper } = await mountApp(listPath)
+
+    expect(wrapper.find('h1').text()).toBe('Issues')
+    expect(wrapper.text()).toContain('Project Example site: each issue as the latest scan that found it')
+    expect(wrapper.find('[data-testid="issue-count"]').attributes('role')).toBe('status')
+    expect(wrapper.find('[data-testid="issue-count"]').text()).toBe('3 issues match the filters.')
+    expect(rowTitles(wrapper)).toEqual([
+      'Images must have alternative text',
+      'All page content should be contained by landmarks',
+      'Elements must meet minimum color contrast ratio thresholds',
+    ])
+
+    const first = wrapper.findAll('[data-testid="issue-row"]')[0]!
+    expect(first.text()).toContain('Critical')
+    expect(first.text()).toContain('1.1.1 (A)')
+    expect(first.text()).toContain('Desktop, Mobile')
+    expect(first.text()).toContain('Failure')
+    expect(first.find('a').attributes('href')).toBe(`/issues/101?scan=${completedScan.id}`)
+    expect(wrapper.findAll('[data-testid="issue-row"]')[1]!.text()).toContain('Best practice')
+    expect(wrapper.findAll('[data-testid="issue-row"]')[2]!.text()).toContain('Needs review')
+
+    // The criteria found in the project are offered as filters.
+    expect(wrapper.find('#filter-criterion').findAll('option').map((o) => o.text())).toEqual([
+      'All success criteria',
+      '1.1.1 Non-text Content (A)',
+      '1.4.3 Contrast (Minimum) (AA)',
+    ])
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('keeps each filter in the address bar and announces the number of issues', async () => {
+    const { wrapper, router, api } = await mountApp(listPath)
+
+    await wrapper.find('#filter-impact').setValue('critical')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ impact: 'critical' })
+    expect(lastListCall(api).get('impact')).toBe('critical')
+    expect(rowTitles(wrapper)).toEqual(['Images must have alternative text'])
+    expect(wrapper.find('[data-testid="issue-count"]').text()).toBe('1 issue matches the filters.')
+
+    await wrapper.find('#filter-impact').setValue('')
+    await flushPromises()
+    await wrapper.find('#filter-kind').setValue('needsReview')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ kind: 'needsReview' })
+    expect(rowTitles(wrapper)).toEqual(['Elements must meet minimum color contrast ratio thresholds'])
+
+    await wrapper.find('#filter-kind').setValue('')
+    await flushPromises()
+    await wrapper.find('#filter-viewport').setValue('mobile')
+    await flushPromises()
+    expect(rowTitles(wrapper)).toEqual(['Images must have alternative text', 'All page content should be contained by landmarks'])
+
+    await wrapper.find('#filter-level').setValue('AA')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ viewport: 'mobile', level: 'AA' })
+    expect(wrapper.find('[data-testid="issue-count"]').text()).toBe('No issues match the filters.')
+    expect(wrapper.text()).toContain('No issues match these filters.')
+    expect(wrapper.find('table').exists()).toBe(false)
+
+    await wrapper.find('[data-testid="clear-filters"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({})
+    expect(rowTitles(wrapper)).toHaveLength(3)
+
+    await wrapper.find('#filter-criterion').setValue('1.4.3')
+    await flushPromises()
+    expect(lastListCall(api).get('criterion')).toBe('1.4.3')
+    expect(rowTitles(wrapper)).toEqual(['Elements must meet minimum color contrast ratio thresholds'])
+  })
+
+  it('filters by page address when the search is submitted', async () => {
+    const { wrapper, router, api } = await mountApp(listPath)
+
+    await wrapper.find('#filter-url').setValue('/about')
+    expect(router.currentRoute.value.query).toEqual({})
+    await wrapper.find('form[role="search"]').trigger('submit')
+    await flushPromises()
+
+    expect(router.currentRoute.value.query).toEqual({ url: '/about' })
+    expect(lastListCall(api).get('url')).toBe('/about')
+    expect(rowTitles(wrapper)).toEqual(['Images must have alternative text', 'All page content should be contained by landmarks'])
+  })
+
+  it('opens a shared link with the same filters, sort order and results', async () => {
+    const first = await mountApp(listPath)
+    await first.wrapper.find('#filter-viewport').setValue('desktop')
+    await flushPromises()
+    await first.wrapper.find('[data-testid="sort-rule"]').trigger('click')
+    await flushPromises()
+    const link = first.router.currentRoute.value.fullPath
+    const titles = rowTitles(first.wrapper)
+    first.wrapper.unmount()
+
+    expect(link).toBe(`${listPath}?viewport=desktop&sort=rule&dir=asc`)
+    const { wrapper, api } = await mountApp(link)
+
+    expect((wrapper.find('#filter-viewport').element as HTMLSelectElement).value).toBe('desktop')
+    expect(wrapper.find('[data-testid="sort-rule"]').element.closest('th')!.getAttribute('aria-sort')).toBe('ascending')
+    expect(rowTitles(wrapper)).toEqual(titles)
+    expect(titles).toEqual(['Elements must meet minimum color contrast ratio thresholds', 'Images must have alternative text'])
+    expect(Object.fromEntries(lastListCall(api))).toEqual({ viewport: 'desktop', sort: 'rule', dir: 'asc', lang: 'en' })
+  })
+
+  it('sorts by a column and reverses on a second press', async () => {
+    const { wrapper, router } = await mountApp(listPath)
+
+    const pagesHeader = wrapper.find('[data-testid="sort-pages"]').element.closest('th')!
+    expect(pagesHeader.getAttribute('aria-sort')).toBe('descending')
+
+    await wrapper.find('[data-testid="sort-impact"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ sort: 'impact', dir: 'desc' })
+    expect(wrapper.find('[data-testid="sort-impact"]').element.closest('th')!.getAttribute('aria-sort')).toBe('descending')
+    expect(wrapper.find('[data-testid="sort-pages"]').element.closest('th')!.hasAttribute('aria-sort')).toBe(false)
+    expect(rowTitles(wrapper)[0]).toBe('Images must have alternative text')
+
+    const button = wrapper.find('[data-testid="sort-impact"]')
+    ;(button.element as HTMLElement).focus()
+    await button.trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ sort: 'impact', dir: 'asc' })
+    expect(rowTitles(wrapper)[0]).toBe('All page content should be contained by landmarks')
+    // Sorting keeps focus on the button pressed.
+    expect(document.activeElement?.getAttribute('data-testid')).toBe('sort-impact')
+  })
+
+  it('comes in pages and a filter change starts at the first', async () => {
+    const many = Array.from({ length: 60 }, (_, n) => ({ ...issueGroups[0]!, id: 1000 + n, help: `Issue ${n}`, pageCount: 100 - n }))
+    const { wrapper, router } = await mountApp(listPath, fakeApi({ issues: many }))
+
+    expect(wrapper.findAll('[data-testid="issue-row"]')).toHaveLength(50)
+    expect(wrapper.find('[data-testid="page-of"]').text()).toBe('Page 1 of 2')
+    expect(wrapper.find('[data-testid="previous-page"]').exists()).toBe(false)
+
+    await wrapper.find('[data-testid="next-page"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ page: '2' })
+    expect(wrapper.findAll('[data-testid="issue-row"]')).toHaveLength(10)
+    expect(wrapper.find('[data-testid="page-of"]').text()).toBe('Page 2 of 2')
+    expect(wrapper.find('nav[aria-label="Pages of the list"]').exists()).toBe(true)
+    expect(await axeViolations()).toEqual([])
+
+    await wrapper.find('#filter-impact').setValue('critical')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ impact: 'critical' })
+  })
+
+  it('ignores values it does not know in a link', async () => {
+    const { wrapper, api } = await mountApp(`${listPath}?impact=urgent&kind=open&page=x&sort=rule`)
+
+    expect(Object.fromEntries(lastListCall(api))).toEqual({ sort: 'rule', lang: 'en' })
+    expect(rowTitles(wrapper)).toHaveLength(3)
+  })
+
+  it('lists the issues of one scan, reached from its results', async () => {
+    const { wrapper, router } = await mountApp(`/scans/${completedScan.id}`)
+
+    await wrapper.find('[data-testid="scan-issues"]').trigger('click')
+    await flushPromises()
+
+    expect(router.currentRoute.value.path).toBe(`/scans/${completedScan.id}/issues`)
+    expect(wrapper.text()).toContain('Issues of one scan')
+    expect(wrapper.text()).toContain('Back to the scan results')
+    expect(rowTitles(wrapper)).toHaveLength(3)
+  })
+
+  it('is reached from the project page', async () => {
+    const { wrapper, router } = await mountApp(`/projects/${project.id}`)
+
+    await wrapper.find('[data-testid="project-issues"]').trigger('click')
+    await flushPromises()
+
+    expect(router.currentRoute.value.path).toBe(listPath)
+    expect(document.activeElement?.tagName).toBe('H1')
+  })
+
+  it('says so when the project does not exist', async () => {
+    const { wrapper } = await mountApp('/projects/0193b0e0-0000-7000-8000-00000000ffff/issues')
+    expect(wrapper.text()).toContain('This list does not exist.')
+  })
+})
+
+describe('issue detail', () => {
+  it('shows the rule, criteria, affected pages, elements and screenshots', async () => {
+    const { wrapper } = await mountApp(`/issues/101?scan=${completedScan.id}`)
+
+    expect(wrapper.find('h1').text()).toBe('Issue: Images must have alternative text')
+    expect(wrapper.text()).toContain('Critical')
+    expect(wrapper.text()).toContain('Failure')
+    expect(wrapper.text()).toContain('Ensure <img> elements have alternative text')
+    expect(wrapper.find('[data-testid="issue-criteria"]').text()).toBe('WCAG 1.1.1 Non-text Content, Level A')
+    expect(wrapper.find('[data-testid="issue-pages"]').text()).toBe('2')
+    expect(wrapper.find('#affected-heading').text()).toBe('Affected pages (2)')
+
+    const pages = wrapper.findAll('[data-testid="affected-page"]')
+    expect(pages).toHaveLength(2)
+    expect(pages[0]!.text()).toContain('Example Domain')
+    expect(pages[0]!.text()).toContain('img.logo')
+    expect(pages[0]!.text()).toContain('<img class="logo" src="logo.png">')
+    expect(pages[0]!.text()).toContain('No screenshot: the element is not visible on the page.')
+    const image = wrapper.find('[data-testid="element-screenshot"]')
+    expect(image.attributes('src')).toBe(`/api/scans/${completedScan.id}/issues/11/screenshot`)
+    expect(image.attributes('alt')).toBe(
+      'Screenshot of the page with the element img.logo framed. It fails: Images must have alternative text',
+    )
+    expect(wrapper.text()).toContain('Issues of Example site')
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('shows the issue as another scan found it', async () => {
+    const { wrapper, router, api } = await mountApp('/issues/101')
+
+    await wrapper.find('#issue-scan').setValue(cancelledScan.id)
+    await flushPromises()
+
+    expect(router.currentRoute.value.query).toEqual({ scan: cancelledScan.id })
+    expect(api.calls.at(-1)!.path).toBe(`/api/issues/101?scan=${cancelledScan.id}&lang=en`)
+    expect((wrapper.find('#issue-scan').element as HTMLSelectElement).value).toBe(cancelledScan.id)
+  })
+
+  it('says so when the issue does not exist', async () => {
+    const { wrapper } = await mountApp('/issues/999')
+    expect(wrapper.text()).toContain('This issue does not exist, or the chosen scan did not find it.')
+  })
+})

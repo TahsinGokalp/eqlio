@@ -66,7 +66,7 @@ Continuous integration (`.github/workflows/ci.yml`) runs on every pull request a
 | `components/form/ChoiceGroup.vue` | Radio buttons or checkboxes in a fieldset with a legend, hint and error |
 | `pages` | One component per page; each starts with `PageHeading` |
 | `router` | Routes and the guard: first-run setup while no account exists, otherwise sign-in for every page but the sign-in page |
-| `locales/<language>/<area>.json` | Messages, one file per area (`common`, `ui`, `shell`, `auth`, `projects`, `scans`, `results`); the file name is the key prefix |
+| `locales/<language>/<area>.json` | Messages, one file per area (`common`, `ui`, `shell`, `auth`, `projects`, `scans`, `results`, `issues`); the file name is the key prefix |
 | `style.css` | Tailwind CSS and the light and dark theme colours |
 
 After a page change the document title is updated and focus moves to the page's `h1`, so keyboard and screen reader users start at the new content.
@@ -351,6 +351,8 @@ Each item is one issue with its number of occurrences and affected pages, up to 
 A filter may be given more than once or with values separated by commas (`impact=critical,serious`); an issue matching any value matches the filter, and only issues matching every filter given are listed. The `url` and `viewport` filters also limit the counts and pages shown to the matching occurrences. Unknown values are refused with `400` and the errors per parameter. Ties are broken by severity, pages, rule and issue, so pages do not overlap. `status` is kept free for the issue status that comes later.
 
 `GET /api/issues/{id}` shows an issue as one scan found it: the latest that did, or `?scan=<id>`. It carries the rule's help, description and link, the success criteria (`?lang=`), the counts, the 20 most recent scans that found the issue, and `pages`: one page (`?page=`, `?pageSize=`, as above) of the affected pages by address, each with its elements (selector, HTML, screen sizes and screenshot, as in the scan results). `404` when the issue does not exist or the scan did not find it.
+
+The interface shows these lists at `/projects/<id>/issues` (from the project page) and `/scans/<id>/issues` (from the scan results), and one issue at `/issues/<id>`. The filters, sort order and page are kept in the address, with the API's parameter names, so a copied link opens the same view; values the interface does not know are ignored. The page address filter applies when its search is submitted, the others as soon as they change. The number of matching issues is in a status region, so screen readers announce it after each change; sortable column headers are buttons and the sorted one carries `aria-sort`.
 
 With 1,000 issues and 14,000 occurrences on 200 pages, a page of the project's issue list takes 40 to 95 ms with or without filters, and an issue on all 200 pages 95 ms (in-memory API against PostgreSQL in a container, after the database has analysed the new rows; `IssueFilterApiTests` prints the times).
 

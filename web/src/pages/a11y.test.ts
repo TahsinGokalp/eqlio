@@ -20,6 +20,13 @@ const pages = [
   { name: 'running scan', path: `/scans/${runningScan.id}`, api: () => fakeApi() },
   { name: 'cancelled scan', path: `/scans/${cancelledScan.id}`, api: () => fakeApi() },
   { name: 'unknown scan', path: '/scans/0193b0e0-0000-7000-8000-00000000ffff', api: () => fakeApi() },
+  { name: 'project issues', path: `/projects/${project.id}/issues`, api: () => fakeApi() },
+  { name: 'project issues, filtered to none', path: `/projects/${project.id}/issues?level=AAA&sort=rule&dir=asc`, api: () => fakeApi() },
+  { name: 'project issues, none', path: `/projects/${project.id}/issues`, api: () => fakeApi({ issues: [] }) },
+  { name: 'scan issues', path: `/scans/${completedScan.id}/issues`, api: () => fakeApi() },
+  { name: 'unknown issue list', path: '/projects/0193b0e0-0000-7000-8000-00000000ffff/issues', api: () => fakeApi() },
+  { name: 'issue', path: '/issues/101', api: () => fakeApi() },
+  { name: 'unknown issue', path: '/issues/999', api: () => fakeApi() },
   { name: 'page not found', path: '/no/such/page', api: () => fakeApi() },
 ]
 

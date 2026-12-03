@@ -97,6 +97,112 @@ export interface ScanDetail {
 }
 
 export type Viewport = 'desktop' | 'mobile'
+
+export type Impact = ScanIssue['impact']
+export type FindingKind = ScanIssue['kind']
+
+/** One issue of a list: the same rule failing on the same element, on every page it is on. */
+export interface IssueGroup {
+  id: number
+  /** The scan the counts and pages come from. */
+  scanId: string
+  kind: FindingKind
+  ruleId: string
+  /** The most severe impact among the occurrences shown. */
+  impact: Impact
+  help: string
+  helpUrl: string | null
+  bestPractice: boolean
+  criteria: WcagCriterion[]
+  viewports: Viewport[]
+  /** Elements found, one per page and element. */
+  occurrenceCount: number
+  pageCount: number
+  /** Up to five of the affected pages, by address. */
+  samplePages: { id: number; url: string }[]
+  firstSeenAt: string
+  lastSeenAt: string
+}
+
+export interface IssueList {
+  items: IssueGroup[]
+  /** Issues matching the filters, on every page of the list. */
+  total: number
+  page: number
+  pageSize: number
+  /** The success criteria of every issue in the list's scope, whatever the filters. */
+  criteria: WcagCriterion[]
+}
+
+export type IssueSort = 'pages' | 'impact' | 'occurrences' | 'rule' | 'firstSeen' | 'lastSeen'
+
+/** Filters, sort order and page of an issue list; empty fields are left out. */
+export interface IssueQuery {
+  impact?: Impact
+  criterion?: string
+  level?: 'A' | 'AA' | 'AAA'
+  /** Part of a page address. */
+  url?: string
+  viewport?: Viewport
+  kind?: FindingKind
+  sort?: IssueSort
+  dir?: 'asc' | 'desc'
+  page?: number
+  pageSize?: number
+}
+
+/** One element an issue was found on. */
+export interface IssueElement {
+  /** The finding; its screenshot is at `api.issueScreenshotUrl(scanId, id)`. */
+  id: number
+  impact: Impact
+  viewports: Viewport[]
+  selector: string | null
+  html: string | null
+  hasScreenshot: boolean
+  screenshotSkip: ScreenshotSkip | null
+}
+
+export interface IssueDetail {
+  id: number
+  projectId: string
+  projectName: string
+  /** The scan the counts, pages and elements come from. */
+  scanId: string
+  scanCreatedAt: string
+  kind: FindingKind
+  ruleId: string
+  impact: Impact
+  help: string
+  description: string | null
+  helpUrl: string | null
+  bestPractice: boolean
+  criteria: WcagCriterion[]
+  viewports: Viewport[]
+  occurrenceCount: number
+  pageCount: number
+  firstSeenAt: string
+  lastSeenAt: string
+  /** The most recent scans that found the issue, newest first. */
+  scans: { id: string; createdAt: string }[]
+  /** One page of the affected pages, each with its elements. */
+  pages: {
+    items: { id: number; url: string; title: string | null; elements: IssueElement[] }[]
+    total: number
+    page: number
+    pageSize: number
+  }
+}
+
+function queryString(values: Record<string, string | number | undefined>): string {
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(values)) {
+    if (value !== undefined && value !== '') {
+      params.set(key, String(value))
+    }
+  }
+  return params.toString()
+}
 export type WcagVersion = '2.1' | '2.2'
 export type WcagLevel = 'A' | 'AA'
 export type ProjectLanguage = 'en' | 'tr' | 'de'
@@ -289,6 +395,19 @@ export const api = {
     `/api/scans/${encodeURIComponent(scanId)}/issues/${issueId}/screenshot`,
   pageScreenshotUrl: (scanId: string, pageId: number) =>
     `/api/scans/${encodeURIComponent(scanId)}/pages/${pageId}/screenshot`,
+
+  /** The issues of a project (each as the latest scan that found it) or of one scan. */
+  listIssues: (scope: { projectId: string } | { scanId: string }, query: IssueQuery, language: string) =>
+    request<IssueList>(
+      ('projectId' in scope
+        ? `/api/projects/${encodeURIComponent(scope.projectId)}/issues?`
+        : `/api/scans/${encodeURIComponent(scope.scanId)}/issue-groups?`) + queryString({ ...query, lang: language }),
+    ),
+  /** One issue as `scanId` (by default the latest scan that found it) found it, one page of its pages at a time. */
+  getIssue: (id: number, options: { scanId?: string; page?: number }, language: string) =>
+    request<IssueDetail>(
+      `/api/issues/${id}?` + queryString({ scan: options.scanId, page: options.page, lang: language }),
+    ),
 
   listProjects: () => request<ProjectSummary[]>('/api/projects'),
   getProject: (id: string) => request<ProjectDetail>(`/api/projects/${encodeURIComponent(id)}`),

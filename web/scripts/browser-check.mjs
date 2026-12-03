@@ -116,6 +116,48 @@ const details = {
   a5: { summary: cancelled, engineVersion: '4.11.0', viewports: ['desktop'], pages: [sitePages[0], page(2, 'https://example.com/b', { status: 'cancelled', httpStatus: null })], issues: issues.filter((issue) => issue.pageId === 1) },
 }
 
+const issueGroups = issues.map((issue, index) => ({
+  id: 101 + index,
+  scanId: 'a1',
+  kind: index === 2 ? 'needsReview' : 'violation',
+  ruleId: issue.ruleId,
+  impact: issue.impact,
+  help: issue.help,
+  helpUrl: issue.helpUrl,
+  bestPractice: issue.bestPractice,
+  criteria: issue.criteria,
+  viewports: issue.viewports,
+  occurrenceCount: 12 - index * 5,
+  pageCount: 8 - index * 3,
+  samplePages: [{ id: 1, url: 'https://example.com/' }],
+  firstSeenAt: '2026-11-30T10:00:00Z',
+  lastSeenAt: '2026-12-01T10:00:00Z',
+}))
+const issueList = (url) => ({
+  items: url.searchParams.get('level') === 'AAA' ? [] : issueGroups,
+  total: url.searchParams.get('level') === 'AAA' ? 0 : 120,
+  page: Number(url.searchParams.get('page') ?? 1),
+  pageSize: 50,
+  criteria: [issues[0].criteria[0], issues[1].criteria[0]],
+})
+const issueDetail = {
+  ...issueGroups[0],
+  projectId: project.id,
+  projectName: project.name,
+  scanCreatedAt: completed.createdAt,
+  description: issues[0].description,
+  scans: [{ id: 'a1', createdAt: completed.createdAt }, { id: 'a5', createdAt: '2026-11-30T10:00:00Z' }],
+  pages: {
+    items: [
+      { id: 1, url: 'https://example.com/', title: 'Example Domain', elements: [{ id: 1, impact: 'critical', viewports: ['desktop', 'mobile'], selector: issues[0].selector, html: issues[0].html, hasScreenshot: true, screenshotSkip: null }] },
+      { id: 2, url: sitePages[1].url, title: null, elements: [{ id: 4, impact: 'critical', viewports: ['mobile'], selector: 'header > a > img', html: '<img src="logo.png">', hasScreenshot: false, screenshotSkip: 'hidden' }] },
+    ],
+    total: 60,
+    page: 1,
+    pageSize: 50,
+  },
+}
+
 async function fakeApi(route, state) {
   const url = new URL(route.request().url())
   const json = (status, body) =>
@@ -131,6 +173,8 @@ async function fakeApi(route, state) {
     ])
   }
   if (url.pathname === '/api/projects/p1') return json(200, project)
+  if (url.pathname === '/api/projects/p1/issues' || url.pathname === '/api/scans/a1/issue-groups') return json(200, issueList(url))
+  if (url.pathname === '/api/issues/101') return json(200, issueDetail)
   if (url.pathname === '/api/projects/p1/scans') {
     return route.request().method() === 'POST'
       ? json(400, { errors: { url: ['Enter an address on example.com.'] } })
@@ -172,6 +216,10 @@ const pages = [
     },
   },
   { name: 'scans', path: '/scans', state: signedIn },
+  { name: 'issues', path: '/projects/p1/issues?page=2&sort=impact&dir=desc', state: signedIn },
+  { name: 'issues-none', path: '/projects/p1/issues?level=AAA', state: signedIn },
+  { name: 'scan-issues', path: '/scans/a1/issues', state: signedIn },
+  { name: 'issue', path: '/issues/101', state: signedIn },
   { name: 'results', path: '/scans/a1', state: signedIn, act: (page) => page.locator('details summary').first().click() },
   { name: 'results-failed', path: '/scans/a2', state: signedIn },
   { name: 'results-running', path: '/scans/a3', state: signedIn },

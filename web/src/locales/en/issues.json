@@ -1,0 +1,69 @@
+{
+  "title": "Issues",
+  "detailTitle": "Issue",
+  "openList": "Issue list",
+  "projectScope": "Project {name}: each issue as the latest scan that found it",
+  "scanScope": "Issues of one scan",
+  "backToScan": "Back to the scan results",
+  "notFound": "This list does not exist.",
+  "loadFailed": "The issues could not be loaded.",
+  "count": "No issues match the filters. | 1 issue matches the filters. | {count} issues match the filters.",
+  "empty": "No issues match these filters.",
+  "filters": {
+    "heading": "Filters",
+    "impact": "Severity",
+    "allImpacts": "All severities",
+    "criterion": "WCAG success criterion",
+    "allCriteria": "All success criteria",
+    "level": "WCAG level",
+    "allLevels": "All levels",
+    "levelOption": "Level {level}",
+    "viewport": "Screen size",
+    "allViewports": "All screen sizes",
+    "kind": "Finding type",
+    "allKinds": "All finding types",
+    "url": "Page address contains",
+    "urlHint": "For example /blog/ or a whole address.",
+    "apply": "Apply",
+    "clear": "Clear filters"
+  },
+  "kind": {
+    "violation": "Failure",
+    "needsReview": "Needs review"
+  },
+  "table": {
+    "label": "Issues found",
+    "issue": "Issue",
+    "impact": "Severity",
+    "criteria": "Success criteria",
+    "pages": "Pages",
+    "occurrences": "Elements",
+    "viewports": "Screen sizes",
+    "kind": "Type",
+    "sortBy": "Sort by {column}",
+    "bestPractice": "Best practice"
+  },
+  "pagination": {
+    "label": "Pages of the list",
+    "previous": "Previous page",
+    "next": "Next page",
+    "pageOf": "Page {page} of {pages}"
+  },
+  "detail": {
+    "notFound": "This issue does not exist, or the chosen scan did not find it.",
+    "loadFailed": "The issue could not be loaded.",
+    "backToList": "Issues of {name}",
+    "rule": "Rule",
+    "scan": "Scan",
+    "scanHint": "The pages and elements below are from this scan.",
+    "firstSeen": "First found",
+    "lastSeen": "Last found",
+    "viewports": "Screen sizes",
+    "kind": "Finding type",
+    "pagesHeading": "Affected pages | Affected page | Affected pages ({count})",
+    "pagesLabel": "Pages of the affected page list",
+    "openPage": "Open the page",
+    "html": "HTML",
+    "selector": "Selector"
+  }
+}

@@ -3,6 +3,8 @@ import AppLayout from '@/layouts/AppLayout.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import LoginPage from '@/pages/LoginPage.vue'
 import NotFoundPage from '@/pages/NotFoundPage.vue'
+import IssuePage from '@/pages/IssuePage.vue'
+import IssuesPage from '@/pages/IssuesPage.vue'
 import ScanDetailPage from '@/pages/ScanDetailPage.vue'
 import ProjectFormPage from '@/pages/ProjectFormPage.vue'
 import ProjectPage from '@/pages/ProjectPage.vue'
@@ -58,6 +60,24 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'project-edit',
             component: ProjectFormPage,
             meta: { title: 'projects.form.editTitle', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/issues',
+            name: 'project-issues',
+            component: IssuesPage,
+            meta: { title: 'issues.title', section: 'projects' },
+          },
+          {
+            path: 'scans/:id/issues',
+            name: 'scan-issues',
+            component: IssuesPage,
+            meta: { title: 'issues.title', section: 'scans' },
+          },
+          {
+            path: 'issues/:issueId(\\d+)',
+            name: 'issue',
+            component: IssuePage,
+            meta: { title: 'issues.detailTitle', section: 'projects' },
           },
           { path: 'scans', name: 'scans', component: ScansPage, meta: { title: 'scans.title', section: 'scans' } },
           {

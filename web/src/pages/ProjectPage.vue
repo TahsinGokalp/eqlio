@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeftIcon, PencilIcon, Trash2Icon } from '@lucide/vue'
+import { ArrowLeftIcon, ListFilterIcon, PencilIcon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -143,6 +143,12 @@ async function deleted() {
         <p v-if="project" class="text-muted-foreground text-sm break-all">{{ project.baseUrl }}</p>
       </div>
       <div v-if="project" class="flex flex-wrap gap-2">
+        <Button as-child variant="outline">
+          <RouterLink :to="{ name: 'project-issues', params: { id: project.id } }" data-testid="project-issues">
+            <ListFilterIcon aria-hidden="true" />
+            {{ t('issues.openList') }}
+          </RouterLink>
+        </Button>
         <Button as-child variant="outline">
           <RouterLink :to="{ name: 'project-edit', params: { id: project.id } }">
             <PencilIcon aria-hidden="true" />

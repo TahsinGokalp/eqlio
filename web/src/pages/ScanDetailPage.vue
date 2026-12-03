@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeftIcon, ExternalLinkIcon, SquareIcon, Trash2Icon } from '@lucide/vue'
+import { ArrowLeftIcon, ExternalLinkIcon, ListFilterIcon, SquareIcon, Trash2Icon } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -232,9 +232,17 @@ async function cancel() {
       </Alert>
 
       <template v-if="hasResults">
-        <h2 id="issues-heading" class="text-lg font-semibold">
-          {{ t('results.issueCount', shownIssues.length) }}
-        </h2>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="issues-heading" class="text-lg font-semibold">
+            {{ t('results.issueCount', shownIssues.length) }}
+          </h2>
+          <Button as-child variant="outline">
+            <RouterLink :to="{ name: 'scan-issues', params: { id: summary.id } }" data-testid="scan-issues">
+              <ListFilterIcon aria-hidden="true" />
+              {{ t('issues.openList') }}
+            </RouterLink>
+          </Button>
+        </div>
         <Alert>
           <AlertDescription>{{ t('results.notice') }}</AlertDescription>
         </Alert>
