@@ -16,7 +16,7 @@ public record ExplanationRequest(string? Lang, Guid? Scan, bool Regenerate = fal
 
 /// <summary>
 /// Explains an issue in plain language with the model set for the <c>explain</c> task (AI-01). Only the rule and one
-/// element's selector and HTML are sent; answers are kept per rule, element, language and model.
+/// element's selector and HTML are sent; answers are kept per rule, element, language, model and rule engine version.
 /// </summary>
 public static class ExplanationEndpoints
 {
@@ -73,13 +73,15 @@ public static class ExplanationEndpoints
         }
 
         var signature = ExplanationPrompt.ElementSignature(input.Selector, input.Html);
+        var engineVersion = input.EngineVersion ?? string.Empty;
         var key = db.AiExplanations.Where(e =>
             e.RuleId == input.RuleId
             && e.ElementSignature == signature
             && e.Language == language
             && e.ProviderId == setting.ProviderId
             && e.Model == setting.Model
-            && e.PromptVersion == ExplanationPrompt.Version);
+            && e.PromptVersion == ExplanationPrompt.Version
+            && e.EngineVersion == engineVersion);
 
         if (request?.Regenerate != true
             && await key.AsNoTracking().FirstOrDefaultAsync(cancellationToken) is { } stored)
@@ -137,6 +139,7 @@ public static class ExplanationEndpoints
             ProviderId = result.ProviderId,
             Model = result.Model,
             PromptVersion = ExplanationPrompt.Version,
+            EngineVersion = engineVersion,
             Text = text,
             CreatedAt = time.GetUtcNow(),
         };
@@ -161,7 +164,8 @@ public static class ExplanationEndpoints
                 && e.Language == explanation.Language
                 && e.ProviderId == explanation.ProviderId
                 && e.Model == explanation.Model
-                && e.PromptVersion == explanation.PromptVersion)
+                && e.PromptVersion == explanation.PromptVersion
+                && e.EngineVersion == explanation.EngineVersion)
             .ExecuteDeleteAsync(CancellationToken.None);
         db.AiExplanations.Add(explanation);
         try
@@ -237,6 +241,7 @@ public static class ExplanationEndpoints
                 o.Impact,
                 o.Tags,
                 Criteria = o.EngineRule == null ? null : o.EngineRule.Criteria,
+                EngineVersion = o.EngineRule == null ? null : o.EngineRule.EngineVersion,
                 o.Selector,
                 o.Html,
             })
@@ -246,10 +251,16 @@ public static class ExplanationEndpoints
             return null;
         }
 
+        // The catalog the rule's texts come from, else the engine that ran the scan.
+        var engineVersion = element.EngineVersion ?? await db.Scans
+            .Where(s => s.Id == scan)
+            .Select(s => s.EngineVersion)
+            .FirstOrDefaultAsync(cancellationToken);
+
         var kind = issue.Kind == ScanIssueKind.NeedsReview && issue.Review != IssueReview.Problem ? "needsReview" : "violation";
         var criteria = element.Criteria
             ?? [.. element.Tags.Select(WcagCatalog.FromTag).OfType<WcagCriterion>().Select(c => c.Number)];
         return new ExplanationInput(
-            element.RuleId, element.Help, element.Description, element.Impact, kind, criteria, element.Selector, element.Html);
+            element.RuleId, element.Help, element.Description, element.Impact, kind, criteria, element.Selector, element.Html, engineVersion);
     }
 }

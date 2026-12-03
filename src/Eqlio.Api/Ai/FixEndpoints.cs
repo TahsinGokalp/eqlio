@@ -73,6 +73,7 @@ public static class FixEndpoints
         }
 
         var signature = ExplanationPrompt.ElementSignature(input.Selector, input.Html);
+        var engineVersion = input.EngineVersion ?? string.Empty;
         if (request?.Regenerate != true)
         {
             var stored = await db.AiFixes
@@ -84,6 +85,7 @@ public static class FixEndpoints
                     && f.ProviderId == setting.ProviderId
                     && f.Model == setting.Model
                     && f.PromptVersion == FixPrompt.Version
+                    && f.EngineVersion == engineVersion
                     && f.CheckStatus != FixCheckStatus.Pending)
                 .OrderByDescending(f => f.CreatedAt)
                 .FirstOrDefaultAsync(cancellationToken);
@@ -135,6 +137,7 @@ public static class FixEndpoints
                     ProviderId = result.ProviderId,
                     Model = result.Model,
                     PromptVersion = FixPrompt.Version,
+                    EngineVersion = engineVersion,
                     OriginalHtml = ExplanationPrompt.Html(input.Html),
                     FixedHtml = answer.Html,
                     Rationale = answer.Rationale,

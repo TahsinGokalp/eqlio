@@ -199,7 +199,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             explanation.Property(e => e.Language).HasMaxLength(16);
             explanation.Property(e => e.Model).HasMaxLength(AiTaskModel.ModelMaxLength);
             explanation.Property(e => e.Text).HasMaxLength(AiExplanation.TextMaxLength);
-            explanation.HasIndex(e => new { e.RuleId, e.ElementSignature, e.Language, e.ProviderId, e.Model, e.PromptVersion })
+            explanation.Property(e => e.EngineVersion).HasMaxLength(32);
+            explanation.HasIndex(e => new { e.RuleId, e.ElementSignature, e.Language, e.ProviderId, e.Model, e.PromptVersion, e.EngineVersion })
                 .IsUnique();
             explanation.HasOne<AiProvider>().WithMany().HasForeignKey(e => e.ProviderId).OnDelete(DeleteBehavior.Cascade);
         });
@@ -217,7 +218,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             fix.Property(f => f.CheckMessage).HasMaxLength(AiFix.MessageMaxLength);
             fix.Property(f => f.CheckEngineVersion).HasMaxLength(32);
             // Not unique: a fix waiting for its check sits next to the stored one until it replaces it.
-            fix.HasIndex(f => new { f.RuleId, f.ElementSignature, f.Language, f.ProviderId, f.Model, f.PromptVersion });
+            fix.Property(f => f.EngineVersion).HasMaxLength(32);
+            fix.HasIndex(f => new { f.RuleId, f.ElementSignature, f.Language, f.ProviderId, f.Model, f.PromptVersion, f.EngineVersion });
             fix.HasOne<AiProvider>().WithMany().HasForeignKey(f => f.ProviderId).OnDelete(DeleteBehavior.Cascade);
         });
 
