@@ -196,6 +196,63 @@ Data is kept in three volumes:
 
 Session keys are stored in the database, so sessions survive a restart.
 
+Both key rings, the session keys in the database and the `keys` volume, are stored unencrypted unless a certificate is set up ([below](#encrypting-the-key-rings)). Whoever can read the database or the volume can then read them; the API says so in its log when it starts (`No XML encryptor configured`).
+
+### Encrypting the key rings
+
+A certificate encrypts both key rings, so that a copy of the database or of the `keys` volume, or a backup, is of no use without it. It is optional: without one, Eqlio works as described above.
+
+1. Make a certificate with its private key as a PKCS #12 file next to `compose.yml` (here valid for ten years; Eqlio does not check its dates):
+
+   ```sh
+   openssl req -x509 -newkey rsa:3072 -nodes -days 3650 -subj "/CN=Eqlio key ring" -keyout key.pem -out certificate.pem
+   openssl pkcs12 -export -inkey key.pem -in certificate.pem -out key-ring.pfx -passout pass:<password>
+   rm key.pem certificate.pem
+   sudo chown 1654 key-ring.pfx && chmod 400 key-ring.pfx   # 1654 is the API's user in the container
+   ```
+
+2. In `.env`, add `compose.key-certificate.yml` and the password:
+
+   ```sh
+   COMPOSE_FILE=compose.yml:compose.key-certificate.yml
+   EQLIO_KEY_CERTIFICATE_PASSWORD=<password>
+   # EQLIO_KEY_CERTIFICATE=/path/to/key-ring.pfx   if it is not ./key-ring.pfx
+   ```
+
+   With `compose.build.yml`, list all three: `COMPOSE_FILE=compose.yml:compose.build.yml:compose.key-certificate.yml`.
+
+3. `docker compose up -d --wait`.
+
+The API refuses to start when the file cannot be read, the password is wrong or the file has no RSA private key, and names the setting in its log.
+
+Keys made from then on are encrypted; keys made before stay readable and unencrypted until they expire (after 90 days new ones replace them). For everything to be encrypted at once, remove the old keys and start again; everyone then signs in again and the stored secrets, such as AI provider keys, must be entered again:
+
+```sh
+docker compose stop api worker
+docker compose exec db psql -U eqlio -d eqlio -c 'DELETE FROM "DataProtectionKeys"'
+docker compose run --rm --no-deps --entrypoint bash api -c 'rm -f /app/keys/*.xml'
+docker compose up -d --wait
+```
+
+**Keep the certificate and its password apart from the backups, and do not lose them.** Without them, the encrypted keys cannot be read: everyone has to sign in again and the stored secrets have to be entered again. The scans, issues and reports are not affected.
+
+To replace the certificate, keep the previous one so that the keys it encrypted can still be read, and give it to the API in a `compose.override.yml`:
+
+```yaml
+services:
+  api:
+    environment:
+      DataProtection__PreviousCertificates__0__Path: /run/secrets/previous-key-ring-certificate
+      DataProtection__PreviousCertificates__0__Password: ${EQLIO_PREVIOUS_KEY_CERTIFICATE_PASSWORD}
+    secrets:
+      - previous-key-ring-certificate
+secrets:
+  previous-key-ring-certificate:
+    file: ./previous-key-ring.pfx
+```
+
+New keys are encrypted with the new certificate. Remove the previous one once all keys it encrypted have expired, after 90 days.
+
 ## Health checks
 
 | Container | Check |
@@ -215,9 +272,11 @@ scripts/backup.sh                     # into ./backups/eqlio-<UTC time>
 scripts/backup.sh /mnt/backup/eqlio   # or another directory
 ```
 
-A backup is a directory with `database.dump` (PostgreSQL custom format), `files.tar` (the `storage` and `keys` volumes), `manifest.txt` (time, latest database migration, sizes) and `SHA256SUMS`. Eqlio can keep running while it is made; a scan that finishes during the backup may be in the database but miss some screenshots in the copy. For a copy without that gap, stop the worker first (`docker compose stop worker`, then `docker compose start worker`; interrupted scans resume).
+A backup is a directory with `database.dump` (PostgreSQL custom format), `files.tar` (the `storage` and `keys` volumes), `manifest.txt` (time, latest database migration, sizes, whether the key rings are encrypted with a certificate) and `SHA256SUMS`. Eqlio can keep running while it is made; a scan that finishes during the backup may be in the database but miss some screenshots in the copy. For a copy without that gap, stop the worker first (`docker compose stop worker`, then `docker compose start worker`; interrupted scans resume).
 
-**A backup contains the key ring together with the encrypted secrets.** Keep backups as private as the server, store them on another machine, and test restoring now and then.
+**A backup contains the key rings together with the encrypted secrets.** Keep backups as private as the server, store them on another machine, and test restoring now and then. Without a certificate, whoever has a backup can read the stored secrets and forge sessions.
+
+With the key rings [encrypted with a certificate](#encrypting-the-key-rings), the certificate is not in the backup. Restoring then needs the same certificate (and its password) set up in the installation the backup goes into; `scripts/restore.sh` warns when the backup's key rings are encrypted and the installation has no certificate. Without it the restore still works, but everyone signs in again and the stored secrets must be entered again.
 
 To restore, into the same or a new installation:
 

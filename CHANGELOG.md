@@ -28,6 +28,7 @@ Each release names the database migrations that rewrite existing data (see the [
 
 - A stored AI provider key is only sent to the address and type it was entered for; moving a provider needs the key again. Provider redirects are not followed.
 - The web interface is sent with a content security policy, may not be framed, and sends no referrer to other sites.
+- The session and secrets key rings can be encrypted with a certificate (`compose.key-certificate.yml`); backups then cannot be read without it.
 - With `EQLIO_TRUSTED_PROXIES=*`, only the nearest proxy's entry in `X-Forwarded-For` is used, so the sign-in limits per address cannot be avoided with a forged header. The nginx example no longer passes on a client's header.
 
 [Unreleased]: https://github.com/TahsinGokalp/eqlio/commits/develop

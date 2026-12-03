@@ -1,0 +1,17 @@
+# Encrypts the key rings (the session keys in the database and the keys volume) with a certificate.
+# Put the certificate, a PKCS #12 file with its private key, next to compose.yml as key-ring.pfx (or set
+# EQLIO_KEY_CERTIFICATE to its path), set EQLIO_KEY_CERTIFICATE_PASSWORD in .env and add this file there:
+#   COMPOSE_FILE=compose.yml:compose.key-certificate.yml
+# The file must be readable by the API's user (uid 1654). Keep a copy of it apart from the backups: without
+# it, a backup's sessions and stored secrets cannot be read. See docs/install.md.
+services:
+  api:
+    environment:
+      DataProtection__CertificatePath: /run/secrets/key-ring-certificate
+      DataProtection__CertificatePassword: ${EQLIO_KEY_CERTIFICATE_PASSWORD:-}
+    secrets:
+      - key-ring-certificate
+
+secrets:
+  key-ring-certificate:
+    file: ${EQLIO_KEY_CERTIFICATE:-./key-ring.pfx}

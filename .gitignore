@@ -18,5 +18,7 @@ dist/
 # Screenshots stored by a local API or worker
 storage/
 
-# Key ring that encrypts stored secrets (local API)
+# Key ring that encrypts stored secrets (local API), and a certificate that encrypts the key rings
 keys/
+*.pfx
+*.p12
