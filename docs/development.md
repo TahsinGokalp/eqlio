@@ -234,6 +234,7 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `GET`, `POST` | `/api/projects/{id}/audits` | The project's manual audits; start one ([Audits](audits.md#api)) |
 | `GET` | `/api/projects/{id}/audits/{auditId}/guided/` | The audit's guided tests and their progress per page ([guided-tests.md](guided-tests.md#api)) |
 | `GET`, `PUT`, `POST` | `/api/projects/{id}/audits/{auditId}/guided/{test}`, `/answers`, `/apply` | One guided test on a page with the scanned page's contents; answer a step or item; record the results in the checklist |
+| `GET`, `POST`, `PUT`, `DELETE` | `/api/projects/{id}/audits/{auditId}/statements`, `/statements/{statementId}` | Accessibility statements drafted from a completed audit ([statements.md](statements.md#api)) |
 | `GET` | `/api/projects/{id}/audits/{auditId}/review` | An audit against the Turkish Level A checklist: answers, commission and tests ([turkey-checklist.md](turkey-checklist.md#api)) |
 | `GET`, `PUT`, `DELETE` | `/api/projects/{id}/audits/{auditId}` | An audit with its page sample; change or remove it |
 | `POST`, `PUT` | `/api/projects/{id}/audits/{auditId}/sample/suggestion`, `/sample` | Suggest a sample from the latest scan; replace the stored sample |

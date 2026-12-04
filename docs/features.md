@@ -33,8 +33,8 @@ Within **Later**, mobile app features come last.
 | WCAG 2.1 | Selectable for rules that still reference it | MVP |
 | EN 301 549 | Clause mapping for web content | Next |
 | Turkey: Presidential Circular 2025/10, Level A checklist | Checklist workflow and review report ([turkey-checklist.md](turkey-checklist.md)) | Next |
-| EU Web Accessibility Directive | Accessibility statement in the EU model format | Next |
-| Germany: BITV 2.0 and BFSG | Statement template, test-step mapping | Next |
+| EU Web Accessibility Directive | Accessibility statement in the EU model format ([statements.md](statements.md)) | Next |
+| Germany: BITV 2.0 and BFSG | Statement template ([statements.md](statements.md#germany)), test-step mapping | Next |
 | Section 508 and VPAT 2.5 | Accessibility Conformance Report export | Later |
 | PDF/UA | Document validation | Later |
 | France: RGAA | Criterion mapping and statement | Later |
@@ -106,7 +106,7 @@ Within **Later**, mobile app features come last.
 | RP-02 | CSV and JSON export | MVP |
 | RP-03 | Score with a visible note on what it does and does not mean | MVP |
 | RP-04 | Results of an audit by criterion: automated result, manual result, status and evidence, with a summary, CSV and JSON download and an HTML and PDF audit report in three languages ([audits.md](audits.md#results-by-criterion)) | Next |
-| RP-05 | Accessibility statement generator: EU model, German "Erklärung zur Barrierefreiheit", UK model | Next |
+| RP-05 | Accessibility statement generator: EU model (English, Turkish, German), German "Erklärung zur Barrierefreiheit" or BFSG information, UK model; drafted from a completed audit, edited, and built as accessible HTML and PDF ([statements.md](statements.md)) | Next |
 | RP-06 | Reports in a language other than the interface language | MVP |
 | RP-07 | Accessibility Conformance Report (VPAT 2.5 editions) and machine-readable OpenACR export | Later |
 | RP-08 | Report branding: logo, organisation name, colours | Next |

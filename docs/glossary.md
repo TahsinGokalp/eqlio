@@ -59,6 +59,9 @@ The accessibility terms Eqlio uses in English, Turkish and German. The interface
 | transcript | metin dökümü | Transkript | |
 | keyboard trap | klavye tuzağı | Tastaturfalle | |
 | guided test | yönlendirmeli test | geführter Test | A step-by-step manual check ([guided-tests.md](guided-tests.md)). |
+| accessibility statement | erişilebilirlik beyanı | Erklärung zur Barrierefreiheit | Drafted from a completed audit ([statements.md](statements.md)). |
+| fully / partially / not compliant | tam / kısmen uyumlu, uyumlu değil | vollständig / teilweise / nicht vereinbar | The compliance status of a statement, as worded in the EU model. |
+| disproportionate burden | orantısız yük | unverhältnismäßige Belastung | |
 | sign language | işaret dili | Gebärdensprache | |
 | bypass blocks, skip link | blokları atlama, içeriğe atlama bağlantısı | Blöcke umgehen, Sprunglink | |
 | timing adjustable | zaman ayarlanabilir | Zeiteinteilung anpassbar | |
