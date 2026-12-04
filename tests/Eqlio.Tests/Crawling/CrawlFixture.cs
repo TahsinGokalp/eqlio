@@ -62,10 +62,12 @@ public sealed class CrawlFixture : IAsyncLifetime
         configure?.Invoke(settings);
 
         var now = DateTimeOffset.UtcNow;
+        var projectId = Guid.CreateVersion7();
         var project = new Project
         {
-            Id = Guid.CreateVersion7(),
-            Name = "Test site",
+            Id = projectId,
+            // Project names are unique; a test may queue several scans in one database.
+            Name = $"Test site {projectId}",
             BaseUrl = url,
             DefaultLanguage = "en",
             Settings = settings,
