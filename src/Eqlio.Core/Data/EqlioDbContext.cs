@@ -27,6 +27,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<Issue> Issues => Set<Issue>();
 
+    public DbSet<ScanChange> ScanChanges => Set<ScanChange>();
+
     public DbSet<IssueStatusChange> IssueStatusChanges => Set<IssueStatusChange>();
 
     public DbSet<RuleCatalog> RuleCatalogs => Set<RuleCatalog>();
@@ -77,6 +79,16 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             scan.HasIndex(s => s.Status);
             scan.HasMany(s => s.Pages).WithOne().HasForeignKey(p => p.ScanId).OnDelete(DeleteBehavior.Cascade);
             scan.HasMany(s => s.Issues).WithOne().HasForeignKey(i => i.ScanId).OnDelete(DeleteBehavior.Cascade);
+            scan.HasOne<Scan>().WithMany().HasForeignKey(s => s.ComparedScanId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<ScanChange>(change =>
+        {
+            change.HasKey(c => new { c.ScanId, c.IssueId });
+            change.Property(c => c.Kind).HasConversion<string>().HasMaxLength(16);
+            change.HasIndex(c => c.IssueId);
+            change.HasOne<Scan>().WithMany().HasForeignKey(c => c.ScanId).OnDelete(DeleteBehavior.Cascade);
+            change.HasOne<Issue>().WithMany().HasForeignKey(c => c.IssueId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<ScanPage>(page =>

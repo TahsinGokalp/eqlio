@@ -51,6 +51,10 @@ public enum IssueSort
 /// <c>false</c>: issues found on one page only; null: both.
 /// </param>
 /// <param name="Element">Part of an element's selector or HTML, case-insensitive; only matching occurrences are counted.</param>
+/// <param name="Changes">
+/// Changes since the scan before (see <see cref="ScanComparison"/>): <c>new</c>, <c>reopened</c>, <c>recurring</c>.
+/// Matches an issue by what the scan that found the occurrence stored; scans without a stored comparison match none.
+/// </param>
 public sealed record IssueQuery(
     IReadOnlyList<string> Impacts,
     IReadOnlyList<string> Criteria,
@@ -62,6 +66,7 @@ public sealed record IssueQuery(
     IReadOnlyList<IssueReview?> Reviews,
     bool? Shared,
     string? Element,
+    IReadOnlyList<ScanChangeKind> Changes,
     IssueSort Sort,
     bool Descending,
     int Page,
@@ -76,6 +81,9 @@ public sealed record IssueQuery(
 
     /// <summary>The status names the API uses, in the order of <see cref="IssueStatus"/>.</summary>
     public static readonly IReadOnlyList<string> StatusNames = ["open", "fixed", "ignored", "falsePositive"];
+
+    /// <summary>The change names the issue list filters by; fixed issues are not in a scan's findings, so not here.</summary>
+    public static readonly IReadOnlyList<string> ChangeNames = ["new", "reopened", "recurring"];
 
     /// <summary>The review decision names the API uses, in the order of <see cref="IssueReview"/>.</summary>
     public static readonly IReadOnlyList<string> ReviewNames = ["problem", "notProblem", "later"];
@@ -143,6 +151,17 @@ public sealed record IssueQuery(
         Check(errors, "review", reviewNames, [PendingReview, .. ReviewNames]);
         var reviews = reviewNames.Select(ParseReview).ToList();
 
+        var changeNames = Values(query, "change");
+        Check(errors, "change", changeNames, ChangeNames);
+        var changes = changeNames
+            .Select(name => name switch
+            {
+                "new" => ScanChangeKind.New,
+                "reopened" => ScanChangeKind.Reopened,
+                _ => ScanChangeKind.Recurring,
+            })
+            .ToList();
+
         var url = query["url"].ToString().Trim();
         if (url.Length > MaxUrlLength)
         {
@@ -190,7 +209,7 @@ public sealed record IssueQuery(
 
         return new IssueQuery(
             impacts, criteria, levels, url.Length > 0 ? url : null, viewports, kinds, statuses, reviews, shared,
-            element.Length > 0 ? element : null, sort, descending, page, pageSize,
+            element.Length > 0 ? element : null, changes, sort, descending, page, pageSize,
             CriterionDto.Language(query["lang"].ToString()));
     }
 
@@ -231,6 +250,13 @@ public sealed record IssueQuery(
             occurrences = shared
                 ? occurrences.Where(o => sharedIds.Contains(o.IssueId))
                 : occurrences.Where(o => !sharedIds.Contains(o.IssueId));
+        }
+
+        if (Changes.Count > 0)
+        {
+            var changes = Changes.ToArray();
+            occurrences = occurrences.Where(o => db.ScanChanges.Any(c =>
+                c.ScanId == o.ScanId && c.IssueId == o.IssueId && changes.Contains(c.Kind)));
         }
 
         if (Element is not null)

@@ -48,6 +48,18 @@ public class Scan
 
     public DateTimeOffset? FinishedAt { get; set; }
 
+    /// <summary>
+    /// The completed scan of the project before this one that it was compared with (see <see cref="ScanComparison"/>);
+    /// empty when there was none, or once that scan is deleted.
+    /// </summary>
+    public Guid? ComparedScanId { get; set; }
+
+    /// <summary>When the comparison with the scan before was stored; empty while the scan has not been compared.</summary>
+    public DateTimeOffset? ComparedAt { get; set; }
+
+    /// <summary>The pages both scans checked, which the comparison covers.</summary>
+    public int? ComparedPageCount { get; set; }
+
     public List<ScanPage> Pages { get; set; } = [];
 
     public List<ScanIssue> Issues { get; set; } = [];

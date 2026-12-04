@@ -20,7 +20,8 @@ public static class ScanEndpoints
             .WithSummary("The 50 most recent scans of all projects")
             .Produces<IReadOnlyList<ScanSummary>>();
         scans.MapGet("/{id:guid}", Show)
-            .WithSummary("One scan with its screen sizes and counts; its pages and findings are listed in pages")
+            .WithSummary("One scan with its screen sizes, counts and what changed since the scan before; its pages and findings are listed in pages")
+            .WithQuery(("lang", "Language of the success criterion names in the changes: en, tr or de"))
             .Produces<ScanDetail>()
             .ProducesProblem(StatusCodes.Status404NotFound);
         scans.MapGet("/{id:guid}/pages", Pages)
@@ -146,7 +147,7 @@ public static class ScanEndpoints
     }
 
     /// <summary>One scan with its screen sizes and the number of pages checked.</summary>
-    private static async Task<IResult> Show(Guid id, EqlioDbContext db, CancellationToken cancellationToken)
+    private static async Task<IResult> Show(Guid id, string? lang, EqlioDbContext db, CancellationToken cancellationToken)
     {
         var row = await db.Scans
             .AsNoTracking()
@@ -161,7 +162,9 @@ public static class ScanEndpoints
         var checkedPages = await db.ScanPages.CountAsync(page => page.ScanId == id && page.Status == ScanPageStatus.Completed, cancellationToken);
         var viewports = ProjectRules.OrderViewports(row.Scan.Settings.Viewports);
         var scores = await ScoreQuery.ForScansAsync(db, [id], cancellationToken);
-        return Results.Ok(new ScanDetail(row.ToSummary(scores[id]), row.Scan.EngineVersion, viewports, checkedPages));
+        var comparison = await IssueEndpoints.ComparisonAsync(
+            db, id, null, IssueEndpoints.DetailChangeCount, CriterionDto.Language(lang), cancellationToken);
+        return Results.Ok(new ScanDetail(row.ToSummary(scores[id]), row.Scan.EngineVersion, viewports, checkedPages, comparison));
     }
 
     /// <summary>One page of the scan's pages, in the order they were visited.</summary>
@@ -604,11 +607,16 @@ public record ScanSummary(
 
 /// <param name="Viewports">The viewports the scan checks each page in, in check order.</param>
 /// <param name="CheckedPageCount">Pages checked so far. The pages are listed by <c>GET /api/scans/{id}/pages</c>, the findings by <c>GET /api/scans/{id}/findings</c> and <c>GET /api/scans/{id}/rule-groups</c>.</param>
+/// <param name="Comparison">
+/// What changed since the project's completed scan before this one, with the counts and up to ten issues of each
+/// group (all of them through <c>GET /api/scans/{id}/comparison</c>); empty while the scan is not completed.
+/// </param>
 public record ScanDetail(
     ScanSummary Summary,
     string? EngineVersion,
     IReadOnlyList<string> Viewports,
-    int CheckedPageCount);
+    int CheckedPageCount,
+    ScanComparisonDto? Comparison = null);
 
 /// <summary>One page of a scan's pages.</summary>
 /// <param name="Total">The scan's pages, on every page of the list.</param>

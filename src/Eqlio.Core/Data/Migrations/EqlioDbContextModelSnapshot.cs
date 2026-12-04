@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204062458_IssueFingerprintWithoutKind";
+    public override string LastMigrationId => "20261204071127_ScanComparison";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -780,6 +780,15 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("CancelRequested")
                     .HasColumnType("boolean");
 
+                b.Property<DateTimeOffset?>("ComparedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int?>("ComparedPageCount")
+                    .HasColumnType("integer");
+
+                b.Property<Guid?>("ComparedScanId")
+                    .HasColumnType("uuid");
+
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
 
@@ -828,6 +837,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("ComparedScanId");
+
                 b.HasIndex("CreatedAt");
 
                 b.HasIndex("Status");
@@ -835,6 +846,26 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ProjectId", "CreatedAt");
 
                 b.ToTable("Scans");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Scans.ScanChange", b =>
+            {
+                b.Property<Guid>("ScanId")
+                    .HasColumnType("uuid");
+
+                b.Property<long>("IssueId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.HasKey("ScanId", "IssueId");
+
+                b.HasIndex("IssueId");
+
+                b.ToTable("ScanChanges");
             });
 
         modelBuilder.Entity("Eqlio.Core.Scans.ScanIssue", b =>
@@ -1327,6 +1358,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Eqlio.Core.Scans.Scan", b =>
             {
+                b.HasOne("Eqlio.Core.Scans.Scan", null)
+                    .WithMany()
+                    .HasForeignKey("ComparedScanId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 b.HasOne("Eqlio.Core.Projects.Project", "Project")
                     .WithMany("Scans")
                     .HasForeignKey("ProjectId")
@@ -1383,6 +1419,21 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Project");
 
                 b.Navigation("Settings")
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Scans.ScanChange", b =>
+            {
+                b.HasOne("Eqlio.Core.Issues.Issue", null)
+                    .WithMany()
+                    .HasForeignKey("IssueId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Eqlio.Core.Scans.Scan", null)
+                    .WithMany()
+                    .HasForeignKey("ScanId")
+                    .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
 

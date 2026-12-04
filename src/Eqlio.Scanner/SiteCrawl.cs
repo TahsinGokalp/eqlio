@@ -991,6 +991,8 @@ internal sealed class SiteCrawl : IAsyncDisposable
                 {
                     _logger.LogInformation("Scan {ScanId} no longer found {Count} issues", _scan.Id, fixedCount);
                 }
+
+                await CompareAsync();
             }
 
             if (updated == 0)
@@ -1004,6 +1006,34 @@ internal sealed class SiteCrawl : IAsyncDisposable
 
             return updated;
         });
+    }
+
+    /// <summary>
+    /// Stores what changed since the project's completed scan before this one. Runs with the database held; a failure
+    /// leaves the scan without a stored comparison, which can still be asked for, rather than failing the scan.
+    /// </summary>
+    private async Task CompareAsync()
+    {
+        try
+        {
+            var result = await ScanComparison.StoreAsync(_db, _scan.Id, CancellationToken.None);
+            if (result is not null)
+            {
+                _logger.LogInformation(
+                    "Scan {ScanId} compared with scan {EarlierScanId} on {PageCount} pages: {New} new, {Fixed} fixed, {Reopened} reopened",
+                    _scan.Id,
+                    result.EarlierScanId,
+                    result.CommonPageCount,
+                    result.Changes.Count(change => change.Value == ScanChangeKind.New),
+                    result.Changes.Count(change => change.Value == ScanChangeKind.Fixed),
+                    result.Changes.Count(change => change.Value == ScanChangeKind.Reopened));
+            }
+        }
+        catch (Exception exception) when (exception is DbUpdateException or NpgsqlException or InvalidOperationException)
+        {
+            _db.ChangeTracker.Clear();
+            _logger.LogWarning(exception, "Scan {ScanId} could not be compared with the scan before it", _scan.Id);
+        }
     }
 
     /// <summary>Renews the heartbeat and watches for a cancel request or the scan being deleted.</summary>

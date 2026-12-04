@@ -25,6 +25,7 @@ public static partial class IssueEndpoints
     public static void MapIssueEndpoints(this RouteGroupBuilder api)
     {
         var issues = api.MapGroup("").WithTags("Issues");
+        MapComparisonEndpoints(issues);
         issues.MapGet("/scans/{id:guid}/issue-groups", ScanIssues)
             .WithSummary("The scan's findings grouped by issue, filtered, sorted and in pages")
             .WithQuery(ApiDocumentation.IssueListQuery)
