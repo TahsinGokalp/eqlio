@@ -105,7 +105,7 @@ Within **Later**, mobile app features come last.
 | RP-01 | Scan report as accessible HTML and PDF | MVP |
 | RP-02 | CSV and JSON export | MVP |
 | RP-03 | Score with a visible note on what it does and does not mean | MVP |
-| RP-04 | Per-criterion conformance table: automated result, manual result, evidence | Next |
+| RP-04 | Results of an audit by criterion: automated result, manual result, status and evidence, with a summary, CSV and JSON download and an HTML and PDF audit report in three languages ([audits.md](audits.md#results-by-criterion)) | Next |
 | RP-05 | Accessibility statement generator: EU model, German "Erklärung zur Barrierefreiheit", UK model | Next |
 | RP-06 | Reports in a language other than the interface language | MVP |
 | RP-07 | Accessibility Conformance Report (VPAT 2.5 editions) and machine-readable OpenACR export | Later |

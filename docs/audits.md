@@ -65,6 +65,104 @@ A failed criterion can be recorded as an issue of the project, with a descriptio
 
 **Lock as completed** on the checklist (or setting the status to completed through the API) completes the audit and locks it: its details, sample, results and evidence can no longer change, and requests that try answer `409` with the code `locked`. The sample is frozen too if it was not yet. Locking cannot be undone. A locked audit can still be deleted.
 
+## Results by criterion
+
+**Show results by criterion**, on the audit or the checklist, puts every success criterion of the audit's standard in one table, with what the scan found and what a person found side by side:
+
+| Column | What it holds |
+|---|---|
+| Success criterion | Its number, name and level, linked to its page in the checklist |
+| Automated result | What the rule engine found, from the same scan as the checklist ([What the scan found](#what-the-scan-found)): **failures found** with their number; **no failures found** by the rules that check it; **not covered**, when no rule checks it; or **no scan** to compare with. Results for a person to review are counted below it |
+| Manual result | The overall result a person's results add up to ([The checklist](#the-checklist)), how many sample pages are checked and failed, and the note for the whole criterion |
+| Status | Passed, failed, not applicable or not evaluated (see below) |
+| Evidence | Each screenshot (a link to its file), address and element selector, with its page and note. Evidence of a page no longer in the sample is left out |
+
+These are the results of this audit, on its sample of pages; the table, its downloads and the report say so, and none of them is a statement of conformance of the whole site.
+
+### How the status is told
+
+The status comes from a person's results only:
+
+| Manual result | Status |
+|---|---|
+| Failed | Failed |
+| Passed | Passed |
+| Not applicable | Not applicable |
+| Not checked | Not evaluated |
+
+So, following the rules of [The checklist](#the-checklist):
+
+1. a failure for the whole criterion or on any sample page makes it **failed**;
+2. otherwise the result given for the whole criterion counts: **passed** or **not applicable**;
+3. otherwise, once every sample page has a result, it is **passed** if it passed on a page and **not applicable** if it was not applicable on every page;
+4. until then it is **not evaluated**.
+
+The automated result never changes the status. A criterion the scan found no failure for is not evaluated until a person gives it a result: the rules check only part of a criterion, and *no failures found* is not *passed*. Failures the scan found are not a failure of the criterion either; the checklist suggests one, and a person decides.
+
+### Summary
+
+Above the table the criteria are counted by status: passed, failed, not applicable and not evaluated. The **share of criteria met** is the passed and not applicable criteria as a share of all criteria of the standard, rounded down to a whole percent. It is given only once no criterion is not evaluated; until then the summary says how many are not evaluated instead, because a share of the evaluated criteria alone would read as more than the audit has shown.
+
+### Downloads
+
+**Download CSV** and **Download JSON** give the whole table, with the criterion names in the interface language (`lang`). The file is named `eqlio-audit-<audit date>.csv` or `.json`, is not cached and carries `X-Content-Type-Options: nosniff`.
+
+The CSV is written like the [issue export](export.md#csv): UTF-8 with a byte order mark, a comma for English and a semicolon for Turkish and German unless `delimiter=comma` or `semicolon` is given, a text that starts like a formula kept as text. Its columns:
+
+| Column | Meaning |
+|---|---|
+| `criterion`, `name`, `level`, `version` | The criterion |
+| `automation` | How much of it the rule engine can check: `automated`, `partial` or `manual` |
+| `automated` | `violations`, `clean`, `notCovered` or `noScan` |
+| `violations`, `needs_review` | Issues the scan found failing, and results it could not decide on that no one has decided yet |
+| `manual` | The overall result of a person's results: `pass`, `fail`, `notApplicable` or `notChecked` |
+| `own_result` | The result given for the whole criterion |
+| `pages_checked`, `pages_failed`, `sample_pages` | Sample pages with a result, those it failed on, and all sample pages |
+| `status` | `passed`, `failed`, `notApplicable` or `notEvaluated` |
+| `note` | The note for the whole criterion |
+| `evidence_count`, `evidence` | The evidence, one per line: `kind: value (page) – note` |
+
+The JSON holds the same table with the audit's details, the sample pages and the summary:
+
+```json
+{
+  "format": "eqlio-audit-results",
+  "version": 1,
+  "exportedAt": "2026-12-04T12:00:00+00:00",
+  "language": "en",
+  "audit": {
+    "auditId": "…", "projectId": "…", "projectName": "Example", "siteUrl": "https://example.com/",
+    "auditName": "Spring audit", "date": "2026-12-04", "auditor": null, "auditStatus": "inProgress",
+    "wcagVersion": "2.2", "wcagLevel": "AA", "lockedAt": null, "scanId": "…", "scanCreatedAt": "…",
+    "pages": [{ "url": "https://example.com/", "title": "Home", "pageType": "home" }],
+    "summary": { "total": 55, "passed": 1, "failed": 1, "notApplicable": 1, "notEvaluated": 52, "metPercent": null },
+    "criteria": [
+      {
+        "number": "1.1.1", "name": "Non-text Content", "level": "A", "version": "2.0", "automation": "partial",
+        "understandingUrl": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content",
+        "automated": "violations", "violations": 1, "needsReview": 0, "manual": "fail", "own": "notChecked", "note": null,
+        "pagesChecked": 1, "pagesFailed": 1, "status": "failed",
+        "evidence": [{ "id": 1, "kind": "url", "pageUrl": null, "value": "https://example.com/recording", "note": null, "filePath": null }]
+      }
+    ]
+  }
+}
+```
+
+`version` is raised when a field is removed or changes meaning; new fields keep it. A screenshot's `filePath` is its address in the API, relative to the installation.
+
+### Audit report
+
+The same results can be downloaded as an audit report: one self-contained HTML file and the same document printed to a tagged PDF, built by the worker like the [scan reports](reports.md) and checked against PDF/UA-1 in the tests. The report's language (`en`, `tr` or `de`) is chosen when it is asked for, the project's report language by default. It has:
+
+- a notice that it is the result of this audit, on a sample of pages, and not a statement of conformance of the whole site;
+- a summary: the project, the audit, its date, auditor, standard and status, whether it is locked, the scan the automated results come from, and the criteria by status with the share of criteria met (or why it is not given);
+- the table of every criterion, as above;
+- the sample pages with their type;
+- how the status is told, and the limits: the sample, the automated results, and, for an audit not yet locked, that its results may have changed since.
+
+A report shows the audit as it is when the worker builds it. Screenshots are not part of the file; they are linked at the installation's address (the `PublicUrl` setting, or the address the request came to), and open after signing in. Reports are deleted with the audit.
+
 ## API
 
 | Method | Path | What it does |
@@ -86,6 +184,13 @@ A failed criterion can be recorded as an issue of the project, with a descriptio
 | `GET` | `/api/projects/{id}/audits/{auditId}/evidence/{evidenceId}/file` | A screenshot's file |
 | `DELETE` | `/api/projects/{id}/audits/{auditId}/evidence/{evidenceId}` | Remove evidence |
 | `POST` | `/api/projects/{id}/audits/{auditId}/criteria/{number}/issues` | Record an issue from a failed criterion (`201`). Body: `{ "title", "pageUrl", "selector", "impact", "note" }`; a page must be one the criterion failed on, unless it failed as a whole |
+| `GET` | `/api/projects/{id}/audits/{auditId}/table` | Every criterion with the automated result, the manual result, the status and the evidence, the sample pages and the summary; `?lang=` names the criteria |
+| `GET` | `/api/projects/{id}/audits/{auditId}/table/export` | The table as a download: `?format=csv` or `json`, `lang`, and for CSV `delimiter` (`comma`, `semicolon`) |
+| `GET` | `/api/projects/{id}/audits/{auditId}/reports` | The audit's latest 20 reports, newest first, and the project's report language |
+| `POST` | `/api/projects/{id}/audits/{auditId}/reports` | Queue an audit report (`202`). Body: `{ "lang" }`; while one in that language is waiting or being built, that one is answered |
+| `GET` | `/api/audit-reports/{reportId}` | One audit report: `status` is `pending`, `running`, `ready` or `failed` |
+| `GET` | `/api/audit-reports/{reportId}/html`, `/pdf` | Download a ready report |
+| `DELETE` | `/api/audit-reports/{reportId}` | Delete a report and its files |
 
 A criterion outside the audit's standard answers `404`. In the issue list, export and detail, an issue has `source` (`scan` or `manual`); a manual issue's `ruleId` is `manual`, its `help` is its description, its `scanId` is empty, and it carries `title`, `pageUrl`, `selector` and `auditId`.
 
