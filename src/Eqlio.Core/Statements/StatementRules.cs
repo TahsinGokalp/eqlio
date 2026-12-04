@@ -80,12 +80,15 @@ public static class StatementRules
         };
     }
 
-    /// <summary>The name of the audit's WCAG version and level, in the statement's language.</summary>
+    /// <summary>
+    /// The name of the audit's WCAG version and level, in the statement's language, as it reads after "compliant with"
+    /// (in German in the dative, after "mit").
+    /// </summary>
     public static string StandardName(string language, string version, string level) => language switch
     {
         "tr" => $"Web İçeriği Erişilebilirlik Yönergeleri (WCAG) {version}, {level} düzeyi",
-        "de" => $"Web Content Accessibility Guidelines (WCAG) {version}, Konformitätsstufe {level}",
-        _ => $"Web Content Accessibility Guidelines (WCAG) {version}, Level {level}",
+        "de" => $"den Web Content Accessibility Guidelines (WCAG) {version}, Konformitätsstufe {level}",
+        _ => $"the Web Content Accessibility Guidelines (WCAG) {version}, Level {level}",
     };
 
     /// <summary>
