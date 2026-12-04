@@ -48,7 +48,6 @@ function statusClass(step: FlowStepResult) {
           :src="api.flowStepScreenshotUrl(scanId, step.position)"
           :alt="t('flows.results.screenshotAlt', { number: step.index + 1 })"
           class="max-h-96 w-auto max-w-full rounded border object-contain object-left-top"
-          loading="lazy"
           data-testid="flow-step-screenshot"
         />
         <figcaption class="text-muted-foreground text-xs">{{ t('flows.results.screenshot') }}</figcaption>
