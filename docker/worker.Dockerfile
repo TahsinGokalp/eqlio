@@ -20,6 +20,7 @@ COPY src/Eqlio.Worker/ src/Eqlio.Worker/
 # Rule texts and the list of rule help pages, shared with the web interface and built into Eqlio.Core.
 COPY web/src/rules/locales/ web/src/rules/locales/
 COPY web/src/help/rules/en/ web/src/help/rules/en/
+COPY web/src/guided/ web/src/guided/
 RUN dotnet publish src/Eqlio.Worker/Eqlio.Worker.csproj -c Release -o /app --no-restore \
     && chmod -R a+rX /app/.playwright \
     && chmod a+x /app/.playwright/node/*/node
@@ -38,8 +39,8 @@ RUN --mount=type=bind,from=restore,source=/playwright-driver,target=/playwright-
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* /var/cache/apt/* /var/log/apt /var/log/dpkg.log /usr/share/doc/* /usr/share/man/* /tmp/* \
     && chmod -R a+rX /ms-playwright
-# The storage volume takes this directory's owner when it is first created.
-RUN mkdir -p /app/storage && chown $APP_UID /app/storage
+# The storage and keys volumes take these directories' owner when they are first created.
+RUN mkdir -p /app/storage /app/site-keys && chown $APP_UID /app/storage /app/site-keys
 COPY --from=build /app ./
 # The worker touches this file while it can reach the database; the container's health check reads its age.
 ENV Health__FilePath=/tmp/eqlio-worker-healthy

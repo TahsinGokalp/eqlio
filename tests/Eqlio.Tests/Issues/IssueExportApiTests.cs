@@ -63,7 +63,7 @@ public sealed class IssueExportApiTests(PostgresFixture postgres) : IAsyncLifeti
         var issues = Enumerable.Range(0, count)
             .Select(n =>
             {
-                var fingerprint = IssueFingerprint.Compute(ScanIssueKind.Violation, "image-alt", $"el-{n}", null);
+                var fingerprint = IssueFingerprint.Compute("image-alt", $"el-{n}", null);
                 return new Issue
                 {
                     ProjectId = projectId,
@@ -145,6 +145,28 @@ public sealed class IssueExportApiTests(PostgresFixture postgres) : IAsyncLifeti
         Assert.Equal("1.1.1", first.GetProperty("criteria")[0].GetProperty("number").GetString());
         Assert.Equal("Metin Dışı İçerik", first.GetProperty("criteria")[0].GetProperty("name").GetString());
         Assert.Equal(FormulaHtml, first.GetProperty("example").GetProperty("html").GetString());
+    }
+
+    [Theory]
+    // Issues on two or three pages are shared; one page in three holds only issues on that page alone.
+    [InlineData("shared=true&url=sayfa-1", 8)]
+    [InlineData("shared=false", 4)]
+    [InlineData("element=EL-1&shared=true", 3)]
+    public async Task Exports_apply_the_shared_element_and_element_filters(string filter, int expected)
+    {
+        await SeedAsync(12);
+        var list = await ListAsync($"/api/scans/{scanId}/issue-groups?{filter}&pageSize=200");
+        Assert.Equal(expected, list.Total);
+
+        var response = await admin.Http.GetAsync($"/api/scans/{scanId}/issue-groups/export?format=json&{filter}");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStreamAsync());
+        var items = json.RootElement.GetProperty("issues").EnumerateArray().ToList();
+        Assert.Equal(list.Items.Select(i => i.Id), items.Select(i => i.GetProperty("id").GetInt64()));
+
+        var csv = await admin.Http.GetByteArrayAsync($"/api/scans/{scanId}/issue-groups/export?format=csv&{filter}&lang=en");
+        var rows = ParseCsv(Encoding.UTF8.GetString(csv[3..]), ',');
+        Assert.Equal(list.Items.Select(i => i.Id.ToString()), rows.Skip(1).Select(r => r[0]));
     }
 
     [Fact]

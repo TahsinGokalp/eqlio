@@ -1,0 +1,77 @@
+{
+  "heading": "Anmeldung auf der Website",
+  "intro": "Für Seiten, die erst nach einer Anmeldung angezeigt werden. Die Daten werden nur an die Website des Projekts gesendet, nie an andere Websites, von denen ihre Seiten laden, und verschlüsselt gespeichert. Sie werden nie wieder angezeigt. Für eine Anmeldung über das Formular der Website fügen Sie unter „Benutzerabläufe“ einen Anmeldeablauf hinzu.",
+  "loadFailed": "Die Anmeldedaten konnten nicht geladen werden.",
+  "none": "Keine Anmeldedaten: Die Website wird ohne Anmeldung geprüft.",
+  "set": "Für {origin} sind Anmeldedaten gesetzt.",
+  "summary": {
+    "basic": "HTTP-Basisauthentifizierung",
+    "headers": "Header: {names}",
+    "cookies": "Cookies: {names}"
+  },
+  "unreadable": "Die gespeicherten Anmeldedaten sind nicht mehr lesbar, etwa weil der Schlüsselbund verloren ging. Prüfungen dieses Projekts schlagen fehl, bis Sie sie erneut eingeben.",
+  "moved": "Die Daten wurden für {origin} eingegeben, und die Startadresse des Projekts liegt jetzt auf einer anderen Website. Daher werden sie nicht gesendet. Geben Sie sie erneut ein.",
+  "suggestion": "Eine Prüfung, die einen Abmeldelink öffnet, beendet ihre eigene Sitzung und hält an. Diese Pfade für Abmeldelinks stehen noch nicht in „Diese Pfade nie prüfen“:",
+  "addSuggestion": "Zu „Diese Pfade nie prüfen“ hinzufügen",
+  "excludesAdded": "Die Pfade wurden zu „Diese Pfade nie prüfen“ hinzugefügt.",
+  "excludesFailed": "Die Pfade konnten nicht hinzugefügt werden.",
+  "basic": {
+    "legend": "HTTP-Basisauthentifizierung",
+    "hint": "Das Anmeldefenster des Browsers, wie bei Websites, die vor jeder Seite Benutzername und Passwort verlangen.",
+    "label": "Basisauthentifizierung verwenden",
+    "userName": "Benutzername",
+    "password": "Passwort",
+    "keepHint": "Gespeichert. Beide Felder leer lassen, um sie zu behalten."
+  },
+  "headers": {
+    "legend": "Anfrage-Header",
+    "hint": "Werden mit jeder Anfrage an die Website gesendet, zum Beispiel Authorization: Bearer … oder X-Api-Key.",
+    "item": "Header {number}",
+    "name": "Header-Name",
+    "value": "Wert",
+    "valueHint": "Zum Beispiel Bearer und das Token.",
+    "remove": "Header entfernen",
+    "add": "Header hinzufügen"
+  },
+  "cookies": {
+    "legend": "Cookies",
+    "hint": "Zum Beispiel ein Sitzungscookie aus einem angemeldeten Browser. Es wird nur an den eigenen Host der Website gesendet.",
+    "item": "Cookie {number}",
+    "name": "Cookie-Name",
+    "value": "Wert",
+    "remove": "Cookie entfernen",
+    "add": "Cookie hinzufügen"
+  },
+  "keepHint": "Gespeichert. Leer lassen, um ihn zu behalten.",
+  "signInPattern": "Anmeldeseite (optional)",
+  "signInPatternHint": "Ein Pfad wie /login*. Eine Seite, die dort endet, bedeutet, dass die Sitzung beendet ist; die Anmeldeseite wird nie als Ergebnis geprüft. Eine Seite, die woandershin weiterleitet und nach einem Passwort fragt, zählt ebenfalls.",
+  "formNote": "Antwortet eine Seite mit 401 oder 403 oder endet sie auf der Anmeldeseite, wird die Startseite erneut geprüft. Ist auch sie abgemeldet, hält die Prüfung an und nennt den Grund; sonst wird nur diese Seite markiert.",
+  "save": "Anmeldedaten speichern",
+  "saving": "Wird gespeichert …",
+  "saved": "Die Anmeldedaten wurden gespeichert.",
+  "saveFailed": "Die Anmeldedaten konnten nicht gespeichert werden.",
+  "remove": "Anmeldedaten entfernen",
+  "removeTitle": "Anmeldedaten entfernen?",
+  "removeBody": "Prüfungen dieses Projekts öffnen die Website dann ohne Anmeldung. Um sie wieder zu verwenden, müssen sie erneut eingegeben werden.",
+  "removed": "Die Anmeldedaten wurden entfernt.",
+  "removeFailed": "Die Anmeldedaten konnten nicht entfernt werden.",
+  "cancel": "Abbrechen",
+  "errors": {
+    "none": "Geben Sie eine Basisauthentifizierung, einen Header oder ein Cookie ein. Um die Website ohne Anmeldung zu prüfen, entfernen Sie die Anmeldedaten.",
+    "userName": "Geben Sie einen Benutzernamen ohne Doppelpunkt mit höchstens 200 Zeichen ein.",
+    "password": "Geben Sie das zum Benutzernamen gehörende Passwort mit höchstens 500 Zeichen ein.",
+    "enterAgain": "Geben Sie den Wert erneut ein: Gespeicherte Werte bleiben nur für die Website erhalten, für die sie eingegeben wurden.",
+    "signInPattern": "Geben Sie einen Pfad ein, der mit / beginnt und keine Leerzeichen enthält, zum Beispiel /login*.",
+    "tooMany": "Verwenden Sie höchstens {max}.",
+    "headers": {
+      "name": "Geben Sie einen Header-Namen wie Authorization oder X-Api-Key ein, jeden Namen nur einmal. Host, Cookie, User-Agent, Origin und andere Header, die der Browser selbst setzt, sind nicht möglich; Cookies gehören unter Cookies.",
+      "value": "Geben Sie einen Wert mit höchstens 4.000 Zeichen in einer Zeile ein.",
+      "valueMissing": "Geben Sie den Wert des Headers ein."
+    },
+    "cookies": {
+      "name": "Geben Sie den Namen des Cookies ohne Leerzeichen, = oder ; ein, jeden Namen nur einmal.",
+      "value": "Geben Sie einen Wert mit höchstens 4.000 Zeichen ohne Leerzeichen, Anführungszeichen, Kommas, Semikolons oder Backslashes ein.",
+      "valueMissing": "Geben Sie den Wert des Cookies ein."
+    }
+  }
+}

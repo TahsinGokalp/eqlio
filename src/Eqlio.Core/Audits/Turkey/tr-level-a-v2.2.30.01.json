@@ -1,0 +1,1182 @@
+{
+  "id": "tr-level-a",
+  "version": "V2.2.30.01",
+  "title": "Web Siteleri ve Mobil Uygulamaların Erişilebilirliği Kontrol Listesi – A Seviyesi",
+  "publisher": "T.C. Aile ve Sosyal Hizmetler Bakanlığı, Engelli ve Yaşlı Hizmetleri Genel Müdürlüğü",
+  "sourceUrl": "https://www.aile.gov.tr/media/325317/kontrol_listesi_a_seviyesi_web_siteleri_ve_mobil_uygulamalar.pdf",
+  "documentDate": "2026-06-03",
+  "accessedOn": "2026-12-04",
+  "wcagVersion": "2.2",
+  "wcagLevel": "A",
+  "criteria": [
+    {
+      "number": 1,
+      "principle": 1,
+      "wcag": "1.1.1"
+    },
+    {
+      "number": 2,
+      "principle": 1,
+      "wcag": "1.2.1"
+    },
+    {
+      "number": 3,
+      "principle": 1,
+      "wcag": "1.2.2"
+    },
+    {
+      "number": 4,
+      "principle": 1,
+      "wcag": "1.2.3"
+    },
+    {
+      "number": 5,
+      "principle": 1,
+      "wcag": "1.3.1"
+    },
+    {
+      "number": 6,
+      "principle": 1,
+      "wcag": "1.3.2"
+    },
+    {
+      "number": 7,
+      "principle": 1,
+      "wcag": "1.3.3"
+    },
+    {
+      "number": 8,
+      "principle": 1,
+      "wcag": "1.4.1"
+    },
+    {
+      "number": 9,
+      "principle": 1,
+      "wcag": "1.4.2"
+    },
+    {
+      "number": 10,
+      "principle": 2,
+      "wcag": "2.1.1"
+    },
+    {
+      "number": 11,
+      "principle": 2,
+      "wcag": "2.1.2"
+    },
+    {
+      "number": 12,
+      "principle": 2,
+      "wcag": "2.1.4"
+    },
+    {
+      "number": 13,
+      "principle": 2,
+      "wcag": "2.2.1"
+    },
+    {
+      "number": 14,
+      "principle": 2,
+      "wcag": "2.2.2"
+    },
+    {
+      "number": 15,
+      "principle": 2,
+      "wcag": "2.3.1"
+    },
+    {
+      "number": 16,
+      "principle": 2,
+      "wcag": "2.4.1"
+    },
+    {
+      "number": 17,
+      "principle": 2,
+      "wcag": "2.4.2"
+    },
+    {
+      "number": 18,
+      "principle": 2,
+      "wcag": "2.4.3"
+    },
+    {
+      "number": 19,
+      "principle": 2,
+      "wcag": "2.4.4"
+    },
+    {
+      "number": 20,
+      "principle": 2,
+      "wcag": "2.5.1"
+    },
+    {
+      "number": 21,
+      "principle": 2,
+      "wcag": "2.5.2"
+    },
+    {
+      "number": 22,
+      "principle": 2,
+      "wcag": "2.5.3"
+    },
+    {
+      "number": 23,
+      "principle": 2,
+      "wcag": "2.5.4"
+    },
+    {
+      "number": 24,
+      "principle": 3,
+      "wcag": "3.1.1"
+    },
+    {
+      "number": 25,
+      "principle": 3,
+      "wcag": "3.2.1"
+    },
+    {
+      "number": 26,
+      "principle": 3,
+      "wcag": "3.2.2"
+    },
+    {
+      "number": 27,
+      "principle": 3,
+      "wcag": "3.2.6"
+    },
+    {
+      "number": 28,
+      "principle": 3,
+      "wcag": "3.3.1"
+    },
+    {
+      "number": 29,
+      "principle": 3,
+      "wcag": "3.3.2"
+    },
+    {
+      "number": 30,
+      "principle": 3,
+      "wcag": "3.3.7"
+    },
+    {
+      "number": 31,
+      "principle": 4,
+      "wcag": "4.1.2"
+    }
+  ],
+  "questions": [
+    {
+      "number": 1,
+      "criterion": 1,
+      "kind": "precondition",
+      "summary": "{Yer} metin dışı içerik (görsel, grafik, simge, video, ses, animasyon, CAPTCHA vb.) var mı?",
+      "branch": {
+        "on": "no",
+        "to": 17
+      }
+    },
+    {
+      "number": 2,
+      "criterion": 1,
+      "kind": "precondition",
+      "summary": "{Yer} bilgi taşıyan metin dışı içerik (grafik, harita, diyagram, veri görselleştirmesi vb.) var mı?",
+      "branch": {
+        "on": "no",
+        "to": 4
+      }
+    },
+    {
+      "number": 3,
+      "criterion": 1,
+      "kind": "required",
+      "summary": "Bilgi taşıyan metin dışı içeriğin anlamını veren ve yardımcı teknolojilerin okuyabildiği bir metin alternatifi var mı?"
+    },
+    {
+      "number": 4,
+      "criterion": 1,
+      "kind": "precondition",
+      "summary": "{Yer} yalnızca süs amaçlı metin dışı içerik var mı?",
+      "branch": {
+        "on": "no",
+        "to": 6
+      }
+    },
+    {
+      "number": 5,
+      "criterion": 1,
+      "kind": "required",
+      "summary": "Süs amaçlı içerik yardımcı teknolojilerden gizlenmiş mi (boş alt metin, sunum rolü ya da platformun eşdeğeri)?"
+    },
+    {
+      "number": 6,
+      "criterion": 1,
+      "kind": "precondition",
+      "summary": "{Yer} test ya da alıştırma için kullanılan metin dışı içerik var mı?",
+      "branch": {
+        "on": "no",
+        "to": 8
+      }
+    },
+    {
+      "number": 7,
+      "criterion": 1,
+      "kind": "required",
+      "summary": "Test ya da alıştırma içeriğinin metin alternatifi, cevabı açık etmeden içeriğin ne olduğunu anlatıyor mu?"
+    },
+    {
+      "number": 8,
+      "criterion": 1,
+      "kind": "precondition",
+      "summary": "{Yer} belirli bir duyusal deneyim için sunulan içerik (sanat eseri, müzik kaydı vb.) var mı?",
+      "branch": {
+        "on": "no",
+        "to": 10
+      }
+    },
+    {
+      "number": 9,
+      "criterion": 1,
+      "kind": "required",
+      "summary": "Duyusal deneyim içeriği, ne olduğunu tanıtan bir metin alternatifiyle sunuluyor mu?"
+    },
+    {
+      "number": 10,
+      "criterion": 1,
+      "kind": "precondition",
+      "summary": "{Yer} CAPTCHA var mı?",
+      "branch": {
+        "on": "no",
+        "to": 13
+      }
+    },
+    {
+      "number": 11,
+      "criterion": 1,
+      "kind": "required",
+      "summary": "CAPTCHA'nın ne için kullanıldığını anlatan bir metin alternatifi var mı?"
+    },
+    {
+      "number": 12,
+      "criterion": 1,
+      "kind": "required",
+      "summary": "CAPTCHA'nın başka bir duyuya dayanan biçimi ya da CAPTCHA'sız erişilebilir bir doğrulama yolu sunuluyor mu?"
+    },
+    {
+      "number": 13,
+      "criterion": 1,
+      "kind": "precondition",
+      "summary": "{Yer} zamana dayalı medya (video, ses kaydı, slayt vb.) var mı?",
+      "branch": {
+        "on": "no",
+        "to": 15
+      }
+    },
+    {
+      "number": 14,
+      "criterion": 1,
+      "kind": "required",
+      "summary": "Zamana dayalı medyanın ne olduğunu tanıtan, yardımcı teknolojilerin okuyabildiği bir metin var mı?"
+    },
+    {
+      "number": 15,
+      "criterion": 1,
+      "kind": "precondition",
+      "summary": "{Yer} metinsiz ya da yalnız simgeyle gösterilen arayüz bileşeni (düğme, form alanı, menü vb.) var mı?",
+      "branch": {
+        "on": "no",
+        "to": 17
+      }
+    },
+    {
+      "number": 16,
+      "criterion": 1,
+      "kind": "required",
+      "summary": "Bu bileşenlerin amacını söyleyen erişilebilir bir ad tanımlanmış mı?"
+    },
+    {
+      "number": 17,
+      "criterion": 2,
+      "kind": "precondition",
+      "summary": "{Yer} önceden kaydedilmiş, yalnızca sesten oluşan medya (podcast, konuşma kaydı vb.) var mı?",
+      "branch": {
+        "on": "no",
+        "to": 19
+      }
+    },
+    {
+      "number": 18,
+      "criterion": 2,
+      "kind": "required",
+      "summary": "Yalnız ses içeren medyanın bütün içeriğini veren bir metin dökümü var mı?"
+    },
+    {
+      "number": 19,
+      "criterion": 2,
+      "kind": "precondition",
+      "summary": "{Yer} önceden kaydedilmiş, yalnızca görüntüden oluşan medya (sessiz video, animasyon, ekran kaydı vb.) var mı?",
+      "branch": {
+        "on": "no",
+        "to": 21
+      }
+    },
+    {
+      "number": 20,
+      "criterion": 2,
+      "kind": "required",
+      "summary": "Yalnız görüntü içeren medyadaki önemli bilgiyi aktaran bir metin alternatifi ya da ses kaydı var mı?"
+    },
+    {
+      "number": 21,
+      "criterion": 3,
+      "kind": "precondition",
+      "summary": "{Yer} önceden kaydedilmiş, ses ve görüntü içeren medya var mı?",
+      "branch": {
+        "on": "no",
+        "to": 24
+      }
+    },
+    {
+      "number": 22,
+      "criterion": 3,
+      "kind": "required",
+      "summary": "Bu medyada konuşmaları ve anlamlı sesleri veren eş zamanlı altyazı var mı?"
+    },
+    {
+      "number": 23,
+      "criterion": 3,
+      "kind": "required",
+      "summary": "Altyazılar konuşmaları, konuşan değişimini ve anlamlı sesleri eksiksiz ve doğru veriyor mu?"
+    },
+    {
+      "number": 24,
+      "criterion": 4,
+      "kind": "precondition",
+      "summary": "{Yer} önceden kaydedilmiş videoda, seste geçmeyen ama anlamak için gereken görsel bilgi var mı?",
+      "branch": {
+        "on": "no",
+        "to": 26
+      }
+    },
+    {
+      "number": 25,
+      "criterion": 4,
+      "kind": "required",
+      "summary": "Bu görsel bilgi için sesli betimleme ya da metin tabanlı bir medya alternatifi sunuluyor mu?"
+    },
+    {
+      "number": 26,
+      "criterion": 5,
+      "kind": "precondition",
+      "summary": "{Yer} yapı ve ilişki taşıyan içerik (gezinme, form, başlık, liste, tablo, gruplama, metin vurgusu vb.) var mı?",
+      "branch": {
+        "on": "no",
+        "to": 46
+      }
+    },
+    {
+      "number": 27,
+      "criterion": 5,
+      "kind": "precondition",
+      "summary": "{Yer} içeriği bölümlere ayıran başlıklar var mı?",
+      "branch": {
+        "on": "no",
+        "to": 29
+      }
+    },
+    {
+      "number": 28,
+      "criterion": 5,
+      "kind": "required",
+      "summary": "Başlıklar program tarafından tanınan başlık yapısıyla ve mantıklı bir düzende işaretlenmiş mi?"
+    },
+    {
+      "number": 29,
+      "criterion": 5,
+      "kind": "precondition",
+      "summary": "{Yer} liste var mı?",
+      "branch": {
+        "on": "no",
+        "to": 31
+      }
+    },
+    {
+      "number": 30,
+      "criterion": 5,
+      "kind": "required",
+      "summary": "Listeler platformun liste yapısıyla işaretlenmiş mi?"
+    },
+    {
+      "number": 31,
+      "criterion": 5,
+      "kind": "precondition",
+      "summary": "{Yer} tablo var mı?",
+      "branch": {
+        "on": "no",
+        "to": 36
+      }
+    },
+    {
+      "number": 32,
+      "criterion": 5,
+      "kind": "precondition",
+      "summary": "Bu tablolar veri tablosu mu (yalnızca yerleşim için kullanılmıyor mu)?",
+      "branch": {
+        "on": "no",
+        "to": 36
+      }
+    },
+    {
+      "number": 33,
+      "criterion": 5,
+      "kind": "required",
+      "summary": "Veri tabloları, içindeki ilişkileri program tarafından okunabilir kılan tablo yapısıyla kurulmuş mu?"
+    },
+    {
+      "number": 34,
+      "criterion": 5,
+      "kind": "required",
+      "summary": "Veri tablosunun amacını söyleyen erişilebilir bir başlığı ya da adı var mı?"
+    },
+    {
+      "number": 35,
+      "criterion": 5,
+      "kind": "required",
+      "summary": "Veri tablosunun satır ve sütun başlıkları program tarafından tanınacak biçimde işaretlenmiş mi?"
+    },
+    {
+      "number": 36,
+      "criterion": 5,
+      "kind": "precondition",
+      "summary": "{Yer} gezinme bağlantılarının toplandığı bir bölüm var mı?",
+      "branch": {
+        "on": "no",
+        "to": 38
+      }
+    },
+    {
+      "number": 37,
+      "criterion": 5,
+      "kind": "required",
+      "summary": "Gezinme bölümü platformun anlamsal yapısı ya da rolüyle tanımlanmış mı?"
+    },
+    {
+      "number": 38,
+      "criterion": 5,
+      "kind": "precondition",
+      "summary": "{Yer} form öğesi (metin alanı, onay kutusu, seçim listesi, düğme vb.) var mı?",
+      "branch": {
+        "on": "no",
+        "to": 40
+      }
+    },
+    {
+      "number": 39,
+      "criterion": 5,
+      "kind": "required",
+      "summary": "Form alanlarının etiketleri alanlarla program tarafından tanınacak biçimde ilişkilendirilmiş mi?"
+    },
+    {
+      "number": 40,
+      "criterion": 5,
+      "kind": "precondition",
+      "summary": "{Yer} birbiriyle ilişkili form alanı grupları (radyo düğmesi, onay kutusu grupları vb.) var mı?",
+      "branch": {
+        "on": "no",
+        "to": 42
+      }
+    },
+    {
+      "number": 41,
+      "criterion": 5,
+      "kind": "required",
+      "summary": "İlişkili alanlar gruplanmış ve grubun başlığı yardımcı teknolojilere iletiliyor mu?",
+      "branch": {
+        "on": "no",
+        "to": 42
+      }
+    },
+    {
+      "number": 42,
+      "criterion": 5,
+      "kind": "precondition",
+      "summary": "{Yer} paragraflardan oluşan metin var mı?",
+      "branch": {
+        "on": "no",
+        "to": 44
+      }
+    },
+    {
+      "number": 43,
+      "criterion": 5,
+      "kind": "required",
+      "summary": "Paragraflar platformun paragraf yapısıyla işaretlenmiş mi?"
+    },
+    {
+      "number": 44,
+      "criterion": 5,
+      "kind": "precondition",
+      "summary": "{Yer} yalnızca görsel biçimle (renk, kalın, eğik yazı) vurgulanan bilgi var mı?",
+      "branch": {
+        "on": "no",
+        "to": 46
+      }
+    },
+    {
+      "number": 45,
+      "criterion": 5,
+      "kind": "required",
+      "summary": "Bu vurgular program tarafından tanınan anlamsal yapılarla da veriliyor mu?"
+    },
+    {
+      "number": 46,
+      "criterion": 6,
+      "kind": "precondition",
+      "summary": "{Yer} anlaşılması için belli bir sırayla okunması gereken içerik var mı?",
+      "branch": {
+        "on": "no",
+        "to": 49
+      }
+    },
+    {
+      "number": 47,
+      "criterion": 6,
+      "kind": "required",
+      "summary": "Programdaki okuma sırası (DOM sırası ya da erişilebilirlik ağacı), görünümden bağımsız olarak anlamı koruyor mu?"
+    },
+    {
+      "number": 48,
+      "criterion": 6,
+      "kind": "required",
+      "summary": "Görsel düzen kaldırıldığında ya da ekran okuyucuyla sırayla gezildiğinde içerik anlaşılır bir sırada kalıyor mu?"
+    },
+    {
+      "number": 49,
+      "criterion": 7,
+      "kind": "precondition",
+      "summary": "{Yer} bir öğeyi bulmak ya da kullanmak için kullanıcıya yönerge veriliyor mu?",
+      "branch": {
+        "on": "no",
+        "to": 51
+      }
+    },
+    {
+      "number": 50,
+      "criterion": 7,
+      "kind": "required",
+      "summary": "Yönergeler yalnızca renk, biçim, boyut, konum, yön ya da ses gibi duyusal özelliklere dayanmadan anlaşılıyor mu?"
+    },
+    {
+      "number": 51,
+      "criterion": 8,
+      "kind": "precondition",
+      "summary": "{Yer} bir bilgi, durum, yanıt ya da eylemin renkle gösterildiği içerik var mı?",
+      "branch": {
+        "on": "no",
+        "to": 54
+      }
+    },
+    {
+      "number": 52,
+      "criterion": 8,
+      "kind": "unwanted",
+      "summary": "Bu bilgi yalnızca renkle mi veriliyor?",
+      "branch": {
+        "on": "no",
+        "to": 54
+      }
+    },
+    {
+      "number": 53,
+      "criterion": 8,
+      "kind": "required",
+      "summary": "Renge ek olarak metin, simge, şekil ya da desen gibi ayırt edici bir ipucu sunuluyor mu?"
+    },
+    {
+      "number": 54,
+      "criterion": 9,
+      "kind": "precondition",
+      "summary": "{Yer} kendiliğinden başlayan ve 3 saniyeden uzun süren ses var mı?",
+      "branch": {
+        "on": "no",
+        "to": 56
+      }
+    },
+    {
+      "number": 55,
+      "criterion": 9,
+      "kind": "required",
+      "summary": "Bu sesi durdurmanın, kapatmanın ya da sistem sesinden bağımsız kısmanın bir yolu var mı?"
+    },
+    {
+      "number": 56,
+      "criterion": 10,
+      "kind": "precondition",
+      "summary": "{Yer} klavyeyle ya da platformun eşdeğer giriş yöntemiyle kullanılması gereken etkileşimli bileşen var mı?",
+      "branch": {
+        "on": "no",
+        "to": 69
+      }
+    },
+    {
+      "number": 57,
+      "criterion": 10,
+      "kind": "precondition",
+      "summary": "{Yer} medya oynatıcı var mı?",
+      "branch": {
+        "on": "no",
+        "to": 59
+      }
+    },
+    {
+      "number": 58,
+      "criterion": 10,
+      "kind": "required",
+      "summary": "Oynatıcının bütün denetimleri (oynat, duraklat, ses, sarma vb.) klavyeyle ya da eşdeğer yöntemle kullanılabiliyor mu?"
+    },
+    {
+      "number": 59,
+      "criterion": 10,
+      "kind": "precondition",
+      "summary": "{Yer} açılır menü var mı?",
+      "branch": {
+        "on": "no",
+        "to": 61
+      }
+    },
+    {
+      "number": 60,
+      "criterion": 10,
+      "kind": "required",
+      "summary": "Açılır menü klavyeyle ya da eşdeğer yöntemle açılıp seçenekleri arasında gezilerek seçim yapılabiliyor mu?"
+    },
+    {
+      "number": 61,
+      "criterion": 10,
+      "kind": "precondition",
+      "summary": "{Yer} iletişim kutusu (diyalog) var mı?",
+      "branch": {
+        "on": "no",
+        "to": 63
+      }
+    },
+    {
+      "number": 62,
+      "criterion": 10,
+      "kind": "required",
+      "summary": "İletişim kutuları klavyeyle ya da eşdeğer yöntemle kullanılıp kapatılabiliyor mu?"
+    },
+    {
+      "number": 63,
+      "criterion": 10,
+      "kind": "precondition",
+      "summary": "{Yer} kendiliğinden açılan pencere (pop-up) var mı?",
+      "branch": {
+        "on": "no",
+        "to": 65
+      }
+    },
+    {
+      "number": 64,
+      "criterion": 10,
+      "kind": "required",
+      "summary": "Kendiliğinden açılan pencereler klavyeyle ya da eşdeğer yöntemle kullanılıp kapatılabiliyor mu?"
+    },
+    {
+      "number": 65,
+      "criterion": 10,
+      "kind": "precondition",
+      "summary": "{Yer} üzerine gelme, odaklanma ya da dokunmayla durumu değişen ya da yeni içerik gösteren bileşen var mı?",
+      "branch": {
+        "on": "no",
+        "to": 67
+      }
+    },
+    {
+      "number": 66,
+      "criterion": 10,
+      "kind": "required",
+      "summary": "Bu bileşenlere klavyeyle ya da eşdeğer yöntemle de odaklanılıp kullanılabiliyor mu?"
+    },
+    {
+      "number": 67,
+      "criterion": 10,
+      "kind": "precondition",
+      "summary": "{Yer} sürükle-bırak işlevi var mı?",
+      "branch": {
+        "on": "no",
+        "to": 69
+      }
+    },
+    {
+      "number": 68,
+      "criterion": 10,
+      "kind": "required",
+      "summary": "Sürükle-bırak ile yapılan iş klavyeyle ya da eşdeğer yöntemle de yapılabiliyor mu?"
+    },
+    {
+      "number": 69,
+      "criterion": 11,
+      "kind": "precondition",
+      "summary": "{Yer} kullanıcının denetlemesi gereken içerik ya da işlem (uyarı, açılan pencere vb.) var mı?",
+      "branch": {
+        "on": "no",
+        "to": 71
+      }
+    },
+    {
+      "number": 70,
+      "criterion": 11,
+      "kind": "required",
+      "summary": "Bu bileşenlere girildikten sonra odak sıkışmadan aynı yöntemle çıkılabiliyor mu?"
+    },
+    {
+      "number": 71,
+      "criterion": 12,
+      "kind": "precondition",
+      "summary": "{Yer} tek bir karakterle (harf, rakam, noktalama ya da simge) çalışan kısayol var mı?",
+      "branch": {
+        "on": "no",
+        "to": 73
+      }
+    },
+    {
+      "number": 72,
+      "criterion": 12,
+      "kind": "required",
+      "summary": "Bu kısayollar kapatılabiliyor, değiştirme tuşlu bir birleşime çevrilebiliyor ya da yalnız ilgili bileşen odaktayken çalışıyor mu (en az biri)?"
+    },
+    {
+      "number": 73,
+      "criterion": 13,
+      "kind": "precondition",
+      "summary": "{Yer} bir işlem için süre sınırı var mı? (Listede sayılan istisnalardan biri geçerliyse bu da atlatır.)",
+      "branch": {
+        "on": "no",
+        "to": 75
+      },
+      "exception": true
+    },
+    {
+      "number": 74,
+      "criterion": 13,
+      "kind": "required",
+      "summary": "Süre sınırı durdurulabiliyor, en az on katına uzatılabiliyor ya da bitmeden uyarılıp basit bir işlemle uzatılabiliyor mu (en az biri)?"
+    },
+    {
+      "number": 75,
+      "criterion": 14,
+      "kind": "precondition",
+      "summary": "{Yer} kendiliğinden başlayıp başka içerikle birlikte gösterilen hareketli, kayan, yanıp sönen ya da kendiliğinden güncellenen içerik var mı?",
+      "branch": {
+        "on": "no",
+        "to": 79
+      }
+    },
+    {
+      "number": 76,
+      "criterion": 14,
+      "kind": "precondition",
+      "summary": "Bu içerik 5 saniyeden uzun sürüyor mu?",
+      "branch": {
+        "on": "no",
+        "to": 79
+      }
+    },
+    {
+      "number": 77,
+      "criterion": 14,
+      "kind": "precondition",
+      "summary": "Bu içerik, durdurulursa temel işlevi bozacak zorunlu bir işlevin parçası mı?",
+      "branch": {
+        "on": "yes",
+        "to": 79
+      }
+    },
+    {
+      "number": 78,
+      "criterion": 14,
+      "kind": "required",
+      "summary": "Kullanıcı bu içeriği duraklatabiliyor, durdurabiliyor, gizleyebiliyor ya da güncelleme sıklığını denetleyebiliyor mu (en az biri)?"
+    },
+    {
+      "number": 79,
+      "criterion": 15,
+      "kind": "precondition",
+      "summary": "{Yer} yanıp sönen (parlayan) içerik var mı?",
+      "branch": {
+        "on": "no",
+        "to": 82
+      }
+    },
+    {
+      "number": 80,
+      "criterion": 15,
+      "kind": "precondition",
+      "summary": "Bu içerik herhangi bir saniyede 3 kereden fazla yanıp sönüyor mu?",
+      "branch": {
+        "on": "no",
+        "to": 82
+      }
+    },
+    {
+      "number": 81,
+      "criterion": 15,
+      "kind": "unwanted",
+      "summary": "Bu yanıp sönme genel ya da kırmızı yanıp sönme eşiğini aşıyor mu?"
+    },
+    {
+      "number": 82,
+      "criterion": 16,
+      "kind": "precondition",
+      "summary": "{Yer} sayfalar ya da ekranlar arasında yinelenen içerik blokları var mı?",
+      "branch": {
+        "on": "no",
+        "to": 84
+      }
+    },
+    {
+      "number": 83,
+      "criterion": 16,
+      "kind": "required",
+      "summary": "Yinelenen blokları atlayıp doğrudan ana içeriğe geçmenin bir yolu var mı?"
+    },
+    {
+      "number": 84,
+      "criterion": 17,
+      "kind": "required",
+      "summary": "Her sayfanın ya da ekranın bir başlığı var mı?",
+      "branch": {
+        "on": "no",
+        "to": 86
+      }
+    },
+    {
+      "number": 85,
+      "criterion": 17,
+      "kind": "required",
+      "summary": "Başlıklar sayfanın ya da ekranın konusunu ya da amacını doğru ve ayırt edici biçimde anlatıyor mu?"
+    },
+    {
+      "number": 86,
+      "criterion": 18,
+      "kind": "precondition",
+      "summary": "{Yer} klavyeyle ya da platformun odaklama yöntemiyle ulaşılan etkileşimli öğe var mı?",
+      "branch": {
+        "on": "no",
+        "to": 88
+      }
+    },
+    {
+      "number": 87,
+      "criterion": 18,
+      "kind": "required",
+      "summary": "Odak bu öğeler arasında anlamlı ve tutarlı bir sırayla ilerliyor mu?"
+    },
+    {
+      "number": 88,
+      "criterion": 19,
+      "kind": "precondition",
+      "summary": "{Yer} başka sayfaya, ekrana ya da kaynağa giden bağlantı var mı?",
+      "branch": {
+        "on": "no",
+        "to": 95
+      }
+    },
+    {
+      "number": 89,
+      "criterion": 19,
+      "kind": "required",
+      "summary": "Bağlantı metni ya da erişilebilir adı tek başına bağlantının amacını anlatıyor mu?",
+      "branch": {
+        "on": "yes",
+        "to": 91
+      }
+    },
+    {
+      "number": 90,
+      "criterion": 19,
+      "kind": "required",
+      "summary": "Bağlantının amacı, çevresindeki görünür bağlamla birlikte program tarafından anlaşılabiliyor mu?"
+    },
+    {
+      "number": 91,
+      "criterion": 19,
+      "kind": "precondition",
+      "summary": "{Yer} yalnızca simgeyle ya da çok kısa metinle gösterilen bağlantı var mı?",
+      "branch": {
+        "on": "no",
+        "to": 93
+      }
+    },
+    {
+      "number": 92,
+      "criterion": 19,
+      "kind": "required",
+      "summary": "Bu bağlantıların amacını anlatan erişilebilir bir ad var mı?"
+    },
+    {
+      "number": 93,
+      "criterion": 19,
+      "kind": "precondition",
+      "summary": "{Yer} aynı metne ya da erişilebilir ada sahip birden çok bağlantı var mı?",
+      "branch": {
+        "on": "no",
+        "to": 95
+      }
+    },
+    {
+      "number": 94,
+      "criterion": 19,
+      "kind": "required",
+      "summary": "Bu bağlantıların her birinin amacı bağlamından ayırt edilebiliyor mu?"
+    },
+    {
+      "number": 95,
+      "criterion": 20,
+      "kind": "precondition",
+      "summary": "{Yer} çok noktalı ya da yola bağlı bir işaretçi hareketi gerektiren etkileşim var mı?",
+      "branch": {
+        "on": "no",
+        "to": 97
+      }
+    },
+    {
+      "number": 96,
+      "criterion": 20,
+      "kind": "required",
+      "summary": "Aynı iş, karmaşık hareket gerektirmeyen (tek nokta, tek dokunuş) bir yolla da yapılabiliyor mu?"
+    },
+    {
+      "number": 97,
+      "criterion": 21,
+      "kind": "precondition",
+      "summary": "{Yer} işaretçiyle (fare, dokunma vb.) başlatılan işlem var mı? (Listede sayılan istisnalardan biri geçerliyse bu da atlatır.)",
+      "branch": {
+        "on": "no",
+        "to": 99
+      },
+      "exception": true
+    },
+    {
+      "number": 98,
+      "criterion": 21,
+      "kind": "required",
+      "summary": "Bu işlemler bırakma anında çalışıyor, tamamlanmadan iptal ya da sonradan geri alınabiliyor mu ya da basma anında çalışmaları zorunlu mu (en az biri)?"
+    },
+    {
+      "number": 99,
+      "criterion": 22,
+      "kind": "precondition",
+      "summary": "{Yer} görünür metin etiketi olan arayüz bileşeni var mı?",
+      "branch": {
+        "on": "no",
+        "to": 101
+      }
+    },
+    {
+      "number": 100,
+      "criterion": 22,
+      "kind": "required",
+      "summary": "Bu bileşenlerin erişilebilir adı görünür etiketle aynı mı ya da onunla başlıyor mu?"
+    },
+    {
+      "number": 101,
+      "criterion": 23,
+      "kind": "precondition",
+      "summary": "{Yer} cihazı hareket ettirerek (sallama, eğme, döndürme) çalışan işlem var mı? (Listede sayılan istisnalardan biri geçerliyse bu da atlatır.)",
+      "branch": {
+        "on": "no",
+        "to": 104
+      },
+      "exception": true
+    },
+    {
+      "number": 102,
+      "criterion": 23,
+      "kind": "required",
+      "summary": "Aynı iş cihaz hareketi olmadan, arayüzdeki bir denetimle de yapılabiliyor mu?"
+    },
+    {
+      "number": 103,
+      "criterion": 23,
+      "kind": "required",
+      "summary": "Hareketle çalışan işlev kullanıcı tarafından kapatılabiliyor mu?"
+    },
+    {
+      "number": 104,
+      "criterion": 24,
+      "kind": "required",
+      "summary": "{Yer} içeriğin varsayılan dili program tarafından tanınacak biçimde belirtilmiş mi?"
+    },
+    {
+      "number": 105,
+      "criterion": 25,
+      "kind": "precondition",
+      "summary": "{Yer} odaklanılabilen arayüz bileşeni var mı?",
+      "branch": {
+        "on": "no",
+        "to": 107
+      }
+    },
+    {
+      "number": 106,
+      "criterion": 25,
+      "kind": "unwanted",
+      "summary": "Bir bileşene yalnızca odaklanmak, ek bir işlem olmadan bağlam değişikliğine (yeni sayfa, açılan pencere vb.) yol açıyor mu?"
+    },
+    {
+      "number": 107,
+      "criterion": 26,
+      "kind": "precondition",
+      "summary": "{Yer} bir bileşene değer girmek ya da seçim yapmak bağlam değişikliğine yol açıyor mu?",
+      "branch": {
+        "on": "no",
+        "to": 109
+      }
+    },
+    {
+      "number": 108,
+      "criterion": 26,
+      "kind": "required",
+      "summary": "Bu değişiklik ya kullanıcının açık bir işlemiyle (Gönder, Devam vb.) oluyor ya da kullanıcı önceden bilgilendiriliyor mu?"
+    },
+    {
+      "number": 109,
+      "criterion": 27,
+      "kind": "precondition",
+      "summary": "{Yer} bir yardım yolu (iletişim bilgisi, iletişim formu ya da canlı destek, sık sorulan sorular, sohbet robotu) var mı?",
+      "branch": {
+        "on": "no",
+        "to": 111
+      }
+    },
+    {
+      "number": 110,
+      "criterion": 27,
+      "kind": "required",
+      "summary": "Yardım yolları sayfalar ya da ekranlar arasında aynı göreli konumda sunuluyor mu?"
+    },
+    {
+      "number": 111,
+      "criterion": 28,
+      "kind": "precondition",
+      "summary": "{Yer} kullanıcının veri girdiği ve hata yapabileceği bir işlem var mı?",
+      "branch": {
+        "on": "no",
+        "to": 115
+      }
+    },
+    {
+      "number": 112,
+      "criterion": 28,
+      "kind": "required",
+      "summary": "Hatalı girişte kullanıcıya metin olarak bir hata iletisi veriliyor mu?"
+    },
+    {
+      "number": 113,
+      "criterion": 28,
+      "kind": "required",
+      "summary": "Hata iletisi hatanın nedenini anlaşılır biçimde söylüyor mu?"
+    },
+    {
+      "number": 114,
+      "criterion": 28,
+      "kind": "required",
+      "summary": "Hata iletisi hatanın hangi alanda olduğunu açıkça belirtiyor mu?"
+    },
+    {
+      "number": 115,
+      "criterion": 29,
+      "kind": "precondition",
+      "summary": "{Yer} kullanıcıdan veri girişi ya da seçim isteyen alan var mı?",
+      "branch": {
+        "on": "no",
+        "to": 121
+      }
+    },
+    {
+      "number": 116,
+      "criterion": 29,
+      "kind": "required",
+      "summary": "Bu alanların istenen bilgiyi anlatan anlamlı etiketleri ya da gerektiğinde önceden verilen yönergeleri var mı?"
+    },
+    {
+      "number": 117,
+      "criterion": 29,
+      "kind": "precondition",
+      "summary": "{Yer} belli bir biçimde ya da kurala göre doldurulması gereken alan var mı?",
+      "branch": {
+        "on": "no",
+        "to": 119
+      }
+    },
+    {
+      "number": 118,
+      "criterion": 29,
+      "kind": "required",
+      "summary": "Bu alanlar için doldurulmadan önce erişilebilir ve anlaşılır bir yönerge veriliyor mu?"
+    },
+    {
+      "number": 119,
+      "criterion": 29,
+      "kind": "precondition",
+      "summary": "{Yer} doldurulması zorunlu alan var mı?",
+      "branch": {
+        "on": "no",
+        "to": 121
+      }
+    },
+    {
+      "number": 120,
+      "criterion": 29,
+      "kind": "required",
+      "summary": "Zorunlu alanlar kullanıcıya açık ve anlaşılır biçimde belirtilmiş mi?"
+    },
+    {
+      "number": 121,
+      "criterion": 30,
+      "kind": "precondition",
+      "summary": "{Yer} aynı işlem adımları içinde kullanıcıdan daha önce girdiği bir bilgi yeniden isteniyor mu? (Listede sayılan istisnalardan biri geçerliyse bu da atlatır.)",
+      "branch": {
+        "on": "no",
+        "to": 123
+      },
+      "exception": true
+    },
+    {
+      "number": 122,
+      "criterion": 30,
+      "kind": "required",
+      "summary": "Önceden girilen bilgi kendiliğinden dolduruluyor ya da seçilerek yeniden kullanılabiliyor mu?"
+    },
+    {
+      "number": 123,
+      "criterion": 31,
+      "kind": "precondition",
+      "summary": "{Yer} arayüz bileşeni (form alanı, bağlantı, düğme, menü, özel bileşen vb.) var mı?",
+      "branch": {
+        "on": "no",
+        "to": 127
+      }
+    },
+    {
+      "number": 124,
+      "criterion": 31,
+      "kind": "required",
+      "summary": "Bileşenlerin adı ve rolü program tarafından belirlenebiliyor mu?"
+    },
+    {
+      "number": 125,
+      "criterion": 31,
+      "kind": "required",
+      "summary": "Bileşenlerin durumu, özellikleri ve değeri program tarafından belirlenebiliyor ve yardımcı teknolojilere doğru iletiliyor mu?"
+    },
+    {
+      "number": 126,
+      "criterion": 31,
+      "kind": "required",
+      "summary": "Etkileşim sonucu değişen durum ve değerler yardımcı teknolojilere hemen bildiriliyor mu?"
+    }
+  ]
+}

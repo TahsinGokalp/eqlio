@@ -56,6 +56,9 @@ function pages(scan: ScanSummary) {
                 {{ scan.pageTitle || scan.url }}
               </RouterLink>
               <span v-if="scan.pageTitle" class="text-muted-foreground block text-xs break-all">{{ scan.url }}</span>
+              <span v-if="scan.trigger === 'scheduled'" class="text-muted-foreground block text-xs" data-testid="scan-scheduled">
+                {{ t('scans.trigger.scheduled') }}
+              </span>
               <span v-if="showProject" class="text-muted-foreground block text-xs md:hidden">{{ scan.projectName }}</span>
               <!-- At narrow widths the other columns are hidden and their values follow here, so the table never scrolls sideways. -->
               <span class="mt-1 block sm:hidden"><StatusBadge :status="scan.status" /></span>

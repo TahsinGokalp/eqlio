@@ -37,6 +37,21 @@ public sealed class TestSite : IAsyncDisposable
     /// <summary>Whether <c>/fixable</c> has its photo's text alternative.</summary>
     public bool PhotoFixed { get; set; }
 
+    /// <summary>
+    /// Whether the note on <c>/contrast</c> lost its background image: the engine cannot decide on its contrast over
+    /// the image, and finds it failing on the plain background.
+    /// </summary>
+    public bool ContrastDecidable { get; set; }
+
+    /// <summary>
+    /// Which version <c>/changes</c> shows: the first has a photo without a text alternative, the second gives it one
+    /// and adds an empty link. Both have an unnamed button.
+    /// </summary>
+    public bool ChangesSecondVersion { get; set; }
+
+    /// <summary>Whether <c>/changes/form</c>, with a field without a label, answers with a server error.</summary>
+    public bool ChangesFormDown { get; set; }
+
     public string Url(string path) => Origin + path;
 
     /// <summary>Forgets the requests so far; called before each test.</summary>
@@ -46,6 +61,9 @@ public sealed class TestSite : IAsyncDisposable
         UserAgents.Clear();
         SlowDelay = TimeSpan.FromSeconds(1);
         PhotoFixed = false;
+        ContrastDecidable = false;
+        ChangesSecondVersion = false;
+        ChangesFormDown = false;
         return this;
     }
 
@@ -160,6 +178,47 @@ public sealed class TestSite : IAsyncDisposable
         _app.MapGet("/fixable", () => Page("Fixable", PhotoFixed
             ? """<img src="/pixel.png" alt="A photo"> <button></button>"""
             : """<img src="/pixel.png"> <button></button>"""));
+        // Light grey text: over a background image (undecided), then on white (a failure); the element stays the same.
+        _app.MapGet("/contrast", () => Page("Contrast", (ContrastDecidable
+            ? "<style>.note { color: #aaa; background: #fff; }</style>"
+            : "<style>.note { color: #aaa; background: #fff url(/pixel.png); }</style>") + "<p class=\"note\">A quiet note.</p>"));
+        _app.MapGet("/changes", () => Page("Changes", (ChangesSecondVersion
+            ? """<img src="/pixel.png" alt="A photo"> <a href="/changes"></a>"""
+            : """<img src="/pixel.png">""") + """ <button></button> <a href="/changes/form">Form</a>"""));
+        _app.MapGet("/changes/form", () => ChangesFormDown
+            ? Results.Text("Down for maintenance", statusCode: 500)
+            : Page("Form", """<input type="text">"""));
+        // Contents for the guided tests: a skip link, images (one decorative, one in a link, one without alt, one
+        // hidden), headings with a role heading, fields named in different ways, media and landmarks.
+        _app.MapGet("/contents", () => Results.Content(
+            """
+            <!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Contents</title></head><body>
+            <a href="#main">Skip to content</a>
+            <header><nav aria-label="Main"><a href="/"><img src="/logo.png" alt="Home"></a></nav></header>
+            <main id="main">
+              <h1>Contents</h1>
+              <img src="/pixel.png" alt="A red pixel">
+              <img src="/pixel.png" alt="">
+              <img src="/pixel.png" id="no-alt">
+              <img src="/pixel.png" alt="Hidden" style="display:none">
+              <svg role="img" aria-label="A chart" width="10" height="10"><title>Chart</title></svg>
+              <h2>Form</h2>
+              <form>
+                <label for="name">Your name</label><input id="name" required autocomplete="name">
+                <input type="email" aria-label="E-mail">
+                <input type="search" placeholder="Search">
+                <select><option>One</option></select>
+                <input type="hidden" name="token"> <button>Send</button>
+              </form>
+              <div role="heading" aria-level="3">Media</div>
+              <video src="/clip.mp4" controls><track kind="captions" src="/clip.vtt"></video>
+              <audio src="/sound.mp3" autoplay></audio>
+              <iframe src="https://www.youtube-nocookie.com/embed/abc?autoplay=1" title="Video"></iframe>
+            </main>
+            <footer>Footer</footer>
+            </body></html>
+            """,
+            "text/html; charset=utf-8"));
         _app.MapGet("/m", () => Page("Mobile menu", "Menu."));
         _app.MapGet("/b", () => Page("B", """<a href="/">Home</a>"""));
         _app.MapGet("/c", () => Page("C", """<a href="/b">B</a>"""));

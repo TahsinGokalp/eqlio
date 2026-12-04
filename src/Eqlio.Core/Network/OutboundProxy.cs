@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text;
 
-namespace Eqlio.Scanner.Network;
+namespace Eqlio.Core.Network;
 
 /// <summary>
 /// The organisation's proxy for outgoing connections, read from the usual <c>HTTP_PROXY</c>, <c>HTTPS_PROXY</c>,

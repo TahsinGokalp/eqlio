@@ -1,8 +1,18 @@
 import type { ComputedRef, Ref } from 'vue'
 import { createContext } from 'reka-ui'
 
-export const SIDEBAR_COOKIE_NAME = 'sidebar_state'
-export const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
+/** Whether the side menu is open is kept in the browser only (`localStorage`), never sent to the server. */
+export const SIDEBAR_STORAGE_KEY = 'eqlio.sidebar'
+
+/** The side menu state saved in this browser; open when nothing is saved or storage is unavailable. */
+export function savedSidebarOpen(): boolean {
+  try {
+    return localStorage.getItem(SIDEBAR_STORAGE_KEY) !== 'false'
+  }
+  catch {
+    return true
+  }
+}
 export const SIDEBAR_WIDTH = '16rem'
 export const SIDEBAR_WIDTH_MOBILE = '18rem'
 export const SIDEBAR_WIDTH_ICON = '3rem'

@@ -82,6 +82,7 @@ A failing step marks the pull request as failed.
 | `router` | Routes and the guard: first-run setup while no account exists, otherwise sign-in for every page but the sign-in page |
 | `locales/<language>/<area>.json` | Messages, one file per area (`common`, `ui`, `shell`, `auth`, `projects`, `scans`, `results`, `issues`, `help` …); the file name is the key prefix |
 | `help/rules/<language>/<rule id>.md` | Rule help pages, one Markdown file per rule and language, bundled into the interface ([rule-help.md](rule-help.md)) |
+| `guided/tests.json` | The guided tests' steps and the criteria each checks, also built into the server; their wording is in `locales/<language>/guided.json` ([guided-tests.md](guided-tests.md#content-as-plain-files)) |
 | `rules` | Rule names and descriptions in the interface language: Eqlio's Turkish translation of the rule engine (`locales/tr.json`), the engine's German texts (`locales/engine/de.json`) and Eqlio's corrections to them (`locales/de.json`); the reports read the same files ([rule-help.md](rule-help.md#rule-names-and-descriptions)) |
 | `style.css` | Tailwind CSS and the light and dark theme colours |
 
@@ -163,7 +164,7 @@ The worker opens every address a user submits from inside your network, so by de
 - loopback (`127.0.0.0/8`, `::1`) and names such as `localhost` and `*.localhost`
 - private networks (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `100.64.0.0/10`, IPv6 `fc00::/7`)
 - link-local addresses, including the cloud metadata address (`169.254.0.0/16`, `fe80::/10`)
-- other reserved, documentation, multicast and broadcast ranges, and IPv6 forms that embed one of the above (IPv4-mapped, NAT64, 6to4)
+- other reserved, documentation, multicast and broadcast ranges, and IPv6 forms that embed one of the above (IPv4-mapped, NAT64, 6to4); the IPv4-translated range (`::ffff:0:0:0/96`) is refused as a whole
 
 Only `http` and `https` addresses are scanned. Each scan runs with its own small proxy on the worker's loopback interface, and the browser sends all of its traffic through it. The proxy resolves each host name itself, checks every address the name resolves to, and connects only to the addresses it checked. The check therefore also covers redirects, requests the page makes on its own (images, scripts, `fetch`, WebSocket) and names that change their answer between lookups. WebRTC is limited to proxied connections.
 
@@ -173,8 +174,8 @@ To scan your own intranet sites, list them in `Scanner:AllowedPrivateTargets`. E
 
 | Entry | Allows |
 |---|---|
-| `intranet.example.org` | That host name, whatever it resolves to |
-| `*.corp.example.org` | Every name under that domain |
+| `intranet.example.org` | That host name, whatever it resolves to, including loopback and the cloud metadata address |
+| `*.corp.example.org` | Every name under that domain, whatever they resolve to |
 | `10.20.30.40` or `fd00::5` | That address |
 | `10.20.0.0/16` or `fd00::/8` | Every address in that network |
 
@@ -187,7 +188,9 @@ services:
       Scanner__AllowedPrivateTargets: intranet.example.org,10.20.0.0/16
 ```
 
-Allow only what you need: an allowed entry is reachable for every user who can start a scan. An invalid entry stops the worker at start-up.
+The API reads the same setting for [webhook](webhooks.md#addresses-on-the-internal-network) addresses, which pass the same check; the production Compose stack gives `EQLIO_ALLOWED_PRIVATE_TARGETS` to both. Allow only what you need: an allowed entry is reachable for every user who can start a scan or add a webhook. An invalid entry stops the worker and the API at start-up.
+
+A name entry trusts the name's DNS answers: whoever can change them can point the name at `127.0.0.1`, at the worker's own network or at `169.254.169.254`, and the worker will scan it. List only names whose DNS your organisation controls, and prefer address or network entries when the addresses are known, because those allow exactly the addresses listed.
 
 ## Database migrations
 
@@ -202,7 +205,7 @@ Migrations are applied when the API starts, and only forwards. A migration that 
 
 Apart from the health check, first-run setup, sign-in, the session state and the theme colour, every `/api` endpoint needs a signed-in user or an [API token](#api-tokens) and answers `401` otherwise. Errors are answered as problem details (RFC 9457, `application/problem+json`); invalid input as validation problem details with an `errors` object by field.
 
-The OpenAPI description of every endpoint, with its parameters, answers and error shapes, is at `/openapi/v1.json`. The interface lists it under **API access**.
+The OpenAPI description of every endpoint, with its parameters, answers and error shapes, is at `/openapi/v1.json`. The interface lists it under **API access**. It can be read without signing in: it describes the same endpoints as the public source code and holds no data of the installation.
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -212,7 +215,7 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `POST` | `/api/auth/logout` | Sign out |
 | `POST` | `/api/auth/password` | Change the password. Body: `{ "currentPassword", "newPassword" }`. Not with an API token (`403`) |
 | `GET` | `/api/tokens` | The user's API tokens, newest first, without their secrets. Session only |
-| `POST` | `/api/tokens` | Create an API token (`201`). Body: `{ "name" }`. The answer carries `secret`, shown only this once. Session only |
+| `POST` | `/api/tokens` | Create an API token (`201`). Body: `{ "name", "expiresInDays", "scope" }`; `expiresInDays` is 7, 30, 90 or 365 (left out or `null`: does not expire), `scope` is `read` or `readWrite` (the default). The answer carries `secret`, shown only this once. Session only |
 | `DELETE` | `/api/tokens/{id}` | Revoke an API token (`204`). Session only |
 | `GET` | `/api/appearance` | The panel's theme colour: `{ "palette": "indigo", "customColor": null }`. Public, so the sign-in page shows it too |
 | `PUT` | `/api/appearance` | Set the theme colour. Body: `{ "palette": "teal" }`, or `{ "palette": "custom", "customColor": "#7a1fa2" }`; a custom colour needs 4.5:1 against the light theme's backgrounds (see [Theme colours](#theme-colours)) |
@@ -220,11 +223,32 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `POST` | `/api/projects` | Create a project. Body: see [Projects](#projects); `409` when another project has the name |
 | `GET` | `/api/projects/{id}` | One project with its settings and its `score`, taken from its latest finished scan that checked a page |
 | `PUT` | `/api/projects/{id}` | Replace a project's name, home address, language and settings. Same body as create |
+| `PUT` | `/api/projects/{id}/schedule` | Set or turn off the project's scan schedule ([Scheduled scans](scheduled-scans.md)) |
+| `GET`, `PUT` | `/api/projects/{id}/alerts` | The project's alert e-mail rules: recipients, new issues from a severity, failed scans, a score drop ([Alerts by e-mail](alerts.md)) |
+| `GET`, `POST` | `/api/projects/{id}/webhooks` | The project's webhooks; add one ([Webhooks](webhooks.md#api)) |
+| `PUT`, `DELETE` | `/api/projects/{id}/webhooks/{webhookId}` | Change or remove a webhook |
+| `POST` | `/api/projects/{id}/webhooks/{webhookId}/test` | Send a test event now and answer with the delivery |
+| `GET` | `/api/projects/{id}/webhooks/{webhookId}/deliveries` | The webhook's 50 most recent deliveries |
+| `GET`, `PUT`, `DELETE` | `/api/settings/mail` | The mail server alerts are sent through; the password is never sent back ([Alerts by e-mail](alerts.md#the-mail-server)) |
+| `POST` | `/api/settings/mail/test` | Send a test message. Body: `{ "to", "language" }` |
+| `GET`, `POST` | `/api/projects/{id}/flows` | The project's user flows: a sign-in flow and journeys ([User flows](user-flows.md#api)) |
+| `GET`, `PUT`, `DELETE` | `/api/projects/{id}/flows/{flowId}` | One user flow with its latest run; replace or delete it. Secret values are never sent back |
+| `POST` | `/api/projects/{id}/flows/{flowId}/run` | Run a user flow as a scan of its own |
+| `GET`, `POST` | `/api/projects/{id}/audits` | The project's manual audits; start one ([Audits](audits.md#api)) |
+| `GET` | `/api/projects/{id}/audits/{auditId}/guided/` | The audit's guided tests and their progress per page ([guided-tests.md](guided-tests.md#api)) |
+| `GET`, `PUT`, `POST` | `/api/projects/{id}/audits/{auditId}/guided/{test}`, `/answers`, `/apply` | One guided test on a page with the scanned page's contents; answer a step or item; record the results in the checklist |
+| `GET`, `POST`, `PUT`, `DELETE` | `/api/projects/{id}/audits/{auditId}/statements`, `/statements/{statementId}` | Accessibility statements drafted from a completed audit ([statements.md](statements.md#api)) |
+| `GET` | `/api/projects/{id}/audits/{auditId}/review` | An audit against the Turkish Level A checklist: answers, commission and tests ([turkey-checklist.md](turkey-checklist.md#api)) |
+| `GET`, `PUT`, `DELETE` | `/api/projects/{id}/audits/{auditId}` | An audit with its page sample; change or remove it |
+| `POST`, `PUT` | `/api/projects/{id}/audits/{auditId}/sample/suggestion`, `/sample` | Suggest a sample from the latest scan; replace the stored sample |
+| `POST` | `/api/projects/{id}/audits/{auditId}/sample/freeze` | Freeze the sample, so later changes are recorded |
 | `DELETE` | `/api/projects/{id}` | Delete a project together with all of its scans and their results |
 | `GET` | `/api/projects/{id}/scans` | The project's 50 most recent scans |
+| `GET` | `/api/projects/{id}/trend` | The project's finished scans that checked a page, oldest first, each with its score, counted issues by severity and new, back again and fixed issues; `?from=` and `?to=` limit the period ([Trends](trends.md)) |
 | `POST` | `/api/projects/{id}/scans` | Queue a scan. Body: `{}` scans the whole site from the home address; `{ "url": "https://example.com/contact" }` scans only that page (it must be on the same host); add `"mode": "site"` to crawl from that page instead |
 | `GET` | `/api/scans` | The 50 most recent scans of all projects. Each scan summary carries its `score` (see [Accessibility score](score.md)) |
-| `GET` | `/api/scans/{id}` | One scan with its screen sizes (`viewports`) and the number of pages checked (`checkedPageCount`). Its pages and findings are read with the three requests below |
+| `GET` | `/api/scans/{id}` | One scan with its screen sizes (`viewports`), the number of pages checked (`checkedPageCount`) and what changed since the scan before (`comparison`, see [Scan comparison](scan-comparison.md)). Its pages and findings are read with the three requests below |
+| `GET` | `/api/scans/{id}/comparison` | New, back again, fixed and recurring issues since the scan before, or since another scan of the project (`?with=`), up to `?limit=` per group (see [Scan comparison](scan-comparison.md)) |
 | `GET` | `/api/scans/{id}/pages` | The scan's pages in visiting order, a page at a time (`?page=`, `?pageSize=` from 1 to 200, default 50; answer `{ items, total, page, pageSize }`). Each page lists the screen sizes it was checked at; with `?viewport=desktop` or `mobile`, its `issueCount` counts only the elements that failed at that size |
 | `GET` | `/api/scans/{id}/rule-groups` | The scan's findings counted by rule, most severe first: each rule with its success criteria, the screen sizes, and the numbers of elements and pages. Filters: `?kind=violation` or `needsReview`, `?pageId=`, `?viewport=`; `viewports` counts each screen size with the other filters. `?lang=tr` or `de` names the success criteria in that language |
 | `GET` | `/api/scans/{id}/findings` | The scan's findings, one per element and page, with the page's address, a page at a time in the order found. Filters: `?rule=`, `?kind=`, `?pageId=`, `?viewport=`; paging and `?lang=` as above |
@@ -288,7 +312,7 @@ A project is one website. Every scan belongs to a project, and scans can only be
 
 | Field | Rule | Default |
 |---|---|---|
-| `name` | 1 to 100 characters, unique (ignoring case); a name another project has is answered with `409` and `{ "code": "projectNameTaken" }` | required |
+| `name` | 1 to 100 characters, unique (ignoring case); a name another project has is answered with `409` and `{ "code": "projectNameTaken" }`; the database holds a unique index on the lowered name, so two requests at the same time cannot both take it | required |
 | `baseUrl` | A full `http` or `https` address without user name or password | required |
 | `defaultLanguage` | The language of the project's reports: `en`, `tr` or `de` | `en` |
 | `settings.maxPages` | 1 to 10,000 | 100 |
@@ -309,6 +333,10 @@ A missing setting takes its default. Invalid values are refused with `400` and t
 The WCAG version and level choose which rules the engine runs (see [Rules and success criteria](#rules-and-success-criteria)).
 
 A scan keeps a copy of the settings it was queued with, so changing the project does not change a scan that is waiting or running.
+
+A project can also be scanned on a schedule, daily, weekly or monthly; see [Scheduled scans](scheduled-scans.md).
+
+A project can hold sign-in details for a site that needs signing in (basic authentication, headers, cookies), set with `PUT /api/projects/{id}/authentication`; they are stored encrypted, sent only to the project's site and never sent back. See [Sites that need signing in](site-authentication.md). Signing in by the site's form, and pages reached only by clicking and typing, are covered by [user flows](user-flows.md): declarative steps run in the scan's browser.
 
 When the projects were introduced, existing scans were moved into one project per site (scheme, host and port), named after the host and with the default settings.
 
@@ -423,24 +451,27 @@ Each item is one issue with its number of occurrences and affected pages, up to 
 |---|---|---|
 | `impact` | `critical`, `serious`, `moderate`, `minor` | Issues whose most severe occurrence, after the other filters, has that impact |
 | `criterion` | A success criterion number, such as `1.4.3` | Issues whose rule checks it |
-| `level` | `A`, `AA`, `AAA` | Issues whose rule checks a criterion of that level (best practices check none) |
+| `level` | `A`, `AA`, `AAA` | Issues whose rule checks a criterion of that level or a lower one: levels are cumulative as in WCAG, so `AA` keeps level A and AA criteria, `AAA` all three. Best practices check none. Given more than once, the highest level counts |
 | `url` | Text, up to 500 characters | Occurrences on pages whose address contains it, ignoring case |
 | `viewport` | `desktop`, `mobile` | Occurrences found at that screen size |
-| `kind` | `violation`, `needsReview` | Failures, or results the engine could not decide on |
+| `kind` | `violation`, `needsReview` | Failures, or results the engine could not decide on. Without it, failures only (`violation`), as in the interface's issue list; ask for `needsReview` (or both) to get undecided results |
 | `status` | `open`, `fixed`, `ignored`, `falsePositive` | Issues with that status now |
 | `review` | `pending`, `later`, `notProblem`, `problem` | Results with that review decision now; `pending` for none yet (see [Needs review](#needs-review)) |
+| `shared` | `true`, `false` | `true`: issues found on two or more pages of the list (an element of a shared header, footer or component, see [Issue grouping](issue-grouping.md)); `false`: issues found on one page only. Counted on every page of the list, whatever the other filters |
+| `element` | Text, up to 500 characters | Occurrences whose element selector or HTML contains it, ignoring case (for example `header`, `nav` or `class="menu"`) |
+| `change` | `new`, `reopened`, `recurring` | Issues new, back again or still there in the scan that found the occurrence, compared with the scan before it ([Scan comparison](scan-comparison.md)); occurrences of scans without a stored comparison match none. The interface offers it in a scan's list only |
 | `sort` | `pages` (default), `impact`, `occurrences`, `rule`, `firstSeen`, `lastSeen` | |
 | `dir` | `asc`, `desc` | Default `desc` (most pages, most severe, newest first), `asc` for `rule` |
 | `page`, `pageSize` | From 1; `pageSize` 1 to 200 | Default 1 and 50 |
 | `lang` | `en`, `tr`, `de` | The language of the criterion names |
 
-A filter may be given more than once or with values separated by commas (`impact=critical,serious`); an issue matching any value matches the filter, and only issues matching every filter given are listed. The `url` and `viewport` filters also limit the counts and pages shown to the matching occurrences. Unknown values are refused with `400` and the errors per parameter. Ties are broken by severity, pages, rule and issue, so pages do not overlap.
+A filter may be given more than once or with values separated by commas (`impact=critical,serious`); an issue matching any value matches the filter, and only issues matching every filter given are listed. The `url`, `viewport` and `element` filters also limit the counts and pages shown to the matching occurrences. Unknown values are refused with `400` and the errors per parameter. Ties are broken by severity, pages, rule and issue, so pages do not overlap.
 
 `GET /api/issues/{id}` shows an issue as one scan found it: the latest that did, or `?scan=<id>`. It carries the rule's help, description and link, the success criteria (`?lang=`), the counts, the 20 most recent scans that found the issue, and `pages`: one page (`?page=`, `?pageSize=`, as above) of the affected pages by address, each with its elements (selector, HTML, screen sizes and screenshot, as in the scan results). `404` when the issue does not exist or the scan did not find it.
 
 The filtered list can also be downloaded whole as CSV or JSON; the fields, the JSON layout and its version, and how the CSV is kept safe for spreadsheets are in [Issue export](export.md).
 
-The interface shows these lists at `/projects/<id>/issues` (from the project page) and `/scans/<id>/issues` (from the scan results), and one issue at `/issues/<id>`. These lists show failures only (`kind=violation`); the results the engine could not decide on have their own list (see [Needs review](#needs-review)). The filters, sort order and page are kept in the address, with the API's parameter names, so a copied link opens the same view; values the interface does not know are ignored. The page address filter applies when its search is submitted, the others as soon as they change. The number of matching issues is in a status region, so screen readers announce it after each change; sortable column headers are buttons and the sorted one carries `aria-sort`.
+The interface shows these lists at `/projects/<id>/issues` (from the project page) and `/scans/<id>/issues` (from the scan results), and one issue at `/issues/<id>`. These lists show failures only (`kind=violation`); the results the engine could not decide on have their own list (see [Needs review](#needs-review)). They show open issues unless another status is chosen: an address without `status` lists open issues, and `status=all` lists every status. The filters, sort order and page are kept in the address, with the API's parameter names, so a copied link opens the same view; values the interface does not know are ignored. The level filter names what it keeps ("Levels A and AA"). The page address and element filters apply when their search is submitted, the others as soon as they change. The number of matching issues is in a status region, so screen readers announce it after each change; sortable column headers are buttons and the sorted one carries `aria-sort`.
 
 ### Issue status
 
@@ -448,7 +479,7 @@ Every issue has a status: `open`, `fixed`, `ignored` or `falsePositive`, and an 
 
 `PATCH /api/issues/{id}` takes `{ "status": "falsePositive", "note": "…" }`; either may be left out, and an empty note removes it. A change that leaves both as they were is not recorded. `POST /api/issues/status` changes up to 1,000 issues at once and answers `{ "changed": 2 }`, leaving out the issues that already had that status. Unknown statuses, too long notes and unknown issue ids are refused with `400`.
 
-`POST /api/scans/{id}/issue-groups/status` and `POST /api/projects/{id}/issues/status` change every issue the list with the same filters holds (`impact`, `criterion`, `level`, `url`, `viewport`, `kind`, `status`, `review`; paging and order are ignored), with no upper limit, in one transaction. The body takes `status`, `note` and `review` as above, and optionally `expected`: the number of issues the person agreed to change. When the filters match a different number by then (a scan finished, or someone changed some of them), nothing changes and the answer is `409` with the current number in `matched`. A review decision is refused with `400` when the filters match any failure, so filter with `kind=needsReview`. The answer is `{ "matched": 734, "changed": 730 }`.
+`POST /api/scans/{id}/issue-groups/status` and `POST /api/projects/{id}/issues/status` change every issue the list with the same filters holds (`impact`, `criterion`, `level`, `url`, `viewport`, `kind`, `status`, `review`, `shared`, `element`, `change`; paging and order are ignored), with no upper limit, in one transaction. The body takes `status`, `note` and `review` as above, and optionally `expected`: the number of issues the person agreed to change. When the filters match a different number by then (a scan finished, or someone changed some of them), nothing changes and the answer is `409` with the current number in `matched`. A review decision is refused with `400` when the filters match any failure, so filter with `kind=needsReview`. The answer is `{ "matched": 734, "changed": 730 }`.
 
 Scans change the status on their own:
 
@@ -537,7 +568,7 @@ The provider address is called from the API's process, so a local model server m
 
 **Models per task.** Each task is given a provider and a model id, exactly as the provider names it; model ids are never built into Eqlio. The tasks are `explain` (explain an issue) and `fix` (suggest a fix). Two tasks can use different models on different providers. A task without a model is switched off, and so are the tasks of a deleted provider.
 
-**API keys.** Keys are encrypted with ASP.NET Core Data Protection before they are stored. The key ring for this lives in a directory, `Secrets:KeysPath` (default `keys` next to the application, `/app/keys` in the image, the `keys` volume in Compose), not in the database, so a copy of the database alone does not reveal the keys. Keep the volume as private as the database and back it up with it: if the key ring is lost, the stored keys cannot be read any more, the provider shows `apiKeyUnreadable`, and each key has to be entered again. Keys are never sent back by the API (a provider only says `hasApiKey`), the HTTP client used for providers redacts every header value in its logs, and an error message that repeats the key has it replaced with `[hidden]` before it is logged or stored. The interface takes the key in a password field and leaves it empty when editing.
+**API keys.** Keys are encrypted with ASP.NET Core Data Protection before they are stored. The key ring for this lives in a directory, `Secrets:KeysPath` (default `keys` next to the application, `/app/keys` in the image, the `keys` volume in Compose), not in the database, so a copy of the database alone does not reveal the keys. Keep the volume as private as the database and back it up with it: if the key ring is lost, the stored keys cannot be read any more, the provider shows `apiKeyUnreadable`, and each key has to be entered again. The key ring itself can be encrypted with a certificate, see [Accounts and sessions](#accounts-and-sessions). Keys are never sent back by the API (a provider only says `hasApiKey`), the HTTP client used for providers redacts every header value in its logs, and an error message that repeats the key has it replaced with `[hidden]` before it is logged or stored. The interface takes the key in a password field and leaves it empty when editing.
 
 **Usage.** Every request, connection tests included, is recorded with its provider, task, model, time, duration, attempts, outcome, the input and output tokens the provider reported, and the error. Prompts and answers are not stored. `GET /api/ai/usage` sums them; usage keeps the name of a deleted provider.
 
@@ -609,7 +640,7 @@ A finished scan can be downloaded as a report: one self-contained HTML file and 
 **Content.** In this order:
 
 - a note that the report is the result of an automated check and not a statement of conformance, and a list of contents;
-- **Summary**: project, start address, scope (whole site or one page), WCAG version and level, screen sizes, when the scan started and finished, its result, the pages checked out of those found, when the report was created, the [accessibility score](score.md) with its note and formula version, a table of the counted issues by severity, and the numbers of undecided results, best-practice issues and issues marked as ignored or false positives;
+- **Summary**: project, start address, scope (whole site or one page), WCAG version and level, screen sizes, when the scan started and finished, its result, the pages checked out of those found, when the report was created, the [accessibility score](score.md) with its note and formula version, a table of the counted issues by severity, the numbers of undecided results, best-practice issues and issues marked as ignored or false positives, and for a completed scan the changes since the scan before (the pages both checked and the numbers of new, back again, fixed and recurring issues, see [Scan comparison](scan-comparison.md));
 - **Issues by success criterion**: the issues the score counts (failures on checked pages, open or fixed). Each issue is listed once, under the first success criterion its rule checks, with the other criteria named; it shows the rule's name and description in the report's language (from the interface's rule texts; English, marked as English text, where there is no translation), a link to the rule's help page in the installation ([reports.md](reports.md#help-links)), its severity, how many pages and elements it was found on and at which screen sizes, up to 20 affected pages (the rest counted), and up to three elements with their page, selector and HTML (cut to 1,500 characters). A summary report (`detail: summary`) shows each issue as one table row instead (name and rule, severity, counts, help link);
 - **Best practices**: failures of rules no success criterion requires, listed the same way and not counted;
 - **Scanned pages**: every page the scan found, in visiting order, with its result and the number of issues on it (pages left out by `robots.txt` are not listed);
@@ -660,20 +691,24 @@ curl -s -o issues.csv "$BASE/api/scans/<scan-id>/issue-groups/export?format=csv"
 ```
 
 - A token acts as the user who created it and works with every `/api` endpoint, except managing tokens and changing the password (`403`), so a leaked token cannot create new ones or take the account over.
+- A token is created with a scope: `readWrite` (the default) or `read`. A read-only token may send only `GET` and `HEAD` requests; any other method gets `403`, before the endpoint runs.
+- A token may be given a lifetime of 7, 30, 90 or 365 days (the interface suggests 90), or none. From its `expiresAt` on it gets `401` like a revoked token. Tokens created before expiry and scope existed keep full access and do not expire.
 - Requests with a token need no request token (`X-XSRF-TOKEN`) and set no cookie. A browser never adds the `Authorization` header by itself, so such a request cannot be forged from another site.
 - Tokens start with `eqlio_` followed by 256 random bits. Only a SHA-256 hash is stored, with the first 10 characters to tell tokens apart; the token is neither stored nor logged. The time of last use is kept, to the minute.
-- A revoked or unknown token gets `401` with `WWW-Authenticate: Bearer`, even if a session cookie is sent along.
+- A revoked, expired or unknown token gets `401` with `WWW-Authenticate: Bearer`, even if a session cookie is sent along. After 20 such tokens in a minute from one client address, token requests from that address get `429` with `Retry-After` for the rest of the minute, without being looked up (`Accounts__InvalidTokenLimit`, `Accounts__InvalidTokenWindow`).
 - Each token may make 120 requests a minute; beyond that the answer is `429` with `Retry-After`. Change it with `Accounts__TokenRequestLimit` and `Accounts__TokenRequestWindow`. Sessions are not limited by this.
-- A user may hold 50 tokens that are not revoked.
+- A user may hold 50 tokens that are neither revoked nor expired.
 - Tokens are independent of the password: changing the password does not revoke them. After a suspected compromise, revoke the tokens under **API access** as well.
 
 ### Accounts and sessions
 
 - Accounts are local (ASP.NET Core Identity) and stored in PostgreSQL. Passwords are stored as salted PBKDF2 hashes and must be at least 12 characters long.
 - The session is an `HttpOnly`, `SameSite=Strict` cookie that expires after 8 hours without use. Cookie encryption keys are kept in the database, so sessions survive a restart. The cookie is marked `Secure` when the request arrives over HTTPS.
-- After 5 wrong passwords in a row an account is locked for 15 minutes. Setup, sign-in and password changes are limited to 10 requests per minute per client address. A wrong password and an unknown address get the same answer.
+- After 5 wrong passwords for an account from one client address, that address cannot sign in to the account for 15 minutes; the owner can still sign in from another address, so someone who only knows the e-mail address cannot keep the owner out. After 50 wrong passwords in a row from any addresses, the account itself is locked for 15 minutes. The per-address count is kept in memory and starts again when the API restarts. Setup, sign-in and password changes are limited to 10 requests per minute per client address. A wrong password, a locked account and an unknown address get the same answer.
 - Changing the password ends the user's other sessions within a minute.
+- Signing out ends every session of the user within a minute, on every device, so a copied session cookie stops working too. Signing out with an API token ends no sessions.
 - Requests that change something (`POST`, `PUT`, `PATCH`, `DELETE`) must carry the request token: `GET /api/session` sets a readable `XSRF-TOKEN` cookie, and the interface sends its value in the `X-XSRF-TOKEN` header. Sign-in, sign-out and setup issue a new token, because tokens are tied to the user.
 - There is one role for now; the account model has role tables so roles can be added later.
-- The limits can be changed in the `Accounts` configuration section (`AttemptLimit`, `AttemptWindow`, `MaxFailedAttempts`, `LockoutDuration`, `SessionLifetime`), for example with environment variables such as `Accounts__AttemptLimit=20`.
-- Behind a reverse proxy, every request appears to come from the proxy, so the per-address limit applies to all clients together.
+- The limits can be changed in the `Accounts` configuration section (`AttemptLimit`, `AttemptWindow`, `MaxFailedAttempts`, `AccountLockoutAttempts`, `LockoutDuration`, `SessionLifetime`, `InvalidTokenLimit`, `InvalidTokenWindow`), for example with environment variables such as `Accounts__AttemptLimit=20`.
+- Behind a reverse proxy, every request appears to come from the proxy unless the proxy is trusted (`EQLIO_TRUSTED_PROXIES`, see [install.md](install.md#behind-a-reverse-proxy)), so the per-address limits then apply to all clients together.
+- The key rings, the session keys in the database, the secrets key ring in `Secrets:KeysPath` and the key ring of sites' sign-in details in `Secrets:SiteKeysPath` (shared with the worker), are encrypted with a certificate when `DataProtection:CertificatePath` names a PKCS #12 file with an RSA private key (`DataProtection:CertificatePassword` its password). After a new certificate, the previous one goes into `DataProtection:PreviousCertificates:0:Path` and `…:Password` so keys it encrypted stay readable. A relative path is resolved from the application's directory. Without the setting, the keys are stored unencrypted. A file that cannot be read stops the API at start-up. In Compose this is `compose.key-certificate.yml` ([install.md](install.md#encrypting-the-key-rings)).

@@ -15,6 +15,21 @@ public class Scan
 
     public ScanMode Mode { get; set; } = ScanMode.Page;
 
+    /// <summary>The journey a <see cref="ScanMode.Flow"/> scan runs; empty for other scans, or once the flow is deleted.</summary>
+    public Guid? FlowId { get; set; }
+
+    /// <summary>The name of the flow a <see cref="ScanMode.Flow"/> scan ran, kept when the flow is deleted.</summary>
+    public string? FlowName { get; set; }
+
+    /// <summary>
+    /// How each step of the flows the scan ran went: the project's sign-in flow, then for a <see cref="ScanMode.Flow"/>
+    /// scan its journey. Null when the scan ran no flow.
+    /// </summary>
+    public List<Flows.FlowStepResult>? FlowSteps { get; set; }
+
+    /// <summary>Whether someone started the scan or the project's schedule did.</summary>
+    public ScanTrigger Trigger { get; set; } = ScanTrigger.Manual;
+
     /// <summary>The project's settings when the scan was queued, so a resumed scan keeps them.</summary>
     public ScanSettings Settings { get; set; } = new();
 
@@ -47,6 +62,21 @@ public class Scan
     public DateTimeOffset? StartedAt { get; set; }
 
     public DateTimeOffset? FinishedAt { get; set; }
+
+    /// <summary>
+    /// The completed scan of the project before this one that it was compared with (see <see cref="ScanComparison"/>);
+    /// empty when there was none, or once that scan is deleted.
+    /// </summary>
+    public Guid? ComparedScanId { get; set; }
+
+    /// <summary>When the comparison with the scan before was stored; empty while the scan has not been compared.</summary>
+    public DateTimeOffset? ComparedAt { get; set; }
+
+    /// <summary>The pages both scans checked, which the comparison covers.</summary>
+    public int? ComparedPageCount { get; set; }
+
+    /// <summary>When the scan's alerts and webhook events were sent out; empty until it finished and they were.</summary>
+    public DateTimeOffset? AlertedAt { get; set; }
 
     public List<ScanPage> Pages { get; set; } = [];
 

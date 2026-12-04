@@ -1,7 +1,7 @@
 {
   "title": "API erişimi",
   "intro": "REST API ile betiklerden ve derleme hatlarından tarama başlatabilir, sonuçları okuyabilirsiniz. İstekleri Authorization başlığındaki kişisel API jetonuyla imzalayın.",
-  "security": "Jeton sizin hesabınızla işlem yapar; onu parola gibi gizli tutun. Jetonla yeni jeton oluşturulamaz ve parola değiştirilemez. İhtiyacınız kalmayan jetonu hemen iptal edin.",
+  "security": "Jeton sizin hesabınızla işlem yapar; onu parola gibi gizli tutun. Jetona yalnızca gereken erişimi ve bir bitiş tarihi verin. Jetonla yeni jeton oluşturulamaz ve parola değiştirilemez. İhtiyacınız kalmayan jetonu hemen iptal edin.",
   "copyFailed": "Kopyalanamadı. Metni seçip kendiniz kopyalayın.",
   "tokens": {
     "title": "Kişisel API jetonları",
@@ -27,6 +27,27 @@
     "revoke": "{name} jetonunu iptal et",
     "revoked": "İptal edildi",
     "revokedAt": "İptal: {date}",
+    "scope": "Erişim",
+    "scopeHint": "Yalnızca okuma jetonu projeleri, taramaları ve sonuçları okuyabilir; bir şeyi değiştirmeye çalıştığında reddedilir.",
+    "scopes": {
+      "readWrite": "Okuma ve yazma",
+      "read": "Yalnızca okuma"
+    },
+    "lifetime": "Geçerlilik süresi",
+    "lifetimeHint": "Bu süreden sonra jetonla gelen istekler reddedilir. İşinizi görecek en kısa süreyi seçin.",
+    "lifetimes": {
+      "7": "7 gün",
+      "30": "30 gün",
+      "90": "90 gün",
+      "365": "1 yıl",
+      "never": "Süresiz"
+    },
+    "expiresAt": "Bitiş",
+    "noExpiry": "Süresiz",
+    "expired": "Süresi doldu",
+    "expiredAt": "Süresi doldu: {date}",
+    "expiresOn": "Bitiş: {date}",
+    "neverExpires": "Süresiz",
     "errors": {
       "nameRequired": "Bir ad girin.",
       "nameTooLong": "En çok {max} karakter kullanın.",
@@ -46,7 +67,8 @@
     "hint": "Bir projenin bütün sitesini taramaya başlatın, sonra taramayı sonuçlarıyla birlikte okuyun. Jetonlu isteklerde başka başlık gerekmez.",
     "exampleLabel": "Örnek komutlar",
     "copy": "Örneği kopyala",
-    "copied": "Örnek kopyalandı."
+    "copied": "Örnek kopyalandı.",
+    "readOnly": "Bu jeton yalnızca okuyabildiği için örnek yalnızca bir taramayı okuyor."
   },
   "reference": {
     "title": "API başvurusu",

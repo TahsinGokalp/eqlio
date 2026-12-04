@@ -1,0 +1,389 @@
+{
+  "title": "Guided tests",
+  "documentTitle": "Guided tests: {name}",
+  "testDocumentTitle": "{test}: {name}",
+  "open": "Open the guided tests",
+  "openHint": "Step-by-step checks of the keyboard, forms, images, headings and media, recorded as checklist results.",
+  "backToAudit": "Back to the audit",
+  "backToTests": "Back to the guided tests",
+  "loadFailed": "The guided tests could not be loaded.",
+  "notFound": "This guided test does not exist.",
+  "intro": "Each test walks you through a few checks you can do by hand, without being an accessibility specialist. Choose a page of the sample, then a test. Every answer is saved as you go, so you can leave a test and resume it later.",
+  "locked": "The audit is locked as completed: the answers can be read but no longer changed.",
+  "page": {
+    "label": "Page",
+    "whole": "Whole site, no particular page",
+    "hint": "The tests are done on one page at a time. Its results are recorded for that page in the checklist; for the whole site, for the whole criterion.",
+    "noSample": "The audit has no sample of pages yet, so tests can only be done for the whole site."
+  },
+  "list": {
+    "heading": "Tests",
+    "steps": "{count} step | {count} steps",
+    "criteria": "Criteria: {list}",
+    "progress": "{answered} of {total} steps answered",
+    "notStarted": "Not started",
+    "complete": "Done",
+    "failed": "{count} criterion failed | {count} criteria failed",
+    "start": "Start {test}",
+    "resume": "Resume {test}",
+    "review": "Review {test}"
+  },
+  "step": {
+    "of": "Step {current} of {total}",
+    "navigation": "Steps",
+    "whatToDo": "What to do",
+    "whatToExpect": "What to expect",
+    "criteria": "Checks: {list}",
+    "partly": "{number} (partly)",
+    "note": "Note (optional)",
+    "noteHint": "What you found, where, and how it could be fixed.",
+    "save": "Save and continue",
+    "saveItems": "Continue",
+    "saving": "Saving…",
+    "saved": "Answer saved.",
+    "saveFailed": "The answer could not be saved.",
+    "clear": "Clear the answer",
+    "previous": "Previous step",
+    "next": "Next step",
+    "summary": "Results",
+    "skipped": "Skipped: the page has none of the content this step is about.",
+    "chooseAnswer": "Choose an answer.",
+    "stepAnswer": "Answer for the whole step",
+    "stepAnswerHint": "Judge each item below, or answer for the whole step, for example when the list is incomplete."
+  },
+  "answer": {
+    "yes": "Yes",
+    "no": "No",
+    "notApplicable": "Not applicable"
+  },
+  "status": {
+    "open": "Not answered",
+    "yes": "Yes",
+    "no": "No",
+    "notApplicable": "Not applicable",
+    "skipped": "Skipped"
+  },
+  "scan": {
+    "from": "Listed from the scan of {date}.",
+    "openScan": "Open the scan",
+    "none": "No scan of this page lists its contents yet. Check the page directly, or scan the site again to see its contents listed here.",
+    "whole": "For the whole site there is no list of contents; check the pages directly.",
+    "empty": "The scan found none on this page.",
+    "truncated": "Only the first {count} are listed.",
+    "itemsHeading": "Found on the page"
+  },
+  "image": {
+    "alt": "Alternative text",
+    "noAlt": "none: the image has no alt attribute",
+    "emptyAlt": "empty: marked as decorative",
+    "name": "Read out as",
+    "noName": "nothing",
+    "inLink": "Inside a link or button: “{text}”",
+    "hidden": "Hidden from screen readers",
+    "source": "File",
+    "kind": {
+      "img": "Image",
+      "svg": "SVG graphic",
+      "input": "Image button",
+      "area": "Image map area",
+      "role": "Element shown as an image"
+    }
+  },
+  "heading": {
+    "level": "Level {level}",
+    "empty": "(empty heading)"
+  },
+  "field": {
+    "label": "Name read out",
+    "noLabel": "none",
+    "source": "Taken from",
+    "required": "Marked as required",
+    "autocomplete": "autocomplete: {value}",
+    "labelSource": {
+      "label": "a label element",
+      "aria-labelledby": "aria-labelledby",
+      "aria-label": "aria-label",
+      "title": "the title attribute",
+      "placeholder": "the placeholder only",
+      "none": "nothing"
+    }
+  },
+  "media": {
+    "kind": {
+      "video": "Video",
+      "audio": "Audio",
+      "embed": "Embedded player"
+    },
+    "captions": "Has a captions track",
+    "noCaptions": "No captions track in the page; captions may still be part of the player or the video",
+    "autoplay": "Starts on its own",
+    "muted": "Muted",
+    "controls": "Shows controls",
+    "noControls": "No controls shown"
+  },
+  "landmark": {
+    "heading": "Landmarks",
+    "none": "The scan found no landmarks.",
+    "role": {
+      "banner": "Header (banner)",
+      "navigation": "Navigation",
+      "main": "Main content",
+      "complementary": "Complementary",
+      "contentinfo": "Footer (contentinfo)",
+      "search": "Search",
+      "form": "Form",
+      "region": "Region"
+    }
+  },
+  "skipLink": {
+    "heading": "Links to a place on the page among the first focusable elements",
+    "none": "The scan found no such link.",
+    "missing": "the place it points to was not found",
+    "target": "to #{target}"
+  },
+  "pageInfo": {
+    "title": "Page title",
+    "language": "Page language",
+    "none": "none"
+  },
+  "summary": {
+    "heading": "Results",
+    "intro": "What the answers add up to for each criterion on this page. A “no” fails the criterion; it passes once every step that checks it is answered and one is “yes”.",
+    "partly": "Some criteria are checked only in part by a test: a “no” fails them, but a “yes” leaves them to be decided in the checklist.",
+    "caption": "Results by criterion",
+    "criterion": "Criterion",
+    "thisTest": "This test",
+    "allTests": "All guided tests on this page",
+    "checklist": "Now in the checklist",
+    "notInAudit": "not part of this audit's standard; not recorded",
+    "apply": "Record in the checklist",
+    "applying": "Recording…",
+    "applyHint": "Recording sets this page's checklist result of each criterion that has a result here; criteria still open are left alone, and notes are kept. The results stay those of this audit's sample, not of the whole site.",
+    "applyHintWhole": "Recording sets the result of the whole criterion for each criterion that has a result here; criteria still open are left alone, and notes are kept.",
+    "applied": "{count} result recorded in the checklist. | {count} results recorded in the checklist.",
+    "nothing": "The checklist already has these results.",
+    "applyFailed": "The results could not be recorded.",
+    "openChecklist": "Open the checklist"
+  },
+  "tests": {
+    "keyboard": {
+      "name": "Keyboard",
+      "summary": "Use the page with the keyboard only: the order of focus, whether focus can be seen, keyboard traps and the link to skip to the content.",
+      "steps": {
+        "skipLink": {
+          "title": "Can the repeated content at the top be skipped?",
+          "do": "Open the page, click in the address bar and press Tab once or twice. Watch for a link such as “Skip to content” to appear, and press Enter on it.",
+          "expect": "Yes, when a link to skip to the main content appears and moves focus there, or when the page has headings or landmarks for moving past the menus. No, when the keyboard has to go through every menu link on every page."
+        },
+        "reach": {
+          "title": "Can every control be reached and used with the keyboard?",
+          "do": "Move through the whole page with Tab and Shift+Tab. Open menus, buttons, tabs, sliders and pop-ups with Enter, Space and the arrow keys; close them with Escape.",
+          "expect": "Every link, button, field and control can be reached and works with the keyboard alone, without a mouse and without a time limit for each key press."
+        },
+        "trap": {
+          "title": "Can focus always move on?",
+          "do": "While moving with Tab, enter every embedded player, map, editor, dialog and pop-up, then try to leave it with Tab, Shift+Tab or Escape.",
+          "expect": "Focus never gets stuck: it can always be moved away from every part of the page, or the page says which key to use."
+        },
+        "order": {
+          "title": "Does focus move in a sensible order?",
+          "do": "Press Tab from the top of the page to the bottom and follow where focus goes. Also open a dialog or menu and see where focus goes and where it returns when it closes.",
+          "expect": "Focus follows the order you would read the page in: it does not jump back and forth, does not go to hidden content, and comes back to the control that opened a dialog when it closes."
+        },
+        "visible": {
+          "title": "Can you always see where focus is?",
+          "do": "Press Tab slowly through the page and look at each element as it gets focus, in light and dark themes if the site has both.",
+          "expect": "Every focused element shows a clearly visible outline, underline or change of colour, so you always know where you are."
+        },
+        "obscured": {
+          "title": "Is the focused element visible on the screen?",
+          "do": "Press Tab through the page with sticky headers, footers, cookie banners and chat buttons shown, and scroll if needed.",
+          "expect": "No focused element is completely hidden behind a sticky header, footer, banner or other content placed over it."
+        },
+        "onFocus": {
+          "title": "Does focus alone leave the page as it is?",
+          "do": "Press Tab through every control without pressing Enter or Space.",
+          "expect": "Moving focus alone does not open a new window, send a form, move to another page or move focus elsewhere."
+        },
+        "shortcuts": {
+          "title": "Can single-key shortcuts be turned off or changed?",
+          "do": "Find out whether the page reacts to single letters, numbers or punctuation keys pressed on their own (outside a field), for example in a player, editor or web app. Check its help or settings.",
+          "expect": "Yes, when such shortcuts can be turned off, set to use Ctrl, Alt or similar, or work only while their control has focus. Not applicable, when the page has no single-key shortcuts."
+        }
+      }
+    },
+    "forms": {
+      "name": "Forms",
+      "summary": "Field labels, required fields, error messages and what happens while filling a form in.",
+      "steps": {
+        "hasForm": {
+          "title": "Does the page have a form or fields to fill in?",
+          "do": "Look for fields, drop-down lists, checkboxes, radio buttons and search boxes. The fields the scan found are listed below.",
+          "expect": "Answer yes if there is at least one. If you answer no, the other steps are skipped and their criteria are not applicable on this page."
+        },
+        "labels": {
+          "title": "Does each field have a label that says what to enter?",
+          "do": "For each field below, find it on the page. Compare its visible label with the name a screen reader reads out, shown here.",
+          "expect": "Each field has a visible label or instruction that says what to enter, and the name read out contains the words of that visible label. A placeholder that disappears while typing is not enough on its own.",
+          "item": "Is this field labelled well?"
+        },
+        "required": {
+          "title": "Are required fields marked in text?",
+          "do": "Look at how required fields are marked before you fill anything in.",
+          "expect": "Required fields are named in text or with a symbol explained on the page, such as “* required”; not by colour alone."
+        },
+        "errors": {
+          "title": "Are errors described in text?",
+          "do": "Send the form empty, then with a wrong value in a field such as an e-mail address or a date.",
+          "expect": "Each error is described in text and names the field it is about; it is not shown only by a red border or an icon."
+        },
+        "suggestion": {
+          "title": "Do error messages say how to fix the error?",
+          "do": "Read the error messages from the previous step.",
+          "expect": "When a correction is known, the message says it, for example the expected format of a date (“dd.mm.yyyy”) or the range of a number. Not applicable, when the form showed no errors."
+        },
+        "onInput": {
+          "title": "Does filling in a field leave the page as it is?",
+          "do": "Change the value of every field, list and checkbox without pressing a send button.",
+          "expect": "Changing a value alone does not send the form, open a new window or move to another page, unless the page said it would beforehand."
+        },
+        "autocomplete": {
+          "title": "Can the browser fill in fields about the user?",
+          "do": "Find the fields that ask for the user's own details: name, e-mail, phone, address, birth date. The autocomplete attribute of each field is shown below.",
+          "expect": "Each of these fields has an autocomplete attribute naming its purpose, such as name, email, tel or street-address. Not applicable, when no field asks for the user's own details."
+        },
+        "redundant": {
+          "title": "Is information already given filled in again?",
+          "do": "If the form has several steps, go through them and see whether you are asked again for something you entered before.",
+          "expect": "Information entered earlier in the same process is filled in or can be selected, unless entering it again is essential, such as for security. Not applicable, for a form of a single step."
+        }
+      }
+    },
+    "images": {
+      "name": "Images",
+      "summary": "Whether the text alternative of each image says what it conveys, images in links, complex images and images of text.",
+      "steps": {
+        "hasImages": {
+          "title": "Does the page have images?",
+          "do": "Look for photos, icons, logos, charts, image buttons and graphics. The images the scan found are listed below.",
+          "expect": "Answer yes if there is at least one. If you answer no, the other steps are skipped."
+        },
+        "alt": {
+          "title": "Does each image have the right text alternative?",
+          "do": "For each image below, find it on the page and read its text alternative. Ask yourself what the image tells a sighted visitor.",
+          "expect": "An image that carries meaning has a text alternative that says the same thing briefly (not “image” or a file name). A decorative image has an empty text alternative so screen readers skip it. An icon used as a button is named for what it does.",
+          "item": "Is this text alternative right for this image?"
+        },
+        "linked": {
+          "title": "Do images in links say where the link goes?",
+          "do": "Look at the images inside links and buttons, marked in the list. Read the link's text together with the image's text alternative.",
+          "expect": "When an image is the only content of a link or button, its text alternative says where the link goes or what the button does, such as “Home” for a logo. Not applicable, when no image is inside a link."
+        },
+        "complex": {
+          "title": "Are charts and diagrams described in full?",
+          "do": "Look for charts, maps, infographics and diagrams.",
+          "expect": "The information they show is also given in text on the page or behind a link close to them, such as a table of the chart's values. Not applicable, when there are none."
+        },
+        "textImages": {
+          "title": "Is text shown as text, not as an image?",
+          "do": "Look for text that is part of an image: banners, buttons, quotes, headings. Zoom in; text in an image becomes blurred.",
+          "expect": "Text is real text, styled with CSS, except in logos or where the particular look is essential. Not applicable, when no image contains text."
+        }
+      }
+    },
+    "headings": {
+      "name": "Headings and page structure",
+      "summary": "The page title, its language, the heading outline, landmarks and the reading order.",
+      "steps": {
+        "title": {
+          "title": "Does the page title say what the page is?",
+          "do": "Read the title shown in the browser tab, also shown below.",
+          "expect": "The title names the page's topic or purpose, and tells it apart from the site's other pages, for example “Contact – City Library”."
+        },
+        "language": {
+          "title": "Is the page's language set correctly?",
+          "do": "Compare the language code shown below with the language the page is written in.",
+          "expect": "The code is the page's main language, such as en for English, tr for Turkish or de for German."
+        },
+        "describe": {
+          "title": "Does each heading describe its section?",
+          "do": "For each heading below, read the content that follows it on the page.",
+          "expect": "The heading tells what the section is about; it is not empty, vague (“More”) or repeated for different sections.",
+          "item": "Does this heading describe the section after it?"
+        },
+        "structure": {
+          "title": "Do the heading levels match the page's structure?",
+          "do": "Look at the outline of headings below and compare it with the page. Look for text that looks like a heading (larger, bold, on its own line) but is not in the list.",
+          "expect": "The page has a main heading, usually one level 1 heading, and sections and subsections use lower levels in order. Text that looks like a heading is marked as a heading, and text that is not a heading is not marked as one."
+        },
+        "landmarks": {
+          "title": "Are the main areas of the page marked?",
+          "do": "Look at the landmarks the scan found, below, and compare them with the page's header, menus, main content and footer.",
+          "expect": "The main content, the menus, the header and the footer are each marked as a landmark, and several areas of the same kind have names that tell them apart."
+        },
+        "readingOrder": {
+          "title": "Does the page make sense in its reading order?",
+          "do": "Read the page in the order of its code: with a screen reader, by turning styles off (in Firefox: View → Page Style → No Style), or by selecting all text and pasting it into a text editor.",
+          "expect": "The content still reads in an order that keeps its meaning: instructions come before the fields they are about, and columns or boxes do not mix sentences."
+        }
+      }
+    },
+    "media": {
+      "name": "Media",
+      "summary": "Sound that plays on its own, moving and flashing content, captions, transcripts and audio description.",
+      "steps": {
+        "autoplay": {
+          "title": "Can sound that starts on its own be stopped?",
+          "do": "Load the page with the sound on and listen for a few seconds. The players the scan found are listed below.",
+          "expect": "No sound plays on its own for more than 3 seconds, or a control at the start of the page pauses or stops it, or sets its volume. Not applicable, when nothing plays on its own."
+        },
+        "moving": {
+          "title": "Can moving content be paused?",
+          "do": "Look for carousels, sliders, scrolling news, animations and videos that start on their own and last more than 5 seconds.",
+          "expect": "Each can be paused, stopped or hidden by the user. Not applicable, when nothing moves, blinks or scrolls on its own for more than 5 seconds."
+        },
+        "flashing": {
+          "title": "Is the page free of fast flashing?",
+          "do": "Watch the page and its videos and animations for flashes: quick changes between light and dark, or bright red.",
+          "expect": "Nothing flashes more than three times in any one second."
+        },
+        "hasMedia": {
+          "title": "Does the page have video or audio?",
+          "do": "Look for videos, audio players, podcasts and embedded players, listed below as the scan found them.",
+          "expect": "Answer yes if there is at least one prerecorded or live video or audio item. If you answer no, the other steps are skipped and their criteria are not applicable on this page."
+        },
+        "captions": {
+          "title": "Does each video with sound have captions?",
+          "do": "For each video below, play it and turn captions on in the player.",
+          "expect": "Captions are available, in sync with the speech, and include all speech, who speaks and important sounds. Automatic captions that are not checked are usually not enough. For audio without video, choose not applicable.",
+          "item": "Does this video have correct captions?"
+        },
+        "alternative": {
+          "title": "Do audio-only and video-only items have a text alternative?",
+          "do": "Look for podcasts and recordings without picture, and for videos without sound.",
+          "expect": "Audio only has a transcript. Video without sound has a transcript or an audio track describing what is shown. Not applicable, when there is no such item."
+        },
+        "description": {
+          "title": "Is what happens in the videos described?",
+          "do": "Play each video with your eyes closed, or listen only. Note what you miss.",
+          "expect": "Information shown only in the picture (text on screen, actions, people) is described in an audio description or in a full text alternative of the video. Yes too when the soundtrack already says everything important."
+        },
+        "audioDescription": {
+          "title": "Do the videos have audio description?",
+          "do": "Look in each player for an audio description track or a described version of the video.",
+          "expect": "Information shown only in the picture is spoken in an audio description; a text alternative alone is not enough here. Yes too when the soundtrack already says everything important."
+        },
+        "live": {
+          "title": "Do live videos have live captions?",
+          "do": "If the page shows a live stream or broadcast, play it and turn captions on.",
+          "expect": "Live speech is captioned live. Not applicable, when there is no live video with sound."
+        },
+        "controls": {
+          "title": "Can the players be used with the keyboard and a screen reader?",
+          "do": "Move to each player with Tab and use play, pause, volume, captions and full screen with the keyboard. If you can, listen with a screen reader to the names of the buttons.",
+          "expect": "Every control of the player can be reached and used with the keyboard and has a name that says what it does, such as “Play” or “Captions”."
+        }
+      }
+    }
+  }
+}

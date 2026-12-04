@@ -1,0 +1,389 @@
+{
+  "title": "Geführte Tests",
+  "documentTitle": "Geführte Tests: {name}",
+  "testDocumentTitle": "{test}: {name}",
+  "open": "Geführte Tests öffnen",
+  "openHint": "Schritt-für-Schritt-Prüfungen von Tastatur, Formularen, Bildern, Überschriften und Medien, als Ergebnisse der Checkliste erfasst.",
+  "backToAudit": "Zurück zum Audit",
+  "backToTests": "Zurück zu den geführten Tests",
+  "loadFailed": "Die geführten Tests konnten nicht geladen werden.",
+  "notFound": "Diesen geführten Test gibt es nicht.",
+  "intro": "Jeder Test führt Sie durch einige Prüfungen, die Sie von Hand machen können, auch ohne Fachwissen zur Barrierefreiheit. Wählen Sie eine Seite der Stichprobe, dann einen Test. Jede Antwort wird sofort gespeichert; Sie können einen Test unterbrechen und später fortsetzen.",
+  "locked": "Das Audit ist als abgeschlossen gesperrt: Die Antworten können gelesen, aber nicht mehr geändert werden.",
+  "page": {
+    "label": "Seite",
+    "whole": "Ganze Website, keine bestimmte Seite",
+    "hint": "Die Tests werden jeweils auf einer Seite gemacht. Ihre Ergebnisse werden in der Checkliste für diese Seite erfasst; für die ganze Website für das ganze Kriterium.",
+    "noSample": "Das Audit hat noch keine Stichprobe von Seiten; Tests sind nur für die ganze Website möglich."
+  },
+  "list": {
+    "heading": "Tests",
+    "steps": "{count} Schritt | {count} Schritte",
+    "criteria": "Kriterien: {list}",
+    "progress": "{answered} von {total} Schritten beantwortet",
+    "notStarted": "Nicht begonnen",
+    "complete": "Fertig",
+    "failed": "{count} Kriterium nicht erfüllt | {count} Kriterien nicht erfüllt",
+    "start": "{test} beginnen",
+    "resume": "{test} fortsetzen",
+    "review": "{test} durchsehen"
+  },
+  "step": {
+    "of": "Schritt {current} von {total}",
+    "navigation": "Schritte",
+    "whatToDo": "Was zu tun ist",
+    "whatToExpect": "Was zu erwarten ist",
+    "criteria": "Prüft: {list}",
+    "partly": "{number} (teilweise)",
+    "note": "Notiz (optional)",
+    "noteHint": "Was Sie gefunden haben, wo, und wie es sich beheben ließe.",
+    "save": "Speichern und weiter",
+    "saveItems": "Weiter",
+    "saving": "Wird gespeichert…",
+    "saved": "Antwort gespeichert.",
+    "saveFailed": "Die Antwort konnte nicht gespeichert werden.",
+    "clear": "Antwort löschen",
+    "previous": "Vorheriger Schritt",
+    "next": "Nächster Schritt",
+    "summary": "Ergebnisse",
+    "skipped": "Übersprungen: Die Seite hat keine Inhalte, um die es in diesem Schritt geht.",
+    "chooseAnswer": "Wählen Sie eine Antwort.",
+    "stepAnswer": "Antwort für den ganzen Schritt",
+    "stepAnswerHint": "Beurteilen Sie jedes Element unten, oder antworten Sie für den ganzen Schritt, zum Beispiel wenn die Liste unvollständig ist."
+  },
+  "answer": {
+    "yes": "Ja",
+    "no": "Nein",
+    "notApplicable": "Nicht anwendbar"
+  },
+  "status": {
+    "open": "Nicht beantwortet",
+    "yes": "Ja",
+    "no": "Nein",
+    "notApplicable": "Nicht anwendbar",
+    "skipped": "Übersprungen"
+  },
+  "scan": {
+    "from": "Aufgelistet aus der Prüfung vom {date}.",
+    "openScan": "Prüfung öffnen",
+    "none": "Noch keine Prüfung dieser Seite listet ihre Inhalte auf. Prüfen Sie die Seite direkt, oder prüfen Sie die Website erneut, damit ihre Inhalte hier aufgelistet werden.",
+    "whole": "Für die ganze Website gibt es keine Liste der Inhalte; prüfen Sie die Seiten direkt.",
+    "empty": "Die Prüfung hat auf dieser Seite keine gefunden.",
+    "truncated": "Nur die ersten {count} werden aufgelistet.",
+    "itemsHeading": "Auf der Seite gefunden"
+  },
+  "image": {
+    "alt": "Alternativtext",
+    "noAlt": "keiner: Das Bild hat kein alt-Attribut",
+    "emptyAlt": "leer: als dekorativ gekennzeichnet",
+    "name": "Vorgelesen als",
+    "noName": "nichts",
+    "inLink": "In einem Link oder Button: „{text}“",
+    "hidden": "Vor Screenreadern verborgen",
+    "source": "Datei",
+    "kind": {
+      "img": "Bild",
+      "svg": "SVG-Grafik",
+      "input": "Bild-Button",
+      "area": "Bereich einer Image-Map",
+      "role": "Als Bild gezeigtes Element"
+    }
+  },
+  "heading": {
+    "level": "Ebene {level}",
+    "empty": "(leere Überschrift)"
+  },
+  "field": {
+    "label": "Vorgelesener Name",
+    "noLabel": "keiner",
+    "source": "Herkunft",
+    "required": "Als Pflichtfeld gekennzeichnet",
+    "autocomplete": "autocomplete: {value}",
+    "labelSource": {
+      "label": "ein label-Element",
+      "aria-labelledby": "aria-labelledby",
+      "aria-label": "aria-label",
+      "title": "das title-Attribut",
+      "placeholder": "nur der Platzhalter",
+      "none": "nichts"
+    }
+  },
+  "media": {
+    "kind": {
+      "video": "Video",
+      "audio": "Audio",
+      "embed": "Eingebetteter Player"
+    },
+    "captions": "Hat eine Untertitelspur",
+    "noCaptions": "Keine Untertitelspur in der Seite; Untertitel können trotzdem Teil des Players oder des Videos sein",
+    "autoplay": "Startet von selbst",
+    "muted": "Stummgeschaltet",
+    "controls": "Zeigt Bedienelemente",
+    "noControls": "Zeigt keine Bedienelemente"
+  },
+  "landmark": {
+    "heading": "Landmarks",
+    "none": "Die Prüfung hat keine Landmarks gefunden.",
+    "role": {
+      "banner": "Kopfbereich (banner)",
+      "navigation": "Navigation",
+      "main": "Hauptinhalt",
+      "complementary": "Ergänzender Inhalt",
+      "contentinfo": "Fußbereich (contentinfo)",
+      "search": "Suche",
+      "form": "Formular",
+      "region": "Bereich"
+    }
+  },
+  "skipLink": {
+    "heading": "Links zu einer Stelle der Seite unter den ersten fokussierbaren Elementen",
+    "none": "Die Prüfung hat keinen solchen Link gefunden.",
+    "missing": "die Stelle, auf die er zeigt, wurde nicht gefunden",
+    "target": "zu #{target}"
+  },
+  "pageInfo": {
+    "title": "Seitentitel",
+    "language": "Sprache der Seite",
+    "none": "keine"
+  },
+  "summary": {
+    "heading": "Ergebnisse",
+    "intro": "Was die Antworten auf dieser Seite für jedes Kriterium ergeben. Ein „Nein“ lässt das Kriterium nicht erfüllt sein; es ist erfüllt, sobald jeder Schritt, der es prüft, beantwortet ist und einer „Ja“ lautet.",
+    "partly": "Manche Kriterien prüft ein Test nur zum Teil: Ein „Nein“ lässt sie nicht erfüllt sein, ein „Ja“ überlässt die Entscheidung aber der Checkliste.",
+    "caption": "Ergebnisse nach Kriterium",
+    "criterion": "Kriterium",
+    "thisTest": "Dieser Test",
+    "allTests": "Alle geführten Tests auf dieser Seite",
+    "checklist": "Jetzt in der Checkliste",
+    "notInAudit": "nicht Teil des Standards dieses Audits; wird nicht erfasst",
+    "apply": "In der Checkliste erfassen",
+    "applying": "Wird erfasst…",
+    "applyHint": "Erfassen setzt das Ergebnis dieser Seite in der Checkliste für jedes Kriterium, das hier ein Ergebnis hat; noch offene Kriterien bleiben unverändert, Notizen bleiben erhalten. Die Ergebnisse gelten für die Stichprobe dieses Audits, nicht für die ganze Website.",
+    "applyHintWhole": "Erfassen setzt das Ergebnis für das ganze Kriterium für jedes Kriterium, das hier ein Ergebnis hat; noch offene Kriterien bleiben unverändert, Notizen bleiben erhalten.",
+    "applied": "{count} Ergebnis in der Checkliste erfasst. | {count} Ergebnisse in der Checkliste erfasst.",
+    "nothing": "Die Checkliste hat diese Ergebnisse bereits.",
+    "applyFailed": "Die Ergebnisse konnten nicht erfasst werden.",
+    "openChecklist": "Checkliste öffnen"
+  },
+  "tests": {
+    "keyboard": {
+      "name": "Tastatur",
+      "summary": "Die Seite nur mit der Tastatur bedienen: Fokus-Reihenfolge, Sichtbarkeit des Fokus, Tastaturfallen und der Sprunglink zum Inhalt.",
+      "steps": {
+        "skipLink": {
+          "title": "Lassen sich wiederholte Inhalte oben überspringen?",
+          "do": "Öffnen Sie die Seite, klicken Sie in die Adressleiste und drücken Sie ein- oder zweimal die Tabulatortaste. Achten Sie darauf, ob ein Link wie „Zum Inhalt springen“ erscheint, und drücken Sie darauf die Eingabetaste.",
+          "expect": "Ja, wenn ein Link zum Hauptinhalt erscheint und den Fokus dorthin setzt, oder wenn die Seite Überschriften oder Landmarks hat, um an den Menüs vorbeizukommen. Nein, wenn die Tastatur auf jeder Seite alle Menülinks durchlaufen muss."
+        },
+        "reach": {
+          "title": "Lässt sich jedes Bedienelement mit der Tastatur erreichen und bedienen?",
+          "do": "Bewegen Sie sich mit Tab und Umschalt+Tab durch die ganze Seite. Öffnen Sie Menüs, Buttons, Tabs, Schieberegler und Pop-ups mit Eingabe, Leertaste und Pfeiltasten; schließen Sie sie mit Escape.",
+          "expect": "Jeder Link, Button, jedes Feld und Bedienelement lässt sich allein mit der Tastatur erreichen und bedienen, ohne Maus und ohne Zeitlimit für einzelne Tastendrücke."
+        },
+        "trap": {
+          "title": "Kann der Fokus immer weiter?",
+          "do": "Gehen Sie mit Tab in jeden eingebetteten Player, jede Karte, jeden Editor, Dialog und jedes Pop-up und versuchen Sie, sie mit Tab, Umschalt+Tab oder Escape wieder zu verlassen.",
+          "expect": "Der Fokus bleibt nirgends hängen: Jeder Teil der Seite lässt sich wieder verlassen, oder die Seite sagt, welche Taste dafür dient."
+        },
+        "order": {
+          "title": "Bewegt sich der Fokus in einer sinnvollen Reihenfolge?",
+          "do": "Drücken Sie Tab vom Anfang bis zum Ende der Seite und verfolgen Sie den Fokus. Öffnen Sie auch einen Dialog oder ein Menü und sehen Sie, wohin der Fokus geht und wohin er beim Schließen zurückkehrt.",
+          "expect": "Der Fokus folgt der Lesereihenfolge der Seite: Er springt nicht hin und her, geht nicht auf verborgene Inhalte und kehrt beim Schließen eines Dialogs zu dem Element zurück, das ihn geöffnet hat."
+        },
+        "visible": {
+          "title": "Ist immer zu sehen, wo der Fokus ist?",
+          "do": "Drücken Sie langsam Tab durch die Seite und sehen Sie sich jedes Element an, das den Fokus erhält, im hellen und dunklen Design, wenn die Website beide hat.",
+          "expect": "Jedes fokussierte Element zeigt einen deutlich sichtbaren Rahmen, eine Unterstreichung oder einen Farbwechsel; Sie wissen immer, wo Sie sind."
+        },
+        "obscured": {
+          "title": "Ist das fokussierte Element auf dem Bildschirm sichtbar?",
+          "do": "Drücken Sie Tab durch die Seite, während feste Kopf- und Fußbereiche, Cookie-Hinweise und Chat-Buttons angezeigt werden, und scrollen Sie bei Bedarf.",
+          "expect": "Kein fokussiertes Element ist vollständig hinter einem festen Kopf- oder Fußbereich, einem Hinweis oder anderen darübergelegten Inhalten verborgen."
+        },
+        "onFocus": {
+          "title": "Lässt der Fokus allein die Seite unverändert?",
+          "do": "Drücken Sie Tab durch alle Bedienelemente, ohne Eingabe oder Leertaste zu drücken.",
+          "expect": "Das bloße Bewegen des Fokus öffnet kein neues Fenster, sendet kein Formular ab, wechselt nicht die Seite und verschiebt den Fokus nicht anderswohin."
+        },
+        "shortcuts": {
+          "title": "Lassen sich Tastenkürzel aus einer einzelnen Taste abschalten oder ändern?",
+          "do": "Finden Sie heraus, ob die Seite (außerhalb eines Feldes) auf einzeln gedrückte Buchstaben, Ziffern oder Satzzeichen reagiert, zum Beispiel in einem Player, Editor oder einer Web-App. Sehen Sie in ihrer Hilfe oder ihren Einstellungen nach.",
+          "expect": "Ja, wenn sich solche Kürzel abschalten, auf Strg, Alt oder Ähnliches umstellen lassen oder nur wirken, solange ihr Bedienelement den Fokus hat. Nicht anwendbar, wenn die Seite keine solchen Kürzel hat."
+        }
+      }
+    },
+    "forms": {
+      "name": "Formulare",
+      "summary": "Feldbeschriftungen, Pflichtfelder, Fehlermeldungen und was beim Ausfüllen eines Formulars geschieht.",
+      "steps": {
+        "hasForm": {
+          "title": "Hat die Seite ein Formular oder Felder zum Ausfüllen?",
+          "do": "Suchen Sie nach Feldern, Auswahllisten, Kontrollkästchen, Optionsfeldern und Suchfeldern. Die Felder, die die Prüfung gefunden hat, sind unten aufgelistet.",
+          "expect": "Antworten Sie Ja, wenn es mindestens eins gibt. Wenn Sie Nein antworten, werden die übrigen Schritte übersprungen und ihre Kriterien sind auf dieser Seite nicht anwendbar."
+        },
+        "labels": {
+          "title": "Hat jedes Feld eine Beschriftung, die sagt, was einzugeben ist?",
+          "do": "Suchen Sie jedes Feld unten auf der Seite. Vergleichen Sie seine sichtbare Beschriftung mit dem hier gezeigten Namen, den ein Screenreader vorliest.",
+          "expect": "Jedes Feld hat eine sichtbare Beschriftung oder Anweisung, die sagt, was einzugeben ist, und der vorgelesene Name enthält die Wörter dieser sichtbaren Beschriftung. Ein Platzhalter, der beim Tippen verschwindet, genügt allein nicht.",
+          "item": "Ist dieses Feld gut beschriftet?"
+        },
+        "required": {
+          "title": "Sind Pflichtfelder in Text gekennzeichnet?",
+          "do": "Sehen Sie nach, wie Pflichtfelder gekennzeichnet sind, bevor Sie etwas ausfüllen.",
+          "expect": "Pflichtfelder sind in Text oder mit einem auf der Seite erklärten Zeichen gekennzeichnet, etwa „* Pflichtfeld“; nicht nur durch Farbe."
+        },
+        "errors": {
+          "title": "Werden Fehler in Text beschrieben?",
+          "do": "Senden Sie das Formular leer ab, dann mit einem falschen Wert in einem Feld wie einer E-Mail-Adresse oder einem Datum.",
+          "expect": "Jeder Fehler wird in Text beschrieben und nennt das betroffene Feld; er wird nicht nur durch einen roten Rahmen oder ein Symbol gezeigt."
+        },
+        "suggestion": {
+          "title": "Sagen Fehlermeldungen, wie der Fehler zu beheben ist?",
+          "do": "Lesen Sie die Fehlermeldungen aus dem vorigen Schritt.",
+          "expect": "Wenn eine Korrektur bekannt ist, nennt die Meldung sie, zum Beispiel das erwartete Datumsformat („TT.MM.JJJJ“) oder den Bereich einer Zahl. Nicht anwendbar, wenn das Formular keine Fehler gezeigt hat."
+        },
+        "onInput": {
+          "title": "Lässt das Ausfüllen eines Feldes die Seite unverändert?",
+          "do": "Ändern Sie den Wert jedes Feldes, jeder Liste und jedes Kontrollkästchens, ohne einen Senden-Button zu drücken.",
+          "expect": "Das bloße Ändern eines Wertes sendet das Formular nicht ab, öffnet kein neues Fenster und wechselt nicht die Seite, es sei denn, die Seite hat das vorher angekündigt."
+        },
+        "autocomplete": {
+          "title": "Kann der Browser Felder zur Person ausfüllen?",
+          "do": "Suchen Sie die Felder, die nach eigenen Angaben der Person fragen: Name, E-Mail, Telefon, Adresse, Geburtsdatum. Das autocomplete-Attribut jedes Feldes wird unten gezeigt.",
+          "expect": "Jedes dieser Felder hat ein autocomplete-Attribut, das seinen Zweck nennt, etwa name, email, tel oder street-address. Nicht anwendbar, wenn kein Feld nach eigenen Angaben der Person fragt."
+        },
+        "redundant": {
+          "title": "Werden bereits gemachte Angaben wieder ausgefüllt?",
+          "do": "Wenn das Formular mehrere Schritte hat, gehen Sie sie durch und sehen Sie, ob nach etwas gefragt wird, das Sie schon eingegeben haben.",
+          "expect": "Angaben, die im selben Ablauf schon gemacht wurden, sind ausgefüllt oder auswählbar, außer wenn die erneute Eingabe nötig ist, etwa aus Sicherheitsgründen. Nicht anwendbar bei einem Formular mit nur einem Schritt."
+        }
+      }
+    },
+    "images": {
+      "name": "Bilder",
+      "summary": "Ob der Alternativtext jedes Bildes sagt, was es vermittelt, Bilder in Links, komplexe Bilder und Bilder von Text.",
+      "steps": {
+        "hasImages": {
+          "title": "Hat die Seite Bilder?",
+          "do": "Suchen Sie nach Fotos, Symbolen, Logos, Diagrammen, Bild-Buttons und Grafiken. Die Bilder, die die Prüfung gefunden hat, sind unten aufgelistet.",
+          "expect": "Antworten Sie Ja, wenn es mindestens eins gibt. Wenn Sie Nein antworten, werden die übrigen Schritte übersprungen."
+        },
+        "alt": {
+          "title": "Hat jedes Bild den richtigen Alternativtext?",
+          "do": "Suchen Sie jedes Bild unten auf der Seite und lesen Sie seinen Alternativtext. Fragen Sie sich, was das Bild einer sehenden Person mitteilt.",
+          "expect": "Ein Bild mit Bedeutung hat einen Alternativtext, der dasselbe kurz sagt (nicht „Bild“ oder einen Dateinamen). Ein dekoratives Bild hat einen leeren Alternativtext, damit Screenreader es überspringen. Ein Symbol, das als Button dient, ist nach seiner Funktion benannt.",
+          "item": "Passt dieser Alternativtext zu diesem Bild?"
+        },
+        "linked": {
+          "title": "Sagen Bilder in Links, wohin der Link führt?",
+          "do": "Sehen Sie sich die in der Liste markierten Bilder in Links und Buttons an. Lesen Sie den Text des Links zusammen mit dem Alternativtext des Bildes.",
+          "expect": "Ist ein Bild der einzige Inhalt eines Links oder Buttons, sagt sein Alternativtext, wohin der Link führt oder was der Button tut, etwa „Startseite“ für ein Logo. Nicht anwendbar, wenn kein Bild in einem Link steht."
+        },
+        "complex": {
+          "title": "Werden Diagramme und Schaubilder vollständig beschrieben?",
+          "do": "Suchen Sie nach Diagrammen, Karten, Infografiken und Schaubildern.",
+          "expect": "Die Informationen, die sie zeigen, stehen auch als Text auf der Seite oder hinter einem Link in ihrer Nähe, etwa als Tabelle der Werte eines Diagramms. Nicht anwendbar, wenn es keine gibt."
+        },
+        "textImages": {
+          "title": "Wird Text als Text gezeigt, nicht als Bild?",
+          "do": "Suchen Sie nach Text, der Teil eines Bildes ist: Banner, Buttons, Zitate, Überschriften. Zoomen Sie hinein; Text in einem Bild wird unscharf.",
+          "expect": "Text ist echter, mit CSS gestalteter Text, außer in Logos oder wo die besondere Darstellung wesentlich ist. Nicht anwendbar, wenn kein Bild Text enthält."
+        }
+      }
+    },
+    "headings": {
+      "name": "Überschriften und Seitenstruktur",
+      "summary": "Der Seitentitel, die Sprache der Seite, die Gliederung der Überschriften, Landmarks und die Lesereihenfolge.",
+      "steps": {
+        "title": {
+          "title": "Sagt der Seitentitel, was die Seite ist?",
+          "do": "Lesen Sie den Titel im Browser-Tab, der auch unten gezeigt wird.",
+          "expect": "Der Titel nennt Thema oder Zweck der Seite und unterscheidet sie von den anderen Seiten der Website, zum Beispiel „Kontakt – Stadtbibliothek“."
+        },
+        "language": {
+          "title": "Ist die Sprache der Seite richtig angegeben?",
+          "do": "Vergleichen Sie den unten gezeigten Sprachcode mit der Sprache, in der die Seite geschrieben ist.",
+          "expect": "Der Code ist die Hauptsprache der Seite, etwa de für Deutsch, en für Englisch oder tr für Türkisch."
+        },
+        "describe": {
+          "title": "Beschreibt jede Überschrift ihren Abschnitt?",
+          "do": "Lesen Sie zu jeder Überschrift unten den Inhalt, der ihr auf der Seite folgt.",
+          "expect": "Die Überschrift sagt, worum es im Abschnitt geht; sie ist nicht leer, vage („Mehr“) oder für verschiedene Abschnitte wiederholt.",
+          "item": "Beschreibt diese Überschrift den folgenden Abschnitt?"
+        },
+        "structure": {
+          "title": "Passen die Überschriftenebenen zur Struktur der Seite?",
+          "do": "Sehen Sie sich die Gliederung der Überschriften unten an und vergleichen Sie sie mit der Seite. Suchen Sie nach Text, der wie eine Überschrift aussieht (größer, fett, in eigener Zeile), aber nicht in der Liste steht.",
+          "expect": "Die Seite hat eine Hauptüberschrift, meist eine einzige Überschrift der Ebene 1, und Abschnitte und Unterabschnitte nutzen der Reihe nach tiefere Ebenen. Text, der wie eine Überschrift aussieht, ist als Überschrift ausgezeichnet, und Text, der keine ist, nicht."
+        },
+        "landmarks": {
+          "title": "Sind die Hauptbereiche der Seite ausgezeichnet?",
+          "do": "Sehen Sie sich die Landmarks an, die die Prüfung unten gefunden hat, und vergleichen Sie sie mit Kopfbereich, Menüs, Hauptinhalt und Fußbereich der Seite.",
+          "expect": "Hauptinhalt, Menüs, Kopf- und Fußbereich sind jeweils als Landmark ausgezeichnet, und mehrere Bereiche derselben Art haben Namen, die sie unterscheiden."
+        },
+        "readingOrder": {
+          "title": "Ergibt die Seite in ihrer Lesereihenfolge Sinn?",
+          "do": "Lesen Sie die Seite in der Reihenfolge ihres Codes: mit einem Screenreader, ohne Stile (in Firefox: Ansicht → Webseiten-Stil → Kein Stil) oder indem Sie den ganzen Text markieren und in einen Texteditor einfügen.",
+          "expect": "Der Inhalt liest sich weiter in einer Reihenfolge, die seinen Sinn erhält: Anweisungen stehen vor den Feldern, um die es geht, und Spalten oder Kästen vermischen keine Sätze."
+        }
+      }
+    },
+    "media": {
+      "name": "Medien",
+      "summary": "Ton, der von selbst abgespielt wird, bewegte und blinkende Inhalte, Untertitel, Transkripte und Audiodeskription.",
+      "steps": {
+        "autoplay": {
+          "title": "Lässt sich Ton, der von selbst startet, anhalten?",
+          "do": "Laden Sie die Seite mit eingeschaltetem Ton und hören Sie einige Sekunden zu. Die Player, die die Prüfung gefunden hat, sind unten aufgelistet.",
+          "expect": "Kein Ton spielt von selbst länger als 3 Sekunden, oder ein Bedienelement am Anfang der Seite hält ihn an, stoppt ihn oder regelt seine Lautstärke. Nicht anwendbar, wenn nichts von selbst abgespielt wird."
+        },
+        "moving": {
+          "title": "Lassen sich bewegte Inhalte anhalten?",
+          "do": "Suchen Sie nach Karussells, Slidern, Laufschriften, Animationen und Videos, die von selbst starten und länger als 5 Sekunden dauern.",
+          "expect": "Jedes davon kann angehalten, gestoppt oder ausgeblendet werden. Nicht anwendbar, wenn sich nichts länger als 5 Sekunden von selbst bewegt, blinkt oder läuft."
+        },
+        "flashing": {
+          "title": "Ist die Seite frei von schnellem Blitzen?",
+          "do": "Beobachten Sie die Seite, ihre Videos und Animationen auf Blitze: schnelle Wechsel zwischen hell und dunkel oder grelles Rot.",
+          "expect": "Nichts blitzt öfter als dreimal in einer Sekunde."
+        },
+        "hasMedia": {
+          "title": "Hat die Seite Video oder Audio?",
+          "do": "Suchen Sie nach Videos, Audio-Playern, Podcasts und eingebetteten Playern, unten so aufgelistet, wie die Prüfung sie gefunden hat.",
+          "expect": "Antworten Sie Ja, wenn es mindestens ein aufgezeichnetes oder live übertragenes Video oder Audio gibt. Wenn Sie Nein antworten, werden die übrigen Schritte übersprungen und ihre Kriterien sind auf dieser Seite nicht anwendbar."
+        },
+        "captions": {
+          "title": "Hat jedes Video mit Ton Untertitel?",
+          "do": "Spielen Sie jedes Video unten ab und schalten Sie im Player die Untertitel ein.",
+          "expect": "Untertitel sind vorhanden, synchron zur Sprache und enthalten alles Gesprochene, wer spricht und wichtige Geräusche. Ungeprüfte automatische Untertitel genügen meist nicht. Für Audio ohne Bild wählen Sie nicht anwendbar.",
+          "item": "Hat dieses Video korrekte Untertitel?"
+        },
+        "alternative": {
+          "title": "Haben reine Audio- und reine Videoinhalte eine Textalternative?",
+          "do": "Suchen Sie nach Podcasts und Aufnahmen ohne Bild und nach Videos ohne Ton.",
+          "expect": "Reines Audio hat ein Transkript. Video ohne Ton hat ein Transkript oder eine Tonspur, die das Gezeigte beschreibt. Nicht anwendbar, wenn es keinen solchen Inhalt gibt."
+        },
+        "description": {
+          "title": "Wird beschrieben, was in den Videos geschieht?",
+          "do": "Spielen Sie jedes Video mit geschlossenen Augen ab oder hören Sie nur zu. Notieren Sie, was Ihnen entgeht.",
+          "expect": "Informationen, die nur im Bild gezeigt werden (Text auf dem Bildschirm, Handlungen, Personen), werden in einer Audiodeskription oder einer vollständigen Textalternative des Videos beschrieben. Ja auch dann, wenn die Tonspur schon alles Wichtige sagt."
+        },
+        "audioDescription": {
+          "title": "Haben die Videos eine Audiodeskription?",
+          "do": "Suchen Sie in jedem Player nach einer Audiodeskriptionsspur oder einer beschriebenen Fassung des Videos.",
+          "expect": "Informationen, die nur im Bild gezeigt werden, werden in einer Audiodeskription gesprochen; eine Textalternative allein genügt hier nicht. Ja auch dann, wenn die Tonspur schon alles Wichtige sagt."
+        },
+        "live": {
+          "title": "Haben Live-Videos Live-Untertitel?",
+          "do": "Wenn die Seite einen Livestream oder eine Übertragung zeigt, spielen Sie ihn ab und schalten Sie Untertitel ein.",
+          "expect": "Live gesprochene Sprache wird live untertitelt. Nicht anwendbar, wenn es kein Live-Video mit Ton gibt."
+        },
+        "controls": {
+          "title": "Lassen sich die Player mit Tastatur und Screenreader bedienen?",
+          "do": "Gehen Sie mit Tab zu jedem Player und bedienen Sie Abspielen, Pause, Lautstärke, Untertitel und Vollbild mit der Tastatur. Wenn möglich, hören Sie sich die Namen der Buttons mit einem Screenreader an.",
+          "expect": "Jedes Bedienelement des Players lässt sich mit der Tastatur erreichen und bedienen und hat einen Namen, der sagt, was es tut, etwa „Abspielen“ oder „Untertitel“."
+        }
+      }
+    }
+  }
+}

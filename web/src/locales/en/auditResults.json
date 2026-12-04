@@ -1,0 +1,72 @@
+{
+  "title": "Results by criterion",
+  "documentTitle": "Results by criterion: {name}",
+  "backToAudit": "Back to the audit",
+  "open": "Show results by criterion",
+  "auditIntro": "See every success criterion with what the scan found, the result a person gave, the status and the evidence, and download them or a report.",
+  "notice": "These are the results of this audit, on its sample of pages. They are not a statement of conformance of the whole site.",
+  "loadFailed": "The results could not be loaded.",
+  "summary": {
+    "heading": "Summary",
+    "counts": "Success criteria by status",
+    "total": "Total",
+    "met": "In this audit {percent} % of the success criteria passed or are not applicable.",
+    "metNotShown": "No share of criteria met is given while one success criterion is not evaluated. | No share of criteria met is given while {count} success criteria are not evaluated."
+  },
+  "status": {
+    "passed": "Passed",
+    "failed": "Failed",
+    "notApplicable": "Not applicable",
+    "notEvaluated": "Not evaluated"
+  },
+  "automated": {
+    "violations": "One failure found | {count} failures found",
+    "clean": "No failures found by the rules that check it",
+    "notCovered": "Not covered: no rule checks it",
+    "noScan": "No scan to compare with",
+    "needsReview": "One result to review | {count} results to review"
+  },
+  "rules": {
+    "heading": "How the status is told",
+    "intro": "The status comes from a person's results only; the scan's finding is shown next to it.",
+    "items": [
+      "A failure for the whole criterion or on any sample page fails it.",
+      "Otherwise the result given for the whole criterion counts.",
+      "Otherwise, once every sample page has a result, it passed if it passed on a page, and is not applicable if it was not applicable on every page.",
+      "Until then it is not evaluated, even when the scan found no failure.",
+      "The share of criteria met is given only once every criterion is evaluated."
+    ]
+  },
+  "table": {
+    "heading": "Success criteria",
+    "caption": "Success criteria with automated result, manual result, status and evidence",
+    "region": "Table of success criteria",
+    "filter": "Show",
+    "all": "All criteria",
+    "shown": "{shown} of {total} criteria shown",
+    "criterion": "Success criterion",
+    "automated": "Automated result",
+    "manual": "Manual result",
+    "status": "Status",
+    "evidence": "Evidence",
+    "level": "Level {level}",
+    "pages": "Pages checked: {checked} of {total}; failed on {failed}",
+    "noEvidence": "None",
+    "screenshot": "Screenshot: {name}",
+    "address": "Address",
+    "selector": "Element",
+    "onPage": "on {page}"
+  },
+  "export": {
+    "heading": "Download",
+    "intro": "The table as a file, with criterion names in the interface language.",
+    "csv": "Download CSV",
+    "json": "Download JSON"
+  },
+  "reports": {
+    "heading": "Audit report",
+    "intro": "Download the audit's results as an accessible HTML file or a tagged PDF, in any report language. The report shows the audit as it is when the report is created; it says it is the result of this audit and is not a statement of conformance.",
+    "listLabel": "Reports of this audit",
+    "deleteBody": "The {language} report from {date} is deleted with its HTML and PDF files. The audit and its results stay. This cannot be undone."
+  }
+}

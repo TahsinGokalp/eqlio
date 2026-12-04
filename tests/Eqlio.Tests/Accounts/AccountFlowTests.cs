@@ -182,27 +182,47 @@ public sealed class AccountFlowTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Repeated_wrong_passwords_lock_the_account()
+    public async Task Repeated_wrong_passwords_lock_out_that_address_but_not_the_owner()
     {
         await app.AdminClientAsync();
-        var client = app.NewClient();
-        await client.StartSessionAsync();
+        var attacker = app.NewClient("203.0.113.7");
+        await attacker.StartSessionAsync();
 
         for (var attempt = 0; attempt < 5; attempt++)
         {
-            Assert.Equal(HttpStatusCode.Unauthorized, (await client.LoginAsync(EqlioApp.AdminEmail, $"wrong password {attempt}")).StatusCode);
+            Assert.Equal(HttpStatusCode.Unauthorized, (await attacker.LoginAsync(EqlioApp.AdminEmail, $"wrong password {attempt}")).StatusCode);
         }
 
-        // Even the right password is refused while the lock lasts.
-        Assert.Equal(HttpStatusCode.Unauthorized, (await client.LoginAsync(EqlioApp.AdminEmail, EqlioApp.AdminPassword)).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await client.Http.GetAsync("/api/scans")).StatusCode);
+        // Even the right password is refused from that address while the lock lasts, with the same answer.
+        var refused = await attacker.LoginAsync(EqlioApp.AdminEmail, EqlioApp.AdminPassword);
+        Assert.Equal(HttpStatusCode.Unauthorized, refused.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await attacker.Http.GetAsync("/api/scans")).StatusCode);
+
+        // The owner, from another address, can still sign in, and the account itself is not locked.
+        var owner = app.NewClient("198.51.100.20");
+        await owner.StartSessionAsync();
+        Assert.Equal(HttpStatusCode.OK, (await owner.LoginAsync(EqlioApp.AdminEmail, EqlioApp.AdminPassword)).StatusCode);
 
         using var scope = app.Services.CreateScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<EqlioUser>>();
-        var user = await users.FindByEmailAsync(EqlioApp.AdminEmail);
-        Assert.True(await users.IsLockedOutAsync(user!));
-        var lockoutEnd = await users.GetLockoutEndDateAsync(user!);
-        Assert.InRange(lockoutEnd!.Value, DateTimeOffset.UtcNow.AddMinutes(10), DateTimeOffset.UtcNow.AddMinutes(16));
+        Assert.False(await users.IsLockedOutAsync((await users.FindByEmailAsync(EqlioApp.AdminEmail))!));
+    }
+
+    [Fact]
+    public async Task Sign_out_ends_copies_of_the_session_cookie()
+    {
+        await using var quick = new EqlioApp(postgres.NewDatabase())
+        {
+            TestServices = services => services.Configure<SecurityStampValidatorOptions>(validator => validator.ValidationInterval = TimeSpan.Zero),
+        };
+        var admin = await quick.AdminClientAsync();
+        var copy = quick.NewClient();
+        copy.SetCookie(AccountServices.SessionCookieName, admin.Cookie(AccountServices.SessionCookieName)!);
+        Assert.Equal(HttpStatusCode.OK, (await copy.Http.GetAsync("/api/scans")).StatusCode);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.PostAsync("/api/auth/logout", null)).StatusCode);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await copy.Http.GetAsync("/api/scans")).StatusCode);
     }
 
     [Fact]

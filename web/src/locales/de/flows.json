@@ -1,0 +1,159 @@
+{
+  "heading": "Benutzerabläufe",
+  "intro": "Schritte, die Besucher gehen, etwa sich anmelden, ein Formular ausfüllen oder einen Dialog öffnen, als Liste von Schritten geschrieben. Ein Anmeldeablauf läuft zu Beginn jeder Prüfung dieses Projekts, und die Seiten werden mit der Sitzung geprüft, die er hinterlässt. Ein Nutzungsablauf läuft, wenn Sie ihn starten, und prüft die Seite bei jedem Prüfschritt als eigenen Seitenzustand.",
+  "loadFailed": "Die Benutzerabläufe konnten nicht geladen werden.",
+  "none": "Noch keine Benutzerabläufe.",
+  "add": "Ablauf hinzufügen",
+  "kind": {
+    "signIn": "Anmeldeablauf",
+    "journey": "Nutzungsablauf"
+  },
+  "list": {
+    "label": "Benutzerabläufe",
+    "name": "Ablauf",
+    "kind": "Art",
+    "lastRun": "Letzter Lauf",
+    "never": "Noch nicht gelaufen",
+    "steps": "{count} Schritt | {count} Schritte",
+    "edit": "Bearbeiten",
+    "editOf": "{name} bearbeiten"
+  },
+  "sideEffects": "Abläufe handeln auf der echten Website: Ein Schritt, der ein Formular sendet, eine Bestellung aufgibt oder ein Konto ändert, tut das bei jedem Lauf. Verwenden Sie ein Testkonto und, wo möglich, eine Testumgebung.",
+  "editor": {
+    "createTitle": "Benutzerablauf hinzufügen",
+    "editTitle": "Benutzerablauf bearbeiten",
+    "back": "Zurück zu {name}",
+    "name": "Name",
+    "kindLegend": "Art",
+    "kindHint": {
+      "signIn": "Meldet sich vor jeder Prüfung des Projekts über das Formular der Website an. Er hat keine Prüfschritte; ein Projekt hat höchstens einen.",
+      "journey": "Läuft, wenn Sie ihn starten, mit dem Anmeldeablauf zuerst, falls es einen gibt, und prüft die Seite bei jedem Prüfschritt."
+    },
+    "notFound": "Diesen Benutzerablauf gibt es nicht, oder er wurde gelöscht.",
+    "loadFailed": "Der Benutzerablauf konnte nicht geladen werden."
+  },
+  "steps": {
+    "heading": "Schritte",
+    "hint": "Der Ablauf beginnt mit dem Öffnen einer Adresse. Jeder Schritt wartet bis zu 15 Sekunden auf sein Element. Schritte öffnen, klicken, tippen, wählen, warten und prüfen nur; es wird kein Skript ausgeführt.",
+    "item": "Schritt {number}: {action}",
+    "action": "Aktion",
+    "add": "Schritt hinzufügen",
+    "remove": "Entfernen",
+    "up": "Nach oben",
+    "down": "Nach unten",
+    "of": "Schritt {number}",
+    "moved": "Schritt an Position {number} verschoben.",
+    "removed": "Schritt entfernt.",
+    "url": "Adresse",
+    "urlHint": "Eine vollständige Adresse oder ein Pfad auf der Website, der mit / beginnt.",
+    "targetLegend": "Element finden über",
+    "target": {
+      "role": "Rolle und Name",
+      "label": "Feldbeschriftung",
+      "css": "CSS-Selektor"
+    },
+    "role": "Rolle",
+    "roleHint": "Eine ARIA-Rolle wie button, link, textbox oder checkbox.",
+    "name": "Barrierefreier Name",
+    "nameHint": "Optional. Ein Teil des Namens genügt; Groß- und Kleinschreibung spielt keine Rolle.",
+    "label": "Beschriftungstext",
+    "css": "CSS-Selektor",
+    "valueLegend": "Was eingegeben wird",
+    "value": {
+      "text": "Ein Text",
+      "secret": "Ein geheimer Wert"
+    },
+    "text": "Text",
+    "textHint": "Wird so gespeichert und angezeigt. Für Passwörter und andere private Werte einen geheimen Wert verwenden.",
+    "secret": "Geheimer Wert",
+    "secretNone": "Fügen Sie zuerst unten einen geheimen Wert hinzu.",
+    "option": "Option",
+    "optionHint": "Die Beschriftung oder der Wert der Option.",
+    "waitLegend": "Warten auf",
+    "wait": {
+      "element": "Ein Element, das erscheint",
+      "time": "Eine Zeit"
+    },
+    "milliseconds": "Millisekunden",
+    "millisecondsHint": "1 bis 30.000.",
+    "state": "Name des Seitenzustands",
+    "stateHint": "Zum Beispiel „Warenkorb — Fehler angezeigt“. Jeder Prüfschritt hat einen eigenen Namen."
+  },
+  "action": {
+    "goto": "Adresse öffnen",
+    "click": "Klicken",
+    "fill": "In ein Feld eingeben",
+    "select": "Option wählen",
+    "wait": "Warten",
+    "scan": "Seite prüfen",
+    "verify": "Sitzung prüfen"
+  },
+  "secrets": {
+    "legend": "Geheime Werte",
+    "hint": "Werte wie ein Passwort, die ein Schritt eingibt, ohne sie zu zeigen. Sie werden verschlüsselt gespeichert und nie wieder angezeigt, nur in Seiten der Website des Projekts eingegeben und nicht in Schrittergebnisse, Protokolle oder KI-Anfragen übernommen. Bildschirmfotos verdecken Passwortfelder und Felder mit einem geheimen Wert.",
+    "item": "Geheimer Wert {number}",
+    "name": "Name",
+    "nameHint": "Ein Buchstabe, dann Buchstaben, Ziffern, _ und -.",
+    "value": "Wert",
+    "keepHint": "Gespeichert. Leer lassen, um ihn zu behalten.",
+    "add": "Geheimen Wert hinzufügen",
+    "remove": "Entfernen",
+    "unreadable": "Die gespeicherten geheimen Werte können nicht mehr gelesen werden, etwa weil der Schlüsselring verloren ging. Geben Sie sie erneut ein.",
+    "moved": "Die geheimen Werte wurden für {origin} eingegeben, und die Startadresse des Projekts liegt jetzt auf einer anderen Website; dort werden sie nicht eingegeben. Geben Sie sie erneut ein."
+  },
+  "save": "Ablauf speichern",
+  "saving": "Wird gespeichert…",
+  "saved": "Der Ablauf wurde gespeichert.",
+  "saveFailed": "Der Ablauf konnte nicht gespeichert werden.",
+  "delete": "Ablauf löschen",
+  "deleteTitle": "Diesen Ablauf löschen?",
+  "deleteBody": "Der Ablauf wird gelöscht; die Prüfungen, die er ausgeführt hat, bleiben.",
+  "deleted": "Der Ablauf wurde gelöscht.",
+  "deleteFailed": "Der Ablauf konnte nicht gelöscht werden.",
+  "cancel": "Abbrechen",
+  "run": {
+    "button": "Ablauf testen",
+    "running": "Läuft…",
+    "hint": "Führt den gespeicherten Ablauf jetzt als eigene Prüfung aus. Ein Anmeldeablauf öffnet danach die Startadresse, um zu sehen, ob die Website die Sitzung angenommen hat.",
+    "saveFirst": "Speichern Sie zuerst die Änderungen; getestet wird der gespeicherte Ablauf.",
+    "failed": "Der Ablauf konnte nicht gestartet werden."
+  },
+  "results": {
+    "heading": "Letzter Lauf",
+    "none": "Der Ablauf ist noch nicht gelaufen.",
+    "inProgress": "Der Ablauf läuft.",
+    "openScan": "Prüfung öffnen",
+    "label": "Schritte des Laufs",
+    "step": "Schritt {number}",
+    "signInStep": "Anmeldeablauf, Schritt {number}",
+    "status": {
+      "passed": "Erledigt",
+      "failed": "Fehlgeschlagen",
+      "notRun": "Nicht ausgeführt"
+    },
+    "seconds": "{value} s",
+    "screenshot": "Die Seite, als der Schritt fehlschlug",
+    "screenshotAlt": "Die Seite, als Schritt {number} fehlschlug. Passwortfelder und Felder mit einem geheimen Wert sind verdeckt."
+  },
+  "errors": {
+    "name": "Geben Sie einen Namen mit höchstens 100 Zeichen ein.",
+    "kind": "Wählen Sie die Art des Ablaufs.",
+    "signInTaken": "Das Projekt hat bereits einen Anmeldeablauf.",
+    "steps": "Fügen Sie Schritte hinzu: Der erste öffnet eine Adresse, und ein Nutzungsablauf braucht mindestens einen Prüfschritt.",
+    "stepsMax": "Verwenden Sie höchstens 50 Schritte.",
+    "action": "Wählen Sie eine Aktion. Der erste Schritt öffnet eine Adresse; ein Anmeldeablauf hat keine Prüfschritte.",
+    "target": "Finden Sie das Element über genau eines: eine Rolle, eine Beschriftung oder einen CSS-Selektor.",
+    "role": "Geben Sie eine ARIA-Rolle ein, etwa button, link oder textbox.",
+    "targetValue": "Verwenden Sie höchstens 300 Zeichen.",
+    "url": "Geben Sie eine vollständige http- oder https-Adresse ein oder einen Pfad auf der Website, der mit / beginnt.",
+    "text": "Geben Sie den Text ein oder wählen Sie einen geheimen Wert.",
+    "secret": "Wählen Sie einen der geheimen Werte des Ablaufs.",
+    "option": "Geben Sie die Beschriftung oder den Wert der Option ein.",
+    "milliseconds": "Geben Sie 1 bis 30.000 Millisekunden ein.",
+    "state": "Benennen Sie den Seitenzustand; jeder Prüfschritt hat einen eigenen Namen.",
+    "secretName": "Beginnen Sie mit einem Buchstaben und verwenden Sie Buchstaben, Ziffern, _ und -; jeden Namen einmal.",
+    "secretValue": "Geben Sie den Wert ein.",
+    "secretsMax": "Verwenden Sie höchstens 10 geheime Werte.",
+    "flowsMax": "Ein Projekt hat höchstens 20 Abläufe."
+  }
+}

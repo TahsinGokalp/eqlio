@@ -1,0 +1,209 @@
+{
+  "title": "Prüfliste Stufe A (Türkei)",
+  "documentTitle": "Prüfliste Stufe A: {name}",
+  "backToAudit": "Zurück zum Audit",
+  "backToReview": "Zurück zur Prüfliste",
+  "open": "Prüfliste Stufe A öffnen",
+  "auditIntro": "Beantworten Sie die Fragen der Prüfliste Stufe A des Ministeriums für Websites und mobile Anwendungen, erfassen Sie die Prüfkommission und die Tests der drei Stufen und erstellen Sie den Prüfbericht auf Türkisch.",
+  "notice": "Dies ist die eigene Prüfung der Einrichtung. Es ist keine Bewertung des Ministeriums und keine Konformitätserklärung.",
+  "source": "Version {version}, Dokument vom {date}.",
+  "sourceLink": "Amtlicher Text der Prüfliste (Dokument des Ministeriums)",
+  "sourceNote": "Die Prüfliste gibt es nur auf Türkisch. Ihre Fragen werden als kurze Zusammenfassungen von Eqlio gezeigt; den amtlichen Wortlaut enthält das Dokument des Ministeriums.",
+  "loadFailed": "Die Prüfliste konnte nicht geladen werden.",
+  "notFound": "Dieses Audit verwendet die Prüfliste Stufe A nicht, oder es existiert nicht.",
+  "locked": "Das Audit ist als abgeschlossen gesperrt; Antworten, Kommission und Tests können nicht mehr geändert werden.",
+  "summary": {
+    "heading": "Zusammenfassung",
+    "counts": "Kriterien der Prüfliste nach Status",
+    "total": "Gesamt",
+    "questions": "{notMet} von {total} Fragen nicht erfüllt, {unanswered} warten auf eine Antwort."
+  },
+  "status": {
+    "met": "Erfüllt",
+    "notMet": "Nicht erfüllt",
+    "notApplicable": "Nicht anwendbar",
+    "open": "Offen"
+  },
+  "result": {
+    "unanswered": "Noch keine Antwort",
+    "answered": "Beantwortet",
+    "met": "Erfüllt",
+    "notMet": "Nicht erfüllt",
+    "notApplicable": "Nicht anwendbar",
+    "skipped": "Nicht anwendbar (übersprungen)"
+  },
+  "kind": {
+    "precondition": "Vorbedingung",
+    "required": "★ Bedingung, die erfüllt sein muss",
+    "unwanted": "★★ Zustand, der nicht vorkommen darf"
+  },
+  "kindHint": "★: Ja heißt, die Bedingung ist erfüllt. ★★: Ja heißt, der Zustand kommt vor, also nicht erfüllt. Eine Vorbedingung entscheidet nur, welche Fragen folgen.",
+  "automated": {
+    "violations": "Der Scan fand einen Fehler | Der Scan fand {count} Fehler",
+    "clean": "Die Regeln, die es prüfen, fanden keine Fehler; das ist kein Bestehen",
+    "notCovered": "Keine Regel prüft es",
+    "noScan": "Kein Scan zum Vergleich",
+    "needsReview": "Ein Ergebnis zu prüfen | {count} Ergebnisse zu prüfen"
+  },
+  "criteria": {
+    "heading": "Kriterien der Prüfliste",
+    "caption": "Die 31 Kriterien der Prüfliste mit ihrem Status",
+    "criterion": "Kriterium",
+    "status": "Status",
+    "open": "Offene Fragen",
+    "automated": "Scan",
+    "label": "Kriterium {number}"
+  },
+  "criterion": {
+    "title": "Kriterium der Prüfliste",
+    "heading": "Kriterium {number}: {wcag} {name}",
+    "nav": "Andere Kriterien",
+    "previous": "Vorheriges Kriterium",
+    "next": "Nächstes Kriterium",
+    "understanding": "Erläuterung zu {wcag} (W3C)",
+    "automatedHeading": "Was der Scan fand",
+    "automatedNote": "Die Befunde des Scans ändern nie eine Antwort; ein Mensch entscheidet.",
+    "questionsHeading": "Fragen",
+    "question": "Frage {number}"
+  },
+  "answer": {
+    "legend": "Antwort",
+    "yes": "Ja",
+    "no": "Nein",
+    "notApplicable": "Nicht anwendbar",
+    "none": "Keine Antwort",
+    "note": "Erläuterung",
+    "noteHint": "Für nicht anwendbar erforderlich.",
+    "evidence": "Nachweis",
+    "evidenceHint": "Adressen, Elementselektoren, Bildschirm- oder Dateinamen.",
+    "save": "Antwort speichern",
+    "saving": "Wird gespeichert…",
+    "saved": "Die Antwort auf Frage {number} ist gespeichert.",
+    "saveFailed": "Die Antwort konnte nicht gespeichert werden.",
+    "skipped": "Eine frühere Antwort überspringt diese Frage. Eine hier gegebene Antwort bleibt erhalten, zählt aber nicht.",
+    "branchNo": "Nein springt zu Frage {to}.",
+    "branchYes": "Ja springt zu Frage {to}.",
+    "branchNoEnd": "Nein beendet die Prüfliste.",
+    "exception": "Trifft eine der Ausnahmen zu, die die amtliche Liste nennt, antworten Sie mit nicht anwendbar und nennen Sie den Grund: Die folgenden Fragen werden wie bei Nein übersprungen.",
+    "errors": {
+      "note": "Erläutern Sie in höchstens 4000 Zeichen, warum die Frage nicht anwendbar ist.",
+      "evidence": "Verwenden Sie höchstens 4000 Zeichen."
+    }
+  },
+  "team": {
+    "title": "Kommission und Tests",
+    "open": "Kommission und Tests",
+    "intro": "Die Richtlinie verlangt eine Prüfkommission und eine Prüfung in drei Stufen: automatischer Test, manueller Test und Test mit Nutzenden mit Behinderungen.",
+    "commission": {
+      "heading": "Prüfkommission",
+      "intro": "Mindestens drei Mitglieder, davon mindestens eines aus der für Websites und mobile Anwendungen zuständigen Stelle.",
+      "member": "Mitglied {number}",
+      "name": "Name",
+      "memberTitle": "Funktion",
+      "unit": "Abteilung",
+      "webMobileUnit": "Arbeitet in der für Websites und mobile Anwendungen zuständigen Stelle",
+      "add": "Mitglied hinzufügen",
+      "remove": "Entfernen",
+      "removeLabel": "Mitglied {number} entfernen",
+      "removed": "Mitglied {number} ist entfernt.",
+      "save": "Kommission speichern",
+      "saving": "Wird gespeichert…",
+      "saved": "Die Kommission ist gespeichert.",
+      "saveFailed": "Die Kommission konnte nicht gespeichert werden.",
+      "empty": "Noch kein Mitglied.",
+      "errors": {
+        "name": "Geben Sie einen Namen mit höchstens 200 Zeichen ein.",
+        "length": "Verwenden Sie höchstens 200 Zeichen."
+      }
+    },
+    "warnings": {
+      "heading": "Was die Richtlinie verlangt und fehlt",
+      "tooFewMembers": "Weniger als drei Kommissionsmitglieder sind erfasst.",
+      "noWebMobileUnit": "Kein Kommissionsmitglied aus der für Websites und mobile Anwendungen zuständigen Stelle.",
+      "missingStage": "Nicht erfasst: {stage}.",
+      "missingGroups": "Kein Test mit Nutzenden dieser verlangten Gruppen erfasst: {groups}."
+    },
+    "tests": {
+      "heading": "Tests",
+      "intro": "Erfassen Sie jeden Test mit Datum und wer ihn durchgeführt hat. Ein Test mit Nutzenden nennt die Behinderungsgruppe und die verwendete assistive Technologie.",
+      "empty": "Noch kein Test.",
+      "listLabel": "Erfasste Tests",
+      "stage": "Stufe",
+      "date": "Datum",
+      "performedBy": "Durchgeführt von",
+      "performedByHint": "Bei einem Test mit Nutzenden die teilnehmende Person, so benannt, wie die Einrichtung es wählt, zum Beispiel \"Teilnehmende 1\".",
+      "disabilityGroup": "Behinderungsgruppe",
+      "assistiveTechnology": "Assistive Technologie",
+      "tools": "Werkzeuge, Browser oder Geräte",
+      "result": "Ergebnis",
+      "add": "Test erfassen",
+      "adding": "Wird erfasst…",
+      "added": "Der Test ist erfasst.",
+      "addFailed": "Der Test konnte nicht erfasst werden.",
+      "delete": "Entfernen",
+      "deleteLabel": "{stage} vom {date} entfernen",
+      "deleted": "Der Test ist entfernt.",
+      "deleteFailed": "Der Test konnte nicht entfernt werden.",
+      "newHeading": "Neuer Test",
+      "errors": {
+        "date": "Geben Sie den Tag des Tests ein.",
+        "performedBy": "Geben Sie in höchstens 200 Zeichen ein, wer den Test durchgeführt hat.",
+        "disabilityGroup": "Wählen Sie die Behinderungsgruppe der teilnehmenden Person.",
+        "length": "Verwenden Sie höchstens 200 Zeichen.",
+        "result": "Verwenden Sie höchstens 4000 Zeichen."
+      }
+    },
+    "stage": {
+      "automated": "automatischer Test",
+      "manual": "manueller Test",
+      "user": "Test mit Nutzenden"
+    },
+    "stageTitle": {
+      "automated": "Automatischer Test",
+      "manual": "Manueller Test",
+      "user": "Test mit Nutzenden mit Behinderungen"
+    },
+    "group": {
+      "visual": "Sehen (verlangt)",
+      "hearing": "Hören (verlangt)",
+      "physical": "Motorik (verlangt)",
+      "cognitive": "Kognition (empfohlen)",
+      "autism": "Autismus-Spektrum (empfohlen)",
+      "specificLearning": "Spezifische Lernstörung (empfohlen)",
+      "colourBlindness": "Farbenblindheit (empfohlen)"
+    },
+    "groupName": {
+      "visual": "Sehen",
+      "hearing": "Hören",
+      "physical": "Motorik",
+      "cognitive": "Kognition",
+      "autism": "Autismus-Spektrum",
+      "specificLearning": "spezifische Lernstörung",
+      "colourBlindness": "Farbenblindheit"
+    }
+  },
+  "report": {
+    "heading": "Prüfbericht",
+    "intro": "Der Prüfbericht wird auf Türkisch geschrieben, als HTML-Datei und als getaggtes PDF. Er nennt sich die eigene Prüfung der Einrichtung. Das Ministerium hat das Format des Berichts noch nicht veröffentlicht; dieses Layout wird angepasst, sobald es erscheint.",
+    "language": "Sprache: Türkisch"
+  },
+  "form": {
+    "standard": "Standard",
+    "standardHint": "Wird beim Start des Audits gewählt und kann danach nicht geändert werden.",
+    "wcag": "WCAG-Erfolgskriterien",
+    "turkeyLevelA": "Prüfliste Stufe A (Türkei, Präsidialrundschreiben 2025/10)",
+    "fixedLevel": "Die Prüfliste wird nach WCAG 2.2, Stufe A beantwortet.",
+    "platform": "Geprüft wird",
+    "web": "Website",
+    "mobile": "Mobile Anwendung",
+    "institution": "Einrichtung",
+    "institutionHint": "Die Einrichtung, für die der Prüfbericht ist. Optional.",
+    "errors": {
+      "institution": "Verwenden Sie höchstens 300 Zeichen."
+    }
+  },
+  "standardName": {
+    "wcag": "WCAG {version} {level}",
+    "turkeyLevelA": "Prüfliste Stufe A {version}"
+  }
+}

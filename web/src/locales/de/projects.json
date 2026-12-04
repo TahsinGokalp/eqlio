@@ -163,5 +163,61 @@
     "upgradeHint": "Nach einem Update von Eqlio bekommt die Werkzeugleiste eine neue Adresse und einen neuen Integritätswert: Kopieren Sie den Code erneut oder laden Sie die Datei erneut herunter, wenn Sie sie selbst bereitstellen.",
     "unavailable": "Diese Installation wurde ohne das gebaute Skript der Werkzeugleiste gestartet, daher gibt es keinen Code. Bauen Sie die Werkzeugleiste (npm run build im Verzeichnis toolbar) oder verwenden Sie das Docker-Image.",
     "scriptFailed": "Die Angaben zum Skript der Werkzeugleiste konnten nicht geladen werden."
+  },
+  "schedule": {
+    "heading": "Geplante Scans",
+    "intro": "Die ganze Website mit den Einstellungen unten selbsttätig scannen: täglich, an gewählten Wochentagen oder einmal im Monat.",
+    "current": "Zeitplan",
+    "off": "Aus: Die Website wird nur gescannt, wenn jemand einen Scan startet.",
+    "summary": {
+      "daily": "Täglich um {time} ({zone})",
+      "weekly": "Jeden {days} um {time} ({zone})",
+      "monthly": "Am {day}. jedes Monats um {time} ({zone})",
+      "monthlyLast": "Am letzten Tag jedes Monats um {time} ({zone})"
+    },
+    "next": "Nächster Lauf",
+    "last": "Letzter Lauf",
+    "never": "Noch keiner",
+    "started": "ein Scan wurde gestartet.",
+    "skipped": "übersprungen, weil noch ein Scan dieses Projekts wartete oder lief.",
+    "openScan": "Scan öffnen",
+    "openRunning": "Laufenden Scan öffnen",
+    "formHeading": "Zeitplan ändern",
+    "frequencyLegend": "Wie oft",
+    "frequency": {
+      "off": "Aus",
+      "daily": "Täglich",
+      "weekly": "Wöchentlich",
+      "monthly": "Monatlich"
+    },
+    "days": "Tage",
+    "day": {
+      "monday": "Montag",
+      "tuesday": "Dienstag",
+      "wednesday": "Mittwoch",
+      "thursday": "Donnerstag",
+      "friday": "Freitag",
+      "saturday": "Samstag",
+      "sunday": "Sonntag"
+    },
+    "daysRequired": "Wählen Sie mindestens einen Tag.",
+    "dayOfMonth": "Tag des Monats",
+    "dayOfMonthHint": "Tage nach dem 28. werden nicht angeboten, damit kein Monat ausfällt; wählen Sie stattdessen den letzten Tag.",
+    "lastDay": "Letzter Tag des Monats",
+    "time": "Uhrzeit",
+    "timeInvalid": "Geben Sie eine Uhrzeit ein, zum Beispiel 03:00.",
+    "timeZone": "Zeitzone",
+    "timeZoneHint": "Die Uhrzeit gilt in dieser Zone und folgt ihrer Sommerzeit. Eine Uhrzeit, die beim Umstellen übersprungen wird, läuft danach; eine, die zweimal vorkommt, läuft einmal.",
+    "overlapNote": "Wartet oder läuft noch ein Scan dieses Projekts, wenn der Zeitplan fällig wird, wird dieser Lauf übersprungen und hier angezeigt. Ein Lauf, der verpasst wurde, während der Worker gestoppt war, wird beim nächsten Start einmal nachgeholt.",
+    "invalid": {
+      "days": "Wählen Sie mindestens einen Tag.",
+      "dayOfMonth": "Wählen Sie einen Tag von 1 bis 28 oder den letzten Tag.",
+      "time": "Geben Sie eine Uhrzeit ein, zum Beispiel 03:00.",
+      "timeZone": "Diese Zeitzone kennt der Server nicht; wählen Sie eine andere."
+    },
+    "save": "Zeitplan speichern",
+    "saved": "Zeitplan gespeichert.",
+    "turnedOff": "Zeitplan ausgeschaltet.",
+    "saveFailed": "Der Zeitplan konnte nicht gespeichert werden. Versuchen Sie es erneut."
   }
 }

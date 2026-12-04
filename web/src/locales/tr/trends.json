@@ -1,0 +1,49 @@
+{
+  "heading": "Eğilimler",
+  "intro": "Projenin en az bir sayfa denetleyen {count} bitmiş taraması, eskiden yeniye.",
+  "truncated": " {total} taramanın yalnızca son {shown} tanesi gösteriliyor; ötekileri görmek için daha kısa bir dönem seçin.",
+  "loadFailed": "Eğilimler yüklenemedi. Daha sonra yeniden deneyin.",
+  "range": {
+    "label": "Dönem",
+    "30d": "Son 30 gün",
+    "90d": "Son 90 gün",
+    "12m": "Son 12 ay",
+    "all": "Bütün taramalar"
+  },
+  "empty": {
+    "none": "Henüz eğilim yok: iki tarama sitenin sayfalarını denetleyince grafikler görünür.",
+    "noneInRange": "Bu dönemde bitmiş tarama yok. Daha uzun bir dönem seçin.",
+    "one": "Şimdilik yalnızca bir tarama var. Karşılaştıracak bir şey olsun diye grafikler bir sonraki taramadan sonra görünür.",
+    "oneInRange": "Bu dönemde yalnızca bir tarama var. Eğilimi görmek için daha uzun bir dönem seçin."
+  },
+  "legend": "Açıklama: {chart}",
+  "keys": "Taramalar arasında ok tuşlarıyla gezinin; her biri değerleriyle okunur.",
+  "showTable": "“{chart}” verisini tablo olarak göster",
+  "noValue": "değer yok",
+  "version": "Formül {version}",
+  "versionsDiffer": "Bu puanlar farklı formül sürümleriyle hesaplandı ({versions}); farklı sürümlerin puanları karşılaştırılamaz. Kesik çizgi sürümün değiştiği yeri gösterir.",
+  "score": {
+    "title": "Zaman içinde puan",
+    "series": "Puan"
+  },
+  "severity": {
+    "title": "Önem derecesine göre sayılan sorunlar",
+    "note": "Her taramanın puanında saydığı sorunlar, en ağır etkilerine göre. Yok sayılan sorunlar ve yanlış alarmlar dahil değil."
+  },
+  "changes": {
+    "title": "Tarama başına yeni ve düzelen sorunlar",
+    "new": "Yeni",
+    "reopened": "Yeniden çıkan",
+    "fixed": "Düzelen",
+    "notCompared": "karşılaştırılmadı",
+    "note": "Tamamlanan her tarama, kendinden önce tamamlanan taramayla iki taramanın da denetlediği sayfalarda karşılaştırılır. Durdurulan taramalar ve ilk tarama karşılaştırılmaz."
+  },
+  "table": {
+    "date": "Tarama başlangıcı",
+    "scan": "Tarama",
+    "version": "Formül sürümü",
+    "site": "Bütün site",
+    "page": "Tek sayfa",
+    "pages": "sayfa denetlenmedi | 1 sayfa denetlendi | {count} sayfa denetlendi"
+  }
+}

@@ -8,12 +8,14 @@ import {
   ConflictError,
   NotFoundError,
   UnauthorizedError,
+  type IssueGroup,
   type IssueList,
   type IssueQuery,
   type IssueReviewFilter,
   type IssueSort,
   type IssueStatus,
   type ProjectDetail,
+  type ScanSummary,
 } from '@/api'
 import IssueStatusBadge from '@/components/issues/IssueStatusBadge.vue'
 import PageHeading from '@/components/PageHeading.vue'
@@ -30,6 +32,8 @@ import {
   filterKeys,
   impacts,
   issueStatuses,
+  allStatuses,
+  changeValues,
   levels,
   readIssueQuery,
   reviewDecisions,
@@ -39,14 +43,29 @@ import {
 } from '@/lib/issueQuery'
 import { useRuleText } from '@/rules/ruleText'
 
-const { t, locale } = useI18n()
+const { t, d, locale } = useI18n()
 const { ruleHelp } = useRuleText()
+
+/** A manual issue is named by what was entered; a scan issue by its rule's text in the interface language. */
+function issueText(item: IssueGroup) {
+  return item.source === 'manual' ? (item.title ?? '') : ruleHelp(item).text
+}
 const route = useRoute()
 const router = useRouter()
 
 const list = ref<IssueList | null>(null)
 const project = ref<ProjectDetail | null>(null)
-useDocumentTitle(() => project.value?.name)
+/** The scan of a scan's list, to name it in the document title. */
+const scan = ref<ScanSummary | null>(null)
+useDocumentTitle(() =>
+  project.value?.name ??
+  (scan.value
+    ? t('issues.scanName', {
+        project: scan.value.projectName,
+        date: d(new Date(scan.value.createdAt), { dateStyle: 'medium', timeStyle: 'short' }),
+      })
+    : ''),
+)
 const error = ref<'notFound' | 'loadFailed' | null>(null)
 const loading = ref(false)
 
@@ -66,14 +85,25 @@ const scope = computed(() =>
     : { scanId: String(route.params.id) },
 )
 /** The filters of this list: a review decision in the review list, a status in the issue list. */
-const keys = computed(() => filterKeys.filter((key) => key !== (reviewMode.value ? 'status' : 'review')))
+const scanList = computed(() => 'scanId' in scope.value)
+/** The filters of this list; changes since the scan before only in a scan's list. */
+const keys = computed(() =>
+  filterKeys.filter((key) => key !== (reviewMode.value ? 'status' : 'review') && (scanList.value || key !== 'change')),
+)
+/** The issue list shows open issues unless another status, or every status, is chosen; the review list has no status. */
+const defaultStatus = computed<IssueStatus | undefined>(() => (reviewMode.value ? undefined : 'open'))
 const query = computed<IssueQuery>(() => {
-  const read = readIssueQuery(route.query)
-  return reviewMode.value ? { ...read, status: undefined } : { ...read, review: undefined }
+  const read = readIssueQuery(route.query, defaultStatus.value)
+  const scoped = scanList.value ? read : { ...read, change: undefined }
+  return reviewMode.value ? { ...scoped, status: undefined } : { ...scoped, review: undefined }
 })
+/** The address bar query for `next`. */
+const addressQuery = (next: IssueQuery) => writeIssueQuery(next, defaultStatus.value)
 const sort = computed<IssueSort>(() => query.value.sort ?? 'pages')
 const direction = computed(() => query.value.dir ?? defaultDirection(sort.value))
-const filtered = computed(() => keys.value.some((key) => query.value[key] !== undefined))
+const filtered = computed(() =>
+  keys.value.some((key) => (key === 'status' ? query.value.status !== defaultStatus.value : query.value[key] !== undefined)),
+)
 /** The list's filters and order as the API takes them, with the finding type this list shows. */
 const apiQuery = computed<IssueQuery>(() => ({ ...query.value, kind: reviewMode.value ? 'needsReview' : 'violation' }))
 const pageCount = computed(() => (list.value ? Math.max(1, Math.ceil(list.value.total / list.value.pageSize)) : 1))
@@ -81,6 +111,9 @@ const pageCount = computed(() => (list.value ? Math.max(1, Math.ceil(list.value.
 /** The page address filter is applied on submit, not on every key press. */
 const urlInput = ref('')
 watch(() => query.value.url, (url) => (urlInput.value = url ?? ''), { immediate: true })
+/** The element filter, like the page address filter, is applied on submit. */
+const elementInput = ref('')
+watch(() => query.value.element, (element) => (elementInput.value = element ?? ''), { immediate: true })
 
 /** Criteria to choose from: those in the list's scope, and one from a shared link even if it is not. */
 const criterionOptions = computed(() => {
@@ -217,9 +250,11 @@ async function load() {
   loading.value = true
   try {
     const projectId = 'projectId' in scope.value ? scope.value.projectId : null
-    const [loaded, loadedProject] = await Promise.all([
+    const scanId = 'scanId' in scope.value ? scope.value.scanId : null
+    const [loaded, loadedProject, loadedScan] = await Promise.all([
       api.listIssues(scope.value, apiQuery.value, locale.value),
       projectId && project.value?.id !== projectId ? api.getProject(projectId) : Promise.resolve(project.value),
+      scanId && scan.value?.id !== scanId ? api.getScan(scanId).then((detail) => detail.summary) : Promise.resolve(scan.value),
     ])
     if (current !== request) {
       return
@@ -230,6 +265,7 @@ async function load() {
       allMatching.value = false
     }
     project.value = projectId ? loadedProject : null
+    scan.value = scanId ? loadedScan : null
     error.value = null
   } catch (failure) {
     if (current !== request) {
@@ -270,20 +306,26 @@ function update(change: Partial<IssueQuery>) {
   if (!('page' in change)) {
     next.page = undefined
   }
-  void router.push({ query: writeIssueQuery(next) })
+  void router.push({ query: addressQuery(next) })
 }
 
 function setFilter(key: (typeof filterKeys)[number], event: Event) {
-  update({ [key]: (event.target as HTMLSelectElement).value || undefined })
+  const value = (event.target as HTMLSelectElement).value
+  update({ [key]: value === '' || value === allStatuses ? undefined : value })
 }
 
 function applyUrl() {
   update({ url: urlInput.value.trim() || undefined })
 }
 
+function applyElement() {
+  update({ element: elementInput.value.trim() || undefined })
+}
+
 function clearFilters() {
   urlInput.value = ''
-  void router.push({ query: writeIssueQuery({ sort: query.value.sort, dir: query.value.dir }) })
+  elementInput.value = ''
+  void router.push({ query: addressQuery({ sort: query.value.sort, dir: query.value.dir, status: defaultStatus.value }) })
 }
 
 function sortBy(column: IssueSort) {
@@ -296,7 +338,7 @@ function ariaSort(column: IssueSort): 'ascending' | 'descending' | undefined {
 }
 
 function pageLink(page: number): RouteLocationRaw {
-  return { query: writeIssueQuery({ ...query.value, page: page > 1 ? page : undefined }) }
+  return { query: addressQuery({ ...query.value, page: page > 1 ? page : undefined }) }
 }
 
 const sortableColumns: { key: IssueSort; label: string; numeric?: boolean }[] = [
@@ -355,7 +397,7 @@ const selectClass =
             <label for="filter-level" class="text-sm font-medium">{{ t('issues.filters.level') }}</label>
             <select id="filter-level" :class="selectClass" :value="query.level ?? ''" @change="setFilter('level', $event)">
               <option value="">{{ t('issues.filters.allLevels') }}</option>
-              <option v-for="level in levels" :key="level" :value="level">{{ t('issues.filters.levelOption', { level }) }}</option>
+              <option v-for="level in levels" :key="level" :value="level">{{ t(`issues.filters.levelUpTo.${level}`) }}</option>
             </select>
           </div>
           <div class="grid gap-2">
@@ -374,8 +416,8 @@ const selectClass =
           </div>
           <div v-else class="grid gap-2">
             <label for="filter-status" class="text-sm font-medium">{{ t('issues.filters.status') }}</label>
-            <select id="filter-status" :class="selectClass" :value="query.status ?? ''" @change="setFilter('status', $event)">
-              <option value="">{{ t('issues.filters.allStatuses') }}</option>
+            <select id="filter-status" :class="selectClass" :value="query.status ?? allStatuses" @change="setFilter('status', $event)">
+              <option :value="allStatuses">{{ t('issues.filters.allStatuses') }}</option>
               <option v-for="status in issueStatuses" :key="status" :value="status">{{ t(`issues.status.${status}`) }}</option>
             </select>
           </div>
@@ -386,6 +428,36 @@ const selectClass =
               <Button type="submit" variant="outline">{{ t('issues.filters.apply') }}</Button>
             </div>
             <p id="filter-url-hint" class="text-muted-foreground text-xs">{{ t('issues.filters.urlHint') }}</p>
+          </form>
+          <div class="grid gap-2">
+            <label for="filter-shared" class="text-sm font-medium">{{ t('issues.filters.shared') }}</label>
+            <select id="filter-shared" :class="selectClass" :value="query.shared ?? ''" @change="setFilter('shared', $event)">
+              <option value="">{{ t('issues.filters.allPages') }}</option>
+              <option value="true">{{ t('issues.filters.sharedTrue') }}</option>
+              <option value="false">{{ t('issues.filters.sharedFalse') }}</option>
+            </select>
+          </div>
+          <div v-if="scanList" class="grid gap-2">
+            <label for="filter-change" class="text-sm font-medium">{{ t('issues.filters.change') }}</label>
+            <select
+              id="filter-change"
+              :class="selectClass"
+              :value="query.change ?? ''"
+              aria-describedby="filter-change-hint"
+              @change="setFilter('change', $event)"
+            >
+              <option value="">{{ t('issues.filters.allChanges') }}</option>
+              <option v-for="change in changeValues" :key="change" :value="change">{{ t(`issues.filters.changes.${change}`) }}</option>
+            </select>
+            <p id="filter-change-hint" class="text-muted-foreground text-xs">{{ t('issues.filters.changeHint') }}</p>
+          </div>
+          <form class="grid gap-2" role="search" :aria-label="t('issues.filters.element')" @submit.prevent="applyElement">
+            <label for="filter-element" class="text-sm font-medium">{{ t('issues.filters.element') }}</label>
+            <div class="flex gap-2">
+              <Input id="filter-element" v-model="elementInput" type="search" class="h-9" maxlength="500" aria-describedby="filter-element-hint" />
+              <Button type="submit" variant="outline">{{ t('issues.filters.apply') }}</Button>
+            </div>
+            <p id="filter-element-hint" class="text-muted-foreground text-xs">{{ t('issues.filters.elementHint') }}</p>
           </form>
         </div>
         <div v-if="filtered">
@@ -520,7 +592,7 @@ const selectClass =
                       type="checkbox"
                       class="accent-primary focus-visible:ring-ring size-4 outline-hidden focus-visible:ring-3"
                       :checked="selected.includes(item.id)"
-                      :aria-label="t('issues.bulk.select', { issue: ruleHelp(item).text })"
+                      :aria-label="t('issues.bulk.select', { issue: issueText(item) })"
                       data-testid="select-issue"
                       @change="toggleOne(item.id, $event)"
                     />
@@ -528,12 +600,16 @@ const selectClass =
                 </TableCell>
                 <TableCell class="min-w-56 whitespace-normal">
                   <RouterLink
-                    :to="{ name: 'issue', params: { issueId: item.id }, query: { scan: item.scanId } }"
+                    :to="{ name: 'issue', params: { issueId: item.id }, query: item.scanId ? { scan: item.scanId } : {} }"
                     class="text-primary font-medium wrap-anywhere underline underline-offset-4"
                   >
-                    <span :lang="ruleHelp(item).lang">{{ ruleHelp(item).text }}</span>
+                    <span v-if="item.source === 'manual'">{{ item.title }}</span>
+                    <span v-else :lang="ruleHelp(item).lang">{{ ruleHelp(item).text }}</span>
                   </RouterLink>
-                  <code class="text-muted-foreground mt-1 block text-xs">{{ item.ruleId }}</code>
+                  <span v-if="item.source === 'manual'" class="mt-1 block text-xs" data-testid="issue-source-manual">
+                    {{ t('issues.source.manual') }}
+                  </span>
+                  <code v-else class="text-muted-foreground mt-1 block text-xs">{{ item.ruleId }}</code>
                 </TableCell>
                 <TableCell>
                   <Badge :variant="item.impact === 'critical' || item.impact === 'serious' ? 'destructive' : 'secondary'">

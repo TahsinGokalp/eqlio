@@ -25,6 +25,7 @@ public static partial class IssueEndpoints
     public static void MapIssueEndpoints(this RouteGroupBuilder api)
     {
         var issues = api.MapGroup("").WithTags("Issues");
+        MapComparisonEndpoints(issues);
         issues.MapGet("/scans/{id:guid}/issue-groups", ScanIssues)
             .WithSummary("The scan's findings grouped by issue, filtered, sorted and in pages")
             .WithQuery(ApiDocumentation.IssueListQuery)
@@ -209,14 +210,15 @@ public static partial class IssueEndpoints
 
         var scope = db.ScanIssues.Where(o =>
             o.Issue != null && o.Issue.ProjectId == id && o.ScanId == o.Issue.LastScanId);
-        return Results.Ok(await ListAsync(db, scope, query, cancellationToken));
+        return Results.Ok(await ListAsync(db, scope, query, cancellationToken, manualProject: id));
     }
 
+    /// <param name="manualProject">The project whose manual issues the list includes; empty for a scan's list.</param>
     private static async Task<IssueListDto> ListAsync(
-        EqlioDbContext db, IQueryable<ScanIssue> scope, IssueQuery query, CancellationToken cancellationToken)
+        EqlioDbContext db, IQueryable<ScanIssue> scope, IssueQuery query, CancellationToken cancellationToken, Guid? manualProject = null)
     {
         var filtered = query.FilterOccurrences(db, scope);
-        var rows = Rows(db, filtered, query);
+        var rows = WithManual(db, Rows(db, filtered, query), manualProject, query);
 
         var total = await rows.CountAsync(cancellationToken);
         var ids = await Sort(rows, query)
@@ -229,13 +231,119 @@ public static partial class IssueEndpoints
             ? []
             : await Occurrences(db, filtered.Where(o => ids.Contains(o.IssueId!.Value))).ToListAsync(cancellationToken);
         var groups = Group(occurrences, query.Language).ToDictionary(group => group.Id);
+        if (manualProject is not null && ids.Any(id => !groups.ContainsKey(id)))
+        {
+            var manualIds = ids.Where(id => !groups.ContainsKey(id)).ToArray();
+            foreach (var manual in await ManualGroupsAsync(db, manualIds, query.Language, cancellationToken))
+            {
+                groups[manual.Id] = manual;
+            }
+        }
+
+        var criteria = await CriteriaAsync(scope, query.Language, cancellationToken);
+        if (manualProject is { } project)
+        {
+            var manualCriteria = await db.Issues
+                .Where(i => i.ProjectId == project && i.Source == IssueSource.Manual && i.Criterion != null)
+                .Select(i => i.Criterion!)
+                .Distinct()
+                .ToListAsync(cancellationToken);
+            var numbers = criteria.Select(c => c.Number).Union(manualCriteria, StringComparer.Ordinal).ToHashSet(StringComparer.Ordinal);
+            criteria = CriterionDto.For(WcagCatalog.All.Where(c => numbers.Contains(c.Number)).Select(c => c.Number), query.Language);
+        }
 
         return new IssueListDto(
             [.. ids.Select(id => groups[id])],
             total,
             query.Page,
             query.PageSize,
-            await CriteriaAsync(scope, query.Language, cancellationToken));
+            criteria);
+    }
+
+    /// <summary>
+    /// Adds the project's manual issues (recorded from audits) that match the filters to <paramref name="rows"/>. They
+    /// have no occurrences: filters on screen sizes and on changes between scans match none of them, and asking only
+    /// for issues on several pages leaves them out.
+    /// </summary>
+    private static IQueryable<IssueRow> WithManual(EqlioDbContext db, IQueryable<IssueRow> rows, Guid? project, IssueQuery query)
+    {
+        if (project is not { } projectId ||
+            !query.Kinds.Contains(ScanIssueKind.Violation) ||
+            query.Viewports.Count > 0 ||
+            query.Changes.Count > 0 ||
+            query.Shared == true)
+        {
+            return rows;
+        }
+
+        var issues = db.Issues.Where(i => i.ProjectId == projectId && i.Source == IssueSource.Manual);
+        if (query.Url is not null)
+        {
+            var url = query.Url.ToLowerInvariant();
+            issues = issues.Where(i => i.PageUrl != null && i.PageUrl.ToLower().Contains(url));
+        }
+
+        if (query.Element is not null)
+        {
+            var element = query.Element.ToLowerInvariant();
+            issues = issues.Where(i => i.Selector != null && i.Selector.ToLower().Contains(element));
+        }
+
+        if (query.CriterionNumbers() is { } numbers)
+        {
+            var criteria = numbers.ToArray();
+            issues = issues.Where(i => i.Criterion != null && criteria.Contains(i.Criterion));
+        }
+
+        var manual = issues.Select(i => new IssueRow
+        {
+            IssueId = i.Id,
+            OccurrenceCount = 1,
+            PageCount = i.PageUrl == null ? 0 : 1,
+            ImpactRank = i.Impact == "critical" ? 0 : i.Impact == "serious" ? 1 : i.Impact == "moderate" ? 2 : i.Impact == "minor" ? 3 : 4,
+            RuleId = i.RuleId,
+            FirstSeenAt = i.FirstSeenAt,
+            LastSeenAt = i.LastSeenAt,
+            Status = i.Status,
+            Review = i.Review,
+        });
+        return rows.Concat(Filter(manual, query));
+    }
+
+    /// <summary>Manual issues as list items.</summary>
+    private static async Task<List<IssueGroupDto>> ManualGroupsAsync(
+        EqlioDbContext db, long[] ids, string language, CancellationToken cancellationToken)
+    {
+        var issues = await db.Issues.AsNoTracking()
+            .Where(i => ids.Contains(i.Id) && i.Source == IssueSource.Manual)
+            .ToListAsync(cancellationToken);
+        return
+        [
+            .. issues.Select(i => new IssueGroupDto(
+                i.Id,
+                null,
+                ScanIssueKind.Violation,
+                i.RuleId,
+                i.Impact ?? "serious",
+                i.Title ?? string.Empty,
+                null,
+                false,
+                CriterionDto.For(i.Criterion is null ? [] : [i.Criterion], language),
+                [],
+                1,
+                i.PageUrl is null ? 0 : 1,
+                [],
+                i.FirstSeenAt,
+                i.LastSeenAt,
+                i.Status,
+                i.ReopenedAt,
+                i.Review,
+                IssueSource.Manual,
+                i.Title,
+                i.PageUrl,
+                i.Selector,
+                i.AuditId)),
+        ];
     }
 
     /// <summary>
@@ -269,6 +377,12 @@ public static partial class IssueEndpoints
                 Review = issue.Review,
             };
 
+        return Filter(rows, query);
+    }
+
+    /// <summary>Keeps the issues the filters on the whole issue ask for: its status, review decision and severity.</summary>
+    private static IQueryable<IssueRow> Filter(IQueryable<IssueRow> rows, IssueQuery query)
+    {
         if (query.Statuses.Count > 0)
         {
             var statuses = query.Statuses.ToArray();
@@ -376,6 +490,11 @@ public static partial class IssueEndpoints
             return Results.NotFound();
         }
 
+        if (issue.RuleId == Issue.ManualRuleId && await ManualDetailAsync(db, issueId, lang, cancellationToken) is { } manual)
+        {
+            return Results.Ok(manual);
+        }
+
         var scans = await db.Scans
             .Where(s => db.ScanIssues.Any(o => o.IssueId == issueId && o.ScanId == s.Id))
             .OrderByDescending(s => s.CreatedAt)
@@ -475,6 +594,54 @@ public static partial class IssueEndpoints
                 pageCount,
                 pageNumber,
                 size)));
+    }
+
+    /// <summary>A manual issue: what was recorded, with the audit it came from; it has no scans or elements.</summary>
+    private static async Task<IssueDetailDto?> ManualDetailAsync(EqlioDbContext db, long issueId, string? lang, CancellationToken cancellationToken)
+    {
+        var issue = await db.Issues.AsNoTracking()
+            .Where(i => i.Id == issueId && i.Source == IssueSource.Manual)
+            .Select(i => new
+            {
+                Issue = i,
+                ProjectName = db.Projects.Where(p => p.Id == i.ProjectId).Select(p => p.Name).First(),
+                AuditName = db.Audits.Where(a => a.Id == i.AuditId).Select(a => a.Name).FirstOrDefault(),
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (issue is null)
+        {
+            return null;
+        }
+
+        var i = issue.Issue;
+        return new IssueDetailDto(
+            i.Id,
+            i.ProjectId,
+            issue.ProjectName,
+            null,
+            null,
+            ScanIssueKind.Violation,
+            i.RuleId,
+            i.Impact ?? "serious",
+            i.Title ?? string.Empty,
+            null,
+            null,
+            false,
+            CriterionDto.For(i.Criterion is null ? [] : [i.Criterion], CriterionDto.Language(lang)),
+            [],
+            1,
+            i.PageUrl is null ? 0 : 1,
+            i.FirstSeenAt,
+            i.LastSeenAt,
+            await StateAsync(db, issueId, cancellationToken),
+            [],
+            new IssuePagesDto([], 0, 1, IssueQuery.DefaultPageSize),
+            IssueSource.Manual,
+            i.Title,
+            i.PageUrl,
+            i.Selector,
+            i.AuditId,
+            issue.AuditName);
     }
 
     private static IQueryable<OccurrenceRow> Occurrences(EqlioDbContext db, IQueryable<ScanIssue> query) =>
@@ -610,9 +777,14 @@ public record IssueListDto(
 /// <param name="Status">Where the issue stands now, whatever scan the list comes from.</param>
 /// <param name="ReopenedAt">When a scan found it again after it had been fixed; empty otherwise.</param>
 /// <param name="Review">A person's decision on a result the engine could not decide on; empty while there is none.</param>
+/// <param name="Source">scan, or manual for an issue recorded from a failed criterion of an audit; a manual issue has no scan.</param>
+/// <param name="Title">A manual issue's description; it is also its <c>help</c>.</param>
+/// <param name="PageUrl">The page a manual issue names.</param>
+/// <param name="Selector">The element a manual issue names.</param>
+/// <param name="AuditId">The audit a manual issue was recorded in.</param>
 public record IssueGroupDto(
     long Id,
-    Guid ScanId,
+    Guid? ScanId,
     ScanIssueKind Kind,
     string RuleId,
     string Impact,
@@ -628,20 +800,26 @@ public record IssueGroupDto(
     DateTimeOffset LastSeenAt,
     IssueStatus Status,
     DateTimeOffset? ReopenedAt,
-    IssueReview? Review);
+    IssueReview? Review,
+    IssueSource Source = IssueSource.Scan,
+    string? Title = null,
+    string? PageUrl = null,
+    string? Selector = null,
+    Guid? AuditId = null);
 
 public record IssuePageDto(long Id, string Url);
 
-/// <summary>One issue as one scan found it.</summary>
-/// <param name="ScanId">The scan the counts, pages and elements come from.</param>
+/// <summary>One issue as one scan found it, or a manual issue as it was recorded.</summary>
+/// <param name="ScanId">The scan the counts, pages and elements come from; empty for a manual issue.</param>
 /// <param name="Scans">The most recent scans that found the issue, newest first.</param>
 /// <param name="Pages">One page of the affected pages, by address, each with its elements.</param>
+/// <param name="Source">scan, or manual for an issue recorded from an audit.</param>
 public record IssueDetailDto(
     long Id,
     Guid ProjectId,
     string ProjectName,
-    Guid ScanId,
-    DateTimeOffset ScanCreatedAt,
+    Guid? ScanId,
+    DateTimeOffset? ScanCreatedAt,
     ScanIssueKind Kind,
     string RuleId,
     string Impact,
@@ -657,7 +835,13 @@ public record IssueDetailDto(
     DateTimeOffset LastSeenAt,
     IssueStateDto State,
     IReadOnlyList<IssueScanDto> Scans,
-    IssuePagesDto Pages);
+    IssuePagesDto Pages,
+    IssueSource Source = IssueSource.Scan,
+    string? Title = null,
+    string? PageUrl = null,
+    string? Selector = null,
+    Guid? AuditId = null,
+    string? AuditName = null);
 
 /// <summary>Where an issue stands, and how it got there.</summary>
 /// <param name="StatusChangedAt">When the status or note last changed; empty while neither ever has.</param>

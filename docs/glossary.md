@@ -56,6 +56,17 @@ The accessibility terms Eqlio uses in English, Turkish and German. The interface
 | contrast ratio | kontrast oranı | Kontrastverhältnis | |
 | captions | altyazı | Untertitel | |
 | audio description | sesli betimleme | Audiodeskription | |
+| transcript | metin dökümü | Transkript | |
+| keyboard trap | klavye tuzağı | Tastaturfalle | |
+| user flow | kullanıcı akışı | Benutzerablauf | A list of declarative steps run in the scan's browser ([user-flows.md](user-flows.md)). |
+| sign-in flow | giriş akışı | Anmeldeablauf | The user flow that signs in by the site's form before each scan. |
+| journey | gezinti akışı | Nutzungsablauf | A user flow run on request, which scans a page state at each scan step. |
+| page state | sayfa durumu | Seitenzustand | A page as a journey's scan step found it, such as a form with an error shown. |
+| secret (of a flow) | gizli değer | geheimer Wert | A value such as a password, stored encrypted and never shown again. |
+| guided test | yönlendirmeli test | geführter Test | A step-by-step manual check ([guided-tests.md](guided-tests.md)). |
+| accessibility statement | erişilebilirlik beyanı | Erklärung zur Barrierefreiheit | Drafted from a completed audit ([statements.md](statements.md)). |
+| fully / partially / not compliant | tam / kısmen uyumlu, uyumlu değil | vollständig / teilweise / nicht vereinbar | The compliance status of a statement, as worded in the EU model. |
+| disproportionate burden | orantısız yük | unverhältnismäßige Belastung | |
 | sign language | işaret dili | Gebärdensprache | |
 | bypass blocks, skip link | blokları atlama, içeriğe atlama bağlantısı | Blöcke umgehen, Sprunglink | |
 | timing adjustable | zaman ayarlanabilir | Zeiteinteilung anpassbar | |

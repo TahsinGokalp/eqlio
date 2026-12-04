@@ -56,11 +56,14 @@ services:
       <<: [*database, *outbound-proxy]
       PublicUrl: ${EQLIO_PUBLIC_URL:-}
       ReverseProxy__TrustedNetworks: ${EQLIO_TRUSTED_PROXIES:-}
+      # Webhook addresses pass the same internal-network check as scanned sites.
+      Scanner__AllowedPrivateTargets: ${EQLIO_ALLOWED_PRIVATE_TARGETS:-}
     ports:
       - "${EQLIO_BIND:-127.0.0.1}:${EQLIO_PORT:-8080}:8080"
     volumes:
       - storage:/app/storage
       - keys:/app/keys
+      - site-keys:/app/site-keys
     read_only: true
     tmpfs:
       - /tmp
@@ -93,6 +96,8 @@ services:
       HOME: /tmp
     volumes:
       - storage:/app/storage
+      # The sign-in details of scanned sites, which the worker sends to them; not the key ring of the other secrets.
+      - site-keys:/app/site-keys
     read_only: true
     tmpfs:
       - /tmp:size=1g
@@ -120,5 +125,8 @@ volumes:
   db-data:
   # Screenshots and reports, shared by the API (serves them) and the worker (makes them).
   storage:
-  # The key ring that encrypts stored secrets such as AI provider keys; kept apart from the database.
+  # The key ring that encrypts stored secrets (AI provider keys, the mail password, webhook secrets); kept apart from
+  # the database, and only the API has it.
   keys:
+  # The key ring that encrypts the sign-in details of scanned sites; shared by the API and the worker.
+  site-keys:

@@ -5,7 +5,7 @@ using Eqlio.Core.Reports;
 using Eqlio.Core.Scans;
 using Eqlio.Scanner;
 using Eqlio.Scanner.Fixes;
-using Eqlio.Scanner.Network;
+using Eqlio.Core.Network;
 using Eqlio.Scanner.Reports;
 using Hangfire;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -25,11 +25,21 @@ builder.Services.AddSingleton(ScanTargetPolicy.FromConfiguration(builder.Configu
 builder.Services.AddSingleton(ScannerOptions.FromConfiguration(builder.Configuration));
 builder.Services.AddSingleton(EvidenceStore.FromConfiguration(builder.Configuration, builder.Environment.ContentRootPath));
 builder.Services.AddSingleton<PageScanner>();
+// The sign-in details of scanned sites have a key ring of their own, which the API and the worker share. The key
+// ring of the other secrets stays with the API.
+builder.Services.AddSingleton(Eqlio.Core.Projects.SiteCredentialProtector.FromConfiguration(
+    builder.Configuration,
+    builder.Environment.ContentRootPath,
+    KeyRingCertificates.FromConfiguration(builder.Configuration, builder.Environment.ContentRootPath)));
 builder.Services.AddHostedService<Eqlio.Worker.ScanRecoveryService>();
 builder.Services.AddHostedService<Eqlio.Worker.HealthFileService>();
 builder.Services.AddScoped<IScanRunner, ScanRunner>();
 builder.Services.AddScoped<IFixChecker, FixChecker>();
 builder.Services.AddScoped<IReportBuilder, ReportBuilder>();
+builder.Services.AddScoped<IAuditReportBuilder, AuditReportBuilder>();
+builder.Services.AddScoped<IScheduledScanStarter, ScheduledScanStarter>();
+// The API's job server sends the alerts: it holds the key ring the mail password and webhook secrets are encrypted with.
+builder.Services.AddScoped<Eqlio.Core.Alerts.IScanAlertQueue, Eqlio.Core.Alerts.HangfireScanAlertQueue>();
 builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.AddHangfire(configuration => configuration.UseEqlioStorage(connectionString));
 builder.Services.AddHangfireServer(options =>
@@ -49,6 +59,19 @@ builder.Services.AddHangfireServer(options =>
 {
     options.Queues = [HangfireReportQueue.Queue];
     options.WorkerCount = builder.Configuration.GetValue("Scanner:ReportConcurrency", 1);
+});
+
+// Scheduled scans run on their own queue, so how many run at once has its own limit and does not hold back scans
+// someone started. The recurring jobs that start them only take a moment and have a queue of their own as well.
+builder.Services.AddHangfireServer(options =>
+{
+    options.Queues = [ScheduledScans.ScanQueue];
+    options.WorkerCount = builder.Configuration.GetValue("Scanner:ScheduledConcurrency", 1);
+});
+builder.Services.AddHangfireServer(options =>
+{
+    options.Queues = [ScheduledScans.StartQueue];
+    options.WorkerCount = 1;
 });
 
 await builder.Build().RunAsync();

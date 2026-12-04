@@ -22,6 +22,9 @@ export function scanProblemText(
     if (problem.code === 'privateAddress' && args.address) {
       args.host = `${args.host} (${args.address})`
     }
+    if (problem.code === 'flowStepFailed' && args.action && te(`flows.action.${args.action}`)) {
+      args.action = t(`flows.action.${args.action}`, {})
+    }
     return t(`results.problem.${problem.code}`, args)
   }
 

@@ -10,6 +10,13 @@ public class ScanPage
     /// <summary>The normalised address; unique within a scan.</summary>
     public required string Url { get; set; }
 
+    /// <summary>
+    /// The name of the page state a journey's scan step recorded (such as "cart — error shown"); null for pages a
+    /// scan opened by address. The address of such a page ends in <c>#state=</c> and the name, so states on one
+    /// address stay apart and the same state is compared across runs of the journey.
+    /// </summary>
+    public string? State { get; set; }
+
     /// <summary>Links followed from the start page to reach this page (0 for the start page).</summary>
     public int Depth { get; set; }
 

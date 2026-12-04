@@ -7,8 +7,11 @@ namespace Eqlio.Api.Accounts;
 
 public static class ApiTokenEndpoints
 {
-    /// <summary>Tokens a user may hold that are not revoked.</summary>
+    /// <summary>Tokens a user may hold that are neither revoked nor expired.</summary>
     public const int ActiveLimit = 50;
+
+    /// <summary>The lifetimes, in days, a token may be created with; leaving the lifetime out creates a token that does not expire.</summary>
+    public static readonly int[] Lifetimes = [7, 30, 90, 365];
 
     public static void MapApiTokenEndpoints(this RouteGroupBuilder api)
     {
@@ -67,8 +70,27 @@ public static class ApiTokenEndpoints
             });
         }
 
+        if (request.ExpiresInDays is { } days && !Lifetimes.Contains(days))
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["expiresInDays"] = [$"Choose one of {string.Join(", ", Lifetimes)} days, or leave it out for a token that does not expire."],
+            });
+        }
+
+        if (request.Scope is { } requested && !Enum.IsDefined(requested))
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["scope"] = ["Choose read or readWrite."],
+            });
+        }
+
         var userId = Guid.Parse(users.GetUserId(context.User)!);
-        var active = await db.ApiTokens.CountAsync(token => token.UserId == userId && token.RevokedAt == null, cancellationToken);
+        var now = time.GetUtcNow();
+        var active = await db.ApiTokens.CountAsync(
+            token => token.UserId == userId && token.RevokedAt == null && (token.ExpiresAt == null || token.ExpiresAt > now),
+            cancellationToken);
         if (active >= ActiveLimit)
         {
             return Results.ValidationProblem(new Dictionary<string, string[]>
@@ -85,7 +107,9 @@ public static class ApiTokenEndpoints
             Name = name,
             Hash = ApiToken.HashSecret(secret),
             Hint = secret[..ApiToken.HintLength],
-            CreatedAt = time.GetUtcNow(),
+            CreatedAt = now,
+            ExpiresAt = request.ExpiresInDays is { } lifetime ? now.AddDays(lifetime) : null,
+            Scope = request.Scope ?? ApiTokenScope.ReadWrite,
         };
         db.ApiTokens.Add(token);
         await db.SaveChangesAsync(cancellationToken);
@@ -114,22 +138,28 @@ public static class ApiTokenEndpoints
     }
 }
 
-public record CreateApiTokenRequest(string? Name);
+/// <param name="ExpiresInDays">Days until the token expires: 7, 30, 90 or 365. Leave it out for a token that does not expire.</param>
+/// <param name="Scope">read allows GET and HEAD requests only; readWrite (the default) everything else too.</param>
+public record CreateApiTokenRequest(string? Name, int? ExpiresInDays = null, ApiTokenScope? Scope = null);
 
 /// <param name="Hint">The first characters of the secret, to tell tokens apart.</param>
+/// <param name="ExpiresAt">When the token stops working; null if it does not expire.</param>
+/// <param name="Scope">read: GET and HEAD requests only; readWrite: everything else too.</param>
 public record ApiTokenDto(
     Guid Id,
     string Name,
     string Hint,
     DateTimeOffset CreatedAt,
     DateTimeOffset? LastUsedAt,
-    DateTimeOffset? RevokedAt)
+    DateTimeOffset? RevokedAt,
+    DateTimeOffset? ExpiresAt,
+    ApiTokenScope Scope)
 {
     public static readonly System.Linq.Expressions.Expression<Func<ApiToken, ApiTokenDto>> Projection = token =>
-        new ApiTokenDto(token.Id, token.Name, token.Hint, token.CreatedAt, token.LastUsedAt, token.RevokedAt);
+        new ApiTokenDto(token.Id, token.Name, token.Hint, token.CreatedAt, token.LastUsedAt, token.RevokedAt, token.ExpiresAt, token.Scope);
 
     public static ApiTokenDto From(ApiToken token) =>
-        new(token.Id, token.Name, token.Hint, token.CreatedAt, token.LastUsedAt, token.RevokedAt);
+        new(token.Id, token.Name, token.Hint, token.CreatedAt, token.LastUsedAt, token.RevokedAt, token.ExpiresAt, token.Scope);
 }
 
 /// <param name="Secret">The token to send as <c>Authorization: Bearer …</c>. Shown only in this answer.</param>

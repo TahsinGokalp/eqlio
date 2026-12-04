@@ -44,7 +44,7 @@ public static class ReportQuery
             .AsNoTracking()
             .Where(page => page.ScanId == scanId && page.Reason != ScanPageReason.Robots)
             .OrderBy(page => page.Sequence)
-            .Select(page => new { page.Id, page.Url, page.Status, page.Reason, page.HttpStatus, page.Title })
+            .Select(page => new { page.Id, page.Url, page.Status, page.Reason, page.HttpStatus, page.Title, page.Error, page.Problem, page.Viewports, page.ViewportProblems })
             .ToListAsync(cancellationToken);
         var checkedPages = pages.Where(page => page.Status == ScanPageStatus.Completed).ToDictionary(page => page.Id);
         var pageOrder = pages.Select((page, index) => (page.Id, index)).ToDictionary(p => p.Id, p => p.index);
@@ -196,14 +196,51 @@ public static class ReportQuery
             CreatedAt = createdAt,
             Score = score,
             Pages = [.. pages.Select(page => new ReportPage(
-                page.Url, page.Status, page.Reason, page.HttpStatus, page.Title, issueCounts.GetValueOrDefault(page.Id)))],
+                page.Url, page.Status, page.Reason, page.HttpStatus, page.Title, issueCounts.GetValueOrDefault(page.Id),
+                page.Error, page.Problem, page.Viewports, page.ViewportProblems))],
             Issues = [.. Ordered(issues.Where(i => !i.Item1).Select(i => i.Item2))],
             BestPractices = [.. Ordered(issues.Where(i => i.Item1).Select(i => i.Item2))],
             NeedsReviewCount = needsReview,
             LeftOutCount = leftOut,
             ManualCriteria = [.. criteria.Where(c => c.Automation == WcagAutomation.Manual)],
             PartialCriteriaCount = criteria.Count(c => c.Automation == WcagAutomation.Partial),
+            Changes = await ChangesAsync(db, scan.Scan, cancellationToken),
         };
+    }
+
+    /// <summary>
+    /// The counts of what changed since the completed scan before: as stored with the scan, or computed for a scan
+    /// that finished before comparisons were stored. Empty for a scan that is not completed.
+    /// </summary>
+    private static async Task<ReportChanges?> ChangesAsync(EqlioDbContext db, Scan scan, CancellationToken cancellationToken)
+    {
+        if (scan.Status != ScanStatus.Completed)
+        {
+            return null;
+        }
+
+        if (scan.ComparedAt is not null)
+        {
+            if (scan.ComparedScanId is null && scan.ComparedPageCount is null)
+            {
+                return ReportChanges.None;
+            }
+
+            var kinds = await db.ScanChanges.AsNoTracking().Where(c => c.ScanId == scan.Id).Select(c => c.Kind).ToListAsync(cancellationToken);
+            var earlierAt = scan.ComparedScanId is { } earlierId
+                ? await db.Scans.Where(s => s.Id == earlierId).Select(s => (DateTimeOffset?)(s.StartedAt ?? s.CreatedAt)).FirstOrDefaultAsync(cancellationToken)
+                : null;
+            return ReportChanges.From(earlierAt, scan.ComparedPageCount ?? 0, kinds);
+        }
+
+        if (await ScanComparison.PreviousAsync(db, scan.Id, cancellationToken) is not { } previous
+            || await ScanComparison.CompareAsync(db, previous, scan.Id, cancellationToken) is not { } result)
+        {
+            return ReportChanges.None;
+        }
+
+        var previousAt = await db.Scans.Where(s => s.Id == previous).Select(s => (DateTimeOffset?)(s.StartedAt ?? s.CreatedAt)).FirstOrDefaultAsync(cancellationToken);
+        return ReportChanges.From(previousAt, result.CommonPageCount, result.Changes.Values);
     }
 
     private static string? Cut(string? html) =>

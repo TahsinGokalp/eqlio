@@ -4,6 +4,7 @@
   "openList": "Issue list",
   "projectScope": "Project {name}: each issue as the latest scan that found it",
   "scanScope": "Issues of one scan",
+  "scanName": "{project}, scan of {date}",
   "backToScan": "Back to the scan results",
   "notFound": "This list does not exist.",
   "loadFailed": "The issues could not be loaded.",
@@ -17,7 +18,11 @@
     "allCriteria": "All success criteria",
     "level": "WCAG level",
     "allLevels": "All levels",
-    "levelOption": "Level {level}",
+    "levelUpTo": {
+      "A": "Level A",
+      "AA": "Levels A and AA",
+      "AAA": "Levels A, AA and AAA"
+    },
     "viewport": "Screen size",
     "allViewports": "All screen sizes",
     "kind": "Finding type",
@@ -27,7 +32,21 @@
     "apply": "Apply",
     "clear": "Clear filters",
     "status": "Status",
-    "allStatuses": "All statuses"
+    "allStatuses": "All statuses",
+    "shared": "Found on",
+    "allPages": "Any number of pages",
+    "sharedTrue": "Several pages (shared element)",
+    "sharedFalse": "One page only",
+    "element": "Element contains",
+    "elementHint": "Part of a selector or HTML, for example header, nav or class=\"menu\".",
+    "change": "In this scan",
+    "allChanges": "Any issue",
+    "changes": {
+      "new": "New",
+      "reopened": "Back again",
+      "recurring": "Still there"
+    },
+    "changeHint": "Compared with the project's completed scan before this one, on the pages both checked."
   },
   "kind": {
     "violation": "Failure",
@@ -246,5 +265,17 @@
     "csv": "Download as CSV",
     "json": "Download as JSON",
     "context": "(all {count} issues matching the filters) | (the issue matching the filters) | (all {count} issues matching the filters)"
+  },
+  "source": {
+    "manual": "Found by hand"
+  },
+  "manual": {
+    "heading": "Found in a manual audit",
+    "intro": "A person recorded this issue from a failed success criterion of an audit. Scans do not change its status.",
+    "page": "Page",
+    "selector": "Element",
+    "audit": "Audit",
+    "auditGone": "The audit was removed.",
+    "recorded": "Recorded"
   }
 }

@@ -37,12 +37,24 @@ public enum IssueSort
 /// </summary>
 /// <param name="Impacts">Severities: <c>critical</c>, <c>serious</c>, <c>moderate</c>, <c>minor</c>. Matches the most severe occurrence shown.</param>
 /// <param name="Criteria">Success criterion numbers, for example <c>1.4.3</c>.</param>
-/// <param name="Levels">WCAG levels of a criterion the rule checks: <c>A</c>, <c>AA</c>, <c>AAA</c>.</param>
+/// <param name="Levels">
+/// WCAG conformance levels, cumulative as in WCAG: <c>A</c> is level A, <c>AA</c> is levels A and AA, <c>AAA</c> is all
+/// three. Matches a rule that checks a criterion of those levels; with several values the highest counts.
+/// </param>
 /// <param name="Url">Part of a page address, case-insensitive; only occurrences on matching pages are counted.</param>
 /// <param name="Viewports">Screen sizes; only occurrences found at them are counted.</param>
-/// <param name="Kinds">Finding types: <c>violation</c>, <c>needsReview</c>.</param>
+/// <param name="Kinds">Finding types: <c>violation</c>, <c>needsReview</c>. Without a value, violations only.</param>
 /// <param name="Statuses">Issue statuses: <c>open</c>, <c>fixed</c>, <c>ignored</c>, <c>falsePositive</c>.</param>
 /// <param name="Reviews">Review decisions: <c>pending</c> (none yet), <c>later</c>, <c>notProblem</c>, <c>problem</c>.</param>
+/// <param name="Shared">
+/// <c>true</c>: issues found on two or more pages of the list's scope (a shared header, footer or component);
+/// <c>false</c>: issues found on one page only; null: both.
+/// </param>
+/// <param name="Element">Part of an element's selector or HTML, case-insensitive; only matching occurrences are counted.</param>
+/// <param name="Changes">
+/// Changes since the scan before (see <see cref="ScanComparison"/>): <c>new</c>, <c>reopened</c>, <c>recurring</c>.
+/// Matches an issue by what the scan that found the occurrence stored; scans without a stored comparison match none.
+/// </param>
 public sealed record IssueQuery(
     IReadOnlyList<string> Impacts,
     IReadOnlyList<string> Criteria,
@@ -52,6 +64,9 @@ public sealed record IssueQuery(
     IReadOnlyList<ScanIssueKind> Kinds,
     IReadOnlyList<IssueStatus> Statuses,
     IReadOnlyList<IssueReview?> Reviews,
+    bool? Shared,
+    string? Element,
+    IReadOnlyList<ScanChangeKind> Changes,
     IssueSort Sort,
     bool Descending,
     int Page,
@@ -66,6 +81,9 @@ public sealed record IssueQuery(
 
     /// <summary>The status names the API uses, in the order of <see cref="IssueStatus"/>.</summary>
     public static readonly IReadOnlyList<string> StatusNames = ["open", "fixed", "ignored", "falsePositive"];
+
+    /// <summary>The change names the issue list filters by; fixed issues are not in a scan's findings, so not here.</summary>
+    public static readonly IReadOnlyList<string> ChangeNames = ["new", "reopened", "recurring"];
 
     /// <summary>The review decision names the API uses, in the order of <see cref="IssueReview"/>.</summary>
     public static readonly IReadOnlyList<string> ReviewNames = ["problem", "notProblem", "later"];
@@ -120,7 +138,10 @@ public sealed record IssueQuery(
 
         var kindNames = Values(query, "kind");
         Check(errors, "kind", kindNames, ["violation", "needsReview"]);
-        var kinds = kindNames.Select(kind => kind == "violation" ? ScanIssueKind.Violation : ScanIssueKind.NeedsReview).ToList();
+        // Without a finding type the list holds failures, as the interface's issue list does; results to review are asked for.
+        var kinds = kindNames.Count == 0
+            ? [ScanIssueKind.Violation]
+            : kindNames.Select(kind => kind == "violation" ? ScanIssueKind.Violation : ScanIssueKind.NeedsReview).ToList();
 
         var statusNames = Values(query, "status");
         Check(errors, "status", statusNames, StatusNames);
@@ -130,10 +151,41 @@ public sealed record IssueQuery(
         Check(errors, "review", reviewNames, [PendingReview, .. ReviewNames]);
         var reviews = reviewNames.Select(ParseReview).ToList();
 
+        var changeNames = Values(query, "change");
+        Check(errors, "change", changeNames, ChangeNames);
+        var changes = changeNames
+            .Select(name => name switch
+            {
+                "new" => ScanChangeKind.New,
+                "reopened" => ScanChangeKind.Reopened,
+                _ => ScanChangeKind.Recurring,
+            })
+            .ToList();
+
         var url = query["url"].ToString().Trim();
         if (url.Length > MaxUrlLength)
         {
             errors["url"] = [$"Enter at most {MaxUrlLength} characters."];
+        }
+
+        var element = query["element"].ToString().Trim();
+        if (element.Length > MaxUrlLength)
+        {
+            errors["element"] = [$"Enter at most {MaxUrlLength} characters."];
+        }
+
+        bool? shared = null;
+        var sharedName = query["shared"].ToString();
+        if (sharedName.Length > 0)
+        {
+            if (sharedName is "true" or "false")
+            {
+                shared = sharedName == "true";
+            }
+            else
+            {
+                errors["shared"] = ["Use true or false."];
+            }
         }
 
         var sort = IssueSort.Pages;
@@ -156,7 +208,8 @@ public sealed record IssueQuery(
         var pageSize = Number(query, "pageSize", 1, MaxPageSize, DefaultPageSize, errors);
 
         return new IssueQuery(
-            impacts, criteria, levels, url.Length > 0 ? url : null, viewports, kinds, statuses, reviews, sort, descending, page, pageSize,
+            impacts, criteria, levels, url.Length > 0 ? url : null, viewports, kinds, statuses, reviews, shared,
+            element.Length > 0 ? element : null, changes, sort, descending, page, pageSize,
             CriterionDto.Language(query["lang"].ToString()));
     }
 
@@ -168,21 +221,51 @@ public sealed record IssueQuery(
             return null;
         }
 
+        // Levels are cumulative: AA is A and AA.
+        var highest = Levels.Count == 0 ? WcagCatalog.Levels.Count - 1 : Levels.Max(Rank);
         return
         [
             .. WcagCatalog.All
                 .Where(c => Criteria.Count == 0 || Criteria.Contains(c.Number))
-                .Where(c => Levels.Count == 0 || Levels.Contains(c.Level))
+                .Where(c => Rank(c.Level) <= highest)
                 .Select(c => c.Number),
         ];
     }
 
     /// <summary>
-    /// Keeps the occurrences the filters on a single element ask for: its page, screen size, finding type and the
-    /// criteria of its rule. Filters on the whole issue (its severity) are applied after grouping.
+    /// Keeps the occurrences the filters on a single element ask for: its page, screen size, finding type, selector or
+    /// markup and the criteria of its rule, and whether its issue is on several pages of <paramref name="occurrences"/>
+    /// (the list's scope). Filters on the whole issue (its severity) are applied after grouping.
     /// </summary>
     public IQueryable<ScanIssue> FilterOccurrences(EqlioDbContext db, IQueryable<ScanIssue> occurrences)
     {
+        if (Shared is { } shared)
+        {
+            // Counted in the whole scope, before the other filters: an element of a shared header stays shared when
+            // the list is narrowed to one page.
+            var sharedIds = occurrences
+                .GroupBy(o => o.IssueId)
+                .Where(g => g.Select(o => o.PageId).Distinct().Count() >= 2)
+                .Select(g => g.Key);
+            occurrences = shared
+                ? occurrences.Where(o => sharedIds.Contains(o.IssueId))
+                : occurrences.Where(o => !sharedIds.Contains(o.IssueId));
+        }
+
+        if (Changes.Count > 0)
+        {
+            var changes = Changes.ToArray();
+            occurrences = occurrences.Where(o => db.ScanChanges.Any(c =>
+                c.ScanId == o.ScanId && c.IssueId == o.IssueId && changes.Contains(c.Kind)));
+        }
+
+        if (Element is not null)
+        {
+            var element = Element.ToLowerInvariant();
+            occurrences = occurrences.Where(o =>
+                (o.Selector != null && o.Selector.ToLower().Contains(element)) || (o.Html != null && o.Html.ToLower().Contains(element)));
+        }
+
         if (Kinds.Count > 0)
         {
             var kinds = Kinds.ToArray();
@@ -212,6 +295,19 @@ public sealed record IssueQuery(
         }
 
         return occurrences;
+    }
+
+    private static int Rank(string level)
+    {
+        for (var index = 0; index < WcagCatalog.Levels.Count; index++)
+        {
+            if (string.Equals(WcagCatalog.Levels[index], level, StringComparison.Ordinal))
+            {
+                return index;
+            }
+        }
+
+        return int.MaxValue;
     }
 
     private static List<string> Values(IQueryCollection query, string name) =>

@@ -1,0 +1,60 @@
+{
+  "title": "E-Mail",
+  "intro": "Der Mailserver, über den Eqlio Benachrichtigungen sendet. Solange keiner eingerichtet ist, können Projekte keine Benachrichtigungen per E-Mail senden, und ihre E-Mail-Einstellungen sind ausgeblendet.",
+  "loadFailed": "Die E-Mail-Einstellungen konnten nicht geladen werden.",
+  "server": {
+    "heading": "Mailserver",
+    "configured": "Ein Mailserver ist eingerichtet. Projekte mit Empfängern senden ihre Benachrichtigungen darüber.",
+    "notConfigured": "Kein Mailserver eingerichtet. Es wird nichts per E-Mail gesendet."
+  },
+  "host": "Server",
+  "hostHint": "Der Hostname oder die Adresse des SMTP-Servers, zum Beispiel smtp.example.org.",
+  "port": "Port",
+  "securityLegend": "Verbindungssicherheit",
+  "security": {
+    "startTls": "STARTTLS: Die Verbindung wird verschlüsselt (meist Port 587)",
+    "tls": "TLS von Anfang an (meist Port 465)",
+    "none": "Keine Verschlüsselung: nur für ein Relay in einem vertrauenswürdigen Netz"
+  },
+  "userName": "Benutzername",
+  "userNameHint": "Leer lassen, wenn der Server E-Mails ohne Anmeldung annimmt.",
+  "password": "Passwort",
+  "passwordHint": "Wird verschlüsselt gespeichert und nicht wieder angezeigt.",
+  "passwordHintStored": "Ein Passwort ist gespeichert. Leer lassen, um es zu behalten; es ist verschlüsselt gespeichert und wird nie angezeigt.",
+  "passwordHintUnreadable": "Das gespeicherte Passwort kann nicht mehr gelesen werden, weil der Schlüssel, mit dem es verschlüsselt wurde, verloren ist. Geben Sie es erneut ein.",
+  "storedPassword": "Gespeichertes Passwort",
+  "removePassword": "Gespeichertes Passwort entfernen",
+  "fromAddress": "Absenderadresse",
+  "fromName": "Absendername",
+  "fromNameHint": "Wird als Absender angezeigt; leer: \"Eqlio\".",
+  "save": "Mailserver speichern",
+  "saving": "Wird gespeichert …",
+  "saved": "Der Mailserver ist gespeichert.",
+  "saveFailed": "Der Mailserver konnte nicht gespeichert werden.",
+  "remove": "Mailserver entfernen",
+  "removed": "Der Mailserver ist entfernt. Es wird nichts per E-Mail gesendet.",
+  "removeFailed": "Der Mailserver konnte nicht entfernt werden.",
+  "errors": {
+    "host": "Geben Sie den Hostnamen oder die Adresse des Mailservers ein.",
+    "port": "Geben Sie einen Port von 1 bis 65535 ein.",
+    "security": "Wählen Sie, wie die Verbindung gesichert wird.",
+    "userName": "Geben Sie einen Benutzernamen mit höchstens 320 Zeichen ohne Zeilenumbrüche ein.",
+    "userNameForPassword": "Geben Sie den Benutzernamen ein, zu dem das Passwort gehört.",
+    "password": "Geben Sie ein Passwort mit höchstens 1024 Zeichen ohne Zeilenumbrüche ein.",
+    "passwordAgain": "Geben Sie das Passwort erneut ein oder entfernen Sie es: Ein gespeichertes Passwort wird nur an den Server und Benutzer gesendet, für die es eingegeben wurde.",
+    "fromAddress": "Geben Sie die E-Mail-Adresse des Absenders ein.",
+    "fromName": "Geben Sie einen Namen mit höchstens 100 Zeichen ohne Zeilenumbrüche ein."
+  },
+  "test": {
+    "heading": "Testnachricht senden",
+    "intro": "Sendet jetzt eine kurze Nachricht über den gespeicherten Mailserver, in der Sprache dieser Seite.",
+    "to": "Empfänger",
+    "send": "Testnachricht senden",
+    "sending": "Wird gesendet …",
+    "invalid": "Geben Sie eine E-Mail-Adresse ein.",
+    "sent": "Die Testnachricht wurde an {to} gesendet. Wenn sie nicht ankommt, sehen Sie im Spam-Ordner und in den Protokollen des Servers nach.",
+    "failed": "Die Testnachricht konnte nicht gesendet werden: {error}",
+    "notConfigured": "Speichern Sie zuerst einen Mailserver.",
+    "error": "Die Testnachricht konnte nicht gesendet werden."
+  }
+}

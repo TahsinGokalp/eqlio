@@ -20,12 +20,18 @@ public static class ScanEndpoints
             .WithSummary("The 50 most recent scans of all projects")
             .Produces<IReadOnlyList<ScanSummary>>();
         scans.MapGet("/{id:guid}", Show)
-            .WithSummary("One scan with its screen sizes and counts; its pages and findings are listed in pages")
+            .WithSummary("One scan with its screen sizes, counts and what changed since the scan before; its pages and findings are listed in pages")
+            .WithQuery(("lang", "Language of the success criterion names in the changes: en, tr or de"))
             .Produces<ScanDetail>()
             .ProducesProblem(StatusCodes.Status404NotFound);
         scans.MapGet("/{id:guid}/pages", Pages)
             .WithSummary("The scan's pages in visiting order, in pages")
             .Produces<ScanPageListDto>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        scans.MapGet("/{id:guid}/pages/{pageId:long}", ShowPage)
+            .WithSummary("One page of the scan")
+            .Produces<ScanPageDto>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
         scans.MapGet("/{id:guid}/findings", Findings)
@@ -55,6 +61,23 @@ public static class ScanEndpoints
             .WithSummary("The whole-page screenshot of a page")
             .Produces(StatusCodes.Status200OK, contentType: EvidenceStore.ContentType)
             .ProducesProblem(StatusCodes.Status404NotFound);
+        scans.MapGet("/{id:guid}/flow-steps/{position:int}/screenshot", FlowStepScreenshot)
+            .WithSummary("The screenshot taken when a step of the scan's flows failed, with password fields and secrets masked")
+            .Produces(StatusCodes.Status200OK, contentType: EvidenceStore.ContentType)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+    }
+
+    /// <summary>The screenshot of a failed flow step, by its place in <see cref="Scan.FlowSteps"/>.</summary>
+    private static async Task<IResult> FlowStepScreenshot(
+        Guid id, int position, EqlioDbContext db, EvidenceStore evidence, CancellationToken cancellationToken)
+    {
+        var steps = await db.Scans
+            .AsNoTracking()
+            .Where(scan => scan.Id == id)
+            .Select(scan => scan.FlowSteps)
+            .FirstOrDefaultAsync(cancellationToken);
+        var path = steps is not null && position >= 0 && position < steps.Count ? steps[position].ScreenshotPath : null;
+        return Screenshot(evidence, path);
     }
 
     /// <summary>Deletes a scan with its pages, issues and screenshots. A running scan stops when its worker notices.</summary>
@@ -141,7 +164,7 @@ public static class ScanEndpoints
     }
 
     /// <summary>One scan with its screen sizes and the number of pages checked.</summary>
-    private static async Task<IResult> Show(Guid id, EqlioDbContext db, CancellationToken cancellationToken)
+    private static async Task<IResult> Show(Guid id, string? lang, EqlioDbContext db, CancellationToken cancellationToken)
     {
         var row = await db.Scans
             .AsNoTracking()
@@ -156,7 +179,15 @@ public static class ScanEndpoints
         var checkedPages = await db.ScanPages.CountAsync(page => page.ScanId == id && page.Status == ScanPageStatus.Completed, cancellationToken);
         var viewports = ProjectRules.OrderViewports(row.Scan.Settings.Viewports);
         var scores = await ScoreQuery.ForScansAsync(db, [id], cancellationToken);
-        return Results.Ok(new ScanDetail(row.ToSummary(scores[id]), row.Scan.EngineVersion, viewports, checkedPages));
+        var comparison = await IssueEndpoints.ComparisonAsync(
+            db, id, null, IssueEndpoints.DetailChangeCount, CriterionDto.Language(lang), cancellationToken);
+        return Results.Ok(new ScanDetail(
+            row.ToSummary(scores[id]),
+            row.Scan.EngineVersion,
+            row.Scan.Mode == ScanMode.Flow ? [viewports[0]] : viewports,
+            checkedPages,
+            comparison,
+            row.Scan.FlowSteps?.Select((step, position) => FlowStepResultDto.From(step, position)).ToList()));
     }
 
     /// <summary>One page of the scan's pages, in the order they were visited.</summary>
@@ -186,25 +217,48 @@ public static class ScanEndpoints
             .ThenBy(p => p.Id)
             .Skip((number - 1) * size)
             .Take(size)
-            .Select(p => new ScanPageDto(
-                p.Id,
-                p.Url,
-                p.FinalUrl,
-                p.Status,
-                p.Reason,
-                p.HttpStatus,
-                p.Title,
-                p.Error,
-                p.Problem,
-                p.ViewportProblems,
-                p.Depth,
-                p.Viewports,
-                p.Issues.Count(issue => issue.Kind == ScanIssueKind.Violation && (viewport == null || issue.Viewports.Contains(viewport))),
-                p.ScreenshotPath != null))
+            .Select(PageProjection(viewport))
             .ToListAsync(cancellationToken);
 
         return Results.Ok(new ScanPageListDto(items, total, number, size));
     }
+
+    /// <summary>One page of the scan, as in the list of its pages.</summary>
+    /// <param name="viewport">A screen size: the page's issue count then counts only the elements that failed at it.</param>
+    private static async Task<IResult> ShowPage(
+        Guid id, long pageId, string? viewport, EqlioDbContext db, CancellationToken cancellationToken)
+    {
+        var errors = new Dictionary<string, string[]>();
+        CheckViewport(viewport, errors);
+        if (errors.Count > 0)
+        {
+            return Results.ValidationProblem(errors);
+        }
+
+        var item = await db.ScanPages
+            .AsNoTracking()
+            .Where(p => p.ScanId == id && p.Id == pageId)
+            .Select(PageProjection(viewport))
+            .FirstOrDefaultAsync(cancellationToken);
+        return item is null ? Results.NotFound() : Results.Ok(item);
+    }
+
+    private static Expression<Func<ScanPage, ScanPageDto>> PageProjection(string? viewport) => p => new ScanPageDto(
+        p.Id,
+        p.Url,
+        p.FinalUrl,
+        p.Status,
+        p.Reason,
+        p.HttpStatus,
+        p.Title,
+        p.Error,
+        p.Problem,
+        p.ViewportProblems,
+        p.Depth,
+        p.Viewports,
+        p.Issues.Count(issue => issue.Kind == ScanIssueKind.Violation && (viewport == null || issue.Viewports.Contains(viewport))),
+        p.ScreenshotPath != null,
+        p.State);
 
     /// <summary>One page of the scan's findings, in the order they were found.</summary>
     /// <param name="rule">A rule id: only the elements that failed it.</param>
@@ -532,6 +586,7 @@ public sealed record ScanRow(Scan Scan, Project Project, int IssueCount, int Nee
 /// <param name="Error">Why the scan failed or was interrupted, in English; kept for older clients.</param>
 /// <param name="Problem">Why the scan failed or was interrupted, as a code and values to show in any language; empty for scans that ended before codes were stored.</param>
 /// <param name="Score">The accessibility score and the issue counts by severity (see <c>docs/score.md</c>); left out where a list does not carry it.</param>
+/// <param name="Trigger"><c>manual</c> when someone started the scan, <c>scheduled</c> when the project's schedule did.</param>
 public record ScanSummary(
     Guid Id,
     Guid ProjectId,
@@ -550,7 +605,10 @@ public record ScanSummary(
     bool CancelRequested,
     DateTimeOffset CreatedAt,
     DateTimeOffset? FinishedAt,
-    ScanScore? Score = null)
+    ScanScore? Score = null,
+    ScanTrigger Trigger = ScanTrigger.Manual,
+    Guid? FlowId = null,
+    string? FlowName = null)
 {
     public static ScanSummary From(
         Scan scan, Project project, int issueCount, int needsReviewCount, int pageCount, int pagesDone, ScanScore? score = null) =>
@@ -572,16 +630,48 @@ public record ScanSummary(
             scan.CancelRequested,
             scan.CreatedAt,
             scan.FinishedAt,
-            score);
+            score,
+            scan.Trigger,
+            scan.FlowId,
+            scan.FlowName);
 }
 
 /// <param name="Viewports">The viewports the scan checks each page in, in check order.</param>
 /// <param name="CheckedPageCount">Pages checked so far. The pages are listed by <c>GET /api/scans/{id}/pages</c>, the findings by <c>GET /api/scans/{id}/findings</c> and <c>GET /api/scans/{id}/rule-groups</c>.</param>
+/// <param name="Comparison">
+/// What changed since the project's completed scan before this one, with the counts and up to ten issues of each
+/// group (all of them through <c>GET /api/scans/{id}/comparison</c>); empty while the scan is not completed.
+/// </param>
 public record ScanDetail(
     ScanSummary Summary,
     string? EngineVersion,
     IReadOnlyList<string> Viewports,
-    int CheckedPageCount);
+    int CheckedPageCount,
+    ScanComparisonDto? Comparison = null,
+    IReadOnlyList<FlowStepResultDto>? FlowSteps = null);
+
+/// <summary>How one step of the flows a scan ran went.</summary>
+/// <param name="Position">The step's place in the scan's list; its screenshot, if any, is at <c>/api/scans/{id}/flow-steps/{position}/screenshot</c>.</param>
+/// <param name="Flow"><c>signIn</c> for a step of the project's sign-in flow, <c>journey</c> for the journey's own.</param>
+/// <param name="Index">The step's place in its flow, from 0.</param>
+/// <param name="Action">The step's action; <c>verify</c> is the check of the session after a sign-in flow is tried.</param>
+/// <param name="Description">What the step acts on: an address, an element or a page state; never a typed value.</param>
+/// <param name="Problem">Why the step failed.</param>
+public record FlowStepResultDto(
+    int Position,
+    Eqlio.Core.Flows.UserFlowKind Flow,
+    int Index,
+    string Action,
+    string Description,
+    Eqlio.Core.Flows.FlowStepStatus Status,
+    string? Url,
+    int DurationMs,
+    ScanProblem? Problem,
+    bool HasScreenshot)
+{
+    public static FlowStepResultDto From(Eqlio.Core.Flows.FlowStepResult step, int position) =>
+        new(position, step.Flow, step.Index, step.Action, step.Description, step.Status, step.Url, step.DurationMs, step.Problem, step.ScreenshotPath is not null);
+}
 
 /// <summary>One page of a scan's pages.</summary>
 /// <param name="Total">The scan's pages, on every page of the list.</param>
@@ -637,7 +727,8 @@ public record ScanPageDto(
     int Depth,
     IReadOnlyList<string> Viewports,
     int IssueCount,
-    bool HasScreenshot);
+    bool HasScreenshot,
+    string? State = null);
 
 /// <param name="Id">The finding: one element on one page, an occurrence of the issue <paramref name="IssueId"/>.</param>
 /// <param name="PageUrl">The address of the page the element is on.</param>

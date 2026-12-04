@@ -1,0 +1,187 @@
+{
+  "title": "Erklärungen zur Barrierefreiheit",
+  "documentTitle": "Erklärungen zur Barrierefreiheit: {name}",
+  "intro": "Entwerfen Sie aus diesem Audit eine Erklärung zur Barrierefreiheit nach dem EU-Muster, für Deutschland oder für das Vereinigte Königreich. Daten, Methode und nicht erfüllte Kriterien kommen aus dem Audit; den Rest ergänzt Ihre Organisation und prüft jeden Satz.",
+  "responsibility": "Die rechtliche Verantwortung für eine Erklärung zur Barrierefreiheit trägt die Organisation, die sie veröffentlicht. Eqlio erstellt aus dem Audit einen Entwurf; es prüft die Erklärung nicht auf Rechtskonformität und gibt keine Konformitätserklärung ab.",
+  "auditIntro": "Entwerfen Sie aus diesem abgeschlossenen Audit eine Erklärung zur Barrierefreiheit: EU-Muster, Deutschland oder Vereinigtes Königreich.",
+  "auditIntroUnlocked": "Sobald das Audit abgeschlossen und gesperrt ist, kann daraus eine Erklärung zur Barrierefreiheit entworfen werden.",
+  "open": "Erklärungen zur Barrierefreiheit",
+  "backToAudit": "Zurück zum Audit",
+  "notFound": "Dieses Audit wurde nicht gefunden.",
+  "loadFailed": "Die Erklärungen konnten nicht geladen werden. Versuchen Sie es später erneut.",
+  "listHeading": "Erklärungen dieses Audits",
+  "empty": "Aus diesem Audit wurde noch keine Erklärung entworfen.",
+  "noStatus": "Kein Stand der Vereinbarkeit gewählt",
+  "missingCount": "Eine Pflichtangabe fehlt | {count} Pflichtangaben fehlen",
+  "complete": "Pflichtangaben vollständig",
+  "updated": "Zuletzt geändert {date}",
+  "notCompleted": "Eine Erklärung wird aus einem abgeschlossenen Audit entworfen. Schließen Sie das Audit zuerst ab und sperren Sie es in der Checkliste.",
+  "openChecklist": "Checkliste öffnen",
+  "newHeading": "Erklärung entwerfen",
+  "templateLegend": "Vorlage",
+  "templateHint": {
+    "eu": "Die Mustererklärung des Durchführungsbeschlusses (EU) 2018/1523 der Kommission, auf Englisch, Türkisch oder Deutsch. Eine amtliche türkische Fassung gibt es nicht; der türkische Text ist Eqlios Übersetzung.",
+    "germany": "Auf Deutsch. Öffentliche Stellen des Bundes: die Erklärung nach § 12b BGG und § 7 BITV 2.0. Dienstleistungserbringer: die Informationen nach § 14 und Anlage 3 BFSG.",
+    "unitedKingdom": "Auf Englisch, nach der Beispielerklärung der britischen Regierung und dem Wortlaut, den sie als rechtlich vorgeschrieben kennzeichnet."
+  },
+  "template": {
+    "eu": "EU-Mustererklärung",
+    "germany": "Deutschland",
+    "unitedKingdom": "Vereinigtes Königreich"
+  },
+  "basisLegend": "Wer sie veröffentlicht",
+  "basis": {
+    "bitv": "Deutschland: öffentliche Stelle (BGG, BITV 2.0)",
+    "bfsg": "Deutschland: Dienstleistungserbringer (BFSG)"
+  },
+  "language": "Sprache",
+  "onlyLanguage": "Diese Vorlage ist auf {language}.",
+  "create": "Erklärung entwerfen",
+  "creating": "Wird entworfen …",
+  "createFailed": "Die Erklärung konnte nicht entworfen werden. Versuchen Sie es erneut.",
+  "status": {
+    "full": "Vollständig vereinbar",
+    "partial": "Teilweise vereinbar",
+    "notCompliant": "Nicht vereinbar"
+  },
+  "method": {
+    "selfAssessment": "Selbstbewertung durch die Organisation",
+    "thirdParty": "Bewertung durch einen Dritten"
+  },
+  "files": {
+    "heading": "HTML und PDF",
+    "intro": "Die Erklärung als barrierefreie HTML-Seite für die Website und dasselbe Dokument als PDF. Die Dateien zeigen die Erklärung so, wie sie beim Erstellen gespeichert ist.",
+    "language": "Die Dateien sind in der Sprache der Erklärung: {language}.",
+    "create": "Dateien erstellen",
+    "incomplete": "In der Erklärung fehlen noch Pflichtangaben. Füllen Sie die oben aufgeführten Angaben aus."
+  },
+  "editor": {
+    "title": "Erklärung zur Barrierefreiheit",
+    "documentTitle": "Erklärung zur Barrierefreiheit: {kind}",
+    "back": "Alle Erklärungen dieses Audits",
+    "notFound": "Diese Erklärung wurde nicht gefunden.",
+    "save": "Erklärung speichern",
+    "saving": "Wird gespeichert …",
+    "saved": "Die Erklärung wurde gespeichert.",
+    "saveFailed": "Die Erklärung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "fromAudit": {
+      "heading": "Aus dem Audit",
+      "counts": "{total} Kriterien: {passed} erfüllt, {failed} nicht erfüllt, {notApplicable} nicht anwendbar, {notEvaluated} nicht bewertet.",
+      "suggested": "Die Ergebnisse des Audits deuten auf: {status}.",
+      "noSuggestion": "Die Ergebnisse des Audits deuten auf keinen Stand der Vereinbarkeit: Kein Kriterium ist nicht erfüllt, aber nicht alle Kriterien sind bewertet.",
+      "fullChosenByPerson": "Eqlio wählt „vollständig vereinbar“ nicht für Sie; wählen Sie es selbst, wenn es zutrifft.",
+      "items": "Kein nicht erfülltes Kriterium als nicht barrierefrei aufzuführen. | Ein nicht erfülltes Kriterium ist unten als nicht barrierefrei aufgeführt. | {count} nicht erfüllte Kriterien sind unten als nicht barrierefrei aufgeführt."
+    },
+    "missing": {
+      "heading": "Noch fehlend",
+      "intro": "Die Dateien können erstellt werden, sobald diese Pflichtangaben ausgefüllt und gespeichert sind:",
+      "fields": {
+        "organisation": "Die Organisation",
+        "scope": "Wofür die Erklärung gilt",
+        "siteName": "Der Name der Website oder Anwendung",
+        "legislation": "Die Rechtsvorschriften",
+        "standard": "Die Norm",
+        "status": "Der Stand der Vereinbarkeit",
+        "nonAccessibleContent": "Die nicht barrierefreien Inhalte",
+        "preparedOn": "Das Datum der Erstellung",
+        "feedback": "Ein Weg für Feedback: Adresse, E-Mail oder Telefon",
+        "serviceDescription": "Eine allgemeine Beschreibung der Dienstleistung",
+        "serviceDelivery": "Wie die Dienstleistung durchgeführt wird",
+        "enforcementBody": "Die zuständige Stelle",
+        "enforcementUrl": "Die Adresse der zuständigen Stelle"
+      }
+    },
+    "sections": {
+      "organisation": "Organisation und Geltungsbereich",
+      "status": "Stand der Vereinbarkeit",
+      "nonAccessible": "Nicht barrierefreie Inhalte",
+      "barriers": "Bekannte Barrieren",
+      "preparation": "Erstellung der Erklärung",
+      "feedback": "Feedback und Kontakt",
+      "enforcement": "Durchsetzungsverfahren",
+      "conciliation": "Schlichtungsverfahren",
+      "market": "Marktüberwachungsbehörde",
+      "optional": "Fakultative Inhalte"
+    },
+    "fields": {
+      "organisation": "Organisation",
+      "siteName": "Name der Website oder Anwendung",
+      "scope": "Wofür die Erklärung gilt",
+      "legislation": "Rechtsvorschriften",
+      "standard": "Norm oder technische Spezifikation",
+      "serviceDescription": "Allgemeine Beschreibung der Dienstleistung",
+      "serviceDelivery": "Wie die Dienstleistung durchgeführt wird",
+      "status": "Stand der Vereinbarkeit",
+      "disproportionateBurden": "Unverhältnismäßige Belastung",
+      "outOfScope": "Inhalte außerhalb des Anwendungsbereichs der Rechtsvorschriften",
+      "alternatives": "Barrierefreie Alternativen",
+      "preparedOn": "Erstellt am",
+      "lastReviewedOn": "Zuletzt überprüft am (optional)",
+      "method": "Methode",
+      "methodNote": "Weitere Angaben zur Bewertung (optional)",
+      "reportUrl": "Adresse des Bewertungsberichts (optional)",
+      "feedbackUrl": "Adresse des Feedback-Formulars oder der Feedback-Seite",
+      "contactEmail": "E-Mail",
+      "contactPhone": "Telefon",
+      "contactDetails": "Wer das Feedback bearbeitet und weitere Kontaktwege",
+      "northernIreland": "Die Organisation hat ihren Sitz in Nordirland (Beschwerden gehen an die Equality Commission for Northern Ireland)",
+      "enforcementBody": "Name",
+      "enforcementUrl": "Adresse",
+      "enforcementContact": "Kontaktangaben",
+      "improvements": "Maßnahmen zur Verbesserung der Barrierefreiheit"
+    },
+    "hints": {
+      "scope": "Zum Beispiel die Adresse der Website und ihre Subdomains. Bei einer mobilen Anwendung Version und Datum angeben.",
+      "legislation": "So, wie es nach „im Einklang mit“ zu lesen ist, zum Beispiel das nationale Gesetz zur Umsetzung der Richtlinie (EU) 2016/2102.",
+      "standard": "So, wie es nach „vereinbar mit“ zu lesen ist. Aus dem Audit übernommen; ändern Sie es, wenn Sie auf eine harmonisierte Norm verweisen.",
+      "status": "Vollständig vereinbar nur, wenn alle Anforderungen ausnahmslos erfüllt sind; teilweise vereinbar, wenn die meisten erfüllt sind; nicht vereinbar, wenn die meisten nicht erfüllt sind.",
+      "disproportionateBurden": "Inhalte, für die eine unverhältnismäßige Belastung geltend gemacht wird, und warum. Vorher ist eine Bewertung nötig.",
+      "preparation": "Die Erklärung nennt dieses Audit als Grundlage: eine Stichprobe von {pages} Seiten vom {date} und die unten gewählte Methode.",
+      "feedback": "Mindestens ein Weg, Barrieren mitzuteilen und nicht barrierefreie Inhalte anzufragen.",
+      "feedbackOptional": "Für die Informationen nach dem BFSG optional.",
+      "ukEnforcement": "Der Wortlaut zum Durchsetzungsverfahren ist durch die Beispielerklärung der britischen Regierung festgelegt und kann nicht geändert werden.",
+      "enforcement": "Die Stelle, an die man sich wenden kann, wenn die Antwort auf eine Mitteilung oder Anfrage nicht zufriedenstellend ist.",
+      "conciliation": "§ 12b BGG verlangt einen Hinweis auf das Schlichtungsverfahren nach § 16 BGG mit einem Link zur Schlichtungsstelle; ändern Sie die Angaben, wenn ein Landesgesetz eine andere Stelle nennt.",
+      "market": "Anlage 3 BFSG verlangt die Angabe der zuständigen Marktüberwachungsbehörde."
+    },
+    "confirm": {
+      "warning": "Das Audit zeigt keine vollständige Vereinbarkeit: {failed} Kriterien sind nicht erfüllt und {notEvaluated} nicht bewertet.",
+      "explain": "Vollständig vereinbar heißt, dass alle Anforderungen ausnahmslos erfüllt sind. Wählen Sie dies nur, wenn Ihre Organisation es über das Audit hinaus festgestellt hat; sie ist für die Erklärung verantwortlich.",
+      "label": "Ich bestätige, dass die Erklärung vollständige Vereinbarkeit angeben darf und meine Organisation die Verantwortung dafür übernimmt.",
+      "done": "Die vollständige Vereinbarkeit wurde ausdrücklich bestätigt."
+    },
+    "items": {
+      "heading": "Inhalte, die die Anforderungen nicht erfüllen",
+      "intro": "Aus den nicht erfüllten Kriterien des Audits entworfen. Beschreiben Sie in einfachen Worten, was nicht barrierefrei ist, und wenn möglich, bis wann es behoben wird.",
+      "empty": "Nichts aufgeführt.",
+      "item": "Punkt {number}",
+      "text": "Beschreibung",
+      "textHint": "Zum Beispiel: Das Anmeldeformular ist per Tastatur nicht bedienbar.",
+      "criterion": "Erfolgskriterium (optional)",
+      "criterionHint": "Seine Nummer, zum Beispiel 2.1.1.",
+      "remove": "Entfernen",
+      "removeLabel": "Punkt {number}",
+      "removed": "Punkt {number} entfernt.",
+      "add": "Punkt hinzufügen"
+    },
+    "errors": {
+      "url": "Geben Sie eine Adresse ein, die mit https:// oder http:// beginnt.",
+      "email": "Geben Sie eine E-Mail-Adresse ein.",
+      "itemText": "Beschreiben Sie jeden Punkt oder entfernen Sie leere Punkte.",
+      "items": "Prüfen Sie die Punkte: Jeder braucht eine Beschreibung mit höchstens 1000 Zeichen und, falls angegeben, ein Erfolgskriterium des Audits.",
+      "confirmFull": "Bestätigen Sie die vollständige Vereinbarkeit oder wählen Sie einen anderen Stand.",
+      "length": "Dieser Text ist zu lang."
+    },
+    "delete": {
+      "heading": "Erklärung löschen",
+      "intro": "Löscht die Erklärung und ihre Dateien. Das Audit bleibt unverändert.",
+      "button": "Erklärung löschen",
+      "title": "Diese Erklärung löschen?",
+      "body": "Die Erklärung wird mit ihren HTML- und PDF-Dateien gelöscht. Das kann nicht rückgängig gemacht werden.",
+      "confirm": "Löschen",
+      "deleting": "Wird gelöscht …",
+      "done": "Die Erklärung wurde gelöscht.",
+      "failed": "Die Erklärung konnte nicht gelöscht werden. Versuchen Sie es erneut."
+    }
+  }
+}

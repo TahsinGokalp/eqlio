@@ -1,7 +1,7 @@
 import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { axeViolations } from '@/test/axe'
-import { aiSettings, cancelledScan, cloudProvider, completedScan, failedScan, fakeApi, mountApp, project, runningScan } from '@/test/app'
+import { aiSettings, audit, cancelledScan, cloudProvider, completedScan, exampleTrend, failedScan, fakeApi, mountApp, project, runningScan, trendPoint } from '@/test/app'
 
 const pages = [
   { name: 'sign-in', path: '/login', api: () => fakeApi({ user: null }) },
@@ -11,7 +11,13 @@ const pages = [
   { name: 'new project', path: '/projects/new', api: () => fakeApi() },
   { name: 'edit project', path: `/projects/${project.id}/edit`, api: () => fakeApi() },
   { name: 'project', path: `/projects/${project.id}`, api: () => fakeApi() },
-  { name: 'project, no scans', path: `/projects/${project.id}`, api: () => fakeApi({ scans: [] }) },
+  { name: 'project, no scans', path: `/projects/${project.id}`, api: () => fakeApi({ scans: [], trends: {} }) },
+  { name: 'project, one scan in the trend', path: `/projects/${project.id}`, api: () => fakeApi({ trends: { [project.id]: exampleTrend([trendPoint(10, 42, [1, 0, 0, 0], null)]) } }) },
+  {
+    name: 'project, trend across formula versions',
+    path: `/projects/${project.id}`,
+    api: () => fakeApi({ trends: { [project.id]: exampleTrend([trendPoint(10, 42, [1, 0, 0, 0], null, { score: { value: 42, version: 1, issues: { critical: 1, serious: 0, moderate: 0, minor: 0 } } }), trendPoint(12, 60, [0, 1, 0, 0], [1, 0, 1], { score: { value: 60, version: 2, issues: { critical: 0, serious: 1, moderate: 0, minor: 0 } } })]) } }),
+  },
   { name: 'unknown project', path: '/projects/0193b0e0-0000-7000-8000-00000000ffff', api: () => fakeApi() },
   { name: 'scans', path: '/scans', api: () => fakeApi() },
   { name: 'scans, empty', path: '/scans', api: () => fakeApi({ scans: [] }) },
@@ -33,6 +39,40 @@ const pages = [
   { name: 'edit AI provider', path: `/settings/ai/providers/${cloudProvider.id}/edit`, api: () => fakeApi() },
   { name: 'appearance', path: '/settings/appearance', api: () => fakeApi() },
   { name: 'appearance, own colour', path: '/settings/appearance', api: () => fakeApi({ appearance: { palette: 'custom', customColor: '#7a1fa2' } }) },
+  { name: 'audits', path: `/projects/${project.id}/audits`, api: () => fakeApi({ audits: { [project.id]: [audit()] } }) },
+  {
+    name: 'audit with a frozen sample',
+    path: `/projects/${project.id}/audits/${audit().id}`,
+    api: () =>
+      fakeApi({
+        audits: {
+          [project.id]: [
+            audit({
+              status: 'inProgress',
+              sample: {
+                scanId: completedScan.id,
+                seed: 7,
+                randomCount: 1,
+                frozenAt: '2026-12-04T11:00:00Z',
+                frozenBy: 'admin@example.com',
+                pages: [{ url: 'https://example.com/', title: 'Home', pageType: 'home', reason: 'suggested', note: 'Start' }],
+                changes: [{ kind: 'added', url: 'https://example.com/', pageType: 'home', reason: 'suggested', user: null, changedAt: '2026-12-04T12:00:00Z' }],
+              },
+            }),
+          ],
+        },
+      }),
+  },
+  {
+    name: 'audit checklist',
+    path: `/projects/${project.id}/audits/${audit().id}/checklist`,
+    api: () => fakeApi({ audits: { [project.id]: [audit({ sample: { ...audit().sample, pages: [{ url: 'https://example.com/', title: 'Home', pageType: 'home', reason: 'suggested', note: null }] } })] } }),
+  },
+  {
+    name: 'audit criterion',
+    path: `/projects/${project.id}/audits/${audit().id}/criteria/1.1.1`,
+    api: () => fakeApi({ audits: { [project.id]: [audit({ sample: { ...audit().sample, pages: [{ url: 'https://example.com/', title: 'Home', pageType: 'home', reason: 'suggested', note: null }] } })] } }),
+  },
   { name: 'page not found', path: '/no/such/page', api: () => fakeApi() },
 ]
 

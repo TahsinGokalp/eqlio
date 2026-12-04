@@ -3,7 +3,7 @@ using Eqlio.Core.Evidence;
 using Eqlio.Core.Projects;
 using Eqlio.Core.Scans;
 using Eqlio.Scanner;
-using Eqlio.Scanner.Network;
+using Eqlio.Core.Network;
 using Eqlio.Tests.Accounts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -62,10 +62,12 @@ public sealed class CrawlFixture : IAsyncLifetime
         configure?.Invoke(settings);
 
         var now = DateTimeOffset.UtcNow;
+        var projectId = Guid.CreateVersion7();
         var project = new Project
         {
-            Id = Guid.CreateVersion7(),
-            Name = "Test site",
+            Id = projectId,
+            // Project names are unique; a test may queue several scans in one database.
+            Name = $"Test site {projectId}",
             BaseUrl = url,
             DefaultLanguage = "en",
             Settings = settings,

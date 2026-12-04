@@ -7,3 +7,5 @@
 docs
 assets
 tests
+*.pfx
+*.p12

@@ -5,7 +5,17 @@ import { setLocale } from '@/i18n'
 import { loadRuleTexts } from '@/rules/ruleText'
 import de from '@/rules/texts/de'
 import tr from '@/rules/texts/tr'
-import { cancelledScan, completedDetail, completedScan, failedScan, fakeApi, mountApp, runningScan, type ScanFixture } from '@/test/app'
+import {
+  cancelledScan,
+  completedDetail,
+  completedScan,
+  failedScan,
+  fakeApi,
+  mountApp,
+  runningScan,
+  scanComparison,
+  type ScanFixture,
+} from '@/test/app'
 
 describe('scan results', () => {
   it('lists every page with its result and groups issues across pages', async () => {
@@ -49,6 +59,68 @@ describe('scan results', () => {
     )
   })
 
+  it('shows what changed since the scan before, with the new and fixed issues', async () => {
+    const api = fakeApi()
+    api.details[completedScan.id] = { ...completedDetail, comparison: scanComparison }
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}`, api)
+
+    const changes = wrapper.find('[data-testid="scan-changes"]')
+    expect(changes.find('h2').text()).toBe('What changed in this scan')
+    expect(changes.find('[data-testid="changes-against"]').text()).toMatch(/^Compared on the 2 pages both scans checked with the scan of /)
+    expect(changes.find('[data-testid="changes-against"] a').attributes('href')).toBe(`/scans/${cancelledScan.id}`)
+    expect(changes.text()).toContain('An issue on a page that was not checked this time, or could not be loaded, is not counted as fixed.')
+    expect(['new', 'reopened', 'fixed', 'recurring'].map((kind) => changes.find(`[data-testid="changes-count-${kind}"]`).text())).toEqual([
+      '3',
+      '0',
+      '1',
+      '4',
+    ])
+
+    const added = changes.find('[data-testid="changes-new"]')
+    expect(added.find('h3').text()).toBe('3 new issues')
+    expect(added.find('li').text()).toContain('Images must have alternative text')
+    expect(added.find('[data-testid="changes-all-new"]').attributes('href')).toBe(
+      `/scans/${completedScan.id}/issues?change=new&status=all`,
+    )
+    expect(changes.find('[data-testid="changes-fixed"] h3').text()).toBe('1 fixed issue')
+    expect(changes.find('[data-testid="changes-reopened"]').exists()).toBe(false)
+    expect(await axeViolations()).toEqual([])
+
+    await setLocale('tr')
+    await flushPromises()
+    expect(wrapper.find('[data-testid="scan-changes"] h2').text()).toBe('Bu taramada ne değişti')
+    expect(wrapper.find('[data-testid="changes-new"] h3').text()).toBe('3 yeni sorun')
+    await setLocale('de')
+    await flushPromises()
+    expect(wrapper.find('[data-testid="scan-changes"] h2').text()).toBe('Was sich in diesem Scan geändert hat')
+    expect(await axeViolations()).toEqual([])
+    await setLocale('en')
+  })
+
+  it('says when there was no scan before to compare with', async () => {
+    const api = fakeApi()
+    api.details[completedScan.id] = {
+      ...completedDetail,
+      comparison: {
+        ...scanComparison,
+        earlierScanId: null,
+        earlierCreatedAt: null,
+        laterScanId: null,
+        laterCreatedAt: null,
+        commonPageCount: 0,
+        new: { count: 0, items: [] },
+        fixed: { count: 0, items: [] },
+        recurring: { count: 0, items: [] },
+      },
+    }
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}`, api)
+
+    expect(wrapper.find('[data-testid="changes-none"]').text()).toBe(
+      'There is no earlier completed scan of this project to compare with.',
+    )
+    expect(wrapper.find('[data-testid="changes-counts"]').exists()).toBe(false)
+  })
+
   it('shows no score while the scan runs', async () => {
     const { wrapper } = await mountApp(`/scans/${runningScan.id}`)
     expect(wrapper.find('[data-testid="score"]').exists()).toBe(false)
@@ -78,6 +150,49 @@ describe('scan results', () => {
     await flushPromises()
     expect(wrapper.find('#issues-heading').text()).toBe('2 issues')
     expect(wrapper.find('[data-testid="page-filter"]').exists()).toBe(false)
+  })
+
+  it('keeps the page and screen size filters in the address bar', async () => {
+    const { wrapper, router } = await mountApp(`/scans/${completedScan.id}`)
+
+    await wrapper.findAll('[data-testid="show-page-issues"]')[1]!.trigger('click')
+    await flushPromises()
+    const aboutId = String(completedDetail.pages[1]!.id)
+    expect(router.currentRoute.value.query).toEqual({ pageId: aboutId })
+
+    await wrapper.find('#viewport-filter').setValue('mobile')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ pageId: aboutId, viewport: 'mobile' })
+
+    await wrapper.find('[data-testid="all-pages"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ viewport: 'mobile' })
+  })
+
+  it('opens a shared link with the same page filter, even for a page not in the shown part of the table', async () => {
+    const detail: ScanFixture = structuredClone(completedDetail)
+    detail.pages = [
+      ...Array.from({ length: 60 }, (_, index) =>
+        ({ ...completedDetail.pages[2]!, id: 100 + index, url: `https://example.com/other/${index}`, title: null })),
+      ...completedDetail.pages,
+    ]
+    const api = fakeApi({ details: { [completedScan.id]: detail } })
+    const aboutId = completedDetail.pages[1]!.id
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}?pageId=${aboutId}`, api)
+
+    expect(wrapper.find('[data-testid="page-filter"]').text()).toContain('Showing the issues of one page: About us')
+    expect(wrapper.find('#issues-heading').text()).toBe('1 issue')
+    expect(wrapper.text()).toContain('All page content should be contained by landmarks')
+    expect(wrapper.text()).not.toContain('Images must have alternative text')
+  })
+
+  it('shows all pages when the linked page is not in the scan, and ignores an unknown screen size', async () => {
+    const { wrapper, router } = await mountApp(`/scans/${completedScan.id}?pageId=999999&viewport=tv`)
+
+    expect(router.currentRoute.value.query.pageId).toBeUndefined()
+    expect(wrapper.find('[data-testid="page-filter"]').exists()).toBe(false)
+    expect(wrapper.find('#issues-heading').text()).toBe('2 issues')
+    expect((wrapper.find('#viewport-filter').element as HTMLSelectElement).value).toBe('')
   })
 
   it('shows issues by screen size and names the sizes each was found at', async () => {

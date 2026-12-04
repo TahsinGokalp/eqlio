@@ -4,6 +4,7 @@
   "openList": "Sorun listesi",
   "projectScope": "{name} projesi: her sorun, onu bulan son taramadaki haliyle",
   "scanScope": "Tek bir taramanın sorunları",
+  "scanName": "{project}, {date} taraması",
   "backToScan": "Tarama sonuçlarına dön",
   "notFound": "Böyle bir liste yok.",
   "loadFailed": "Sorunlar yüklenemedi.",
@@ -17,7 +18,11 @@
     "allCriteria": "Bütün başarı ölçütleri",
     "level": "WCAG düzeyi",
     "allLevels": "Bütün düzeyler",
-    "levelOption": "Düzey {level}",
+    "levelUpTo": {
+      "A": "Düzey A",
+      "AA": "Düzey A ve AA",
+      "AAA": "Düzey A, AA ve AAA"
+    },
     "viewport": "Ekran boyutu",
     "allViewports": "Bütün ekran boyutları",
     "kind": "Bulgu türü",
@@ -27,7 +32,21 @@
     "apply": "Uygula",
     "clear": "Süzgeçleri temizle",
     "status": "Durum",
-    "allStatuses": "Tüm durumlar"
+    "allStatuses": "Tüm durumlar",
+    "shared": "Bulunduğu sayfalar",
+    "allPages": "Sayfa sayısı fark etmez",
+    "sharedTrue": "Birden çok sayfa (ortak öğe)",
+    "sharedFalse": "Yalnız bir sayfa",
+    "element": "Öğede geçen",
+    "elementHint": "Seçicinin ya da HTML'in bir parçası, örneğin header, nav ya da class=\"menu\".",
+    "change": "Bu taramada",
+    "allChanges": "Bütün sorunlar",
+    "changes": {
+      "new": "Yeni",
+      "reopened": "Yeniden çıkan",
+      "recurring": "Süren"
+    },
+    "changeHint": "Projenin bundan önce tamamlanan taramasıyla, ikisinin de denetlediği sayfalarda karşılaştırılır."
   },
   "kind": {
     "violation": "İhlal",
@@ -246,5 +265,17 @@
     "csv": "CSV olarak indir",
     "json": "JSON olarak indir",
     "context": "(süzgeçlere uyan {count} sorunun tümü) | (süzgeçlere uyan sorun) | (süzgeçlere uyan {count} sorunun tümü)"
+  },
+  "source": {
+    "manual": "Elle bulundu"
+  },
+  "manual": {
+    "heading": "Elle denetimde bulundu",
+    "intro": "Bu sorunu bir kişi, bir denetimde kalan başarı ölçütünden kaydetti. Taramalar durumunu değiştirmez.",
+    "page": "Sayfa",
+    "selector": "Öğe",
+    "audit": "Denetim",
+    "auditGone": "Denetim silindi.",
+    "recorded": "Kaydedildi"
   }
 }

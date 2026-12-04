@@ -53,7 +53,7 @@ public sealed class ScanRecoveryService(
         var stalled = await db.Scans
             .AsNoTracking()
             .Where(scan => scan.Status == ScanStatus.Running && (scan.HeartbeatAt == null || scan.HeartbeatAt < stale))
-            .Select(scan => new { scan.Id, scan.CancelRequested })
+            .Select(scan => new { scan.Id, scan.CancelRequested, scan.Trigger })
             .ToListAsync(cancellationToken);
 
         foreach (var scan in stalled)
@@ -67,7 +67,7 @@ public sealed class ScanRecoveryService(
 
             // Back to waiting; the job claims it again and resumes from the stored pages.
             await ScanStore.ReleaseAsync(db, scan.Id);
-            jobs.Enqueue<IScanRunner>(runner => runner.RunAsync(scan.Id, CancellationToken.None));
+            ScheduledScans.EnqueueScan(jobs, scan.Id, scan.Trigger);
             logger.LogWarning("Scan {ScanId} lost its worker; queued to resume", scan.Id);
         }
 

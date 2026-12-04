@@ -2,6 +2,8 @@ using System.Text.Json.Serialization;
 using Eqlio.Api;
 using Eqlio.Api.Accounts;
 using Eqlio.Api.Ai;
+using Eqlio.Api.Alerts;
+using Eqlio.Api.Audits;
 using Eqlio.Api.Organization;
 using Eqlio.Api.Projects;
 using Eqlio.Api.Toolbar;
@@ -16,10 +18,28 @@ var connectionString = builder.Configuration.GetEqlioConnectionString();
 
 builder.Services.AddEqlioData(connectionString);
 builder.Services.AddHangfire(configuration => configuration.UseEqlioStorage(connectionString));
-builder.Services.AddEqlioAccounts(builder.Configuration);
-builder.Services.AddEqlioAi(builder.Configuration, builder.Environment.ContentRootPath);
+// Both key rings are encrypted with this certificate when one is configured; otherwise they are stored as they are.
+var keyRingCertificates = KeyRingCertificates.FromConfiguration(builder.Configuration, builder.Environment.ContentRootPath);
+builder.Services.AddEqlioAccounts(builder.Configuration, keyRingCertificates);
+builder.Services.AddEqlioAi(builder.Configuration, builder.Environment.ContentRootPath, keyRingCertificates);
+builder.Services.AddSingleton(Eqlio.Core.Projects.SiteCredentialProtector.FromConfiguration(
+    builder.Configuration, builder.Environment.ContentRootPath, keyRingCertificates));
 builder.Services.AddScoped<Eqlio.Core.Ai.IFixCheckQueue, Eqlio.Core.Ai.HangfireFixCheckQueue>();
 builder.Services.AddScoped<Eqlio.Core.Reports.IReportQueue, Eqlio.Core.Reports.HangfireReportQueue>();
+builder.Services.AddScoped<Eqlio.Core.Reports.IAuditReportQueue, Eqlio.Core.Reports.HangfireAuditReportQueue>();
+builder.Services.AddSingleton(Eqlio.Core.Network.ScanTargetPolicy.FromConfiguration(builder.Configuration));
+builder.Services.AddEqlioAlerts(Hosting.PublicUrl(builder.Configuration));
+// Alerts are sent here rather than by the worker, because the key ring that encrypts the mail password and webhook
+// secrets is the API's. Sending them takes little, so one small job server is enough.
+if (builder.Configuration.GetValue("Alerts:RunJobs", true))
+{
+    builder.Services.AddHangfireServer(options =>
+    {
+        options.Queues = [Eqlio.Core.Alerts.ScanAlerts.Queue];
+        options.WorkerCount = builder.Configuration.GetValue("Alerts:Concurrency", 2);
+    });
+}
+
 builder.Services.AddSingleton(EvidenceStore.FromConfiguration(builder.Configuration, builder.Environment.ContentRootPath));
 builder.Services.AddProblemDetails(options =>
     // Without a trace id, the same failure gets the same answer (sign-in relies on this).
@@ -65,14 +85,17 @@ app.MapGet("/healthz", async (EqlioDbContext db, CancellationToken cancellationT
 app.MapToolbarScript();
 app.MapOpenApi(ApiDocumentation.DocumentPath).ExcludeFromDescription();
 
-// Every API endpoint needs a signed-in user and, for changes, a request token,
-// unless it opts out explicitly (first-run setup, sign-in, session state).
+// Every API endpoint needs a signed-in user and, for changes, a request token
+// (or an API token that may write), unless it opts out explicitly (first-run setup, sign-in, session state).
 var api = app.MapGroup("/api")
     .RequireAuthorization()
+    .AddEndpointFilter<TokenScopeFilter>()
     .AddEndpointFilter<AntiforgeryFilter>();
 api.MapAccountEndpoints();
 api.MapApiTokenEndpoints();
 api.MapProjectEndpoints();
+api.MapAuthenticationEndpoints();
+api.MapFlowEndpoints();
 api.MapScanEndpoints();
 api.MapIssueEndpoints();
 api.MapRuleEndpoints();
@@ -82,6 +105,14 @@ api.MapFixEndpoints();
 api.MapReportEndpoints();
 api.MapToolbarEndpoints();
 api.MapAppearanceEndpoints();
+api.MapMailSettingsEndpoints();
+api.MapAlertEndpoints();
+api.MapAuditEndpoints();
+api.MapAuditChecklistEndpoints();
+api.MapGuidedTestEndpoints();
+api.MapAuditTableEndpoints();
+api.MapTurkeyReviewEndpoints();
+api.MapStatementEndpoints();
 // A plain catch-all: the default fallback pattern skips paths that look like files
 // (/api/x.json), which would otherwise reach the interface's index.html.
 api.MapFallback("{*path}", () => Results.NotFound()).ExcludeFromDescription();

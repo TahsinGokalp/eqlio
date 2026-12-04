@@ -259,7 +259,7 @@ public sealed class ExplanationApiTests(PostgresFixture postgres) : IAsyncLifeti
 
         await using var scope = app.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<EqlioDbContext>();
-        var fingerprint = IssueFingerprint.Compute(ScanIssueKind.Violation, "button-name", element, null);
+        var fingerprint = IssueFingerprint.Compute("button-name", element, null);
         var issue = new Issue
         {
             ProjectId = projectId.Value,

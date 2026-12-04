@@ -34,12 +34,13 @@ The code is `FixMissingAsync` in `src/Eqlio.Core/Issues/IssueStatusRules.cs` and
 
 ## Fingerprint
 
-The fingerprint is the SHA-256 of four lines:
+The fingerprint is the SHA-256 of three lines:
 
-1. the kind: `Violation` or `NeedsReview` (an element the engine could not decide on is tracked apart from one that failed)
-2. the rule id
-3. the element's normalised path
-4. the element's normalised markup (the HTML skeleton)
+1. the rule id
+2. the element's normalised path
+3. the element's normalised markup (the HTML skeleton)
+
+**Finding type.** The type (a failure, or a result the engine could not decide on) is not part of the fingerprint. When the engine could not decide on an element and a later scan finds it failing, or the other way round, the finding is linked to the same issue, which takes the type found last; its status, note and history stay. Within one scan a failure wins: if the element fails on one page and is undecided on another, the issue is a failure. Each occurrence keeps the type it was found with, so the issue list (failures) and the review list (undecided results) each count the occurrences of their type. The migration `IssueFingerprintWithoutKind` computed the stored fingerprints again without the type and merged an element stored as two issues, one per type, into the one found last.
 
 **Path.** The rule engine reports each element's full path from the document root (its ancestry selector, for example `html > body > header:nth-child(1) > a:nth-child(2) > img`). The full path is used rather than the shortest unique selector, because the shortest selector of the same element differs from page to page. To normalise it:
 

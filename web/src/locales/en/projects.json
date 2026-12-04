@@ -163,5 +163,61 @@
     "upgradeHint": "After Eqlio is upgraded, the toolbar gets a new address and integrity value: copy the code again, or download the file again if you host it yourself.",
     "unavailable": "This installation was started without the built toolbar script, so there is no code to show. Build the toolbar (npm run build in the toolbar directory) or use the Docker image.",
     "scriptFailed": "The toolbar script information could not be loaded."
+  },
+  "schedule": {
+    "heading": "Scheduled scans",
+    "intro": "Scan the whole site on its own, every day, on chosen days of the week or once a month, with the settings below.",
+    "current": "Schedule",
+    "off": "Off: the site is scanned only when someone starts a scan.",
+    "summary": {
+      "daily": "Every day at {time} ({zone})",
+      "weekly": "Every {days} at {time} ({zone})",
+      "monthly": "On day {day} of every month at {time} ({zone})",
+      "monthlyLast": "On the last day of every month at {time} ({zone})"
+    },
+    "next": "Next run",
+    "last": "Last run",
+    "never": "Not yet",
+    "started": "a scan was started.",
+    "skipped": "skipped, because a scan of this project was still waiting or running.",
+    "openScan": "Open the scan",
+    "openRunning": "Open the scan that was running",
+    "formHeading": "Change the schedule",
+    "frequencyLegend": "How often",
+    "frequency": {
+      "off": "Off",
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly"
+    },
+    "days": "Days",
+    "day": {
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday",
+      "sunday": "Sunday"
+    },
+    "daysRequired": "Choose at least one day.",
+    "dayOfMonth": "Day of the month",
+    "dayOfMonthHint": "Days after the 28th are not offered, so that no month is left out; choose the last day instead.",
+    "lastDay": "Last day of the month",
+    "time": "Time",
+    "timeInvalid": "Enter a time, for example 03:00.",
+    "timeZone": "Time zone",
+    "timeZoneHint": "The time is in this zone and follows its summer time. A time the clocks skip runs when they have moved on; a time that happens twice runs once.",
+    "overlapNote": "If a scan of this project is still waiting or running when the schedule comes due, that run is skipped and shown here. A run missed while the worker was stopped is made up once when it starts again.",
+    "invalid": {
+      "days": "Choose at least one day.",
+      "dayOfMonth": "Choose a day from 1 to 28 or the last day.",
+      "time": "Enter a time, for example 03:00.",
+      "timeZone": "This time zone is not known to the server; choose another one."
+    },
+    "save": "Save schedule",
+    "saved": "Schedule saved.",
+    "turnedOff": "Schedule turned off.",
+    "saveFailed": "The schedule could not be saved. Try again."
   }
 }

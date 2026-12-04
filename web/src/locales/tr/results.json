@@ -25,7 +25,8 @@
   },
   "mode": {
     "site": "Bütün site",
-    "page": "Tek sayfa"
+    "page": "Tek sayfa",
+    "flow": "Kullanıcı akışı"
   },
   "progress": "{total} sayfanın {done} tanesi denetlendi",
   "cancel": "Taramayı durdur",
@@ -74,7 +75,8 @@
     "duplicate": "Zaten denetlenen bir sayfaya yönlendiriyor",
     "httpError": "Site HTTP {status} durum koduyla yanıt verdi",
     "blocked": "Tarayıcının erişmesine izin verilmeyen bir ağda",
-    "loadFailed": "Sayfa yüklenemedi"
+    "loadFailed": "Sayfa yüklenemedi",
+    "signInPage": "Sitenin giriş sayfasına gidiyor"
   },
   "problem": {
     "invalidUrl": "Adres geçerli bir URL değil.",
@@ -99,6 +101,21 @@
     "internalError": "Tarama bir iç hata yüzünden durdu.",
     "interrupted": "Tarama, örneğin işçi yeniden başladığı için {count} kez yarıda kesildi ve bir daha sürdürülmedi.",
     "noPageScanned": "Hiçbir sayfa taranamadı.",
+    "signInRejected": "Site, projenin giriş bilgilerini kabul etmedi: {url} HTTP {status} durum koduyla yanıt verdi.",
+    "signInRedirected": "Site, projenin giriş bilgilerini kabul etmedi: {url} giriş sayfasına ({signInUrl}) yönlendirdi.",
+    "sessionLostStatus": "Tarama sırasında oturum kapandı: {url} HTTP {status} durum koduyla yanıt verdi, başlangıç sayfası da öyle. O ana kadar denetlenen sayfaların sonuçları korunur. Bir bağlantı oturumu kapatıyorsa yolunu “Bu yolları hiç tarama” listesine ekleyin.",
+    "sessionLostRedirect": "Tarama sırasında oturum kapandı: {url} giriş sayfasına ({signInUrl}) yönlendirdi, başlangıç sayfası da öyle. O ana kadar denetlenen sayfaların sonuçları korunur. Bir bağlantı oturumu kapatıyorsa yolunu “Bu yolları hiç tarama” listesine ekleyin.",
+    "credentialsUnreadable": "Projenin giriş bilgileri okunamadı; örneğin anahtar halkası kaybolmuş olabilir. Bilgileri yeniden girin.",
+    "signInPage": "Adres sitenin giriş sayfasına ({url}) gidiyor; giriş sayfası taranmaz.",
+    "flowStepFailed": "“{flow}” akışı {step}. adımda ({action}) durdu.",
+    "flowNotFound": "Akış, tarama başlamadan silindi.",
+    "flowSecretsUnreadable": "Akışın gizli değerleri okunamadı; örneğin anahtar halkası kaybolmuş olabilir. Değerleri yeniden girin.",
+    "flowSecretMissing": "{name} gizli değerinin değeri yok. Akışta girin.",
+    "flowSecretOrigin": "Gizli değer {url} adresine yazılacaktı; bu adres değerin kaydedildiği sitede ({origin}) değil.",
+    "flowElementNotFound": "{target} için {seconds} saniye içinde öğe bulunamadı.",
+    "flowElementAmbiguous": "{target} için {count} öğe bulundu; birini daha ayrıntılı tanımlayın.",
+    "flowOptionNotFound": "Listede “{option}” seçeneği yok.",
+    "flowActionFailed": "Adım yapılamadı: {detail}",
     "unknown": "Bir sorun oluştu. Ayrıntı: {detail}"
   },
   "screenshot": {
@@ -122,5 +139,32 @@
     "done": "Tarama silindi.",
     "failed": "Tarama silinemedi. Yeniden deneyin."
   },
-  "reviewThem": "Bunlara bakın"
+  "reviewThem": "Bunlara bakın",
+  "changes": {
+    "heading": "Bu taramada ne değişti",
+    "nothingBefore": "Bu projenin karşılaştırılacak daha önce tamamlanmış bir taraması yok.",
+    "comparedWith": "Hiçbir sayfa karşılaştırılmadı; önceki tarama: | İki taramanın da denetlediği 1 sayfa karşılaştırıldı; önceki tarama: | İki taramanın da denetlediği {count} sayfa karşılaştırıldı; önceki tarama:",
+    "earlierScan": "{date} taraması",
+    "earlierDeleted": "Hiçbir sayfa karşılaştırılmadı; önceki tarama sonradan silindi. | İki taramanın da denetlediği 1 sayfa karşılaştırıldı; önceki tarama sonradan silindi. | İki taramanın da denetlediği {count} sayfa karşılaştırıldı; önceki tarama sonradan silindi.",
+    "note": "Yalnızca iki taramanın da aynı ekran boyutlarında denetlediği sayfalar karşılaştırılır. Bu kez denetlenmeyen ya da açılamayan bir sayfadaki sorun düzeldi sayılmaz.",
+    "kinds": {
+      "new": "Yeni",
+      "reopened": "Yeniden çıkan",
+      "fixed": "Düzelen",
+      "recurring": "Süren"
+    },
+    "none": "İki taramanın da denetlediği sayfalarda bir şey değişmedi.",
+    "listHeading": {
+      "new": "Yeni sorun yok | 1 yeni sorun | {count} yeni sorun",
+      "reopened": "Yeniden çıkan sorun yok | 1 sorun yeniden çıktı | {count} sorun yeniden çıktı",
+      "fixed": "Düzelen sorun yok | 1 sorun düzeldi | {count} sorun düzeldi"
+    },
+    "pages": "hiçbir sayfada | 1 sayfada | {count} sayfada",
+    "showAll": {
+      "new": "Bütün yeni sorunları göster | Yeni sorunu göster | {count} yeni sorunun hepsini göster",
+      "reopened": "Yeniden çıkan bütün sorunları göster | Yeniden çıkan sorunu göster | Yeniden çıkan {count} sorunun hepsini göster"
+    },
+    "more": "başka yok | ve 1 tane daha | ve {count} tane daha"
+  },
+  "flowSteps": "Kullanıcı akışının adımları"
 }

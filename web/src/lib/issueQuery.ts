@@ -11,13 +11,16 @@ export const reviews: IssueReview[] = ['problem', 'notProblem', 'later']
 export const reviewDecisions: IssueReviewFilter[] = [...reviews, 'pending']
 /** The review filter values: undecided ones first. */
 export const reviewFilters: IssueReviewFilter[] = ['pending', 'later', 'notProblem']
+export const sharedValues = ['true', 'false'] as const
+/** Changes since the scan before that a scan's issue list filters by. */
+export const changeValues = ['new', 'reopened', 'recurring'] as const
 export const sorts: IssueSort[] = ['pages', 'impact', 'occurrences', 'rule', 'firstSeen', 'lastSeen']
 
 /**
  * The filters that narrow the list; sort and page are not filters. The finding type is not one: the issue list shows
  * failures and the review list the results the engine could not decide on.
  */
-export const filterKeys = ['impact', 'criterion', 'level', 'url', 'viewport', 'status', 'review'] as const
+export const filterKeys = ['impact', 'criterion', 'level', 'url', 'viewport', 'status', 'review', 'shared', 'element', 'change'] as const
 
 function one(value: LocationQuery[string]): string | undefined {
   const first = Array.isArray(value) ? value[0] : value
@@ -29,11 +32,18 @@ function pick<T extends string>(value: LocationQuery[string], allowed: readonly 
   return allowed.includes(text as T) ? (text as T) : undefined
 }
 
+/** The address bar value of the status filter that shows every status. */
+export const allStatuses = 'all'
+
 /**
  * Reads the list's filters, sort and page from the address bar, so a shared link opens the same view. Values the
  * list does not know are ignored rather than sent to the API.
+ *
+ * With `defaultStatus`, an address without a status shows that status, and `status=all` shows every status (an
+ * undefined `status` in the result).
  */
-export function readIssueQuery(query: LocationQuery): IssueQuery {
+export function readIssueQuery(query: LocationQuery, defaultStatus?: IssueStatus): IssueQuery {
+  const statusName = one(query.status)
   const criterion = one(query.criterion)
   const page = Number(one(query.page))
   return {
@@ -42,18 +52,25 @@ export function readIssueQuery(query: LocationQuery): IssueQuery {
     level: pick(query.level, levels),
     url: one(query.url)?.slice(0, 500),
     viewport: pick(query.viewport, viewports),
-    status: pick(query.status, issueStatuses),
+    status: defaultStatus && statusName === allStatuses ? undefined : (pick(query.status, issueStatuses) ?? defaultStatus),
     review: pick(query.review, reviewFilters),
+    shared: pick(query.shared, sharedValues),
+    element: one(query.element)?.slice(0, 500),
+    change: pick(query.change, changeValues),
     sort: pick(query.sort, sorts),
     dir: pick(query.dir, ['asc', 'desc'] as const),
     page: Number.isInteger(page) && page > 1 ? page : undefined,
   }
 }
 
-/** The address bar query for `query`, without empty values. */
-export function writeIssueQuery(query: IssueQuery): LocationQueryRaw {
+/**
+ * The address bar query for `query`, without empty values. With `defaultStatus`, that status is left out and every
+ * status is written as `status=all` (see {@link readIssueQuery}).
+ */
+export function writeIssueQuery(query: IssueQuery, defaultStatus?: IssueStatus): LocationQueryRaw {
+  const status = !defaultStatus ? query.status : query.status === defaultStatus ? undefined : (query.status ?? allStatuses)
   return Object.fromEntries(
-    Object.entries(query).filter(([, value]) => value !== undefined && value !== '').map(([key, value]) => [key, String(value)]),
+    Object.entries({ ...query, status }).filter(([, value]) => value !== undefined && value !== '').map(([key, value]) => [key, String(value)]),
   )
 }
 

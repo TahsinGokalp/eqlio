@@ -73,11 +73,11 @@ All settings are in `.env`, next to `compose.yml`. Apply a change with `docker c
 | `EQLIO_VERSION` | The version of the images to pull, for example `0.1.0`. `0.1` follows that version's fixes, `latest` follows every release | `latest` |
 | `EQLIO_BIND` | The host address the web interface listens on | `127.0.0.1` |
 | `EQLIO_PORT` | The host port of the web interface | `8080` |
-| `EQLIO_PUBLIC_URL` | The address people and other sites use to reach Eqlio, for example `https://eqlio.example.org`. Used in the visitor toolbar's embed code and in the reports' links to the rules' help pages ([reports.md](reports.md#help-links)); without it they use the address the interface was opened at | none |
+| `EQLIO_PUBLIC_URL` | The address people and other sites use to reach Eqlio, for example `https://eqlio.example.org`. Used in the visitor toolbar's embed code, in the reports' links to the rules' help pages ([reports.md](reports.md#help-links)), and in the links of alert e-mails and webhook events; without it the first two use the address the interface was opened at, and alerts carry no links | none |
 | `EQLIO_TRUSTED_PROXIES` | Addresses or networks of the reverse proxy, comma-separated, or `*`; see below | none |
-| `EQLIO_ALLOWED_PRIVATE_TARGETS` | Internal sites the scanner may open, comma-separated: host names, `*.domains`, addresses or networks ([details](development.md#scan-targets-and-internal-networks)) | none |
+| `EQLIO_ALLOWED_PRIVATE_TARGETS` | Internal sites the scanner may open and [webhooks](webhooks.md) may be sent to, comma-separated: host names, `*.domains`, addresses or networks ([details](development.md#scan-targets-and-internal-networks)) | none |
 | `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY` | The organisation's proxy for outgoing requests; see [Outgoing proxy](#outgoing-proxy) | none |
-| `EQLIO_SCAN_CONCURRENCY` | Scans the worker runs at the same time | `2` |
+| `EQLIO_SCAN_CONCURRENCY` | Scans started by someone that the worker runs at the same time; scheduled scans have their own limit, `Scanner__ScheduledConcurrency` (default 1), which can be set as below ([Scheduled scans](scheduled-scans.md)) | `2` |
 | `EQLIO_API_CPUS`, `EQLIO_API_MEMORY` | Limits of the API container | `2`, `1g` |
 | `EQLIO_WORKER_CPUS`, `EQLIO_WORKER_MEMORY` | Limits of the worker container | `2`, `3g` |
 | `EQLIO_DB_CPUS`, `EQLIO_DB_MEMORY` | Limits of the database container | `2`, `1g` |
@@ -148,6 +148,7 @@ NO_PROXY=intranet.example.org,.corp.example.org,10.0.0.0/8
 
 - **AI providers** are called from the API through the proxy, unless their host is in `NO_PROXY`.
 - **Scanned sites**: the browser's traffic goes through the worker's own filtering proxy, which checks every host against the [internal network rules](development.md#scan-targets-and-internal-networks) and then passes the connection on through your proxy, unless the host is in `NO_PROXY`. The worker still resolves each name itself for the check, so it needs a DNS server that answers for public names too. Through a proxy, the proxy resolves the name again and connects itself.
+- **The check cannot cover what your proxy does.** The worker hands the proxy the host name, not the address it checked, so the proxy's own rules by name keep working. A name that answers the worker with a public address and the proxy with an internal one (DNS rebinding) is then reached by the proxy inside your network. If your proxy can reach internal networks, let it refuse internal and link-local destinations itself (at least `127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `169.254.0.0/16` and their IPv6 counterparts), or put the internal hosts in `NO_PROXY` so the worker connects to them directly and checks them.
 - Only `http://` proxy addresses are supported, optionally with a user name and password (`http://user:password@proxy:3128`, special characters percent-encoded). `ALL_PROXY` is used when the others are not set. `NO_PROXY` takes host names (which also match their subdomains), addresses, networks in CIDR notation, each optionally with `:port`, or `*`.
 - A proxy that refuses a connection makes that page fail with a message naming the host.
 
@@ -161,6 +162,8 @@ Eqlio sends no telemetry, checks for no updates and loads nothing from the inter
 |---|---|
 | The sites and pages you scan, with everything they load | When a scan runs |
 | The AI providers you set up | Only after a provider is set up and a task is given a model; then for explanations, suggested fixes and connection tests |
+| The mail server you set up | Only after one is set up in **Settings → E-mail**; then for test messages and the alerts of projects with recipients ([alerts.md](alerts.md)) |
+| The webhooks you add | For each event a project's webhook is subscribed to, and for test events ([webhooks.md](webhooks.md)) |
 
 So Eqlio works without internet access, for example to scan sites on an internal network. The repository includes a check that starts the stack on a Docker network without any route outside and scans a test site on that network ([Checking an installation](#checking-an-installation)).
 
@@ -192,9 +195,67 @@ Data is kept in three volumes:
 |---|---|
 | `db-data` | The database |
 | `storage` | Screenshots and reports |
-| `keys` | The key ring that encrypts stored secrets such as AI provider keys. It is kept apart from the database on purpose, so a copy of the database alone does not reveal them. Without it, the stored keys must be entered again |
+| `keys` | The key ring that encrypts stored secrets: AI provider keys, the mail password, webhook secrets. It is kept apart from the database on purpose, so a copy of the database alone does not reveal them. Only the API has it. Without it, the stored secrets must be entered again |
+| `site-keys` | The key ring that encrypts the sign-in details of scanned sites ([site-authentication.md](site-authentication.md)). The API and the worker share it; the worker, which opens pages from the internet, never gets the `keys` volume. Without it, the sign-in details must be entered again |
 
 Session keys are stored in the database, so sessions survive a restart.
+
+The key rings, the session keys in the database and the `keys` and `site-keys` volumes, are stored unencrypted unless a certificate is set up ([below](#encrypting-the-key-rings)). Whoever can read the database or the volume can then read them; the API says so in its log when it starts (`No XML encryptor configured`).
+
+### Encrypting the key rings
+
+A certificate encrypts the key rings, so that a copy of the database or of the `keys` and `site-keys` volumes, or a backup, is of no use without it. It is optional: without one, Eqlio works as described above.
+
+1. Make a certificate with its private key as a PKCS #12 file next to `compose.yml` (here valid for ten years; Eqlio does not check its dates):
+
+   ```sh
+   openssl req -x509 -newkey rsa:3072 -nodes -days 3650 -subj "/CN=Eqlio key ring" -keyout key.pem -out certificate.pem
+   openssl pkcs12 -export -inkey key.pem -in certificate.pem -out key-ring.pfx -passout pass:<password>
+   rm key.pem certificate.pem
+   sudo chown 1654 key-ring.pfx && chmod 400 key-ring.pfx   # 1654 is the API's and the worker's user in the containers
+   ```
+
+2. In `.env`, add `compose.key-certificate.yml` and the password:
+
+   ```sh
+   COMPOSE_FILE=compose.yml:compose.key-certificate.yml
+   EQLIO_KEY_CERTIFICATE_PASSWORD=<password>
+   # EQLIO_KEY_CERTIFICATE=/path/to/key-ring.pfx   if it is not ./key-ring.pfx
+   ```
+
+   With `compose.build.yml`, list all three: `COMPOSE_FILE=compose.yml:compose.build.yml:compose.key-certificate.yml`.
+
+3. `docker compose up -d --wait`.
+
+The API and the worker refuse to start when the file cannot be read, the password is wrong or the file has no RSA private key, and names the setting in its log.
+
+Keys made from then on are encrypted; keys made before stay readable and unencrypted until they expire (after 90 days new ones replace them). For everything to be encrypted at once, remove the old keys and start again; everyone then signs in again and the stored secrets, such as AI provider keys, must be entered again:
+
+```sh
+docker compose stop api worker
+docker compose exec db psql -U eqlio -d eqlio -c 'DELETE FROM "DataProtectionKeys"'
+docker compose run --rm --no-deps --entrypoint bash api -c 'rm -f /app/keys/*.xml /app/site-keys/*.xml'
+docker compose up -d --wait
+```
+
+**Keep the certificate and its password apart from the backups, and do not lose them.** Without them, the encrypted keys cannot be read: everyone has to sign in again and the stored secrets have to be entered again. The scans, issues and reports are not affected.
+
+To replace the certificate, keep the previous one so that the keys it encrypted can still be read, and give it to the API in a `compose.override.yml`:
+
+```yaml
+services:
+  api:
+    environment:
+      DataProtection__PreviousCertificates__0__Path: /run/secrets/previous-key-ring-certificate
+      DataProtection__PreviousCertificates__0__Password: ${EQLIO_PREVIOUS_KEY_CERTIFICATE_PASSWORD}
+    secrets:
+      - previous-key-ring-certificate
+secrets:
+  previous-key-ring-certificate:
+    file: ./previous-key-ring.pfx
+```
+
+New keys are encrypted with the new certificate. Remove the previous one once all keys it encrypted have expired, after 90 days.
 
 ## Health checks
 
@@ -208,16 +269,18 @@ Session keys are stored in the database, so sessions survive a restart.
 
 ## Backups
 
-`scripts/backup.sh` copies the database, the stored files and the key ring into a new directory, and `scripts/restore.sh` puts such a copy back. Run both from the directory with `compose.yml` and `.env`.
+`scripts/backup.sh` copies the database, the stored files and the key rings into a new directory, and `scripts/restore.sh` puts such a copy back. Run both from the directory with `compose.yml` and `.env`.
 
 ```sh
 scripts/backup.sh                     # into ./backups/eqlio-<UTC time>
 scripts/backup.sh /mnt/backup/eqlio   # or another directory
 ```
 
-A backup is a directory with `database.dump` (PostgreSQL custom format), `files.tar` (the `storage` and `keys` volumes), `manifest.txt` (time, latest database migration, sizes) and `SHA256SUMS`. Eqlio can keep running while it is made; a scan that finishes during the backup may be in the database but miss some screenshots in the copy. For a copy without that gap, stop the worker first (`docker compose stop worker`, then `docker compose start worker`; interrupted scans resume).
+A backup is a directory with `database.dump` (PostgreSQL custom format), `files.tar` (the `storage`, `keys` and `site-keys` volumes), `manifest.txt` (time, latest database migration, sizes, whether the key rings are encrypted with a certificate) and `SHA256SUMS`. Eqlio can keep running while it is made; a scan that finishes during the backup may be in the database but miss some screenshots in the copy. For a copy without that gap, stop the worker first (`docker compose stop worker`, then `docker compose start worker`; interrupted scans resume).
 
-**A backup contains the key ring together with the encrypted secrets.** Keep backups as private as the server, store them on another machine, and test restoring now and then.
+**A backup contains the key rings together with the encrypted secrets.** Keep backups as private as the server, store them on another machine, and test restoring now and then. Without a certificate, whoever has a backup can read the stored secrets and forge sessions.
+
+With the key rings [encrypted with a certificate](#encrypting-the-key-rings), the certificate is not in the backup. Restoring then needs the same certificate (and its password) set up in the installation the backup goes into; `scripts/restore.sh` warns when the backup's key rings are encrypted and the installation has no certificate. Without it the restore still works, but everyone signs in again and the stored secrets must be entered again.
 
 To restore, into the same or a new installation:
 
@@ -225,7 +288,7 @@ To restore, into the same or a new installation:
 scripts/restore.sh backups/eqlio-20261203T102301Z
 ```
 
-The script checks the backup's checksums, asks for confirmation (or takes `--yes`), stops the API and the worker, replaces the database, the stored files and the key ring, and starts everything again. The installation may be new and empty, and its database password does not have to match the old one. A backup of an older version can be restored into a newer one: the missing migrations are applied when the API starts. A backup of a newer version cannot be restored into an older one.
+The script checks the backup's checksums, asks for confirmation (or takes `--yes`), stops the API and the worker, replaces the database, the stored files and the key rings, and starts everything again. The installation may be new and empty, and its database password does not have to match the old one. A backup of an older version can be restored into a newer one: the missing migrations are applied when the API starts. A backup of a newer version cannot be restored into an older one.
 
 To restore by hand: `pg_restore --no-owner` the dump into an empty `eqlio` database, and extract `files.tar` into `/app` of a container that has the `storage` and `keys` volumes, before the API starts.
 
@@ -263,6 +326,8 @@ Migrations that rewrite or move existing data, and so cannot be undone without a
 | `SitePages` | Adds the crawl settings to every project and copies them into its scans |
 | `Viewports` | Marks the pages of earlier scans as checked at the desktop size |
 | `Screenshots` | Adds the whole-page screenshot setting, switched off, to every project and scan |
+| `ProjectNameUnique` | Makes project names unique regardless of case in the database; where names already clash, the newer projects get ` (2)`, ` (3)` and so on |
+| `IssueFingerprintWithoutKind` | Computes issue fingerprints again without the finding type; an element stored as two issues (a failure and an undecided result) becomes one issue, keeping the status of the one found last and the occurrences and history of both |
 
 From the first release on, every release's notes name its migrations of this kind.
 
@@ -279,5 +344,5 @@ tests/install/backup-check.sh    # backs up one installation and restores it int
 
 ```sh
 docker compose down          # stops and removes the containers; the data stays in the volumes
-docker compose down -v       # also deletes the database, screenshots, reports and the key ring
+docker compose down -v       # also deletes the database, screenshots, reports and the key rings
 ```

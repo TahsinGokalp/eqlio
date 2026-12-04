@@ -25,7 +25,8 @@
   },
   "mode": {
     "site": "Whole site",
-    "page": "One page"
+    "page": "One page",
+    "flow": "User flow"
   },
   "progress": "{done} of {total} pages checked",
   "cancel": "Stop scan",
@@ -74,7 +75,8 @@
     "duplicate": "Redirects to a page checked already",
     "httpError": "The site answered with HTTP status {status}",
     "blocked": "On a network the scanner may not reach",
-    "loadFailed": "The page could not be loaded"
+    "loadFailed": "The page could not be loaded",
+    "signInPage": "Leads to the site’s sign-in page"
   },
   "problem": {
     "invalidUrl": "The address is not a valid URL.",
@@ -99,6 +101,21 @@
     "internalError": "The scan stopped because of an internal error.",
     "interrupted": "The scan was interrupted {count} times, for example by worker restarts, and was not resumed again.",
     "noPageScanned": "No page could be scanned.",
+    "signInRejected": "The site did not accept the project’s sign-in details: {url} answered with HTTP status {status}.",
+    "signInRedirected": "The site did not accept the project’s sign-in details: {url} led to the sign-in page {signInUrl}.",
+    "sessionLostStatus": "The session ended during the scan: {url} answered with HTTP status {status}, and so did the start page. Pages checked until then keep their results. If a link signs out, add its path to “Never scan these paths”.",
+    "sessionLostRedirect": "The session ended during the scan: {url} led to the sign-in page {signInUrl}, and so did the start page. Pages checked until then keep their results. If a link signs out, add its path to “Never scan these paths”.",
+    "credentialsUnreadable": "The project’s sign-in details could not be read, for example because the key ring was lost. Enter them again.",
+    "signInPage": "The address leads to the site’s sign-in page ({url}), which is not scanned.",
+    "flowStepFailed": "The flow “{flow}” stopped at step {step} ({action}).",
+    "flowNotFound": "The flow was deleted before the scan ran.",
+    "flowSecretsUnreadable": "The flow’s secret values could not be read, for example because the key ring was lost. Enter them again.",
+    "flowSecretMissing": "The secret {name} has no value. Enter it in the flow.",
+    "flowSecretOrigin": "The secret would be typed into {url}, which is not on the site it was saved for ({origin}).",
+    "flowElementNotFound": "No element was found for {target} within {seconds} seconds.",
+    "flowElementAmbiguous": "{count} elements were found for {target}; describe one of them more closely.",
+    "flowOptionNotFound": "The list has no option “{option}”.",
+    "flowActionFailed": "The step could not be done: {detail}",
     "unknown": "Something went wrong. Details: {detail}"
   },
   "screenshot": {
@@ -122,5 +139,32 @@
     "done": "The scan has been deleted.",
     "failed": "The scan could not be deleted. Try again."
   },
-  "reviewThem": "Review them"
+  "reviewThem": "Review them",
+  "changes": {
+    "heading": "What changed in this scan",
+    "nothingBefore": "There is no earlier completed scan of this project to compare with.",
+    "comparedWith": "Compared on no pages with the | Compared on the 1 page both scans checked with the | Compared on the {count} pages both scans checked with the",
+    "earlierScan": "scan of {date}",
+    "earlierDeleted": "Compared on no pages with a scan that has since been deleted. | Compared on the 1 page both scans checked with a scan that has since been deleted. | Compared on the {count} pages both scans checked with a scan that has since been deleted.",
+    "note": "Only pages both scans checked, at the same screen sizes, are compared. An issue on a page that was not checked this time, or could not be loaded, is not counted as fixed.",
+    "kinds": {
+      "new": "New",
+      "reopened": "Back again",
+      "fixed": "Fixed",
+      "recurring": "Still there"
+    },
+    "none": "Nothing changed on the pages both scans checked.",
+    "listHeading": {
+      "new": "No new issues | 1 new issue | {count} new issues",
+      "reopened": "No issues back again | 1 issue back again | {count} issues back again",
+      "fixed": "No fixed issues | 1 fixed issue | {count} fixed issues"
+    },
+    "pages": "on no pages | on 1 page | on {count} pages",
+    "showAll": {
+      "new": "Show all new issues | Show the new issue | Show all {count} new issues",
+      "reopened": "Show all issues back again | Show the issue back again | Show all {count} issues back again"
+    },
+    "more": "and no more | and 1 more | and {count} more"
+  },
+  "flowSteps": "Steps of the user flow"
 }

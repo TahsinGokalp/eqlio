@@ -1,4 +1,5 @@
 using Eqlio.Core.Rules;
+using Eqlio.Core.Network;
 using Eqlio.Scanner.Network;
 using Microsoft.Extensions.Logging;
 using Microsoft.Playwright;
@@ -45,22 +46,34 @@ public sealed class PageScanner(ScanTargetPolicy policy, ScannerOptions options,
         return _catalog = build;
     }
 
-    public async Task<BrowserSlot> OpenSlotAsync()
+    /// <param name="access">The scan's sign-in details, added to the requests to their origin; null for none.</param>
+    public async Task<BrowserSlot> OpenSlotAsync(SiteAccess? access = null)
     {
         var browser = await GetBrowserAsync();
         var proxy = FilteringProxy.Start(policy, logger);
 
         // Contexts are opened when a viewport is first needed; all of them send their traffic through the slot's proxy.
-        return new BrowserSlot(policy, options, proxy, viewport => browser.NewContextAsync(new BrowserNewContextOptions
+        return new BrowserSlot(policy, options, proxy, async viewport =>
         {
-            ViewportSize = new ViewportSize { Width = viewport.Width, Height = viewport.Height },
-            ScreenSize = new ScreenSize { Width = viewport.Width, Height = viewport.Height },
-            DeviceScaleFactor = viewport.DeviceScaleFactor,
-            IsMobile = viewport.IsMobile,
-            HasTouch = viewport.IsMobile,
-            Proxy = new Proxy { Server = proxy.Address },
-            UserAgent = options.UserAgentFor(viewport, browser.Version),
-        }), logger);
+            var contextOptions = new BrowserNewContextOptions
+            {
+                ViewportSize = new ViewportSize { Width = viewport.Width, Height = viewport.Height },
+                ScreenSize = new ScreenSize { Width = viewport.Width, Height = viewport.Height },
+                DeviceScaleFactor = viewport.DeviceScaleFactor,
+                IsMobile = viewport.IsMobile,
+                HasTouch = viewport.IsMobile,
+                Proxy = new Proxy { Server = proxy.Address },
+                UserAgent = options.UserAgentFor(viewport, browser.Version),
+            };
+            access?.Configure(contextOptions);
+            var context = await browser.NewContextAsync(contextOptions);
+            if (access is not null)
+            {
+                await access.ApplyAsync(context);
+            }
+
+            return context;
+        }, logger, access);
     }
 
     /// <summary>A context for checking a suggested fix: no scripts and no network (see <see cref="Fixes.FixCheckPage"/>).</summary>

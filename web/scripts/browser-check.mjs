@@ -46,8 +46,8 @@ const origin = `http://127.0.0.1:${server.address().port}`
 // --- fake API -------------------------------------------------------------------------------
 
 const apiTokens = [
-  { id: 't1', name: 'Continuous integration pipeline for the main website', hint: 'eqlio_AbCd', createdAt: '2026-12-01T10:00:00Z', lastUsedAt: '2026-12-02T08:30:00Z', revokedAt: null },
-  { id: 't2', name: 'Old script', hint: 'eqlio_XyZ1', createdAt: '2026-11-01T10:00:00Z', lastUsedAt: null, revokedAt: '2026-11-20T10:00:00Z' },
+  { id: 't1', name: 'Continuous integration pipeline for the main website', hint: 'eqlio_AbCd', scope: 'readWrite', createdAt: '2026-12-01T10:00:00Z', expiresAt: '2027-03-01T10:00:00Z', lastUsedAt: '2026-12-02T08:30:00Z', revokedAt: null },
+  { id: 't2', name: 'Old script', hint: 'eqlio_XyZ1', scope: 'read', createdAt: '2026-11-01T10:00:00Z', expiresAt: null, lastUsedAt: null, revokedAt: '2026-11-20T10:00:00Z' },
 ]
 const openApi = {
   info: { title: 'Eqlio API', version: 'v1' },
@@ -68,6 +68,13 @@ const project = {
   baseUrl: 'https://example.com/',
   defaultLanguage: 'en',
   toolbar: { position: 'right', color: '#1d4ed8', language: 'en', features: ['text', 'spacing', 'font', 'colors', 'links', 'motion', 'guide', 'read'] },
+  schedule: {
+    schedule: { frequency: 'weekly', days: ['monday', 'wednesday', 'friday'], dayOfMonth: 1, time: '02:30', timeZone: 'America/Argentina/Buenos_Aires' },
+    nextRunAt: '2026-12-07T05:30:00Z',
+    lastRunAt: '2026-12-04T05:30:00Z',
+    lastOutcome: 'skipped',
+    lastScanId: 'a2',
+  },
   settings: {
     maxPages: 100,
     useSitemap: true,
@@ -106,6 +113,7 @@ const completed = {
   cancelRequested: false,
   createdAt: '2026-12-01T10:00:00Z',
   finishedAt: '2026-12-01T10:00:20Z',
+  trigger: 'scheduled',
   score: { value: 46, version: 1, issues: { critical: 1, serious: 1, moderate: 0, minor: 0 } },
 }
 const failed = { ...completed, id: 'a2', mode: 'page', url: 'https://unreachable.example/', status: 'failed', pageTitle: null, error: 'The host name unreachable.example could not be found.', problem: { code: 'hostNotFound', args: { host: 'unreachable.example' } }, issueCount: 0, pageCount: 1, pagesDone: 1, limitReached: false }
@@ -124,6 +132,47 @@ const sitePages = [
   page(3, 'https://example.com/private/', { status: 'skipped', reason: 'robots', httpStatus: null, problem: { code: 'robotsDisallowed' } }),
   page(4, 'https://example.com/missing', { status: 'failed', reason: 'httpError', httpStatus: 404, problem: { code: 'httpStatus', args: { status: '404' } } }),
 ]
+// User flows: a sign-in flow, and a journey whose latest run stopped at a step.
+const flowRunSteps = [
+  { position: 0, flow: 'signIn', index: 0, action: 'goto', description: '/account/sign-in', status: 'passed', url: 'https://example.com/account/sign-in', durationMs: 900, problem: null, hasScreenshot: false },
+  { position: 1, flow: 'signIn', index: 1, action: 'fill', description: 'label "Email address of the customer account"', status: 'passed', url: 'https://example.com/account/sign-in', durationMs: 120, problem: null, hasScreenshot: false },
+  { position: 2, flow: 'journey', index: 0, action: 'goto', description: '/checkout/a/very/long/path/that/has/to/wrap/on/narrow/screens', status: 'passed', url: 'https://example.com/checkout', durationMs: 1400, problem: null, hasScreenshot: false },
+  { position: 3, flow: 'journey', index: 1, action: 'scan', description: 'Cart — error shown', status: 'passed', url: 'https://example.com/checkout', durationMs: 5200, problem: null, hasScreenshot: false },
+  {
+    position: 4, flow: 'journey', index: 2, action: 'click', description: 'button "Continue to payment and delivery options"', status: 'failed', url: 'https://example.com/checkout',
+    durationMs: 15000, problem: { code: 'flowElementNotFound', args: { target: 'button "Continue to payment and delivery options"', seconds: '15' } }, hasScreenshot: true,
+  },
+  { position: 5, flow: 'journey', index: 3, action: 'scan', description: 'Payment', status: 'notRun', url: null, durationMs: 0, problem: null, hasScreenshot: false },
+]
+const flowRun = { scanId: 'a7', status: 'failed', problem: { code: 'flowStepFailed', args: { flow: 'Checkout', step: '3', action: 'click' } }, createdAt: '2026-12-04T11:00:00Z', finishedAt: '2026-12-04T11:00:25Z', steps: flowRunSteps }
+const flows = [
+  {
+    id: 'fl1', name: 'Sign in to the customer portal', kind: 'signIn',
+    steps: [
+      { action: 'goto', url: '/account/sign-in' },
+      { action: 'fill', target: { label: 'Email address of the customer account' }, text: 'accessibility-tester@example.org' },
+      { action: 'fill', target: { label: 'Password' }, secret: 'password' },
+      { action: 'click', target: { role: 'button', name: 'Sign in' } },
+    ],
+    secretNames: ['password'], secretsOrigin: 'https://example.com', secretsOriginMatches: true, secretsUnreadable: false,
+    createdAt: '2026-12-04T10:00:00Z', updatedAt: '2026-12-04T10:00:00Z', lastRun: null,
+  },
+  {
+    id: 'fl2', name: 'Checkout', kind: 'journey',
+    steps: [
+      { action: 'goto', url: '/checkout/a/very/long/path/that/has/to/wrap/on/narrow/screens' },
+      { action: 'scan', state: 'Cart — error shown' },
+      { action: 'click', target: { role: 'button', name: 'Continue to payment and delivery options' } },
+      { action: 'select', target: { css: '#delivery-option' }, option: 'Express' },
+      { action: 'wait', milliseconds: 500 },
+      { action: 'scan', state: 'Payment' },
+    ],
+    secretNames: [], secretsOrigin: null, secretsOriginMatches: true, secretsUnreadable: false,
+    createdAt: '2026-12-04T10:00:00Z', updatedAt: '2026-12-04T10:00:00Z', lastRun: flowRun,
+  },
+]
+const flowScan = { ...completed, id: 'a7', mode: 'flow', status: 'failed', trigger: 'manual', pageTitle: 'Checkout', flowId: 'fl2', flowName: 'Checkout', pageCount: 1, pagesDone: 1, limitReached: false, problem: flowRun.problem, error: 'The flow stopped.' }
+
 const details = {
   a1: { summary: completed, engineVersion: '4.11.0', viewports: ['desktop', 'mobile'], pages: sitePages, issues },
   a2: { summary: failed, engineVersion: null, viewports: ['desktop'], pages: [page(1, failed.url, { status: 'failed', reason: 'blocked', httpStatus: null, problem: failed.problem })], issues: [] },
@@ -135,6 +184,14 @@ const details = {
     issues: [issues[0]],
   },
   a5: { summary: cancelled, engineVersion: '4.11.0', viewports: ['desktop'], pages: [sitePages[0], page(2, 'https://example.com/b', { status: 'cancelled', httpStatus: null })], issues: issues.filter((issue) => issue.pageId === 1) },
+  a7: {
+    summary: flowScan,
+    engineVersion: '4.11.0',
+    viewports: ['desktop'],
+    pages: [page(1, 'https://example.com/checkout#state=Cart%20%E2%80%94%20error%20shown', { title: 'Checkout', state: 'Cart — error shown', depth: 0, issueCount: 1, hasScreenshot: false })],
+    issues: issues.filter((issue) => issue.pageId === 1).slice(0, 1),
+    flowSteps: flowRunSteps,
+  },
   // A long scan, read a page at a time.
   a6: {
     summary: { ...completed, id: 'a6', pageCount: 120, pagesDone: 120, limitReached: false },
@@ -199,13 +256,49 @@ const issueGroups = issues.map((issue, index) => ({
   reopenedAt: index === 0 ? '2026-12-01T10:00:00Z' : null,
   review: index === 2 ? 'later' : null,
 }))
+const manualIssueGroup = {
+  ...issueGroups[0],
+  id: 900,
+  scanId: null,
+  ruleId: 'manual',
+  impact: 'serious',
+  help: 'The map of branch offices has no text alternative',
+  helpUrl: null,
+  criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }],
+  viewports: [],
+  occurrenceCount: 1,
+  pageCount: 1,
+  samplePages: [],
+  status: 'open',
+  reopenedAt: null,
+  review: null,
+  source: 'manual',
+  title: 'The map of branch offices has no text alternative',
+  pageUrl: 'https://www.example.com/customer-service/contact-us-and-opening-hours-for-every-branch',
+  selector: null,
+  auditId: 'au1',
+}
 const issueList = (url) => ({
-  items: url.searchParams.get('level') === 'AAA' ? [] : issueGroups,
+  items: url.searchParams.get('level') === 'AAA' ? [] : [...issueGroups, manualIssueGroup],
   total: url.searchParams.get('level') === 'AAA' ? 0 : 120,
   page: Number(url.searchParams.get('page') ?? 1),
   pageSize: 50,
   criteria: [issues[0].criteria[0], issues[1].criteria[0]],
 })
+// The completed scan compared with the scan before: new and fixed issues listed, with more new ones than shown.
+const comparison = {
+  scanId: 'a1',
+  earlierScanId: 'a5',
+  earlierCreatedAt: '2026-11-30T09:00:00Z',
+  laterScanId: 'a1',
+  laterCreatedAt: '2026-12-01T10:00:00Z',
+  commonPageCount: 2,
+  stored: true,
+  new: { count: 12, items: issueGroups },
+  reopened: { count: 1, items: [issueGroups[0]] },
+  fixed: { count: 1, items: [{ ...issueGroups[1], status: 'fixed' }] },
+  recurring: { count: 4, items: [] },
+}
 const issueDetail = {
   ...issueGroups[0],
   projectId: project.id,
@@ -253,6 +346,31 @@ const reviewDetail = {
     ],
   },
 }
+const manualIssueDetail = {
+  ...issueDetail,
+  id: 900,
+  scanId: null,
+  scanCreatedAt: null,
+  kind: 'violation',
+  ruleId: 'manual',
+  impact: 'serious',
+  help: 'The map of branch offices has no text alternative',
+  description: null,
+  helpUrl: null,
+  criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }],
+  viewports: [],
+  occurrenceCount: 1,
+  pageCount: 1,
+  state: { status: 'open', note: 'Found in the spring audit', statusChangedAt: '2026-12-05T10:00:00Z', reopenedAt: null, review: null, history: [] },
+  scans: [],
+  pages: { items: [], total: 0, page: 1, pageSize: 50 },
+  source: 'manual',
+  title: 'The map of branch offices has no text alternative',
+  pageUrl: 'https://www.example.com/customer-service/contact-us-and-opening-hours-for-every-branch',
+  selector: '#main > section.branches > figure.map-of-every-branch-office > img',
+  auditId: 'au1',
+  auditName: 'Accessibility audit of the customer portal before the spring release',
+}
 const criterion = (number, name, level, automation) => ({
   number, name, level, version: '2.0', automation, rules: [],
   understandingUrl: `https://www.w3.org/WAI/WCAG22/Understanding/${name.toLowerCase().replaceAll(' ', '-')}`,
@@ -286,6 +404,273 @@ const aiUsage = {
   ],
 }
 
+/** Six scans of the example project; with `versions`, the last two use a newer score formula. */
+function trend(kind) {
+  const point = (day, value, issues, changes, extra = {}) => ({
+    scanId: `t${day}`,
+    createdAt: `2026-11-${String(day).padStart(2, '0')}T10:00:00Z`,
+    status: 'completed',
+    mode: 'site',
+    trigger: 'manual',
+    checkedPages: 12,
+    score: { value, version: 1, issues: { critical: issues[0], serious: issues[1], moderate: issues[2], minor: issues[3] } },
+    changes: changes && { comparedScanId: null, new: changes[0], reopened: changes[1], fixed: changes[2] },
+    ...extra,
+  })
+  let points = [
+    point(3, 31, [4, 6, 9, 3], null),
+    point(8, 38, [3, 6, 8, 3], [2, 0, 4]),
+    point(12, 44, [2, 5, 8, 2], null, { status: 'cancelled', checkedPages: 4 }),
+    point(17, 52, [1, 5, 6, 2], [1, 1, 5], { trigger: 'scheduled' }),
+    point(22, 61, [1, 3, 5, 1], [0, 0, 4], { trigger: 'scheduled' }),
+    point(27, 70, [0, 3, 3, 1], [0, 1, 3], { mode: 'page', checkedPages: 1 }),
+  ]
+  if (kind === 'none') points = []
+  if (kind === 'one') points = points.slice(0, 1)
+  if (kind === 'versions') points = points.map((p, i) => (i >= 4 ? { ...p, score: { ...p.score, version: 2 } } : p))
+  return { projectId: 'p1', from: null, to: null, scoreVersion: kind === 'versions' ? 2 : 1, total: points.length, points }
+}
+
+const deliveries = [
+  { id: 'd1', event: 'issues.new', scanId: 'a1', status: 'succeeded', attempts: 1, responseStatus: 204, error: null, createdAt: '2026-12-03T10:00:00Z', lastAttemptAt: '2026-12-03T10:00:00Z', nextAttemptAt: null },
+  { id: 'd2', event: 'scan.completed', scanId: 'a1', status: 'pending', attempts: 3, responseStatus: 503, error: 'The receiver answered 503.', createdAt: '2026-12-03T10:00:00Z', lastAttemptAt: '2026-12-03T10:36:00Z', nextAttemptAt: '2026-12-03T12:36:00Z' },
+  { id: 'd3', event: 'ping', scanId: null, status: 'failed', attempts: 1, responseStatus: null, error: 'Address refused: hooks.internal.example.org is on the internal network. Webhooks are sent there only when it is listed in Scanner:AllowedPrivateTargets.', createdAt: '2026-12-02T10:00:00Z', lastAttemptAt: '2026-12-02T10:00:00Z', nextAttemptAt: null },
+]
+const webhooks = [
+  { id: 'w1', url: 'https://hooks.example.org/services/eqlio/a-rather-long-path-that-has-to-wrap-on-narrow-screens?team=web', events: ['scan.completed', 'scan.failed', 'issues.new', 'issues.fixed'], enabled: true, secretUnreadable: false, createdAt: '2026-12-01T09:00:00Z', updatedAt: '2026-12-01T09:00:00Z', lastDelivery: deliveries[0] },
+  { id: 'w2', url: 'https://ci.example.org/hooks/eqlio', events: ['issues.new'], enabled: false, secretUnreadable: true, createdAt: '2026-12-01T09:00:00Z', updatedAt: '2026-12-01T09:00:00Z', lastDelivery: null },
+]
+
+const auditPages = [
+  { url: 'https://www.example.com/', title: 'Home', pageType: 'home', reason: 'suggested', note: null },
+  { url: 'https://www.example.com/customer-service/contact-us-and-opening-hours-for-every-branch', title: 'Contact us and opening hours for every branch office', pageType: 'contact', reason: 'suggested', note: 'Has the appointment form too' },
+  { url: 'https://www.example.com/products/', title: 'Products', pageType: 'service', reason: 'suggested', note: null },
+  { url: 'https://www.example.com/news/2026/a-rather-long-news-article-address-that-has-to-wrap', title: null, pageType: 'other', reason: 'random', note: null },
+  { url: 'https://www.example.com/search?q=opening', title: 'Search', pageType: 'search', reason: 'manual', note: null },
+]
+const auditBase = {
+  id: 'au1', projectId: 'p1', name: 'Accessibility audit of the customer portal before the spring release', date: '2026-12-04', wcagVersion: '2.2', wcagLevel: 'AA',
+  auditor: 'Accessibility team', lockedAt: null, lockedBy: null, createdAt: '2026-12-04T09:00:00Z', updatedAt: '2026-12-04T09:00:00Z',
+}
+function auditOf(state) {
+  return state.auditFrozen
+    ? { ...auditBase, status: 'inProgress', sample: { scanId: 'a1', seed: 1234567890, randomCount: 1, frozenAt: '2026-12-04T11:00:00Z', frozenBy: 'accessibility-lead-with-a-long-address@example.org', pages: auditPages, changes: [
+      { kind: 'added', url: 'https://www.example.com/search?q=opening', pageType: 'search', reason: 'manual', user: 'accessibility-lead-with-a-long-address@example.org', changedAt: '2026-12-04T12:00:00Z' },
+      { kind: 'removed', url: 'https://www.example.com/news/2026/an-older-article', pageType: 'other', reason: 'random', user: null, changedAt: '2026-12-04T11:30:00Z' },
+    ] } }
+    : { ...auditBase, status: 'draft', sample: { scanId: null, seed: null, randomCount: null, frozenAt: null, frozenBy: null, pages: [], changes: [] } }
+}
+const auditSuggestion = {
+  scanId: 'a1', scanUrl: 'https://www.example.com/', scanFinishedAt: '2026-12-03T10:00:00Z', seed: 1234567890, randomCount: 1, pages: auditPages.slice(0, 4),
+  missing: ['signIn', 'search', 'sitemap', 'help', 'legal', 'accessibilityStatement', 'form', 'document'],
+}
+
+const checklistCriteria = [
+  { number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0', automation: 'partial', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/non-text-content', outcome: 'fail', own: 'notChecked', suggested: null, pagesChecked: 5, pagesFailed: 1, automated: { violations: 3, needsReview: 1 }, evidenceCount: 2, updatedBy: 'accessibility-lead-with-a-long-address@example.org', updatedAt: '2026-12-05T10:00:00Z' },
+  { number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0', automation: 'automated', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum', outcome: 'notChecked', own: 'notChecked', suggested: 'fail', pagesChecked: 0, pagesFailed: 0, automated: { violations: 12, needsReview: 4 }, evidenceCount: 0, updatedBy: null, updatedAt: null },
+  { number: '1.2.1', name: 'Audio-only and Video-only (Prerecorded)', level: 'A', version: '2.0', automation: 'manual', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/audio-only-and-video-only-prerecorded', outcome: 'notApplicable', own: 'notApplicable', suggested: null, pagesChecked: 0, pagesFailed: 0, automated: { violations: 0, needsReview: 0 }, evidenceCount: 0, updatedBy: null, updatedAt: '2026-12-05T09:00:00Z' },
+  { number: '2.1.2', name: 'No Keyboard Trap', level: 'A', version: '2.0', automation: 'manual', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap', outcome: 'pass', own: 'pass', suggested: null, pagesChecked: 5, pagesFailed: 0, automated: { violations: 0, needsReview: 0 }, evidenceCount: 0, updatedBy: 'admin@example.org', updatedAt: '2026-12-05T08:00:00Z' },
+]
+function checklistOf(state) {
+  return {
+    auditId: 'au1', wcagVersion: '2.2', wcagLevel: 'AA',
+    lockedAt: state.auditLocked ? '2026-12-06T09:00:00Z' : null, lockedBy: state.auditLocked ? 'accessibility-lead-with-a-long-address@example.org' : null,
+    scanId: 'a1', scanCreatedAt: '2026-12-03T10:00:00Z', pageCount: auditPages.length, total: 55, checked: 3, criteria: checklistCriteria,
+  }
+}
+const resultOf = (outcome, note, at) => ({ outcome, note, updatedBy: at ? 'accessibility-lead-with-a-long-address@example.org' : null, updatedAt: at })
+function criterionOf(state) {
+  return {
+    number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0', automation: 'partial', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/non-text-content',
+    locked: !!state.auditLocked, outcome: 'fail', suggested: null,
+    own: resultOf('notChecked', null, null),
+    pages: auditPages.map((page, index) => ({
+      url: page.url, title: page.title, pageType: page.pageType,
+      result: index === 1 ? resultOf('fail', 'The map of branch offices is an image without a text alternative; the opening hours are only in the image.', '2026-12-05T10:00:00Z') : resultOf(index < 3 ? 'pass' : 'notChecked', null, index < 3 ? '2026-12-05T09:30:00Z' : null),
+      automated: { violations: index === 1 ? 3 : 0, needsReview: index === 0 ? 1 : 0 },
+    })),
+    automated: {
+      scanId: 'a1', scanCreatedAt: '2026-12-03T10:00:00Z', violations: 3, needsReview: 1,
+      issues: [
+        { id: 101, ruleId: 'image-alt', help: 'Images must have alternative text', violation: true, pageCount: 2 },
+        { id: 103, ruleId: 'svg-img-alt', help: 'svg elements with an img role must have an alternative text', violation: false, pageCount: 1 },
+      ],
+    },
+    evidence: [
+      { id: 1, kind: 'screenshot', pageUrl: auditPages[1].url, value: 'branch-map-without-alternative-text.png', note: 'The map image', contentType: 'image/png', fileSize: 120000, createdBy: 'accessibility-lead-with-a-long-address@example.org', createdAt: '2026-12-05T10:05:00Z' },
+      { id: 2, kind: 'selector', pageUrl: null, value: '#main > section.branches > figure.map-of-every-branch-office > img', note: null, createdBy: null, createdAt: '2026-12-05T10:06:00Z' },
+    ],
+    history: [
+      { pageUrl: auditPages[1].url, outcome: 'fail', noteChanged: true, user: 'accessibility-lead-with-a-long-address@example.org', changedAt: '2026-12-05T10:00:00Z' },
+      { pageUrl: null, outcome: 'pass', noteChanged: false, user: null, changedAt: '2026-12-05T09:00:00Z' },
+    ],
+    issues: [{ id: 900, criterion: '1.1.1', title: 'The map of branch offices has no text alternative', pageUrl: auditPages[1].url, selector: null, impact: 'serious', status: 'open' }],
+  }
+}
+const tableStatus = { pass: 'passed', fail: 'failed', notApplicable: 'notApplicable', notChecked: 'notEvaluated' }
+function auditTableOf() {
+  const criteria = checklistCriteria.map((c) => ({
+    number: c.number, name: c.name, level: c.level, version: c.version, automation: c.automation, understandingUrl: c.understandingUrl,
+    automated: c.automated.violations > 0 ? 'violations' : c.automation === 'manual' ? 'notCovered' : 'clean',
+    violations: c.automated.violations, needsReview: c.automated.needsReview,
+    manual: c.outcome, own: c.own, note: c.number === '2.1.2' ? 'Checked the map, the video player and the appointment form with the keyboard only.' : null,
+    pagesChecked: c.pagesChecked, pagesFailed: c.pagesFailed, status: tableStatus[c.outcome],
+    evidence: c.number === '1.1.1' ? [
+      { id: 1, kind: 'screenshot', pageUrl: auditPages[1].url, value: 'branch-map-without-alternative-text.png', note: 'The map image', filePath: '/api/projects/p1/audits/au1/evidence/1/file' },
+      { id: 2, kind: 'selector', pageUrl: null, value: '#main > section.branches > figure.map-of-every-branch-office > img', note: null, filePath: null },
+      { id: 3, kind: 'url', pageUrl: null, value: 'https://recordings.example.org/screen-reader-session-of-the-branch-map', note: null, filePath: null },
+    ] : [],
+  }))
+  return {
+    auditId: 'au1', projectId: 'p1', auditName: auditBase.name, wcagVersion: '2.2', wcagLevel: 'AA', lockedAt: null,
+    scanId: 'a1', scanCreatedAt: '2026-12-03T10:00:00Z', pages: auditPages.map(({ url, title, pageType }) => ({ url, title, pageType })),
+    summary: { total: 55, passed: 1, failed: 1, notApplicable: 1, notEvaluated: 52, metPercent: null },
+    criteria,
+  }
+}
+// An audit against the Turkish Level A checklist: criterion 1 with a precondition, a failed, a skipped and an
+// unanswered question; long names to test wrapping.
+/** Accessibility statements of the locked audit au1: the EU model in German, the United Kingdom's and the German service information. */
+const statementContent = {
+  basis: null, siteName: 'Customer portal', organisation: 'Example Municipal Services Department of Digital Accessibility and Inclusion',
+  scope: 'https://www.example.com/ and https://portal.example.com/, including every page reached after signing in to the customer portal',
+  legislation: 'dem Gesetz über die barrierefreie Gestaltung von Websites und mobilen Anwendungen öffentlicher Stellen', standard: 'den Web Content Accessibility Guidelines (WCAG) 2.2, Konformitätsstufe AA',
+  status: 'partial',
+  nonCompliances: [
+    { criterion: '1.1.1', text: 'Nicht-Text-Inhalt: Das Logo im Kopfbereich hat keine Textalternative, und die Diagramme im Jahresbericht werden nicht beschrieben.' },
+    { criterion: '2.1.1', text: 'Tastatur: Das Menü der Kundenkonto-Seite öffnet sich nur mit der Maus.' },
+  ],
+  disproportionateBurden: '', outOfScope: 'Archived documents published before 23 September 2018.', alternatives: '',
+  preparedOn: '2026-12-06', method: 'selfAssessment', methodNote: '', lastReviewedOn: null, feedbackUrl: 'https://www.example.com/barrierefreiheit/feedback',
+  contactEmail: 'accessibility-feedback-with-a-long-address@example.org', contactPhone: '+49 30 123456789', contactDetails: '',
+  enforcementBody: '', enforcementUrl: '', enforcementContact: '', northernIreland: false, serviceDescription: '', serviceDelivery: '', improvements: '', reportUrl: '',
+}
+const statementAudit = {
+  auditId: 'au1', auditName: 'Accessibility audit of the customer portal before the spring release', date: '2026-12-04', auditor: 'Accessibility team',
+  wcagVersion: '2.2', wcagLevel: 'AA', platform: 'web', lockedAt: '2026-12-06T09:00:00Z', projectName: 'Example', siteUrl: 'https://www.example.com/', samplePages: 5,
+  summary: { total: 55, passed: 30, failed: 2, notApplicable: 3, notEvaluated: 20, metPercent: null },
+}
+const statements = [
+  { id: 'st1', template: 'eu', language: 'de', content: statementContent, missing: ['enforcementBody', 'enforcementUrl'] },
+  { id: 'st2', template: 'unitedKingdom', language: 'en', content: { ...statementContent, status: 'full', northernIreland: true }, missing: [], fullConfirmedAt: '2026-12-06T10:00:00Z' },
+  { id: 'st3', template: 'germany', language: 'de', content: { ...statementContent, basis: 'bfsg', status: null }, missing: ['serviceDescription', 'serviceDelivery', 'enforcementBody'] },
+]
+function statementOf(id) {
+  const found = statements.find((s) => s.id === id)
+  return found && {
+    auditId: 'au1', fullConfirmedAt: null, createdAt: '2026-12-06T09:30:00Z', updatedAt: '2026-12-06T09:30:00Z', audit: statementAudit,
+    suggested: found.content.basis === 'bfsg' ? null : 'partial', fullNeedsConfirmation: true,
+    failed: [{ number: '1.1.1', name: 'Non-text Content', note: null }, { number: '2.1.1', name: 'Keyboard', note: null }],
+    ...found,
+  }
+}
+const statementSummaries = statements.map((s) => ({ id: s.id, template: s.template, language: s.language, basis: s.content.basis, status: s.content.status, missing: s.missing.length, createdAt: '2026-12-06T09:30:00Z', updatedAt: '2026-12-06T09:30:00Z' }))
+
+const reviewAudit = {
+  ...auditBase, id: 'au3', wcagLevel: 'A', standard: 'turkeyLevelA', checklistVersion: 'V2.2.30.01', platform: 'web',
+  institution: 'T.C. Örnek Büyükşehir Belediyesi Bilgi İşlem Dairesi Başkanlığı', status: 'inProgress',
+  sample: { scanId: null, seed: null, randomCount: null, frozenAt: null, frozenBy: null, pages: [], changes: [] },
+}
+const reviewWcag = ['1.1.1', '1.2.1', '1.2.2', '1.2.3', '1.3.1', '1.3.2', '1.3.3', '1.4.1', '1.4.2', '2.1.1', '2.1.2', '2.1.4', '2.2.1', '2.2.2', '2.3.1', '2.4.1', '2.4.2', '2.4.3', '2.4.4', '2.5.1', '2.5.2', '2.5.3', '2.5.4', '3.1.1', '3.2.1', '3.2.2', '3.2.6', '3.3.1', '3.3.2', '3.3.7', '4.1.2']
+function reviewOf(state) {
+  const question = (number, kind, text, answer, result, extra = {}) => ({ number, kind, text, branch: null, exception: false, answer, result, note: null, evidence: null, updatedAt: null, ...extra })
+  const first = [
+    question(1, 'precondition', 'Web sayfasında metin dışı içerik (görsel, grafik, simge, video, ses, animasyon, CAPTCHA vb.) var mı?', 'yes', 'answered', { branch: { on: 'no', to: 17 } }),
+    question(2, 'precondition', 'Web sayfasında bilgi taşıyan metin dışı içerik (grafik, harita, diyagram, veri görselleştirmesi vb.) var mı?', 'no', 'answered', { branch: { on: 'no', to: 4 } }),
+    question(3, 'required', 'Bilgi taşıyan metin dışı içeriğin anlamını veren ve yardımcı teknolojilerin okuyabildiği bir metin alternatifi var mı?', 'no', 'skipped', { note: 'Önceki yanıt', evidence: 'https://www.example.com/branches/istanbul-avrupa-yakasi-subeleri-haritasi #map' }),
+    question(4, 'precondition', 'Web sayfasında yalnızca süs amaçlı metin dışı içerik var mı?', null, 'unanswered', { branch: { on: 'no', to: 6 } }),
+    question(5, 'required', 'Süs amaçlı içerik yardımcı teknolojilerden gizlenmiş mi (boş alt metin, sunum rolü ya da platformun eşdeğeri)?', 'no', 'notMet', { note: 'Logo süs görseli olarak işaretlenmemiş', evidence: 'https://www.example.com/ header img.logo' }),
+  ]
+  const criteria = reviewWcag.map((wcag, index) => ({
+    number: index + 1, principle: Number(wcag[0]), wcag, name: index === 0 ? 'Metin Dışı İçerik' : `Başarı ölçütü ${wcag}`,
+    understandingUrl: `https://www.w3.org/WAI/WCAG22/Understanding/${wcag}`,
+    status: index === 0 ? 'notMet' : index === 23 ? 'met' : 'open', automated: index === 0 ? 'violations' : 'notCovered', violations: index === 0 ? 3 : 0, needsReview: index === 0 ? 1 : 0,
+    questions: index === 0 ? first : [question(index + 100, index === 24 ? 'unwanted' : 'required', 'Bileşenlerin durumu, özellikleri ve değeri program tarafından belirlenebiliyor ve yardımcı teknolojilere doğru iletiliyor mu?', index === 23 ? 'yes' : null, index === 23 ? 'met' : 'unanswered')],
+  }))
+  return {
+    auditId: 'au3', projectId: 'p1', projectName: 'Customer portal', siteUrl: 'https://www.example.com/', auditName: auditBase.name, date: '2026-12-04',
+    auditor: 'Accessibility team', institution: reviewAudit.institution, platform: 'web', auditStatus: 'inProgress',
+    lockedAt: state.auditLocked ? '2026-12-06T09:00:00Z' : null, scanId: 'a1', scanCreatedAt: '2026-12-03T10:00:00Z',
+    source: { version: 'V2.2.30.01', title: 'Web Siteleri ve Mobil Uygulamaların Erişilebilirliği Kontrol Listesi – A Seviyesi', publisher: 'T.C. Aile ve Sosyal Hizmetler Bakanlığı, Engelli ve Yaşlı Hizmetleri Genel Müdürlüğü', sourceUrl: 'https://www.aile.gov.tr/media/325317/kontrol_listesi_a_seviyesi_web_siteleri_ve_mobil_uygulamalar.pdf', documentDate: '2026-06-03', accessedOn: '2026-12-04' },
+    summary: { criteria: 31, met: 1, notMet: 1, notApplicable: 0, open: 29, questions: 126, unanswered: 98, questionsNotMet: 1 },
+    criteria,
+    commission: [
+      { id: 1, name: 'Ayşe Yılmaz-Karaosmanoğlu', title: 'Bilgi İşlem Daire Başkanı', unit: 'Bilgi İşlem Dairesi Başkanlığı', webMobileUnit: true },
+      { id: 2, name: 'Çağrı Öztürk', title: null, unit: 'Engelli ve Yaşlı Hizmetleri Şube Müdürlüğü', webMobileUnit: false },
+    ],
+    tests: [
+      { id: 1, stage: 'automated', date: '2026-12-01', performedBy: 'Ayşe Yılmaz-Karaosmanoğlu', disabilityGroup: null, assistiveTechnology: null, tools: 'Eqlio', result: null },
+      { id: 2, stage: 'user', date: '2026-12-03', performedBy: 'Katılımcı 1', disabilityGroup: 'visual', assistiveTechnology: 'NVDA 2025.3, Firefox', tools: null, result: 'Başvuru formu tamamlandı; hata iletileri ekran okuyucuya bildirilmedi.' },
+    ],
+    pages: [],
+    checks: { commissionWarnings: ['tooFewMembers'], missingGroups: ['hearing', 'physical'], missingStages: ['manual'] },
+  }
+}
+
+// Guided tests on the contact page: an image list with long text alternatives, a heading outline, landmarks.
+const guidedDefinitions = JSON.parse(readFileSync(join(root, 'src/guided/tests.json'), 'utf8')).tests
+const guidedInventory = {
+  language: 'en', title: 'Contact us and opening hours for every branch office – Example',
+  images: [
+    { selector: 'header > a > img', kind: 'img', source: 'https://www.example.com/assets/logo-header-final-version-2.png', alt: 'Example home', name: 'Example home', hidden: false, inLink: true, linkText: 'Example home' },
+    { selector: '#branch-map', kind: 'img', source: 'https://www.example.com/assets/maps/branch-offices-in-the-city-centre-and-the-suburbs.png', alt: null, name: null, hidden: false, inLink: false, linkText: null },
+    { selector: 'main > section:nth-of-type(2) > svg', kind: 'svg', source: null, alt: null, name: 'Opening hours of every branch office from Monday to Sunday, including holidays', hidden: false, inLink: false, linkText: null },
+    { selector: 'footer img.badge', kind: 'img', source: 'https://www.example.com/badge.png', alt: '', name: null, hidden: true, inLink: false, linkText: null },
+  ],
+  imagesTruncated: false,
+  headings: [
+    { selector: 'h1', level: 1, text: 'Contact us and opening hours for every branch office' },
+    { selector: 'main > h2:nth-of-type(1)', level: 2, text: 'Branch offices' },
+    { selector: 'main > h3', level: 3, text: 'City centre' },
+    { selector: 'main > h2:nth-of-type(2)', level: 2, text: '' },
+  ],
+  headingsTruncated: false,
+  fields: [{ selector: '#appointment-email', type: 'input:email', label: 'E-mail', labelSource: 'placeholder', required: true, autocomplete: null }],
+  fieldsTruncated: false,
+  media: [{ selector: 'main video', kind: 'video', source: 'https://www.example.com/media/how-to-find-us.mp4', captions: false, autoplay: true, muted: false, controls: true }],
+  mediaTruncated: false,
+  landmarks: [{ role: 'banner', name: null }, { role: 'navigation', name: 'Main menu' }, { role: 'main', name: null }, { role: 'contentinfo', name: null }],
+  skipLinks: [{ text: 'Skip to content', target: 'content', targetExists: false }],
+}
+function guidedOf(state, testId) {
+  const test = guidedDefinitions.find((t) => t.id === testId)
+  if (!test) return null
+  const statuses = test.steps.map((_, index) => (index === 0 ? 'yes' : index === 1 ? 'no' : 'open'))
+  const criteria = [...new Set(test.steps.flatMap((step) => [...(step.criteria ?? []), ...(step.partial ?? [])]))]
+  return {
+    test: testId, pageUrl: auditPages[1].url, pageTitle: auditPages[1].title, lockedAt: state.auditLocked ? '2026-12-06T09:00:00Z' : null,
+    answered: 2, total: test.steps.length, nextStep: test.steps[2]?.id ?? null, complete: false,
+    steps: test.steps.map((step, index) => ({
+      id: step.id, status: statuses[index], answer: index < 2 ? statuses[index] : null,
+      note: index === 1 ? 'The appointment form cannot be sent with the keyboard because the date picker opens only with a mouse click.' : null,
+      updatedAt: index < 2 ? '2026-12-05T10:00:00Z' : null,
+      items: step.list === 'images' ? [{ item: '#branch-map', answer: 'no', note: null }] : [],
+    })),
+    criteria: criteria.map((number, index) => ({
+      number, name: `Criterion ${number} with a long name`, level: index % 3 === 2 ? 'AA' : 'A', inAudit: true,
+      outcome: index === 0 ? 'fail' : index === 1 ? 'pass' : 'notChecked', combined: index === 0 ? 'fail' : index === 1 ? 'pass' : 'notApplicable', checklist: 'notChecked',
+    })),
+    inventory: { scanId: 'a1', scanCreatedAt: '2026-12-03T10:00:00Z', url: auditPages[1].url, data: guidedInventory },
+  }
+}
+function guidedOverviewOf(state) {
+  return {
+    wcagVersion: '2.2', wcagLevel: 'AA', lockedAt: state.auditLocked ? '2026-12-06T09:00:00Z' : null,
+    tests: guidedDefinitions.map((t) => ({ id: t.id, steps: t.steps.length, criteria: [...new Set(t.steps.flatMap((s) => [...(s.criteria ?? []), ...(s.partial ?? [])]))] })),
+    pages: auditPages.map(({ url, title, pageType }) => ({ url, title, pageType })),
+    progress: [
+      { pageUrl: auditPages[0].url, test: 'keyboard', answered: 8, total: 8, complete: true, failed: 2 },
+      { pageUrl: auditPages[0].url, test: 'images', answered: 2, total: 5, complete: false, failed: 0 },
+    ],
+  }
+}
+
+const auditReports = [
+  { id: 'ar1', auditId: 'au1', language: 'tr', status: 'ready', createdAt: '2026-12-05T10:00:00Z', finishedAt: '2026-12-05T10:00:05Z', htmlBytes: 24000, pdfBytes: 96000 },
+  { id: 'ar2', auditId: 'au1', language: 'de', status: 'running', createdAt: '2026-12-05T10:01:00Z', finishedAt: null, htmlBytes: null, pdfBytes: null },
+]
+const evidencePng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
+
 async function fakeApi(route, state) {
   const url = new URL(route.request().url())
   const json = (status, body) =>
@@ -302,7 +687,75 @@ async function fakeApi(route, state) {
     ])
   }
   if (url.pathname === '/api/projects/p1') return json(200, project)
+  if (url.pathname === '/api/projects/p1/trend') return json(200, trend(state.trend))
+  if (url.pathname === '/api/projects/p1/schedule') return json(400, { errors: { timeZone: ['Choose a time zone by its IANA name.'] } })
   if (url.pathname === '/api/projects/p1/toolbar') return json(400, { errors: { color: ['Choose a darker colour.'] } })
+  if (url.pathname === '/api/settings/mail' && route.request().method() === 'GET') {
+    return json(200, state.noMail
+      ? { configured: false, host: null, port: null, security: null, userName: null, hasPassword: false, passwordUnreadable: false, fromAddress: null, fromName: null, updatedAt: null }
+      : { configured: true, host: 'smtp.mail-relay.internal.example.org', port: 587, security: 'startTls', userName: 'accessibility-alerts@example.org', hasPassword: true, passwordUnreadable: false, fromAddress: 'accessibility-alerts@example.org', fromName: 'Eqlio', updatedAt: '2026-12-04T09:00:00Z' })
+  }
+  if (url.pathname === '/api/settings/mail') return json(400, { errors: { host: ['Enter the mail server host.'], fromAddress: ['Enter the sender.'] } })
+  if (url.pathname === '/api/settings/mail/test') return json(200, { sent: false, error: 'The mail server did not accept the user name and password.' })
+  if (url.pathname === '/api/projects/p1/flows' && route.request().method() === 'GET') return json(200, state.noFlows ? [] : flows)
+  if (url.pathname === '/api/projects/p1/flows' || (url.pathname.startsWith('/api/projects/p1/flows/') && route.request().method() === 'PUT')) {
+    return json(400, { errors: { name: ['Enter a name.'], 'steps[1].target': ['One way.'], 'steps[2].url': ['Enter an address.'], 'secrets[0].value': ['Enter the value.'] } })
+  }
+  if (url.pathname.startsWith('/api/projects/p1/flows/')) {
+    const found = flows.find((flow) => flow.id === url.pathname.split('/')[5])
+    return found ? json(200, found) : json(404, {})
+  }
+  if (url.pathname === '/api/projects/p1/authentication' && route.request().method() === 'GET') {
+    return json(200, state.noAuth
+      ? { configured: false, origin: null, originMatches: true, hasBasic: false, headerNames: [], cookieNames: [], signInPattern: null, unreadable: false, updatedAt: null, suggestedExcludePatterns: [] }
+      : { configured: true, origin: 'https://www.example.com', originMatches: !state.authMoved, hasBasic: true, headerNames: ['Authorization', 'X-Customer-Portal-Api-Key'], cookieNames: ['portal_session_identifier'], signInPattern: '/account/sign-in*', unreadable: false, updatedAt: '2026-12-04T10:00:00Z', suggestedExcludePatterns: ['/*logout*', '/*log-out*', '/*signout*', '/*sign-out*', '/*logoff*', '/*cikis*', '/*abmelden*'] })
+  }
+  if (url.pathname === '/api/projects/p1/authentication') return json(400, { errors: { 'headers[0].name': ['Not allowed.'], signInPattern: ['Start with /.'] } })
+  if (url.pathname === '/api/projects/p1/alerts' && route.request().method() === 'GET') {
+    return json(200, { mailConfigured: !state.noMail, saved: true, recipients: ['web-team@example.org', 'accessibility-lead-with-a-long-address@example.org'], newIssues: 'critical', scanFailed: true, scoreDrop: 5 })
+  }
+  if (url.pathname === '/api/projects/p1/alerts') return json(400, { errors: { recipients: ['Not an address.'] } })
+  if (url.pathname === '/api/projects/p1/webhooks' && route.request().method() === 'GET') return json(200, state.noWebhooks ? [] : webhooks)
+  if (url.pathname === '/api/projects/p1/webhooks') return json(400, { errors: { url: ['10.0.0.5 is on the internal network. Webhooks are sent there only when it is listed in Scanner:AllowedPrivateTargets.'] } })
+  if (url.pathname === '/api/projects/p1/webhooks/w1/deliveries') return json(200, deliveries)
+  if (url.pathname === '/api/projects/p1/webhooks/w1/test') return json(200, deliveries[0])
+  if (url.pathname === '/api/projects/p1/audits' && route.request().method() === 'GET') {
+    return json(200, state.noAudits ? [] : [
+      { ...auditBase, status: 'inProgress', pageCount: 5, sampleFrozenAt: '2026-12-04T11:00:00Z' },
+      { ...auditBase, id: 'au2', name: 'Quick check', auditor: null, status: 'completed', pageCount: 0, sampleFrozenAt: null },
+    ])
+  }
+  if (url.pathname === '/api/projects/p1/audits') return json(400, { errors: { name: ['Enter a name.'] } })
+  if (url.pathname === '/api/projects/p1/audits/au1') {
+    return json(200, state.auditCompleted ? { ...auditOf(state), status: 'completed', lockedAt: '2026-12-06T09:00:00Z' } : auditOf(state))
+  }
+  if (url.pathname === '/api/projects/p1/audits/au3') return json(200, { ...reviewAudit, lockedAt: state.auditLocked ? '2026-12-06T09:00:00Z' : null })
+  if (url.pathname === '/api/projects/p1/audits/au3/review') return json(200, reviewOf(state))
+  if (url.pathname === '/api/projects/p1/audits/au3/reports') return json(200, { defaultLanguage: 'en', items: [{ id: 'ar3', auditId: 'au3', kind: 'review', language: 'tr', status: 'ready', createdAt: '2026-12-05T10:00:00Z', finishedAt: '2026-12-05T10:00:05Z', htmlBytes: 64000, pdfBytes: 220000 }] })
+  if (url.pathname === '/api/projects/p1/audits/au1/sample/suggestion') return json(200, auditSuggestion)
+  if (url.pathname === '/api/projects/p1/audits/au1/guided/') return json(200, guidedOverviewOf(state))
+  if (url.pathname.startsWith('/api/projects/p1/audits/au1/guided/')) {
+    const found = guidedOf(state, url.pathname.split('/')[7])
+    return found ? json(200, found) : json(404)
+  }
+  if (url.pathname === '/api/projects/p1/audits/au1/checklist') return json(200, checklistOf(state))
+  if (url.pathname === '/api/projects/p1/audits/au1/criteria/1.1.1') return json(200, criterionOf(state))
+  if (url.pathname === '/api/projects/p1/audits/au1/table') return json(200, auditTableOf())
+  if (url.pathname === '/api/projects/p1/audits/au1/reports' && url.searchParams.get('statementId')) {
+    return json(200, { defaultLanguage: 'en', items: [{ id: 'sr1', auditId: 'au1', kind: 'statement', statementId: url.searchParams.get('statementId'), language: 'de', status: 'ready', createdAt: '2026-12-06T10:00:00Z', finishedAt: '2026-12-06T10:00:05Z', htmlBytes: 9000, pdfBytes: 64000 }] })
+  }
+  if (url.pathname === '/api/projects/p1/audits/au1/reports' && route.request().method() === 'POST' && route.request().postDataJSON()?.kind === 'statement') {
+    return json(409, { title: 'The statement still lacks mandatory content.', code: 'incomplete', missing: ['organisation'] })
+  }
+  if (url.pathname === '/api/projects/p1/audits/au1/reports') return json(200, { defaultLanguage: 'en', items: auditReports })
+  if (url.pathname === '/api/projects/p1/audits/au1/statements') return json(200, statementSummaries)
+  if (url.pathname.startsWith('/api/projects/p1/audits/au1/statements/')) {
+    const found = statementOf(url.pathname.split('/').pop())
+    if (route.request().method() === 'PUT') return json(400, { errors: { feedbackUrl: ['Enter an address that starts with https:// or http://.'] } })
+    return found ? json(200, found) : json(404, {})
+  }
+  if (url.pathname === '/api/projects/p1/audits/au1/evidence/1/file') return route.fulfill({ status: 200, contentType: 'image/png', body: evidencePng })
+  if (url.pathname === '/api/issues/900') return json(200, manualIssueDetail)
   if (url.pathname === '/api/toolbar') {
     return json(200, { available: !state.noToolbar, version: '0.1.0', path: state.noToolbar ? null : '/toolbar/0.1.0-3f2a9c41d0/eqlio-toolbar.js', latestPath: '/toolbar/eqlio-toolbar.js', integrity: state.noToolbar ? null : 'sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC', bytes: 28_300 })
   }
@@ -358,7 +811,7 @@ async function fakeApi(route, state) {
     return json(200, { defaultLanguage: 'de', items: [report({ id: 'r3', language: 'de', status: 'running', issueCount: null, htmlBytes: null, pdfBytes: null }), report({ id: 'r2', language: 'en', status: 'failed' }), report()] })
   }
   // A screenshot as wide as the desktop viewport, to check that it shrinks on narrow screens.
-  if (/^\/api\/scans\/\w+\/(issues|pages)\/\d+\/screenshot$/.test(url.pathname)) {
+  if (/^\/api\/scans\/\w+\/(issues|pages|flow-steps)\/\d+\/screenshot$/.test(url.pathname)) {
     return route.fulfill({
       status: 200,
       contentType: 'image/svg+xml',
@@ -370,7 +823,14 @@ async function fakeApi(route, state) {
   const id = /^\/api\/scans\/(\w+)$/.exec(url.pathname)?.[1]
   if (id && details[id]) {
     const { summary, engineVersion, viewports, pages: scanPages } = details[id]
-    return json(200, { summary, engineVersion, viewports, checkedPageCount: scanPages.filter((p) => p.status === 'completed').length })
+    return json(200, {
+      summary,
+      engineVersion,
+      viewports,
+      checkedPageCount: scanPages.filter((p) => p.status === 'completed').length,
+      flowSteps: details[id].flowSteps ?? null,
+      comparison: id === 'a1' ? comparison : summary.status === 'completed' ? { ...comparison, scanId: id, earlierScanId: null, earlierCreatedAt: null, laterScanId: null, laterCreatedAt: null } : null,
+    })
   }
   if (id) return json(404)
   return json(404)
@@ -392,7 +852,91 @@ const pages = [
   { name: 'project-new-errors', path: '/projects/new', state: signedIn, act: (page) => page.getByRole('button', { name: 'Create project' }).click() },
   { name: 'project-edit', path: '/projects/p1/edit', state: signedIn },
   { name: 'project', path: '/projects/p1', state: signedIn },
+  { name: 'audits', path: '/projects/p1/audits', state: signedIn },
+  { name: 'audits-empty-errors', path: '/projects/p1/audits', state: { ...signedIn, noAudits: true }, act: async (page) => { await page.getByTestId('audit-create').click(); await page.locator('#audit-new-name-error').waitFor() } },
+  { name: 'audit-frozen', path: '/projects/p1/audits/au1', state: { ...signedIn, auditFrozen: true } },
+  { name: 'audit-suggested', path: '/projects/p1/audits/au1', state: signedIn, act: async (page) => { await page.getByTestId('sample-suggest').click(); await page.getByTestId('sample-missing').waitFor() } },
+  { name: 'audit-checklist', path: '/projects/p1/audits/au1/checklist', state: { ...signedIn, auditFrozen: true } },
+  { name: 'audit-checklist-lock', path: '/projects/p1/audits/au1/checklist', state: { ...signedIn, auditFrozen: true }, act: async (page) => { await page.getByTestId('checklist-lock-open-dialog').click(); await page.getByTestId('checklist-lock-confirm').waitFor() } },
+  { name: 'audit-checklist-locked', path: '/projects/p1/audits/au1/checklist', state: { ...signedIn, auditFrozen: true, auditLocked: true } },
+  { name: 'audit-guided', path: '/projects/p1/audits/au1/guided', state: { ...signedIn, auditFrozen: true } },
+  { name: 'audit-guided-images', path: `/projects/p1/audits/au1/guided/images?page=${encodeURIComponent(auditPages[1].url)}&step=alt`, state: { ...signedIn, auditFrozen: true } },
+  { name: 'audit-guided-headings', path: `/projects/p1/audits/au1/guided/headings?page=${encodeURIComponent(auditPages[1].url)}&step=structure`, state: { ...signedIn, auditFrozen: true } },
+  { name: 'audit-guided-errors', path: `/projects/p1/audits/au1/guided/keyboard?page=${encodeURIComponent(auditPages[1].url)}&step=trap`, state: { ...signedIn, auditFrozen: true }, act: async (page) => { await page.getByTestId('guided-save').click(); await page.locator('#guided-answer-error').waitFor() } },
+  { name: 'audit-guided-summary', path: `/projects/p1/audits/au1/guided/media?page=${encodeURIComponent(auditPages[1].url)}&step=summary`, state: { ...signedIn, auditFrozen: true } },
+  { name: 'audit-guided-locked', path: `/projects/p1/audits/au1/guided/forms?page=${encodeURIComponent(auditPages[1].url)}&step=labels`, state: { ...signedIn, auditFrozen: true, auditLocked: true } },
+  { name: 'audit-results', path: '/projects/p1/audits/au1/results', state: { ...signedIn, auditFrozen: true } },
+  { name: 'audit-criterion', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true }, act: (page) => page.getByTestId('evidence-image').evaluate((image) => image.complete || new Promise((resolve) => image.addEventListener('load', resolve))) },
+  { name: 'audit-criterion-errors', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true }, act: async (page) => { await page.getByTestId('evidence-add').click(); await page.locator('#evidence-file-error').waitFor(); await page.getByTestId('issue-create').click(); await page.locator('#issue-title-error').waitFor() } },
+  { name: 'audit-review-standard', path: '/projects/p1/audits', state: signedIn, act: (page) => page.locator('#audit-new-standard-1').check() },
+  { name: 'audit-review-detail', path: '/projects/p1/audits/au3', state: signedIn },
+  { name: 'audit-review', path: '/projects/p1/audits/au3/review', state: signedIn },
+  { name: 'audit-review-criterion', path: '/projects/p1/audits/au3/review/criteria/1', state: signedIn },
+  { name: 'audit-review-criterion-locked', path: '/projects/p1/audits/au3/review/criteria/1', state: { ...signedIn, auditLocked: true } },
+  { name: 'audit-review-team', path: '/projects/p1/audits/au3/review/team', state: signedIn, act: (page) => page.locator('#test-stage-2').check() },
+  { name: 'audit-criterion-locked', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true, auditLocked: true } },
+  { name: 'audit-statements-unlocked', path: '/projects/p1/audits/au1/statements', state: signedIn, ready: '[data-testid="statement-not-completed"]' },
+  { name: 'audit-statements', path: '/projects/p1/audits/au1/statements', state: { ...signedIn, auditFrozen: true, auditCompleted: true }, act: (page) => page.locator('#statement-template-1').check() },
+  { name: 'audit-statement-eu', path: '/projects/p1/audits/au1/statements/st1', state: { ...signedIn, auditFrozen: true, auditLocked: true }, ready: '[data-testid="statement-missing"]' },
+  {
+    name: 'audit-statement-full-errors',
+    path: '/projects/p1/audits/au1/statements/st1',
+    state: { ...signedIn, auditFrozen: true, auditLocked: true },
+    act: async (page) => {
+      await page.locator('#statement-status').check()
+      await page.locator('#statement-feedbackUrl').fill('portal/feedback')
+      await page.getByTestId('statement-save').click()
+      await page.locator('#statement-confirmFull-error').waitFor()
+    },
+  },
+  {
+    name: 'audit-statement-server-errors',
+    path: '/projects/p1/audits/au1/statements/st1',
+    state: { ...signedIn, auditFrozen: true, auditLocked: true },
+    act: async (page) => {
+      await page.getByTestId('statement-save').click()
+      await page.locator('#statement-feedbackUrl-error').waitFor()
+    },
+  },
+  { name: 'audit-statement-uk', path: '/projects/p1/audits/au1/statements/st2', state: { ...signedIn, auditFrozen: true, auditLocked: true }, ready: '[data-testid="statement-full-confirmed"]' },
+  { name: 'audit-statement-bfsg', path: '/projects/p1/audits/au1/statements/st3', state: { ...signedIn, auditFrozen: true, auditLocked: true }, ready: '[data-testid="statement-missing"]' },
+  { name: 'audit-statement-delete', path: '/projects/p1/audits/au1/statements/st1', state: { ...signedIn, auditFrozen: true, auditLocked: true }, act: async (page) => { await page.getByTestId('statement-delete').click(); await page.getByTestId('statement-delete-dialog').waitFor() } },
+  { name: 'issue-manual', path: '/issues/900', state: signedIn },
+  {
+    name: 'project-trend-tables',
+    path: '/projects/p1',
+    state: { ...signedIn, trend: 'versions' },
+    act: async (page) => {
+      await page.getByTestId('chart-table').first().waitFor()
+      for (const summary of await page.locator('[data-testid="chart-table"] summary').all()) await summary.click()
+      await page.getByTestId('chart-point').first().focus()
+      await page.keyboard.press('End')
+    },
+  },
+  { name: 'project-trend-one', path: '/projects/p1', state: { ...signedIn, trend: 'one' }, ready: '[data-testid="trends-one"]' },
+  { name: 'project-trend-none', path: '/projects/p1', state: { ...signedIn, trend: 'none' }, ready: '[data-testid="trends-empty"]' },
   { name: 'project-toolbar-errors', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#toolbar-color').fill('#facc15'); await page.locator('#toolbar-features').uncheck(); await page.getByTestId('toolbar-save').click() } },
+  { name: 'project-schedule-monthly-error', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#schedule-frequency-3').check(); await page.getByTestId('schedule-save').click(); await page.locator('#schedule-time-zone-error').waitFor() } },
+  { name: 'project-schedule-days-error', path: '/projects/p1', state: signedIn, act: async (page) => { for (const index of ['', '-2', '-4']) await page.locator(`#schedule-days${index}`).uncheck(); await page.getByTestId('schedule-save').click() } },
+  { name: 'project-sign-in-moved', path: '/projects/p1', state: { ...signedIn, authMoved: true }, ready: '[data-testid="auth-moved"]' },
+  {
+    name: 'project-sign-in-errors',
+    path: '/projects/p1',
+    state: { ...signedIn, noAuth: true },
+    act: async (page) => {
+      await page.getByTestId('auth-headers-add').click()
+      await page.getByTestId('auth-headers').locator('input').first().fill('Host')
+      await page.getByTestId('auth-headers').locator('input').nth(1).fill('example.org')
+      await page.locator('#auth-sign-in-pattern').fill('login')
+      await page.getByTestId('auth-save').click()
+      await page.locator('#auth-sign-in-pattern-error').waitFor()
+    },
+  },
+  { name: 'project-sign-in-remove', path: '/projects/p1', state: signedIn, act: async (page) => { await page.getByTestId('auth-remove').click(); await page.getByRole('alertdialog').waitFor() } },
+  { name: 'project-alerts-errors', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#alerts-recipients').fill('nobody'); await page.getByTestId('alerts-mail-save').click() } },
+  { name: 'project-webhook-deliveries', path: '/projects/p1', state: signedIn, act: async (page) => { await page.getByTestId('webhook-deliveries-toggle').first().click(); await page.getByTestId('webhook-deliveries').locator('table').waitFor() } },
+  { name: 'project-webhook-form-errors', path: '/projects/p1', state: { ...signedIn, noMail: true, noWebhooks: true }, act: async (page) => { await page.getByTestId('webhook-add').click(); await page.locator('#webhook-url').fill('http://10.0.0.5/hook'); await page.getByTestId('webhook-generate').click(); await page.getByTestId('webhook-save').click(); await page.locator('#webhook-url-error').waitFor() } },
+  { name: 'project-webhook-remove', path: '/projects/p1', state: signedIn, act: async (page) => { await page.getByTestId('webhook-remove').nth(1).click(); await page.getByRole('alertdialog').waitFor() } },
   { name: 'project-toolbar-unavailable', path: '/projects/p1', state: { ...signedIn, noToolbar: true }, ready: '[data-testid="toolbar-unavailable"]' },
   { name: 'project-scan-error', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#scan-url').fill('https://example.org/'); await page.locator('#scan-url').press('Enter') } },
   {
@@ -404,6 +948,26 @@ const pages = [
       await page.getByRole('alertdialog').waitFor()
     },
   },
+  { name: 'flow-new', path: '/projects/p1/flows/new', state: signedIn },
+  {
+    name: 'flow-new-errors',
+    path: '/projects/p1/flows/new',
+    state: signedIn,
+    act: async (page) => {
+      await page.getByTestId('flow-add-step').click()
+      await page.getByTestId('flow-step').nth(2).locator('select').first().selectOption('fill')
+      await page.getByTestId('flow-step').nth(2).locator('input[type="radio"][value="secret"]').check()
+      await page.getByTestId('flow-add-secret').click()
+      await page.getByTestId('flow-secrets').locator('input').first().fill('password')
+      await page.getByTestId('flow-step').nth(1).locator('select').first().selectOption('click')
+      await page.getByTestId('flow-save').click()
+    },
+  },
+  { name: 'flow-sign-in', path: '/projects/p1/flows/fl1', state: signedIn },
+  { name: 'flow-journey', path: '/projects/p1/flows/fl2', state: signedIn, act: (page) => page.getByTestId('flow-step-screenshot').evaluate((image) => image.complete || new Promise((resolve) => image.addEventListener('load', resolve))) },
+  { name: 'flow-delete', path: '/projects/p1/flows/fl2', state: signedIn, act: async (page) => { await page.getByTestId('flow-delete').click(); await page.getByRole('alertdialog').waitFor() } },
+  { name: 'results-flow', path: '/scans/a7', state: signedIn, ready: '[data-testid="flow-steps"]' },
+  { name: 'project-flows-none', path: '/projects/p1', state: { ...signedIn, noFlows: true }, ready: '[data-testid="flow-add"]' },
   { name: 'scans', path: '/scans', state: signedIn },
   { name: 'issues', path: '/projects/p1/issues?page=2&sort=impact&dir=desc', state: signedIn },
   { name: 'issues-none', path: '/projects/p1/issues?level=AAA', state: signedIn },
@@ -452,6 +1016,10 @@ const pages = [
   { name: 'ai-provider-new', path: '/settings/ai/providers/new', state: signedIn },
   { name: 'ai-provider-new-errors', path: '/settings/ai/providers/new', state: signedIn, act: (page) => page.getByRole('button', { name: 'Add provider' }).click() },
   { name: 'ai-provider-edit', path: '/settings/ai/providers/e1/edit', state: signedIn },
+  { name: 'mail', path: '/settings/mail', state: signedIn },
+  { name: 'mail-none', path: '/settings/mail', state: { ...signedIn, noMail: true } },
+  { name: 'mail-errors', path: '/settings/mail', state: { ...signedIn, noMail: true }, act: (page) => page.getByTestId('mail-save').click() },
+  { name: 'mail-test-failed', path: '/settings/mail', state: signedIn, act: async (page) => { await page.locator('#mail-test-to').fill('me@example.org'); await page.getByTestId('mail-test-send').click(); await page.getByTestId('mail-test-result').getByRole('alert').or(page.getByTestId('mail-test-result').locator('[data-slot="alert"]')).first().waitFor() } },
   { name: 'api-access', path: '/settings/api', state: signedIn },
   { name: 'api-access-none', path: '/settings/api', state: { ...signedIn, noTokens: true } },
   { name: 'api-token-created', path: '/settings/api', state: signedIn, act: async (page) => { await page.locator('#token-name').fill('Nightly build'); await page.getByTestId('create-token').click(); await page.getByTestId('created-token').waitFor() } },
@@ -497,6 +1065,8 @@ const pages = [
   { name: 'rule-help-missing', path: '/rules/no-such-rule/help', state: signedIn, ready: '[role="alert"]' },
   // scan results with the rule names and descriptions in the other interface languages
   { name: 'results-tr', path: '/scans/a1', state: signedIn, locale: 'tr' },
+  { name: 'flow-journey-tr', path: '/projects/p1/flows/fl2', state: signedIn, locale: 'tr' },
+  { name: 'flow-journey-de', path: '/projects/p1/flows/fl2', state: signedIn, locale: 'de' },
   { name: 'results-de', path: '/scans/a1', state: signedIn, locale: 'de' },
   // every ready palette, and an organisation's own colour, on the pages that use the theme colour most
   ...[...paletteIds.map((palette) => ({ palette, customColor: null })), { palette: 'custom', customColor: '#7a1fa2' }].flatMap((appearance) =>

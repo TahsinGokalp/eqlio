@@ -19,6 +19,9 @@ public static class ApiTokenDefaults
     /// <summary>The claim carrying the id of the token a request was signed with.</summary>
     public const string TokenIdClaim = "eqlio:token";
 
+    /// <summary>The claim carrying the token's scope, <see cref="ApiTokenScope"/>.</summary>
+    public const string ScopeClaim = "eqlio:token-scope";
+
     /// <summary>How long a token's last use may lag behind, so every request does not write to the database.</summary>
     public static readonly TimeSpan LastUsedPrecision = TimeSpan.FromMinutes(1);
 
@@ -28,6 +31,10 @@ public static class ApiTokenDefaults
     /// <summary>The id of the token the request was signed with, or null for a session.</summary>
     public static Guid? TokenId(this ClaimsPrincipal user) =>
         Guid.TryParse(user.FindFirstValue(TokenIdClaim), out var id) ? id : null;
+
+    /// <summary>Whether the request was signed with a token that may only read.</summary>
+    public static bool IsReadOnlyToken(this ClaimsPrincipal user) =>
+        user.FindFirstValue(ScopeClaim) == nameof(ApiTokenScope.Read);
 }
 
 /// <summary>
@@ -40,9 +47,13 @@ public class ApiTokenHandler(
     UrlEncoder encoder,
     EqlioDbContext db,
     IUserClaimsPrincipalFactory<EqlioUser> principals,
-    TimeProvider time)
+    TimeProvider time,
+    AttemptTracker attempts,
+    IOptions<AccountOptions> accountOptions)
     : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
 {
+    private TimeSpan? _retryAfter;
+
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
         var header = Request.Headers.Authorization.ToString();
@@ -51,6 +62,26 @@ public class ApiTokenHandler(
             return AuthenticateResult.NoResult();
         }
 
+        // Invalid tokens are limited per client address before the lookup, so guessing costs no database queries.
+        var limits = accountOptions.Value;
+        var attemptKey = $"token:{Context.Connection.RemoteIpAddress}";
+        _retryAfter = attempts.RetryAfter(attemptKey, limits.InvalidTokenLimit);
+        if (_retryAfter is not null)
+        {
+            return AuthenticateResult.Fail("Too many invalid tokens.");
+        }
+
+        var result = await AuthenticateTokenAsync(header);
+        if (!result.Succeeded)
+        {
+            attempts.RecordFailure(attemptKey, limits.InvalidTokenLimit, limits.InvalidTokenWindow, limits.InvalidTokenWindow);
+        }
+
+        return result;
+    }
+
+    private async Task<AuthenticateResult> AuthenticateTokenAsync(string header)
+    {
         var secret = header["Bearer ".Length..].Trim();
         if (secret.Length == 0 || secret.Length > 200)
         {
@@ -67,6 +98,11 @@ public class ApiTokenHandler(
         }
 
         var now = time.GetUtcNow();
+        if (token.IsExpired(now))
+        {
+            return AuthenticateResult.Fail("Expired token.");
+        }
+
         if (token.LastUsedAt is null || now - token.LastUsedAt >= ApiTokenDefaults.LastUsedPrecision)
         {
             await db.ApiTokens
@@ -77,11 +113,19 @@ public class ApiTokenHandler(
         var principal = await principals.CreateAsync(token.User);
         var identity = new ClaimsIdentity(principal.Claims, ApiTokenDefaults.Scheme);
         identity.AddClaim(new Claim(ApiTokenDefaults.TokenIdClaim, token.Id.ToString()));
+        identity.AddClaim(new Claim(ApiTokenDefaults.ScopeClaim, token.Scope.ToString()));
         return AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), ApiTokenDefaults.Scheme));
     }
 
     protected override Task HandleChallengeAsync(AuthenticationProperties properties)
     {
+        if (_retryAfter is { } retryAfter)
+        {
+            Response.StatusCode = StatusCodes.Status429TooManyRequests;
+            Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            return Task.CompletedTask;
+        }
+
         Response.StatusCode = StatusCodes.Status401Unauthorized;
         Response.Headers.WWWAuthenticate = "Bearer";
         return Task.CompletedTask;

@@ -70,6 +70,45 @@ internal sealed class EvidenceCamera
         }
         """;
 
+    /// <summary>
+    /// Covers password fields, and fields holding one of the given secret values, with opaque boxes, so a screenshot
+    /// never shows them. The boxes are placed in page coordinates and removed with the frames.
+    /// </summary>
+    private const string Mask = """
+        secrets => {
+          let count = 0;
+          for (const field of document.querySelectorAll('input, textarea')) {
+            const value = typeof field.value === 'string' ? field.value : '';
+            const secret = (field.type || '').toLowerCase() === 'password' ||
+              secrets.some(s => s && value.includes(s));
+            if (!secret) continue;
+            const rect = field.getBoundingClientRect();
+            if (rect.width < 1 || rect.height < 1) continue;
+            const box = document.createElement('div');
+            box.setAttribute('data-eqlio-frame', '');
+            box.setAttribute('aria-hidden', 'true');
+            const style = {
+              all: 'initial', position: 'absolute', display: 'block', 'box-sizing': 'border-box',
+              left: (rect.left + window.scrollX - 2) + 'px', top: (rect.top + window.scrollY - 2) + 'px',
+              width: (rect.width + 4) + 'px', height: (rect.height + 4) + 'px', background: '#000000',
+              'z-index': '2147483647', 'pointer-events': 'none', margin: '0', padding: '0', transform: 'none',
+            };
+            for (const [name, v] of Object.entries(style)) box.style.setProperty(name, v, 'important');
+            document.documentElement.appendChild(box);
+            count++;
+          }
+          return count;
+        }
+        """;
+
+    private const string ViewportArea = """
+        () => ({
+          x: window.scrollX, y: window.scrollY,
+          width: document.documentElement.clientWidth || window.innerWidth,
+          height: document.documentElement.clientHeight || window.innerHeight,
+        })
+        """;
+
     private const string RemoveFrames = "() => document.querySelectorAll('[data-eqlio-frame]').forEach(frame => frame.remove())";
 
     private const string PageSize = """
@@ -87,9 +126,15 @@ internal sealed class EvidenceCamera
     private readonly ScanViewport _viewport;
     private readonly ScannerOptions _options;
     private readonly ILogger _logger;
+    private readonly IReadOnlyList<string>? _secrets;
 
-    public EvidenceCamera(IPage page, ScanViewport viewport, ScannerOptions options, ILogger logger)
+    /// <param name="secrets">
+    /// In a user flow, the secret values typed so far: password fields and fields holding one of them are masked in
+    /// every screenshot. Null for pages opened by address, where nothing was typed.
+    /// </param>
+    public EvidenceCamera(IPage page, ScanViewport viewport, ScannerOptions options, ILogger logger, IReadOnlyList<string>? secrets = null)
     {
+        _secrets = secrets;
         _page = page;
         _viewport = viewport;
         _options = options;
@@ -175,6 +220,7 @@ internal sealed class EvidenceCamera
 
             try
             {
+                await MaskAsync();
                 var clip = new Clip(
                     frame.GetProperty("x").GetDouble(),
                     frame.GetProperty("y").GetDouble(),
@@ -205,12 +251,68 @@ internal sealed class EvidenceCamera
                 0,
                 size.GetProperty("width").GetDouble(),
                 Math.Min(size.GetProperty("height").GetDouble(), _options.FullPageMaxHeight));
-            return await CaptureLimitedAsync(session, clip, beyondViewport: true);
+            await MaskAsync();
+            try
+            {
+                return await CaptureLimitedAsync(session, clip, beyondViewport: true);
+            }
+            finally
+            {
+                await _page.EvaluateAsync(RemoveFrames);
+            }
         }
         catch (PlaywrightException exception) when (!_page.IsClosed)
         {
             _logger.LogDebug(exception, "Full-page screenshot failed");
             return null;
+        }
+    }
+
+    /// <summary>
+    /// A screenshot of what the viewport shows now, with password fields and secrets masked; null when it cannot be
+    /// taken. Used when a step of a user flow fails.
+    /// </summary>
+    public async Task<byte[]?> CaptureViewportAsync()
+    {
+        try
+        {
+            var session = await _page.Context.NewCDPSessionAsync(_page);
+            try
+            {
+                var area = await _page.EvaluateAsync<JsonElement>(ViewportArea);
+                var clip = new Clip(
+                    area.GetProperty("x").GetDouble(),
+                    area.GetProperty("y").GetDouble(),
+                    area.GetProperty("width").GetDouble(),
+                    area.GetProperty("height").GetDouble());
+                await MaskAsync();
+                try
+                {
+                    return await CaptureLimitedAsync(session, clip, beyondViewport: false);
+                }
+                finally
+                {
+                    await _page.EvaluateAsync(RemoveFrames);
+                }
+            }
+            finally
+            {
+                await session.DetachAsync();
+            }
+        }
+        catch (PlaywrightException exception) when (!_page.IsClosed)
+        {
+            _logger.LogDebug(exception, "Screenshot of the viewport failed");
+            return null;
+        }
+    }
+
+    /// <summary>Masks password fields and secrets before a screenshot of a user flow's page.</summary>
+    private async Task MaskAsync()
+    {
+        if (_secrets is not null)
+        {
+            await _page.EvaluateAsync<int>(Mask, _secrets.ToArray());
         }
     }
 

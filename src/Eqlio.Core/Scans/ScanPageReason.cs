@@ -23,4 +23,7 @@ public enum ScanPageReason
 
     /// <summary>The page could not be loaded or checked.</summary>
     LoadFailed,
+
+    /// <summary>The address leads to the site's sign-in page, which is not scanned as a result.</summary>
+    SignInPage,
 }

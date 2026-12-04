@@ -1,0 +1,172 @@
+{
+  "title": "Kontrol listesi",
+  "documentTitle": "Kontrol listesi: {name}",
+  "auditIntro": "Denetimin standardındaki her başarı ölçütü için sonuç kaydedin: ölçütün tamamı için ya da sayfa sayfa, notlar ve kanıtlarla.",
+  "open": "Kontrol listesini aç",
+  "backToAudit": "Denetime dön",
+  "backToChecklist": "Kontrol listesine dön",
+  "pages": "örneklemde sayfa yok | örneklemde 1 sayfa | örneklemde {count} sayfa",
+  "loadFailed": "Kontrol listesi yüklenemedi.",
+  "scan": "Kural motorunun bulguları {date} tarihli taramadan alınıyor.",
+  "openScan": "Taramayı aç",
+  "noScan": "Bu projenin tamamlanmış taraması yok; bu yüzden kural motorunun bulguları gösterilmiyor.",
+  "noSample": "Denetimin örnekleminde henüz sayfa yok. Sonuçlar ölçütün tamamı için verilebilir; sayfa sayfa vermek için örnekleme sayfa ekleyin.",
+  "unknownUser": "silinmiş bir hesap",
+  "outcome": {
+    "notChecked": "Denetlenmedi",
+    "pass": "Geçti",
+    "fail": "Kaldı",
+    "notApplicable": "Uygulanamaz"
+  },
+  "automation": {
+    "automated": "Büyük ölçüde kural motoru denetliyor",
+    "partial": "Kısmen kural motoru denetliyor",
+    "manual": "Yalnız bir kişi denetleyebilir"
+  },
+  "progress": {
+    "heading": "İlerleme",
+    "text": "{total} ölçütten {checked} tanesi denetlendi"
+  },
+  "lock": {
+    "heading": "Denetimi tamamlama",
+    "intro": "Her ölçüt denetlendiğinde denetimi tamamlandı olarak kilitleyin. Kilitlenen denetim değiştirilemez: ayrıntıları, örneklemi, sonuçları ve kanıtları. Kaldı sonucu alan ölçütlerden yine sorun kaydı oluşturulabilir.",
+    "openCriteria": "Bütün ölçütler denetlendi. | 1 ölçüt henüz denetlenmedi. | {count} ölçüt henüz denetlenmedi.",
+    "button": "Tamamlandı olarak kilitle",
+    "confirmTitle": "Denetim kilitlensin mi?",
+    "confirmBody": "Denetim tamamlandı olarak işaretlenir ve artık değiştirilemez. Bu işlem geri alınamaz.",
+    "apply": "Denetimi kilitle",
+    "locking": "Kilitleniyor…",
+    "done": "Denetim tamamlandı olarak kilitlendi.",
+    "failed": "Denetim kilitlenemedi.",
+    "locked": "{date} tarihinde {user} tarafından tamamlandı olarak kilitlendi. Değiştirilemez.",
+    "lockedNoUser": "{date} tarihinde tamamlandı olarak kilitlendi. Değiştirilemez."
+  },
+  "list": {
+    "heading": "Başarı ölçütleri",
+    "filter": "Göster",
+    "filters": {
+      "all": "Bütün ölçütler",
+      "notChecked": "Denetlenmedi",
+      "pass": "Geçti",
+      "fail": "Kaldı",
+      "notApplicable": "Uygulanamaz",
+      "suggested": "Taramanın kaldı önerdikleri"
+    },
+    "shown": "{total} ölçütten {shown} tanesi gösteriliyor"
+  },
+  "item": {
+    "level": "{level} düzeyi",
+    "noFindings": "Tarama bu ölçüt için bir şey bulmadı.",
+    "findings": "Tarama {failures} ve {review} buldu.",
+    "failures": "hiç ihlal | 1 ihlal | {count} ihlal",
+    "toReview": "hiç incelenecek sonuç | 1 incelenecek sonuç | {count} incelenecek sonuç",
+    "pages": "Denetlenen sayfa: {total} sayfadan {checked}",
+    "evidence": "kanıt yok | 1 kanıt | {count} kanıt",
+    "updated": "{date}, {user}",
+    "suggested": "Öneri: {outcome}"
+  },
+  "criterion": {
+    "title": "Başarı ölçütü",
+    "overall": "Genel sonuç",
+    "notFound": "Bu ölçüt denetimin standardında yok ya da denetim yok.",
+    "loadFailed": "Ölçüt yüklenemedi.",
+    "locked": "Denetim tamamlandı olarak kilitli. Sonuçları ve kanıtları değiştirilemez.",
+    "lockedNow": "Denetim bu arada kilitlendi; değişiklik kaydedilmedi.",
+    "guideHeading": "Nasıl denetlenir",
+    "noGuide": "Bu ölçüt için henüz kısa bir rehber yok. W3C açıklamasını okuyun.",
+    "understanding": "{number} ölçütünü anlamak (W3C, İngilizce)",
+    "automatedHeading": "Kural motorunun bulguları",
+    "automatedScan": "{date} tarihli tarama:",
+    "suggestedFail": "Tarama bu ölçüt için ihlal buldu; bu yüzden kaldı öneriliyor. Karar sizin: bulgulara bakın ve sonucu aşağıda verin.",
+    "failure": "ihlal",
+    "toReview": "incelenecek",
+    "onPages": "hiçbir sayfada | 1 sayfada | {count} sayfada",
+    "manualOnly": "Bu ölçütü hiçbir kural denetlemiyor; yalnız bir kişi denetleyebilir.",
+    "ownHeading": "Ölçütün tamamı için sonuç",
+    "ownHint": "Ölçüt tek bir sayfaya bağlı değilse ya da özet için kullanın. Herhangi bir sayfada kalan ölçüt, bu sonuç ne olursa olsun kalır.",
+    "result": "Sonuç",
+    "note": "Not",
+    "save": "Kaydet",
+    "saving": "Kaydediliyor…",
+    "saved": "Sonuç kaydedildi.",
+    "saveFailed": "Sonuç kaydedilemedi.",
+    "pageSaved": "{page} için sonuç kaydedildi.",
+    "pagesHeading": "Sayfa sayfa sonuçlar",
+    "pagesHint": "Bütün sayfalar denetlenip hiçbiri kalmadığında ölçüt geçer; hiçbir sayfaya uygulanamıyorsa uygulanamaz olur.",
+    "noPages": "Örneklemde henüz sayfa yok.",
+    "toSample": "Örneklemi düzenle",
+    "pageForm": "{page} için sonuç",
+    "wholeCriterion": "Ölçütün tamamı",
+    "errors": {
+      "note": "En çok 4000 karakter kullanın."
+    }
+  },
+  "evidence": {
+    "heading": "Kanıtlar",
+    "empty": "Henüz kanıt yok.",
+    "kindLegend": "Kanıt türü",
+    "kind": {
+      "screenshot": "Ekran görüntüsü",
+      "url": "Adres",
+      "selector": "Öğe seçicisi"
+    },
+    "imageAlt": "Ekran görüntüsü {name}",
+    "imageAltNote": "Ekran görüntüsü {name}: {note}",
+    "open": "{name} dosyasını aç",
+    "remove": "Kaldır",
+    "removed": "{evidence} kaldırıldı.",
+    "removeFailed": "Kanıt kaldırılamadı.",
+    "addHeading": "Kanıt ekle",
+    "page": "Neyin kanıtı",
+    "file": "Görsel",
+    "fileHint": "PNG, JPEG ya da WebP, en çok 10 MB.",
+    "url": "Adres",
+    "urlHint": "http:// ya da https:// ile başlayan tam adres; örneğin bir sayfanın ya da kaydın adresi.",
+    "selector": "Seçici",
+    "selectorHint": "Öğenin CSS seçicisi; örneğin #main > form button.",
+    "note": "Not",
+    "add": "Kanıt ekle",
+    "adding": "Ekleniyor…",
+    "added": "Kanıt eklendi.",
+    "addFailed": "Kanıt eklenemedi.",
+    "errors": {
+      "file": "Bir görsel dosyası seçin.",
+      "type": "PNG, JPEG ya da WebP bir görsel seçin.",
+      "size": "En çok 10 MB olan bir görsel seçin.",
+      "url": "http:// ya da https:// ile başlayan tam bir adres girin.",
+      "selector": "En çok 2000 karakterlik bir seçici girin.",
+      "note": "En çok 1000 karakter kullanın.",
+      "tooMany": "Bir sonucun en çok 50 kanıtı olabilir."
+    }
+  },
+  "issues": {
+    "heading": "Sorunlar",
+    "empty": "Bu ölçütten henüz sorun kaydı oluşturulmadı.",
+    "onlyFailed": "Ölçüt kaldıktan sonra sorun kaydı oluşturulabilir.",
+    "addHeading": "Sorun kaydı oluştur",
+    "addHint": "Sorun, elle bulunduğu belirtilerek projenin sorun listesine eklenir; durumu orada izlenir.",
+    "title": "Açıklama",
+    "page": "Sayfa",
+    "noPage": "Tek bir sayfa değil",
+    "impact": "Önem derecesi",
+    "selector": "Öğe seçicisi",
+    "selectorHint": "İsteğe bağlı.",
+    "note": "Not",
+    "create": "Sorun kaydı oluştur",
+    "creating": "Oluşturuluyor…",
+    "created": "“{title}” sorunu kaydedildi.",
+    "createFailed": "Sorun kaydı oluşturulamadı.",
+    "errors": {
+      "title": "En çok 300 karakterlik bir açıklama girin.",
+      "selector": "En çok 2000 karakter kullanın.",
+      "note": "En çok 2000 karakter kullanın.",
+      "notFailed": "Ölçüt bu sayfada kalmadı. Başka bir sayfa seçin ya da sayfa seçmeyin."
+    }
+  },
+  "history": {
+    "heading": "Değişiklik kaydı",
+    "empty": "Henüz sonuç verilmedi.",
+    "line": "{page}: {outcome}",
+    "lineNote": "{page}: {outcome}, not değişti"
+  }
+}

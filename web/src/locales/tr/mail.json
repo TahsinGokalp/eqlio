@@ -1,0 +1,60 @@
+{
+  "title": "E-posta",
+  "intro": "Eqlio'nun uyarıları gönderdiği e-posta sunucusu. Sunucu ayarlanana kadar projeler e-postayla uyarı gönderemez ve e-posta ayarları gizlenir.",
+  "loadFailed": "E-posta ayarları yüklenemedi.",
+  "server": {
+    "heading": "E-posta sunucusu",
+    "configured": "Bir e-posta sunucusu ayarlı. Alıcısı olan projeler uyarılarını bu sunucu üzerinden gönderir.",
+    "notConfigured": "E-posta sunucusu ayarlı değil. E-postayla hiçbir şey gönderilmez."
+  },
+  "host": "Sunucu",
+  "hostHint": "SMTP sunucusunun adı ya da adresi, örneğin smtp.example.org.",
+  "port": "Port",
+  "securityLegend": "Bağlantı güvenliği",
+  "security": {
+    "startTls": "STARTTLS: şifreli bağlantıya geçilir (genellikle 587 numaralı port)",
+    "tls": "Baştan TLS (genellikle 465 numaralı port)",
+    "none": "Şifreleme yok: yalnızca güvenilir ağdaki bir aktarıcı için"
+  },
+  "userName": "Kullanıcı adı",
+  "userNameHint": "Sunucu oturum açmadan e-posta kabul ediyorsa boş bırakın.",
+  "password": "Parola",
+  "passwordHint": "Şifrelenerek saklanır ve bir daha gösterilmez.",
+  "passwordHintStored": "Kayıtlı bir parola var. Korumak için boş bırakın; şifreli saklanır ve hiç gösterilmez.",
+  "passwordHintUnreadable": "Kayıtlı parola artık okunamıyor, çünkü onu şifreleyen anahtar kayboldu. Parolayı yeniden girin.",
+  "storedPassword": "Kayıtlı parola",
+  "removePassword": "Kayıtlı parolayı kaldır",
+  "fromAddress": "Gönderen adresi",
+  "fromName": "Gönderen adı",
+  "fromNameHint": "Gönderen olarak görünür; boşsa \"Eqlio\".",
+  "save": "E-posta sunucusunu kaydet",
+  "saving": "Kaydediliyor…",
+  "saved": "E-posta sunucusu kaydedildi.",
+  "saveFailed": "E-posta sunucusu kaydedilemedi.",
+  "remove": "E-posta sunucusunu kaldır",
+  "removed": "E-posta sunucusu kaldırıldı. E-postayla hiçbir şey gönderilmez.",
+  "removeFailed": "E-posta sunucusu kaldırılamadı.",
+  "errors": {
+    "host": "E-posta sunucusunun adını ya da adresini girin.",
+    "port": "1 ile 65535 arasında bir port girin.",
+    "security": "Bağlantının nasıl korunacağını seçin.",
+    "userName": "En fazla 320 karakterlik, satır sonu içermeyen bir kullanıcı adı girin.",
+    "userNameForPassword": "Parolanın ait olduğu kullanıcı adını girin.",
+    "password": "En fazla 1024 karakterlik, satır sonu içermeyen bir parola girin.",
+    "passwordAgain": "Parolayı yeniden girin ya da kaldırın: kayıtlı parola yalnızca girildiği sunucuya ve kullanıcıya gönderilir.",
+    "fromAddress": "Gönderenin e-posta adresini girin.",
+    "fromName": "En fazla 100 karakterlik, satır sonu içermeyen bir ad girin."
+  },
+  "test": {
+    "heading": "Deneme iletisi gönder",
+    "intro": "Kayıtlı e-posta sunucusu üzerinden şimdi, bu sayfanın dilinde kısa bir ileti gönderir.",
+    "to": "Alıcı",
+    "send": "Deneme iletisi gönder",
+    "sending": "Gönderiliyor…",
+    "invalid": "Bir e-posta adresi girin.",
+    "sent": "Deneme iletisi {to} adresine gönderildi. Ulaşmazsa istenmeyen e-posta klasörüne ve sunucunun kayıtlarına bakın.",
+    "failed": "Deneme iletisi gönderilemedi: {error}",
+    "notConfigured": "Önce bir e-posta sunucusu kaydedin.",
+    "error": "Deneme iletisi gönderilemedi."
+  }
+}

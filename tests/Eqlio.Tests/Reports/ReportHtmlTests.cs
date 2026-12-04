@@ -91,6 +91,36 @@ public sealed class ReportHtmlTests
     }
 
     [Fact]
+    public void Each_page_says_in_the_report_language_why_it_was_not_checked_or_at_which_size()
+    {
+        var data = Data("tr") with
+        {
+            Pages =
+            [
+                new ReportPage("https://example.com/", ScanPageStatus.Completed, null, 200, "Home", 0,
+                    Viewports: ["desktop"],
+                    ViewportProblems: [new ViewportProblem("mobile", ScanProblem.Of(ScanProblemCode.Timeout, ("seconds", 30)))]),
+                new ReportPage("https://example.com/old", ScanPageStatus.Completed, null, 200, null, 0, Viewports: ["desktop"]),
+                new ReportPage("https://example.com/both", ScanPageStatus.Completed, null, 200, null, 0, Viewports: ["desktop", "mobile"]),
+                new ReportPage("https://example.com/missing", ScanPageStatus.Failed, ScanPageReason.HttpError, 404, null, 0,
+                    Error: "The page answered with HTTP status 404.", Problem: ScanProblem.Of(ScanProblemCode.HttpStatus, ("status", 404))),
+                new ReportPage("https://example.com/older", ScanPageStatus.Failed, ScanPageReason.LoadFailed, null, null, 0),
+                new ReportPage("https://example.com/odd", ScanPageStatus.Failed, null, null, null, 0, Error: "Something odd"),
+            ],
+        };
+
+        var html = ReportHtml.Render(data).Html;
+
+        Assert.Contains("<td>Denetlendi<br>Mobil (390 × 844) boyutunda denetlenemedi: Sayfanın yüklenmesi 30 saniye içinde bitmedi.</td>", html, StringComparison.Ordinal);
+        Assert.Contains("<td>Denetlendi<br>Şu boyutta denetlenemedi: Mobil (390 × 844)</td>", html, StringComparison.Ordinal);
+        Assert.Contains("https://example.com/both</th><td>Denetlendi</td>", html, StringComparison.Ordinal);
+        Assert.Contains("<td>Başarısız<br>Site HTTP 404 durum koduyla yanıt verdi.</td>", html, StringComparison.Ordinal);
+        // Pages stored before problem codes keep the short reason, or the English message as a detail.
+        Assert.Contains("<td>Başarısız: yüklenemedi</td>", html, StringComparison.Ordinal);
+        Assert.Contains("<td>Başarısız<br>Bir sorun oluştu. Ayrıntı: Something odd</td>", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_summary_report_shows_each_issue_as_a_table_row()
     {
         var pages = Enumerable.Range(0, 30).Select(n => $"https://example.com/p/{n}").ToList();
@@ -153,6 +183,26 @@ public sealed class ReportHtmlTests
         Assert.Contains(new ReportLink("#summary", "Summary"), report.Links);
         Assert.Contains(report.Links, link => link.Href == "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context");
         Assert.DoesNotContain("conformant", report.Html, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void The_summary_says_what_changed_since_the_scan_before()
+    {
+        var changes = new ReportChanges(true, new DateTimeOffset(2026, 11, 30, 10, 0, 0, TimeSpan.Zero), 4, 1, 0, 2, 5);
+        var report = ReportHtml.Render(Data("en") with { Changes = changes });
+        Assert.Contains("<h3>Changes since the scan before</h3>", report.Html, StringComparison.Ordinal);
+        Assert.Contains("<li>Pages both scans checked: 4</li>", report.Html, StringComparison.Ordinal);
+        Assert.Contains("<li>New issues: 1</li>", report.Html, StringComparison.Ordinal);
+        Assert.Contains("<li>Fixed issues: 2</li>", report.Html, StringComparison.Ordinal);
+        Assert.Contains("<li>Issues still there: 5</li>", report.Html, StringComparison.Ordinal);
+        Assert.Contains("is not counted as fixed", report.Html, StringComparison.Ordinal);
+
+        report = ReportHtml.Render(Data("tr") with { Changes = ReportChanges.None });
+        Assert.Contains("<h3>Önceki taramadan bu yana değişenler</h3>", report.Html, StringComparison.Ordinal);
+        Assert.Contains("karşılaştırılacak daha önce tamamlanmış bir taraması yok", report.Html, StringComparison.Ordinal);
+
+        // A scan that is not completed has no comparison.
+        Assert.DoesNotContain("Changes since the scan before", ReportHtml.Render(Data("en")).Html, StringComparison.Ordinal);
     }
 
     private static ReportData Data(string language, params ReportIssue[] issues) => new()

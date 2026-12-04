@@ -298,7 +298,7 @@ public sealed class FixApiTests(PostgresFixture postgres) : IAsyncLifetime
 
         await using var scope = app.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<EqlioDbContext>();
-        var fingerprint = IssueFingerprint.Compute(ScanIssueKind.Violation, ruleId, "header", null);
+        var fingerprint = IssueFingerprint.Compute(ruleId, "header", null);
         var issue = new Issue
         {
             ProjectId = projectId.Value,

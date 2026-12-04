@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeftIcon, ExternalLinkIcon, EyeIcon, ListFilterIcon, PencilIcon, Trash2Icon } from '@lucide/vue'
+import { ArrowLeftIcon, ClipboardCheckIcon, ExternalLinkIcon, EyeIcon, ListFilterIcon, PencilIcon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -15,10 +15,16 @@ import {
 } from '@/api'
 import FormField from '@/components/form/FormField.vue'
 import PageHeading from '@/components/PageHeading.vue'
+import AuthenticationSection from '@/components/projects/AuthenticationSection.vue'
+import FlowsSection from '@/components/projects/FlowsSection.vue'
 import DeleteProjectDialog from '@/components/projects/DeleteProjectDialog.vue'
+import AlertSection from '@/components/alerts/AlertSection.vue'
+import WebhookSection from '@/components/alerts/WebhookSection.vue'
+import ScheduleSection from '@/components/projects/ScheduleSection.vue'
 import ToolbarSection from '@/components/projects/ToolbarSection.vue'
 import ScanTable from '@/components/scans/ScanTable.vue'
 import ScoreSummary from '@/components/score/ScoreSummary.vue'
+import TrendSection from '@/components/trends/TrendSection.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -154,6 +160,33 @@ async function startPageScan() {
   await startScan(url)
 }
 
+const authSection = ref<InstanceType<typeof AuthenticationSection> | null>(null)
+
+/** Adds the exclude patterns the sign-in section suggests for sign-out links to the project's settings. */
+async function addExcludes(patterns: string[]) {
+  const current = project.value
+  if (!current) {
+    return
+  }
+  try {
+    const excludePatterns = [...current.settings.excludePatterns, ...patterns.filter((p) => !current.settings.excludePatterns.includes(p))]
+    const updated = await api.updateProject(current.id, {
+      name: current.name,
+      baseUrl: current.baseUrl,
+      defaultLanguage: current.defaultLanguage,
+      settings: { ...current.settings, excludePatterns },
+    })
+    project.value = { ...current, ...updated }
+    toast.success(t('siteAuth.excludesAdded'))
+  } catch (failure) {
+    if (!(failure instanceof UnauthorizedError)) {
+      toast.error(commonErrorMessage(failure, t, 'siteAuth.excludesFailed'))
+    }
+  } finally {
+    await authSection.value?.refresh()
+  }
+}
+
 async function deleted() {
   toast.success(t('projects.delete.done', { name: project.value?.name ?? '' }))
   await router.push({ name: 'projects' })
@@ -217,6 +250,8 @@ async function deleted() {
         </p>
       </ScoreSummary>
 
+      <TrendSection :project-id="project.id" :refresh-key="project.score?.scanId ?? null" />
+
       <section aria-labelledby="scan-form-heading">
         <Card>
           <CardHeader>
@@ -265,6 +300,15 @@ async function deleted() {
         </Card>
       </section>
 
+      <AuthenticationSection ref="authSection" :key="`auth-${project.id}`" :project-id="project.id" @add-excludes="addExcludes" />
+
+      <FlowsSection :key="`flows-${project.id}`" :project-id="project.id" />
+
+      <ScheduleSection :project="project" @saved="(schedule) => project && (project.schedule = schedule)" />
+
+      <AlertSection :key="`alerts-${project.id}`" :project-id="project.id" />
+      <WebhookSection :key="`webhooks-${project.id}`" :project-id="project.id" />
+
       <section aria-labelledby="settings-heading" class="grid gap-3">
         <h2 id="settings-heading" class="text-lg font-semibold">{{ t('projects.form.settings') }}</h2>
         <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[max-content_1fr]">
@@ -300,6 +344,17 @@ async function deleted() {
           <RouterLink :to="{ name: 'project-review', params: { id: project.id } }" data-testid="project-review">
             <EyeIcon aria-hidden="true" />
             {{ t('projects.detail.reviewLink') }}
+          </RouterLink>
+        </Button>
+      </section>
+
+      <section aria-labelledby="audits-heading" class="grid gap-3">
+        <h2 id="audits-heading" class="text-lg font-semibold">{{ t('audits.projectLink') }}</h2>
+        <p class="max-w-3xl text-sm">{{ t('audits.projectIntro') }}</p>
+        <Button as-child variant="outline" class="w-fit">
+          <RouterLink :to="{ name: 'project-audits', params: { id: project.id } }" data-testid="project-audits">
+            <ClipboardCheckIcon aria-hidden="true" />
+            {{ t('audits.title') }}
           </RouterLink>
         </Button>
       </section>

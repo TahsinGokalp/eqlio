@@ -3,7 +3,7 @@ using System.Net.Sockets;
 using Eqlio.Core.Scans;
 using Microsoft.Extensions.Configuration;
 
-namespace Eqlio.Scanner.Network;
+namespace Eqlio.Core.Network;
 
 /// <summary>
 /// Decides which hosts the scanner may contact. Addresses that are not publicly routable (loopback,
@@ -41,6 +41,7 @@ public sealed class ScanTargetPolicy
         // IPv6 (IPv4-mapped, NAT64 and 6to4 addresses are checked by their embedded IPv4 address)
         IpNetwork.Parse("::/127"),           // unspecified, loopback
         IpNetwork.Parse("::/96"),            // IPv4-compatible (deprecated)
+        IpNetwork.Parse("::ffff:0:0:0/96"),  // IPv4-translated (RFC 2765), not routed on the internet
         IpNetwork.Parse("64:ff9b:1::/48"),   // local-use NAT64
         IpNetwork.Parse("100::/64"),         // discard
         IpNetwork.Parse("2001::/23"),        // protocol assignments, Teredo

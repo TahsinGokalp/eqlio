@@ -4,6 +4,7 @@ using Eqlio.Core.Evidence;
 using Eqlio.Core.Projects;
 using Eqlio.Core.Scans;
 using Hangfire;
+using Npgsql;
 using Microsoft.EntityFrameworkCore;
 
 namespace Eqlio.Api.Projects;
@@ -38,6 +39,11 @@ public static class ProjectEndpoints
             .Produces<ToolbarSettings>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
+        projects.MapPut("/{id:guid}/schedule", UpdateSchedule)
+            .WithSummary("Replace the project's scan schedule: off, daily, weekly on chosen days or monthly on a day, at a time in a time zone")
+            .Produces<ProjectScheduleDto>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound);
         projects.MapDelete("/{id:guid}", Delete)
             .WithSummary("Delete a project with all of its scans and their results")
             .Produces(StatusCodes.Status204NoContent)
@@ -46,6 +52,14 @@ public static class ProjectEndpoints
             .WithTags("Scans")
             .WithSummary("The project's 50 most recent scans")
             .Produces<IReadOnlyList<ScanSummary>>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        projects.MapGet("/{id:guid}/trend", ProjectTrend.Get)
+            .WithSummary("The project's finished scans over time, oldest first: each one's score, counted issues by severity, and new, back again and fixed issues")
+            .WithQuery(
+                ("from", "Only scans started at or after this time (ISO 8601)"),
+                ("to", "Only scans started at or before this time (ISO 8601)"))
+            .Produces<ProjectTrendDto>()
+            .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
         projects.MapPost("/{id:guid}/scans", StartScan)
             .WithTags("Scans")
@@ -79,7 +93,7 @@ public static class ProjectEndpoints
                     .FirstOrDefault(),
                 // The scan the project's score comes from (see ScoreQuery.ForProjectAsync).
                 ScoredScan = project.Scans
-                    .Where(scan => (scan.Status == ScanStatus.Completed || scan.Status == ScanStatus.Cancelled || scan.Status == ScanStatus.Interrupted) &&
+                    .Where(scan => scan.Mode != ScanMode.Flow && (scan.Status == ScanStatus.Completed || scan.Status == ScanStatus.Cancelled || scan.Status == ScanStatus.Interrupted) &&
                                    scan.Pages.Any(page => page.Status == ScanPageStatus.Completed))
                     .OrderByDescending(scan => scan.CreatedAt)
                     .Select(scan => new { scan.Id, scan.CreatedAt })
@@ -132,7 +146,10 @@ public static class ProjectEndpoints
         };
 
         db.Projects.Add(project);
-        await db.SaveChangesAsync(cancellationToken);
+        if (!await TrySaveNameAsync(db, cancellationToken))
+        {
+            return NameTaken();
+        }
 
         return Results.Created($"/api/projects/{project.Id}", ProjectDetail.From(project, scanCount: 0));
     }
@@ -141,6 +158,28 @@ public static class ProjectEndpoints
     private static Task<bool> NameTakenAsync(EqlioDbContext db, string name, Guid? except, CancellationToken cancellationToken) =>
         // Both sides are lowered by the database, so they follow the same rules.
         db.Projects.AnyAsync(project => project.Id != except && project.Name.ToLower() == name.ToLower(), cancellationToken);
+
+    /// <summary>
+    /// Saves a new or renamed project. The name check above leaves a moment in which another request can take the same
+    /// name; the database's unique index then refuses the second one, which is answered like any name taken.
+    /// </summary>
+    private static async Task<bool> TrySaveNameAsync(EqlioDbContext db, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+            return true;
+        }
+        catch (DbUpdateException failure) when (failure.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: Project.NameIndex,
+        })
+        {
+            db.ChangeTracker.Clear();
+            return false;
+        }
+    }
 
     private static IResult NameTaken() => Results.Conflict(new ErrorCodeDto("projectNameTaken"));
 
@@ -184,7 +223,10 @@ public static class ProjectEndpoints
         project.DefaultLanguage = valid.DefaultLanguage;
         project.Settings = valid.Settings;
         project.UpdatedAt = DateTimeOffset.UtcNow;
-        await db.SaveChangesAsync(cancellationToken);
+        if (!await TrySaveNameAsync(db, cancellationToken))
+        {
+            return NameTaken();
+        }
 
         var scanCount = await db.Scans.CountAsync(scan => scan.ProjectId == id, cancellationToken);
         return Results.Ok(ProjectDetail.From(project, scanCount));
@@ -209,8 +251,31 @@ public static class ProjectEndpoints
         return Results.Ok(toolbar);
     }
 
+    /// <summary>Stores the schedule and changes the project's recurring job to match; the next run is counted from now.</summary>
+    private static async Task<IResult> UpdateSchedule(
+        Guid id, ScheduleRequest request, EqlioDbContext db, IRecurringJobManager recurring, CancellationToken cancellationToken)
+    {
+        var project = await db.Projects.FirstOrDefaultAsync(project => project.Id == id, cancellationToken);
+        if (project is null)
+        {
+            return Results.NotFound();
+        }
+
+        if (!request.TryValidate(out var schedule, out var errors))
+        {
+            return Results.ValidationProblem(errors);
+        }
+
+        project.Schedule = schedule;
+        project.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        ScheduledScans.Sync(recurring, project.Id, schedule);
+        return Results.Ok(ProjectScheduleDto.From(project, DateTimeOffset.UtcNow));
+    }
+
     /// <summary>Deletes the project with all of its scans and their results.</summary>
-    private static async Task<IResult> Delete(Guid id, EqlioDbContext db, EvidenceStore evidence, CancellationToken cancellationToken)
+    private static async Task<IResult> Delete(
+        Guid id, EqlioDbContext db, EvidenceStore evidence, IRecurringJobManager recurring, CancellationToken cancellationToken)
     {
         var scans = await db.Scans.Where(scan => scan.ProjectId == id).Select(scan => scan.Id).ToListAsync(cancellationToken);
 
@@ -220,6 +285,8 @@ public static class ProjectEndpoints
         {
             return Results.NotFound();
         }
+
+        ScheduledScans.Remove(recurring, id);
 
         // A scan still running removes what it writes later itself; the worker also clears leftovers.
         foreach (var scan in scans)
@@ -295,7 +362,7 @@ public static class ProjectEndpoints
         {
             mode = string.IsNullOrWhiteSpace(request?.Url) ? ScanMode.Site : ScanMode.Page;
         }
-        else if (!Enum.TryParse(request.Mode.Trim(), ignoreCase: true, out mode) || !Enum.IsDefined(mode))
+        else if (!Enum.TryParse(request.Mode.Trim(), ignoreCase: true, out mode) || !Enum.IsDefined(mode) || mode == ScanMode.Flow)
         {
             return Results.ValidationProblem(new Dictionary<string, string[]>
             {
@@ -315,7 +382,7 @@ public static class ProjectEndpoints
         db.Scans.Add(scan);
         await db.SaveChangesAsync(cancellationToken);
 
-        jobs.Enqueue<IScanRunner>(runner => runner.RunAsync(scan.Id, CancellationToken.None));
+        ScheduledScans.EnqueueScan(jobs, scan.Id, scan.Trigger);
 
         return Results.Created($"/api/scans/{scan.Id}", ScanSummary.From(scan, project, issueCount: 0, needsReviewCount: 0, pageCount: 0, pagesDone: 0));
     }
@@ -338,7 +405,8 @@ public record ProjectDetail(
     int ScanCount,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt,
-    ProjectScore? Score = null)
+    ProjectScore? Score = null,
+    ProjectScheduleDto? Schedule = null)
 {
     public static ProjectDetail From(Project project, int scanCount, ProjectScore? score = null) =>
         new(
@@ -351,5 +419,27 @@ public record ProjectDetail(
             scanCount,
             project.CreatedAt,
             project.UpdatedAt,
-            score);
+            score,
+            ProjectScheduleDto.From(project, DateTimeOffset.UtcNow));
+}
+
+/// <param name="Schedule">When the site is scanned on its own; empty when it is not.</param>
+/// <param name="NextRunAt">When the schedule next comes due; empty without a schedule.</param>
+/// <param name="LastRunAt">When the schedule last came due; empty if it has not yet.</param>
+/// <param name="LastOutcome"><c>started</c> when a scan was started then, <c>skipped</c> when a scan of the project was still waiting or running.</param>
+/// <param name="LastScanId">The scan the schedule last started, or the one it skipped for.</param>
+public record ProjectScheduleDto(
+    ScanSchedule? Schedule,
+    DateTimeOffset? NextRunAt,
+    DateTimeOffset? LastRunAt,
+    ScheduledRunOutcome? LastOutcome,
+    Guid? LastScanId)
+{
+    public static ProjectScheduleDto From(Project project, DateTimeOffset now) =>
+        new(
+            project.Schedule,
+            project.Schedule?.NextRunAfter(now),
+            project.ScheduleLastRunAt,
+            project.ScheduleLastOutcome,
+            project.ScheduleLastScanId);
 }

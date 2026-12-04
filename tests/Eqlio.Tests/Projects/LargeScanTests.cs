@@ -50,6 +50,13 @@ public sealed class LargeScanTests(PostgresFixture postgres, ITestOutputHelper o
         Assert.Equal(2, last.Items[0].IssueCount);
         Assert.Empty((await admin.Http.GetFromJsonAsync<Paged<Page>>($"/api/scans/{scanId}/pages?page=26&pageSize=200"))!.Items);
 
+        // One page by its id, as in the list, so a shared link with a page filter can name the page.
+        var single = (await admin.Http.GetFromJsonAsync<Page>($"/api/scans/{scanId}/pages/{first.Items[0].Id}?viewport=desktop"))!;
+        Assert.Equal(first.Items[0] with { IssueCount = 2 }, single);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.Http.GetAsync($"/api/scans/{Guid.NewGuid()}/pages/{first.Items[0].Id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.Http.GetAsync($"/api/scans/{scanId}/pages/{long.MaxValue}")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.Http.GetAsync($"/api/scans/{scanId}/pages/{first.Items[0].Id}?viewport=tv")).StatusCode);
+
         // Findings counted by rule, most severe first; the screen size counts leave the screen size filter out.
         var groups = (await admin.Http.GetFromJsonAsync<RuleGroups>($"/api/scans/{scanId}/rule-groups?kind=violation"))!;
         Assert.Equal(["image-alt", "link-name", "target-size", "region"], groups.Items.Select(g => g.RuleId));

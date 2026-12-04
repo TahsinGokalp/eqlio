@@ -4,6 +4,7 @@
   "openList": "Problemliste",
   "projectScope": "Projekt {name}: jedes Problem so, wie die letzte Prüfung es gefunden hat",
   "scanScope": "Probleme einer Prüfung",
+  "scanName": "{project}, Prüfung vom {date}",
   "backToScan": "Zurück zu den Prüfergebnissen",
   "notFound": "Diese Liste gibt es nicht.",
   "loadFailed": "Die Probleme konnten nicht geladen werden.",
@@ -17,7 +18,11 @@
     "allCriteria": "Alle Erfolgskriterien",
     "level": "WCAG-Stufe",
     "allLevels": "Alle Stufen",
-    "levelOption": "Stufe {level}",
+    "levelUpTo": {
+      "A": "Stufe A",
+      "AA": "Stufen A und AA",
+      "AAA": "Stufen A, AA und AAA"
+    },
     "viewport": "Bildschirmgröße",
     "allViewports": "Alle Bildschirmgrößen",
     "kind": "Befundart",
@@ -27,7 +32,21 @@
     "apply": "Anwenden",
     "clear": "Filter zurücksetzen",
     "status": "Status",
-    "allStatuses": "Alle Status"
+    "allStatuses": "Alle Status",
+    "shared": "Gefunden auf",
+    "allPages": "Beliebig vielen Seiten",
+    "sharedTrue": "Mehreren Seiten (gemeinsames Element)",
+    "sharedFalse": "Nur einer Seite",
+    "element": "Element enthält",
+    "elementHint": "Teil eines Selektors oder des HTML, zum Beispiel header, nav oder class=\"menu\".",
+    "change": "In diesem Scan",
+    "allChanges": "Alle Probleme",
+    "changes": {
+      "new": "Neu",
+      "reopened": "Wieder aufgetreten",
+      "recurring": "Weiterhin vorhanden"
+    },
+    "changeHint": "Verglichen mit dem vorherigen abgeschlossenen Scan des Projekts, auf den Seiten, die beide geprüft haben."
   },
   "kind": {
     "violation": "Verstoß",
@@ -246,5 +265,17 @@
     "csv": "Als CSV herunterladen",
     "json": "Als JSON herunterladen",
     "context": "(alle {count} Probleme, die zu den Filtern passen) | (das Problem, das zu den Filtern passt) | (alle {count} Probleme, die zu den Filtern passen)"
+  },
+  "source": {
+    "manual": "Von Hand gefunden"
+  },
+  "manual": {
+    "heading": "In einem manuellen Audit gefunden",
+    "intro": "Eine Person hat dieses Problem aus einem nicht bestandenen Erfolgskriterium eines Audits erfasst. Prüfungen ändern seinen Status nicht.",
+    "page": "Seite",
+    "selector": "Element",
+    "audit": "Audit",
+    "auditGone": "Das Audit wurde entfernt.",
+    "recorded": "Erfasst"
   }
 }

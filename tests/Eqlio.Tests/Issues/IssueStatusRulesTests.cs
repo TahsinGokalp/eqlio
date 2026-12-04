@@ -351,7 +351,7 @@ public sealed class IssueStatusRulesTests(PostgresFixture postgres) : IAsyncLife
 
     private async Task<long> IssueAsync(Guid scanId, string element, string[] viewports, string[] paths, string ruleId, bool fullUrls = false)
     {
-        var fingerprint = IssueFingerprint.Compute(ScanIssueKind.Violation, ruleId, element, null);
+        var fingerprint = IssueFingerprint.Compute(ruleId, element, null);
         var now = DateTimeOffset.UtcNow;
         var issue = await db.Issues.FirstOrDefaultAsync(i => i.ProjectId == projectId && i.Fingerprint == fingerprint.Fingerprint);
         if (issue is null)

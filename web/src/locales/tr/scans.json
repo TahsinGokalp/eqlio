@@ -30,5 +30,9 @@
     "failed": "Başarısız",
     "cancelled": "Durduruldu",
     "interrupted": "Yarıda kesildi"
+  },
+  "trigger": {
+    "manual": "Elle başlatıldı",
+    "scheduled": "Zamanlanmış"
   }
 }

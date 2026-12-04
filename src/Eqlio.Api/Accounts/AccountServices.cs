@@ -1,4 +1,5 @@
 using System.Threading.RateLimiting;
+using Eqlio.Core;
 using Eqlio.Core.Accounts;
 using Eqlio.Core.Data;
 using Microsoft.AspNetCore.Antiforgery;
@@ -20,14 +21,16 @@ public static class AccountServices
 
     public const string AntiforgeryHeaderName = "X-XSRF-TOKEN";
 
-    public static IServiceCollection AddEqlioAccounts(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddEqlioAccounts(
+        this IServiceCollection services, IConfiguration configuration, KeyRingCertificates? keyRingCertificates = null)
     {
         var options = configuration.GetSection(AccountOptions.Section).Get<AccountOptions>() ?? new AccountOptions();
         services.Configure<AccountOptions>(configuration.GetSection(AccountOptions.Section));
 
-        services.AddDataProtection()
+        var dataProtection = services.AddDataProtection()
             .SetApplicationName("Eqlio")
             .PersistKeysToDbContext<EqlioDbContext>();
+        keyRingCertificates?.ApplyTo(dataProtection);
 
         services.AddAuthentication(ApiTokenDefaults.SelectorScheme)
             .AddPolicyScheme(ApiTokenDefaults.SelectorScheme, null, selector =>
@@ -50,7 +53,9 @@ public static class AccountServices
                 identity.Password.RequiredUniqueChars = 4;
 
                 identity.Lockout.AllowedForNewUsers = true;
-                identity.Lockout.MaxFailedAccessAttempts = options.MaxFailedAttempts;
+                // Per client address the sign-in endpoint locks after MaxFailedAttempts (see AttemptTracker);
+                // the account itself only after many more, so it cannot easily be kept locked by someone else.
+                identity.Lockout.MaxFailedAccessAttempts = options.AccountLockoutAttempts;
                 identity.Lockout.DefaultLockoutTimeSpan = options.LockoutDuration;
             })
             .AddRoles<EqlioRole>()
@@ -84,6 +89,7 @@ public static class AccountServices
         });
 
         services.AddAuthorization();
+        services.AddSingleton<AttemptTracker>();
 
         services.AddAntiforgery(antiforgery =>
         {

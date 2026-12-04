@@ -7,6 +7,7 @@ A finished scan can be downloaded as a report: one self-contained HTML file and 
 The report's language (`lang`: `en`, `tr` or `de`) is chosen when it is asked for; it does not have to be the interface language. Everything in the report is in that language:
 
 - the report's own text (`src/Eqlio.Core/Reports/ReportText.cs`);
+- why a page failed or was skipped, and at which screen sizes a checked page could not be checked and why: the same texts as the web interface's scan page (`results.problem` in `web/src/locales`), kept in `ReportText.cs` and checked against those files in the tests;
 - success criterion names (`src/Eqlio.Core/Wcag`);
 - rule names and descriptions. Scans store the rule engine's English texts; the report looks the translation up by rule id in the same files the web interface uses, `web/src/rules/locales` ([rule-help.md](rule-help.md#rule-names-and-descriptions)). These files are built into `Eqlio.Core` as resources, so a change to a translation reaches the interface and the reports together. A text without a translation is shown in English and marked `lang="en"`.
 

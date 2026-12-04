@@ -2,6 +2,16 @@ using Eqlio.Core.Scans;
 
 namespace Eqlio.Core.Issues;
 
+/// <summary>Where an issue comes from.</summary>
+public enum IssueSource
+{
+    /// <summary>Found by the rule engine in a scan.</summary>
+    Scan,
+
+    /// <summary>Recorded by a person from a failed criterion of a manual audit.</summary>
+    Manual,
+}
+
 /// <summary>
 /// One issue of a project: a rule failing on one element, wherever and however often it is found. Every finding
 /// (<see cref="ScanIssue"/>, one per scan, page and element, with the viewports it was found in) is an occurrence of
@@ -21,8 +31,9 @@ public class Issue
     public required string Signature { get; set; }
 
     /// <summary>
-    /// The kind the engine reported. A <see cref="ScanIssueKind.NeedsReview"/> issue keeps it after a person decided
-    /// it is a <see cref="IssueReview.Problem"/>; its occurrences then count as violations.
+    /// The kind the engine reported last; it is not part of the fingerprint, so an element that turns from undecided
+    /// into a failure (or back) stays this issue and the kind follows. A <see cref="ScanIssueKind.NeedsReview"/> issue
+    /// keeps it after a person decided it is a <see cref="IssueReview.Problem"/>; its occurrences then count as violations.
     /// </summary>
     public ScanIssueKind Kind { get; set; }
 
@@ -53,6 +64,30 @@ public class Issue
     /// </summary>
     public DateTimeOffset? ReopenedAt { get; set; }
 
+    /// <summary>
+    /// Whether the issue was found by a scan or recorded by hand. A manual issue has no occurrences and no scan; its
+    /// <see cref="RuleId"/> is <see cref="ManualRuleId"/>, and scans never change its status.
+    /// </summary>
+    public IssueSource Source { get; set; } = IssueSource.Scan;
+
+    /// <summary>The audit a manual issue was recorded in; empty for scan issues or once the audit is deleted.</summary>
+    public Guid? AuditId { get; set; }
+
+    /// <summary>The success criterion a manual issue fails, for example <c>2.1.2</c>.</summary>
+    public string? Criterion { get; set; }
+
+    /// <summary>A manual issue's short description.</summary>
+    public string? Title { get; set; }
+
+    /// <summary>The page a manual issue is on, if it names one.</summary>
+    public string? PageUrl { get; set; }
+
+    /// <summary>The element a manual issue concerns, as a CSS selector, if it names one.</summary>
+    public string? Selector { get; set; }
+
+    /// <summary>A manual issue's severity: <c>critical</c>, <c>serious</c>, <c>moderate</c> or <c>minor</c>.</summary>
+    public string? Impact { get; set; }
+
     public List<ScanIssue> Occurrences { get; set; } = [];
 
     public List<IssueStatusChange> StatusChanges { get; set; } = [];
@@ -60,4 +95,11 @@ public class Issue
     public const int SignatureMaxLength = 4000;
 
     public const int NoteMaxLength = 2000;
+
+    public const int TitleMaxLength = 300;
+
+    public const int SelectorMaxLength = 2000;
+
+    /// <summary>The rule id of manual issues, which no rule engine rule has.</summary>
+    public const string ManualRuleId = "manual";
 }

@@ -5,6 +5,11 @@ namespace Eqlio.Scanner;
 /// <summary>What happened when one page was opened and checked.</summary>
 /// <param name="Screenshots">WebP screenshots of issues' elements, not yet stored.</param>
 /// <param name="FullPageScreenshot">A WebP screenshot of the whole page, when asked for.</param>
+/// <param name="SignedOut">
+/// With sign-in details: the page looked signed out. Whether the session ended or only this page is closed to the
+/// user is decided by checking the start page again (see <see cref="SiteCrawl"/>).
+/// </param>
+/// <param name="Inventory">What the page holds for the guided tests, read in the first viewport.</param>
 public sealed record PageVisit(
     ScanPageStatus Status,
     ScanPageReason? Reason = null,
@@ -17,7 +22,9 @@ public sealed record PageVisit(
     IReadOnlyList<string>? Links = null,
     IReadOnlyDictionary<ScanIssue, byte[]>? Screenshots = null,
     byte[]? FullPageScreenshot = null,
-    IReadOnlyList<ViewportProblem>? ViewportProblems = null)
+    IReadOnlyList<ViewportProblem>? ViewportProblems = null,
+    SignOutSign? SignedOut = null,
+    PageInventory? Inventory = null)
 {
     /// <summary>The problem in English, or for a checked page the viewports it missed.</summary>
     public string? Error => Problem?.Message ??
@@ -31,3 +38,6 @@ public sealed record PageVisit(
     public static PageVisit Skipped(ScanPageReason reason, ScanProblem problem, int? httpStatus = null, string? finalUrl = null) =>
         new(ScanPageStatus.Skipped, reason, problem, httpStatus, finalUrl);
 }
+
+/// <summary>Why a page looked signed out: an HTTP status (401 or 403), or the sign-in page it ended on.</summary>
+public sealed record SignOutSign(string Url, int? Status, string? SignInUrl);

@@ -86,7 +86,12 @@ public static class ReportHtml
         writer.Raw("<section aria-labelledby=\"summary\">\n<h2 id=\"summary\">").Text(text["summary"]).Raw("</h2>\n<dl class=\"facts\">\n");
         Fact(writer, text["project"], data.ProjectName);
         Fact(writer, text["site"], data.StartUrl);
-        Fact(writer, text["scope"], data.Mode == ScanMode.Site ? text["scopeSite"] : text["scopePage"]);
+        Fact(writer, text["scope"], data.Mode switch
+        {
+            ScanMode.Site => text["scopeSite"],
+            ScanMode.Flow => text["scopeFlow"],
+            _ => text["scopePage"],
+        });
         Fact(writer, text["standard"], text["standardValue", data.WcagVersion, data.WcagLevel]);
         Fact(writer, text["viewports"], string.Join(", ", data.Viewports.Select(v => text[v])));
         Fact(writer, text["scanStarted"], text.Date(data.ScanStartedAt));
@@ -126,7 +131,42 @@ public static class ReportHtml
         writer.Raw("<li>").Text(text["needsReviewCount"]).Raw(": ").Text(text.Number(data.NeedsReviewCount)).Raw("</li>\n");
         writer.Raw("<li>").Text(text["bestPracticeCount"]).Raw(": ").Text(text.Number(data.BestPractices.Count)).Raw("</li>\n");
         writer.Raw("<li>").Text(text["leftOutCount"]).Raw(": ").Text(text.Number(data.LeftOutCount)).Raw("</li>\n");
-        writer.Raw("</ul>\n</section>\n");
+        writer.Raw("</ul>\n");
+        Changes(writer, data.Changes, text);
+        writer.Raw("</section>\n");
+    }
+
+    /// <summary>A short summary of what changed since the scan before.</summary>
+    private static void Changes(Writer writer, ReportChanges? changes, ReportText text)
+    {
+        if (changes is null)
+        {
+            return;
+        }
+
+        writer.Raw("<h3>").Text(text["changes"]).Raw("</h3>\n");
+        if (!changes.Compared)
+        {
+            writer.Raw("<p>").Text(text["changesNothingBefore"]).Raw("</p>\n");
+            return;
+        }
+
+        writer.Raw("<p>")
+            .Text(changes.EarlierScanAt is { } at ? text["changesComparedWith", text.Date(at)] : text["changesEarlierDeleted"])
+            .Raw("</p>\n<ul class=\"changes\">\n");
+        foreach (var (key, count) in new[]
+        {
+            ("changesCommonPages", changes.CommonPageCount),
+            ("changesNew", changes.New),
+            ("changesReopened", changes.Reopened),
+            ("changesFixed", changes.Fixed),
+            ("changesRecurring", changes.Recurring),
+        })
+        {
+            writer.Raw("<li>").Text(text[key]).Raw(": ").Text(text.Number(count)).Raw("</li>\n");
+        }
+
+        writer.Raw("</ul>\n<p>").Text(text["changesNote"]).Raw("</p>\n");
     }
 
     private static void Issues(Writer writer, ReportData data, ReportText text)
@@ -319,7 +359,23 @@ public static class ReportHtml
         foreach (var page in data.Pages)
         {
             var result = text["page." + page.Status];
-            if (page.Reason is { } reason && page.Status != ScanPageStatus.Completed)
+            // Why the page was not checked, or at which screen sizes it could not be, one line each.
+            var notes = new List<string>();
+            if (page.Status == ScanPageStatus.Completed)
+            {
+                foreach (var viewport in data.Viewports.Where(v => page.Viewports is { Count: > 0 } checkedAt && !checkedAt.Contains(v)))
+                {
+                    var missed = page.ViewportProblems?.FirstOrDefault(p => p.Viewport == viewport);
+                    notes.Add(missed is null
+                        ? text["notCheckedAt", text[viewport]]
+                        : text["notCheckedAtBecause", text[viewport], text.Problem(missed.Problem, null)]);
+                }
+            }
+            else if (page.Problem is not null || (page.Reason is null && !string.IsNullOrEmpty(page.Error)))
+            {
+                notes.Add(text.Problem(page.Problem, page.Error));
+            }
+            else if (page.Reason is { } reason)
             {
                 result += ": " + text["reason." + reason, page.HttpStatus];
             }
@@ -330,7 +386,13 @@ public static class ReportHtml
                 writer.Raw("<br><span class=\"page-title\">").Text(text["pageTitle"]).Raw(": ").Text(page.Title).Raw("</span>");
             }
 
-            writer.Raw("</th><td>").Text(result).Raw("</td><td>")
+            writer.Raw("</th><td>").Text(result);
+            foreach (var note in notes)
+            {
+                writer.Raw("<br>").Text(note);
+            }
+
+            writer.Raw("</td><td>")
                 .Text(page.Status == ScanPageStatus.Completed ? text.Number(page.IssueCount) : "–")
                 .Raw("</td></tr>\n");
         }
@@ -388,7 +450,7 @@ public static class ReportHtml
     /// background colour: the browser would print it as a fill that is neither content nor marked as an artifact. The page reflows to
     /// 320 CSS pixels: long addresses and markup wrap instead of scrolling sideways.
     /// </summary>
-    private const string Style = """
+    internal const string Style = """
         :root { color: #1a1a1a; font-family: "Liberation Sans", "DejaVu Sans", Arial, Helvetica, sans-serif; font-size: 100%; line-height: 1.5; }
         body { margin: 0; padding: 1.5rem 1rem; }
         main, footer { max-width: 60rem; margin: 0 auto; }
@@ -436,7 +498,7 @@ public static class ReportHtml
         }
         """;
 
-    private sealed class Writer
+    internal sealed class Writer
     {
         private readonly StringBuilder _html = new(64 * 1024);
 

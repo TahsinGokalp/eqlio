@@ -1,0 +1,72 @@
+{
+  "title": "Ölçüte göre sonuçlar",
+  "documentTitle": "Ölçüte göre sonuçlar: {name}",
+  "backToAudit": "Denetime dön",
+  "open": "Ölçüte göre sonuçları göster",
+  "auditIntro": "Her başarı ölçütünü taramanın bulduğu, bir kişinin verdiği sonuç, durum ve kanıtlarla görün; dosya ya da rapor olarak indirin.",
+  "notice": "Bunlar bu denetimin, örneklemindeki sayfalar üzerindeki sonuçlarıdır. Sitenin tamamının uyumlu olduğu anlamına gelmez.",
+  "loadFailed": "Sonuçlar yüklenemedi.",
+  "summary": {
+    "heading": "Özet",
+    "counts": "Duruma göre başarı ölçütleri",
+    "total": "Toplam",
+    "met": "Bu denetimde başarı ölçütlerinin %{percent} kadarı geçti ya da uygulanamaz.",
+    "metNotShown": "Bir başarı ölçütü değerlendirilmediği için karşılanan ölçüt oranı verilmiyor. | {count} başarı ölçütü değerlendirilmediği için karşılanan ölçüt oranı verilmiyor."
+  },
+  "status": {
+    "passed": "Geçti",
+    "failed": "Kaldı",
+    "notApplicable": "Uygulanamaz",
+    "notEvaluated": "Değerlendirilmedi"
+  },
+  "automated": {
+    "violations": "Bir ihlal bulundu | {count} ihlal bulundu",
+    "clean": "Ölçütü denetleyen kurallar ihlal bulmadı",
+    "notCovered": "Kapsanmıyor: ölçütü denetleyen kural yok",
+    "noScan": "Karşılaştırılacak tarama yok",
+    "needsReview": "Bakılması gereken bir sonuç | Bakılması gereken {count} sonuç"
+  },
+  "rules": {
+    "heading": "Durum nasıl belirlenir",
+    "intro": "Durum yalnızca bir kişinin verdiği sonuçlara dayanır; taramanın bulduğu yanında gösterilir.",
+    "items": [
+      "Ölçütün tamamı için ya da herhangi bir örneklem sayfasında kaldı verilirse ölçüt kalır.",
+      "Öyle değilse ölçütün tamamı için verilen sonuç geçerlidir.",
+      "O da yoksa, her örneklem sayfasının sonucu verildiğinde ölçüt bir sayfada geçtiyse geçer, her sayfada uygulanamazsa uygulanamaz olur.",
+      "O zamana kadar, tarama ihlal bulmamış olsa da ölçüt değerlendirilmemiştir.",
+      "Karşılanan ölçüt oranı yalnızca her ölçüt değerlendirildiğinde verilir."
+    ]
+  },
+  "table": {
+    "heading": "Başarı ölçütleri",
+    "caption": "Otomatik sonuç, elle sonuç, durum ve kanıtlarıyla başarı ölçütleri",
+    "region": "Başarı ölçütleri tablosu",
+    "filter": "Göster",
+    "all": "Bütün ölçütler",
+    "shown": "{total} ölçütten {shown} tanesi gösteriliyor",
+    "criterion": "Başarı ölçütü",
+    "automated": "Otomatik sonuç",
+    "manual": "Elle sonuç",
+    "status": "Durum",
+    "evidence": "Kanıt",
+    "level": "Düzey {level}",
+    "pages": "Denetlenen sayfa: {checked} / {total}; kaldığı sayfa: {failed}",
+    "noEvidence": "Yok",
+    "screenshot": "Ekran görüntüsü: {name}",
+    "address": "Adres",
+    "selector": "Öğe",
+    "onPage": "sayfa: {page}"
+  },
+  "export": {
+    "heading": "İndir",
+    "intro": "Tablo dosya olarak; ölçüt adları arayüz dilinde.",
+    "csv": "CSV indir",
+    "json": "JSON indir"
+  },
+  "reports": {
+    "heading": "Denetim raporu",
+    "intro": "Denetimin sonuçlarını erişilebilir bir HTML dosyası ya da etiketli PDF olarak, istediğiniz rapor dilinde indirin. Rapor denetimi oluşturulduğu andaki haliyle gösterir; bu denetimin sonucu olduğunu söyler ve uyumluluk beyanı değildir.",
+    "listLabel": "Bu denetimin raporları",
+    "deleteBody": "{date} tarihli {language} rapor HTML ve PDF dosyalarıyla birlikte silinir. Denetim ve sonuçları kalır. Bu işlem geri alınamaz."
+  }
+}

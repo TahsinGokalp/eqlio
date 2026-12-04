@@ -4,12 +4,26 @@ import AiProviderFormPage from '@/pages/AiProviderFormPage.vue'
 import AiSettingsPage from '@/pages/AiSettingsPage.vue'
 import ApiAccessPage from '@/pages/ApiAccessPage.vue'
 import AppearancePage from '@/pages/AppearancePage.vue'
+import AuditChecklistPage from '@/pages/AuditChecklistPage.vue'
+import AuditCriterionPage from '@/pages/AuditCriterionPage.vue'
+import AuditGuidedPage from '@/pages/AuditGuidedPage.vue'
+import AuditGuidedTestPage from '@/pages/AuditGuidedTestPage.vue'
+import AuditResultsPage from '@/pages/AuditResultsPage.vue'
+import AuditReviewCriterionPage from '@/pages/AuditReviewCriterionPage.vue'
+import AuditReviewPage from '@/pages/AuditReviewPage.vue'
+import AuditReviewTeamPage from '@/pages/AuditReviewTeamPage.vue'
+import AuditStatementPage from '@/pages/AuditStatementPage.vue'
+import AuditStatementsPage from '@/pages/AuditStatementsPage.vue'
+import AuditPage from '@/pages/AuditPage.vue'
+import AuditsPage from '@/pages/AuditsPage.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import LoginPage from '@/pages/LoginPage.vue'
+import MailSettingsPage from '@/pages/MailSettingsPage.vue'
 import NotFoundPage from '@/pages/NotFoundPage.vue'
 import IssuePage from '@/pages/IssuePage.vue'
 import IssuesPage from '@/pages/IssuesPage.vue'
 import ScanDetailPage from '@/pages/ScanDetailPage.vue'
+import FlowEditorPage from '@/pages/FlowEditorPage.vue'
 import ProjectFormPage from '@/pages/ProjectFormPage.vue'
 import ProjectPage from '@/pages/ProjectPage.vue'
 import ProjectsPage from '@/pages/ProjectsPage.vue'
@@ -66,6 +80,18 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             meta: { title: 'projects.form.editTitle', section: 'projects' },
           },
           {
+            path: 'projects/:id/flows/new',
+            name: 'flow-new',
+            component: FlowEditorPage,
+            meta: { title: 'flows.editor.createTitle', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/flows/:flowId',
+            name: 'flow',
+            component: FlowEditorPage,
+            meta: { title: 'flows.editor.editTitle', section: 'projects' },
+          },
+          {
             path: 'projects/:id/issues',
             name: 'project-issues',
             component: IssuesPage,
@@ -76,6 +102,78 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'scan-issues',
             component: IssuesPage,
             meta: { title: 'issues.title', section: 'scans' },
+          },
+          {
+            path: 'projects/:id/audits',
+            name: 'project-audits',
+            component: AuditsPage,
+            meta: { title: 'audits.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId',
+            name: 'audit',
+            component: AuditPage,
+            meta: { title: 'audits.detailTitle', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId/checklist',
+            name: 'audit-checklist',
+            component: AuditChecklistPage,
+            meta: { title: 'checklist.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId/guided',
+            name: 'audit-guided',
+            component: AuditGuidedPage,
+            meta: { title: 'guided.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId/guided/:test',
+            name: 'audit-guided-test',
+            component: AuditGuidedTestPage,
+            meta: { title: 'guided.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId/results',
+            name: 'audit-results',
+            component: AuditResultsPage,
+            meta: { title: 'auditResults.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId/review',
+            name: 'audit-review',
+            component: AuditReviewPage,
+            meta: { title: 'review.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId/review/criteria/:criterion(\\d+)',
+            name: 'audit-review-criterion',
+            component: AuditReviewCriterionPage,
+            meta: { title: 'review.criterion.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId/review/team',
+            name: 'audit-review-team',
+            component: AuditReviewTeamPage,
+            meta: { title: 'review.team.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId/statements',
+            name: 'audit-statements',
+            component: AuditStatementsPage,
+            meta: { title: 'statements.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId/statements/:statementId',
+            name: 'audit-statement',
+            component: AuditStatementPage,
+            meta: { title: 'statements.editor.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId/criteria/:criterion',
+            name: 'audit-criterion',
+            component: AuditCriterionPage,
+            meta: { title: 'checklist.criterion.title', section: 'projects' },
           },
           {
             path: 'projects/:id/review',
@@ -132,6 +230,12 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             // Loaded on demand: the Markdown renderer is only needed here.
             component: () => import('@/pages/RuleHelpPage.vue'),
             meta: { title: 'help.title' },
+          },
+          {
+            path: 'settings/mail',
+            name: 'mail-settings',
+            component: MailSettingsPage,
+            meta: { title: 'mail.title', section: 'mail' },
           },
           {
             path: 'settings/api',

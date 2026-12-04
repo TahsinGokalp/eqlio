@@ -63,9 +63,16 @@ describe('issue list', () => {
     await flushPromises()
     expect(rowTitles(wrapper)).toEqual(['Images must have alternative text', 'All page content should be contained by landmarks'])
 
+    // Levels are cumulative: AA shows the level A issue too, and the best practice without a criterion goes.
     await wrapper.find('#filter-level').setValue('AA')
     await flushPromises()
     expect(router.currentRoute.value.query).toEqual({ viewport: 'mobile', level: 'AA' })
+    expect(lastListCall(api).get('level')).toBe('AA')
+    expect(rowTitles(wrapper)).toEqual(['Images must have alternative text'])
+    expect(wrapper.find('#filter-level option[value="AA"]').text()).toBe('Levels A and AA')
+
+    await wrapper.find('#filter-impact').setValue('minor')
+    await flushPromises()
     expect(wrapper.find('[data-testid="issue-count"]').text()).toBe('No issues match the filters.')
     expect(wrapper.text()).toContain('No issues match these filters.')
     expect(wrapper.find('table').exists()).toBe(false)
@@ -94,6 +101,38 @@ describe('issue list', () => {
     expect(rowTitles(wrapper)).toEqual(['Images must have alternative text', 'All page content should be contained by landmarks'])
   })
 
+  it('filters by shared elements and by element text, also in the export links', async () => {
+    const { wrapper, router, api } = await mountApp(listPath)
+
+    await wrapper.find('#filter-shared').setValue('true')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ shared: 'true' })
+    expect(lastListCall(api).get('shared')).toBe('true')
+    const shared = rowTitles(wrapper)
+    expect(shared.length).toBeGreaterThan(0)
+
+    await wrapper.find('#filter-shared').setValue('false')
+    await flushPromises()
+    expect(rowTitles(wrapper).some((title) => shared.includes(title))).toBe(false)
+
+    await wrapper.find('#filter-element').setValue('header')
+    expect(lastListCall(api).get('element')).toBeNull()
+    await wrapper.findAll('form[role="search"]')[1]!.trigger('submit')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ shared: 'false', element: 'header' })
+    expect(lastListCall(api).get('element')).toBe('header')
+
+    const link = wrapper.findAll('a').find((a) => a.attributes('href')?.includes('/export?'))!
+    const url = new URL(link.attributes('href')!, 'http://localhost')
+    expect(url.searchParams.get('shared')).toBe('false')
+    expect(url.searchParams.get('element')).toBe('header')
+
+    await wrapper.find('[data-testid="clear-filters"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({})
+    expect((wrapper.find('#filter-element').element as HTMLInputElement).value).toBe('')
+  })
+
   it('opens a shared link with the same filters, sort order and results', async () => {
     const first = await mountApp(listPath)
     await first.wrapper.find('#filter-viewport').setValue('desktop')
@@ -111,7 +150,7 @@ describe('issue list', () => {
     expect(wrapper.find('[data-testid="sort-rule"]').element.closest('th')!.getAttribute('aria-sort')).toBe('ascending')
     expect(rowTitles(wrapper)).toEqual(titles)
     expect(titles).toEqual(['Images must have alternative text'])
-    expect(Object.fromEntries(lastListCall(api))).toEqual({ viewport: 'desktop', kind: 'violation', sort: 'rule', dir: 'asc', lang: 'en' })
+    expect(Object.fromEntries(lastListCall(api))).toEqual({ viewport: 'desktop', status: 'open', kind: 'violation', sort: 'rule', dir: 'asc', lang: 'en' })
   })
 
   it('sorts by a column and reverses on a second press', async () => {
@@ -158,10 +197,29 @@ describe('issue list', () => {
     expect(router.currentRoute.value.query).toEqual({ impact: 'critical' })
   })
 
-  it('ignores values it does not know in a link', async () => {
-    const { wrapper, api } = await mountApp(`${listPath}?impact=urgent&kind=open&page=x&sort=rule`)
+  it('filters a scan list by what is new in the scan, and offers no such filter for a project', async () => {
+    const api = fakeApi({ issueChanges: { 101: 'recurring', 102: 'new' } })
+    const { wrapper, router } = await mountApp(`/scans/${completedScan.id}/issues`, api)
 
-    expect(Object.fromEntries(lastListCall(api))).toEqual({ kind: 'violation', sort: 'rule', lang: 'en' })
+    expect(wrapper.find('label[for="filter-change"]').text()).toBe('In this scan')
+    await wrapper.find('#filter-change').setValue('new')
+    await flushPromises()
+
+    expect(router.currentRoute.value.query.change).toBe('new')
+    const call = [...api.calls].reverse().find((c) => c.path.startsWith(`/api/scans/${completedScan.id}/issue-groups?`))
+    expect(new URL(call!.path, 'http://localhost').searchParams.get('change')).toBe('new')
+    expect(rowTitles(wrapper)).toEqual(['All page content should be contained by landmarks'])
+    expect(await axeViolations()).toEqual([])
+
+    const projectList = await mountApp(`${listPath}?change=new`)
+    expect(projectList.wrapper.find('#filter-change').exists()).toBe(false)
+    expect(lastListCall(projectList.api).get('change')).toBeNull()
+  })
+
+  it('ignores values it does not know in a link', async () => {
+    const { wrapper, api } = await mountApp(`${listPath}?impact=urgent&kind=open&status=closed&page=x&sort=rule`)
+
+    expect(Object.fromEntries(lastListCall(api))).toEqual({ status: 'open', kind: 'violation', sort: 'rule', lang: 'en' })
     expect(rowTitles(wrapper)).toHaveLength(2)
   })
 
@@ -175,6 +233,9 @@ describe('issue list', () => {
     expect(wrapper.text()).toContain('Issues of one scan')
     expect(wrapper.text()).toContain('Back to the scan results')
     expect(rowTitles(wrapper)).toHaveLength(2)
+    // The document title names the scan: its project and when it ran.
+    const date = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(completedScan.createdAt))
+    expect(document.title).toBe(`${completedScan.projectName}, scan of ${date} – Issues – Eqlio`)
   })
 
   it('is reached from the project page', async () => {
@@ -198,14 +259,14 @@ describe('issue list', () => {
     for (const [index, format] of (['csv', 'json'] as const).entries()) {
       const url = new URL(links[index]!.attributes('href')!, 'http://localhost')
       expect(url.pathname).toBe(`/api/projects/${project.id}/issues/export`)
-      expect(Object.fromEntries(url.searchParams)).toEqual({ impact: 'critical', sort: 'rule', kind: 'violation', format, lang: 'en' })
+      expect(Object.fromEntries(url.searchParams)).toEqual({ impact: 'critical', status: 'open', sort: 'rule', kind: 'violation', format, lang: 'en' })
       expect(links[index]!.attributes('download')).toBeDefined()
     }
     expect(await axeViolations()).toEqual([])
   })
 
   it('offers no download when no issue matches', async () => {
-    const { wrapper } = await mountApp(`${listPath}?level=AAA`)
+    const { wrapper } = await mountApp(`${listPath}?impact=minor`)
     expect(wrapper.find('[data-testid="issue-export"]').exists()).toBe(false)
   })
 
@@ -226,12 +287,28 @@ describe('issue list', () => {
 })
 
 describe('issue status in the list', () => {
-  it('shows each status and filters by it', async () => {
-    const { wrapper, router, api } = await mountApp(listPath)
+  it('shows only open issues unless another status is chosen', async () => {
+    const issues = structuredClone(issueGroups)
+    issues[1]!.status = 'ignored'
+    const { wrapper, router, api } = await mountApp(listPath, fakeApi({ issues }))
 
+    expect((wrapper.find('#filter-status').element as HTMLSelectElement).value).toBe('open')
+    expect(lastListCall(api).get('status')).toBe('open')
+    expect(rowTitles(wrapper)).toEqual(['Images must have alternative text'])
+    expect(wrapper.find('[data-testid="clear-filters"]').exists()).toBe(false)
+
+    await wrapper.find('#filter-status').setValue('all')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ status: 'all' })
+    expect(lastListCall(api).has('status')).toBe(false)
     const rows = wrapper.findAll('[data-testid="issue-row"]')
     expect(rows[0]!.find('[data-testid="issue-status"]').text()).toBe('Open')
     expect(rows[1]!.find('[data-testid="issue-status"]').text()).toBe('Ignored')
+
+    await wrapper.find('[data-testid="clear-filters"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({})
+    expect(lastListCall(api).get('status')).toBe('open')
 
     await wrapper.find('#filter-status').setValue('ignored')
     await flushPromises()
@@ -241,7 +318,7 @@ describe('issue status in the list', () => {
   })
 
   it('changes the status of the selected issues together', async () => {
-    const { wrapper, api } = await mountApp(listPath)
+    const { wrapper, api } = await mountApp(`${listPath}?status=all`)
 
     const apply = wrapper.find('[data-testid="bulk-form"] button[type="submit"]')
     expect(apply.attributes('disabled')).toBeDefined()
@@ -308,7 +385,7 @@ describe('changing every issue that matches the filters', () => {
     await flushPromises()
 
     const call = api.calls.find((c) => c.method === 'POST' && c.path.startsWith(`/api/projects/${project.id}/issues/status`))!
-    expect(new URL(call.path, 'http://localhost').searchParams.toString()).toBe('impact=serious&kind=violation')
+    expect(new URL(call.path, 'http://localhost').searchParams.toString()).toBe('impact=serious&status=open&kind=violation')
     expect(call.body).toEqual({ status: 'ignored', expected: 60 })
     expect(api.issues.every((issue) => issue.status === 'ignored')).toBe(true)
     expect(wrapper.find('[data-testid="bulk-message"]').text()).toBe('60 issues changed.')
@@ -358,7 +435,7 @@ describe('changing every issue that matches the filters', () => {
 
     await wrapper.find('[data-testid="select-all"]').setValue(true)
     await wrapper.find('[data-testid="select-all-matching"]').trigger('click')
-    await wrapper.find('#filter-status').setValue('open')
+    await wrapper.find('#filter-status').setValue('all')
     await flushPromises()
     expect(wrapper.find('label[for="bulk-status"]').text()).not.toContain('matching')
   })

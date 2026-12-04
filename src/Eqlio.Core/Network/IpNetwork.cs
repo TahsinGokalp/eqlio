@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
 
-namespace Eqlio.Scanner.Network;
+namespace Eqlio.Core.Network;
 
 /// <summary>An address range in CIDR notation; a bare address is a range of one.</summary>
 public readonly record struct IpNetwork(IPAddress Prefix, int Length)

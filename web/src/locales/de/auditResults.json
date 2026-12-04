@@ -1,0 +1,72 @@
+{
+  "title": "Ergebnisse nach Kriterium",
+  "documentTitle": "Ergebnisse nach Kriterium: {name}",
+  "backToAudit": "Zurück zum Audit",
+  "open": "Ergebnisse nach Kriterium anzeigen",
+  "auditIntro": "Sehen Sie jedes Erfolgskriterium mit dem Befund der Prüfung, dem Ergebnis einer Person, dem Status und den Nachweisen, und laden Sie sie oder einen Bericht herunter.",
+  "notice": "Dies sind die Ergebnisse dieses Audits auf seiner Stichprobe von Seiten. Sie sind keine Konformitätsaussage für die gesamte Website.",
+  "loadFailed": "Die Ergebnisse konnten nicht geladen werden.",
+  "summary": {
+    "heading": "Zusammenfassung",
+    "counts": "Erfolgskriterien nach Status",
+    "total": "Gesamt",
+    "met": "In diesem Audit sind {percent} % der Erfolgskriterien bestanden oder nicht anwendbar.",
+    "metNotShown": "Solange ein Erfolgskriterium nicht bewertet ist, wird kein Anteil erfüllter Kriterien angegeben. | Solange {count} Erfolgskriterien nicht bewertet sind, wird kein Anteil erfüllter Kriterien angegeben."
+  },
+  "status": {
+    "passed": "Bestanden",
+    "failed": "Nicht bestanden",
+    "notApplicable": "Nicht anwendbar",
+    "notEvaluated": "Nicht bewertet"
+  },
+  "automated": {
+    "violations": "Ein Verstoß gefunden | {count} Verstöße gefunden",
+    "clean": "Die prüfenden Regeln fanden keinen Verstoß",
+    "notCovered": "Nicht abgedeckt: keine Regel prüft es",
+    "noScan": "Keine Prüfung zum Vergleich",
+    "needsReview": "Ein Ergebnis zur Überprüfung | {count} Ergebnisse zur Überprüfung"
+  },
+  "rules": {
+    "heading": "Wie der Status bestimmt wird",
+    "intro": "Der Status beruht nur auf den Ergebnissen einer Person; der Befund der Prüfung steht daneben.",
+    "items": [
+      "Ein Nicht bestanden für das ganze Kriterium oder auf einer Seite der Stichprobe lässt es nicht bestehen.",
+      "Sonst zählt das Ergebnis für das ganze Kriterium.",
+      "Sonst ist es, sobald jede Seite der Stichprobe ein Ergebnis hat, bestanden, wenn es auf einer Seite bestanden ist, und nicht anwendbar, wenn es auf jeder Seite nicht anwendbar ist.",
+      "Bis dahin ist es nicht bewertet, auch wenn die Prüfung keinen Verstoß fand.",
+      "Der Anteil erfüllter Kriterien wird nur angegeben, wenn jedes Kriterium bewertet ist."
+    ]
+  },
+  "table": {
+    "heading": "Erfolgskriterien",
+    "caption": "Erfolgskriterien mit automatischem Ergebnis, manuellem Ergebnis, Status und Nachweisen",
+    "region": "Tabelle der Erfolgskriterien",
+    "filter": "Anzeigen",
+    "all": "Alle Kriterien",
+    "shown": "{shown} von {total} Kriterien angezeigt",
+    "criterion": "Erfolgskriterium",
+    "automated": "Automatisches Ergebnis",
+    "manual": "Manuelles Ergebnis",
+    "status": "Status",
+    "evidence": "Nachweise",
+    "level": "Stufe {level}",
+    "pages": "Geprüfte Seiten: {checked} von {total}; nicht bestanden auf {failed}",
+    "noEvidence": "Keine",
+    "screenshot": "Bildschirmfoto: {name}",
+    "address": "Adresse",
+    "selector": "Element",
+    "onPage": "auf {page}"
+  },
+  "export": {
+    "heading": "Herunterladen",
+    "intro": "Die Tabelle als Datei, mit Kriteriennamen in der Sprache der Oberfläche.",
+    "csv": "CSV herunterladen",
+    "json": "JSON herunterladen"
+  },
+  "reports": {
+    "heading": "Auditbericht",
+    "intro": "Laden Sie die Ergebnisse des Audits als barrierefreie HTML-Datei oder getaggtes PDF in einer beliebigen Berichtssprache herunter. Der Bericht zeigt das Audit so, wie es bei der Erstellung ist; er nennt sich das Ergebnis dieses Audits und ist keine Konformitätsaussage.",
+    "listLabel": "Berichte dieses Audits",
+    "deleteBody": "Der Bericht ({language}) vom {date} wird mit seiner HTML- und PDF-Datei gelöscht. Das Audit und seine Ergebnisse bleiben erhalten. Das kann nicht rückgängig gemacht werden."
+  }
+}

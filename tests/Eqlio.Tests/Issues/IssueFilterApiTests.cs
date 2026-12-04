@@ -82,7 +82,7 @@ public sealed class IssueFilterApiTests(PostgresFixture postgres, ITestOutputHel
         var index = 0;
         foreach (var (name, ruleId, kind, occurrences) in issues)
         {
-            var fingerprint = IssueFingerprint.Compute(kind, ruleId, name, null);
+            var fingerprint = IssueFingerprint.Compute(ruleId, name, null);
             var issue = new Issue
             {
                 ProjectId = projectId,
@@ -138,34 +138,51 @@ public sealed class IssueFilterApiTests(PostgresFixture postgres, ITestOutputHel
     };
 
     [Theory]
-    // No filter: most affected pages first, then most severe.
-    [InlineData("", "alt,contrast,target,label,review,region")]
+    // No filter: failures only (no kind given), most affected pages first, then most severe.
+    [InlineData("", "alt,contrast,target,label,region")]
     [InlineData("impact=critical", "alt,label")]
     [InlineData("impact=critical&impact=minor", "alt,target,label")]
     [InlineData("impact=critical,minor", "alt,target,label")]
-    [InlineData("criterion=1.4.3", "contrast,review")]
+    [InlineData("criterion=1.4.3", "contrast")]
+    [InlineData("criterion=1.4.3&kind=violation,needsReview", "contrast,review")]
     [InlineData("criterion=4.1.2", "label")]
     [InlineData("criterion=1.1.1,2.5.8", "alt,target")]
+    // Levels are cumulative: AA is A and AA, AAA all three; best practices (region) check no criterion.
     [InlineData("level=A", "alt,label")]
-    [InlineData("level=AA", "contrast,target,review")]
-    [InlineData("level=AAA", "")]
-    [InlineData("url=blog", "alt,target,review,region")]
+    [InlineData("level=AA", "alt,contrast,target,label")]
+    [InlineData("level=AAA", "alt,contrast,target,label")]
+    [InlineData("level=A,AA", "alt,contrast,target,label")]
+    [InlineData("level=AA&kind=needsReview", "review")]
+    [InlineData("level=A&kind=needsReview", "")]
+    [InlineData("url=blog", "alt,target,region")]
     [InlineData("url=CONTACT", "label,contrast")]
     [InlineData("viewport=mobile", "contrast,target,alt")]
-    [InlineData("viewport=desktop", "alt,label,review,region")]
+    [InlineData("viewport=desktop", "alt,label,region")]
     [InlineData("kind=needsReview", "review")]
     [InlineData("kind=violation", "alt,contrast,target,label,region")]
     [InlineData("kind=violation,needsReview", "alt,contrast,target,label,review,region")]
+    [InlineData("shared=true", "alt,contrast,target")]
+    [InlineData("shared=false", "label,region")]
+    [InlineData("element=%23CONT", "contrast")]
+    [InlineData("element=id%3D%22la", "label")]
+    [InlineData("element=nothing", "")]
     // Together: every filter must match.
-    [InlineData("level=AA&viewport=mobile", "contrast,target")]
+    [InlineData("level=AA&viewport=mobile", "contrast,target,alt")]
     [InlineData("url=blog&viewport=mobile&impact=minor", "target")]
     [InlineData("kind=violation&criterion=1.4.3", "contrast")]
     [InlineData("impact=serious&url=contact", "contrast")]
     [InlineData("url=/contact&viewport=desktop&level=A", "label")]
     // Severity is the most severe occurrence left by the other filters: on blog/b the image is only serious.
-    [InlineData("impact=serious&url=blog/b", "review,alt")]
+    [InlineData("impact=serious&url=blog/b", "alt")]
+    [InlineData("impact=serious&url=blog/b&kind=violation,needsReview", "review,alt")]
     [InlineData("impact=critical&url=blog/b", "")]
     [InlineData("impact=critical&level=A&url=blog&viewport=desktop&kind=violation&criterion=1.1.1", "alt")]
+    // Shared is counted on every page of the list, whatever the page filter: the contrast issue on the contact page
+    // is shared, the label issue there is not.
+    [InlineData("shared=true&url=contact", "contrast")]
+    [InlineData("shared=false&url=contact", "label")]
+    [InlineData("shared=true&viewport=desktop", "alt")]
+    [InlineData("shared=true&element=target&impact=minor", "target")]
     public async Task Each_filter_alone_and_together_lists_the_matching_issues(string filter, string expected)
     {
         await SeedAsync();
@@ -208,7 +225,7 @@ public sealed class IssueFilterApiTests(PostgresFixture postgres, ITestOutputHel
     public async Task Lists_sort_by_the_chosen_column(string sort, string expected)
     {
         await SeedAsync();
-        Assert.Equal(expected, Names(await ListAsync($"/api/scans/{scanId}/issue-groups?{sort}")));
+        Assert.Equal(expected, Names(await ListAsync($"/api/scans/{scanId}/issue-groups?{sort}&kind=violation,needsReview")));
     }
 
     [Fact]
@@ -216,17 +233,17 @@ public sealed class IssueFilterApiTests(PostgresFixture postgres, ITestOutputHel
     {
         await SeedAsync();
 
-        var first = await ListAsync($"/api/scans/{scanId}/issue-groups?pageSize=4");
+        var first = await ListAsync($"/api/scans/{scanId}/issue-groups?pageSize=4&kind=violation,needsReview");
         Assert.Equal("alt,contrast,target,label", Names(first));
         Assert.Equal(6, first.Total);
         Assert.Equal(1, first.Page);
         Assert.Equal(4, first.PageSize);
 
-        var second = await ListAsync($"/api/scans/{scanId}/issue-groups?pageSize=4&page=2");
+        var second = await ListAsync($"/api/scans/{scanId}/issue-groups?pageSize=4&page=2&kind=violation,needsReview");
         Assert.Equal("review,region", Names(second));
         Assert.Equal(6, second.Total);
 
-        var beyond = await ListAsync($"/api/scans/{scanId}/issue-groups?pageSize=4&page=3");
+        var beyond = await ListAsync($"/api/scans/{scanId}/issue-groups?pageSize=4&page=3&kind=violation,needsReview");
         Assert.Empty(beyond.Items);
         Assert.Equal(6, beyond.Total);
 
@@ -242,6 +259,7 @@ public sealed class IssueFilterApiTests(PostgresFixture postgres, ITestOutputHel
     [InlineData("level=AAAA", "level")]
     [InlineData("viewport=tablet", "viewport")]
     [InlineData("kind=open", "kind")]
+    [InlineData("shared=yes", "shared")]
     [InlineData("sort=severity", "sort")]
     [InlineData("sort=1", "sort")]
     [InlineData("dir=up", "dir")]
@@ -330,7 +348,7 @@ public sealed class IssueFilterApiTests(PostgresFixture postgres, ITestOutputHel
             {
                 var rule = rules[n % rules.Length];
                 var kind = n % 7 == 0 ? ScanIssueKind.NeedsReview : ScanIssueKind.Violation;
-                var fingerprint = IssueFingerprint.Compute(kind, rule.RuleId, $"element-{n}", null);
+                var fingerprint = IssueFingerprint.Compute(rule.RuleId, $"element-{n}", null);
                 var issue = new Issue
                 {
                     ProjectId = projectId,
@@ -401,7 +419,7 @@ public sealed class IssueFilterApiTests(PostgresFixture postgres, ITestOutputHel
             Assert.True(times[2] < 2000, $"The median response took {times[2]:F0} ms.");
         }
 
-        var all = await ListAsync($"/api/projects/{projectId}/issues");
+        var all = await ListAsync($"/api/projects/{projectId}/issues?kind=violation,needsReview");
         Assert.Equal(issueCount, all.Total);
         Assert.Equal(50, all.Items.Count);
         Assert.Equal(pageCount, all.Items[0].PageCount);

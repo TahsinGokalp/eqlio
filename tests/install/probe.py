@@ -1,8 +1,10 @@
 """Drives an Eqlio installation through its API from inside the Compose network (see compose.offline.yml).
 
-    probe.py seed     first-run setup, an AI provider with a key, a project and a finished scan of the test site;
+    probe.py seed     first-run setup, an AI provider with a key, a project with sign-in details (which the worker
+                      must read to scan) and a finished scan of the test site;
                       writes what it made to /state/seed.json
-    probe.py verify   signs in and checks that the scan, its issues, a screenshot and the AI key are readable
+    probe.py verify   signs in and checks that the scan, its issues, a screenshot, the AI key and the sign-in
+                      details are readable
     probe.py scan     setup and one scan of the test site (the offline check)
 """
 import http.cookiejar
@@ -69,12 +71,17 @@ def findings(scan_id):
         page += 1
 
 
-def scan_site():
+def scan_site(sign_in_details=False):
     _, project = call("POST", "/api/projects", {
         "name": "Offline test site",
         "baseUrl": "http://site/",
         "settings": {"maxPages": 5, "requestDelayMs": 0, "viewports": ["desktop"]},
     })
+    if sign_in_details:
+        # The test site needs no signing in; the cookie only makes the worker read the sign-in details' key ring.
+        call("PUT", f"/api/projects/{project['id']}/authentication", {
+            "cookies": [{"name": "session", "value": "backup-check-0123456789"}],
+        })
     _, scan = call("POST", f"/api/projects/{project['id']}/scans", {})
     deadline = time.time() + 300
     while time.time() < deadline:
@@ -116,7 +123,7 @@ def main(mode):
             "baseUrl": "http://models.internal:11434/v1",
             "apiKey": "sk-backup-check-0123456789",
         })
-        project, scan, issues = scan_site()
+        project, scan, issues = scan_site(sign_in_details=True)
         issue_id, size = screenshot_of(scan["id"], issues)
         state = {"project": project["id"], "scan": scan["id"], "issues": len(issues),
                  "screenshotIssue": issue_id, "screenshotBytes": size, "provider": provider["id"]}
@@ -136,7 +143,9 @@ def main(mode):
         _, ai = call("GET", "/api/ai")
         provider = next(p for p in ai["providers"] if p["id"] == state["provider"])
         assert provider["hasApiKey"] and not provider.get("apiKeyUnreadable"), provider
-        print("verified: scan, issues, screenshot and the encrypted AI key are readable")
+        _, auth = call("GET", f"/api/projects/{state['project']}/authentication")
+        assert auth["configured"] and not auth["unreadable"] and auth["cookieNames"] == ["session"], auth
+        print("verified: scan, issues, screenshot, the encrypted AI key and the sign-in details are readable")
     else:
         raise SystemExit(__doc__)
 

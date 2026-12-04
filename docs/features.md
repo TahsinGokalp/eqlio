@@ -32,9 +32,9 @@ Within **Later**, mobile app features come last.
 | WCAG 2.2, levels A and AA | Primary rule mapping | MVP |
 | WCAG 2.1 | Selectable for rules that still reference it | MVP |
 | EN 301 549 | Clause mapping for web content | Next |
-| Turkey: Presidential Circular 2025/10, Level A checklist | Checklist workflow and review report | Next |
-| EU Web Accessibility Directive | Accessibility statement in the EU model format | Next |
-| Germany: BITV 2.0 and BFSG | Statement template, test-step mapping | Next |
+| Turkey: Presidential Circular 2025/10, Level A checklist | Checklist workflow and review report ([turkey-checklist.md](turkey-checklist.md)) | Next |
+| EU Web Accessibility Directive | Accessibility statement in the EU model format ([statements.md](statements.md)) | Next |
+| Germany: BITV 2.0 and BFSG | Statement template ([statements.md](statements.md#germany)), test-step mapping | Next |
 | Section 508 and VPAT 2.5 | Accessibility Conformance Report export | Later |
 | PDF/UA | Document validation | Later |
 | France: RGAA | Criterion mapping and statement | Later |
@@ -52,8 +52,8 @@ Within **Later**, mobile app features come last.
 | SC-06 | Group the same issue across pages (shared header, footer, component) into one entry | MVP |
 | SC-07 | Desktop and mobile viewport scans | MVP |
 | SC-08 | Keyboard checks: tab order, focus visible, focus trap, skip link, focus not obscured | Next |
-| SC-09 | Scans behind a login: basic auth, headers, cookies | Next |
-| SC-10 | Scripted user journeys (log in, fill a form, open a dialog, then scan each step) | Next |
+| SC-09 | Scans behind a login: basic auth, headers, cookies, sent only to the project's site, with the scan stopping and saying why when the session ends ([site-authentication.md](site-authentication.md)) | Next |
+| SC-10 | Scripted user journeys (log in, fill a form, open a dialog, then scan each step): declarative steps found by role, label or CSS selector, a sign-in flow run before each scan, journeys whose scan steps are page states of their own, encrypted secrets masked in screenshots ([user-flows.md](user-flows.md)) | Next |
 | SC-11 | Extra checks beyond the main engine: reflow at 320 px, text spacing, target size, zoom to 200 % | Next |
 | SC-12 | Dark mode, reduced motion and forced-colours scans | Later |
 | SC-13 | Results from a second rule engine merged with the first, duplicates removed | Later |
@@ -64,9 +64,9 @@ Within **Later**, mobile app features come last.
 
 | ID | Feature | Phase |
 |---|---|---|
-| IS-01 | Issue list with filters by severity, criterion, page and component | MVP |
+| IS-01 | Issue list with filters by severity, criterion, page and component (issues of shared elements found on several pages, or an element's selector or HTML) | MVP |
 | IS-02 | Issue status: open, fixed, ignored, false positive, with a note | MVP |
-| IS-03 | Automatic comparison between scans: new, fixed, recurring | Next |
+| IS-03 | Automatic comparison between scans: new, fixed, recurring and reopened issues, on the pages both scans checked; on the scan page, in a scan's issue list and in reports ([scan-comparison.md](scan-comparison.md)) | Next |
 | IS-04 | Assign issues to a person, add comments | Next |
 | IS-05 | "Needs a human" list for results a tool cannot decide | MVP |
 | IS-06 | Send issues to GitHub, GitLab, Jira or Azure DevOps and close them when fixed | Later |
@@ -91,12 +91,12 @@ Within **Later**, mobile app features come last.
 
 | ID | Feature | Phase |
 |---|---|---|
-| MT-01 | Checklist of the criteria that automation cannot cover, per project, with pass / fail / not applicable and evidence | Next |
-| MT-02 | Guided tests with step-by-step instructions (keyboard, forms, images, headings, media) | Next |
-| MT-03 | Page sample for an audit: key templates plus random pages | Next |
+| MT-01 | Checklist of every criterion of an audit's standard, per criterion and sample page, with pass / fail / not applicable, notes, evidence and the scan's findings beside it; issues recorded from failures; locked once completed ([audits.md](audits.md#the-checklist)) | Next |
+| MT-02 | Guided tests with step-by-step instructions (keyboard, forms, images, headings, media): what to do, what to expect and a yes / no / not applicable answer per step, the scanned page's images, headings, fields and media listed to judge one by one, resumable, with results recorded in the checklist; content in plain files in three languages ([guided-tests.md](guided-tests.md)) | Next |
+| MT-03 | Page sample for an audit: key page types, a page of each section and random pages from the latest scan, with a stored seed, frozen once the audit starts ([audits.md](audits.md)) | Next |
 | MT-04 | Full audit workspace: test steps per criterion, screenshots, tester notes, retest | Later |
 | MT-05 | Record of testing with assistive technology and with disabled users (who, with what, when, result) | Later |
-| MT-06 | Checklist for Turkey's Level A control list, with a review report in the required layout | Next |
+| MT-06 | Turkey's Level A checklist (V2.2.30.01): every question answered yes, no or not applicable with explanation and evidence, the list's branching, the scan's findings per criterion, the review commission and the three test stages, and a review report in Turkish as HTML and tagged PDF. The report layout is Eqlio's own until the ministry publishes its format ([turkey-checklist.md](turkey-checklist.md)) | Next |
 
 ## 5. Reports and compliance documents
 
@@ -105,9 +105,9 @@ Within **Later**, mobile app features come last.
 | RP-01 | Scan report as accessible HTML and PDF | MVP |
 | RP-02 | CSV and JSON export | MVP |
 | RP-03 | Score with a visible note on what it does and does not mean | MVP |
-| RP-04 | Per-criterion conformance table: automated result, manual result, evidence | Next |
-| RP-05 | Accessibility statement generator: EU model, German "Erklärung zur Barrierefreiheit", UK model | Next |
-| RP-06 | Reports in a language other than the interface language | Next |
+| RP-04 | Results of an audit by criterion: automated result, manual result, status and evidence, with a summary, CSV and JSON download and an HTML and PDF audit report in three languages ([audits.md](audits.md#results-by-criterion)) | Next |
+| RP-05 | Accessibility statement generator: EU model (English, Turkish, German), German "Erklärung zur Barrierefreiheit" or BFSG information, UK model; drafted from a completed audit, edited, and built as accessible HTML and PDF ([statements.md](statements.md)) | Next |
+| RP-06 | Reports in a language other than the interface language | MVP |
 | RP-07 | Accessibility Conformance Report (VPAT 2.5 editions) and machine-readable OpenACR export | Later |
 | RP-08 | Report branding: logo, organisation name, colours | Next |
 | RP-09 | Read-only share link for a report | Next |
@@ -116,9 +116,9 @@ Within **Later**, mobile app features come last.
 
 | ID | Feature | Phase |
 |---|---|---|
-| MO-01 | Scheduled scans (daily, weekly, monthly) | Next |
-| MO-02 | Score and issue trend charts | Next |
-| MO-03 | Alerts on new critical issues by email and webhook | Next |
+| MO-01 | Scheduled scans (daily, weekly on chosen days, monthly), at a time in a time zone; a run is skipped while a scan of the project is still running ([scheduled-scans.md](scheduled-scans.md)) | Next |
+| MO-02 | Score and issue trend charts: score, counted issues by severity, and new and fixed issues per scan over a chosen period, each with a data table ([trends.md](trends.md)) | Next |
+| MO-03 | Alerts by email on new critical or serious issues, failed scans and a score drop, in the project's language ([alerts.md](alerts.md)) | Next |
 | MO-04 | Slack, Microsoft Teams and Discord notifications | Later |
 | MO-05 | Weekly digest email | Later |
 
@@ -132,7 +132,7 @@ Within **Later**, mobile app features come last.
 | DV-04 | Comment on the pull request with new and fixed issues | Later |
 | DV-05 | Static source-code scan for web frameworks (JSX, Vue, Angular, Svelte templates) | Later |
 | DV-06 | Browser extension that sends the current page, including logged-in pages, to Eqlio | Later |
-| DV-07 | Outgoing webhooks for scan and issue events | Next |
+| DV-07 | Outgoing webhooks for scan and issue events: signed, retried, recorded, and refused for internal addresses unless allowed ([webhooks.md](webhooks.md)) | Next |
 | DV-08 | Component-library scan (Storybook) | Later |
 
 ## 8. Documents
