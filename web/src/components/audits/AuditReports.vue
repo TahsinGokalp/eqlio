@@ -3,7 +3,7 @@ import { DownloadIcon, FileTextIcon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { api, UnauthorizedError, type AuditReport, type ProjectLanguage } from '@/api'
+import { api, UnauthorizedError, type AuditReport, type AuditReportKind, type ProjectLanguage } from '@/api'
 import DeleteReportDialog from '@/components/scans/DeleteReportDialog.vue'
 import { Button } from '@/components/ui/button'
 import { usePolling } from '@/composables/usePolling'
@@ -12,9 +12,11 @@ import { commonErrorMessage } from '@/lib/errors'
 
 /**
  * The reports of an audit: create one in any report language, whatever the interface language, and download it as
- * HTML or PDF once the worker has built it.
+ * HTML or PDF once the worker has built it. With `kind="review"`, the review report of the Turkish checklist, which is
+ * written in Turkish only.
  */
-const props = defineProps<{ projectId: string; auditId: string }>()
+const props = withDefaults(defineProps<{ projectId: string; auditId: string; kind?: AuditReportKind }>(), { kind: 'results' })
+const review = computed(() => props.kind === 'review')
 
 const { t, d, n } = useI18n()
 const id = useId()
@@ -46,14 +48,16 @@ async function load() {
   try {
     const list = await api.listAuditReports(props.projectId, props.auditId)
     const before = new Map(reports.value.map((report) => [report.id, report.status]))
-    for (const report of list.items) {
+    for (const report of list.items.filter((item) => (item.kind ?? 'results') === props.kind)) {
       const previous = before.get(report.id)
       if ((previous === 'pending' || previous === 'running') && (report.status === 'ready' || report.status === 'failed')) {
         announcement.value = t(`reports.announce.${report.status}`, { language: languageName(report.language) })
       }
     }
-    reports.value = list.items
-    if (!languageChosen.value) {
+    reports.value = list.items.filter((report) => (report.kind ?? 'results') === props.kind)
+    if (review.value) {
+      language.value = 'tr'
+    } else if (!languageChosen.value) {
       language.value = list.defaultLanguage
     }
     loadFailed.value = false
@@ -106,7 +110,7 @@ async function deleted() {
 async function create() {
   creating.value = true
   try {
-    const report = await api.createAuditReport(props.projectId, props.auditId, language.value)
+    const report = await api.createAuditReport(props.projectId, props.auditId, review.value ? 'tr' : language.value, props.kind)
     announcement.value = t('reports.announce.queued', { language: languageName(report.language) })
     await refreshNow()
   } catch (failure) {
@@ -118,12 +122,15 @@ async function create() {
 </script>
 
 <template>
-  <section :aria-labelledby="`${id}-heading`" class="grid gap-3 rounded-xl border p-4" data-testid="audit-reports">
-    <h2 :id="`${id}-heading`" tabindex="-1" class="text-lg font-semibold outline-hidden">{{ t('auditResults.reports.heading') }}</h2>
-    <p class="max-w-3xl text-sm">{{ t('auditResults.reports.intro') }}</p>
+  <section :aria-labelledby="`${id}-heading`" class="grid gap-3 rounded-xl border p-4" :data-testid="review ? 'review-reports' : 'audit-reports'">
+    <h2 :id="`${id}-heading`" tabindex="-1" class="text-lg font-semibold outline-hidden">
+      {{ review ? t('review.report.heading') : t('auditResults.reports.heading') }}
+    </h2>
+    <p class="max-w-3xl text-sm">{{ review ? t('review.report.intro') : t('auditResults.reports.intro') }}</p>
 
     <form class="flex flex-wrap items-end gap-3" @submit.prevent="create">
-      <div class="grid w-full max-w-60 gap-2">
+      <p v-if="review" class="text-sm">{{ t('review.report.language') }}</p>
+      <div v-else class="grid w-full max-w-60 gap-2">
         <label :for="`${id}-language`" class="text-sm font-medium">{{ t('reports.language') }}</label>
         <select
           :id="`${id}-language`"

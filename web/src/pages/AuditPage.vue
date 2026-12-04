@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { ArrowLeftIcon, ClipboardCheckIcon, ExternalLinkIcon, LockIcon, PlusIcon, TableIcon, Trash2Icon } from '@lucide/vue'
+import { ArrowLeftIcon, ClipboardCheckIcon, ClipboardListIcon, ExternalLinkIcon, LockIcon, PlusIcon, TableIcon, Trash2Icon, UsersIcon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
 import {
   api,
+  auditPlatforms,
   auditStatuses,
   NotFoundError,
   samplePageTypes,
@@ -14,6 +15,7 @@ import {
   wcagLevels,
   wcagVersions,
   type Audit,
+  type AuditPlatform,
   type AuditStatus,
   type SamplePage,
   type SamplePageType,
@@ -48,10 +50,30 @@ interface DetailsForm {
   wcagLevel: string
   auditor: string
   status: AuditStatus
+  platform: AuditPlatform
+  institution: string
 }
 
-const details = ref<DetailsForm>({ name: '', date: '', wcagVersion: '2.2', wcagLevel: 'AA', auditor: '', status: 'draft' })
-const detailErrors = ref<Partial<Record<'name' | 'date' | 'auditor', string>>>({})
+const details = ref<DetailsForm>({
+  name: '',
+  date: '',
+  wcagVersion: '2.2',
+  wcagLevel: 'AA',
+  auditor: '',
+  status: 'draft',
+  platform: 'web',
+  institution: '',
+})
+const detailErrors = ref<Partial<Record<'name' | 'date' | 'auditor' | 'institution', string>>>({})
+const detailFields = ['name', 'date', 'auditor', 'institution'] as const
+const turkey = computed(() => audit.value?.standard === 'turkeyLevelA')
+const platform = computed({
+  get: () => details.value.platform as string,
+  set: (value: string) => {
+    details.value.platform = value as AuditPlatform
+  },
+})
+const platformOptions = computed(() => auditPlatforms.map((value) => ({ value, label: t(`review.form.${value}`) })))
 const detailError = ref('')
 const savingDetails = ref(false)
 
@@ -111,6 +133,8 @@ function show(loaded: Audit) {
     wcagLevel: loaded.wcagLevel,
     auditor: loaded.auditor ?? '',
     status: loaded.status,
+    platform: loaded.platform ?? 'web',
+    institution: loaded.institution ?? '',
   }
   showSample(loaded)
 }
@@ -156,17 +180,23 @@ async function saveDetails() {
   if (details.value.auditor.trim().length > 200) {
     detailErrors.value.auditor = t('audits.form.errors.auditor')
   }
-  if (await focusFirst(detailErrors.value, ['name', 'date', 'auditor'], 'audit')) {
+  if (details.value.institution.trim().length > 300) {
+    detailErrors.value.institution = t('review.form.errors.institution')
+  }
+  if (await focusFirst(detailErrors.value, [...detailFields], 'audit')) {
     return
   }
 
   savingDetails.value = true
   try {
-    const saved = await api.updateAudit(projectId.value, auditId.value, {
-      ...details.value,
-      name,
-      auditor: details.value.auditor.trim(),
-    })
+    const { platform: audited, institution, ...rest } = details.value
+    const saved = await api.updateAudit(
+      projectId.value,
+      auditId.value,
+      turkey.value
+        ? { ...rest, name, auditor: rest.auditor.trim(), platform: audited, institution: institution.trim() }
+        : { ...rest, name, auditor: rest.auditor.trim() },
+    )
     // The sample list may have unsaved changes; keep them, take only what the details changed.
     const keep = dirty.value ? { pages: pages.value, meta: meta.value } : null
     show(saved)
@@ -177,13 +207,13 @@ async function saveDetails() {
     toast.success(t('audits.form.saved'))
   } catch (failure) {
     if (failure instanceof ValidationError) {
-      for (const field of ['name', 'date', 'auditor'] as const) {
+      for (const field of detailFields) {
         if (failure.has(field)) {
-          detailErrors.value[field] = t(`audits.form.errors.${field}`)
+          detailErrors.value[field] = field === 'institution' ? t('review.form.errors.institution') : t(`audits.form.errors.${field}`)
         }
       }
     }
-    if (!(await focusFirst(detailErrors.value, ['name', 'date', 'auditor'], 'audit')) && !(failure instanceof UnauthorizedError)) {
+    if (!(await focusFirst(detailErrors.value, [...detailFields], 'audit')) && !(failure instanceof UnauthorizedError)) {
       detailError.value = commonErrorMessage(failure, t, 'audits.form.saveFailed')
     }
   } finally {
@@ -350,6 +380,7 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
       <p v-if="audit" class="text-muted-foreground text-sm" data-testid="audit-summary">
         {{ formatAuditDate(audit.date, locale) }} · WCAG {{ audit.wcagVersion }} {{ audit.wcagLevel }} ·
         {{ t(`audits.status.${audit.status}`) }}
+        <template v-if="turkey">· {{ t('review.standardName.turkeyLevelA', { version: audit.checklistVersion ?? '' }) }}</template>
       </p>
     </div>
 
@@ -360,6 +391,25 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
     <p v-if="!audit && !error" class="text-muted-foreground">{{ t('common.loading') }}</p>
 
     <template v-if="audit">
+      <section v-if="turkey" aria-labelledby="audit-review-heading" class="grid max-w-3xl gap-3" data-testid="audit-review-link">
+        <h2 id="audit-review-heading" class="text-lg font-semibold">{{ t('review.title') }}</h2>
+        <p class="text-sm">{{ t('review.auditIntro') }}</p>
+        <div class="flex flex-wrap gap-3">
+          <Button as-child class="w-full sm:w-fit">
+            <RouterLink :to="{ name: 'audit-review', params: { id: projectId, auditId } }">
+              <ClipboardListIcon aria-hidden="true" />
+              {{ t('review.open') }}
+            </RouterLink>
+          </Button>
+          <Button as-child variant="outline" class="w-full sm:w-fit">
+            <RouterLink :to="{ name: 'audit-review-team', params: { id: projectId, auditId } }">
+              <UsersIcon aria-hidden="true" />
+              {{ t('review.team.open') }}
+            </RouterLink>
+          </Button>
+        </div>
+      </section>
+
       <section aria-labelledby="audit-checklist-heading" class="grid max-w-3xl gap-3" data-testid="audit-checklist-link">
         <h2 id="audit-checklist-heading" class="text-lg font-semibold">{{ t('checklist.title') }}</h2>
         <p class="text-sm">{{ t('checklist.auditIntro') }}</p>
@@ -406,12 +456,13 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
                 <FormField id="audit-date" v-slot="field" :label="t('audits.form.date')" :error="detailErrors.date">
                   <Input v-bind="field" v-model="details.date" type="date" class="h-9" />
                 </FormField>
-                <FormField id="audit-version" v-slot="field" :label="t('audits.form.wcagVersion')">
+                <p v-if="turkey" class="text-sm sm:col-span-2 sm:self-end">{{ t('review.form.fixedLevel') }}</p>
+                <FormField v-if="!turkey" id="audit-version" v-slot="field" :label="t('audits.form.wcagVersion')">
                   <select v-bind="field" v-model="details.wcagVersion" :class="selectClass">
                     <option v-for="version in wcagVersions" :key="version" :value="version">WCAG {{ version }}</option>
                   </select>
                 </FormField>
-                <FormField id="audit-level" v-slot="field" :label="t('audits.form.wcagLevel')">
+                <FormField v-if="!turkey" id="audit-level" v-slot="field" :label="t('audits.form.wcagLevel')">
                   <select v-bind="field" v-model="details.wcagLevel" :class="selectClass">
                     <option v-for="level in wcagLevels" :key="level" :value="level">{{ level }}</option>
                   </select>
@@ -426,6 +477,18 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
               >
                 <Input v-bind="field" v-model="details.auditor" autocomplete="name" maxlength="200" class="h-9" />
               </FormField>
+              <template v-if="turkey">
+                <ChoiceGroup id="audit-platform" v-model="platform" type="radio" :legend="t('review.form.platform')" :options="platformOptions" />
+                <FormField
+                  id="audit-institution"
+                  v-slot="field"
+                  :label="t('review.form.institution')"
+                  :hint="t('review.form.institutionHint')"
+                  :error="detailErrors.institution"
+                >
+                  <Input v-bind="field" v-model="details.institution" autocomplete="organization" maxlength="300" class="h-9" />
+                </FormField>
+              </template>
               <ChoiceGroup
                 id="audit-status"
                 v-model="status"

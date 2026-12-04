@@ -1,0 +1,209 @@
+{
+  "title": "Level A checklist (Türkiye)",
+  "documentTitle": "Level A checklist: {name}",
+  "backToAudit": "Back to the audit",
+  "backToReview": "Back to the checklist",
+  "open": "Open the Level A checklist",
+  "auditIntro": "Answer the questions of the ministry's Level A checklist for websites and mobile applications, record the review commission and the tests of the three stages, and prepare the review report in Turkish.",
+  "notice": "This is the institution's own review. It is not the ministry's assessment and not a statement of conformance.",
+  "source": "Version {version}, document of {date}.",
+  "sourceLink": "Official text of the checklist (the ministry's document)",
+  "sourceNote": "The checklist exists in Turkish only. Its questions are shown as Eqlio's short summaries; for the official wording, see the ministry's document.",
+  "loadFailed": "The checklist could not be loaded.",
+  "notFound": "This audit does not use the Level A checklist, or it does not exist.",
+  "locked": "The audit is locked as completed; its answers, commission and tests can no longer change.",
+  "summary": {
+    "heading": "Summary",
+    "counts": "Checklist criteria by status",
+    "total": "Total",
+    "questions": "{notMet} of {total} questions not met, {unanswered} waiting for an answer."
+  },
+  "status": {
+    "met": "Met",
+    "notMet": "Not met",
+    "notApplicable": "Not applicable",
+    "open": "Open"
+  },
+  "result": {
+    "unanswered": "No answer yet",
+    "answered": "Answered",
+    "met": "Met",
+    "notMet": "Not met",
+    "notApplicable": "Not applicable",
+    "skipped": "Not applicable (skipped)"
+  },
+  "kind": {
+    "precondition": "Precondition",
+    "required": "★ Condition that must be met",
+    "unwanted": "★★ Situation that must not occur"
+  },
+  "kindHint": "★: yes means the condition is met. ★★: yes means the situation occurs, which is not met. A precondition only decides which questions follow.",
+  "automated": {
+    "violations": "The scan found one failure | The scan found {count} failures",
+    "clean": "The rules that check it found no failures; this is not a pass",
+    "notCovered": "No rule checks it",
+    "noScan": "No scan to compare with",
+    "needsReview": "One result to review | {count} results to review"
+  },
+  "criteria": {
+    "heading": "Checklist criteria",
+    "caption": "The 31 criteria of the checklist with their status",
+    "criterion": "Criterion",
+    "status": "Status",
+    "open": "Questions open",
+    "automated": "Scan",
+    "label": "Criterion {number}"
+  },
+  "criterion": {
+    "title": "Checklist criterion",
+    "heading": "Criterion {number}: {wcag} {name}",
+    "nav": "Other criteria",
+    "previous": "Previous criterion",
+    "next": "Next criterion",
+    "understanding": "Understanding {wcag} (W3C)",
+    "automatedHeading": "What the scan found",
+    "automatedNote": "The scan's findings never change an answer; a person decides.",
+    "questionsHeading": "Questions",
+    "question": "Question {number}"
+  },
+  "answer": {
+    "legend": "Answer",
+    "yes": "Yes",
+    "no": "No",
+    "notApplicable": "Not applicable",
+    "none": "No answer",
+    "note": "Explanation",
+    "noteHint": "Required for not applicable.",
+    "evidence": "Evidence",
+    "evidenceHint": "Addresses, element selectors, screen or file names.",
+    "save": "Save the answer",
+    "saving": "Saving…",
+    "saved": "The answer to question {number} is saved.",
+    "saveFailed": "The answer could not be saved.",
+    "skipped": "An earlier answer skips this question. An answer given here is kept but does not count.",
+    "branchNo": "No skips to question {to}.",
+    "branchYes": "Yes skips to question {to}.",
+    "branchNoEnd": "No ends the checklist.",
+    "exception": "If one of the exceptions the official list names applies, answer not applicable and give the reason: the following questions are skipped as for no.",
+    "errors": {
+      "note": "Explain why the question does not apply, in at most 4000 characters.",
+      "evidence": "Use at most 4000 characters."
+    }
+  },
+  "team": {
+    "title": "Commission and tests",
+    "open": "Commission and tests",
+    "intro": "The directive asks for a review commission and a review in three stages: an automated test, a manual test and a test with users with disabilities.",
+    "commission": {
+      "heading": "Review commission",
+      "intro": "At least three members, at least one of them from the unit responsible for the websites and mobile applications.",
+      "member": "Member {number}",
+      "name": "Name",
+      "memberTitle": "Title",
+      "unit": "Unit",
+      "webMobileUnit": "Works in the unit responsible for the websites and mobile applications",
+      "add": "Add a member",
+      "remove": "Remove",
+      "removeLabel": "Remove member {number}",
+      "removed": "Member {number} is removed.",
+      "save": "Save the commission",
+      "saving": "Saving…",
+      "saved": "The commission is saved.",
+      "saveFailed": "The commission could not be saved.",
+      "empty": "No member yet.",
+      "errors": {
+        "name": "Enter a name of at most 200 characters.",
+        "length": "Use at most 200 characters."
+      }
+    },
+    "warnings": {
+      "heading": "What the directive asks for and is missing",
+      "tooFewMembers": "Fewer than three commission members are recorded.",
+      "noWebMobileUnit": "No commission member from the unit responsible for the websites and mobile applications.",
+      "missingStage": "No {stage} recorded.",
+      "missingGroups": "No user test recorded with these required groups: {groups}."
+    },
+    "tests": {
+      "heading": "Tests",
+      "intro": "Record each test with its date and who did it. A user test names the participant's disability group and the assistive technology used.",
+      "empty": "No test yet.",
+      "listLabel": "Recorded tests",
+      "stage": "Stage",
+      "date": "Date",
+      "performedBy": "Who did it",
+      "performedByHint": "For a user test, the participant, named as the institution chooses, for example \"Participant 1\".",
+      "disabilityGroup": "Disability group",
+      "assistiveTechnology": "Assistive technology",
+      "tools": "Tools, browsers or devices",
+      "result": "Result",
+      "add": "Record the test",
+      "adding": "Recording…",
+      "added": "The test is recorded.",
+      "addFailed": "The test could not be recorded.",
+      "delete": "Remove",
+      "deleteLabel": "Remove the {stage} of {date}",
+      "deleted": "The test is removed.",
+      "deleteFailed": "The test could not be removed.",
+      "newHeading": "New test",
+      "errors": {
+        "date": "Enter the day of the test.",
+        "performedBy": "Enter who did the test, in at most 200 characters.",
+        "disabilityGroup": "Choose the participant's disability group.",
+        "length": "Use at most 200 characters.",
+        "result": "Use at most 4000 characters."
+      }
+    },
+    "stage": {
+      "automated": "automated test",
+      "manual": "manual test",
+      "user": "user test"
+    },
+    "stageTitle": {
+      "automated": "Automated test",
+      "manual": "Manual test",
+      "user": "Test with a user with a disability"
+    },
+    "group": {
+      "visual": "Visual (required)",
+      "hearing": "Hearing (required)",
+      "physical": "Physical (required)",
+      "cognitive": "Cognitive (recommended)",
+      "autism": "Autism spectrum (recommended)",
+      "specificLearning": "Specific learning difficulty (recommended)",
+      "colourBlindness": "Colour blindness (recommended)"
+    },
+    "groupName": {
+      "visual": "visual",
+      "hearing": "hearing",
+      "physical": "physical",
+      "cognitive": "cognitive",
+      "autism": "autism spectrum",
+      "specificLearning": "specific learning difficulty",
+      "colourBlindness": "colour blindness"
+    }
+  },
+  "report": {
+    "heading": "Review report",
+    "intro": "The review report is written in Turkish, as an HTML file and a tagged PDF. It says it is the institution's own review. The ministry has not yet published the layout of the report; this layout will be updated when it does.",
+    "language": "Language: Turkish"
+  },
+  "form": {
+    "standard": "Standard",
+    "standardHint": "Chosen when the audit is started; it cannot be changed later.",
+    "wcag": "WCAG success criteria",
+    "turkeyLevelA": "Level A checklist (Türkiye, Presidential Circular 2025/10)",
+    "fixedLevel": "The checklist is answered against WCAG 2.2, Level A.",
+    "platform": "Audited",
+    "web": "Website",
+    "mobile": "Mobile application",
+    "institution": "Institution",
+    "institutionHint": "The institution the review report is for. Optional.",
+    "errors": {
+      "institution": "Use at most 300 characters."
+    }
+  },
+  "standardName": {
+    "wcag": "WCAG {version} {level}",
+    "turkeyLevelA": "Level A checklist {version}"
+  }
+}

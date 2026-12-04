@@ -1,0 +1,209 @@
+{
+  "title": "A Seviyesi kontrol listesi (Türkiye)",
+  "documentTitle": "A Seviyesi kontrol listesi: {name}",
+  "backToAudit": "Denetime dön",
+  "backToReview": "Kontrol listesine dön",
+  "open": "A Seviyesi kontrol listesini aç",
+  "auditIntro": "Bakanlığın web siteleri ve mobil uygulamalar için A Seviyesi kontrol listesindeki soruları yanıtlayın, inceleme komisyonunu ve üç aşamanın testlerini kaydedin, Türkçe inceleme raporunu hazırlayın.",
+  "notice": "Bu, kurumun kendi incelemesidir. Bakanlık değerlendirmesi ya da uygunluk beyanı değildir.",
+  "source": "Sürüm {version}, {date} tarihli belge.",
+  "sourceLink": "Kontrol listesinin resmî metni (Bakanlığın belgesi)",
+  "sourceNote": "Kontrol listesi yalnızca Türkçedir. Sorular Eqlio'nun kısa özetleriyle gösterilir; resmî metin için Bakanlığın belgesine bakınız.",
+  "loadFailed": "Kontrol listesi yüklenemedi.",
+  "notFound": "Bu denetim A Seviyesi kontrol listesini kullanmıyor ya da yok.",
+  "locked": "Denetim tamamlandı olarak kilitlendi; yanıtlar, komisyon ve testler artık değiştirilemez.",
+  "summary": {
+    "heading": "Özet",
+    "counts": "Kontrol listesi ölçütleri durumlarına göre",
+    "total": "Toplam",
+    "questions": "{total} sorudan {notMet} soruda koşul karşılanmadı, {unanswered} soru yanıt bekliyor."
+  },
+  "status": {
+    "met": "Karşılandı",
+    "notMet": "Karşılanmadı",
+    "notApplicable": "Uygulanamaz",
+    "open": "Açık"
+  },
+  "result": {
+    "unanswered": "Henüz yanıt yok",
+    "answered": "Yanıtlandı",
+    "met": "Karşılandı",
+    "notMet": "Karşılanmadı",
+    "notApplicable": "Uygulanamaz",
+    "skipped": "Uygulanamaz (atlandı)"
+  },
+  "kind": {
+    "precondition": "Ön koşul",
+    "required": "★ Karşılanması gereken koşul",
+    "unwanted": "★★ Bulunmaması gereken durum"
+  },
+  "kindHint": "★: Evet, koşulun karşılandığını gösterir. ★★: Evet, durumun var olduğunu, yani karşılanmadığını gösterir. Ön koşul yalnızca hangi soruların sorulacağını belirler.",
+  "automated": {
+    "violations": "Tarama bir sorun buldu | Tarama {count} sorun buldu",
+    "clean": "Bu ölçütü denetleyen kurallar sorun bulmadı; bu, karşılandığı anlamına gelmez",
+    "notCovered": "Bu ölçütü denetleyen kural yok",
+    "noScan": "Karşılaştırılacak tarama yok",
+    "needsReview": "İncelenecek bir sonuç | İncelenecek {count} sonuç"
+  },
+  "criteria": {
+    "heading": "Kontrol listesi ölçütleri",
+    "caption": "Kontrol listesinin 31 ölçütü ve durumları",
+    "criterion": "Ölçüt",
+    "status": "Durum",
+    "open": "Açık soru",
+    "automated": "Tarama",
+    "label": "BK {number}"
+  },
+  "criterion": {
+    "title": "Kontrol listesi ölçütü",
+    "heading": "BK {number}: {wcag} {name}",
+    "nav": "Diğer ölçütler",
+    "previous": "Önceki ölçüt",
+    "next": "Sonraki ölçüt",
+    "understanding": "{wcag} açıklaması (W3C)",
+    "automatedHeading": "Taramanın bulduğu",
+    "automatedNote": "Tarama bulguları yanıtları hiçbir zaman değiştirmez; karar kişinindir.",
+    "questionsHeading": "Sorular",
+    "question": "Soru {number}"
+  },
+  "answer": {
+    "legend": "Yanıt",
+    "yes": "Evet",
+    "no": "Hayır",
+    "notApplicable": "Uygulanamaz",
+    "none": "Yanıt yok",
+    "note": "Açıklama",
+    "noteHint": "Uygulanamaz için zorunludur.",
+    "evidence": "Kanıt",
+    "evidenceHint": "Adresler, öğe seçicileri, ekran ya da dosya adları.",
+    "save": "Yanıtı kaydet",
+    "saving": "Kaydediliyor…",
+    "saved": "{number}. sorunun yanıtı kaydedildi.",
+    "saveFailed": "Yanıt kaydedilemedi.",
+    "skipped": "Önceki bir yanıt bu soruyu atlatıyor. Burada verilen yanıt saklanır ama sonuca katılmaz.",
+    "branchNo": "Hayır, {to}. soruya geçirir.",
+    "branchYes": "Evet, {to}. soruya geçirir.",
+    "branchNoEnd": "Hayır, kontrol listesini bitirir.",
+    "exception": "Resmî listede sayılan istisnalardan biri geçerliyse uygulanamaz seçip gerekçesini yazın: sonraki sorular Hayır yanıtındaki gibi atlanır.",
+    "errors": {
+      "note": "Sorunun neden uygulanamadığını en çok 4000 karakterle açıklayın.",
+      "evidence": "En çok 4000 karakter kullanın."
+    }
+  },
+  "team": {
+    "title": "Komisyon ve testler",
+    "open": "Komisyon ve testler",
+    "intro": "Yönerge bir inceleme komisyonu ve üç aşamalı inceleme ister: otomatik test, elle test ve engelli kullanıcı testi.",
+    "commission": {
+      "heading": "İnceleme komisyonu",
+      "intro": "En az biri web siteleri ve mobil uygulamalardan sorumlu birimden olmak üzere en az üç üye.",
+      "member": "{number}. üye",
+      "name": "Ad soyad",
+      "memberTitle": "Unvan",
+      "unit": "Birim",
+      "webMobileUnit": "Web siteleri ve mobil uygulamalardan sorumlu birimde çalışıyor",
+      "add": "Üye ekle",
+      "remove": "Kaldır",
+      "removeLabel": "{number}. üyeyi kaldır",
+      "removed": "{number}. üye kaldırıldı.",
+      "save": "Komisyonu kaydet",
+      "saving": "Kaydediliyor…",
+      "saved": "Komisyon kaydedildi.",
+      "saveFailed": "Komisyon kaydedilemedi.",
+      "empty": "Henüz üye yok.",
+      "errors": {
+        "name": "En çok 200 karakterlik bir ad girin.",
+        "length": "En çok 200 karakter kullanın."
+      }
+    },
+    "warnings": {
+      "heading": "Yönergenin isteyip eksik olanlar",
+      "tooFewMembers": "Üçten az komisyon üyesi kayıtlı.",
+      "noWebMobileUnit": "Web siteleri ve mobil uygulamalardan sorumlu birimden komisyon üyesi yok.",
+      "missingStage": "Kayıt yok: {stage}.",
+      "missingGroups": "Şu zorunlu gruplarla kullanıcı testi kaydedilmedi: {groups}."
+    },
+    "tests": {
+      "heading": "Testler",
+      "intro": "Her testi tarihi ve yapan kişiyle kaydedin. Kullanıcı testinde katılımcının engel grubu ve kullandığı yardımcı teknoloji yazılır.",
+      "empty": "Henüz test yok.",
+      "listLabel": "Kayıtlı testler",
+      "stage": "Aşama",
+      "date": "Tarih",
+      "performedBy": "Yapan",
+      "performedByHint": "Kullanıcı testinde katılımcı; kurumun seçtiği biçimde, örneğin \"Katılımcı 1\".",
+      "disabilityGroup": "Engel grubu",
+      "assistiveTechnology": "Yardımcı teknoloji",
+      "tools": "Araçlar, tarayıcılar ya da cihazlar",
+      "result": "Sonuç",
+      "add": "Testi kaydet",
+      "adding": "Kaydediliyor…",
+      "added": "Test kaydedildi.",
+      "addFailed": "Test kaydedilemedi.",
+      "delete": "Kaldır",
+      "deleteLabel": "{date} tarihli {stage} kaydını kaldır",
+      "deleted": "Test kaldırıldı.",
+      "deleteFailed": "Test kaldırılamadı.",
+      "newHeading": "Yeni test",
+      "errors": {
+        "date": "Testin tarihini girin.",
+        "performedBy": "Testi kimin yaptığını en çok 200 karakterle girin.",
+        "disabilityGroup": "Katılımcının engel grubunu seçin.",
+        "length": "En çok 200 karakter kullanın.",
+        "result": "En çok 4000 karakter kullanın."
+      }
+    },
+    "stage": {
+      "automated": "otomatik test",
+      "manual": "elle test",
+      "user": "kullanıcı testi"
+    },
+    "stageTitle": {
+      "automated": "Otomatik test",
+      "manual": "Elle test",
+      "user": "Engelli kullanıcı testi"
+    },
+    "group": {
+      "visual": "Görme (zorunlu)",
+      "hearing": "İşitme (zorunlu)",
+      "physical": "Ortopedik (zorunlu)",
+      "cognitive": "Bilişsel (önerilir)",
+      "autism": "Otizm spektrum bozukluğu (önerilir)",
+      "specificLearning": "Özgül öğrenme güçlüğü (önerilir)",
+      "colourBlindness": "Renk körlüğü (önerilir)"
+    },
+    "groupName": {
+      "visual": "görme",
+      "hearing": "işitme",
+      "physical": "ortopedik",
+      "cognitive": "bilişsel",
+      "autism": "otizm spektrum bozukluğu",
+      "specificLearning": "özgül öğrenme güçlüğü",
+      "colourBlindness": "renk körlüğü"
+    }
+  },
+  "report": {
+    "heading": "İnceleme raporu",
+    "intro": "İnceleme raporu Türkçe yazılır; HTML dosyası ve etiketli PDF olarak hazırlanır. Raporda kurumun kendi incelemesi olduğu yazar. Bakanlık rapor biçimini henüz yayımlamadı; biçim yayımlandığında bu düzen güncellenecektir.",
+    "language": "Dil: Türkçe"
+  },
+  "form": {
+    "standard": "Standart",
+    "standardHint": "Denetim başlatılırken seçilir; sonradan değiştirilemez.",
+    "wcag": "WCAG başarı ölçütleri",
+    "turkeyLevelA": "A Seviyesi kontrol listesi (Türkiye, 2025/10 sayılı Cumhurbaşkanlığı Genelgesi)",
+    "fixedLevel": "Kontrol listesi WCAG 2.2, A düzeyine göre yanıtlanır.",
+    "platform": "İncelenen",
+    "web": "Web sitesi",
+    "mobile": "Mobil uygulama",
+    "institution": "Kurum",
+    "institutionHint": "İnceleme raporunun ait olduğu kurum. İsteğe bağlı.",
+    "errors": {
+      "institution": "En çok 300 karakter kullanın."
+    }
+  },
+  "standardName": {
+    "wcag": "WCAG {version} {level}",
+    "turkeyLevelA": "A Seviyesi kontrol listesi {version}"
+  }
+}

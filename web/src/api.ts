@@ -858,6 +858,11 @@ export interface SessionState {
 }
 
 export type AuditStatus = 'draft' | 'inProgress' | 'completed'
+/** What an audit is checked against: WCAG criteria, or the ministry's Level A checklist (Türkiye). */
+export type AuditStandard = 'wcag' | 'turkeyLevelA'
+export const auditStandards: AuditStandard[] = ['wcag', 'turkeyLevelA']
+export type AuditPlatform = 'web' | 'mobile'
+export const auditPlatforms: AuditPlatform[] = ['web', 'mobile']
 export const auditStatuses: AuditStatus[] = ['draft', 'inProgress', 'completed']
 export const wcagVersions = ['2.0', '2.1', '2.2'] as const
 export const wcagLevels = ['A', 'AA', 'AAA'] as const
@@ -920,6 +925,9 @@ export interface AuditSummary {
   wcagLevel: string
   auditor: string | null
   status: AuditStatus
+  standard: AuditStandard
+  checklistVersion: string | null
+  platform: AuditPlatform
   pageCount: number
   sampleFrozenAt: string | null
   /** When the audit was locked as completed; from then on it cannot change. */
@@ -936,6 +944,11 @@ export interface Audit {
   wcagLevel: string
   auditor: string | null
   status: AuditStatus
+  standard: AuditStandard
+  /** For the Turkish checklist, the version of the list the audit answers. */
+  checklistVersion: string | null
+  platform: AuditPlatform
+  institution: string | null
   sample: AuditSample
   lockedAt: string | null
   lockedBy: string | null
@@ -1117,9 +1130,13 @@ export interface AuditTable {
 }
 
 /** A report of one audit in one language; its files are at `api.auditReportFileUrl` once it is ready. */
+export type AuditReportKind = 'results' | 'review'
+
 export interface AuditReport {
   id: string
   auditId: string
+  /** `review` is the review report of the Turkish checklist, in Turkish. */
+  kind: AuditReportKind
   language: ProjectLanguage
   status: ReportStatus
   createdAt: string
@@ -1140,6 +1157,118 @@ export interface AuditInput {
   wcagLevel: string
   auditor: string
   status?: AuditStatus
+  standard?: AuditStandard
+  platform?: AuditPlatform
+  institution?: string
+}
+
+// The Turkish Level A checklist (see docs/turkey-checklist.md)
+
+export type ChecklistAnswer = 'yes' | 'no' | 'notApplicable'
+export type ChecklistQuestionKind = 'precondition' | 'required' | 'unwanted'
+export type QuestionResult = 'unanswered' | 'answered' | 'met' | 'notMet' | 'notApplicable' | 'skipped'
+export type ChecklistCriterionStatus = 'met' | 'notMet' | 'notApplicable' | 'open'
+export type ReviewStage = 'automated' | 'manual' | 'user'
+export const reviewStages: ReviewStage[] = ['automated', 'manual', 'user']
+export const disabilityGroups = ['visual', 'hearing', 'physical', 'cognitive', 'autism', 'specificLearning', 'colourBlindness'] as const
+export type DisabilityGroup = (typeof disabilityGroups)[number]
+/** The groups the directive requires a user test with; the others are recommended. */
+export const requiredDisabilityGroups: DisabilityGroup[] = ['visual', 'hearing', 'physical']
+
+export interface ReviewQuestion {
+  number: number
+  kind: ChecklistQuestionKind
+  /** Eqlio's summary in Turkish, for the audit's platform; the official text is in the ministry's document. */
+  text: string
+  branch: { on: 'yes' | 'no'; to: number } | null
+  /** The list names exceptions that also skip; they are recorded as not applicable with the reason. */
+  exception: boolean
+  /** The answer as given, also when the question is skipped. */
+  answer: ChecklistAnswer | null
+  result: QuestionResult
+  note: string | null
+  evidence: string | null
+  updatedAt: string | null
+}
+
+export interface ReviewCriterion {
+  /** The checklist's own number, 1 to 31. */
+  number: number
+  principle: number
+  wcag: string
+  /** The WCAG criterion's name in Turkish. */
+  name: string
+  understandingUrl: string | null
+  status: ChecklistCriterionStatus
+  automated: AutomatedStatus
+  violations: number
+  needsReview: number
+  questions: ReviewQuestion[]
+}
+
+export interface ReviewMember {
+  id: number
+  name: string
+  title: string | null
+  unit: string | null
+  webMobileUnit: boolean
+}
+
+export interface ReviewTest {
+  id: number
+  stage: ReviewStage
+  date: string
+  performedBy: string
+  disabilityGroup: DisabilityGroup | null
+  assistiveTechnology: string | null
+  tools: string | null
+  result: string | null
+}
+
+export interface TurkeyReview {
+  auditId: string
+  projectId: string
+  projectName: string
+  siteUrl: string
+  auditName: string
+  date: string
+  auditor: string | null
+  institution: string | null
+  platform: AuditPlatform
+  auditStatus: AuditStatus
+  lockedAt: string | null
+  scanId: string | null
+  scanCreatedAt: string | null
+  source: { version: string; title: string; publisher: string; sourceUrl: string; documentDate: string; accessedOn: string }
+  summary: {
+    criteria: number
+    met: number
+    notMet: number
+    notApplicable: number
+    open: number
+    questions: number
+    unanswered: number
+    questionsNotMet: number
+  }
+  criteria: ReviewCriterion[]
+  commission: ReviewMember[]
+  tests: ReviewTest[]
+  pages: { url: string; title: string | null; pageType: SamplePageType }[]
+  checks: {
+    commissionWarnings: ('tooFewMembers' | 'noWebMobileUnit')[]
+    missingGroups: DisabilityGroup[]
+    missingStages: ReviewStage[]
+  }
+}
+
+export interface ReviewTestInput {
+  stage: ReviewStage
+  date: string
+  performedBy: string
+  disabilityGroup: DisabilityGroup | null
+  assistiveTechnology: string
+  tools: string
+  result: string
 }
 
 /** A suggested sample; nothing is saved until the sample is. */
@@ -1637,8 +1766,22 @@ export const api = {
     `${auditPath(projectId, id)}/table/export?` + queryString({ format, lang: language }),
   listAuditReports: (projectId: string, id: string) => request<AuditReportList>(`${auditPath(projectId, id)}/reports`),
   /** Queues an audit report; a report in that language already being prepared is answered instead. */
-  createAuditReport: (projectId: string, id: string, language: ProjectLanguage) =>
-    request<AuditReport>(`${auditPath(projectId, id)}/reports`, { method: 'POST', body: json({ lang: language }) }),
+  createAuditReport: (projectId: string, id: string, language: ProjectLanguage, kind: AuditReportKind = 'results') =>
+    request<AuditReport>(`${auditPath(projectId, id)}/reports`, { method: 'POST', body: json({ lang: language, kind }) }),
+  getReview: (projectId: string, id: string) => request<TurkeyReview>(`${auditPath(projectId, id)}/review`),
+  /** Answers a question of the Turkish checklist; an empty answer, note and evidence clears it. */
+  answerReviewQuestion: (
+    projectId: string,
+    id: string,
+    question: number,
+    answer: { answer: ChecklistAnswer | null; note: string; evidence: string },
+  ) => request<TurkeyReview>(`${auditPath(projectId, id)}/review/questions/${question}`, { method: 'PUT', body: json(answer) }),
+  saveReviewCommission: (projectId: string, id: string, members: Omit<ReviewMember, 'id'>[]) =>
+    request<TurkeyReview>(`${auditPath(projectId, id)}/review/commission`, { method: 'PUT', body: json({ members }) }),
+  addReviewTest: (projectId: string, id: string, test: ReviewTestInput) =>
+    request<TurkeyReview>(`${auditPath(projectId, id)}/review/tests`, { method: 'POST', body: json(test) }),
+  deleteReviewTest: (projectId: string, id: string, testId: number) =>
+    request<TurkeyReview>(`${auditPath(projectId, id)}/review/tests/${testId}`, { method: 'DELETE' }),
   auditReportFileUrl: (reportId: string, format: 'html' | 'pdf') => `/api/audit-reports/${encodeURIComponent(reportId)}/${format}`,
   deleteAuditReport: (reportId: string) =>
     request<void>(`/api/audit-reports/${encodeURIComponent(reportId)}`, { method: 'DELETE' }),

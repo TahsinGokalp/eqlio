@@ -6,14 +6,19 @@ import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import {
   api,
+  auditPlatforms,
+  auditStandards,
   NotFoundError,
   UnauthorizedError,
   ValidationError,
   wcagLevels,
   wcagVersions,
+  type AuditPlatform,
+  type AuditStandard,
   type AuditSummary,
   type ProjectDetail,
 } from '@/api'
+import ChoiceGroup from '@/components/form/ChoiceGroup.vue'
 import FormField from '@/components/form/FormField.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -35,8 +40,33 @@ const audits = ref<AuditSummary[] | null>(null)
 const error = ref<'notFound' | 'loadFailed' | null>(null)
 useDocumentTitle(() => project.value?.name)
 
-const form = ref({ name: '', date: today(), wcagVersion: '2.2', wcagLevel: 'AA', auditor: '' })
-const errors = ref<Partial<Record<'name' | 'date' | 'auditor', string>>>({})
+const form = ref({
+  name: '',
+  date: today(),
+  wcagVersion: '2.2',
+  wcagLevel: 'AA',
+  auditor: '',
+  standard: 'wcag' as AuditStandard,
+  platform: 'web' as AuditPlatform,
+  institution: '',
+})
+const errors = ref<Partial<Record<'name' | 'date' | 'auditor' | 'institution', string>>>({})
+const turkey = computed(() => form.value.standard === 'turkeyLevelA')
+const standard = computed({
+  get: () => form.value.standard as string,
+  set: (value: string) => {
+    form.value.standard = value as AuditStandard
+  },
+})
+const platform = computed({
+  get: () => form.value.platform as string,
+  set: (value: string) => {
+    form.value.platform = value as AuditPlatform
+  },
+})
+const standardOptions = computed(() => auditStandards.map((value) => ({ value, label: t(`review.form.${value}`) })))
+const platformOptions = computed(() => auditPlatforms.map((value) => ({ value, label: t(`review.form.${value}`) })))
+const fields = ['name', 'date', 'auditor', 'institution'] as const
 const formError = ref('')
 const creating = ref(false)
 
@@ -72,20 +102,29 @@ async function create() {
   if (form.value.auditor.trim().length > 200) {
     errors.value.auditor = t('audits.form.errors.auditor')
   }
+  if (turkey.value && form.value.institution.trim().length > 300) {
+    errors.value.institution = t('review.form.errors.institution')
+  }
   if (await focusFirstError()) {
     return
   }
 
   creating.value = true
   try {
-    const audit = await api.createAudit(id.value, { ...form.value, name, auditor: form.value.auditor.trim() })
+    const { standard: chosen, platform: audited, institution, ...rest } = form.value
+    const audit = await api.createAudit(
+      id.value,
+      chosen === 'turkeyLevelA'
+        ? { ...rest, name, auditor: rest.auditor.trim(), wcagVersion: '2.2', wcagLevel: 'A', standard: chosen, platform: audited, institution: institution.trim() }
+        : { ...rest, name, auditor: rest.auditor.trim() },
+    )
     toast.success(t('audits.form.created'))
     await router.push({ name: 'audit', params: { id: id.value, auditId: audit.id } })
   } catch (failure) {
     if (failure instanceof ValidationError) {
-      for (const field of ['name', 'date', 'auditor'] as const) {
+      for (const field of fields) {
         if (failure.has(field)) {
-          errors.value[field] = t(`audits.form.errors.${field}`)
+          errors.value[field] = field === 'institution' ? t('review.form.errors.institution') : t(`audits.form.errors.${field}`)
         }
       }
     }
@@ -98,7 +137,7 @@ async function create() {
 }
 
 async function focusFirstError() {
-  const field = (['name', 'date', 'auditor'] as const).find((name) => errors.value[name])
+  const field = fields.find((name) => errors.value[name])
   if (!field) {
     return false
   }
@@ -108,13 +147,16 @@ async function focusFirstError() {
 }
 
 function summary(audit: AuditSummary) {
-  return t('audits.summary', {
+  const text = t('audits.summary', {
     date: formatAuditDate(audit.date, locale.value),
     version: audit.wcagVersion,
     level: audit.wcagLevel,
     status: t(`audits.status.${audit.status}`),
     pages: t('audits.pages', audit.pageCount),
   })
+  return audit.standard === 'turkeyLevelA'
+    ? `${text} · ${t('review.standardName.turkeyLevelA', { version: audit.checklistVersion ?? '' })}`
+    : text
 }
 </script>
 
@@ -169,16 +211,25 @@ function summary(audit: AuditSummary) {
               <FormField id="audit-new-name" v-slot="field" :label="t('audits.form.name')" :error="errors.name">
                 <Input v-bind="field" v-model="form.name" autocomplete="off" maxlength="200" class="h-9" />
               </FormField>
+              <ChoiceGroup
+                id="audit-new-standard"
+                v-model="standard"
+                type="radio"
+                :legend="t('review.form.standard')"
+                :hint="t('review.form.standardHint')"
+                :options="standardOptions"
+              />
               <div class="grid gap-5 sm:grid-cols-3">
                 <FormField id="audit-new-date" v-slot="field" :label="t('audits.form.date')" :error="errors.date">
                   <Input v-bind="field" v-model="form.date" type="date" class="h-9" />
                 </FormField>
-                <FormField id="audit-new-version" v-slot="field" :label="t('audits.form.wcagVersion')">
+                <p v-if="turkey" class="text-sm sm:col-span-2 sm:self-end" data-testid="audit-new-fixed-level">{{ t('review.form.fixedLevel') }}</p>
+                <FormField v-if="!turkey" id="audit-new-version" v-slot="field" :label="t('audits.form.wcagVersion')">
                   <select v-bind="field" v-model="form.wcagVersion" :class="selectClass">
                     <option v-for="version in wcagVersions" :key="version" :value="version">WCAG {{ version }}</option>
                   </select>
                 </FormField>
-                <FormField id="audit-new-level" v-slot="field" :label="t('audits.form.wcagLevel')">
+                <FormField v-if="!turkey" id="audit-new-level" v-slot="field" :label="t('audits.form.wcagLevel')">
                   <select v-bind="field" v-model="form.wcagLevel" :class="selectClass">
                     <option v-for="level in wcagLevels" :key="level" :value="level">{{ level }}</option>
                   </select>
@@ -193,6 +244,18 @@ function summary(audit: AuditSummary) {
               >
                 <Input v-bind="field" v-model="form.auditor" autocomplete="name" maxlength="200" class="h-9" />
               </FormField>
+              <template v-if="turkey">
+                <ChoiceGroup id="audit-new-platform" v-model="platform" type="radio" :legend="t('review.form.platform')" :options="platformOptions" />
+                <FormField
+                  id="audit-new-institution"
+                  v-slot="field"
+                  :label="t('review.form.institution')"
+                  :hint="t('review.form.institutionHint')"
+                  :error="errors.institution"
+                >
+                  <Input v-bind="field" v-model="form.institution" autocomplete="organization" maxlength="300" class="h-9" />
+                </FormField>
+              </template>
               <Alert v-if="formError" variant="destructive" role="alert">
                 <AlertDescription>{{ formError }}</AlertDescription>
               </Alert>

@@ -7,6 +7,9 @@ import AppearancePage from '@/pages/AppearancePage.vue'
 import AuditChecklistPage from '@/pages/AuditChecklistPage.vue'
 import AuditCriterionPage from '@/pages/AuditCriterionPage.vue'
 import AuditResultsPage from '@/pages/AuditResultsPage.vue'
+import AuditReviewCriterionPage from '@/pages/AuditReviewCriterionPage.vue'
+import AuditReviewPage from '@/pages/AuditReviewPage.vue'
+import AuditReviewTeamPage from '@/pages/AuditReviewTeamPage.vue'
 import AuditPage from '@/pages/AuditPage.vue'
 import AuditsPage from '@/pages/AuditsPage.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
@@ -106,6 +109,24 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'audit-results',
             component: AuditResultsPage,
             meta: { title: 'auditResults.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId/review',
+            name: 'audit-review',
+            component: AuditReviewPage,
+            meta: { title: 'review.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId/review/criteria/:criterion(\\d+)',
+            name: 'audit-review-criterion',
+            component: AuditReviewCriterionPage,
+            meta: { title: 'review.criterion.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId/review/team',
+            name: 'audit-review-team',
+            component: AuditReviewTeamPage,
+            meta: { title: 'review.team.title', section: 'projects' },
           },
           {
             path: 'projects/:id/audits/:auditId/criteria/:criterion',
