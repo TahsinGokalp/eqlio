@@ -1,4 +1,3 @@
-using System.Net;
 using System.Text;
 using Eqlio.Core.Rules;
 using Eqlio.Core.Scans;
@@ -192,6 +191,11 @@ public static class AlertMail
             return new MailMessage(to, subject, _text.ToString().TrimEnd() + "\n", html, text.Language);
         }
 
-        private static string Encode(string value) => WebUtility.HtmlEncode(value);
+        // Only the characters that have a meaning in HTML (attributes are in double quotes); the message is UTF-8, so letters such as ğ or ü stay as they are.
+        private static string Encode(string value) => value
+            .Replace("&", "&amp;", StringComparison.Ordinal)
+            .Replace("<", "&lt;", StringComparison.Ordinal)
+            .Replace(">", "&gt;", StringComparison.Ordinal)
+            .Replace("\"", "&quot;", StringComparison.Ordinal);
     }
 }

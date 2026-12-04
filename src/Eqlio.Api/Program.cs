@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Eqlio.Api;
 using Eqlio.Api.Accounts;
 using Eqlio.Api.Ai;
+using Eqlio.Api.Alerts;
 using Eqlio.Api.Organization;
 using Eqlio.Api.Projects;
 using Eqlio.Api.Toolbar;
@@ -98,6 +99,8 @@ api.MapFixEndpoints();
 api.MapReportEndpoints();
 api.MapToolbarEndpoints();
 api.MapAppearanceEndpoints();
+api.MapMailSettingsEndpoints();
+api.MapAlertEndpoints();
 // A plain catch-all: the default fallback pattern skips paths that look like files
 // (/api/x.json), which would otherwise reach the interface's index.html.
 api.MapFallback("{*path}", () => Results.NotFound()).ExcludeFromDescription();
