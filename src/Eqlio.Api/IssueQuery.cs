@@ -37,10 +37,13 @@ public enum IssueSort
 /// </summary>
 /// <param name="Impacts">Severities: <c>critical</c>, <c>serious</c>, <c>moderate</c>, <c>minor</c>. Matches the most severe occurrence shown.</param>
 /// <param name="Criteria">Success criterion numbers, for example <c>1.4.3</c>.</param>
-/// <param name="Levels">WCAG levels of a criterion the rule checks: <c>A</c>, <c>AA</c>, <c>AAA</c>.</param>
+/// <param name="Levels">
+/// WCAG conformance levels, cumulative as in WCAG: <c>A</c> is level A, <c>AA</c> is levels A and AA, <c>AAA</c> is all
+/// three. Matches a rule that checks a criterion of those levels; with several values the highest counts.
+/// </param>
 /// <param name="Url">Part of a page address, case-insensitive; only occurrences on matching pages are counted.</param>
 /// <param name="Viewports">Screen sizes; only occurrences found at them are counted.</param>
-/// <param name="Kinds">Finding types: <c>violation</c>, <c>needsReview</c>.</param>
+/// <param name="Kinds">Finding types: <c>violation</c>, <c>needsReview</c>. Without a value, violations only.</param>
 /// <param name="Statuses">Issue statuses: <c>open</c>, <c>fixed</c>, <c>ignored</c>, <c>falsePositive</c>.</param>
 /// <param name="Reviews">Review decisions: <c>pending</c> (none yet), <c>later</c>, <c>notProblem</c>, <c>problem</c>.</param>
 /// <param name="Shared">
@@ -127,7 +130,10 @@ public sealed record IssueQuery(
 
         var kindNames = Values(query, "kind");
         Check(errors, "kind", kindNames, ["violation", "needsReview"]);
-        var kinds = kindNames.Select(kind => kind == "violation" ? ScanIssueKind.Violation : ScanIssueKind.NeedsReview).ToList();
+        // Without a finding type the list holds failures, as the interface's issue list does; results to review are asked for.
+        var kinds = kindNames.Count == 0
+            ? [ScanIssueKind.Violation]
+            : kindNames.Select(kind => kind == "violation" ? ScanIssueKind.Violation : ScanIssueKind.NeedsReview).ToList();
 
         var statusNames = Values(query, "status");
         Check(errors, "status", statusNames, StatusNames);
@@ -196,11 +202,13 @@ public sealed record IssueQuery(
             return null;
         }
 
+        // Levels are cumulative: AA is A and AA.
+        var highest = Levels.Count == 0 ? WcagCatalog.Levels.Count - 1 : Levels.Max(Rank);
         return
         [
             .. WcagCatalog.All
                 .Where(c => Criteria.Count == 0 || Criteria.Contains(c.Number))
-                .Where(c => Levels.Count == 0 || Levels.Contains(c.Level))
+                .Where(c => Rank(c.Level) <= highest)
                 .Select(c => c.Number),
         ];
     }
@@ -261,6 +269,19 @@ public sealed record IssueQuery(
         }
 
         return occurrences;
+    }
+
+    private static int Rank(string level)
+    {
+        for (var index = 0; index < WcagCatalog.Levels.Count; index++)
+        {
+            if (string.Equals(WcagCatalog.Levels[index], level, StringComparison.Ordinal))
+            {
+                return index;
+            }
+        }
+
+        return int.MaxValue;
     }
 
     private static List<string> Values(IQueryCollection query, string name) =>

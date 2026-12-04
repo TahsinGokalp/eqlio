@@ -1,12 +1,11 @@
 using Eqlio.Core.Issues;
-using Eqlio.Core.Scans;
 
 namespace Eqlio.Tests.Issues;
 
 public sealed class IssueFingerprintTests
 {
-    private static string Of(string? path, string? html, string rule = "image-alt", ScanIssueKind kind = ScanIssueKind.Violation) =>
-        IssueFingerprint.Compute(kind, rule, path, html).Fingerprint;
+    private static string Of(string? path, string? html, string rule = "image-alt") =>
+        IssueFingerprint.Compute(rule, path, html).Fingerprint;
 
     [Fact]
     public void The_fingerprint_is_a_sha256_in_hexadecimal()
@@ -77,12 +76,16 @@ public sealed class IssueFingerprintTests
     }
 
     [Fact]
-    public void Another_rule_or_kind_has_a_different_fingerprint()
+    public void Another_rule_has_a_different_fingerprint()
     {
         Assert.NotEqual(Of("main > a", "<a href=\"/\">", "link-name"), Of("main > a", "<a href=\"/\">", "color-contrast"));
-        Assert.NotEqual(
-            Of("main > a", "<a href=\"/\">", "color-contrast", ScanIssueKind.Violation),
-            Of("main > a", "<a href=\"/\">", "color-contrast", ScanIssueKind.NeedsReview));
+    }
+
+    [Fact]
+    public void The_finding_type_is_not_part_of_the_signature()
+    {
+        // An element the engine could not decide on and later finds failing is the same issue.
+        Assert.Equal("color-contrast\nmain > a\n<a href=\"/\">", IssueFingerprint.Signature("color-contrast", "main > a", "<a href=\"/\">"));
     }
 
     [Fact]

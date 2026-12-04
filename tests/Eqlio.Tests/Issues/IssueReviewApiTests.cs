@@ -88,8 +88,8 @@ public sealed class IssueReviewApiTests(PostgresFixture postgres) : IAsyncLifeti
         var all = await ListAsync($"/api/projects/{projectId}/issues?kind=needsReview");
         Assert.Equal(3, all.Total);
         Assert.Equal([ids[2]], (await ListAsync($"/api/projects/{projectId}/issues?kind=needsReview&review=pending")).Items.Select(i => i.Id));
-        Assert.Equal(3, (await ListAsync($"/api/projects/{projectId}/issues?review=pending,later")).Total);
-        Assert.Empty((await ListAsync($"/api/projects/{projectId}/issues?review=notProblem")).Items);
+        Assert.Equal(3, (await ListAsync($"/api/projects/{projectId}/issues?kind=needsReview&review=pending,later")).Total);
+        Assert.Empty((await ListAsync($"/api/projects/{projectId}/issues?kind=needsReview&review=notProblem")).Items);
 
         var scan = await ScanAsync(scanId);
         Assert.Equal((0, 3), (scan.IssueCount, scan.NeedsReviewCount));
@@ -137,7 +137,7 @@ public sealed class IssueReviewApiTests(PostgresFixture postgres) : IAsyncLifeti
         var ids = new List<long>();
         foreach (var (kind, element) in findings)
         {
-            var fingerprint = IssueFingerprint.Compute(kind, "color-contrast", element, null);
+            var fingerprint = IssueFingerprint.Compute("color-contrast", element, null);
             var issue = new Issue
             {
                 ProjectId = projectId,

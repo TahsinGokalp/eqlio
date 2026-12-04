@@ -272,7 +272,7 @@ public sealed class ReportScanTests(CrawlFixture fixture, ITestOutputHelper outp
         for (var i = 0; i < issueCount; i++)
         {
             var rule = rules[i % rules.Count];
-            var fingerprint = IssueFingerprint.Compute(ScanIssueKind.Violation, rule.RuleId, $"issue-{i}", null);
+            var fingerprint = IssueFingerprint.Compute(rule.RuleId, $"issue-{i}", null);
             var issue = new Issue
             {
                 ProjectId = scan.ProjectId,

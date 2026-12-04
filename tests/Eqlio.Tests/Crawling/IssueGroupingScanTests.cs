@@ -135,6 +135,34 @@ public sealed class IssueGroupingScanTests(CrawlFixture fixture, ITestOutputHelp
         Assert.Equal(IssueReview.Problem, (await db.Issues.AsNoTracking().SingleAsync(i => i.Id == contrast.Id)).Review);
     }
 
+    [Fact]
+    public async Task An_undecided_result_the_engine_later_finds_failing_stays_the_same_issue()
+    {
+        await using var db = await fixture.NewDatabaseAsync();
+        var first = await CrawlFixture.QueueScanAsync(db, Site.Url("/contrast"), mode: ScanMode.Page);
+        await fixture.Runner(db, output).RunAsync(first.Id, CancellationToken.None);
+
+        var note = await NoteAsync(db, first.Id);
+        Assert.Equal(ScanIssueKind.NeedsReview, note.Kind);
+        var issue = await db.Issues.AsNoTracking().SingleAsync(i => i.Id == note.IssueId);
+        Assert.Equal(ScanIssueKind.NeedsReview, issue.Kind);
+
+        // The background image goes, and the engine now finds the contrast failing: same issue, now a failure.
+        Site.ContrastDecidable = true;
+        var second = await RescanAsync(db, first);
+        var failing = await NoteAsync(db, second.Id);
+        Assert.Equal(ScanIssueKind.Violation, failing.Kind);
+        Assert.Equal(issue.Id, failing.IssueId);
+        var changed = await db.Issues.AsNoTracking().SingleAsync(i => i.Id == issue.Id);
+        Assert.Equal(ScanIssueKind.Violation, changed.Kind);
+        Assert.Equal(IssueStatus.Open, changed.Status);
+        Assert.Equal(second.Id, changed.LastScanId);
+        Assert.Equal(1, await db.Issues.CountAsync(i => i.ProjectId == first.ProjectId && i.RuleId == "color-contrast"));
+    }
+
+    private static Task<ScanIssue> NoteAsync(EqlioDbContext db, Guid scanId) =>
+        db.ScanIssues.AsNoTracking().SingleAsync(o => o.ScanId == scanId && o.RuleId == "color-contrast" && o.Html!.Contains("note"));
+
     private async Task<Scan> RescanAsync(EqlioDbContext db, Scan first)
     {
         var scan = new Scan

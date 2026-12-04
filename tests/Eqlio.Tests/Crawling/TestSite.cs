@@ -37,6 +37,12 @@ public sealed class TestSite : IAsyncDisposable
     /// <summary>Whether <c>/fixable</c> has its photo's text alternative.</summary>
     public bool PhotoFixed { get; set; }
 
+    /// <summary>
+    /// Whether the note on <c>/contrast</c> lost its background image: the engine cannot decide on its contrast over
+    /// the image, and finds it failing on the plain background.
+    /// </summary>
+    public bool ContrastDecidable { get; set; }
+
     public string Url(string path) => Origin + path;
 
     /// <summary>Forgets the requests so far; called before each test.</summary>
@@ -46,6 +52,7 @@ public sealed class TestSite : IAsyncDisposable
         UserAgents.Clear();
         SlowDelay = TimeSpan.FromSeconds(1);
         PhotoFixed = false;
+        ContrastDecidable = false;
         return this;
     }
 
@@ -160,6 +167,10 @@ public sealed class TestSite : IAsyncDisposable
         _app.MapGet("/fixable", () => Page("Fixable", PhotoFixed
             ? """<img src="/pixel.png" alt="A photo"> <button></button>"""
             : """<img src="/pixel.png"> <button></button>"""));
+        // Light grey text: over a background image (undecided), then on white (a failure); the element stays the same.
+        _app.MapGet("/contrast", () => Page("Contrast", (ContrastDecidable
+            ? "<style>.note { color: #aaa; background: #fff; }</style>"
+            : "<style>.note { color: #aaa; background: #fff url(/pixel.png); }</style>") + "<p class=\"note\">A quiet note.</p>"));
         _app.MapGet("/m", () => Page("Mobile menu", "Menu."));
         _app.MapGet("/b", () => Page("B", """<a href="/">Home</a>"""));
         _app.MapGet("/c", () => Page("C", """<a href="/b">B</a>"""));

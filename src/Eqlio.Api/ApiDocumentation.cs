@@ -187,10 +187,10 @@ public static class ApiDocumentation
     [
         ("impact", "Severities, repeatable: critical, serious, moderate, minor"),
         ("criterion", "Success criterion numbers, repeatable, for example 1.4.3"),
-        ("level", "WCAG levels, repeatable: A, AA, AAA"),
+        ("level", "WCAG level, cumulative: A, AA (A and AA) or AAA (all three); repeated, the highest counts"),
         ("url", "Part of a page address, case-insensitive"),
         ("viewport", "Screen sizes, repeatable"),
-        ("kind", "Finding types, repeatable: violation, needsReview"),
+        ("kind", "Finding types, repeatable: violation, needsReview; without it, violation only"),
         ("status", "Issue statuses, repeatable: open, fixed, ignored, falsePositive"),
         ("review", "Review decisions, repeatable: pending, later, notProblem, problem"),
         ("shared", "true: issues found on two or more pages (shared elements); false: on one page only"),

@@ -9,7 +9,8 @@ namespace Eqlio.Core.Issues;
 /// <summary>
 /// Tells whether two findings are the same issue: the same rule failing on the same element, on one page or across
 /// pages and scans. The element is described by its position in the document and its markup, with the parts that
-/// change from page to page or from load to load taken out. See <c>docs/issue-grouping.md</c>.
+/// change from page to page or from load to load taken out. The finding type is not part of it: an element the engine
+/// could not decide on and later found failing is the same issue. See <c>docs/issue-grouping.md</c>.
 /// </summary>
 public static partial class IssueFingerprint
 {
@@ -28,16 +29,16 @@ public static partial class IssueFingerprint
     /// when the engine gave no path.
     /// </param>
     /// <param name="html">The element's markup as the engine reported it (possibly cut short).</param>
-    public static (string Fingerprint, string Signature) Compute(ScanIssueKind kind, string ruleId, string? path, string? html)
+    public static (string Fingerprint, string Signature) Compute(string ruleId, string? path, string? html)
     {
-        var signature = Signature(kind, ruleId, path, html);
+        var signature = Signature(ruleId, path, html);
         var hash = SHA256.HashData(Encoding.UTF8.GetBytes(signature));
         return (Convert.ToHexStringLower(hash), signature);
     }
 
     /// <summary>The normalised text the fingerprint is the hash of.</summary>
-    public static string Signature(ScanIssueKind kind, string ruleId, string? path, string? html) =>
-        $"{kind}\n{ruleId}\n{NormalizeSelector(path)}\n{HtmlSkeleton(html)}";
+    public static string Signature(string ruleId, string? path, string? html) =>
+        $"{ruleId}\n{NormalizeSelector(path)}\n{HtmlSkeleton(html)}";
 
     /// <summary>
     /// Takes out position numbers (<c>:nth-child(3)</c>, <c>:first-child</c> …) and replaces the generated parts of

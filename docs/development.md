@@ -425,10 +425,10 @@ Each item is one issue with its number of occurrences and affected pages, up to 
 |---|---|---|
 | `impact` | `critical`, `serious`, `moderate`, `minor` | Issues whose most severe occurrence, after the other filters, has that impact |
 | `criterion` | A success criterion number, such as `1.4.3` | Issues whose rule checks it |
-| `level` | `A`, `AA`, `AAA` | Issues whose rule checks a criterion of that level (best practices check none) |
+| `level` | `A`, `AA`, `AAA` | Issues whose rule checks a criterion of that level or a lower one: levels are cumulative as in WCAG, so `AA` keeps level A and AA criteria, `AAA` all three. Best practices check none. Given more than once, the highest level counts |
 | `url` | Text, up to 500 characters | Occurrences on pages whose address contains it, ignoring case |
 | `viewport` | `desktop`, `mobile` | Occurrences found at that screen size |
-| `kind` | `violation`, `needsReview` | Failures, or results the engine could not decide on |
+| `kind` | `violation`, `needsReview` | Failures, or results the engine could not decide on. Without it, failures only (`violation`), as in the interface's issue list; ask for `needsReview` (or both) to get undecided results |
 | `status` | `open`, `fixed`, `ignored`, `falsePositive` | Issues with that status now |
 | `review` | `pending`, `later`, `notProblem`, `problem` | Results with that review decision now; `pending` for none yet (see [Needs review](#needs-review)) |
 | `shared` | `true`, `false` | `true`: issues found on two or more pages of the list (an element of a shared header, footer or component, see [Issue grouping](issue-grouping.md)); `false`: issues found on one page only. Counted on every page of the list, whatever the other filters |
@@ -444,7 +444,7 @@ A filter may be given more than once or with values separated by commas (`impact
 
 The filtered list can also be downloaded whole as CSV or JSON; the fields, the JSON layout and its version, and how the CSV is kept safe for spreadsheets are in [Issue export](export.md).
 
-The interface shows these lists at `/projects/<id>/issues` (from the project page) and `/scans/<id>/issues` (from the scan results), and one issue at `/issues/<id>`. These lists show failures only (`kind=violation`); the results the engine could not decide on have their own list (see [Needs review](#needs-review)). The filters, sort order and page are kept in the address, with the API's parameter names, so a copied link opens the same view; values the interface does not know are ignored. The page address and element filters apply when their search is submitted, the others as soon as they change. The number of matching issues is in a status region, so screen readers announce it after each change; sortable column headers are buttons and the sorted one carries `aria-sort`.
+The interface shows these lists at `/projects/<id>/issues` (from the project page) and `/scans/<id>/issues` (from the scan results), and one issue at `/issues/<id>`. These lists show failures only (`kind=violation`); the results the engine could not decide on have their own list (see [Needs review](#needs-review)). They show open issues unless another status is chosen: an address without `status` lists open issues, and `status=all` lists every status. The filters, sort order and page are kept in the address, with the API's parameter names, so a copied link opens the same view; values the interface does not know are ignored. The level filter names what it keeps ("Levels A and AA"). The page address and element filters apply when their search is submitted, the others as soon as they change. The number of matching issues is in a status region, so screen readers announce it after each change; sortable column headers are buttons and the sorted one carries `aria-sort`.
 
 ### Issue status
 

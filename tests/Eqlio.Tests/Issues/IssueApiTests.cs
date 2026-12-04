@@ -131,7 +131,7 @@ public sealed class IssueApiTests(PostgresFixture postgres) : IAsyncLifetime
 
     private static async Task<Issue> IssueAsync(EqlioDbContext db, Guid projectId, Guid scanId, string element)
     {
-        var fingerprint = IssueFingerprint.Compute(ScanIssueKind.Violation, "image-alt", element, null);
+        var fingerprint = IssueFingerprint.Compute("image-alt", element, null);
         var issue = await db.Issues.FirstOrDefaultAsync(i => i.ProjectId == projectId && i.Fingerprint == fingerprint.Fingerprint);
         if (issue is null)
         {

@@ -63,7 +63,7 @@ public sealed class IssueExportApiTests(PostgresFixture postgres) : IAsyncLifeti
         var issues = Enumerable.Range(0, count)
             .Select(n =>
             {
-                var fingerprint = IssueFingerprint.Compute(ScanIssueKind.Violation, "image-alt", $"el-{n}", null);
+                var fingerprint = IssueFingerprint.Compute("image-alt", $"el-{n}", null);
                 return new Issue
                 {
                     ProjectId = projectId,

@@ -21,8 +21,9 @@ public class Issue
     public required string Signature { get; set; }
 
     /// <summary>
-    /// The kind the engine reported. A <see cref="ScanIssueKind.NeedsReview"/> issue keeps it after a person decided
-    /// it is a <see cref="IssueReview.Problem"/>; its occurrences then count as violations.
+    /// The kind the engine reported last; it is not part of the fingerprint, so an element that turns from undecided
+    /// into a failure (or back) stays this issue and the kind follows. A <see cref="ScanIssueKind.NeedsReview"/> issue
+    /// keeps it after a person decided it is a <see cref="IssueReview.Problem"/>; its occurrences then count as violations.
     /// </summary>
     public ScanIssueKind Kind { get; set; }
 

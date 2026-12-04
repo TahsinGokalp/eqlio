@@ -126,7 +126,7 @@ public sealed class IssueStatusApiTests(PostgresFixture postgres) : IAsyncLifeti
         var ids = new List<long>();
         foreach (var element in elements)
         {
-            var fingerprint = IssueFingerprint.Compute(ScanIssueKind.Violation, "image-alt", element, null);
+            var fingerprint = IssueFingerprint.Compute("image-alt", element, null);
             var issue = new Issue
             {
                 ProjectId = projectId,

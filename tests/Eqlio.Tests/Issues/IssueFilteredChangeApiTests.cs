@@ -136,7 +136,7 @@ public sealed class IssueFilteredChangeApiTests(PostgresFixture postgres) : IAsy
         var ids = new List<long>();
         foreach (var (kind, element, impact) in findings)
         {
-            var fingerprint = IssueFingerprint.Compute(kind, "color-contrast", element, null);
+            var fingerprint = IssueFingerprint.Compute("color-contrast", element, null);
             var issue = new Issue
             {
                 ProjectId = projectId,

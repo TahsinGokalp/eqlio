@@ -158,7 +158,7 @@ public sealed class ScoreApiTests(PostgresFixture postgres) : IAsyncLifetime
                 BestPractice = finding.BestPractice,
                 Criteria = finding.BestPractice ? [] : ["1.1.1"],
             };
-            var fingerprint = IssueFingerprint.Compute(finding.Kind, finding.Rule, finding.Element, null);
+            var fingerprint = IssueFingerprint.Compute(finding.Rule, finding.Element, null);
             var issue = new Issue
             {
                 ProjectId = projectId,

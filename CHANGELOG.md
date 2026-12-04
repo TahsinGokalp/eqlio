@@ -28,6 +28,11 @@ Each release names the database migrations that rewrite existing data (see the [
 ### Changed
 
 - Reports give the full reason a page failed or was skipped, and why a checked page could not be checked at a screen size, in the report's language, as the scan page does.
+- Issue lists in the interface show open issues by default; other statuses, or all of them (`status=all` in the address), can be chosen in the status filter.
+- The `level` filter of the issue lists, exports and changes to every matching issue is cumulative as in WCAG: `AA` means levels A and AA, `AAA` all three. Before, `AA` kept only level AA criteria.
+- Without `kind`, the issue lists, exports and changes to every matching issue of the API take failures only (`violation`), as the interface does. Before, they took undecided results too; send `kind=violation,needsReview` for both.
+- An element the rule engine could not decide on and later finds failing (or the other way round) stays the same issue, which takes the new finding type; before, it became a new issue. The `IssueFingerprintWithoutKind` migration computes stored issue fingerprints again and merges an element stored as two issues into one, keeping the status of the one found last.
+- The side menu remembers whether it is open in the browser's local storage instead of a cookie, so the state is not sent to the server.
 - Project names are unique regardless of case in the database too, so two projects with one name can no longer be created at the same time. The `ProjectNameUnique` migration renames projects whose names already clash by adding ` (2)`, ` (3)` and so on.
 
 ### Security

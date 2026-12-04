@@ -218,7 +218,7 @@ public sealed class BrowserSlot : IAsyncDisposable
             {
                 var html = Truncate(node.Html);
                 var (fingerprint, signature) = IssueFingerprint.Compute(
-                    kind, item.Id, node.Ancestry?.ToString() ?? node.Target?.ToString(), html);
+                    item.Id, node.Ancestry?.ToString() ?? node.Target?.ToString(), html);
                 issues.Add(new ScanIssue
                 {
                     Fingerprint = fingerprint,

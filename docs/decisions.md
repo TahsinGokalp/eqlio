@@ -46,6 +46,7 @@ A running record of what has been decided for Eqlio and what is still open. The 
 | 38 | Signing out | Signing out renews the user's security stamp, which ends every session of the user within a minute, on every device | Without a server-side session store, this is the only way to make a copied cookie useless before it expires; signing out everywhere is the safer side. |
 | 39 | OpenAPI description | Served without signing in at `/openapi/v1.json` | It describes the endpoints of public source code and holds no data of the installation; client generators and API tools can read it directly. |
 | 40 | Scans through an outgoing proxy | The worker checks each host and passes the host name, not the checked address, on to the organisation's proxy; the proxy resolves the name again, so the proxy itself must refuse internal destinations if it can reach them ([install.md](install.md#outgoing-proxy)) | Proxies commonly filter and log by host name; sending an address instead would break those rules. |
+| 41 | Settings once roles exist | When user roles are added, the AI provider and model settings and the panel's theme colour can be changed by the administrator role only. Until then there is one role and every signed-in user can change them | They apply to the whole installation: a provider decides where page content is sent and what it costs, and the colour is the organisation's. |
 
 ### Alternatives considered for the backend
 

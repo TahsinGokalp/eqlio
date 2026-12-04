@@ -839,6 +839,11 @@ internal sealed class SiteCrawl : IAsyncDisposable
     /// time. Runs inside the page's save, so the issues and their occurrences are stored together; an insert that
     /// races another scan of the project ends on the same issue.
     /// </summary>
+    /// <remarks>
+    /// The finding type is not part of the fingerprint, so the issue takes the type found now: an element the engine
+    /// could not decide on and now finds failing stays the same issue, now a failure (and the other way round). Within
+    /// one scan a failure wins: a page where the element fails is not undone by another where it is undecided.
+    /// </remarks>
     private async Task LinkIssuesAsync(IReadOnlyList<ScanIssue> findings)
     {
         var keyed = findings.Where(finding => finding.Fingerprint is not null).ToList();
@@ -847,7 +852,10 @@ internal sealed class SiteCrawl : IAsyncDisposable
             return;
         }
 
-        var distinct = keyed.DistinctBy(finding => finding.Fingerprint).ToList();
+        var distinct = keyed
+            .GroupBy(finding => finding.Fingerprint, StringComparer.Ordinal)
+            .Select(group => group.OrderBy(finding => finding.Kind == ScanIssueKind.Violation ? 0 : 1).First())
+            .ToList();
         var now = DateTimeOffset.UtcNow;
         var rows = await _db.Database.SqlQueryRaw<IssueKey>(
             """
@@ -855,7 +863,11 @@ internal sealed class SiteCrawl : IAsyncDisposable
             SELECT @project, f.fingerprint, f.signature, f.kind, f.rule, @now, @now, @scan
             FROM unnest(@fingerprints, @signatures, @kinds, @rules) AS f(fingerprint, signature, kind, rule)
             ON CONFLICT ("ProjectId", "Fingerprint") DO UPDATE
-                SET "LastSeenAt" = EXCLUDED."LastSeenAt", "LastScanId" = EXCLUDED."LastScanId"
+                SET "LastSeenAt" = EXCLUDED."LastSeenAt", "LastScanId" = EXCLUDED."LastScanId",
+                    "Kind" = CASE
+                        WHEN "Issues"."LastScanId" = EXCLUDED."LastScanId" AND "Issues"."Kind" = 'Violation' THEN 'Violation'
+                        ELSE EXCLUDED."Kind"
+                    END
             RETURNING "Id", "Fingerprint", "Review" IS NOT NULL AND "Review" = 'Problem' AS "Confirmed"
             """,
             new NpgsqlParameter("project", _scan.ProjectId),
