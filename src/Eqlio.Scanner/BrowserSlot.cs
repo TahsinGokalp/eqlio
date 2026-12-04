@@ -1,8 +1,10 @@
 using Deque.AxeCore.Commons;
 using Deque.AxeCore.Playwright;
 using Eqlio.Core.Issues;
+using Eqlio.Core.Rules;
 using Eqlio.Core.Scans;
 using Eqlio.Core.Network;
+using Eqlio.Scanner.Keyboard;
 using Eqlio.Scanner.Network;
 using Microsoft.Extensions.Logging;
 using Microsoft.Playwright;
@@ -60,6 +62,10 @@ public sealed class BrowserSlot : IAsyncDisposable
     /// </param>
     /// <param name="fullPage">Also take a screenshot of the whole page.</param>
     /// <param name="inventory">Also read what the page holds for the guided tests (<see cref="PageInventory"/>).</param>
+    /// <param name="keyboard">
+    /// Also press Tab through the page and run these keyboard rules (<see cref="KeyboardRules"/>); null or empty for
+    /// none. The rule engine never gets them, whether or not they are listed in <paramref name="ruleIds"/>.
+    /// </param>
     public Task<PageVisit> VisitAsync(
         Uri url,
         ScanViewport viewport,
@@ -67,8 +73,9 @@ public sealed class BrowserSlot : IAsyncDisposable
         Func<Uri, (ScanPageReason Reason, ScanProblem Problem)?> checkFinalUrl,
         bool fullPage,
         CancellationToken cancellationToken,
-        bool inventory = false) =>
-        OpenAsync(url, viewport, ruleIds, checkFinalUrl, fullPage, probe: false, cancellationToken, inventory);
+        bool inventory = false,
+        IReadOnlySet<string>? keyboard = null) =>
+        OpenAsync(url, viewport, ruleIds, checkFinalUrl, fullPage, probe: false, cancellationToken, inventory, keyboard);
 
     /// <summary>How many connections the slot's proxy refused so far; a user flow compares it before and after each step.</summary>
     internal int BlockedCount => _proxy.Blocked.Count;
@@ -129,7 +136,7 @@ public sealed class BrowserSlot : IAsyncDisposable
         var title = await page.TitleAsync();
         var result = await page.RunAxe(new AxeRunOptions
         {
-            RunOnly = new RunOnlyOptions { Type = "rule", Values = [.. ruleIds] },
+            RunOnly = new RunOnlyOptions { Type = "rule", Values = EngineRules(ruleIds) },
             Ancestry = true,
         });
 
@@ -161,7 +168,7 @@ public sealed class BrowserSlot : IAsyncDisposable
     /// </summary>
     public async Task<SignOutSign?> ProbeSignedOutAsync(Uri url, ScanViewport viewport, CancellationToken cancellationToken)
     {
-        var visit = await OpenAsync(url, viewport, [], _ => null, fullPage: false, probe: true, cancellationToken, inventory: false);
+        var visit = await OpenAsync(url, viewport, [], _ => null, fullPage: false, probe: true, cancellationToken, inventory: false, keyboard: null);
         return visit.SignedOut;
     }
 
@@ -173,7 +180,8 @@ public sealed class BrowserSlot : IAsyncDisposable
         bool fullPage,
         bool probe,
         CancellationToken cancellationToken,
-        bool inventory)
+        bool inventory,
+        IReadOnlySet<string>? keyboard)
     {
         // Checked here first for a clear message; the proxy repeats the check on every connection.
         var decision = await _policy.CheckUrlAsync(url.AbsoluteUri, cancellationToken);
@@ -193,7 +201,7 @@ public sealed class BrowserSlot : IAsyncDisposable
             }
 
             await using var cancel = cancellationToken.Register(() => _ = page.CloseAsync());
-            return await VisitAsync(page, url, viewport, ruleIds, checkFinalUrl, fullPage, probe, inventory, cancellationToken);
+            return await VisitAsync(page, url, viewport, ruleIds, checkFinalUrl, fullPage, probe, inventory, keyboard, cancellationToken);
         }
         catch (Exception) when (cancellationToken.IsCancellationRequested)
         {
@@ -221,6 +229,7 @@ public sealed class BrowserSlot : IAsyncDisposable
         bool fullPage,
         bool probe,
         bool inventory,
+        IReadOnlySet<string>? keyboard,
         CancellationToken cancellationToken)
     {
         var blockedBefore = _proxy.Blocked.Count;
@@ -326,7 +335,7 @@ public sealed class BrowserSlot : IAsyncDisposable
 
         var result = await page.RunAxe(new AxeRunOptions
         {
-            RunOnly = new RunOnlyOptions { Type = "rule", Values = [.. ruleIds] },
+            RunOnly = new RunOnlyOptions { Type = "rule", Values = EngineRules(ruleIds) },
             // The full path of each element, which stays the same across pages; the selector is only unique on one.
             Ancestry = true,
         });
@@ -337,6 +346,15 @@ public sealed class BrowserSlot : IAsyncDisposable
         var issues = new List<ScanIssue>();
         AddIssues(issues, result.Violations, ScanIssueKind.Violation, viewport);
         AddIssues(issues, result.Incomplete, ScanIssueKind.NeedsReview, viewport);
+
+        // After the rule engine and the inventory, which read the page as it loaded; before the screenshots of the
+        // findings, so the keyboard findings get theirs too. The walk leaves nothing focused and the page at its top.
+        KeyboardResult? walk = null;
+        if (keyboard is { Count: > 0 })
+        {
+            walk = await new KeyboardWalker(page, viewport, _options, keyboard, _logger).WalkAsync(cancellationToken);
+            issues.AddRange(walk?.Issues ?? []);
+        }
 
         var camera = new EvidenceCamera(page, viewport, _options, _logger);
         var (screenshots, wholePage) = await camera.CaptureAsync(issues, fullPage, cancellationToken);
@@ -351,7 +369,9 @@ public sealed class BrowserSlot : IAsyncDisposable
             Links: links,
             Screenshots: screenshots,
             FullPageScreenshot: wholePage,
-            Inventory: contents);
+            Inventory: contents,
+            Keyboard: walk?.Walk,
+            KeyboardScreenshot: walk?.Screenshot);
     }
 
     private static PageVisit SignedOut(Uri url, Uri final, int status, bool signInPage)
@@ -407,6 +427,10 @@ public sealed class BrowserSlot : IAsyncDisposable
             url.GetComponents(UriComponents.HttpRequestUrl, UriFormat.UriEscaped),
             final.GetComponents(UriComponents.HttpRequestUrl, UriFormat.UriEscaped),
             StringComparison.Ordinal);
+
+    /// <summary>The rules the rule engine runs: all but Eqlio's own keyboard rules, which the scanner runs itself.</summary>
+    private static List<string> EngineRules(IReadOnlyList<string> ruleIds) =>
+        [.. ruleIds.Where(id => !KeyboardRules.IsKeyboardRule(id))];
 
     private static void AddIssues(List<ScanIssue> issues, AxeResultItem[]? items, ScanIssueKind kind, ScanViewport viewport)
     {

@@ -61,6 +61,14 @@ public static class ScanEndpoints
             .WithSummary("The whole-page screenshot of a page")
             .Produces(StatusCodes.Status200OK, contentType: EvidenceStore.ContentType)
             .ProducesProblem(StatusCodes.Status404NotFound);
+        scans.MapGet("/{id:guid}/pages/{pageId:long}/keyboard", Keyboard)
+            .WithSummary("The keyboard walk of a page: the elements Tab reached, in order, and what was seen at each one")
+            .Produces<ScanPageKeyboardDto>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        scans.MapGet("/{id:guid}/pages/{pageId:long}/keyboard/screenshot", KeyboardScreenshot)
+            .WithSummary("The page screenshot the keyboard walk's stops are placed on")
+            .Produces(StatusCodes.Status200OK, contentType: EvidenceStore.ContentType)
+            .ProducesProblem(StatusCodes.Status404NotFound);
         scans.MapGet("/{id:guid}/flow-steps/{position:int}/screenshot", FlowStepScreenshot)
             .WithSummary("The screenshot taken when a step of the scan's flows failed, with password fields and secrets masked")
             .Produces(StatusCodes.Status200OK, contentType: EvidenceStore.ContentType)
@@ -124,6 +132,38 @@ public static class ScanEndpoints
             .AsNoTracking()
             .Where(page => page.Id == pageId && page.ScanId == id)
             .Select(page => page.ScreenshotPath)
+            .FirstOrDefaultAsync(cancellationToken);
+        return Screenshot(evidence, path);
+    }
+
+    /// <summary>The keyboard walk of a page, when keyboard checks ran on it.</summary>
+    private static async Task<IResult> Keyboard(Guid id, long pageId, EqlioDbContext db, CancellationToken cancellationToken)
+    {
+        var item = await db.ScanPageKeyboards
+            .AsNoTracking()
+            .Where(k => k.PageId == pageId && db.ScanPages.Any(p => p.Id == pageId && p.ScanId == id))
+            .Select(k => new { k.Data, HasScreenshot = k.ScreenshotPath != null })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (item is null)
+        {
+            return Results.NotFound();
+        }
+
+        var page = await db.ScanPages
+            .AsNoTracking()
+            .Where(p => p.Id == pageId)
+            .Select(p => new { p.Url, p.FinalUrl, p.Title, Viewport = p.Viewports.Length > 0 ? p.Viewports[0] : null })
+            .SingleAsync(cancellationToken);
+        return Results.Ok(new ScanPageKeyboardDto(pageId, page.Url, page.FinalUrl, page.Title, page.Viewport, item.HasScreenshot, item.Data));
+    }
+
+    private static async Task<IResult> KeyboardScreenshot(
+        Guid id, long pageId, EqlioDbContext db, EvidenceStore evidence, CancellationToken cancellationToken)
+    {
+        var path = await db.ScanPageKeyboards
+            .AsNoTracking()
+            .Where(k => k.PageId == pageId && db.ScanPages.Any(p => p.Id == pageId && p.ScanId == id))
+            .Select(k => k.ScreenshotPath)
             .FirstOrDefaultAsync(cancellationToken);
         return Screenshot(evidence, path);
     }
@@ -258,7 +298,8 @@ public static class ScanEndpoints
         p.Viewports,
         p.Issues.Count(issue => issue.Kind == ScanIssueKind.Violation && (viewport == null || issue.Viewports.Contains(viewport))),
         p.ScreenshotPath != null,
-        p.State);
+        p.State,
+        p.Keyboard != null);
 
     /// <summary>One page of the scan's findings, in the order they were found.</summary>
     /// <param name="rule">A rule id: only the elements that failed it.</param>
@@ -728,7 +769,14 @@ public record ScanPageDto(
     IReadOnlyList<string> Viewports,
     int IssueCount,
     bool HasScreenshot,
-    string? State = null);
+    string? State = null,
+    bool HasKeyboard = false);
+
+/// <summary>The keyboard walk of one page (<c>docs/keyboard-checks.md</c>).</summary>
+/// <param name="Viewport">The screen size the walk was made in: the scan's first.</param>
+/// <param name="HasScreenshot">Whether <c>GET …/keyboard/screenshot</c> has the page screenshot the stops are placed on.</param>
+public record ScanPageKeyboardDto(
+    long PageId, string Url, string? FinalUrl, string? Title, string? Viewport, bool HasScreenshot, KeyboardWalk Walk);
 
 /// <param name="Id">The finding: one element on one page, an occurrence of the issue <paramref name="IssueId"/>.</param>
 /// <param name="PageUrl">The address of the page the element is on.</param>

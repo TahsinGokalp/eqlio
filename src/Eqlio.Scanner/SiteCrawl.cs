@@ -62,6 +62,9 @@ internal sealed class SiteCrawl : IAsyncDisposable
     private string? _engineVersion;
     private IReadOnlyDictionary<string, EngineRule> _rules = null!;
     private string[] _ruleIds = [];
+
+    /// <summary>The keyboard rules among <see cref="_ruleIds"/>, run by pressing Tab through each page in the first viewport.</summary>
+    private IReadOnlySet<string> _keyboardRules = new HashSet<string>();
     private StopReason _stopReason;
     private CancellationTokenSource? _stop;
     private ScanProblem? _sessionProblem;
@@ -472,6 +475,15 @@ internal sealed class SiteCrawl : IAsyncDisposable
         var build = await _scanner.GetRuleCatalogAsync();
         _rules = await WithDbAsync(() => RuleCatalogStore.EnsureAsync(_db, build.Catalog, CancellationToken.None));
         _ruleIds = RuleSelection.Select(_rules.Values, _settings.WcagVersion, _settings.WcagLevel);
+
+        // Keyboard rules run only when the project has them on, and never on the pages of a user flow, which are
+        // checked as the flow left them; rules that do not run must not mark their issues fixed.
+        if (!_settings.KeyboardChecks || _scan.Mode == ScanMode.Flow)
+        {
+            _ruleIds = [.. _ruleIds.Where(id => !KeyboardRules.IsKeyboardRule(id))];
+        }
+
+        _keyboardRules = _ruleIds.Where(KeyboardRules.IsKeyboardRule).ToHashSet(StringComparer.Ordinal);
         _engineVersion = build.Catalog.EngineVersion;
         await SaveEngineVersionAsync();
     }
@@ -805,7 +817,8 @@ internal sealed class SiteCrawl : IAsyncDisposable
         }
 
         var screenshotPath = await WriteScreenshotsAsync(page, issues, screenshots, visit.FullPageScreenshot);
-        await SaveVisitAsync(page, visit, checkedIn, found, screenshotPath);
+        var keyboardPath = await WriteKeyboardScreenshotAsync(page, visit.KeyboardScreenshot);
+        await SaveVisitAsync(page, visit, checkedIn, found, screenshotPath, keyboardPath);
         EnqueueQueued(found);
         await SaveLimitAsync();
         return healthy;
@@ -818,7 +831,8 @@ internal sealed class SiteCrawl : IAsyncDisposable
             try
             {
                 result = await slot.VisitAsync(
-                    new Uri(page.Url), viewport, _ruleIds, checkFinalUrl, fullPage, token, inventory: viewport == _viewports[0]);
+                    new Uri(page.Url), viewport, _ruleIds, checkFinalUrl, fullPage, token, inventory: viewport == _viewports[0],
+                    keyboard: viewport == _viewports[0] ? _keyboardRules : null);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
@@ -1148,8 +1162,28 @@ internal sealed class SiteCrawl : IAsyncDisposable
         }
     }
 
+    /// <summary>Writes the page screenshot of the keyboard walk; null without one or when it cannot be written.</summary>
+    private async Task<string?> WriteKeyboardScreenshotAsync(QueuedPage page, byte[]? image)
+    {
+        if (image is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            return await _evidence.WriteAsync(_scan.Id, page.Id, "keyboard", image, CancellationToken.None);
+        }
+        catch (IOException exception)
+        {
+            _logger.LogWarning(exception, "Storing the keyboard screenshot of scan {ScanId} failed", _scan.Id);
+            return null;
+        }
+    }
+
     private Task SaveVisitAsync(
-        QueuedPage page, PageVisit visit, List<string> viewports, List<ScanPage> found, string? screenshotPath) => SaveAsync(async () =>
+        QueuedPage page, PageVisit visit, List<string> viewports, List<ScanPage> found, string? screenshotPath,
+        string? keyboardPath = null) => SaveAsync(async () =>
     {
         await LinkIssuesAsync(visit.Issues ?? []);
 
@@ -1180,6 +1214,12 @@ internal sealed class SiteCrawl : IAsyncDisposable
             // A page checked again after a restart replaces the inventory of the earlier attempt.
             await _db.ScanPageInventories.Where(i => i.PageId == page.Id).ExecuteDeleteAsync(CancellationToken.None);
             _db.ScanPageInventories.Add(new ScanPageInventory { PageId = page.Id, Data = inventory });
+        }
+
+        if (visit.Keyboard is { } keyboard)
+        {
+            await _db.ScanPageKeyboards.Where(k => k.PageId == page.Id).ExecuteDeleteAsync(CancellationToken.None);
+            _db.ScanPageKeyboards.Add(new ScanPageKeyboard { PageId = page.Id, Data = keyboard, ScreenshotPath = keyboardPath });
         }
 
         _db.ScanPages.AddRange(found);

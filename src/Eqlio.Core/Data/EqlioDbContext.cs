@@ -85,6 +85,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<ScanPageInventory> ScanPageInventories => Set<ScanPageInventory>();
 
+    public DbSet<ScanPageKeyboard> ScanPageKeyboards => Set<ScanPageKeyboard>();
+
     public DbSet<AuditCommissionMember> AuditCommissionMembers => Set<AuditCommissionMember>();
 
     public DbSet<AuditReviewTest> AuditReviewTests => Set<AuditReviewTest>();
@@ -438,6 +440,15 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             inventory.Property(i => i.Data).HasColumnType("jsonb")
                 .HasConversion(JsonColumn.Converter<PageInventory>(), JsonColumn.Comparer<PageInventory>());
             inventory.HasOne<ScanPage>().WithOne().HasForeignKey<ScanPageInventory>(i => i.PageId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ScanPageKeyboard>(keyboard =>
+        {
+            keyboard.HasKey(k => k.PageId);
+            keyboard.Property(k => k.Data).HasColumnType("jsonb")
+                .HasConversion(JsonColumn.Converter<KeyboardWalk>(), JsonColumn.Comparer<KeyboardWalk>());
+            keyboard.Property(k => k.ScreenshotPath).HasMaxLength(256);
+            keyboard.HasOne<ScanPage>().WithOne(p => p.Keyboard).HasForeignKey<ScanPageKeyboard>(k => k.PageId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<AuditChecklistAnswer>(answer =>

@@ -33,6 +33,11 @@ public class ScanSettings
     /// <summary>Store a screenshot of the whole of every checked page, besides those of the failing elements.</summary>
     public bool FullPageScreenshots { get; set; }
 
+    /// <summary>
+    /// Press Tab through every page in the first viewport and run the keyboard rules (<c>docs/keyboard-checks.md</c>).
+    /// </summary>
+    public bool KeyboardChecks { get; set; } = true;
+
     /// <summary><c>2.1</c> or <c>2.2</c>.</summary>
     public string WcagVersion { get; set; } = ProjectRules.DefaultWcagVersion;
 
@@ -54,6 +59,7 @@ public class ScanSettings
         RequestDelayMs = RequestDelayMs,
         Viewports = [.. Viewports],
         FullPageScreenshots = FullPageScreenshots,
+        KeyboardChecks = KeyboardChecks,
         WcagVersion = WcagVersion,
         WcagLevel = WcagLevel,
         Concurrency = Concurrency,

@@ -5,7 +5,7 @@ using Microsoft.Playwright;
 
 namespace Eqlio.Scanner;
 
-/// <summary>Reads the rule list of the bundled rule engine in a blank page.</summary>
+/// <summary>Reads the rule list of the bundled rule engine in a blank page, with Eqlio's own keyboard rules added.</summary>
 public static class RuleCatalogReader
 {
     // getRules() gives the texts and tags; the severity and the default on/off state are only on the rule objects.
@@ -41,7 +41,8 @@ public static class RuleCatalogReader
                 ?? throw new InvalidOperationException("The rule engine returned no rules.");
             var rules = engine.Rules.Select(rule => new EngineRuleInfo(
                 rule.Id, rule.Impact, rule.Enabled, rule.Tags, rule.Help, rule.Description, rule.HelpUrl));
-            return RuleCatalogBuilder.Build(engine.Version, rules, DateTimeOffset.UtcNow);
+            // Eqlio's own keyboard rules are run by the scanner, not the engine, but are catalogued with its rules.
+            return RuleCatalogBuilder.Build(engine.Version, rules.Concat(KeyboardRules.Rules), DateTimeOffset.UtcNow);
         }
         finally
         {

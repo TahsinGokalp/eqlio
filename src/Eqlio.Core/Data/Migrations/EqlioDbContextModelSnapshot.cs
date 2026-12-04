@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204164703_UserFlows";
+    public override string LastMigrationId => "20261204204936_KeyboardChecks";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1884,6 +1884,24 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ScanPageInventories");
             });
 
+        modelBuilder.Entity("Eqlio.Core.Scans.ScanPageKeyboard", b =>
+            {
+                b.Property<long>("PageId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Data")
+                    .IsRequired()
+                    .HasColumnType("jsonb");
+
+                b.Property<string>("ScreenshotPath")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.HasKey("PageId");
+
+                b.ToTable("ScanPageKeyboards");
+            });
+
         modelBuilder.Entity("Eqlio.Core.Statements.AccessibilityStatement", b =>
             {
                 b.Property<Guid>("Id")
@@ -2378,6 +2396,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                         b1.PrimitiveCollection<string>("IncludePatterns")
                             .IsRequired();
 
+                        b1.Property<bool>("KeyboardChecks");
+
                         b1.Property<int>("MaxDepth");
 
                         b1.Property<int>("MaxPages");
@@ -2579,6 +2599,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                         b1.PrimitiveCollection<string>("IncludePatterns")
                             .IsRequired();
 
+                        b1.Property<bool>("KeyboardChecks");
+
                         b1.Property<int>("MaxDepth");
 
                         b1.Property<int>("MaxPages");
@@ -2673,6 +2695,15 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Eqlio.Core.Scans.ScanPage", null)
                     .WithOne()
                     .HasForeignKey("Eqlio.Core.Scans.ScanPageInventory", "PageId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Scans.ScanPageKeyboard", b =>
+            {
+                b.HasOne("Eqlio.Core.Scans.ScanPage", null)
+                    .WithOne()
+                    .HasForeignKey("Eqlio.Core.Scans.ScanPageKeyboard", "PageId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });

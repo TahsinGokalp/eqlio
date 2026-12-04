@@ -10,6 +10,8 @@ namespace Eqlio.Scanner;
 /// user is decided by checking the start page again (see <see cref="SiteCrawl"/>).
 /// </param>
 /// <param name="Inventory">What the page holds for the guided tests, read in the first viewport.</param>
+/// <param name="Keyboard">The keyboard walk of the page, made in the first viewport; its findings are in <paramref name="Issues"/>.</param>
+/// <param name="KeyboardScreenshot">A WebP screenshot of the page the walk's stops refer to, not yet stored.</param>
 public sealed record PageVisit(
     ScanPageStatus Status,
     ScanPageReason? Reason = null,
@@ -24,7 +26,9 @@ public sealed record PageVisit(
     byte[]? FullPageScreenshot = null,
     IReadOnlyList<ViewportProblem>? ViewportProblems = null,
     SignOutSign? SignedOut = null,
-    PageInventory? Inventory = null)
+    PageInventory? Inventory = null,
+    KeyboardWalk? Keyboard = null,
+    byte[]? KeyboardScreenshot = null)
 {
     /// <summary>The problem in English, or for a checked page the viewports it missed.</summary>
     public string? Error => Problem?.Message ??

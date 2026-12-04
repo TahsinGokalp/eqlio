@@ -14,7 +14,7 @@ namespace Eqlio.Tests.Crawling;
 /// to each other and to another site, a file, a download, a missing page and slow pages, and it records every
 /// request it gets.
 /// </summary>
-public sealed class TestSite : IAsyncDisposable
+public sealed partial class TestSite : IAsyncDisposable
 {
     private readonly WebApplication _app;
 
@@ -86,6 +86,8 @@ public sealed class TestSite : IAsyncDisposable
 
     private void Map()
     {
+        MapKeyboardPages();
+
         _app.Use(async (context, next) =>
         {
             Requests.Enqueue(context.Request.Path + context.Request.QueryString);

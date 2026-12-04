@@ -241,6 +241,33 @@ internal sealed class EvidenceCamera
         }
     }
 
+    /// <summary>
+    /// A screenshot of the whole page, cut at <see cref="ScannerOptions.FullPageMaxHeight"/>, with its size in CSS
+    /// pixels; null when it cannot be taken. The keyboard walk draws its stops on it.
+    /// </summary>
+    internal async Task<Keyboard.KeyboardWalker.ScreenshotInfo?> CaptureWholePageAsync()
+    {
+        var session = await _page.Context.NewCDPSessionAsync(_page);
+        try
+        {
+            var image = await CaptureFullPageAsync(session);
+            return image is null || _lastPageSize is not { } size ? null : new(image, size.Width, size.Height);
+        }
+        finally
+        {
+            try
+            {
+                await session.DetachAsync();
+            }
+            catch (PlaywrightException)
+            {
+                // The page is gone already.
+            }
+        }
+    }
+
+    private (int Width, int Height)? _lastPageSize;
+
     private async Task<byte[]?> CaptureFullPageAsync(ICDPSession session)
     {
         try
@@ -251,6 +278,7 @@ internal sealed class EvidenceCamera
                 0,
                 size.GetProperty("width").GetDouble(),
                 Math.Min(size.GetProperty("height").GetDouble(), _options.FullPageMaxHeight));
+            _lastPageSize = ((int)Math.Round(clip.Width), (int)Math.Round(clip.Height));
             await MaskAsync();
             try
             {

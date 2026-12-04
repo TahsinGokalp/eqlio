@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { renderRuleHelp } from '@/help/renderRuleHelp'
 import { hasRuleHelp, parseRuleHelp, ruleHelpIds } from '@/help/ruleHelp'
 import { locales } from '@/i18n'
+import { keyboardRuleIds, keyboardRuleTags } from '@/rules/keyboardRules'
 
 const sources = import.meta.glob<string>('./rules/*/*.md', { query: '?raw', import: 'default', eager: true })
 
@@ -18,9 +19,11 @@ const languages = [...new Set(Object.keys(sources).map((path) => /\/rules\/([\w-
 /** WCAG A and AA level tags of the rule engine (`wcag2a`, `wcag21aa`, `wcag22aa` …). */
 const levelTag = /^wcag2[12]?a{1,2}$/
 
-/** The rules a scan can run for a WCAG A or AA project: not experimental, not deprecated. */
-const wcagRules = axe
-  .getRules()
+/** The rules a scan can run for a WCAG A or AA project: not experimental, not deprecated; with Eqlio's keyboard rules. */
+const wcagRules = [
+  ...axe.getRules(),
+  ...keyboardRuleIds.map((ruleId) => ({ ruleId, tags: keyboardRuleTags(ruleId) })),
+]
   .filter((rule) => !rule.tags.includes('experimental') && !rule.tags.includes('deprecated'))
   .filter((rule) => rule.tags.some((tag) => levelTag.test(tag)))
 
@@ -60,7 +63,7 @@ describe('rule help content', () => {
   })
 
   it('has no help pages for rules the engine does not have', () => {
-    const known = new Set(axe.getRules().map((rule) => rule.ruleId))
+    const known = new Set([...axe.getRules().map((rule) => rule.ruleId), ...keyboardRuleIds])
     for (const language of languages) {
       expect(ruleHelpIds(language).filter((id) => !known.has(id)), language).toEqual([])
     }

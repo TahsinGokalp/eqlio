@@ -1,0 +1,88 @@
+{
+  "rules": {
+    "keyboard-focus-visible": {
+      "impact": "serious",
+      "tags": ["cat.keyboard", "wcag2aa", "wcag247"],
+      "help": {
+        "en": "Elements must show where the keyboard focus is",
+        "tr": "Öğeler klavye odağının nerede olduğunu göstermeli",
+        "de": "Elemente müssen zeigen, wo der Tastaturfokus ist"
+      },
+      "description": {
+        "en": "Presses Tab through the page and compares each element with and without focus, to find focus that cannot be seen",
+        "tr": "Sayfada Tab ile ilerler ve her öğeyi odaklıyken ve odaksızken karşılaştırarak görülemeyen odağı bulur",
+        "de": "Geht mit der Tabulatortaste durch die Seite und vergleicht jedes Element mit und ohne Fokus, um nicht sichtbaren Fokus zu finden"
+      }
+    },
+    "keyboard-focus-obscured": {
+      "impact": "serious",
+      "tags": ["cat.keyboard", "wcag22aa", "wcag2411"],
+      "help": {
+        "en": "Focused elements must not be hidden behind fixed content",
+        "tr": "Odaklanan öğeler sabit içeriğin arkasında kalmamalı",
+        "de": "Fokussierte Elemente dürfen nicht von fixierten Inhalten verdeckt werden"
+      },
+      "description": {
+        "en": "Presses Tab through the page and checks that no fixed or sticky element, such as a header or a banner, covers the focused element entirely",
+        "tr": "Sayfada Tab ile ilerler ve üst bilgi ya da duyuru şeridi gibi sabit ya da yapışkan bir öğenin odaklanan öğeyi tamamen örtmediğini denetler",
+        "de": "Geht mit der Tabulatortaste durch die Seite und prüft, dass kein fixiertes oder klebendes Element wie eine Kopfzeile oder ein Banner das fokussierte Element ganz verdeckt"
+      }
+    },
+    "keyboard-trap": {
+      "impact": "critical",
+      "tags": ["cat.keyboard", "wcag2a", "wcag212"],
+      "help": {
+        "en": "Keyboard focus must not get stuck in a part of the page",
+        "tr": "Klavye odağı sayfanın bir bölümünde sıkışıp kalmamalı",
+        "de": "Der Tastaturfokus darf nicht in einem Teil der Seite hängen bleiben"
+      },
+      "description": {
+        "en": "Presses Tab through the page and checks that focus can leave every part of it with Tab or Escape",
+        "tr": "Sayfada Tab ile ilerler ve odağın her bölümden Tab ya da Escape ile çıkabildiğini denetler",
+        "de": "Geht mit der Tabulatortaste durch die Seite und prüft, dass der Fokus jeden Teil mit Tab oder Escape verlassen kann"
+      }
+    },
+    "keyboard-skip-link": {
+      "impact": "moderate",
+      "tags": ["cat.keyboard", "wcag2a", "wcag241"],
+      "help": {
+        "en": "Pages must have a working skip link among the first keyboard stops",
+        "tr": "Sayfaların ilk klavye duraklarında çalışan bir içeriğe atlama bağlantısı olmalı",
+        "de": "Seiten müssen unter den ersten Tastaturhalten einen funktionierenden Sprunglink haben"
+      },
+      "description": {
+        "en": "Checks that one of the first Tab stops is a link to the main content, and that following it moves the focus there",
+        "tr": "İlk Tab duraklarından birinin ana içeriğe giden bir bağlantı olduğunu ve izlenince odağı oraya taşıdığını denetler",
+        "de": "Prüft, dass einer der ersten Tabulatorhalte ein Link zum Hauptinhalt ist und dass er den Fokus dorthin bewegt"
+      }
+    },
+    "keyboard-focus-order": {
+      "impact": "moderate",
+      "tags": ["cat.keyboard", "wcag2a", "wcag243"],
+      "help": {
+        "en": "The Tab order should follow the visual order of the page",
+        "tr": "Tab sırası sayfanın görsel sırasını izlemeli",
+        "de": "Die Tab-Reihenfolge sollte der visuellen Reihenfolge der Seite folgen"
+      },
+      "description": {
+        "en": "Presses Tab through the page and finds jumps back up the page that may not match the order in which the content is read",
+        "tr": "Sayfada Tab ile ilerler ve içeriğin okunma sırasına uymayabilecek, sayfada yukarı doğru sıçramaları bulur",
+        "de": "Geht mit der Tabulatortaste durch die Seite und findet Sprünge nach oben, die der Lesereihenfolge des Inhalts widersprechen können"
+      }
+    },
+    "keyboard-unreachable": {
+      "impact": "serious",
+      "tags": ["cat.keyboard", "wcag2a", "wcag211"],
+      "help": {
+        "en": "Elements that react to clicks must be reachable with the keyboard",
+        "tr": "Tıklamaya tepki veren öğelere klavyeyle ulaşılabilmeli",
+        "de": "Elemente, die auf Klicks reagieren, müssen mit der Tastatur erreichbar sein"
+      },
+      "description": {
+        "en": "Finds elements that look clickable (a pointer cursor or a click attribute) but cannot get keyboard focus",
+        "tr": "Tıklanabilir görünen (işaretçi imleci ya da tıklama özniteliği olan) ama klavye odağı alamayan öğeleri bulur",
+        "de": "Findet Elemente, die anklickbar wirken (Zeiger-Mauszeiger oder Klick-Attribut), aber keinen Tastaturfokus erhalten können"
+      }
+    }
+  }
+}

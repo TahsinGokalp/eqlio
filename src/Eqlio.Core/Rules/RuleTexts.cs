@@ -11,7 +11,7 @@ public sealed record ShownRuleText(string Text, string? Lang);
 /// Rule names and descriptions in English, Turkish and German, read from the same files as the web interface
 /// (<c>web/src/rules/locales</c>, embedded at build time): Turkish is Eqlio's translation of the rule engine, German is
 /// the engine's own translation with Eqlio's corrections over it. Scans keep the engine's English texts; a text without
-/// a translation is shown in English. Also knows which rules have a help page in the interface.
+/// a translation is shown in English. Eqlio's own keyboard rules take their texts from <see cref="KeyboardRules"/>. Also knows which rules have a help page in the interface.
 /// </summary>
 public static class RuleTexts
 {
@@ -20,8 +20,8 @@ public static class RuleTexts
     private static readonly FrozenDictionary<string, FrozenDictionary<string, (string? Help, string? Description)>> Texts =
         new Dictionary<string, FrozenDictionary<string, (string? Help, string? Description)>>
         {
-            ["tr"] = Merge(Read("Eqlio.RuleTexts.tr.json")),
-            ["de"] = Merge(Read("Eqlio.RuleTexts.engine.de.json"), Read("Eqlio.RuleTexts.de.json")),
+            ["tr"] = Merge(Read("Eqlio.RuleTexts.tr.json"), KeyboardRules.Texts("tr")),
+            ["de"] = Merge(Read("Eqlio.RuleTexts.engine.de.json"), Read("Eqlio.RuleTexts.de.json"), KeyboardRules.Texts("de")),
         }.ToFrozenDictionary();
 
     private static readonly FrozenSet<string> HelpPages = typeof(RuleTexts).Assembly

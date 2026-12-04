@@ -13,8 +13,8 @@ namespace Eqlio.Core.Wcag;
 /// names are Eqlio's own translations. Only the English names are normative.
 /// </para>
 /// <para>
-/// <see cref="WcagCriterion.Automation"/> says how much of a criterion the rule engine covers. The rule catalog test
-/// checks it against the engine's rules, so a new engine version that adds or drops a rule for a criterion fails the
+/// <see cref="WcagCriterion.Automation"/> says how much of a criterion the scans cover, with the rule engine's rules and
+/// Eqlio's keyboard rules. The rule catalog test checks it against those rules, so a new engine version that adds or drops a rule for a criterion fails the
 /// tests until the status here is updated.
 /// </para>
 /// </remarks>
@@ -56,7 +56,7 @@ public static class WcagCatalog
         C("1.4.12", "AA", "2.1", WcagAutomation.Partial, "Text Spacing", "Metin Aralığı", "Textabstand"),
         C("1.4.13", "AA", "2.1", WcagAutomation.Manual, "Content on Hover or Focus", "Üzerine Gelince veya Odaklanınca Görünen İçerik", "Inhalt bei Hover oder Fokus"),
         C("2.1.1", "A", "2.0", WcagAutomation.Partial, "Keyboard", "Klavye", "Tastatur"),
-        C("2.1.2", "A", "2.0", WcagAutomation.Manual, "No Keyboard Trap", "Klavye Tuzağı Olmaması", "Keine Tastaturfalle"),
+        C("2.1.2", "A", "2.0", WcagAutomation.Partial, "No Keyboard Trap", "Klavye Tuzağı Olmaması", "Keine Tastaturfalle"),
         C("2.1.3", "AAA", "2.0", WcagAutomation.Partial, "Keyboard (No Exception)", "Klavye (İstisnasız)", "Tastatur (ohne Ausnahme)"),
         C("2.1.4", "A", "2.1", WcagAutomation.Manual, "Character Key Shortcuts", "Karakter Tuşu Kısayolları", "Tastaturkurzbefehle mit Zeichentasten"),
         C("2.2.1", "A", "2.0", WcagAutomation.Partial, "Timing Adjustable", "Ayarlanabilir Süre", "Zeitbegrenzung anpassbar"),
@@ -70,15 +70,15 @@ public static class WcagCatalog
         C("2.3.3", "AAA", "2.1", WcagAutomation.Manual, "Animation from Interactions", "Etkileşimden Kaynaklanan Animasyon", "Animation durch Interaktionen"),
         C("2.4.1", "A", "2.0", WcagAutomation.Partial, "Bypass Blocks", "Blokları Atlama", "Blöcke umgehen"),
         C("2.4.2", "A", "2.0", WcagAutomation.Partial, "Page Titled", "Sayfa Başlığı", "Seitentitel"),
-        C("2.4.3", "A", "2.0", WcagAutomation.Manual, "Focus Order", "Odak Sırası", "Fokusreihenfolge"),
+        C("2.4.3", "A", "2.0", WcagAutomation.Partial, "Focus Order", "Odak Sırası", "Fokusreihenfolge"),
         C("2.4.4", "A", "2.0", WcagAutomation.Partial, "Link Purpose (In Context)", "Bağlantı Amacı (Bağlam İçinde)", "Linkzweck (im Kontext)"),
         C("2.4.5", "AA", "2.0", WcagAutomation.Manual, "Multiple Ways", "Birden Çok Yol", "Mehrere Wege"),
         C("2.4.6", "AA", "2.0", WcagAutomation.Manual, "Headings and Labels", "Başlıklar ve Etiketler", "Überschriften und Beschriftungen"),
-        C("2.4.7", "AA", "2.0", WcagAutomation.Manual, "Focus Visible", "Görünür Odak", "Sichtbarer Fokus"),
+        C("2.4.7", "AA", "2.0", WcagAutomation.Partial, "Focus Visible", "Görünür Odak", "Sichtbarer Fokus"),
         C("2.4.8", "AAA", "2.0", WcagAutomation.Manual, "Location", "Konum", "Position"),
         C("2.4.9", "AAA", "2.0", WcagAutomation.Partial, "Link Purpose (Link Only)", "Bağlantı Amacı (Yalnızca Bağlantı)", "Linkzweck (nur Link)"),
         C("2.4.10", "AAA", "2.0", WcagAutomation.Manual, "Section Headings", "Bölüm Başlıkları", "Abschnittsüberschriften"),
-        C("2.4.11", "AA", "2.2", WcagAutomation.Manual, "Focus Not Obscured (Minimum)", "Odak Gizlenmemeli (En Az)", "Fokus nicht verdeckt (Minimum)"),
+        C("2.4.11", "AA", "2.2", WcagAutomation.Partial, "Focus Not Obscured (Minimum)", "Odak Gizlenmemeli (En Az)", "Fokus nicht verdeckt (Minimum)"),
         C("2.4.12", "AAA", "2.2", WcagAutomation.Manual, "Focus Not Obscured (Enhanced)", "Odak Gizlenmemeli (Geliştirilmiş)", "Fokus nicht verdeckt (erweitert)"),
         C("2.4.13", "AAA", "2.2", WcagAutomation.Manual, "Focus Appearance", "Odak Görünümü", "Fokus-Erscheinungsbild"),
         C("2.5.1", "A", "2.1", WcagAutomation.Manual, "Pointer Gestures", "İşaretçi Hareketleri", "Zeigergesten"),
