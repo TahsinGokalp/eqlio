@@ -43,6 +43,11 @@ public enum IssueSort
 /// <param name="Kinds">Finding types: <c>violation</c>, <c>needsReview</c>.</param>
 /// <param name="Statuses">Issue statuses: <c>open</c>, <c>fixed</c>, <c>ignored</c>, <c>falsePositive</c>.</param>
 /// <param name="Reviews">Review decisions: <c>pending</c> (none yet), <c>later</c>, <c>notProblem</c>, <c>problem</c>.</param>
+/// <param name="Shared">
+/// <c>true</c>: issues found on two or more pages of the list's scope (a shared header, footer or component);
+/// <c>false</c>: issues found on one page only; null: both.
+/// </param>
+/// <param name="Element">Part of an element's selector or HTML, case-insensitive; only matching occurrences are counted.</param>
 public sealed record IssueQuery(
     IReadOnlyList<string> Impacts,
     IReadOnlyList<string> Criteria,
@@ -52,6 +57,8 @@ public sealed record IssueQuery(
     IReadOnlyList<ScanIssueKind> Kinds,
     IReadOnlyList<IssueStatus> Statuses,
     IReadOnlyList<IssueReview?> Reviews,
+    bool? Shared,
+    string? Element,
     IssueSort Sort,
     bool Descending,
     int Page,
@@ -136,6 +143,26 @@ public sealed record IssueQuery(
             errors["url"] = [$"Enter at most {MaxUrlLength} characters."];
         }
 
+        var element = query["element"].ToString().Trim();
+        if (element.Length > MaxUrlLength)
+        {
+            errors["element"] = [$"Enter at most {MaxUrlLength} characters."];
+        }
+
+        bool? shared = null;
+        var sharedName = query["shared"].ToString();
+        if (sharedName.Length > 0)
+        {
+            if (sharedName is "true" or "false")
+            {
+                shared = sharedName == "true";
+            }
+            else
+            {
+                errors["shared"] = ["Use true or false."];
+            }
+        }
+
         var sort = IssueSort.Pages;
         var sortName = query["sort"].ToString();
         if (sortName.Length > 0 && (!Enum.TryParse(sortName, ignoreCase: true, out sort) || !Enum.IsDefined(sort) || int.TryParse(sortName, out _)))
@@ -156,7 +183,8 @@ public sealed record IssueQuery(
         var pageSize = Number(query, "pageSize", 1, MaxPageSize, DefaultPageSize, errors);
 
         return new IssueQuery(
-            impacts, criteria, levels, url.Length > 0 ? url : null, viewports, kinds, statuses, reviews, sort, descending, page, pageSize,
+            impacts, criteria, levels, url.Length > 0 ? url : null, viewports, kinds, statuses, reviews, shared,
+            element.Length > 0 ? element : null, sort, descending, page, pageSize,
             CriterionDto.Language(query["lang"].ToString()));
     }
 
@@ -178,11 +206,32 @@ public sealed record IssueQuery(
     }
 
     /// <summary>
-    /// Keeps the occurrences the filters on a single element ask for: its page, screen size, finding type and the
-    /// criteria of its rule. Filters on the whole issue (its severity) are applied after grouping.
+    /// Keeps the occurrences the filters on a single element ask for: its page, screen size, finding type, selector or
+    /// markup and the criteria of its rule, and whether its issue is on several pages of <paramref name="occurrences"/>
+    /// (the list's scope). Filters on the whole issue (its severity) are applied after grouping.
     /// </summary>
     public IQueryable<ScanIssue> FilterOccurrences(EqlioDbContext db, IQueryable<ScanIssue> occurrences)
     {
+        if (Shared is { } shared)
+        {
+            // Counted in the whole scope, before the other filters: an element of a shared header stays shared when
+            // the list is narrowed to one page.
+            var sharedIds = occurrences
+                .GroupBy(o => o.IssueId)
+                .Where(g => g.Select(o => o.PageId).Distinct().Count() >= 2)
+                .Select(g => g.Key);
+            occurrences = shared
+                ? occurrences.Where(o => sharedIds.Contains(o.IssueId))
+                : occurrences.Where(o => !sharedIds.Contains(o.IssueId));
+        }
+
+        if (Element is not null)
+        {
+            var element = Element.ToLowerInvariant();
+            occurrences = occurrences.Where(o =>
+                (o.Selector != null && o.Selector.ToLower().Contains(element)) || (o.Html != null && o.Html.ToLower().Contains(element)));
+        }
+
         if (Kinds.Count > 0)
         {
             var kinds = Kinds.ToArray();

@@ -156,6 +156,11 @@ public sealed class IssueFilterApiTests(PostgresFixture postgres, ITestOutputHel
     [InlineData("kind=needsReview", "review")]
     [InlineData("kind=violation", "alt,contrast,target,label,region")]
     [InlineData("kind=violation,needsReview", "alt,contrast,target,label,review,region")]
+    [InlineData("shared=true", "alt,contrast,target")]
+    [InlineData("shared=false", "label,review,region")]
+    [InlineData("element=%23CONT", "contrast")]
+    [InlineData("element=id%3D%22la", "label")]
+    [InlineData("element=nothing", "")]
     // Together: every filter must match.
     [InlineData("level=AA&viewport=mobile", "contrast,target")]
     [InlineData("url=blog&viewport=mobile&impact=minor", "target")]
@@ -166,6 +171,12 @@ public sealed class IssueFilterApiTests(PostgresFixture postgres, ITestOutputHel
     [InlineData("impact=serious&url=blog/b", "review,alt")]
     [InlineData("impact=critical&url=blog/b", "")]
     [InlineData("impact=critical&level=A&url=blog&viewport=desktop&kind=violation&criterion=1.1.1", "alt")]
+    // Shared is counted on every page of the list, whatever the page filter: the contrast issue on the contact page
+    // is shared, the label issue there is not.
+    [InlineData("shared=true&url=contact", "contrast")]
+    [InlineData("shared=false&url=contact", "label")]
+    [InlineData("shared=true&viewport=desktop", "alt")]
+    [InlineData("shared=true&element=target&impact=minor", "target")]
     public async Task Each_filter_alone_and_together_lists_the_matching_issues(string filter, string expected)
     {
         await SeedAsync();
@@ -242,6 +253,7 @@ public sealed class IssueFilterApiTests(PostgresFixture postgres, ITestOutputHel
     [InlineData("level=AAAA", "level")]
     [InlineData("viewport=tablet", "viewport")]
     [InlineData("kind=open", "kind")]
+    [InlineData("shared=yes", "shared")]
     [InlineData("sort=severity", "sort")]
     [InlineData("sort=1", "sort")]
     [InlineData("dir=up", "dir")]

@@ -193,6 +193,8 @@ public static class ApiDocumentation
         ("kind", "Finding types, repeatable: violation, needsReview"),
         ("status", "Issue statuses, repeatable: open, fixed, ignored, falsePositive"),
         ("review", "Review decisions, repeatable: pending, later, notProblem, problem"),
+        ("shared", "true: issues found on two or more pages (shared elements); false: on one page only"),
+        ("element", "Part of an element's selector or HTML, case-insensitive"),
         ("sort", "pages, impact, occurrences, rule, firstSeen or lastSeen"),
         ("dir", "asc or desc"),
         ("page", "Page number, from 1"),
