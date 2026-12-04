@@ -63,6 +63,16 @@ const pages = [
         },
       }),
   },
+  {
+    name: 'audit checklist',
+    path: `/projects/${project.id}/audits/${audit().id}/checklist`,
+    api: () => fakeApi({ audits: { [project.id]: [audit({ sample: { ...audit().sample, pages: [{ url: 'https://example.com/', title: 'Home', pageType: 'home', reason: 'suggested', note: null }] } })] } }),
+  },
+  {
+    name: 'audit criterion',
+    path: `/projects/${project.id}/audits/${audit().id}/criteria/1.1.1`,
+    api: () => fakeApi({ audits: { [project.id]: [audit({ sample: { ...audit().sample, pages: [{ url: 'https://example.com/', title: 'Home', pageType: 'home', reason: 'suggested', note: null }] } })] } }),
+  },
   { name: 'page not found', path: '/no/such/page', api: () => fakeApi() },
 ]
 

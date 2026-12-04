@@ -3,6 +3,12 @@ import { vi } from 'vitest'
 import { createMemoryHistory, type Router } from 'vue-router'
 import type {
   Audit,
+  AuditChecklist,
+  AuditEvidence,
+  AuditOutcome,
+  ChecklistItem,
+  CriterionResult,
+  ManualIssue,
   SampleSuggestion,
   MailSettings,
   ProjectAlerts,
@@ -96,6 +102,12 @@ export interface FakeApi {
   audits: Record<string, Audit[]>
   /** The answer to a sample suggestion; without one, the project has no scan to suggest from. */
   suggestion?: SampleSuggestion
+  /** Each audit's results by audit id. */
+  auditResults: Record<string, StoredResult[]>
+  /** Each audit's evidence by audit id. */
+  auditEvidence: Record<string, AuditEvidence[]>
+  /** Issues recorded by hand, by audit id. */
+  manualIssues: Record<string, ManualIssue[]>
   calls: { method: string; path: string; body?: unknown }[]
 }
 
@@ -323,6 +335,11 @@ const issueGroup = (id: number, extra: Partial<IssueGroup>): IssueGroup => ({
   status: 'open',
   reopenedAt: null,
   review: null,
+  source: 'scan',
+  title: null,
+  pageUrl: null,
+  selector: null,
+  auditId: null,
   ...extra,
 })
 
@@ -411,6 +428,41 @@ export const issueDetail: IssueDetail = {
     page: 1,
     pageSize: 50,
   },
+  source: 'scan',
+  title: null,
+  pageUrl: null,
+  selector: null,
+  auditId: null,
+  auditName: null,
+}
+
+/** An issue recorded by hand from a failed criterion of an audit. */
+export function manualIssueDetail(overrides: Partial<IssueDetail> = {}): IssueDetail {
+  return {
+    ...issueDetail,
+    id: 900,
+    scanId: null,
+    scanCreatedAt: null,
+    ruleId: 'manual',
+    impact: 'serious',
+    help: 'Focus is trapped in the map',
+    description: null,
+    helpUrl: null,
+    criteria: [{ number: '2.1.2', name: 'No Keyboard Trap', level: 'A', version: '2.0' }],
+    viewports: [],
+    occurrenceCount: 1,
+    pageCount: 1,
+    state: { status: 'open', note: 'Found with Tab', statusChangedAt: '2026-12-05T10:00:00Z', reopenedAt: null, review: null, history: [] },
+    scans: [],
+    pages: { items: [], total: 0, page: 1, pageSize: 50 },
+    source: 'manual',
+    title: 'Focus is trapped in the map',
+    pageUrl: 'https://example.com/',
+    selector: '#map',
+    auditId: '0193b0e0-0000-7000-8000-0000000a0d01',
+    auditName: 'Spring audit',
+    ...overrides,
+  }
 }
 
 /** The undecided contrast result of the lists, as its detail shows it. */
@@ -770,6 +822,9 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     webhookSecrets: {},
     deliveries: {},
     audits: {},
+    auditResults: {},
+    auditEvidence: {},
+    manualIssues: {},
     calls: [],
     ...overrides,
   }
@@ -786,10 +841,39 @@ export function audit(overrides: Partial<Audit> = {}): Audit {
     auditor: 'A. Tester',
     status: 'draft',
     sample: { scanId: null, seed: null, randomCount: null, frozenAt: null, frozenBy: null, pages: [], changes: [] },
+    lockedAt: null,
+    lockedBy: null,
     createdAt: '2026-12-04T09:00:00Z',
     updatedAt: '2026-12-04T09:00:00Z',
     ...overrides,
   }
+}
+
+/** A result as the fake stores it. */
+export interface StoredResult {
+  criterion: string
+  pageUrl: string | null
+  outcome: AuditOutcome
+  note: string | null
+  updatedBy: string | null
+  updatedAt: string
+  /** Every change, oldest first. */
+  history?: { outcome: AuditOutcome; noteChanged: boolean; changedAt: string }[]
+}
+
+/** The criteria of the fake's checklists: a few of WCAG 2.2, with what the latest scan found for each. */
+export const checklistCriteria: (Omit<ChecklistItem, 'outcome' | 'own' | 'suggested' | 'pagesChecked' | 'pagesFailed' | 'evidenceCount' | 'updatedBy' | 'updatedAt'>)[] = [
+  { number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0', automation: 'partial', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/non-text-content', automated: { violations: 2, needsReview: 0 } },
+  { number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0', automation: 'automated', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum', automated: { violations: 0, needsReview: 1 } },
+  { number: '2.1.2', name: 'No Keyboard Trap', level: 'A', version: '2.0', automation: 'manual', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap', automated: { violations: 0, needsReview: 0 } },
+]
+
+/** The overall result of a criterion, as the API derives it. */
+export function overallOutcome(own: AuditOutcome, pages: AuditOutcome[]): AuditOutcome {
+  if (own === 'fail' || pages.includes('fail')) return 'fail'
+  if (own !== 'notChecked') return own
+  if (pages.length === 0 || pages.includes('notChecked')) return 'notChecked'
+  return pages.includes('pass') ? 'pass' : 'notApplicable'
 }
 
 export function sampleSuggestion(overrides: Partial<SampleSuggestion> = {}): SampleSuggestion {
@@ -1471,6 +1555,202 @@ export function installFakeApi(state: FakeApi) {
       return respond(200, { mailConfigured: state.mail.configured, ...saved })
     }
 
+    const checklistPath = /^\/api\/projects\/([\w-]+)\/audits\/([\w-]+)\/(checklist|lock|criteria\/([\d.]+)(?:\/(result|evidence|issues))?|evidence\/(\d+)(\/file)?)$/.exec(path)
+    if (checklistPath) {
+      const [, projectId, auditId, action, number, criterionAction, evidenceId] = checklistPath
+      const found = state.audits[projectId!]?.find((a) => a.id === auditId)
+      if (!found) {
+        return respond(404)
+      }
+      const results = (state.auditResults[auditId!] ??= [])
+      const evidence = (state.auditEvidence[auditId!] ??= [])
+      const issues = (state.manualIssues[auditId!] ??= [])
+      const locked = () => respond(409, { title: 'The audit is locked as completed and cannot be changed.', code: 'locked' })
+      const result = (criterion: string, pageUrl: string | null) => results.find((r) => r.criterion === criterion && r.pageUrl === pageUrl)
+      const value = (stored?: StoredResult) => ({
+        outcome: stored?.outcome ?? 'notChecked',
+        note: stored?.note ?? null,
+        updatedBy: stored?.updatedBy ?? null,
+        updatedAt: stored?.updatedAt ?? null,
+      })
+      const overall = (criterion: string) =>
+        overallOutcome(result(criterion, null)?.outcome ?? 'notChecked', found.sample.pages.map((p) => result(criterion, p.url)?.outcome ?? 'notChecked'))
+      const detail = (criterion: (typeof checklistCriteria)[number]): CriterionResult => {
+        const outcome = overall(criterion.number)
+        const changes = results
+          .filter((r) => r.criterion === criterion.number)
+          .flatMap((r) => (r.history ?? []).map((h) => ({ pageUrl: r.pageUrl, outcome: h.outcome, noteChanged: h.noteChanged, user: r.updatedBy, changedAt: h.changedAt })))
+          .reverse()
+        return {
+          number: criterion.number,
+          name: criterion.name,
+          level: criterion.level,
+          version: criterion.version,
+          automation: criterion.automation,
+          understandingUrl: criterion.understandingUrl,
+          locked: !!found.lockedAt,
+          outcome,
+          suggested: outcome === 'notChecked' && criterion.automated.violations > 0 ? 'fail' : null,
+          own: value(result(criterion.number, null)),
+          pages: found.sample.pages.map((p, index) => ({
+            url: p.url,
+            title: p.title,
+            pageType: p.pageType,
+            result: value(result(criterion.number, p.url)),
+            automated: index === 0 ? criterion.automated : { violations: 0, needsReview: 0 },
+          })),
+          automated: {
+            scanId: completedScan.id,
+            scanCreatedAt: completedScan.createdAt,
+            violations: criterion.automated.violations,
+            needsReview: criterion.automated.needsReview,
+            issues: criterion.automated.violations > 0 ? [{ id: 101, ruleId: 'image-alt', help: 'Images must have alternative text', violation: true, pageCount: 2 }] : [],
+          },
+          evidence: evidence.filter((e) => (e as AuditEvidence & { criterion?: string }).criterion === criterion.number),
+          history: changes,
+          issues: issues.filter((i) => i.criterion === criterion.number),
+        }
+      }
+
+      if (action === 'checklist') {
+        const criteria = checklistCriteria.map((c): ChecklistItem => {
+          const d = detail(c)
+          const latest = results.filter((r) => r.criterion === c.number).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]
+          return {
+            ...c,
+            outcome: d.outcome,
+            own: d.own.outcome,
+            suggested: d.suggested,
+            pagesChecked: d.pages.filter((p) => p.result.outcome !== 'notChecked').length,
+            pagesFailed: d.pages.filter((p) => p.result.outcome === 'fail').length,
+            evidenceCount: d.evidence.length,
+            updatedBy: latest?.updatedBy ?? null,
+            updatedAt: latest?.updatedAt ?? null,
+          }
+        })
+        const checklist: AuditChecklist = {
+          auditId: found.id,
+          wcagVersion: found.wcagVersion,
+          wcagLevel: found.wcagLevel,
+          lockedAt: found.lockedAt,
+          lockedBy: found.lockedBy,
+          scanId: completedScan.id,
+          scanCreatedAt: completedScan.createdAt,
+          pageCount: found.sample.pages.length,
+          total: criteria.length,
+          checked: criteria.filter((c) => c.outcome !== 'notChecked').length,
+          criteria,
+        }
+        return respond(200, checklist)
+      }
+      if (action === 'lock' && method === 'POST') {
+        if (!found.lockedAt) {
+          Object.assign(found, { status: 'completed', lockedAt: '2026-12-05T09:00:00Z', lockedBy: state.user?.email ?? null })
+          found.sample.frozenAt ??= '2026-12-05T09:00:00Z'
+        }
+        return respond(200, found)
+      }
+      if (evidenceId) {
+        const item = evidence.find((e) => e.id === Number(evidenceId))
+        if (!item) return respond(404)
+        if (method === 'DELETE') {
+          if (found.lockedAt) return locked()
+          state.auditEvidence[auditId!] = evidence.filter((e) => e !== item)
+          return respond(204)
+        }
+        return new Response(new Uint8Array([0x89, 0x50, 0x4e, 0x47]), { status: 200, headers: { 'Content-Type': 'image/png' } })
+      }
+      const criterion = checklistCriteria.find((c) => c.number === number)
+      if (!criterion) {
+        return respond(404)
+      }
+      if (criterionAction === 'result' && method === 'PUT') {
+        if (found.lockedAt) return locked()
+        const now = `2026-12-05T10:${String(results.length).padStart(2, '0')}:00Z`
+        let stored = result(criterion.number, body.pageUrl ?? null)
+        if (!stored) {
+          stored = { criterion: criterion.number, pageUrl: body.pageUrl ?? null, outcome: 'notChecked', note: null, updatedBy: null, updatedAt: now, history: [] }
+          results.push(stored)
+        }
+        const note = body.note?.trim() || null
+        stored.history!.push({ outcome: body.outcome, noteChanged: note !== stored.note, changedAt: now })
+        Object.assign(stored, { outcome: body.outcome, note, updatedBy: state.user?.email ?? null, updatedAt: now })
+        return respond(200, detail(criterion))
+      }
+      if (criterionAction === 'evidence' && method === 'POST') {
+        if (found.lockedAt) return locked()
+        const form = init?.body as FormData
+        const kind = form.get('kind') as AuditEvidence['kind']
+        const file = form.get('file') as File | null
+        if (kind === 'screenshot' && (!file || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type))) {
+          return respond(400, { errors: { file: ['Use a PNG, JPEG or WebP image.'] } })
+        }
+        evidence.push({
+          id: evidence.length + 1,
+          kind,
+          pageUrl: (form.get('pageUrl') as string | null) || null,
+          value: kind === 'screenshot' ? file!.name : String(form.get('value')),
+          note: (form.get('note') as string | null) || null,
+          contentType: kind === 'screenshot' ? file!.type : null,
+          fileSize: kind === 'screenshot' ? file!.size : null,
+          createdBy: state.user?.email ?? null,
+          createdAt: '2026-12-05T11:00:00Z',
+          criterion: criterion.number,
+        } as AuditEvidence)
+        return respond(201, detail(criterion))
+      }
+      if (criterionAction === 'issues' && method === 'POST') {
+        if (overall(criterion.number) !== 'fail') {
+          return respond(400, { errors: { outcome: ['Only a failed criterion can be recorded as an issue.'] } })
+        }
+        const created: ManualIssue = {
+          id: 900 + issues.length,
+          criterion: criterion.number,
+          title: body.title,
+          pageUrl: body.pageUrl,
+          selector: body.selector || null,
+          impact: body.impact,
+          status: 'open',
+        }
+        issues.push(created)
+        state.issues.push({
+          ...issueGroups[0]!,
+          id: created.id,
+          scanId: null,
+          ruleId: 'manual',
+          impact: created.impact,
+          help: created.title,
+          helpUrl: null,
+          criteria: [{ number: criterion.number, name: criterion.name, level: criterion.level, version: criterion.version }],
+          viewports: [],
+          occurrenceCount: 1,
+          pageCount: created.pageUrl ? 1 : 0,
+          samplePages: [],
+          source: 'manual',
+          title: created.title,
+          pageUrl: created.pageUrl,
+          selector: created.selector,
+          auditId: found.id,
+        })
+        state.issueDetails[created.id] = manualIssueDetail({
+          id: created.id,
+          impact: created.impact,
+          help: created.title,
+          title: created.title,
+          pageUrl: created.pageUrl,
+          selector: created.selector,
+          auditId: found.id,
+          auditName: found.name,
+          criteria: [{ number: criterion.number, name: criterion.name, level: criterion.level, version: criterion.version }],
+        })
+        return respond(201, created)
+      }
+      if (!criterionAction) {
+        return respond(200, detail(criterion))
+      }
+      return respond(405)
+    }
+
     const auditsPath = /^\/api\/projects\/([\w-]+)\/audits(?:\/([\w-]+))?(?:\/(sample(?:\/suggestion|\/freeze)?))?$/.exec(path)
     if (auditsPath) {
       const [, projectId, auditId, action] = auditsPath
@@ -1496,7 +1776,7 @@ export function installFakeApi(state: FakeApi) {
         }
         return respond(200, list.map((a) => ({
           id: a.id, name: a.name, date: a.date, wcagVersion: a.wcagVersion, wcagLevel: a.wcagLevel, auditor: a.auditor,
-          status: a.status, pageCount: a.sample.pages.length, sampleFrozenAt: a.sample.frozenAt, updatedAt: a.updatedAt,
+          status: a.status, pageCount: a.sample.pages.length, sampleFrozenAt: a.sample.frozenAt, lockedAt: a.lockedAt, updatedAt: a.updatedAt,
         })))
       }
       const found = list.find((a) => a.id === auditId)
@@ -1542,6 +1822,9 @@ export function installFakeApi(state: FakeApi) {
       if (method === 'PUT') {
         if (!body.name?.trim()) {
           return respond(400, { errors: { name: ['Enter a name of at most 200 characters.'] } })
+        }
+        if (found.lockedAt) {
+          return respond(409, { title: 'The audit is locked as completed and cannot be changed.', code: 'locked' })
         }
         Object.assign(found, { name: body.name, date: body.date, wcagVersion: body.wcagVersion, wcagLevel: body.wcagLevel, auditor: body.auditor || null, status: body.status })
         if (found.status !== 'draft') freeze()

@@ -207,8 +207,30 @@ const issueGroups = issues.map((issue, index) => ({
   reopenedAt: index === 0 ? '2026-12-01T10:00:00Z' : null,
   review: index === 2 ? 'later' : null,
 }))
+const manualIssueGroup = {
+  ...issueGroups[0],
+  id: 900,
+  scanId: null,
+  ruleId: 'manual',
+  impact: 'serious',
+  help: 'The map of branch offices has no text alternative',
+  helpUrl: null,
+  criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }],
+  viewports: [],
+  occurrenceCount: 1,
+  pageCount: 1,
+  samplePages: [],
+  status: 'open',
+  reopenedAt: null,
+  review: null,
+  source: 'manual',
+  title: 'The map of branch offices has no text alternative',
+  pageUrl: 'https://www.example.com/customer-service/contact-us-and-opening-hours-for-every-branch',
+  selector: null,
+  auditId: 'au1',
+}
 const issueList = (url) => ({
-  items: url.searchParams.get('level') === 'AAA' ? [] : issueGroups,
+  items: url.searchParams.get('level') === 'AAA' ? [] : [...issueGroups, manualIssueGroup],
   total: url.searchParams.get('level') === 'AAA' ? 0 : 120,
   page: Number(url.searchParams.get('page') ?? 1),
   pageSize: 50,
@@ -274,6 +296,31 @@ const reviewDetail = {
       { fromStatus: 'open', toStatus: 'open', noteChanged: false, note: null, reviewChanged: true, review: 'later', cause: 'manual', changedBy: 'admin@example.org', scanId: null, changedAt: '2026-12-01T10:00:00Z' },
     ],
   },
+}
+const manualIssueDetail = {
+  ...issueDetail,
+  id: 900,
+  scanId: null,
+  scanCreatedAt: null,
+  kind: 'violation',
+  ruleId: 'manual',
+  impact: 'serious',
+  help: 'The map of branch offices has no text alternative',
+  description: null,
+  helpUrl: null,
+  criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }],
+  viewports: [],
+  occurrenceCount: 1,
+  pageCount: 1,
+  state: { status: 'open', note: 'Found in the spring audit', statusChangedAt: '2026-12-05T10:00:00Z', reopenedAt: null, review: null, history: [] },
+  scans: [],
+  pages: { items: [], total: 0, page: 1, pageSize: 50 },
+  source: 'manual',
+  title: 'The map of branch offices has no text alternative',
+  pageUrl: 'https://www.example.com/customer-service/contact-us-and-opening-hours-for-every-branch',
+  selector: '#main > section.branches > figure.map-of-every-branch-office > img',
+  auditId: 'au1',
+  auditName: 'Accessibility audit of the customer portal before the spring release',
 }
 const criterion = (number, name, level, automation) => ({
   number, name, level, version: '2.0', automation, rules: [],
@@ -354,7 +401,7 @@ const auditPages = [
 ]
 const auditBase = {
   id: 'au1', projectId: 'p1', name: 'Accessibility audit of the customer portal before the spring release', date: '2026-12-04', wcagVersion: '2.2', wcagLevel: 'AA',
-  auditor: 'Accessibility team', createdAt: '2026-12-04T09:00:00Z', updatedAt: '2026-12-04T09:00:00Z',
+  auditor: 'Accessibility team', lockedAt: null, lockedBy: null, createdAt: '2026-12-04T09:00:00Z', updatedAt: '2026-12-04T09:00:00Z',
 }
 function auditOf(state) {
   return state.auditFrozen
@@ -368,6 +415,50 @@ const auditSuggestion = {
   scanId: 'a1', scanUrl: 'https://www.example.com/', scanFinishedAt: '2026-12-03T10:00:00Z', seed: 1234567890, randomCount: 1, pages: auditPages.slice(0, 4),
   missing: ['signIn', 'search', 'sitemap', 'help', 'legal', 'accessibilityStatement', 'form', 'document'],
 }
+
+const checklistCriteria = [
+  { number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0', automation: 'partial', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/non-text-content', outcome: 'fail', own: 'notChecked', suggested: null, pagesChecked: 5, pagesFailed: 1, automated: { violations: 3, needsReview: 1 }, evidenceCount: 2, updatedBy: 'accessibility-lead-with-a-long-address@example.org', updatedAt: '2026-12-05T10:00:00Z' },
+  { number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0', automation: 'automated', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum', outcome: 'notChecked', own: 'notChecked', suggested: 'fail', pagesChecked: 0, pagesFailed: 0, automated: { violations: 12, needsReview: 4 }, evidenceCount: 0, updatedBy: null, updatedAt: null },
+  { number: '1.2.1', name: 'Audio-only and Video-only (Prerecorded)', level: 'A', version: '2.0', automation: 'manual', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/audio-only-and-video-only-prerecorded', outcome: 'notApplicable', own: 'notApplicable', suggested: null, pagesChecked: 0, pagesFailed: 0, automated: { violations: 0, needsReview: 0 }, evidenceCount: 0, updatedBy: null, updatedAt: '2026-12-05T09:00:00Z' },
+  { number: '2.1.2', name: 'No Keyboard Trap', level: 'A', version: '2.0', automation: 'manual', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap', outcome: 'pass', own: 'pass', suggested: null, pagesChecked: 5, pagesFailed: 0, automated: { violations: 0, needsReview: 0 }, evidenceCount: 0, updatedBy: 'admin@example.org', updatedAt: '2026-12-05T08:00:00Z' },
+]
+function checklistOf(state) {
+  return {
+    auditId: 'au1', wcagVersion: '2.2', wcagLevel: 'AA',
+    lockedAt: state.auditLocked ? '2026-12-06T09:00:00Z' : null, lockedBy: state.auditLocked ? 'accessibility-lead-with-a-long-address@example.org' : null,
+    scanId: 'a1', scanCreatedAt: '2026-12-03T10:00:00Z', pageCount: auditPages.length, total: 55, checked: 3, criteria: checklistCriteria,
+  }
+}
+const resultOf = (outcome, note, at) => ({ outcome, note, updatedBy: at ? 'accessibility-lead-with-a-long-address@example.org' : null, updatedAt: at })
+function criterionOf(state) {
+  return {
+    number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0', automation: 'partial', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/non-text-content',
+    locked: !!state.auditLocked, outcome: 'fail', suggested: null,
+    own: resultOf('notChecked', null, null),
+    pages: auditPages.map((page, index) => ({
+      url: page.url, title: page.title, pageType: page.pageType,
+      result: index === 1 ? resultOf('fail', 'The map of branch offices is an image without a text alternative; the opening hours are only in the image.', '2026-12-05T10:00:00Z') : resultOf(index < 3 ? 'pass' : 'notChecked', null, index < 3 ? '2026-12-05T09:30:00Z' : null),
+      automated: { violations: index === 1 ? 3 : 0, needsReview: index === 0 ? 1 : 0 },
+    })),
+    automated: {
+      scanId: 'a1', scanCreatedAt: '2026-12-03T10:00:00Z', violations: 3, needsReview: 1,
+      issues: [
+        { id: 101, ruleId: 'image-alt', help: 'Images must have alternative text', violation: true, pageCount: 2 },
+        { id: 103, ruleId: 'svg-img-alt', help: 'svg elements with an img role must have an alternative text', violation: false, pageCount: 1 },
+      ],
+    },
+    evidence: [
+      { id: 1, kind: 'screenshot', pageUrl: auditPages[1].url, value: 'branch-map-without-alternative-text.png', note: 'The map image', contentType: 'image/png', fileSize: 120000, createdBy: 'accessibility-lead-with-a-long-address@example.org', createdAt: '2026-12-05T10:05:00Z' },
+      { id: 2, kind: 'selector', pageUrl: null, value: '#main > section.branches > figure.map-of-every-branch-office > img', note: null, createdBy: null, createdAt: '2026-12-05T10:06:00Z' },
+    ],
+    history: [
+      { pageUrl: auditPages[1].url, outcome: 'fail', noteChanged: true, user: 'accessibility-lead-with-a-long-address@example.org', changedAt: '2026-12-05T10:00:00Z' },
+      { pageUrl: null, outcome: 'pass', noteChanged: false, user: null, changedAt: '2026-12-05T09:00:00Z' },
+    ],
+    issues: [{ id: 900, criterion: '1.1.1', title: 'The map of branch offices has no text alternative', pageUrl: auditPages[1].url, selector: null, impact: 'serious', status: 'open' }],
+  }
+}
+const evidencePng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
 
 async function fakeApi(route, state) {
   const url = new URL(route.request().url())
@@ -418,6 +509,10 @@ async function fakeApi(route, state) {
   if (url.pathname === '/api/projects/p1/audits') return json(400, { errors: { name: ['Enter a name.'] } })
   if (url.pathname === '/api/projects/p1/audits/au1') return json(200, auditOf(state))
   if (url.pathname === '/api/projects/p1/audits/au1/sample/suggestion') return json(200, auditSuggestion)
+  if (url.pathname === '/api/projects/p1/audits/au1/checklist') return json(200, checklistOf(state))
+  if (url.pathname === '/api/projects/p1/audits/au1/criteria/1.1.1') return json(200, criterionOf(state))
+  if (url.pathname === '/api/projects/p1/audits/au1/evidence/1/file') return route.fulfill({ status: 200, contentType: 'image/png', body: evidencePng })
+  if (url.pathname === '/api/issues/900') return json(200, manualIssueDetail)
   if (url.pathname === '/api/toolbar') {
     return json(200, { available: !state.noToolbar, version: '0.1.0', path: state.noToolbar ? null : '/toolbar/0.1.0-3f2a9c41d0/eqlio-toolbar.js', latestPath: '/toolbar/eqlio-toolbar.js', integrity: state.noToolbar ? null : 'sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC', bytes: 28_300 })
   }
@@ -517,6 +612,13 @@ const pages = [
   { name: 'audits-empty-errors', path: '/projects/p1/audits', state: { ...signedIn, noAudits: true }, act: async (page) => { await page.getByTestId('audit-create').click(); await page.locator('#audit-new-name-error').waitFor() } },
   { name: 'audit-frozen', path: '/projects/p1/audits/au1', state: { ...signedIn, auditFrozen: true } },
   { name: 'audit-suggested', path: '/projects/p1/audits/au1', state: signedIn, act: async (page) => { await page.getByTestId('sample-suggest').click(); await page.getByTestId('sample-missing').waitFor() } },
+  { name: 'audit-checklist', path: '/projects/p1/audits/au1/checklist', state: { ...signedIn, auditFrozen: true } },
+  { name: 'audit-checklist-lock', path: '/projects/p1/audits/au1/checklist', state: { ...signedIn, auditFrozen: true }, act: async (page) => { await page.getByTestId('checklist-lock-open-dialog').click(); await page.getByTestId('checklist-lock-confirm').waitFor() } },
+  { name: 'audit-checklist-locked', path: '/projects/p1/audits/au1/checklist', state: { ...signedIn, auditFrozen: true, auditLocked: true } },
+  { name: 'audit-criterion', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true }, act: (page) => page.getByTestId('evidence-image').evaluate((image) => image.complete || new Promise((resolve) => image.addEventListener('load', resolve))) },
+  { name: 'audit-criterion-errors', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true }, act: async (page) => { await page.getByTestId('evidence-add').click(); await page.locator('#evidence-file-error').waitFor(); await page.getByTestId('issue-create').click(); await page.locator('#issue-title-error').waitFor() } },
+  { name: 'audit-criterion-locked', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true, auditLocked: true } },
+  { name: 'issue-manual', path: '/issues/900', state: signedIn },
   {
     name: 'project-trend-tables',
     path: '/projects/p1',
