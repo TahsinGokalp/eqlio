@@ -1,0 +1,77 @@
+using System.Text;
+using Eqlio.Core.Audits;
+using Eqlio.Core.Data;
+using Eqlio.Core.Evidence;
+using Eqlio.Core.Reports;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+
+namespace Eqlio.Scanner.Reports;
+
+/// <summary>Builds a waiting audit report: reads the audit's table, writes the HTML file and prints it to the PDF.</summary>
+public sealed class AuditReportBuilder(
+    EqlioDbContext db, PageScanner scanner, EvidenceStore evidence, TimeProvider time, ILogger<AuditReportBuilder> logger) : IAuditReportBuilder
+{
+    public async Task BuildAsync(Guid reportId, CancellationToken cancellationToken)
+    {
+        // A report that is running already belongs to a worker that stopped; it is built again.
+        var claimed = await db.AuditReports
+            .Where(r => r.Id == reportId && (r.Status == ScanReportStatus.Pending || r.Status == ScanReportStatus.Running))
+            .ExecuteUpdateAsync(set => set
+                .SetProperty(r => r.Status, ScanReportStatus.Running)
+                .SetProperty(r => r.StartedAt, time.GetUtcNow()), cancellationToken);
+        if (claimed == 0)
+        {
+            logger.LogInformation("Audit report {ReportId} is not waiting; nothing to do", reportId);
+            return;
+        }
+
+        var report = await db.AuditReports.AsNoTracking().FirstAsync(r => r.Id == reportId, cancellationToken);
+        string? htmlPath = null;
+        string? pdfPath = null;
+        try
+        {
+            var table = await AuditTable.LoadAsync(db, report.AuditId, null, report.Language, cancellationToken)
+                        ?? throw new InvalidOperationException("The audit no longer exists.");
+            var rendered = AuditReportHtml.Render(table, report.Language, report.CreatedAt, report.InstallationUrl);
+            var html = Encoding.UTF8.GetBytes(rendered.Html);
+            htmlPath = await evidence.WriteAsync(EvidenceStore.AuditPathFor(report.AuditId, report.Id, "html"), html, cancellationToken);
+
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(ReportBuilder.PrintTimeout);
+            byte[] pdf;
+            await using (var context = await scanner.OpenReportContextAsync())
+            {
+                pdf = await ReportPdf.PrintAsync(context, rendered, report.Language, timeout.Token).WaitAsync(timeout.Token);
+            }
+
+            pdfPath = await evidence.WriteAsync(EvidenceStore.AuditPathFor(report.AuditId, report.Id, "pdf"), pdf, cancellationToken);
+            await db.AuditReports
+                .Where(r => r.Id == reportId)
+                .ExecuteUpdateAsync(set => set
+                    .SetProperty(r => r.Status, ScanReportStatus.Ready)
+                    .SetProperty(r => r.HtmlPath, htmlPath)
+                    .SetProperty(r => r.PdfPath, pdfPath)
+                    .SetProperty(r => r.HtmlBytes, html.LongLength)
+                    .SetProperty(r => r.PdfBytes, pdf.LongLength)
+                    .SetProperty(r => r.Error, (string?)null)
+                    .SetProperty(r => r.FinishedAt, time.GetUtcNow()), CancellationToken.None);
+            logger.LogInformation("Audit report {ReportId} of audit {AuditId} built", reportId, report.AuditId);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+        {
+            logger.LogWarning(exception, "Audit report {ReportId} of audit {AuditId} could not be built", reportId, report.AuditId);
+            evidence.Delete(htmlPath);
+            evidence.Delete(pdfPath);
+            var message = exception.Message.Length > ScanReport.ErrorMaxLength
+                ? exception.Message[..ScanReport.ErrorMaxLength]
+                : exception.Message;
+            await db.AuditReports
+                .Where(r => r.Id == reportId)
+                .ExecuteUpdateAsync(set => set
+                    .SetProperty(r => r.Status, ScanReportStatus.Failed)
+                    .SetProperty(r => r.Error, message)
+                    .SetProperty(r => r.FinishedAt, time.GetUtcNow()), CancellationToken.None);
+        }
+    }
+}

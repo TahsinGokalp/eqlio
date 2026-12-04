@@ -445,7 +445,7 @@ public static class ReportHtml
     /// background colour: the browser would print it as a fill that is neither content nor marked as an artifact. The page reflows to
     /// 320 CSS pixels: long addresses and markup wrap instead of scrolling sideways.
     /// </summary>
-    private const string Style = """
+    internal const string Style = """
         :root { color: #1a1a1a; font-family: "Liberation Sans", "DejaVu Sans", Arial, Helvetica, sans-serif; font-size: 100%; line-height: 1.5; }
         body { margin: 0; padding: 1.5rem 1rem; }
         main, footer { max-width: 60rem; margin: 0 auto; }
@@ -493,7 +493,7 @@ public static class ReportHtml
         }
         """;
 
-    private sealed class Writer
+    internal sealed class Writer
     {
         private readonly StringBuilder _html = new(64 * 1024);
 

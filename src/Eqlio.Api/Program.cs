@@ -26,6 +26,7 @@ builder.Services.AddSingleton(Eqlio.Core.Projects.SiteCredentialProtector.FromCo
     builder.Configuration, builder.Environment.ContentRootPath, keyRingCertificates));
 builder.Services.AddScoped<Eqlio.Core.Ai.IFixCheckQueue, Eqlio.Core.Ai.HangfireFixCheckQueue>();
 builder.Services.AddScoped<Eqlio.Core.Reports.IReportQueue, Eqlio.Core.Reports.HangfireReportQueue>();
+builder.Services.AddScoped<Eqlio.Core.Reports.IAuditReportQueue, Eqlio.Core.Reports.HangfireAuditReportQueue>();
 builder.Services.AddSingleton(Eqlio.Core.Network.ScanTargetPolicy.FromConfiguration(builder.Configuration));
 builder.Services.AddEqlioAlerts(Hosting.PublicUrl(builder.Configuration));
 // Alerts are sent here rather than by the worker, because the key ring that encrypts the mail password and webhook
@@ -107,6 +108,7 @@ api.MapMailSettingsEndpoints();
 api.MapAlertEndpoints();
 api.MapAuditEndpoints();
 api.MapAuditChecklistEndpoints();
+api.MapAuditTableEndpoints();
 // A plain catch-all: the default fallback pattern skips paths that look like files
 // (/api/x.json), which would otherwise reach the interface's index.html.
 api.MapFallback("{*path}", () => Results.NotFound()).ExcludeFromDescription();

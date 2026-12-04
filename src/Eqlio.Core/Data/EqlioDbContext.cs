@@ -49,6 +49,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<ScanReport> ScanReports => Set<ScanReport>();
 
+    public DbSet<AuditReport> AuditReports => Set<AuditReport>();
+
     public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
 
     public DbSet<OrganizationSettings> OrganizationSettings => Set<OrganizationSettings>();
@@ -373,6 +375,18 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             evidence.HasIndex(e => new { e.AuditId, e.Criterion });
             evidence.HasOne<Audit>().WithMany().HasForeignKey(e => e.AuditId).OnDelete(DeleteBehavior.Cascade);
             evidence.HasOne<EqlioUser>().WithMany().HasForeignKey(e => e.CreatedBy).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<AuditReport>(report =>
+        {
+            report.Property(r => r.Language).HasMaxLength(16);
+            report.Property(r => r.Status).HasConversion<string>().HasMaxLength(16);
+            report.Property(r => r.InstallationUrl).HasMaxLength(ScanReport.InstallationUrlMaxLength);
+            report.Property(r => r.HtmlPath).HasMaxLength(256);
+            report.Property(r => r.PdfPath).HasMaxLength(256);
+            report.Property(r => r.Error).HasMaxLength(ScanReport.ErrorMaxLength);
+            report.HasIndex(r => new { r.AuditId, r.CreatedAt });
+            report.HasOne<Audit>().WithMany().HasForeignKey(r => r.AuditId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<ScanReport>(report =>

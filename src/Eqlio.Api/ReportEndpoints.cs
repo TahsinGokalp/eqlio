@@ -154,7 +154,7 @@ public static class ReportEndpoints
     /// The <c>PublicUrl</c> setting, or the scheme and host the request came to (behind a trusted reverse proxy, the
     /// forwarded ones); null when that is not a usable address.
     /// </summary>
-    private static string? InstallationUrl(PublicAddress publicAddress, HttpRequest request)
+    internal static string? InstallationUrl(PublicAddress publicAddress, HttpRequest request)
     {
         if (publicAddress.Url is { } configured)
         {
@@ -216,7 +216,7 @@ public static class ReportEndpoints
     /// A report is downloaded, never shown inside the panel: it holds markup from the scanned site (as text), so it
     /// is also served with a policy that lets nothing load or run should a browser open it.
     /// </summary>
-    private sealed class ReportFile(IResult inner) : IResult
+    internal sealed class ReportFile(IResult inner) : IResult
     {
         public Task ExecuteAsync(HttpContext httpContext)
         {

@@ -36,6 +36,7 @@ builder.Services.AddHostedService<Eqlio.Worker.HealthFileService>();
 builder.Services.AddScoped<IScanRunner, ScanRunner>();
 builder.Services.AddScoped<IFixChecker, FixChecker>();
 builder.Services.AddScoped<IReportBuilder, ReportBuilder>();
+builder.Services.AddScoped<IAuditReportBuilder, AuditReportBuilder>();
 builder.Services.AddScoped<IScheduledScanStarter, ScheduledScanStarter>();
 // The API's job server sends the alerts: it holds the key ring the mail password and webhook secrets are encrypted with.
 builder.Services.AddScoped<Eqlio.Core.Alerts.IScanAlertQueue, Eqlio.Core.Alerts.HangfireScanAlertQueue>();

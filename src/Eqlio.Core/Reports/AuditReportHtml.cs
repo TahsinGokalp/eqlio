@@ -1,0 +1,243 @@
+using Eqlio.Core.Audits;
+
+namespace Eqlio.Core.Reports;
+
+/// <summary>
+/// Writes an audit report as one self-contained HTML file, in the style of the scan reports (<see cref="ReportHtml"/>):
+/// a summary of the criteria by status, a table of every success criterion with the automated result, a person's
+/// result, the status and the evidence, the sample pages and how the status is told. Everything entered by a person or
+/// taken from the site is encoded as text.
+/// </summary>
+public static class AuditReportHtml
+{
+    /// <param name="installationUrl">The installation's address, for links to screenshots; without it they are named only.</param>
+    public static RenderedReport Render(AuditTable table, string language, DateTimeOffset createdAt, string? installationUrl)
+    {
+        var text = ReportText.For(language);
+        var writer = new ReportHtml.Writer();
+        var title = text["audit.title", table.ProjectName];
+
+        writer.Raw($"<!DOCTYPE html>\n<html lang=\"{text.Language}\">\n<head>\n<meta charset=\"utf-8\">\n");
+        writer.Raw("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
+        writer.Raw("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">\n");
+        writer.Raw("<meta name=\"generator\" content=\"Eqlio\">\n");
+        writer.Raw("<title>").Text(title).Raw("</title>\n<style>").Raw(ReportHtml.Style).Raw(Style).Raw("</style>\n</head>\n<body>\n<main>\n");
+
+        writer.Raw("<h1>").Text(title).Raw("</h1>\n");
+        writer.Raw("<p class=\"subtitle\">").Text(text["audit.subtitle", table.AuditName, Day(table.Date, text)]).Raw("</p>\n");
+        writer.Raw("<p class=\"notice\">").Text(text["audit.notice", table.WcagVersion, table.WcagLevel]).Raw("</p>\n");
+
+        writer.Raw("<nav aria-labelledby=\"contents\">\n<h2 id=\"contents\">").Text(text["contents"]).Raw("</h2>\n<ol>\n");
+        foreach (var (id, key) in new[] { ("summary", "summary"), ("results", "audit.results"), ("sample", "audit.sample"), ("rules", "audit.rules") })
+        {
+            writer.Raw("<li>").Link("#" + id, text[key]).Raw("</li>\n");
+        }
+
+        writer.Raw("</ol>\n</nav>\n");
+
+        Summary(writer, table, text, createdAt);
+        Results(writer, table, text, installationUrl);
+        Sample(writer, table, text);
+        Rules(writer, table, text, installationUrl);
+
+        writer.Raw("</main>\n<footer>\n<p>").Text(text["generatedBy"]).Raw(" ")
+            .Text(text["audit.notice", table.WcagVersion, table.WcagLevel]).Raw("</p>\n");
+        writer.Raw("<p>").Text(text["wcagCopyright"]).Raw("</p>\n</footer>\n</body>\n</html>\n");
+
+        return new RenderedReport(writer.ToString(), title, writer.Links);
+    }
+
+    private static void Summary(ReportHtml.Writer writer, AuditTable table, ReportText text, DateTimeOffset createdAt)
+    {
+        writer.Raw("<section aria-labelledby=\"summary\">\n<h2 id=\"summary\">").Text(text["summary"]).Raw("</h2>\n<dl class=\"facts\">\n");
+        Fact(writer, text["project"], table.ProjectName);
+        Fact(writer, text["site"], table.SiteUrl);
+        Fact(writer, text["audit.name"], table.AuditName);
+        Fact(writer, text["audit.date"], Day(table.Date, text));
+        Fact(writer, text["audit.auditor"], table.Auditor ?? text["audit.auditorNone"]);
+        Fact(writer, text["standard"], text["standardValue", table.WcagVersion, table.WcagLevel]);
+        Fact(writer, text["audit.state"], text["audit.state." + table.AuditStatus]);
+        Fact(writer, text["audit.locked"], table.LockedAt is { } locked ? text.Date(locked) : text["audit.notLocked"]);
+        Fact(writer, text["audit.pageCount"], text.Number(table.Pages.Count));
+        Fact(writer, text["audit.scan"], table.ScanCreatedAt is { } scanned ? text["audit.scanValue", text.Date(scanned)] : text["audit.scanNone"]);
+        Fact(writer, text["reportCreated"], text.Date(createdAt));
+        writer.Raw("</dl>\n");
+
+        var summary = table.Summary;
+        writer.Raw("<table class=\"counts\">\n<caption>").Text(text["audit.statusTable"]).Raw("</caption>\n");
+        writer.Raw("<thead>\n<tr><th scope=\"col\">").Text(text["audit.status"]).Raw("</th><th scope=\"col\">")
+            .Text(text["audit.criteria"]).Raw("</th></tr>\n</thead>\n<tbody>\n");
+        foreach (var (status, count) in new[]
+        {
+            (CriterionStatus.Passed, summary.Passed),
+            (CriterionStatus.Failed, summary.Failed),
+            (CriterionStatus.NotApplicable, summary.NotApplicable),
+            (CriterionStatus.NotEvaluated, summary.NotEvaluated),
+        })
+        {
+            writer.Raw("<tr><th scope=\"row\">").Text(text["audit.status." + status]).Raw("</th><td>").Text(text.Number(count)).Raw("</td></tr>\n");
+        }
+
+        writer.Raw("<tr class=\"total\"><th scope=\"row\">").Text(text["total"]).Raw("</th><td>").Text(text.Number(summary.Total))
+            .Raw("</td></tr>\n</tbody>\n</table>\n");
+        writer.Raw("<p>")
+            .Text(summary.MetPercent is { } percent ? text["audit.metPercent", percent] : text["audit.metNotShown", text.Number(summary.NotEvaluated)])
+            .Raw("</p>\n</section>\n");
+    }
+
+    private static void Results(ReportHtml.Writer writer, AuditTable table, ReportText text, string? installationUrl)
+    {
+        writer.Raw("<section aria-labelledby=\"results\">\n<h2 id=\"results\">").Text(text["audit.results"]).Raw("</h2>\n");
+        writer.Raw("<p>").Text(text["audit.resultsIntro", table.WcagVersion, table.WcagLevel]).Raw("</p>\n");
+        writer.Raw("<table class=\"criteria-table\">\n<caption>").Text(text["audit.resultsCaption"]).Raw("</caption>\n<thead>\n<tr>");
+        foreach (var key in new[] { "audit.criterion", "audit.automated", "audit.manual", "audit.status", "audit.evidence" })
+        {
+            writer.Raw("<th scope=\"col\">").Text(text[key]).Raw("</th>");
+        }
+
+        writer.Raw("</tr>\n</thead>\n<tbody>\n");
+        foreach (var row in table.Criteria)
+        {
+            writer.Raw("<tr><th scope=\"row\">").Text(text["criterionHeading", row.Number, row.Name, row.Level]).Raw("</th>");
+
+            writer.Raw("<td>").Text(row.Automated == AutomatedStatus.Violations
+                ? text["audit.auto.Violations", text.Number(row.Violations)]
+                : text["audit.auto." + row.Automated]);
+            if (row.NeedsReview > 0)
+            {
+                writer.Raw("<br>").Text(text["audit.needsReview", text.Number(row.NeedsReview)]);
+            }
+
+            writer.Raw("</td><td>").Text(text["audit.outcome." + row.Manual]);
+            if (table.Pages.Count > 0)
+            {
+                writer.Raw("<br>").Text(text["audit.pagesValue",
+                    text.Number(row.PagesChecked), text.Number(table.Pages.Count), text.Number(row.PagesFailed)]);
+            }
+
+            if (!string.IsNullOrWhiteSpace(row.Note))
+            {
+                writer.Raw("<br><span class=\"label\">").Text(text["audit.note"]).Raw(":</span> ").Text(row.Note);
+            }
+
+            writer.Raw($"</td><td class=\"status status-{row.Status.ToString().ToLowerInvariant()}\">")
+                .Text(text["audit.status." + row.Status]).Raw("</td><td>");
+            Evidence(writer, row.Evidence, text, installationUrl);
+            writer.Raw("</td></tr>\n");
+        }
+
+        writer.Raw("</tbody>\n</table>\n</section>\n");
+    }
+
+    private static void Evidence(ReportHtml.Writer writer, IReadOnlyList<AuditTableEvidence> evidence, ReportText text, string? installationUrl)
+    {
+        if (evidence.Count == 0)
+        {
+            writer.Text(text["audit.noEvidence"]);
+            return;
+        }
+
+        writer.Raw("<ul class=\"evidence\">\n");
+        foreach (var item in evidence)
+        {
+            var kind = text["audit.evidence." + item.Kind];
+            writer.Raw("<li>");
+            switch (item.Kind)
+            {
+                case AuditEvidenceKind.Screenshot when installationUrl is not null && item.FilePath is not null:
+                    writer.Link(installationUrl.TrimEnd('/') + item.FilePath, $"{kind}: {item.Value}");
+                    break;
+                case AuditEvidenceKind.Url:
+                    writer.Text(kind).Raw(": ").Link(item.Value, item.Value);
+                    break;
+                case AuditEvidenceKind.Selector:
+                    writer.Text(kind).Raw(": <code>").Text(item.Value).Raw("</code>");
+                    break;
+                default:
+                    writer.Text($"{kind}: {item.Value}");
+                    break;
+            }
+
+            if (item.PageUrl is not null)
+            {
+                writer.Raw(" (").Text(text["audit.evidenceOn", item.PageUrl]).Raw(")");
+            }
+
+            if (!string.IsNullOrWhiteSpace(item.Note))
+            {
+                writer.Raw("<br>").Text(item.Note);
+            }
+
+            writer.Raw("</li>\n");
+        }
+
+        writer.Raw("</ul>\n");
+    }
+
+    private static void Sample(ReportHtml.Writer writer, AuditTable table, ReportText text)
+    {
+        writer.Raw("<section aria-labelledby=\"sample\">\n<h2 id=\"sample\">").Text(text["audit.sample"]).Raw("</h2>\n");
+        if (table.Pages.Count == 0)
+        {
+            writer.Raw("<p>").Text(text["audit.sampleEmpty"]).Raw("</p>\n</section>\n");
+            return;
+        }
+
+        writer.Raw("<p>").Text(text["audit.sampleIntro"]).Raw("</p>\n");
+        writer.Raw("<table class=\"pages\">\n<caption>").Text(text["audit.sampleCaption"]).Raw("</caption>\n<thead>\n<tr>");
+        writer.Raw("<th scope=\"col\">").Text(text["address"]).Raw("</th><th scope=\"col\">").Text(text["audit.pageType"])
+            .Raw("</th></tr>\n</thead>\n<tbody>\n");
+        foreach (var page in table.Pages)
+        {
+            writer.Raw("<tr><th scope=\"row\">").Text(page.Url);
+            if (!string.IsNullOrWhiteSpace(page.Title))
+            {
+                writer.Raw("<br><span class=\"page-title\">").Text(text["pageTitle"]).Raw(": ").Text(page.Title).Raw("</span>");
+            }
+
+            writer.Raw("</th><td>").Text(text["audit.type." + page.PageType]).Raw("</td></tr>\n");
+        }
+
+        writer.Raw("</tbody>\n</table>\n</section>\n");
+    }
+
+    private static void Rules(ReportHtml.Writer writer, AuditTable table, ReportText text, string? installationUrl)
+    {
+        writer.Raw("<section aria-labelledby=\"rules\">\n<h2 id=\"rules\">").Text(text["audit.rules"]).Raw("</h2>\n<ol>\n");
+        foreach (var key in new[] { "audit.rule1", "audit.rule2", "audit.rule3", "audit.rule4", "audit.rule5" })
+        {
+            writer.Raw("<li>").Text(text[key]).Raw("</li>\n");
+        }
+
+        writer.Raw("</ol>\n<h3>").Text(text["method"]).Raw("</h3>\n<ul>\n");
+        writer.Raw("<li>").Text(text["audit.notice", table.WcagVersion, table.WcagLevel]).Raw("</li>\n");
+        writer.Raw("<li>").Text(text["audit.limitSample"]).Raw("</li>\n");
+        writer.Raw("<li>").Text(text["audit.limitAutomated"]).Raw("</li>\n");
+        if (installationUrl is not null && table.Criteria.Any(r => r.Evidence.Any(e => e.Kind == AuditEvidenceKind.Screenshot)))
+        {
+            writer.Raw("<li>").Text(text["audit.limitScreenshots"]).Raw("</li>\n");
+        }
+
+        if (table.LockedAt is null)
+        {
+            writer.Raw("<li>").Text(text["audit.limitOpen"]).Raw("</li>\n");
+        }
+
+        writer.Raw("</ul>\n</section>\n");
+    }
+
+    private static string Day(DateOnly date, ReportText text) => date.ToString("d MMMM yyyy", text.Culture);
+
+    private static void Fact(ReportHtml.Writer writer, string term, string value) =>
+        writer.Raw("<dt>").Text(term).Raw("</dt><dd>").Text(value).Raw("</dd>\n");
+
+    /// <summary>
+    /// Additions to the scan report's styles for the criteria table. The table stays a table on narrow screens, so its
+    /// header cells keep naming each cell; long text wraps inside its cell.
+    /// </summary>
+    private const string Style = """
+        .criteria-table th[scope="row"] { width: 28%; }
+        .evidence { margin: 0; padding-left: 1.1rem; }
+        .status { font-weight: bold; }
+        """;
+}

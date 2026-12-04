@@ -1,0 +1,40 @@
+namespace Eqlio.Core.Reports;
+
+/// <summary>
+/// A report of one audit in one language: the table of its success criteria with the scan's finding, a person's
+/// result and the evidence, as a self-contained HTML file and the same report printed to a tagged PDF. Built by the
+/// worker, which has the browser; the files are kept with the audit's evidence and removed with the audit.
+/// </summary>
+public class AuditReport
+{
+    public Guid Id { get; set; }
+
+    public Guid AuditId { get; set; }
+
+    /// <summary>The language the report is written in (<c>en</c>, <c>tr</c> or <c>de</c>), whatever the interface language.</summary>
+    public required string Language { get; set; }
+
+    public ScanReportStatus Status { get; set; } = ScanReportStatus.Pending;
+
+    /// <summary>The installation's address when the report was asked for, for links to screenshots; null when unknown.</summary>
+    public string? InstallationUrl { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; }
+
+    public DateTimeOffset? StartedAt { get; set; }
+
+    public DateTimeOffset? FinishedAt { get; set; }
+
+    /// <summary>The HTML file, relative to the evidence storage directory.</summary>
+    public string? HtmlPath { get; set; }
+
+    /// <summary>The PDF file, relative to the evidence storage directory.</summary>
+    public string? PdfPath { get; set; }
+
+    public long? HtmlBytes { get; set; }
+
+    public long? PdfBytes { get; set; }
+
+    /// <summary>Why the report could not be built, in English.</summary>
+    public string? Error { get; set; }
+}

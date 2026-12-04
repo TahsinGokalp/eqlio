@@ -1,14 +1,13 @@
-using Eqlio.Core.Audits;
 using Eqlio.Core.Data;
 using Eqlio.Core.Issues;
 using Eqlio.Core.Scans;
 using Eqlio.Core.Wcag;
 using Microsoft.EntityFrameworkCore;
 
-namespace Eqlio.Api.Audits;
+namespace Eqlio.Core.Audits;
 
 /// <summary>What the rule engine found for each success criterion in the scan an audit is compared with.</summary>
-internal sealed class AutomatedFindings
+public sealed class AutomatedFindings
 {
     private readonly Dictionary<string, Counts> _byCriterion = new(StringComparer.Ordinal);
 
@@ -84,7 +83,7 @@ internal sealed class AutomatedFindings
     }
 
     /// <summary>The issues found for one criterion, in all and page by page (by <see cref="PageAddress.Key"/>).</summary>
-    internal sealed class Counts
+    public sealed class Counts
     {
         public static readonly Counts Empty = new();
 
@@ -138,7 +137,7 @@ internal sealed class AutomatedFindings
 }
 
 /// <summary>The results of one audit, read once and looked up per criterion.</summary>
-internal sealed class AuditResults
+public sealed class AuditResults
 {
     private readonly Dictionary<(string Criterion, string? Page), AuditResult> _results;
 

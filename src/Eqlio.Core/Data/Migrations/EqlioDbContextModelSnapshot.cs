@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204120544_AuditChecklist";
+    public override string LastMigrationId => "20261204123554_AuditReports";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1116,6 +1116,63 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Projects");
             });
 
+        modelBuilder.Entity("Eqlio.Core.Reports.AuditReport", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("AuditId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Error")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<DateTimeOffset?>("FinishedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long?>("HtmlBytes")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("HtmlPath")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<string>("InstallationUrl")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<string>("Language")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<long?>("PdfBytes")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("PdfPath")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<DateTimeOffset?>("StartedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AuditId", "CreatedAt");
+
+                b.ToTable("AuditReports");
+            });
+
         modelBuilder.Entity("Eqlio.Core.Reports.ScanReport", b =>
             {
                 b.Property<Guid>("Id")
@@ -2050,6 +2107,15 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("Toolbar");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Reports.AuditReport", b =>
+            {
+                b.HasOne("Eqlio.Core.Audits.Audit", null)
+                    .WithMany()
+                    .HasForeignKey("AuditId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("Eqlio.Core.Reports.ScanReport", b =>
