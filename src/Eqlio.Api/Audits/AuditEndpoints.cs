@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using Eqlio.Core.Accounts;
 using Eqlio.Core.Audits;
 using Eqlio.Core.Data;
+using Eqlio.Core.Evidence;
 using Eqlio.Core.Scans;
 using Eqlio.Core.Wcag;
 using Microsoft.AspNetCore.Identity;
@@ -75,6 +76,7 @@ public static class AuditEndpoints
                 a.Status,
                 a.SamplePages.Count,
                 a.SampleFrozenAt,
+                a.LockedAt,
                 a.UpdatedAt))
             .ToListAsync(cancellationToken);
         return Results.Ok(audits);
@@ -139,6 +141,11 @@ public static class AuditEndpoints
             return Results.NotFound();
         }
 
+        if (audit.Locked)
+        {
+            return AuditChecklistEndpoints.LockedProblem();
+        }
+
         if (!request.TryValidate(audit.WcagVersion, audit.WcagLevel, audit.Date, out var valid, out var errors))
         {
             return Results.ValidationProblem(errors);
@@ -158,14 +165,27 @@ public static class AuditEndpoints
         }
 
         audit.UpdatedAt = now;
+        if (audit.Status == AuditStatus.Completed)
+        {
+            // Completed is final: the audit is locked.
+            AuditChecklistEndpoints.LockNow(audit, UserId(context, users), now);
+        }
+
         await db.SaveChangesAsync(cancellationToken);
         return Results.Ok(await AuditDto.LoadAsync(db, audit.Id, cancellationToken));
     }
 
-    private static async Task<IResult> DeleteAudit(Guid id, Guid auditId, EqlioDbContext db, CancellationToken cancellationToken)
+    private static async Task<IResult> DeleteAudit(
+        Guid id, Guid auditId, EqlioDbContext db, EvidenceStore store, CancellationToken cancellationToken)
     {
         var deleted = await db.Audits.Where(a => a.Id == auditId && a.ProjectId == id).ExecuteDeleteAsync(cancellationToken);
-        return deleted == 0 ? Results.NotFound() : Results.NoContent();
+        if (deleted == 0)
+        {
+            return Results.NotFound();
+        }
+
+        store.DeleteAudit(auditId);
+        return Results.NoContent();
     }
 
     private static async Task<IResult> SuggestSample(
@@ -256,6 +276,11 @@ public static class AuditEndpoints
             return Results.NotFound();
         }
 
+        if (audit.Locked)
+        {
+            return AuditChecklistEndpoints.LockedProblem();
+        }
+
         if (!request.TryValidate(out var pages, out var errors))
         {
             return Results.ValidationProblem(errors);
@@ -320,6 +345,11 @@ public static class AuditEndpoints
             return Results.NotFound();
         }
 
+        if (audit.Locked)
+        {
+            return AuditChecklistEndpoints.LockedProblem();
+        }
+
         if (!audit.SampleFrozen)
         {
             audit.SampleFrozenAt = time.GetUtcNow();
@@ -362,7 +392,10 @@ public static class AuditEndpoints
 /// <param name="Date">The day the audit is dated (yyyy-mm-dd).</param>
 /// <param name="WcagVersion">2.0, 2.1 or 2.2.</param>
 /// <param name="WcagLevel">A, AA or AAA.</param>
-/// <param name="Status">draft, inProgress or completed; left out it stays as it is (a new audit is a draft).</param>
+/// <param name="Status">
+/// draft, inProgress or completed; left out it stays as it is (a new audit is a draft). Completed locks the audit, as
+/// <c>POST …/lock</c> does.
+/// </param>
 public record AuditRequest(string? Name, DateOnly? Date, string? WcagVersion, string? WcagLevel, string? Auditor, AuditStatus? Status)
 {
     public sealed record Valid(string Name, DateOnly Date, string WcagVersion, string WcagLevel, string? Auditor, AuditStatus? Status);
@@ -515,6 +548,7 @@ public record AuditSummaryDto(
     AuditStatus Status,
     int PageCount,
     DateTimeOffset? SampleFrozenAt,
+    DateTimeOffset? LockedAt,
     DateTimeOffset UpdatedAt);
 
 /// <param name="User">The e-mail address of who made the change; empty once the account is deleted.</param>
@@ -543,6 +577,8 @@ public record AuditDto(
     string? Auditor,
     AuditStatus Status,
     SampleDto Sample,
+    DateTimeOffset? LockedAt,
+    string? LockedBy,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt)
 {
@@ -565,6 +601,9 @@ public record AuditDto(
         var frozenBy = audit.SampleFrozenBy is { } by
             ? await db.Users.Where(u => u.Id == by).Select(u => u.Email).FirstOrDefaultAsync(cancellationToken)
             : null;
+        var lockedBy = audit.LockedBy is { } locker
+            ? await db.Users.Where(u => u.Id == locker).Select(u => u.Email).FirstOrDefaultAsync(cancellationToken)
+            : null;
         return new AuditDto(
             audit.Id,
             audit.ProjectId,
@@ -575,6 +614,8 @@ public record AuditDto(
             audit.Auditor,
             audit.Status,
             new SampleDto(audit.SampleScanId, audit.SampleSeed, audit.SampleRandomCount, audit.SampleFrozenAt, frozenBy, pages, changes),
+            audit.LockedAt,
+            lockedBy,
             audit.CreatedAt,
             audit.UpdatedAt);
     }

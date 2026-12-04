@@ -54,6 +54,14 @@ public class Audit
 
     public Guid? SampleFrozenBy { get; set; }
 
+    /// <summary>
+    /// When the audit was locked as completed; from then on nothing of it can change: its details, sample, results
+    /// and evidence.
+    /// </summary>
+    public DateTimeOffset? LockedAt { get; set; }
+
+    public Guid? LockedBy { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }
@@ -63,6 +71,8 @@ public class Audit
     public List<AuditSampleChange> SampleChanges { get; set; } = [];
 
     public bool SampleFrozen => SampleFrozenAt is not null;
+
+    public bool Locked => LockedAt is not null;
 }
 
 /// <summary>What kind of page a sample page stands for.</summary>

@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204113016_Audits";
+    public override string LastMigrationId => "20261204120544_AuditChecklist";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -591,6 +591,12 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateOnly>("Date")
                     .HasColumnType("date");
 
+                b.Property<DateTimeOffset?>("LockedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("LockedBy")
+                    .HasColumnType("uuid");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(200)
@@ -634,6 +640,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("LockedBy");
+
                 b.HasIndex("SampleFrozenBy");
 
                 b.HasIndex("SampleScanId");
@@ -641,6 +649,156 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ProjectId", "CreatedAt");
 
                 b.ToTable("Audits");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Audits.AuditEvidence", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<Guid>("AuditId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("ContentType")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Criterion")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("FilePath")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<long?>("FileSize")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<string>("PageUrl")
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
+
+                b.Property<string>("Value")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CreatedBy");
+
+                b.HasIndex("AuditId", "Criterion");
+
+                b.ToTable("AuditEvidence");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Audits.AuditResult", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<Guid>("AuditId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Criterion")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)");
+
+                b.Property<string>("Outcome")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("PageUrl")
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UpdatedBy");
+
+                var index = b.HasIndex("AuditId", "Criterion", "PageUrl")
+                    .IsUnique();
+
+                NpgsqlIndexBuilderExtensions.AreNullsDistinct(index, false);
+
+                b.ToTable("AuditResults");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Audits.AuditResultChange", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<Guid>("AuditId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("ChangedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Criterion")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<bool>("NoteChanged")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Outcome")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("PageUrl")
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
+
+                b.Property<Guid?>("UserId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("AuditId", "Criterion", "ChangedAt");
+
+                b.ToTable("AuditResultChanges");
             });
 
         modelBuilder.Entity("Eqlio.Core.Audits.AuditSampleChange", b =>
@@ -742,6 +900,13 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
+                b.Property<Guid?>("AuditId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Criterion")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
                 b.Property<string>("Fingerprint")
                     .IsRequired()
                     .HasMaxLength(64)
@@ -749,6 +914,10 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<DateTimeOffset>("FirstSeenAt")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Impact")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
 
                 b.Property<string>("Kind")
                     .IsRequired()
@@ -765,6 +934,10 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(2000)
                     .HasColumnType("character varying(2000)");
 
+                b.Property<string>("PageUrl")
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
+
                 b.Property<Guid>("ProjectId")
                     .HasColumnType("uuid");
 
@@ -780,10 +953,21 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(128)
                     .HasColumnType("character varying(128)");
 
+                b.Property<string>("Selector")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
                 b.Property<string>("Signature")
                     .IsRequired()
                     .HasMaxLength(4000)
                     .HasColumnType("character varying(4000)");
+
+                b.Property<string>("Source")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)")
+                    .HasDefaultValue("Scan");
 
                 b.Property<string>("Status")
                     .IsRequired()
@@ -795,12 +979,20 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset?>("StatusChangedAt")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<string>("Title")
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)");
+
                 b.HasKey("Id");
+
+                b.HasIndex("AuditId");
 
                 b.HasIndex("LastScanId");
 
                 b.HasIndex("ProjectId", "Fingerprint")
                     .IsUnique();
+
+                b.HasIndex("ProjectId", "Source");
 
                 b.HasIndex("ProjectId", "Status");
 
@@ -1530,6 +1722,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Eqlio.Core.Audits.Audit", b =>
             {
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("LockedBy")
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 b.HasOne("Eqlio.Core.Projects.Project", null)
                     .WithMany()
                     .HasForeignKey("ProjectId")
@@ -1544,6 +1741,48 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Eqlio.Core.Scans.Scan", null)
                     .WithMany()
                     .HasForeignKey("SampleScanId")
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Audits.AuditEvidence", b =>
+            {
+                b.HasOne("Eqlio.Core.Audits.Audit", null)
+                    .WithMany()
+                    .HasForeignKey("AuditId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("CreatedBy")
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Audits.AuditResult", b =>
+            {
+                b.HasOne("Eqlio.Core.Audits.Audit", null)
+                    .WithMany()
+                    .HasForeignKey("AuditId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("UpdatedBy")
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Audits.AuditResultChange", b =>
+            {
+                b.HasOne("Eqlio.Core.Audits.Audit", null)
+                    .WithMany()
+                    .HasForeignKey("AuditId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.SetNull);
             });
 
@@ -1572,6 +1811,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Eqlio.Core.Issues.Issue", b =>
             {
+                b.HasOne("Eqlio.Core.Audits.Audit", null)
+                    .WithMany()
+                    .HasForeignKey("AuditId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 b.HasOne("Eqlio.Core.Scans.Scan", null)
                     .WithMany()
                     .HasForeignKey("LastScanId")

@@ -28,18 +28,20 @@ public static partial class IssueEndpoints
         ExportAsync(
             request, db, json.Value.SerializerOptions, new IssueExportScope("scan", id),
             () => db.Scans.AnyAsync(scan => scan.Id == id, cancellationToken),
-            db.ScanIssues.Where(o => o.ScanId == id && o.IssueId != null));
+            db.ScanIssues.Where(o => o.ScanId == id && o.IssueId != null),
+            null);
 
     private static Task<IResult> ExportProjectIssues(
         Guid id, HttpRequest request, EqlioDbContext db, IOptions<JsonOptions> json, CancellationToken cancellationToken) =>
         ExportAsync(
             request, db, json.Value.SerializerOptions, new IssueExportScope("project", id),
             () => db.Projects.AnyAsync(project => project.Id == id, cancellationToken),
-            db.ScanIssues.Where(o => o.Issue != null && o.Issue.ProjectId == id && o.ScanId == o.Issue.LastScanId));
+            db.ScanIssues.Where(o => o.Issue != null && o.Issue.ProjectId == id && o.ScanId == o.Issue.LastScanId),
+            id);
 
     private static async Task<IResult> ExportAsync(
         HttpRequest request, EqlioDbContext db, JsonSerializerOptions jsonOptions, IssueExportScope scope, Func<Task<bool>> exists,
-        IQueryable<ScanIssue> occurrences)
+        IQueryable<ScanIssue> occurrences, Guid? manualProject)
     {
         var query = IssueQuery.Parse(request.Query, out var errors);
         var format = request.Query["format"].ToString();
@@ -73,7 +75,7 @@ public static partial class IssueEndpoints
         if (format == "json")
         {
             return new ExportFile(Results.Stream(
-                stream => WriteJsonAsync(stream, db, occurrences, query, scope, filters, jsonOptions, request.HttpContext.RequestAborted),
+                stream => WriteJsonAsync(stream, db, occurrences, manualProject, query, scope, filters, jsonOptions, request.HttpContext.RequestAborted),
                 IssueExportJson.ContentType,
                 name));
         }
@@ -86,17 +88,17 @@ public static partial class IssueEndpoints
             _ => query.Language == "en" ? ',' : ';',
         };
         return new ExportFile(Results.Stream(
-            stream => WriteCsvAsync(stream, db, occurrences, query, delimiter, request.HttpContext.RequestAborted),
+            stream => WriteCsvAsync(stream, db, occurrences, manualProject, query, delimiter, request.HttpContext.RequestAborted),
             IssueCsv.ContentType,
             name));
     }
 
     private static async Task WriteJsonAsync(
-        Stream stream, EqlioDbContext db, IQueryable<ScanIssue> scope, IssueQuery query, IssueExportScope exportScope,
+        Stream stream, EqlioDbContext db, IQueryable<ScanIssue> scope, Guid? manualProject, IssueQuery query, IssueExportScope exportScope,
         IReadOnlyDictionary<string, string> filters, JsonSerializerOptions options, CancellationToken cancellationToken)
     {
         var filtered = query.FilterOccurrences(db, scope);
-        var ids = await SortedIdsAsync(db, filtered, query, cancellationToken);
+        var ids = await SortedIdsAsync(db, filtered, manualProject, query, cancellationToken);
 
         // The serializer flushes the writer after each issue; over a pipe that only hands the bytes on, and they are
         // written to the response, without blocking, when enough have gathered.
@@ -130,11 +132,11 @@ public static partial class IssueEndpoints
     }
 
     private static async Task WriteCsvAsync(
-        Stream stream, EqlioDbContext db, IQueryable<ScanIssue> scope, IssueQuery query, char delimiter,
+        Stream stream, EqlioDbContext db, IQueryable<ScanIssue> scope, Guid? manualProject, IssueQuery query, char delimiter,
         CancellationToken cancellationToken)
     {
         var filtered = query.FilterOccurrences(db, scope);
-        var ids = await SortedIdsAsync(db, filtered, query, cancellationToken);
+        var ids = await SortedIdsAsync(db, filtered, manualProject, query, cancellationToken);
 
         // The byte order mark tells spreadsheets the file is UTF-8, so letters such as ş, ğ and ü read correctly.
         await using var writer = new StreamWriter(stream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true), 64 * 1024);
@@ -148,8 +150,8 @@ public static partial class IssueEndpoints
     }
 
     private static Task<List<long>> SortedIdsAsync(
-        EqlioDbContext db, IQueryable<ScanIssue> filtered, IssueQuery query, CancellationToken cancellationToken) =>
-        Sort(Rows(db, filtered, query), query).Select(row => row.IssueId).ToListAsync(cancellationToken);
+        EqlioDbContext db, IQueryable<ScanIssue> filtered, Guid? manualProject, IssueQuery query, CancellationToken cancellationToken) =>
+        Sort(WithManual(db, Rows(db, filtered, query), manualProject, query), query).Select(row => row.IssueId).ToListAsync(cancellationToken);
 
     /// <summary>The issues in <paramref name="ids"/>, in that order, read a batch at a time.</summary>
     private static async IAsyncEnumerable<IssueExportDto> ExportRowsAsync(
@@ -193,15 +195,45 @@ public static partial class IssueEndpoints
             var issues = await db.Issues
                 .AsNoTracking()
                 .Where(i => batch.Contains(i.Id))
-                .Select(i => new { i.Id, i.FirstSeenAt, i.LastSeenAt, i.Status, i.ReopenedAt, i.Review, i.Note })
+                .Select(i => new
+                {
+                    i.Id, i.FirstSeenAt, i.LastSeenAt, i.Status, i.ReopenedAt, i.Review, i.Note,
+                    i.Source, i.RuleId, i.Title, i.Criterion, i.Impact, i.PageUrl, i.Selector,
+                })
                 .ToDictionaryAsync(i => i.Id, cancellationToken);
 
             var lightById = light.ToLookup(o => o.IssueId);
             var pagesById = pages.ToLookup(p => p.IssueId, p => p.Url);
             foreach (var id in batch)
             {
-                var first = firsts[id];
                 var issue = issues[id];
+                if (issue.Source == IssueSource.Manual)
+                {
+                    yield return new IssueExportDto(
+                        id,
+                        null,
+                        ScanIssueKind.Violation,
+                        issue.RuleId,
+                        issue.Impact ?? "serious",
+                        issue.Title ?? string.Empty,
+                        null,
+                        false,
+                        CriterionDto.For(issue.Criterion is null ? [] : [issue.Criterion], language),
+                        [],
+                        1,
+                        issue.PageUrl is null ? [] : [issue.PageUrl],
+                        issue.FirstSeenAt,
+                        issue.LastSeenAt,
+                        issue.Status,
+                        issue.ReopenedAt,
+                        issue.Review,
+                        issue.Note,
+                        new IssueExampleDto(issue.PageUrl, issue.Selector, null),
+                        IssueSource.Manual);
+                    continue;
+                }
+
+                var first = firsts[id];
                 var found = lightById[id].ToList();
                 var numbers = first.Criteria ?? [.. first.Tags.Select(WcagCatalog.FromTag).OfType<WcagCriterion>().Select(c => c.Number)];
                 yield return new IssueExportDto(
@@ -246,9 +278,11 @@ public static partial class IssueEndpoints
 public record IssueExportScope(string Type, Guid Id);
 
 /// <summary>One issue in an export; <c>docs/export.md</c> describes every field.</summary>
+/// <param name="ScanId">The scan the issue's counts come from; empty for a manual issue.</param>
+/// <param name="Source">scan, or manual for an issue recorded from a failed criterion of an audit.</param>
 public record IssueExportDto(
     long Id,
-    Guid ScanId,
+    Guid? ScanId,
     ScanIssueKind Kind,
     string RuleId,
     string Impact,
@@ -265,7 +299,8 @@ public record IssueExportDto(
     DateTimeOffset? ReopenedAt,
     IssueReview? Review,
     string? Note,
-    IssueExampleDto Example)
+    IssueExampleDto Example,
+    IssueSource Source = IssueSource.Scan)
 {
     public int PageCount => Pages.Count;
 }

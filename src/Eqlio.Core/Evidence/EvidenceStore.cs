@@ -13,6 +13,8 @@ public sealed class EvidenceStore
 
     private const string ScansDirectory = "scans";
 
+    private const string AuditsDirectory = "audits";
+
     public EvidenceStore(string root)
     {
         Root = Path.GetFullPath(root);
@@ -32,6 +34,13 @@ public sealed class EvidenceStore
     /// <summary>The relative path of a file of a scan report; it is kept with the scan's other files.</summary>
     public static string ReportPathFor(Guid scanId, Guid reportId, string extension) =>
         $"{ScansDirectory}/{scanId:N}/reports/{reportId:N}.{extension}";
+
+    /// <summary>The relative path of a file uploaded as evidence of an audit result.</summary>
+    public static string AuditPathFor(Guid auditId, Guid fileId, string extension) =>
+        $"{AuditsDirectory}/{auditId:N}/{fileId:N}.{extension}";
+
+    /// <summary>Removes every file uploaded to an audit.</summary>
+    public void DeleteAudit(Guid auditId) => DeleteDirectory(Path.Combine(Root, AuditsDirectory, auditId.ToString("N")));
 
     /// <summary>Writes a file and returns its relative path.</summary>
     public Task<string> WriteAsync(Guid scanId, long pageId, string name, byte[] content, CancellationToken cancellationToken) =>
