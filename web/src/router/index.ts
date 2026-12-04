@@ -4,6 +4,8 @@ import AiProviderFormPage from '@/pages/AiProviderFormPage.vue'
 import AiSettingsPage from '@/pages/AiSettingsPage.vue'
 import ApiAccessPage from '@/pages/ApiAccessPage.vue'
 import AppearancePage from '@/pages/AppearancePage.vue'
+import AuditPage from '@/pages/AuditPage.vue'
+import AuditsPage from '@/pages/AuditsPage.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import LoginPage from '@/pages/LoginPage.vue'
 import MailSettingsPage from '@/pages/MailSettingsPage.vue'
@@ -77,6 +79,18 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'scan-issues',
             component: IssuesPage,
             meta: { title: 'issues.title', section: 'scans' },
+          },
+          {
+            path: 'projects/:id/audits',
+            name: 'project-audits',
+            component: AuditsPage,
+            meta: { title: 'audits.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId',
+            name: 'audit',
+            component: AuditPage,
+            meta: { title: 'audits.detailTitle', section: 'projects' },
           },
           {
             path: 'projects/:id/review',

@@ -837,6 +837,117 @@ export interface SessionState {
   user: AccountUser | null
 }
 
+export type AuditStatus = 'draft' | 'inProgress' | 'completed'
+export const auditStatuses: AuditStatus[] = ['draft', 'inProgress', 'completed']
+export const wcagVersions = ['2.0', '2.1', '2.2'] as const
+export const wcagLevels = ['A', 'AA', 'AAA'] as const
+
+/** The kinds of page a sample stands for; the key types come first, in the order a suggestion lists them. */
+export const samplePageTypes = [
+  'home',
+  'signIn',
+  'contact',
+  'search',
+  'sitemap',
+  'help',
+  'legal',
+  'accessibilityStatement',
+  'service',
+  'form',
+  'document',
+  'other',
+] as const
+export type SamplePageType = (typeof samplePageTypes)[number]
+export type SamplePageReason = 'suggested' | 'random' | 'manual'
+
+export interface SamplePage {
+  url: string
+  title: string | null
+  pageType: SamplePageType
+  reason: SamplePageReason
+  note: string | null
+}
+
+/** A change to a frozen sample. */
+export interface SampleChange {
+  kind: 'added' | 'removed' | 'changed'
+  url: string
+  pageType: SamplePageType
+  reason: SamplePageReason
+  /** E-mail address of who made it; null once the account is gone. */
+  user: string | null
+  changedAt: string
+}
+
+export interface AuditSample {
+  /** The scan the sample was suggested from. */
+  scanId: string | null
+  /** The seed of the random pages; the same seed on the same scan draws the same pages. */
+  seed: number | null
+  randomCount: number | null
+  frozenAt: string | null
+  frozenBy: string | null
+  pages: SamplePage[]
+  /** Changes since the sample was frozen, newest first. */
+  changes: SampleChange[]
+}
+
+export interface AuditSummary {
+  id: string
+  name: string
+  date: string
+  wcagVersion: string
+  wcagLevel: string
+  auditor: string | null
+  status: AuditStatus
+  pageCount: number
+  sampleFrozenAt: string | null
+  updatedAt: string
+}
+
+export interface Audit {
+  id: string
+  projectId: string
+  name: string
+  date: string
+  wcagVersion: string
+  wcagLevel: string
+  auditor: string | null
+  status: AuditStatus
+  sample: AuditSample
+  createdAt: string
+  updatedAt: string
+}
+
+export interface AuditInput {
+  name: string
+  date: string
+  wcagVersion: string
+  wcagLevel: string
+  auditor: string
+  status?: AuditStatus
+}
+
+/** A suggested sample; nothing is saved until the sample is. */
+export interface SampleSuggestion {
+  /** Null when the project has no finished scan that checked a page. */
+  scanId: string | null
+  scanUrl: string | null
+  scanFinishedAt: string | null
+  seed: number
+  randomCount: number
+  pages: SamplePage[]
+  /** Key page types no page was found for. */
+  missing: SamplePageType[]
+}
+
+export interface SampleInput {
+  pages: SamplePage[]
+  scanId: string | null
+  seed: number | null
+  randomCount: number | null
+}
+
 export class ApiError extends Error {
   readonly status: number
 
@@ -1304,6 +1415,32 @@ export const api = {
     request<WebhookDelivery[]>(
       `/api/projects/${encodeURIComponent(projectId)}/webhooks/${encodeURIComponent(id)}/deliveries`,
     ),
+  listAudits: (projectId: string) => request<AuditSummary[]>(`/api/projects/${encodeURIComponent(projectId)}/audits`),
+  createAudit: (projectId: string, audit: AuditInput) =>
+    request<Audit>(`/api/projects/${encodeURIComponent(projectId)}/audits`, { method: 'POST', body: json(audit) }),
+  getAudit: (projectId: string, id: string) =>
+    request<Audit>(`/api/projects/${encodeURIComponent(projectId)}/audits/${encodeURIComponent(id)}`),
+  updateAudit: (projectId: string, id: string, audit: AuditInput) =>
+    request<Audit>(`/api/projects/${encodeURIComponent(projectId)}/audits/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: json(audit),
+    }),
+  deleteAudit: (projectId: string, id: string) =>
+    request<void>(`/api/projects/${encodeURIComponent(projectId)}/audits/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  suggestSample: (projectId: string, id: string, options: { scanId?: string | null; seed?: number | null; randomCount: number }) =>
+    request<SampleSuggestion>(
+      `/api/projects/${encodeURIComponent(projectId)}/audits/${encodeURIComponent(id)}/sample/suggestion`,
+      { method: 'POST', body: json(options) },
+    ),
+  saveSample: (projectId: string, id: string, sample: SampleInput) =>
+    request<Audit>(`/api/projects/${encodeURIComponent(projectId)}/audits/${encodeURIComponent(id)}/sample`, {
+      method: 'PUT',
+      body: json(sample),
+    }),
+  freezeSample: (projectId: string, id: string) =>
+    request<Audit>(`/api/projects/${encodeURIComponent(projectId)}/audits/${encodeURIComponent(id)}/sample/freeze`, {
+      method: 'POST',
+    }),
   getToolbarScript: () => request<ToolbarScriptInfo>('/api/toolbar'),
   deleteProject: (id: string) => request<void>(`/api/projects/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   /** The project's finished scans between `from` and `to` (ISO 8601, both optional), oldest first. */

@@ -1,7 +1,7 @@
 import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { axeViolations } from '@/test/axe'
-import { aiSettings, cancelledScan, cloudProvider, completedScan, exampleTrend, failedScan, fakeApi, mountApp, project, runningScan, trendPoint } from '@/test/app'
+import { aiSettings, audit, cancelledScan, cloudProvider, completedScan, exampleTrend, failedScan, fakeApi, mountApp, project, runningScan, trendPoint } from '@/test/app'
 
 const pages = [
   { name: 'sign-in', path: '/login', api: () => fakeApi({ user: null }) },
@@ -39,6 +39,30 @@ const pages = [
   { name: 'edit AI provider', path: `/settings/ai/providers/${cloudProvider.id}/edit`, api: () => fakeApi() },
   { name: 'appearance', path: '/settings/appearance', api: () => fakeApi() },
   { name: 'appearance, own colour', path: '/settings/appearance', api: () => fakeApi({ appearance: { palette: 'custom', customColor: '#7a1fa2' } }) },
+  { name: 'audits', path: `/projects/${project.id}/audits`, api: () => fakeApi({ audits: { [project.id]: [audit()] } }) },
+  {
+    name: 'audit with a frozen sample',
+    path: `/projects/${project.id}/audits/${audit().id}`,
+    api: () =>
+      fakeApi({
+        audits: {
+          [project.id]: [
+            audit({
+              status: 'inProgress',
+              sample: {
+                scanId: completedScan.id,
+                seed: 7,
+                randomCount: 1,
+                frozenAt: '2026-12-04T11:00:00Z',
+                frozenBy: 'admin@example.com',
+                pages: [{ url: 'https://example.com/', title: 'Home', pageType: 'home', reason: 'suggested', note: 'Start' }],
+                changes: [{ kind: 'added', url: 'https://example.com/', pageType: 'home', reason: 'suggested', user: null, changedAt: '2026-12-04T12:00:00Z' }],
+              },
+            }),
+          ],
+        },
+      }),
+  },
   { name: 'page not found', path: '/no/such/page', api: () => fakeApi() },
 ]
 

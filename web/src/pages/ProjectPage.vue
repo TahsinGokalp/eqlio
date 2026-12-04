@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeftIcon, ExternalLinkIcon, EyeIcon, ListFilterIcon, PencilIcon, Trash2Icon } from '@lucide/vue'
+import { ArrowLeftIcon, ClipboardCheckIcon, ExternalLinkIcon, EyeIcon, ListFilterIcon, PencilIcon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -341,6 +341,17 @@ async function deleted() {
           <RouterLink :to="{ name: 'project-review', params: { id: project.id } }" data-testid="project-review">
             <EyeIcon aria-hidden="true" />
             {{ t('projects.detail.reviewLink') }}
+          </RouterLink>
+        </Button>
+      </section>
+
+      <section aria-labelledby="audits-heading" class="grid gap-3">
+        <h2 id="audits-heading" class="text-lg font-semibold">{{ t('audits.projectLink') }}</h2>
+        <p class="max-w-3xl text-sm">{{ t('audits.projectIntro') }}</p>
+        <Button as-child variant="outline" class="w-fit">
+          <RouterLink :to="{ name: 'project-audits', params: { id: project.id } }" data-testid="project-audits">
+            <ClipboardCheckIcon aria-hidden="true" />
+            {{ t('audits.title') }}
           </RouterLink>
         </Button>
       </section>

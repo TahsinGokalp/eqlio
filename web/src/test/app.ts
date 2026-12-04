@@ -2,6 +2,8 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { vi } from 'vitest'
 import { createMemoryHistory, type Router } from 'vue-router'
 import type {
+  Audit,
+  SampleSuggestion,
   MailSettings,
   ProjectAlerts,
   Webhook,
@@ -90,6 +92,10 @@ export interface FakeApi {
   deliveries: Record<string, WebhookDelivery[]>
   /** How a test event ends: received, or failed with this reason. */
   webhookTest?: { ok: true } | { ok: false; error: string }
+  /** Each project's audits by project id, newest first. */
+  audits: Record<string, Audit[]>
+  /** The answer to a sample suggestion; without one, the project has no scan to suggest from. */
+  suggestion?: SampleSuggestion
   calls: { method: string; path: string; body?: unknown }[]
 }
 
@@ -763,7 +769,44 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     siteAuth: {},
     webhookSecrets: {},
     deliveries: {},
+    audits: {},
     calls: [],
+    ...overrides,
+  }
+}
+
+export function audit(overrides: Partial<Audit> = {}): Audit {
+  return {
+    id: '0193b0e0-0000-7000-8000-0000000a0d01',
+    projectId: project.id,
+    name: 'Spring audit',
+    date: '2026-12-04',
+    wcagVersion: '2.2',
+    wcagLevel: 'AA',
+    auditor: 'A. Tester',
+    status: 'draft',
+    sample: { scanId: null, seed: null, randomCount: null, frozenAt: null, frozenBy: null, pages: [], changes: [] },
+    createdAt: '2026-12-04T09:00:00Z',
+    updatedAt: '2026-12-04T09:00:00Z',
+    ...overrides,
+  }
+}
+
+export function sampleSuggestion(overrides: Partial<SampleSuggestion> = {}): SampleSuggestion {
+  return {
+    scanId: completedScan.id,
+    scanUrl: 'https://example.com/',
+    scanFinishedAt: '2026-12-03T10:00:00Z',
+    seed: 1234,
+    randomCount: 2,
+    pages: [
+      { url: 'https://example.com/', title: 'Home', pageType: 'home', reason: 'suggested', note: null },
+      { url: 'https://example.com/contact', title: 'Contact us', pageType: 'contact', reason: 'suggested', note: null },
+      { url: 'https://example.com/blog/', title: 'Blog', pageType: 'service', reason: 'suggested', note: null },
+      { url: 'https://example.com/blog/a', title: 'Post A', pageType: 'other', reason: 'random', note: null },
+      { url: 'https://example.com/blog/b', title: 'Post B', pageType: 'other', reason: 'random', note: null },
+    ],
+    missing: ['signIn', 'search', 'sitemap', 'help', 'legal', 'accessibilityStatement', 'form', 'document'],
     ...overrides,
   }
 }
@@ -1426,6 +1469,84 @@ export function installFakeApi(state: FakeApi) {
       }
       const saved = state.alerts[id] ?? { saved: false, recipients: [], newIssues: 'critical', scanFailed: true, scoreDrop: null }
       return respond(200, { mailConfigured: state.mail.configured, ...saved })
+    }
+
+    const auditsPath = /^\/api\/projects\/([\w-]+)\/audits(?:\/([\w-]+))?(?:\/(sample(?:\/suggestion|\/freeze)?))?$/.exec(path)
+    if (auditsPath) {
+      const [, projectId, auditId, action] = auditsPath
+      if (!state.projects.some((p) => p.id === projectId)) {
+        return respond(404)
+      }
+      const list = (state.audits[projectId!] ??= [])
+      if (!auditId) {
+        if (method === 'POST') {
+          if (!body.name?.trim()) {
+            return respond(400, { errors: { name: ['Enter a name of at most 200 characters.'] } })
+          }
+          const created = audit({
+            id: `0193b0e0-0000-7000-8000-0000000a${String(list.length + 10).padStart(4, '0')}`,
+            name: body.name,
+            date: body.date,
+            wcagVersion: body.wcagVersion,
+            wcagLevel: body.wcagLevel,
+            auditor: body.auditor || null,
+          })
+          list.unshift(created)
+          return respond(201, created)
+        }
+        return respond(200, list.map((a) => ({
+          id: a.id, name: a.name, date: a.date, wcagVersion: a.wcagVersion, wcagLevel: a.wcagLevel, auditor: a.auditor,
+          status: a.status, pageCount: a.sample.pages.length, sampleFrozenAt: a.sample.frozenAt, updatedAt: a.updatedAt,
+        })))
+      }
+      const found = list.find((a) => a.id === auditId)
+      if (!found) {
+        return respond(404)
+      }
+      const freeze = () => {
+        found.sample.frozenAt ??= '2026-12-04T11:00:00Z'
+        found.sample.frozenBy ??= state.user?.email ?? null
+      }
+      if (action === 'sample/suggestion') {
+        return respond(200, state.suggestion ?? { scanId: null, scanUrl: null, scanFinishedAt: null, seed: body.seed ?? 99, randomCount: body.randomCount, pages: [], missing: [] })
+      }
+      if (action === 'sample/freeze') {
+        freeze()
+        return respond(200, found)
+      }
+      if (action === 'sample') {
+        const urls = (body.pages as { url: string }[]).map((p) => p.url)
+        if (urls.some((url) => !/^https?:\/\//.test(url))) {
+          return respond(400, { errors: { 'pages[0].url': ['Enter a full http or https address.'] } })
+        }
+        if (found.sample.frozenAt) {
+          const before = new Map(found.sample.pages.map((p) => [p.url, p]))
+          const now = new Set(urls)
+          for (const page of body.pages as Audit['sample']['pages']) {
+            const was = before.get(page.url)
+            if (!was || was.pageType !== page.pageType || was.note !== page.note) {
+              found.sample.changes.unshift({ kind: was ? 'changed' : 'added', url: page.url, pageType: page.pageType, reason: page.reason, user: state.user?.email ?? null, changedAt: '2026-12-04T12:00:00Z' })
+            }
+          }
+          for (const page of found.sample.pages.filter((p) => !now.has(p.url))) {
+            found.sample.changes.unshift({ kind: 'removed', url: page.url, pageType: page.pageType, reason: page.reason, user: state.user?.email ?? null, changedAt: '2026-12-04T12:00:00Z' })
+          }
+        }
+        found.sample = { ...found.sample, pages: body.pages, scanId: body.scanId, seed: body.seed, randomCount: body.randomCount }
+        return respond(200, found)
+      }
+      if (method === 'DELETE') {
+        state.audits[projectId!] = list.filter((a) => a.id !== auditId)
+        return respond(204)
+      }
+      if (method === 'PUT') {
+        if (!body.name?.trim()) {
+          return respond(400, { errors: { name: ['Enter a name of at most 200 characters.'] } })
+        }
+        Object.assign(found, { name: body.name, date: body.date, wcagVersion: body.wcagVersion, wcagLevel: body.wcagLevel, auditor: body.auditor || null, status: body.status })
+        if (found.status !== 'draft') freeze()
+      }
+      return respond(200, found)
     }
 
     const webhooksPath = /^\/api\/projects\/([\w-]+)\/webhooks(?:\/([\w-]+))?(?:\/(test|deliveries))?$/.exec(path)
