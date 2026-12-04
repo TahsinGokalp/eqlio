@@ -118,7 +118,7 @@ Within **Later**, mobile app features come last.
 |---|---|---|
 | MO-01 | Scheduled scans (daily, weekly on chosen days, monthly), at a time in a time zone; a run is skipped while a scan of the project is still running ([scheduled-scans.md](scheduled-scans.md)) | Next |
 | MO-02 | Score and issue trend charts: score, counted issues by severity, and new and fixed issues per scan over a chosen period, each with a data table ([trends.md](trends.md)) | Next |
-| MO-03 | Alerts on new critical issues by email and webhook | Next |
+| MO-03 | Alerts by email on new critical or serious issues, failed scans and a score drop, in the project's language ([alerts.md](alerts.md)) | Next |
 | MO-04 | Slack, Microsoft Teams and Discord notifications | Later |
 | MO-05 | Weekly digest email | Later |
 
@@ -132,7 +132,7 @@ Within **Later**, mobile app features come last.
 | DV-04 | Comment on the pull request with new and fixed issues | Later |
 | DV-05 | Static source-code scan for web frameworks (JSX, Vue, Angular, Svelte templates) | Later |
 | DV-06 | Browser extension that sends the current page, including logged-in pages, to Eqlio | Later |
-| DV-07 | Outgoing webhooks for scan and issue events | Next |
+| DV-07 | Outgoing webhooks for scan and issue events: signed, retried, recorded, and refused for internal addresses unless allowed ([webhooks.md](webhooks.md)) | Next |
 | DV-08 | Component-library scan (Storybook) | Later |
 
 ## 8. Documents

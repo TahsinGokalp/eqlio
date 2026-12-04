@@ -73,9 +73,9 @@ All settings are in `.env`, next to `compose.yml`. Apply a change with `docker c
 | `EQLIO_VERSION` | The version of the images to pull, for example `0.1.0`. `0.1` follows that version's fixes, `latest` follows every release | `latest` |
 | `EQLIO_BIND` | The host address the web interface listens on | `127.0.0.1` |
 | `EQLIO_PORT` | The host port of the web interface | `8080` |
-| `EQLIO_PUBLIC_URL` | The address people and other sites use to reach Eqlio, for example `https://eqlio.example.org`. Used in the visitor toolbar's embed code and in the reports' links to the rules' help pages ([reports.md](reports.md#help-links)); without it they use the address the interface was opened at | none |
+| `EQLIO_PUBLIC_URL` | The address people and other sites use to reach Eqlio, for example `https://eqlio.example.org`. Used in the visitor toolbar's embed code, in the reports' links to the rules' help pages ([reports.md](reports.md#help-links)), and in the links of alert e-mails and webhook events; without it the first two use the address the interface was opened at, and alerts carry no links | none |
 | `EQLIO_TRUSTED_PROXIES` | Addresses or networks of the reverse proxy, comma-separated, or `*`; see below | none |
-| `EQLIO_ALLOWED_PRIVATE_TARGETS` | Internal sites the scanner may open, comma-separated: host names, `*.domains`, addresses or networks ([details](development.md#scan-targets-and-internal-networks)) | none |
+| `EQLIO_ALLOWED_PRIVATE_TARGETS` | Internal sites the scanner may open and [webhooks](webhooks.md) may be sent to, comma-separated: host names, `*.domains`, addresses or networks ([details](development.md#scan-targets-and-internal-networks)) | none |
 | `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY` | The organisation's proxy for outgoing requests; see [Outgoing proxy](#outgoing-proxy) | none |
 | `EQLIO_SCAN_CONCURRENCY` | Scans started by someone that the worker runs at the same time; scheduled scans have their own limit, `Scanner__ScheduledConcurrency` (default 1), which can be set as below ([Scheduled scans](scheduled-scans.md)) | `2` |
 | `EQLIO_API_CPUS`, `EQLIO_API_MEMORY` | Limits of the API container | `2`, `1g` |
@@ -162,6 +162,8 @@ Eqlio sends no telemetry, checks for no updates and loads nothing from the inter
 |---|---|
 | The sites and pages you scan, with everything they load | When a scan runs |
 | The AI providers you set up | Only after a provider is set up and a task is given a model; then for explanations, suggested fixes and connection tests |
+| The mail server you set up | Only after one is set up in **Settings → E-mail**; then for test messages and the alerts of projects with recipients ([alerts.md](alerts.md)) |
+| The webhooks you add | For each event a project's webhook is subscribed to, and for test events ([webhooks.md](webhooks.md)) |
 
 So Eqlio works without internet access, for example to scan sites on an internal network. The repository includes a check that starts the stack on a Docker network without any route outside and scans a test site on that network ([Checking an installation](#checking-an-installation)).
 

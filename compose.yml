@@ -56,6 +56,8 @@ services:
       <<: [*database, *outbound-proxy]
       PublicUrl: ${EQLIO_PUBLIC_URL:-}
       ReverseProxy__TrustedNetworks: ${EQLIO_TRUSTED_PROXIES:-}
+      # Webhook addresses pass the same internal-network check as scanned sites.
+      Scanner__AllowedPrivateTargets: ${EQLIO_ALLOWED_PRIVATE_TARGETS:-}
     ports:
       - "${EQLIO_BIND:-127.0.0.1}:${EQLIO_PORT:-8080}:8080"
     volumes:
@@ -120,5 +122,5 @@ volumes:
   db-data:
   # Screenshots and reports, shared by the API (serves them) and the worker (makes them).
   storage:
-  # The key ring that encrypts stored secrets such as AI provider keys; kept apart from the database.
+  # The key ring that encrypts stored secrets (AI provider keys, the mail password, webhook secrets); kept apart from the database.
   keys:

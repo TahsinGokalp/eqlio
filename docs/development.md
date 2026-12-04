@@ -187,7 +187,7 @@ services:
       Scanner__AllowedPrivateTargets: intranet.example.org,10.20.0.0/16
 ```
 
-Allow only what you need: an allowed entry is reachable for every user who can start a scan. An invalid entry stops the worker at start-up.
+The API reads the same setting for [webhook](webhooks.md#addresses-on-the-internal-network) addresses, which pass the same check; the production Compose stack gives `EQLIO_ALLOWED_PRIVATE_TARGETS` to both. Allow only what you need: an allowed entry is reachable for every user who can start a scan or add a webhook. An invalid entry stops the worker and the API at start-up.
 
 A name entry trusts the name's DNS answers: whoever can change them can point the name at `127.0.0.1`, at the worker's own network or at `169.254.169.254`, and the worker will scan it. List only names whose DNS your organisation controls, and prefer address or network entries when the addresses are known, because those allow exactly the addresses listed.
 
@@ -223,6 +223,13 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `GET` | `/api/projects/{id}` | One project with its settings and its `score`, taken from its latest finished scan that checked a page |
 | `PUT` | `/api/projects/{id}` | Replace a project's name, home address, language and settings. Same body as create |
 | `PUT` | `/api/projects/{id}/schedule` | Set or turn off the project's scan schedule ([Scheduled scans](scheduled-scans.md)) |
+| `GET`, `PUT` | `/api/projects/{id}/alerts` | The project's alert e-mail rules: recipients, new issues from a severity, failed scans, a score drop ([Alerts by e-mail](alerts.md)) |
+| `GET`, `POST` | `/api/projects/{id}/webhooks` | The project's webhooks; add one ([Webhooks](webhooks.md#api)) |
+| `PUT`, `DELETE` | `/api/projects/{id}/webhooks/{webhookId}` | Change or remove a webhook |
+| `POST` | `/api/projects/{id}/webhooks/{webhookId}/test` | Send a test event now and answer with the delivery |
+| `GET` | `/api/projects/{id}/webhooks/{webhookId}/deliveries` | The webhook's 50 most recent deliveries |
+| `GET`, `PUT`, `DELETE` | `/api/settings/mail` | The mail server alerts are sent through; the password is never sent back ([Alerts by e-mail](alerts.md#the-mail-server)) |
+| `POST` | `/api/settings/mail/test` | Send a test message. Body: `{ "to", "language" }` |
 | `DELETE` | `/api/projects/{id}` | Delete a project together with all of its scans and their results |
 | `GET` | `/api/projects/{id}/scans` | The project's 50 most recent scans |
 | `GET` | `/api/projects/{id}/trend` | The project's finished scans that checked a page, oldest first, each with its score, counted issues by severity and new, back again and fixed issues; `?from=` and `?to=` limit the period ([Trends](trends.md)) |
