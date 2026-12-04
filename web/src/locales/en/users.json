@@ -1,0 +1,119 @@
+{
+  "title": "Users",
+  "intro": "Everyone who can sign in to this installation, and what their role allows. The server checks the role on every request.",
+  "roles": {
+    "viewer": "Viewer",
+    "member": "Member",
+    "admin": "Administrator",
+    "owner": "Owner"
+  },
+  "roleDescriptions": {
+    "viewer": "Reads projects, scans, issues, reports and audits. Changes nothing but their own password and API tokens.",
+    "member": "Also starts scans, changes the status of issues, asks the AI, builds reports and works on audits.",
+    "admin": "Also manages projects with their settings and sign-in details, the AI, e-mail and appearance settings, deletes scans and audits, and invites users.",
+    "owner": "Also changes roles, disables and deletes users."
+  },
+  "rolesTitle": "Roles",
+  "invite": {
+    "title": "Invite a user",
+    "hint": "The invitation link works once, for seven days. It is sent by e-mail when a mail server is set; otherwise you pass it on yourself.",
+    "email": "E-mail address",
+    "role": "Role",
+    "roleHint": "Only owners can invite owners.",
+    "submit": "Invite",
+    "submitting": "Inviting…",
+    "failed": "The invitation could not be created. Try again.",
+    "exists": "This e-mail address already has an account.",
+    "mailed": "An invitation was sent to {email}.",
+    "linkTitle": "Invitation link for {email}",
+    "linkBody": "Pass this link on to {email} yourself, in a way only they can read. It is shown only now and works once.",
+    "mailFailed": "The e-mail could not be sent: {error}",
+    "link": "Invitation link",
+    "copy": "Copy link",
+    "copied": "The link has been copied."
+  },
+  "list": {
+    "title": "All users",
+    "label": "Users",
+    "email": "E-mail address",
+    "role": "Role",
+    "status": "Status",
+    "actions": "Actions",
+    "you": "(you)",
+    "loadFailed": "The users could not be loaded.",
+    "statuses": {
+      "active": "Active",
+      "invited": "Invited, link valid until {date}",
+      "invitationExpired": "Invitation expired",
+      "disabled": "Disabled"
+    },
+    "roleOf": "Role of {email}",
+    "changeRole": "Change role",
+    "changeRoleOf": "Change the role of {email}",
+    "roleChanged": "The role of {email} is now {role}.",
+    "renew": "New invitation link",
+    "renewOf": "Send a new invitation link to {email}",
+    "disable": "Disable",
+    "disableOf": "Disable {email}",
+    "disabled": "{email} has been disabled. Their sessions and API tokens no longer work.",
+    "enable": "Enable",
+    "enableOf": "Enable {email}",
+    "enabled": "{email} can sign in again.",
+    "delete": "Delete",
+    "deleteOf": "Delete {email}",
+    "lastOwner": "The installation needs at least one active owner. Make another user an owner first.",
+    "actionFailed": "The change could not be saved. Try again."
+  },
+  "delete": {
+    "title": "Delete {email}?",
+    "body": "The account and its API tokens are deleted. What the user recorded stays, without their name. This cannot be undone; to stop access for now, disable the user instead.",
+    "confirm": "Delete user",
+    "deleting": "Deleting…",
+    "done": "{email} has been deleted."
+  },
+  "events": {
+    "title": "Security log",
+    "hint": "The latest changes to users, roles and stored secrets. Secrets themselves are never recorded.",
+    "label": "Latest changes",
+    "at": "When",
+    "actor": "By",
+    "change": "Change",
+    "empty": "Nothing has been recorded yet.",
+    "loadFailed": "The security log could not be loaded.",
+    "unknown": "Unknown",
+    "kinds": {
+      "userInvited": "Invited {target} as {detail}",
+      "invitationRenewed": "Sent a new invitation link to {target}",
+      "invitationAccepted": "{target} accepted the invitation",
+      "roleChanged": "Changed the role of {target}: {detail}",
+      "userDisabled": "Disabled {target}",
+      "userEnabled": "Enabled {target}",
+      "userDeleted": "Deleted {target}",
+      "aiProviderCreated": "Added the AI provider {detail}",
+      "aiProviderChanged": "Changed the AI provider {detail}",
+      "aiProviderDeleted": "Deleted the AI provider {detail}",
+      "mailSettingsChanged": "Changed the mail server {detail}",
+      "mailSettingsDeleted": "Removed the mail server",
+      "siteAuthenticationChanged": "Changed the sign-in details of {detail}",
+      "siteAuthenticationDeleted": "Removed the sign-in details of {detail}",
+      "flowSecretsChanged": "Changed the secrets of the user flow {detail}",
+      "webhookCreated": "Added a webhook to {detail}",
+      "webhookChanged": "Changed a webhook to {detail}",
+      "webhookDeleted": "Deleted a webhook to {detail}"
+    }
+  },
+  "accept": {
+    "title": "Set up your account",
+    "intro": "You have been invited to Eqlio as {role}. Choose a password for {email}.",
+    "checking": "Checking the invitation…",
+    "invalid": "This invitation link is not valid: it was used, it expired or a newer one was sent. Ask the person who invited you for a new link.",
+    "toLogin": "Go to sign-in",
+    "submit": "Create account",
+    "submitting": "Creating…"
+  },
+  "forbidden": {
+    "title": "Not available for your role",
+    "body": "Your role does not allow this page. Ask an administrator or owner if you need it.",
+    "back": "Go to projects"
+  }
+}

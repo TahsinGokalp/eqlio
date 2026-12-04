@@ -33,6 +33,7 @@ import { usePolling } from '@/composables/usePolling'
 import { locales } from '@/i18n'
 import { commonErrorMessage } from '@/lib/errors'
 import { useDocumentTitle } from '@/lib/documentTitle'
+import { hasRole } from '@/session'
 
 const { t, d, locale } = useI18n()
 const route = useRoute()
@@ -217,13 +218,13 @@ async function deleted() {
             {{ t('issues.openList') }}
           </RouterLink>
         </Button>
-        <Button as-child variant="outline">
+        <Button v-if="hasRole('admin')" as-child variant="outline">
           <RouterLink :to="{ name: 'project-edit', params: { id: project.id } }">
             <PencilIcon aria-hidden="true" />
             {{ t('projects.detail.edit') }}
           </RouterLink>
         </Button>
-        <Button variant="destructive" data-testid="delete-project" @click="deleteOpen = true">
+        <Button v-if="hasRole('admin')" variant="destructive" data-testid="delete-project" @click="deleteOpen = true">
           <Trash2Icon aria-hidden="true" />
           {{ t('projects.detail.delete') }}
         </Button>
@@ -252,7 +253,7 @@ async function deleted() {
 
       <TrendSection :project-id="project.id" :refresh-key="project.score?.scanId ?? null" />
 
-      <section aria-labelledby="scan-form-heading">
+      <section v-if="hasRole('member')" aria-labelledby="scan-form-heading">
         <Card>
           <CardHeader>
             <CardTitle id="scan-form-heading" as="h2" class="text-lg font-semibold">{{ t('projects.scan.heading') }}</CardTitle>
@@ -300,14 +301,14 @@ async function deleted() {
         </Card>
       </section>
 
-      <AuthenticationSection ref="authSection" :key="`auth-${project.id}`" :project-id="project.id" @add-excludes="addExcludes" />
+      <AuthenticationSection v-if="hasRole('admin')" ref="authSection" :key="`auth-${project.id}`" :project-id="project.id" @add-excludes="addExcludes" />
 
       <FlowsSection :key="`flows-${project.id}`" :project-id="project.id" />
 
-      <ScheduleSection :project="project" @saved="(schedule) => project && (project.schedule = schedule)" />
+      <ScheduleSection v-if="hasRole('admin')" :project="project" @saved="(schedule) => project && (project.schedule = schedule)" />
 
-      <AlertSection :key="`alerts-${project.id}`" :project-id="project.id" />
-      <WebhookSection :key="`webhooks-${project.id}`" :project-id="project.id" />
+      <AlertSection v-if="hasRole('admin')" :key="`alerts-${project.id}`" :project-id="project.id" />
+      <WebhookSection v-if="hasRole('admin')" :key="`webhooks-${project.id}`" :project-id="project.id" />
 
       <section aria-labelledby="settings-heading" class="grid gap-3">
         <h2 id="settings-heading" class="text-lg font-semibold">{{ t('projects.form.settings') }}</h2>
@@ -398,7 +399,7 @@ async function deleted() {
         <ScanTable v-else-if="scans" :scans="scans" :label="t('scans.list.heading')" />
       </section>
 
-      <ToolbarSection :project="project" @saved="(toolbar) => project && (project.toolbar = toolbar)" />
+      <ToolbarSection v-if="hasRole('admin')" :project="project" @saved="(toolbar) => project && (project.toolbar = toolbar)" />
 
       <DeleteProjectDialog v-model:open="deleteOpen" :project="project" @deleted="deleted" />
     </template>

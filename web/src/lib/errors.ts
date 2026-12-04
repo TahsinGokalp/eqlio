@@ -1,4 +1,4 @@
-import { ConflictError, RequestTokenError, TooManyRequestsError } from '@/api'
+import { ConflictError, ForbiddenError, RequestTokenError, TooManyRequestsError } from '@/api'
 
 type Translate = (key: string) => string
 
@@ -10,6 +10,10 @@ export function commonErrorMessage(error: unknown, t: Translate, fallback = 'com
 
   if (error instanceof RequestTokenError) {
     return t('common.errors.requestToken')
+  }
+
+  if (error instanceof ForbiddenError) {
+    return t('common.errors.forbidden')
   }
 
   if (error instanceof ConflictError) {

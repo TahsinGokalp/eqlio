@@ -1,10 +1,11 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
+import type { ScreenshotSkip } from '@/api'
 import ElementScreenshot from '@/components/scans/ElementScreenshot.vue'
 import { i18n, setLocale } from '@/i18n'
 import { axeViolations } from '@/test/axe'
 
-const element = { id: 7, selector: 'div.card', hasScreenshot: true, hasBeforeScreenshot: true, screenshotSkip: null }
+const element = { id: 7, selector: 'div.card', hasScreenshot: true, hasBeforeScreenshot: true, screenshotSkip: null as ScreenshotSkip | null }
 
 function render(ruleId: string, props: Partial<typeof element> = {}) {
   return mount(ElementScreenshot, {

@@ -37,6 +37,7 @@ import { useDocumentTitle } from '@/lib/documentTitle'
 import { viewports } from '@/lib/issueQuery'
 import { scanProblemText } from '@/lib/scanProblem'
 import { useRuleText } from '@/rules/ruleText'
+import { hasRole } from '@/session'
 
 const { t, te, d, locale } = useI18n()
 const { ruleHelp, ruleDescription } = useRuleText()
@@ -399,7 +400,7 @@ async function cancel() {
       <div v-if="active" class="flex flex-wrap items-center gap-3">
         <p class="text-muted-foreground">{{ t('results.inProgress') }}</p>
         <Button
-          v-if="!stopping"
+          v-if="!stopping && hasRole('member')"
           variant="outline"
           :disabled="cancelling"
           data-testid="cancel-scan"
@@ -409,7 +410,7 @@ async function cancel() {
           {{ t('results.cancel') }}
         </Button>
       </div>
-      <div v-else>
+      <div v-else-if="hasRole('admin')">
         <Button variant="outline" data-testid="delete-scan" @click="deleteOpen = true">
           <Trash2Icon aria-hidden="true" />
           {{ t('results.delete.button') }}

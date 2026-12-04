@@ -7,7 +7,8 @@
     "ai": "Yapay zekâ",
     "api": "API erişimi",
     "mail": "E-posta",
-    "appearance": "Görünüm"
+    "appearance": "Görünüm",
+    "users": "Kullanıcılar"
   },
   "userMenu": "{email} hesap menüsü",
   "signedInAs": "Giriş yapan",

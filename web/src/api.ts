@@ -802,9 +802,71 @@ export interface AiUsage {
   totals: AiUsageTotal[]
 }
 
+/** What a user may do; each role includes the ones before it (see docs/roles.md). */
+export type UserRole = 'viewer' | 'member' | 'admin' | 'owner'
+
+export const userRoles: readonly UserRole[] = ['viewer', 'member', 'admin', 'owner']
+
 export interface AccountUser {
   id: string
   email: string
+  role: UserRole
+}
+
+export type UserStatus = 'active' | 'invited' | 'invitationExpired' | 'disabled'
+
+export interface UserSummary {
+  id: string
+  email: string
+  role: UserRole
+  status: UserStatus
+  createdAt: string
+  disabledAt: string | null
+  /** For an invited user, when the invitation link stops working. */
+  invitationExpiresAt: string | null
+  /** The user is the one signed in. */
+  isYou: boolean
+}
+
+/** The answer to an invitation: sent by e-mail, or a one-time link to pass on. */
+export interface Invitation {
+  user: UserSummary
+  mailed: boolean
+  /** The one-time link, when it was not sent by e-mail; shown only once. */
+  link: string | null
+  /** Why the e-mail could not be sent, in English. */
+  mailError: string | null
+}
+
+export type SecurityEventKind =
+  | 'userInvited'
+  | 'invitationRenewed'
+  | 'invitationAccepted'
+  | 'roleChanged'
+  | 'userDisabled'
+  | 'userEnabled'
+  | 'userDeleted'
+  | 'aiProviderCreated'
+  | 'aiProviderChanged'
+  | 'aiProviderDeleted'
+  | 'mailSettingsChanged'
+  | 'mailSettingsDeleted'
+  | 'siteAuthenticationChanged'
+  | 'siteAuthenticationDeleted'
+  | 'flowSecretsChanged'
+  | 'webhookCreated'
+  | 'webhookChanged'
+  | 'webhookDeleted'
+
+export interface SecurityEvent {
+  id: number
+  at: string
+  kind: SecurityEventKind
+  actorEmail: string | null
+  targetEmail: string | null
+  projectId: string | null
+  /** What changed, in English; never a secret. */
+  detail: string | null
 }
 
 /** A model's explanation of an issue, written in the language it was asked for. */
@@ -1677,6 +1739,9 @@ export class RequestTokenError extends ApiError {}
 
 export class UnauthorizedError extends ApiError {}
 
+/** The signed-in user's role does not allow the request (HTTP 403). */
+export class ForbiddenError extends ApiError {}
+
 export class NotFoundError extends ApiError {}
 
 /** The request conflicts with the current state (HTTP 409); `code` and `problem` say how, when the API names it. */
@@ -1826,6 +1891,8 @@ function failure(response: Response, body: unknown, expectUnauthorized?: boolean
         onUnauthorized?.()
       }
       return new UnauthorizedError(401)
+    case 403:
+      return new ForbiddenError(403)
     case 404:
       return new NotFoundError(404)
     case 409:
@@ -1959,6 +2026,30 @@ export const api = {
   logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
   changePassword: (currentPassword: string, newPassword: string) =>
     request<void>('/api/auth/password', { method: 'POST', body: json({ currentPassword, newPassword }) }),
+
+  listUsers: () => request<UserSummary[]>('/api/users'),
+  inviteUser: (email: string, role: UserRole, language: string) =>
+    request<Invitation>('/api/users', { method: 'POST', body: json({ email, role, language }) }),
+  renewInvitation: (id: string, language: string) =>
+    request<Invitation>(`/api/users/${encodeURIComponent(id)}/invitation`, { method: 'POST', body: json({ language }) }),
+  changeUserRole: (id: string, role: UserRole) =>
+    request<UserSummary>(`/api/users/${encodeURIComponent(id)}/role`, { method: 'PUT', body: json({ role }) }),
+  disableUser: (id: string) => request<UserSummary>(`/api/users/${encodeURIComponent(id)}/disable`, { method: 'POST' }),
+  enableUser: (id: string) => request<UserSummary>(`/api/users/${encodeURIComponent(id)}/enable`, { method: 'POST' }),
+  deleteUser: (id: string) => request<void>(`/api/users/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  listSecurityEvents: () => request<SecurityEvent[]>('/api/security-events'),
+  lookupInvitation: (token: string) =>
+    request<{ email: string; role: UserRole }>('/api/invitations/lookup', {
+      method: 'POST',
+      body: json({ token }),
+      expectUnauthorized: true,
+    }),
+  acceptInvitation: (token: string, password: string) =>
+    request<AccountUser>('/api/invitations/accept', {
+      method: 'POST',
+      body: json({ token, password }),
+      expectUnauthorized: true,
+    }),
 
   listScans: () => request<ScanSummary[]>('/api/scans'),
   getScan: (id: string, language?: string) =>

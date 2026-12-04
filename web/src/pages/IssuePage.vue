@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button'
 import { refreshAiStatus, useAiStatus } from '@/composables/useAiStatus'
 import { useRuleText } from '@/rules/ruleText'
 import { useDocumentTitle } from '@/lib/documentTitle'
+import { hasRole } from '@/session'
 
 const { t, d, locale } = useI18n()
 const { ruleHelp, ruleDescription } = useRuleText()
@@ -184,7 +185,7 @@ const selectClass =
         </dl>
       </section>
 
-      <IssueStatusPanel :issue-id="issue.id" :state="issue.state" @updated="(state) => (issue!.state = state)" />
+      <IssueStatusPanel v-if="hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="(state) => (issue!.state = state)" />
     </template>
 
     <template v-else-if="issue">
@@ -210,9 +211,9 @@ const selectClass =
 
       <IssueFixPanel v-if="ai.enabled('fix')" :issue-id="issue.id" :scan-id="issue.scanId!" />
 
-      <IssueReviewPanel v-if="reviewable" :issue-id="issue.id" :state="issue.state" @updated="reviewed" />
+      <IssueReviewPanel v-if="reviewable && hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="reviewed" />
 
-      <IssueStatusPanel :issue-id="issue.id" :state="issue.state" @updated="(state) => (issue!.state = state)" />
+      <IssueStatusPanel v-if="hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="(state) => (issue!.state = state)" />
 
       <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[max-content_1fr]">
         <dt class="text-muted-foreground">{{ t('issues.table.pages') }}</dt>

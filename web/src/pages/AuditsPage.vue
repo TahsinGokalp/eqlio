@@ -28,6 +28,7 @@ import { Input } from '@/components/ui/input'
 import { formatAuditDate, selectClass, today } from '@/lib/audits'
 import { useDocumentTitle } from '@/lib/documentTitle'
 import { commonErrorMessage } from '@/lib/errors'
+import { hasRole } from '@/session'
 
 /** A project's manual audits, and a form to start one. */
 const { t, locale } = useI18n()
@@ -201,7 +202,7 @@ function summary(audit: AuditSummary) {
         </ul>
       </section>
 
-      <section aria-labelledby="audit-new-heading">
+      <section v-if="hasRole('member')" aria-labelledby="audit-new-heading">
         <Card>
           <CardHeader>
             <CardTitle id="audit-new-heading" as="h2" class="text-lg font-semibold">{{ t('audits.form.newHeading') }}</CardTitle>

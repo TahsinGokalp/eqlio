@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { usePolling } from '@/composables/usePolling'
 import { locales } from '@/i18n'
 import { commonErrorMessage } from '@/lib/errors'
+import { hasRole } from '@/session'
 
 /**
  * The reports of a finished scan: create one in any report language, whatever the interface language, and download
@@ -123,7 +124,7 @@ async function create() {
     <h2 :id="`${id}-heading`" tabindex="-1" class="text-lg font-semibold outline-hidden">{{ t('reports.heading') }}</h2>
     <p class="max-w-3xl text-sm">{{ t('reports.intro') }}</p>
 
-    <form class="flex flex-wrap items-end gap-3" @submit.prevent="create">
+    <form v-if="hasRole('member')" class="flex flex-wrap items-end gap-3" @submit.prevent="create">
       <div class="grid w-full max-w-60 gap-2">
         <label :for="`${id}-language`" class="text-sm font-medium">{{ t('reports.language') }}</label>
         <select

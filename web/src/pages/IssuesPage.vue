@@ -42,6 +42,7 @@ import {
   writeIssueQuery,
 } from '@/lib/issueQuery'
 import { useRuleText } from '@/rules/ruleText'
+import { hasRole } from '@/session'
 
 const { t, d, locale } = useI18n()
 const { ruleHelp } = useRuleText()
@@ -489,7 +490,7 @@ const selectClass =
         </p>
 
         <form
-          v-if="list && list.items.length > 0"
+          v-if="list && list.items.length > 0 && hasRole('member')"
           class="flex flex-wrap items-end gap-3"
           :aria-label="t(tr('bulk.label'))"
           data-testid="bulk-form"

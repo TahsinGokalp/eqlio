@@ -19,6 +19,9 @@ import type {
   Appearance,
   OpenApiDescription,
   AccountUser,
+  SecurityEvent,
+  UserRole,
+  UserSummary,
   AiProvider,
   AiSettings,
   AiTaskName,
@@ -67,6 +70,13 @@ export interface FakeApi {
   setupRequired: boolean
   user: AccountUser | null
   password: string
+  /** Every user of the installation, for the users page. */
+  users?: UserSummary[]
+  /** Open invitations by their secret. */
+  invitations?: Record<string, { email: string; role: UserRole }>
+  securityEvents?: SecurityEvent[]
+  /** The invitation is sent by e-mail instead of returning a link. */
+  mailConfigured?: boolean
   projects: ProjectDetail[]
   scans: ScanSummary[]
   /** Every scan with all its pages and findings; the fake answers them a page at a time. */
@@ -140,7 +150,7 @@ export interface FakeApi {
   calls: { method: string; path: string; body?: unknown }[]
 }
 
-export const user: AccountUser = { id: '0193b0e0-0000-7000-8000-000000000001', email: 'admin@example.com' }
+export const user: AccountUser = { id: '0193b0e0-0000-7000-8000-000000000001', email: 'admin@example.com', role: 'owner' }
 
 export const project: ProjectDetail = {
   id: '0193b0e0-0000-7000-8000-0000000000c1',
@@ -1216,8 +1226,97 @@ export function installFakeApi(state: FakeApi) {
       return respond(200, state.appearance)
     }
 
+    if (path === '/api/invitations/lookup' && method === 'POST') {
+      const found = state.invitations?.[body.token]
+      return found ? respond(200, found) : respond(404)
+    }
+
+    if (path === '/api/invitations/accept' && method === 'POST') {
+      const found = state.invitations?.[body.token]
+      if (!found) {
+        return respond(404)
+      }
+      if (typeof body.password !== 'string' || body.password.length < 12) {
+        return respond(400, { errors: { password: ['Passwords must be at least 12 characters.'] } })
+      }
+      delete state.invitations![body.token]
+      state.user = { id: '0193b0e0-0000-7000-8000-0000000000f1', email: found.email, role: found.role }
+      return respond(200, state.user)
+    }
+
     if (!state.user) {
       return respond(401)
+    }
+
+    if (path === '/api/users' && method === 'GET') {
+      return respond(200, state.users ?? [])
+    }
+
+    if (path === '/api/users' && method === 'POST') {
+      if ((state.users ?? []).some((u) => u.email === body.email)) {
+        return respond(400, { errors: { email: ['This e-mail address already has an account.'] } })
+      }
+      const created: UserSummary = {
+        id: `0193b0e0-0000-7000-8000-${String((state.users?.length ?? 0) + 100).padStart(12, '0')}`,
+        email: body.email,
+        role: body.role,
+        status: 'invited',
+        createdAt: '2026-12-05T10:00:00Z',
+        disabledAt: null,
+        invitationExpiresAt: '2026-12-12T10:00:00Z',
+        isYou: false,
+      }
+      state.users = [...(state.users ?? []), created]
+      state.securityEvents = [
+        { id: (state.securityEvents?.length ?? 0) + 1, at: '2026-12-05T10:00:00Z', kind: 'userInvited', actorEmail: state.user.email, targetEmail: body.email, projectId: null, detail: body.role },
+        ...(state.securityEvents ?? []),
+      ]
+      return respond(201, state.mailConfigured
+        ? { user: created, mailed: true, link: null, mailError: null }
+        : { user: created, mailed: false, link: 'http://localhost/invite#secret-link', mailError: null })
+    }
+
+    const userAction = /^\/api\/users\/([^/]+)(?:\/(role|disable|enable|invitation))?$/.exec(path)
+    if (userAction) {
+      const target = (state.users ?? []).find((u) => u.id === userAction[1])
+      if (!target) {
+        return respond(404)
+      }
+      const owners = (state.users ?? []).filter((u) => u.role === 'owner' && u.status === 'active')
+      const lastOwner = target.role === 'owner' && target.status === 'active' && owners.length === 1
+      const action = userAction[2]
+      if (action === 'role' && method === 'PUT') {
+        if (lastOwner && body.role !== 'owner') {
+          return respond(409, { title: 'Last owner.', code: 'lastOwner' })
+        }
+        target.role = body.role
+        return respond(200, target)
+      }
+      if (action === 'disable' && method === 'POST') {
+        if (lastOwner) {
+          return respond(409, { title: 'Last owner.', code: 'lastOwner' })
+        }
+        target.status = 'disabled'
+        return respond(200, target)
+      }
+      if (action === 'enable' && method === 'POST') {
+        target.status = 'active'
+        return respond(200, target)
+      }
+      if (action === 'invitation' && method === 'POST') {
+        return respond(200, { user: target, mailed: false, link: 'http://localhost/invite#renewed-link', mailError: null })
+      }
+      if (!action && method === 'DELETE') {
+        if (lastOwner) {
+          return respond(409, { title: 'Last owner.', code: 'lastOwner' })
+        }
+        state.users = state.users!.filter((u) => u.id !== target.id)
+        return respond(204)
+      }
+    }
+
+    if (path === '/api/security-events' && method === 'GET') {
+      return respond(200, state.securityEvents ?? [])
     }
 
     if (path === '/api/appearance' && method === 'PUT') {

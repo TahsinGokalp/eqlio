@@ -20,6 +20,8 @@ import PublicLayout from '@/layouts/PublicLayout.vue'
 import LoginPage from '@/pages/LoginPage.vue'
 import MailSettingsPage from '@/pages/MailSettingsPage.vue'
 import NotFoundPage from '@/pages/NotFoundPage.vue'
+import ForbiddenPage from '@/pages/ForbiddenPage.vue'
+import InvitePage from '@/pages/InvitePage.vue'
 import IssuePage from '@/pages/IssuePage.vue'
 import IssuesPage from '@/pages/IssuesPage.vue'
 import ScanDetailPage from '@/pages/ScanDetailPage.vue'
@@ -30,7 +32,9 @@ import ProjectPage from '@/pages/ProjectPage.vue'
 import ProjectsPage from '@/pages/ProjectsPage.vue'
 import ScansPage from '@/pages/ScansPage.vue'
 import SetupPage from '@/pages/SetupPage.vue'
-import { loadSession, session } from '@/session'
+import UsersPage from '@/pages/UsersPage.vue'
+import type { UserRole } from '@/api'
+import { hasRole, loadSession, session } from '@/session'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -40,6 +44,11 @@ declare module 'vue-router' {
     public?: boolean
     /** Menu entry to mark as current. */
     section?: string
+    /**
+     * The lowest role the page is for; others see a page saying so. Only the interface: the server checks every
+     * request on its own.
+     */
+    role?: UserRole
   }
 }
 
@@ -58,6 +67,11 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
         children: [{ path: '', name: 'setup', component: SetupPage, meta: { title: 'auth.setup.title', public: true } }],
       },
       {
+        path: '/invite',
+        component: PublicLayout,
+        children: [{ path: '', name: 'invite', component: InvitePage, meta: { title: 'users.accept.title', public: true } }],
+      },
+      {
         path: '/',
         component: AppLayout,
         children: [
@@ -66,7 +80,7 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             path: 'projects/new',
             name: 'project-new',
             component: ProjectFormPage,
-            meta: { title: 'projects.form.createTitle', section: 'projects' },
+            meta: { role: 'admin', title: 'projects.form.createTitle', section: 'projects' },
           },
           {
             path: 'projects/:id',
@@ -78,13 +92,13 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             path: 'projects/:id/edit',
             name: 'project-edit',
             component: ProjectFormPage,
-            meta: { title: 'projects.form.editTitle', section: 'projects' },
+            meta: { role: 'admin', title: 'projects.form.editTitle', section: 'projects' },
           },
           {
             path: 'projects/:id/flows/new',
             name: 'flow-new',
             component: FlowEditorPage,
-            meta: { title: 'flows.editor.createTitle', section: 'projects' },
+            meta: { role: 'admin', title: 'flows.editor.createTitle', section: 'projects' },
           },
           {
             path: 'projects/:id/flows/:flowId',
@@ -211,25 +225,25 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             path: 'settings/appearance',
             name: 'appearance',
             component: AppearancePage,
-            meta: { title: 'appearance.title', section: 'appearance' },
+            meta: { role: 'admin', title: 'appearance.title', section: 'appearance' },
           },
           {
             path: 'settings/ai',
             name: 'ai-settings',
             component: AiSettingsPage,
-            meta: { title: 'ai.title', section: 'ai' },
+            meta: { role: 'admin', title: 'ai.title', section: 'ai' },
           },
           {
             path: 'settings/ai/providers/new',
             name: 'ai-provider-new',
             component: AiProviderFormPage,
-            meta: { title: 'ai.form.createTitle', section: 'ai' },
+            meta: { role: 'admin', title: 'ai.form.createTitle', section: 'ai' },
           },
           {
             path: 'settings/ai/providers/:id/edit',
             name: 'ai-provider-edit',
             component: AiProviderFormPage,
-            meta: { title: 'ai.form.editTitle', section: 'ai' },
+            meta: { role: 'admin', title: 'ai.form.editTitle', section: 'ai' },
           },
           {
             path: 'rules/:ruleId/help',
@@ -242,13 +256,25 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             path: 'settings/mail',
             name: 'mail-settings',
             component: MailSettingsPage,
-            meta: { title: 'mail.title', section: 'mail' },
+            meta: { role: 'admin', title: 'mail.title', section: 'mail' },
           },
           {
             path: 'settings/api',
             name: 'api-access',
             component: ApiAccessPage,
             meta: { title: 'api.title', section: 'api' },
+          },
+          {
+            path: 'settings/users',
+            name: 'users',
+            component: UsersPage,
+            meta: { role: 'admin', title: 'users.title', section: 'users' },
+          },
+          {
+            path: 'forbidden',
+            name: 'forbidden',
+            component: ForbiddenPage,
+            meta: { title: 'users.forbidden.title' },
           },
           {
             path: ':pathMatch(.*)*',
@@ -282,6 +308,10 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
 
     if (!session.user) {
       return to.fullPath === '/' ? { name: 'login' } : { name: 'login', query: { redirect: to.fullPath } }
+    }
+
+    if (to.meta.role && !hasRole(to.meta.role)) {
+      return { name: 'forbidden' }
     }
 
     return true

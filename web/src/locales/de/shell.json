@@ -7,7 +7,8 @@
     "ai": "KI-Unterstützung",
     "api": "API-Zugriff",
     "mail": "E-Mail",
-    "appearance": "Darstellung"
+    "appearance": "Darstellung",
+    "users": "Benutzer"
   },
   "userMenu": "Kontomenü für {email}",
   "signedInAs": "Angemeldet als",

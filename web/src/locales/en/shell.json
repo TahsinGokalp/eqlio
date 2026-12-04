@@ -7,7 +7,8 @@
     "ai": "AI assistance",
     "api": "API access",
     "mail": "E-mail",
-    "appearance": "Appearance"
+    "appearance": "Appearance",
+    "users": "Users"
   },
   "userMenu": "Account menu for {email}",
   "signedInAs": "Signed in as",

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { FolderKanbanIcon, KeyRoundIcon, MailIcon, PaletteIcon, ScanSearchIcon, SparklesIcon } from '@lucide/vue'
+import { FolderKanbanIcon, KeyRoundIcon, MailIcon, PaletteIcon, ScanSearchIcon, SparklesIcon, UsersIcon } from '@lucide/vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import {
@@ -14,19 +15,25 @@ import {
   SidebarRail,
   useSidebar,
 } from '@/components/ui/sidebar'
+import type { UserRole } from '@/api'
+import { hasRole } from '@/session'
 
 const { t } = useI18n()
 const route = useRoute()
 const { isMobile, setOpenMobile } = useSidebar()
 
-const items = [
+const allItems: { name: string; label: string; icon: typeof UsersIcon; section: string; role?: UserRole }[] = [
   { name: 'projects', label: 'shell.nav.projects', icon: FolderKanbanIcon, section: 'projects' },
   { name: 'scans', label: 'shell.nav.scans', icon: ScanSearchIcon, section: 'scans' },
-  { name: 'ai-settings', label: 'shell.nav.ai', icon: SparklesIcon, section: 'ai' },
+  { name: 'ai-settings', label: 'shell.nav.ai', icon: SparklesIcon, section: 'ai', role: 'admin' },
   { name: 'api-access', label: 'shell.nav.api', icon: KeyRoundIcon, section: 'api' },
-  { name: 'mail-settings', label: 'shell.nav.mail', icon: MailIcon, section: 'mail' },
-  { name: 'appearance', label: 'shell.nav.appearance', icon: PaletteIcon, section: 'appearance' },
-] as const
+  { name: 'mail-settings', label: 'shell.nav.mail', icon: MailIcon, section: 'mail', role: 'admin' },
+  { name: 'appearance', label: 'shell.nav.appearance', icon: PaletteIcon, section: 'appearance', role: 'admin' },
+  { name: 'users', label: 'shell.nav.users', icon: UsersIcon, section: 'users', role: 'admin' },
+]
+
+/** Settings the user's role cannot change are left out of the menu. */
+const items = computed(() => allItems.filter((item) => !item.role || hasRole(item.role)))
 
 function isCurrent(section: string) {
   return route.meta.section === section

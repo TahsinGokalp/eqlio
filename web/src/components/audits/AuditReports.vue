@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { usePolling } from '@/composables/usePolling'
 import { locales } from '@/i18n'
 import { commonErrorMessage } from '@/lib/errors'
+import { hasRole } from '@/session'
 
 /**
  * The reports of an audit: create one in any report language, whatever the interface language, and download it as
@@ -150,7 +151,7 @@ async function create() {
     </h2>
     <p class="max-w-3xl text-sm">{{ review ? t('review.report.intro') : statement ? t('statements.files.intro') : t('auditResults.reports.intro') }}</p>
 
-    <form class="flex flex-wrap items-end gap-3" @submit.prevent="create">
+    <form v-if="hasRole('member')" class="flex flex-wrap items-end gap-3" @submit.prevent="create">
       <p v-if="review" class="text-sm">{{ t('review.report.language') }}</p>
       <p v-else-if="statement" class="text-sm">
         {{ t('statements.files.language', { language: languageName(fixedLanguage ?? 'en') }) }}

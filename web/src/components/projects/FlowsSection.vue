@@ -7,6 +7,7 @@ import StatusBadge from '@/components/scans/StatusBadge.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { hasRole } from '@/session'
 
 /** The project's user flows: the sign-in flow first, then the journeys, each with how its latest run went. */
 const props = defineProps<{ projectId: string }>()
@@ -60,7 +61,7 @@ onMounted(async () => {
               <p v-else class="text-muted-foreground">{{ t('flows.list.never') }}</p>
             </li>
           </ul>
-          <Button as-child variant="outline" class="w-full sm:w-fit">
+          <Button v-if="hasRole('admin')" as-child variant="outline" class="w-full sm:w-fit">
             <RouterLink :to="{ name: 'flow-new', params: { id: projectId } }" data-testid="flow-add">
               <PlusIcon aria-hidden="true" />
               {{ t('flows.add') }}

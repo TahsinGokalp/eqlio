@@ -1,0 +1,119 @@
+{
+  "title": "Kullanıcılar",
+  "intro": "Bu kuruluma giriş yapabilen herkes ve rollerinin izin verdikleri. Sunucu rolü her istekte denetler.",
+  "roles": {
+    "viewer": "İzleyici",
+    "member": "Üye",
+    "admin": "Yönetici",
+    "owner": "Sahip"
+  },
+  "roleDescriptions": {
+    "viewer": "Projeleri, taramaları, sorunları, raporları ve denetimleri okur. Kendi parolası ve API jetonları dışında hiçbir şeyi değiştirmez.",
+    "member": "Ayrıca tarama başlatır, sorunların durumunu değiştirir, yapay zekâya sorar, rapor oluşturur ve denetimlerde çalışır.",
+    "admin": "Ayrıca projeleri ayarları ve giriş bilgileriyle, yapay zekâ, e-posta ve görünüm ayarlarını yönetir, taramaları ve denetimleri siler, kullanıcı davet eder.",
+    "owner": "Ayrıca rolleri değiştirir, kullanıcıları devre dışı bırakır ve siler."
+  },
+  "rolesTitle": "Roller",
+  "invite": {
+    "title": "Kullanıcı davet et",
+    "hint": "Davet bağlantısı bir kez ve yedi gün çalışır. E-posta sunucusu ayarlıysa e-postayla gönderilir; değilse bağlantıyı siz iletirsiniz.",
+    "email": "E-posta adresi",
+    "role": "Rol",
+    "roleHint": "Sahip davetini yalnız sahipler gönderebilir.",
+    "submit": "Davet et",
+    "submitting": "Davet ediliyor…",
+    "failed": "Davet oluşturulamadı. Yeniden deneyin.",
+    "exists": "Bu e-posta adresinin zaten bir hesabı var.",
+    "mailed": "{email} adresine davet gönderildi.",
+    "linkTitle": "{email} için davet bağlantısı",
+    "linkBody": "Bu bağlantıyı {email} kişisine, yalnız onun okuyabileceği bir yoldan kendiniz iletin. Yalnız şimdi gösterilir ve bir kez çalışır.",
+    "mailFailed": "E-posta gönderilemedi: {error}",
+    "link": "Davet bağlantısı",
+    "copy": "Bağlantıyı kopyala",
+    "copied": "Bağlantı kopyalandı."
+  },
+  "list": {
+    "title": "Tüm kullanıcılar",
+    "label": "Kullanıcılar",
+    "email": "E-posta adresi",
+    "role": "Rol",
+    "status": "Durum",
+    "actions": "İşlemler",
+    "you": "(siz)",
+    "loadFailed": "Kullanıcılar yüklenemedi.",
+    "statuses": {
+      "active": "Etkin",
+      "invited": "Davet edildi, bağlantı {date} tarihine kadar geçerli",
+      "invitationExpired": "Davetin süresi doldu",
+      "disabled": "Devre dışı"
+    },
+    "roleOf": "{email} kullanıcısının rolü",
+    "changeRole": "Rolü değiştir",
+    "changeRoleOf": "{email} kullanıcısının rolünü değiştir",
+    "roleChanged": "{email} kullanıcısının rolü artık {role}.",
+    "renew": "Yeni davet bağlantısı",
+    "renewOf": "{email} adresine yeni davet bağlantısı gönder",
+    "disable": "Devre dışı bırak",
+    "disableOf": "{email} kullanıcısını devre dışı bırak",
+    "disabled": "{email} devre dışı bırakıldı. Oturumları ve API jetonları artık çalışmıyor.",
+    "enable": "Etkinleştir",
+    "enableOf": "{email} kullanıcısını etkinleştir",
+    "enabled": "{email} yeniden giriş yapabilir.",
+    "delete": "Sil",
+    "deleteOf": "{email} kullanıcısını sil",
+    "lastOwner": "Kurulumda en az bir etkin sahip olmalı. Önce başka bir kullanıcıyı sahip yapın.",
+    "actionFailed": "Değişiklik kaydedilemedi. Yeniden deneyin."
+  },
+  "delete": {
+    "title": "{email} silinsin mi?",
+    "body": "Hesap ve API jetonları silinir. Kullanıcının kaydettikleri adı olmadan kalır. Bu geri alınamaz; erişimi şimdilik durdurmak için kullanıcıyı devre dışı bırakın.",
+    "confirm": "Kullanıcıyı sil",
+    "deleting": "Siliniyor…",
+    "done": "{email} silindi."
+  },
+  "events": {
+    "title": "Güvenlik kaydı",
+    "hint": "Kullanıcılarda, rollerde ve saklanan gizli bilgilerde yapılan son değişiklikler. Gizli bilgilerin kendisi hiçbir zaman kaydedilmez.",
+    "label": "Son değişiklikler",
+    "at": "Ne zaman",
+    "actor": "Kim",
+    "change": "Değişiklik",
+    "empty": "Henüz bir şey kaydedilmedi.",
+    "loadFailed": "Güvenlik kaydı yüklenemedi.",
+    "unknown": "Bilinmiyor",
+    "kinds": {
+      "userInvited": "{target} kullanıcısını {detail} olarak davet etti",
+      "invitationRenewed": "{target} adresine yeni davet bağlantısı gönderdi",
+      "invitationAccepted": "{target} daveti kabul etti",
+      "roleChanged": "{target} kullanıcısının rolünü değiştirdi: {detail}",
+      "userDisabled": "{target} kullanıcısını devre dışı bıraktı",
+      "userEnabled": "{target} kullanıcısını etkinleştirdi",
+      "userDeleted": "{target} kullanıcısını sildi",
+      "aiProviderCreated": "{detail} yapay zekâ sağlayıcısını ekledi",
+      "aiProviderChanged": "{detail} yapay zekâ sağlayıcısını değiştirdi",
+      "aiProviderDeleted": "{detail} yapay zekâ sağlayıcısını sildi",
+      "mailSettingsChanged": "E-posta sunucusunu değiştirdi: {detail}",
+      "mailSettingsDeleted": "E-posta sunucusunu kaldırdı",
+      "siteAuthenticationChanged": "{detail} projesinin giriş bilgilerini değiştirdi",
+      "siteAuthenticationDeleted": "{detail} projesinin giriş bilgilerini kaldırdı",
+      "flowSecretsChanged": "{detail} kullanıcı akışının gizli değerlerini değiştirdi",
+      "webhookCreated": "{detail} adresine webhook ekledi",
+      "webhookChanged": "{detail} adresine giden webhook'u değiştirdi",
+      "webhookDeleted": "{detail} adresine giden webhook'u sildi"
+    }
+  },
+  "accept": {
+    "title": "Hesabınızı kurun",
+    "intro": "Eqlio'ya {role} olarak davet edildiniz. {email} için bir parola belirleyin.",
+    "checking": "Davet denetleniyor…",
+    "invalid": "Bu davet bağlantısı geçerli değil: kullanılmış, süresi dolmuş ya da yenisi gönderilmiş. Sizi davet eden kişiden yeni bir bağlantı isteyin.",
+    "toLogin": "Giriş sayfasına git",
+    "submit": "Hesap oluştur",
+    "submitting": "Oluşturuluyor…"
+  },
+  "forbidden": {
+    "title": "Rolünüz için kullanılamıyor",
+    "body": "Rolünüz bu sayfaya izin vermiyor. Gerekirse bir yöneticiye ya da sahibe başvurun.",
+    "back": "Projelere git"
+  }
+}

@@ -23,12 +23,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { commonErrorMessage } from '@/lib/errors'
+import { hasRole } from '@/session'
 
 const { t, d } = useI18n()
 
 const nameMaxLength = 100
 const methods = ['get', 'post', 'put', 'patch', 'delete'] as const
-const scopes: ApiTokenScope[] = ['readWrite', 'read']
+/** A viewer's tokens can only read, like the viewer. */
+const scopes: ApiTokenScope[] = hasRole('member') ? ['readWrite', 'read'] : ['read']
 const lifetimes: ApiTokenLifetime[] = [7, 30, 90, 365, null]
 const selectClass =
   'border-input bg-background focus-visible:ring-ring h-9 w-full rounded-md border px-3 text-sm outline-hidden focus-visible:ring-2 aria-invalid:border-destructive'
@@ -37,7 +39,7 @@ const tokens = ref<ApiToken[]>([])
 const loadState = ref<'loading' | 'ready' | 'loadFailed'>('loading')
 
 const name = ref('')
-const scope = ref<ApiTokenScope>('readWrite')
+const scope = ref<ApiTokenScope>(scopes[0]!)
 /** The select's value: the number of days, or 'never'. */
 const lifetime = ref<string>('90')
 const nameError = ref('')

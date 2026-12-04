@@ -10,6 +10,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { usePolling } from '@/composables/usePolling'
+import { hasRole } from '@/session'
 
 const { t, d } = useI18n()
 
@@ -41,7 +42,7 @@ usePolling(async () => {
   <div class="grid grid-cols-1 gap-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <PageHeading>{{ t('projects.title') }}</PageHeading>
-      <Button as-child size="lg">
+      <Button v-if="hasRole('admin')" as-child size="lg">
         <RouterLink :to="{ name: 'project-new' }">
           <PlusIcon aria-hidden="true" />
           {{ t('projects.new') }}

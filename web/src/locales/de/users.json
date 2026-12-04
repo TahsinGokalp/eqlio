@@ -1,0 +1,119 @@
+{
+  "title": "Benutzer",
+  "intro": "Alle, die sich bei dieser Installation anmelden können, und was ihre Rolle erlaubt. Der Server prüft die Rolle bei jeder Anfrage.",
+  "roles": {
+    "viewer": "Betrachter",
+    "member": "Mitglied",
+    "admin": "Administrator",
+    "owner": "Inhaber"
+  },
+  "roleDescriptions": {
+    "viewer": "Liest Projekte, Scans, Probleme, Berichte und Audits. Ändert nichts außer dem eigenen Passwort und den eigenen API-Tokens.",
+    "member": "Startet außerdem Scans, ändert den Status von Problemen, fragt die KI, erstellt Berichte und arbeitet an Audits.",
+    "admin": "Verwaltet außerdem Projekte mit ihren Einstellungen und Anmeldedaten, die Einstellungen für KI, E-Mail und Darstellung, löscht Scans und Audits und lädt Benutzer ein.",
+    "owner": "Ändert außerdem Rollen, deaktiviert und löscht Benutzer."
+  },
+  "rolesTitle": "Rollen",
+  "invite": {
+    "title": "Benutzer einladen",
+    "hint": "Der Einladungslink funktioniert einmal und sieben Tage lang. Ist ein Mailserver eingerichtet, wird er per E-Mail gesendet; sonst geben Sie ihn selbst weiter.",
+    "email": "E-Mail-Adresse",
+    "role": "Rolle",
+    "roleHint": "Nur Inhaber können Inhaber einladen.",
+    "submit": "Einladen",
+    "submitting": "Wird eingeladen…",
+    "failed": "Die Einladung konnte nicht erstellt werden. Versuchen Sie es erneut.",
+    "exists": "Für diese E-Mail-Adresse gibt es bereits ein Konto.",
+    "mailed": "Eine Einladung wurde an {email} gesendet.",
+    "linkTitle": "Einladungslink für {email}",
+    "linkBody": "Geben Sie diesen Link selbst an {email} weiter, auf einem Weg, den nur diese Person lesen kann. Er wird nur jetzt angezeigt und funktioniert einmal.",
+    "mailFailed": "Die E-Mail konnte nicht gesendet werden: {error}",
+    "link": "Einladungslink",
+    "copy": "Link kopieren",
+    "copied": "Der Link wurde kopiert."
+  },
+  "list": {
+    "title": "Alle Benutzer",
+    "label": "Benutzer",
+    "email": "E-Mail-Adresse",
+    "role": "Rolle",
+    "status": "Status",
+    "actions": "Aktionen",
+    "you": "(Sie)",
+    "loadFailed": "Die Benutzer konnten nicht geladen werden.",
+    "statuses": {
+      "active": "Aktiv",
+      "invited": "Eingeladen, Link gültig bis {date}",
+      "invitationExpired": "Einladung abgelaufen",
+      "disabled": "Deaktiviert"
+    },
+    "roleOf": "Rolle von {email}",
+    "changeRole": "Rolle ändern",
+    "changeRoleOf": "Rolle von {email} ändern",
+    "roleChanged": "{email} hat jetzt die Rolle {role}.",
+    "renew": "Neuer Einladungslink",
+    "renewOf": "Neuen Einladungslink an {email} senden",
+    "disable": "Deaktivieren",
+    "disableOf": "{email} deaktivieren",
+    "disabled": "{email} wurde deaktiviert. Sitzungen und API-Tokens funktionieren nicht mehr.",
+    "enable": "Aktivieren",
+    "enableOf": "{email} aktivieren",
+    "enabled": "{email} kann sich wieder anmelden.",
+    "delete": "Löschen",
+    "deleteOf": "{email} löschen",
+    "lastOwner": "Die Installation braucht mindestens einen aktiven Inhaber. Machen Sie zuerst einen anderen Benutzer zum Inhaber.",
+    "actionFailed": "Die Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut."
+  },
+  "delete": {
+    "title": "{email} löschen?",
+    "body": "Das Konto und seine API-Tokens werden gelöscht. Was der Benutzer erfasst hat, bleibt ohne seinen Namen erhalten. Das lässt sich nicht rückgängig machen; um den Zugang vorerst zu sperren, deaktivieren Sie den Benutzer.",
+    "confirm": "Benutzer löschen",
+    "deleting": "Wird gelöscht…",
+    "done": "{email} wurde gelöscht."
+  },
+  "events": {
+    "title": "Sicherheitsprotokoll",
+    "hint": "Die letzten Änderungen an Benutzern, Rollen und gespeicherten Geheimnissen. Die Geheimnisse selbst werden nie gespeichert.",
+    "label": "Letzte Änderungen",
+    "at": "Wann",
+    "actor": "Von",
+    "change": "Änderung",
+    "empty": "Bisher wurde nichts erfasst.",
+    "loadFailed": "Das Sicherheitsprotokoll konnte nicht geladen werden.",
+    "unknown": "Unbekannt",
+    "kinds": {
+      "userInvited": "Hat {target} als {detail} eingeladen",
+      "invitationRenewed": "Hat {target} einen neuen Einladungslink gesendet",
+      "invitationAccepted": "{target} hat die Einladung angenommen",
+      "roleChanged": "Hat die Rolle von {target} geändert: {detail}",
+      "userDisabled": "Hat {target} deaktiviert",
+      "userEnabled": "Hat {target} aktiviert",
+      "userDeleted": "Hat {target} gelöscht",
+      "aiProviderCreated": "Hat den KI-Anbieter {detail} hinzugefügt",
+      "aiProviderChanged": "Hat den KI-Anbieter {detail} geändert",
+      "aiProviderDeleted": "Hat den KI-Anbieter {detail} gelöscht",
+      "mailSettingsChanged": "Hat den Mailserver geändert: {detail}",
+      "mailSettingsDeleted": "Hat den Mailserver entfernt",
+      "siteAuthenticationChanged": "Hat die Anmeldedaten von {detail} geändert",
+      "siteAuthenticationDeleted": "Hat die Anmeldedaten von {detail} entfernt",
+      "flowSecretsChanged": "Hat die Geheimnisse des Benutzerablaufs {detail} geändert",
+      "webhookCreated": "Hat einen Webhook an {detail} hinzugefügt",
+      "webhookChanged": "Hat einen Webhook an {detail} geändert",
+      "webhookDeleted": "Hat einen Webhook an {detail} gelöscht"
+    }
+  },
+  "accept": {
+    "title": "Konto einrichten",
+    "intro": "Sie wurden als {role} zu Eqlio eingeladen. Wählen Sie ein Passwort für {email}.",
+    "checking": "Einladung wird geprüft…",
+    "invalid": "Dieser Einladungslink ist nicht gültig: Er wurde verwendet, ist abgelaufen oder es wurde ein neuer gesendet. Bitten Sie die Person, die Sie eingeladen hat, um einen neuen Link.",
+    "toLogin": "Zur Anmeldung",
+    "submit": "Konto erstellen",
+    "submitting": "Wird erstellt…"
+  },
+  "forbidden": {
+    "title": "Für Ihre Rolle nicht verfügbar",
+    "body": "Ihre Rolle erlaubt diese Seite nicht. Wenden Sie sich bei Bedarf an einen Administrator oder Inhaber.",
+    "back": "Zu den Projekten"
+  }
+}

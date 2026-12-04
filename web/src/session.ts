@@ -1,5 +1,5 @@
 import { reactive, readonly } from 'vue'
-import { api, type AccountUser } from './api'
+import { api, type AccountUser, type UserRole } from './api'
 import { resetAiStatus } from './composables/useAiStatus'
 
 interface State {
@@ -39,6 +39,23 @@ export async function signIn(email: string, password: string) {
   state.user = await api.login(email, password)
   state.setupRequired = false
   state.loaded = true
+}
+
+export async function acceptInvitation(token: string, password: string) {
+  state.user = await api.acceptInvitation(token, password)
+  state.setupRequired = false
+  state.loaded = true
+}
+
+const rank: Record<UserRole, number> = { viewer: 1, member: 2, admin: 3, owner: 4 }
+
+/**
+ * Whether the signed-in user's role is `minimum` or above. This only decides what the interface shows; the server
+ * checks every request itself.
+ */
+export function hasRole(minimum: UserRole): boolean {
+  const role = state.user?.role
+  return role !== undefined && rank[role] >= rank[minimum]
 }
 
 export async function completeSetup(email: string, password: string) {
