@@ -2,6 +2,7 @@
 import { ArrowLeftIcon, ExternalLinkIcon, ListFilterIcon, SquareIcon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import ElementScreenshot from '@/components/scans/ElementScreenshot.vue'
 import { useRoute, useRouter, type LocationQuery, type LocationQueryRaw } from 'vue-router'
 import { toast } from 'vue-sonner'
 import {
@@ -148,12 +149,6 @@ function problemText(problem: ScanPage['problem'], error: string | null): string
   return scanProblemText(problem, error, t, te)
 }
 
-/** The text alternative of an element's screenshot: which element, and which rule it fails. */
-function screenshotAlt(element: ScanIssue, rule: string): string {
-  return element.selector
-    ? t('results.screenshot.alt', { selector: element.selector, rule })
-    : t('results.screenshot.altNoSelector', { rule })
-}
 
 async function deleted() {
   const projectId = summary.value?.projectId
@@ -551,18 +546,12 @@ async function cancel() {
                     v-if="element.html"
                     class="bg-muted overflow-x-auto rounded-md p-2 text-xs whitespace-pre-wrap break-all"
                   ><code>{{ element.html }}</code></pre>
-                  <img
-                    v-if="element.hasScreenshot"
-                    :src="api.issueScreenshotUrl(summary.id, element.id)"
-                    :alt="screenshotAlt(element, ruleHelp(group).text)"
-                    loading="lazy"
-                    decoding="async"
-                    class="h-auto max-w-full justify-self-start rounded-md border"
-                    data-testid="element-screenshot"
+                  <ElementScreenshot
+                    :scan-id="summary.id"
+                    :rule-id="group.ruleId"
+                    :rule="ruleHelp(group).text"
+                    :element="element"
                   />
-                  <p v-else-if="element.screenshotSkip" class="text-muted-foreground text-xs" data-testid="screenshot-skip">
-                    {{ t(`results.screenshot.skip.${element.screenshotSkip}`) }}
-                  </p>
                 </li>
               </ul>
               <div

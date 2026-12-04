@@ -320,7 +320,7 @@ const issueDetail = {
   scans: [{ id: 'a1', createdAt: completed.createdAt }, { id: 'a5', createdAt: '2026-11-30T10:00:00Z' }],
   pages: {
     items: [
-      { id: 1, url: 'https://example.com/', title: 'Example Domain', elements: [{ id: 1, impact: 'critical', viewports: ['desktop', 'mobile'], selector: issues[0].selector, html: issues[0].html, hasScreenshot: true, screenshotSkip: null }] },
+      { id: 1, url: 'https://example.com/', title: 'Example Domain', elements: [{ id: 1, impact: 'critical', viewports: ['desktop', 'mobile'], selector: issues[0].selector, html: issues[0].html, hasScreenshot: true, screenshotSkip: null, hasBeforeScreenshot: true }] },
       { id: 2, url: sitePages[1].url, title: null, elements: [{ id: 4, impact: 'critical', viewports: ['mobile'], selector: 'header > a > img', html: '<img src="logo.png">', hasScreenshot: false, screenshotSkip: 'hidden' }] },
     ],
     total: 60,
@@ -776,6 +776,8 @@ async function fakeApi(route, state) {
   if (url.pathname === '/api/projects/p1/audits/au1/evidence/1/file') return route.fulfill({ status: 200, contentType: 'image/png', body: evidencePng })
   if (url.pathname === '/api/scans/a1/pages/1/keyboard') return json(200, keyboardWalk)
   if (url.pathname === '/api/scans/a1/pages/1/keyboard/screenshot') return route.fulfill({ status: 200, contentType: 'image/png', body: evidencePng })
+  // A finding shown before and after a layout check's change.
+  if (/^\/api\/scans\/a1\/issues\/1\/screenshot(\/before)?$/.test(url.pathname)) return route.fulfill({ status: 200, contentType: 'image/png', body: evidencePng })
   if (url.pathname === '/api/issues/900') return json(200, manualIssueDetail)
   if (url.pathname === '/api/toolbar') {
     return json(200, { available: !state.noToolbar, version: '0.1.0', path: state.noToolbar ? null : '/toolbar/0.1.0-3f2a9c41d0/eqlio-toolbar.js', latestPath: '/toolbar/eqlio-toolbar.js', integrity: state.noToolbar ? null : 'sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC', bytes: 28_300 })

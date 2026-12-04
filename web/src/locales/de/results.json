@@ -122,6 +122,15 @@
   "screenshot": {
     "alt": "Screenshot der Seite mit dem Element {selector} eingerahmt. Fehler: {rule}",
     "altNoSelector": "Screenshot der Seite mit dem Element eingerahmt. Fehler: {rule}",
+    "before": "Vorher",
+    "beforeAlt": "Screenshot der Seite, wie sie geladen wurde, mit dem Element {selector} eingerahmt",
+    "beforeAltNoSelector": "Screenshot der Seite, wie sie geladen wurde, mit dem Element eingerahmt",
+    "after": {
+      "layout-reflow": "Bei 320 CSS-Pixeln Breite",
+      "layout-text-spacing": "Mit größeren Textabständen",
+      "layout-resize-text": "Bei 200 % Zoom"
+    },
+    "afterOther": "Nach der Änderung",
     "skip": {
       "notFound": "Kein Screenshot: Das Element wurde nicht wiedergefunden, etwa weil es in einem Frame liegt.",
       "hidden": "Kein Screenshot: Das Element ist auf der Seite nicht sichtbar.",

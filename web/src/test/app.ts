@@ -162,6 +162,7 @@ export const project: ProjectDetail = {
     concurrency: 2,
     fullPageScreenshots: false,
     keyboardChecks: true,
+    layoutChecks: true,
   },
   toolbar: {
     position: 'right',

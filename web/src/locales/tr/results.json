@@ -122,6 +122,15 @@
   "screenshot": {
     "alt": "{selector} öğesi çerçevelenmiş sayfa ekran görüntüsü. Sorun: {rule}",
     "altNoSelector": "Öğesi çerçevelenmiş sayfa ekran görüntüsü. Sorun: {rule}",
+    "before": "Önce",
+    "beforeAlt": "Sayfanın yüklendiği hâliyle ekran görüntüsü; {selector} öğesi çerçevelenmiş",
+    "beforeAltNoSelector": "Sayfanın yüklendiği hâliyle ekran görüntüsü; öğe çerçevelenmiş",
+    "after": {
+      "layout-reflow": "320 CSS piksel genişlikte",
+      "layout-text-spacing": "Metin aralığı artırılmış",
+      "layout-resize-text": "%200 yakınlaştırmada"
+    },
+    "afterOther": "Değişiklikten sonra",
     "skip": {
       "notFound": "Ekran görüntüsü yok: öğe yeniden bulunamadı, örneğin bir çerçevenin (frame) içinde olduğu için.",
       "hidden": "Ekran görüntüsü yok: öğe sayfada görünmüyor.",

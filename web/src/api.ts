@@ -247,6 +247,11 @@ export interface ScanIssue {
   hasScreenshot: boolean
   /** Why there is no screenshot; null when there is one, or for results stored before screenshots. */
   screenshotSkip: ScreenshotSkip | null
+  /**
+   * For findings of the layout checks: the element before the page was changed is at
+   * `api.issueBeforeScreenshotUrl`, and the screenshot above shows it after the change.
+   */
+  hasBeforeScreenshot?: boolean
 }
 
 export interface ScanDetail {
@@ -533,6 +538,8 @@ export interface IssueElement {
   html: string | null
   hasScreenshot: boolean
   screenshotSkip: ScreenshotSkip | null
+  /** For findings of the layout checks: a screenshot before the page was changed; see `api.issueBeforeScreenshotUrl`. */
+  hasBeforeScreenshot?: boolean
 }
 
 export interface IssueDetail {
@@ -611,6 +618,8 @@ export interface ScanSettings {
   fullPageScreenshots: boolean
   /** Press Tab through every page in the first screen size and run the keyboard rules. */
   keyboardChecks: boolean
+  /** Check every page in the first screen size at 320 px, at 200 % zoom and with wider text spacing, and measure its controls. */
+  layoutChecks: boolean
 }
 
 /** The body of create and update. */
@@ -1978,6 +1987,8 @@ export const api = {
   /** Image addresses; the browser sends the session cookie with them. */
   issueScreenshotUrl: (scanId: string, issueId: number) =>
     `/api/scans/${encodeURIComponent(scanId)}/issues/${issueId}/screenshot`,
+  issueBeforeScreenshotUrl: (scanId: string, issueId: number) =>
+    `/api/scans/${encodeURIComponent(scanId)}/issues/${issueId}/screenshot/before`,
   pageScreenshotUrl: (scanId: string, pageId: number) =>
     `/api/scans/${encodeURIComponent(scanId)}/pages/${pageId}/screenshot`,
   /** The keyboard walk of a page: the elements Tab reached, in order. */

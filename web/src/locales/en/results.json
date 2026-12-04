@@ -122,6 +122,15 @@
   "screenshot": {
     "alt": "Screenshot of the page with the element {selector} framed. It fails: {rule}",
     "altNoSelector": "Screenshot of the page with the element framed. It fails: {rule}",
+    "before": "Before",
+    "beforeAlt": "Screenshot of the page as it loaded, with the element {selector} framed",
+    "beforeAltNoSelector": "Screenshot of the page as it loaded, with the element framed",
+    "after": {
+      "layout-reflow": "At 320 CSS pixels wide",
+      "layout-text-spacing": "With wider text spacing",
+      "layout-resize-text": "At 200 % zoom"
+    },
+    "afterOther": "After the change",
     "skip": {
       "notFound": "No screenshot: the element could not be found again, for example because it is inside a frame.",
       "hidden": "No screenshot: the element is not visible on the page.",

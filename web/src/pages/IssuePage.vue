@@ -2,8 +2,9 @@
 import { ArrowLeftIcon, ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import ElementScreenshot from '@/components/scans/ElementScreenshot.vue'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
-import { api, NotFoundError, UnauthorizedError, type IssueDetail, type IssueElement, type IssueState } from '@/api'
+import { api, NotFoundError, UnauthorizedError, type IssueDetail, type IssueState } from '@/api'
 import IssueExplanationPanel from '@/components/issues/IssueExplanationPanel.vue'
 import IssueFixPanel from '@/components/issues/IssueFixPanel.vue'
 import IssueStatusBadge from '@/components/issues/IssueStatusBadge.vue'
@@ -100,11 +101,6 @@ function viewportNames(viewports: string[]): string {
   return viewports.map((viewport) => t(`projects.viewport.${viewport}`)).join(', ')
 }
 
-function screenshotAlt(element: IssueElement, rule: string): string {
-  return element.selector
-    ? t('results.screenshot.alt', { selector: element.selector, rule })
-    : t('results.screenshot.altNoSelector', { rule })
-}
 
 const selectClass =
   'border-input bg-background focus-visible:ring-ring h-9 w-full max-w-sm rounded-md border px-3 text-sm outline-hidden focus-visible:ring-2'
@@ -285,18 +281,12 @@ const selectClass =
                   v-if="element.html"
                   class="bg-muted overflow-x-auto rounded-md p-2 text-xs whitespace-pre-wrap break-all"
                 ><code>{{ element.html }}</code></pre>
-                <img
-                  v-if="element.hasScreenshot"
-                  :src="api.issueScreenshotUrl(issue.scanId!, element.id)"
-                  :alt="screenshotAlt(element, ruleHelp(issue).text)"
-                  loading="lazy"
-                  decoding="async"
-                  class="h-auto max-w-full justify-self-start rounded-md border"
-                  data-testid="element-screenshot"
+                <ElementScreenshot
+                  :scan-id="issue.scanId!"
+                  :rule-id="issue.ruleId"
+                  :rule="ruleHelp(issue).text"
+                  :element="element"
                 />
-                <p v-else-if="element.screenshotSkip" class="text-muted-foreground text-xs">
-                  {{ t(`results.screenshot.skip.${element.screenshotSkip}`) }}
-                </p>
               </li>
             </ul>
           </li>
