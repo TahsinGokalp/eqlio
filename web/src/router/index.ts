@@ -6,6 +6,8 @@ import ApiAccessPage from '@/pages/ApiAccessPage.vue'
 import AppearancePage from '@/pages/AppearancePage.vue'
 import AuditChecklistPage from '@/pages/AuditChecklistPage.vue'
 import AuditCriterionPage from '@/pages/AuditCriterionPage.vue'
+import AuditGuidedPage from '@/pages/AuditGuidedPage.vue'
+import AuditGuidedTestPage from '@/pages/AuditGuidedTestPage.vue'
 import AuditResultsPage from '@/pages/AuditResultsPage.vue'
 import AuditReviewCriterionPage from '@/pages/AuditReviewCriterionPage.vue'
 import AuditReviewPage from '@/pages/AuditReviewPage.vue'
@@ -103,6 +105,18 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'audit-checklist',
             component: AuditChecklistPage,
             meta: { title: 'checklist.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId/guided',
+            name: 'audit-guided',
+            component: AuditGuidedPage,
+            meta: { title: 'guided.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId/guided/:test',
+            name: 'audit-guided-test',
+            component: AuditGuidedTestPage,
+            meta: { title: 'guided.title', section: 'projects' },
           },
           {
             path: 'projects/:id/audits/:auditId/results',

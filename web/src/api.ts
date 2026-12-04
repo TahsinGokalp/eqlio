@@ -957,6 +957,112 @@ export interface Audit {
 }
 
 /** What a person found when checking a success criterion. */
+/** Guided tests (docs/guided-tests.md). */
+export type GuidedAnswer = 'yes' | 'no' | 'notApplicable'
+export type GuidedStepStatus = 'open' | 'yes' | 'no' | 'notApplicable' | 'skipped'
+
+export interface InventoryImage {
+  selector: string
+  kind: 'img' | 'svg' | 'input' | 'area' | 'role'
+  source: string | null
+  alt: string | null
+  name: string | null
+  hidden: boolean
+  inLink: boolean
+  linkText: string | null
+}
+
+export interface InventoryHeading {
+  selector: string
+  level: number
+  text: string
+}
+
+export interface InventoryField {
+  selector: string
+  type: string
+  label: string | null
+  labelSource: 'label' | 'aria-labelledby' | 'aria-label' | 'title' | 'placeholder' | 'none'
+  required: boolean
+  autocomplete: string | null
+}
+
+export interface InventoryMedia {
+  selector: string
+  kind: 'video' | 'audio' | 'embed'
+  source: string | null
+  captions: boolean
+  autoplay: boolean
+  muted: boolean
+  controls: boolean
+}
+
+export interface PageInventory {
+  language: string | null
+  title: string | null
+  images: InventoryImage[]
+  imagesTruncated: boolean
+  headings: InventoryHeading[]
+  headingsTruncated: boolean
+  fields: InventoryField[]
+  fieldsTruncated: boolean
+  media: InventoryMedia[]
+  mediaTruncated: boolean
+  landmarks: { role: string; name: string | null }[]
+  skipLinks: { text: string; target: string; targetExists: boolean }[]
+}
+
+export interface GuidedStepState {
+  id: string
+  status: GuidedStepStatus
+  answer: GuidedAnswer | null
+  note: string | null
+  updatedAt: string | null
+  items: { item: string; answer: GuidedAnswer; note: string | null }[]
+}
+
+export interface GuidedCriterion {
+  number: string
+  name: string
+  level: string
+  inAudit: boolean
+  outcome: AuditOutcome
+  combined: AuditOutcome
+  checklist: AuditOutcome
+}
+
+export interface GuidedTestState {
+  test: string
+  pageUrl: string
+  pageTitle: string | null
+  lockedAt: string | null
+  answered: number
+  total: number
+  nextStep: string | null
+  complete: boolean
+  steps: GuidedStepState[]
+  criteria: GuidedCriterion[]
+  inventory: { scanId: string; scanCreatedAt: string; url: string; data: PageInventory } | null
+}
+
+export interface GuidedOverview {
+  wcagVersion: string
+  wcagLevel: string
+  lockedAt: string | null
+  tests: { id: string; steps: number; criteria: string[] }[]
+  pages: { url: string; title: string | null; pageType: SamplePageType }[]
+  progress: { pageUrl: string; test: string; answered: number; total: number; complete: boolean; failed: number }[]
+}
+
+export interface GuidedAnswerInput {
+  pageUrl: string
+  step: string
+  item?: string
+  answer: GuidedAnswer | null
+  note?: string
+}
+
+
 export type AuditOutcome = 'notChecked' | 'pass' | 'fail' | 'notApplicable'
 export const auditOutcomes: AuditOutcome[] = ['notChecked', 'pass', 'fail', 'notApplicable']
 
@@ -1785,6 +1891,21 @@ export const api = {
   auditReportFileUrl: (reportId: string, format: 'html' | 'pdf') => `/api/audit-reports/${encodeURIComponent(reportId)}/${format}`,
   deleteAuditReport: (reportId: string) =>
     request<void>(`/api/audit-reports/${encodeURIComponent(reportId)}`, { method: 'DELETE' }),
+  getGuidedOverview: (projectId: string, id: string) => request<GuidedOverview>(`${auditPath(projectId, id)}/guided/`),
+  getGuidedTest: (projectId: string, id: string, test: string, pageUrl: string, language: string) =>
+    request<GuidedTestState>(
+      `${auditPath(projectId, id)}/guided/${encodeURIComponent(test)}?` + queryString({ page: pageUrl || undefined, lang: language }),
+    ),
+  answerGuidedTest: (projectId: string, id: string, test: string, answer: GuidedAnswerInput, language: string) =>
+    request<GuidedTestState>(`${auditPath(projectId, id)}/guided/${encodeURIComponent(test)}/answers?` + queryString({ lang: language }), {
+      method: 'PUT',
+      body: json(answer),
+    }),
+  applyGuidedTest: (projectId: string, id: string, test: string, pageUrl: string, language: string) =>
+    request<{ applied: { criterion: string; outcome: AuditOutcome }[]; test: GuidedTestState }>(
+      `${auditPath(projectId, id)}/guided/${encodeURIComponent(test)}/apply?` + queryString({ lang: language }),
+      { method: 'POST', body: json({ pageUrl }) },
+    ),
   getChecklist: (projectId: string, id: string, language: string) =>
     request<AuditChecklist>(`${auditPath(projectId, id)}/checklist?` + queryString({ lang: language })),
   getAuditCriterion: (projectId: string, id: string, criterion: string, language: string) =>

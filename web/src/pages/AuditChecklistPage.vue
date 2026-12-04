@@ -167,6 +167,15 @@ function findings(item: ChecklistItem) {
             {{ t('auditResults.open') }}
           </RouterLink>
         </p>
+        <p class="text-sm">
+          <RouterLink
+            :to="{ name: 'audit-guided', params: { id: projectId, auditId } }"
+            class="text-primary underline underline-offset-4"
+            data-testid="checklist-guided-link"
+          >
+            {{ t('guided.open') }}
+          </RouterLink>
+        </p>
         <p v-if="checklist.pageCount === 0 && !checklist.lockedAt" class="text-sm" data-testid="checklist-no-sample">
           {{ t('checklist.noSample') }}
         </p>

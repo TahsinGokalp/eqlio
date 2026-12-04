@@ -1,0 +1,389 @@
+{
+  "title": "Yönlendirmeli testler",
+  "documentTitle": "Yönlendirmeli testler: {name}",
+  "testDocumentTitle": "{test}: {name}",
+  "open": "Yönlendirmeli testleri aç",
+  "openHint": "Klavye, formlar, görseller, başlıklar ve medya için adım adım denetimler; sonuçları kontrol listesine kaydedilir.",
+  "backToAudit": "Denetime dön",
+  "backToTests": "Yönlendirmeli testlere dön",
+  "loadFailed": "Yönlendirmeli testler yüklenemedi.",
+  "notFound": "Böyle bir yönlendirmeli test yok.",
+  "intro": "Her test, erişilebilirlik uzmanı olmadan elle yapabileceğiniz birkaç denetimde size yol gösterir. Örneklemden bir sayfa, sonra bir test seçin. Her yanıt verdiğiniz anda kaydedilir; testi yarıda bırakıp sonra kaldığınız yerden sürdürebilirsiniz.",
+  "locked": "Denetim tamamlandı olarak kilitli: yanıtlar okunabilir ama artık değiştirilemez.",
+  "page": {
+    "label": "Sayfa",
+    "whole": "Sitenin tamamı, belirli bir sayfa değil",
+    "hint": "Testler her seferinde bir sayfada yapılır. Sonuçlar kontrol listesine o sayfa için kaydedilir; sitenin tamamı için ise ölçütün tamamı için.",
+    "noSample": "Denetimin henüz sayfa örneklemi yok; testler yalnız sitenin tamamı için yapılabilir."
+  },
+  "list": {
+    "heading": "Testler",
+    "steps": "{count} adım | {count} adım",
+    "criteria": "Ölçütler: {list}",
+    "progress": "{total} adımdan {answered} tanesi yanıtlandı",
+    "notStarted": "Başlanmadı",
+    "complete": "Bitti",
+    "failed": "{count} ölçüt karşılanmadı | {count} ölçüt karşılanmadı",
+    "start": "{test} testine başla",
+    "resume": "{test} testini sürdür",
+    "review": "{test} yanıtlarını gözden geçir"
+  },
+  "step": {
+    "of": "Adım {current} / {total}",
+    "navigation": "Adımlar",
+    "whatToDo": "Ne yapılacak",
+    "whatToExpect": "Ne beklenir",
+    "criteria": "Denetlenen: {list}",
+    "partly": "{number} (kısmen)",
+    "note": "Not (isteğe bağlı)",
+    "noteHint": "Ne bulduğunuz, nerede olduğu ve nasıl düzeltilebileceği.",
+    "save": "Kaydet ve devam et",
+    "saveItems": "Devam et",
+    "saving": "Kaydediliyor…",
+    "saved": "Yanıt kaydedildi.",
+    "saveFailed": "Yanıt kaydedilemedi.",
+    "clear": "Yanıtı temizle",
+    "previous": "Önceki adım",
+    "next": "Sonraki adım",
+    "summary": "Sonuçlar",
+    "skipped": "Atlandı: sayfada bu adımın konusu olan içerik yok.",
+    "chooseAnswer": "Bir yanıt seçin.",
+    "stepAnswer": "Adımın tamamı için yanıt",
+    "stepAnswerHint": "Aşağıdaki öğeleri tek tek değerlendirin ya da adımın tamamı için yanıt verin; örneğin liste eksikse."
+  },
+  "answer": {
+    "yes": "Evet",
+    "no": "Hayır",
+    "notApplicable": "Uygulanamaz"
+  },
+  "status": {
+    "open": "Yanıtlanmadı",
+    "yes": "Evet",
+    "no": "Hayır",
+    "notApplicable": "Uygulanamaz",
+    "skipped": "Atlandı"
+  },
+  "scan": {
+    "from": "{date} tarihli taramadan listelendi.",
+    "openScan": "Taramayı aç",
+    "none": "Bu sayfanın içeriğini listeleyen bir tarama henüz yok. Sayfayı doğrudan inceleyin ya da içeriğinin burada listelenmesi için siteyi yeniden tarayın.",
+    "whole": "Sitenin tamamı için içerik listesi yok; sayfaları doğrudan inceleyin.",
+    "empty": "Tarama bu sayfada hiç bulmadı.",
+    "truncated": "Yalnız ilk {count} tanesi listeleniyor.",
+    "itemsHeading": "Sayfada bulunanlar"
+  },
+  "image": {
+    "alt": "Alternatif metin",
+    "noAlt": "yok: görselin alt özniteliği yok",
+    "emptyAlt": "boş: süs görseli olarak işaretli",
+    "name": "Okunan ad",
+    "noName": "hiçbir şey",
+    "inLink": "Bir bağlantının ya da düğmenin içinde: “{text}”",
+    "hidden": "Ekran okuyuculardan gizli",
+    "source": "Dosya",
+    "kind": {
+      "img": "Görsel",
+      "svg": "SVG grafik",
+      "input": "Görsel düğme",
+      "area": "Görsel harita alanı",
+      "role": "Görsel olarak gösterilen öğe"
+    }
+  },
+  "heading": {
+    "level": "Düzey {level}",
+    "empty": "(boş başlık)"
+  },
+  "field": {
+    "label": "Okunan ad",
+    "noLabel": "yok",
+    "source": "Nereden alındığı",
+    "required": "Zorunlu olarak işaretli",
+    "autocomplete": "autocomplete: {value}",
+    "labelSource": {
+      "label": "bir label öğesi",
+      "aria-labelledby": "aria-labelledby",
+      "aria-label": "aria-label",
+      "title": "title özniteliği",
+      "placeholder": "yalnız yer tutucu (placeholder)",
+      "none": "hiçbir şey"
+    }
+  },
+  "media": {
+    "kind": {
+      "video": "Video",
+      "audio": "Ses",
+      "embed": "Gömülü oynatıcı"
+    },
+    "captions": "Altyazı izi var",
+    "noCaptions": "Sayfada altyazı izi yok; altyazı yine de oynatıcının ya da videonun içinde olabilir",
+    "autoplay": "Kendiliğinden başlıyor",
+    "muted": "Sesi kapalı",
+    "controls": "Denetim düğmeleri görünüyor",
+    "noControls": "Denetim düğmeleri görünmüyor"
+  },
+  "landmark": {
+    "heading": "Yer işaretleri (landmark)",
+    "none": "Tarama hiç yer işareti bulmadı.",
+    "role": {
+      "banner": "Üst bilgi (banner)",
+      "navigation": "Gezinme",
+      "main": "Ana içerik",
+      "complementary": "Tamamlayıcı içerik",
+      "contentinfo": "Alt bilgi (contentinfo)",
+      "search": "Arama",
+      "form": "Form",
+      "region": "Bölge"
+    }
+  },
+  "skipLink": {
+    "heading": "İlk odaklanılabilir öğeler arasında sayfa içine giden bağlantılar",
+    "none": "Tarama böyle bir bağlantı bulmadı.",
+    "missing": "gösterdiği yer bulunamadı",
+    "target": "#{target} adresine"
+  },
+  "pageInfo": {
+    "title": "Sayfa başlığı",
+    "language": "Sayfa dili",
+    "none": "yok"
+  },
+  "summary": {
+    "heading": "Sonuçlar",
+    "intro": "Yanıtların bu sayfada her ölçüt için vardığı sonuç. Bir “Hayır” ölçütü karşılanmadı yapar; ölçüt, onu denetleyen her adım yanıtlanıp en az biri “Evet” olunca karşılanmış sayılır.",
+    "partly": "Bazı ölçütleri bir test yalnız kısmen denetler: “Hayır” onları karşılanmadı yapar, ama “Evet” kararı kontrol listesine bırakır.",
+    "caption": "Ölçüte göre sonuçlar",
+    "criterion": "Ölçüt",
+    "thisTest": "Bu test",
+    "allTests": "Bu sayfadaki bütün yönlendirmeli testler",
+    "checklist": "Şu an kontrol listesinde",
+    "notInAudit": "bu denetimin standardında yok; kaydedilmez",
+    "apply": "Kontrol listesine kaydet",
+    "applying": "Kaydediliyor…",
+    "applyHint": "Kaydetmek, burada sonucu olan her ölçütün kontrol listesindeki bu sayfa sonucunu değiştirir; henüz açık olan ölçütlere dokunulmaz, notlar korunur. Sonuçlar sitenin tamamının değil, bu denetimin örnekleminin sonuçlarıdır.",
+    "applyHintWhole": "Kaydetmek, burada sonucu olan her ölçütün tamamı için sonucu değiştirir; henüz açık olan ölçütlere dokunulmaz, notlar korunur.",
+    "applied": "{count} sonuç kontrol listesine kaydedildi. | {count} sonuç kontrol listesine kaydedildi.",
+    "nothing": "Kontrol listesinde bu sonuçlar zaten var.",
+    "applyFailed": "Sonuçlar kaydedilemedi.",
+    "openChecklist": "Kontrol listesini aç"
+  },
+  "tests": {
+    "keyboard": {
+      "name": "Klavye",
+      "summary": "Sayfayı yalnız klavyeyle kullanmak: odak sırası, odağın görünürlüğü, klavye tuzakları ve içeriğe atlama bağlantısı.",
+      "steps": {
+        "skipLink": {
+          "title": "Üstte tekrarlanan içerik atlanabiliyor mu?",
+          "do": "Sayfayı açın, adres çubuğuna tıklayın ve Tab tuşuna bir iki kez basın. “İçeriğe atla” gibi bir bağlantının görünüp görünmediğine bakın ve üzerinde Enter'a basın.",
+          "expect": "Evet: ana içeriğe atlayan bir bağlantı çıkıyor ve odağı oraya taşıyorsa ya da sayfada menüleri geçmeye yarayan başlıklar veya yer işaretleri varsa. Hayır: klavyeyle her sayfada bütün menü bağlantılarından geçmek gerekiyorsa."
+        },
+        "reach": {
+          "title": "Her denetim öğesine klavyeyle ulaşılıp kullanılabiliyor mu?",
+          "do": "Bütün sayfada Tab ve Shift+Tab ile gezinin. Menüleri, düğmeleri, sekmeleri, kaydırıcıları ve açılır pencereleri Enter, Boşluk ve ok tuşlarıyla açın; Escape ile kapatın.",
+          "expect": "Her bağlantıya, düğmeye, alana ve denetim öğesine yalnız klavyeyle, fare olmadan ulaşılabiliyor ve tuş basışları için süre sınırı olmadan kullanılabiliyor."
+        },
+        "trap": {
+          "title": "Odak her zaman ilerleyebiliyor mu?",
+          "do": "Tab ile gezinirken her gömülü oynatıcıya, haritaya, düzenleyiciye, iletişim kutusuna ve açılır pencereye girin; sonra Tab, Shift+Tab ya da Escape ile çıkmayı deneyin.",
+          "expect": "Odak hiçbir yerde takılmıyor: sayfanın her bölümünden çıkılabiliyor ya da sayfa hangi tuşun kullanılacağını söylüyor."
+        },
+        "order": {
+          "title": "Odak mantıklı bir sırayla ilerliyor mu?",
+          "do": "Sayfanın başından sonuna Tab'a basın ve odağın nereye gittiğini izleyin. Bir iletişim kutusu ya da menü açıp odağın nereye gittiğine ve kapanınca nereye döndüğüne de bakın.",
+          "expect": "Odak sayfayı okuyacağınız sırayı izliyor: ileri geri sıçramıyor, gizli içeriğe gitmiyor ve iletişim kutusu kapanınca onu açan denetim öğesine dönüyor."
+        },
+        "visible": {
+          "title": "Odağın nerede olduğu her zaman görülebiliyor mu?",
+          "do": "Sayfada Tab'a yavaşça basarak ilerleyin ve odak alan her öğeye bakın; sitenin açık ve koyu teması varsa ikisinde de.",
+          "expect": "Odaklanan her öğede açıkça görülen bir çerçeve, alt çizgi ya da renk değişikliği var; nerede olduğunuzu her zaman biliyorsunuz."
+        },
+        "obscured": {
+          "title": "Odaklanan öğe ekranda görünüyor mu?",
+          "do": "Sabit üst ve alt bilgiler, çerez bildirimleri ve sohbet düğmeleri görünürken sayfada Tab ile ilerleyin; gerekirse kaydırın.",
+          "expect": "Odaklanan hiçbir öğe sabit bir üst bilginin, alt bilginin, bildirimin ya da üstüne yerleştirilmiş başka bir içeriğin arkasında tamamen gizli kalmıyor."
+        },
+        "onFocus": {
+          "title": "Yalnız odaklanmak sayfayı olduğu gibi bırakıyor mu?",
+          "do": "Enter ya da Boşluk'a basmadan bütün denetim öğelerinde Tab ile ilerleyin.",
+          "expect": "Yalnız odağı taşımak yeni pencere açmıyor, form göndermiyor, başka sayfaya geçmiyor ya da odağı başka yere taşımıyor."
+        },
+        "shortcuts": {
+          "title": "Tek tuşlu kısayollar kapatılabiliyor ya da değiştirilebiliyor mu?",
+          "do": "Sayfanın (bir alanın dışındayken) tek başına basılan harf, rakam ya da noktalama tuşlarına tepki verip vermediğini bulun; örneğin bir oynatıcıda, düzenleyicide ya da web uygulamasında. Yardımına ya da ayarlarına bakın.",
+          "expect": "Evet: böyle kısayollar kapatılabiliyor, Ctrl, Alt gibi bir tuşla kullanılacak biçimde ayarlanabiliyor ya da yalnız kendi denetim öğesi odaktayken çalışıyorsa. Uygulanamaz: sayfada tek tuşlu kısayol yoksa."
+        }
+      }
+    },
+    "forms": {
+      "name": "Formlar",
+      "summary": "Alan etiketleri, zorunlu alanlar, hata mesajları ve form doldurulurken olanlar.",
+      "steps": {
+        "hasForm": {
+          "title": "Sayfada bir form ya da doldurulacak alan var mı?",
+          "do": "Alanlara, açılır listelere, onay kutularına, seçim düğmelerine ve arama kutularına bakın. Taramanın bulduğu alanlar aşağıda listeleniyor.",
+          "expect": "En az bir tane varsa Evet deyin. Hayır derseniz diğer adımlar atlanır ve ölçütleri bu sayfada uygulanamaz olur."
+        },
+        "labels": {
+          "title": "Her alanın ne girileceğini söyleyen bir etiketi var mı?",
+          "do": "Aşağıdaki her alanı sayfada bulun. Görünen etiketini, burada gösterilen ve ekran okuyucunun okuduğu adla karşılaştırın.",
+          "expect": "Her alanın ne girileceğini söyleyen görünür bir etiketi ya da açıklaması var ve okunan ad o görünür etiketin sözcüklerini içeriyor. Yazarken kaybolan bir yer tutucu tek başına yetmez.",
+          "item": "Bu alanın etiketi uygun mu?"
+        },
+        "required": {
+          "title": "Zorunlu alanlar metinle belirtiliyor mu?",
+          "do": "Hiçbir şey doldurmadan önce zorunlu alanların nasıl işaretlendiğine bakın.",
+          "expect": "Zorunlu alanlar metinle ya da sayfada açıklanan bir simgeyle (“* zorunlu” gibi) belirtiliyor; yalnız renkle değil."
+        },
+        "errors": {
+          "title": "Hatalar metinle açıklanıyor mu?",
+          "do": "Formu önce boş, sonra e-posta adresi ya da tarih gibi bir alana yanlış bir değer girerek gönderin.",
+          "expect": "Her hata metinle açıklanıyor ve ilgili alanın adını veriyor; yalnız kırmızı bir çerçeveyle ya da simgeyle gösterilmiyor."
+        },
+        "suggestion": {
+          "title": "Hata mesajları hatanın nasıl düzeltileceğini söylüyor mu?",
+          "do": "Önceki adımda çıkan hata mesajlarını okuyun.",
+          "expect": "Düzeltme biliniyorsa mesaj bunu söylüyor; örneğin tarihin beklenen biçimi (“gg.aa.yyyy”) ya da bir sayının aralığı. Uygulanamaz: form hiç hata göstermediyse."
+        },
+        "onInput": {
+          "title": "Bir alanı doldurmak sayfayı olduğu gibi bırakıyor mu?",
+          "do": "Gönder düğmesine basmadan her alanın, listenin ve onay kutusunun değerini değiştirin.",
+          "expect": "Yalnız değeri değiştirmek formu göndermiyor, yeni pencere açmıyor ya da başka sayfaya geçmiyor; sayfa bunu önceden söylemediyse."
+        },
+        "autocomplete": {
+          "title": "Tarayıcı kullanıcıyla ilgili alanları doldurabiliyor mu?",
+          "do": "Kullanıcının kendi bilgilerini isteyen alanları bulun: ad, e-posta, telefon, adres, doğum tarihi. Her alanın autocomplete özniteliği aşağıda gösteriliyor.",
+          "expect": "Bu alanların her birinde amacını belirten bir autocomplete özniteliği var; name, email, tel ya da street-address gibi. Uygulanamaz: kullanıcının kendi bilgisini isteyen alan yoksa."
+        },
+        "redundant": {
+          "title": "Daha önce verilen bilgi yeniden dolduruluyor mu?",
+          "do": "Form birkaç adımlıysa adımları geçin ve daha önce girdiğiniz bir şeyin yeniden istenip istenmediğine bakın.",
+          "expect": "Aynı süreçte daha önce girilen bilgi doldurulmuş geliyor ya da seçilebiliyor; güvenlik gibi yeniden girmenin gerekli olduğu durumlar dışında. Uygulanamaz: tek adımlı bir formda."
+        }
+      }
+    },
+    "images": {
+      "name": "Görseller",
+      "summary": "Her görselin alternatif metninin ne anlattığını söyleyip söylemediği, bağlantılardaki görseller, karmaşık görseller ve metin görselleri.",
+      "steps": {
+        "hasImages": {
+          "title": "Sayfada görsel var mı?",
+          "do": "Fotoğraflara, simgelere, logolara, grafiklere, görsel düğmelere ve çizimlere bakın. Taramanın bulduğu görseller aşağıda listeleniyor.",
+          "expect": "En az bir tane varsa Evet deyin. Hayır derseniz diğer adımlar atlanır."
+        },
+        "alt": {
+          "title": "Her görselin alternatif metni uygun mu?",
+          "do": "Aşağıdaki her görseli sayfada bulun ve alternatif metnini okuyun. Görselin gören bir ziyaretçiye ne anlattığını kendinize sorun.",
+          "expect": "Anlam taşıyan bir görselin alternatif metni aynı şeyi kısaca söylüyor (“görsel” ya da bir dosya adı değil). Süs görselinin alternatif metni boş, böylece ekran okuyucular onu atlıyor. Düğme olarak kullanılan bir simge ne yaptığıyla adlandırılmış.",
+          "item": "Bu alternatif metin bu görsel için uygun mu?"
+        },
+        "linked": {
+          "title": "Bağlantılardaki görseller bağlantının nereye gittiğini söylüyor mu?",
+          "do": "Listede işaretli, bağlantı ve düğme içindeki görsellere bakın. Bağlantının metnini görselin alternatif metniyle birlikte okuyun.",
+          "expect": "Bir görsel bir bağlantının ya da düğmenin tek içeriğiyse alternatif metni bağlantının nereye gittiğini ya da düğmenin ne yaptığını söylüyor; örneğin logo için “Ana sayfa”. Uygulanamaz: bağlantı içinde görsel yoksa."
+        },
+        "complex": {
+          "title": "Grafikler ve şemalar tam olarak açıklanıyor mu?",
+          "do": "Grafiklere, haritalara, bilgi grafiklerine ve şemalara bakın.",
+          "expect": "Gösterdikleri bilgi sayfada metin olarak ya da yakındaki bir bağlantının arkasında da veriliyor; örneğin grafiğin değerlerini içeren bir tablo. Uygulanamaz: hiç yoksa."
+        },
+        "textImages": {
+          "title": "Metin, görsel olarak değil metin olarak mı gösteriliyor?",
+          "do": "Bir görselin parçası olan metinlere bakın: afişler, düğmeler, alıntılar, başlıklar. Yakınlaştırın; görseldeki metin bulanıklaşır.",
+          "expect": "Metin, CSS ile biçimlendirilmiş gerçek metin; logolar ya da o görünümün gerekli olduğu durumlar dışında. Uygulanamaz: hiçbir görselde metin yoksa."
+        }
+      }
+    },
+    "headings": {
+      "name": "Başlıklar ve sayfa yapısı",
+      "summary": "Sayfa başlığı, sayfanın dili, başlık ağacı, yer işaretleri ve okuma sırası.",
+      "steps": {
+        "title": {
+          "title": "Sayfa başlığı sayfanın ne olduğunu söylüyor mu?",
+          "do": "Tarayıcı sekmesinde görünen ve aşağıda da gösterilen başlığı okuyun.",
+          "expect": "Başlık sayfanın konusunu ya da amacını söylüyor ve onu sitenin diğer sayfalarından ayırıyor; örneğin “İletişim – Şehir Kütüphanesi”."
+        },
+        "language": {
+          "title": "Sayfanın dili doğru belirtilmiş mi?",
+          "do": "Aşağıda gösterilen dil kodunu sayfanın yazıldığı dille karşılaştırın.",
+          "expect": "Kod sayfanın ana dili; örneğin Türkçe için tr, İngilizce için en, Almanca için de."
+        },
+        "describe": {
+          "title": "Her başlık kendi bölümünü anlatıyor mu?",
+          "do": "Aşağıdaki her başlık için sayfada ondan sonra gelen içeriği okuyun.",
+          "expect": "Başlık bölümün neyle ilgili olduğunu söylüyor; boş, belirsiz (“Daha fazla”) ya da farklı bölümler için tekrarlanmış değil.",
+          "item": "Bu başlık ardından gelen bölümü anlatıyor mu?"
+        },
+        "structure": {
+          "title": "Başlık düzeyleri sayfanın yapısına uyuyor mu?",
+          "do": "Aşağıdaki başlık ağacına bakın ve sayfayla karşılaştırın. Başlık gibi görünen (daha büyük, kalın, ayrı satırda) ama listede olmayan metinleri arayın.",
+          "expect": "Sayfanın bir ana başlığı var, genellikle tek bir 1. düzey başlık; bölümler ve alt bölümler sırayla daha alt düzeyleri kullanıyor. Başlık gibi görünen metin başlık olarak işaretli, başlık olmayan metin başlık olarak işaretli değil."
+        },
+        "landmarks": {
+          "title": "Sayfanın ana bölümleri işaretlenmiş mi?",
+          "do": "Taramanın bulduğu yer işaretlerine aşağıda bakın ve sayfanın üst bilgisi, menüleri, ana içeriği ve alt bilgisiyle karşılaştırın.",
+          "expect": "Ana içerik, menüler, üst bilgi ve alt bilgi ayrı ayrı yer işareti olarak işaretli; aynı türden birkaç bölüm varsa onları ayıran adları var."
+        },
+        "readingOrder": {
+          "title": "Sayfa okuma sırasında anlamlı mı?",
+          "do": "Sayfayı kodundaki sırayla okuyun: bir ekran okuyucuyla, biçemleri kapatarak (Firefox'ta: Görünüm → Sayfa Stili → Stil Yok) ya da bütün metni seçip bir metin düzenleyiciye yapıştırarak.",
+          "expect": "İçerik anlamını koruyan bir sırayla okunuyor: yönergeler ilgili oldukları alanlardan önce geliyor, sütunlar ya da kutular cümleleri birbirine karıştırmıyor."
+        }
+      }
+    },
+    "media": {
+      "name": "Medya",
+      "summary": "Kendiliğinden çalan ses, hareketli ve yanıp sönen içerik, altyazılar, metin dökümleri ve sesli betimleme.",
+      "steps": {
+        "autoplay": {
+          "title": "Kendiliğinden başlayan ses durdurulabiliyor mu?",
+          "do": "Sayfayı ses açıkken yükleyin ve birkaç saniye dinleyin. Taramanın bulduğu oynatıcılar aşağıda listeleniyor.",
+          "expect": "Hiçbir ses kendiliğinden 3 saniyeden uzun çalmıyor ya da sayfanın başındaki bir denetim öğesi onu duraklatıyor, durduruyor veya sesini ayarlıyor. Uygulanamaz: kendiliğinden çalan bir şey yoksa."
+        },
+        "moving": {
+          "title": "Hareketli içerik duraklatılabiliyor mu?",
+          "do": "Kendiliğinden başlayan ve 5 saniyeden uzun süren döngülü gösterilere, kaydırıcılara, kayan haberlere, animasyonlara ve videolara bakın.",
+          "expect": "Her biri kullanıcı tarafından duraklatılabiliyor, durdurulabiliyor ya da gizlenebiliyor. Uygulanamaz: 5 saniyeden uzun kendiliğinden hareket eden, yanıp sönen ya da kayan bir şey yoksa."
+        },
+        "flashing": {
+          "title": "Sayfada hızlı yanıp sönme yok mu?",
+          "do": "Sayfayı, videolarını ve animasyonlarını yanıp sönmeler için izleyin: açık ile koyu arasında hızlı geçişler ya da parlak kırmızı.",
+          "expect": "Hiçbir şey herhangi bir saniyede üç kereden fazla yanıp sönmüyor."
+        },
+        "hasMedia": {
+          "title": "Sayfada video ya da ses var mı?",
+          "do": "Videolara, ses oynatıcılara, podcast'lere ve gömülü oynatıcılara bakın; taramanın bulduğu haliyle aşağıda listeleniyorlar.",
+          "expect": "Önceden kaydedilmiş ya da canlı en az bir video veya ses öğesi varsa Evet deyin. Hayır derseniz diğer adımlar atlanır ve ölçütleri bu sayfada uygulanamaz olur."
+        },
+        "captions": {
+          "title": "Sesli her videonun altyazısı var mı?",
+          "do": "Aşağıdaki her videoyu oynatın ve oynatıcıda altyazıyı açın.",
+          "expect": "Altyazı var, konuşmayla eş zamanlı ve bütün konuşmayı, kimin konuştuğunu ve önemli sesleri içeriyor. Denetlenmemiş otomatik altyazı genellikle yetmez. Görüntüsüz ses için Uygulanamaz seçin.",
+          "item": "Bu videonun altyazısı doğru mu?"
+        },
+        "alternative": {
+          "title": "Yalnız ses ve yalnız görüntü içeren öğelerin metin alternatifi var mı?",
+          "do": "Görüntüsüz podcast'lere ve kayıtlara, sessiz videolara bakın.",
+          "expect": "Yalnız ses içerenlerin metin dökümü var. Sessiz videonun metin dökümü ya da gösterileni anlatan bir ses izi var. Uygulanamaz: böyle bir öğe yoksa."
+        },
+        "description": {
+          "title": "Videolarda olanlar anlatılıyor mu?",
+          "do": "Her videoyu gözleriniz kapalı oynatın ya da yalnız dinleyin. Neyi kaçırdığınızı not edin.",
+          "expect": "Yalnız görüntüde verilen bilgi (ekrandaki yazılar, eylemler, kişiler) sesli betimlemeyle ya da videonun tam bir metin alternatifiyle anlatılıyor. Ses izi önemli olan her şeyi zaten söylüyorsa da Evet."
+        },
+        "audioDescription": {
+          "title": "Videoların sesli betimlemesi var mı?",
+          "do": "Her oynatıcıda bir sesli betimleme izi ya da videonun betimlemeli bir sürümü olup olmadığına bakın.",
+          "expect": "Yalnız görüntüde verilen bilgi sesli betimlemeyle söyleniyor; burada yalnız metin alternatifi yetmez. Ses izi önemli olan her şeyi zaten söylüyorsa da Evet."
+        },
+        "live": {
+          "title": "Canlı videoların canlı altyazısı var mı?",
+          "do": "Sayfada canlı bir yayın varsa oynatın ve altyazıyı açın.",
+          "expect": "Canlı konuşma canlı olarak altyazılanıyor. Uygulanamaz: sesli canlı video yoksa."
+        },
+        "controls": {
+          "title": "Oynatıcılar klavyeyle ve ekran okuyucuyla kullanılabiliyor mu?",
+          "do": "Her oynatıcıya Tab ile gelin; oynat, duraklat, ses, altyazı ve tam ekranı klavyeyle kullanın. Yapabiliyorsanız düğmelerin adlarını bir ekran okuyucuyla dinleyin.",
+          "expect": "Oynatıcının her denetim öğesine klavyeyle ulaşılıp kullanılabiliyor ve her birinin ne yaptığını söyleyen bir adı var; “Oynat” ya da “Altyazı” gibi."
+        }
+      }
+    }
+  }
+}

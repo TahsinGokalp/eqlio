@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeftIcon, ClipboardCheckIcon, ClipboardListIcon, ExternalLinkIcon, LockIcon, PlusIcon, TableIcon, Trash2Icon, UsersIcon } from '@lucide/vue'
+import { ArrowLeftIcon, ClipboardCheckIcon, ClipboardListIcon, ExternalLinkIcon, ListChecksIcon, LockIcon, PlusIcon, TableIcon, Trash2Icon, UsersIcon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -427,6 +427,17 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
           <RouterLink :to="{ name: 'audit-checklist', params: { id: projectId, auditId } }">
             <ClipboardCheckIcon aria-hidden="true" />
             {{ t('checklist.open') }}
+          </RouterLink>
+        </Button>
+      </section>
+
+      <section aria-labelledby="audit-guided-link-heading" class="grid max-w-3xl gap-3" data-testid="audit-guided-link">
+        <h2 id="audit-guided-link-heading" class="text-lg font-semibold">{{ t('guided.title') }}</h2>
+        <p class="text-sm">{{ t('guided.openHint') }}</p>
+        <Button as-child variant="outline" class="w-full sm:w-fit">
+          <RouterLink :to="{ name: 'audit-guided', params: { id: projectId, auditId } }">
+            <ListChecksIcon aria-hidden="true" />
+            {{ t('guided.open') }}
           </RouterLink>
         </Button>
       </section>
