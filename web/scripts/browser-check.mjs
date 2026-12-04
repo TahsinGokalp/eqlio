@@ -479,6 +479,49 @@ function auditTableOf() {
     criteria,
   }
 }
+// An audit against the Turkish Level A checklist: criterion 1 with a precondition, a failed, a skipped and an
+// unanswered question; long names to test wrapping.
+const reviewAudit = {
+  ...auditBase, id: 'au3', wcagLevel: 'A', standard: 'turkeyLevelA', checklistVersion: 'V2.2.30.01', platform: 'web',
+  institution: 'T.C. Örnek Büyükşehir Belediyesi Bilgi İşlem Dairesi Başkanlığı', status: 'inProgress',
+  sample: { scanId: null, seed: null, randomCount: null, frozenAt: null, frozenBy: null, pages: [], changes: [] },
+}
+const reviewWcag = ['1.1.1', '1.2.1', '1.2.2', '1.2.3', '1.3.1', '1.3.2', '1.3.3', '1.4.1', '1.4.2', '2.1.1', '2.1.2', '2.1.4', '2.2.1', '2.2.2', '2.3.1', '2.4.1', '2.4.2', '2.4.3', '2.4.4', '2.5.1', '2.5.2', '2.5.3', '2.5.4', '3.1.1', '3.2.1', '3.2.2', '3.2.6', '3.3.1', '3.3.2', '3.3.7', '4.1.2']
+function reviewOf(state) {
+  const question = (number, kind, text, answer, result, extra = {}) => ({ number, kind, text, branch: null, exception: false, answer, result, note: null, evidence: null, updatedAt: null, ...extra })
+  const first = [
+    question(1, 'precondition', 'Web sayfasında metin dışı içerik (görsel, grafik, simge, video, ses, animasyon, CAPTCHA vb.) var mı?', 'yes', 'answered', { branch: { on: 'no', to: 17 } }),
+    question(2, 'precondition', 'Web sayfasında bilgi taşıyan metin dışı içerik (grafik, harita, diyagram, veri görselleştirmesi vb.) var mı?', 'no', 'answered', { branch: { on: 'no', to: 4 } }),
+    question(3, 'required', 'Bilgi taşıyan metin dışı içeriğin anlamını veren ve yardımcı teknolojilerin okuyabildiği bir metin alternatifi var mı?', 'no', 'skipped', { note: 'Önceki yanıt', evidence: 'https://www.example.com/branches/istanbul-avrupa-yakasi-subeleri-haritasi #map' }),
+    question(4, 'precondition', 'Web sayfasında yalnızca süs amaçlı metin dışı içerik var mı?', null, 'unanswered', { branch: { on: 'no', to: 6 } }),
+    question(5, 'required', 'Süs amaçlı içerik yardımcı teknolojilerden gizlenmiş mi (boş alt metin, sunum rolü ya da platformun eşdeğeri)?', 'no', 'notMet', { note: 'Logo süs görseli olarak işaretlenmemiş', evidence: 'https://www.example.com/ header img.logo' }),
+  ]
+  const criteria = reviewWcag.map((wcag, index) => ({
+    number: index + 1, principle: Number(wcag[0]), wcag, name: index === 0 ? 'Metin Dışı İçerik' : `Başarı ölçütü ${wcag}`,
+    understandingUrl: `https://www.w3.org/WAI/WCAG22/Understanding/${wcag}`,
+    status: index === 0 ? 'notMet' : index === 23 ? 'met' : 'open', automated: index === 0 ? 'violations' : 'notCovered', violations: index === 0 ? 3 : 0, needsReview: index === 0 ? 1 : 0,
+    questions: index === 0 ? first : [question(index + 100, index === 24 ? 'unwanted' : 'required', 'Bileşenlerin durumu, özellikleri ve değeri program tarafından belirlenebiliyor ve yardımcı teknolojilere doğru iletiliyor mu?', index === 23 ? 'yes' : null, index === 23 ? 'met' : 'unanswered')],
+  }))
+  return {
+    auditId: 'au3', projectId: 'p1', projectName: 'Customer portal', siteUrl: 'https://www.example.com/', auditName: auditBase.name, date: '2026-12-04',
+    auditor: 'Accessibility team', institution: reviewAudit.institution, platform: 'web', auditStatus: 'inProgress',
+    lockedAt: state.auditLocked ? '2026-12-06T09:00:00Z' : null, scanId: 'a1', scanCreatedAt: '2026-12-03T10:00:00Z',
+    source: { version: 'V2.2.30.01', title: 'Web Siteleri ve Mobil Uygulamaların Erişilebilirliği Kontrol Listesi – A Seviyesi', publisher: 'T.C. Aile ve Sosyal Hizmetler Bakanlığı, Engelli ve Yaşlı Hizmetleri Genel Müdürlüğü', sourceUrl: 'https://www.aile.gov.tr/media/325317/kontrol_listesi_a_seviyesi_web_siteleri_ve_mobil_uygulamalar.pdf', documentDate: '2026-06-03', accessedOn: '2026-12-04' },
+    summary: { criteria: 31, met: 1, notMet: 1, notApplicable: 0, open: 29, questions: 126, unanswered: 98, questionsNotMet: 1 },
+    criteria,
+    commission: [
+      { id: 1, name: 'Ayşe Yılmaz-Karaosmanoğlu', title: 'Bilgi İşlem Daire Başkanı', unit: 'Bilgi İşlem Dairesi Başkanlığı', webMobileUnit: true },
+      { id: 2, name: 'Çağrı Öztürk', title: null, unit: 'Engelli ve Yaşlı Hizmetleri Şube Müdürlüğü', webMobileUnit: false },
+    ],
+    tests: [
+      { id: 1, stage: 'automated', date: '2026-12-01', performedBy: 'Ayşe Yılmaz-Karaosmanoğlu', disabilityGroup: null, assistiveTechnology: null, tools: 'Eqlio', result: null },
+      { id: 2, stage: 'user', date: '2026-12-03', performedBy: 'Katılımcı 1', disabilityGroup: 'visual', assistiveTechnology: 'NVDA 2025.3, Firefox', tools: null, result: 'Başvuru formu tamamlandı; hata iletileri ekran okuyucuya bildirilmedi.' },
+    ],
+    pages: [],
+    checks: { commissionWarnings: ['tooFewMembers'], missingGroups: ['hearing', 'physical'], missingStages: ['manual'] },
+  }
+}
+
 const auditReports = [
   { id: 'ar1', auditId: 'au1', language: 'tr', status: 'ready', createdAt: '2026-12-05T10:00:00Z', finishedAt: '2026-12-05T10:00:05Z', htmlBytes: 24000, pdfBytes: 96000 },
   { id: 'ar2', auditId: 'au1', language: 'de', status: 'running', createdAt: '2026-12-05T10:01:00Z', finishedAt: null, htmlBytes: null, pdfBytes: null },
@@ -533,6 +576,9 @@ async function fakeApi(route, state) {
   }
   if (url.pathname === '/api/projects/p1/audits') return json(400, { errors: { name: ['Enter a name.'] } })
   if (url.pathname === '/api/projects/p1/audits/au1') return json(200, auditOf(state))
+  if (url.pathname === '/api/projects/p1/audits/au3') return json(200, { ...reviewAudit, lockedAt: state.auditLocked ? '2026-12-06T09:00:00Z' : null })
+  if (url.pathname === '/api/projects/p1/audits/au3/review') return json(200, reviewOf(state))
+  if (url.pathname === '/api/projects/p1/audits/au3/reports') return json(200, { defaultLanguage: 'en', items: [{ id: 'ar3', auditId: 'au3', kind: 'review', language: 'tr', status: 'ready', createdAt: '2026-12-05T10:00:00Z', finishedAt: '2026-12-05T10:00:05Z', htmlBytes: 64000, pdfBytes: 220000 }] })
   if (url.pathname === '/api/projects/p1/audits/au1/sample/suggestion') return json(200, auditSuggestion)
   if (url.pathname === '/api/projects/p1/audits/au1/checklist') return json(200, checklistOf(state))
   if (url.pathname === '/api/projects/p1/audits/au1/criteria/1.1.1') return json(200, criterionOf(state))
@@ -645,6 +691,12 @@ const pages = [
   { name: 'audit-results', path: '/projects/p1/audits/au1/results', state: { ...signedIn, auditFrozen: true } },
   { name: 'audit-criterion', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true }, act: (page) => page.getByTestId('evidence-image').evaluate((image) => image.complete || new Promise((resolve) => image.addEventListener('load', resolve))) },
   { name: 'audit-criterion-errors', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true }, act: async (page) => { await page.getByTestId('evidence-add').click(); await page.locator('#evidence-file-error').waitFor(); await page.getByTestId('issue-create').click(); await page.locator('#issue-title-error').waitFor() } },
+  { name: 'audit-review-standard', path: '/projects/p1/audits', state: signedIn, act: (page) => page.locator('#audit-new-standard-1').check() },
+  { name: 'audit-review-detail', path: '/projects/p1/audits/au3', state: signedIn },
+  { name: 'audit-review', path: '/projects/p1/audits/au3/review', state: signedIn },
+  { name: 'audit-review-criterion', path: '/projects/p1/audits/au3/review/criteria/1', state: signedIn },
+  { name: 'audit-review-criterion-locked', path: '/projects/p1/audits/au3/review/criteria/1', state: { ...signedIn, auditLocked: true } },
+  { name: 'audit-review-team', path: '/projects/p1/audits/au3/review/team', state: signedIn, act: (page) => page.locator('#test-stage-2').check() },
   { name: 'audit-criterion-locked', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true, auditLocked: true } },
   { name: 'issue-manual', path: '/issues/900', state: signedIn },
   {

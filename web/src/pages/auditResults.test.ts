@@ -101,7 +101,7 @@ describe('audit results by criterion', { timeout: 30_000 }, () => {
     await wrapper.find('[data-testid="audit-reports"] form').trigger('submit')
     await flushPromises()
     const created = api.calls.filter((c) => c.method === 'POST' && c.path.endsWith('/reports')).at(-1)
-    expect(created?.body).toEqual({ lang: 'de' })
+    expect(created?.body).toEqual({ lang: 'de', kind: 'results' })
     expect(wrapper.find('[data-testid="report-pdf"]').attributes('href')).toBe('/api/audit-reports/0193b0e0-0000-7000-9000-000000000001/pdf')
     expect(await axeViolations()).toEqual([])
   })

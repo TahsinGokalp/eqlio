@@ -43,10 +43,12 @@ import type {
   ScanComparison,
   AuditReport,
   AuditTable,
+  ReviewMember,
 } from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
 import { buildRouter } from '@/router'
+import { emptyReview, fakeQuestions, fakeReview, type StoredReview } from './review'
 import { loadSession } from '@/session'
 
 export interface FakeApi {
@@ -111,6 +113,8 @@ export interface FakeApi {
   auditReports: Record<string, AuditReport[]>
   /** Issues recorded by hand, by audit id. */
   manualIssues: Record<string, ManualIssue[]>
+  /** The Turkish checklist reviews, by audit id. */
+  reviews: Record<string, StoredReview>
   calls: { method: string; path: string; body?: unknown }[]
 }
 
@@ -829,6 +833,7 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     auditEvidence: {},
     auditReports: {},
     manualIssues: {},
+    reviews: {},
     calls: [],
     ...overrides,
   }
@@ -844,6 +849,10 @@ export function audit(overrides: Partial<Audit> = {}): Audit {
     wcagLevel: 'AA',
     auditor: 'A. Tester',
     status: 'draft',
+    standard: 'wcag',
+    checklistVersion: null,
+    platform: 'web',
+    institution: null,
     sample: { scanId: null, seed: null, randomCount: null, frozenAt: null, frozenBy: null, pages: [], changes: [] },
     lockedAt: null,
     lockedBy: null,
@@ -1559,6 +1568,55 @@ export function installFakeApi(state: FakeApi) {
       return respond(200, { mailConfigured: state.mail.configured, ...saved })
     }
 
+    const reviewPath = /^\/api\/projects\/([\w-]+)\/audits\/([\w-]+)\/review(?:\/(questions|commission|tests)(?:\/(\d+))?)?$/.exec(path)
+    if (reviewPath) {
+      const [, projectId, auditId, part, number] = reviewPath
+      const found = state.audits[projectId!]?.find((a) => a.id === auditId)
+      if (!found || found.standard !== 'turkeyLevelA') {
+        return respond(404)
+      }
+      const stored = (state.reviews[auditId!] ??= emptyReview())
+      if (method !== 'GET' && found.lockedAt) {
+        return respond(409, { title: 'The audit is locked as completed and cannot be changed.', code: 'locked' })
+      }
+      if (part === 'questions' && method === 'PUT') {
+        if (!fakeQuestions.some((question) => question.number === Number(number))) {
+          return respond(404)
+        }
+        if (body.answer === 'notApplicable' && !body.note?.trim()) {
+          return respond(400, { errors: { note: ['Explain why the question does not apply.'] } })
+        }
+        if (body.answer || body.note || body.evidence) {
+          stored.answers[Number(number)] = { answer: body.answer ?? null, note: body.note || null, evidence: body.evidence || null }
+        } else {
+          delete stored.answers[Number(number)]
+        }
+      }
+      if (part === 'commission' && method === 'PUT') {
+        stored.commission = (body.members as Omit<ReviewMember, 'id'>[]).map((member, index) => ({ id: index + 1, ...member }))
+      }
+      if (part === 'tests' && method === 'POST') {
+        if (body.stage === 'user' && !body.disabilityGroup) {
+          return respond(400, { errors: { disabilityGroup: ['Choose the participant\'s disability group.'] } })
+        }
+        stored.tests.push({
+          id: stored.tests.length + 100,
+          stage: body.stage,
+          date: body.date,
+          performedBy: body.performedBy,
+          disabilityGroup: body.disabilityGroup ?? null,
+          assistiveTechnology: body.assistiveTechnology || null,
+          tools: body.tools || null,
+          result: body.result || null,
+        })
+        return respond(201, fakeReview(found, stored))
+      }
+      if (part === 'tests' && method === 'DELETE') {
+        stored.tests = stored.tests.filter((test) => test.id !== Number(number))
+      }
+      return respond(200, fakeReview(found, stored))
+    }
+
     const checklistPath = /^\/api\/projects\/([\w-]+)\/audits\/([\w-]+)\/(checklist|table|reports|lock|criteria\/([\d.]+)(?:\/(result|evidence|issues))?|evidence\/(\d+)(\/file)?)$/.exec(path)
     if (checklistPath) {
       const [, projectId, auditId, action, number, criterionAction, evidenceId] = checklistPath
@@ -1709,7 +1767,8 @@ export function installFakeApi(state: FakeApi) {
         const report: AuditReport = {
           id: `0193b0e0-0000-7000-9000-${String(list.length + 1).padStart(12, '0')}`,
           auditId: auditId!,
-          language: body?.lang ?? 'en',
+          kind: body?.kind ?? 'results',
+          language: body?.kind === 'review' ? 'tr' : (body?.lang ?? 'en'),
           status: 'ready',
           createdAt: '2026-12-04T10:00:00Z',
           finishedAt: '2026-12-04T10:00:05Z',
@@ -1846,13 +1905,17 @@ export function installFakeApi(state: FakeApi) {
             wcagVersion: body.wcagVersion,
             wcagLevel: body.wcagLevel,
             auditor: body.auditor || null,
+            standard: body.standard ?? 'wcag',
+            checklistVersion: body.standard === 'turkeyLevelA' ? 'V2.2.30.01' : null,
+            platform: body.platform ?? 'web',
+            institution: body.institution || null,
           })
           list.unshift(created)
           return respond(201, created)
         }
         return respond(200, list.map((a) => ({
           id: a.id, name: a.name, date: a.date, wcagVersion: a.wcagVersion, wcagLevel: a.wcagLevel, auditor: a.auditor,
-          status: a.status, pageCount: a.sample.pages.length, sampleFrozenAt: a.sample.frozenAt, lockedAt: a.lockedAt, updatedAt: a.updatedAt,
+          status: a.status, standard: a.standard, checklistVersion: a.checklistVersion, platform: a.platform, pageCount: a.sample.pages.length, sampleFrozenAt: a.sample.frozenAt, lockedAt: a.lockedAt, updatedAt: a.updatedAt,
         })))
       }
       const found = list.find((a) => a.id === auditId)
@@ -1903,6 +1966,9 @@ export function installFakeApi(state: FakeApi) {
           return respond(409, { title: 'The audit is locked as completed and cannot be changed.', code: 'locked' })
         }
         Object.assign(found, { name: body.name, date: body.date, wcagVersion: body.wcagVersion, wcagLevel: body.wcagLevel, auditor: body.auditor || null, status: body.status })
+        if (found.standard === 'turkeyLevelA') {
+          Object.assign(found, { platform: body.platform ?? found.platform, institution: body.institution || null })
+        }
         if (found.status !== 'draft') freeze()
       }
       return respond(200, found)
