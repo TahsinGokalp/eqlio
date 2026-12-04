@@ -21,6 +21,7 @@ import ListPager from '@/components/ListPager.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import DeleteScanDialog from '@/components/scans/DeleteScanDialog.vue'
 import PageStatus from '@/components/scans/PageStatus.vue'
+import ScanChanges from '@/components/scans/ScanChanges.vue'
 import ScanReports from '@/components/scans/ScanReports.vue'
 import ScoreSummary from '@/components/score/ScoreSummary.vue'
 import StatusBadge from '@/components/scans/StatusBadge.vue'
@@ -428,6 +429,7 @@ async function cancel() {
 
       <template v-if="hasResults">
         <ScoreSummary v-if="summary.score && !active" :score="summary.score" :heading="t('score.heading')" />
+        <ScanChanges v-if="scan.comparison && !active" :comparison="scan.comparison" />
         <ScanReports v-if="!active" :scan-id="summary.id" />
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 id="issues-heading" ref="issuesHeading" tabindex="-1" class="text-lg font-semibold outline-hidden">

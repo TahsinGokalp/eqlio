@@ -197,6 +197,25 @@ describe('issue list', () => {
     expect(router.currentRoute.value.query).toEqual({ impact: 'critical' })
   })
 
+  it('filters a scan list by what is new in the scan, and offers no such filter for a project', async () => {
+    const api = fakeApi({ issueChanges: { 101: 'recurring', 102: 'new' } })
+    const { wrapper, router } = await mountApp(`/scans/${completedScan.id}/issues`, api)
+
+    expect(wrapper.find('label[for="filter-change"]').text()).toBe('In this scan')
+    await wrapper.find('#filter-change').setValue('new')
+    await flushPromises()
+
+    expect(router.currentRoute.value.query.change).toBe('new')
+    const call = [...api.calls].reverse().find((c) => c.path.startsWith(`/api/scans/${completedScan.id}/issue-groups?`))
+    expect(new URL(call!.path, 'http://localhost').searchParams.get('change')).toBe('new')
+    expect(rowTitles(wrapper)).toEqual(['All page content should be contained by landmarks'])
+    expect(await axeViolations()).toEqual([])
+
+    const projectList = await mountApp(`${listPath}?change=new`)
+    expect(projectList.wrapper.find('#filter-change').exists()).toBe(false)
+    expect(lastListCall(projectList.api).get('change')).toBeNull()
+  })
+
   it('ignores values it does not know in a link', async () => {
     const { wrapper, api } = await mountApp(`${listPath}?impact=urgent&kind=open&status=closed&page=x&sort=rule`)
 

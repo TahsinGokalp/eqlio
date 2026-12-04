@@ -32,6 +32,7 @@ import {
   impacts,
   issueStatuses,
   allStatuses,
+  changeValues,
   levels,
   readIssueQuery,
   reviewDecisions,
@@ -78,12 +79,17 @@ const scope = computed(() =>
     : { scanId: String(route.params.id) },
 )
 /** The filters of this list: a review decision in the review list, a status in the issue list. */
-const keys = computed(() => filterKeys.filter((key) => key !== (reviewMode.value ? 'status' : 'review')))
+const scanList = computed(() => 'scanId' in scope.value)
+/** The filters of this list; changes since the scan before only in a scan's list. */
+const keys = computed(() =>
+  filterKeys.filter((key) => key !== (reviewMode.value ? 'status' : 'review') && (scanList.value || key !== 'change')),
+)
 /** The issue list shows open issues unless another status, or every status, is chosen; the review list has no status. */
 const defaultStatus = computed<IssueStatus | undefined>(() => (reviewMode.value ? undefined : 'open'))
 const query = computed<IssueQuery>(() => {
   const read = readIssueQuery(route.query, defaultStatus.value)
-  return reviewMode.value ? { ...read, status: undefined } : { ...read, review: undefined }
+  const scoped = scanList.value ? read : { ...read, change: undefined }
+  return reviewMode.value ? { ...scoped, status: undefined } : { ...scoped, review: undefined }
 })
 /** The address bar query for `next`. */
 const addressQuery = (next: IssueQuery) => writeIssueQuery(next, defaultStatus.value)
@@ -424,6 +430,20 @@ const selectClass =
               <option value="true">{{ t('issues.filters.sharedTrue') }}</option>
               <option value="false">{{ t('issues.filters.sharedFalse') }}</option>
             </select>
+          </div>
+          <div v-if="scanList" class="grid gap-2">
+            <label for="filter-change" class="text-sm font-medium">{{ t('issues.filters.change') }}</label>
+            <select
+              id="filter-change"
+              :class="selectClass"
+              :value="query.change ?? ''"
+              aria-describedby="filter-change-hint"
+              @change="setFilter('change', $event)"
+            >
+              <option value="">{{ t('issues.filters.allChanges') }}</option>
+              <option v-for="change in changeValues" :key="change" :value="change">{{ t(`issues.filters.changes.${change}`) }}</option>
+            </select>
+            <p id="filter-change-hint" class="text-muted-foreground text-xs">{{ t('issues.filters.changeHint') }}</p>
           </div>
           <form class="grid gap-2" role="search" :aria-label="t('issues.filters.element')" @submit.prevent="applyElement">
             <label for="filter-element" class="text-sm font-medium">{{ t('issues.filters.element') }}</label>

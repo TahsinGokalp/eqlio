@@ -26,6 +26,7 @@ import type {
   ScanRuleGroupList,
   ScanSummary,
   Viewport,
+  ScanComparison,
 } from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
@@ -33,6 +34,8 @@ import { buildRouter } from '@/router'
 import { loadSession } from '@/session'
 
 export interface FakeApi {
+  /** What changed in each issue's scan, for the issue list's change filter. */
+  issueChanges?: Record<number, 'new' | 'reopened' | 'recurring'>
   setupRequired: boolean
   user: AccountUser | null
   password: string
@@ -182,7 +185,8 @@ const page = (id: number, url: string, extra: Partial<ScanPage> = {}): ScanPage 
 })
 
 /** A scan as the fake API stores it: the summary with every page and finding. */
-export interface ScanFixture extends Omit<ScanDetail, 'checkedPageCount'> {
+export interface ScanFixture extends Omit<ScanDetail, 'checkedPageCount' | 'comparison'> {
+  comparison?: ScanComparison | null
   pages: ScanPage[]
   issues: Omit<ScanIssue, 'pageUrl'>[]
 }
@@ -517,7 +521,8 @@ function matchingIssues(state: FakeApi, query: URLSearchParams): IssueGroup[] {
       // Levels are cumulative: AA is A and AA.
       (!level || issue.criteria.some((c) => c.level.length <= level.length)) &&
       (!url || issue.samplePages.some((page) => page.url.toLowerCase().includes(url))) &&
-      (!query.get('shared') || (issue.pageCount >= 2) === (query.get('shared') === 'true'))
+      (!query.get('shared') || (issue.pageCount >= 2) === (query.get('shared') === 'true')) &&
+      (!query.get('change') || state.issueChanges?.[issue.id] === query.get('change'))
     )
   })
 }
@@ -1284,8 +1289,14 @@ export function installFakeApi(state: FakeApi) {
       if (!found) {
         return respond(404)
       }
-      const { summary, engineVersion, viewports, pages } = found
-      return respond(200, { summary, engineVersion, viewports, checkedPageCount: pages.filter((p) => p.status === 'completed').length })
+      const { summary, engineVersion, viewports, pages, comparison } = found
+      return respond(200, {
+        summary,
+        engineVersion,
+        viewports,
+        checkedPageCount: pages.filter((p) => p.status === 'completed').length,
+        comparison: comparison ?? null,
+      })
     }
 
     if (detail && method === 'DELETE') {
@@ -1331,3 +1342,18 @@ export async function mountApp(path: string, api: FakeApi = fakeApi()): Promise<
 }
 
 export { i18n }
+
+/** The completed scan compared with an earlier one: one new issue, one fixed, one found again. */
+export const scanComparison: ScanComparison = {
+  scanId: completedScan.id,
+  earlierScanId: cancelledScan.id,
+  earlierCreatedAt: '2026-11-30T09:00:00Z',
+  laterScanId: completedScan.id,
+  laterCreatedAt: completedScan.createdAt,
+  commonPageCount: 2,
+  stored: true,
+  new: { count: 3, items: [issueGroups[0]!] },
+  reopened: { count: 0, items: [] },
+  fixed: { count: 1, items: [{ ...issueGroups[1]!, status: 'fixed' }] },
+  recurring: { count: 4, items: [] },
+}

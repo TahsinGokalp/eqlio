@@ -38,7 +38,15 @@
     "sharedTrue": "Birden çok sayfa (ortak öğe)",
     "sharedFalse": "Yalnız bir sayfa",
     "element": "Öğede geçen",
-    "elementHint": "Seçicinin ya da HTML'in bir parçası, örneğin header, nav ya da class=\"menu\"."
+    "elementHint": "Seçicinin ya da HTML'in bir parçası, örneğin header, nav ya da class=\"menu\".",
+    "change": "Bu taramada",
+    "allChanges": "Bütün sorunlar",
+    "changes": {
+      "new": "Yeni",
+      "reopened": "Yeniden çıkan",
+      "recurring": "Süren"
+    },
+    "changeHint": "Projenin bundan önce tamamlanan taramasıyla, ikisinin de denetlediği sayfalarda karşılaştırılır."
   },
   "kind": {
     "violation": "İhlal",

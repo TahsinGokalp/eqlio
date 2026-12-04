@@ -12,13 +12,15 @@ export const reviewDecisions: IssueReviewFilter[] = [...reviews, 'pending']
 /** The review filter values: undecided ones first. */
 export const reviewFilters: IssueReviewFilter[] = ['pending', 'later', 'notProblem']
 export const sharedValues = ['true', 'false'] as const
+/** Changes since the scan before that a scan's issue list filters by. */
+export const changeValues = ['new', 'reopened', 'recurring'] as const
 export const sorts: IssueSort[] = ['pages', 'impact', 'occurrences', 'rule', 'firstSeen', 'lastSeen']
 
 /**
  * The filters that narrow the list; sort and page are not filters. The finding type is not one: the issue list shows
  * failures and the review list the results the engine could not decide on.
  */
-export const filterKeys = ['impact', 'criterion', 'level', 'url', 'viewport', 'status', 'review', 'shared', 'element'] as const
+export const filterKeys = ['impact', 'criterion', 'level', 'url', 'viewport', 'status', 'review', 'shared', 'element', 'change'] as const
 
 function one(value: LocationQuery[string]): string | undefined {
   const first = Array.isArray(value) ? value[0] : value
@@ -54,6 +56,7 @@ export function readIssueQuery(query: LocationQuery, defaultStatus?: IssueStatus
     review: pick(query.review, reviewFilters),
     shared: pick(query.shared, sharedValues),
     element: one(query.element)?.slice(0, 500),
+    change: pick(query.change, changeValues),
     sort: pick(query.sort, sorts),
     dir: pick(query.dir, ['asc', 'desc'] as const),
     page: Number.isInteger(page) && page > 1 ? page : undefined,

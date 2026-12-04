@@ -122,5 +122,31 @@
     "done": "Der Scan wurde gelöscht.",
     "failed": "Der Scan konnte nicht gelöscht werden. Versuchen Sie es erneut."
   },
-  "reviewThem": "Jetzt prüfen"
+  "reviewThem": "Jetzt prüfen",
+  "changes": {
+    "heading": "Was sich in diesem Scan geändert hat",
+    "nothingBefore": "Es gibt keinen früheren abgeschlossenen Scan dieses Projekts zum Vergleich.",
+    "comparedWith": "Auf keiner Seite verglichen mit dem | Auf der 1 Seite, die beide Scans geprüft haben, verglichen mit dem | Auf den {count} Seiten, die beide Scans geprüft haben, verglichen mit dem",
+    "earlierScan": "Scan vom {date}",
+    "earlierDeleted": "Auf keiner Seite verglichen mit einem inzwischen gelöschten Scan. | Auf der 1 Seite, die beide Scans geprüft haben, verglichen mit einem inzwischen gelöschten Scan. | Auf den {count} Seiten, die beide Scans geprüft haben, verglichen mit einem inzwischen gelöschten Scan.",
+    "note": "Verglichen werden nur Seiten, die beide Scans in denselben Bildschirmgrößen geprüft haben. Ein Problem auf einer Seite, die diesmal nicht geprüft wurde oder nicht geladen werden konnte, gilt nicht als behoben.",
+    "kinds": {
+      "new": "Neu",
+      "reopened": "Wieder aufgetreten",
+      "fixed": "Behoben",
+      "recurring": "Weiterhin vorhanden"
+    },
+    "none": "Auf den Seiten, die beide Scans geprüft haben, hat sich nichts geändert.",
+    "listHeading": {
+      "new": "Keine neuen Probleme | 1 neues Problem | {count} neue Probleme",
+      "reopened": "Keine wieder aufgetretenen Probleme | 1 wieder aufgetretenes Problem | {count} wieder aufgetretene Probleme",
+      "fixed": "Keine behobenen Probleme | 1 behobenes Problem | {count} behobene Probleme"
+    },
+    "pages": "auf keiner Seite | auf 1 Seite | auf {count} Seiten",
+    "showAll": {
+      "new": "Alle neuen Probleme anzeigen | Das neue Problem anzeigen | Alle {count} neuen Probleme anzeigen",
+      "reopened": "Alle wieder aufgetretenen Probleme anzeigen | Das wieder aufgetretene Problem anzeigen | Alle {count} wieder aufgetretenen Probleme anzeigen"
+    },
+    "more": "und keine weiteren | und 1 weiteres | und {count} weitere"
+  }
 }

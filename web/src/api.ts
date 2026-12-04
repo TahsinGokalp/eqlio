@@ -160,6 +160,34 @@ export interface ScanDetail {
   viewports: Viewport[]
   /** Pages checked so far; the pages and findings themselves are read a page at a time. */
   checkedPageCount: number
+  /** What changed since the completed scan before, with up to ten issues per group; null until the scan completes. */
+  comparison: ScanComparison | null
+}
+
+/** The issues of one kind of change between two scans. */
+export interface ScanChangeGroup {
+  /** All issues of the group. */
+  count: number
+  /** The most severe of them; a fixed issue as the earlier scan found it. */
+  items: IssueGroup[]
+}
+
+/** What changed between two scans of a project; only the pages both checked are compared. */
+export interface ScanComparison {
+  scanId: string
+  /** Null when there was no completed scan before to compare with, or it was deleted. */
+  earlierScanId: string | null
+  earlierCreatedAt: string | null
+  laterScanId: string | null
+  laterCreatedAt: string | null
+  /** Pages both scans checked. */
+  commonPageCount: number
+  /** Stored when the scan finished, rather than computed on request. */
+  stored: boolean
+  new: ScanChangeGroup
+  reopened: ScanChangeGroup
+  fixed: ScanChangeGroup
+  recurring: ScanChangeGroup
 }
 
 /** One page of a longer list. */
@@ -304,6 +332,8 @@ export interface IssueQuery {
   shared?: 'true' | 'false'
   /** Part of an element's selector or HTML. */
   element?: string
+  /** Issues new, back or found again in the scan, compared with the scan before; for a scan's list. */
+  change?: 'new' | 'reopened' | 'recurring'
   sort?: IssueSort
   dir?: 'asc' | 'desc'
   page?: number
@@ -909,7 +939,13 @@ export const api = {
     request<void>('/api/auth/password', { method: 'POST', body: json({ currentPassword, newPassword }) }),
 
   listScans: () => request<ScanSummary[]>('/api/scans'),
-  getScan: (id: string) => request<ScanDetail>(`/api/scans/${encodeURIComponent(id)}`),
+  getScan: (id: string, language?: string) =>
+    request<ScanDetail>(`/api/scans/${encodeURIComponent(id)}${language ? `?${queryString({ lang: language })}` : ''}`),
+  /** What changed between the scan and `other` (or the scan before it), with up to `limit` issues per group. */
+  getScanComparison: (id: string, other: string | null, limit: number, language: string) =>
+    request<ScanComparison>(
+      `/api/scans/${encodeURIComponent(id)}/comparison?${queryString({ with: other ?? undefined, limit, lang: language })}`,
+    ),
   /** The scan's pages in visiting order; with a `viewport`, each page counts the issues found at it. */
   listScanPages: (id: string, page: number, viewport: Viewport | null) =>
     request<PagedList<ScanPage>>(`/api/scans/${encodeURIComponent(id)}/pages?${queryString({ page, viewport })}`),

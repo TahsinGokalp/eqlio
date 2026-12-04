@@ -38,7 +38,15 @@
     "sharedTrue": "Several pages (shared element)",
     "sharedFalse": "One page only",
     "element": "Element contains",
-    "elementHint": "Part of a selector or HTML, for example header, nav or class=\"menu\"."
+    "elementHint": "Part of a selector or HTML, for example header, nav or class=\"menu\".",
+    "change": "In this scan",
+    "allChanges": "Any issue",
+    "changes": {
+      "new": "New",
+      "reopened": "Back again",
+      "recurring": "Still there"
+    },
+    "changeHint": "Compared with the project's completed scan before this one, on the pages both checked."
   },
   "kind": {
     "violation": "Failure",
