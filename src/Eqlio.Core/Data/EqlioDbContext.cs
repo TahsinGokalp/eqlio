@@ -9,6 +9,7 @@ using Eqlio.Core.Projects;
 using Eqlio.Core.Reports;
 using Eqlio.Core.Rules;
 using Eqlio.Core.Scans;
+using Eqlio.Core.Statements;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -51,6 +52,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
     public DbSet<ScanReport> ScanReports => Set<ScanReport>();
 
     public DbSet<AuditReport> AuditReports => Set<AuditReport>();
+
+    public DbSet<AccessibilityStatement> AccessibilityStatements => Set<AccessibilityStatement>();
 
     public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
 
@@ -456,6 +459,19 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             report.Property(r => r.Error).HasMaxLength(ScanReport.ErrorMaxLength);
             report.HasIndex(r => new { r.AuditId, r.CreatedAt });
             report.HasOne<Audit>().WithMany().HasForeignKey(r => r.AuditId).OnDelete(DeleteBehavior.Cascade);
+            report.HasOne<AccessibilityStatement>().WithMany().HasForeignKey(r => r.StatementId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AccessibilityStatement>(statement =>
+        {
+            statement.Property(s => s.Template).HasConversion<string>().HasMaxLength(16);
+            statement.Property(s => s.Language).HasMaxLength(16);
+            statement.Property(s => s.Content).HasColumnType("jsonb")
+                .HasConversion(JsonColumn.Converter<StatementContent>(), JsonColumn.Comparer<StatementContent>());
+            statement.HasIndex(s => new { s.AuditId, s.CreatedAt });
+            statement.HasOne<Audit>().WithMany().HasForeignKey(s => s.AuditId).OnDelete(DeleteBehavior.Cascade);
+            statement.HasOne<EqlioUser>().WithMany().HasForeignKey(s => s.FullConfirmedBy).OnDelete(DeleteBehavior.SetNull);
+            statement.HasOne<EqlioUser>().WithMany().HasForeignKey(s => s.UpdatedBy).OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<ScanReport>(report =>

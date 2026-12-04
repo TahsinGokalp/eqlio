@@ -7,12 +7,15 @@ namespace Eqlio.Core.Reports;
 /// </summary>
 public class AuditReport
 {
-    /// <summary>The results by criterion, or the review report of the Turkish checklist.</summary>
+    /// <summary>The results by criterion, the review report of the Turkish checklist, or an accessibility statement.</summary>
     public AuditReportKind Kind { get; set; } = AuditReportKind.Results;
 
     public Guid Id { get; set; }
 
     public Guid AuditId { get; set; }
+
+    /// <summary>For a statement's files, the statement; removed with it.</summary>
+    public Guid? StatementId { get; set; }
 
     /// <summary>The language the report is written in (<c>en</c>, <c>tr</c> or <c>de</c>), whatever the interface language.</summary>
     public required string Language { get; set; }
@@ -50,4 +53,7 @@ public enum AuditReportKind
 
     /// <summary>The review report of the Turkish Level A checklist (Turkish only).</summary>
     Review,
+
+    /// <summary>An accessibility statement drafted from the audit, in the statement's language.</summary>
+    Statement,
 }

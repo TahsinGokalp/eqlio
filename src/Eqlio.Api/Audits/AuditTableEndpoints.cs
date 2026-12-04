@@ -7,6 +7,7 @@ using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
 using Eqlio.Core.Projects;
 using Eqlio.Core.Reports;
+using Eqlio.Core.Statements;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -35,14 +36,15 @@ public static class AuditTableEndpoints
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
         audit.MapGet("/reports", ListReports)
-            .WithSummary("The audit's latest reports and the project's report language")
+            .WithSummary("The audit's latest reports and the project's report language; with statementId, a statement's files")
             .Produces<AuditReportList>()
             .ProducesProblem(StatusCodes.Status404NotFound);
         audit.MapPost("/reports", CreateReport)
-            .WithSummary("Queue an audit report in a language: the results by criterion, or the review report of the Turkish checklist (in Turkish)")
+            .WithSummary("Queue an audit report in a language: the results by criterion, the review report of the Turkish checklist (in Turkish), or the files of an accessibility statement")
             .Produces<AuditReportDto>(StatusCodes.Status202Accepted)
             .ProducesValidationProblem()
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
 
         var reports = api.MapGroup("/audit-reports").WithTags("Audits");
         reports.MapGet("/{reportId:guid}", ShowReport)
@@ -130,7 +132,8 @@ public static class AuditTableEndpoints
         return new ExportFile(Results.File(bytes, IssueCsv.ContentType, name));
     }
 
-    private static async Task<IResult> ListReports(Guid id, Guid auditId, EqlioDbContext db, CancellationToken cancellationToken)
+    /// <summary>The audit's reports; with <paramref name="statementId"/>, the files of that statement only, otherwise no statement's.</summary>
+    private static async Task<IResult> ListReports(Guid id, Guid auditId, Guid? statementId, EqlioDbContext db, CancellationToken cancellationToken)
     {
         var language = await db.Audits.AsNoTracking()
             .Where(a => a.Id == auditId && a.ProjectId == id)
@@ -142,7 +145,7 @@ public static class AuditTableEndpoints
         }
 
         var reports = await db.AuditReports.AsNoTracking()
-            .Where(r => r.AuditId == auditId)
+            .Where(r => r.AuditId == auditId && (statementId == null ? r.StatementId == null : r.StatementId == statementId))
             .OrderByDescending(r => r.CreatedAt)
             .Take(ReportListLimit)
             .ToListAsync(cancellationToken);
@@ -177,7 +180,34 @@ public static class AuditTableEndpoints
         var kind = request?.Kind ?? AuditReportKind.Results;
         if (!Enum.IsDefined(kind))
         {
-            return Results.ValidationProblem(new Dictionary<string, string[]> { ["kind"] = ["Choose results or review."] });
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["kind"] = ["Choose results, review or statement."] });
+        }
+
+        AccessibilityStatement? statement = null;
+        if (kind == AuditReportKind.Statement)
+        {
+            statement = request?.StatementId is { } statementId
+                ? await db.AccessibilityStatements.AsNoTracking().FirstOrDefaultAsync(s => s.Id == statementId && s.AuditId == auditId, cancellationToken)
+                : null;
+            if (statement is null)
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["statementId"] = ["Name a statement of this audit."] });
+            }
+
+            if (request?.Lang is { } asked && asked != statement.Language)
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["lang"] = ["The files are written in the statement's language."] });
+            }
+
+            // The files are what would be published; the mandatory content must be there first.
+            var missing = StatementRules.Missing(statement.Template, statement.Content);
+            if (missing.Count > 0)
+            {
+                return Results.Problem(
+                    title: "The statement still lacks mandatory content.",
+                    statusCode: StatusCodes.Status409Conflict,
+                    extensions: new Dictionary<string, object?> { ["code"] = "incomplete", ["missing"] = missing });
+            }
         }
 
         if (kind == AuditReportKind.Review)
@@ -197,7 +227,12 @@ public static class AuditTableEndpoints
             }
         }
 
-        var language = kind == AuditReportKind.Review ? "tr" : request?.Lang ?? audit.DefaultLanguage;
+        var language = kind switch
+        {
+            AuditReportKind.Review => "tr",
+            AuditReportKind.Statement => statement!.Language,
+            _ => request?.Lang ?? audit.DefaultLanguage,
+        };
         if (!ProjectRules.Languages.Contains(language))
         {
             return Results.ValidationProblem(new Dictionary<string, string[]>
@@ -206,8 +241,9 @@ public static class AuditTableEndpoints
             });
         }
 
+        var statementKey = statement?.Id;
         var waiting = await db.AuditReports.AsNoTracking()
-            .Where(r => r.AuditId == auditId && r.Language == language && r.Kind == kind &&
+            .Where(r => r.AuditId == auditId && r.Language == language && r.Kind == kind && r.StatementId == statementKey &&
                         (r.Status == ScanReportStatus.Pending || r.Status == ScanReportStatus.Running))
             .OrderByDescending(r => r.CreatedAt)
             .FirstOrDefaultAsync(cancellationToken);
@@ -221,6 +257,7 @@ public static class AuditTableEndpoints
             Id = Guid.CreateVersion7(),
             AuditId = auditId,
             Kind = kind,
+            StatementId = statement?.Id,
             Language = language,
             InstallationUrl = ReportEndpoints.InstallationUrl(publicAddress, http.Request),
             CreatedAt = time.GetUtcNow(),
@@ -250,7 +287,12 @@ public static class AuditTableEndpoints
         }
 
         var host = Uri.TryCreate(report.BaseUrl, UriKind.Absolute, out var uri) ? uri.Host : "site";
-        var prefix = report.Kind == AuditReportKind.Review ? "eqlio-review-report" : "eqlio-audit-report";
+        var prefix = report.Kind switch
+        {
+            AuditReportKind.Review => "eqlio-review-report",
+            AuditReportKind.Statement => "eqlio-accessibility-statement",
+            _ => "eqlio-audit-report",
+        };
         var name = $"{prefix}-{host}-{report.Date:yyyy-MM-dd}-{report.Language}.{(pdf ? "pdf" : "html")}";
         return new ReportEndpoints.ReportFile(Results.File(file, pdf ? "application/pdf" : "text/html; charset=utf-8", name));
     }
@@ -326,18 +368,24 @@ public record AuditTableExport(string Format, int Version, DateTimeOffset Export
 }
 
 /// <param name="Lang"><c>en</c>, <c>tr</c> or <c>de</c>; the project's report language when left out. A review report is in Turkish.</param>
-/// <param name="Kind"><c>results</c> (the default) or <c>review</c>, the review report of an audit against the Turkish checklist.</param>
-public record CreateAuditReportRequest(string? Lang, AuditReportKind? Kind = null);
+/// <param name="Kind">
+/// <c>results</c> (the default), <c>review</c>, the review report of an audit against the Turkish checklist, or
+/// <c>statement</c>, the files of an accessibility statement.
+/// </param>
+/// <param name="StatementId">For <c>statement</c>: which statement of the audit.</param>
+public record CreateAuditReportRequest(string? Lang, AuditReportKind? Kind = null, Guid? StatementId = null);
 
 /// <param name="DefaultLanguage">The project's report language, suggested for a new report.</param>
 public record AuditReportList(string DefaultLanguage, IReadOnlyList<AuditReportDto> Items);
 
 /// <param name="Status"><c>pending</c>, <c>running</c>, <c>ready</c> or <c>failed</c>.</param>
-/// <param name="Kind"><c>results</c> or <c>review</c>.</param>
+/// <param name="Kind"><c>results</c>, <c>review</c> or <c>statement</c>.</param>
+/// <param name="StatementId">For a statement's files, the statement.</param>
 public record AuditReportDto(
     Guid Id,
     Guid AuditId,
     AuditReportKind Kind,
+    Guid? StatementId,
     string Language,
     ScanReportStatus Status,
     DateTimeOffset CreatedAt,
@@ -346,5 +394,5 @@ public record AuditReportDto(
     long? PdfBytes)
 {
     public static AuditReportDto From(AuditReport report) => new(
-        report.Id, report.AuditId, report.Kind, report.Language, report.Status, report.CreatedAt, report.FinishedAt, report.HtmlBytes, report.PdfBytes);
+        report.Id, report.AuditId, report.Kind, report.StatementId, report.Language, report.Status, report.CreatedAt, report.FinishedAt, report.HtmlBytes, report.PdfBytes);
 }

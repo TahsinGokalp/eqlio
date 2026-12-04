@@ -4,6 +4,7 @@ using Eqlio.Core.Audits.Turkey;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
 using Eqlio.Core.Reports;
+using Eqlio.Core.Statements;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -33,7 +34,13 @@ public sealed class AuditReportBuilder(
         try
         {
             RenderedReport rendered;
-            if (report.Kind == AuditReportKind.Review)
+            if (report.Kind == AuditReportKind.Statement)
+            {
+                var statement = await StatementView.LoadAsync(db, report.StatementId ?? Guid.Empty, report.AuditId, null, cancellationToken)
+                                ?? throw new InvalidOperationException("The statement no longer exists.");
+                rendered = StatementHtml.Render(statement);
+            }
+            else if (report.Kind == AuditReportKind.Review)
             {
                 var review = await TurkeyReview.LoadAsync(db, report.AuditId, null, cancellationToken)
                              ?? throw new InvalidOperationException("The audit no longer exists or is not an audit against the Turkish checklist.");

@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204142418_GuidedTests";
+    public override string LastMigrationId => "20261204154755_AccessibilityStatements";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1374,12 +1374,17 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset?>("StartedAt")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<Guid?>("StatementId")
+                    .HasColumnType("uuid");
+
                 b.Property<string>("Status")
                     .IsRequired()
                     .HasMaxLength(16)
                     .HasColumnType("character varying(16)");
 
                 b.HasKey("Id");
+
+                b.HasIndex("StatementId");
 
                 b.HasIndex("AuditId", "CreatedAt");
 
@@ -1809,6 +1814,55 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("PageId");
 
                 b.ToTable("ScanPageInventories");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Statements.AccessibilityStatement", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("AuditId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Content")
+                    .IsRequired()
+                    .HasColumnType("jsonb");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("FullConfirmedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("FullConfirmedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Language")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Template")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("FullConfirmedBy");
+
+                b.HasIndex("UpdatedBy");
+
+                b.HasIndex("AuditId", "CreatedAt");
+
+                b.ToTable("AccessibilityStatements");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
@@ -2389,6 +2443,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("AuditId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+
+                b.HasOne("Eqlio.Core.Statements.AccessibilityStatement", null)
+                    .WithMany()
+                    .HasForeignKey("StatementId")
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
         modelBuilder.Entity("Eqlio.Core.Reports.ScanReport", b =>
@@ -2534,6 +2593,25 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("Eqlio.Core.Scans.ScanPageInventory", "PageId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Statements.AccessibilityStatement", b =>
+            {
+                b.HasOne("Eqlio.Core.Audits.Audit", null)
+                    .WithMany()
+                    .HasForeignKey("AuditId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("FullConfirmedBy")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("UpdatedBy")
+                    .OnDelete(DeleteBehavior.SetNull);
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
