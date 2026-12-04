@@ -1,0 +1,187 @@
+{
+  "title": "Erişilebilirlik beyanları",
+  "documentTitle": "Erişilebilirlik beyanları: {name}",
+  "intro": "Bu denetimden AB modeli, Almanya ya da Birleşik Krallık düzeninde bir erişilebilirlik beyanı taslağı hazırlayın. Tarihleri, yöntemi ve karşılanmayan ölçütleri denetim doldurur; gerisini kurumunuz ekler ve her cümleyi denetler.",
+  "responsibility": "Erişilebilirlik beyanının hukuki sorumluluğu onu yayımlayan kuruma aittir. Eqlio denetimden bir taslak hazırlar; beyanı mevzuata göre denetlemez ve uyum beyanında bulunmaz.",
+  "auditIntro": "Tamamlanan bu denetimden bir erişilebilirlik beyanı taslağı hazırlayın: AB modeli, Almanya ya da Birleşik Krallık.",
+  "auditIntroUnlocked": "Denetim tamamlanıp kilitlendiğinde ondan bir erişilebilirlik beyanı taslağı hazırlanabilir.",
+  "open": "Erişilebilirlik beyanları",
+  "backToAudit": "Denetime dön",
+  "notFound": "Bu denetim bulunamadı.",
+  "loadFailed": "Beyanlar yüklenemedi. Daha sonra yeniden deneyin.",
+  "listHeading": "Bu denetimin beyanları",
+  "empty": "Bu denetimden henüz beyan hazırlanmadı.",
+  "noStatus": "Uyum durumu seçilmedi",
+  "missingCount": "Bir zorunlu bilgi eksik | {count} zorunlu bilgi eksik",
+  "complete": "Zorunlu içerik tamam",
+  "updated": "Son değişiklik {date}",
+  "notCompleted": "Beyan, tamamlanmış bir denetimden hazırlanır. Önce denetimi tamamlayıp kontrol listesinde kilitleyin.",
+  "openChecklist": "Kontrol listesini aç",
+  "newHeading": "Beyan taslağı hazırla",
+  "templateLegend": "Şablon",
+  "templateHint": {
+    "eu": "2018/1523 sayılı Komisyon Uygulama Kararı'nın model beyanı; İngilizce, Türkçe ya da Almanca. Resmî Türkçe metni yoktur; Türkçe metin Eqlio'nun çevirisidir.",
+    "germany": "Almanca. Federal kamu kurumları: § 12b BGG ve § 7 BITV 2.0'a göre beyan. Hizmet sağlayıcılar: BFSG § 14 ve Ek 3'e göre bilgiler.",
+    "unitedKingdom": "İngilizce; Birleşik Krallık hükümetinin örnek beyanına ve yasal olarak zorunlu dediği ifadelere göre."
+  },
+  "template": {
+    "eu": "AB model beyanı",
+    "germany": "Almanya",
+    "unitedKingdom": "Birleşik Krallık"
+  },
+  "basisLegend": "Kim yayımlıyor",
+  "basis": {
+    "bitv": "Almanya: kamu kurumu (BGG, BITV 2.0)",
+    "bfsg": "Almanya: hizmet sağlayıcı (BFSG)"
+  },
+  "language": "Dil",
+  "onlyLanguage": "Bu şablonun dili: {language}.",
+  "create": "Beyan taslağını hazırla",
+  "creating": "Hazırlanıyor…",
+  "createFailed": "Beyan taslağı hazırlanamadı. Yeniden deneyin.",
+  "status": {
+    "full": "Tam uyumlu",
+    "partial": "Kısmen uyumlu",
+    "notCompliant": "Uyumlu değil"
+  },
+  "method": {
+    "selfAssessment": "Kurumun öz değerlendirmesi",
+    "thirdParty": "Üçüncü tarafın değerlendirmesi"
+  },
+  "files": {
+    "heading": "HTML ve PDF",
+    "intro": "Siteye konmak üzere erişilebilir bir HTML sayfası olarak beyan ve aynı belgenin PDF'i. Dosyalar, oluşturuldukları andaki kayıtlı beyanı gösterir.",
+    "language": "Dosyalar beyanın dilinde yazılır: {language}.",
+    "create": "Dosyaları oluştur",
+    "incomplete": "Beyanda hâlâ zorunlu içerik eksik. Yukarıda sıralanan bilgileri doldurun."
+  },
+  "editor": {
+    "title": "Erişilebilirlik beyanı",
+    "documentTitle": "Erişilebilirlik beyanı: {kind}",
+    "back": "Bu denetimin tüm beyanları",
+    "notFound": "Bu beyan bulunamadı.",
+    "save": "Beyanı kaydet",
+    "saving": "Kaydediliyor…",
+    "saved": "Beyan kaydedildi.",
+    "saveFailed": "Beyan kaydedilemedi. Yeniden deneyin.",
+    "fromAudit": {
+      "heading": "Denetimden",
+      "counts": "{total} ölçüt: {passed} karşılandı, {failed} karşılanmadı, {notApplicable} uygulanamaz, {notEvaluated} değerlendirilmedi.",
+      "suggested": "Denetim sonuçlarının işaret ettiği durum: {status}.",
+      "noSuggestion": "Denetim sonuçları bir uyum durumuna işaret etmiyor: karşılanmayan ölçüt yok ama ölçütlerin hepsi değerlendirilmedi.",
+      "fullChosenByPerson": "Eqlio tam uyumu sizin yerinize seçmez; doğruysa kendiniz seçin.",
+      "items": "Erişilebilir olmayan içerik olarak sıralanacak karşılanmayan ölçüt yok. | Karşılanmayan bir ölçüt aşağıda erişilebilir olmayan içerik olarak sıralandı. | Karşılanmayan {count} ölçüt aşağıda erişilebilir olmayan içerik olarak sıralandı."
+    },
+    "missing": {
+      "heading": "Eksikler",
+      "intro": "Dosyalar, şu zorunlu içerik doldurulup kaydedildiğinde oluşturulabilir:",
+      "fields": {
+        "organisation": "Kurum",
+        "scope": "Beyanın geçerli olduğu kapsam",
+        "siteName": "Web sitesinin ya da uygulamanın adı",
+        "legislation": "Mevzuat",
+        "standard": "Standart",
+        "status": "Uyum durumu",
+        "nonAccessibleContent": "Erişilebilir olmayan içerik",
+        "preparedOn": "Beyanın hazırlandığı tarih",
+        "feedback": "Bir geri bildirim yolu: adres, e-posta ya da telefon",
+        "serviceDescription": "Hizmetin genel tanımı",
+        "serviceDelivery": "Hizmetin nasıl yürütüldüğü",
+        "enforcementBody": "Başvurulacak merci",
+        "enforcementUrl": "Başvurulacak merciin adresi"
+      }
+    },
+    "sections": {
+      "organisation": "Kurum ve kapsam",
+      "status": "Uyum durumu",
+      "nonAccessible": "Erişilebilir olmayan içerik",
+      "barriers": "Bilinen engeller",
+      "preparation": "Beyanın hazırlanması",
+      "feedback": "Geri bildirim ve iletişim",
+      "enforcement": "Uygulama ve şikâyet yolu",
+      "conciliation": "Uzlaştırma yolu",
+      "market": "Piyasa gözetim makamı",
+      "optional": "İsteğe bağlı içerik"
+    },
+    "fields": {
+      "organisation": "Kurum",
+      "siteName": "Web sitesinin ya da uygulamanın adı",
+      "scope": "Beyanın geçerli olduğu kapsam",
+      "legislation": "Mevzuat",
+      "standard": "Standart ya da teknik şartname",
+      "serviceDescription": "Hizmetin genel tanımı",
+      "serviceDelivery": "Hizmetin nasıl yürütüldüğü",
+      "status": "Uyum durumu",
+      "disproportionateBurden": "Orantısız yük",
+      "outOfScope": "Mevzuatın kapsamı dışındaki içerik",
+      "alternatives": "Erişilebilir alternatifler",
+      "preparedOn": "Hazırlanma tarihi",
+      "lastReviewedOn": "Son gözden geçirme tarihi (isteğe bağlı)",
+      "method": "Yöntem",
+      "methodNote": "Değerlendirmenin nasıl yapıldığına dair ek bilgi (isteğe bağlı)",
+      "reportUrl": "Değerlendirme raporunun adresi (isteğe bağlı)",
+      "feedbackUrl": "Geri bildirim formunun ya da sayfasının adresi",
+      "contactEmail": "E-posta",
+      "contactPhone": "Telefon",
+      "contactDetails": "Geri bildirimle kim ilgileniyor, başka hangi yollarla ulaşılır",
+      "northernIreland": "Kurum Kuzey İrlanda'da (şikâyetler Kuzey İrlanda Eşitlik Komisyonu'na gider)",
+      "enforcementBody": "Ad",
+      "enforcementUrl": "Adres",
+      "enforcementContact": "İletişim bilgileri",
+      "improvements": "Erişilebilirliği iyileştirmek için yapılanlar"
+    },
+    "hints": {
+      "scope": "Örneğin sitenin adresi ve alt alan adları. Mobil uygulama için sürümünü ve tarihini yazın.",
+      "legislation": "\"… uyarınca\" sözünden önce okunacak biçimde; örneğin 2016/2102 sayılı Direktifi iç hukuka aktaran ulusal yasa.",
+      "standard": "\"… ile tam uyumludur\" sözünden önce okunacak biçimde. Denetimden alındı; uyumlaştırılmış bir standarda atıf yapıyorsanız değiştirin.",
+      "status": "Tam uyumlu yalnızca bütün gereklilikler istisnasız karşılanıyorsa; çoğu karşılanıyorsa kısmen uyumlu; çoğu karşılanmıyorsa uyumlu değil.",
+      "disproportionateBurden": "Orantısız yük ileri sürülen içerik ve gerekçesi. Bunu ileri sürmeden önce bir değerlendirme yapılmalıdır.",
+      "preparation": "Beyan bu denetime dayandığını yazar: {date} tarihli, {pages} sayfalık örneklem ve aşağıda seçilen yöntem.",
+      "feedback": "Engelleri bildirmek ve erişilebilir olmayan içeriği istemek için en az bir yol.",
+      "feedbackOptional": "BFSG'ye göre bilgilerde isteğe bağlıdır.",
+      "ukEnforcement": "Şikâyet yolu metni Birleşik Krallık hükümetinin örnek beyanında sabittir, değiştirilemez.",
+      "enforcement": "Bildirime ya da isteğe verilen yanıt tatmin etmediğinde başvurulacak merci.",
+      "conciliation": "§ 12b BGG, § 16 BGG'deki uzlaştırma yoluna dair bir not ve Schlichtungsstelle'ye bağlantı ister; bir eyalet yasası başka bir merci adlandırıyorsa değiştirin.",
+      "market": "BFSG Ek 3, yetkili piyasa gözetim makamının adını ister."
+    },
+    "confirm": {
+      "warning": "Denetim tam uyumu göstermiyor: {failed} ölçüt karşılanmadı, {notEvaluated} ölçüt değerlendirilmedi.",
+      "explain": "Tam uyum, bütün gerekliliklerin istisnasız karşılandığı anlamına gelir. Bunu yalnızca kurumunuz denetimin ötesinde doğrulamışsa seçin; beyandan kurum sorumludur.",
+      "label": "Beyanın tam uyum bildirebileceğini ve sorumluluğunu kurumumun üstlendiğini onaylıyorum.",
+      "done": "Tam uyum açıkça onaylandı."
+    },
+    "items": {
+      "heading": "Gereklilikleri karşılamayan içerik",
+      "intro": "Denetimde karşılanmayan ölçütlerden hazırlandı. Neyin erişilebilir olmadığını sade bir dille ve mümkünse ne zaman düzeltileceğini yazın.",
+      "empty": "Sıralanan bir şey yok.",
+      "item": "Madde {number}",
+      "text": "Açıklama",
+      "textHint": "Örneğin: oturum açma formu klavyeyle kullanılamıyor.",
+      "criterion": "Başarı ölçütü (isteğe bağlı)",
+      "criterionHint": "Numarası, örneğin 2.1.1.",
+      "remove": "Kaldır",
+      "removeLabel": "madde {number}",
+      "removed": "Madde {number} kaldırıldı.",
+      "add": "Madde ekle"
+    },
+    "errors": {
+      "url": "https:// ya da http:// ile başlayan bir adres girin.",
+      "email": "Bir e-posta adresi girin.",
+      "itemText": "Her maddeyi açıklayın ya da boş olanları kaldırın.",
+      "items": "Maddeleri denetleyin: her birinin en çok 1000 karakterlik bir açıklaması olmalı ve verilmişse denetimin bir başarı ölçütü olmalı.",
+      "confirmFull": "Tam uyumu onaylayın ya da başka bir durum seçin.",
+      "length": "Bu metin çok uzun."
+    },
+    "delete": {
+      "heading": "Beyanı sil",
+      "intro": "Beyanı ve dosyalarını siler. Denetim olduğu gibi kalır.",
+      "button": "Beyanı sil",
+      "title": "Bu beyan silinsin mi?",
+      "body": "Beyan, HTML ve PDF dosyalarıyla birlikte silinir. Bu geri alınamaz.",
+      "confirm": "Sil",
+      "deleting": "Siliniyor…",
+      "done": "Beyan silindi.",
+      "failed": "Beyan silinemedi. Yeniden deneyin."
+    }
+  }
+}

@@ -12,6 +12,8 @@ import AuditResultsPage from '@/pages/AuditResultsPage.vue'
 import AuditReviewCriterionPage from '@/pages/AuditReviewCriterionPage.vue'
 import AuditReviewPage from '@/pages/AuditReviewPage.vue'
 import AuditReviewTeamPage from '@/pages/AuditReviewTeamPage.vue'
+import AuditStatementPage from '@/pages/AuditStatementPage.vue'
+import AuditStatementsPage from '@/pages/AuditStatementsPage.vue'
 import AuditPage from '@/pages/AuditPage.vue'
 import AuditsPage from '@/pages/AuditsPage.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
@@ -141,6 +143,18 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'audit-review-team',
             component: AuditReviewTeamPage,
             meta: { title: 'review.team.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId/statements',
+            name: 'audit-statements',
+            component: AuditStatementsPage,
+            meta: { title: 'statements.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId/statements/:statementId',
+            name: 'audit-statement',
+            component: AuditStatementPage,
+            meta: { title: 'statements.editor.title', section: 'projects' },
           },
           {
             path: 'projects/:id/audits/:auditId/criteria/:criterion',

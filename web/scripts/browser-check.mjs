@@ -481,6 +481,42 @@ function auditTableOf() {
 }
 // An audit against the Turkish Level A checklist: criterion 1 with a precondition, a failed, a skipped and an
 // unanswered question; long names to test wrapping.
+/** Accessibility statements of the locked audit au1: the EU model in German, the United Kingdom's and the German service information. */
+const statementContent = {
+  basis: null, siteName: 'Customer portal', organisation: 'Example Municipal Services Department of Digital Accessibility and Inclusion',
+  scope: 'https://www.example.com/ and https://portal.example.com/, including every page reached after signing in to the customer portal',
+  legislation: 'dem Gesetz über die barrierefreie Gestaltung von Websites und mobilen Anwendungen öffentlicher Stellen', standard: 'den Web Content Accessibility Guidelines (WCAG) 2.2, Konformitätsstufe AA',
+  status: 'partial',
+  nonCompliances: [
+    { criterion: '1.1.1', text: 'Nicht-Text-Inhalt: Das Logo im Kopfbereich hat keine Textalternative, und die Diagramme im Jahresbericht werden nicht beschrieben.' },
+    { criterion: '2.1.1', text: 'Tastatur: Das Menü der Kundenkonto-Seite öffnet sich nur mit der Maus.' },
+  ],
+  disproportionateBurden: '', outOfScope: 'Archived documents published before 23 September 2018.', alternatives: '',
+  preparedOn: '2026-12-06', method: 'selfAssessment', methodNote: '', lastReviewedOn: null, feedbackUrl: 'https://www.example.com/barrierefreiheit/feedback',
+  contactEmail: 'accessibility-feedback-with-a-long-address@example.org', contactPhone: '+49 30 123456789', contactDetails: '',
+  enforcementBody: '', enforcementUrl: '', enforcementContact: '', northernIreland: false, serviceDescription: '', serviceDelivery: '', improvements: '', reportUrl: '',
+}
+const statementAudit = {
+  auditId: 'au1', auditName: 'Accessibility audit of the customer portal before the spring release', date: '2026-12-04', auditor: 'Accessibility team',
+  wcagVersion: '2.2', wcagLevel: 'AA', platform: 'web', lockedAt: '2026-12-06T09:00:00Z', projectName: 'Example', siteUrl: 'https://www.example.com/', samplePages: 5,
+  summary: { total: 55, passed: 30, failed: 2, notApplicable: 3, notEvaluated: 20, metPercent: null },
+}
+const statements = [
+  { id: 'st1', template: 'eu', language: 'de', content: statementContent, missing: ['enforcementBody', 'enforcementUrl'] },
+  { id: 'st2', template: 'unitedKingdom', language: 'en', content: { ...statementContent, status: 'full', northernIreland: true }, missing: [], fullConfirmedAt: '2026-12-06T10:00:00Z' },
+  { id: 'st3', template: 'germany', language: 'de', content: { ...statementContent, basis: 'bfsg', status: null }, missing: ['serviceDescription', 'serviceDelivery', 'enforcementBody'] },
+]
+function statementOf(id) {
+  const found = statements.find((s) => s.id === id)
+  return found && {
+    auditId: 'au1', fullConfirmedAt: null, createdAt: '2026-12-06T09:30:00Z', updatedAt: '2026-12-06T09:30:00Z', audit: statementAudit,
+    suggested: found.content.basis === 'bfsg' ? null : 'partial', fullNeedsConfirmation: true,
+    failed: [{ number: '1.1.1', name: 'Non-text Content', note: null }, { number: '2.1.1', name: 'Keyboard', note: null }],
+    ...found,
+  }
+}
+const statementSummaries = statements.map((s) => ({ id: s.id, template: s.template, language: s.language, basis: s.content.basis, status: s.content.status, missing: s.missing.length, createdAt: '2026-12-06T09:30:00Z', updatedAt: '2026-12-06T09:30:00Z' }))
+
 const reviewAudit = {
   ...auditBase, id: 'au3', wcagLevel: 'A', standard: 'turkeyLevelA', checklistVersion: 'V2.2.30.01', platform: 'web',
   institution: 'T.C. Örnek Büyükşehir Belediyesi Bilgi İşlem Dairesi Başkanlığı', status: 'inProgress',
@@ -633,7 +669,9 @@ async function fakeApi(route, state) {
     ])
   }
   if (url.pathname === '/api/projects/p1/audits') return json(400, { errors: { name: ['Enter a name.'] } })
-  if (url.pathname === '/api/projects/p1/audits/au1') return json(200, auditOf(state))
+  if (url.pathname === '/api/projects/p1/audits/au1') {
+    return json(200, state.auditCompleted ? { ...auditOf(state), status: 'completed', lockedAt: '2026-12-06T09:00:00Z' } : auditOf(state))
+  }
   if (url.pathname === '/api/projects/p1/audits/au3') return json(200, { ...reviewAudit, lockedAt: state.auditLocked ? '2026-12-06T09:00:00Z' : null })
   if (url.pathname === '/api/projects/p1/audits/au3/review') return json(200, reviewOf(state))
   if (url.pathname === '/api/projects/p1/audits/au3/reports') return json(200, { defaultLanguage: 'en', items: [{ id: 'ar3', auditId: 'au3', kind: 'review', language: 'tr', status: 'ready', createdAt: '2026-12-05T10:00:00Z', finishedAt: '2026-12-05T10:00:05Z', htmlBytes: 64000, pdfBytes: 220000 }] })
@@ -646,7 +684,19 @@ async function fakeApi(route, state) {
   if (url.pathname === '/api/projects/p1/audits/au1/checklist') return json(200, checklistOf(state))
   if (url.pathname === '/api/projects/p1/audits/au1/criteria/1.1.1') return json(200, criterionOf(state))
   if (url.pathname === '/api/projects/p1/audits/au1/table') return json(200, auditTableOf())
+  if (url.pathname === '/api/projects/p1/audits/au1/reports' && url.searchParams.get('statementId')) {
+    return json(200, { defaultLanguage: 'en', items: [{ id: 'sr1', auditId: 'au1', kind: 'statement', statementId: url.searchParams.get('statementId'), language: 'de', status: 'ready', createdAt: '2026-12-06T10:00:00Z', finishedAt: '2026-12-06T10:00:05Z', htmlBytes: 9000, pdfBytes: 64000 }] })
+  }
+  if (url.pathname === '/api/projects/p1/audits/au1/reports' && route.request().method() === 'POST' && route.request().postDataJSON()?.kind === 'statement') {
+    return json(409, { title: 'The statement still lacks mandatory content.', code: 'incomplete', missing: ['organisation'] })
+  }
   if (url.pathname === '/api/projects/p1/audits/au1/reports') return json(200, { defaultLanguage: 'en', items: auditReports })
+  if (url.pathname === '/api/projects/p1/audits/au1/statements') return json(200, statementSummaries)
+  if (url.pathname.startsWith('/api/projects/p1/audits/au1/statements/')) {
+    const found = statementOf(url.pathname.split('/').pop())
+    if (route.request().method() === 'PUT') return json(400, { errors: { feedbackUrl: ['Enter an address that starts with https:// or http://.'] } })
+    return found ? json(200, found) : json(404, {})
+  }
   if (url.pathname === '/api/projects/p1/audits/au1/evidence/1/file') return route.fulfill({ status: 200, contentType: 'image/png', body: evidencePng })
   if (url.pathname === '/api/issues/900') return json(200, manualIssueDetail)
   if (url.pathname === '/api/toolbar') {
@@ -767,6 +817,32 @@ const pages = [
   { name: 'audit-review-criterion-locked', path: '/projects/p1/audits/au3/review/criteria/1', state: { ...signedIn, auditLocked: true } },
   { name: 'audit-review-team', path: '/projects/p1/audits/au3/review/team', state: signedIn, act: (page) => page.locator('#test-stage-2').check() },
   { name: 'audit-criterion-locked', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true, auditLocked: true } },
+  { name: 'audit-statements-unlocked', path: '/projects/p1/audits/au1/statements', state: signedIn, ready: '[data-testid="statement-not-completed"]' },
+  { name: 'audit-statements', path: '/projects/p1/audits/au1/statements', state: { ...signedIn, auditFrozen: true, auditCompleted: true }, act: (page) => page.locator('#statement-template-1').check() },
+  { name: 'audit-statement-eu', path: '/projects/p1/audits/au1/statements/st1', state: { ...signedIn, auditFrozen: true, auditLocked: true }, ready: '[data-testid="statement-missing"]' },
+  {
+    name: 'audit-statement-full-errors',
+    path: '/projects/p1/audits/au1/statements/st1',
+    state: { ...signedIn, auditFrozen: true, auditLocked: true },
+    act: async (page) => {
+      await page.locator('#statement-status').check()
+      await page.locator('#statement-feedbackUrl').fill('portal/feedback')
+      await page.getByTestId('statement-save').click()
+      await page.locator('#statement-confirmFull-error').waitFor()
+    },
+  },
+  {
+    name: 'audit-statement-server-errors',
+    path: '/projects/p1/audits/au1/statements/st1',
+    state: { ...signedIn, auditFrozen: true, auditLocked: true },
+    act: async (page) => {
+      await page.getByTestId('statement-save').click()
+      await page.locator('#statement-feedbackUrl-error').waitFor()
+    },
+  },
+  { name: 'audit-statement-uk', path: '/projects/p1/audits/au1/statements/st2', state: { ...signedIn, auditFrozen: true, auditLocked: true }, ready: '[data-testid="statement-full-confirmed"]' },
+  { name: 'audit-statement-bfsg', path: '/projects/p1/audits/au1/statements/st3', state: { ...signedIn, auditFrozen: true, auditLocked: true }, ready: '[data-testid="statement-missing"]' },
+  { name: 'audit-statement-delete', path: '/projects/p1/audits/au1/statements/st1', state: { ...signedIn, auditFrozen: true, auditLocked: true }, act: async (page) => { await page.getByTestId('statement-delete').click(); await page.getByTestId('statement-delete-dialog').waitFor() } },
   { name: 'issue-manual', path: '/issues/900', state: signedIn },
   {
     name: 'project-trend-tables',

@@ -1,0 +1,187 @@
+{
+  "title": "Accessibility statements",
+  "documentTitle": "Accessibility statements: {name}",
+  "intro": "Draft an accessibility statement from this audit in the layout of the EU model, Germany or the United Kingdom. The audit fills in the dates, the method and the failed criteria; your organisation adds the rest and checks every sentence.",
+  "responsibility": "Legal responsibility for an accessibility statement lies with the organisation that publishes it. Eqlio prepares a draft from the audit; it does not check the statement against the law and does not make a statement of conformance.",
+  "auditIntro": "Draft an accessibility statement from this completed audit: the EU model, Germany or the United Kingdom.",
+  "auditIntroUnlocked": "Once the audit is completed and locked, an accessibility statement can be drafted from it.",
+  "open": "Accessibility statements",
+  "backToAudit": "Back to the audit",
+  "notFound": "This audit could not be found.",
+  "loadFailed": "The statements could not be loaded. Try again later.",
+  "listHeading": "Statements of this audit",
+  "empty": "No statement has been drafted from this audit yet.",
+  "noStatus": "No compliance status chosen",
+  "missingCount": "One mandatory item missing | {count} mandatory items missing",
+  "complete": "Mandatory content complete",
+  "updated": "Last changed {date}",
+  "notCompleted": "A statement is drafted from a completed audit. Complete the audit and lock it on the checklist first.",
+  "openChecklist": "Open the checklist",
+  "newHeading": "Draft a statement",
+  "templateLegend": "Template",
+  "templateHint": {
+    "eu": "The model statement of Commission Implementing Decision (EU) 2018/1523, in English, Turkish or German. There is no official Turkish text; the Turkish wording is Eqlio's translation.",
+    "germany": "In German. Public bodies of the federation: the statement under § 12b BGG and § 7 BITV 2.0. Service providers: the information under § 14 and annex 3 of the BFSG.",
+    "unitedKingdom": "In English, following the UK government's sample statement and the wording it marks as legally required."
+  },
+  "template": {
+    "eu": "EU model statement",
+    "germany": "Germany",
+    "unitedKingdom": "United Kingdom"
+  },
+  "basisLegend": "Who publishes it",
+  "basis": {
+    "bitv": "Germany: public body (BGG, BITV 2.0)",
+    "bfsg": "Germany: service provider (BFSG)"
+  },
+  "language": "Language",
+  "onlyLanguage": "This template is written in {language}.",
+  "create": "Draft the statement",
+  "creating": "Drafting…",
+  "createFailed": "The statement could not be drafted. Try again.",
+  "status": {
+    "full": "Fully compliant",
+    "partial": "Partially compliant",
+    "notCompliant": "Not compliant"
+  },
+  "method": {
+    "selfAssessment": "Self-assessment by the organisation",
+    "thirdParty": "Assessment by a third party"
+  },
+  "files": {
+    "heading": "HTML and PDF",
+    "intro": "The statement as an accessible HTML page to put on the site, and the same document as a PDF. The files show the statement as it is saved when they are built.",
+    "language": "The files are written in {language}, the statement's language.",
+    "create": "Build the files",
+    "incomplete": "The statement still lacks mandatory content. Fill in the items listed above."
+  },
+  "editor": {
+    "title": "Accessibility statement",
+    "documentTitle": "Accessibility statement: {kind}",
+    "back": "All statements of this audit",
+    "notFound": "This statement could not be found.",
+    "save": "Save the statement",
+    "saving": "Saving…",
+    "saved": "The statement has been saved.",
+    "saveFailed": "The statement could not be saved. Try again.",
+    "fromAudit": {
+      "heading": "From the audit",
+      "counts": "{total} criteria: {passed} passed, {failed} failed, {notApplicable} not applicable, {notEvaluated} not evaluated.",
+      "suggested": "The audit's results point to: {status}.",
+      "noSuggestion": "The audit's results do not point to a compliance status: no criterion failed, but not every criterion is evaluated.",
+      "fullChosenByPerson": "Eqlio does not choose full compliance for you; choose it yourself if it is true.",
+      "items": "No failed criterion to list as not accessible. | One failed criterion is listed below as not accessible. | {count} failed criteria are listed below as not accessible."
+    },
+    "missing": {
+      "heading": "Still missing",
+      "intro": "The files can be built once this mandatory content is filled in and saved:",
+      "fields": {
+        "organisation": "The organisation",
+        "scope": "What the statement applies to",
+        "siteName": "The website or application name",
+        "legislation": "The legislation",
+        "standard": "The standard",
+        "status": "The compliance status",
+        "nonAccessibleContent": "The content that is not accessible",
+        "preparedOn": "The date the statement was prepared",
+        "feedback": "A way to give feedback: an address, e-mail or phone",
+        "serviceDescription": "A general description of the service",
+        "serviceDelivery": "How the service is carried out",
+        "enforcementBody": "The body to turn to",
+        "enforcementUrl": "The address of the body to turn to"
+      }
+    },
+    "sections": {
+      "organisation": "Organisation and scope",
+      "status": "Compliance status",
+      "nonAccessible": "Non-accessible content",
+      "barriers": "Known barriers",
+      "preparation": "Preparation of the statement",
+      "feedback": "Feedback and contact",
+      "enforcement": "Enforcement procedure",
+      "conciliation": "Conciliation procedure",
+      "market": "Market surveillance authority",
+      "optional": "Optional content"
+    },
+    "fields": {
+      "organisation": "Organisation",
+      "siteName": "Website or application name",
+      "scope": "What the statement applies to",
+      "legislation": "Legislation",
+      "standard": "Standard or technical specification",
+      "serviceDescription": "General description of the service",
+      "serviceDelivery": "How the service is carried out",
+      "status": "Compliance status",
+      "disproportionateBurden": "Disproportionate burden",
+      "outOfScope": "Content outside the scope of the legislation",
+      "alternatives": "Accessible alternatives",
+      "preparedOn": "Prepared on",
+      "lastReviewedOn": "Last reviewed on (optional)",
+      "method": "Method",
+      "methodNote": "More on how it was assessed (optional)",
+      "reportUrl": "Address of the evaluation report (optional)",
+      "feedbackUrl": "Address of the feedback form or page",
+      "contactEmail": "E-mail",
+      "contactPhone": "Phone",
+      "contactDetails": "Who handles feedback, and other ways to reach them",
+      "northernIreland": "The organisation is based in Northern Ireland (complaints go to the Equality Commission for Northern Ireland)",
+      "enforcementBody": "Name",
+      "enforcementUrl": "Address",
+      "enforcementContact": "Contact details",
+      "improvements": "What is being done to improve accessibility"
+    },
+    "hints": {
+      "scope": "For example the site's address and its subdomains. For a mobile application, give its version and date.",
+      "legislation": "As it reads after \"in accordance with\", for example the national law that transposes Directive (EU) 2016/2102.",
+      "standard": "As it reads after \"compliant with\". Taken from the audit; change it if you refer to a harmonised standard.",
+      "status": "Fully compliant only if every requirement is met without exceptions; partially compliant if most are met; not compliant if most are not.",
+      "disproportionateBurden": "Content for which a disproportionate burden is claimed, and why. An assessment is needed before claiming it.",
+      "preparation": "The statement says it is based on this audit: {pages} pages of a sample, dated {date}, and the method chosen below.",
+      "feedback": "At least one way to report barriers and ask for content that is not accessible.",
+      "feedbackOptional": "Optional for the information under the BFSG.",
+      "ukEnforcement": "The enforcement wording is fixed by the UK government's sample statement and cannot be changed.",
+      "enforcement": "The body to turn to when the answer to a notification or request is not satisfactory.",
+      "conciliation": "§ 12b BGG asks for a note on the conciliation procedure of § 16 BGG and a link to the Schlichtungsstelle; change it if a state law names another body.",
+      "market": "Annex 3 of the BFSG asks for the competent market surveillance authority."
+    },
+    "confirm": {
+      "warning": "The audit does not show full compliance: {failed} criteria failed and {notEvaluated} are not evaluated.",
+      "explain": "Full compliance means every requirement is met without exceptions. Choose it only if your organisation has established this beyond the audit; it is responsible for the statement.",
+      "label": "I confirm that the statement may declare full compliance, and that my organisation takes responsibility for it.",
+      "done": "Full compliance was confirmed explicitly."
+    },
+    "items": {
+      "heading": "Content that does not meet the requirements",
+      "intro": "Drafted from the audit's failed criteria. Describe in plain words what is not accessible and, if you can, when it will be fixed.",
+      "empty": "Nothing listed.",
+      "item": "Item {number}",
+      "text": "Description",
+      "textHint": "For example: the sign-in form cannot be used with a keyboard.",
+      "criterion": "Success criterion (optional)",
+      "criterionHint": "Its number, for example 2.1.1.",
+      "remove": "Remove",
+      "removeLabel": "item {number}",
+      "removed": "Item {number} removed.",
+      "add": "Add an item"
+    },
+    "errors": {
+      "url": "Enter an address that starts with https:// or http://.",
+      "email": "Enter an e-mail address.",
+      "itemText": "Describe every item, or remove the empty ones.",
+      "items": "Check the items: each needs a description of at most 1000 characters and, if given, a success criterion of the audit.",
+      "confirmFull": "Confirm full compliance, or choose another status.",
+      "length": "This text is too long."
+    },
+    "delete": {
+      "heading": "Delete the statement",
+      "intro": "Deletes the statement and its files. The audit stays as it is.",
+      "button": "Delete the statement",
+      "title": "Delete this statement?",
+      "body": "The statement and its HTML and PDF files are deleted. This cannot be undone.",
+      "confirm": "Delete",
+      "deleting": "Deleting…",
+      "done": "The statement has been deleted.",
+      "failed": "The statement could not be deleted. Try again."
+    }
+  }
+}

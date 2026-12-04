@@ -1236,13 +1236,15 @@ export interface AuditTable {
 }
 
 /** A report of one audit in one language; its files are at `api.auditReportFileUrl` once it is ready. */
-export type AuditReportKind = 'results' | 'review'
+export type AuditReportKind = 'results' | 'review' | 'statement'
 
 export interface AuditReport {
   id: string
   auditId: string
-  /** `review` is the review report of the Turkish checklist, in Turkish. */
+  /** `review` is the review report of the Turkish checklist, in Turkish; `statement` the files of an accessibility statement. */
   kind: AuditReportKind
+  /** For a statement's files, the statement. */
+  statementId?: string | null
   language: ProjectLanguage
   status: ReportStatus
   createdAt: string
@@ -1254,6 +1256,108 @@ export interface AuditReport {
 export interface AuditReportList {
   defaultLanguage: ProjectLanguage
   items: AuditReport[]
+}
+
+/** The model an accessibility statement follows (see docs/statements.md). */
+export type StatementTemplate = 'eu' | 'germany' | 'unitedKingdom'
+export const statementTemplates: StatementTemplate[] = ['eu', 'germany', 'unitedKingdom']
+
+/** The languages each template is written in; the first is the default. */
+export const statementLanguages: Record<StatementTemplate, ProjectLanguage[]> = {
+  eu: ['en', 'tr', 'de'],
+  germany: ['de'],
+  unitedKingdom: ['en'],
+}
+
+/** For the German template: public bodies (BGG and BITV 2.0) or service providers (BFSG). */
+export type GermanBasis = 'bitv' | 'bfsg'
+export const germanBases: GermanBasis[] = ['bitv', 'bfsg']
+
+export type ComplianceStatus = 'full' | 'partial' | 'notCompliant'
+export const complianceStatuses: ComplianceStatus[] = ['full', 'partial', 'notCompliant']
+
+export type EvaluationMethod = 'selfAssessment' | 'thirdParty'
+export const evaluationMethods: EvaluationMethod[] = ['selfAssessment', 'thirdParty']
+
+export interface StatementItem {
+  criterion: string | null
+  text: string
+}
+
+/** What a statement says; every field but the list may be empty. Dates are yyyy-mm-dd. */
+export interface StatementContent {
+  basis: GermanBasis | null
+  siteName: string | null
+  organisation: string | null
+  scope: string | null
+  legislation: string | null
+  standard: string | null
+  status: ComplianceStatus | null
+  nonCompliances: StatementItem[]
+  disproportionateBurden: string | null
+  outOfScope: string | null
+  alternatives: string | null
+  preparedOn: string | null
+  method: EvaluationMethod
+  methodNote: string | null
+  lastReviewedOn: string | null
+  feedbackUrl: string | null
+  contactEmail: string | null
+  contactPhone: string | null
+  contactDetails: string | null
+  enforcementBody: string | null
+  enforcementUrl: string | null
+  enforcementContact: string | null
+  northernIreland: boolean
+  serviceDescription: string | null
+  serviceDelivery: string | null
+  improvements: string | null
+  reportUrl: string | null
+}
+
+export interface StatementSummary {
+  id: string
+  template: StatementTemplate
+  language: ProjectLanguage
+  basis: GermanBasis | null
+  status: ComplianceStatus | null
+  /** How many mandatory items are still missing. */
+  missing: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface Statement {
+  id: string
+  auditId: string
+  template: StatementTemplate
+  language: ProjectLanguage
+  content: StatementContent
+  /** When a person confirmed full compliance although criteria failed or were not evaluated. */
+  fullConfirmedAt: string | null
+  createdAt: string
+  updatedAt: string
+  audit: {
+    auditId: string
+    auditName: string
+    date: string
+    auditor: string | null
+    wcagVersion: string
+    wcagLevel: string
+    platform: AuditPlatform
+    lockedAt: string | null
+    projectName: string
+    siteUrl: string
+    samplePages: number
+    summary: AuditTableSummary
+  }
+  /** The status the audit's results point to; a person still chooses. */
+  suggested: ComplianceStatus | null
+  /** Whether full compliance can only be declared with an explicit confirmation. */
+  fullNeedsConfirmation: boolean
+  failed: { number: string; name: string; note: string | null }[]
+  /** Mandatory content still missing, by field name; files are built only when it is empty. */
+  missing: string[]
 }
 
 export interface AuditInput {
@@ -1427,7 +1531,19 @@ export class UnauthorizedError extends ApiError {}
 
 export class NotFoundError extends ApiError {}
 
-export class ConflictError extends ApiError {}
+/** The request conflicts with the current state (HTTP 409); `code` and `problem` say how, when the API names it. */
+export class ConflictError extends ApiError {
+  readonly problem: Record<string, unknown>
+
+  constructor(status: number, problem: Record<string, unknown> = {}) {
+    super(status)
+    this.problem = problem
+  }
+
+  get code(): string | undefined {
+    return typeof this.problem.code === 'string' ? this.problem.code : undefined
+  }
+}
 
 export class TooManyRequestsError extends ApiError {}
 
@@ -1565,7 +1681,7 @@ function failure(response: Response, body: unknown, expectUnauthorized?: boolean
     case 404:
       return new NotFoundError(404)
     case 409:
-      return new ConflictError(409)
+      return new ConflictError(409, body && typeof body === 'object' ? (body as Record<string, unknown>) : {})
     case 429:
       return new TooManyRequestsError(429)
     case 502:
@@ -1870,10 +1986,27 @@ export const api = {
   /** Download address of the audit's results by criterion; the browser sends the session cookie with it. */
   auditTableExportUrl: (projectId: string, id: string, format: 'csv' | 'json', language: string) =>
     `${auditPath(projectId, id)}/table/export?` + queryString({ format, lang: language }),
-  listAuditReports: (projectId: string, id: string) => request<AuditReportList>(`${auditPath(projectId, id)}/reports`),
+  listAuditReports: (projectId: string, id: string, statementId?: string) =>
+    request<AuditReportList>(`${auditPath(projectId, id)}/reports` + (statementId ? `?${queryString({ statementId })}` : '')),
   /** Queues an audit report; a report in that language already being prepared is answered instead. */
-  createAuditReport: (projectId: string, id: string, language: ProjectLanguage, kind: AuditReportKind = 'results') =>
-    request<AuditReport>(`${auditPath(projectId, id)}/reports`, { method: 'POST', body: json({ lang: language, kind }) }),
+  createAuditReport: (projectId: string, id: string, language: ProjectLanguage, kind: AuditReportKind = 'results', statementId?: string) =>
+    request<AuditReport>(`${auditPath(projectId, id)}/reports`, {
+      method: 'POST',
+      body: json(statementId ? { lang: language, kind, statementId } : { lang: language, kind }),
+    }),
+  listStatements: (projectId: string, id: string) => request<StatementSummary[]>(`${auditPath(projectId, id)}/statements`),
+  createStatement: (projectId: string, id: string, input: { template: StatementTemplate; language: ProjectLanguage; basis: GermanBasis | null }) =>
+    request<Statement>(`${auditPath(projectId, id)}/statements`, { method: 'POST', body: json(input) }),
+  getStatement: (projectId: string, id: string, statementId: string) =>
+    request<Statement>(`${auditPath(projectId, id)}/statements/${encodeURIComponent(statementId)}`),
+  /** Replaces what the statement says. Declaring full compliance may need `confirmFullCompliance` (409 `confirmationRequired`). */
+  updateStatement: (projectId: string, id: string, statementId: string, content: StatementContent, confirmFullCompliance = false) =>
+    request<Statement>(`${auditPath(projectId, id)}/statements/${encodeURIComponent(statementId)}`, {
+      method: 'PUT',
+      body: json({ content, confirmFullCompliance }),
+    }),
+  deleteStatement: (projectId: string, id: string, statementId: string) =>
+    request<void>(`${auditPath(projectId, id)}/statements/${encodeURIComponent(statementId)}`, { method: 'DELETE' }),
   getReview: (projectId: string, id: string) => request<TurkeyReview>(`${auditPath(projectId, id)}/review`),
   /** Answers a question of the Turkish checklist; an empty answer, note and evidence clears it. */
   answerReviewQuestion: (

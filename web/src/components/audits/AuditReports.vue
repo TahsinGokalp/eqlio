@@ -3,7 +3,7 @@ import { DownloadIcon, FileTextIcon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { api, UnauthorizedError, type AuditReport, type AuditReportKind, type ProjectLanguage } from '@/api'
+import { api, ConflictError, UnauthorizedError, type AuditReport, type AuditReportKind, type ProjectLanguage } from '@/api'
 import DeleteReportDialog from '@/components/scans/DeleteReportDialog.vue'
 import { Button } from '@/components/ui/button'
 import { usePolling } from '@/composables/usePolling'
@@ -13,10 +13,17 @@ import { commonErrorMessage } from '@/lib/errors'
 /**
  * The reports of an audit: create one in any report language, whatever the interface language, and download it as
  * HTML or PDF once the worker has built it. With `kind="review"`, the review report of the Turkish checklist, which is
- * written in Turkish only.
+ * written in Turkish only. With `kind="statement"`, the files of one accessibility statement, in its language.
  */
-const props = withDefaults(defineProps<{ projectId: string; auditId: string; kind?: AuditReportKind }>(), { kind: 'results' })
+const props = withDefaults(
+  defineProps<{ projectId: string; auditId: string; kind?: AuditReportKind; statementId?: string; statementLanguage?: ProjectLanguage }>(),
+  { kind: 'results', statementId: undefined, statementLanguage: undefined },
+)
 const review = computed(() => props.kind === 'review')
+const statement = computed(() => props.kind === 'statement')
+/** The one language the files can be in, when it is fixed. */
+const fixedLanguage = computed<ProjectLanguage | null>(() => (review.value ? 'tr' : statement.value ? (props.statementLanguage ?? 'en') : null))
+const emit = defineEmits<{ incomplete: [] }>()
 
 const { t, d, n } = useI18n()
 const id = useId()
@@ -46,7 +53,7 @@ function size(bytes: number | null): string {
 
 async function load() {
   try {
-    const list = await api.listAuditReports(props.projectId, props.auditId)
+    const list = await api.listAuditReports(props.projectId, props.auditId, statement.value ? props.statementId : undefined)
     const before = new Map(reports.value.map((report) => [report.id, report.status]))
     for (const report of list.items.filter((item) => (item.kind ?? 'results') === props.kind)) {
       const previous = before.get(report.id)
@@ -55,8 +62,8 @@ async function load() {
       }
     }
     reports.value = list.items.filter((report) => (report.kind ?? 'results') === props.kind)
-    if (review.value) {
-      language.value = 'tr'
+    if (fixedLanguage.value) {
+      language.value = fixedLanguage.value
     } else if (!languageChosen.value) {
       language.value = list.defaultLanguage
     }
@@ -110,11 +117,22 @@ async function deleted() {
 async function create() {
   creating.value = true
   try {
-    const report = await api.createAuditReport(props.projectId, props.auditId, review.value ? 'tr' : language.value, props.kind)
+    const report = await api.createAuditReport(
+      props.projectId,
+      props.auditId,
+      fixedLanguage.value ?? language.value,
+      props.kind,
+      statement.value ? props.statementId : undefined,
+    )
     announcement.value = t('reports.announce.queued', { language: languageName(report.language) })
     await refreshNow()
   } catch (failure) {
-    toast.error(commonErrorMessage(failure, t, 'reports.createFailed'))
+    if (failure instanceof ConflictError && failure.code === 'incomplete') {
+      toast.error(t('statements.files.incomplete'))
+      emit('incomplete')
+    } else {
+      toast.error(commonErrorMessage(failure, t, 'reports.createFailed'))
+    }
   } finally {
     creating.value = false
   }
@@ -122,14 +140,21 @@ async function create() {
 </script>
 
 <template>
-  <section :aria-labelledby="`${id}-heading`" class="grid gap-3 rounded-xl border p-4" :data-testid="review ? 'review-reports' : 'audit-reports'">
+  <section
+    :aria-labelledby="`${id}-heading`"
+    class="grid gap-3 rounded-xl border p-4"
+    :data-testid="review ? 'review-reports' : statement ? 'statement-files' : 'audit-reports'"
+  >
     <h2 :id="`${id}-heading`" tabindex="-1" class="text-lg font-semibold outline-hidden">
-      {{ review ? t('review.report.heading') : t('auditResults.reports.heading') }}
+      {{ review ? t('review.report.heading') : statement ? t('statements.files.heading') : t('auditResults.reports.heading') }}
     </h2>
-    <p class="max-w-3xl text-sm">{{ review ? t('review.report.intro') : t('auditResults.reports.intro') }}</p>
+    <p class="max-w-3xl text-sm">{{ review ? t('review.report.intro') : statement ? t('statements.files.intro') : t('auditResults.reports.intro') }}</p>
 
     <form class="flex flex-wrap items-end gap-3" @submit.prevent="create">
       <p v-if="review" class="text-sm">{{ t('review.report.language') }}</p>
+      <p v-else-if="statement" class="text-sm">
+        {{ t('statements.files.language', { language: languageName(fixedLanguage ?? 'en') }) }}
+      </p>
       <div v-else class="grid w-full max-w-60 gap-2">
         <label :for="`${id}-language`" class="text-sm font-medium">{{ t('reports.language') }}</label>
         <select
@@ -144,7 +169,7 @@ async function create() {
       </div>
       <Button type="submit" :disabled="creating" data-testid="create-report">
         <FileTextIcon aria-hidden="true" />
-        {{ t('reports.create') }}
+        {{ statement ? t('statements.files.create') : t('reports.create') }}
       </Button>
     </form>
 

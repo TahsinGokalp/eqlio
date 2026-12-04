@@ -45,6 +45,12 @@ import type {
   AuditReport,
   AuditTable,
   ReviewMember,
+  GermanBasis,
+  ProjectLanguage,
+  Statement,
+  StatementContent,
+  StatementSummary,
+  StatementTemplate,
 } from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
@@ -118,6 +124,8 @@ export interface FakeApi {
   manualIssues: Record<string, ManualIssue[]>
   /** The Turkish checklist reviews, by audit id. */
   reviews: Record<string, StoredReview>
+  /** Accessibility statements, by audit id. */
+  statements: Record<string, Statement[]>
   /** Guided test answers, by audit id. */
   guidedAnswers: Record<string, StoredGuidedAnswer[]>
   /** What the latest scan read of each page, by address; a page without one has no scanned contents. */
@@ -841,6 +849,7 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     auditReports: {},
     manualIssues: {},
     reviews: {},
+    statements: {},
     guidedAnswers: {},
     inventories: { 'https://example.com/': structuredClone(exampleInventory) },
     calls: [],
@@ -1686,6 +1695,63 @@ export function installFakeApi(state: FakeApi) {
       return respond(200, guidedState(found, test, pageUrl, stored, state.inventories[pageUrl], results))
     }
 
+    const statementPath = /^\/api\/projects\/([\w-]+)\/audits\/([\w-]+)\/statements(?:\/([\w-]+))?$/.exec(path)
+    if (statementPath) {
+      const [, projectId, auditId, statementId] = statementPath
+      const found = state.audits[projectId!]?.find((a) => a.id === auditId)
+      if (!found) {
+        return respond(404)
+      }
+      const list = (state.statements[auditId!] ??= [])
+      if (!statementId && method === 'GET') {
+        return respond(200, list.map(statementSummary))
+      }
+      if (!statementId && method === 'POST') {
+        if (!found.lockedAt) {
+          return respond(409, { title: 'Complete and lock the audit before drafting a statement from it.', code: 'notCompleted' })
+        }
+        const statement = draftStatement(found, list.length + 1, body)
+        list.unshift(statement)
+        return respond(201, statement)
+      }
+      const statement = list.find((item) => item.id === statementId)
+      if (!statement) {
+        return respond(404)
+      }
+      if (method === 'GET') {
+        return respond(200, statement)
+      }
+      if (method === 'DELETE') {
+        state.statements[auditId!] = list.filter((item) => item !== statement)
+        return respond(204)
+      }
+      if (method === 'PUT') {
+        const content = body.content as StatementContent
+        const errors: Record<string, string[]> = {}
+        for (const field of ['feedbackUrl', 'enforcementUrl', 'reportUrl'] as const) {
+          if (content[field] && !/^https?:\/\//.test(content[field])) {
+            errors[field] = ['Enter an address that starts with https:// or http://.']
+          }
+        }
+        if (Object.keys(errors).length > 0) {
+          return respond(400, { errors })
+        }
+        if (content.status === 'full' && statement.fullNeedsConfirmation && !statement.fullConfirmedAt) {
+          if (!body.confirmFullCompliance) {
+            return respond(409, { code: 'confirmationRequired', failed: statement.audit.summary.failed, notEvaluated: statement.audit.summary.notEvaluated })
+          }
+          statement.fullConfirmedAt = '2026-12-05T10:00:00Z'
+        } else if (content.status !== 'full') {
+          statement.fullConfirmedAt = null
+        }
+        statement.content = content
+        statement.missing = statementMissing(statement.template, content)
+        statement.updatedAt = '2026-12-05T10:00:00Z'
+        return respond(200, statement)
+      }
+      return respond(405)
+    }
+
     const checklistPath = /^\/api\/projects\/([\w-]+)\/audits\/([\w-]+)\/(checklist|table|reports|lock|criteria\/([\d.]+)(?:\/(result|evidence|issues))?|evidence\/(\d+)(\/file)?)$/.exec(path)
     if (checklistPath) {
       const [, projectId, auditId, action, number, criterionAction, evidenceId] = checklistPath
@@ -1831,12 +1897,24 @@ export function installFakeApi(state: FakeApi) {
       if (action === 'reports') {
         const list = (state.auditReports[auditId!] ??= [])
         if (method === 'GET') {
-          return respond(200, { defaultLanguage: state.projects[0]?.defaultLanguage ?? 'en', items: list })
+          const statementId = address.searchParams.get('statementId')
+          const items = list.filter((report) => (report.statementId ?? null) === statementId)
+          return respond(200, { defaultLanguage: state.projects[0]?.defaultLanguage ?? 'en', items })
+        }
+        if (body?.kind === 'statement') {
+          const statement = state.statements[auditId!]?.find((item) => item.id === body.statementId)
+          if (!statement) {
+            return respond(400, { errors: { statementId: ['Name a statement of this audit.'] } })
+          }
+          if (statement.missing.length > 0) {
+            return respond(409, { title: 'The statement still lacks mandatory content.', code: 'incomplete', missing: statement.missing })
+          }
         }
         const report: AuditReport = {
           id: `0193b0e0-0000-7000-9000-${String(list.length + 1).padStart(12, '0')}`,
           auditId: auditId!,
           kind: body?.kind ?? 'results',
+          statementId: body?.statementId ?? null,
           language: body?.kind === 'review' ? 'tr' : (body?.lang ?? 'en'),
           status: 'ready',
           createdAt: '2026-12-04T10:00:00Z',
@@ -2359,4 +2437,109 @@ export const scanComparison: ScanComparison = {
   reopened: { count: 0, items: [] },
   fixed: { count: 1, items: [{ ...issueGroups[1]!, status: 'fixed' }] },
   recurring: { count: 4, items: [] },
+}
+
+
+/** The fake's statement of an audit with 55 criteria: one failed, 53 not evaluated, one passed. */
+export function draftStatement(found: Audit, index: number, input: { template: StatementTemplate; language: ProjectLanguage; basis: GermanBasis | null }): Statement {
+  const basis = input.template === 'germany' ? (input.basis ?? 'bitv') : null
+  const content: StatementContent = {
+    basis,
+    siteName: 'Example',
+    organisation: found.institution,
+    scope: 'https://example.com/',
+    legislation: basis === 'bitv' ? 'dem Behindertengleichstellungsgesetz (BGG) und der Barrierefreie-Informationstechnik-Verordnung (BITV 2.0)' : null,
+    standard: input.template === 'unitedKingdom' ? null : 'the Web Content Accessibility Guidelines (WCAG) 2.2, Level AA',
+    status: basis === 'bfsg' ? null : 'partial',
+    nonCompliances: [{ criterion: '1.1.1', text: 'Non-text Content: Logo without a text alternative' }],
+    disproportionateBurden: null,
+    outOfScope: null,
+    alternatives: null,
+    preparedOn: '2026-12-05',
+    method: 'selfAssessment',
+    methodNote: null,
+    lastReviewedOn: null,
+    feedbackUrl: null,
+    contactEmail: null,
+    contactPhone: null,
+    contactDetails: null,
+    enforcementBody: basis === 'bitv' ? 'Schlichtungsstelle nach dem Behindertengleichstellungsgesetz (BGG)' : null,
+    enforcementUrl: basis === 'bitv' ? 'https://www.schlichtungsstelle-bgg.de/' : null,
+    enforcementContact: null,
+    northernIreland: false,
+    serviceDescription: null,
+    serviceDelivery: null,
+    improvements: null,
+    reportUrl: null,
+  }
+  return {
+    id: `0193b0e0-0000-7000-a000-${String(index).padStart(12, '0')}`,
+    auditId: found.id,
+    template: input.template,
+    language: input.language,
+    content,
+    fullConfirmedAt: null,
+    createdAt: '2026-12-05T09:30:00Z',
+    updatedAt: '2026-12-05T09:30:00Z',
+    audit: {
+      auditId: found.id,
+      auditName: found.name,
+      date: found.date,
+      auditor: found.auditor,
+      wcagVersion: found.wcagVersion,
+      wcagLevel: found.wcagLevel,
+      platform: found.platform,
+      lockedAt: found.lockedAt,
+      projectName: project.name,
+      siteUrl: project.baseUrl,
+      samplePages: found.sample.pages.length,
+      summary: { total: 55, passed: 1, failed: 1, notApplicable: 0, notEvaluated: 53, metPercent: null },
+    },
+    suggested: basis === 'bfsg' ? null : 'partial',
+    fullNeedsConfirmation: true,
+    failed: [{ number: '1.1.1', name: 'Non-text Content', note: 'Logo without a text alternative' }],
+    missing: statementMissing(input.template, content),
+  }
+}
+
+/** The same rules as the API's, enough for the pages to show what is missing. */
+export function statementMissing(template: StatementTemplate, content: StatementContent): string[] {
+  const bfsg = template === 'germany' && content.basis === 'bfsg'
+  const missing: string[] = []
+  const empty = (value: string | null) => !value?.trim()
+  if (empty(content.organisation)) missing.push('organisation')
+  if (empty(content.scope)) missing.push('scope')
+  if (template === 'unitedKingdom' && empty(content.siteName)) missing.push('siteName')
+  if (template !== 'unitedKingdom' && !bfsg && empty(content.legislation)) missing.push('legislation')
+  if (template !== 'unitedKingdom' && empty(content.standard)) missing.push('standard')
+  if (!bfsg && !content.status) missing.push('status')
+  if (
+    !bfsg &&
+    (content.status === 'partial' || content.status === 'notCompliant') &&
+    content.nonCompliances.length === 0 &&
+    empty(content.disproportionateBurden) &&
+    empty(content.outOfScope)
+  ) {
+    missing.push('nonAccessibleContent')
+  }
+  if (!content.preparedOn) missing.push('preparedOn')
+  if (!bfsg && empty(content.feedbackUrl) && empty(content.contactEmail) && empty(content.contactPhone)) missing.push('feedback')
+  if (bfsg && empty(content.serviceDescription)) missing.push('serviceDescription')
+  if (bfsg && empty(content.serviceDelivery)) missing.push('serviceDelivery')
+  if (template !== 'unitedKingdom' && empty(content.enforcementBody)) missing.push('enforcementBody')
+  if (template !== 'unitedKingdom' && !bfsg && empty(content.enforcementUrl)) missing.push('enforcementUrl')
+  return missing
+}
+
+function statementSummary(statement: Statement): StatementSummary {
+  return {
+    id: statement.id,
+    template: statement.template,
+    language: statement.language,
+    basis: statement.content.basis,
+    status: statement.content.status,
+    missing: statement.missing.length,
+    createdAt: statement.createdAt,
+    updatedAt: statement.updatedAt,
+  }
 }
