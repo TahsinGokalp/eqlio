@@ -23,6 +23,7 @@ import NotFoundPage from '@/pages/NotFoundPage.vue'
 import IssuePage from '@/pages/IssuePage.vue'
 import IssuesPage from '@/pages/IssuesPage.vue'
 import ScanDetailPage from '@/pages/ScanDetailPage.vue'
+import ScanKeyboardPage from '@/pages/ScanKeyboardPage.vue'
 import FlowEditorPage from '@/pages/FlowEditorPage.vue'
 import ProjectFormPage from '@/pages/ProjectFormPage.vue'
 import ProjectPage from '@/pages/ProjectPage.vue'
@@ -199,6 +200,12 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'scan',
             component: ScanDetailPage,
             meta: { title: 'results.title', section: 'scans' },
+          },
+          {
+            path: 'scans/:id/pages/:pageId(\\d+)/keyboard',
+            name: 'scan-keyboard',
+            component: ScanKeyboardPage,
+            meta: { title: 'keyboard.title', section: 'scans' },
           },
           {
             path: 'settings/appearance',

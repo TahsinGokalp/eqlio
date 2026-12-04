@@ -616,6 +616,14 @@ async function cancel() {
                     <span class="sr-only">{{ t('results.pages.screenshotOf', { page: pageLabel(page) }) }} {{ t('results.newTab') }}</span>
                     <ExternalLinkIcon class="size-3.5" aria-hidden="true" />
                   </a>
+                  <RouterLink
+                    v-if="page.hasKeyboard"
+                    :to="{ name: 'scan-keyboard', params: { id: summary.id, pageId: page.id } }"
+                    class="text-primary flex min-h-6 w-fit items-center text-xs underline underline-offset-4"
+                    data-testid="page-keyboard"
+                  >
+                    {{ t('results.pages.keyboard') }}<span class="sr-only">: {{ pageLabel(page) }}</span>
+                  </RouterLink>
                   <Button
                     v-if="page.status === 'completed' && checkedPageCount > 1 && pageFilterId !== page.id"
                     variant="link"

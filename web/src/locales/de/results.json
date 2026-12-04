@@ -55,6 +55,7 @@
     "notCheckedAt": "Nicht geprüft bei: {viewports}",
     "screenshot": "Screenshot der ganzen Seite",
     "screenshotOf": "von {page}",
+    "keyboard": "Tab-Reihenfolge",
     "notCheckedAtBecause": "Nicht geprüft bei {viewport}: {reason}",
     "issuesAt": "Probleme ({viewport})",
     "issuesAtInline": "Probleme ({viewport}): {value}",

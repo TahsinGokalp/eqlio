@@ -54,6 +54,7 @@ const discoveryOptions = computed(() => [
 ])
 const robotsOptions = computed(() => [{ value: 'respect', label: t('projects.form.robotsRespect') }])
 const screenshotOptions = computed(() => [{ value: 'fullPage', label: t('projects.form.screenshotsFullPage') }])
+const keyboardOptions = computed(() => [{ value: 'keyboard', label: t('projects.form.keyboardChecks') }])
 const versionOptions = [
   { value: '2.2', label: 'WCAG 2.2' },
   { value: '2.1', label: 'WCAG 2.1' },
@@ -293,6 +294,14 @@ const backLink = computed(() =>
                 :legend="t('projects.form.screenshots')"
                 :hint="t('projects.form.screenshotsHint')"
                 :options="screenshotOptions"
+              />
+              <ChoiceGroup
+                id="project-keyboard"
+                v-model="form.keyboard"
+                type="checkbox"
+                :legend="t('projects.form.keyboard')"
+                :hint="t('projects.form.keyboardHint')"
+                :options="keyboardOptions"
               />
               <ChoiceGroup
                 id="project-wcagVersion"

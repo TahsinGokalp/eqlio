@@ -136,6 +136,60 @@ export interface ScanPage {
   hasScreenshot: boolean
   /** The page state a user flow's scan step recorded; null for pages opened by address. */
   state?: string | null
+  /** The scan pressed Tab through the page; see `api.getPageKeyboard`. */
+  hasKeyboard?: boolean
+}
+
+/** Why a keyboard walk ended. */
+export type KeyboardWalkEnd = 'completed' | 'noStops' | 'stopLimit' | 'timeLimit' | 'trapped' | 'interrupted'
+
+/** Whether focus on a stop could be seen. */
+export type KeyboardFocusVisibility = 'visible' | 'faint' | 'none' | 'offscreen' | 'notChecked'
+
+/** One element the focus reached, in CSS pixels of the page screenshot. */
+export interface KeyboardStop {
+  number: number
+  selector: string
+  role: string
+  name: string
+  x: number
+  y: number
+  width: number
+  height: number
+  /** In fixed or sticky content: placed where it shows at the top of the page. */
+  fixed: boolean
+  tabIndex: number | null
+  focusVisible: KeyboardFocusVisibility
+  changedPixels: number | null
+  obscured: 'no' | 'partly' | 'entirely'
+  inFrame: boolean
+}
+
+/** The keyboard walk of one page (docs/keyboard-checks.md). */
+export interface KeyboardWalk {
+  stops: KeyboardStop[]
+  end: KeyboardWalkEnd
+  durationMs: number
+  viewportWidth: number
+  viewportHeight: number
+  /** Size of the page screenshot; 0 without one. */
+  pageWidth: number
+  pageHeight: number
+  /** Elements Tab could reach, counted before the walk. */
+  tabbable: number
+  skipLink: { stop: number; text: string; target: string; targetExists: boolean; works: boolean } | null
+  /** Stop numbers of the part of the page focus stayed in. */
+  trap: number[]
+}
+
+export interface ScanPageKeyboard {
+  pageId: number
+  url: string
+  finalUrl: string | null
+  title: string | null
+  viewport: Viewport | null
+  hasScreenshot: boolean
+  walk: KeyboardWalk
 }
 
 /** A WCAG success criterion, named in the language the results were asked for. */
@@ -555,6 +609,8 @@ export interface ScanSettings {
   concurrency: number
   /** Also store a screenshot of every whole page. */
   fullPageScreenshots: boolean
+  /** Press Tab through every page in the first screen size and run the keyboard rules. */
+  keyboardChecks: boolean
 }
 
 /** The body of create and update. */
@@ -1924,6 +1980,11 @@ export const api = {
     `/api/scans/${encodeURIComponent(scanId)}/issues/${issueId}/screenshot`,
   pageScreenshotUrl: (scanId: string, pageId: number) =>
     `/api/scans/${encodeURIComponent(scanId)}/pages/${pageId}/screenshot`,
+  /** The keyboard walk of a page: the elements Tab reached, in order. */
+  getPageKeyboard: (scanId: string, pageId: number) =>
+    request<ScanPageKeyboard>(`/api/scans/${encodeURIComponent(scanId)}/pages/${pageId}/keyboard`),
+  keyboardScreenshotUrl: (scanId: string, pageId: number) =>
+    `/api/scans/${encodeURIComponent(scanId)}/pages/${pageId}/keyboard/screenshot`,
 
   listReports: (scanId: string) => request<ScanReportList>(`/api/scans/${encodeURIComponent(scanId)}/reports`),
   /** Queues a report of a finished scan; a report in that language already being prepared is answered instead. */

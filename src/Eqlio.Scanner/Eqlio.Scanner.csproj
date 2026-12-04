@@ -9,6 +9,10 @@
     <PackageReference Include="Microsoft.Playwright" Version="1.65.2" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Eqlio.Tests" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>

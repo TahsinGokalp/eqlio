@@ -422,8 +422,12 @@ Limits, set in the worker's `Scanner` configuration section:
 | `ScreenshotMaxBytes` | 524288 | Largest file kept. A larger one is taken again at quality 40, then dropped |
 | `ScreenshotQuality` | 75 | WebP quality, 1 to 100 |
 | `FullPageMaxHeight` | 8000 | Tallest whole-page screenshot, in CSS pixels |
+| `KeyboardMaxStops` | 100 | Most Tab stops the keyboard walk records per page ([keyboard-checks.md](keyboard-checks.md)) |
+| `KeyboardSeconds` | 20 | Longest a page's keyboard walk may take, in seconds |
 
 The screenshots of one page and screen size may take 60 seconds together; elements after that are skipped as `limit`.
+
+The keyboard walk stores one more screenshot of the whole page, before it starts, as `keyboard.webp` ([keyboard-checks.md](keyboard-checks.md#the-tab-order-in-the-interface)).
 
 **Storage.** Files are kept under `Storage:Path` (default `storage` next to the application, `/app/storage` in the images), as `scans/<scan>/<page>/<n>.webp`; the database holds only these relative paths. The API serves them and the worker writes them, so both need the same directory: Compose mounts the `storage` volume into both. For local runs the development settings of both point at `storage/` in the repository root.
 

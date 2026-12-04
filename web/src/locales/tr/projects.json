@@ -52,7 +52,10 @@
     "robotsRespect": "Sitenin robots.txt dosyasına uy",
     "screenshots": "Ekran görüntüleri",
     "screenshotsFullPage": "Her sayfanın tamamının ekran görüntüsünü de sakla",
-    "screenshotsHint": "Sorunlu öğeler her zaman çerçeveli bir ekran görüntüsüyle gösterilir. Tam sayfa görüntüleri daha çok disk alanı kullanır."
+    "screenshotsHint": "Sorunlu öğeler her zaman çerçeveli bir ekran görüntüsüyle gösterilir. Tam sayfa görüntüleri daha çok disk alanı kullanır.",
+    "keyboard": "Klavye",
+    "keyboardChecks": "Her sayfada Tab ile ilerle",
+    "keyboardHint": "Tarama, ilk ekran boyutunda her sayfada Tab ile ilerler; Tab sırasını, görünür odağı, klavye tuzaklarını, içeriğe atlama bağlantılarını ve sabit içeriğin altında kalan odağı denetler. Sayfa başına birkaç saniye ekler."
   },
   "viewport": {
     "desktop": "Masaüstü",

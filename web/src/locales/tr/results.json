@@ -55,6 +55,7 @@
     "notCheckedAt": "Şu boyutta denetlenemedi: {viewports}",
     "screenshot": "Tam sayfa ekran görüntüsü",
     "screenshotOf": "({page})",
+    "keyboard": "Tab sırası",
     "notCheckedAtBecause": "{viewport} boyutunda denetlenemedi: {reason}",
     "issuesAt": "Sorun ({viewport})",
     "issuesAtInline": "Sorun ({viewport}): {value}",

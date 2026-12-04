@@ -133,6 +133,7 @@ describe('project form', () => {
           concurrency: 2,
           viewports: ['desktop'],
           fullPageScreenshots: true,
+          keyboardChecks: true,
           wcagVersion: '2.1',
           wcagLevel: 'A',
           includePatterns: ['/guide/*', '/api/*'],

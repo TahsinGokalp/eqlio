@@ -51,7 +51,7 @@ Within **Later**, mobile app features come last.
 | SC-05 | Per-issue evidence: element selector, HTML snippet and a highlighted screenshot | MVP |
 | SC-06 | Group the same issue across pages (shared header, footer, component) into one entry | MVP |
 | SC-07 | Desktop and mobile viewport scans | MVP |
-| SC-08 | Keyboard checks: tab order, focus visible, focus trap, skip link, focus not obscured | Next |
+| SC-08 | Keyboard checks: the scanner presses Tab through each page and checks tab order, visible focus, keyboard traps, skip links, focus hidden under fixed content and clickable elements out of keyboard reach; reliable findings are failures, the rest left for review; the tab order shown numbered on the page screenshot and as a list ([keyboard-checks.md](keyboard-checks.md)) | Next |
 | SC-09 | Scans behind a login: basic auth, headers, cookies, sent only to the project's site, with the scan stopping and saying why when the session ends ([site-authentication.md](site-authentication.md)) | Next |
 | SC-10 | Scripted user journeys (log in, fill a form, open a dialog, then scan each step): declarative steps found by role, label or CSS selector, a sign-in flow run before each scan, journeys whose scan steps are page states of their own, encrypted secrets masked in screenshots ([user-flows.md](user-flows.md)) | Next |
 | SC-11 | Extra checks beyond the main engine: reflow at 320 px, text spacing, target size, zoom to 200 % | Next |

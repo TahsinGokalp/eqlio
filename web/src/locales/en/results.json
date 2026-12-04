@@ -55,6 +55,7 @@
     "notCheckedAt": "Not checked at: {viewports}",
     "screenshot": "Whole-page screenshot",
     "screenshotOf": "of {page}",
+    "keyboard": "Tab order",
     "notCheckedAtBecause": "Not checked at {viewport}: {reason}",
     "issuesAt": "Issues at {viewport}",
     "issuesAtInline": "Issues at {viewport}: {value}",

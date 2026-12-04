@@ -52,7 +52,10 @@
     "robotsRespect": "robots.txt der Website beachten",
     "screenshots": "Screenshots",
     "screenshotsFullPage": "Auch einen Screenshot jeder ganzen Seite speichern",
-    "screenshotsHint": "Fehlerhafte Elemente werden immer in einem Screenshot mit Rahmen gezeigt. Screenshots ganzer Seiten belegen mehr Speicherplatz."
+    "screenshotsHint": "Fehlerhafte Elemente werden immer in einem Screenshot mit Rahmen gezeigt. Screenshots ganzer Seiten belegen mehr Speicherplatz.",
+    "keyboard": "Tastatur",
+    "keyboardChecks": "Jede Seite mit der Tabulatortaste durchgehen",
+    "keyboardHint": "In der ersten Bildschirmgröße geht der Scan jede Seite mit der Tabulatortaste durch und prüft die Tab-Reihenfolge, sichtbaren Fokus, Tastaturfallen, Sprunglinks und Fokus unter fixierten Inhalten. Das dauert pro Seite einige Sekunden länger."
   },
   "viewport": {
     "desktop": "Desktop",

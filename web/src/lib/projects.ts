@@ -25,6 +25,7 @@ export const defaultSettings = (): ScanSettings => ({
   wcagLevel: 'AA',
   concurrency: 2,
   fullPageScreenshots: false,
+  keyboardChecks: true,
 })
 
 /** The form keeps numbers and pattern lists as the text the user typed. */
@@ -43,6 +44,8 @@ export interface ProjectForm {
   viewports: string[]
   /** `fullPage` when ticked. */
   screenshots: string[]
+  /** `keyboard` when ticked. */
+  keyboard: string[]
   wcagVersion: string
   wcagLevel: string
   includePatterns: string
@@ -100,6 +103,8 @@ export function toForm(project?: ProjectInput): ProjectForm {
     robots: settings.respectRobotsTxt ? ['respect'] : [],
     viewports: [...settings.viewports],
     screenshots: settings.fullPageScreenshots ? ['fullPage'] : [],
+    // Settings stored before keyboard checks existed have none; the API treats that as on.
+    keyboard: settings.keyboardChecks === false ? [] : ['keyboard'],
     wcagVersion: settings.wcagVersion,
     wcagLevel: settings.wcagLevel,
     includePatterns: settings.includePatterns.join('\n'),
@@ -126,6 +131,7 @@ export function toInput(form: ProjectForm): ProjectInput {
       concurrency: Number(form.concurrency),
       viewports: form.viewports as ScanSettings['viewports'],
       fullPageScreenshots: form.screenshots.includes('fullPage'),
+      keyboardChecks: form.keyboard.includes('keyboard'),
       wcagVersion: form.wcagVersion as ScanSettings['wcagVersion'],
       wcagLevel: form.wcagLevel as ScanSettings['wcagLevel'],
       includePatterns: patternLines(form.includePatterns),

@@ -52,7 +52,10 @@
     "robotsRespect": "Follow the site’s robots.txt",
     "screenshots": "Screenshots",
     "screenshotsFullPage": "Also store a screenshot of each whole page",
-    "screenshotsHint": "Failing elements are always shown in a framed screenshot. Whole-page screenshots use more disk space."
+    "screenshotsHint": "Failing elements are always shown in a framed screenshot. Whole-page screenshots use more disk space.",
+    "keyboard": "Keyboard",
+    "keyboardChecks": "Press Tab through every page",
+    "keyboardHint": "In the first screen size, the scan presses Tab through each page and checks the tab order, visible focus, keyboard traps, skip links and focus hidden under fixed content. This adds a few seconds per page."
   },
   "viewport": {
     "desktop": "Desktop",

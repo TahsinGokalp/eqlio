@@ -72,6 +72,10 @@ Translations can be added one page at a time; untranslated pages fall back to En
 
 After an engine upgrade, write the pages for new rules until both tests pass.
 
+## Eqlio's keyboard rules
+
+The six `keyboard-…` rules ([keyboard-checks.md](keyboard-checks.md)) are Eqlio's own, run by the scanner rather than the rule engine. Their severity, tags and names and descriptions in every interface language are in one file, `web/src/rules/locales/keyboard.json`, which the scanner reads too. They have help pages like the engine's rules, and the tests above treat them as rules of the engine.
+
 ## Rule names and descriptions
 
 The short rule name ("Images must have alternative text") and the description shown with each issue come from the rule engine, in English. Scans store them in English; the interface shows them in its own language, looked up by rule id:

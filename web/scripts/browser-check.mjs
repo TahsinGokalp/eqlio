@@ -127,7 +127,7 @@ const issues = [
   { id: 3, hasScreenshot: false, screenshotSkip: 'hidden', pageId: 1, ruleId: 'region', impact: 'moderate', help: 'All page content should be contained by landmarks', description: null, helpUrl: null, kind: 'violation', bestPractice: true, criteria: [], viewports: ['desktop'], selector: 'body > p', html: '<p>Hello</p>' },
 ]
 const sitePages = [
-  page(1, 'https://example.com/', { title: 'Example Domain', depth: 0, issueCount: 2 }),
+  page(1, 'https://example.com/', { title: 'Example Domain', depth: 0, issueCount: 2, hasKeyboard: true }),
   page(2, 'https://example.com/a/very/long/path/that/has/to/wrap/on/narrow/screens/about', { title: 'About us', issueCount: 1, viewports: ['desktop'], viewportProblems: [{ viewport: 'mobile', problem: { code: 'networkError', args: { detail: 'net::ERR_CONNECTION_RESET at https://example.com/a/very/long/path/that/has/to/wrap/on/narrow/screens/about' } } }], finalUrl: 'https://example.com/a/very/long/path/that/has/to/wrap/on/narrow/screens/about/' }),
   page(3, 'https://example.com/private/', { status: 'skipped', reason: 'robots', httpStatus: null, problem: { code: 'robotsDisallowed' } }),
   page(4, 'https://example.com/missing', { status: 'failed', reason: 'httpError', httpStatus: 404, problem: { code: 'httpStatus', args: { status: '404' } } }),
@@ -669,6 +669,25 @@ const auditReports = [
   { id: 'ar1', auditId: 'au1', language: 'tr', status: 'ready', createdAt: '2026-12-05T10:00:00Z', finishedAt: '2026-12-05T10:00:05Z', htmlBytes: 24000, pdfBytes: 96000 },
   { id: 'ar2', auditId: 'au1', language: 'de', status: 'running', createdAt: '2026-12-05T10:01:00Z', finishedAt: null, htmlBytes: null, pdfBytes: null },
 ]
+// A keyboard walk of the start page: long names, a stop whose focus cannot be seen, one under fixed content, a trap.
+const keyboardStop = (number, name, extra = {}) => ({ number, selector: `#main > p:nth-of-type(${number}) > a.a-rather-long-class-name-that-has-to-wrap`, role: 'a', name, x: 40, y: number * 90, width: 220, height: 28, fixed: false, tabIndex: null, focusVisible: 'visible', changedPixels: 140, obscured: 'no', inFrame: false, ...extra })
+const keyboardWalk = {
+  pageId: 1, url: 'https://example.com/', finalUrl: null, title: 'Example Domain', viewport: 'desktop', hasScreenshot: true,
+  walk: {
+    stops: [
+      keyboardStop(1, 'Skip to main content', { y: 0 }),
+      keyboardStop(2, 'Home', { fixed: true, y: 10 }),
+      keyboardStop(3, 'Read the whole annual report of the organisation for the year 2026', { focusVisible: 'none', changedPixels: 0 }),
+      keyboardStop(4, 'Contact', { obscured: 'entirely', focusVisible: 'notChecked' }),
+      keyboardStop(5, '', { role: 'input:email', focusVisible: 'faint', changedPixels: 4, tabIndex: 2 }),
+      keyboardStop(6, 'Close', { role: 'button' }),
+    ],
+    end: 'trapped', durationMs: 2345, viewportWidth: 1280, viewportHeight: 800, pageWidth: 1280, pageHeight: 1280, tabbable: 9,
+    skipLink: { stop: 1, text: 'Skip to main content', target: 'main', targetExists: true, works: false },
+    trap: [5, 6],
+  },
+}
+
 const evidencePng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
 
 async function fakeApi(route, state) {
@@ -755,6 +774,8 @@ async function fakeApi(route, state) {
     return found ? json(200, found) : json(404, {})
   }
   if (url.pathname === '/api/projects/p1/audits/au1/evidence/1/file') return route.fulfill({ status: 200, contentType: 'image/png', body: evidencePng })
+  if (url.pathname === '/api/scans/a1/pages/1/keyboard') return json(200, keyboardWalk)
+  if (url.pathname === '/api/scans/a1/pages/1/keyboard/screenshot') return route.fulfill({ status: 200, contentType: 'image/png', body: evidencePng })
   if (url.pathname === '/api/issues/900') return json(200, manualIssueDetail)
   if (url.pathname === '/api/toolbar') {
     return json(200, { available: !state.noToolbar, version: '0.1.0', path: state.noToolbar ? null : '/toolbar/0.1.0-3f2a9c41d0/eqlio-toolbar.js', latestPath: '/toolbar/eqlio-toolbar.js', integrity: state.noToolbar ? null : 'sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC', bytes: 28_300 })
@@ -1001,6 +1022,9 @@ const pages = [
   { name: 'issue-fix-unverified', path: '/issues/101', state: { ...signedIn, fixUnverified: true }, act: async (page) => { await page.getByTestId('suggest-fix').click(); await page.getByTestId('fix-result').waitFor() } },
   { name: 'review', path: '/projects/p1/review', state: signedIn },
   { name: 'review-issue', path: '/issues/103', state: signedIn },
+  { name: 'keyboard', path: '/scans/a1/pages/1/keyboard', state: signedIn, ready: '[data-testid="keyboard-stops"]' },
+  { name: 'keyboard-tr', path: '/scans/a1/pages/1/keyboard', state: signedIn, locale: 'tr', ready: '[data-testid="keyboard-stops"]' },
+  { name: 'keyboard-de', path: '/scans/a1/pages/1/keyboard', state: signedIn, locale: 'de', ready: '[data-testid="keyboard-stops"]' },
   { name: 'results', path: '/scans/a1', state: signedIn, act: async (page) => { await page.locator('details summary').first().click(); await page.locator('[data-element-index]').first().waitFor() } },
   { name: 'results-failed', path: '/scans/a2', state: signedIn },
   { name: 'results-running', path: '/scans/a3', state: signedIn },

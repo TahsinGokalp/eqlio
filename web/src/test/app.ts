@@ -52,7 +52,7 @@ import type {
   StatementSummary,
   StatementTemplate,
 } from '@/api'
-import type { FlowStep, FlowRun, FlowKind } from '@/api'
+import type { FlowStep, FlowRun, FlowKind, KeyboardStop, ScanPageKeyboard } from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
 import { buildRouter } from '@/router'
@@ -135,6 +135,8 @@ export interface FakeApi {
   guidedAnswers: Record<string, StoredGuidedAnswer[]>
   /** What the latest scan read of each page, by address; a page without one has no scanned contents. */
   inventories: Record<string, PageInventory>
+  /** Keyboard walks by `<scan id>/<page id>`; a page without one has none. */
+  keyboards: Record<string, ScanPageKeyboard>
   calls: { method: string; path: string; body?: unknown }[]
 }
 
@@ -159,6 +161,7 @@ export const project: ProjectDetail = {
     wcagLevel: 'AA',
     concurrency: 2,
     fullPageScreenshots: false,
+    keyboardChecks: true,
   },
   toolbar: {
     position: 'right',
@@ -268,7 +271,7 @@ export const completedDetail: ScanFixture = {
   engineVersion: '4.11.0',
   viewports: ['desktop', 'mobile'],
   pages: [
-    page(1, 'https://example.com/', { title: 'Example Domain', issueCount: 1, hasScreenshot: true }),
+    page(1, 'https://example.com/', { title: 'Example Domain', issueCount: 1, hasScreenshot: true, hasKeyboard: true }),
     page(2, 'https://example.com/about', { title: 'About us', issueCount: 1, finalUrl: 'https://example.com/about/' }),
     page(3, 'https://example.com/private/', {
       status: 'skipped',
@@ -858,6 +861,7 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     statements: {},
     guidedAnswers: {},
     inventories: { 'https://example.com/': structuredClone(exampleInventory) },
+    keyboards: { [`${completedScan.id}/1`]: structuredClone(exampleKeyboard) },
     calls: [],
     ...overrides,
   }
@@ -888,6 +892,53 @@ export function audit(overrides: Partial<Audit> = {}): Audit {
 
 /** A result as the fake stores it. */
 /** The scanned contents of the example home page. */
+/** A keyboard walk of the example page: a skip link, a link whose focus cannot be seen and one under a fixed header. */
+export const exampleKeyboard: ScanPageKeyboard = {
+  pageId: 1,
+  url: 'https://example.com/',
+  finalUrl: null,
+  title: 'Example Domain',
+  viewport: 'desktop',
+  hasScreenshot: true,
+  walk: {
+    stops: [
+      keyboardStop(1, 'Skip to main content', { selector: 'body > a', y: 0 }),
+      keyboardStop(2, 'Home', { selector: '#nav > a:nth-of-type(1)', fixed: true }),
+      keyboardStop(3, 'More information', { selector: '#main > a', y: 400, focusVisible: 'none', changedPixels: 0 }),
+      keyboardStop(4, 'Contact', { selector: '#main > p > a', y: 20, obscured: 'entirely', focusVisible: 'notChecked' }),
+    ],
+    end: 'completed',
+    durationMs: 1234,
+    viewportWidth: 1280,
+    viewportHeight: 800,
+    pageWidth: 1280,
+    pageHeight: 1600,
+    tabbable: 4,
+    skipLink: { stop: 1, text: 'Skip to main content', target: 'main', targetExists: true, works: true },
+    trap: [],
+  },
+}
+
+function keyboardStop(number: number, name: string, overrides: Partial<KeyboardStop> = {}): KeyboardStop {
+  return {
+    number,
+    selector: 'a',
+    role: 'a',
+    name,
+    x: 40,
+    y: 100,
+    width: 120,
+    height: 24,
+    fixed: false,
+    tabIndex: null,
+    focusVisible: 'visible',
+    changedPixels: null,
+    obscured: 'no',
+    inFrame: false,
+    ...overrides,
+  }
+}
+
 export const exampleInventory: PageInventory = {
   language: 'en',
   title: 'Home',
@@ -2434,6 +2485,12 @@ export function installFakeApi(state: FakeApi) {
           ? { ...found.summary, status: 'cancelled', cancelRequested: true }
           : { ...found.summary, cancelRequested: true }
       return respond(202, found.summary)
+    }
+
+    const keyboard = /^\/api\/scans\/([\w-]+)\/pages\/(\d+)\/keyboard$/.exec(path)
+    if (keyboard && method === 'GET') {
+      const found = state.keyboards[`${keyboard[1]}/${keyboard[2]}`]
+      return found ? respond(200, found) : respond(404)
     }
 
     const scanPage = /^\/api\/scans\/([\w-]+)\/pages\/(\d+)$/.exec(path)
