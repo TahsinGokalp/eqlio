@@ -1,6 +1,6 @@
 {
   "heading": "Anmeldung auf der Website",
-  "intro": "Für Seiten, die erst nach einer Anmeldung angezeigt werden. Die Daten werden nur an die Website des Projekts gesendet, nie an andere Websites, von denen ihre Seiten laden, und verschlüsselt gespeichert. Sie werden nie wieder angezeigt. Eine Anmeldung durch Ausfüllen eines Formulars wird nicht unterstützt.",
+  "intro": "Für Seiten, die erst nach einer Anmeldung angezeigt werden. Die Daten werden nur an die Website des Projekts gesendet, nie an andere Websites, von denen ihre Seiten laden, und verschlüsselt gespeichert. Sie werden nie wieder angezeigt. Für eine Anmeldung über das Formular der Website fügen Sie unter „Benutzerabläufe“ einen Anmeldeablauf hinzu.",
   "loadFailed": "Die Anmeldedaten konnten nicht geladen werden.",
   "none": "Keine Anmeldedaten: Die Website wird ohne Anmeldung geprüft.",
   "set": "Für {origin} sind Anmeldedaten gesetzt.",

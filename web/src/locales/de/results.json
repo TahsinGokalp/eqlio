@@ -25,7 +25,8 @@
   },
   "mode": {
     "site": "Ganze Website",
-    "page": "Eine Seite"
+    "page": "Eine Seite",
+    "flow": "Benutzerablauf"
   },
   "progress": "{done} von {total} Seiten geprüft",
   "cancel": "Prüfung anhalten",
@@ -164,5 +165,6 @@
       "reopened": "Alle wieder aufgetretenen Probleme anzeigen | Das wieder aufgetretene Problem anzeigen | Alle {count} wieder aufgetretenen Probleme anzeigen"
     },
     "more": "und keine weiteren | und 1 weiteres | und {count} weitere"
-  }
+  },
+  "flowSteps": "Schritte des Benutzerablaufs"
 }

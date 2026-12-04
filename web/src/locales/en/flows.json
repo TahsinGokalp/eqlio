@@ -1,0 +1,159 @@
+{
+  "heading": "User flows",
+  "intro": "Steps a visitor takes, such as signing in, filling in a form or opening a dialog, written as a list of steps. A sign-in flow runs at the start of every scan of this project, and the pages are scanned with the session it leaves. A journey runs when you start it and checks the page at each scan step as a page state of its own.",
+  "loadFailed": "The user flows could not be loaded.",
+  "none": "No user flows yet.",
+  "add": "Add a flow",
+  "kind": {
+    "signIn": "Sign-in flow",
+    "journey": "Journey"
+  },
+  "list": {
+    "label": "User flows",
+    "name": "Flow",
+    "kind": "Kind",
+    "lastRun": "Latest run",
+    "never": "Not run yet",
+    "steps": "{count} step | {count} steps",
+    "edit": "Edit",
+    "editOf": "Edit {name}"
+  },
+  "sideEffects": "Flows act on the real site: a step that sends a form, places an order or changes an account does so every time the flow runs. Use a test account, and a staging site where you can.",
+  "editor": {
+    "createTitle": "Add a user flow",
+    "editTitle": "Edit user flow",
+    "back": "Back to {name}",
+    "name": "Name",
+    "kindLegend": "Kind",
+    "kindHint": {
+      "signIn": "Signs in by the site’s form before every scan of the project. It has no scan steps; a project has one at most.",
+      "journey": "Runs when you start it, with the sign-in flow first if there is one, and checks the page at each scan step."
+    },
+    "notFound": "This user flow does not exist, or it was deleted.",
+    "loadFailed": "The user flow could not be loaded."
+  },
+  "steps": {
+    "heading": "Steps",
+    "hint": "The flow starts by opening an address. Each step waits up to 15 seconds for its element. Steps only open, click, type, choose, wait and scan; no script is run.",
+    "item": "Step {number}: {action}",
+    "action": "Action",
+    "add": "Add a step",
+    "remove": "Remove",
+    "up": "Move up",
+    "down": "Move down",
+    "of": "step {number}",
+    "moved": "Step moved to position {number}.",
+    "removed": "Step removed.",
+    "url": "Address",
+    "urlHint": "A full address, or a path on the site starting with /.",
+    "targetLegend": "Find the element by",
+    "target": {
+      "role": "Role and name",
+      "label": "Field label",
+      "css": "CSS selector"
+    },
+    "role": "Role",
+    "roleHint": "An ARIA role, such as button, link, textbox or checkbox.",
+    "name": "Accessible name",
+    "nameHint": "Optional. Part of the name is enough; case does not matter.",
+    "label": "Label text",
+    "css": "CSS selector",
+    "valueLegend": "What to type",
+    "value": {
+      "text": "A text",
+      "secret": "A secret"
+    },
+    "text": "Text",
+    "textHint": "Stored and shown as it is. Use a secret for passwords and other private values.",
+    "secret": "Secret",
+    "secretNone": "Add a secret below first.",
+    "option": "Option",
+    "optionHint": "The option’s label or value.",
+    "waitLegend": "Wait for",
+    "wait": {
+      "element": "An element to appear",
+      "time": "A time"
+    },
+    "milliseconds": "Milliseconds",
+    "millisecondsHint": "1 to 30,000.",
+    "state": "Page state name",
+    "stateHint": "For example “Cart — error shown”. Each scan step has a name of its own."
+  },
+  "action": {
+    "goto": "Open an address",
+    "click": "Click",
+    "fill": "Type into a field",
+    "select": "Choose an option",
+    "wait": "Wait",
+    "scan": "Scan the page",
+    "verify": "Check the session"
+  },
+  "secrets": {
+    "legend": "Secrets",
+    "hint": "Values such as a password, typed by a step without being shown. They are stored encrypted and never shown again, typed only into pages of the project’s site, and left out of step results, logs and AI requests. Screenshots cover password fields and fields holding a secret.",
+    "item": "Secret {number}",
+    "name": "Name",
+    "nameHint": "A letter, then letters, digits, _ and -.",
+    "value": "Value",
+    "keepHint": "Stored. Leave empty to keep it.",
+    "add": "Add a secret",
+    "remove": "Remove",
+    "unreadable": "The stored secrets can no longer be read, for example because the key ring was lost. Enter them again.",
+    "moved": "The secrets were entered for {origin}, and the project’s home address is now on another site, so they are not typed there. Enter them again."
+  },
+  "save": "Save flow",
+  "saving": "Saving…",
+  "saved": "The flow was saved.",
+  "saveFailed": "The flow could not be saved.",
+  "delete": "Delete flow",
+  "deleteTitle": "Delete this flow?",
+  "deleteBody": "The flow is deleted; the scans it ran stay.",
+  "deleted": "The flow was deleted.",
+  "deleteFailed": "The flow could not be deleted.",
+  "cancel": "Cancel",
+  "run": {
+    "button": "Try the flow",
+    "running": "Running…",
+    "hint": "Runs the saved flow now as a scan of its own. A sign-in flow then opens the home address to see whether the site took the session.",
+    "saveFirst": "Save the changes first; the flow is tried as it is saved.",
+    "failed": "The flow could not be started."
+  },
+  "results": {
+    "heading": "Latest run",
+    "none": "The flow has not run yet.",
+    "inProgress": "The flow is running.",
+    "openScan": "Open the scan",
+    "label": "Steps of the run",
+    "step": "Step {number}",
+    "signInStep": "Sign-in flow, step {number}",
+    "status": {
+      "passed": "Done",
+      "failed": "Failed",
+      "notRun": "Not run"
+    },
+    "seconds": "{value} s",
+    "screenshot": "The page when the step failed",
+    "screenshotAlt": "The page when step {number} failed. Password fields and fields holding a secret are covered."
+  },
+  "errors": {
+    "name": "Enter a name of at most 100 characters.",
+    "kind": "Choose the kind of flow.",
+    "signInTaken": "The project has a sign-in flow already.",
+    "steps": "Add steps: the first opens an address, and a journey needs at least one scan step.",
+    "stepsMax": "Use at most 50 steps.",
+    "action": "Choose an action. The first step opens an address; a sign-in flow has no scan steps.",
+    "target": "Find the element by exactly one of: a role, a label or a CSS selector.",
+    "role": "Enter an ARIA role, such as button, link or textbox.",
+    "targetValue": "Use at most 300 characters.",
+    "url": "Enter a full http or https address, or a path on the site starting with /.",
+    "text": "Enter the text to type, or choose a secret.",
+    "secret": "Choose one of the flow’s secrets.",
+    "option": "Enter the option’s label or value.",
+    "milliseconds": "Enter 1 to 30,000 milliseconds.",
+    "state": "Name the page state; each scan step has a name of its own.",
+    "secretName": "Start with a letter and use letters, digits, _ and -; each name once.",
+    "secretValue": "Enter the value.",
+    "secretsMax": "Use at most 10 secrets.",
+    "flowsMax": "A project has at most 20 flows."
+  }
+}

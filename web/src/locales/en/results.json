@@ -25,7 +25,8 @@
   },
   "mode": {
     "site": "Whole site",
-    "page": "One page"
+    "page": "One page",
+    "flow": "User flow"
   },
   "progress": "{done} of {total} pages checked",
   "cancel": "Stop scan",
@@ -164,5 +165,6 @@
       "reopened": "Show all issues back again | Show the issue back again | Show all {count} issues back again"
     },
     "more": "and no more | and 1 more | and {count} more"
-  }
+  },
+  "flowSteps": "Steps of the user flow"
 }

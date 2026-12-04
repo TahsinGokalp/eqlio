@@ -52,6 +52,7 @@ import type {
   StatementSummary,
   StatementTemplate,
 } from '@/api'
+import type { FlowStep, FlowRun, FlowKind } from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
 import { buildRouter } from '@/router'
@@ -105,6 +106,10 @@ export interface FakeApi {
   webhooks: Record<string, Webhook[]>
   /** Each project's sign-in details by id, with their values, which the fake never sends back. */
   siteAuth: Record<string, StoredSiteAuth>
+  /** Each project's user flows by project id, with their secret values, which the fake never sends back. */
+  flows: Record<string, StoredFlow[]>
+  /** How a tried flow's run ends; without one, it passes every step. */
+  flowRun?: (flow: StoredFlow) => FlowRun
   /** The secrets the fake stored, by webhook; never sent back. */
   webhookSecrets: Record<string, string>
   /** Each webhook's deliveries, newest first. */
@@ -841,6 +846,7 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     alerts: {},
     webhooks: {},
     siteAuth: {},
+    flows: {},
     webhookSecrets: {},
     deliveries: {},
     audits: {},
@@ -949,6 +955,15 @@ export function sampleSuggestion(overrides: Partial<SampleSuggestion> = {}): Sam
 }
 
 /** Sign-in details as the fake stores them: with their values, which the API never answers with. */
+export interface StoredFlow {
+  id: string
+  name: string
+  kind: FlowKind
+  steps: FlowStep[]
+  secrets: Record<string, string>
+  lastRun: FlowRun | null
+}
+
 export interface StoredSiteAuth {
   origin: string
   basic: { userName: string; password: string } | null
@@ -1519,6 +1534,83 @@ export function installFakeApi(state: FakeApi) {
       return respond(200, body.to.endsWith('@unreachable.example')
         ? { sent: false, error: 'Could not reach the mail server: Connection refused' }
         : { sent: true, error: null })
+    }
+
+    const flowsPath = /^\/api\/projects\/([\w-]+)\/flows(?:\/([\w-]+))?(\/run)?$/.exec(path)
+    if (flowsPath) {
+      const [, id, flowId, run] = flowsPath
+      if (!state.projects.some((p) => p.id === id)) {
+        return respond(404)
+      }
+      const list = (state.flows[id!] ??= [])
+      const toDto = (flow: StoredFlow) => ({
+        id: flow.id,
+        name: flow.name,
+        kind: flow.kind,
+        steps: flow.steps,
+        secretNames: Object.keys(flow.secrets),
+        secretsOrigin: Object.keys(flow.secrets).length > 0 ? 'https://example.com' : null,
+        secretsOriginMatches: true,
+        secretsUnreadable: false,
+        createdAt: '2026-12-04T10:00:00Z',
+        updatedAt: '2026-12-04T10:00:00Z',
+        lastRun: flow.lastRun,
+      })
+      if (!flowId && method === 'GET') {
+        return respond(200, list.map(toDto))
+      }
+      const existing = flowId ? list.find((flow) => flow.id === flowId) : undefined
+      if (flowId && !existing) {
+        return respond(404)
+      }
+      if (existing && method === 'DELETE') {
+        state.flows[id!] = list.filter((flow) => flow !== existing)
+        return respond(204)
+      }
+      if (existing && run && method === 'POST') {
+        existing.lastRun = state.flowRun?.(existing) ?? {
+          scanId: '0193b0e0-0000-7000-8000-0000000000f9',
+          status: 'completed',
+          problem: null,
+          createdAt: '2026-12-04T11:00:00Z',
+          finishedAt: '2026-12-04T11:00:05Z',
+          steps: existing.steps.map((step, index) => ({
+            position: index, flow: existing.kind, index, action: step.action, description: step.url ?? step.state ?? '',
+            status: 'passed', url: 'https://example.com/', durationMs: 1200, problem: null, hasScreenshot: false,
+          })),
+        }
+        return respond(201, { ...completedScan, id: existing.lastRun.scanId, mode: 'flow', status: 'pending', flowId: existing.id, flowName: existing.name })
+      }
+      if (method === 'POST' || method === 'PUT') {
+        const errors: Record<string, string[]> = {}
+        if (!body.name) errors.name = ['Enter a name.']
+        if (body.kind === 'signIn' && list.some((flow) => flow.kind === 'signIn' && flow !== existing)) {
+          errors.kind = ['The project has a sign-in flow already.']
+        }
+        const secrets: Record<string, string> = {}
+        ;(body.secrets as { name: string; value: string | null }[]).forEach((secret, index) => {
+          const value = secret.value ?? existing?.secrets[secret.name]
+          if (value === undefined) errors[`secrets[${index}].value`] = ['Enter the value.']
+          else secrets[secret.name] = value
+        })
+        const steps = body.steps as FlowStep[]
+        if (steps.length === 0) errors.steps = ['Add at least one step.']
+        steps.forEach((step, index) => {
+          if (index === 0 && step.action !== 'goto') errors[`steps[${index}].action`] = ['The first step opens an address.']
+          if (step.action === 'goto' && !step.url) errors[`steps[${index}].url`] = ['Enter an address.']
+          if (step.action === 'fill' && step.secret && !(step.secret in secrets)) errors[`steps[${index}].secret`] = ['Choose a secret.']
+          if (step.action === 'scan' && !step.state) errors[`steps[${index}].state`] = ['Name the state.']
+          if (step.target && !step.target.role && !step.target.label && !step.target.css) errors[`steps[${index}].target`] = ['One way.']
+        })
+        if (Object.keys(errors).length > 0) {
+          return respond(400, { errors })
+        }
+        const saved: StoredFlow = existing ?? { id: `0193b0e0-0000-7000-8000-${String(900 + list.length).padStart(12, '0')}`, name: '', kind: 'journey', steps: [], secrets: {}, lastRun: null }
+        Object.assign(saved, { name: body.name, kind: body.kind, steps, secrets })
+        if (!existing) list.push(saved)
+        return respond(existing ? 200 : 201, toDto(saved))
+      }
+      return respond(200, toDto(existing!))
     }
 
     const authPath = /^\/api\/projects\/([\w-]+)\/authentication$/.exec(path)

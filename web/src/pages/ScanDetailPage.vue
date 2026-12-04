@@ -19,6 +19,7 @@ import {
 import RuleHelpLink from '@/components/help/RuleHelpLink.vue'
 import ListPager from '@/components/ListPager.vue'
 import PageHeading from '@/components/PageHeading.vue'
+import FlowStepResults from '@/components/flows/FlowStepResults.vue'
 import DeleteScanDialog from '@/components/scans/DeleteScanDialog.vue'
 import PageStatus from '@/components/scans/PageStatus.vue'
 import ScanChanges from '@/components/scans/ScanChanges.vue'
@@ -161,7 +162,7 @@ async function deleted() {
 }
 
 function pageLabel(page: ScanPage | null | undefined): string {
-  return page ? page.title || page.url : ''
+  return page ? page.state || page.title || page.url : ''
 }
 
 /** Why a page was not checked, in the interface language. */
@@ -375,6 +376,14 @@ async function cancel() {
         <div class="text-muted-foreground flex flex-wrap items-center gap-2 text-sm" role="status">
           <StatusBadge :status="summary.status" />
           <span>{{ t(`results.mode.${summary.mode}`) }}</span>
+          <span v-if="summary.mode === 'flow' && summary.flowName" class="wrap-anywhere" data-testid="scan-flow">
+            <RouterLink
+              v-if="summary.flowId"
+              :to="{ name: 'flow', params: { id: summary.projectId, flowId: summary.flowId } }"
+              class="text-primary underline underline-offset-4"
+            >{{ summary.flowName }}</RouterLink>
+            <template v-else>{{ summary.flowName }}</template>
+          </span>
           <span data-testid="scan-trigger">{{ t(`scans.trigger.${summary.trigger ?? 'manual'}`) }}</span>
           <span>{{ d(new Date(summary.createdAt), { dateStyle: 'medium', timeStyle: 'short' }) }}</span>
           <span v-if="summary.pageCount > 0" data-testid="progress">
@@ -417,6 +426,11 @@ async function cancel() {
         <AlertTitle>{{ t('results.failed') }}</AlertTitle>
         <AlertDescription data-testid="scan-problem">{{ problemText(summary.problem, summary.error) }}</AlertDescription>
       </Alert>
+
+      <section v-if="scan.flowSteps && scan.flowSteps.length > 0" aria-labelledby="flow-steps-heading" class="grid max-w-3xl gap-3">
+        <h2 id="flow-steps-heading" class="text-lg font-semibold">{{ t('results.flowSteps') }}</h2>
+        <FlowStepResults :scan-id="summary.id" :steps="scan.flowSteps" />
+      </section>
       <Alert v-else-if="summary.status === 'cancelled'">
         <AlertDescription>{{ t('results.cancelledNotice') }}</AlertDescription>
       </Alert>
@@ -567,7 +581,7 @@ async function cancel() {
         </ul>
       </template>
 
-      <section v-if="pages && (pages.total > 1 || summary.mode === 'site')" class="grid grid-cols-1 gap-3" aria-labelledby="pages-heading">
+      <section v-if="pages && (pages.total > 1 || summary.mode !== 'page')" class="grid grid-cols-1 gap-3" aria-labelledby="pages-heading">
         <h2 id="pages-heading" class="text-lg font-semibold">{{ t('results.pages.heading', pages.total) }}</h2>
         <p v-if="pages.total === 0" class="text-muted-foreground">{{ t('results.pages.none') }}</p>
         <div v-else class="rounded-xl border">
@@ -585,7 +599,8 @@ async function cancel() {
               <TableRow v-for="page in pages.items" :key="page.id" :data-page-status="page.status">
                 <TableCell class="min-w-40 whitespace-normal sm:w-2/3">
                   <span class="font-medium wrap-anywhere">{{ pageLabel(page) }}</span>
-                  <span v-if="page.title" class="text-muted-foreground block text-xs break-all">{{ page.url }}</span>
+                  <span v-if="page.state && page.title" class="text-muted-foreground block text-xs wrap-anywhere">{{ page.title }}</span>
+                  <span v-if="page.title || page.state" class="text-muted-foreground block text-xs break-all">{{ page.url }}</span>
                   <span v-if="page.finalUrl" class="text-muted-foreground block text-xs break-all">
                     {{ t('results.pages.redirected', { url: page.finalUrl }) }}
                   </span>

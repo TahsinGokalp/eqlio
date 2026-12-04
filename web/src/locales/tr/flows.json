@@ -1,0 +1,159 @@
+{
+  "heading": "Kullanıcı akışları",
+  "intro": "Bir ziyaretçinin attığı adımlar: giriş yapmak, bir form doldurmak ya da bir pencere açmak gibi; bir adım listesi olarak yazılır. Giriş akışı bu projenin her taramasının başında çalışır ve sayfalar bıraktığı oturumla taranır. Gezinti akışı siz başlattığınızda çalışır ve her tarama adımında sayfayı ayrı bir sayfa durumu olarak denetler.",
+  "loadFailed": "Kullanıcı akışları yüklenemedi.",
+  "none": "Henüz kullanıcı akışı yok.",
+  "add": "Akış ekle",
+  "kind": {
+    "signIn": "Giriş akışı",
+    "journey": "Gezinti akışı"
+  },
+  "list": {
+    "label": "Kullanıcı akışları",
+    "name": "Akış",
+    "kind": "Tür",
+    "lastRun": "Son çalışma",
+    "never": "Henüz çalışmadı",
+    "steps": "{count} adım | {count} adım",
+    "edit": "Düzenle",
+    "editOf": "{name} akışını düzenle"
+  },
+  "sideEffects": "Akışlar gerçek sitede çalışır: form gönderen, sipariş veren ya da bir hesabı değiştiren adım bunu akış her çalıştığında gerçekten yapar. Bir test hesabı ve mümkünse bir deneme sitesi kullanın.",
+  "editor": {
+    "createTitle": "Kullanıcı akışı ekle",
+    "editTitle": "Kullanıcı akışını düzenle",
+    "back": "{name} projesine dön",
+    "name": "Ad",
+    "kindLegend": "Tür",
+    "kindHint": {
+      "signIn": "Projenin her taramasından önce sitenin formuyla giriş yapar. Tarama adımı içermez; bir projede en çok bir tane olur.",
+      "journey": "Siz başlattığınızda, varsa önce giriş akışıyla çalışır ve her tarama adımında sayfayı denetler."
+    },
+    "notFound": "Bu kullanıcı akışı yok ya da silinmiş.",
+    "loadFailed": "Kullanıcı akışı yüklenemedi."
+  },
+  "steps": {
+    "heading": "Adımlar",
+    "hint": "Akış bir adres açarak başlar. Her adım öğesini en çok 15 saniye bekler. Adımlar yalnızca açar, tıklar, yazar, seçer, bekler ve tarar; hiçbir betik çalıştırılmaz.",
+    "item": "Adım {number}: {action}",
+    "action": "Eylem",
+    "add": "Adım ekle",
+    "remove": "Kaldır",
+    "up": "Yukarı taşı",
+    "down": "Aşağı taşı",
+    "of": "adım {number}",
+    "moved": "Adım {number}. sıraya taşındı.",
+    "removed": "Adım kaldırıldı.",
+    "url": "Adres",
+    "urlHint": "Tam bir adres ya da sitede / ile başlayan bir yol.",
+    "targetLegend": "Öğeyi şununla bul",
+    "target": {
+      "role": "Rol ve ad",
+      "label": "Alan etiketi",
+      "css": "CSS seçicisi"
+    },
+    "role": "Rol",
+    "roleHint": "button, link, textbox ya da checkbox gibi bir ARIA rolü.",
+    "name": "Erişilebilir ad",
+    "nameHint": "İsteğe bağlı. Adın bir parçası yeter; büyük küçük harf fark etmez.",
+    "label": "Etiket metni",
+    "css": "CSS seçicisi",
+    "valueLegend": "Ne yazılacak",
+    "value": {
+      "text": "Bir metin",
+      "secret": "Bir gizli değer"
+    },
+    "text": "Metin",
+    "textHint": "Olduğu gibi saklanır ve gösterilir. Parolalar ve diğer özel değerler için gizli değer kullanın.",
+    "secret": "Gizli değer",
+    "secretNone": "Önce aşağıdan bir gizli değer ekleyin.",
+    "option": "Seçenek",
+    "optionHint": "Seçeneğin etiketi ya da değeri.",
+    "waitLegend": "Neyi beklesin",
+    "wait": {
+      "element": "Bir öğenin görünmesini",
+      "time": "Bir süre"
+    },
+    "milliseconds": "Milisaniye",
+    "millisecondsHint": "1 ile 30.000 arası.",
+    "state": "Sayfa durumunun adı",
+    "stateHint": "Örneğin “Sepet — hata mesajı açık”. Her tarama adımının kendi adı olur."
+  },
+  "action": {
+    "goto": "Adres aç",
+    "click": "Tıkla",
+    "fill": "Alana yaz",
+    "select": "Seçenek seç",
+    "wait": "Bekle",
+    "scan": "Sayfayı tara",
+    "verify": "Oturumu denetle"
+  },
+  "secrets": {
+    "legend": "Gizli değerler",
+    "hint": "Parola gibi değerler; bir adım bunları göstermeden yazar. Şifreli saklanır ve bir daha gösterilmez, yalnızca projenin sitesindeki sayfalara yazılır; adım sonuçlarına, günlüklere ve yapay zekâ isteklerine girmez. Ekran görüntülerinde parola alanları ve gizli değer içeren alanlar kapatılır.",
+    "item": "Gizli değer {number}",
+    "name": "Ad",
+    "nameHint": "Bir harf, ardından harf, rakam, _ ve -.",
+    "value": "Değer",
+    "keepHint": "Kayıtlı. Korumak için boş bırakın.",
+    "add": "Gizli değer ekle",
+    "remove": "Kaldır",
+    "unreadable": "Kayıtlı gizli değerler artık okunamıyor; örneğin anahtar halkası kaybolmuş olabilir. Değerleri yeniden girin.",
+    "moved": "Gizli değerler {origin} için girildi; projenin ana adresi artık başka bir sitede olduğundan oraya yazılmazlar. Değerleri yeniden girin."
+  },
+  "save": "Akışı kaydet",
+  "saving": "Kaydediliyor…",
+  "saved": "Akış kaydedildi.",
+  "saveFailed": "Akış kaydedilemedi.",
+  "delete": "Akışı sil",
+  "deleteTitle": "Bu akış silinsin mi?",
+  "deleteBody": "Akış silinir; çalıştırdığı taramalar kalır.",
+  "deleted": "Akış silindi.",
+  "deleteFailed": "Akış silinemedi.",
+  "cancel": "Vazgeç",
+  "run": {
+    "button": "Akışı dene",
+    "running": "Çalışıyor…",
+    "hint": "Kayıtlı akışı şimdi ayrı bir tarama olarak çalıştırır. Giriş akışı ardından sitenin oturumu kabul edip etmediğini görmek için ana adresi açar.",
+    "saveFirst": "Önce değişiklikleri kaydedin; akış kaydedildiği hâliyle denenir.",
+    "failed": "Akış başlatılamadı."
+  },
+  "results": {
+    "heading": "Son çalışma",
+    "none": "Akış henüz çalışmadı.",
+    "inProgress": "Akış çalışıyor.",
+    "openScan": "Taramayı aç",
+    "label": "Çalışmanın adımları",
+    "step": "Adım {number}",
+    "signInStep": "Giriş akışı, adım {number}",
+    "status": {
+      "passed": "Yapıldı",
+      "failed": "Başarısız",
+      "notRun": "Çalışmadı"
+    },
+    "seconds": "{value} sn",
+    "screenshot": "Adım başarısız olduğunda sayfa",
+    "screenshotAlt": "{number}. adım başarısız olduğunda sayfa. Parola alanları ve gizli değer içeren alanlar kapatılmıştır."
+  },
+  "errors": {
+    "name": "En çok 100 karakterlik bir ad girin.",
+    "kind": "Akışın türünü seçin.",
+    "signInTaken": "Projenin zaten bir giriş akışı var.",
+    "steps": "Adım ekleyin: ilk adım bir adres açar, gezinti akışında en az bir tarama adımı olur.",
+    "stepsMax": "En çok 50 adım kullanın.",
+    "action": "Bir eylem seçin. İlk adım bir adres açar; giriş akışında tarama adımı olmaz.",
+    "target": "Öğeyi yalnızca biriyle bulun: rol, etiket ya da CSS seçicisi.",
+    "role": "button, link ya da textbox gibi bir ARIA rolü girin.",
+    "targetValue": "En çok 300 karakter kullanın.",
+    "url": "Tam bir http ya da https adresi ya da sitede / ile başlayan bir yol girin.",
+    "text": "Yazılacak metni girin ya da bir gizli değer seçin.",
+    "secret": "Akışın gizli değerlerinden birini seçin.",
+    "option": "Seçeneğin etiketini ya da değerini girin.",
+    "milliseconds": "1 ile 30.000 arasında milisaniye girin.",
+    "state": "Sayfa durumuna bir ad verin; her tarama adımının kendi adı olur.",
+    "secretName": "Bir harfle başlayın; harf, rakam, _ ve - kullanın; her ad bir kez.",
+    "secretValue": "Değeri girin.",
+    "secretsMax": "En çok 10 gizli değer kullanın.",
+    "flowsMax": "Bir projede en çok 20 akış olur."
+  }
+}

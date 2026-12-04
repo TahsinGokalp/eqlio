@@ -25,7 +25,8 @@
   },
   "mode": {
     "site": "Bütün site",
-    "page": "Tek sayfa"
+    "page": "Tek sayfa",
+    "flow": "Kullanıcı akışı"
   },
   "progress": "{total} sayfanın {done} tanesi denetlendi",
   "cancel": "Taramayı durdur",
@@ -164,5 +165,6 @@
       "reopened": "Yeniden çıkan bütün sorunları göster | Yeniden çıkan sorunu göster | Yeniden çıkan {count} sorunun hepsini göster"
     },
     "more": "başka yok | ve 1 tane daha | ve {count} tane daha"
-  }
+  },
+  "flowSteps": "Kullanıcı akışının adımları"
 }

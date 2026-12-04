@@ -1,6 +1,6 @@
 {
   "heading": "Siteye giriş",
-  "intro": "Yalnızca giriş yapınca gösterilen sayfalar için. Bilgiler yalnızca projenin sitesine gönderilir, sayfaların yüklendiği başka sitelere asla gönderilmez ve şifreli saklanır. Bir daha gösterilmez. Form doldurarak giriş desteklenmez.",
+  "intro": "Yalnızca giriş yapınca gösterilen sayfalar için. Bilgiler yalnızca projenin sitesine gönderilir, sayfaların yüklendiği başka sitelere asla gönderilmez ve şifreli saklanır. Bir daha gösterilmez. Sitenin formuyla giriş yapmak için “Kullanıcı akışları” bölümüne bir giriş akışı ekleyin.",
   "loadFailed": "Giriş bilgileri yüklenemedi.",
   "none": "Giriş bilgisi yok: site giriş yapılmadan taranır.",
   "set": "{origin} için giriş bilgileri ayarlı.",

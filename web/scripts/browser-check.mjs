@@ -132,6 +132,47 @@ const sitePages = [
   page(3, 'https://example.com/private/', { status: 'skipped', reason: 'robots', httpStatus: null, problem: { code: 'robotsDisallowed' } }),
   page(4, 'https://example.com/missing', { status: 'failed', reason: 'httpError', httpStatus: 404, problem: { code: 'httpStatus', args: { status: '404' } } }),
 ]
+// User flows: a sign-in flow, and a journey whose latest run stopped at a step.
+const flowRunSteps = [
+  { position: 0, flow: 'signIn', index: 0, action: 'goto', description: '/account/sign-in', status: 'passed', url: 'https://example.com/account/sign-in', durationMs: 900, problem: null, hasScreenshot: false },
+  { position: 1, flow: 'signIn', index: 1, action: 'fill', description: 'label "Email address of the customer account"', status: 'passed', url: 'https://example.com/account/sign-in', durationMs: 120, problem: null, hasScreenshot: false },
+  { position: 2, flow: 'journey', index: 0, action: 'goto', description: '/checkout/a/very/long/path/that/has/to/wrap/on/narrow/screens', status: 'passed', url: 'https://example.com/checkout', durationMs: 1400, problem: null, hasScreenshot: false },
+  { position: 3, flow: 'journey', index: 1, action: 'scan', description: 'Cart — error shown', status: 'passed', url: 'https://example.com/checkout', durationMs: 5200, problem: null, hasScreenshot: false },
+  {
+    position: 4, flow: 'journey', index: 2, action: 'click', description: 'button "Continue to payment and delivery options"', status: 'failed', url: 'https://example.com/checkout',
+    durationMs: 15000, problem: { code: 'flowElementNotFound', args: { target: 'button "Continue to payment and delivery options"', seconds: '15' } }, hasScreenshot: true,
+  },
+  { position: 5, flow: 'journey', index: 3, action: 'scan', description: 'Payment', status: 'notRun', url: null, durationMs: 0, problem: null, hasScreenshot: false },
+]
+const flowRun = { scanId: 'a7', status: 'failed', problem: { code: 'flowStepFailed', args: { flow: 'Checkout', step: '3', action: 'click' } }, createdAt: '2026-12-04T11:00:00Z', finishedAt: '2026-12-04T11:00:25Z', steps: flowRunSteps }
+const flows = [
+  {
+    id: 'fl1', name: 'Sign in to the customer portal', kind: 'signIn',
+    steps: [
+      { action: 'goto', url: '/account/sign-in' },
+      { action: 'fill', target: { label: 'Email address of the customer account' }, text: 'accessibility-tester@example.org' },
+      { action: 'fill', target: { label: 'Password' }, secret: 'password' },
+      { action: 'click', target: { role: 'button', name: 'Sign in' } },
+    ],
+    secretNames: ['password'], secretsOrigin: 'https://example.com', secretsOriginMatches: true, secretsUnreadable: false,
+    createdAt: '2026-12-04T10:00:00Z', updatedAt: '2026-12-04T10:00:00Z', lastRun: null,
+  },
+  {
+    id: 'fl2', name: 'Checkout', kind: 'journey',
+    steps: [
+      { action: 'goto', url: '/checkout/a/very/long/path/that/has/to/wrap/on/narrow/screens' },
+      { action: 'scan', state: 'Cart — error shown' },
+      { action: 'click', target: { role: 'button', name: 'Continue to payment and delivery options' } },
+      { action: 'select', target: { css: '#delivery-option' }, option: 'Express' },
+      { action: 'wait', milliseconds: 500 },
+      { action: 'scan', state: 'Payment' },
+    ],
+    secretNames: [], secretsOrigin: null, secretsOriginMatches: true, secretsUnreadable: false,
+    createdAt: '2026-12-04T10:00:00Z', updatedAt: '2026-12-04T10:00:00Z', lastRun: flowRun,
+  },
+]
+const flowScan = { ...completed, id: 'a7', mode: 'flow', status: 'failed', trigger: 'manual', pageTitle: 'Checkout', flowId: 'fl2', flowName: 'Checkout', pageCount: 1, pagesDone: 1, limitReached: false, problem: flowRun.problem, error: 'The flow stopped.' }
+
 const details = {
   a1: { summary: completed, engineVersion: '4.11.0', viewports: ['desktop', 'mobile'], pages: sitePages, issues },
   a2: { summary: failed, engineVersion: null, viewports: ['desktop'], pages: [page(1, failed.url, { status: 'failed', reason: 'blocked', httpStatus: null, problem: failed.problem })], issues: [] },
@@ -143,6 +184,14 @@ const details = {
     issues: [issues[0]],
   },
   a5: { summary: cancelled, engineVersion: '4.11.0', viewports: ['desktop'], pages: [sitePages[0], page(2, 'https://example.com/b', { status: 'cancelled', httpStatus: null })], issues: issues.filter((issue) => issue.pageId === 1) },
+  a7: {
+    summary: flowScan,
+    engineVersion: '4.11.0',
+    viewports: ['desktop'],
+    pages: [page(1, 'https://example.com/checkout#state=Cart%20%E2%80%94%20error%20shown', { title: 'Checkout', state: 'Cart — error shown', depth: 0, issueCount: 1, hasScreenshot: false })],
+    issues: issues.filter((issue) => issue.pageId === 1).slice(0, 1),
+    flowSteps: flowRunSteps,
+  },
   // A long scan, read a page at a time.
   a6: {
     summary: { ...completed, id: 'a6', pageCount: 120, pagesDone: 120, limitReached: false },
@@ -648,6 +697,14 @@ async function fakeApi(route, state) {
   }
   if (url.pathname === '/api/settings/mail') return json(400, { errors: { host: ['Enter the mail server host.'], fromAddress: ['Enter the sender.'] } })
   if (url.pathname === '/api/settings/mail/test') return json(200, { sent: false, error: 'The mail server did not accept the user name and password.' })
+  if (url.pathname === '/api/projects/p1/flows' && route.request().method() === 'GET') return json(200, state.noFlows ? [] : flows)
+  if (url.pathname === '/api/projects/p1/flows' || (url.pathname.startsWith('/api/projects/p1/flows/') && route.request().method() === 'PUT')) {
+    return json(400, { errors: { name: ['Enter a name.'], 'steps[1].target': ['One way.'], 'steps[2].url': ['Enter an address.'], 'secrets[0].value': ['Enter the value.'] } })
+  }
+  if (url.pathname.startsWith('/api/projects/p1/flows/')) {
+    const found = flows.find((flow) => flow.id === url.pathname.split('/')[5])
+    return found ? json(200, found) : json(404, {})
+  }
   if (url.pathname === '/api/projects/p1/authentication' && route.request().method() === 'GET') {
     return json(200, state.noAuth
       ? { configured: false, origin: null, originMatches: true, hasBasic: false, headerNames: [], cookieNames: [], signInPattern: null, unreadable: false, updatedAt: null, suggestedExcludePatterns: [] }
@@ -754,7 +811,7 @@ async function fakeApi(route, state) {
     return json(200, { defaultLanguage: 'de', items: [report({ id: 'r3', language: 'de', status: 'running', issueCount: null, htmlBytes: null, pdfBytes: null }), report({ id: 'r2', language: 'en', status: 'failed' }), report()] })
   }
   // A screenshot as wide as the desktop viewport, to check that it shrinks on narrow screens.
-  if (/^\/api\/scans\/\w+\/(issues|pages)\/\d+\/screenshot$/.test(url.pathname)) {
+  if (/^\/api\/scans\/\w+\/(issues|pages|flow-steps)\/\d+\/screenshot$/.test(url.pathname)) {
     return route.fulfill({
       status: 200,
       contentType: 'image/svg+xml',
@@ -771,6 +828,7 @@ async function fakeApi(route, state) {
       engineVersion,
       viewports,
       checkedPageCount: scanPages.filter((p) => p.status === 'completed').length,
+      flowSteps: details[id].flowSteps ?? null,
       comparison: id === 'a1' ? comparison : summary.status === 'completed' ? { ...comparison, scanId: id, earlierScanId: null, earlierCreatedAt: null, laterScanId: null, laterCreatedAt: null } : null,
     })
   }
@@ -890,6 +948,26 @@ const pages = [
       await page.getByRole('alertdialog').waitFor()
     },
   },
+  { name: 'flow-new', path: '/projects/p1/flows/new', state: signedIn },
+  {
+    name: 'flow-new-errors',
+    path: '/projects/p1/flows/new',
+    state: signedIn,
+    act: async (page) => {
+      await page.getByTestId('flow-add-step').click()
+      await page.getByTestId('flow-step').nth(2).locator('select').first().selectOption('fill')
+      await page.getByTestId('flow-step').nth(2).locator('input[type="radio"][value="secret"]').check()
+      await page.getByTestId('flow-add-secret').click()
+      await page.getByTestId('flow-secrets').locator('input').first().fill('password')
+      await page.getByTestId('flow-step').nth(1).locator('select').first().selectOption('click')
+      await page.getByTestId('flow-save').click()
+    },
+  },
+  { name: 'flow-sign-in', path: '/projects/p1/flows/fl1', state: signedIn },
+  { name: 'flow-journey', path: '/projects/p1/flows/fl2', state: signedIn, act: (page) => page.getByTestId('flow-step-screenshot').evaluate((image) => image.complete || new Promise((resolve) => image.addEventListener('load', resolve))) },
+  { name: 'flow-delete', path: '/projects/p1/flows/fl2', state: signedIn, act: async (page) => { await page.getByTestId('flow-delete').click(); await page.getByRole('alertdialog').waitFor() } },
+  { name: 'results-flow', path: '/scans/a7', state: signedIn, ready: '[data-testid="flow-steps"]' },
+  { name: 'project-flows-none', path: '/projects/p1', state: { ...signedIn, noFlows: true }, ready: '[data-testid="flow-add"]' },
   { name: 'scans', path: '/scans', state: signedIn },
   { name: 'issues', path: '/projects/p1/issues?page=2&sort=impact&dir=desc', state: signedIn },
   { name: 'issues-none', path: '/projects/p1/issues?level=AAA', state: signedIn },
@@ -987,6 +1065,8 @@ const pages = [
   { name: 'rule-help-missing', path: '/rules/no-such-rule/help', state: signedIn, ready: '[role="alert"]' },
   // scan results with the rule names and descriptions in the other interface languages
   { name: 'results-tr', path: '/scans/a1', state: signedIn, locale: 'tr' },
+  { name: 'flow-journey-tr', path: '/projects/p1/flows/fl2', state: signedIn, locale: 'tr' },
+  { name: 'flow-journey-de', path: '/projects/p1/flows/fl2', state: signedIn, locale: 'de' },
   { name: 'results-de', path: '/scans/a1', state: signedIn, locale: 'de' },
   // every ready palette, and an organisation's own colour, on the pages that use the theme colour most
   ...[...paletteIds.map((palette) => ({ palette, customColor: null })), { palette: 'custom', customColor: '#7a1fa2' }].flatMap((appearance) =>

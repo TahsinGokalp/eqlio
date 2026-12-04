@@ -1,6 +1,6 @@
 {
   "heading": "Signing in to the site",
-  "intro": "For pages that are only shown after signing in. The details are sent only to the project’s site, never to other sites its pages load from, and are stored encrypted. They are never shown again. Signing in by filling in a form is not supported.",
+  "intro": "For pages that are only shown after signing in. The details are sent only to the project’s site, never to other sites its pages load from, and are stored encrypted. They are never shown again. To sign in by the site’s form, add a sign-in flow under “User flows”.",
   "loadFailed": "The sign-in details could not be loaded.",
   "none": "No sign-in details: the site is scanned signed out.",
   "set": "Sign-in details are set for {origin}.",

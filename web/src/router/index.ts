@@ -23,6 +23,7 @@ import NotFoundPage from '@/pages/NotFoundPage.vue'
 import IssuePage from '@/pages/IssuePage.vue'
 import IssuesPage from '@/pages/IssuesPage.vue'
 import ScanDetailPage from '@/pages/ScanDetailPage.vue'
+import FlowEditorPage from '@/pages/FlowEditorPage.vue'
 import ProjectFormPage from '@/pages/ProjectFormPage.vue'
 import ProjectPage from '@/pages/ProjectPage.vue'
 import ProjectsPage from '@/pages/ProjectsPage.vue'
@@ -77,6 +78,18 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'project-edit',
             component: ProjectFormPage,
             meta: { title: 'projects.form.editTitle', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/flows/new',
+            name: 'flow-new',
+            component: FlowEditorPage,
+            meta: { title: 'flows.editor.createTitle', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/flows/:flowId',
+            name: 'flow',
+            component: FlowEditorPage,
+            meta: { title: 'flows.editor.editTitle', section: 'projects' },
           },
           {
             path: 'projects/:id/issues',

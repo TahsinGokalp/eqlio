@@ -3,7 +3,7 @@ import type { PaletteId } from '@/lib/palette'
 export type ScanStatus = 'pending' | 'running' | 'completed' | 'failed' | 'cancelled' | 'interrupted'
 
 /** `site` crawls from the start address as the project's settings say; `page` checks only that address. */
-export type ScanMode = 'site' | 'page'
+export type ScanMode = 'site' | 'page' | 'flow'
 
 /** Issues the score counts, by their most severe impact. */
 export interface SeverityCounts {
@@ -91,6 +91,10 @@ export interface ScanSummary {
   trigger?: ScanTrigger
   /** Left out where a list does not carry it, for example right after a scan is queued. */
   score?: Score | null
+  /** For a `flow` scan, the user flow it ran; null once the flow is deleted. */
+  flowId?: string | null
+  /** For a `flow` scan, the name of the flow it ran. */
+  flowName?: string | null
 }
 
 /** Why a scan or a page went wrong: a code the interface translates, and the values its text names. */
@@ -130,6 +134,8 @@ export interface ScanPage {
   issueCount: number
   /** A screenshot of the whole page is stored (only when the project asks for one). */
   hasScreenshot: boolean
+  /** The page state a user flow's scan step recorded; null for pages opened by address. */
+  state?: string | null
 }
 
 /** A WCAG success criterion, named in the language the results were asked for. */
@@ -198,6 +204,83 @@ export interface ScanDetail {
   checkedPageCount: number
   /** What changed since the completed scan before, with up to ten issues per group; null until the scan completes. */
   comparison: ScanComparison | null
+  /** How each step of the user flows the scan ran went; null when it ran none. */
+  flowSteps?: FlowStepResult[] | null
+}
+
+export type FlowKind = 'signIn' | 'journey'
+
+export type FlowAction = 'goto' | 'click' | 'fill' | 'select' | 'wait' | 'scan'
+
+/** How a step finds its element: by a role (and name), a label or a CSS selector; exactly one of them. */
+export interface FlowTarget {
+  role?: string | null
+  name?: string | null
+  label?: string | null
+  css?: string | null
+}
+
+export interface FlowStep {
+  action: FlowAction
+  target?: FlowTarget | null
+  url?: string | null
+  text?: string | null
+  /** The name of the secret a `fill` step types instead of a text. */
+  secret?: string | null
+  option?: string | null
+  milliseconds?: number | null
+  state?: string | null
+}
+
+export type FlowStepStatus = 'passed' | 'failed' | 'notRun'
+
+export interface FlowStepResult {
+  /** The step's place in the scan's list; its screenshot is at `api.flowStepScreenshotUrl`. */
+  position: number
+  flow: FlowKind
+  index: number
+  /** The step's action; `verify` is the check of the session after a sign-in flow is tried. */
+  action: FlowAction | 'verify'
+  /** What the step acts on: an address, an element or a page state; never a typed value. */
+  description: string
+  status: FlowStepStatus
+  url: string | null
+  durationMs: number
+  problem: ScanProblem | null
+  hasScreenshot: boolean
+}
+
+export interface FlowRun {
+  scanId: string
+  status: ScanStatus
+  problem: ScanProblem | null
+  createdAt: string
+  finishedAt: string | null
+  steps: FlowStepResult[]
+}
+
+export interface UserFlow {
+  id: string
+  name: string
+  kind: FlowKind
+  steps: FlowStep[]
+  /** The flow's secrets by name; their values are never sent back. */
+  secretNames: string[]
+  secretsOrigin: string | null
+  /** False once the home address moved to another site: enter the secrets again. */
+  secretsOriginMatches: boolean
+  secretsUnreadable: boolean
+  createdAt: string
+  updatedAt: string
+  lastRun: FlowRun | null
+}
+
+export interface UserFlowInput {
+  name: string
+  kind: FlowKind
+  steps: FlowStep[]
+  /** Every secret; a value of null keeps the stored one. */
+  secrets: { name: string; value: string | null }[]
 }
 
 /** The issues of one kind of change between two scans. */
@@ -1951,6 +2034,20 @@ export const api = {
   /** Sends a test message; answers whether it was sent. Throws `ConflictError` when no mail server is set. */
   testMailSettings: (to: string, language: string) =>
     request<MailTestResult>('/api/settings/mail/test', { method: 'POST', body: json({ to, language }) }),
+  listFlows: (projectId: string) => request<UserFlow[]>(`/api/projects/${encodeURIComponent(projectId)}/flows`),
+  getFlow: (projectId: string, id: string) =>
+    request<UserFlow>(`/api/projects/${encodeURIComponent(projectId)}/flows/${encodeURIComponent(id)}`),
+  createFlow: (projectId: string, flow: UserFlowInput) =>
+    request<UserFlow>(`/api/projects/${encodeURIComponent(projectId)}/flows`, { method: 'POST', body: json(flow) }),
+  updateFlow: (projectId: string, id: string, flow: UserFlowInput) =>
+    request<UserFlow>(`/api/projects/${encodeURIComponent(projectId)}/flows/${encodeURIComponent(id)}`, { method: 'PUT', body: json(flow) }),
+  deleteFlow: (projectId: string, id: string) =>
+    request<void>(`/api/projects/${encodeURIComponent(projectId)}/flows/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  /** Runs the flow as a scan of its own and answers the queued scan. */
+  runFlow: (projectId: string, id: string) =>
+    request<ScanSummary>(`/api/projects/${encodeURIComponent(projectId)}/flows/${encodeURIComponent(id)}/run`, { method: 'POST' }),
+  flowStepScreenshotUrl: (scanId: string, position: number) =>
+    `/api/scans/${encodeURIComponent(scanId)}/flow-steps/${position}/screenshot`,
   getProjectAuthentication: (id: string) =>
     request<SiteAuthentication>(`/api/projects/${encodeURIComponent(id)}/authentication`),
   updateProjectAuthentication: (id: string, authentication: SiteAuthenticationInput) =>

@@ -16,6 +16,7 @@ import {
 import FormField from '@/components/form/FormField.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import AuthenticationSection from '@/components/projects/AuthenticationSection.vue'
+import FlowsSection from '@/components/projects/FlowsSection.vue'
 import DeleteProjectDialog from '@/components/projects/DeleteProjectDialog.vue'
 import AlertSection from '@/components/alerts/AlertSection.vue'
 import WebhookSection from '@/components/alerts/WebhookSection.vue'
@@ -300,6 +301,8 @@ async function deleted() {
       </section>
 
       <AuthenticationSection ref="authSection" :key="`auth-${project.id}`" :project-id="project.id" @add-excludes="addExcludes" />
+
+      <FlowsSection :key="`flows-${project.id}`" :project-id="project.id" />
 
       <ScheduleSection :project="project" @saved="(schedule) => project && (project.schedule = schedule)" />
 
