@@ -43,6 +43,15 @@ public sealed class TestSite : IAsyncDisposable
     /// </summary>
     public bool ContrastDecidable { get; set; }
 
+    /// <summary>
+    /// Which version <c>/changes</c> shows: the first has a photo without a text alternative, the second gives it one
+    /// and adds an empty link. Both have an unnamed button.
+    /// </summary>
+    public bool ChangesSecondVersion { get; set; }
+
+    /// <summary>Whether <c>/changes/form</c>, with a field without a label, answers with a server error.</summary>
+    public bool ChangesFormDown { get; set; }
+
     public string Url(string path) => Origin + path;
 
     /// <summary>Forgets the requests so far; called before each test.</summary>
@@ -53,6 +62,8 @@ public sealed class TestSite : IAsyncDisposable
         SlowDelay = TimeSpan.FromSeconds(1);
         PhotoFixed = false;
         ContrastDecidable = false;
+        ChangesSecondVersion = false;
+        ChangesFormDown = false;
         return this;
     }
 
@@ -171,6 +182,12 @@ public sealed class TestSite : IAsyncDisposable
         _app.MapGet("/contrast", () => Page("Contrast", (ContrastDecidable
             ? "<style>.note { color: #aaa; background: #fff; }</style>"
             : "<style>.note { color: #aaa; background: #fff url(/pixel.png); }</style>") + "<p class=\"note\">A quiet note.</p>"));
+        _app.MapGet("/changes", () => Page("Changes", (ChangesSecondVersion
+            ? """<img src="/pixel.png" alt="A photo"> <a href="/changes"></a>"""
+            : """<img src="/pixel.png">""") + """ <button></button> <a href="/changes/form">Form</a>"""));
+        _app.MapGet("/changes/form", () => ChangesFormDown
+            ? Results.Text("Down for maintenance", statusCode: 500)
+            : Page("Form", """<input type="text">"""));
         _app.MapGet("/m", () => Page("Mobile menu", "Menu."));
         _app.MapGet("/b", () => Page("B", """<a href="/">Home</a>"""));
         _app.MapGet("/c", () => Page("C", """<a href="/b">B</a>"""));
