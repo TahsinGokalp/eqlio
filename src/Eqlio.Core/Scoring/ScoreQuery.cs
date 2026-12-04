@@ -49,12 +49,15 @@ public static class ScoreQuery
         return scanIds.Distinct().ToDictionary(id => id, id => ScanScore.From(checkedPages.GetValueOrDefault(id), [.. byScan[id]]));
     }
 
-    /// <summary>The score of a project: that of its latest finished scan that checked at least one page.</summary>
+    /// <summary>
+    /// The score of a project: that of its latest finished scan that checked at least one page. A journey's scan checks
+    /// only its own page states, so it does not count.
+    /// </summary>
     public static async Task<ProjectScore?> ForProjectAsync(EqlioDbContext db, Guid projectId, CancellationToken cancellationToken)
     {
         var scan = await db.Scans
             .AsNoTracking()
-            .Where(scan => scan.ProjectId == projectId &&
+            .Where(scan => scan.ProjectId == projectId && scan.Mode != ScanMode.Flow &&
                            (scan.Status == ScanStatus.Completed || scan.Status == ScanStatus.Cancelled || scan.Status == ScanStatus.Interrupted) &&
                            scan.Pages.Any(page => page.Status == ScanPageStatus.Completed))
             .OrderByDescending(scan => scan.CreatedAt)

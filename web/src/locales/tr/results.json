@@ -106,6 +106,15 @@
     "sessionLostRedirect": "Tarama sırasında oturum kapandı: {url} giriş sayfasına ({signInUrl}) yönlendirdi, başlangıç sayfası da öyle. O ana kadar denetlenen sayfaların sonuçları korunur. Bir bağlantı oturumu kapatıyorsa yolunu “Bu yolları hiç tarama” listesine ekleyin.",
     "credentialsUnreadable": "Projenin giriş bilgileri okunamadı; örneğin anahtar halkası kaybolmuş olabilir. Bilgileri yeniden girin.",
     "signInPage": "Adres sitenin giriş sayfasına ({url}) gidiyor; giriş sayfası taranmaz.",
+    "flowStepFailed": "“{flow}” akışı {step}. adımda ({action}) durdu.",
+    "flowNotFound": "Akış, tarama başlamadan silindi.",
+    "flowSecretsUnreadable": "Akışın gizli değerleri okunamadı; örneğin anahtar halkası kaybolmuş olabilir. Değerleri yeniden girin.",
+    "flowSecretMissing": "{name} gizli değerinin değeri yok. Akışta girin.",
+    "flowSecretOrigin": "Gizli değer {url} adresine yazılacaktı; bu adres değerin kaydedildiği sitede ({origin}) değil.",
+    "flowElementNotFound": "{target} için {seconds} saniye içinde öğe bulunamadı.",
+    "flowElementAmbiguous": "{target} için {count} öğe bulundu; birini daha ayrıntılı tanımlayın.",
+    "flowOptionNotFound": "Listede “{option}” seçeneği yok.",
+    "flowActionFailed": "Adım yapılamadı: {detail}",
     "unknown": "Bir sorun oluştu. Ayrıntı: {detail}"
   },
   "screenshot": {

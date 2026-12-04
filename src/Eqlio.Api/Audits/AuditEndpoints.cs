@@ -235,6 +235,7 @@ public static class AuditEndpoints
         {
             // The latest scan of the whole site; a scan of one page only when there is none.
             scan = await finished
+                .Where(s => s.Mode != ScanMode.Flow)
                 .OrderByDescending(s => s.Mode == ScanMode.Site)
                 .ThenByDescending(s => s.CreatedAt)
                 .FirstOrDefaultAsync(cancellationToken);

@@ -93,7 +93,7 @@ public static class ProjectEndpoints
                     .FirstOrDefault(),
                 // The scan the project's score comes from (see ScoreQuery.ForProjectAsync).
                 ScoredScan = project.Scans
-                    .Where(scan => (scan.Status == ScanStatus.Completed || scan.Status == ScanStatus.Cancelled || scan.Status == ScanStatus.Interrupted) &&
+                    .Where(scan => scan.Mode != ScanMode.Flow && (scan.Status == ScanStatus.Completed || scan.Status == ScanStatus.Cancelled || scan.Status == ScanStatus.Interrupted) &&
                                    scan.Pages.Any(page => page.Status == ScanPageStatus.Completed))
                     .OrderByDescending(scan => scan.CreatedAt)
                     .Select(scan => new { scan.Id, scan.CreatedAt })
@@ -362,7 +362,7 @@ public static class ProjectEndpoints
         {
             mode = string.IsNullOrWhiteSpace(request?.Url) ? ScanMode.Site : ScanMode.Page;
         }
-        else if (!Enum.TryParse(request.Mode.Trim(), ignoreCase: true, out mode) || !Enum.IsDefined(mode))
+        else if (!Enum.TryParse(request.Mode.Trim(), ignoreCase: true, out mode) || !Enum.IsDefined(mode) || mode == ScanMode.Flow)
         {
             return Results.ValidationProblem(new Dictionary<string, string[]>
             {

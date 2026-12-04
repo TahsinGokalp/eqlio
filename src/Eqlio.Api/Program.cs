@@ -95,6 +95,7 @@ api.MapAccountEndpoints();
 api.MapApiTokenEndpoints();
 api.MapProjectEndpoints();
 api.MapAuthenticationEndpoints();
+api.MapFlowEndpoints();
 api.MapScanEndpoints();
 api.MapIssueEndpoints();
 api.MapRuleEndpoints();

@@ -37,7 +37,7 @@ public static class ProjectTrend
         // The scans a project score can come from (see ScoreQuery.ForProjectAsync).
         var query = db.Scans
             .AsNoTracking()
-            .Where(scan => scan.ProjectId == projectId &&
+            .Where(scan => scan.ProjectId == projectId && scan.Mode != ScanMode.Flow &&
                            (scan.Status == ScanStatus.Completed || scan.Status == ScanStatus.Cancelled || scan.Status == ScanStatus.Interrupted) &&
                            scan.Pages.Any(page => page.Status == ScanPageStatus.Completed));
         if (from is { } start)

@@ -106,6 +106,15 @@
     "sessionLostRedirect": "The session ended during the scan: {url} led to the sign-in page {signInUrl}, and so did the start page. Pages checked until then keep their results. If a link signs out, add its path to “Never scan these paths”.",
     "credentialsUnreadable": "The project’s sign-in details could not be read, for example because the key ring was lost. Enter them again.",
     "signInPage": "The address leads to the site’s sign-in page ({url}), which is not scanned.",
+    "flowStepFailed": "The flow “{flow}” stopped at step {step} ({action}).",
+    "flowNotFound": "The flow was deleted before the scan ran.",
+    "flowSecretsUnreadable": "The flow’s secret values could not be read, for example because the key ring was lost. Enter them again.",
+    "flowSecretMissing": "The secret {name} has no value. Enter it in the flow.",
+    "flowSecretOrigin": "The secret would be typed into {url}, which is not on the site it was saved for ({origin}).",
+    "flowElementNotFound": "No element was found for {target} within {seconds} seconds.",
+    "flowElementAmbiguous": "{count} elements were found for {target}; describe one of them more closely.",
+    "flowOptionNotFound": "The list has no option “{option}”.",
+    "flowActionFailed": "The step could not be done: {detail}",
     "unknown": "Something went wrong. Details: {detail}"
   },
   "screenshot": {
