@@ -34,6 +34,7 @@ services:
     volumes:
       - storage:/app/storage
       - keys:/app/keys
+      - site-keys:/app/site-keys
     depends_on:
       db:
         condition: service_healthy
@@ -53,7 +54,7 @@ services:
     shm_size: 1gb
     volumes:
       - storage:/app/storage
-      - keys:/app/keys
+      - site-keys:/app/site-keys
     depends_on:
       api:
         condition: service_healthy
@@ -64,3 +65,5 @@ volumes:
   storage:
   # The key ring that encrypts stored secrets such as AI provider keys; kept apart from the database.
   keys:
+  # The key ring of the sign-in details of scanned sites; shared by the API and the worker.
+  site-keys:

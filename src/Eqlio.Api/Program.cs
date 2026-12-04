@@ -21,6 +21,8 @@ builder.Services.AddHangfire(configuration => configuration.UseEqlioStorage(conn
 var keyRingCertificates = KeyRingCertificates.FromConfiguration(builder.Configuration, builder.Environment.ContentRootPath);
 builder.Services.AddEqlioAccounts(builder.Configuration, keyRingCertificates);
 builder.Services.AddEqlioAi(builder.Configuration, builder.Environment.ContentRootPath, keyRingCertificates);
+builder.Services.AddSingleton(Eqlio.Core.Projects.SiteCredentialProtector.FromConfiguration(
+    builder.Configuration, builder.Environment.ContentRootPath, keyRingCertificates));
 builder.Services.AddScoped<Eqlio.Core.Ai.IFixCheckQueue, Eqlio.Core.Ai.HangfireFixCheckQueue>();
 builder.Services.AddScoped<Eqlio.Core.Reports.IReportQueue, Eqlio.Core.Reports.HangfireReportQueue>();
 builder.Services.AddSingleton(Eqlio.Core.Network.ScanTargetPolicy.FromConfiguration(builder.Configuration));

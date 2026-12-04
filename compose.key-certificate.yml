@@ -11,7 +11,7 @@ services:
       DataProtection__CertificatePassword: ${EQLIO_KEY_CERTIFICATE_PASSWORD:-}
     secrets:
       - key-ring-certificate
-  # The worker reads the sign-in details of scanned sites from the same key ring.
+  # The worker reads the sign-in details of scanned sites, whose key ring is encrypted with the same certificate.
   worker:
     environment:
       DataProtection__CertificatePath: /run/secrets/key-ring-certificate

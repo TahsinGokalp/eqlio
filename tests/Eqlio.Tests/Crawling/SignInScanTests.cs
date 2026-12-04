@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using Eqlio.Core.Ai;
 using Eqlio.Core.Data;
 using Eqlio.Core.Projects;
 using Eqlio.Core.Scans;
@@ -195,9 +194,9 @@ public sealed class SignInScanTests(CrawlFixture fixture, SignInSitesFixture sit
         var scan = await QueueAsync(db, Credentials(SignInMode.Basic), signInPattern: null);
 
         // Encrypted with a key ring this worker does not have.
-        var otherKeys = new SecretProtector(Path.Combine(Path.GetTempPath(), "eqlio-other-keys-" + Guid.NewGuid().ToString("N")));
+        var otherKeys = new SiteCredentialProtector(Path.Combine(Path.GetTempPath(), "eqlio-other-keys-" + Guid.NewGuid().ToString("N")));
         var project = await db.Projects.FirstAsync(project => project.Id == scan.ProjectId);
-        project.Authentication!.Cipher = otherKeys.Protect(Credentials(SignInMode.Basic).ToJson(), SecretProtector.SiteCredentials);
+        project.Authentication!.Cipher = otherKeys.Protect(Credentials(SignInMode.Basic));
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
 
@@ -234,7 +233,7 @@ public sealed class SignInScanTests(CrawlFixture fixture, SignInSitesFixture sit
         var project = await db.Projects.FirstAsync(project => project.Id == scan.ProjectId);
         project.Authentication = new SiteAuthentication
         {
-            Cipher = sites.Secrets.Protect(credentials.ToJson(), SecretProtector.SiteCredentials),
+            Cipher = sites.Secrets.Protect(credentials),
             Origin = Sites.Origin,
             HasBasic = credentials.HasBasic,
             HeaderNames = [.. credentials.Headers.Select(header => header.Name)],
@@ -297,12 +296,12 @@ public sealed class SignInSitesFixture : IAsyncLifetime
 
     public SignInSitesFixture()
     {
-        Secrets = new SecretProtector(_keys);
+        Secrets = new SiteCredentialProtector(_keys);
     }
 
     public SignInSites Sites { get; } = new();
 
-    public SecretProtector Secrets { get; }
+    public SiteCredentialProtector Secrets { get; }
 
     /// <summary>Every message the scanner and the scans logged, at every level.</summary>
     public ConcurrentQueue<string> Logs => Sites.Logs;

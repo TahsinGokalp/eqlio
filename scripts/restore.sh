@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Restores a backup made with scripts/backup.sh into this installation, replacing its database, stored
-# files and key ring. Run it from the directory with compose.yml and .env.
+# files and key rings. Run it from the directory with compose.yml and .env.
 #
 #   scripts/restore.sh <backup directory> [--yes]
 #
@@ -29,11 +29,11 @@ if grep -q '^key rings: .*encrypted with a certificate' "$dir/manifest.txt" 2>/d
   && ! docker compose config 2>/dev/null | grep -q 'DataProtection__CertificatePath'; then
   echo "Warning: the backup's key rings are encrypted with a certificate, but this installation has none set up" >&2
   echo "(compose.key-certificate.yml). Without the same certificate, everyone must sign in again and the" >&2
-  echo "stored secrets, such as AI provider keys, must be entered again." >&2
+  echo "stored secrets, such as AI provider keys and sign-in details of scanned sites, must be entered again." >&2
 fi
 
 if [ "$confirmed" != "--yes" ]; then
-  read -r -p "This deletes the current database, files and key ring of this installation. Type 'restore' to go on: " answer
+  read -r -p "This deletes the current database, files and key rings of this installation. Type 'restore' to go on: " answer
   [ "$answer" = "restore" ] || { echo "Nothing was changed."; exit 1; }
 fi
 
@@ -46,9 +46,9 @@ docker compose exec -T db psql -U eqlio -d postgres -v ON_ERROR_STOP=1 -q \
   -c 'DROP DATABASE IF EXISTS eqlio WITH (FORCE)' -c 'CREATE DATABASE eqlio OWNER eqlio'
 docker compose exec -T db pg_restore -U eqlio -d eqlio --no-owner --no-privileges --exit-on-error < "$dir/database.dump"
 
-echo "- files and key ring"
+echo "- files and key rings"
 docker compose run --rm --no-deps -T --entrypoint bash api -c \
-  'find /app/storage /app/keys -mindepth 1 -delete && tar -C /app -xf -' < "$dir/files.tar"
+  'find /app/storage /app/keys /app/site-keys -mindepth 1 -delete && tar -C /app -xf -' < "$dir/files.tar"
 
 echo "- starting Eqlio (migrations newer than the backup are applied now)"
 docker compose up -d --wait

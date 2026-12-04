@@ -65,7 +65,7 @@ public sealed class AuthenticationApiTests(PostgresFixture postgres)
         AssertNoSecret(answers);
         Assert.DoesNotContain(answers, answer => answer.Contains("\"scanner\"", StringComparison.Ordinal));
 
-        // The database holds them encrypted; the key ring the worker shares reads them back.
+        // The database holds them encrypted; the key ring the worker shares reads them back, the other one cannot.
         await using (var scope = app.Services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<EqlioDbContext>();
@@ -74,8 +74,8 @@ public sealed class AuthenticationApiTests(PostgresFixture postgres)
             Assert.DoesNotContain(raw, row => row.Contains("scanner", StringComparison.Ordinal));
 
             var stored = (await db.Projects.AsNoTracking().FirstAsync(p => p.Id == project)).Authentication!;
-            var secrets = scope.ServiceProvider.GetRequiredService<SecretProtector>();
-            var credentials = SiteCredentials.FromJson(secrets.TryUnprotect(stored.Cipher, SecretProtector.SiteCredentials)!)!;
+            var credentials = scope.ServiceProvider.GetRequiredService<SiteCredentialProtector>().TryUnprotect(stored.Cipher)!;
+            Assert.Null(scope.ServiceProvider.GetRequiredService<SecretProtector>().TryUnprotect(stored.Cipher));
             Assert.Equal("scanner", credentials.BasicUserName);
             Assert.Equal(Password, credentials.BasicPassword);
             Assert.Equal([new NamedValue("Authorization", Token), new NamedValue("X-Api-Key", ApiKey)], credentials.Headers);
@@ -285,8 +285,7 @@ public sealed class AuthenticationApiTests(PostgresFixture postgres)
         await using var scope = app.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<EqlioDbContext>();
         var stored = (await db.Projects.AsNoTracking().FirstAsync(p => p.Id == project)).Authentication!;
-        var json = scope.ServiceProvider.GetRequiredService<SecretProtector>().TryUnprotect(stored.Cipher, SecretProtector.SiteCredentials)!;
-        return SiteCredentials.FromJson(json)!;
+        return scope.ServiceProvider.GetRequiredService<SiteCredentialProtector>().TryUnprotect(stored.Cipher)!;
     }
 
     private static async Task AssertErrorAsync(HttpResponseMessage response, string field)

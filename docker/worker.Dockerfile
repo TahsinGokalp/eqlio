@@ -39,7 +39,7 @@ RUN --mount=type=bind,from=restore,source=/playwright-driver,target=/playwright-
     && rm -rf /var/lib/apt/lists/* /var/cache/apt/* /var/log/apt /var/log/dpkg.log /usr/share/doc/* /usr/share/man/* /tmp/* \
     && chmod -R a+rX /ms-playwright
 # The storage and keys volumes take these directories' owner when they are first created.
-RUN mkdir -p /app/storage /app/keys && chown $APP_UID /app/storage /app/keys
+RUN mkdir -p /app/storage /app/site-keys && chown $APP_UID /app/storage /app/site-keys
 COPY --from=build /app ./
 # The worker touches this file while it can reach the database; the container's health check reads its age.
 ENV Health__FilePath=/tmp/eqlio-worker-healthy

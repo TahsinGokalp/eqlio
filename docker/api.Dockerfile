@@ -36,7 +36,7 @@ COPY --from=web /web/dist ./wwwroot
 COPY --from=toolbar /toolbar/dist/eqlio-toolbar.js ./toolbar/eqlio-toolbar.js
 ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
-# The storage and keys volumes take these directories' owner when they are first created.
-RUN mkdir -p /app/storage /app/keys && chown $APP_UID /app/storage /app/keys
+# The storage and key ring volumes take these directories' owner when they are first created.
+RUN mkdir -p /app/storage /app/keys /app/site-keys && chown $APP_UID /app/storage /app/keys /app/site-keys
 USER $APP_UID
 ENTRYPOINT ["dotnet", "Eqlio.Api.dll"]

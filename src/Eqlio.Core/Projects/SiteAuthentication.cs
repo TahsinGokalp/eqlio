@@ -5,7 +5,7 @@ namespace Eqlio.Core.Projects;
 /// <summary>
 /// The sign-in details a project's scans send to its site: HTTP basic authentication, request headers and cookies.
 /// Stored with the project as JSON. The details themselves are only in <see cref="Cipher"/>, encrypted with
-/// <see cref="Ai.SecretProtector"/>; the rest is what the interface may show about them.
+/// <see cref="SiteCredentialProtector"/>; the rest is what the interface may show about them.
 /// </summary>
 public class SiteAuthentication
 {

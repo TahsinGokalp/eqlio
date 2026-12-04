@@ -1,4 +1,3 @@
-using Eqlio.Core.Ai;
 using Eqlio.Core.Data;
 using Eqlio.Core.Projects;
 using Eqlio.Core.Scans;
@@ -31,14 +30,14 @@ public static class AuthenticationEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound);
     }
 
-    private static async Task<IResult> Get(Guid id, EqlioDbContext db, SecretProtector secrets, CancellationToken cancellationToken)
+    private static async Task<IResult> Get(Guid id, EqlioDbContext db, SiteCredentialProtector secrets, CancellationToken cancellationToken)
     {
         var project = await db.Projects.AsNoTracking().FirstOrDefaultAsync(project => project.Id == id, cancellationToken);
         return project is null ? Results.NotFound() : Results.Ok(AuthenticationDto.From(project, secrets));
     }
 
     private static async Task<IResult> Update(
-        Guid id, AuthenticationRequest request, EqlioDbContext db, SecretProtector secrets, TimeProvider time, CancellationToken cancellationToken)
+        Guid id, AuthenticationRequest request, EqlioDbContext db, SiteCredentialProtector secrets, TimeProvider time, CancellationToken cancellationToken)
     {
         var project = await db.Projects.FirstOrDefaultAsync(project => project.Id == id, cancellationToken);
         if (project is null)
@@ -49,10 +48,7 @@ public static class AuthenticationEndpoints
         // Stored values are only kept for the site they were entered for; after the home address moved to another
         // site, each one has to be entered again.
         var origin = ScanUrl.Origin(project.BaseUrl);
-        var stored = project.Authentication is { } current && current.Origin == origin &&
-                     secrets.TryUnprotect(current.Cipher, SecretProtector.SiteCredentials) is { } json
-            ? SiteCredentials.FromJson(json)
-            : null;
+        var stored = project.Authentication is { } current && current.Origin == origin ? secrets.TryUnprotect(current.Cipher) : null;
 
         if (!request.TryValidate(stored, out var credentials, out var signInPattern, out var errors))
         {
@@ -61,7 +57,7 @@ public static class AuthenticationEndpoints
 
         project.Authentication = new SiteAuthentication
         {
-            Cipher = secrets.Protect(credentials.ToJson(), SecretProtector.SiteCredentials),
+            Cipher = secrets.Protect(credentials),
             Origin = origin,
             HasBasic = credentials.HasBasic,
             HeaderNames = [.. credentials.Headers.Select(header => header.Name)],
@@ -117,7 +113,7 @@ public record AuthenticationDto(
     DateTimeOffset? UpdatedAt,
     IReadOnlyList<string> SuggestedExcludePatterns)
 {
-    public static AuthenticationDto From(Project project, SecretProtector secrets)
+    public static AuthenticationDto From(Project project, SiteCredentialProtector secrets)
     {
         if (project.Authentication is not { } authentication)
         {
@@ -132,7 +128,7 @@ public record AuthenticationDto(
             authentication.HeaderNames,
             authentication.CookieNames,
             authentication.SignInPattern,
-            secrets.TryUnprotect(authentication.Cipher, SecretProtector.SiteCredentials) is null,
+            secrets.TryUnprotect(authentication.Cipher) is null,
             authentication.UpdatedAt,
             SiteAuthenticationRules.MissingSuggestions(project.Settings.ExcludePatterns));
     }

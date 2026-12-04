@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Backs up one installation with scripts/backup.sh and restores it into a new, empty one with
-# scripts/restore.sh, then checks that the scan, a screenshot and an encrypted AI key are readable there.
+# scripts/restore.sh, then checks that the scan, a screenshot, an encrypted AI key and a project's encrypted
+# sign-in details are readable there.
 # Both installations run without a route outside (see compose.offline.yml) and encrypt their key rings with
 # the same certificate (compose.key-certificate.yml); the check also makes sure the keys stay encrypted.
 #
@@ -23,15 +24,15 @@ openssl pkcs12 -export -inkey "$certificate/key.pem" -in "$certificate/certifica
   -out "$EQLIO_KEY_CERTIFICATE" -passout "pass:$EQLIO_KEY_CERTIFICATE_PASSWORD"
 chmod 644 "$EQLIO_KEY_CERTIFICATE"
 
-# Fails unless the installation has keys in both key rings and every one of them is encrypted.
+# Fails unless the installation has keys in every key ring and every one of them is encrypted.
 check_encrypted() {
   local plain
   plain=$(docker compose exec -T db psql -U eqlio -d eqlio -tAc \
     'SELECT count(*) FILTER (WHERE "Xml" NOT LIKE '\''%EncryptedXmlDecryptor%'\''), count(*) FROM "DataProtectionKeys"')
   [ "${plain%%|*}" = 0 ] && [ "${plain##*|}" -gt 0 ] || { echo "session keys not all encrypted: $plain" >&2; exit 1; }
   docker compose run --rm --no-deps -T --entrypoint bash api -c \
-    'ls /app/keys/*.xml >/dev/null && ! grep -L EncryptedXmlDecryptor /app/keys/*.xml | grep .' \
-    || { echo "secrets key ring missing or not encrypted" >&2; exit 1; }
+    'ls /app/keys/*.xml /app/site-keys/*.xml >/dev/null && ! grep -L EncryptedXmlDecryptor /app/keys/*.xml /app/site-keys/*.xml | grep .' \
+    || { echo "secrets key rings missing or not encrypted" >&2; exit 1; }
 }
 
 cleanup() {

@@ -1,4 +1,3 @@
-using Eqlio.Core.Ai;
 using Eqlio.Core.Alerts;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
@@ -20,7 +19,7 @@ public sealed class ScanRunner(
     EvidenceStore evidence,
     ILogger<ScanRunner> logger,
     IScanAlertQueue? alerts = null,
-    SecretProtector? secrets = null) : IScanRunner
+    SiteCredentialProtector? secrets = null) : IScanRunner
 {
     public async Task RunAsync(Guid scanId, CancellationToken cancellationToken)
     {
@@ -105,10 +104,7 @@ public sealed class ScanRunner(
 
     /// <summary>The decrypted sign-in details, or null when the key ring that encrypted them is missing.</summary>
     private SiteCredentials? ReadCredentials(SiteAuthentication authentication) =>
-        secrets?.TryUnprotect(authentication.Cipher, SecretProtector.SiteCredentials) is { } json &&
-        SiteCredentials.FromJson(json) is { IsEmpty: false } credentials
-            ? credentials
-            : null;
+        secrets?.TryUnprotect(authentication.Cipher) is { IsEmpty: false } credentials ? credentials : null;
 
     /// <summary>
     /// Marks the scan as running by this worker. Only a waiting scan, or a running one whose worker stopped
