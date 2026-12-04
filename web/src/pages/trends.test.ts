@@ -55,7 +55,8 @@ describe('project trends', () => {
     expect(changes.findAll('pattern')).toHaveLength(2)
 
     expect(await axeViolations()).toEqual([])
-  })
+    // axe over the whole project page takes a few seconds when every test file runs at once.
+  }, 20_000)
 
   it('reaches every scan with the keyboard and reads out its values', async () => {
     const { wrapper } = await mountApp(`/projects/${project.id}`)

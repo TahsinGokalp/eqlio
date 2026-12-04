@@ -1,0 +1,60 @@
+{
+  "title": "E-mail",
+  "intro": "The mail server Eqlio sends alerts through. Until one is set, projects cannot send alerts by e-mail and their e-mail settings are hidden.",
+  "loadFailed": "The e-mail settings could not be loaded.",
+  "server": {
+    "heading": "Mail server",
+    "configured": "A mail server is set. Projects with recipients send their alerts through it.",
+    "notConfigured": "No mail server is set. Nothing is sent by e-mail."
+  },
+  "host": "Server",
+  "hostHint": "The host name or address of the SMTP server, for example smtp.example.org.",
+  "port": "Port",
+  "securityLegend": "Connection security",
+  "security": {
+    "startTls": "STARTTLS: upgraded to an encrypted connection (usually port 587)",
+    "tls": "TLS from the start (usually port 465)",
+    "none": "No encryption: only for a relay on a trusted network"
+  },
+  "userName": "User name",
+  "userNameHint": "Leave it empty when the server takes mail without signing in.",
+  "password": "Password",
+  "passwordHint": "Stored encrypted and never shown again.",
+  "passwordHintStored": "A password is stored. Leave this empty to keep it; it is stored encrypted and never shown.",
+  "passwordHintUnreadable": "The stored password can no longer be read, because the key that encrypted it was lost. Enter it again.",
+  "storedPassword": "Stored password",
+  "removePassword": "Remove the stored password",
+  "fromAddress": "Sender address",
+  "fromName": "Sender name",
+  "fromNameHint": "Shown as the sender; \"Eqlio\" when empty.",
+  "save": "Save mail server",
+  "saving": "Saving…",
+  "saved": "The mail server is saved.",
+  "saveFailed": "The mail server could not be saved.",
+  "remove": "Remove mail server",
+  "removed": "The mail server is removed. Nothing is sent by e-mail.",
+  "removeFailed": "The mail server could not be removed.",
+  "errors": {
+    "host": "Enter the mail server's host name or address.",
+    "port": "Enter a port from 1 to 65535.",
+    "security": "Choose how the connection is secured.",
+    "userName": "Enter a user name of at most 320 characters, without line breaks.",
+    "userNameForPassword": "Enter the user name the password belongs to.",
+    "password": "Enter a password of at most 1024 characters, without line breaks.",
+    "passwordAgain": "Enter the password again, or remove it: a stored password is only sent to the server and user it was entered for.",
+    "fromAddress": "Enter the sender's e-mail address.",
+    "fromName": "Enter a name of at most 100 characters, without line breaks."
+  },
+  "test": {
+    "heading": "Send a test message",
+    "intro": "Sends a short message through the saved mail server now, in the language of this page.",
+    "to": "Send to",
+    "send": "Send test message",
+    "sending": "Sending…",
+    "invalid": "Enter an e-mail address.",
+    "sent": "The test message was sent to {to}. If it does not arrive, check the spam folder and the server's logs.",
+    "failed": "The test message could not be sent: {error}",
+    "notConfigured": "Save a mail server first.",
+    "error": "The test message could not be sent."
+  }
+}

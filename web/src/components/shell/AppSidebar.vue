@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FolderKanbanIcon, KeyRoundIcon, PaletteIcon, ScanSearchIcon, SparklesIcon } from '@lucide/vue'
+import { FolderKanbanIcon, KeyRoundIcon, MailIcon, PaletteIcon, ScanSearchIcon, SparklesIcon } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import {
@@ -24,6 +24,7 @@ const items = [
   { name: 'scans', label: 'shell.nav.scans', icon: ScanSearchIcon, section: 'scans' },
   { name: 'ai-settings', label: 'shell.nav.ai', icon: SparklesIcon, section: 'ai' },
   { name: 'api-access', label: 'shell.nav.api', icon: KeyRoundIcon, section: 'api' },
+  { name: 'mail-settings', label: 'shell.nav.mail', icon: MailIcon, section: 'mail' },
   { name: 'appearance', label: 'shell.nav.appearance', icon: PaletteIcon, section: 'appearance' },
 ] as const
 

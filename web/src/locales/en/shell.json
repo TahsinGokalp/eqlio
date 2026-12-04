@@ -6,6 +6,7 @@
     "scans": "Scans",
     "ai": "AI assistance",
     "api": "API access",
+    "mail": "E-mail",
     "appearance": "Appearance"
   },
   "userMenu": "Account menu for {email}",

@@ -2,6 +2,10 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { vi } from 'vitest'
 import { createMemoryHistory, type Router } from 'vue-router'
 import type {
+  MailSettings,
+  ProjectAlerts,
+  Webhook,
+  WebhookDelivery,
   ApiToken,
   Appearance,
   OpenApiDescription,
@@ -70,6 +74,20 @@ export interface FakeApi {
   trends: Record<string, ProjectTrend>
   /** Answer the trend with a server error. */
   failTrend?: boolean
+  /** The mail server; not configured unless set. */
+  mail: MailSettings
+  /** The mail password the fake stored; never sent back. */
+  mailPassword?: string
+  /** Each project's alert rules by id; a project without them gets the unsaved defaults. */
+  alerts: Record<string, Omit<ProjectAlerts, 'mailConfigured'>>
+  /** Each project's webhooks by id. */
+  webhooks: Record<string, Webhook[]>
+  /** The secrets the fake stored, by webhook; never sent back. */
+  webhookSecrets: Record<string, string>
+  /** Each webhook's deliveries, newest first. */
+  deliveries: Record<string, WebhookDelivery[]>
+  /** How a test event ends: received, or failed with this reason. */
+  webhookTest?: { ok: true } | { ok: false; error: string }
   calls: { method: string; path: string; body?: unknown }[]
 }
 
@@ -737,7 +755,73 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     apiTokens: [structuredClone(apiToken)],
     appearance: { palette: 'indigo', customColor: null },
     trends: { [project.id]: exampleTrend() },
+    mail: noMail(),
+    alerts: {},
+    webhooks: {},
+    webhookSecrets: {},
+    deliveries: {},
     calls: [],
+    ...overrides,
+  }
+}
+
+export function noMail(): MailSettings {
+  return {
+    configured: false,
+    host: null,
+    port: null,
+    security: null,
+    userName: null,
+    hasPassword: false,
+    passwordUnreadable: false,
+    fromAddress: null,
+    fromName: null,
+    updatedAt: null,
+  }
+}
+
+export function configuredMail(overrides: Partial<MailSettings> = {}): MailSettings {
+  return {
+    configured: true,
+    host: 'smtp.example.org',
+    port: 587,
+    security: 'startTls',
+    userName: 'eqlio@example.org',
+    hasPassword: true,
+    passwordUnreadable: false,
+    fromAddress: 'eqlio@example.org',
+    fromName: 'Eqlio',
+    updatedAt: '2026-12-04T09:00:00Z',
+    ...overrides,
+  }
+}
+
+export function webhook(overrides: Partial<Webhook> = {}): Webhook {
+  return {
+    id: '0193c000-0000-7000-8000-0000000000a1',
+    url: 'https://hooks.example.org/eqlio',
+    events: ['scan.completed', 'scan.failed', 'issues.new', 'issues.fixed'],
+    enabled: true,
+    secretUnreadable: false,
+    createdAt: '2026-12-01T09:00:00Z',
+    updatedAt: '2026-12-01T09:00:00Z',
+    lastDelivery: null,
+    ...overrides,
+  }
+}
+
+export function delivery(overrides: Partial<WebhookDelivery> = {}): WebhookDelivery {
+  return {
+    id: '0193c000-0000-7000-8000-0000000000d1',
+    event: 'issues.new',
+    scanId: completedScan.id,
+    status: 'succeeded',
+    attempts: 1,
+    responseStatus: 204,
+    error: null,
+    createdAt: '2026-12-03T10:00:00Z',
+    lastAttemptAt: '2026-12-03T10:00:00Z',
+    nextAttemptAt: null,
     ...overrides,
   }
 }
@@ -1187,6 +1271,148 @@ export function installFakeApi(state: FakeApi) {
       const trend = state.trends[trendPath[1]!] ?? exampleTrend([])
       const points = from ? trend.points.filter((point) => point.createdAt >= from) : trend.points
       return respond(200, { ...trend, from, total: points.length, points })
+    }
+
+    if (path === '/api/settings/mail' && method === 'GET') {
+      return respond(200, state.mail)
+    }
+
+    if (path === '/api/settings/mail' && method === 'PUT') {
+      const errors: Record<string, string[]> = {}
+      if (!body.host) errors.host = ['Enter the mail server\'s host name or address.']
+      if (!/^[^\s@]+@[^\s@]+$/.test(body.fromAddress ?? '')) errors.fromAddress = ['Enter the sender\'s e-mail address.']
+      if (
+        state.mail.hasPassword &&
+        body.password === undefined &&
+        body.userName &&
+        (body.host !== state.mail.host || body.userName !== state.mail.userName)
+      ) {
+        errors.password = ['Enter the password again or remove it: a stored password is only sent to the server and user it was entered for.']
+      }
+      if (Object.keys(errors).length > 0) {
+        return respond(400, { errors })
+      }
+      if (body.password !== undefined) {
+        state.mailPassword = body.password || undefined
+      }
+      if (!body.userName) {
+        state.mailPassword = undefined
+      }
+      state.mail = {
+        configured: true,
+        host: body.host,
+        port: body.port,
+        security: body.security,
+        userName: body.userName || null,
+        hasPassword: state.mailPassword !== undefined,
+        passwordUnreadable: false,
+        fromAddress: body.fromAddress,
+        fromName: body.fromName || null,
+        updatedAt: '2026-12-04T10:00:00Z',
+      }
+      return respond(200, state.mail)
+    }
+
+    if (path === '/api/settings/mail' && method === 'DELETE') {
+      state.mail = noMail()
+      state.mailPassword = undefined
+      return respond(204)
+    }
+
+    if (path === '/api/settings/mail/test' && method === 'POST') {
+      if (!state.mail.configured) {
+        return respond(409, { code: 'notConfigured' })
+      }
+      return respond(200, body.to.endsWith('@unreachable.example')
+        ? { sent: false, error: 'Could not reach the mail server: Connection refused' }
+        : { sent: true, error: null })
+    }
+
+    const alertsPath = /^\/api\/projects\/([\w-]+)\/alerts$/.exec(path)
+    if (alertsPath) {
+      const id = alertsPath[1]!
+      if (!state.projects.some((p) => p.id === id)) {
+        return respond(404)
+      }
+      if (method === 'PUT') {
+        const recipients = (body.recipients as string[]).filter(Boolean)
+        if (recipients.some((address) => !/^[^\s@]+@[^\s@]+$/.test(address))) {
+          return respond(400, { errors: { recipients: ['Not an e-mail address.'] } })
+        }
+        state.alerts[id] = { saved: true, recipients, newIssues: body.newIssues, scanFailed: body.scanFailed, scoreDrop: body.scoreDrop }
+      }
+      const saved = state.alerts[id] ?? { saved: false, recipients: [], newIssues: 'critical', scanFailed: true, scoreDrop: null }
+      return respond(200, { mailConfigured: state.mail.configured, ...saved })
+    }
+
+    const webhooksPath = /^\/api\/projects\/([\w-]+)\/webhooks(?:\/([\w-]+))?(?:\/(test|deliveries))?$/.exec(path)
+    if (webhooksPath) {
+      const [, projectId, hookId, action] = webhooksPath
+      if (!state.projects.some((p) => p.id === projectId)) {
+        return respond(404)
+      }
+      const hooks = (state.webhooks[projectId!] ??= [])
+      if (!hookId && method === 'GET') {
+        return respond(200, hooks)
+      }
+      const validate = (isNew: boolean) => {
+        const errors: Record<string, string[]> = {}
+        if (!/^https?:\/\//.test(body.url ?? '')) errors.url = ['Enter a full http or https address without a user name or fragment.']
+        else if (/\/\/(10\.|127\.|localhost|192\.168\.)/.test(body.url)) {
+          errors.url = [`${new URL(body.url).hostname} is on the internal network. Webhooks are sent there only when it is listed in Scanner:AllowedPrivateTargets.`]
+        }
+        if ((isNew || body.secret !== undefined) && (typeof body.secret !== 'string' || body.secret.length < 16)) {
+          errors.secret = ['Use 16 to 256 characters.']
+        }
+        if (!body.events?.length) errors.events = ['Choose at least one event.']
+        return errors
+      }
+      if (!hookId && method === 'POST') {
+        const errors = validate(true)
+        if (Object.keys(errors).length > 0) {
+          return respond(400, { errors })
+        }
+        const created = webhook({ id: `0193c000-0000-7000-8000-${String(hooks.length + 100).padStart(12, '0')}`, url: body.url, events: body.events, enabled: body.enabled })
+        hooks.push(created)
+        state.webhookSecrets[created.id] = body.secret
+        return respond(201, created)
+      }
+      const found = hooks.find((hook) => hook.id === hookId)
+      if (!found) {
+        return respond(404)
+      }
+      if (!action && method === 'PUT') {
+        const errors = validate(false)
+        if (Object.keys(errors).length > 0) {
+          return respond(400, { errors })
+        }
+        Object.assign(found, { url: body.url, events: body.events, enabled: body.enabled })
+        if (body.secret) state.webhookSecrets[found.id] = body.secret
+        return respond(200, found)
+      }
+      if (!action && method === 'DELETE') {
+        state.webhooks[projectId!] = hooks.filter((hook) => hook.id !== hookId)
+        delete state.deliveries[hookId!]
+        return respond(204)
+      }
+      if (action === 'test' && method === 'POST') {
+        const result = state.webhookTest ?? { ok: true }
+        const made = delivery({
+          id: `0193c000-0000-7000-8000-${String((state.deliveries[found.id]?.length ?? 0) + 500).padStart(12, '0')}`,
+          event: 'ping',
+          scanId: null,
+          status: result.ok ? 'succeeded' : 'failed',
+          responseStatus: result.ok ? 200 : null,
+          error: result.ok ? null : result.error,
+          createdAt: '2026-12-04T11:00:00Z',
+        })
+        state.deliveries[found.id] = [made, ...(state.deliveries[found.id] ?? [])]
+        found.lastDelivery = made
+        return respond(200, made)
+      }
+      if (action === 'deliveries' && method === 'GET') {
+        return respond(200, state.deliveries[found.id] ?? [])
+      }
     }
 
     const schedulePath = /^\/api\/projects\/([\w-]+)\/schedule$/.exec(path)

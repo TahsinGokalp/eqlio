@@ -711,6 +711,94 @@ export interface ScanReportList {
   items: ScanReport[]
 }
 
+/** The mail server alerts are sent through; the password is never sent back. */
+export interface MailSettings {
+  configured: boolean
+  host: string | null
+  port: number | null
+  security: MailSecurity | null
+  userName: string | null
+  hasPassword: boolean
+  /** A password is stored but cannot be decrypted any more; it must be entered again. */
+  passwordUnreadable: boolean
+  fromAddress: string | null
+  fromName: string | null
+  updatedAt: string | null
+}
+
+export const mailSecurities = ['startTls', 'tls', 'none'] as const
+export type MailSecurity = (typeof mailSecurities)[number]
+
+export interface MailSettingsInput {
+  host: string
+  port: number
+  security: MailSecurity
+  userName: string
+  /** Left out keeps the stored password, an empty string removes it. */
+  password?: string
+  fromAddress: string
+  fromName: string
+}
+
+export interface MailTestResult {
+  sent: boolean
+  /** Why the message could not be sent, in English. */
+  error: string | null
+}
+
+export const alertSeverities = ['critical', 'serious'] as const
+export type AlertSeverity = (typeof alertSeverities)[number]
+
+export interface ProjectAlerts {
+  /** A mail server is set; without one the e-mail settings are hidden and nothing is sent. */
+  mailConfigured: boolean
+  /** The rules have been saved; until then the defaults are shown and nothing is sent. */
+  saved: boolean
+  recipients: string[]
+  newIssues: AlertSeverity | null
+  scanFailed: boolean
+  scoreDrop: number | null
+}
+
+export type ProjectAlertsInput = Pick<ProjectAlerts, 'recipients' | 'newIssues' | 'scanFailed' | 'scoreDrop'>
+
+export const webhookEvents = ['scan.completed', 'scan.failed', 'issues.new', 'issues.fixed'] as const
+export type WebhookEvent = (typeof webhookEvents)[number]
+
+export interface WebhookDelivery {
+  id: string
+  event: WebhookEvent | 'ping'
+  scanId: string | null
+  status: 'pending' | 'succeeded' | 'failed'
+  attempts: number
+  responseStatus: number | null
+  /** Why the last attempt failed, in English. */
+  error: string | null
+  createdAt: string
+  lastAttemptAt: string | null
+  nextAttemptAt: string | null
+}
+
+/** A project's webhook; its secret is never sent back. */
+export interface Webhook {
+  id: string
+  url: string
+  events: WebhookEvent[]
+  enabled: boolean
+  secretUnreadable: boolean
+  createdAt: string
+  updatedAt: string
+  lastDelivery: WebhookDelivery | null
+}
+
+export interface WebhookInput {
+  url: string
+  /** Needed to add a webhook; left out on change keeps the stored one. */
+  secret?: string
+  events: WebhookEvent[]
+  enabled: boolean
+}
+
 export interface SessionState {
   setupRequired: boolean
   user: AccountUser | null
@@ -1146,6 +1234,34 @@ export const api = {
     request<ToolbarSettings>(`/api/projects/${encodeURIComponent(id)}/toolbar`, { method: 'PUT', body: json(toolbar) }),
   updateProjectSchedule: (id: string, schedule: ScheduleInput) =>
     request<ProjectSchedule>(`/api/projects/${encodeURIComponent(id)}/schedule`, { method: 'PUT', body: json(schedule) }),
+  getMailSettings: () => request<MailSettings>('/api/settings/mail'),
+  updateMailSettings: (settings: MailSettingsInput) =>
+    request<MailSettings>('/api/settings/mail', { method: 'PUT', body: json(settings) }),
+  deleteMailSettings: () => request<void>('/api/settings/mail', { method: 'DELETE' }),
+  /** Sends a test message; answers whether it was sent. Throws `ConflictError` when no mail server is set. */
+  testMailSettings: (to: string, language: string) =>
+    request<MailTestResult>('/api/settings/mail/test', { method: 'POST', body: json({ to, language }) }),
+  getProjectAlerts: (id: string) => request<ProjectAlerts>(`/api/projects/${encodeURIComponent(id)}/alerts`),
+  updateProjectAlerts: (id: string, alerts: ProjectAlertsInput) =>
+    request<ProjectAlerts>(`/api/projects/${encodeURIComponent(id)}/alerts`, { method: 'PUT', body: json(alerts) }),
+  listWebhooks: (projectId: string) => request<Webhook[]>(`/api/projects/${encodeURIComponent(projectId)}/webhooks`),
+  createWebhook: (projectId: string, webhook: WebhookInput) =>
+    request<Webhook>(`/api/projects/${encodeURIComponent(projectId)}/webhooks`, { method: 'POST', body: json(webhook) }),
+  updateWebhook: (projectId: string, id: string, webhook: WebhookInput) =>
+    request<Webhook>(`/api/projects/${encodeURIComponent(projectId)}/webhooks/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: json(webhook),
+    }),
+  deleteWebhook: (projectId: string, id: string) =>
+    request<void>(`/api/projects/${encodeURIComponent(projectId)}/webhooks/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  testWebhook: (projectId: string, id: string) =>
+    request<WebhookDelivery>(`/api/projects/${encodeURIComponent(projectId)}/webhooks/${encodeURIComponent(id)}/test`, {
+      method: 'POST',
+    }),
+  listWebhookDeliveries: (projectId: string, id: string) =>
+    request<WebhookDelivery[]>(
+      `/api/projects/${encodeURIComponent(projectId)}/webhooks/${encodeURIComponent(id)}/deliveries`,
+    ),
   getToolbarScript: () => request<ToolbarScriptInfo>('/api/toolbar'),
   deleteProject: (id: string) => request<void>(`/api/projects/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   /** The project's finished scans between `from` and `to` (ISO 8601, both optional), oldest first. */

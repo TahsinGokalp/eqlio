@@ -16,6 +16,8 @@ import {
 import FormField from '@/components/form/FormField.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import DeleteProjectDialog from '@/components/projects/DeleteProjectDialog.vue'
+import AlertSection from '@/components/alerts/AlertSection.vue'
+import WebhookSection from '@/components/alerts/WebhookSection.vue'
 import ScheduleSection from '@/components/projects/ScheduleSection.vue'
 import ToolbarSection from '@/components/projects/ToolbarSection.vue'
 import ScanTable from '@/components/scans/ScanTable.vue'
@@ -270,6 +272,9 @@ async function deleted() {
       </section>
 
       <ScheduleSection :project="project" @saved="(schedule) => project && (project.schedule = schedule)" />
+
+      <AlertSection :key="`alerts-${project.id}`" :project-id="project.id" />
+      <WebhookSection :key="`webhooks-${project.id}`" :project-id="project.id" />
 
       <section aria-labelledby="settings-heading" class="grid gap-3">
         <h2 id="settings-heading" class="text-lg font-semibold">{{ t('projects.form.settings') }}</h2>

@@ -335,6 +335,16 @@ function trend(kind) {
   return { projectId: 'p1', from: null, to: null, scoreVersion: kind === 'versions' ? 2 : 1, total: points.length, points }
 }
 
+const deliveries = [
+  { id: 'd1', event: 'issues.new', scanId: 'a1', status: 'succeeded', attempts: 1, responseStatus: 204, error: null, createdAt: '2026-12-03T10:00:00Z', lastAttemptAt: '2026-12-03T10:00:00Z', nextAttemptAt: null },
+  { id: 'd2', event: 'scan.completed', scanId: 'a1', status: 'pending', attempts: 3, responseStatus: 503, error: 'The receiver answered 503.', createdAt: '2026-12-03T10:00:00Z', lastAttemptAt: '2026-12-03T10:36:00Z', nextAttemptAt: '2026-12-03T12:36:00Z' },
+  { id: 'd3', event: 'ping', scanId: null, status: 'failed', attempts: 1, responseStatus: null, error: 'Address refused: hooks.internal.example.org is on the internal network. Webhooks are sent there only when it is listed in Scanner:AllowedPrivateTargets.', createdAt: '2026-12-02T10:00:00Z', lastAttemptAt: '2026-12-02T10:00:00Z', nextAttemptAt: null },
+]
+const webhooks = [
+  { id: 'w1', url: 'https://hooks.example.org/services/eqlio/a-rather-long-path-that-has-to-wrap-on-narrow-screens?team=web', events: ['scan.completed', 'scan.failed', 'issues.new', 'issues.fixed'], enabled: true, secretUnreadable: false, createdAt: '2026-12-01T09:00:00Z', updatedAt: '2026-12-01T09:00:00Z', lastDelivery: deliveries[0] },
+  { id: 'w2', url: 'https://ci.example.org/hooks/eqlio', events: ['issues.new'], enabled: false, secretUnreadable: true, createdAt: '2026-12-01T09:00:00Z', updatedAt: '2026-12-01T09:00:00Z', lastDelivery: null },
+]
+
 async function fakeApi(route, state) {
   const url = new URL(route.request().url())
   const json = (status, body) =>
@@ -354,6 +364,21 @@ async function fakeApi(route, state) {
   if (url.pathname === '/api/projects/p1/trend') return json(200, trend(state.trend))
   if (url.pathname === '/api/projects/p1/schedule') return json(400, { errors: { timeZone: ['Choose a time zone by its IANA name.'] } })
   if (url.pathname === '/api/projects/p1/toolbar') return json(400, { errors: { color: ['Choose a darker colour.'] } })
+  if (url.pathname === '/api/settings/mail' && route.request().method() === 'GET') {
+    return json(200, state.noMail
+      ? { configured: false, host: null, port: null, security: null, userName: null, hasPassword: false, passwordUnreadable: false, fromAddress: null, fromName: null, updatedAt: null }
+      : { configured: true, host: 'smtp.mail-relay.internal.example.org', port: 587, security: 'startTls', userName: 'accessibility-alerts@example.org', hasPassword: true, passwordUnreadable: false, fromAddress: 'accessibility-alerts@example.org', fromName: 'Eqlio', updatedAt: '2026-12-04T09:00:00Z' })
+  }
+  if (url.pathname === '/api/settings/mail') return json(400, { errors: { host: ['Enter the mail server host.'], fromAddress: ['Enter the sender.'] } })
+  if (url.pathname === '/api/settings/mail/test') return json(200, { sent: false, error: 'The mail server did not accept the user name and password.' })
+  if (url.pathname === '/api/projects/p1/alerts' && route.request().method() === 'GET') {
+    return json(200, { mailConfigured: !state.noMail, saved: true, recipients: ['web-team@example.org', 'accessibility-lead-with-a-long-address@example.org'], newIssues: 'critical', scanFailed: true, scoreDrop: 5 })
+  }
+  if (url.pathname === '/api/projects/p1/alerts') return json(400, { errors: { recipients: ['Not an address.'] } })
+  if (url.pathname === '/api/projects/p1/webhooks' && route.request().method() === 'GET') return json(200, state.noWebhooks ? [] : webhooks)
+  if (url.pathname === '/api/projects/p1/webhooks') return json(400, { errors: { url: ['10.0.0.5 is on the internal network. Webhooks are sent there only when it is listed in Scanner:AllowedPrivateTargets.'] } })
+  if (url.pathname === '/api/projects/p1/webhooks/w1/deliveries') return json(200, deliveries)
+  if (url.pathname === '/api/projects/p1/webhooks/w1/test') return json(200, deliveries[0])
   if (url.pathname === '/api/toolbar') {
     return json(200, { available: !state.noToolbar, version: '0.1.0', path: state.noToolbar ? null : '/toolbar/0.1.0-3f2a9c41d0/eqlio-toolbar.js', latestPath: '/toolbar/eqlio-toolbar.js', integrity: state.noToolbar ? null : 'sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC', bytes: 28_300 })
   }
@@ -465,6 +490,10 @@ const pages = [
   { name: 'project-toolbar-errors', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#toolbar-color').fill('#facc15'); await page.locator('#toolbar-features').uncheck(); await page.getByTestId('toolbar-save').click() } },
   { name: 'project-schedule-monthly-error', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#schedule-frequency-3').check(); await page.getByTestId('schedule-save').click(); await page.locator('#schedule-time-zone-error').waitFor() } },
   { name: 'project-schedule-days-error', path: '/projects/p1', state: signedIn, act: async (page) => { for (const index of ['', '-2', '-4']) await page.locator(`#schedule-days${index}`).uncheck(); await page.getByTestId('schedule-save').click() } },
+  { name: 'project-alerts-errors', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#alerts-recipients').fill('nobody'); await page.getByTestId('alerts-mail-save').click() } },
+  { name: 'project-webhook-deliveries', path: '/projects/p1', state: signedIn, act: async (page) => { await page.getByTestId('webhook-deliveries-toggle').first().click(); await page.getByTestId('webhook-deliveries').locator('table').waitFor() } },
+  { name: 'project-webhook-form-errors', path: '/projects/p1', state: { ...signedIn, noMail: true, noWebhooks: true }, act: async (page) => { await page.getByTestId('webhook-add').click(); await page.locator('#webhook-url').fill('http://10.0.0.5/hook'); await page.getByTestId('webhook-generate').click(); await page.getByTestId('webhook-save').click(); await page.locator('#webhook-url-error').waitFor() } },
+  { name: 'project-webhook-remove', path: '/projects/p1', state: signedIn, act: async (page) => { await page.getByTestId('webhook-remove').nth(1).click(); await page.getByRole('alertdialog').waitFor() } },
   { name: 'project-toolbar-unavailable', path: '/projects/p1', state: { ...signedIn, noToolbar: true }, ready: '[data-testid="toolbar-unavailable"]' },
   { name: 'project-scan-error', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#scan-url').fill('https://example.org/'); await page.locator('#scan-url').press('Enter') } },
   {
@@ -524,6 +553,10 @@ const pages = [
   { name: 'ai-provider-new', path: '/settings/ai/providers/new', state: signedIn },
   { name: 'ai-provider-new-errors', path: '/settings/ai/providers/new', state: signedIn, act: (page) => page.getByRole('button', { name: 'Add provider' }).click() },
   { name: 'ai-provider-edit', path: '/settings/ai/providers/e1/edit', state: signedIn },
+  { name: 'mail', path: '/settings/mail', state: signedIn },
+  { name: 'mail-none', path: '/settings/mail', state: { ...signedIn, noMail: true } },
+  { name: 'mail-errors', path: '/settings/mail', state: { ...signedIn, noMail: true }, act: (page) => page.getByTestId('mail-save').click() },
+  { name: 'mail-test-failed', path: '/settings/mail', state: signedIn, act: async (page) => { await page.locator('#mail-test-to').fill('me@example.org'); await page.getByTestId('mail-test-send').click(); await page.getByTestId('mail-test-result').getByRole('alert').or(page.getByTestId('mail-test-result').locator('[data-slot="alert"]')).first().waitFor() } },
   { name: 'api-access', path: '/settings/api', state: signedIn },
   { name: 'api-access-none', path: '/settings/api', state: { ...signedIn, noTokens: true } },
   { name: 'api-token-created', path: '/settings/api', state: signedIn, act: async (page) => { await page.locator('#token-name').fill('Nightly build'); await page.getByTestId('create-token').click(); await page.getByTestId('created-token').waitFor() } },

@@ -6,6 +6,7 @@ import ApiAccessPage from '@/pages/ApiAccessPage.vue'
 import AppearancePage from '@/pages/AppearancePage.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import LoginPage from '@/pages/LoginPage.vue'
+import MailSettingsPage from '@/pages/MailSettingsPage.vue'
 import NotFoundPage from '@/pages/NotFoundPage.vue'
 import IssuePage from '@/pages/IssuePage.vue'
 import IssuesPage from '@/pages/IssuesPage.vue'
@@ -132,6 +133,12 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             // Loaded on demand: the Markdown renderer is only needed here.
             component: () => import('@/pages/RuleHelpPage.vue'),
             meta: { title: 'help.title' },
+          },
+          {
+            path: 'settings/mail',
+            name: 'mail-settings',
+            component: MailSettingsPage,
+            meta: { title: 'mail.title', section: 'mail' },
           },
           {
             path: 'settings/api',
