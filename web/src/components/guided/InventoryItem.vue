@@ -14,6 +14,7 @@ const { t } = useI18n()
 const image = computed(() => (props.kind === 'images' ? (props.item as InventoryImage) : null))
 const heading = computed(() => (props.kind === 'headings' ? (props.item as InventoryHeading) : null))
 const field = computed(() => (props.kind === 'fields' ? (props.item as InventoryField) : null))
+const usesAlt = computed(() => image.value !== null && ['img', 'input', 'area'].includes(image.value.kind))
 const media = computed(() => (props.kind === 'media' ? (props.item as InventoryMedia) : null))
 </script>
 
@@ -24,13 +25,16 @@ const media = computed(() => (props.kind === 'media' ? (props.item as InventoryM
       <dd class="wrap-anywhere">
         <code>{{ image.selector }}</code>
       </dd>
-      <dt class="font-medium">{{ t('guided.image.alt') }}</dt>
-      <dd class="wrap-anywhere">
-        <template v-if="image.alt === null">{{ t('guided.image.noAlt') }}</template>
-        <template v-else-if="image.alt === ''">{{ t('guided.image.emptyAlt') }}</template>
-        <template v-else>“{{ image.alt }}”</template>
-      </dd>
-      <template v-if="image.name !== image.alt">
+      <!-- SVG graphics and elements with the role img take no alt attribute; only the name read out counts. -->
+      <template v-if="usesAlt">
+        <dt class="font-medium">{{ t('guided.image.alt') }}</dt>
+        <dd class="wrap-anywhere">
+          <template v-if="image.alt === null">{{ t('guided.image.noAlt') }}</template>
+          <template v-else-if="image.alt === ''">{{ t('guided.image.emptyAlt') }}</template>
+          <template v-else>“{{ image.alt }}”</template>
+        </dd>
+      </template>
+      <template v-if="!usesAlt || image.name !== image.alt">
         <dt class="font-medium">{{ t('guided.image.name') }}</dt>
         <dd class="wrap-anywhere">{{ image.name ? `“${image.name}”` : t('guided.image.noName') }}</dd>
       </template>

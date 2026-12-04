@@ -522,6 +522,64 @@ function reviewOf(state) {
   }
 }
 
+// Guided tests on the contact page: an image list with long text alternatives, a heading outline, landmarks.
+const guidedDefinitions = JSON.parse(readFileSync(join(root, 'src/guided/tests.json'), 'utf8')).tests
+const guidedInventory = {
+  language: 'en', title: 'Contact us and opening hours for every branch office – Example',
+  images: [
+    { selector: 'header > a > img', kind: 'img', source: 'https://www.example.com/assets/logo-header-final-version-2.png', alt: 'Example home', name: 'Example home', hidden: false, inLink: true, linkText: 'Example home' },
+    { selector: '#branch-map', kind: 'img', source: 'https://www.example.com/assets/maps/branch-offices-in-the-city-centre-and-the-suburbs.png', alt: null, name: null, hidden: false, inLink: false, linkText: null },
+    { selector: 'main > section:nth-of-type(2) > svg', kind: 'svg', source: null, alt: null, name: 'Opening hours of every branch office from Monday to Sunday, including holidays', hidden: false, inLink: false, linkText: null },
+    { selector: 'footer img.badge', kind: 'img', source: 'https://www.example.com/badge.png', alt: '', name: null, hidden: true, inLink: false, linkText: null },
+  ],
+  imagesTruncated: false,
+  headings: [
+    { selector: 'h1', level: 1, text: 'Contact us and opening hours for every branch office' },
+    { selector: 'main > h2:nth-of-type(1)', level: 2, text: 'Branch offices' },
+    { selector: 'main > h3', level: 3, text: 'City centre' },
+    { selector: 'main > h2:nth-of-type(2)', level: 2, text: '' },
+  ],
+  headingsTruncated: false,
+  fields: [{ selector: '#appointment-email', type: 'input:email', label: 'E-mail', labelSource: 'placeholder', required: true, autocomplete: null }],
+  fieldsTruncated: false,
+  media: [{ selector: 'main video', kind: 'video', source: 'https://www.example.com/media/how-to-find-us.mp4', captions: false, autoplay: true, muted: false, controls: true }],
+  mediaTruncated: false,
+  landmarks: [{ role: 'banner', name: null }, { role: 'navigation', name: 'Main menu' }, { role: 'main', name: null }, { role: 'contentinfo', name: null }],
+  skipLinks: [{ text: 'Skip to content', target: 'content', targetExists: false }],
+}
+function guidedOf(state, testId) {
+  const test = guidedDefinitions.find((t) => t.id === testId)
+  if (!test) return null
+  const statuses = test.steps.map((_, index) => (index === 0 ? 'yes' : index === 1 ? 'no' : 'open'))
+  const criteria = [...new Set(test.steps.flatMap((step) => [...(step.criteria ?? []), ...(step.partial ?? [])]))]
+  return {
+    test: testId, pageUrl: auditPages[1].url, pageTitle: auditPages[1].title, lockedAt: state.auditLocked ? '2026-12-06T09:00:00Z' : null,
+    answered: 2, total: test.steps.length, nextStep: test.steps[2]?.id ?? null, complete: false,
+    steps: test.steps.map((step, index) => ({
+      id: step.id, status: statuses[index], answer: index < 2 ? statuses[index] : null,
+      note: index === 1 ? 'The appointment form cannot be sent with the keyboard because the date picker opens only with a mouse click.' : null,
+      updatedAt: index < 2 ? '2026-12-05T10:00:00Z' : null,
+      items: step.list === 'images' ? [{ item: '#branch-map', answer: 'no', note: null }] : [],
+    })),
+    criteria: criteria.map((number, index) => ({
+      number, name: `Criterion ${number} with a long name`, level: index % 3 === 2 ? 'AA' : 'A', inAudit: true,
+      outcome: index === 0 ? 'fail' : index === 1 ? 'pass' : 'notChecked', combined: index === 0 ? 'fail' : index === 1 ? 'pass' : 'notApplicable', checklist: 'notChecked',
+    })),
+    inventory: { scanId: 'a1', scanCreatedAt: '2026-12-03T10:00:00Z', url: auditPages[1].url, data: guidedInventory },
+  }
+}
+function guidedOverviewOf(state) {
+  return {
+    wcagVersion: '2.2', wcagLevel: 'AA', lockedAt: state.auditLocked ? '2026-12-06T09:00:00Z' : null,
+    tests: guidedDefinitions.map((t) => ({ id: t.id, steps: t.steps.length, criteria: [...new Set(t.steps.flatMap((s) => [...(s.criteria ?? []), ...(s.partial ?? [])]))] })),
+    pages: auditPages.map(({ url, title, pageType }) => ({ url, title, pageType })),
+    progress: [
+      { pageUrl: auditPages[0].url, test: 'keyboard', answered: 8, total: 8, complete: true, failed: 2 },
+      { pageUrl: auditPages[0].url, test: 'images', answered: 2, total: 5, complete: false, failed: 0 },
+    ],
+  }
+}
+
 const auditReports = [
   { id: 'ar1', auditId: 'au1', language: 'tr', status: 'ready', createdAt: '2026-12-05T10:00:00Z', finishedAt: '2026-12-05T10:00:05Z', htmlBytes: 24000, pdfBytes: 96000 },
   { id: 'ar2', auditId: 'au1', language: 'de', status: 'running', createdAt: '2026-12-05T10:01:00Z', finishedAt: null, htmlBytes: null, pdfBytes: null },
@@ -580,6 +638,11 @@ async function fakeApi(route, state) {
   if (url.pathname === '/api/projects/p1/audits/au3/review') return json(200, reviewOf(state))
   if (url.pathname === '/api/projects/p1/audits/au3/reports') return json(200, { defaultLanguage: 'en', items: [{ id: 'ar3', auditId: 'au3', kind: 'review', language: 'tr', status: 'ready', createdAt: '2026-12-05T10:00:00Z', finishedAt: '2026-12-05T10:00:05Z', htmlBytes: 64000, pdfBytes: 220000 }] })
   if (url.pathname === '/api/projects/p1/audits/au1/sample/suggestion') return json(200, auditSuggestion)
+  if (url.pathname === '/api/projects/p1/audits/au1/guided/') return json(200, guidedOverviewOf(state))
+  if (url.pathname.startsWith('/api/projects/p1/audits/au1/guided/')) {
+    const found = guidedOf(state, url.pathname.split('/')[7])
+    return found ? json(200, found) : json(404)
+  }
   if (url.pathname === '/api/projects/p1/audits/au1/checklist') return json(200, checklistOf(state))
   if (url.pathname === '/api/projects/p1/audits/au1/criteria/1.1.1') return json(200, criterionOf(state))
   if (url.pathname === '/api/projects/p1/audits/au1/table') return json(200, auditTableOf())
@@ -688,6 +751,12 @@ const pages = [
   { name: 'audit-checklist', path: '/projects/p1/audits/au1/checklist', state: { ...signedIn, auditFrozen: true } },
   { name: 'audit-checklist-lock', path: '/projects/p1/audits/au1/checklist', state: { ...signedIn, auditFrozen: true }, act: async (page) => { await page.getByTestId('checklist-lock-open-dialog').click(); await page.getByTestId('checklist-lock-confirm').waitFor() } },
   { name: 'audit-checklist-locked', path: '/projects/p1/audits/au1/checklist', state: { ...signedIn, auditFrozen: true, auditLocked: true } },
+  { name: 'audit-guided', path: '/projects/p1/audits/au1/guided', state: { ...signedIn, auditFrozen: true } },
+  { name: 'audit-guided-images', path: `/projects/p1/audits/au1/guided/images?page=${encodeURIComponent(auditPages[1].url)}&step=alt`, state: { ...signedIn, auditFrozen: true } },
+  { name: 'audit-guided-headings', path: `/projects/p1/audits/au1/guided/headings?page=${encodeURIComponent(auditPages[1].url)}&step=structure`, state: { ...signedIn, auditFrozen: true } },
+  { name: 'audit-guided-errors', path: `/projects/p1/audits/au1/guided/keyboard?page=${encodeURIComponent(auditPages[1].url)}&step=trap`, state: { ...signedIn, auditFrozen: true }, act: async (page) => { await page.getByTestId('guided-save').click(); await page.locator('#guided-answer-error').waitFor() } },
+  { name: 'audit-guided-summary', path: `/projects/p1/audits/au1/guided/media?page=${encodeURIComponent(auditPages[1].url)}&step=summary`, state: { ...signedIn, auditFrozen: true } },
+  { name: 'audit-guided-locked', path: `/projects/p1/audits/au1/guided/forms?page=${encodeURIComponent(auditPages[1].url)}&step=labels`, state: { ...signedIn, auditFrozen: true, auditLocked: true } },
   { name: 'audit-results', path: '/projects/p1/audits/au1/results', state: { ...signedIn, auditFrozen: true } },
   { name: 'audit-criterion', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true }, act: (page) => page.getByTestId('evidence-image').evaluate((image) => image.complete || new Promise((resolve) => image.addEventListener('load', resolve))) },
   { name: 'audit-criterion-errors', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true }, act: async (page) => { await page.getByTestId('evidence-add').click(); await page.locator('#evidence-file-error').waitFor(); await page.getByTestId('issue-create').click(); await page.locator('#issue-title-error').waitFor() } },

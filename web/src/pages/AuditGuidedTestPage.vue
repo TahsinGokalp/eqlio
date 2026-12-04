@@ -24,6 +24,7 @@ import InventoryView from '@/components/guided/InventoryView.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Table } from '@/components/ui/table'
 import { useDocumentTitle } from '@/lib/documentTitle'
 import { commonErrorMessage } from '@/lib/errors'
 import { findGuidedTest, type GuidedStepDefinition } from '@/lib/guided'
@@ -477,8 +478,9 @@ function itemLegend(index: number) {
           </h2>
           <p>{{ t('guided.summary.intro') }}</p>
           <p v-if="hasPartly" class="text-sm">{{ t('guided.summary.partly') }}</p>
-          <div class="overflow-x-auto" data-two-dimensional>
-            <table class="w-full text-sm">
+          <!-- The results of this test, all tests and the checklist are read side by side, so the table scrolls on narrow screens. -->
+          <div class="min-w-0 rounded-xl border">
+            <Table :label="t('guided.summary.caption')" class="min-w-[34rem]" data-two-dimensional>
               <caption class="sr-only">{{ t('guided.summary.caption') }}</caption>
               <thead>
                 <tr class="border-b text-start">
@@ -499,7 +501,7 @@ function itemLegend(index: number) {
                   <td class="p-2"><AuditOutcomeBadge :outcome="criterion.checklist" /></td>
                 </tr>
               </tbody>
-            </table>
+            </Table>
           </div>
 
           <template v-if="!locked">
