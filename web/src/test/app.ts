@@ -3,6 +3,7 @@ import { vi } from 'vitest'
 import { createMemoryHistory, type Router } from 'vue-router'
 import type {
   Audit,
+  PageInventory,
   AuditChecklist,
   AuditEvidence,
   AuditOutcome,
@@ -48,7 +49,9 @@ import type {
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
 import { buildRouter } from '@/router'
+import { applyGuided, guidedOverview, guidedState, type StoredGuidedAnswer } from './guided'
 import { emptyReview, fakeQuestions, fakeReview, type StoredReview } from './review'
+import { findGuidedTest } from '@/lib/guided'
 import { loadSession } from '@/session'
 
 export interface FakeApi {
@@ -115,6 +118,10 @@ export interface FakeApi {
   manualIssues: Record<string, ManualIssue[]>
   /** The Turkish checklist reviews, by audit id. */
   reviews: Record<string, StoredReview>
+  /** Guided test answers, by audit id. */
+  guidedAnswers: Record<string, StoredGuidedAnswer[]>
+  /** What the latest scan read of each page, by address; a page without one has no scanned contents. */
+  inventories: Record<string, PageInventory>
   calls: { method: string; path: string; body?: unknown }[]
 }
 
@@ -834,6 +841,8 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     auditReports: {},
     manualIssues: {},
     reviews: {},
+    guidedAnswers: {},
+    inventories: { 'https://example.com/': structuredClone(exampleInventory) },
     calls: [],
     ...overrides,
   }
@@ -863,6 +872,28 @@ export function audit(overrides: Partial<Audit> = {}): Audit {
 }
 
 /** A result as the fake stores it. */
+/** The scanned contents of the example home page. */
+export const exampleInventory: PageInventory = {
+  language: 'en',
+  title: 'Home',
+  images: [
+    { selector: '#logo', kind: 'img', source: 'https://example.com/logo.png', alt: 'Example', name: 'Example', hidden: false, inLink: true, linkText: 'Example' },
+    { selector: 'main > img', kind: 'img', source: 'https://example.com/photo.jpg', alt: null, name: null, hidden: false, inLink: false, linkText: null },
+  ],
+  imagesTruncated: false,
+  headings: [
+    { selector: 'h1', level: 1, text: 'Welcome' },
+    { selector: 'h2', level: 2, text: 'News' },
+  ],
+  headingsTruncated: false,
+  fields: [{ selector: '#email', type: 'input:email', label: 'E-mail', labelSource: 'label', required: true, autocomplete: 'email' }],
+  fieldsTruncated: false,
+  media: [],
+  mediaTruncated: false,
+  landmarks: [{ role: 'banner', name: null }, { role: 'main', name: null }],
+  skipLinks: [{ text: 'Skip to content', target: 'main', targetExists: true }],
+}
+
 export interface StoredResult {
   criterion: string
   pageUrl: string | null
@@ -1615,6 +1646,44 @@ export function installFakeApi(state: FakeApi) {
         stored.tests = stored.tests.filter((test) => test.id !== Number(number))
       }
       return respond(200, fakeReview(found, stored))
+    }
+
+    const guidedPath = /^\/api\/projects\/([\w-]+)\/audits\/([\w-]+)\/guided\/(?:(\w+)(?:\/(answers|apply))?)?$/.exec(path)
+    if (guidedPath) {
+      const [, projectId, auditId, testId, action] = guidedPath
+      const found = state.audits[projectId!]?.find((a) => a.id === auditId)
+      if (!found) {
+        return respond(404)
+      }
+      const stored = (state.guidedAnswers[auditId!] ??= [])
+      if (!testId) {
+        return respond(200, guidedOverview(found, stored, state.inventories))
+      }
+      const test = findGuidedTest(testId)
+      if (!test) {
+        return respond(404)
+      }
+      const results = (state.auditResults[auditId!] ??= [])
+      const pageUrl: string = action ? (body?.pageUrl ?? '') : (address.searchParams.get('page') ?? '')
+      if (pageUrl && !found.sample.pages.some((p) => p.url === pageUrl)) {
+        return respond(400, { errors: { pageUrl: ['Choose a page of the audit\'s sample.'] } })
+      }
+      if (action && found.lockedAt) {
+        return respond(409, { title: 'The audit is locked as completed and cannot be changed.', code: 'locked' })
+      }
+      if (action === 'answers' && method === 'PUT') {
+        const item: string = body.item ?? ''
+        const index = stored.findIndex((a) => a.test === testId && a.pageUrl === pageUrl && a.step === body.step && a.item === item)
+        if (index >= 0) stored.splice(index, 1)
+        if (body.answer) {
+          stored.push({ test: testId, pageUrl, step: body.step, item, answer: body.answer, note: body.note || null, updatedAt: new Date().toISOString() })
+        }
+      }
+      if (action === 'apply' && method === 'POST') {
+        const applied = applyGuided(found, test, pageUrl, stored, state.inventories[pageUrl], results, state.user?.email ?? '')
+        return respond(200, { applied, test: guidedState(found, test, pageUrl, stored, state.inventories[pageUrl], results) })
+      }
+      return respond(200, guidedState(found, test, pageUrl, stored, state.inventories[pageUrl], results))
     }
 
     const checklistPath = /^\/api\/projects\/([\w-]+)\/audits\/([\w-]+)\/(checklist|table|reports|lock|criteria\/([\d.]+)(?:\/(result|evidence|issues))?|evidence\/(\d+)(\/file)?)$/.exec(path)

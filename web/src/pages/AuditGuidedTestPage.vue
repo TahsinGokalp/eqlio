@@ -124,11 +124,11 @@ function goTo(step: string) {
   void router.push({ query: { ...route.query, step } })
 }
 
-/** The next step not answered yet after the current one, else any not answered yet, else the results. */
-function nextOpen(): string {
+/** The next step not answered yet after the one at `from`, else any not answered yet, else the results. */
+function nextOpen(from: number): string {
   const steps = definition.value?.steps ?? []
   const statuses = new Map(state.value?.steps.map((s) => [s.id, s.status]))
-  const after = steps.slice(currentIndex.value + 1).find((s) => statuses.get(s.id) === 'open')
+  const after = steps.slice(from + 1).find((s) => statuses.get(s.id) === 'open')
   return after?.id ?? steps.find((s) => statuses.get(s.id) === 'open')?.id ?? summaryId
 }
 
@@ -159,13 +159,15 @@ async function save() {
     return
   }
 
+  // Taken before saving: without a step in the address, the step shown follows the answers.
+  const from = currentIndex.value
   saving.value = true
   try {
     if (answer.value || note.value !== (currentState.value?.note ?? '')) {
       await send({ step: current.value.id, answer: (answer.value || null) as GuidedAnswer | null, note: note.value })
     }
     toast.success(t('guided.step.saved'))
-    goTo(nextOpen())
+    goTo(nextOpen(from))
   } catch (failure) {
     if (!(failure instanceof UnauthorizedError)) {
       saveError.value = commonErrorMessage(failure, t, 'guided.step.saveFailed')
