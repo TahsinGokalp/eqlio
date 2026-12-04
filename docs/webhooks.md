@@ -135,7 +135,7 @@ Schema version 1. Every body is a JSON object with these fields:
 |---|---|---|
 | `id` | string | |
 | `url` | string | The address the scan started at |
-| `mode` | string | `page` or `site` |
+| `mode` | string | `page`, `site`, or `flow` for a journey of [user flows](user-flows.md) |
 | `trigger` | string | `manual` or `scheduled` |
 | `status` | string | `completed`, `failed` or `interrupted` |
 | `createdAt`, `finishedAt` | string | ISO 8601 |

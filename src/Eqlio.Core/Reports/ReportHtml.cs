@@ -86,7 +86,12 @@ public static class ReportHtml
         writer.Raw("<section aria-labelledby=\"summary\">\n<h2 id=\"summary\">").Text(text["summary"]).Raw("</h2>\n<dl class=\"facts\">\n");
         Fact(writer, text["project"], data.ProjectName);
         Fact(writer, text["site"], data.StartUrl);
-        Fact(writer, text["scope"], data.Mode == ScanMode.Site ? text["scopeSite"] : text["scopePage"]);
+        Fact(writer, text["scope"], data.Mode switch
+        {
+            ScanMode.Site => text["scopeSite"],
+            ScanMode.Flow => text["scopeFlow"],
+            _ => text["scopePage"],
+        });
         Fact(writer, text["standard"], text["standardValue", data.WcagVersion, data.WcagLevel]);
         Fact(writer, text["viewports"], string.Join(", ", data.Viewports.Select(v => text[v])));
         Fact(writer, text["scanStarted"], text.Date(data.ScanStartedAt));
