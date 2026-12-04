@@ -225,6 +225,7 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `PUT` | `/api/projects/{id}/schedule` | Set or turn off the project's scan schedule ([Scheduled scans](scheduled-scans.md)) |
 | `DELETE` | `/api/projects/{id}` | Delete a project together with all of its scans and their results |
 | `GET` | `/api/projects/{id}/scans` | The project's 50 most recent scans |
+| `GET` | `/api/projects/{id}/trend` | The project's finished scans that checked a page, oldest first, each with its score, counted issues by severity and new, back again and fixed issues; `?from=` and `?to=` limit the period ([Trends](trends.md)) |
 | `POST` | `/api/projects/{id}/scans` | Queue a scan. Body: `{}` scans the whole site from the home address; `{ "url": "https://example.com/contact" }` scans only that page (it must be on the same host); add `"mode": "site"` to crawl from that page instead |
 | `GET` | `/api/scans` | The 50 most recent scans of all projects. Each scan summary carries its `score` (see [Accessibility score](score.md)) |
 | `GET` | `/api/scans/{id}` | One scan with its screen sizes (`viewports`), the number of pages checked (`checkedPageCount`) and what changed since the scan before (`comparison`, see [Scan comparison](scan-comparison.md)). Its pages and findings are read with the three requests below |

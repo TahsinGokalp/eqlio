@@ -117,7 +117,7 @@ Within **Later**, mobile app features come last.
 | ID | Feature | Phase |
 |---|---|---|
 | MO-01 | Scheduled scans (daily, weekly on chosen days, monthly), at a time in a time zone; a run is skipped while a scan of the project is still running ([scheduled-scans.md](scheduled-scans.md)) | Next |
-| MO-02 | Score and issue trend charts | Next |
+| MO-02 | Score and issue trend charts: score, counted issues by severity, and new and fixed issues per scan over a chosen period, each with a data table ([trends.md](trends.md)) | Next |
 | MO-03 | Alerts on new critical issues by email and webhook | Next |
 | MO-04 | Slack, Microsoft Teams and Discord notifications | Later |
 | MO-05 | Weekly digest email | Later |
