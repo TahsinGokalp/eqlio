@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "tests": [
+    {
+      "id": "keyboard",
+      "steps": [
+        { "id": "skipLink", "criteria": ["2.4.1"], "show": "skipLinks" },
+        { "id": "reach", "criteria": ["2.1.1"] },
+        { "id": "trap", "criteria": ["2.1.2"] },
+        { "id": "order", "criteria": ["2.4.3"] },
+        { "id": "visible", "criteria": ["2.4.7"] },
+        { "id": "obscured", "criteria": ["2.4.11"] },
+        { "id": "onFocus", "criteria": ["3.2.1"] },
+        { "id": "shortcuts", "criteria": ["2.1.4"] }
+      ]
+    },
+    {
+      "id": "forms",
+      "steps": [
+        { "id": "hasForm", "kind": "precondition", "show": "fields" },
+        { "id": "labels", "criteria": ["3.3.2"], "partial": ["1.3.1", "4.1.2", "2.5.3"], "list": "fields" },
+        { "id": "required", "partial": ["3.3.2", "1.4.1"] },
+        { "id": "errors", "criteria": ["3.3.1"] },
+        { "id": "suggestion", "criteria": ["3.3.3"] },
+        { "id": "onInput", "criteria": ["3.2.2"] },
+        { "id": "autocomplete", "criteria": ["1.3.5"], "show": "fields" },
+        { "id": "redundant", "criteria": ["3.3.7"] }
+      ]
+    },
+    {
+      "id": "images",
+      "steps": [
+        { "id": "hasImages", "kind": "precondition", "show": "images" },
+        { "id": "alt", "partial": ["1.1.1"], "list": "images" },
+        { "id": "linked", "partial": ["1.1.1", "2.4.4"], "show": "linkedImages" },
+        { "id": "complex", "partial": ["1.1.1"] },
+        { "id": "textImages", "criteria": ["1.4.5"] }
+      ]
+    },
+    {
+      "id": "headings",
+      "steps": [
+        { "id": "title", "criteria": ["2.4.2"], "show": "title" },
+        { "id": "language", "criteria": ["3.1.1"], "show": "language" },
+        { "id": "describe", "criteria": ["2.4.6"], "list": "headings" },
+        { "id": "structure", "partial": ["1.3.1"], "show": "headings" },
+        { "id": "landmarks", "partial": ["1.3.1"], "show": "landmarks" },
+        { "id": "readingOrder", "criteria": ["1.3.2"] }
+      ]
+    },
+    {
+      "id": "media",
+      "steps": [
+        { "id": "autoplay", "criteria": ["1.4.2"], "show": "media" },
+        { "id": "moving", "criteria": ["2.2.2"] },
+        { "id": "flashing", "criteria": ["2.3.1"] },
+        { "id": "hasMedia", "kind": "precondition", "show": "media" },
+        { "id": "captions", "criteria": ["1.2.2"], "list": "media" },
+        { "id": "alternative", "criteria": ["1.2.1"] },
+        { "id": "description", "criteria": ["1.2.3"] },
+        { "id": "audioDescription", "criteria": ["1.2.5"] },
+        { "id": "live", "criteria": ["1.2.4"] },
+        { "id": "controls", "partial": ["2.1.1", "4.1.2"] }
+      ]
+    }
+  ]
+}

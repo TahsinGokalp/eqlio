@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204131558_TurkeyChecklist";
+    public override string LastMigrationId => "20261204142418_GuidedTests";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -731,6 +731,61 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("AuditId", "Criterion");
 
                 b.ToTable("AuditEvidence");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Audits.AuditGuidedAnswer", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Answer")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<Guid>("AuditId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Item")
+                    .IsRequired()
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<string>("PageUrl")
+                    .IsRequired()
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
+
+                b.Property<string>("Step")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<string>("Test")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UpdatedBy");
+
+                b.HasIndex("AuditId", "Test", "Step");
+
+                b.ToTable("AuditGuidedAnswers");
             });
 
         modelBuilder.Entity("Eqlio.Core.Audits.AuditResult", b =>
@@ -1742,6 +1797,20 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ScanPages");
             });
 
+        modelBuilder.Entity("Eqlio.Core.Scans.ScanPageInventory", b =>
+            {
+                b.Property<long>("PageId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Data")
+                    .IsRequired()
+                    .HasColumnType("jsonb");
+
+                b.HasKey("PageId");
+
+                b.ToTable("ScanPageInventories");
+            });
+
         modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
             {
                 var id = b.Property<int>("Id")
@@ -1970,6 +2039,20 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
                     .WithMany()
                     .HasForeignKey("CreatedBy")
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Audits.AuditGuidedAnswer", b =>
+            {
+                b.HasOne("Eqlio.Core.Audits.Audit", null)
+                    .WithMany()
+                    .HasForeignKey("AuditId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("UpdatedBy")
                     .OnDelete(DeleteBehavior.SetNull);
             });
 
@@ -2440,6 +2523,15 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Eqlio.Core.Scans.Scan", null)
                     .WithMany("Pages")
                     .HasForeignKey("ScanId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Scans.ScanPageInventory", b =>
+            {
+                b.HasOne("Eqlio.Core.Scans.ScanPage", null)
+                    .WithOne()
+                    .HasForeignKey("Eqlio.Core.Scans.ScanPageInventory", "PageId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });

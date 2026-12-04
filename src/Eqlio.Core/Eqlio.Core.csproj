@@ -20,14 +20,15 @@
   </ItemGroup>
 
   <!--
-    Rule names and descriptions, and the list of rules with a help page, come from the web interface's files, so the
-    interface and the reports read the same texts. The Docker images copy web/src/rules/locales and web/src/help/rules/en.
+    Rule names and descriptions, the list of rules with a help page and the steps of the guided tests come from the web interface's files, so the
+    interface and the reports read the same texts. The Docker images copy web/src/rules/locales, web/src/help/rules/en and web/src/guided.
   -->
   <ItemGroup>
     <EmbeddedResource Include="../../web/src/rules/locales/tr.json" LogicalName="Eqlio.RuleTexts.tr.json" Link="Rules/Texts/tr.json" />
     <EmbeddedResource Include="../../web/src/rules/locales/de.json" LogicalName="Eqlio.RuleTexts.de.json" Link="Rules/Texts/de.json" />
     <EmbeddedResource Include="../../web/src/rules/locales/engine/de.json" LogicalName="Eqlio.RuleTexts.engine.de.json" Link="Rules/Texts/engine/de.json" />
     <EmbeddedResource Include="../../web/src/help/rules/en/*.md" LogicalName="Eqlio.RuleHelp.%(Filename)" Link="Rules/Help/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../web/src/guided/tests.json" LogicalName="Eqlio.GuidedTests.json" Link="Audits/GuidedTests.json" />
   </ItemGroup>
 
   <!-- The Turkish Level A checklist, one file per version (docs/turkey-checklist.md). -->

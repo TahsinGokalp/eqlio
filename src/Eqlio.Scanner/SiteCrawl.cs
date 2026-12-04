@@ -569,7 +569,8 @@ internal sealed class SiteCrawl : IAsyncDisposable
             PageVisit result;
             try
             {
-                result = await slot.VisitAsync(new Uri(page.Url), viewport, _ruleIds, checkFinalUrl, fullPage, token);
+                result = await slot.VisitAsync(
+                    new Uri(page.Url), viewport, _ruleIds, checkFinalUrl, fullPage, token, inventory: viewport == _viewports[0]);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
@@ -924,6 +925,13 @@ internal sealed class SiteCrawl : IAsyncDisposable
             issue.PageId = page.Id;
             issue.EngineRuleId = _rules.TryGetValue(issue.RuleId, out var rule) ? rule.Id : null;
             _db.ScanIssues.Add(issue);
+        }
+
+        if (visit.Inventory is { } inventory)
+        {
+            // A page checked again after a restart replaces the inventory of the earlier attempt.
+            await _db.ScanPageInventories.Where(i => i.PageId == page.Id).ExecuteDeleteAsync(CancellationToken.None);
+            _db.ScanPageInventories.Add(new ScanPageInventory { PageId = page.Id, Data = inventory });
         }
 
         _db.ScanPages.AddRange(found);

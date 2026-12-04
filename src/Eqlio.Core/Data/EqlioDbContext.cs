@@ -76,6 +76,10 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<AuditChecklistAnswer> AuditChecklistAnswers => Set<AuditChecklistAnswer>();
 
+    public DbSet<AuditGuidedAnswer> AuditGuidedAnswers => Set<AuditGuidedAnswer>();
+
+    public DbSet<ScanPageInventory> ScanPageInventories => Set<ScanPageInventory>();
+
     public DbSet<AuditCommissionMember> AuditCommissionMembers => Set<AuditCommissionMember>();
 
     public DbSet<AuditReviewTest> AuditReviewTests => Set<AuditReviewTest>();
@@ -386,6 +390,28 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             evidence.HasIndex(e => new { e.AuditId, e.Criterion });
             evidence.HasOne<Audit>().WithMany().HasForeignKey(e => e.AuditId).OnDelete(DeleteBehavior.Cascade);
             evidence.HasOne<EqlioUser>().WithMany().HasForeignKey(e => e.CreatedBy).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<AuditGuidedAnswer>(answer =>
+        {
+            answer.Property(a => a.Test).HasMaxLength(AuditGuidedAnswer.TestMaxLength);
+            answer.Property(a => a.PageUrl).HasMaxLength(ScanUrl.MaxLength);
+            answer.Property(a => a.Step).HasMaxLength(AuditGuidedAnswer.StepMaxLength);
+            answer.Property(a => a.Item).HasMaxLength(AuditGuidedAnswer.ItemMaxLength);
+            answer.Property(a => a.Answer).HasConversion<string>().HasMaxLength(16);
+            answer.Property(a => a.Note).HasMaxLength(AuditGuidedAnswer.NoteMaxLength);
+            // Addresses and selectors are too long for a unique index; one answer per item is kept by the endpoints.
+            answer.HasIndex(a => new { a.AuditId, a.Test, a.Step });
+            answer.HasOne<Audit>().WithMany().HasForeignKey(a => a.AuditId).OnDelete(DeleteBehavior.Cascade);
+            answer.HasOne<EqlioUser>().WithMany().HasForeignKey(a => a.UpdatedBy).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<ScanPageInventory>(inventory =>
+        {
+            inventory.HasKey(i => i.PageId);
+            inventory.Property(i => i.Data).HasColumnType("jsonb")
+                .HasConversion(JsonColumn.Converter<PageInventory>(), JsonColumn.Comparer<PageInventory>());
+            inventory.HasOne<ScanPage>().WithOne().HasForeignKey<ScanPageInventory>(i => i.PageId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<AuditChecklistAnswer>(answer =>

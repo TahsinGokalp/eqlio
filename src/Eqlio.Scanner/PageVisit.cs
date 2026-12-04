@@ -9,6 +9,7 @@ namespace Eqlio.Scanner;
 /// With sign-in details: the page looked signed out. Whether the session ended or only this page is closed to the
 /// user is decided by checking the start page again (see <see cref="SiteCrawl"/>).
 /// </param>
+/// <param name="Inventory">What the page holds for the guided tests, read in the first viewport.</param>
 public sealed record PageVisit(
     ScanPageStatus Status,
     ScanPageReason? Reason = null,
@@ -22,7 +23,8 @@ public sealed record PageVisit(
     IReadOnlyDictionary<ScanIssue, byte[]>? Screenshots = null,
     byte[]? FullPageScreenshot = null,
     IReadOnlyList<ViewportProblem>? ViewportProblems = null,
-    SignOutSign? SignedOut = null)
+    SignOutSign? SignedOut = null,
+    PageInventory? Inventory = null)
 {
     /// <summary>The problem in English, or for a checked page the viewports it missed.</summary>
     public string? Error => Problem?.Message ??

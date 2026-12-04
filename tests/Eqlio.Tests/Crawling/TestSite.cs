@@ -188,6 +188,37 @@ public sealed class TestSite : IAsyncDisposable
         _app.MapGet("/changes/form", () => ChangesFormDown
             ? Results.Text("Down for maintenance", statusCode: 500)
             : Page("Form", """<input type="text">"""));
+        // Contents for the guided tests: a skip link, images (one decorative, one in a link, one without alt, one
+        // hidden), headings with a role heading, fields named in different ways, media and landmarks.
+        _app.MapGet("/contents", () => Results.Content(
+            """
+            <!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Contents</title></head><body>
+            <a href="#main">Skip to content</a>
+            <header><nav aria-label="Main"><a href="/"><img src="/logo.png" alt="Home"></a></nav></header>
+            <main id="main">
+              <h1>Contents</h1>
+              <img src="/pixel.png" alt="A red pixel">
+              <img src="/pixel.png" alt="">
+              <img src="/pixel.png" id="no-alt">
+              <img src="/pixel.png" alt="Hidden" style="display:none">
+              <svg role="img" aria-label="A chart" width="10" height="10"><title>Chart</title></svg>
+              <h2>Form</h2>
+              <form>
+                <label for="name">Your name</label><input id="name" required autocomplete="name">
+                <input type="email" aria-label="E-mail">
+                <input type="search" placeholder="Search">
+                <select><option>One</option></select>
+                <input type="hidden" name="token"> <button>Send</button>
+              </form>
+              <div role="heading" aria-level="3">Media</div>
+              <video src="/clip.mp4" controls><track kind="captions" src="/clip.vtt"></video>
+              <audio src="/sound.mp3" autoplay></audio>
+              <iframe src="https://www.youtube-nocookie.com/embed/abc?autoplay=1" title="Video"></iframe>
+            </main>
+            <footer>Footer</footer>
+            </body></html>
+            """,
+            "text/html; charset=utf-8"));
         _app.MapGet("/m", () => Page("Mobile menu", "Menu."));
         _app.MapGet("/b", () => Page("B", """<a href="/">Home</a>"""));
         _app.MapGet("/c", () => Page("C", """<a href="/b">B</a>"""));

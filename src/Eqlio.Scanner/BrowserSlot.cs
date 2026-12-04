@@ -59,14 +59,16 @@ public sealed class BrowserSlot : IAsyncDisposable
     /// Called with the address the page ended on after redirects; a returned reason skips the page without checking it.
     /// </param>
     /// <param name="fullPage">Also take a screenshot of the whole page.</param>
+    /// <param name="inventory">Also read what the page holds for the guided tests (<see cref="PageInventory"/>).</param>
     public Task<PageVisit> VisitAsync(
         Uri url,
         ScanViewport viewport,
         IReadOnlyList<string> ruleIds,
         Func<Uri, (ScanPageReason Reason, ScanProblem Problem)?> checkFinalUrl,
         bool fullPage,
-        CancellationToken cancellationToken) =>
-        OpenAsync(url, viewport, ruleIds, checkFinalUrl, fullPage, probe: false, cancellationToken);
+        CancellationToken cancellationToken,
+        bool inventory = false) =>
+        OpenAsync(url, viewport, ruleIds, checkFinalUrl, fullPage, probe: false, cancellationToken, inventory);
 
     /// <summary>
     /// Only loads the page and tells whether it looks signed out, as <see cref="VisitAsync"/> would; null when it
@@ -74,7 +76,7 @@ public sealed class BrowserSlot : IAsyncDisposable
     /// </summary>
     public async Task<SignOutSign?> ProbeSignedOutAsync(Uri url, ScanViewport viewport, CancellationToken cancellationToken)
     {
-        var visit = await OpenAsync(url, viewport, [], _ => null, fullPage: false, probe: true, cancellationToken);
+        var visit = await OpenAsync(url, viewport, [], _ => null, fullPage: false, probe: true, cancellationToken, inventory: false);
         return visit.SignedOut;
     }
 
@@ -85,7 +87,8 @@ public sealed class BrowserSlot : IAsyncDisposable
         Func<Uri, (ScanPageReason Reason, ScanProblem Problem)?> checkFinalUrl,
         bool fullPage,
         bool probe,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool inventory)
     {
         // Checked here first for a clear message; the proxy repeats the check on every connection.
         var decision = await _policy.CheckUrlAsync(url.AbsoluteUri, cancellationToken);
@@ -110,7 +113,7 @@ public sealed class BrowserSlot : IAsyncDisposable
             }
 
             await using var cancel = cancellationToken.Register(() => _ = page.CloseAsync());
-            return await VisitAsync(page, url, viewport, ruleIds, checkFinalUrl, fullPage, probe, cancellationToken);
+            return await VisitAsync(page, url, viewport, ruleIds, checkFinalUrl, fullPage, probe, inventory, cancellationToken);
         }
         catch (Exception) when (cancellationToken.IsCancellationRequested)
         {
@@ -137,6 +140,7 @@ public sealed class BrowserSlot : IAsyncDisposable
         Func<Uri, (ScanPageReason Reason, ScanProblem Problem)?> checkFinalUrl,
         bool fullPage,
         bool probe,
+        bool inventory,
         CancellationToken cancellationToken)
     {
         var blockedBefore = _proxy.Blocked.Count;
@@ -247,6 +251,9 @@ public sealed class BrowserSlot : IAsyncDisposable
             Ancestry = true,
         });
 
+        // Read before the screenshots, which scroll the page.
+        var contents = inventory ? await PageInventoryReader.ReadAsync(page, _logger) : null;
+
         var issues = new List<ScanIssue>();
         AddIssues(issues, result.Violations, ScanIssueKind.Violation, viewport);
         AddIssues(issues, result.Incomplete, ScanIssueKind.NeedsReview, viewport);
@@ -263,7 +270,8 @@ public sealed class BrowserSlot : IAsyncDisposable
             Issues: issues,
             Links: links,
             Screenshots: screenshots,
-            FullPageScreenshot: wholePage);
+            FullPageScreenshot: wholePage,
+            Inventory: contents);
     }
 
     private static PageVisit SignedOut(Uri url, Uri final, int status, bool signInPage)
