@@ -1,6 +1,8 @@
+using Eqlio.Core.Ai;
 using Eqlio.Core.Alerts;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
+using Eqlio.Core.Projects;
 using Eqlio.Core.Scans;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -11,8 +13,14 @@ namespace Eqlio.Scanner;
 /// Runs a queued scan: claims it, crawls it with <see cref="SiteCrawl"/> and records how it ended. A scan that completed,
 /// failed or was interrupted is handed on for its alerts.
 /// </summary>
+/// <param name="secrets">Reads the project's sign-in details; without it a project that has them cannot be scanned.</param>
 public sealed class ScanRunner(
-    EqlioDbContext db, PageScanner scanner, EvidenceStore evidence, ILogger<ScanRunner> logger, IScanAlertQueue? alerts = null) : IScanRunner
+    EqlioDbContext db,
+    PageScanner scanner,
+    EvidenceStore evidence,
+    ILogger<ScanRunner> logger,
+    IScanAlertQueue? alerts = null,
+    SecretProtector? secrets = null) : IScanRunner
 {
     public async Task RunAsync(Guid scanId, CancellationToken cancellationToken)
     {
@@ -73,9 +81,34 @@ public sealed class ScanRunner(
             logger.LogInformation("Resuming scan {ScanId} (attempt {Attempt})", scanId, scan.Attempts);
         }
 
-        await using var crawl = new SiteCrawl(db, scanner, evidence, scan, logger);
+        var authentication = await db.Projects
+            .AsNoTracking()
+            .Where(project => project.Id == scan.ProjectId)
+            .Select(project => project.Authentication)
+            .FirstOrDefaultAsync(cancellationToken);
+        SiteAccess? access = null;
+        if (authentication is not null)
+        {
+            if (ReadCredentials(authentication) is not { } credentials)
+            {
+                logger.LogWarning("Scan {ScanId}: the project's sign-in details cannot be read", scanId);
+                await ScanStore.FinishStoppedAsync(db, scanId, ScanStatus.Failed, ScanProblem.Of(ScanProblemCode.CredentialsUnreadable));
+                return;
+            }
+
+            access = new SiteAccess(authentication.Origin, credentials, authentication.SignInPattern);
+        }
+
+        await using var crawl = new SiteCrawl(db, scanner, evidence, scan, logger, access);
         await crawl.RunAsync(cancellationToken);
     }
+
+    /// <summary>The decrypted sign-in details, or null when the key ring that encrypted them is missing.</summary>
+    private SiteCredentials? ReadCredentials(SiteAuthentication authentication) =>
+        secrets?.TryUnprotect(authentication.Cipher, SecretProtector.SiteCredentials) is { } json &&
+        SiteCredentials.FromJson(json) is { IsEmpty: false } credentials
+            ? credentials
+            : null;
 
     /// <summary>
     /// Marks the scan as running by this worker. Only a waiting scan, or a running one whose worker stopped

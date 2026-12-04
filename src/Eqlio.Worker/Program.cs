@@ -25,6 +25,11 @@ builder.Services.AddSingleton(ScanTargetPolicy.FromConfiguration(builder.Configu
 builder.Services.AddSingleton(ScannerOptions.FromConfiguration(builder.Configuration));
 builder.Services.AddSingleton(EvidenceStore.FromConfiguration(builder.Configuration, builder.Environment.ContentRootPath));
 builder.Services.AddSingleton<PageScanner>();
+// The sign-in details of scanned sites are encrypted with the API's secrets key ring, which the worker reads too.
+builder.Services.AddSingleton(SecretProtector.FromConfiguration(
+    builder.Configuration,
+    builder.Environment.ContentRootPath,
+    KeyRingCertificates.FromConfiguration(builder.Configuration, builder.Environment.ContentRootPath)));
 builder.Services.AddHostedService<Eqlio.Worker.ScanRecoveryService>();
 builder.Services.AddHostedService<Eqlio.Worker.HealthFileService>();
 builder.Services.AddScoped<IScanRunner, ScanRunner>();

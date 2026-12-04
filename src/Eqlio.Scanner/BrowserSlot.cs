@@ -19,6 +19,8 @@ public sealed class BrowserSlot : IAsyncDisposable
     private const int LoadTimeoutMs = 45_000;
     private const int LinkLimit = 5000;
 
+    private const string HasPasswordField = "() => document.querySelector('input[type=password]') !== null";
+
     private const string CollectLinks =
         "limit => Array.from(document.querySelectorAll('a[href], area[href]'), a => a.href).slice(0, limit)";
 
@@ -28,14 +30,17 @@ public sealed class BrowserSlot : IAsyncDisposable
     private readonly Dictionary<string, IBrowserContext> _contexts = new(StringComparer.Ordinal);
     private readonly ScannerOptions _options;
     private readonly ILogger _logger;
+    private readonly SiteAccess? _access;
 
     internal BrowserSlot(
         ScanTargetPolicy policy,
         ScannerOptions options,
         FilteringProxy proxy,
         Func<ScanViewport, Task<IBrowserContext>> openContext,
-        ILogger logger)
+        ILogger logger,
+        SiteAccess? access = null)
     {
+        _access = access;
         _policy = policy;
         _options = options;
         _proxy = proxy;
@@ -54,12 +59,32 @@ public sealed class BrowserSlot : IAsyncDisposable
     /// Called with the address the page ended on after redirects; a returned reason skips the page without checking it.
     /// </param>
     /// <param name="fullPage">Also take a screenshot of the whole page.</param>
-    public async Task<PageVisit> VisitAsync(
+    public Task<PageVisit> VisitAsync(
         Uri url,
         ScanViewport viewport,
         IReadOnlyList<string> ruleIds,
         Func<Uri, (ScanPageReason Reason, ScanProblem Problem)?> checkFinalUrl,
         bool fullPage,
+        CancellationToken cancellationToken) =>
+        OpenAsync(url, viewport, ruleIds, checkFinalUrl, fullPage, probe: false, cancellationToken);
+
+    /// <summary>
+    /// Only loads the page and tells whether it looks signed out, as <see cref="VisitAsync"/> would; null when it
+    /// does not, or when it could not be loaded.
+    /// </summary>
+    public async Task<SignOutSign?> ProbeSignedOutAsync(Uri url, ScanViewport viewport, CancellationToken cancellationToken)
+    {
+        var visit = await OpenAsync(url, viewport, [], _ => null, fullPage: false, probe: true, cancellationToken);
+        return visit.SignedOut;
+    }
+
+    private async Task<PageVisit> OpenAsync(
+        Uri url,
+        ScanViewport viewport,
+        IReadOnlyList<string> ruleIds,
+        Func<Uri, (ScanPageReason Reason, ScanProblem Problem)?> checkFinalUrl,
+        bool fullPage,
+        bool probe,
         CancellationToken cancellationToken)
     {
         // Checked here first for a clear message; the proxy repeats the check on every connection.
@@ -79,8 +104,13 @@ public sealed class BrowserSlot : IAsyncDisposable
         var page = await context.NewPageAsync();
         try
         {
+            if (_access is not null)
+            {
+                await _access.AttachAsync(context, page);
+            }
+
             await using var cancel = cancellationToken.Register(() => _ = page.CloseAsync());
-            return await VisitAsync(page, url, viewport, ruleIds, checkFinalUrl, fullPage, cancellationToken);
+            return await VisitAsync(page, url, viewport, ruleIds, checkFinalUrl, fullPage, probe, cancellationToken);
         }
         catch (Exception) when (cancellationToken.IsCancellationRequested)
         {
@@ -106,6 +136,7 @@ public sealed class BrowserSlot : IAsyncDisposable
         IReadOnlyList<string> ruleIds,
         Func<Uri, (ScanPageReason Reason, ScanProblem Problem)?> checkFinalUrl,
         bool fullPage,
+        bool probe,
         CancellationToken cancellationToken)
     {
         var blockedBefore = _proxy.Blocked.Count;
@@ -150,9 +181,28 @@ public sealed class BrowserSlot : IAsyncDisposable
             return PageVisit.Failed(ScanPageReason.Blocked, refused.Problem!, status, finalUrl);
         }
 
+        // With sign-in details, a page that ends on the sign-in page or is refused may mean the session ended.
+        if (_access is not null && final is not null && _access.IsSignInPage(final))
+        {
+            return SignedOut(url, final, status, signInPage: true);
+        }
+
+        // A page sent elsewhere that asks for a password is taken for the sign-in page even without a pattern. Checked
+        // before the duplicate check, so a sign-out link that ends there is recognised even if the page is known.
+        if (_access is not null && final is not null && _access.IsOwnOrigin(final) && IsRedirected(url, final) &&
+            await HasPasswordFieldAsync(page))
+        {
+            return SignedOut(url, final, status, signInPage: true);
+        }
+
         if (final is not null && checkFinalUrl(final) is { } skip)
         {
             return PageVisit.Skipped(skip.Reason, skip.Problem, status, finalUrl);
+        }
+
+        if (_access is not null && final is not null && status is 401 or 403 && _access.IsOwnOrigin(final))
+        {
+            return SignedOut(url, final, status, signInPage: false);
         }
 
         if (status >= 400)
@@ -180,6 +230,11 @@ public sealed class BrowserSlot : IAsyncDisposable
         catch (TimeoutException)
         {
             // Pages that never go idle (polling, analytics) are scanned as they are.
+        }
+
+        if (probe)
+        {
+            return new PageVisit(ScanPageStatus.Completed, HttpStatus: status, FinalUrl: finalUrl);
         }
 
         var title = await page.TitleAsync();
@@ -210,6 +265,35 @@ public sealed class BrowserSlot : IAsyncDisposable
             Screenshots: screenshots,
             FullPageScreenshot: wholePage);
     }
+
+    private static PageVisit SignedOut(Uri url, Uri final, int status, bool signInPage)
+    {
+        var sign = new SignOutSign(url.AbsoluteUri, signInPage ? null : status, signInPage ? final.AbsoluteUri : null);
+        var visit = signInPage
+            ? PageVisit.Skipped(ScanPageReason.SignInPage, ScanProblem.Of(ScanProblemCode.SignInPage, ("url", final.AbsoluteUri)), status, final.AbsoluteUri)
+            : PageVisit.Failed(ScanPageReason.HttpError, ScanProblem.Of(ScanProblemCode.HttpStatus, ("status", status)), status, final.AbsoluteUri);
+        return visit with { SignedOut = sign };
+    }
+
+    private static async Task<bool> HasPasswordFieldAsync(IPage page)
+    {
+        try
+        {
+            return await page.EvaluateAsync<bool>(HasPasswordField);
+        }
+        catch (PlaywrightException)
+        {
+            // The page moved on meanwhile; it is judged as it ends up.
+            return false;
+        }
+    }
+
+    /// <summary>Whether the page ended on another address than it was asked for, fragments aside.</summary>
+    private static bool IsRedirected(Uri url, Uri final) =>
+        !string.Equals(
+            url.GetComponents(UriComponents.HttpRequestUrl, UriFormat.UriEscaped),
+            final.GetComponents(UriComponents.HttpRequestUrl, UriFormat.UriEscaped),
+            StringComparison.Ordinal);
 
     private static void AddIssues(List<ScanIssue> issues, AxeResultItem[]? items, ScanIssueKind kind, ScanViewport viewport)
     {

@@ -95,6 +95,8 @@ services:
       HOME: /tmp
     volumes:
       - storage:/app/storage
+      # Reads the sign-in details of scanned sites, which the API encrypts with this key ring.
+      - keys:/app/keys
     read_only: true
     tmpfs:
       - /tmp:size=1g
@@ -122,5 +124,6 @@ volumes:
   db-data:
   # Screenshots and reports, shared by the API (serves them) and the worker (makes them).
   storage:
-  # The key ring that encrypts stored secrets (AI provider keys, the mail password, webhook secrets); kept apart from the database.
+  # The key ring that encrypts stored secrets (AI provider keys, the mail password, webhook secrets, sign-in details
+  # of scanned sites); kept apart from the database. The API and the worker share it.
   keys:

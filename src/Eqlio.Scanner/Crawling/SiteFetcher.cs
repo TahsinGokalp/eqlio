@@ -17,19 +17,24 @@ public sealed class SiteFetcher : IAsyncDisposable
     private readonly HttpClient _http;
     private readonly ILogger _logger;
 
-    public SiteFetcher(ScanTargetPolicy policy, string userAgent, ILogger logger)
+    /// <param name="access">
+    /// The scan's sign-in details, sent only to their origin; redirects are then followed one by one, so that each
+    /// hop is checked again.
+    /// </param>
+    public SiteFetcher(ScanTargetPolicy policy, string userAgent, ILogger logger, SiteAccess? access = null)
     {
         _logger = logger;
         _proxy = FilteringProxy.Start(policy, logger);
-        _http = new HttpClient(new SocketsHttpHandler
+        var handler = new SocketsHttpHandler
         {
             Proxy = new WebProxy(_proxy.Address),
             UseProxy = true,
-            AllowAutoRedirect = true,
+            AllowAutoRedirect = access is null,
             MaxAutomaticRedirections = 5,
             AutomaticDecompression = DecompressionMethods.All,
             UseCookies = false,
-        })
+        };
+        _http = new HttpClient(access is null ? handler : access.CreateHandler(handler))
         {
             Timeout = TimeSpan.FromSeconds(30),
         };

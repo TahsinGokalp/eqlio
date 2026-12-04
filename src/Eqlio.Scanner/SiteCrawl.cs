@@ -37,8 +37,10 @@ internal sealed class SiteCrawl : IAsyncDisposable
     private readonly bool _site;
     private readonly PathFilter _filter;
     private readonly IReadOnlyList<ScanViewport> _viewports;
+    private readonly SiteAccess? _access;
 
     private readonly SemaphoreSlim _dbLock = new(1, 1);
+    private readonly SemaphoreSlim _sessionLock = new(1, 1);
     private readonly Lock _state = new();
     private readonly HashSet<string> _origins = new(StringComparer.Ordinal);
     private readonly HashSet<string> _known = new(StringComparer.Ordinal);
@@ -58,9 +60,14 @@ internal sealed class SiteCrawl : IAsyncDisposable
     private IReadOnlyDictionary<string, EngineRule> _rules = null!;
     private string[] _ruleIds = [];
     private StopReason _stopReason;
+    private CancellationTokenSource? _stop;
+    private ScanProblem? _sessionProblem;
+    private bool _signInRejected;
 
-    public SiteCrawl(EqlioDbContext db, PageScanner scanner, EvidenceStore evidence, Scan scan, ILogger logger)
+    /// <param name="access">The project's sign-in details; null when the site is scanned signed out.</param>
+    public SiteCrawl(EqlioDbContext db, PageScanner scanner, EvidenceStore evidence, Scan scan, ILogger logger, SiteAccess? access = null)
     {
+        _access = access;
         _db = db;
         _evidence = evidence;
         _scanner = scanner;
@@ -81,11 +88,15 @@ internal sealed class SiteCrawl : IAsyncDisposable
 
         /// <summary>Another worker took the scan over because this one stopped renewing it in time.</summary>
         LostLease,
+
+        /// <summary>The site signed the scan out half-way: a page and the start page both looked signed out.</summary>
+        SessionLost,
     }
 
     public async Task RunAsync(CancellationToken shutdown)
     {
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(shutdown);
+        _stop = stop;
         using var monitorStop = new CancellationTokenSource();
         var monitor = MonitorAsync(stop, monitorStop.Token);
 
@@ -117,6 +128,13 @@ internal sealed class SiteCrawl : IAsyncDisposable
                 return;
             case StopReason.LostLease:
                 _logger.LogWarning("Scan {ScanId} was taken over by another worker; this run stops", _scan.Id);
+                return;
+            case StopReason.SessionLost:
+                // Like an interrupted scan: what was checked stays, but the scan did not see the whole site.
+                await SaveLimitAsync();
+                await WithDbAsync(() => ScanStore.FinishStoppedAsync(_db, _scan.Id, ScanStatus.Interrupted, _sessionProblem));
+                await SaveEngineVersionAsync();
+                _logger.LogWarning("Scan {ScanId} stopped because the site's session ended: {Problem}", _scan.Id, _sessionProblem?.Message);
                 return;
             case StopReason.Cancelled:
                 await SaveLimitAsync();
@@ -151,7 +169,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
 
         if (_site)
         {
-            _fetcher = new SiteFetcher(_scanner.Policy, await _scanner.GetUserAgentAsync(), _logger);
+            _fetcher = new SiteFetcher(_scanner.Policy, await _scanner.GetUserAgentAsync(), _logger, _access);
         }
 
         await LoadAsync(token);
@@ -182,8 +200,14 @@ internal sealed class SiteCrawl : IAsyncDisposable
 
         if (start is not null)
         {
-            await using var slot = await _scanner.OpenSlotAsync();
+            await using var slot = await _scanner.OpenSlotAsync(_access);
             await ProcessAsync(slot, start, token);
+        }
+
+        if (_signInRejected)
+        {
+            // Every other page would be refused the same way; the scan fails with the start page's reason.
+            return;
         }
 
         if (_site && _settings.UseSitemap)
@@ -395,7 +419,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
                                 slot = null;
                             }
 
-                            slot = await _scanner.OpenSlotAsync();
+                            slot = await _scanner.OpenSlotAsync(_access);
                         }
 
                         if (!await ProcessAsync(slot, page, done.Token))
@@ -457,6 +481,26 @@ internal sealed class SiteCrawl : IAsyncDisposable
 
         var healthy = true;
         var visit = await VisitAsync(_viewports[0], final => CheckFinalUrl(page, final), _settings.FullPageScreenshots);
+        if (visit.SignedOut is { } sign)
+        {
+            if (page.Sequence == 0)
+            {
+                // The start page is where the sign-in details are known to work; if it looks signed out, they do not.
+                _signInRejected = true;
+                var problem = sign.Status is { } status
+                    ? ScanProblem.Of(ScanProblemCode.SignInRejected, ("url", page.Url), ("status", status))
+                    : ScanProblem.Of(ScanProblemCode.SignInRedirected, ("url", page.Url), ("signInUrl", sign.SignInUrl ?? string.Empty));
+                visit = PageVisit.Failed(visit.Reason ?? ScanPageReason.HttpError, problem, visit.HttpStatus, visit.FinalUrl);
+                _logger.LogWarning("Scan {ScanId}: the site did not accept the sign-in details: {Problem}", _scan.Id, problem.Message);
+                await SaveVisitAsync(page, visit, [], [], null);
+                return healthy;
+            }
+
+            if (await SessionLostAsync(slot, sign, token))
+            {
+                return healthy;
+            }
+        }
         var checkedIn = new List<string>();
         var issues = new List<ScanIssue>();
         var screenshots = new Dictionary<ScanIssue, byte[]>(ReferenceEqualityComparer.Instance);
@@ -472,6 +516,11 @@ internal sealed class SiteCrawl : IAsyncDisposable
             foreach (var viewport in _viewports.Skip(1))
             {
                 var other = await VisitAsync(viewport, CheckOtherViewport, false);
+                if (other.SignedOut is { } otherSign && await SessionLostAsync(slot, otherSign, token))
+                {
+                    return healthy;
+                }
+
                 if (other.Status == ScanPageStatus.Completed)
                 {
                     checkedIn.Add(viewport.Name);
@@ -535,6 +584,52 @@ internal sealed class SiteCrawl : IAsyncDisposable
             }
 
             return result;
+        }
+    }
+
+    /// <summary>
+    /// Decides whether a page that looked signed out means the session ended: the start page is loaded again, and
+    /// if it looks signed out too, the scan stops with the reason. Otherwise only that page is closed to the user (a
+    /// <c>403</c> for one area, a link to the sign-in page) and it keeps its own result.
+    /// </summary>
+    /// <returns>True when the session ended and the scan is stopping.</returns>
+    private async Task<bool> SessionLostAsync(BrowserSlot slot, SignOutSign sign, CancellationToken token)
+    {
+        await _sessionLock.WaitAsync(token);
+        try
+        {
+            if (_stopReason == StopReason.SessionLost)
+            {
+                return true;
+            }
+
+            SignOutSign? start;
+            try
+            {
+                await _gate.WaitTurnAsync(token);
+                start = await slot.ProbeSignedOutAsync(new Uri(_scan.Url), _viewports[0], token);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                _logger.LogWarning(exception, "Checking the session of scan {ScanId} on its start page failed", _scan.Id);
+                return false;
+            }
+
+            if (start is null)
+            {
+                return false;
+            }
+
+            _sessionProblem = sign.Status is { } status
+                ? ScanProblem.Of(ScanProblemCode.SessionLostStatus, ("url", sign.Url), ("status", status))
+                : ScanProblem.Of(ScanProblemCode.SessionLostRedirect, ("url", sign.Url), ("signInUrl", sign.SignInUrl ?? string.Empty));
+            _stopReason = StopReason.SessionLost;
+            await _stop!.CancelAsync();
+            return true;
+        }
+        finally
+        {
+            _sessionLock.Release();
         }
     }
 
@@ -1127,6 +1222,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
         }
 
         _dbLock.Dispose();
+        _sessionLock.Dispose();
         _available.Dispose();
     }
 

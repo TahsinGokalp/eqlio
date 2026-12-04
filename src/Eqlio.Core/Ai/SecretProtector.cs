@@ -5,7 +5,8 @@ using Microsoft.Extensions.Configuration;
 namespace Eqlio.Core.Ai;
 
 /// <summary>
-/// Encrypts secrets stored in the database: AI provider keys, the mail server password and webhook secrets. Its key ring is kept in a directory
+/// Encrypts secrets stored in the database: AI provider keys, the mail server password, webhook secrets and
+/// the sign-in details of scanned sites. Its key ring is kept in a directory
 /// (<c>Secrets:KeysPath</c>), apart from the database, so a copy of the database alone does not reveal them.
 /// With a <see cref="KeyRingCertificates">certificate</see> configured, the key ring itself is encrypted too.
 /// </summary>
@@ -18,6 +19,9 @@ public sealed class SecretProtector
 
     /// <summary>The secrets webhook events are signed with.</summary>
     public const string WebhookSecret = "Eqlio.Secrets.WebhookSecret.v1";
+
+    /// <summary>The sign-in details a project's scans send to its site.</summary>
+    public const string SiteCredentials = "Eqlio.Secrets.SiteCredentials.v1";
 
     private readonly IDataProtectionProvider provider;
     private readonly IDataProtector protector;

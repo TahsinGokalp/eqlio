@@ -42,6 +42,19 @@ public sealed record ScanProblem(string Code, IReadOnlyDictionary<string, string
         ScanProblemCode.Interrupted =>
             $"The scan was interrupted {Arg("count")} times, for example by worker restarts, and was not resumed again.",
         ScanProblemCode.NoPageScanned => "No page could be scanned.",
+        ScanProblemCode.SignInRejected =>
+            $"The site did not accept the project's sign-in details: {Arg("url")} answered with HTTP status {Arg("status")}.",
+        ScanProblemCode.SignInRedirected =>
+            $"The site did not accept the project's sign-in details: {Arg("url")} led to the sign-in page {Arg("signInUrl")}.",
+        ScanProblemCode.SessionLostStatus =>
+            $"The session ended during the scan: {Arg("url")} answered with HTTP status {Arg("status")}, and so did the start page. " +
+            "Pages checked until then keep their results. If a link signs out, add it to the exclude patterns.",
+        ScanProblemCode.SessionLostRedirect =>
+            $"The session ended during the scan: {Arg("url")} led to the sign-in page {Arg("signInUrl")}, and so did the start page. " +
+            "Pages checked until then keep their results. If a link signs out, add it to the exclude patterns.",
+        ScanProblemCode.CredentialsUnreadable =>
+            "The project's sign-in details could not be read, for example because the key ring was lost. Enter them again.",
+        ScanProblemCode.SignInPage => $"The address leads to the site's sign-in page ({Arg("url")}), which is not scanned.",
         _ => Args?.GetValueOrDefault("detail") ?? $"Unknown problem ({Code}).",
     };
 
@@ -94,6 +107,14 @@ public static class ScanProblemCode
     public const string Interrupted = "interrupted";
     public const string NoPageScanned = "noPageScanned";
 
+    // Sites that need signing in.
+    public const string SignInRejected = "signInRejected";
+    public const string SignInRedirected = "signInRedirected";
+    public const string SessionLostStatus = "sessionLostStatus";
+    public const string SessionLostRedirect = "sessionLostRedirect";
+    public const string CredentialsUnreadable = "credentialsUnreadable";
+    public const string SignInPage = "signInPage";
+
     /// <summary>Every code, for tests that check each one is translated.</summary>
     public static readonly IReadOnlyList<string> All =
     [
@@ -101,5 +122,6 @@ public static class ScanProblemCode
         Download, Timeout, NoResponse, NetworkError, CheckFailed, HttpStatus, NotHtml, NotHtmlType,
         OffSite, Duplicate, RobotsDisallowed, RobotsUnreadable, RobotsStatus,
         InternalError, Interrupted, NoPageScanned,
+        SignInRejected, SignInRedirected, SessionLostStatus, SessionLostRedirect, CredentialsUnreadable, SignInPage,
     ];
 }

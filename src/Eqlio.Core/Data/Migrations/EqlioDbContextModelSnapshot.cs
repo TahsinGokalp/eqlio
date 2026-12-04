@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204090417_Alerts";
+    public override string LastMigrationId => "20261204102653_SiteAuthentication";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1533,6 +1533,40 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                             .HasForeignKey("ProjectId");
                     });
 
+                b.OwnsOne("Eqlio.Core.Projects.SiteAuthentication", "Authentication", b1 =>
+                    {
+                        b1.Property<Guid>("ProjectId");
+
+                        b1.Property<string>("Cipher")
+                            .IsRequired();
+
+                        b1.PrimitiveCollection<string>("CookieNames")
+                            .IsRequired();
+
+                        b1.Property<bool>("HasBasic");
+
+                        b1.PrimitiveCollection<string>("HeaderNames")
+                            .IsRequired();
+
+                        b1.Property<string>("Origin")
+                            .IsRequired();
+
+                        b1.Property<string>("SignInPattern");
+
+                        b1.Property<DateTimeOffset>("UpdatedAt");
+
+                        b1.HasKey("ProjectId");
+
+                        b1.ToTable("Projects");
+
+                        b1
+                            .ToJson("Authentication")
+                            .HasColumnType("jsonb");
+
+                        b1.WithOwner()
+                            .HasForeignKey("ProjectId");
+                    });
+
                 b.OwnsOne("Eqlio.Core.Projects.ToolbarSettings", "Toolbar", b1 =>
                     {
                         b1.Property<Guid>("ProjectId");
@@ -1562,6 +1596,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     });
 
                 b.Navigation("Alerts");
+
+                b.Navigation("Authentication");
 
                 b.Navigation("Schedule");
 

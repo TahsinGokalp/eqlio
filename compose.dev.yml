@@ -53,6 +53,7 @@ services:
     shm_size: 1gb
     volumes:
       - storage:/app/storage
+      - keys:/app/keys
     depends_on:
       api:
         condition: service_healthy

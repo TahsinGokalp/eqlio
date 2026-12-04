@@ -40,6 +40,9 @@ public class Project
     /// <summary>Who is told about scans by e-mail, and when; null until first saved, which sends no e-mail.</summary>
     public Alerts.ProjectAlerts? Alerts { get; set; }
 
+    /// <summary>The sign-in details scans send to the site, encrypted; null when the site is scanned signed out.</summary>
+    public SiteAuthentication? Authentication { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }

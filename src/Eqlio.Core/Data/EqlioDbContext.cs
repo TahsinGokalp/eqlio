@@ -71,6 +71,7 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             project.OwnsOne(p => p.Toolbar, toolbar => toolbar.ToJson());
             project.OwnsOne(p => p.Schedule, schedule => schedule.ToJson());
             project.OwnsOne(p => p.Alerts, alerts => alerts.ToJson());
+            project.OwnsOne(p => p.Authentication, authentication => authentication.ToJson());
             project.Property(p => p.ScheduleLastOutcome).HasConversion<string>().HasMaxLength(16);
             project.HasIndex(p => p.Name);
             project.HasMany(p => p.Scans).WithOne(s => s.Project).HasForeignKey(s => s.ProjectId).OnDelete(DeleteBehavior.Cascade);
