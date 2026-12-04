@@ -61,7 +61,33 @@ public sealed record ReportData
     /// <summary>How many criteria of the version and level the rules check only in part.</summary>
     public int PartialCriteriaCount { get; init; }
 
+    /// <summary>What changed since the completed scan before; empty for a scan that is not completed.</summary>
+    public ReportChanges? Changes { get; init; }
+
     public int CheckedPageCount => Pages.Count(page => page.Status == ScanPageStatus.Completed);
+}
+
+/// <summary>The issues that changed since the project's completed scan before (see <see cref="ScanComparison"/>).</summary>
+/// <param name="Compared">Whether there was a scan to compare with.</param>
+/// <param name="EarlierScanAt">When the earlier scan was made; empty once it is deleted.</param>
+/// <param name="CommonPageCount">The pages both scans checked.</param>
+public sealed record ReportChanges(
+    bool Compared, DateTimeOffset? EarlierScanAt, int CommonPageCount, int New, int Reopened, int Fixed, int Recurring)
+{
+    public static readonly ReportChanges None = new(false, null, 0, 0, 0, 0, 0);
+
+    public static ReportChanges From(DateTimeOffset? earlierScanAt, int commonPageCount, IEnumerable<ScanChangeKind> kinds)
+    {
+        var counts = kinds.GroupBy(kind => kind).ToDictionary(group => group.Key, group => group.Count());
+        return new ReportChanges(
+            true,
+            earlierScanAt,
+            commonPageCount,
+            counts.GetValueOrDefault(ScanChangeKind.New),
+            counts.GetValueOrDefault(ScanChangeKind.Reopened),
+            counts.GetValueOrDefault(ScanChangeKind.Fixed),
+            counts.GetValueOrDefault(ScanChangeKind.Recurring));
+    }
 }
 
 /// <param name="IssueCount">Listed issues found on the page.</param>

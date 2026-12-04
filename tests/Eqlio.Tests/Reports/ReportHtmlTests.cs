@@ -185,6 +185,26 @@ public sealed class ReportHtmlTests
         Assert.DoesNotContain("conformant", report.Html, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public void The_summary_says_what_changed_since_the_scan_before()
+    {
+        var changes = new ReportChanges(true, new DateTimeOffset(2026, 11, 30, 10, 0, 0, TimeSpan.Zero), 4, 1, 0, 2, 5);
+        var report = ReportHtml.Render(Data("en") with { Changes = changes });
+        Assert.Contains("<h3>Changes since the scan before</h3>", report.Html, StringComparison.Ordinal);
+        Assert.Contains("<li>Pages both scans checked: 4</li>", report.Html, StringComparison.Ordinal);
+        Assert.Contains("<li>New issues: 1</li>", report.Html, StringComparison.Ordinal);
+        Assert.Contains("<li>Fixed issues: 2</li>", report.Html, StringComparison.Ordinal);
+        Assert.Contains("<li>Issues still there: 5</li>", report.Html, StringComparison.Ordinal);
+        Assert.Contains("is not counted as fixed", report.Html, StringComparison.Ordinal);
+
+        report = ReportHtml.Render(Data("tr") with { Changes = ReportChanges.None });
+        Assert.Contains("<h3>Önceki taramadan bu yana değişenler</h3>", report.Html, StringComparison.Ordinal);
+        Assert.Contains("karşılaştırılacak daha önce tamamlanmış bir taraması yok", report.Html, StringComparison.Ordinal);
+
+        // A scan that is not completed has no comparison.
+        Assert.DoesNotContain("Changes since the scan before", ReportHtml.Render(Data("en")).Html, StringComparison.Ordinal);
+    }
+
     private static ReportData Data(string language, params ReportIssue[] issues) => new()
     {
         Language = language,

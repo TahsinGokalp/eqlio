@@ -27,7 +27,16 @@ public sealed class IssueMigrationTests(PostgresFixture postgres)
         db.Projects.Add(project);
         var first = NewScan(project.Id, DateTimeOffset.Parse("2026-11-01T10:00:00Z"));
         var second = NewScan(project.Id, DateTimeOffset.Parse("2026-11-02T10:00:00Z"));
-        db.Scans.AddRange(first, second);
+        await db.SaveChangesAsync();
+
+        // Written as SQL: the scan entity has columns that later migrations add.
+        foreach (var scan in new[] { first, second })
+        {
+            await db.Database.ExecuteSqlAsync($"""
+                INSERT INTO "Scans" ("Id", "ProjectId", "Url", "Mode", "Status", "Settings", "LimitReached", "CancelRequested", "Attempts", "CreatedAt", "StartedAt")
+                VALUES ({scan.Id}, {scan.ProjectId}, {scan.Url}, 'Page', 'Completed', CAST({"{}"} AS jsonb), FALSE, FALSE, 0, {scan.CreatedAt}, {scan.StartedAt})
+                """);
+        }
 
         // The contrast of one element: undecided in the first scan (and ignored by a person), failing in the second.
         var undecided = OldIssue(project.Id, ScanIssueKind.NeedsReview, "color-contrast", "main > p", first);

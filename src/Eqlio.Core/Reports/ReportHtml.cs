@@ -126,7 +126,42 @@ public static class ReportHtml
         writer.Raw("<li>").Text(text["needsReviewCount"]).Raw(": ").Text(text.Number(data.NeedsReviewCount)).Raw("</li>\n");
         writer.Raw("<li>").Text(text["bestPracticeCount"]).Raw(": ").Text(text.Number(data.BestPractices.Count)).Raw("</li>\n");
         writer.Raw("<li>").Text(text["leftOutCount"]).Raw(": ").Text(text.Number(data.LeftOutCount)).Raw("</li>\n");
-        writer.Raw("</ul>\n</section>\n");
+        writer.Raw("</ul>\n");
+        Changes(writer, data.Changes, text);
+        writer.Raw("</section>\n");
+    }
+
+    /// <summary>A short summary of what changed since the scan before.</summary>
+    private static void Changes(Writer writer, ReportChanges? changes, ReportText text)
+    {
+        if (changes is null)
+        {
+            return;
+        }
+
+        writer.Raw("<h3>").Text(text["changes"]).Raw("</h3>\n");
+        if (!changes.Compared)
+        {
+            writer.Raw("<p>").Text(text["changesNothingBefore"]).Raw("</p>\n");
+            return;
+        }
+
+        writer.Raw("<p>")
+            .Text(changes.EarlierScanAt is { } at ? text["changesComparedWith", text.Date(at)] : text["changesEarlierDeleted"])
+            .Raw("</p>\n<ul class=\"changes\">\n");
+        foreach (var (key, count) in new[]
+        {
+            ("changesCommonPages", changes.CommonPageCount),
+            ("changesNew", changes.New),
+            ("changesReopened", changes.Reopened),
+            ("changesFixed", changes.Fixed),
+            ("changesRecurring", changes.Recurring),
+        })
+        {
+            writer.Raw("<li>").Text(text[key]).Raw(": ").Text(text.Number(count)).Raw("</li>\n");
+        }
+
+        writer.Raw("</ul>\n<p>").Text(text["changesNote"]).Raw("</p>\n");
     }
 
     private static void Issues(Writer writer, ReportData data, ReportText text)
