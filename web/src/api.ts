@@ -107,7 +107,7 @@ export interface ViewportProblem {
 
 export type ScanPageStatus = 'queued' | 'running' | 'completed' | 'failed' | 'skipped' | 'cancelled'
 
-export type ScanPageReason = 'robots' | 'notHtml' | 'offSite' | 'duplicate' | 'httpError' | 'blocked' | 'loadFailed'
+export type ScanPageReason = 'robots' | 'notHtml' | 'offSite' | 'duplicate' | 'httpError' | 'blocked' | 'loadFailed' | 'signInPage'
 
 export interface ScanPage {
   id: number
@@ -711,6 +711,39 @@ export interface ScanReportList {
   items: ScanReport[]
 }
 
+/** What the interface may know about a project's sign-in details; their values are never sent back. */
+export interface SiteAuthentication {
+  configured: boolean
+  /** The site the details are sent to, and no other. */
+  origin: string | null
+  /** False once the project's home address moved to another site: the details are not sent there, enter them again. */
+  originMatches: boolean
+  hasBasic: boolean
+  headerNames: string[]
+  cookieNames: string[]
+  /** A path pattern of the site's sign-in page. */
+  signInPattern: string | null
+  /** The stored details cannot be read any more (the key ring was lost). */
+  unreadable: boolean
+  updatedAt: string | null
+  /** Exclude patterns for sign-out links the project's settings do not have yet. */
+  suggestedExcludePatterns: string[]
+}
+
+/** A header or a cookie; a value left out (null) keeps the stored value of that name. */
+export interface NamedValueInput {
+  name: string
+  value: string | null
+}
+
+export interface SiteAuthenticationInput {
+  /** Null for none; `{}` keeps the stored user name and password. */
+  basic: { userName?: string; password?: string } | null
+  headers: NamedValueInput[]
+  cookies: NamedValueInput[]
+  signInPattern: string | null
+}
+
 /** The mail server alerts are sent through; the password is never sent back. */
 export interface MailSettings {
   configured: boolean
@@ -1241,6 +1274,15 @@ export const api = {
   /** Sends a test message; answers whether it was sent. Throws `ConflictError` when no mail server is set. */
   testMailSettings: (to: string, language: string) =>
     request<MailTestResult>('/api/settings/mail/test', { method: 'POST', body: json({ to, language }) }),
+  getProjectAuthentication: (id: string) =>
+    request<SiteAuthentication>(`/api/projects/${encodeURIComponent(id)}/authentication`),
+  updateProjectAuthentication: (id: string, authentication: SiteAuthenticationInput) =>
+    request<SiteAuthentication>(`/api/projects/${encodeURIComponent(id)}/authentication`, {
+      method: 'PUT',
+      body: json(authentication),
+    }),
+  deleteProjectAuthentication: (id: string) =>
+    request<void>(`/api/projects/${encodeURIComponent(id)}/authentication`, { method: 'DELETE' }),
   getProjectAlerts: (id: string) => request<ProjectAlerts>(`/api/projects/${encodeURIComponent(id)}/alerts`),
   updateProjectAlerts: (id: string, alerts: ProjectAlertsInput) =>
     request<ProjectAlerts>(`/api/projects/${encodeURIComponent(id)}/alerts`, { method: 'PUT', body: json(alerts) }),

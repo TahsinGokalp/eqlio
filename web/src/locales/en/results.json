@@ -74,7 +74,8 @@
     "duplicate": "Redirects to a page checked already",
     "httpError": "The site answered with HTTP status {status}",
     "blocked": "On a network the scanner may not reach",
-    "loadFailed": "The page could not be loaded"
+    "loadFailed": "The page could not be loaded",
+    "signInPage": "Leads to the site’s sign-in page"
   },
   "problem": {
     "invalidUrl": "The address is not a valid URL.",
@@ -99,6 +100,12 @@
     "internalError": "The scan stopped because of an internal error.",
     "interrupted": "The scan was interrupted {count} times, for example by worker restarts, and was not resumed again.",
     "noPageScanned": "No page could be scanned.",
+    "signInRejected": "The site did not accept the project’s sign-in details: {url} answered with HTTP status {status}.",
+    "signInRedirected": "The site did not accept the project’s sign-in details: {url} led to the sign-in page {signInUrl}.",
+    "sessionLostStatus": "The session ended during the scan: {url} answered with HTTP status {status}, and so did the start page. Pages checked until then keep their results. If a link signs out, add its path to “Never scan these paths”.",
+    "sessionLostRedirect": "The session ended during the scan: {url} led to the sign-in page {signInUrl}, and so did the start page. Pages checked until then keep their results. If a link signs out, add its path to “Never scan these paths”.",
+    "credentialsUnreadable": "The project’s sign-in details could not be read, for example because the key ring was lost. Enter them again.",
+    "signInPage": "The address leads to the site’s sign-in page ({url}), which is not scanned.",
     "unknown": "Something went wrong. Details: {detail}"
   },
   "screenshot": {

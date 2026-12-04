@@ -74,7 +74,8 @@
     "duplicate": "Zaten denetlenen bir sayfaya yönlendiriyor",
     "httpError": "Site HTTP {status} durum koduyla yanıt verdi",
     "blocked": "Tarayıcının erişmesine izin verilmeyen bir ağda",
-    "loadFailed": "Sayfa yüklenemedi"
+    "loadFailed": "Sayfa yüklenemedi",
+    "signInPage": "Sitenin giriş sayfasına gidiyor"
   },
   "problem": {
     "invalidUrl": "Adres geçerli bir URL değil.",
@@ -99,6 +100,12 @@
     "internalError": "Tarama bir iç hata yüzünden durdu.",
     "interrupted": "Tarama, örneğin işçi yeniden başladığı için {count} kez yarıda kesildi ve bir daha sürdürülmedi.",
     "noPageScanned": "Hiçbir sayfa taranamadı.",
+    "signInRejected": "Site, projenin giriş bilgilerini kabul etmedi: {url} HTTP {status} durum koduyla yanıt verdi.",
+    "signInRedirected": "Site, projenin giriş bilgilerini kabul etmedi: {url} giriş sayfasına ({signInUrl}) yönlendirdi.",
+    "sessionLostStatus": "Tarama sırasında oturum kapandı: {url} HTTP {status} durum koduyla yanıt verdi, başlangıç sayfası da öyle. O ana kadar denetlenen sayfaların sonuçları korunur. Bir bağlantı oturumu kapatıyorsa yolunu “Bu yolları hiç tarama” listesine ekleyin.",
+    "sessionLostRedirect": "Tarama sırasında oturum kapandı: {url} giriş sayfasına ({signInUrl}) yönlendirdi, başlangıç sayfası da öyle. O ana kadar denetlenen sayfaların sonuçları korunur. Bir bağlantı oturumu kapatıyorsa yolunu “Bu yolları hiç tarama” listesine ekleyin.",
+    "credentialsUnreadable": "Projenin giriş bilgileri okunamadı; örneğin anahtar halkası kaybolmuş olabilir. Bilgileri yeniden girin.",
+    "signInPage": "Adres sitenin giriş sayfasına ({url}) gidiyor; giriş sayfası taranmaz.",
     "unknown": "Bir sorun oluştu. Ayrıntı: {detail}"
   },
   "screenshot": {

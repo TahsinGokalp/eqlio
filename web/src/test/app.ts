@@ -82,6 +82,8 @@ export interface FakeApi {
   alerts: Record<string, Omit<ProjectAlerts, 'mailConfigured'>>
   /** Each project's webhooks by id. */
   webhooks: Record<string, Webhook[]>
+  /** Each project's sign-in details by id, with their values, which the fake never sends back. */
+  siteAuth: Record<string, StoredSiteAuth>
   /** The secrets the fake stored, by webhook; never sent back. */
   webhookSecrets: Record<string, string>
   /** Each webhook's deliveries, newest first. */
@@ -758,11 +760,22 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     mail: noMail(),
     alerts: {},
     webhooks: {},
+    siteAuth: {},
     webhookSecrets: {},
     deliveries: {},
     calls: [],
     ...overrides,
   }
+}
+
+/** Sign-in details as the fake stores them: with their values, which the API never answers with. */
+export interface StoredSiteAuth {
+  origin: string
+  basic: { userName: string; password: string } | null
+  headers: { name: string; value: string }[]
+  cookies: { name: string; value: string }[]
+  signInPattern: string | null
+  unreadable?: boolean
 }
 
 export function noMail(): MailSettings {
@@ -1326,6 +1339,76 @@ export function installFakeApi(state: FakeApi) {
       return respond(200, body.to.endsWith('@unreachable.example')
         ? { sent: false, error: 'Could not reach the mail server: Connection refused' }
         : { sent: true, error: null })
+    }
+
+    const authPath = /^\/api\/projects\/([\w-]+)\/authentication$/.exec(path)
+    if (authPath) {
+      const id = authPath[1]!
+      const found = state.projects.find((p) => p.id === id)
+      if (!found) {
+        return respond(404)
+      }
+      const origin = new URL(found.baseUrl).origin
+      if (method === 'DELETE') {
+        delete state.siteAuth[id]
+        return respond(204)
+      }
+      if (method === 'PUT') {
+        const stored = state.siteAuth[id]
+        const keep = stored && stored.origin === origin && !stored.unreadable ? stored : null
+        const errors: Record<string, string[]> = {}
+        let basic: StoredSiteAuth['basic'] = null
+        if (body.basic) {
+          if (body.basic.userName === undefined && body.basic.password === undefined) {
+            if (keep?.basic) basic = keep.basic
+            else errors['basic.userName'] = ['Enter the value again.']
+          } else if (String(body.basic.userName).includes(':')) {
+            errors['basic.userName'] = ['No colon.']
+          } else {
+            basic = { userName: body.basic.userName, password: body.basic.password ?? '' }
+          }
+        }
+        const values = (kind: 'headers' | 'cookies') =>
+          ((body[kind] ?? []) as { name: string; value: string | null }[]).map((entry, index) => {
+            if (kind === 'headers' && /^(host|cookie|user-agent)$/i.test(entry.name)) {
+              errors[`${kind}[${index}].name`] = ['Not allowed.']
+            }
+            if (entry.value === null) {
+              const kept = keep?.[kind].find((item) => item.name.toLowerCase() === entry.name.toLowerCase())
+              if (!kept) errors[`${kind}[${index}].value`] = ['Enter the value again.']
+              return { name: entry.name, value: kept?.value ?? '' }
+            }
+            return { name: entry.name, value: entry.value }
+          })
+        const headers = values('headers')
+        const cookies = values('cookies')
+        if (body.signInPattern && !String(body.signInPattern).startsWith('/')) {
+          errors.signInPattern = ['Start with /.']
+        }
+        if (Object.keys(errors).length > 0) {
+          return respond(400, { errors })
+        }
+        state.siteAuth[id] = { origin, basic, headers, cookies, signInPattern: body.signInPattern ?? null }
+      }
+      const saved = state.siteAuth[id]
+      const suggestions = ['/*logout*', '/*log-out*', '/*signout*', '/*sign-out*', '/*logoff*', '/*cikis*', '/*abmelden*']
+      return respond(200, saved
+        ? {
+            configured: true,
+            origin: saved.origin,
+            originMatches: saved.origin === origin,
+            hasBasic: !!saved.basic,
+            headerNames: saved.headers.map((h) => h.name),
+            cookieNames: saved.cookies.map((c) => c.name),
+            signInPattern: saved.signInPattern,
+            unreadable: !!saved.unreadable,
+            updatedAt: '2026-12-04T10:00:00Z',
+            suggestedExcludePatterns: suggestions.filter((p) => !found.settings.excludePatterns.includes(p)),
+          }
+        : {
+            configured: false, origin: null, originMatches: true, hasBasic: false, headerNames: [], cookieNames: [],
+            signInPattern: null, unreadable: false, updatedAt: null, suggestedExcludePatterns: [],
+          })
     }
 
     const alertsPath = /^\/api\/projects\/([\w-]+)\/alerts$/.exec(path)

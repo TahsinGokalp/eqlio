@@ -15,6 +15,7 @@ import {
 } from '@/api'
 import FormField from '@/components/form/FormField.vue'
 import PageHeading from '@/components/PageHeading.vue'
+import AuthenticationSection from '@/components/projects/AuthenticationSection.vue'
 import DeleteProjectDialog from '@/components/projects/DeleteProjectDialog.vue'
 import AlertSection from '@/components/alerts/AlertSection.vue'
 import WebhookSection from '@/components/alerts/WebhookSection.vue'
@@ -158,6 +159,33 @@ async function startPageScan() {
   await startScan(url)
 }
 
+const authSection = ref<InstanceType<typeof AuthenticationSection> | null>(null)
+
+/** Adds the exclude patterns the sign-in section suggests for sign-out links to the project's settings. */
+async function addExcludes(patterns: string[]) {
+  const current = project.value
+  if (!current) {
+    return
+  }
+  try {
+    const excludePatterns = [...current.settings.excludePatterns, ...patterns.filter((p) => !current.settings.excludePatterns.includes(p))]
+    const updated = await api.updateProject(current.id, {
+      name: current.name,
+      baseUrl: current.baseUrl,
+      defaultLanguage: current.defaultLanguage,
+      settings: { ...current.settings, excludePatterns },
+    })
+    project.value = { ...current, ...updated }
+    toast.success(t('siteAuth.excludesAdded'))
+  } catch (failure) {
+    if (!(failure instanceof UnauthorizedError)) {
+      toast.error(commonErrorMessage(failure, t, 'siteAuth.excludesFailed'))
+    }
+  } finally {
+    await authSection.value?.refresh()
+  }
+}
+
 async function deleted() {
   toast.success(t('projects.delete.done', { name: project.value?.name ?? '' }))
   await router.push({ name: 'projects' })
@@ -270,6 +298,8 @@ async function deleted() {
           </CardContent>
         </Card>
       </section>
+
+      <AuthenticationSection ref="authSection" :key="`auth-${project.id}`" :project-id="project.id" @add-excludes="addExcludes" />
 
       <ScheduleSection :project="project" @saved="(schedule) => project && (project.schedule = schedule)" />
 

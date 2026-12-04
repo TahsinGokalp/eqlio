@@ -1,0 +1,77 @@
+{
+  "heading": "Signing in to the site",
+  "intro": "For pages that are only shown after signing in. The details are sent only to the project’s site, never to other sites its pages load from, and are stored encrypted. They are never shown again. Signing in by filling in a form is not supported.",
+  "loadFailed": "The sign-in details could not be loaded.",
+  "none": "No sign-in details: the site is scanned signed out.",
+  "set": "Sign-in details are set for {origin}.",
+  "summary": {
+    "basic": "basic authentication",
+    "headers": "headers: {names}",
+    "cookies": "cookies: {names}"
+  },
+  "unreadable": "The stored sign-in details can no longer be read, for example because the key ring was lost. Scans of this project fail until you enter them again.",
+  "moved": "The details were entered for {origin}, and the project’s home address is now on another site, so they are not sent. Enter them again.",
+  "suggestion": "A scan that opens a sign-out link ends its own session and stops. These paths for sign-out links are not yet in “Never scan these paths”:",
+  "addSuggestion": "Add them to “Never scan these paths”",
+  "excludesAdded": "The paths were added to “Never scan these paths”.",
+  "excludesFailed": "The paths could not be added.",
+  "basic": {
+    "legend": "HTTP basic authentication",
+    "hint": "The browser’s own sign-in window, as on sites that ask for a user name and password before any page.",
+    "label": "Use basic authentication",
+    "userName": "User name",
+    "password": "Password",
+    "keepHint": "Stored. Leave both fields empty to keep them."
+  },
+  "headers": {
+    "legend": "Request headers",
+    "hint": "Sent with every request to the site, for example Authorization: Bearer … or X-Api-Key.",
+    "item": "Header {number}",
+    "name": "Header name",
+    "value": "Value",
+    "valueHint": "For example Bearer and the token.",
+    "remove": "Remove header",
+    "add": "Add a header"
+  },
+  "cookies": {
+    "legend": "Cookies",
+    "hint": "A session cookie copied from a signed-in browser, for example. It is sent only to the site’s own host.",
+    "item": "Cookie {number}",
+    "name": "Cookie name",
+    "value": "Value",
+    "remove": "Remove cookie",
+    "add": "Add a cookie"
+  },
+  "keepHint": "Stored. Leave it empty to keep it.",
+  "signInPattern": "Sign-in page (optional)",
+  "signInPatternHint": "A path such as /login*. A page that ends there means the session ended, and the sign-in page is never scanned as a result. A page that is sent elsewhere and asks for a password counts too.",
+  "formNote": "If a page answers with 401 or 403 or ends on the sign-in page, the start page is checked again. If it is signed out too, the scan stops and says why; otherwise only that page is marked.",
+  "save": "Save sign-in details",
+  "saving": "Saving…",
+  "saved": "The sign-in details were saved.",
+  "saveFailed": "The sign-in details could not be saved.",
+  "remove": "Remove sign-in details",
+  "removeTitle": "Remove the sign-in details?",
+  "removeBody": "Scans of this project will then open the site signed out. To use them again, they have to be entered again.",
+  "removed": "The sign-in details were removed.",
+  "removeFailed": "The sign-in details could not be removed.",
+  "cancel": "Cancel",
+  "errors": {
+    "none": "Enter basic authentication, a header or a cookie. To scan the site signed out, remove the sign-in details.",
+    "userName": "Enter a user name without a colon, of up to 200 characters.",
+    "password": "Enter the password that belongs to the user name, of up to 500 characters.",
+    "enterAgain": "Enter the value again: stored values are only kept for the site they were entered for.",
+    "signInPattern": "Enter a path that starts with / and has no spaces, for example /login*.",
+    "tooMany": "Use at most {max}.",
+    "headers": {
+      "name": "Enter a header name such as Authorization or X-Api-Key, each name once. Host, Cookie, User-Agent, Origin and other headers the browser sets itself cannot be used; enter cookies under Cookies.",
+      "value": "Enter a value of up to 4,000 characters on one line.",
+      "valueMissing": "Enter the header’s value."
+    },
+    "cookies": {
+      "name": "Enter the cookie’s name without spaces, = or ;, each name once.",
+      "value": "Enter a value of up to 4,000 characters without spaces, quotes, commas, semicolons or backslashes.",
+      "valueMissing": "Enter the cookie’s value."
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "heading": "Siteye giriş",
+  "intro": "Yalnızca giriş yapınca gösterilen sayfalar için. Bilgiler yalnızca projenin sitesine gönderilir, sayfaların yüklendiği başka sitelere asla gönderilmez ve şifreli saklanır. Bir daha gösterilmez. Form doldurarak giriş desteklenmez.",
+  "loadFailed": "Giriş bilgileri yüklenemedi.",
+  "none": "Giriş bilgisi yok: site giriş yapılmadan taranır.",
+  "set": "{origin} için giriş bilgileri ayarlı.",
+  "summary": {
+    "basic": "temel kimlik doğrulama",
+    "headers": "başlıklar: {names}",
+    "cookies": "çerezler: {names}"
+  },
+  "unreadable": "Saklanan giriş bilgileri artık okunamıyor; örneğin anahtar halkası kaybolmuş olabilir. Bilgileri yeniden girene kadar bu projenin taramaları başarısız olur.",
+  "moved": "Bilgiler {origin} için girilmişti; projenin ana adresi artık başka bir sitede olduğu için gönderilmiyor. Bilgileri yeniden girin.",
+  "suggestion": "Oturumu kapatan bir bağlantıyı açan tarama kendi oturumunu sonlandırır ve durur. Oturum kapatma bağlantıları için şu yollar henüz “Bu yolları hiç tarama” listesinde yok:",
+  "addSuggestion": "“Bu yolları hiç tarama” listesine ekle",
+  "excludesAdded": "Yollar “Bu yolları hiç tarama” listesine eklendi.",
+  "excludesFailed": "Yollar eklenemedi.",
+  "basic": {
+    "legend": "HTTP temel kimlik doğrulama",
+    "hint": "Tarayıcının kendi giriş penceresi; herhangi bir sayfadan önce kullanıcı adı ve parola soran sitelerdeki gibi.",
+    "label": "Temel kimlik doğrulama kullan",
+    "userName": "Kullanıcı adı",
+    "password": "Parola",
+    "keepHint": "Saklı. Korumak için iki alanı da boş bırakın."
+  },
+  "headers": {
+    "legend": "İstek başlıkları",
+    "hint": "Siteye giden her istekle gönderilir; örneğin Authorization: Bearer … ya da X-Api-Key.",
+    "item": "Başlık {number}",
+    "name": "Başlık adı",
+    "value": "Değer",
+    "valueHint": "Örneğin Bearer ve ardından belirteç.",
+    "remove": "Başlığı kaldır",
+    "add": "Başlık ekle"
+  },
+  "cookies": {
+    "legend": "Çerezler",
+    "hint": "Örneğin giriş yapılmış bir tarayıcıdan kopyalanan oturum çerezi. Yalnızca sitenin kendi sunucu adına gönderilir.",
+    "item": "Çerez {number}",
+    "name": "Çerez adı",
+    "value": "Değer",
+    "remove": "Çerezi kaldır",
+    "add": "Çerez ekle"
+  },
+  "keepHint": "Saklı. Korumak için boş bırakın.",
+  "signInPattern": "Giriş sayfası (isteğe bağlı)",
+  "signInPatternHint": "/login* gibi bir yol. Orada biten sayfa oturumun kapandığını gösterir; giriş sayfası hiçbir zaman sonuç olarak taranmaz. Başka bir adrese gönderilip parola isteyen sayfa da böyle sayılır.",
+  "formNote": "Bir sayfa 401 ya da 403 ile yanıt verirse veya giriş sayfasında biterse başlangıç sayfası yeniden denetlenir. O da oturum dışıysa tarama durur ve nedenini söyler; değilse yalnızca o sayfa işaretlenir.",
+  "save": "Giriş bilgilerini kaydet",
+  "saving": "Kaydediliyor…",
+  "saved": "Giriş bilgileri kaydedildi.",
+  "saveFailed": "Giriş bilgileri kaydedilemedi.",
+  "remove": "Giriş bilgilerini kaldır",
+  "removeTitle": "Giriş bilgileri kaldırılsın mı?",
+  "removeBody": "Bu projenin taramaları siteyi bundan sonra giriş yapmadan açar. Yeniden kullanmak için bilgilerin yeniden girilmesi gerekir.",
+  "removed": "Giriş bilgileri kaldırıldı.",
+  "removeFailed": "Giriş bilgileri kaldırılamadı.",
+  "cancel": "Vazgeç",
+  "errors": {
+    "none": "Temel kimlik doğrulama, bir başlık ya da bir çerez girin. Siteyi giriş yapmadan taramak için giriş bilgilerini kaldırın.",
+    "userName": "İki nokta içermeyen, en fazla 200 karakterlik bir kullanıcı adı girin.",
+    "password": "Kullanıcı adına ait, en fazla 500 karakterlik parolayı girin.",
+    "enterAgain": "Değeri yeniden girin: saklanan değerler yalnızca girildikleri site için korunur.",
+    "signInPattern": "/ ile başlayan, boşluk içermeyen bir yol girin; örneğin /login*.",
+    "tooMany": "En fazla {max} tane kullanın.",
+    "headers": {
+      "name": "Authorization ya da X-Api-Key gibi bir başlık adı girin; her ad bir kez. Host, Cookie, User-Agent, Origin ve tarayıcının kendisinin belirlediği diğer başlıklar kullanılamaz; çerezleri Çerezler bölümüne girin.",
+      "value": "Tek satırda, en fazla 4.000 karakterlik bir değer girin.",
+      "valueMissing": "Başlığın değerini girin."
+    },
+    "cookies": {
+      "name": "Çerezin adını boşluk, = ya da ; olmadan girin; her ad bir kez.",
+      "value": "Boşluk, tırnak, virgül, noktalı virgül ya da ters eğik çizgi içermeyen, en fazla 4.000 karakterlik bir değer girin.",
+      "valueMissing": "Çerezin değerini girin."
+    }
+  }
+}

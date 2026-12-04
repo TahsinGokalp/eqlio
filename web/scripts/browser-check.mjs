@@ -371,6 +371,12 @@ async function fakeApi(route, state) {
   }
   if (url.pathname === '/api/settings/mail') return json(400, { errors: { host: ['Enter the mail server host.'], fromAddress: ['Enter the sender.'] } })
   if (url.pathname === '/api/settings/mail/test') return json(200, { sent: false, error: 'The mail server did not accept the user name and password.' })
+  if (url.pathname === '/api/projects/p1/authentication' && route.request().method() === 'GET') {
+    return json(200, state.noAuth
+      ? { configured: false, origin: null, originMatches: true, hasBasic: false, headerNames: [], cookieNames: [], signInPattern: null, unreadable: false, updatedAt: null, suggestedExcludePatterns: [] }
+      : { configured: true, origin: 'https://www.example.com', originMatches: !state.authMoved, hasBasic: true, headerNames: ['Authorization', 'X-Customer-Portal-Api-Key'], cookieNames: ['portal_session_identifier'], signInPattern: '/account/sign-in*', unreadable: false, updatedAt: '2026-12-04T10:00:00Z', suggestedExcludePatterns: ['/*logout*', '/*log-out*', '/*signout*', '/*sign-out*', '/*logoff*', '/*cikis*', '/*abmelden*'] })
+  }
+  if (url.pathname === '/api/projects/p1/authentication') return json(400, { errors: { 'headers[0].name': ['Not allowed.'], signInPattern: ['Start with /.'] } })
   if (url.pathname === '/api/projects/p1/alerts' && route.request().method() === 'GET') {
     return json(200, { mailConfigured: !state.noMail, saved: true, recipients: ['web-team@example.org', 'accessibility-lead-with-a-long-address@example.org'], newIssues: 'critical', scanFailed: true, scoreDrop: 5 })
   }
@@ -490,6 +496,21 @@ const pages = [
   { name: 'project-toolbar-errors', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#toolbar-color').fill('#facc15'); await page.locator('#toolbar-features').uncheck(); await page.getByTestId('toolbar-save').click() } },
   { name: 'project-schedule-monthly-error', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#schedule-frequency-3').check(); await page.getByTestId('schedule-save').click(); await page.locator('#schedule-time-zone-error').waitFor() } },
   { name: 'project-schedule-days-error', path: '/projects/p1', state: signedIn, act: async (page) => { for (const index of ['', '-2', '-4']) await page.locator(`#schedule-days${index}`).uncheck(); await page.getByTestId('schedule-save').click() } },
+  { name: 'project-sign-in-moved', path: '/projects/p1', state: { ...signedIn, authMoved: true }, ready: '[data-testid="auth-moved"]' },
+  {
+    name: 'project-sign-in-errors',
+    path: '/projects/p1',
+    state: { ...signedIn, noAuth: true },
+    act: async (page) => {
+      await page.getByTestId('auth-headers-add').click()
+      await page.getByTestId('auth-headers').locator('input').first().fill('Host')
+      await page.getByTestId('auth-headers').locator('input').nth(1).fill('example.org')
+      await page.locator('#auth-sign-in-pattern').fill('login')
+      await page.getByTestId('auth-save').click()
+      await page.locator('#auth-sign-in-pattern-error').waitFor()
+    },
+  },
+  { name: 'project-sign-in-remove', path: '/projects/p1', state: signedIn, act: async (page) => { await page.getByTestId('auth-remove').click(); await page.getByRole('alertdialog').waitFor() } },
   { name: 'project-alerts-errors', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#alerts-recipients').fill('nobody'); await page.getByTestId('alerts-mail-save').click() } },
   { name: 'project-webhook-deliveries', path: '/projects/p1', state: signedIn, act: async (page) => { await page.getByTestId('webhook-deliveries-toggle').first().click(); await page.getByTestId('webhook-deliveries').locator('table').waitFor() } },
   { name: 'project-webhook-form-errors', path: '/projects/p1', state: { ...signedIn, noMail: true, noWebhooks: true }, act: async (page) => { await page.getByTestId('webhook-add').click(); await page.locator('#webhook-url').fill('http://10.0.0.5/hook'); await page.getByTestId('webhook-generate').click(); await page.getByTestId('webhook-save').click(); await page.locator('#webhook-url-error').waitFor() } },
