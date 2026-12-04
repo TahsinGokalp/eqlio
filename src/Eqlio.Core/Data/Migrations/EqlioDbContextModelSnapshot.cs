@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204071127_ScanComparison";
+    public override string LastMigrationId => "20261204073708_ScanSchedules";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -612,6 +612,16 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(100)
                     .HasColumnType("character varying(100)");
 
+                b.Property<string>("ScheduleLastOutcome")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<DateTimeOffset?>("ScheduleLastRunAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("ScheduleLastScanId")
+                    .HasColumnType("uuid");
+
                 b.Property<DateTimeOffset>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
 
@@ -826,6 +836,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Trigger")
                     .IsRequired()
                     .HasMaxLength(16)
                     .HasColumnType("character varying(16)");
@@ -1304,6 +1319,36 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                             .HasForeignKey("ProjectId");
                     });
 
+                b.OwnsOne("Eqlio.Core.Projects.ScanSchedule", "Schedule", b1 =>
+                    {
+                        b1.Property<Guid>("ProjectId");
+
+                        b1.Property<int>("DayOfMonth");
+
+                        b1.PrimitiveCollection<string>("Days")
+                            .IsRequired();
+
+                        b1.Property<string>("Frequency")
+                            .IsRequired();
+
+                        b1.Property<string>("Time")
+                            .IsRequired();
+
+                        b1.Property<string>("TimeZone")
+                            .IsRequired();
+
+                        b1.HasKey("ProjectId");
+
+                        b1.ToTable("Projects");
+
+                        b1
+                            .ToJson("Schedule")
+                            .HasColumnType("jsonb");
+
+                        b1.WithOwner()
+                            .HasForeignKey("ProjectId");
+                    });
+
                 b.OwnsOne("Eqlio.Core.Projects.ToolbarSettings", "Toolbar", b1 =>
                     {
                         b1.Property<Guid>("ProjectId");
@@ -1331,6 +1376,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                         b1.WithOwner()
                             .HasForeignKey("ProjectId");
                     });
+
+                b.Navigation("Schedule");
 
                 b.Navigation("Settings")
                     .IsRequired();

@@ -39,6 +39,11 @@ public static class ProjectEndpoints
             .Produces<ToolbarSettings>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
+        projects.MapPut("/{id:guid}/schedule", UpdateSchedule)
+            .WithSummary("Replace the project's scan schedule: off, daily, weekly on chosen days or monthly on a day, at a time in a time zone")
+            .Produces<ProjectScheduleDto>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound);
         projects.MapDelete("/{id:guid}", Delete)
             .WithSummary("Delete a project with all of its scans and their results")
             .Produces(StatusCodes.Status204NoContent)
@@ -238,8 +243,31 @@ public static class ProjectEndpoints
         return Results.Ok(toolbar);
     }
 
+    /// <summary>Stores the schedule and changes the project's recurring job to match; the next run is counted from now.</summary>
+    private static async Task<IResult> UpdateSchedule(
+        Guid id, ScheduleRequest request, EqlioDbContext db, IRecurringJobManager recurring, CancellationToken cancellationToken)
+    {
+        var project = await db.Projects.FirstOrDefaultAsync(project => project.Id == id, cancellationToken);
+        if (project is null)
+        {
+            return Results.NotFound();
+        }
+
+        if (!request.TryValidate(out var schedule, out var errors))
+        {
+            return Results.ValidationProblem(errors);
+        }
+
+        project.Schedule = schedule;
+        project.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        ScheduledScans.Sync(recurring, project.Id, schedule);
+        return Results.Ok(ProjectScheduleDto.From(project, DateTimeOffset.UtcNow));
+    }
+
     /// <summary>Deletes the project with all of its scans and their results.</summary>
-    private static async Task<IResult> Delete(Guid id, EqlioDbContext db, EvidenceStore evidence, CancellationToken cancellationToken)
+    private static async Task<IResult> Delete(
+        Guid id, EqlioDbContext db, EvidenceStore evidence, IRecurringJobManager recurring, CancellationToken cancellationToken)
     {
         var scans = await db.Scans.Where(scan => scan.ProjectId == id).Select(scan => scan.Id).ToListAsync(cancellationToken);
 
@@ -249,6 +277,8 @@ public static class ProjectEndpoints
         {
             return Results.NotFound();
         }
+
+        ScheduledScans.Remove(recurring, id);
 
         // A scan still running removes what it writes later itself; the worker also clears leftovers.
         foreach (var scan in scans)
@@ -344,7 +374,7 @@ public static class ProjectEndpoints
         db.Scans.Add(scan);
         await db.SaveChangesAsync(cancellationToken);
 
-        jobs.Enqueue<IScanRunner>(runner => runner.RunAsync(scan.Id, CancellationToken.None));
+        ScheduledScans.EnqueueScan(jobs, scan.Id, scan.Trigger);
 
         return Results.Created($"/api/scans/{scan.Id}", ScanSummary.From(scan, project, issueCount: 0, needsReviewCount: 0, pageCount: 0, pagesDone: 0));
     }
@@ -367,7 +397,8 @@ public record ProjectDetail(
     int ScanCount,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt,
-    ProjectScore? Score = null)
+    ProjectScore? Score = null,
+    ProjectScheduleDto? Schedule = null)
 {
     public static ProjectDetail From(Project project, int scanCount, ProjectScore? score = null) =>
         new(
@@ -380,5 +411,27 @@ public record ProjectDetail(
             scanCount,
             project.CreatedAt,
             project.UpdatedAt,
-            score);
+            score,
+            ProjectScheduleDto.From(project, DateTimeOffset.UtcNow));
+}
+
+/// <param name="Schedule">When the site is scanned on its own; empty when it is not.</param>
+/// <param name="NextRunAt">When the schedule next comes due; empty without a schedule.</param>
+/// <param name="LastRunAt">When the schedule last came due; empty if it has not yet.</param>
+/// <param name="LastOutcome"><c>started</c> when a scan was started then, <c>skipped</c> when a scan of the project was still waiting or running.</param>
+/// <param name="LastScanId">The scan the schedule last started, or the one it skipped for.</param>
+public record ProjectScheduleDto(
+    ScanSchedule? Schedule,
+    DateTimeOffset? NextRunAt,
+    DateTimeOffset? LastRunAt,
+    ScheduledRunOutcome? LastOutcome,
+    Guid? LastScanId)
+{
+    public static ProjectScheduleDto From(Project project, DateTimeOffset now) =>
+        new(
+            project.Schedule,
+            project.Schedule?.NextRunAfter(now),
+            project.ScheduleLastRunAt,
+            project.ScheduleLastOutcome,
+            project.ScheduleLastScanId);
 }

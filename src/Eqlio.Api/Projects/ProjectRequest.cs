@@ -146,6 +146,75 @@ public record ScanSettingsRequest(
         && !pattern.Any(c => char.IsWhiteSpace(c) || char.IsControl(c));
 }
 
+/// <summary>The body of the schedule update.</summary>
+/// <param name="Frequency"><c>off</c>, <c>daily</c>, <c>weekly</c> or <c>monthly</c>.</param>
+/// <param name="Days">For <c>weekly</c>, at least one of <c>monday</c> … <c>sunday</c>.</param>
+/// <param name="DayOfMonth">For <c>monthly</c>, the day from 1 to 28, or 0 for the last day of the month.</param>
+/// <param name="Time">The time of day as <c>HH:mm</c>; 03:00 when empty.</param>
+/// <param name="TimeZone">An IANA time zone such as <c>Europe/Berlin</c>; UTC when empty.</param>
+public record ScheduleRequest(
+    string? Frequency = null, List<string?>? Days = null, int? DayOfMonth = null, string? Time = null, string? TimeZone = null)
+{
+    public const string Off = "off";
+
+    /// <summary>Checks the fields; the schedule is null when it is off.</summary>
+    public bool TryValidate(out ScanSchedule? schedule, out Dictionary<string, string[]> errors)
+    {
+        errors = [];
+        schedule = null;
+
+        var frequency = Frequency?.Trim().ToLowerInvariant() ?? string.Empty;
+        if (frequency == Off)
+        {
+            return true;
+        }
+
+        if (!ScheduleRules.Frequencies.Contains(frequency))
+        {
+            errors["frequency"] = [$"Choose one of: {Off}, {string.Join(", ", ScheduleRules.Frequencies)}."];
+        }
+
+        var days = (Days ?? []).Select(day => day?.Trim().ToLowerInvariant() ?? string.Empty).Distinct().ToList();
+        if (frequency == ScheduleRules.Weekly && (days.Count == 0 || days.Any(day => !ScheduleRules.Days.Contains(day))))
+        {
+            errors["days"] = [$"Choose at least one of: {string.Join(", ", ScheduleRules.Days)}."];
+        }
+
+        var dayOfMonth = DayOfMonth ?? 1;
+        if (frequency == ScheduleRules.Monthly && dayOfMonth is < ScheduleRules.LastDayOfMonth or > ScheduleRules.MaxDayOfMonth)
+        {
+            errors["dayOfMonth"] = [$"Enter a day from 1 to {ScheduleRules.MaxDayOfMonth}, or 0 for the last day of the month."];
+        }
+
+        var time = string.IsNullOrWhiteSpace(Time) ? ScheduleRules.DefaultTime : Time.Trim();
+        if (!ScheduleRules.IsTime(time))
+        {
+            errors["time"] = ["Enter a time as HH:mm, for example 03:00."];
+        }
+
+        var zone = string.IsNullOrWhiteSpace(TimeZone) ? ScheduleRules.DefaultTimeZone : TimeZone.Trim();
+        if (!ScheduleRules.IsTimeZone(zone))
+        {
+            errors["timeZone"] = ["Choose a time zone by its IANA name, for example Europe/Berlin."];
+        }
+
+        if (errors.Count > 0)
+        {
+            return false;
+        }
+
+        schedule = new ScanSchedule
+        {
+            Frequency = frequency,
+            Days = frequency == ScheduleRules.Weekly ? [.. ScheduleRules.Days.Where(days.Contains)] : [],
+            DayOfMonth = frequency == ScheduleRules.Monthly ? dayOfMonth : 1,
+            Time = time,
+            TimeZone = zone,
+        };
+        return true;
+    }
+}
+
 public record ValidProject(string Name, string BaseUrl, string DefaultLanguage, ScanSettings Settings);
 
 /// <summary>The body of the toolbar settings update. A missing value takes its default.</summary>

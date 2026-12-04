@@ -562,6 +562,7 @@ public sealed record ScanRow(Scan Scan, Project Project, int IssueCount, int Nee
 /// <param name="Error">Why the scan failed or was interrupted, in English; kept for older clients.</param>
 /// <param name="Problem">Why the scan failed or was interrupted, as a code and values to show in any language; empty for scans that ended before codes were stored.</param>
 /// <param name="Score">The accessibility score and the issue counts by severity (see <c>docs/score.md</c>); left out where a list does not carry it.</param>
+/// <param name="Trigger"><c>manual</c> when someone started the scan, <c>scheduled</c> when the project's schedule did.</param>
 public record ScanSummary(
     Guid Id,
     Guid ProjectId,
@@ -580,7 +581,8 @@ public record ScanSummary(
     bool CancelRequested,
     DateTimeOffset CreatedAt,
     DateTimeOffset? FinishedAt,
-    ScanScore? Score = null)
+    ScanScore? Score = null,
+    ScanTrigger Trigger = ScanTrigger.Manual)
 {
     public static ScanSummary From(
         Scan scan, Project project, int issueCount, int needsReviewCount, int pageCount, int pagesDone, ScanScore? score = null) =>
@@ -602,7 +604,8 @@ public record ScanSummary(
             scan.CancelRequested,
             scan.CreatedAt,
             scan.FinishedAt,
-            score);
+            score,
+            scan.Trigger);
 }
 
 /// <param name="Viewports">The viewports the scan checks each page in, in check order.</param>

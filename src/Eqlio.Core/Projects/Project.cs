@@ -25,6 +25,18 @@ public class Project
     /// <summary>The visitor toolbar's settings; null until they are first saved, which means the defaults.</summary>
     public ToolbarSettings? Toolbar { get; set; }
 
+    /// <summary>When the site is scanned on its own; null when it is not (see <see cref="ScheduledScans"/>).</summary>
+    public ScanSchedule? Schedule { get; set; }
+
+    /// <summary>When the schedule last came due, whether or not a scan was started then.</summary>
+    public DateTimeOffset? ScheduleLastRunAt { get; set; }
+
+    /// <summary>What happened when the schedule last came due.</summary>
+    public ScheduledRunOutcome? ScheduleLastOutcome { get; set; }
+
+    /// <summary>The scan the schedule last started, or the scan still running that it waited for.</summary>
+    public Guid? ScheduleLastScanId { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }

@@ -62,6 +62,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             project.Property(p => p.DefaultLanguage).HasMaxLength(16);
             project.OwnsOne(p => p.Settings, settings => settings.ToJson());
             project.OwnsOne(p => p.Toolbar, toolbar => toolbar.ToJson());
+            project.OwnsOne(p => p.Schedule, schedule => schedule.ToJson());
+            project.Property(p => p.ScheduleLastOutcome).HasConversion<string>().HasMaxLength(16);
             project.HasIndex(p => p.Name);
             project.HasMany(p => p.Scans).WithOne(s => s.Project).HasForeignKey(s => s.ProjectId).OnDelete(DeleteBehavior.Cascade);
         });
@@ -71,6 +73,7 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             scan.Property(s => s.Url).HasMaxLength(ScanUrl.MaxLength);
             scan.Property(s => s.Status).HasConversion<string>().HasMaxLength(16);
             scan.Property(s => s.Mode).HasConversion<string>().HasMaxLength(16);
+            scan.Property(s => s.Trigger).HasConversion<string>().HasMaxLength(16);
             scan.Property(s => s.EngineVersion).HasMaxLength(64);
             scan.Property(s => s.Problem).HasColumnType("jsonb").HasConversion(JsonColumn.Converter<ScanProblem?>(), JsonColumn.Comparer<ScanProblem?>());
             scan.OwnsOne(s => s.Settings, settings => settings.ToJson());

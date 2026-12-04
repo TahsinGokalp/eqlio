@@ -30,6 +30,7 @@ builder.Services.AddHostedService<Eqlio.Worker.HealthFileService>();
 builder.Services.AddScoped<IScanRunner, ScanRunner>();
 builder.Services.AddScoped<IFixChecker, FixChecker>();
 builder.Services.AddScoped<IReportBuilder, ReportBuilder>();
+builder.Services.AddScoped<IScheduledScanStarter, ScheduledScanStarter>();
 builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.AddHangfire(configuration => configuration.UseEqlioStorage(connectionString));
 builder.Services.AddHangfireServer(options =>
@@ -49,6 +50,19 @@ builder.Services.AddHangfireServer(options =>
 {
     options.Queues = [HangfireReportQueue.Queue];
     options.WorkerCount = builder.Configuration.GetValue("Scanner:ReportConcurrency", 1);
+});
+
+// Scheduled scans run on their own queue, so how many run at once has its own limit and does not hold back scans
+// someone started. The recurring jobs that start them only take a moment and have a queue of their own as well.
+builder.Services.AddHangfireServer(options =>
+{
+    options.Queues = [ScheduledScans.ScanQueue];
+    options.WorkerCount = builder.Configuration.GetValue("Scanner:ScheduledConcurrency", 1);
+});
+builder.Services.AddHangfireServer(options =>
+{
+    options.Queues = [ScheduledScans.StartQueue];
+    options.WorkerCount = 1;
 });
 
 await builder.Build().RunAsync();

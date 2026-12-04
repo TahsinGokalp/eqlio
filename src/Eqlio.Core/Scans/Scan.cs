@@ -15,6 +15,9 @@ public class Scan
 
     public ScanMode Mode { get; set; } = ScanMode.Page;
 
+    /// <summary>Whether someone started the scan or the project's schedule did.</summary>
+    public ScanTrigger Trigger { get; set; } = ScanTrigger.Manual;
+
     /// <summary>The project's settings when the scan was queued, so a resumed scan keeps them.</summary>
     public ScanSettings Settings { get; set; } = new();
 
