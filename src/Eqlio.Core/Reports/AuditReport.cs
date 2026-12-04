@@ -7,6 +7,9 @@ namespace Eqlio.Core.Reports;
 /// </summary>
 public class AuditReport
 {
+    /// <summary>The results by criterion, or the review report of the Turkish checklist.</summary>
+    public AuditReportKind Kind { get; set; } = AuditReportKind.Results;
+
     public Guid Id { get; set; }
 
     public Guid AuditId { get; set; }
@@ -37,4 +40,14 @@ public class AuditReport
 
     /// <summary>Why the report could not be built, in English.</summary>
     public string? Error { get; set; }
+}
+
+/// <summary>What an audit report shows.</summary>
+public enum AuditReportKind
+{
+    /// <summary>Every success criterion with the automated and the manual result (any language).</summary>
+    Results,
+
+    /// <summary>The review report of the Turkish Level A checklist (Turkish only).</summary>
+    Review,
 }

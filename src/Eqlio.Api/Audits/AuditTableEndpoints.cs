@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using Eqlio.Core.Audits;
+using Eqlio.Core.Audits.Turkey;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
 using Eqlio.Core.Projects;
@@ -38,7 +39,7 @@ public static class AuditTableEndpoints
             .Produces<AuditReportList>()
             .ProducesProblem(StatusCodes.Status404NotFound);
         audit.MapPost("/reports", CreateReport)
-            .WithSummary("Queue an audit report in a language")
+            .WithSummary("Queue an audit report in a language: the results by criterion, or the review report of the Turkish checklist (in Turkish)")
             .Produces<AuditReportDto>(StatusCodes.Status202Accepted)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
@@ -164,16 +165,39 @@ public static class AuditTableEndpoints
         HttpContext http,
         CancellationToken cancellationToken)
     {
-        var defaultLanguage = await db.Audits.AsNoTracking()
+        var audit = await db.Audits.AsNoTracking()
             .Where(a => a.Id == auditId && a.ProjectId == id)
-            .Join(db.Projects, a => a.ProjectId, p => p.Id, (a, p) => p.DefaultLanguage)
+            .Join(db.Projects, a => a.ProjectId, p => p.Id, (a, p) => new { p.DefaultLanguage, a.Standard })
             .FirstOrDefaultAsync(cancellationToken);
-        if (defaultLanguage is null)
+        if (audit is null)
         {
             return Results.NotFound();
         }
 
-        var language = request?.Lang ?? defaultLanguage;
+        var kind = request?.Kind ?? AuditReportKind.Results;
+        if (!Enum.IsDefined(kind))
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["kind"] = ["Choose results or review."] });
+        }
+
+        if (kind == AuditReportKind.Review)
+        {
+            // The review report follows the Turkish checklist, which exists in Turkish only.
+            if (audit.Standard != AuditStandard.TurkeyLevelA)
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    ["kind"] = ["A review report is made for an audit against the Turkish checklist only."],
+                });
+            }
+
+            if (request?.Lang is { } asked && asked != "tr")
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["lang"] = ["The review report is written in Turkish only."] });
+            }
+        }
+
+        var language = kind == AuditReportKind.Review ? "tr" : request?.Lang ?? audit.DefaultLanguage;
         if (!ProjectRules.Languages.Contains(language))
         {
             return Results.ValidationProblem(new Dictionary<string, string[]>
@@ -183,7 +207,7 @@ public static class AuditTableEndpoints
         }
 
         var waiting = await db.AuditReports.AsNoTracking()
-            .Where(r => r.AuditId == auditId && r.Language == language &&
+            .Where(r => r.AuditId == auditId && r.Language == language && r.Kind == kind &&
                         (r.Status == ScanReportStatus.Pending || r.Status == ScanReportStatus.Running))
             .OrderByDescending(r => r.CreatedAt)
             .FirstOrDefaultAsync(cancellationToken);
@@ -196,6 +220,7 @@ public static class AuditTableEndpoints
         {
             Id = Guid.CreateVersion7(),
             AuditId = auditId,
+            Kind = kind,
             Language = language,
             InstallationUrl = ReportEndpoints.InstallationUrl(publicAddress, http.Request),
             CreatedAt = time.GetUtcNow(),
@@ -216,8 +241,8 @@ public static class AuditTableEndpoints
     {
         var report = await db.AuditReports.AsNoTracking()
             .Where(r => r.Id == reportId && r.Status == ScanReportStatus.Ready)
-            .Join(db.Audits, r => r.AuditId, a => a.Id, (r, a) => new { r.HtmlPath, r.PdfPath, r.Language, a.Date, a.ProjectId })
-            .Join(db.Projects, r => r.ProjectId, p => p.Id, (r, p) => new { r.HtmlPath, r.PdfPath, r.Language, r.Date, p.BaseUrl })
+            .Join(db.Audits, r => r.AuditId, a => a.Id, (r, a) => new { r.HtmlPath, r.PdfPath, r.Language, r.Kind, a.Date, a.ProjectId })
+            .Join(db.Projects, r => r.ProjectId, p => p.Id, (r, p) => new { r.HtmlPath, r.PdfPath, r.Language, r.Kind, r.Date, p.BaseUrl })
             .FirstOrDefaultAsync(cancellationToken);
         if (report is null || evidence.Resolve(pdf ? report.PdfPath : report.HtmlPath) is not { } file || !File.Exists(file))
         {
@@ -225,7 +250,8 @@ public static class AuditTableEndpoints
         }
 
         var host = Uri.TryCreate(report.BaseUrl, UriKind.Absolute, out var uri) ? uri.Host : "site";
-        var name = $"eqlio-audit-report-{host}-{report.Date:yyyy-MM-dd}-{report.Language}.{(pdf ? "pdf" : "html")}";
+        var prefix = report.Kind == AuditReportKind.Review ? "eqlio-review-report" : "eqlio-audit-report";
+        var name = $"{prefix}-{host}-{report.Date:yyyy-MM-dd}-{report.Language}.{(pdf ? "pdf" : "html")}";
         return new ReportEndpoints.ReportFile(Results.File(file, pdf ? "application/pdf" : "text/html; charset=utf-8", name));
     }
 
@@ -299,16 +325,19 @@ public record AuditTableExport(string Format, int Version, DateTimeOffset Export
     public const int CurrentVersion = 1;
 }
 
-/// <param name="Lang"><c>en</c>, <c>tr</c> or <c>de</c>; the project's report language when left out.</param>
-public record CreateAuditReportRequest(string? Lang);
+/// <param name="Lang"><c>en</c>, <c>tr</c> or <c>de</c>; the project's report language when left out. A review report is in Turkish.</param>
+/// <param name="Kind"><c>results</c> (the default) or <c>review</c>, the review report of an audit against the Turkish checklist.</param>
+public record CreateAuditReportRequest(string? Lang, AuditReportKind? Kind = null);
 
 /// <param name="DefaultLanguage">The project's report language, suggested for a new report.</param>
 public record AuditReportList(string DefaultLanguage, IReadOnlyList<AuditReportDto> Items);
 
 /// <param name="Status"><c>pending</c>, <c>running</c>, <c>ready</c> or <c>failed</c>.</param>
+/// <param name="Kind"><c>results</c> or <c>review</c>.</param>
 public record AuditReportDto(
     Guid Id,
     Guid AuditId,
+    AuditReportKind Kind,
     string Language,
     ScanReportStatus Status,
     DateTimeOffset CreatedAt,
@@ -317,5 +346,5 @@ public record AuditReportDto(
     long? PdfBytes)
 {
     public static AuditReportDto From(AuditReport report) => new(
-        report.Id, report.AuditId, report.Language, report.Status, report.CreatedAt, report.FinishedAt, report.HtmlBytes, report.PdfBytes);
+        report.Id, report.AuditId, report.Kind, report.Language, report.Status, report.CreatedAt, report.FinishedAt, report.HtmlBytes, report.PdfBytes);
 }

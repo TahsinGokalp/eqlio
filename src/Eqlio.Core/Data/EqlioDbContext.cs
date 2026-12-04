@@ -2,6 +2,7 @@ using Eqlio.Core.Accounts;
 using Eqlio.Core.Ai;
 using Eqlio.Core.Alerts;
 using Eqlio.Core.Audits;
+using Eqlio.Core.Audits.Turkey;
 using Eqlio.Core.Issues;
 using Eqlio.Core.Organization;
 using Eqlio.Core.Projects;
@@ -72,6 +73,12 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
     public DbSet<AuditResultChange> AuditResultChanges => Set<AuditResultChange>();
 
     public DbSet<AuditEvidence> AuditEvidence => Set<AuditEvidence>();
+
+    public DbSet<AuditChecklistAnswer> AuditChecklistAnswers => Set<AuditChecklistAnswer>();
+
+    public DbSet<AuditCommissionMember> AuditCommissionMembers => Set<AuditCommissionMember>();
+
+    public DbSet<AuditReviewTest> AuditReviewTests => Set<AuditReviewTest>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -311,6 +318,10 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             audit.Property(a => a.WcagLevel).HasMaxLength(8);
             audit.Property(a => a.Auditor).HasMaxLength(Audit.AuditorMaxLength);
             audit.Property(a => a.Status).HasConversion<string>().HasMaxLength(16);
+            audit.Property(a => a.Standard).HasConversion<string>().HasMaxLength(16).HasDefaultValue(AuditStandard.Wcag).HasSentinel((AuditStandard)(-1));
+            audit.Property(a => a.ChecklistVersion).HasMaxLength(32);
+            audit.Property(a => a.Platform).HasConversion<string>().HasMaxLength(16).HasDefaultValue(AuditPlatform.Web).HasSentinel((AuditPlatform)(-1));
+            audit.Property(a => a.Institution).HasMaxLength(Audit.InstitutionMaxLength);
             audit.Ignore(a => a.SampleFrozen);
             audit.HasIndex(a => new { a.ProjectId, a.CreatedAt });
             audit.HasOne<Project>().WithMany().HasForeignKey(a => a.ProjectId).OnDelete(DeleteBehavior.Cascade);
@@ -377,8 +388,40 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             evidence.HasOne<EqlioUser>().WithMany().HasForeignKey(e => e.CreatedBy).OnDelete(DeleteBehavior.SetNull);
         });
 
+        modelBuilder.Entity<AuditChecklistAnswer>(answer =>
+        {
+            answer.Property(a => a.Answer).HasConversion<string>().HasMaxLength(16);
+            answer.Property(a => a.Note).HasMaxLength(AuditChecklistAnswer.NoteMaxLength);
+            answer.Property(a => a.Evidence).HasMaxLength(AuditChecklistAnswer.EvidenceMaxLength);
+            answer.HasIndex(a => new { a.AuditId, a.Question }).IsUnique();
+            answer.HasOne<Audit>().WithMany().HasForeignKey(a => a.AuditId).OnDelete(DeleteBehavior.Cascade);
+            answer.HasOne<EqlioUser>().WithMany().HasForeignKey(a => a.UpdatedBy).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<AuditCommissionMember>(member =>
+        {
+            member.Property(m => m.Name).HasMaxLength(AuditCommissionMember.NameMaxLength);
+            member.Property(m => m.Title).HasMaxLength(AuditCommissionMember.TitleMaxLength);
+            member.Property(m => m.Unit).HasMaxLength(AuditCommissionMember.UnitMaxLength);
+            member.HasIndex(m => new { m.AuditId, m.Position });
+            member.HasOne<Audit>().WithMany().HasForeignKey(m => m.AuditId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AuditReviewTest>(test =>
+        {
+            test.Property(t => t.Stage).HasConversion<string>().HasMaxLength(16);
+            test.Property(t => t.PerformedBy).HasMaxLength(AuditReviewTest.TextMaxLength);
+            test.Property(t => t.DisabilityGroup).HasConversion<string>().HasMaxLength(32);
+            test.Property(t => t.AssistiveTechnology).HasMaxLength(AuditReviewTest.TextMaxLength);
+            test.Property(t => t.Tools).HasMaxLength(AuditReviewTest.TextMaxLength);
+            test.Property(t => t.Result).HasMaxLength(AuditReviewTest.ResultMaxLength);
+            test.HasIndex(t => new { t.AuditId, t.Date });
+            test.HasOne<Audit>().WithMany().HasForeignKey(t => t.AuditId).OnDelete(DeleteBehavior.Cascade);
+        });
+
         modelBuilder.Entity<AuditReport>(report =>
         {
+            report.Property(r => r.Kind).HasConversion<string>().HasMaxLength(16).HasDefaultValue(AuditReportKind.Results).HasSentinel((AuditReportKind)(-1));
             report.Property(r => r.Language).HasMaxLength(16);
             report.Property(r => r.Status).HasConversion<string>().HasMaxLength(16);
             report.Property(r => r.InstallationUrl).HasMaxLength(ScanReport.InstallationUrlMaxLength);

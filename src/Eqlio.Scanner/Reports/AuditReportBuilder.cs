@@ -1,5 +1,6 @@
 using System.Text;
 using Eqlio.Core.Audits;
+using Eqlio.Core.Audits.Turkey;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
 using Eqlio.Core.Reports;
@@ -31,9 +32,20 @@ public sealed class AuditReportBuilder(
         string? pdfPath = null;
         try
         {
-            var table = await AuditTable.LoadAsync(db, report.AuditId, null, report.Language, cancellationToken)
-                        ?? throw new InvalidOperationException("The audit no longer exists.");
-            var rendered = AuditReportHtml.Render(table, report.Language, report.CreatedAt, report.InstallationUrl);
+            RenderedReport rendered;
+            if (report.Kind == AuditReportKind.Review)
+            {
+                var review = await TurkeyReview.LoadAsync(db, report.AuditId, null, cancellationToken)
+                             ?? throw new InvalidOperationException("The audit no longer exists or is not an audit against the Turkish checklist.");
+                rendered = TurkeyReviewReportHtml.Render(review, report.CreatedAt);
+            }
+            else
+            {
+                var table = await AuditTable.LoadAsync(db, report.AuditId, null, report.Language, cancellationToken)
+                            ?? throw new InvalidOperationException("The audit no longer exists.");
+                rendered = AuditReportHtml.Render(table, report.Language, report.CreatedAt, report.InstallationUrl);
+            }
+
             var html = Encoding.UTF8.GetBytes(rendered.Html);
             htmlPath = await evidence.WriteAsync(EvidenceStore.AuditPathFor(report.AuditId, report.Id, "html"), html, cancellationToken);
 

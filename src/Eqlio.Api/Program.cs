@@ -109,6 +109,7 @@ api.MapAlertEndpoints();
 api.MapAuditEndpoints();
 api.MapAuditChecklistEndpoints();
 api.MapAuditTableEndpoints();
+api.MapTurkeyReviewEndpoints();
 // A plain catch-all: the default fallback pattern skips paths that look like files
 // (/api/x.json), which would otherwise reach the interface's index.html.
 api.MapFallback("{*path}", () => Results.NotFound()).ExcludeFromDescription();

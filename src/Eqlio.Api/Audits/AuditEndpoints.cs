@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using Eqlio.Core.Accounts;
 using Eqlio.Core.Audits;
+using Eqlio.Core.Audits.Turkey;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
 using Eqlio.Core.Scans;
@@ -74,6 +75,9 @@ public static class AuditEndpoints
                 a.WcagLevel,
                 a.Auditor,
                 a.Status,
+                a.Standard,
+                a.ChecklistVersion,
+                a.Platform,
                 a.SamplePages.Count,
                 a.SampleFrozenAt,
                 a.LockedAt,
@@ -92,7 +96,7 @@ public static class AuditEndpoints
         }
 
         var now = time.GetUtcNow();
-        if (!request.TryValidate(project.Settings.WcagVersion, project.Settings.WcagLevel, DateOnly.FromDateTime(now.UtcDateTime), out var valid, out var errors))
+        if (!request.TryValidate(project.Settings.WcagVersion, project.Settings.WcagLevel, DateOnly.FromDateTime(now.UtcDateTime), null, out var valid, out var errors))
         {
             return Results.ValidationProblem(errors);
         }
@@ -107,6 +111,10 @@ public static class AuditEndpoints
             WcagLevel = valid.WcagLevel,
             Auditor = valid.Auditor,
             Status = AuditStatus.Draft,
+            Standard = valid.Standard,
+            ChecklistVersion = valid.Standard == AuditStandard.TurkeyLevelA ? TurkeyChecklist.CurrentVersion : null,
+            Platform = valid.Platform ?? AuditPlatform.Web,
+            Institution = valid.Institution,
             CreatedAt = now,
             UpdatedAt = now,
         };
@@ -146,7 +154,7 @@ public static class AuditEndpoints
             return AuditChecklistEndpoints.LockedProblem();
         }
 
-        if (!request.TryValidate(audit.WcagVersion, audit.WcagLevel, audit.Date, out var valid, out var errors))
+        if (!request.TryValidate(audit.WcagVersion, audit.WcagLevel, audit.Date, audit.Standard, out var valid, out var errors))
         {
             return Results.ValidationProblem(errors);
         }
@@ -157,6 +165,8 @@ public static class AuditEndpoints
         audit.WcagVersion = valid.WcagVersion;
         audit.WcagLevel = valid.WcagLevel;
         audit.Auditor = valid.Auditor;
+        audit.Platform = valid.Platform ?? audit.Platform;
+        audit.Institution = valid.Institution;
         audit.Status = valid.Status ?? audit.Status;
         if (audit.Status != AuditStatus.Draft && !audit.SampleFrozen)
         {
@@ -396,11 +406,33 @@ public static class AuditEndpoints
 /// draft, inProgress or completed; left out it stays as it is (a new audit is a draft). Completed locks the audit, as
 /// <c>POST …/lock</c> does.
 /// </param>
-public record AuditRequest(string? Name, DateOnly? Date, string? WcagVersion, string? WcagLevel, string? Auditor, AuditStatus? Status)
+/// <param name="Standard"><c>wcag</c> (the default) or <c>turkeyLevelA</c>, chosen when the audit is started; the Turkish checklist is audited against WCAG 2.2 Level A.</param>
+/// <param name="Platform"><c>web</c> (the default) or <c>mobile</c>: what the checklist's questions name; left out on a change, it stays.</param>
+/// <param name="Institution">The institution named in the review report.</param>
+public record AuditRequest(
+    string? Name,
+    DateOnly? Date,
+    string? WcagVersion,
+    string? WcagLevel,
+    string? Auditor,
+    AuditStatus? Status,
+    AuditStandard? Standard = null,
+    AuditPlatform? Platform = null,
+    string? Institution = null)
 {
-    public sealed record Valid(string Name, DateOnly Date, string WcagVersion, string WcagLevel, string? Auditor, AuditStatus? Status);
+    public sealed record Valid(
+        string Name,
+        DateOnly Date,
+        string WcagVersion,
+        string WcagLevel,
+        string? Auditor,
+        AuditStatus? Status,
+        AuditStandard Standard,
+        AuditPlatform? Platform,
+        string? Institution);
 
-    public bool TryValidate(string version, string level, DateOnly date, out Valid valid, out Dictionary<string, string[]> errors)
+    /// <param name="current">The audit's standard when it is updated; null when it is started.</param>
+    public bool TryValidate(string version, string level, DateOnly date, AuditStandard? current, out Valid valid, out Dictionary<string, string[]> errors)
     {
         errors = [];
         valid = null!;
@@ -433,12 +465,46 @@ public record AuditRequest(string? Name, DateOnly? Date, string? WcagVersion, st
             errors["status"] = ["Choose draft, inProgress or completed."];
         }
 
+        var standard = Standard ?? current ?? AuditStandard.Wcag;
+        if (!Enum.IsDefined(standard))
+        {
+            errors["standard"] = ["Choose wcag or turkeyLevelA."];
+        }
+        else if (current is { } was && standard != was)
+        {
+            errors["standard"] = ["The standard is chosen when the audit is started and cannot be changed."];
+        }
+
+        if (Platform is { } platform && !Enum.IsDefined(platform))
+        {
+            errors["platform"] = ["Choose web or mobile."];
+        }
+
+        var institution = string.IsNullOrWhiteSpace(Institution) ? null : Institution.Trim();
+        if (institution?.Length > Audit.InstitutionMaxLength)
+        {
+            errors["institution"] = [$"Use at most {Audit.InstitutionMaxLength} characters."];
+        }
+
+        if (standard == AuditStandard.TurkeyLevelA)
+        {
+            // The checklist is written against WCAG 2.2 Level A; the audit's criteria follow it.
+            if (!string.IsNullOrWhiteSpace(WcagVersion) && WcagVersion.Trim() != TurkeyChecklist.Current.WcagVersion ||
+                !string.IsNullOrWhiteSpace(WcagLevel) && WcagLevel.Trim() != TurkeyChecklist.Current.WcagLevel)
+            {
+                errors["wcagVersion"] = ["The Turkish checklist is audited against WCAG 2.2 Level A."];
+            }
+
+            wcagVersion = TurkeyChecklist.Current.WcagVersion;
+            wcagLevel = TurkeyChecklist.Current.WcagLevel;
+        }
+
         if (errors.Count > 0)
         {
             return false;
         }
 
-        valid = new Valid(name, Date ?? date, wcagVersion, wcagLevel, auditor, Status);
+        valid = new Valid(name, Date ?? date, wcagVersion, wcagLevel, auditor, Status, standard, Platform, institution);
         return true;
     }
 }
@@ -546,6 +612,9 @@ public record AuditSummaryDto(
     string WcagLevel,
     string? Auditor,
     AuditStatus Status,
+    AuditStandard Standard,
+    string? ChecklistVersion,
+    AuditPlatform Platform,
     int PageCount,
     DateTimeOffset? SampleFrozenAt,
     DateTimeOffset? LockedAt,
@@ -567,6 +636,8 @@ public record SampleDto(
     IReadOnlyList<SamplePageDto> Pages,
     IReadOnlyList<SampleChangeDto> Changes);
 
+/// <param name="Standard"><c>wcag</c> or <c>turkeyLevelA</c>.</param>
+/// <param name="ChecklistVersion">For the Turkish checklist, the version of the list the audit answers.</param>
 public record AuditDto(
     Guid Id,
     Guid ProjectId,
@@ -576,6 +647,10 @@ public record AuditDto(
     string WcagLevel,
     string? Auditor,
     AuditStatus Status,
+    AuditStandard Standard,
+    string? ChecklistVersion,
+    AuditPlatform Platform,
+    string? Institution,
     SampleDto Sample,
     DateTimeOffset? LockedAt,
     string? LockedBy,
@@ -613,6 +688,10 @@ public record AuditDto(
             audit.WcagLevel,
             audit.Auditor,
             audit.Status,
+            audit.Standard,
+            audit.ChecklistVersion,
+            audit.Platform,
+            audit.Institution,
             new SampleDto(audit.SampleScanId, audit.SampleSeed, audit.SampleRandomCount, audit.SampleFrozenAt, frozenBy, pages, changes),
             audit.LockedAt,
             lockedBy,

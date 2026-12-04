@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204123554_AuditReports";
+    public override string LastMigrationId => "20261204131558_TurkeyChecklist";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -585,11 +585,19 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(200)
                     .HasColumnType("character varying(200)");
 
+                b.Property<string>("ChecklistVersion")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
 
                 b.Property<DateOnly>("Date")
                     .HasColumnType("date");
+
+                b.Property<string>("Institution")
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)");
 
                 b.Property<DateTimeOffset?>("LockedAt")
                     .HasColumnType("timestamp with time zone");
@@ -601,6 +609,13 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(200)
                     .HasColumnType("character varying(200)");
+
+                b.Property<string>("Platform")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)")
+                    .HasDefaultValue("Web");
 
                 b.Property<Guid>("ProjectId")
                     .HasColumnType("uuid");
@@ -619,6 +634,13 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int?>("SampleSeed")
                     .HasColumnType("integer");
+
+                b.Property<string>("Standard")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)")
+                    .HasDefaultValue("Wcag");
 
                 b.Property<string>("Status")
                     .IsRequired()
@@ -892,6 +914,135 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AuditSamplePages");
             });
 
+        modelBuilder.Entity("Eqlio.Core.Audits.Turkey.AuditChecklistAnswer", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Answer")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<Guid>("AuditId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Evidence")
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)");
+
+                b.Property<int>("Question")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UpdatedBy");
+
+                b.HasIndex("AuditId", "Question")
+                    .IsUnique();
+
+                b.ToTable("AuditChecklistAnswers");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Audits.Turkey.AuditCommissionMember", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<Guid>("AuditId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<int>("Position")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Title")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<string>("Unit")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<bool>("WebMobileUnit")
+                    .HasColumnType("boolean");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AuditId", "Position");
+
+                b.ToTable("AuditCommissionMembers");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Audits.Turkey.AuditReviewTest", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("AssistiveTechnology")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<Guid>("AuditId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
+
+                b.Property<string>("DisabilityGroup")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<string>("PerformedBy")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<string>("Result")
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)");
+
+                b.Property<string>("Stage")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Tools")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AuditId", "Date");
+
+                b.ToTable("AuditReviewTests");
+            });
+
         modelBuilder.Entity("Eqlio.Core.Issues.Issue", b =>
             {
                 var id = b.Property<long>("Id")
@@ -1145,6 +1296,13 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("InstallationUrl")
                     .HasMaxLength(256)
                     .HasColumnType("character varying(256)");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)")
+                    .HasDefaultValue("Results");
 
                 b.Property<string>("Language")
                     .IsRequired()
@@ -1861,6 +2019,38 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("Eqlio.Core.Audits.Audit", null)
                     .WithMany("SamplePages")
+                    .HasForeignKey("AuditId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Audits.Turkey.AuditChecklistAnswer", b =>
+            {
+                b.HasOne("Eqlio.Core.Audits.Audit", null)
+                    .WithMany()
+                    .HasForeignKey("AuditId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("UpdatedBy")
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Audits.Turkey.AuditCommissionMember", b =>
+            {
+                b.HasOne("Eqlio.Core.Audits.Audit", null)
+                    .WithMany()
+                    .HasForeignKey("AuditId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Audits.Turkey.AuditReviewTest", b =>
+            {
+                b.HasOne("Eqlio.Core.Audits.Audit", null)
+                    .WithMany()
                     .HasForeignKey("AuditId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();

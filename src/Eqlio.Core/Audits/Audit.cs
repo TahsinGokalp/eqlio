@@ -1,3 +1,5 @@
+using Eqlio.Core.Audits.Turkey;
+
 namespace Eqlio.Core.Audits;
 
 /// <summary>Where a manual audit stands.</summary>
@@ -16,6 +18,7 @@ public class Audit
 {
     public const int NameMaxLength = 200;
     public const int AuditorMaxLength = 200;
+    public const int InstitutionMaxLength = 300;
 
     public Guid Id { get; set; }
 
@@ -36,6 +39,21 @@ public class Audit
     public string? Auditor { get; set; }
 
     public AuditStatus Status { get; set; } = AuditStatus.Draft;
+
+    /// <summary>What the audit is checked against; set when it is started.</summary>
+    public AuditStandard Standard { get; set; } = AuditStandard.Wcag;
+
+    /// <summary>
+    /// For the Turkish checklist, the version of the list the audit answers (<see cref="TurkeyChecklist.Version"/>); a
+    /// later version added to Eqlio does not change it.
+    /// </summary>
+    public string? ChecklistVersion { get; set; }
+
+    /// <summary>Whether a website or a mobile application is audited; the checklist's questions name it.</summary>
+    public AuditPlatform Platform { get; set; } = AuditPlatform.Web;
+
+    /// <summary>The institution the review is for, as named in its review report.</summary>
+    public string? Institution { get; set; }
 
     /// <summary>The scan the sample was suggested from; empty for a sample entered by hand, or once the scan is deleted.</summary>
     public Guid? SampleScanId { get; set; }

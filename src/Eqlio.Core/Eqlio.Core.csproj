@@ -30,4 +30,9 @@
     <EmbeddedResource Include="../../web/src/help/rules/en/*.md" LogicalName="Eqlio.RuleHelp.%(Filename)" Link="Rules/Help/%(Filename)%(Extension)" />
   </ItemGroup>
 
+  <!-- The Turkish Level A checklist, one file per version (docs/turkey-checklist.md). -->
+  <ItemGroup>
+    <EmbeddedResource Include="Audits/Turkey/*.json" LogicalName="Eqlio.TurkeyChecklist.%(Filename)" />
+  </ItemGroup>
+
 </Project>
