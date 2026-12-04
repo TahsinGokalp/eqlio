@@ -30,8 +30,17 @@ public sealed class WebhookClient(ScanTargetPolicy policy)
     public async Task<string?> CheckAsync(string url, CancellationToken cancellationToken)
     {
         var decision = await policy.CheckUrlAsync(url, cancellationToken);
-        return decision.Allowed ? null : decision.Reason;
+        return decision.Allowed ? null : Refusal(decision);
     }
+
+    /// <summary>Why an address is refused, in English, worded for a webhook rather than a scan.</summary>
+    private static string Refusal(TargetDecision decision) => decision.Problem?.Code switch
+    {
+        Scans.ScanProblemCode.PrivateAddress or Scans.ScanProblemCode.LocalHost =>
+            $"{decision.Host} is on the internal network. Webhooks are sent there only when it is listed in {ScanTargetPolicy.ConfigurationKey}.",
+        Scans.ScanProblemCode.HostNotFound => $"The host name {decision.Host} could not be found.",
+        _ => decision.Reason ?? "The address cannot be used.",
+    };
 
     public async Task<WebhookResult> PostAsync(
         string url, string eventType, Guid deliveryId, string body, string secret, DateTimeOffset now, CancellationToken cancellationToken)
@@ -39,7 +48,7 @@ public sealed class WebhookClient(ScanTargetPolicy policy)
         var decision = await policy.CheckUrlAsync(url, cancellationToken);
         if (!decision.Allowed)
         {
-            return new WebhookResult(false, null, "Address refused: " + decision.Reason, false);
+            return new WebhookResult(false, null, "Address refused: " + Refusal(decision), false);
         }
 
         var uri = new Uri(url);

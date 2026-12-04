@@ -23,7 +23,7 @@ public sealed class AlertMailTests
     [Theory]
     [InlineData("en", "Example <shop>: new critical issues (2)", "New issues (2)", "Images must have alternative text", "Critical", "Open the scan in Eqlio")]
     [InlineData("tr", "Example <shop>: yeni kritik sorunlar (2)", "Yeni sorunlar (2)", "Görsellerin alternatif metni olmalı", "Kritik", "Taramayı Eqlio'da aç")]
-    [InlineData("de", "Example <shop>: neue kritische Probleme (2)", "Neue Probleme (2)", "Abbildungen müssen einen Alternativtext besitzen", "Kritisch", "Scan in Eqlio öffnen")]
+    [InlineData("de", "Example <shop>: neue kritische Probleme (2)", "Neue Probleme (2)", "Abbildungen müssen einen Alternativtext besitzen", "Kritisch", "Prüfung in Eqlio öffnen")]
     public void An_alert_is_written_in_the_projects_language_as_text_and_accessible_html(
         string language, string subject, string heading, string rule, string severity, string link)
     {
