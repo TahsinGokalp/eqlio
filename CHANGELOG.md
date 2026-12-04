@@ -25,6 +25,7 @@ Each release names the database migrations that rewrite existing data (see the [
 - A status or review decision can be given to every issue that matches the list's filters at once, after confirming how many will change (`POST /api/scans/{id}/issue-groups/status`, `/api/projects/{id}/issues/status`).
 - Each completed scan is compared with the project's completed scan before it: new, fixed, recurring and reopened issues, on the pages both scans checked at the same screen sizes, so an issue on a page that could not be loaded is not counted as fixed. The scan page shows what changed, a scan's issue list filters by it (`change=new|reopened|recurring`), reports summarise it, and `GET /api/scans/{id}/comparison` compares any two scans of a project (`ScanComparison` migration adds tables and columns only).
 - Issue lists can be filtered to issues of shared elements found on several pages, or to issues on one page only (`shared`), and by part of an element's selector or HTML (`element`); exports and changes to every matching issue take the same filters.
+- Scheduled scans: a project can be scanned daily, weekly on chosen days or monthly, at a time in a time zone. A run is skipped and recorded while a scan of the project is still waiting or running, a run missed while no worker ran is made up once, and scheduled scans have their own limit on how many run at once (`Scanner:ScheduledConcurrency`). The project page shows the next and last run, and each scan says whether someone or the schedule started it (`ScanSchedules` migration adds columns only).
 
 ### Changed
 

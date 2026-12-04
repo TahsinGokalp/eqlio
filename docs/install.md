@@ -77,7 +77,7 @@ All settings are in `.env`, next to `compose.yml`. Apply a change with `docker c
 | `EQLIO_TRUSTED_PROXIES` | Addresses or networks of the reverse proxy, comma-separated, or `*`; see below | none |
 | `EQLIO_ALLOWED_PRIVATE_TARGETS` | Internal sites the scanner may open, comma-separated: host names, `*.domains`, addresses or networks ([details](development.md#scan-targets-and-internal-networks)) | none |
 | `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY` | The organisation's proxy for outgoing requests; see [Outgoing proxy](#outgoing-proxy) | none |
-| `EQLIO_SCAN_CONCURRENCY` | Scans the worker runs at the same time | `2` |
+| `EQLIO_SCAN_CONCURRENCY` | Scans started by someone that the worker runs at the same time; scheduled scans have their own limit, `Scanner__ScheduledConcurrency` (default 1), which can be set as below ([Scheduled scans](scheduled-scans.md)) | `2` |
 | `EQLIO_API_CPUS`, `EQLIO_API_MEMORY` | Limits of the API container | `2`, `1g` |
 | `EQLIO_WORKER_CPUS`, `EQLIO_WORKER_MEMORY` | Limits of the worker container | `2`, `3g` |
 | `EQLIO_DB_CPUS`, `EQLIO_DB_MEMORY` | Limits of the database container | `2`, `1g` |

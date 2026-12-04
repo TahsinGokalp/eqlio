@@ -244,7 +244,7 @@ const selectClass =
               :hint="t('projects.schedule.timeZoneHint')"
               :error="errors.timeZone"
             >
-              <select v-bind="field" v-model="form.timeZone" :class="selectClass">
+              <select v-bind="field" v-model="form.timeZone" :class="selectClass.replace('sm:w-64', 'sm:w-96')">
                 <option v-for="zone in timeZones" :key="zone" :value="zone">{{ zone }}</option>
               </select>
             </FormField>

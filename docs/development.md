@@ -222,6 +222,7 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `POST` | `/api/projects` | Create a project. Body: see [Projects](#projects); `409` when another project has the name |
 | `GET` | `/api/projects/{id}` | One project with its settings and its `score`, taken from its latest finished scan that checked a page |
 | `PUT` | `/api/projects/{id}` | Replace a project's name, home address, language and settings. Same body as create |
+| `PUT` | `/api/projects/{id}/schedule` | Set or turn off the project's scan schedule ([Scheduled scans](scheduled-scans.md)) |
 | `DELETE` | `/api/projects/{id}` | Delete a project together with all of its scans and their results |
 | `GET` | `/api/projects/{id}/scans` | The project's 50 most recent scans |
 | `POST` | `/api/projects/{id}/scans` | Queue a scan. Body: `{}` scans the whole site from the home address; `{ "url": "https://example.com/contact" }` scans only that page (it must be on the same host); add `"mode": "site"` to crawl from that page instead |
@@ -312,6 +313,8 @@ A missing setting takes its default. Invalid values are refused with `400` and t
 The WCAG version and level choose which rules the engine runs (see [Rules and success criteria](#rules-and-success-criteria)).
 
 A scan keeps a copy of the settings it was queued with, so changing the project does not change a scan that is waiting or running.
+
+A project can also be scanned on a schedule, daily, weekly or monthly; see [Scheduled scans](scheduled-scans.md).
 
 When the projects were introduced, existing scans were moved into one project per site (scheme, host and port), named after the host and with the default settings.
 
