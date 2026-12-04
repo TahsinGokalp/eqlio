@@ -273,6 +273,9 @@ function formatDate(value: string | null): string {
                     {{ t('api.tokens.expiredAt', { date: formatDate(token.expiresAt) }) }}
                   </span>
                   <span class="text-muted-foreground block text-xs font-normal sm:hidden">{{ t(`api.tokens.scopes.${token.scope}`) }}</span>
+                  <span v-if="!token.revokedAt && !isExpired(token)" class="text-muted-foreground block text-xs font-normal lg:hidden" data-testid="token-expires-inline">
+                    {{ token.expiresAt ? t('api.tokens.expiresOn', { date: formatDate(token.expiresAt) }) : t('api.tokens.neverExpires') }}
+                  </span>
                 </TableCell>
                 <TableCell class="hidden font-mono sm:table-cell">{{ token.hint }}…</TableCell>
                 <TableCell class="hidden whitespace-normal sm:table-cell" data-testid="token-scope-cell">{{ t(`api.tokens.scopes.${token.scope}`) }}</TableCell>

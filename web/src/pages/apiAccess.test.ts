@@ -14,6 +14,8 @@ describe('API access', () => {
     expect(row.text()).toContain('eqlio_AbCd…')
     expect(row.find('[data-testid="token-scope-cell"]').text()).toBe('Read and write')
     expect(row.find('[data-testid="token-expires-cell"]').text()).toContain('2027')
+    // Narrow screens hide the expiry column, so the first column repeats it.
+    expect(row.find('[data-testid="token-expires-inline"]').text()).toMatch(/^Expires .*2027/)
     expect(wrapper.text()).toContain('Queue a scan')
     expect(wrapper.find('[data-testid="openapi-link"]').attributes('href')).toBe('/openapi/v1.json')
     expect(wrapper.find('[data-testid="curl-example"]').text()).toContain('Authorization: Bearer <token>')
@@ -63,6 +65,7 @@ describe('API access', () => {
     const row = wrapper.findAll('tbody tr').find((tr) => tr.text().includes('Dashboard'))!
     expect(row.find('[data-testid="token-scope-cell"]').text()).toBe('Read only')
     expect(row.find('[data-testid="token-expires-cell"]').text()).toBe('Never')
+    expect(row.find('[data-testid="token-expires-inline"]').text()).toBe('Never expires')
     expect(await axeViolations()).toEqual([])
   })
 
@@ -73,6 +76,7 @@ describe('API access', () => {
     const row = wrapper.find(`[data-token="${apiToken.id}"]`)
     expect(row.find('[data-testid="token-expired"]').text()).toContain('Expired')
     expect(row.find('[data-testid="revoke-token"]').exists()).toBe(false)
+    expect(row.find('[data-testid="token-expires-inline"]').exists()).toBe(false)
   })
 
   it('revokes a token after confirmation', async () => {

@@ -46,6 +46,8 @@
     "noExpiry": "Never",
     "expired": "Expired",
     "expiredAt": "Expired {date}",
+    "expiresOn": "Expires {date}",
+    "neverExpires": "Never expires",
     "errors": {
       "nameRequired": "Enter a name.",
       "nameTooLong": "Use at most {max} characters.",

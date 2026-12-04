@@ -46,8 +46,8 @@ const origin = `http://127.0.0.1:${server.address().port}`
 // --- fake API -------------------------------------------------------------------------------
 
 const apiTokens = [
-  { id: 't1', name: 'Continuous integration pipeline for the main website', hint: 'eqlio_AbCd', createdAt: '2026-12-01T10:00:00Z', lastUsedAt: '2026-12-02T08:30:00Z', revokedAt: null },
-  { id: 't2', name: 'Old script', hint: 'eqlio_XyZ1', createdAt: '2026-11-01T10:00:00Z', lastUsedAt: null, revokedAt: '2026-11-20T10:00:00Z' },
+  { id: 't1', name: 'Continuous integration pipeline for the main website', hint: 'eqlio_AbCd', scope: 'readWrite', createdAt: '2026-12-01T10:00:00Z', expiresAt: '2027-03-01T10:00:00Z', lastUsedAt: '2026-12-02T08:30:00Z', revokedAt: null },
+  { id: 't2', name: 'Old script', hint: 'eqlio_XyZ1', scope: 'read', createdAt: '2026-11-01T10:00:00Z', expiresAt: null, lastUsedAt: null, revokedAt: '2026-11-20T10:00:00Z' },
 ]
 const openApi = {
   info: { title: 'Eqlio API', version: 'v1' },

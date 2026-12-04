@@ -46,6 +46,8 @@
     "noExpiry": "Süresiz",
     "expired": "Süresi doldu",
     "expiredAt": "Süresi doldu: {date}",
+    "expiresOn": "Bitiş: {date}",
+    "neverExpires": "Süresiz",
     "errors": {
       "nameRequired": "Bir ad girin.",
       "nameTooLong": "En çok {max} karakter kullanın.",
