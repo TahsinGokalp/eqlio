@@ -168,7 +168,7 @@
   "tests": {
     "keyboard": {
       "name": "Tastatur",
-      "summary": "Die Seite nur mit der Tastatur bedienen: Fokusreihenfolge, Sichtbarkeit des Fokus, Tastaturfallen und der Link zum Überspringen zum Inhalt.",
+      "summary": "Die Seite nur mit der Tastatur bedienen: Fokus-Reihenfolge, Sichtbarkeit des Fokus, Tastaturfallen und der Sprunglink zum Inhalt.",
       "steps": {
         "skipLink": {
           "title": "Lassen sich wiederholte Inhalte oben überspringen?",

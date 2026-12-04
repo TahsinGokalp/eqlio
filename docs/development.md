@@ -82,6 +82,7 @@ A failing step marks the pull request as failed.
 | `router` | Routes and the guard: first-run setup while no account exists, otherwise sign-in for every page but the sign-in page |
 | `locales/<language>/<area>.json` | Messages, one file per area (`common`, `ui`, `shell`, `auth`, `projects`, `scans`, `results`, `issues`, `help` …); the file name is the key prefix |
 | `help/rules/<language>/<rule id>.md` | Rule help pages, one Markdown file per rule and language, bundled into the interface ([rule-help.md](rule-help.md)) |
+| `guided/tests.json` | The guided tests' steps and the criteria each checks, also built into the server; their wording is in `locales/<language>/guided.json` ([guided-tests.md](guided-tests.md#content-as-plain-files)) |
 | `rules` | Rule names and descriptions in the interface language: Eqlio's Turkish translation of the rule engine (`locales/tr.json`), the engine's German texts (`locales/engine/de.json`) and Eqlio's corrections to them (`locales/de.json`); the reports read the same files ([rule-help.md](rule-help.md#rule-names-and-descriptions)) |
 | `style.css` | Tailwind CSS and the light and dark theme colours |
 
@@ -231,6 +232,8 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `GET`, `PUT`, `DELETE` | `/api/settings/mail` | The mail server alerts are sent through; the password is never sent back ([Alerts by e-mail](alerts.md#the-mail-server)) |
 | `POST` | `/api/settings/mail/test` | Send a test message. Body: `{ "to", "language" }` |
 | `GET`, `POST` | `/api/projects/{id}/audits` | The project's manual audits; start one ([Audits](audits.md#api)) |
+| `GET` | `/api/projects/{id}/audits/{auditId}/guided/` | The audit's guided tests and their progress per page ([guided-tests.md](guided-tests.md#api)) |
+| `GET`, `PUT`, `POST` | `/api/projects/{id}/audits/{auditId}/guided/{test}`, `/answers`, `/apply` | One guided test on a page with the scanned page's contents; answer a step or item; record the results in the checklist |
 | `GET` | `/api/projects/{id}/audits/{auditId}/review` | An audit against the Turkish Level A checklist: answers, commission and tests ([turkey-checklist.md](turkey-checklist.md#api)) |
 | `GET`, `PUT`, `DELETE` | `/api/projects/{id}/audits/{auditId}` | An audit with its page sample; change or remove it |
 | `POST`, `PUT` | `/api/projects/{id}/audits/{auditId}/sample/suggestion`, `/sample` | Suggest a sample from the latest scan; replace the stored sample |

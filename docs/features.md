@@ -92,7 +92,7 @@ Within **Later**, mobile app features come last.
 | ID | Feature | Phase |
 |---|---|---|
 | MT-01 | Checklist of every criterion of an audit's standard, per criterion and sample page, with pass / fail / not applicable, notes, evidence and the scan's findings beside it; issues recorded from failures; locked once completed ([audits.md](audits.md#the-checklist)) | Next |
-| MT-02 | Guided tests with step-by-step instructions (keyboard, forms, images, headings, media) | Next |
+| MT-02 | Guided tests with step-by-step instructions (keyboard, forms, images, headings, media): what to do, what to expect and a yes / no / not applicable answer per step, the scanned page's images, headings, fields and media listed to judge one by one, resumable, with results recorded in the checklist; content in plain files in three languages ([guided-tests.md](guided-tests.md)) | Next |
 | MT-03 | Page sample for an audit: key page types, a page of each section and random pages from the latest scan, with a stored seed, frozen once the audit starts ([audits.md](audits.md)) | Next |
 | MT-04 | Full audit workspace: test steps per criterion, screenshots, tester notes, retest | Later |
 | MT-05 | Record of testing with assistive technology and with disabled users (who, with what, when, result) | Later |

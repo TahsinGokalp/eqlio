@@ -75,7 +75,7 @@
   "image": {
     "alt": "Alternatif metin",
     "noAlt": "yok: görselin alt özniteliği yok",
-    "emptyAlt": "boş: süs görseli olarak işaretli",
+    "emptyAlt": "boş: süs amaçlı görsel olarak işaretli",
     "name": "Okunan ad",
     "noName": "hiçbir şey",
     "inLink": "Bir bağlantının ya da düğmenin içinde: “{text}”",
@@ -122,8 +122,8 @@
     "noControls": "Denetim düğmeleri görünmüyor"
   },
   "landmark": {
-    "heading": "Yer işaretleri (landmark)",
-    "none": "Tarama hiç yer işareti bulmadı.",
+    "heading": "Yer işareti bölgeleri (landmark)",
+    "none": "Tarama hiç yer işareti bölgesi bulmadı.",
     "role": {
       "banner": "Üst bilgi (banner)",
       "navigation": "Gezinme",
@@ -173,7 +173,7 @@
         "skipLink": {
           "title": "Üstte tekrarlanan içerik atlanabiliyor mu?",
           "do": "Sayfayı açın, adres çubuğuna tıklayın ve Tab tuşuna bir iki kez basın. “İçeriğe atla” gibi bir bağlantının görünüp görünmediğine bakın ve üzerinde Enter'a basın.",
-          "expect": "Evet: ana içeriğe atlayan bir bağlantı çıkıyor ve odağı oraya taşıyorsa ya da sayfada menüleri geçmeye yarayan başlıklar veya yer işaretleri varsa. Hayır: klavyeyle her sayfada bütün menü bağlantılarından geçmek gerekiyorsa."
+          "expect": "Evet: ana içeriğe atlayan bir bağlantı çıkıyor ve odağı oraya taşıyorsa ya da sayfada menüleri geçmeye yarayan başlıklar veya yer işareti bölgeleri varsa. Hayır: klavyeyle her sayfada bütün menü bağlantılarından geçmek gerekiyorsa."
         },
         "reach": {
           "title": "Her denetim öğesine klavyeyle ulaşılıp kullanılabiliyor mu?",
@@ -271,7 +271,7 @@
         "alt": {
           "title": "Her görselin alternatif metni uygun mu?",
           "do": "Aşağıdaki her görseli sayfada bulun ve alternatif metnini okuyun. Görselin gören bir ziyaretçiye ne anlattığını kendinize sorun.",
-          "expect": "Anlam taşıyan bir görselin alternatif metni aynı şeyi kısaca söylüyor (“görsel” ya da bir dosya adı değil). Süs görselinin alternatif metni boş, böylece ekran okuyucular onu atlıyor. Düğme olarak kullanılan bir simge ne yaptığıyla adlandırılmış.",
+          "expect": "Anlam taşıyan bir görselin alternatif metni aynı şeyi kısaca söylüyor (“görsel” ya da bir dosya adı değil). Süs amaçlı görselin alternatif metni boş, böylece ekran okuyucular onu atlıyor. Düğme olarak kullanılan bir simge ne yaptığıyla adlandırılmış.",
           "item": "Bu alternatif metin bu görsel için uygun mu?"
         },
         "linked": {
@@ -293,7 +293,7 @@
     },
     "headings": {
       "name": "Başlıklar ve sayfa yapısı",
-      "summary": "Sayfa başlığı, sayfanın dili, başlık ağacı, yer işaretleri ve okuma sırası.",
+      "summary": "Sayfa başlığı, sayfanın dili, başlık ağacı, yer işareti bölgeleri ve okuma sırası.",
       "steps": {
         "title": {
           "title": "Sayfa başlığı sayfanın ne olduğunu söylüyor mu?",
@@ -318,8 +318,8 @@
         },
         "landmarks": {
           "title": "Sayfanın ana bölümleri işaretlenmiş mi?",
-          "do": "Taramanın bulduğu yer işaretlerine aşağıda bakın ve sayfanın üst bilgisi, menüleri, ana içeriği ve alt bilgisiyle karşılaştırın.",
-          "expect": "Ana içerik, menüler, üst bilgi ve alt bilgi ayrı ayrı yer işareti olarak işaretli; aynı türden birkaç bölüm varsa onları ayıran adları var."
+          "do": "Taramanın bulduğu yer işareti bölgelerine aşağıda bakın ve sayfanın üst bilgisi, menüleri, ana içeriği ve alt bilgisiyle karşılaştırın.",
+          "expect": "Ana içerik, menüler, üst bilgi ve alt bilgi ayrı ayrı yer işareti bölgesi olarak işaretli; aynı türden birkaç bölüm varsa onları ayıran adları var."
         },
         "readingOrder": {
           "title": "Sayfa okuma sırasında anlamlı mı?",
