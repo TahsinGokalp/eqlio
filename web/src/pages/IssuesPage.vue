@@ -14,6 +14,7 @@ import {
   type IssueSort,
   type IssueStatus,
   type ProjectDetail,
+  type ScanSummary,
 } from '@/api'
 import IssueStatusBadge from '@/components/issues/IssueStatusBadge.vue'
 import PageHeading from '@/components/PageHeading.vue'
@@ -39,14 +40,24 @@ import {
 } from '@/lib/issueQuery'
 import { useRuleText } from '@/rules/ruleText'
 
-const { t, locale } = useI18n()
+const { t, d, locale } = useI18n()
 const { ruleHelp } = useRuleText()
 const route = useRoute()
 const router = useRouter()
 
 const list = ref<IssueList | null>(null)
 const project = ref<ProjectDetail | null>(null)
-useDocumentTitle(() => project.value?.name)
+/** The scan of a scan's list, to name it in the document title. */
+const scan = ref<ScanSummary | null>(null)
+useDocumentTitle(() =>
+  project.value?.name ??
+  (scan.value
+    ? t('issues.scanName', {
+        project: scan.value.projectName,
+        date: d(new Date(scan.value.createdAt), { dateStyle: 'medium', timeStyle: 'short' }),
+      })
+    : ''),
+)
 const error = ref<'notFound' | 'loadFailed' | null>(null)
 const loading = ref(false)
 
@@ -220,9 +231,11 @@ async function load() {
   loading.value = true
   try {
     const projectId = 'projectId' in scope.value ? scope.value.projectId : null
-    const [loaded, loadedProject] = await Promise.all([
+    const scanId = 'scanId' in scope.value ? scope.value.scanId : null
+    const [loaded, loadedProject, loadedScan] = await Promise.all([
       api.listIssues(scope.value, apiQuery.value, locale.value),
       projectId && project.value?.id !== projectId ? api.getProject(projectId) : Promise.resolve(project.value),
+      scanId && scan.value?.id !== scanId ? api.getScan(scanId).then((detail) => detail.summary) : Promise.resolve(scan.value),
     ])
     if (current !== request) {
       return
@@ -233,6 +246,7 @@ async function load() {
       allMatching.value = false
     }
     project.value = projectId ? loadedProject : null
+    scan.value = scanId ? loadedScan : null
     error.value = null
   } catch (failure) {
     if (current !== request) {

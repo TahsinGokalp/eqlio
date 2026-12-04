@@ -207,6 +207,9 @@ describe('issue list', () => {
     expect(wrapper.text()).toContain('Issues of one scan')
     expect(wrapper.text()).toContain('Back to the scan results')
     expect(rowTitles(wrapper)).toHaveLength(2)
+    // The document title names the scan: its project and when it ran.
+    const date = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(completedScan.createdAt))
+    expect(document.title).toBe(`${completedScan.projectName}, scan of ${date} – Issues – Eqlio`)
   })
 
   it('is reached from the project page', async () => {

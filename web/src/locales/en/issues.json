@@ -4,6 +4,7 @@
   "openList": "Issue list",
   "projectScope": "Project {name}: each issue as the latest scan that found it",
   "scanScope": "Issues of one scan",
+  "scanName": "{project}, scan of {date}",
   "backToScan": "Back to the scan results",
   "notFound": "This list does not exist.",
   "loadFailed": "The issues could not be loaded.",

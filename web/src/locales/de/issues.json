@@ -4,6 +4,7 @@
   "openList": "Problemliste",
   "projectScope": "Projekt {name}: jedes Problem so, wie die letzte Prüfung es gefunden hat",
   "scanScope": "Probleme einer Prüfung",
+  "scanName": "{project}, Prüfung vom {date}",
   "backToScan": "Zurück zu den Prüfergebnissen",
   "notFound": "Diese Liste gibt es nicht.",
   "loadFailed": "Die Probleme konnten nicht geladen werden.",

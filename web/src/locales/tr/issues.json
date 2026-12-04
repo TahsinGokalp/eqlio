@@ -4,6 +4,7 @@
   "openList": "Sorun listesi",
   "projectScope": "{name} projesi: her sorun, onu bulan son taramadaki haliyle",
   "scanScope": "Tek bir taramanın sorunları",
+  "scanName": "{project}, {date} taraması",
   "backToScan": "Tarama sonuçlarına dön",
   "notFound": "Böyle bir liste yok.",
   "loadFailed": "Sorunlar yüklenemedi.",
