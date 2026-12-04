@@ -65,6 +65,16 @@ public sealed class AlertText
         ["footer"] = "You receive this e-mail because your address is on the alert list of the project {0}. The list is on the project's page in Eqlio.",
         ["test.heading"] = "Test message",
         ["test.body"] = "This message checks the mail settings of Eqlio. If you can read it, alerts can be sent through this mail server.",
+        ["subject.invitation"] = "You are invited to Eqlio",
+        ["invitation.heading"] = "Invitation to Eqlio",
+        ["invitation.body"] = "{0} has invited you to Eqlio as {1}. Choose a password to set up your account.",
+        ["invitation.open"] = "Set up your account",
+        ["invitation.expires"] = "The link works once, until {0}. If it has expired, ask for a new one.",
+        ["invitation.ignore"] = "If you did not expect this invitation, you can ignore this message.",
+        ["role.owner"] = "owner",
+        ["role.admin"] = "administrator",
+        ["role.member"] = "member",
+        ["role.viewer"] = "viewer",
     });
 
     public static readonly AlertText Turkish = new("tr", new Dictionary<string, string>
@@ -95,6 +105,16 @@ public sealed class AlertText
         ["footer"] = "Bu e-postayı, adresiniz {0} projesinin uyarı listesinde olduğu için alıyorsunuz. Liste, projenin Eqlio'daki sayfasındadır.",
         ["test.heading"] = "Deneme iletisi",
         ["test.body"] = "Bu ileti Eqlio'nun e-posta ayarlarını sınar. Okuyabiliyorsanız uyarılar bu e-posta sunucusu üzerinden gönderilebilir.",
+        ["subject.invitation"] = "Eqlio'ya davet edildiniz",
+        ["invitation.heading"] = "Eqlio daveti",
+        ["invitation.body"] = "{0} sizi Eqlio'ya {1} olarak davet etti. Hesabınızı kurmak için bir parola belirleyin.",
+        ["invitation.open"] = "Hesabınızı kurun",
+        ["invitation.expires"] = "Bağlantı bir kez ve {0} tarihine kadar çalışır. Süresi dolduysa yenisini isteyin.",
+        ["invitation.ignore"] = "Bu daveti beklemiyorduysanız iletiyi yok sayabilirsiniz.",
+        ["role.owner"] = "sahip",
+        ["role.admin"] = "yönetici",
+        ["role.member"] = "üye",
+        ["role.viewer"] = "izleyici",
     });
 
     public static readonly AlertText German = new("de", new Dictionary<string, string>
@@ -125,5 +145,15 @@ public sealed class AlertText
         ["footer"] = "Sie erhalten diese E-Mail, weil Ihre Adresse auf der Benachrichtigungsliste des Projekts {0} steht. Die Liste finden Sie auf der Projektseite in Eqlio.",
         ["test.heading"] = "Testnachricht",
         ["test.body"] = "Diese Nachricht prüft die E-Mail-Einstellungen von Eqlio. Wenn Sie sie lesen können, lassen sich Benachrichtigungen über diesen Mailserver senden.",
+        ["subject.invitation"] = "Einladung zu Eqlio",
+        ["invitation.heading"] = "Einladung zu Eqlio",
+        ["invitation.body"] = "{0} hat Sie als {1} zu Eqlio eingeladen. Wählen Sie ein Passwort, um Ihr Konto einzurichten.",
+        ["invitation.open"] = "Konto einrichten",
+        ["invitation.expires"] = "Der Link funktioniert einmal und bis {0}. Ist er abgelaufen, bitten Sie um einen neuen.",
+        ["invitation.ignore"] = "Wenn Sie diese Einladung nicht erwartet haben, können Sie diese Nachricht ignorieren.",
+        ["role.owner"] = "Inhaber",
+        ["role.admin"] = "Administrator",
+        ["role.member"] = "Mitglied",
+        ["role.viewer"] = "Betrachter",
     });
 }

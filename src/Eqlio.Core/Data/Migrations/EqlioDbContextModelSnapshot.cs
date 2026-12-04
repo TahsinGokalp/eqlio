@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204221924_LayoutChecks";
+    public override string LastMigrationId => "20261204231222_UserRoles";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -121,12 +121,25 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<DateTimeOffset?>("DisabledAt")
+                    .HasColumnType("timestamp with time zone");
+
                 b.Property<string>("Email")
                     .HasMaxLength(256)
                     .HasColumnType("character varying(256)");
 
                 b.Property<bool>("EmailConfirmed")
                     .HasColumnType("boolean");
+
+                b.Property<DateTimeOffset?>("InvitationExpiresAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("InvitationHash")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<Guid?>("InvitedBy")
+                    .HasColumnType("uuid");
 
                 b.Property<bool>("LockoutEnabled")
                     .HasColumnType("boolean");
@@ -151,6 +164,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("PhoneNumberConfirmed")
                     .HasColumnType("boolean");
 
+                b.Property<string>("Role")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
                 b.Property<string>("SecurityStamp")
                     .HasColumnType("text");
 
@@ -163,6 +181,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("InvitationHash")
+                    .IsUnique();
+
                 b.HasIndex("NormalizedEmail")
                     .HasDatabaseName("EmailIndex");
 
@@ -171,6 +192,50 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("UserNameIndex");
 
                 b.ToTable("AspNetUsers");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Accounts.SecurityEvent", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("ActorEmail")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<Guid?>("ActorId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("At")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Detail")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(48)
+                    .HasColumnType("character varying(48)");
+
+                b.Property<Guid?>("ProjectId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("TargetEmail")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<Guid?>("TargetUserId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("At");
+
+                b.ToTable("SecurityEvents");
             });
 
         modelBuilder.Entity("Eqlio.Core.Ai.AiExplanation", b =>

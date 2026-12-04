@@ -1,3 +1,5 @@
+using Eqlio.Api.Accounts;
+using Eqlio.Core.Accounts;
 using Eqlio.Core.Ai;
 using Eqlio.Core.Alerts;
 using Eqlio.Core.Data;
@@ -12,7 +14,7 @@ public static class AlertEndpoints
 
     public static void MapAlertEndpoints(this RouteGroupBuilder api)
     {
-        var projects = api.MapGroup("/projects/{id:guid}").WithTags("Alerts");
+        var projects = api.MapGroup("/projects/{id:guid}").WithTags("Alerts").RequireRole(UserRole.Admin);
         projects.MapGet("/alerts", GetAlerts)
             .WithSummary("Who is told about the project's scans by e-mail and when, and whether a mail server is set")
             .Produces<ProjectAlertsDto>()
@@ -106,6 +108,7 @@ public static class AlertEndpoints
     private static async Task<IResult> CreateWebhook(
         Guid id,
         WebhookRequest request,
+        HttpContext context,
         EqlioDbContext db,
         SecretProtector secrets,
         WebhookClient client,
@@ -144,6 +147,7 @@ public static class AlertEndpoints
             UpdatedAt = now,
         };
         db.Webhooks.Add(hook);
+        db.Record(context, SecurityEventKind.WebhookCreated, WebhookHost(hook.Url), projectId: id);
         await db.SaveChangesAsync(cancellationToken);
         return Results.Created($"/api/projects/{id}/webhooks/{hook.Id}", WebhookDto.From(hook, secrets, null));
     }
@@ -152,6 +156,7 @@ public static class AlertEndpoints
         Guid id,
         Guid webhookId,
         WebhookRequest request,
+        HttpContext context,
         EqlioDbContext db,
         SecretProtector secrets,
         WebhookClient client,
@@ -179,6 +184,7 @@ public static class AlertEndpoints
         }
 
         hook.UpdatedAt = time.GetUtcNow();
+        db.Record(context, SecurityEventKind.WebhookChanged, WebhookHost(hook.Url) + (valid.Secret is null ? string.Empty : " (secret changed)"), projectId: id);
         await db.SaveChangesAsync(cancellationToken);
         var last = await db.WebhookDeliveries.AsNoTracking()
             .Where(delivery => delivery.WebhookId == hook.Id)
@@ -187,11 +193,22 @@ public static class AlertEndpoints
         return Results.Ok(WebhookDto.From(hook, secrets, last));
     }
 
-    private static async Task<IResult> DeleteWebhook(Guid id, Guid webhookId, EqlioDbContext db, CancellationToken cancellationToken)
+    private static async Task<IResult> DeleteWebhook(Guid id, Guid webhookId, HttpContext context, EqlioDbContext db, CancellationToken cancellationToken)
     {
+        var url = await db.Webhooks.Where(h => h.Id == webhookId && h.ProjectId == id).Select(h => h.Url).FirstOrDefaultAsync(cancellationToken);
         var deleted = await db.Webhooks.Where(h => h.Id == webhookId && h.ProjectId == id).ExecuteDeleteAsync(cancellationToken);
-        return deleted == 0 ? Results.NotFound() : Results.NoContent();
+        if (deleted == 0)
+        {
+            return Results.NotFound();
+        }
+
+        db.Record(context, SecurityEventKind.WebhookDeleted, url is null ? null : WebhookHost(url), projectId: id);
+        await db.SaveChangesAsync(cancellationToken);
+        return Results.NoContent();
     }
+
+    /// <summary>Only the host of a webhook goes into the security log: its path or query may hold a secret.</summary>
+    private static string WebhookHost(string url) => Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.Host : string.Empty;
 
     private static async Task<IResult> TestWebhook(
         Guid id, Guid webhookId, EqlioDbContext db, WebhookDeliverer deliverer, TimeProvider time, CancellationToken cancellationToken)

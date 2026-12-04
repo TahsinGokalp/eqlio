@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Identity;
 namespace Eqlio.Core.Accounts;
 
 /// <summary>
-/// A role. Every account currently has the same rights; the table exists so roles can be added later
-/// without reshaping the account model.
+/// The role table ASP.NET Core Identity expects. Eqlio does not use it: a user's role is <see cref="EqlioUser.Role"/>,
+/// one value per user, read on every request.
 /// </summary>
 public class EqlioRole : IdentityRole<Guid>;

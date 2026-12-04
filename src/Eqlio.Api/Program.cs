@@ -71,6 +71,7 @@ app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<RoleMiddleware>();
 app.UseRateLimiter();
 
 app.MapGet("/healthz", async (EqlioDbContext db, CancellationToken cancellationToken) =>
@@ -85,7 +86,7 @@ app.MapGet("/healthz", async (EqlioDbContext db, CancellationToken cancellationT
 app.MapToolbarScript();
 app.MapOpenApi(ApiDocumentation.DocumentPath).ExcludeFromDescription();
 
-// Every API endpoint needs a signed-in user and, for changes, a request token
+// Every API endpoint needs a signed-in user whose role allows it (see Roles and docs/roles.md) and, for changes, a request token
 // (or an API token that may write), unless it opts out explicitly (first-run setup, sign-in, session state).
 var api = app.MapGroup("/api")
     .RequireAuthorization()
@@ -93,6 +94,7 @@ var api = app.MapGroup("/api")
     .AddEndpointFilter<AntiforgeryFilter>();
 api.MapAccountEndpoints();
 api.MapApiTokenEndpoints();
+api.MapUserEndpoints();
 api.MapProjectEndpoints();
 api.MapAuthenticationEndpoints();
 api.MapFlowEndpoints();
@@ -115,7 +117,7 @@ api.MapTurkeyReviewEndpoints();
 api.MapStatementEndpoints();
 // A plain catch-all: the default fallback pattern skips paths that look like files
 // (/api/x.json), which would otherwise reach the interface's index.html.
-api.MapFallback("{*path}", () => Results.NotFound()).ExcludeFromDescription();
+api.MapFallback("{*path}", () => Results.NotFound()).RequireRole(Eqlio.Core.Accounts.UserRole.Viewer).ExcludeFromDescription();
 
 app.MapFallbackToFile("index.html").ExcludeFromDescription();
 

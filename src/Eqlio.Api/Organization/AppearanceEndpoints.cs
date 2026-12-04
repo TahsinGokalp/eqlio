@@ -1,3 +1,5 @@
+using Eqlio.Api.Accounts;
+using Eqlio.Core.Accounts;
 using Eqlio.Core.Data;
 using Eqlio.Core.Organization;
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +17,7 @@ public static class AppearanceEndpoints
             .AllowAnonymous()
             .WithSummary("The panel's theme colour: a ready palette or the organisation's own colour")
             .Produces<AppearanceDto>();
-        api.MapPut("/appearance", Update)
+        api.MapPut("/appearance", Update).RequireRole(UserRole.Admin)
             .WithTags("Appearance")
             .WithSummary("Set the panel's theme colour; a custom colour needs 4.5:1 against the light theme's backgrounds")
             .Produces<AppearanceDto>()

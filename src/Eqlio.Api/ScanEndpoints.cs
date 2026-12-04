@@ -1,10 +1,12 @@
 using System.Linq.Expressions;
-using Eqlio.Core.Scoring;
+using Eqlio.Api.Accounts;
+using Eqlio.Core.Accounts;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
 using Eqlio.Core.Projects;
-using Eqlio.Core.Wcag;
 using Eqlio.Core.Scans;
+using Eqlio.Core.Scoring;
+using Eqlio.Core.Wcag;
 using Microsoft.EntityFrameworkCore;
 
 namespace Eqlio.Api;
@@ -49,7 +51,7 @@ public static class ScanEndpoints
             .Produces<ScanSummary>(StatusCodes.Status202Accepted)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);
-        scans.MapDelete("/{id:guid}", Delete)
+        scans.MapDelete("/{id:guid}", Delete).RequireRole(UserRole.Admin)
             .WithSummary("Delete a scan with its pages, issues and screenshots")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status404NotFound);

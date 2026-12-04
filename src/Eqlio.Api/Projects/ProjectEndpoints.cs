@@ -1,11 +1,13 @@
-using Eqlio.Core.Scoring;
+using Eqlio.Api.Accounts;
+using Eqlio.Core.Accounts;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
 using Eqlio.Core.Projects;
 using Eqlio.Core.Scans;
+using Eqlio.Core.Scoring;
 using Hangfire;
-using Npgsql;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Eqlio.Api.Projects;
 
@@ -18,7 +20,7 @@ public static class ProjectEndpoints
         projects.MapGet("/", List)
             .WithSummary("All projects by name, each with its number of scans, its latest scan and its score")
             .Produces<IReadOnlyList<ProjectSummary>>();
-        projects.MapPost("/", Create)
+        projects.MapPost("/", Create).RequireRole(UserRole.Admin)
             .WithSummary("Create a project; its name must not be taken by another project, whatever the case")
             .Produces<ProjectDetail>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
@@ -27,24 +29,24 @@ public static class ProjectEndpoints
             .WithSummary("One project with its settings and its score")
             .Produces<ProjectDetail>()
             .ProducesProblem(StatusCodes.Status404NotFound);
-        projects.MapPut("/{id:guid}", Update)
+        projects.MapPut("/{id:guid}", Update).RequireRole(UserRole.Admin)
             .WithSummary("Replace a project's name, home address, language and settings")
             .Produces<ProjectDetail>()
             .ProducesValidationProblem()
             .Produces<ErrorCodeDto>(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status404NotFound);
-        projects.MapPut("/{id:guid}/toolbar", UpdateToolbar)
+        projects.MapPut("/{id:guid}/toolbar", UpdateToolbar).RequireRole(UserRole.Admin)
             .WithTags("Toolbar")
             .WithSummary("Replace the project's visitor toolbar settings: position, colour, language and the settings it offers")
             .Produces<ToolbarSettings>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
-        projects.MapPut("/{id:guid}/schedule", UpdateSchedule)
+        projects.MapPut("/{id:guid}/schedule", UpdateSchedule).RequireRole(UserRole.Admin)
             .WithSummary("Replace the project's scan schedule: off, daily, weekly on chosen days or monthly on a day, at a time in a time zone")
             .Produces<ProjectScheduleDto>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
-        projects.MapDelete("/{id:guid}", Delete)
+        projects.MapDelete("/{id:guid}", Delete).RequireRole(UserRole.Admin)
             .WithSummary("Delete a project with all of its scans and their results")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status404NotFound);

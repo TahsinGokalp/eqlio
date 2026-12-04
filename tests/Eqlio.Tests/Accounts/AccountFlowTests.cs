@@ -50,7 +50,7 @@ public sealed class AccountFlowTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
-    public void Only_setup_sign_in_session_state_and_theme_colour_skip_the_session_check()
+    public void Only_setup_sign_in_session_state_theme_colour_and_invitations_skip_the_session_check()
     {
         var endpoints = app.Services.GetRequiredService<EndpointDataSource>().Endpoints
             .OfType<RouteEndpoint>()
@@ -67,7 +67,8 @@ public sealed class AccountFlowTests(PostgresFixture postgres) : IAsyncLifetime
             .ToList();
 
         // The theme colour is public so the sign-in page shows it too; changing it needs a session.
-        Assert.Equal(["/api/appearance", "/api/auth/login", "/api/session", "/api/setup"], anonymous);
+        // Accepting an invitation is how an invited user gets a password; the link itself is the proof.
+        Assert.Equal(["/api/appearance", "/api/auth/login", "/api/invitations/accept", "/api/invitations/lookup", "/api/session", "/api/setup"], anonymous);
     }
 
     [Fact]

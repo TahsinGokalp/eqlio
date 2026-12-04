@@ -1,7 +1,8 @@
 using System.Security.Cryptography;
+using Eqlio.Api.Accounts;
 using Eqlio.Core.Accounts;
-using Eqlio.Core.Audits;
 using Eqlio.Core.Audits.Turkey;
+using Eqlio.Core.Audits;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
 using Eqlio.Core.Scans;
@@ -37,7 +38,7 @@ public static class AuditEndpoints
             .Produces<AuditDto>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
-        audits.MapDelete("/{auditId:guid}", DeleteAudit)
+        audits.MapDelete("/{auditId:guid}", DeleteAudit).RequireRole(UserRole.Admin)
             .WithSummary("Remove an audit with its sample")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status404NotFound);

@@ -1,3 +1,5 @@
+using Eqlio.Api.Accounts;
+using Eqlio.Core.Accounts;
 using Eqlio.Core.Data;
 using Eqlio.Core.Projects;
 using Eqlio.Core.Scans;
@@ -13,7 +15,7 @@ public static class AuthenticationEndpoints
 {
     public static void MapAuthenticationEndpoints(this RouteGroupBuilder api)
     {
-        var group = api.MapGroup("/projects/{id:guid}/authentication").WithTags("Projects");
+        var group = api.MapGroup("/projects/{id:guid}/authentication").WithTags("Projects").RequireRole(UserRole.Admin);
 
         group.MapGet("/", Get)
             .WithSummary("Which sign-in details the project's scans send to its site; never their values")
@@ -37,7 +39,7 @@ public static class AuthenticationEndpoints
     }
 
     private static async Task<IResult> Update(
-        Guid id, AuthenticationRequest request, EqlioDbContext db, SiteCredentialProtector secrets, TimeProvider time, CancellationToken cancellationToken)
+        Guid id, AuthenticationRequest request, HttpContext context, EqlioDbContext db, SiteCredentialProtector secrets, TimeProvider time, CancellationToken cancellationToken)
     {
         var project = await db.Projects.FirstOrDefaultAsync(project => project.Id == id, cancellationToken);
         if (project is null)
@@ -66,16 +68,22 @@ public static class AuthenticationEndpoints
             UpdatedAt = time.GetUtcNow(),
         };
         project.UpdatedAt = time.GetUtcNow();
+        db.Record(context, SecurityEventKind.SiteAuthenticationChanged, project.Name, projectId: project.Id);
         await db.SaveChangesAsync(cancellationToken);
         return Results.Ok(AuthenticationDto.From(project, secrets));
     }
 
-    private static async Task<IResult> Delete(Guid id, EqlioDbContext db, TimeProvider time, CancellationToken cancellationToken)
+    private static async Task<IResult> Delete(Guid id, HttpContext context, EqlioDbContext db, TimeProvider time, CancellationToken cancellationToken)
     {
         var project = await db.Projects.FirstOrDefaultAsync(project => project.Id == id, cancellationToken);
         if (project is null)
         {
             return Results.NotFound();
+        }
+
+        if (project.Authentication is not null)
+        {
+            db.Record(context, SecurityEventKind.SiteAuthenticationDeleted, project.Name, projectId: project.Id);
         }
 
         project.Authentication = null;

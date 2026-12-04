@@ -102,6 +102,20 @@ public static class AlertMail
         return mail.Build([to]);
     }
 
+    /// <summary>The invitation to a new account, with the one-time link to choose a password.</summary>
+    /// <param name="role">owner, admin, member or viewer.</param>
+    public static MailMessage Invitation(string to, string? language, string invitedBy, string role, string link, DateTimeOffset expiresAt)
+    {
+        var text = AlertText.For(language);
+        var mail = new Builder(text, text["subject.invitation"]);
+        mail.Heading(1, text["invitation.heading"]);
+        mail.Paragraph(text["invitation.body", invitedBy, text["role." + role]]);
+        mail.Link(text["invitation.open"], link);
+        mail.Paragraph(text["invitation.expires", text.Report.Date(expiresAt)]);
+        mail.Paragraph(text["invitation.ignore"]);
+        return mail.Build([to]);
+    }
+
     private sealed class Builder(AlertText text, string subject)
     {
         private const string Font = "font-family:Arial,Helvetica,sans-serif;";

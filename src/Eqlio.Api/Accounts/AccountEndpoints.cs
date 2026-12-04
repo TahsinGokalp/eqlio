@@ -21,7 +21,7 @@ public static class AccountEndpoints
             .WithSummary("Whether first-run setup is needed, and the signed-in user; also issues the request token")
             .Produces<SessionResponse>();
         account.MapPost("/setup", Setup).AllowAnonymous().RequireRateLimiting(AccountServices.AttemptsPolicy)
-            .WithSummary("Create the first administrator and sign in")
+            .WithSummary("Create the first user, an owner, and sign in")
             .Produces<AccountUser>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status409Conflict)
@@ -33,12 +33,12 @@ public static class AccountEndpoints
             .Produces<AccountUser>()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status429TooManyRequests);
-        auth.MapPost("/logout", Logout)
+        auth.MapPost("/logout", Logout).RequireRole(UserRole.Viewer)
             .WithSummary("Sign out; every session of the user ends within a minute")
             .Produces(StatusCodes.Status204NoContent);
 
         // A leaked API token must not be enough to take the account over.
-        auth.MapPost("/password", ChangePassword).RequireRateLimiting(AccountServices.AttemptsPolicy)
+        auth.MapPost("/password", ChangePassword).RequireRole(UserRole.Viewer).RequireRateLimiting(AccountServices.AttemptsPolicy)
             .AddEndpointFilter(ApiTokenEndpoints.SessionOnly)
             .WithSummary("Change the password (session only); other sessions end within a minute")
             .Produces(StatusCodes.Status204NoContent)
@@ -56,6 +56,10 @@ public static class AccountEndpoints
     {
         var setupRequired = !await users.Users.AnyAsync(cancellationToken);
         var user = context.User.Identity?.IsAuthenticated == true ? await users.GetUserAsync(context.User) : null;
+        if (user?.DisabledAt is not null)
+        {
+            user = null;
+        }
 
         context.IssueRequestToken();
         return Results.Ok(new SessionResponse(setupRequired, user is null ? null : AccountUser.From(user)));
@@ -94,6 +98,7 @@ public static class AccountEndpoints
             UserName = email,
             Email = email,
             CreatedAt = DateTimeOffset.UtcNow,
+            Role = UserRole.Owner,
         };
 
         var result = await users.CreateAsync(user, request.Password ?? string.Empty);
@@ -120,6 +125,11 @@ public static class AccountEndpoints
         var email = request.Email?.Trim();
         var password = request.Password ?? string.Empty;
         var user = string.IsNullOrEmpty(email) ? null : await users.FindByEmailAsync(email);
+        if (user is { DisabledAt: not null } or { PasswordHash: null })
+        {
+            // Disabled accounts and invitations not yet accepted cannot sign in; they get the same answer as a wrong password.
+            user = null;
+        }
 
         // Failed passwords lock this client address out of the account; other addresses are not affected.
         var limits = options.Value;
@@ -193,7 +203,7 @@ public static class AccountEndpoints
     private static IResult SignInFailedResult() =>
         Results.Problem(title: SignInFailed, statusCode: StatusCodes.Status401Unauthorized);
 
-    private static bool IsEmail(string? value) =>
+    internal static bool IsEmail(string? value) =>
         !string.IsNullOrEmpty(value)
         && value.Length <= 256
         && System.Net.Mail.MailAddress.TryCreate(value, out var address)
@@ -229,9 +239,10 @@ public record LoginRequest(string? Email, string? Password);
 
 public record ChangePasswordRequest(string? CurrentPassword, string? NewPassword);
 
-public record AccountUser(Guid Id, string Email)
+/// <param name="Role">What the user may do: owner, admin, member or viewer.</param>
+public record AccountUser(Guid Id, string Email, UserRole Role)
 {
-    public static AccountUser From(EqlioUser user) => new(user.Id, user.Email ?? user.UserName ?? string.Empty);
+    public static AccountUser From(EqlioUser user) => new(user.Id, user.Email ?? user.UserName ?? string.Empty, user.Role);
 }
 
 public record SessionResponse(bool SetupRequired, AccountUser? User);

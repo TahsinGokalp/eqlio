@@ -1,3 +1,5 @@
+using Eqlio.Api.Accounts;
+using Eqlio.Core.Accounts;
 using Eqlio.Core.Ai;
 using Eqlio.Core.Alerts;
 using Eqlio.Core.Data;
@@ -10,7 +12,7 @@ public static class MailSettingsEndpoints
 {
     public static void MapMailSettingsEndpoints(this RouteGroupBuilder api)
     {
-        var mail = api.MapGroup("/settings/mail").WithTags("Alerts");
+        var mail = api.MapGroup("/settings/mail").WithTags("Alerts").RequireRole(UserRole.Admin);
         mail.MapGet("/", Get)
             .WithSummary("The mail server alerts are sent through; the password is never sent back")
             .Produces<MailSettingsDto>();
@@ -35,7 +37,7 @@ public static class MailSettingsEndpoints
     }
 
     private static async Task<IResult> Update(
-        MailSettingsRequest request, EqlioDbContext db, SecretProtector secrets, TimeProvider time, CancellationToken cancellationToken)
+        MailSettingsRequest request, HttpContext context, EqlioDbContext db, SecretProtector secrets, TimeProvider time, CancellationToken cancellationToken)
     {
         if (!request.TryValidate(out var valid, out var errors))
         {
@@ -83,13 +85,19 @@ public static class MailSettingsEndpoints
         }
 
         settings.UpdatedAt = time.GetUtcNow();
+        db.Record(context, SecurityEventKind.MailSettingsChanged, valid.Password is null ? settings.Host : $"{settings.Host} (password changed)");
         await db.SaveChangesAsync(cancellationToken);
         return Results.Ok(MailSettingsDto.From(settings, secrets));
     }
 
-    private static async Task<IResult> Delete(EqlioDbContext db, CancellationToken cancellationToken)
+    private static async Task<IResult> Delete(HttpContext context, EqlioDbContext db, CancellationToken cancellationToken)
     {
-        await db.MailSettings.ExecuteDeleteAsync(cancellationToken);
+        if (await db.MailSettings.ExecuteDeleteAsync(cancellationToken) > 0)
+        {
+            db.Record(context, SecurityEventKind.MailSettingsDeleted);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
         return Results.NoContent();
     }
 

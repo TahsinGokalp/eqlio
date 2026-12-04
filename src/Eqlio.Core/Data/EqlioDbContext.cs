@@ -59,6 +59,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
 
+    public DbSet<SecurityEvent> SecurityEvents => Set<SecurityEvent>();
+
     public DbSet<OrganizationSettings> OrganizationSettings => Set<OrganizationSettings>();
 
     public DbSet<MailSettings> MailSettings => Set<MailSettings>();
@@ -94,6 +96,22 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<EqlioUser>(user =>
+        {
+            user.Property(u => u.Role).HasConversion<string>().HasMaxLength(16);
+            user.Property(u => u.InvitationHash).HasMaxLength(64);
+            user.HasIndex(u => u.InvitationHash).IsUnique();
+        });
+
+        modelBuilder.Entity<SecurityEvent>(entry =>
+        {
+            entry.Property(e => e.Kind).HasConversion<string>().HasMaxLength(48);
+            entry.Property(e => e.ActorEmail).HasMaxLength(SecurityEvent.EmailMaxLength);
+            entry.Property(e => e.TargetEmail).HasMaxLength(SecurityEvent.EmailMaxLength);
+            entry.Property(e => e.Detail).HasMaxLength(SecurityEvent.DetailMaxLength);
+            entry.HasIndex(e => e.At);
+        });
 
         modelBuilder.Entity<Project>(project =>
         {
