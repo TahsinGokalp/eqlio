@@ -1,0 +1,172 @@
+{
+  "title": "Checkliste",
+  "documentTitle": "Checkliste: {name}",
+  "auditIntro": "Halten Sie für jedes Erfolgskriterium des Standards des Audits ein Ergebnis fest: für das ganze Kriterium oder Seite für Seite, mit Notizen und Nachweisen.",
+  "open": "Checkliste öffnen",
+  "backToAudit": "Zurück zum Audit",
+  "backToChecklist": "Zurück zur Checkliste",
+  "pages": "keine Seiten in der Stichprobe | 1 Seite in der Stichprobe | {count} Seiten in der Stichprobe",
+  "loadFailed": "Die Checkliste konnte nicht geladen werden.",
+  "scan": "Die Ergebnisse der Regel-Engine stammen aus der Prüfung vom {date}.",
+  "openScan": "Prüfung öffnen",
+  "noScan": "Dieses Projekt hat keine abgeschlossene Prüfung; daher werden keine Ergebnisse der Regel-Engine gezeigt.",
+  "noSample": "Die Stichprobe des Audits hat noch keine Seiten. Ergebnisse können für ganze Kriterien vergeben werden; fügen Sie der Stichprobe Seiten hinzu, um sie Seite für Seite zu vergeben.",
+  "unknownUser": "ein gelöschtes Konto",
+  "outcome": {
+    "notChecked": "Nicht geprüft",
+    "pass": "Bestanden",
+    "fail": "Nicht bestanden",
+    "notApplicable": "Nicht anwendbar"
+  },
+  "automation": {
+    "automated": "Größtenteils von der Regel-Engine geprüft",
+    "partial": "Teilweise von der Regel-Engine geprüft",
+    "manual": "Nur von einer Person prüfbar"
+  },
+  "progress": {
+    "heading": "Fortschritt",
+    "text": "{checked} von {total} Kriterien geprüft"
+  },
+  "lock": {
+    "heading": "Audit abschließen",
+    "intro": "Wenn jedes Kriterium geprüft ist, sperren Sie das Audit als abgeschlossen. Ein gesperrtes Audit kann nicht mehr geändert werden: weder Angaben noch Stichprobe, Ergebnisse oder Nachweise. Aus nicht bestandenen Kriterien können weiterhin Probleme erfasst werden.",
+    "openCriteria": "Jedes Kriterium ist geprüft. | 1 Kriterium ist noch nicht geprüft. | {count} Kriterien sind noch nicht geprüft.",
+    "button": "Als abgeschlossen sperren",
+    "confirmTitle": "Audit sperren?",
+    "confirmBody": "Das Audit wird auf abgeschlossen gesetzt und kann nicht mehr geändert werden. Das lässt sich nicht rückgängig machen.",
+    "apply": "Audit sperren",
+    "locking": "Wird gesperrt…",
+    "done": "Das Audit ist als abgeschlossen gesperrt.",
+    "failed": "Das Audit konnte nicht gesperrt werden.",
+    "locked": "Am {date} von {user} als abgeschlossen gesperrt. Es kann nicht geändert werden.",
+    "lockedNoUser": "Am {date} als abgeschlossen gesperrt. Es kann nicht geändert werden."
+  },
+  "list": {
+    "heading": "Erfolgskriterien",
+    "filter": "Anzeigen",
+    "filters": {
+      "all": "Alle Kriterien",
+      "notChecked": "Nicht geprüft",
+      "pass": "Bestanden",
+      "fail": "Nicht bestanden",
+      "notApplicable": "Nicht anwendbar",
+      "suggested": "Von der Prüfung als nicht bestanden vorgeschlagen"
+    },
+    "shown": "{shown} von {total} Kriterien angezeigt"
+  },
+  "item": {
+    "level": "Stufe {level}",
+    "noFindings": "Die Prüfung hat für dieses Kriterium nichts gefunden.",
+    "findings": "Die Prüfung hat {failures} und {review} gefunden.",
+    "failures": "keine Verstöße | 1 Verstoß | {count} Verstöße",
+    "toReview": "keine zu prüfenden Ergebnisse | 1 zu prüfendes Ergebnis | {count} zu prüfende Ergebnisse",
+    "pages": "Geprüfte Seiten: {checked} von {total}",
+    "evidence": "keine Nachweise | 1 Nachweis | {count} Nachweise",
+    "updated": "{date}, {user}",
+    "suggested": "Vorschlag: {outcome}"
+  },
+  "criterion": {
+    "title": "Erfolgskriterium",
+    "overall": "Gesamtergebnis",
+    "notFound": "Dieses Kriterium gehört nicht zum Standard des Audits, oder das Audit existiert nicht.",
+    "loadFailed": "Das Kriterium konnte nicht geladen werden.",
+    "locked": "Das Audit ist als abgeschlossen gesperrt. Ergebnisse und Nachweise können nicht geändert werden.",
+    "lockedNow": "Das Audit wurde inzwischen gesperrt; die Änderung wurde nicht gespeichert.",
+    "guideHeading": "So wird geprüft",
+    "noGuide": "Für dieses Kriterium gibt es noch keine Kurzanleitung. Lesen Sie die Erläuterung des W3C.",
+    "understanding": "{number} verstehen (W3C, auf Englisch)",
+    "automatedHeading": "Ergebnisse der Regel-Engine",
+    "automatedScan": "Die Prüfung vom {date}:",
+    "suggestedFail": "Die Prüfung hat für dieses Kriterium Verstöße gefunden; daher wird „nicht bestanden“ vorgeschlagen. Sie entscheiden: Sehen Sie sich die Ergebnisse an und vergeben Sie das Ergebnis unten.",
+    "failure": "Verstoß",
+    "toReview": "zu prüfen",
+    "onPages": "auf keiner Seite | auf 1 Seite | auf {count} Seiten",
+    "manualOnly": "Keine Regel prüft dieses Kriterium; nur eine Person kann es prüfen.",
+    "ownHeading": "Ergebnis für das ganze Kriterium",
+    "ownHint": "Verwenden Sie es, wenn das Kriterium nicht von einer einzelnen Seite abhängt, oder als Zusammenfassung. Ein Verstoß auf einer Seite lässt das Kriterium durchfallen, unabhängig von diesem Ergebnis.",
+    "result": "Ergebnis",
+    "note": "Notiz",
+    "save": "Speichern",
+    "saving": "Wird gespeichert…",
+    "saved": "Das Ergebnis ist gespeichert.",
+    "saveFailed": "Das Ergebnis konnte nicht gespeichert werden.",
+    "pageSaved": "Das Ergebnis für {page} ist gespeichert.",
+    "pagesHeading": "Ergebnisse nach Seite",
+    "pagesHint": "Sind alle Seiten geprüft und keine nicht bestanden, ist das Kriterium bestanden; trifft es auf keine Seite zu, ist es nicht anwendbar.",
+    "noPages": "Die Stichprobe hat noch keine Seiten.",
+    "toSample": "Stichprobe bearbeiten",
+    "pageForm": "Ergebnis für {page}",
+    "wholeCriterion": "Ganzes Kriterium",
+    "errors": {
+      "note": "Verwenden Sie höchstens 4000 Zeichen."
+    }
+  },
+  "evidence": {
+    "heading": "Nachweise",
+    "empty": "Noch keine Nachweise.",
+    "kindLegend": "Art des Nachweises",
+    "kind": {
+      "screenshot": "Bildschirmfoto",
+      "url": "Adresse",
+      "selector": "Element-Selektor"
+    },
+    "imageAlt": "Bildschirmfoto {name}",
+    "imageAltNote": "Bildschirmfoto {name}: {note}",
+    "open": "{name} öffnen",
+    "remove": "Entfernen",
+    "removed": "{evidence} wurde entfernt.",
+    "removeFailed": "Der Nachweis konnte nicht entfernt werden.",
+    "addHeading": "Nachweis hinzufügen",
+    "page": "Für",
+    "file": "Bild",
+    "fileHint": "PNG, JPEG oder WebP, höchstens 10 MB.",
+    "url": "Adresse",
+    "urlHint": "Eine vollständige Adresse mit http:// oder https://, zum Beispiel einer Seite oder einer Aufnahme.",
+    "selector": "Selektor",
+    "selectorHint": "Der CSS-Selektor des Elements, zum Beispiel #main > form button.",
+    "note": "Notiz",
+    "add": "Nachweis hinzufügen",
+    "adding": "Wird hinzugefügt…",
+    "added": "Der Nachweis ist hinzugefügt.",
+    "addFailed": "Der Nachweis konnte nicht hinzugefügt werden.",
+    "errors": {
+      "file": "Wählen Sie eine Bilddatei.",
+      "type": "Wählen Sie ein PNG-, JPEG- oder WebP-Bild.",
+      "size": "Wählen Sie ein Bild mit höchstens 10 MB.",
+      "url": "Geben Sie eine vollständige Adresse mit http:// oder https:// ein.",
+      "selector": "Geben Sie einen Selektor mit höchstens 2000 Zeichen ein.",
+      "note": "Verwenden Sie höchstens 1000 Zeichen.",
+      "tooMany": "Ein Ergebnis kann höchstens 50 Nachweise haben."
+    }
+  },
+  "issues": {
+    "heading": "Probleme",
+    "empty": "Aus diesem Kriterium wurde noch kein Problem erfasst.",
+    "onlyFailed": "Ein Problem kann erfasst werden, sobald das Kriterium nicht bestanden ist.",
+    "addHeading": "Problem erfassen",
+    "addHint": "Das Problem wird der Problemliste des Projekts hinzugefügt, als von Hand gefunden gekennzeichnet, und sein Status wird dort verfolgt.",
+    "title": "Beschreibung",
+    "page": "Seite",
+    "noPage": "Keine einzelne Seite",
+    "impact": "Schweregrad",
+    "selector": "Element-Selektor",
+    "selectorHint": "Optional.",
+    "note": "Notiz",
+    "create": "Problem erfassen",
+    "creating": "Wird erfasst…",
+    "created": "Das Problem „{title}“ ist erfasst.",
+    "createFailed": "Das Problem konnte nicht erfasst werden.",
+    "errors": {
+      "title": "Geben Sie eine Beschreibung mit höchstens 300 Zeichen ein.",
+      "selector": "Verwenden Sie höchstens 2000 Zeichen.",
+      "note": "Verwenden Sie höchstens 2000 Zeichen.",
+      "notFailed": "Das Kriterium ist auf dieser Seite nicht durchgefallen. Wählen Sie eine andere Seite oder keine."
+    }
+  },
+  "history": {
+    "heading": "Änderungsprotokoll",
+    "empty": "Noch kein Ergebnis vergeben.",
+    "line": "{page}: {outcome}",
+    "lineNote": "{page}: {outcome}, Notiz geändert"
+  }
+}

@@ -265,5 +265,17 @@
     "csv": "Als CSV herunterladen",
     "json": "Als JSON herunterladen",
     "context": "(alle {count} Probleme, die zu den Filtern passen) | (das Problem, das zu den Filtern passt) | (alle {count} Probleme, die zu den Filtern passen)"
+  },
+  "source": {
+    "manual": "Von Hand gefunden"
+  },
+  "manual": {
+    "heading": "In einem manuellen Audit gefunden",
+    "intro": "Eine Person hat dieses Problem aus einem nicht bestandenen Erfolgskriterium eines Audits erfasst. Prüfungen ändern seinen Status nicht.",
+    "page": "Seite",
+    "selector": "Element",
+    "audit": "Audit",
+    "auditGone": "Das Audit wurde entfernt.",
+    "recorded": "Erfasst"
   }
 }

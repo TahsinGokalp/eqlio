@@ -28,7 +28,7 @@
     "auditor": "Auditor oder Auditorin",
     "auditorHint": "Wer das Audit durchführt. Optional.",
     "statusLegend": "Status",
-    "statusHint": "Sobald das Audit läuft oder abgeschlossen ist, wird die Stichprobe eingefroren: Sie kann sich noch ändern, aber jede Änderung wird festgehalten.",
+    "statusHint": "Sobald das Audit läuft, wird die Stichprobe eingefroren: Sie kann sich noch ändern, aber jede Änderung wird festgehalten. Um das Audit abzuschließen, sperren Sie es in seiner Checkliste.",
     "create": "Audit beginnen",
     "creating": "Wird begonnen …",
     "created": "Das Audit ist begonnen.",

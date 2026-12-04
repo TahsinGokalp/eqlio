@@ -28,7 +28,7 @@
     "auditor": "Auditor",
     "auditorHint": "Who does the audit. Optional.",
     "statusLegend": "Status",
-    "statusHint": "Once the audit is in progress or completed, the sample is frozen: it can still change, but every change is recorded.",
+    "statusHint": "Once the audit is in progress, the sample is frozen: it can still change, but every change is recorded. To complete the audit, lock it from its checklist.",
     "create": "Start the audit",
     "creating": "Starting…",
     "created": "The audit is started.",

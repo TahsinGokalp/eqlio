@@ -1,0 +1,172 @@
+{
+  "title": "Checklist",
+  "documentTitle": "Checklist: {name}",
+  "auditIntro": "Record a result for every success criterion of the audit's standard: for the whole criterion or page by page, with notes and evidence.",
+  "open": "Open the checklist",
+  "backToAudit": "Back to the audit",
+  "backToChecklist": "Back to the checklist",
+  "pages": "no sample pages | 1 sample page | {count} sample pages",
+  "loadFailed": "The checklist could not be loaded.",
+  "scan": "Findings of the rule engine come from the scan of {date}.",
+  "openScan": "Open the scan",
+  "noScan": "This project has no finished scan, so no findings of the rule engine are shown.",
+  "noSample": "The audit has no sample pages yet. Results can be given for whole criteria; add pages to the sample to give them page by page.",
+  "unknownUser": "a removed account",
+  "outcome": {
+    "notChecked": "Not checked",
+    "pass": "Passed",
+    "fail": "Failed",
+    "notApplicable": "Not applicable"
+  },
+  "automation": {
+    "automated": "Mostly checked by the rule engine",
+    "partial": "Partly checked by the rule engine",
+    "manual": "Checked by a person only"
+  },
+  "progress": {
+    "heading": "Progress",
+    "text": "{checked} of {total} criteria checked"
+  },
+  "lock": {
+    "heading": "Complete the audit",
+    "intro": "When every criterion is checked, lock the audit as completed. A locked audit cannot be changed: not its details, sample, results or evidence. Issues can still be recorded from its failures.",
+    "openCriteria": "Every criterion is checked. | 1 criterion is not checked yet. | {count} criteria are not checked yet.",
+    "button": "Lock as completed",
+    "confirmTitle": "Lock the audit?",
+    "confirmBody": "The audit is set to completed and can no longer be changed. This cannot be undone.",
+    "apply": "Lock the audit",
+    "locking": "Locking…",
+    "done": "The audit is locked as completed.",
+    "failed": "The audit could not be locked.",
+    "locked": "Locked as completed on {date} by {user}. It cannot be changed.",
+    "lockedNoUser": "Locked as completed on {date}. It cannot be changed."
+  },
+  "list": {
+    "heading": "Success criteria",
+    "filter": "Show",
+    "filters": {
+      "all": "All criteria",
+      "notChecked": "Not checked",
+      "pass": "Passed",
+      "fail": "Failed",
+      "notApplicable": "Not applicable",
+      "suggested": "Failure suggested by the scan"
+    },
+    "shown": "{shown} of {total} criteria shown"
+  },
+  "item": {
+    "level": "Level {level}",
+    "noFindings": "The scan found nothing for this criterion.",
+    "findings": "The scan found {failures} and {review}.",
+    "failures": "no failures | 1 failure | {count} failures",
+    "toReview": "no results to review | 1 result to review | {count} results to review",
+    "pages": "Pages checked: {checked} of {total}",
+    "evidence": "no evidence | 1 piece of evidence | {count} pieces of evidence",
+    "updated": "{date}, {user}",
+    "suggested": "Suggested: {outcome}"
+  },
+  "criterion": {
+    "title": "Success criterion",
+    "overall": "Overall result",
+    "notFound": "This criterion is not part of the audit's standard, or the audit does not exist.",
+    "loadFailed": "The criterion could not be loaded.",
+    "locked": "The audit is locked as completed. Its results and evidence cannot be changed.",
+    "lockedNow": "The audit was locked in the meantime, so the change was not saved.",
+    "guideHeading": "How to check",
+    "noGuide": "There is no short guide for this criterion yet. Read the W3C explanation.",
+    "understanding": "Understanding {number} (W3C, in English)",
+    "automatedHeading": "Findings of the rule engine",
+    "automatedScan": "The scan of {date}:",
+    "suggestedFail": "The scan found failures for this criterion, so a failure is suggested. The decision is yours: check the findings and give the result below.",
+    "failure": "failure",
+    "toReview": "to review",
+    "onPages": "on no page | on 1 page | on {count} pages",
+    "manualOnly": "No rule checks this criterion; only a person can.",
+    "ownHeading": "Result for the whole criterion",
+    "ownHint": "Use it when the criterion does not depend on a single page, or to sum up. A failure on any page fails the criterion, whatever this result is.",
+    "result": "Result",
+    "note": "Note",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "The result is saved.",
+    "saveFailed": "The result could not be saved.",
+    "pageSaved": "The result for {page} is saved.",
+    "pagesHeading": "Results by page",
+    "pagesHint": "When every page is checked and none failed, the criterion passes; when it does not apply to any page, it is not applicable.",
+    "noPages": "The sample has no pages yet.",
+    "toSample": "Edit the sample",
+    "pageForm": "Result for {page}",
+    "wholeCriterion": "Whole criterion",
+    "errors": {
+      "note": "Use at most 4000 characters."
+    }
+  },
+  "evidence": {
+    "heading": "Evidence",
+    "empty": "No evidence yet.",
+    "kindLegend": "Kind of evidence",
+    "kind": {
+      "screenshot": "Screenshot",
+      "url": "Address",
+      "selector": "Element selector"
+    },
+    "imageAlt": "Screenshot {name}",
+    "imageAltNote": "Screenshot {name}: {note}",
+    "open": "Open {name}",
+    "remove": "Remove",
+    "removed": "{evidence} is removed.",
+    "removeFailed": "The evidence could not be removed.",
+    "addHeading": "Add evidence",
+    "page": "For",
+    "file": "Image",
+    "fileHint": "PNG, JPEG or WebP, up to 10 MB.",
+    "url": "Address",
+    "urlHint": "A full address starting with http:// or https://, for example of a page or a recording.",
+    "selector": "Selector",
+    "selectorHint": "The CSS selector of the element, for example #main > form button.",
+    "note": "Note",
+    "add": "Add evidence",
+    "adding": "Adding…",
+    "added": "The evidence is added.",
+    "addFailed": "The evidence could not be added.",
+    "errors": {
+      "file": "Choose an image file.",
+      "type": "Choose a PNG, JPEG or WebP image.",
+      "size": "Choose an image of at most 10 MB.",
+      "url": "Enter a full address starting with http:// or https://.",
+      "selector": "Enter a selector of at most 2000 characters.",
+      "note": "Use at most 1000 characters.",
+      "tooMany": "A result can have at most 50 pieces of evidence."
+    }
+  },
+  "issues": {
+    "heading": "Issues",
+    "empty": "No issue recorded from this criterion yet.",
+    "onlyFailed": "An issue can be recorded once the criterion has failed.",
+    "addHeading": "Record an issue",
+    "addHint": "The issue is added to the project's issue list, marked as found by hand, and its status is tracked there.",
+    "title": "Description",
+    "page": "Page",
+    "noPage": "No single page",
+    "impact": "Severity",
+    "selector": "Element selector",
+    "selectorHint": "Optional.",
+    "note": "Note",
+    "create": "Record the issue",
+    "creating": "Recording…",
+    "created": "The issue “{title}” is recorded.",
+    "createFailed": "The issue could not be recorded.",
+    "errors": {
+      "title": "Enter a description of at most 300 characters.",
+      "selector": "Use at most 2000 characters.",
+      "note": "Use at most 2000 characters.",
+      "notFailed": "The criterion has not failed on this page. Choose another page or none."
+    }
+  },
+  "history": {
+    "heading": "Record of changes",
+    "empty": "No result has been given yet.",
+    "line": "{page}: {outcome}",
+    "lineNote": "{page}: {outcome}, note changed"
+  }
+}

@@ -278,8 +278,8 @@ export type FindingKind = ScanIssue['kind']
 /** One issue of a list: the same rule failing on the same element, on every page it is on. */
 export interface IssueGroup {
   id: number
-  /** The scan the counts and pages come from. */
-  scanId: string
+  /** The scan the counts and pages come from; null for a manual issue. */
+  scanId: string | null
   kind: FindingKind
   ruleId: string
   /** The most severe impact among the occurrences shown. */
@@ -302,7 +302,17 @@ export interface IssueGroup {
   reopenedAt: string | null
   /** A person's decision on a result the rule engine could not decide on; null while there is none. */
   review: IssueReview | null
+  /** `manual` for an issue recorded from a failed criterion of an audit. */
+  source: IssueSource
+  /** A manual issue's description, as entered. */
+  title: string | null
+  pageUrl: string | null
+  selector: string | null
+  auditId: string | null
 }
+
+/** Where an issue comes from: a scan, or a person who recorded it in an audit. */
+export type IssueSource = 'scan' | 'manual'
 
 export type IssueStatus = 'open' | 'fixed' | 'ignored' | 'falsePositive'
 
@@ -392,9 +402,9 @@ export interface IssueDetail {
   id: number
   projectId: string
   projectName: string
-  /** The scan the counts, pages and elements come from. */
-  scanId: string
-  scanCreatedAt: string
+  /** The scan the counts, pages and elements come from; null for a manual issue. */
+  scanId: string | null
+  scanCreatedAt: string | null
   kind: FindingKind
   ruleId: string
   impact: Impact
@@ -418,6 +428,16 @@ export interface IssueDetail {
     page: number
     pageSize: number
   }
+  source: IssueSource
+  title: string | null
+  pageUrl: string | null
+  selector: string | null
+  auditId: string | null
+  auditName: string | null
+}
+
+function auditPath(projectId: string, id: string): string {
+  return `/api/projects/${encodeURIComponent(projectId)}/audits/${encodeURIComponent(id)}`
 }
 
 function queryString(values: Record<string, string | number | null | undefined>): string {
@@ -902,6 +922,8 @@ export interface AuditSummary {
   status: AuditStatus
   pageCount: number
   sampleFrozenAt: string | null
+  /** When the audit was locked as completed; from then on it cannot change. */
+  lockedAt: string | null
   updatedAt: string
 }
 
@@ -915,8 +937,131 @@ export interface Audit {
   auditor: string | null
   status: AuditStatus
   sample: AuditSample
+  lockedAt: string | null
+  lockedBy: string | null
   createdAt: string
   updatedAt: string
+}
+
+/** What a person found when checking a success criterion. */
+export type AuditOutcome = 'notChecked' | 'pass' | 'fail' | 'notApplicable'
+export const auditOutcomes: AuditOutcome[] = ['notChecked', 'pass', 'fail', 'notApplicable']
+
+export interface AutomatedCount {
+  violations: number
+  needsReview: number
+}
+
+/** One criterion of an audit's checklist. */
+export interface ChecklistItem {
+  number: string
+  name: string
+  level: WcagCriterion['level']
+  version: string
+  automation: WcagAutomation
+  understandingUrl: string | null
+  /** The overall result: a failure on any page, or for the whole criterion, fails it. */
+  outcome: AuditOutcome
+  /** The result given for the whole criterion. */
+  own: AuditOutcome
+  /** `fail` while nobody gave a result and the scan found failures; a person decides. */
+  suggested: AuditOutcome | null
+  pagesChecked: number
+  pagesFailed: number
+  automated: AutomatedCount
+  evidenceCount: number
+  updatedBy: string | null
+  updatedAt: string | null
+}
+
+export interface AuditChecklist {
+  auditId: string
+  wcagVersion: string
+  wcagLevel: string
+  lockedAt: string | null
+  lockedBy: string | null
+  /** The scan whose findings are shown next to each criterion. */
+  scanId: string | null
+  scanCreatedAt: string | null
+  pageCount: number
+  total: number
+  checked: number
+  criteria: ChecklistItem[]
+}
+
+export interface AuditResultValue {
+  outcome: AuditOutcome
+  note: string | null
+  updatedBy: string | null
+  updatedAt: string | null
+}
+
+export type EvidenceKind = 'screenshot' | 'url' | 'selector'
+
+export interface AuditEvidence {
+  id: number
+  kind: EvidenceKind
+  /** The sample page it belongs to; null for the whole criterion. */
+  pageUrl: string | null
+  /** The address, the selector, or a screenshot's file name. */
+  value: string
+  note: string | null
+  contentType: string | null
+  fileSize: number | null
+  createdBy: string | null
+  createdAt: string
+}
+
+export interface ManualIssue {
+  id: number
+  criterion: string
+  title: string
+  pageUrl: string | null
+  selector: string | null
+  impact: Impact
+  status: IssueStatus
+}
+
+/** One criterion of an audit with everything recorded for it. */
+export interface CriterionResult {
+  number: string
+  name: string
+  level: WcagCriterion['level']
+  version: string
+  automation: WcagAutomation
+  understandingUrl: string | null
+  locked: boolean
+  outcome: AuditOutcome
+  suggested: AuditOutcome | null
+  own: AuditResultValue
+  pages: { url: string; title: string | null; pageType: SamplePageType; result: AuditResultValue; automated: AutomatedCount }[]
+  automated: {
+    scanId: string | null
+    scanCreatedAt: string | null
+    violations: number
+    needsReview: number
+    issues: { id: number; ruleId: string; help: string; violation: boolean; pageCount: number }[]
+  }
+  evidence: AuditEvidence[]
+  /** Changes of its results, newest first. */
+  history: { pageUrl: string | null; outcome: AuditOutcome; noteChanged: boolean; user: string | null; changedAt: string }[]
+  issues: ManualIssue[]
+}
+
+export interface EvidenceInput {
+  kind: EvidenceKind
+  value?: string
+  file?: File
+  pageUrl?: string | null
+  note?: string
+}
+
+export interface ManualIssueInput {
+  title: string
+  pageUrl: string | null
+  selector: string
+  impact: Impact
+  note: string
 }
 
 export interface AuditInput {
@@ -1076,7 +1221,8 @@ async function readBody(response: Response): Promise<unknown> {
 
 function send(path: string, init: RequestInit, accept = 'application/json'): Promise<Response> {
   const headers: Record<string, string> = { Accept: accept }
-  if (init.body !== undefined) {
+  // A form sets its own type, with the boundary between its parts.
+  if (init.body !== undefined && !(init.body instanceof FormData)) {
     headers['Content-Type'] = 'application/json'
   }
 
@@ -1415,6 +1561,43 @@ export const api = {
     request<WebhookDelivery[]>(
       `/api/projects/${encodeURIComponent(projectId)}/webhooks/${encodeURIComponent(id)}/deliveries`,
     ),
+  getChecklist: (projectId: string, id: string, language: string) =>
+    request<AuditChecklist>(`${auditPath(projectId, id)}/checklist?` + queryString({ lang: language })),
+  getAuditCriterion: (projectId: string, id: string, criterion: string, language: string) =>
+    request<CriterionResult>(`${auditPath(projectId, id)}/criteria/${encodeURIComponent(criterion)}?` + queryString({ lang: language })),
+  setAuditResult: (
+    projectId: string,
+    id: string,
+    criterion: string,
+    result: { pageUrl: string | null; outcome: AuditOutcome; note: string },
+    language: string,
+  ) =>
+    request<CriterionResult>(`${auditPath(projectId, id)}/criteria/${encodeURIComponent(criterion)}/result?` + queryString({ lang: language }), {
+      method: 'PUT',
+      body: json(result),
+    }),
+  addEvidence: (projectId: string, id: string, criterion: string, evidence: EvidenceInput, language: string) => {
+    const form = new FormData()
+    form.set('kind', evidence.kind)
+    if (evidence.value) form.set('value', evidence.value)
+    if (evidence.file) form.set('file', evidence.file)
+    if (evidence.pageUrl) form.set('pageUrl', evidence.pageUrl)
+    if (evidence.note) form.set('note', evidence.note)
+    return request<CriterionResult>(
+      `${auditPath(projectId, id)}/criteria/${encodeURIComponent(criterion)}/evidence?` + queryString({ lang: language }),
+      { method: 'POST', body: form },
+    )
+  },
+  /** The address of an uploaded screenshot; it is served only to a signed-in user. */
+  evidenceFileUrl: (projectId: string, id: string, evidenceId: number) => `${auditPath(projectId, id)}/evidence/${evidenceId}/file`,
+  deleteEvidence: (projectId: string, id: string, evidenceId: number) =>
+    request<void>(`${auditPath(projectId, id)}/evidence/${evidenceId}`, { method: 'DELETE' }),
+  createManualIssue: (projectId: string, id: string, criterion: string, issue: ManualIssueInput) =>
+    request<ManualIssue>(`${auditPath(projectId, id)}/criteria/${encodeURIComponent(criterion)}/issues`, {
+      method: 'POST',
+      body: json(issue),
+    }),
+  lockAudit: (projectId: string, id: string) => request<Audit>(`${auditPath(projectId, id)}/lock`, { method: 'POST' }),
   listAudits: (projectId: string) => request<AuditSummary[]>(`/api/projects/${encodeURIComponent(projectId)}/audits`),
   createAudit: (projectId: string, audit: AuditInput) =>
     request<Audit>(`/api/projects/${encodeURIComponent(projectId)}/audits`, { method: 'POST', body: json(audit) }),

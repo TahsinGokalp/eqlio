@@ -27,10 +27,16 @@ const ai = useAiStatus()
 void refreshAiStatus()
 
 const issue = ref<IssueDetail | null>(null)
-useDocumentTitle(() => (issue.value ? ruleHelp(issue.value).text : ''))
+useDocumentTitle(() => (issue.value ? title(issue.value) : ''))
 const error = ref<'notFound' | 'loadFailed' | null>(null)
 
 const id = computed(() => Number(route.params.issueId))
+const manual = computed(() => issue.value?.source === 'manual')
+
+/** A manual issue is named by what was entered; a scan issue by its rule's text in the interface language. */
+function title(detail: IssueDetail) {
+  return detail.source === 'manual' ? (detail.title ?? '') : ruleHelp(detail).text
+}
 const scanId = computed(() => (typeof route.query.scan === 'string' && route.query.scan ? route.query.scan : undefined))
 const page = computed(() => {
   const value = Number(route.query.page)
@@ -117,13 +123,13 @@ const selectClass =
 
     <div class="grid gap-2">
       <PageHeading>
-        <span class="sr-only">{{ t('issues.detailTitle') }}: </span><span v-if="issue" :lang="ruleHelp(issue).lang">{{ ruleHelp(issue).text }}</span><template v-else>{{ t('issues.detailTitle') }}</template>
+        <span class="sr-only">{{ t('issues.detailTitle') }}: </span><span v-if="issue" :lang="manual ? undefined : ruleHelp(issue).lang">{{ title(issue) }}</span><template v-else>{{ t('issues.detailTitle') }}</template>
       </PageHeading>
       <div v-if="issue" class="flex flex-wrap items-center gap-2">
         <Badge :variant="issue.impact === 'critical' || issue.impact === 'serious' ? 'destructive' : 'secondary'">
           {{ t(`results.impact.${issue.impact}`) }}
         </Badge>
-        <Badge variant="outline">{{ t(`issues.kind.${issue.kind}`) }}</Badge>
+        <Badge variant="outline">{{ manual ? t('issues.source.manual') : t(`issues.kind.${issue.kind}`) }}</Badge>
         <IssueStatusBadge :status="issue.state.status" :reopened="issue.state.reopenedAt !== null" />
       </div>
     </div>
@@ -134,7 +140,58 @@ const selectClass =
 
     <p v-if="!issue && !error" class="text-muted-foreground">{{ t('common.loading') }}</p>
 
-    <template v-if="issue">
+    <template v-if="issue && manual">
+      <section class="grid gap-3" aria-labelledby="manual-heading" data-testid="manual-issue-detail">
+        <h2 id="manual-heading" class="text-lg font-semibold">{{ t('issues.manual.heading') }}</h2>
+        <p class="max-w-3xl text-sm">{{ t('issues.manual.intro') }}</p>
+        <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[max-content_1fr]">
+          <template v-if="issue.criteria.length > 0">
+            <dt class="text-muted-foreground">{{ t('results.criteria') }}</dt>
+            <dd>
+              <template v-for="criterion in issue.criteria" :key="criterion.number">
+                {{ t('results.criterion', { number: criterion.number, name: criterion.name, level: criterion.level }) }}
+              </template>
+            </dd>
+          </template>
+          <template v-if="issue.pageUrl">
+            <dt class="text-muted-foreground">{{ t('issues.manual.page') }}</dt>
+            <dd>
+              <a
+                :href="issue.pageUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-primary inline-flex min-h-6 w-fit items-center gap-1 break-all underline underline-offset-4"
+              >
+                {{ issue.pageUrl }}
+                <span class="sr-only">{{ t('results.newTab') }}</span>
+                <ExternalLinkIcon class="size-3.5 shrink-0" aria-hidden="true" />
+              </a>
+            </dd>
+          </template>
+          <template v-if="issue.selector">
+            <dt class="text-muted-foreground">{{ t('issues.manual.selector') }}</dt>
+            <dd><code class="text-xs break-all">{{ issue.selector }}</code></dd>
+          </template>
+          <dt class="text-muted-foreground">{{ t('issues.manual.audit') }}</dt>
+          <dd>
+            <RouterLink
+              v-if="issue.auditId && issue.criteria[0]"
+              :to="{ name: 'audit-criterion', params: { id: issue.projectId, auditId: issue.auditId, criterion: issue.criteria[0].number } }"
+              class="text-primary underline underline-offset-4"
+            >
+              {{ issue.auditName }}
+            </RouterLink>
+            <template v-else>{{ t('issues.manual.auditGone') }}</template>
+          </dd>
+          <dt class="text-muted-foreground">{{ t('issues.manual.recorded') }}</dt>
+          <dd>{{ dateTime(issue.firstSeenAt) }}</dd>
+        </dl>
+      </section>
+
+      <IssueStatusPanel :issue-id="issue.id" :state="issue.state" @updated="(state) => (issue!.state = state)" />
+    </template>
+
+    <template v-else-if="issue">
       <section class="grid gap-3" aria-labelledby="rule-heading">
         <h2 id="rule-heading" class="text-lg font-semibold">{{ t('issues.detail.rule') }}</h2>
         <p v-if="ruleDescription(issue)" :lang="ruleDescription(issue)!.lang" data-testid="rule-description">{{ ruleDescription(issue)!.text }}</p>
@@ -153,9 +210,9 @@ const selectClass =
         <p v-else-if="issue.bestPractice" class="text-sm">{{ t('results.bestPractice') }}</p>
       </section>
 
-      <IssueExplanationPanel v-if="ai.enabled('explain')" :issue-id="issue.id" :scan-id="issue.scanId" />
+      <IssueExplanationPanel v-if="ai.enabled('explain')" :issue-id="issue.id" :scan-id="issue.scanId!" />
 
-      <IssueFixPanel v-if="ai.enabled('fix')" :issue-id="issue.id" :scan-id="issue.scanId" />
+      <IssueFixPanel v-if="ai.enabled('fix')" :issue-id="issue.id" :scan-id="issue.scanId!" />
 
       <IssueReviewPanel v-if="reviewable" :issue-id="issue.id" :state="issue.state" @updated="reviewed" />
 
@@ -179,18 +236,18 @@ const selectClass =
         <select
           id="issue-scan"
           :class="selectClass"
-          :value="issue.scanId"
+          :value="issue.scanId!"
           aria-describedby="issue-scan-hint"
           @change="chooseScan"
         >
-          <option v-if="!issue.scans.some((s) => s.id === issue!.scanId)" :value="issue.scanId">
-            {{ dateTime(issue.scanCreatedAt) }}
+          <option v-if="!issue.scans.some((s) => s.id === issue!.scanId!)" :value="issue.scanId!">
+            {{ dateTime(issue.scanCreatedAt!) }}
           </option>
           <option v-for="scan in issue.scans" :key="scan.id" :value="scan.id">{{ dateTime(scan.createdAt) }}</option>
         </select>
         <p id="issue-scan-hint" class="text-muted-foreground text-xs">
           {{ t('issues.detail.scanHint') }}
-          <RouterLink :to="{ name: 'scan', params: { id: issue.scanId } }" class="text-primary underline underline-offset-4">
+          <RouterLink :to="{ name: 'scan', params: { id: issue.scanId! } }" class="text-primary underline underline-offset-4">
             {{ t('results.title') }}
           </RouterLink>
         </p>
@@ -230,7 +287,7 @@ const selectClass =
                 ><code>{{ element.html }}</code></pre>
                 <img
                   v-if="element.hasScreenshot"
-                  :src="api.issueScreenshotUrl(issue.scanId, element.id)"
+                  :src="api.issueScreenshotUrl(issue.scanId!, element.id)"
                   :alt="screenshotAlt(element, ruleHelp(issue).text)"
                   loading="lazy"
                   decoding="async"

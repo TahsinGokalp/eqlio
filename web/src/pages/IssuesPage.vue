@@ -8,6 +8,7 @@ import {
   ConflictError,
   NotFoundError,
   UnauthorizedError,
+  type IssueGroup,
   type IssueList,
   type IssueQuery,
   type IssueReviewFilter,
@@ -44,6 +45,11 @@ import { useRuleText } from '@/rules/ruleText'
 
 const { t, d, locale } = useI18n()
 const { ruleHelp } = useRuleText()
+
+/** A manual issue is named by what was entered; a scan issue by its rule's text in the interface language. */
+function issueText(item: IssueGroup) {
+  return item.source === 'manual' ? (item.title ?? '') : ruleHelp(item).text
+}
 const route = useRoute()
 const router = useRouter()
 
@@ -586,7 +592,7 @@ const selectClass =
                       type="checkbox"
                       class="accent-primary focus-visible:ring-ring size-4 outline-hidden focus-visible:ring-3"
                       :checked="selected.includes(item.id)"
-                      :aria-label="t('issues.bulk.select', { issue: ruleHelp(item).text })"
+                      :aria-label="t('issues.bulk.select', { issue: issueText(item) })"
                       data-testid="select-issue"
                       @change="toggleOne(item.id, $event)"
                     />
@@ -594,12 +600,16 @@ const selectClass =
                 </TableCell>
                 <TableCell class="min-w-56 whitespace-normal">
                   <RouterLink
-                    :to="{ name: 'issue', params: { issueId: item.id }, query: { scan: item.scanId } }"
+                    :to="{ name: 'issue', params: { issueId: item.id }, query: item.scanId ? { scan: item.scanId } : {} }"
                     class="text-primary font-medium wrap-anywhere underline underline-offset-4"
                   >
-                    <span :lang="ruleHelp(item).lang">{{ ruleHelp(item).text }}</span>
+                    <span v-if="item.source === 'manual'">{{ item.title }}</span>
+                    <span v-else :lang="ruleHelp(item).lang">{{ ruleHelp(item).text }}</span>
                   </RouterLink>
-                  <code class="text-muted-foreground mt-1 block text-xs">{{ item.ruleId }}</code>
+                  <span v-if="item.source === 'manual'" class="mt-1 block text-xs" data-testid="issue-source-manual">
+                    {{ t('issues.source.manual') }}
+                  </span>
+                  <code v-else class="text-muted-foreground mt-1 block text-xs">{{ item.ruleId }}</code>
                 </TableCell>
                 <TableCell>
                   <Badge :variant="item.impact === 'critical' || item.impact === 'serious' ? 'destructive' : 'secondary'">

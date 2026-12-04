@@ -28,7 +28,7 @@
     "auditor": "Denetçi",
     "auditorHint": "Denetimi yapan kişi. İsteğe bağlı.",
     "statusLegend": "Durum",
-    "statusHint": "Denetim sürüyor ya da tamamlandı olunca örneklem dondurulur: yine değiştirilebilir, ama her değişiklik kayda geçer.",
+    "statusHint": "Denetim sürüyor olarak işaretlenince örneklem dondurulur: yine değişebilir ama her değişiklik kaydedilir. Denetimi tamamlamak için kontrol listesinden kilitleyin.",
     "create": "Denetimi başlat",
     "creating": "Başlatılıyor…",
     "created": "Denetim başlatıldı.",

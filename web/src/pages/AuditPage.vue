@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeftIcon, ExternalLinkIcon, LockIcon, PlusIcon, Trash2Icon } from '@lucide/vue'
+import { ArrowLeftIcon, ClipboardCheckIcon, ExternalLinkIcon, LockIcon, PlusIcon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -61,7 +61,11 @@ const status = computed({
     details.value.status = value as AuditStatus
   },
 })
-const statusOptions = computed(() => auditStatuses.map((value) => ({ value, label: t(`audits.status.${value}`) })))
+// Completed is final and locks the audit; it is set from the checklist, with a confirmation.
+const statusOptions = computed(() =>
+  auditStatuses.filter((value) => value !== 'completed').map((value) => ({ value, label: t(`audits.status.${value}`) })),
+)
+const locked = computed(() => !!audit.value?.lockedAt)
 
 // Sample
 
@@ -356,7 +360,28 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
     <p v-if="!audit && !error" class="text-muted-foreground">{{ t('common.loading') }}</p>
 
     <template v-if="audit">
-      <section aria-labelledby="audit-details-heading">
+      <section aria-labelledby="audit-checklist-heading" class="grid max-w-3xl gap-3" data-testid="audit-checklist-link">
+        <h2 id="audit-checklist-heading" class="text-lg font-semibold">{{ t('checklist.title') }}</h2>
+        <p class="text-sm">{{ t('checklist.auditIntro') }}</p>
+        <p v-if="audit.lockedAt" class="flex items-start gap-2 text-sm" data-testid="audit-locked">
+          <LockIcon class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>
+            {{
+              audit.lockedBy
+                ? t('checklist.lock.locked', { date: dateTime(audit.lockedAt), user: audit.lockedBy })
+                : t('checklist.lock.lockedNoUser', { date: dateTime(audit.lockedAt) })
+            }}
+          </span>
+        </p>
+        <Button as-child class="w-full sm:w-fit">
+          <RouterLink :to="{ name: 'audit-checklist', params: { id: projectId, auditId } }">
+            <ClipboardCheckIcon aria-hidden="true" />
+            {{ t('checklist.open') }}
+          </RouterLink>
+        </Button>
+      </section>
+
+      <section v-if="!locked" aria-labelledby="audit-details-heading">
         <Card>
           <CardHeader>
             <CardTitle id="audit-details-heading" as="h2" class="text-lg font-semibold">{{ t('audits.form.detailsHeading') }}</CardTitle>
@@ -427,7 +452,7 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
                   }}
                 </span>
               </p>
-              <template v-else>
+              <template v-else-if="!locked">
                 <p class="max-w-3xl text-sm">{{ t('audits.sample.notFrozen') }}</p>
                 <Button variant="outline" class="w-full sm:w-fit" :disabled="freezing" data-testid="sample-freeze" @click="freeze">
                   <LockIcon aria-hidden="true" />
@@ -436,7 +461,7 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
               </template>
             </div>
 
-            <form class="grid max-w-3xl gap-4" novalidate aria-labelledby="sample-suggest-heading" data-testid="sample-suggest-form" @submit.prevent="suggest">
+            <form v-if="!locked" class="grid max-w-3xl gap-4" novalidate aria-labelledby="sample-suggest-heading" data-testid="sample-suggest-form" @submit.prevent="suggest">
               <h3 id="sample-suggest-heading" class="font-medium">{{ t('audits.sample.suggestHeading') }}</h3>
               <p class="text-muted-foreground text-sm">{{ t('audits.sample.suggestHint') }}</p>
               <div class="grid gap-5 sm:grid-cols-2">
@@ -501,7 +526,10 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
                       {{ t('audits.sample.reasonLabel') }}: {{ t(`audits.sample.reason.${page.reason}`) }}
                     </span>
                   </div>
-                  <div class="grid gap-1">
+                  <p v-if="locked" class="text-sm md:col-span-3">
+                    {{ t('audits.sample.typeLabel') }}: {{ t(`audits.sample.type.${page.pageType}`) }}<template v-if="page.note"> · {{ page.note }}</template>
+                  </p>
+                  <div v-if="!locked" class="grid gap-1">
                     <label :for="`sample-type-${index}`" class="text-sm font-medium">
                       {{ t('audits.sample.typeLabel') }}<span class="sr-only">: {{ label(page) }}</span>
                     </label>
@@ -509,7 +537,7 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
                       <option v-for="type in samplePageTypes" :key="type" :value="type">{{ t(`audits.sample.type.${type}`) }}</option>
                     </select>
                   </div>
-                  <div class="grid gap-1">
+                  <div v-if="!locked" class="grid gap-1">
                     <label :for="`sample-note-${index}`" class="text-sm font-medium">
                       {{ t('audits.sample.noteLabel') }}<span class="sr-only">: {{ label(page) }}</span>
                     </label>
@@ -523,6 +551,7 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
                     />
                   </div>
                   <Button
+                    v-if="!locked"
                     variant="outline"
                     class="w-full md:w-fit"
                     data-testid="sample-remove"
@@ -535,7 +564,7 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
               </ol>
             </div>
 
-            <form class="grid max-w-3xl gap-4" novalidate aria-labelledby="sample-add-heading" data-testid="sample-add-form" @submit.prevent="addPage">
+            <form v-if="!locked" class="grid max-w-3xl gap-4" novalidate aria-labelledby="sample-add-heading" data-testid="sample-add-form" @submit.prevent="addPage">
               <h3 id="sample-add-heading" class="font-medium">{{ t('audits.sample.addHeading') }}</h3>
               <FormField id="sample-add-url" v-slot="field" :label="t('audits.sample.url')" :hint="t('audits.sample.urlHint')" :error="addError">
                 <Input v-bind="field" v-model="addForm.url" type="url" inputmode="url" autocomplete="off" class="h-9" />
@@ -556,7 +585,7 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
               </Button>
             </form>
 
-            <div class="grid gap-3">
+            <div v-if="!locked" class="grid gap-3">
               <p v-if="dirty" class="text-sm font-medium" data-testid="sample-unsaved">{{ t('audits.sample.unsaved') }}</p>
               <Alert v-if="sampleError" variant="destructive" role="alert">
                 <AlertDescription>{{ sampleError }}</AlertDescription>

@@ -265,5 +265,17 @@
     "csv": "Download as CSV",
     "json": "Download as JSON",
     "context": "(all {count} issues matching the filters) | (the issue matching the filters) | (all {count} issues matching the filters)"
+  },
+  "source": {
+    "manual": "Found by hand"
+  },
+  "manual": {
+    "heading": "Found in a manual audit",
+    "intro": "A person recorded this issue from a failed success criterion of an audit. Scans do not change its status.",
+    "page": "Page",
+    "selector": "Element",
+    "audit": "Audit",
+    "auditGone": "The audit was removed.",
+    "recorded": "Recorded"
   }
 }
