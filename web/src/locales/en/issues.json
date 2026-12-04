@@ -18,7 +18,11 @@
     "allCriteria": "All success criteria",
     "level": "WCAG level",
     "allLevels": "All levels",
-    "levelOption": "Level {level}",
+    "levelUpTo": {
+      "A": "Level A",
+      "AA": "Levels A and AA",
+      "AAA": "Levels A, AA and AAA"
+    },
     "viewport": "Screen size",
     "allViewports": "All screen sizes",
     "kind": "Finding type",

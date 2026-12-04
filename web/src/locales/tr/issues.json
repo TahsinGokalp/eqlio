@@ -18,7 +18,11 @@
     "allCriteria": "Bütün başarı ölçütleri",
     "level": "WCAG düzeyi",
     "allLevels": "Bütün düzeyler",
-    "levelOption": "Düzey {level}",
+    "levelUpTo": {
+      "A": "Düzey A",
+      "AA": "Düzey A ve AA",
+      "AAA": "Düzey A, AA ve AAA"
+    },
     "viewport": "Ekran boyutu",
     "allViewports": "Bütün ekran boyutları",
     "kind": "Bulgu türü",

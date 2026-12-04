@@ -18,7 +18,11 @@
     "allCriteria": "Alle Erfolgskriterien",
     "level": "WCAG-Stufe",
     "allLevels": "Alle Stufen",
-    "levelOption": "Stufe {level}",
+    "levelUpTo": {
+      "A": "Stufe A",
+      "AA": "Stufen A und AA",
+      "AAA": "Stufen A, AA und AAA"
+    },
     "viewport": "Bildschirmgröße",
     "allViewports": "Alle Bildschirmgrößen",
     "kind": "Befundart",

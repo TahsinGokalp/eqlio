@@ -63,9 +63,16 @@ describe('issue list', () => {
     await flushPromises()
     expect(rowTitles(wrapper)).toEqual(['Images must have alternative text', 'All page content should be contained by landmarks'])
 
+    // Levels are cumulative: AA shows the level A issue too, and the best practice without a criterion goes.
     await wrapper.find('#filter-level').setValue('AA')
     await flushPromises()
     expect(router.currentRoute.value.query).toEqual({ viewport: 'mobile', level: 'AA' })
+    expect(lastListCall(api).get('level')).toBe('AA')
+    expect(rowTitles(wrapper)).toEqual(['Images must have alternative text'])
+    expect(wrapper.find('#filter-level option[value="AA"]').text()).toBe('Levels A and AA')
+
+    await wrapper.find('#filter-impact').setValue('minor')
+    await flushPromises()
     expect(wrapper.find('[data-testid="issue-count"]').text()).toBe('No issues match the filters.')
     expect(wrapper.text()).toContain('No issues match these filters.')
     expect(wrapper.find('table').exists()).toBe(false)
@@ -143,7 +150,7 @@ describe('issue list', () => {
     expect(wrapper.find('[data-testid="sort-rule"]').element.closest('th')!.getAttribute('aria-sort')).toBe('ascending')
     expect(rowTitles(wrapper)).toEqual(titles)
     expect(titles).toEqual(['Images must have alternative text'])
-    expect(Object.fromEntries(lastListCall(api))).toEqual({ viewport: 'desktop', kind: 'violation', sort: 'rule', dir: 'asc', lang: 'en' })
+    expect(Object.fromEntries(lastListCall(api))).toEqual({ viewport: 'desktop', status: 'open', kind: 'violation', sort: 'rule', dir: 'asc', lang: 'en' })
   })
 
   it('sorts by a column and reverses on a second press', async () => {
@@ -191,9 +198,9 @@ describe('issue list', () => {
   })
 
   it('ignores values it does not know in a link', async () => {
-    const { wrapper, api } = await mountApp(`${listPath}?impact=urgent&kind=open&page=x&sort=rule`)
+    const { wrapper, api } = await mountApp(`${listPath}?impact=urgent&kind=open&status=closed&page=x&sort=rule`)
 
-    expect(Object.fromEntries(lastListCall(api))).toEqual({ kind: 'violation', sort: 'rule', lang: 'en' })
+    expect(Object.fromEntries(lastListCall(api))).toEqual({ status: 'open', kind: 'violation', sort: 'rule', lang: 'en' })
     expect(rowTitles(wrapper)).toHaveLength(2)
   })
 
@@ -233,14 +240,14 @@ describe('issue list', () => {
     for (const [index, format] of (['csv', 'json'] as const).entries()) {
       const url = new URL(links[index]!.attributes('href')!, 'http://localhost')
       expect(url.pathname).toBe(`/api/projects/${project.id}/issues/export`)
-      expect(Object.fromEntries(url.searchParams)).toEqual({ impact: 'critical', sort: 'rule', kind: 'violation', format, lang: 'en' })
+      expect(Object.fromEntries(url.searchParams)).toEqual({ impact: 'critical', status: 'open', sort: 'rule', kind: 'violation', format, lang: 'en' })
       expect(links[index]!.attributes('download')).toBeDefined()
     }
     expect(await axeViolations()).toEqual([])
   })
 
   it('offers no download when no issue matches', async () => {
-    const { wrapper } = await mountApp(`${listPath}?level=AAA`)
+    const { wrapper } = await mountApp(`${listPath}?impact=minor`)
     expect(wrapper.find('[data-testid="issue-export"]').exists()).toBe(false)
   })
 
@@ -261,12 +268,28 @@ describe('issue list', () => {
 })
 
 describe('issue status in the list', () => {
-  it('shows each status and filters by it', async () => {
-    const { wrapper, router, api } = await mountApp(listPath)
+  it('shows only open issues unless another status is chosen', async () => {
+    const issues = structuredClone(issueGroups)
+    issues[1]!.status = 'ignored'
+    const { wrapper, router, api } = await mountApp(listPath, fakeApi({ issues }))
 
+    expect((wrapper.find('#filter-status').element as HTMLSelectElement).value).toBe('open')
+    expect(lastListCall(api).get('status')).toBe('open')
+    expect(rowTitles(wrapper)).toEqual(['Images must have alternative text'])
+    expect(wrapper.find('[data-testid="clear-filters"]').exists()).toBe(false)
+
+    await wrapper.find('#filter-status').setValue('all')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ status: 'all' })
+    expect(lastListCall(api).has('status')).toBe(false)
     const rows = wrapper.findAll('[data-testid="issue-row"]')
     expect(rows[0]!.find('[data-testid="issue-status"]').text()).toBe('Open')
     expect(rows[1]!.find('[data-testid="issue-status"]').text()).toBe('Ignored')
+
+    await wrapper.find('[data-testid="clear-filters"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({})
+    expect(lastListCall(api).get('status')).toBe('open')
 
     await wrapper.find('#filter-status').setValue('ignored')
     await flushPromises()
@@ -276,7 +299,7 @@ describe('issue status in the list', () => {
   })
 
   it('changes the status of the selected issues together', async () => {
-    const { wrapper, api } = await mountApp(listPath)
+    const { wrapper, api } = await mountApp(`${listPath}?status=all`)
 
     const apply = wrapper.find('[data-testid="bulk-form"] button[type="submit"]')
     expect(apply.attributes('disabled')).toBeDefined()
@@ -343,7 +366,7 @@ describe('changing every issue that matches the filters', () => {
     await flushPromises()
 
     const call = api.calls.find((c) => c.method === 'POST' && c.path.startsWith(`/api/projects/${project.id}/issues/status`))!
-    expect(new URL(call.path, 'http://localhost').searchParams.toString()).toBe('impact=serious&kind=violation')
+    expect(new URL(call.path, 'http://localhost').searchParams.toString()).toBe('impact=serious&status=open&kind=violation')
     expect(call.body).toEqual({ status: 'ignored', expected: 60 })
     expect(api.issues.every((issue) => issue.status === 'ignored')).toBe(true)
     expect(wrapper.find('[data-testid="bulk-message"]').text()).toBe('60 issues changed.')
@@ -393,7 +416,7 @@ describe('changing every issue that matches the filters', () => {
 
     await wrapper.find('[data-testid="select-all"]').setValue(true)
     await wrapper.find('[data-testid="select-all-matching"]').trigger('click')
-    await wrapper.find('#filter-status').setValue('open')
+    await wrapper.find('#filter-status').setValue('all')
     await flushPromises()
     expect(wrapper.find('label[for="bulk-status"]').text()).not.toContain('matching')
   })

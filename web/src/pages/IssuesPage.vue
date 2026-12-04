@@ -31,6 +31,7 @@ import {
   filterKeys,
   impacts,
   issueStatuses,
+  allStatuses,
   levels,
   readIssueQuery,
   reviewDecisions,
@@ -78,13 +79,19 @@ const scope = computed(() =>
 )
 /** The filters of this list: a review decision in the review list, a status in the issue list. */
 const keys = computed(() => filterKeys.filter((key) => key !== (reviewMode.value ? 'status' : 'review')))
+/** The issue list shows open issues unless another status, or every status, is chosen; the review list has no status. */
+const defaultStatus = computed<IssueStatus | undefined>(() => (reviewMode.value ? undefined : 'open'))
 const query = computed<IssueQuery>(() => {
-  const read = readIssueQuery(route.query)
+  const read = readIssueQuery(route.query, defaultStatus.value)
   return reviewMode.value ? { ...read, status: undefined } : { ...read, review: undefined }
 })
+/** The address bar query for `next`. */
+const addressQuery = (next: IssueQuery) => writeIssueQuery(next, defaultStatus.value)
 const sort = computed<IssueSort>(() => query.value.sort ?? 'pages')
 const direction = computed(() => query.value.dir ?? defaultDirection(sort.value))
-const filtered = computed(() => keys.value.some((key) => query.value[key] !== undefined))
+const filtered = computed(() =>
+  keys.value.some((key) => (key === 'status' ? query.value.status !== defaultStatus.value : query.value[key] !== undefined)),
+)
 /** The list's filters and order as the API takes them, with the finding type this list shows. */
 const apiQuery = computed<IssueQuery>(() => ({ ...query.value, kind: reviewMode.value ? 'needsReview' : 'violation' }))
 const pageCount = computed(() => (list.value ? Math.max(1, Math.ceil(list.value.total / list.value.pageSize)) : 1))
@@ -287,11 +294,12 @@ function update(change: Partial<IssueQuery>) {
   if (!('page' in change)) {
     next.page = undefined
   }
-  void router.push({ query: writeIssueQuery(next) })
+  void router.push({ query: addressQuery(next) })
 }
 
 function setFilter(key: (typeof filterKeys)[number], event: Event) {
-  update({ [key]: (event.target as HTMLSelectElement).value || undefined })
+  const value = (event.target as HTMLSelectElement).value
+  update({ [key]: value === '' || value === allStatuses ? undefined : value })
 }
 
 function applyUrl() {
@@ -305,7 +313,7 @@ function applyElement() {
 function clearFilters() {
   urlInput.value = ''
   elementInput.value = ''
-  void router.push({ query: writeIssueQuery({ sort: query.value.sort, dir: query.value.dir }) })
+  void router.push({ query: addressQuery({ sort: query.value.sort, dir: query.value.dir, status: defaultStatus.value }) })
 }
 
 function sortBy(column: IssueSort) {
@@ -318,7 +326,7 @@ function ariaSort(column: IssueSort): 'ascending' | 'descending' | undefined {
 }
 
 function pageLink(page: number): RouteLocationRaw {
-  return { query: writeIssueQuery({ ...query.value, page: page > 1 ? page : undefined }) }
+  return { query: addressQuery({ ...query.value, page: page > 1 ? page : undefined }) }
 }
 
 const sortableColumns: { key: IssueSort; label: string; numeric?: boolean }[] = [
@@ -377,7 +385,7 @@ const selectClass =
             <label for="filter-level" class="text-sm font-medium">{{ t('issues.filters.level') }}</label>
             <select id="filter-level" :class="selectClass" :value="query.level ?? ''" @change="setFilter('level', $event)">
               <option value="">{{ t('issues.filters.allLevels') }}</option>
-              <option v-for="level in levels" :key="level" :value="level">{{ t('issues.filters.levelOption', { level }) }}</option>
+              <option v-for="level in levels" :key="level" :value="level">{{ t(`issues.filters.levelUpTo.${level}`) }}</option>
             </select>
           </div>
           <div class="grid gap-2">
@@ -396,8 +404,8 @@ const selectClass =
           </div>
           <div v-else class="grid gap-2">
             <label for="filter-status" class="text-sm font-medium">{{ t('issues.filters.status') }}</label>
-            <select id="filter-status" :class="selectClass" :value="query.status ?? ''" @change="setFilter('status', $event)">
-              <option value="">{{ t('issues.filters.allStatuses') }}</option>
+            <select id="filter-status" :class="selectClass" :value="query.status ?? allStatuses" @change="setFilter('status', $event)">
+              <option :value="allStatuses">{{ t('issues.filters.allStatuses') }}</option>
               <option v-for="status in issueStatuses" :key="status" :value="status">{{ t(`issues.status.${status}`) }}</option>
             </select>
           </div>

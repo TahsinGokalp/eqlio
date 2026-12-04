@@ -59,6 +59,21 @@ describe('app shell', () => {
     const { wrapper } = await mountApp('/')
     expect(wrapper.find('[data-testid="user-menu"]').text()).toContain('Account menu for admin@example.com')
   })
+
+  it('keeps the side menu state in this browser only, not in a cookie', async () => {
+    const first = await mountApp('/')
+    const wrapperState = () => document.querySelector('[data-slot="sidebar"][data-state]')?.getAttribute('data-state')
+    expect(wrapperState()).toBe('expanded')
+
+    await first.wrapper.find('[data-sidebar="trigger"]').trigger('click')
+    expect(wrapperState()).toBe('collapsed')
+    expect(localStorage.getItem('eqlio.sidebar')).toBe('false')
+    expect(document.cookie).not.toContain('sidebar')
+    first.wrapper.unmount()
+
+    await mountApp('/')
+    expect(wrapperState()).toBe('collapsed')
+  })
 })
 
 describe('scans page', () => {

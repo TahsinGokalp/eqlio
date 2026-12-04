@@ -302,7 +302,6 @@ export const issueGroups: IssueGroup[] = [
     occurrenceCount: 1,
     pageCount: 1,
     samplePages: [{ id: 2, url: 'https://example.com/about' }],
-    status: 'ignored',
   }),
   issueGroup(103, {
     kind: 'needsReview',
@@ -510,12 +509,13 @@ function matchingIssues(state: FakeApi, query: URLSearchParams): IssueGroup[] {
     const url = query.get('url')?.toLowerCase()
     return (
       (!query.get('impact') || issue.impact === query.get('impact')) &&
-      (!query.get('kind') || issue.kind === query.get('kind')) &&
+      issue.kind === (query.get('kind') ?? 'violation') &&
       (!query.get('status') || issue.status === query.get('status')) &&
       (!query.get('review') || (issue.review ?? 'pending') === query.get('review')) &&
       (!query.get('viewport') || issue.viewports.includes(query.get('viewport') as never)) &&
       (!criterion || issue.criteria.some((c) => c.number === criterion)) &&
-      (!level || issue.criteria.some((c) => c.level === level)) &&
+      // Levels are cumulative: AA is A and AA.
+      (!level || issue.criteria.some((c) => c.level.length <= level.length)) &&
       (!url || issue.samplePages.some((page) => page.url.toLowerCase().includes(url))) &&
       (!query.get('shared') || (issue.pageCount >= 2) === (query.get('shared') === 'true'))
     )

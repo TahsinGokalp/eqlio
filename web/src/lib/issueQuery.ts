@@ -30,11 +30,18 @@ function pick<T extends string>(value: LocationQuery[string], allowed: readonly 
   return allowed.includes(text as T) ? (text as T) : undefined
 }
 
+/** The address bar value of the status filter that shows every status. */
+export const allStatuses = 'all'
+
 /**
  * Reads the list's filters, sort and page from the address bar, so a shared link opens the same view. Values the
  * list does not know are ignored rather than sent to the API.
+ *
+ * With `defaultStatus`, an address without a status shows that status, and `status=all` shows every status (an
+ * undefined `status` in the result).
  */
-export function readIssueQuery(query: LocationQuery): IssueQuery {
+export function readIssueQuery(query: LocationQuery, defaultStatus?: IssueStatus): IssueQuery {
+  const statusName = one(query.status)
   const criterion = one(query.criterion)
   const page = Number(one(query.page))
   return {
@@ -43,7 +50,7 @@ export function readIssueQuery(query: LocationQuery): IssueQuery {
     level: pick(query.level, levels),
     url: one(query.url)?.slice(0, 500),
     viewport: pick(query.viewport, viewports),
-    status: pick(query.status, issueStatuses),
+    status: defaultStatus && statusName === allStatuses ? undefined : (pick(query.status, issueStatuses) ?? defaultStatus),
     review: pick(query.review, reviewFilters),
     shared: pick(query.shared, sharedValues),
     element: one(query.element)?.slice(0, 500),
@@ -53,10 +60,14 @@ export function readIssueQuery(query: LocationQuery): IssueQuery {
   }
 }
 
-/** The address bar query for `query`, without empty values. */
-export function writeIssueQuery(query: IssueQuery): LocationQueryRaw {
+/**
+ * The address bar query for `query`, without empty values. With `defaultStatus`, that status is left out and every
+ * status is written as `status=all` (see {@link readIssueQuery}).
+ */
+export function writeIssueQuery(query: IssueQuery, defaultStatus?: IssueStatus): LocationQueryRaw {
+  const status = !defaultStatus ? query.status : query.status === defaultStatus ? undefined : (query.status ?? allStatuses)
   return Object.fromEntries(
-    Object.entries(query).filter(([, value]) => value !== undefined && value !== '').map(([key, value]) => [key, String(value)]),
+    Object.entries({ ...query, status }).filter(([, value]) => value !== undefined && value !== '').map(([key, value]) => [key, String(value)]),
   )
 }
 
