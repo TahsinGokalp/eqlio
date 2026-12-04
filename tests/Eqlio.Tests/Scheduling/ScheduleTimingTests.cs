@@ -25,6 +25,7 @@ public sealed class ScheduleTimingTests(PostgresFixture postgres) : IAsyncLifeti
 
     public async Task InitializeAsync()
     {
+        QuietHangfireLogs.Use();
         var connectionString = postgres.NewDatabase();
         await using (var db = new EqlioDbContext(new DbContextOptionsBuilder<EqlioDbContext>().UseNpgsql(connectionString).Options))
         {

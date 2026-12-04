@@ -24,6 +24,7 @@ public sealed class ScheduledScanStarterTests(PostgresFixture postgres) : IAsync
 
     public async Task InitializeAsync()
     {
+        QuietHangfireLogs.Use();
         var connectionString = postgres.NewDatabase();
         db = new EqlioDbContext(new DbContextOptionsBuilder<EqlioDbContext>().UseNpgsql(connectionString).Options);
         await db.Database.MigrateAsync();

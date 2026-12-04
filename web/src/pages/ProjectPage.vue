@@ -16,6 +16,7 @@ import {
 import FormField from '@/components/form/FormField.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import DeleteProjectDialog from '@/components/projects/DeleteProjectDialog.vue'
+import ScheduleSection from '@/components/projects/ScheduleSection.vue'
 import ToolbarSection from '@/components/projects/ToolbarSection.vue'
 import ScanTable from '@/components/scans/ScanTable.vue'
 import ScoreSummary from '@/components/score/ScoreSummary.vue'
@@ -264,6 +265,8 @@ async function deleted() {
           </CardContent>
         </Card>
       </section>
+
+      <ScheduleSection :project="project" @saved="(schedule) => project && (project.schedule = schedule)" />
 
       <section aria-labelledby="settings-heading" class="grid gap-3">
         <h2 id="settings-heading" class="text-lg font-semibold">{{ t('projects.form.settings') }}</h2>

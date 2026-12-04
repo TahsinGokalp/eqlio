@@ -53,6 +53,8 @@ export interface ScanSummary {
   cancelRequested: boolean
   createdAt: string
   finishedAt: string | null
+  /** `scheduled` when the project's schedule started the scan; `manual` (or left out) when someone did. */
+  trigger?: ScanTrigger
   /** Left out where a list does not carry it, for example right after a scan is queued. */
   score?: Score | null
 }
@@ -455,9 +457,49 @@ export interface ToolbarScriptInfo {
   publicUrl?: string | null
 }
 
+export type ScanTrigger = 'manual' | 'scheduled'
+
+export const scheduleFrequencies = ['daily', 'weekly', 'monthly'] as const
+export type ScheduleFrequency = (typeof scheduleFrequencies)[number]
+
+export const scheduleDays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const
+export type ScheduleDay = (typeof scheduleDays)[number]
+
+/** When a project's site is scanned on its own. */
+export interface ScanSchedule {
+  frequency: ScheduleFrequency
+  /** For a weekly schedule, the days it runs on, in week order. */
+  days: ScheduleDay[]
+  /** For a monthly schedule, the day from 1 to 28, or 0 for the last day of the month. */
+  dayOfMonth: number
+  /** `HH:mm` in `timeZone`. */
+  time: string
+  /** An IANA time zone, for example `Europe/Berlin`. */
+  timeZone: string
+}
+
+/** The body of a schedule change; `off` removes the schedule. */
+export interface ScheduleInput extends Omit<ScanSchedule, 'frequency'> {
+  frequency: ScheduleFrequency | 'off'
+}
+
+export interface ProjectSchedule {
+  /** Null when the site is only scanned when someone starts a scan. */
+  schedule: ScanSchedule | null
+  nextRunAt: string | null
+  /** When the schedule last came due. */
+  lastRunAt: string | null
+  /** `skipped` when a scan of the project was still waiting or running then. */
+  lastOutcome: 'started' | 'skipped' | null
+  /** The scan started then, or the one it skipped for. */
+  lastScanId: string | null
+}
+
 export interface ProjectDetail extends ProjectInput {
   id: string
   toolbar: ToolbarSettings
+  /** Left out by older servers. */
+  schedule?: ProjectSchedule
   scanCount: number
   createdAt: string
   updatedAt: string
@@ -1068,6 +1110,8 @@ export const api = {
     request<ProjectDetail>(`/api/projects/${encodeURIComponent(id)}`, { method: 'PUT', body: json(project) }),
   updateProjectToolbar: (id: string, toolbar: ToolbarSettings) =>
     request<ToolbarSettings>(`/api/projects/${encodeURIComponent(id)}/toolbar`, { method: 'PUT', body: json(toolbar) }),
+  updateProjectSchedule: (id: string, schedule: ScheduleInput) =>
+    request<ProjectSchedule>(`/api/projects/${encodeURIComponent(id)}/schedule`, { method: 'PUT', body: json(schedule) }),
   getToolbarScript: () => request<ToolbarScriptInfo>('/api/toolbar'),
   deleteProject: (id: string) => request<void>(`/api/projects/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   listProjectScans: (id: string) => request<ScanSummary[]>(`/api/projects/${encodeURIComponent(id)}/scans`),

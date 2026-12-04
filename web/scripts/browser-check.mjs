@@ -68,6 +68,13 @@ const project = {
   baseUrl: 'https://example.com/',
   defaultLanguage: 'en',
   toolbar: { position: 'right', color: '#1d4ed8', language: 'en', features: ['text', 'spacing', 'font', 'colors', 'links', 'motion', 'guide', 'read'] },
+  schedule: {
+    schedule: { frequency: 'weekly', days: ['monday', 'wednesday', 'friday'], dayOfMonth: 1, time: '02:30', timeZone: 'America/Argentina/Buenos_Aires' },
+    nextRunAt: '2026-12-07T05:30:00Z',
+    lastRunAt: '2026-12-04T05:30:00Z',
+    lastOutcome: 'skipped',
+    lastScanId: 'a2',
+  },
   settings: {
     maxPages: 100,
     useSitemap: true,
@@ -106,6 +113,7 @@ const completed = {
   cancelRequested: false,
   createdAt: '2026-12-01T10:00:00Z',
   finishedAt: '2026-12-01T10:00:20Z',
+  trigger: 'scheduled',
   score: { value: 46, version: 1, issues: { critical: 1, serious: 1, moderate: 0, minor: 0 } },
 }
 const failed = { ...completed, id: 'a2', mode: 'page', url: 'https://unreachable.example/', status: 'failed', pageTitle: null, error: 'The host name unreachable.example could not be found.', problem: { code: 'hostNotFound', args: { host: 'unreachable.example' } }, issueCount: 0, pageCount: 1, pagesDone: 1, limitReached: false }
@@ -316,6 +324,7 @@ async function fakeApi(route, state) {
     ])
   }
   if (url.pathname === '/api/projects/p1') return json(200, project)
+  if (url.pathname === '/api/projects/p1/schedule') return json(400, { errors: { timeZone: ['Choose a time zone by its IANA name.'] } })
   if (url.pathname === '/api/projects/p1/toolbar') return json(400, { errors: { color: ['Choose a darker colour.'] } })
   if (url.pathname === '/api/toolbar') {
     return json(200, { available: !state.noToolbar, version: '0.1.0', path: state.noToolbar ? null : '/toolbar/0.1.0-3f2a9c41d0/eqlio-toolbar.js', latestPath: '/toolbar/eqlio-toolbar.js', integrity: state.noToolbar ? null : 'sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC', bytes: 28_300 })
@@ -413,6 +422,8 @@ const pages = [
   { name: 'project-edit', path: '/projects/p1/edit', state: signedIn },
   { name: 'project', path: '/projects/p1', state: signedIn },
   { name: 'project-toolbar-errors', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#toolbar-color').fill('#facc15'); await page.locator('#toolbar-features').uncheck(); await page.getByTestId('toolbar-save').click() } },
+  { name: 'project-schedule-monthly-error', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#schedule-frequency-3').check(); await page.getByTestId('schedule-save').click(); await page.locator('#schedule-time-zone-error').waitFor() } },
+  { name: 'project-schedule-days-error', path: '/projects/p1', state: signedIn, act: async (page) => { for (const index of ['', '-2', '-4']) await page.locator(`#schedule-days${index}`).uncheck(); await page.getByTestId('schedule-save').click() } },
   { name: 'project-toolbar-unavailable', path: '/projects/p1', state: { ...signedIn, noToolbar: true }, ready: '[data-testid="toolbar-unavailable"]' },
   { name: 'project-scan-error', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#scan-url').fill('https://example.org/'); await page.locator('#scan-url').press('Enter') } },
   {

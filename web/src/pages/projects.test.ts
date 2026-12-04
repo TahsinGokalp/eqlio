@@ -1,7 +1,7 @@
 import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { axeViolations } from '@/test/axe'
-import { fakeApi, mountApp, project } from '@/test/app'
+import { completedDetail, completedScan, fakeApi, mountApp, project } from '@/test/app'
 import { setLocale } from '@/i18n'
 
 describe('projects page', () => {
@@ -342,5 +342,120 @@ describe('project visitor toolbar', () => {
     expect(api.calls.some((call) => call.method === 'PUT' && call.path.endsWith('/toolbar'))).toBe(false)
     expect(document.activeElement?.id).toBe('toolbar-color')
     expect(await axeViolations()).toEqual([])
+  })
+})
+
+describe('project scan schedule', () => {
+  it('is off for a new project and saves a weekly schedule', async () => {
+    const { wrapper, api } = await mountApp(`/projects/${project.id}`)
+    await flushPromises()
+
+    const section = wrapper.find('[data-testid="schedule-section"]')
+    expect(section.find('[data-testid="schedule-summary"]').text()).toContain('only when someone starts a scan')
+    expect(section.find('[data-testid="schedule-last"]').text()).toBe('Not yet')
+    expect(section.find('#schedule-time').exists()).toBe(false)
+
+    await wrapper.find('#schedule-frequency-2').setValue(true)
+    await wrapper.find('#schedule-days-4').setValue(true)
+    await wrapper.find('#schedule-time').setValue('09:30')
+    await wrapper.find('#schedule-time-zone').setValue('UTC')
+    await wrapper.find('form[aria-labelledby="schedule-form-heading"]').trigger('submit')
+    await flushPromises()
+
+    const put = api.calls.find((call) => call.method === 'PUT' && call.path.endsWith('/schedule'))
+    expect(put?.body).toEqual({ frequency: 'weekly', days: ['monday', 'friday'], dayOfMonth: 1, time: '09:30', timeZone: 'UTC' })
+    expect(section.find('[data-testid="schedule-summary"]').text()).toBe('Every Monday, Friday at 09:30 (UTC)')
+    expect(section.find('[data-testid="schedule-next"]').text()).toContain('(UTC)')
+    expect(section.find('[data-testid="schedule-next"]').text()).toContain('6:30')
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('asks for a day and does not save a weekly schedule without one', async () => {
+    const { wrapper, api } = await mountApp(`/projects/${project.id}`)
+    await flushPromises()
+
+    await wrapper.find('#schedule-frequency-2').setValue(true)
+    await wrapper.find('#schedule-days').setValue(false)
+    await wrapper.find('form[aria-labelledby="schedule-form-heading"]').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.find('#schedule-days-error').text()).toBe('Choose at least one day.')
+    expect(document.activeElement?.id).toBe('schedule-days')
+    expect(api.calls.some((call) => call.path.endsWith('/schedule'))).toBe(false)
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('offers the last day of the month and shows a time zone the server refuses', async () => {
+    const { wrapper, api } = await mountApp(`/projects/${project.id}`)
+    await flushPromises()
+
+    await wrapper.find('#schedule-frequency-3').setValue(true)
+    await wrapper.find('#schedule-day-of-month').setValue('0')
+    await wrapper.find('#schedule-time-zone').setValue('UTC')
+    const select = wrapper.find('#schedule-time-zone').element as HTMLSelectElement
+    const option = document.createElement('option')
+    option.value = 'Mars/Olympus'
+    select.append(option)
+    await wrapper.find('#schedule-time-zone').setValue('Mars/Olympus')
+    await wrapper.find('form[aria-labelledby="schedule-form-heading"]').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.find('#schedule-time-zone-error').text()).toContain('not known to the server')
+    expect(document.activeElement?.id).toBe('schedule-time-zone')
+
+    await wrapper.find('#schedule-time-zone').setValue('UTC')
+    await wrapper.find('form[aria-labelledby="schedule-form-heading"]').trigger('submit')
+    await flushPromises()
+    const puts = api.calls.filter((call) => call.method === 'PUT' && call.path.endsWith('/schedule'))
+    expect(puts.at(-1)?.body).toMatchObject({ frequency: 'monthly', dayOfMonth: 0, timeZone: 'UTC' })
+    expect(wrapper.find('[data-testid="schedule-summary"]').text()).toBe('On the last day of every month at 03:00 (UTC)')
+  })
+
+  it('shows a skipped run with the scan it waited for, and turns the schedule off', async () => {
+    const scheduled = {
+      ...project,
+      schedule: {
+        schedule: { frequency: 'daily' as const, days: [], dayOfMonth: 1, time: '03:00', timeZone: 'Europe/Istanbul' },
+        nextRunAt: '2026-12-05T00:00:00Z',
+        lastRunAt: '2026-12-04T00:00:00Z',
+        lastOutcome: 'skipped' as const,
+        lastScanId: 'scan-running',
+      },
+    }
+    const { wrapper, api } = await mountApp(`/projects/${project.id}`, fakeApi({ projects: [scheduled] }))
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="schedule-summary"]').text()).toBe('Every day at 03:00 (Europe/Istanbul)')
+    expect(wrapper.find('[data-testid="schedule-next"]').text()).toContain('3:00')
+    const last = wrapper.find('[data-testid="schedule-last"]')
+    expect(last.text()).toContain('skipped, because a scan of this project was still waiting or running')
+    expect(last.find('a').attributes('href')).toBe('/scans/scan-running')
+
+    await wrapper.find('#schedule-frequency').setValue(true)
+    await wrapper.find('form[aria-labelledby="schedule-form-heading"]').trigger('submit')
+    await flushPromises()
+    expect(api.calls.find((call) => call.path.endsWith('/schedule'))?.body).toMatchObject({ frequency: 'off' })
+    expect(wrapper.find('[data-testid="schedule-summary"]').text()).toContain('only when someone starts a scan')
+    expect(wrapper.find('[data-testid="schedule-next"]').exists()).toBe(false)
+  })
+
+  it('marks scans the schedule started, in the list and on the scan page', async () => {
+    const scheduledScan = { ...completedScan, trigger: 'scheduled' as const }
+    const api = fakeApi({ scans: [scheduledScan] })
+    api.details[completedScan.id] = { ...completedDetail, summary: scheduledScan }
+    const { wrapper, router } = await mountApp(`/projects/${project.id}`, api)
+    await flushPromises()
+    expect(wrapper.find('[data-testid="scan-scheduled"]').text()).toBe('Scheduled')
+
+    await router.push({ name: 'scan', params: { id: completedScan.id } })
+    await flushPromises()
+    expect(wrapper.find('[data-testid="scan-trigger"]').text()).toBe('Scheduled')
+  })
+
+  it('marks other scans as started by hand on the scan page', async () => {
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}`)
+    await flushPromises()
+    expect(wrapper.find('[data-testid="scan-trigger"]').text()).toBe('Started by hand')
+    expect(wrapper.find('[data-testid="scan-scheduled"]').exists()).toBe(false)
   })
 })

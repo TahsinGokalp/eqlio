@@ -375,6 +375,7 @@ async function cancel() {
         <div class="text-muted-foreground flex flex-wrap items-center gap-2 text-sm" role="status">
           <StatusBadge :status="summary.status" />
           <span>{{ t(`results.mode.${summary.mode}`) }}</span>
+          <span data-testid="scan-trigger">{{ t(`scans.trigger.${summary.trigger ?? 'manual'}`) }}</span>
           <span>{{ d(new Date(summary.createdAt), { dateStyle: 'medium', timeStyle: 'short' }) }}</span>
           <span v-if="summary.pageCount > 0" data-testid="progress">
             {{ t('results.progress', { done: summary.pagesDone, total: summary.pageCount }) }}

@@ -24,12 +24,14 @@ public sealed class IssueMigrationTests(PostgresFixture postgres)
         await migrator.MigrateAsync(migrations[migrations.FindIndex(m => m.EndsWith("_IssueFingerprintWithoutKind", StringComparison.Ordinal)) - 1]);
 
         var project = new Project { Id = Guid.CreateVersion7(), Name = "Example", BaseUrl = "https://example.com/", DefaultLanguage = "en", CreatedAt = DateTimeOffset.UtcNow };
-        db.Projects.Add(project);
         var first = NewScan(project.Id, DateTimeOffset.Parse("2026-11-01T10:00:00Z"));
         var second = NewScan(project.Id, DateTimeOffset.Parse("2026-11-02T10:00:00Z"));
-        await db.SaveChangesAsync();
 
-        // Written as SQL: the scan entity has columns that later migrations add.
+        // Written as SQL: the project and scan entities have columns that later migrations add.
+        await db.Database.ExecuteSqlAsync($"""
+            INSERT INTO "Projects" ("Id", "Name", "BaseUrl", "DefaultLanguage", "Settings", "CreatedAt", "UpdatedAt")
+            VALUES ({project.Id}, {project.Name}, {project.BaseUrl}, {project.DefaultLanguage}, CAST({"{}"} AS jsonb), {project.CreatedAt}, {project.CreatedAt})
+            """);
         foreach (var scan in new[] { first, second })
         {
             await db.Database.ExecuteSqlAsync($"""

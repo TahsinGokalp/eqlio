@@ -163,5 +163,61 @@
     "upgradeHint": "Eqlio güncellendiğinde araç çubuğunun adresi ve bütünlük değeri değişir: kodu yeniden kopyalayın, dosyayı kendiniz barındırıyorsanız yeniden indirin.",
     "unavailable": "Bu kurulum derlenmiş araç çubuğu betiği olmadan başlatılmış, bu yüzden gösterilecek kod yok. Araç çubuğunu derleyin (toolbar klasöründe npm run build) ya da Docker imajını kullanın.",
     "scriptFailed": "Araç çubuğu betiğinin bilgileri yüklenemedi."
+  },
+  "schedule": {
+    "heading": "Zamanlanmış taramalar",
+    "intro": "Sitenin tamamını aşağıdaki ayarlarla kendiliğinden tarayın: her gün, haftanın seçilen günlerinde ya da ayda bir.",
+    "current": "Takvim",
+    "off": "Kapalı: site yalnızca biri tarama başlattığında taranır.",
+    "summary": {
+      "daily": "Her gün {time} ({zone})",
+      "weekly": "Her {days}, {time} ({zone})",
+      "monthly": "Her ayın {day}. günü, {time} ({zone})",
+      "monthlyLast": "Her ayın son günü, {time} ({zone})"
+    },
+    "next": "Sonraki çalıştırma",
+    "last": "Son çalıştırma",
+    "never": "Henüz yok",
+    "started": "tarama başlatıldı.",
+    "skipped": "atlandı, çünkü bu projenin bir taraması hâlâ bekliyor ya da sürüyordu.",
+    "openScan": "Taramayı aç",
+    "openRunning": "Süren taramayı aç",
+    "formHeading": "Takvimi değiştir",
+    "frequencyLegend": "Ne sıklıkla",
+    "frequency": {
+      "off": "Kapalı",
+      "daily": "Günlük",
+      "weekly": "Haftalık",
+      "monthly": "Aylık"
+    },
+    "days": "Günler",
+    "day": {
+      "monday": "Pazartesi",
+      "tuesday": "Salı",
+      "wednesday": "Çarşamba",
+      "thursday": "Perşembe",
+      "friday": "Cuma",
+      "saturday": "Cumartesi",
+      "sunday": "Pazar"
+    },
+    "daysRequired": "En az bir gün seçin.",
+    "dayOfMonth": "Ayın günü",
+    "dayOfMonthHint": "Hiçbir ay atlanmasın diye 28’inden sonraki günler sunulmaz; bunun yerine son günü seçin.",
+    "lastDay": "Ayın son günü",
+    "time": "Saat",
+    "timeInvalid": "Bir saat girin, örneğin 03:00.",
+    "timeZone": "Saat dilimi",
+    "timeZoneHint": "Saat bu dilime göredir ve dilimin yaz saatine uyar. Saatlerin atladığı bir zaman, saatler ilerledikten sonra çalışır; iki kez yaşanan bir zaman bir kez çalışır.",
+    "overlapNote": "Takvimin zamanı geldiğinde bu projenin bir taraması hâlâ bekliyor ya da sürüyorsa o çalıştırma atlanır ve burada görünür. İşçi durmuşken kaçan bir çalıştırma, işçi yeniden başlayınca bir kez telafi edilir.",
+    "invalid": {
+      "days": "En az bir gün seçin.",
+      "dayOfMonth": "1 ile 28 arasında bir gün ya da son günü seçin.",
+      "time": "Bir saat girin, örneğin 03:00.",
+      "timeZone": "Sunucu bu saat dilimini tanımıyor; başka birini seçin."
+    },
+    "save": "Takvimi kaydet",
+    "saved": "Takvim kaydedildi.",
+    "turnedOff": "Takvim kapatıldı.",
+    "saveFailed": "Takvim kaydedilemedi. Yeniden deneyin."
   }
 }

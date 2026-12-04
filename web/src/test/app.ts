@@ -95,6 +95,7 @@ export const project: ProjectDetail = {
     language: 'en',
     features: ['text', 'spacing', 'font', 'colors', 'links', 'motion', 'guide', 'read'],
   },
+  schedule: { schedule: null, nextRunAt: null, lastRunAt: null, lastOutcome: null, lastScanId: null },
   scanCount: 3,
   createdAt: '2026-11-30T10:00:00Z',
   updatedAt: '2026-11-30T10:00:00Z',
@@ -1138,6 +1139,24 @@ export function installFakeApi(state: FakeApi) {
         bytes: 28000,
         publicUrl: state.publicUrl ?? null,
       })
+    }
+
+    const schedulePath = /^\/api\/projects\/([\w-]+)\/schedule$/.exec(path)
+    if (schedulePath && method === 'PUT') {
+      const found = state.projects.find((p) => p.id === schedulePath[1])
+      if (!found) {
+        return respond(404)
+      }
+      if (body.timeZone === 'Mars/Olympus') {
+        return respond(400, { errors: { timeZone: ['Choose a time zone by its IANA name.'] } })
+      }
+      const { frequency, ...rest } = body
+      found.schedule = {
+        ...(found.schedule ?? { lastRunAt: null, lastOutcome: null, lastScanId: null }),
+        schedule: frequency === 'off' ? null : { frequency, ...rest, days: frequency === 'weekly' ? rest.days : [] },
+        nextRunAt: frequency === 'off' ? null : '2026-12-07T06:30:00Z',
+      }
+      return respond(200, found.schedule)
     }
 
     const toolbarPath = /^\/api\/projects\/([\w-]+)\/toolbar$/.exec(path)
