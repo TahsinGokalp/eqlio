@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Json;
 using Eqlio.Api.Accounts;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Mvc.Testing.Handlers;
@@ -18,6 +19,9 @@ public sealed class EqlioApp(string connectionString, IDictionary<string, string
     public const string AdminEmail = "admin@example.org";
     public const string AdminPassword = "correct horse battery";
 
+    /// <summary>A request header that sets the client address the app sees; the test server has none of its own.</summary>
+    public const string ClientAddressHeader = "X-Test-Client-Address";
+
     public ConcurrentQueue<string> Logs { get; } = new();
 
     /// <summary>Where this app keeps screenshots and its secrets key ring; a fresh temporary directory.</summary>
@@ -32,6 +36,7 @@ public sealed class EqlioApp(string connectionString, IDictionary<string, string
         builder.UseSetting("ConnectionStrings:Default", connectionString);
         builder.UseSetting("Storage:Path", StoragePath);
         builder.UseSetting("Secrets:KeysPath", Path.Combine(StoragePath, "keys"));
+        builder.ConfigureServices(services => services.AddSingleton<IStartupFilter, ClientAddressFilter>());
         if (TestServices is not null)
         {
             builder.ConfigureTestServices(TestServices);
@@ -58,11 +63,34 @@ public sealed class EqlioApp(string connectionString, IDictionary<string, string
         }
     }
 
-    public TestClient NewClient()
+    /// <param name="clientAddress">The address the app sees the requests coming from; none when omitted.</param>
+    public TestClient NewClient(string? clientAddress = null)
     {
         var cookies = new CookieContainer();
         var client = CreateDefaultClient(new CookieContainerHandler(cookies));
+        if (clientAddress is not null)
+        {
+            client.DefaultRequestHeaders.Add(ClientAddressHeader, clientAddress);
+        }
+
         return new TestClient(client, cookies);
+    }
+
+    private sealed class ClientAddressFilter : IStartupFilter
+    {
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            app.Use((context, nextMiddleware) =>
+            {
+                if (IPAddress.TryParse(context.Request.Headers[ClientAddressHeader].ToString(), out var address))
+                {
+                    context.Connection.RemoteIpAddress = address;
+                }
+
+                return nextMiddleware(context);
+            });
+            next(app);
+        };
     }
 
     /// <summary>A client that has completed first-run setup and is signed in as the administrator.</summary>
@@ -106,6 +134,8 @@ public sealed class TestClient(HttpClient http, CookieContainer cookies)
     public HttpClient Http => http;
 
     public string? Cookie(string name) => cookies.GetCookies(http.BaseAddress!)[name]?.Value;
+
+    public void SetCookie(string name, string value) => cookies.Add(http.BaseAddress!, new Cookie(name, value));
 
     /// <summary>Loads the session state, which also hands out the request token.</summary>
     public async Task<SessionResponse> StartSessionAsync()

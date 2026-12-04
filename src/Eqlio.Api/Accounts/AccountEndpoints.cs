@@ -3,6 +3,7 @@ using Eqlio.Core.Accounts;
 using Eqlio.Core.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace Eqlio.Api.Accounts;
 
@@ -33,7 +34,7 @@ public static class AccountEndpoints
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status429TooManyRequests);
         auth.MapPost("/logout", Logout)
-            .WithSummary("Sign out")
+            .WithSummary("Sign out; every session of the user ends within a minute")
             .Produces(StatusCodes.Status204NoContent);
 
         // A leaked API token must not be enough to take the account over.
@@ -112,13 +113,18 @@ public static class AccountEndpoints
         HttpContext context,
         UserManager<EqlioUser> users,
         SignInManager<EqlioUser> signIn,
-        IPasswordHasher<EqlioUser> hasher)
+        IPasswordHasher<EqlioUser> hasher,
+        AttemptTracker attempts,
+        IOptions<AccountOptions> options)
     {
         var email = request.Email?.Trim();
         var password = request.Password ?? string.Empty;
         var user = string.IsNullOrEmpty(email) ? null : await users.FindByEmailAsync(email);
 
-        if (user is null)
+        // Failed passwords lock this client address out of the account; other addresses are not affected.
+        var limits = options.Value;
+        var attemptKey = user is null ? null : $"sign-in:{context.Connection.RemoteIpAddress}:{user.Id}";
+        if (user is null || attempts.IsBlocked(attemptKey!, limits.MaxFailedAttempts))
         {
             // Spend about as long as a real check, so response time does not reveal which addresses exist.
             hasher.VerifyHashedPassword(new EqlioUser(), DummyHash.Get(hasher), password);
@@ -128,15 +134,24 @@ public static class AccountEndpoints
         var result = await signIn.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true);
         if (!result.Succeeded)
         {
+            attempts.RecordFailure(attemptKey!, limits.MaxFailedAttempts, limits.LockoutDuration, limits.LockoutDuration);
             return SignInFailedResult();
         }
 
+        attempts.Reset(attemptKey!);
         await SignInAsync(context, signIn, user);
         return Results.Ok(AccountUser.From(user));
     }
 
-    private static async Task<IResult> Logout(HttpContext context, SignInManager<EqlioUser> signIn)
+    private static async Task<IResult> Logout(HttpContext context, UserManager<EqlioUser> users, SignInManager<EqlioUser> signIn)
     {
+        // A new security stamp makes every session cookie of this user invalid within a minute, including copies of
+        // this one; removing the cookie from the browser alone would leave a copied cookie usable until it expires.
+        if (context.User.TokenId() is null && await users.GetUserAsync(context.User) is { } user)
+        {
+            await users.UpdateSecurityStampAsync(user);
+        }
+
         await signIn.SignOutAsync();
         context.User = new ClaimsPrincipal(new ClaimsIdentity());
         context.IssueRequestToken();

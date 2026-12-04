@@ -47,9 +47,13 @@ public class ApiTokenHandler(
     UrlEncoder encoder,
     EqlioDbContext db,
     IUserClaimsPrincipalFactory<EqlioUser> principals,
-    TimeProvider time)
+    TimeProvider time,
+    AttemptTracker attempts,
+    IOptions<AccountOptions> accountOptions)
     : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
 {
+    private TimeSpan? _retryAfter;
+
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
         var header = Request.Headers.Authorization.ToString();
@@ -58,6 +62,26 @@ public class ApiTokenHandler(
             return AuthenticateResult.NoResult();
         }
 
+        // Invalid tokens are limited per client address before the lookup, so guessing costs no database queries.
+        var limits = accountOptions.Value;
+        var attemptKey = $"token:{Context.Connection.RemoteIpAddress}";
+        _retryAfter = attempts.RetryAfter(attemptKey, limits.InvalidTokenLimit);
+        if (_retryAfter is not null)
+        {
+            return AuthenticateResult.Fail("Too many invalid tokens.");
+        }
+
+        var result = await AuthenticateTokenAsync(header);
+        if (!result.Succeeded)
+        {
+            attempts.RecordFailure(attemptKey, limits.InvalidTokenLimit, limits.InvalidTokenWindow, limits.InvalidTokenWindow);
+        }
+
+        return result;
+    }
+
+    private async Task<AuthenticateResult> AuthenticateTokenAsync(string header)
+    {
         var secret = header["Bearer ".Length..].Trim();
         if (secret.Length == 0 || secret.Length > 200)
         {
@@ -95,6 +119,13 @@ public class ApiTokenHandler(
 
     protected override Task HandleChallengeAsync(AuthenticationProperties properties)
     {
+        if (_retryAfter is { } retryAfter)
+        {
+            Response.StatusCode = StatusCodes.Status429TooManyRequests;
+            Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            return Task.CompletedTask;
+        }
+
         Response.StatusCode = StatusCodes.Status401Unauthorized;
         Response.Headers.WWWAuthenticate = "Bearer";
         return Task.CompletedTask;

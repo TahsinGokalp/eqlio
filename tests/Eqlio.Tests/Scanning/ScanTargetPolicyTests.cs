@@ -39,6 +39,9 @@ public class ScanTargetPolicyTests
     [InlineData("::ffff:169.254.169.254")]
     [InlineData("::ffff:10.0.0.1")]
     [InlineData("::127.0.0.1")]
+    [InlineData("::ffff:0:127.0.0.1")]     // IPv4-translated (RFC 2765)
+    [InlineData("::ffff:0:169.254.169.254")]
+    [InlineData("::ffff:0:8.8.8.8")]       // the whole range is not routed on the internet
     [InlineData("64:ff9b::a9fe:a9fe")]     // NAT64 of 169.254.169.254
     [InlineData("2002:c0a8:0101::1")]      // 6to4 of 192.168.1.1
     [InlineData("2001:db8::1")]

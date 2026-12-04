@@ -53,7 +53,9 @@ public static class AccountServices
                 identity.Password.RequiredUniqueChars = 4;
 
                 identity.Lockout.AllowedForNewUsers = true;
-                identity.Lockout.MaxFailedAccessAttempts = options.MaxFailedAttempts;
+                // Per client address the sign-in endpoint locks after MaxFailedAttempts (see AttemptTracker);
+                // the account itself only after many more, so it cannot easily be kept locked by someone else.
+                identity.Lockout.MaxFailedAccessAttempts = options.AccountLockoutAttempts;
                 identity.Lockout.DefaultLockoutTimeSpan = options.LockoutDuration;
             })
             .AddRoles<EqlioRole>()
@@ -87,6 +89,7 @@ public static class AccountServices
         });
 
         services.AddAuthorization();
+        services.AddSingleton<AttemptTracker>();
 
         services.AddAntiforgery(antiforgery =>
         {
