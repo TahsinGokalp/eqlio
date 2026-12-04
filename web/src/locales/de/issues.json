@@ -27,7 +27,13 @@
     "apply": "Anwenden",
     "clear": "Filter zurücksetzen",
     "status": "Status",
-    "allStatuses": "Alle Status"
+    "allStatuses": "Alle Status",
+    "shared": "Gefunden auf",
+    "allPages": "Beliebig vielen Seiten",
+    "sharedTrue": "Mehreren Seiten (gemeinsames Element)",
+    "sharedFalse": "Nur einer Seite",
+    "element": "Element enthält",
+    "elementHint": "Teil eines Selektors oder des HTML, zum Beispiel header, nav oder class=\"menu\"."
   },
   "kind": {
     "violation": "Verstoß",

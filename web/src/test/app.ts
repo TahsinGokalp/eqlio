@@ -512,7 +512,8 @@ function matchingIssues(state: FakeApi, query: URLSearchParams): IssueGroup[] {
       (!query.get('viewport') || issue.viewports.includes(query.get('viewport') as never)) &&
       (!criterion || issue.criteria.some((c) => c.number === criterion)) &&
       (!level || issue.criteria.some((c) => c.level === level)) &&
-      (!url || issue.samplePages.some((page) => page.url.toLowerCase().includes(url)))
+      (!url || issue.samplePages.some((page) => page.url.toLowerCase().includes(url))) &&
+      (!query.get('shared') || (issue.pageCount >= 2) === (query.get('shared') === 'true'))
     )
   })
 }

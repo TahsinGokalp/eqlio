@@ -7,13 +7,13 @@ An issue list can be downloaded as CSV or JSON, with the filters and sort order 
 | `GET` | `/api/scans/{id}/issue-groups/export?format=csv` or `?format=json` |
 | `GET` | `/api/projects/{id}/issues/export?format=csv` or `?format=json` |
 
-Both take the filters and sort order of the [issue lists](development.md#issue-lists) (`impact`, `criterion`, `level`, `url`, `viewport`, `kind`, `status`, `review`, `sort`, `dir`); `page` and `pageSize` are ignored. `lang` (`en`, `tr`, `de`) names the success criteria and, for CSV, chooses the field separator. Without `kind`, failures and undecided results come together, as in the lists; the interface sends `kind=violation` from the issue list and `kind=needsReview` from the review list. Unknown values are refused with `400`, an unknown scan or project with `404`. The response is a download (`Content-Disposition: attachment`, file name `eqlio-issues-<date>.csv` or `.json`), is not cached and carries `X-Content-Type-Options: nosniff`.
+Both take the filters and sort order of the [issue lists](development.md#issue-lists) (`impact`, `criterion`, `level`, `url`, `viewport`, `kind`, `status`, `review`, `shared`, `element`, `sort`, `dir`); `page` and `pageSize` are ignored. `lang` (`en`, `tr`, `de`) names the success criteria and, for CSV, chooses the field separator. Without `kind`, failures and undecided results come together, as in the lists; the interface sends `kind=violation` from the issue list and `kind=needsReview` from the review list. Unknown values are refused with `400`, an unknown scan or project with `404`. The response is a download (`Content-Disposition: attachment`, file name `eqlio-issues-<date>.csv` or `.json`), is not cached and carries `X-Content-Type-Options: nosniff`.
 
 The interface offers both downloads above the issue list and the review list, for the filters in use.
 
 ## What an issue holds
 
-Each issue is counted as the list counts it: in the list's scan (a scan's list) or in the latest scan that found it (a project's list), limited to the occurrences the `url` and `viewport` filters keep.
+Each issue is counted as the list counts it: in the list's scan (a scan's list) or in the latest scan that found it (a project's list), limited to the occurrences the `url`, `viewport` and `element` filters keep.
 
 | JSON field | CSV column | Meaning |
 |---|---|---|

@@ -27,7 +27,13 @@
     "apply": "Apply",
     "clear": "Clear filters",
     "status": "Status",
-    "allStatuses": "All statuses"
+    "allStatuses": "All statuses",
+    "shared": "Found on",
+    "allPages": "Any number of pages",
+    "sharedTrue": "Several pages (shared element)",
+    "sharedFalse": "One page only",
+    "element": "Element contains",
+    "elementHint": "Part of a selector or HTML, for example header, nav or class=\"menu\"."
   },
   "kind": {
     "violation": "Failure",

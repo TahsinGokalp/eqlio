@@ -64,7 +64,7 @@ Within **Later**, mobile app features come last.
 
 | ID | Feature | Phase |
 |---|---|---|
-| IS-01 | Issue list with filters by severity, criterion, page and component | MVP |
+| IS-01 | Issue list with filters by severity, criterion, page and component (issues of shared elements found on several pages, or an element's selector or HTML) | MVP |
 | IS-02 | Issue status: open, fixed, ignored, false positive, with a note | MVP |
 | IS-03 | Automatic comparison between scans: new, fixed, recurring | Next |
 | IS-04 | Assign issues to a person, add comments | Next |

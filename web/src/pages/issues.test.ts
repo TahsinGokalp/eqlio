@@ -94,6 +94,38 @@ describe('issue list', () => {
     expect(rowTitles(wrapper)).toEqual(['Images must have alternative text', 'All page content should be contained by landmarks'])
   })
 
+  it('filters by shared elements and by element text, also in the export links', async () => {
+    const { wrapper, router, api } = await mountApp(listPath)
+
+    await wrapper.find('#filter-shared').setValue('true')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ shared: 'true' })
+    expect(lastListCall(api).get('shared')).toBe('true')
+    const shared = rowTitles(wrapper)
+    expect(shared.length).toBeGreaterThan(0)
+
+    await wrapper.find('#filter-shared').setValue('false')
+    await flushPromises()
+    expect(rowTitles(wrapper).some((title) => shared.includes(title))).toBe(false)
+
+    await wrapper.find('#filter-element').setValue('header')
+    expect(lastListCall(api).get('element')).toBeNull()
+    await wrapper.findAll('form[role="search"]')[1]!.trigger('submit')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ shared: 'false', element: 'header' })
+    expect(lastListCall(api).get('element')).toBe('header')
+
+    const link = wrapper.findAll('a').find((a) => a.attributes('href')?.includes('/export?'))!
+    const url = new URL(link.attributes('href')!, 'http://localhost')
+    expect(url.searchParams.get('shared')).toBe('false')
+    expect(url.searchParams.get('element')).toBe('header')
+
+    await wrapper.find('[data-testid="clear-filters"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({})
+    expect((wrapper.find('#filter-element').element as HTMLInputElement).value).toBe('')
+  })
+
   it('opens a shared link with the same filters, sort order and results', async () => {
     const first = await mountApp(listPath)
     await first.wrapper.find('#filter-viewport').setValue('desktop')

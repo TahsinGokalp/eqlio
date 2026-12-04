@@ -300,6 +300,10 @@ export interface IssueQuery {
   kind?: FindingKind
   status?: IssueStatus
   review?: IssueReviewFilter
+  /** `true`: issues on two or more pages (a shared element); `false`: on one page only. */
+  shared?: 'true' | 'false'
+  /** Part of an element's selector or HTML. */
+  element?: string
   sort?: IssueSort
   dir?: 'asc' | 'desc'
   page?: number

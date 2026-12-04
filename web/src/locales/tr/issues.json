@@ -27,7 +27,13 @@
     "apply": "Uygula",
     "clear": "Süzgeçleri temizle",
     "status": "Durum",
-    "allStatuses": "Tüm durumlar"
+    "allStatuses": "Tüm durumlar",
+    "shared": "Bulunduğu sayfalar",
+    "allPages": "Sayfa sayısı fark etmez",
+    "sharedTrue": "Birden çok sayfa (ortak öğe)",
+    "sharedFalse": "Yalnız bir sayfa",
+    "element": "Öğede geçen",
+    "elementHint": "Seçicinin ya da HTML'in bir parçası, örneğin header, nav ya da class=\"menu\"."
   },
   "kind": {
     "violation": "İhlal",

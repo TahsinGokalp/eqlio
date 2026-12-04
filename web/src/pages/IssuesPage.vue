@@ -81,6 +81,9 @@ const pageCount = computed(() => (list.value ? Math.max(1, Math.ceil(list.value.
 /** The page address filter is applied on submit, not on every key press. */
 const urlInput = ref('')
 watch(() => query.value.url, (url) => (urlInput.value = url ?? ''), { immediate: true })
+/** The element filter, like the page address filter, is applied on submit. */
+const elementInput = ref('')
+watch(() => query.value.element, (element) => (elementInput.value = element ?? ''), { immediate: true })
 
 /** Criteria to choose from: those in the list's scope, and one from a shared link even if it is not. */
 const criterionOptions = computed(() => {
@@ -281,8 +284,13 @@ function applyUrl() {
   update({ url: urlInput.value.trim() || undefined })
 }
 
+function applyElement() {
+  update({ element: elementInput.value.trim() || undefined })
+}
+
 function clearFilters() {
   urlInput.value = ''
+  elementInput.value = ''
   void router.push({ query: writeIssueQuery({ sort: query.value.sort, dir: query.value.dir }) })
 }
 
@@ -386,6 +394,22 @@ const selectClass =
               <Button type="submit" variant="outline">{{ t('issues.filters.apply') }}</Button>
             </div>
             <p id="filter-url-hint" class="text-muted-foreground text-xs">{{ t('issues.filters.urlHint') }}</p>
+          </form>
+          <div class="grid gap-2">
+            <label for="filter-shared" class="text-sm font-medium">{{ t('issues.filters.shared') }}</label>
+            <select id="filter-shared" :class="selectClass" :value="query.shared ?? ''" @change="setFilter('shared', $event)">
+              <option value="">{{ t('issues.filters.allPages') }}</option>
+              <option value="true">{{ t('issues.filters.sharedTrue') }}</option>
+              <option value="false">{{ t('issues.filters.sharedFalse') }}</option>
+            </select>
+          </div>
+          <form class="grid gap-2" role="search" :aria-label="t('issues.filters.element')" @submit.prevent="applyElement">
+            <label for="filter-element" class="text-sm font-medium">{{ t('issues.filters.element') }}</label>
+            <div class="flex gap-2">
+              <Input id="filter-element" v-model="elementInput" type="search" class="h-9" maxlength="500" aria-describedby="filter-element-hint" />
+              <Button type="submit" variant="outline">{{ t('issues.filters.apply') }}</Button>
+            </div>
+            <p id="filter-element-hint" class="text-muted-foreground text-xs">{{ t('issues.filters.elementHint') }}</p>
           </form>
         </div>
         <div v-if="filtered">
