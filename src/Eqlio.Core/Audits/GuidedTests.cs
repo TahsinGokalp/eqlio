@@ -88,7 +88,7 @@ public sealed record GuidedTestCatalog(int Version, IReadOnlyList<GuidedTest> Te
     }
 
     /// <summary>Test and step ids are unique, criteria exist, lists and shows are known and a precondition checks nothing itself.</summary>
-    internal static void Validate(GuidedTestCatalog catalog)
+    public static void Validate(GuidedTestCatalog catalog)
     {
         if (catalog.Tests.Select(t => t.Id).Distinct().Count() != catalog.Tests.Count)
         {

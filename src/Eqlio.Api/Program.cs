@@ -108,6 +108,7 @@ api.MapMailSettingsEndpoints();
 api.MapAlertEndpoints();
 api.MapAuditEndpoints();
 api.MapAuditChecklistEndpoints();
+api.MapGuidedTestEndpoints();
 api.MapAuditTableEndpoints();
 api.MapTurkeyReviewEndpoints();
 // A plain catch-all: the default fallback pattern skips paths that look like files
