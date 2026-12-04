@@ -15,6 +15,18 @@ public class Scan
 
     public ScanMode Mode { get; set; } = ScanMode.Page;
 
+    /// <summary>The journey a <see cref="ScanMode.Flow"/> scan runs; empty for other scans, or once the flow is deleted.</summary>
+    public Guid? FlowId { get; set; }
+
+    /// <summary>The name of the flow a <see cref="ScanMode.Flow"/> scan ran, kept when the flow is deleted.</summary>
+    public string? FlowName { get; set; }
+
+    /// <summary>
+    /// How each step of the flows the scan ran went: the project's sign-in flow, then for a <see cref="ScanMode.Flow"/>
+    /// scan its journey. Null when the scan ran no flow.
+    /// </summary>
+    public List<Flows.FlowStepResult>? FlowSteps { get; set; }
+
     /// <summary>Whether someone started the scan or the project's schedule did.</summary>
     public ScanTrigger Trigger { get; set; } = ScanTrigger.Manual;
 

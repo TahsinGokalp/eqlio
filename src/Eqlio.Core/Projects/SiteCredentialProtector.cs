@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using Eqlio.Core.Flows;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Configuration;
 
@@ -15,7 +16,10 @@ public sealed class SiteCredentialProtector
 {
     private const string Purpose = "Eqlio.SiteCredentials.v1";
 
+    private const string FlowPurpose = "Eqlio.FlowSecrets.v1";
+
     private readonly IDataProtector protector;
+    private readonly IDataProtector flowProtector;
 
     public SiteCredentialProtector(string keysPath, KeyRingCertificates? certificates = null)
     {
@@ -28,6 +32,7 @@ public sealed class SiteCredentialProtector
                 certificates?.ApplyTo(builder);
             });
         protector = provider.CreateProtector(Purpose);
+        flowProtector = provider.CreateProtector(FlowPurpose);
     }
 
     public static SiteCredentialProtector FromConfiguration(
@@ -45,6 +50,22 @@ public sealed class SiteCredentialProtector
         try
         {
             return SiteCredentials.FromJson(protector.Unprotect(cipher));
+        }
+        catch (CryptographicException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Encrypts the secret values of a user flow (such as the password its sign-in form needs).</summary>
+    public string Protect(FlowSecrets secrets) => flowProtector.Protect(secrets.ToJson());
+
+    /// <summary>A flow's secret values, or null when they cannot be read (for example after the key ring was lost).</summary>
+    public FlowSecrets? TryUnprotectFlow(string cipher)
+    {
+        try
+        {
+            return FlowSecrets.FromJson(flowProtector.Unprotect(cipher));
         }
         catch (CryptographicException)
         {

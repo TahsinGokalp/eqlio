@@ -70,6 +70,91 @@ public sealed class BrowserSlot : IAsyncDisposable
         bool inventory = false) =>
         OpenAsync(url, viewport, ruleIds, checkFinalUrl, fullPage, probe: false, cancellationToken, inventory);
 
+    /// <summary>How many connections the slot's proxy refused so far; a user flow compares it before and after each step.</summary>
+    internal int BlockedCount => _proxy.Blocked.Count;
+
+    /// <summary>The proxy's latest refusal, if any.</summary>
+    internal ScanProblem? LastBlocked => _proxy.Blocked.LastOrDefault()?.Problem;
+
+    /// <summary>The proxy's refusal of <paramref name="host"/>, if it refused it.</summary>
+    internal ScanProblem? BlockedProblem(string host) => _proxy.FindBlocked(host)?.Problem;
+
+    internal ScanTargetPolicy Policy => _policy;
+
+    /// <summary>
+    /// Opens a page that stays open for a user flow's steps, in the context of <paramref name="viewport"/>, with the
+    /// scan's sign-in details. The caller closes it.
+    /// </summary>
+    internal async Task<IPage> OpenLivePageAsync(ScanViewport viewport)
+    {
+        var context = await ContextAsync(viewport);
+        PagesVisited++;
+        var page = await context.NewPageAsync();
+        if (_access is not null)
+        {
+            await _access.AttachAsync(context, page);
+        }
+
+        return page;
+    }
+
+    /// <summary>The browser context of <paramref name="viewport"/>, opened when first needed.</summary>
+    internal async Task<IBrowserContext> ContextAsync(ScanViewport viewport)
+    {
+        if (!_contexts.TryGetValue(viewport.Name, out var context))
+        {
+            context = await _openContext(viewport);
+            _contexts[viewport.Name] = context;
+        }
+
+        return context;
+    }
+
+    /// <summary>
+    /// Checks a user flow's page as it is now, without loading it again: runs the rule engine and takes screenshots,
+    /// with password fields and <paramref name="secrets"/> masked. Links and the page inventory are not read.
+    /// </summary>
+    internal async Task<PageVisit> CheckLiveAsync(
+        IPage page, ScanViewport viewport, IReadOnlyList<string> ruleIds, IReadOnlyList<string> secrets, bool fullPage, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await page.WaitForLoadStateAsync(LoadState.NetworkIdle, new PageWaitForLoadStateOptions { Timeout = 5_000 });
+        }
+        catch (TimeoutException)
+        {
+            // Checked as it is.
+        }
+
+        var title = await page.TitleAsync();
+        var result = await page.RunAxe(new AxeRunOptions
+        {
+            RunOnly = new RunOnlyOptions { Type = "rule", Values = [.. ruleIds] },
+            Ancestry = true,
+        });
+
+        var issues = new List<ScanIssue>();
+        AddIssues(issues, result.Violations, ScanIssueKind.Violation, viewport);
+        AddIssues(issues, result.Incomplete, ScanIssueKind.NeedsReview, viewport);
+
+        var camera = new EvidenceCamera(page, viewport, _options, _logger, secrets);
+        var (screenshots, wholePage) = await camera.CaptureAsync(issues, fullPage, cancellationToken);
+
+        return new PageVisit(
+            ScanPageStatus.Completed,
+            FinalUrl: page.Url,
+            Title: title,
+            EngineVersion: result.TestEngine?.Version,
+            Issues: issues,
+            Links: [],
+            Screenshots: screenshots,
+            FullPageScreenshot: wholePage);
+    }
+
+    /// <summary>A screenshot of the viewport as it is now, with password fields and secrets masked.</summary>
+    internal Task<byte[]?> CaptureFailureAsync(IPage page, ScanViewport viewport, IReadOnlyList<string> secrets) =>
+        new EvidenceCamera(page, viewport, _options, _logger, secrets).CaptureViewportAsync();
+
     /// <summary>
     /// Only loads the page and tells whether it looks signed out, as <see cref="VisitAsync"/> would; null when it
     /// does not, or when it could not be loaded.
@@ -97,12 +182,7 @@ public sealed class BrowserSlot : IAsyncDisposable
             return PageVisit.Failed(ScanPageReason.Blocked, decision.Problem!);
         }
 
-        if (!_contexts.TryGetValue(viewport.Name, out var context))
-        {
-            context = await _openContext(viewport);
-            _contexts[viewport.Name] = context;
-        }
-
+        var context = await ContextAsync(viewport);
         PagesVisited++;
         var page = await context.NewPageAsync();
         try
@@ -281,6 +361,31 @@ public sealed class BrowserSlot : IAsyncDisposable
             ? PageVisit.Skipped(ScanPageReason.SignInPage, ScanProblem.Of(ScanProblemCode.SignInPage, ("url", final.AbsoluteUri)), status, final.AbsoluteUri)
             : PageVisit.Failed(ScanPageReason.HttpError, ScanProblem.Of(ScanProblemCode.HttpStatus, ("status", status)), status, final.AbsoluteUri);
         return visit with { SignedOut = sign };
+    }
+
+    /// <summary>
+    /// Whether a user flow's page looks signed out after it opened <paramref name="url"/>: refused with 401 or 403,
+    /// on the sign-in page, or sent to another page that asks for a password.
+    /// </summary>
+    internal async Task<SignOutSign?> SignedOutAsync(IPage page, Uri url, int? status)
+    {
+        if (!Uri.TryCreate(page.Url, UriKind.Absolute, out var final))
+        {
+            return null;
+        }
+
+        var own = _access is null || _access.IsOwnOrigin(final);
+        if (_access is not null && _access.IsSignInPage(final))
+        {
+            return new SignOutSign(url.AbsoluteUri, null, final.AbsoluteUri);
+        }
+
+        if (own && IsRedirected(url, final) && await HasPasswordFieldAsync(page))
+        {
+            return new SignOutSign(url.AbsoluteUri, null, final.AbsoluteUri);
+        }
+
+        return own && status is 401 or 403 ? new SignOutSign(url.AbsoluteUri, status, null) : null;
     }
 
     private static async Task<bool> HasPasswordFieldAsync(IPage page)

@@ -31,6 +31,10 @@ public sealed class EvidenceStore
     public static string PathFor(Guid scanId, long pageId, string name) =>
         $"{ScansDirectory}/{scanId:N}/{pageId}/{name}.webp";
 
+    /// <summary>The relative path of the screenshot taken when step <paramref name="position"/> of a scan's flows failed.</summary>
+    public static string FlowPathFor(Guid scanId, int position) =>
+        $"{ScansDirectory}/{scanId:N}/flow/{position}.webp";
+
     /// <summary>The relative path of a file of a scan report; it is kept with the scan's other files.</summary>
     public static string ReportPathFor(Guid scanId, Guid reportId, string extension) =>
         $"{ScansDirectory}/{scanId:N}/reports/{reportId:N}.{extension}";

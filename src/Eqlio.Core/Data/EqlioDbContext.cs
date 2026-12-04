@@ -25,6 +25,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<Scan> Scans => Set<Scan>();
 
+    public DbSet<Flows.UserFlow> UserFlows => Set<Flows.UserFlow>();
+
     public DbSet<ScanPage> ScanPages => Set<ScanPage>();
 
     public DbSet<ScanIssue> ScanIssues => Set<ScanIssue>();
@@ -115,12 +117,32 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             scan.Property(s => s.EngineVersion).HasMaxLength(64);
             scan.Property(s => s.Problem).HasColumnType("jsonb").HasConversion(JsonColumn.Converter<ScanProblem?>(), JsonColumn.Comparer<ScanProblem?>());
             scan.OwnsOne(s => s.Settings, settings => settings.ToJson());
+            scan.Property(s => s.FlowName).HasMaxLength(Flows.FlowRules.NameMaxLength);
+            scan.Property(s => s.FlowSteps).HasColumnType("jsonb")
+                .HasConversion(JsonColumn.Converter<List<Flows.FlowStepResult>?>(), JsonColumn.Comparer<List<Flows.FlowStepResult>?>());
+            scan.HasOne<Flows.UserFlow>().WithMany().HasForeignKey(s => s.FlowId).OnDelete(DeleteBehavior.SetNull);
             scan.HasIndex(s => s.CreatedAt);
             scan.HasIndex(s => new { s.ProjectId, s.CreatedAt });
             scan.HasIndex(s => s.Status);
             scan.HasMany(s => s.Pages).WithOne().HasForeignKey(p => p.ScanId).OnDelete(DeleteBehavior.Cascade);
             scan.HasMany(s => s.Issues).WithOne().HasForeignKey(i => i.ScanId).OnDelete(DeleteBehavior.Cascade);
             scan.HasOne<Scan>().WithMany().HasForeignKey(s => s.ComparedScanId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<Flows.UserFlow>(flow =>
+        {
+            flow.Property(f => f.Name).HasMaxLength(Flows.FlowRules.NameMaxLength);
+            flow.Property(f => f.Kind).HasConversion<string>().HasMaxLength(16);
+            flow.Property(f => f.Steps).HasColumnType("jsonb")
+                .HasConversion(JsonColumn.Converter<List<Flows.FlowStep>>(), JsonColumn.Comparer<List<Flows.FlowStep>>());
+            flow.Property(f => f.SecretNames).HasColumnType("jsonb")
+                .HasConversion(JsonColumn.Converter<List<string>>(), JsonColumn.Comparer<List<string>>());
+            flow.Property(f => f.SecretsOrigin).HasMaxLength(ScanUrl.MaxLength);
+            flow.HasIndex(f => new { f.ProjectId, f.CreatedAt });
+
+            // At most one sign-in flow per project.
+            flow.HasIndex(f => f.ProjectId).IsUnique().HasFilter("\"Kind\" = 'SignIn'").HasDatabaseName("IX_UserFlows_ProjectId_SignIn");
+            flow.HasOne<Project>().WithMany().HasForeignKey(f => f.ProjectId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<ScanChange>(change =>
@@ -143,6 +165,7 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             page.Property(p => p.ViewportProblems).HasColumnType("jsonb")
                 .HasConversion(JsonColumn.Converter<List<ViewportProblem>?>(), JsonColumn.Comparer<List<ViewportProblem>?>());
             page.Property(p => p.Title).HasMaxLength(500);
+            page.Property(p => p.State).HasMaxLength(Flows.FlowRules.StateMaxLength);
             page.Property(p => p.ScreenshotPath).HasMaxLength(256);
             page.HasIndex(p => new { p.ScanId, p.Url }).IsUnique();
             page.HasIndex(p => new { p.ScanId, p.Sequence });

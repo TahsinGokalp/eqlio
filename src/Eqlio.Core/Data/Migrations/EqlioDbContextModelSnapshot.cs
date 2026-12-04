@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204154755_AccessibilityStatements";
+    public override string LastMigrationId => "20261204164703_UserFlows";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1098,6 +1098,58 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AuditReviewTests");
             });
 
+        modelBuilder.Entity("Eqlio.Core.Flows.UserFlow", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<Guid>("ProjectId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("SecretNames")
+                    .IsRequired()
+                    .HasColumnType("jsonb");
+
+                b.Property<string>("SecretsCipher")
+                    .HasColumnType("text");
+
+                b.Property<string>("SecretsOrigin")
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
+
+                b.Property<string>("Steps")
+                    .IsRequired()
+                    .HasColumnType("jsonb");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ProjectId")
+                    .IsUnique()
+                    .HasDatabaseName("IX_UserFlows_ProjectId_SignIn")
+                    .HasFilter("\"Kind\" = 'SignIn'");
+
+                b.HasIndex("ProjectId", "CreatedAt");
+
+                b.ToTable("UserFlows");
+            });
+
         modelBuilder.Entity("Eqlio.Core.Issues.Issue", b =>
             {
                 var id = b.Property<long>("Id")
@@ -1574,6 +1626,16 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset?>("FinishedAt")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<Guid?>("FlowId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("FlowName")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("FlowSteps")
+                    .HasColumnType("jsonb");
+
                 b.Property<DateTimeOffset?>("HeartbeatAt")
                     .HasColumnType("timestamp with time zone");
 
@@ -1617,6 +1679,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ComparedScanId");
 
                 b.HasIndex("CreatedAt");
+
+                b.HasIndex("FlowId");
 
                 b.HasIndex("Status");
 
@@ -1770,6 +1834,10 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int>("Sequence")
                     .HasColumnType("integer");
+
+                b.Property<string>("State")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
 
                 b.Property<string>("Status")
                     .IsRequired()
@@ -2193,6 +2261,15 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("Eqlio.Core.Flows.UserFlow", b =>
+            {
+                b.HasOne("Eqlio.Core.Projects.Project", null)
+                    .WithMany()
+                    .HasForeignKey("ProjectId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Eqlio.Core.Issues.Issue", b =>
             {
                 b.HasOne("Eqlio.Core.Audits.Audit", null)
@@ -2473,6 +2550,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Eqlio.Core.Scans.Scan", null)
                     .WithMany()
                     .HasForeignKey("ComparedScanId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Eqlio.Core.Flows.UserFlow", null)
+                    .WithMany()
+                    .HasForeignKey("FlowId")
                     .OnDelete(DeleteBehavior.SetNull);
 
                 b.HasOne("Eqlio.Core.Projects.Project", "Project")

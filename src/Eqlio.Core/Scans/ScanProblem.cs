@@ -55,6 +55,17 @@ public sealed record ScanProblem(string Code, IReadOnlyDictionary<string, string
         ScanProblemCode.CredentialsUnreadable =>
             "The project's sign-in details could not be read, for example because the key ring was lost. Enter them again.",
         ScanProblemCode.SignInPage => $"The address leads to the site's sign-in page ({Arg("url")}), which is not scanned.",
+        ScanProblemCode.FlowStepFailed => $"The flow \"{Arg("flow")}\" stopped at step {Arg("step")} ({Arg("action")}).",
+        ScanProblemCode.FlowNotFound => "The flow was deleted before the scan ran.",
+        ScanProblemCode.FlowSecretsUnreadable =>
+            "The flow's secret values could not be read, for example because the key ring was lost. Enter them again.",
+        ScanProblemCode.FlowSecretMissing => $"The secret {Arg("name")} has no value. Enter it in the flow.",
+        ScanProblemCode.FlowSecretOrigin =>
+            $"The secret would be typed into {Arg("url")}, which is not on the site it was saved for ({Arg("origin")}).",
+        ScanProblemCode.FlowElementNotFound => $"No element was found for {Arg("target")} within {Arg("seconds")} seconds.",
+        ScanProblemCode.FlowElementAmbiguous => $"{Arg("count")} elements were found for {Arg("target")}; describe one of them more closely.",
+        ScanProblemCode.FlowOptionNotFound => $"The list has no option \"{Arg("option")}\".",
+        ScanProblemCode.FlowActionFailed => $"The step could not be done: {Arg("detail")}",
         _ => Args?.GetValueOrDefault("detail") ?? $"Unknown problem ({Code}).",
     };
 
@@ -115,6 +126,17 @@ public static class ScanProblemCode
     public const string CredentialsUnreadable = "credentialsUnreadable";
     public const string SignInPage = "signInPage";
 
+    // User flows.
+    public const string FlowStepFailed = "flowStepFailed";
+    public const string FlowNotFound = "flowNotFound";
+    public const string FlowSecretsUnreadable = "flowSecretsUnreadable";
+    public const string FlowSecretMissing = "flowSecretMissing";
+    public const string FlowSecretOrigin = "flowSecretOrigin";
+    public const string FlowElementNotFound = "flowElementNotFound";
+    public const string FlowElementAmbiguous = "flowElementAmbiguous";
+    public const string FlowOptionNotFound = "flowOptionNotFound";
+    public const string FlowActionFailed = "flowActionFailed";
+
     /// <summary>Every code, for tests that check each one is translated.</summary>
     public static readonly IReadOnlyList<string> All =
     [
@@ -123,5 +145,7 @@ public static class ScanProblemCode
         OffSite, Duplicate, RobotsDisallowed, RobotsUnreadable, RobotsStatus,
         InternalError, Interrupted, NoPageScanned,
         SignInRejected, SignInRedirected, SessionLostStatus, SessionLostRedirect, CredentialsUnreadable, SignInPage,
+        FlowStepFailed, FlowNotFound, FlowSecretsUnreadable, FlowSecretMissing, FlowSecretOrigin,
+        FlowElementNotFound, FlowElementAmbiguous, FlowOptionNotFound, FlowActionFailed,
     ];
 }

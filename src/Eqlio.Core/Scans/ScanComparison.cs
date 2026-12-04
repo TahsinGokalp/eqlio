@@ -29,7 +29,10 @@ public static class ScanComparison
     /// <param name="Changes">The kind of change of each issue that is in a group.</param>
     public sealed record Result(Guid EarlierScanId, Guid LaterScanId, int CommonPageCount, IReadOnlyDictionary<long, ScanChangeKind> Changes);
 
-    /// <summary>The latest completed scan of the same project that was created before scan <paramref name="scanId"/>.</summary>
+    /// <summary>
+    /// The latest completed scan of the same project that was created before scan <paramref name="scanId"/>: for a
+    /// journey's scan, of the same journey; otherwise a site or page scan.
+    /// </summary>
     public static Task<Guid?> PreviousAsync(EqlioDbContext db, Guid scanId, CancellationToken cancellationToken = default) =>
         db.Scans
             .AsNoTracking()
@@ -37,7 +40,10 @@ public static class ScanComparison
             .SelectMany(scan => db.Scans.Where(other => other.ProjectId == scan.ProjectId
                 && other.Id != scan.Id
                 && other.Status == ScanStatus.Completed
-                && other.CreatedAt < scan.CreatedAt))
+                && other.CreatedAt < scan.CreatedAt
+                // A journey is compared with an earlier run of the same journey, other scans with other scans.
+                && (other.Mode == ScanMode.Flow) == (scan.Mode == ScanMode.Flow)
+                && other.FlowId == scan.FlowId))
             .OrderByDescending(other => other.CreatedAt)
             .Select(other => (Guid?)other.Id)
             .FirstOrDefaultAsync(cancellationToken);

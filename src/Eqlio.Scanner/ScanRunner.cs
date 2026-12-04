@@ -1,8 +1,10 @@
 using Eqlio.Core.Alerts;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
+using Eqlio.Core.Flows;
 using Eqlio.Core.Projects;
 using Eqlio.Core.Scans;
+using Eqlio.Scanner.Flows;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -80,11 +82,12 @@ public sealed class ScanRunner(
             logger.LogInformation("Resuming scan {ScanId} (attempt {Attempt})", scanId, scan.Attempts);
         }
 
-        var authentication = await db.Projects
+        var project = await db.Projects
             .AsNoTracking()
             .Where(project => project.Id == scan.ProjectId)
-            .Select(project => project.Authentication)
-            .FirstOrDefaultAsync(cancellationToken);
+            .Select(project => new { project.BaseUrl, project.Authentication })
+            .FirstAsync(cancellationToken);
+        var authentication = project.Authentication;
         SiteAccess? access = null;
         if (authentication is not null)
         {
@@ -98,8 +101,49 @@ public sealed class ScanRunner(
             access = new SiteAccess(authentication.Origin, credentials, authentication.SignInPattern);
         }
 
-        await using var crawl = new SiteCrawl(db, scanner, evidence, scan, logger, access);
+        FlowPlan? flows = null;
+        var signIn = await db.UserFlows.AsNoTracking()
+            .FirstOrDefaultAsync(flow => flow.ProjectId == scan.ProjectId && flow.Kind == UserFlowKind.SignIn, cancellationToken);
+        var journey = scan.Mode == ScanMode.Flow && scan.FlowId is { } flowId && flowId != signIn?.Id
+            ? await db.UserFlows.AsNoTracking().FirstOrDefaultAsync(flow => flow.Id == flowId && flow.ProjectId == scan.ProjectId, cancellationToken)
+            : null;
+        if (scan.Mode == ScanMode.Flow && journey is null && (signIn is null || scan.FlowId != signIn.Id))
+        {
+            await ScanStore.FinishStoppedAsync(db, scanId, ScanStatus.Failed, ScanProblem.Of(ScanProblemCode.FlowNotFound));
+            return;
+        }
+
+        if (signIn is not null || journey is not null)
+        {
+            if (!TryReadSecrets(signIn, out var signInSecrets) || !TryReadSecrets(journey, out var journeySecrets))
+            {
+                logger.LogWarning("Scan {ScanId}: the secret values of a flow cannot be read", scanId);
+                await ScanStore.FinishStoppedAsync(db, scanId, ScanStatus.Failed, ScanProblem.Of(ScanProblemCode.FlowSecretsUnreadable));
+                return;
+            }
+
+            flows = new FlowPlan(project.BaseUrl, signIn, signInSecrets, journey, journeySecrets);
+
+            // The session the sign-in flow leaves is handed to every browser context through the scan's site access,
+            // which also tells a page that looks signed out.
+            access ??= new SiteAccess(ScanUrl.Origin(project.BaseUrl), new SiteCredentials(), null);
+        }
+
+        await using var crawl = new SiteCrawl(db, scanner, evidence, scan, logger, access, flows);
         await crawl.RunAsync(cancellationToken);
+    }
+
+    /// <summary>A flow's secret values; false when it has some that cannot be read.</summary>
+    private bool TryReadSecrets(UserFlow? flow, out FlowSecrets? values)
+    {
+        values = null;
+        if (flow?.SecretsCipher is not { } cipher)
+        {
+            return true;
+        }
+
+        values = secrets?.TryUnprotectFlow(cipher);
+        return values is not null;
     }
 
     /// <summary>The decrypted sign-in details, or null when the key ring that encrypted them is missing.</summary>

@@ -41,6 +41,12 @@ public sealed class SiteAccess
 
     public SiteCredentials Credentials { get; }
 
+    /// <summary>
+    /// The session a sign-in flow left (cookies and local storage, as Playwright's storage state JSON); every browser
+    /// context of the scan starts with it. Null without a sign-in flow, or before it ran. Kept in memory only.
+    /// </summary>
+    public string? StorageState { get; set; }
+
     public bool IsOwnOrigin(Uri uri) => uri.IsAbsoluteUri && string.Equals(CrawlUrl.Origin(uri), Origin, StringComparison.Ordinal);
 
     private bool IsOwnOrigin(string url) => Uri.TryCreate(url, UriKind.Absolute, out var uri) && IsOwnOrigin(uri);
@@ -59,6 +65,11 @@ public sealed class SiteAccess
                 Password = Credentials.BasicPassword ?? string.Empty,
                 Origin = Origin,
             };
+        }
+
+        if (StorageState is not null)
+        {
+            options.StorageState = StorageState;
         }
 
         // Requests a service worker makes are not intercepted on the page, so they would go without the headers.

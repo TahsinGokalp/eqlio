@@ -1,12 +1,15 @@
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
+using Eqlio.Core.Flows;
 using Eqlio.Core.Issues;
 using Eqlio.Core.Projects;
 using Eqlio.Core.Rules;
 using Eqlio.Core.Scans;
 using Eqlio.Scanner.Crawling;
+using Eqlio.Scanner.Flows;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Playwright;
 using Npgsql;
 
 namespace Eqlio.Scanner;
@@ -63,11 +66,17 @@ internal sealed class SiteCrawl : IAsyncDisposable
     private CancellationTokenSource? _stop;
     private ScanProblem? _sessionProblem;
     private bool _signInRejected;
+    private readonly FlowPlan? _flows;
+    private readonly List<FlowStepResult> _flowResults = [];
+    private ScanProblem? _flowProblem;
 
     /// <param name="access">The project's sign-in details; null when the site is scanned signed out.</param>
-    public SiteCrawl(EqlioDbContext db, PageScanner scanner, EvidenceStore evidence, Scan scan, ILogger logger, SiteAccess? access = null)
+    /// <param name="flows">The flows the scan runs: the project's sign-in flow and, for a flow scan, its journey.</param>
+    public SiteCrawl(
+        EqlioDbContext db, PageScanner scanner, EvidenceStore evidence, Scan scan, ILogger logger, SiteAccess? access = null, FlowPlan? flows = null)
     {
         _access = access;
+        _flows = flows;
         _db = db;
         _evidence = evidence;
         _scanner = scanner;
@@ -153,6 +162,15 @@ internal sealed class SiteCrawl : IAsyncDisposable
             throw new OperationCanceledException(shutdown);
         }
 
+        if (failure is null && _flowProblem is not null)
+        {
+            // A step of a flow failed: the scan says at which step and why; states checked before keep their results.
+            await WithDbAsync(() => ScanStore.FinishStoppedAsync(_db, _scan.Id, ScanStatus.Failed, _flowProblem));
+            await SaveEngineVersionAsync();
+            _logger.LogWarning("Scan {ScanId} stopped: {Problem}", _scan.Id, _flowProblem.Message);
+            return;
+        }
+
         if (failure is not null)
         {
             _logger.LogError(failure, "Scan {ScanId} failed", _scan.Id);
@@ -166,6 +184,22 @@ internal sealed class SiteCrawl : IAsyncDisposable
     private async Task CrawlAsync(CancellationToken token)
     {
         await LoadRulesAsync();
+
+        if (_scan.Mode == ScanMode.Flow)
+        {
+            await RunFlowScanAsync(token);
+            return;
+        }
+
+        if (_flows?.SignIn is not null)
+        {
+            // The sign-in flow runs once; every browser context of the scan starts with the session it left.
+            await using var slot = await _scanner.OpenSlotAsync(_access);
+            if (!await SignInAsync(slot, verify: false, token))
+            {
+                return;
+            }
+        }
 
         if (_site)
         {
@@ -216,6 +250,220 @@ internal sealed class SiteCrawl : IAsyncDisposable
         }
 
         await RunWorkersAsync(token);
+    }
+
+    /// <summary>
+    /// Runs the project's sign-in flow on a page of its own and keeps the session it leaves for the rest of the scan.
+    /// With <paramref name="verify"/> (a sign-in flow tried on its own), the project's home address is opened
+    /// afterwards to see whether the site took the session.
+    /// </summary>
+    /// <returns>False when a step failed; <see cref="_flowProblem"/> says which.</returns>
+    private async Task<bool> SignInAsync(BrowserSlot slot, bool verify, CancellationToken token)
+    {
+        var page = await slot.OpenLivePageAsync(_viewports[0]);
+        try
+        {
+            await using var cancel = token.Register(() => _ = page.CloseAsync());
+            var runner = new FlowRunner(slot, page, _flows!.BaseUrl, _logger);
+            runner.AddSecrets(_flows.SignInSecrets);
+            var signedIn = await RunStepsAsync(runner, _flows.SignIn!, _flows.SignInSecrets, scanState: null, token);
+            if (signedIn && verify)
+            {
+                signedIn = await RunStepAsync(runner, _flows.SignIn!, new FlowStep(FlowAction.Verify, Url: _flows.BaseUrl), _flows.SignIn!.Steps.Count,
+                    () => runner.VerifySignedInAsync(token), remaining: []);
+            }
+
+            if (signedIn && _access is not null)
+            {
+                _access.StorageState = await page.Context.StorageStateAsync();
+            }
+
+            await SaveFlowStepsAsync();
+            return signedIn;
+        }
+        catch (Exception) when (token.IsCancellationRequested)
+        {
+            throw new OperationCanceledException(token);
+        }
+        finally
+        {
+            await ClosePageAsync(page);
+        }
+    }
+
+    /// <summary>
+    /// A flow scan: the sign-in flow if the project has one, then the journey's steps on the same page, each scan step
+    /// checking the page as a state of its own. Trying the sign-in flow alone runs it and checks the session.
+    /// A resumed flow scan starts again from its first step.
+    /// </summary>
+    private async Task RunFlowScanAsync(CancellationToken token)
+    {
+        await WithDbAsync(() => _db.ScanPages.Where(page => page.ScanId == _scan.Id).ExecuteDeleteAsync(CancellationToken.None));
+        _evidence.DeleteScan(_scan.Id);
+
+        if (_flows is null || (_flows.Journey is null && _flows.SignIn is null))
+        {
+            _flowProblem = ScanProblem.Of(ScanProblemCode.FlowNotFound);
+            return;
+        }
+
+        await using var slot = await _scanner.OpenSlotAsync(_access);
+        if (_flows.Journey is null)
+        {
+            await SignInAsync(slot, verify: true, token);
+            return;
+        }
+
+        var page = await slot.OpenLivePageAsync(_viewports[0]);
+        try
+        {
+            await using var cancel = token.Register(() => _ = page.CloseAsync());
+            var runner = new FlowRunner(slot, page, _flows.BaseUrl, _logger);
+            runner.AddSecrets(_flows.SignInSecrets);
+            runner.AddSecrets(_flows.JourneySecrets);
+            var sequence = 0;
+            if (_flows.SignIn is null || await RunStepsAsync(runner, _flows.SignIn, _flows.SignInSecrets, scanState: null, token))
+            {
+                await RunStepsAsync(runner, _flows.Journey, _flows.JourneySecrets, (step, _) => CheckStateAsync(slot, runner, step, sequence++, token), token);
+            }
+
+            await SaveFlowStepsAsync();
+        }
+        catch (Exception) when (token.IsCancellationRequested)
+        {
+            throw new OperationCanceledException(token);
+        }
+        finally
+        {
+            await ClosePageAsync(page);
+        }
+    }
+
+    /// <summary>Checks the page as it is at a scan step and stores it as a page state of the scan.</summary>
+    private async Task<ScanProblem?> CheckStateAsync(BrowserSlot slot, FlowRunner runner, FlowStep step, int sequence, CancellationToken token)
+    {
+        var state = step.State!;
+        var url = StateUrl(runner.Scrub(runner.Page.Url)!, state);
+        var page = new ScanPage { ScanId = _scan.Id, Url = url, State = state, Depth = 0, Sequence = sequence, Status = ScanPageStatus.Running };
+        await SavePagesAsync([page]);
+        var queued = new QueuedPage(page.Id, url, 0, sequence);
+
+        PageVisit visit;
+        try
+        {
+            visit = runner.Scrub(await slot.CheckLiveAsync(runner.Page, _viewports[0], _ruleIds, runner.Secrets, _settings.FullPageScreenshots, token));
+        }
+        catch (PlaywrightException exception) when (!token.IsCancellationRequested)
+        {
+            _logger.LogWarning("Checking the state {State} of scan {ScanId} failed: {Error}", state, _scan.Id, runner.Scrub(exception.Message.Split('\n')[0]));
+            visit = PageVisit.Failed(ScanPageReason.LoadFailed, ScanProblem.Of(ScanProblemCode.CheckFailed));
+        }
+
+        var issues = visit.Issues?.ToList() ?? [];
+        var screenshots = new Dictionary<ScanIssue, byte[]>(visit.Screenshots ?? new Dictionary<ScanIssue, byte[]>(), ReferenceEqualityComparer.Instance);
+        var screenshotPath = await WriteScreenshotsAsync(queued, issues, screenshots, visit.FullPageScreenshot);
+        await SaveVisitAsync(queued, visit with { Issues = issues }, visit.Status == ScanPageStatus.Completed ? [_viewports[0].Name] : [], [], screenshotPath);
+        return visit.Status == ScanPageStatus.Completed ? null : visit.Problem;
+    }
+
+    /// <summary>
+    /// The address a page state is stored under: the page's address with <c>#state=</c> and the state's name, so
+    /// states on one address stay apart and match the same state of an earlier run.
+    /// </summary>
+    internal static string StateUrl(string pageUrl, string state)
+    {
+        var hash = pageUrl.IndexOf('#', StringComparison.Ordinal);
+        var address = hash >= 0 ? pageUrl[..hash] : pageUrl;
+        var fragment = "#state=" + Uri.EscapeDataString(state);
+        return (address.Length + fragment.Length > ScanUrl.MaxLength ? address[..(ScanUrl.MaxLength - fragment.Length)] : address) + fragment;
+    }
+
+    /// <summary>
+    /// Runs the steps of <paramref name="flow"/>, recording each; a scan step is handed to <paramref name="scanState"/>.
+    /// Stops at the first step that fails, with a screenshot of the page then.
+    /// </summary>
+    private async Task<bool> RunStepsAsync(
+        FlowRunner runner, UserFlow flow, FlowSecrets? secrets, Func<FlowStep, int, Task<ScanProblem?>>? scanState, CancellationToken token)
+    {
+        for (var index = 0; index < flow.Steps.Count; index++)
+        {
+            var step = flow.Steps[index];
+            var at = index;
+            var ok = await RunStepAsync(
+                runner,
+                flow,
+                step,
+                index,
+                () => step.Action == FlowAction.Scan
+                    ? scanState?.Invoke(step, at) ?? Task.FromResult<ScanProblem?>(null)
+                    : runner.RunAsync(step, flow, secrets, token),
+                flow.Steps.Skip(index + 1).Select((rest, offset) => (rest, index + 1 + offset)));
+            if (!ok)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private async Task<bool> RunStepAsync(
+        FlowRunner runner, UserFlow flow, FlowStep step, int index, Func<Task<ScanProblem?>> run, IEnumerable<(FlowStep Step, int Index)> remaining)
+    {
+        var clock = FlowRunner.Clock();
+        var problem = await run();
+        var duration = (int)clock.ElapsedMilliseconds;
+        var url = Truncate(runner.Scrub(runner.Page.Url), ScanUrl.MaxLength);
+        var description = Truncate(runner.Scrub(step.Describe()), 500) ?? string.Empty;
+        if (problem is null)
+        {
+            _flowResults.Add(new FlowStepResult(flow.Kind, index, step.Action, description, FlowStepStatus.Passed, url, duration));
+            return true;
+        }
+
+        string? screenshot = null;
+        if (await runner.CaptureFailureAsync(_viewports[0]) is { } image)
+        {
+            try
+            {
+                screenshot = await _evidence.WriteAsync(EvidenceStore.FlowPathFor(_scan.Id, _flowResults.Count), image, CancellationToken.None);
+            }
+            catch (IOException exception)
+            {
+                _logger.LogWarning(exception, "Storing the screenshot of a failed flow step of scan {ScanId} failed", _scan.Id);
+            }
+        }
+
+        _flowResults.Add(new FlowStepResult(flow.Kind, index, step.Action, description, FlowStepStatus.Failed, url, duration, problem, screenshot));
+        foreach (var (rest, restIndex) in remaining)
+        {
+            _flowResults.Add(new FlowStepResult(flow.Kind, restIndex, rest.Action, Truncate(runner.Scrub(rest.Describe()), 500) ?? string.Empty, FlowStepStatus.NotRun));
+        }
+
+        _flowProblem = ScanProblem.Of(
+            ScanProblemCode.FlowStepFailed, ("flow", flow.Name), ("step", index + 1), ("action", step.Action));
+        await SaveFlowStepsAsync();
+        return false;
+    }
+
+    private Task SaveFlowStepsAsync()
+    {
+        var results = _flowResults.ToList();
+        return WithDbAsync(() => _db.Scans
+            .Where(scan => scan.Id == _scan.Id)
+            .ExecuteUpdateAsync(set => set.SetProperty(scan => scan.FlowSteps, results), CancellationToken.None));
+    }
+
+    private static async Task ClosePageAsync(Microsoft.Playwright.IPage page)
+    {
+        try
+        {
+            await page.CloseAsync();
+        }
+        catch (PlaywrightException)
+        {
+            // Already closed.
+        }
     }
 
     /// <summary>Stores the engine's rule catalog if it is new and picks the rules the scan's WCAG version and level ask for.</summary>
@@ -1073,8 +1321,10 @@ internal sealed class SiteCrawl : IAsyncDisposable
                 ? null
                 : await pages.Where(page => page.Problem != null).OrderBy(page => page.Sequence).Select(page => page.Problem).FirstOrDefaultAsync();
 
-            var status = anyCompleted ? ScanStatus.Completed : ScanStatus.Failed;
-            var problem = anyCompleted ? null : firstProblem ?? ScanProblem.Of(ScanProblemCode.NoPageScanned);
+            // A flow scan that ran through is complete, even trying a sign-in flow that checks no page state.
+            var ranThrough = anyCompleted || _scan.Mode == ScanMode.Flow;
+            var status = ranThrough ? ScanStatus.Completed : ScanStatus.Failed;
+            var problem = ranThrough ? null : firstProblem ?? ScanProblem.Of(ScanProblemCode.NoPageScanned);
             var error = problem?.Message;
             var updated = await _db.Scans
                 .Where(scan => scan.Id == _scan.Id)
