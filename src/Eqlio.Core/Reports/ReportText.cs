@@ -43,6 +43,32 @@ public sealed class ReportText
     /// <summary>The keys of one language, for checking that every language has the same.</summary>
     public IReadOnlyCollection<string> Keys => _texts.Keys;
 
+    /// <summary>
+    /// Why a page failed, was skipped or could not be checked at a screen size, as the web interface says it. A code
+    /// this version does not know, or an older result kept only as English text, is given as a general message with
+    /// the details.
+    /// </summary>
+    public string Problem(Scans.ScanProblem? problem, string? error)
+    {
+        var args = new Dictionary<string, string>(problem?.Args ?? new Dictionary<string, string>());
+        if (problem is not null && _texts.TryGetValue("problem." + problem.Code, out var template))
+        {
+            if (problem.Code == Scans.ScanProblemCode.PrivateAddress && args.GetValueOrDefault("address") is { Length: > 0 } address)
+            {
+                args["host"] = $"{args.GetValueOrDefault("host")} ({address})";
+            }
+
+            return Fill(template, args);
+        }
+
+        var detail = args.GetValueOrDefault("detail") is { Length: > 0 } given ? given : error ?? problem?.Code ?? string.Empty;
+        return Fill(_texts["problem.unknown"], new Dictionary<string, string> { ["detail"] = detail });
+    }
+
+    /// <summary>Fills the named values (<c>{host}</c>) of a problem text; values the text does not name are left out.</summary>
+    private static string Fill(string template, IReadOnlyDictionary<string, string> args) =>
+        System.Text.RegularExpressions.Regex.Replace(template, @"\{(\w+)\}", match => args.GetValueOrDefault(match.Groups[1].Value) ?? string.Empty);
+
     public string Number(int value) => value.ToString("N0", Culture);
 
     public string Date(DateTimeOffset value) =>
@@ -141,6 +167,31 @@ public sealed class ReportText
         ["reason.Blocked"] = "on a network the scanner may not reach",
         ["reason.LoadFailed"] = "could not be loaded",
         ["reason.Robots"] = "not allowed by robots.txt",
+        ["problem.invalidUrl"] = "The address is not a valid URL.",
+        ["problem.unsupportedScheme"] = "Only http and https addresses can be scanned.",
+        ["problem.noHost"] = "The address has no host name.",
+        ["problem.localHost"] = "{host} refers to this server and cannot be scanned.",
+        ["problem.hostNotFound"] = "The host name {host} could not be found.",
+        ["problem.privateAddress"] = "{host} is a private or internal network address and cannot be scanned. An administrator can allow it with the {setting} setting.",
+        ["problem.download"] = "The address starts a download instead of showing a page.",
+        ["problem.timeout"] = "The page did not finish loading within {seconds} seconds.",
+        ["problem.noResponse"] = "The page did not answer.",
+        ["problem.networkError"] = "The page could not be loaded. Details: {detail}",
+        ["problem.checkFailed"] = "The page could not be checked.",
+        ["problem.httpStatus"] = "The site answered with HTTP status {status}.",
+        ["problem.notHtml"] = "The address is not an HTML page.",
+        ["problem.notHtmlType"] = "The address is not an HTML page ({type}).",
+        ["problem.offSite"] = "The address redirects to another site: {url}",
+        ["problem.duplicate"] = "The address redirects to {url}, which this scan checks already.",
+        ["problem.robotsDisallowed"] = "The site’s robots.txt does not allow this address.",
+        ["problem.robotsUnreadable"] = "The site’s robots.txt could not be read, so no page is scanned.",
+        ["problem.robotsStatus"] = "The site’s robots.txt could not be read (HTTP status {status}), so no page is scanned.",
+        ["problem.internalError"] = "The scan stopped because of an internal error.",
+        ["problem.interrupted"] = "The scan was interrupted {count} times, for example by worker restarts, and was not resumed again.",
+        ["problem.noPageScanned"] = "No page could be scanned.",
+        ["problem.unknown"] = "Something went wrong. Details: {detail}",
+        ["notCheckedAt"] = "Not checked at: {0}",
+        ["notCheckedAtBecause"] = "Not checked at {0}: {1}",
         ["methodHow"] = "Each page was opened in a Chromium browser at the screen sizes listed in the summary, after its scripts had run, and checked with the rules of the axe-core rule engine{0} that apply to WCAG {1} level {2}.",
         ["engineVersion"] = ", version {0},",
         ["methodLimits"] = "Limits of this report:",
@@ -255,6 +306,31 @@ public sealed class ReportText
         ["reason.Blocked"] = "tarayıcının erişmesine izin verilmeyen bir ağda",
         ["reason.LoadFailed"] = "yüklenemedi",
         ["reason.Robots"] = "robots.txt izin vermiyor",
+        ["problem.invalidUrl"] = "Adres geçerli bir URL değil.",
+        ["problem.unsupportedScheme"] = "Yalnızca http ve https adresleri taranabilir.",
+        ["problem.noHost"] = "Adreste sunucu adı yok.",
+        ["problem.localHost"] = "{host} bu sunucunun kendisini gösteriyor, taranamaz.",
+        ["problem.hostNotFound"] = "{host} sunucu adı bulunamadı.",
+        ["problem.privateAddress"] = "{host} özel ya da iç ağ adresi olduğu için taranamaz. Yönetici bu adrese {setting} ayarıyla izin verebilir.",
+        ["problem.download"] = "Adres bir sayfa göstermek yerine dosya indirmeyi başlatıyor.",
+        ["problem.timeout"] = "Sayfanın yüklenmesi {seconds} saniye içinde bitmedi.",
+        ["problem.noResponse"] = "Sayfa yanıt vermedi.",
+        ["problem.networkError"] = "Sayfa yüklenemedi. Ayrıntı: {detail}",
+        ["problem.checkFailed"] = "Sayfa denetlenemedi.",
+        ["problem.httpStatus"] = "Site HTTP {status} durum koduyla yanıt verdi.",
+        ["problem.notHtml"] = "Adres bir HTML sayfası değil.",
+        ["problem.notHtmlType"] = "Adres bir HTML sayfası değil ({type}).",
+        ["problem.offSite"] = "Adres başka bir siteye yönlendiriyor: {url}",
+        ["problem.duplicate"] = "Adres, bu taramada zaten denetlenen {url} adresine yönlendiriyor.",
+        ["problem.robotsDisallowed"] = "Sitenin robots.txt dosyası bu adrese izin vermiyor.",
+        ["problem.robotsUnreadable"] = "Sitenin robots.txt dosyası okunamadığı için hiçbir sayfa taranmıyor.",
+        ["problem.robotsStatus"] = "Sitenin robots.txt dosyası okunamadığı için (HTTP {status} durum kodu) hiçbir sayfa taranmıyor.",
+        ["problem.internalError"] = "Tarama bir iç hata yüzünden durdu.",
+        ["problem.interrupted"] = "Tarama, örneğin işçi yeniden başladığı için {count} kez yarıda kesildi ve bir daha sürdürülmedi.",
+        ["problem.noPageScanned"] = "Hiçbir sayfa taranamadı.",
+        ["problem.unknown"] = "Bir sorun oluştu. Ayrıntı: {detail}",
+        ["notCheckedAt"] = "Şu boyutta denetlenemedi: {0}",
+        ["notCheckedAtBecause"] = "{0} boyutunda denetlenemedi: {1}",
         ["methodHow"] = "Her sayfa, özette listelenen ekran boyutlarında bir Chromium tarayıcısında, betikleri çalıştıktan sonra açıldı ve axe-core kural motorunun{0} WCAG {1} {2} düzeyine uygulanan kurallarıyla denetlendi.",
         ["engineVersion"] = " {0} sürümünün",
         ["methodLimits"] = "Bu raporun sınırları:",
@@ -369,6 +445,31 @@ public sealed class ReportText
         ["reason.Blocked"] = "in einem Netz, das die Prüfung nicht erreichen darf",
         ["reason.LoadFailed"] = "konnte nicht geladen werden",
         ["reason.Robots"] = "von robots.txt nicht erlaubt",
+        ["problem.invalidUrl"] = "Die Adresse ist keine gültige URL.",
+        ["problem.unsupportedScheme"] = "Nur http- und https-Adressen können geprüft werden.",
+        ["problem.noHost"] = "Die Adresse hat keinen Hostnamen.",
+        ["problem.localHost"] = "{host} verweist auf diesen Server und kann nicht geprüft werden.",
+        ["problem.hostNotFound"] = "Der Hostname {host} wurde nicht gefunden.",
+        ["problem.privateAddress"] = "{host} ist eine private oder interne Netzwerkadresse und kann nicht geprüft werden. Eine Administratorin oder ein Administrator kann sie mit der Einstellung {setting} erlauben.",
+        ["problem.download"] = "Die Adresse startet einen Download, statt eine Seite anzuzeigen.",
+        ["problem.timeout"] = "Die Seite war nicht innerhalb von {seconds} Sekunden fertig geladen.",
+        ["problem.noResponse"] = "Die Seite hat nicht geantwortet.",
+        ["problem.networkError"] = "Die Seite konnte nicht geladen werden. Details: {detail}",
+        ["problem.checkFailed"] = "Die Seite konnte nicht geprüft werden.",
+        ["problem.httpStatus"] = "Die Website antwortete mit dem HTTP-Status {status}.",
+        ["problem.notHtml"] = "Die Adresse ist keine HTML-Seite.",
+        ["problem.notHtmlType"] = "Die Adresse ist keine HTML-Seite ({type}).",
+        ["problem.offSite"] = "Die Adresse leitet zu einer anderen Website weiter: {url}",
+        ["problem.duplicate"] = "Die Adresse leitet zu {url} weiter, die dieser Scan bereits prüft.",
+        ["problem.robotsDisallowed"] = "Die robots.txt der Website erlaubt diese Adresse nicht.",
+        ["problem.robotsUnreadable"] = "Die robots.txt der Website konnte nicht gelesen werden, daher wird keine Seite geprüft.",
+        ["problem.robotsStatus"] = "Die robots.txt der Website konnte nicht gelesen werden (HTTP-Status {status}), daher wird keine Seite geprüft.",
+        ["problem.internalError"] = "Der Scan wurde wegen eines internen Fehlers beendet.",
+        ["problem.interrupted"] = "Der Scan wurde {count}-mal unterbrochen, etwa durch Neustarts des Workers, und nicht mehr fortgesetzt.",
+        ["problem.noPageScanned"] = "Keine Seite konnte geprüft werden.",
+        ["problem.unknown"] = "Etwas ist schiefgelaufen. Details: {detail}",
+        ["notCheckedAt"] = "Nicht geprüft bei: {0}",
+        ["notCheckedAtBecause"] = "Nicht geprüft bei {0}: {1}",
         ["methodHow"] = "Jede Seite wurde in den in der Zusammenfassung genannten Bildschirmgrößen in einem Chromium-Browser geöffnet, nachdem ihre Skripte gelaufen waren, und mit den Regeln der Regel-Engine axe-core{0} geprüft, die für WCAG {1} Stufe {2} gelten.",
         ["engineVersion"] = " (Version {0})",
         ["methodLimits"] = "Grenzen dieses Berichts:",

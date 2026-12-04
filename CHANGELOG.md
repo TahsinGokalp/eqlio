@@ -27,6 +27,7 @@ Each release names the database migrations that rewrite existing data (see the [
 
 ### Changed
 
+- Reports give the full reason a page failed or was skipped, and why a checked page could not be checked at a screen size, in the report's language, as the scan page does.
 - Project names are unique regardless of case in the database too, so two projects with one name can no longer be created at the same time. The `ProjectNameUnique` migration renames projects whose names already clash by adding ` (2)`, ` (3)` and so on.
 
 ### Security

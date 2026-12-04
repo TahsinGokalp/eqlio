@@ -63,6 +63,32 @@ public class ScanProblemTests
         Assert.True(problems.TryGetProperty("unknown", out _));
     }
 
+    /// <summary>Reports say each problem as the web interface does, in the report's language.</summary>
+    [Theory]
+    [InlineData("en")]
+    [InlineData("tr")]
+    [InlineData("de")]
+    public void Reports_say_each_code_as_the_web_interface_does(string language)
+    {
+        var path = Path.Combine(RepositoryRoot(), "web", "src", "locales", language, "results.json");
+        using var document = JsonDocument.Parse(File.ReadAllText(path));
+        var problems = document.RootElement.GetProperty("problem");
+        var text = Core.Reports.ReportText.For(language);
+
+        foreach (var code in ScanProblemCode.All)
+        {
+            var template = problems.GetProperty(code).GetString()!;
+            var names = System.Text.RegularExpressions.Regex.Matches(template, @"\{(\w+)\}").Select(m => m.Groups[1].Value).ToList();
+            var problem = new ScanProblem(code, names.ToDictionary(name => name, name => $"[{name}]"));
+            var expected = names.Aggregate(template, (filled, name) => filled.Replace($"{{{name}}}", $"[{name}]", StringComparison.Ordinal));
+            Assert.Equal(expected, text.Problem(problem, null));
+        }
+
+        var unknown = problems.GetProperty("unknown").GetString()!.Replace("{detail}", "Old message", StringComparison.Ordinal);
+        Assert.Equal(unknown, text.Problem(null, "Old message"));
+        Assert.Equal(unknown, text.Problem(new ScanProblem("newerCode", new Dictionary<string, string> { ["detail"] = "Old message" }), null));
+    }
+
     private static string RepositoryRoot()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);

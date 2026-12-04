@@ -65,7 +65,22 @@ public sealed record ReportData
 }
 
 /// <param name="IssueCount">Listed issues found on the page.</param>
-public sealed record ReportPage(string Url, ScanPageStatus Status, ScanPageReason? Reason, int? HttpStatus, string? Title, int IssueCount);
+/// <param name="Reason">Why the page was not checked, for scans stored before <paramref name="Problem"/>.</param>
+/// <param name="Error">Why the page was not checked, in English, for results stored before problem codes.</param>
+/// <param name="Problem">Why the page failed or was skipped, as a code shown in the report's language.</param>
+/// <param name="Viewports">The screen sizes the page was checked at.</param>
+/// <param name="ViewportProblems">For a checked page, the screen sizes it could not be checked at, and why.</param>
+public sealed record ReportPage(
+    string Url,
+    ScanPageStatus Status,
+    ScanPageReason? Reason,
+    int? HttpStatus,
+    string? Title,
+    int IssueCount,
+    string? Error = null,
+    ScanProblem? Problem = null,
+    IReadOnlyList<string>? Viewports = null,
+    IReadOnlyList<ViewportProblem>? ViewportProblems = null);
 
 /// <summary>One issue as the scan found it.</summary>
 /// <param name="Id">The project's issue; a negative number for findings stored before issues were grouped.</param>

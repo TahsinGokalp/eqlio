@@ -36,10 +36,25 @@ public sealed class ReportScanTests(CrawlFixture fixture, ITestOutputHelper outp
         // Turkish letters in data from the site and the project, not only in the report's own text.
         await db.Projects.Where(p => p.Id == scan.ProjectId).ExecuteUpdateAsync(set => set.SetProperty(p => p.Name, "Örnek Şirket — ığüşöçİ"));
         await fixture.Runner(db, output).RunAsync(scan.Id, CancellationToken.None);
+        // A page that could not be loaded: the report gives the reason in its own language.
+        var timeout = ScanProblem.Of(ScanProblemCode.Timeout, ("seconds", 30));
+        db.ScanPages.Add(new ScanPage
+        {
+            ScanId = scan.Id,
+            Url = Site.Url("/slow"),
+            Sequence = 10_000,
+            Status = ScanPageStatus.Failed,
+            Reason = ScanPageReason.LoadFailed,
+            Error = timeout.Message,
+            Problem = timeout,
+        });
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
 
         var report = await BuildAsync(db, scan.Id, language, installationUrl: "https://eqlio.example.org");
         Assert.Equal(ScanReportStatus.Ready, report.Status);
         Assert.True(report.IssueCount >= 12, $"{report.IssueCount} issues listed.");
+        var timeoutText = ReportText.For(language).Problem(timeout, null);
 
         var html = await File.ReadAllTextAsync(fixture.Evidence.Resolve(report.HtmlPath)!);
         Assert.Contains($"<html lang=\"{language}\">", html, StringComparison.Ordinal);
@@ -47,6 +62,7 @@ public sealed class ReportScanTests(CrawlFixture fixture, ITestOutputHelper outp
         Assert.Contains(criterion, html, StringComparison.Ordinal);
         Assert.Contains("Örnek Şirket — ığüşöçİ", html, StringComparison.Ordinal);
         Assert.Contains(ReportText.For(language)["notice"], html, StringComparison.Ordinal);
+        Assert.Contains(timeoutText, html, StringComparison.Ordinal);
         // Rule names and descriptions in the report's language: nothing is left in English. Rules with a help page link it.
         if (language != "en")
         {
@@ -62,6 +78,8 @@ public sealed class ReportScanTests(CrawlFixture fixture, ITestOutputHelper outp
             var text = string.Join("\n", pdf.GetPages().Select(page => page.Text));
             Assert.Contains(Squeeze(heading), Squeeze(text), StringComparison.Ordinal);
             Assert.Contains(Squeeze("Örnek Şirket — ığüşöçİ"), Squeeze(text), StringComparison.Ordinal);
+            // The PDF's text has ligatures ("ﬁ") where the font has them.
+            Assert.Contains(Squeeze(timeoutText), Squeeze(text.Normalize(System.Text.NormalizationForm.FormKC)), StringComparison.Ordinal);
             Assert.Equal(ReportText.For(language)["title", "Örnek Şirket — ığüşöçİ"], pdf.Information.Title);
             Assert.True(pdf.Structure.Catalog.CatalogDictionary.ContainsKey(UglyToad.PdfPig.Tokens.NameToken.Create("StructTreeRoot")));
             Assert.True(pdf.Structure.Catalog.CatalogDictionary.ContainsKey(UglyToad.PdfPig.Tokens.NameToken.Create("Lang")));

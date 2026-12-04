@@ -44,7 +44,7 @@ public static class ReportQuery
             .AsNoTracking()
             .Where(page => page.ScanId == scanId && page.Reason != ScanPageReason.Robots)
             .OrderBy(page => page.Sequence)
-            .Select(page => new { page.Id, page.Url, page.Status, page.Reason, page.HttpStatus, page.Title })
+            .Select(page => new { page.Id, page.Url, page.Status, page.Reason, page.HttpStatus, page.Title, page.Error, page.Problem, page.Viewports, page.ViewportProblems })
             .ToListAsync(cancellationToken);
         var checkedPages = pages.Where(page => page.Status == ScanPageStatus.Completed).ToDictionary(page => page.Id);
         var pageOrder = pages.Select((page, index) => (page.Id, index)).ToDictionary(p => p.Id, p => p.index);
@@ -196,7 +196,8 @@ public static class ReportQuery
             CreatedAt = createdAt,
             Score = score,
             Pages = [.. pages.Select(page => new ReportPage(
-                page.Url, page.Status, page.Reason, page.HttpStatus, page.Title, issueCounts.GetValueOrDefault(page.Id)))],
+                page.Url, page.Status, page.Reason, page.HttpStatus, page.Title, issueCounts.GetValueOrDefault(page.Id),
+                page.Error, page.Problem, page.Viewports, page.ViewportProblems))],
             Issues = [.. Ordered(issues.Where(i => !i.Item1).Select(i => i.Item2))],
             BestPractices = [.. Ordered(issues.Where(i => i.Item1).Select(i => i.Item2))],
             NeedsReviewCount = needsReview,

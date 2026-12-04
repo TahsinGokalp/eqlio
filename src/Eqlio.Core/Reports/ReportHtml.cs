@@ -319,7 +319,23 @@ public static class ReportHtml
         foreach (var page in data.Pages)
         {
             var result = text["page." + page.Status];
-            if (page.Reason is { } reason && page.Status != ScanPageStatus.Completed)
+            // Why the page was not checked, or at which screen sizes it could not be, one line each.
+            var notes = new List<string>();
+            if (page.Status == ScanPageStatus.Completed)
+            {
+                foreach (var viewport in data.Viewports.Where(v => page.Viewports is { Count: > 0 } checkedAt && !checkedAt.Contains(v)))
+                {
+                    var missed = page.ViewportProblems?.FirstOrDefault(p => p.Viewport == viewport);
+                    notes.Add(missed is null
+                        ? text["notCheckedAt", text[viewport]]
+                        : text["notCheckedAtBecause", text[viewport], text.Problem(missed.Problem, null)]);
+                }
+            }
+            else if (page.Problem is not null || (page.Reason is null && !string.IsNullOrEmpty(page.Error)))
+            {
+                notes.Add(text.Problem(page.Problem, page.Error));
+            }
+            else if (page.Reason is { } reason)
             {
                 result += ": " + text["reason." + reason, page.HttpStatus];
             }
@@ -330,7 +346,13 @@ public static class ReportHtml
                 writer.Raw("<br><span class=\"page-title\">").Text(text["pageTitle"]).Raw(": ").Text(page.Title).Raw("</span>");
             }
 
-            writer.Raw("</th><td>").Text(result).Raw("</td><td>")
+            writer.Raw("</th><td>").Text(result);
+            foreach (var note in notes)
+            {
+                writer.Raw("<br>").Text(note);
+            }
+
+            writer.Raw("</td><td>")
                 .Text(page.Status == ScanPageStatus.Completed ? text.Number(page.IssueCount) : "–")
                 .Raw("</td></tr>\n");
         }
