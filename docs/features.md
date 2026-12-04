@@ -32,7 +32,7 @@ Within **Later**, mobile app features come last.
 | WCAG 2.2, levels A and AA | Primary rule mapping | MVP |
 | WCAG 2.1 | Selectable for rules that still reference it | MVP |
 | EN 301 549 | Clause mapping for web content | Next |
-| Turkey: Presidential Circular 2025/10, Level A checklist | Checklist workflow and review report | Next |
+| Turkey: Presidential Circular 2025/10, Level A checklist | Checklist workflow and review report ([turkey-checklist.md](turkey-checklist.md)) | Next |
 | EU Web Accessibility Directive | Accessibility statement in the EU model format | Next |
 | Germany: BITV 2.0 and BFSG | Statement template, test-step mapping | Next |
 | Section 508 and VPAT 2.5 | Accessibility Conformance Report export | Later |
@@ -96,7 +96,7 @@ Within **Later**, mobile app features come last.
 | MT-03 | Page sample for an audit: key page types, a page of each section and random pages from the latest scan, with a stored seed, frozen once the audit starts ([audits.md](audits.md)) | Next |
 | MT-04 | Full audit workspace: test steps per criterion, screenshots, tester notes, retest | Later |
 | MT-05 | Record of testing with assistive technology and with disabled users (who, with what, when, result) | Later |
-| MT-06 | Checklist for Turkey's Level A control list, with a review report in the required layout | Next |
+| MT-06 | Turkey's Level A checklist (V2.2.30.01): every question answered yes, no or not applicable with explanation and evidence, the list's branching, the scan's findings per criterion, the review commission and the three test stages, and a review report in Turkish as HTML and tagged PDF. The report layout is Eqlio's own until the ministry publishes its format ([turkey-checklist.md](turkey-checklist.md)) | Next |
 
 ## 5. Reports and compliance documents
 

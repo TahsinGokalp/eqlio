@@ -231,6 +231,7 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `GET`, `PUT`, `DELETE` | `/api/settings/mail` | The mail server alerts are sent through; the password is never sent back ([Alerts by e-mail](alerts.md#the-mail-server)) |
 | `POST` | `/api/settings/mail/test` | Send a test message. Body: `{ "to", "language" }` |
 | `GET`, `POST` | `/api/projects/{id}/audits` | The project's manual audits; start one ([Audits](audits.md#api)) |
+| `GET` | `/api/projects/{id}/audits/{auditId}/review` | An audit against the Turkish Level A checklist: answers, commission and tests ([turkey-checklist.md](turkey-checklist.md#api)) |
 | `GET`, `PUT`, `DELETE` | `/api/projects/{id}/audits/{auditId}` | An audit with its page sample; change or remove it |
 | `POST`, `PUT` | `/api/projects/{id}/audits/{auditId}/sample/suggestion`, `/sample` | Suggest a sample from the latest scan; replace the stored sample |
 | `POST` | `/api/projects/{id}/audits/{auditId}/sample/freeze` | Freeze the sample, so later changes are recorded |
