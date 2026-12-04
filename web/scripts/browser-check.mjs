@@ -206,6 +206,20 @@ const issueList = (url) => ({
   pageSize: 50,
   criteria: [issues[0].criteria[0], issues[1].criteria[0]],
 })
+// The completed scan compared with the scan before: new and fixed issues listed, with more new ones than shown.
+const comparison = {
+  scanId: 'a1',
+  earlierScanId: 'a5',
+  earlierCreatedAt: '2026-11-30T09:00:00Z',
+  laterScanId: 'a1',
+  laterCreatedAt: '2026-12-01T10:00:00Z',
+  commonPageCount: 2,
+  stored: true,
+  new: { count: 12, items: issueGroups },
+  reopened: { count: 1, items: [issueGroups[0]] },
+  fixed: { count: 1, items: [{ ...issueGroups[1], status: 'fixed' }] },
+  recurring: { count: 4, items: [] },
+}
 const issueDetail = {
   ...issueGroups[0],
   projectId: project.id,
@@ -370,7 +384,13 @@ async function fakeApi(route, state) {
   const id = /^\/api\/scans\/(\w+)$/.exec(url.pathname)?.[1]
   if (id && details[id]) {
     const { summary, engineVersion, viewports, pages: scanPages } = details[id]
-    return json(200, { summary, engineVersion, viewports, checkedPageCount: scanPages.filter((p) => p.status === 'completed').length })
+    return json(200, {
+      summary,
+      engineVersion,
+      viewports,
+      checkedPageCount: scanPages.filter((p) => p.status === 'completed').length,
+      comparison: id === 'a1' ? comparison : summary.status === 'completed' ? { ...comparison, scanId: id, earlierScanId: null, earlierCreatedAt: null, laterScanId: null, laterCreatedAt: null } : null,
+    })
   }
   if (id) return json(404)
   return json(404)
