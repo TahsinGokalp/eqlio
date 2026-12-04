@@ -50,11 +50,11 @@ public class RuleCatalogBuilderTests
     {
         var build = RuleCatalogBuilder.Build("9.9.9",
         [
-            Rule("focus-visible", "serious", "wcag2aa", "wcag247"),
+            Rule("multiple-ways", "serious", "wcag2aa", "wcag245"),
         ], DateTimeOffset.UnixEpoch);
 
         var problems = RuleCatalogBuilder.CheckAutomation(build.Catalog.Rules);
-        Assert.Contains(problems, p => p.StartsWith("Criterion 2.4.7 is marked manual", StringComparison.Ordinal));
+        Assert.Contains(problems, p => p.StartsWith("Criterion 2.4.5 is marked manual", StringComparison.Ordinal));
         // Criteria marked automated or partial that this engine does not cover are reported too.
         Assert.Contains(problems, p => p.StartsWith("Criterion 1.4.3 is marked automated", StringComparison.Ordinal));
     }

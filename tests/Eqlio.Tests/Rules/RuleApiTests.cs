@@ -41,7 +41,7 @@ public sealed class RuleApiTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal("automated", contrast.Automation);
         Assert.Equal(["color-contrast"], contrast.Rules);
         Assert.Equal(["target-size"], Assert.Single(list.Criteria, c => c.Number == "2.5.8").Rules);
-        Assert.Equal("manual", Assert.Single(list.Criteria, c => c.Number == "2.4.7").Automation);
+        Assert.Equal("manual", Assert.Single(list.Criteria, c => c.Number == "2.4.5").Automation);
 
         var wcag21 = (await admin.Http.GetFromJsonAsync<CriterionList>("/api/wcag/criteria?version=2.1&level=AA"))!;
         Assert.Equal(50, wcag21.Criteria.Count);
