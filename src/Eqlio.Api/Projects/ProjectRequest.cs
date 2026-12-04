@@ -140,7 +140,7 @@ public record ScanSettingsRequest(
         return patterns;
     }
 
-    private static bool IsPattern(string pattern) =>
+    internal static bool IsPattern(string pattern) =>
         pattern.Length <= ProjectRules.PatternMaxLength
         && pattern[0] == '/'
         && !pattern.Any(c => char.IsWhiteSpace(c) || char.IsControl(c));

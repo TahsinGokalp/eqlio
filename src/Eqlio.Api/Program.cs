@@ -90,6 +90,7 @@ var api = app.MapGroup("/api")
 api.MapAccountEndpoints();
 api.MapApiTokenEndpoints();
 api.MapProjectEndpoints();
+api.MapAuthenticationEndpoints();
 api.MapScanEndpoints();
 api.MapIssueEndpoints();
 api.MapRuleEndpoints();
