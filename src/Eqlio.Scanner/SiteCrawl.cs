@@ -65,6 +65,9 @@ internal sealed class SiteCrawl : IAsyncDisposable
 
     /// <summary>The keyboard rules among <see cref="_ruleIds"/>, run by pressing Tab through each page in the first viewport.</summary>
     private IReadOnlySet<string> _keyboardRules = new HashSet<string>();
+
+    /// <summary>The layout rules among <see cref="_ruleIds"/>, run by changing each page in the first viewport.</summary>
+    private IReadOnlySet<string> _layoutRules = new HashSet<string>();
     private StopReason _stopReason;
     private CancellationTokenSource? _stop;
     private ScanProblem? _sessionProblem;
@@ -483,7 +486,14 @@ internal sealed class SiteCrawl : IAsyncDisposable
             _ruleIds = [.. _ruleIds.Where(id => !KeyboardRules.IsKeyboardRule(id))];
         }
 
+        // Layout rules likewise: a flow's page state cannot be narrowed or zoomed without changing it.
+        if (!_settings.LayoutChecks || _scan.Mode == ScanMode.Flow)
+        {
+            _ruleIds = [.. _ruleIds.Where(id => !LayoutRules.IsLayoutRule(id))];
+        }
+
         _keyboardRules = _ruleIds.Where(KeyboardRules.IsKeyboardRule).ToHashSet(StringComparer.Ordinal);
+        _layoutRules = _ruleIds.Where(LayoutRules.IsLayoutRule).ToHashSet(StringComparer.Ordinal);
         _engineVersion = build.Catalog.EngineVersion;
         await SaveEngineVersionAsync();
     }
@@ -816,7 +826,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
             }
         }
 
-        var screenshotPath = await WriteScreenshotsAsync(page, issues, screenshots, visit.FullPageScreenshot);
+        var screenshotPath = await WriteScreenshotsAsync(page, issues, screenshots, visit.FullPageScreenshot, visit.BeforeScreenshots);
         var keyboardPath = await WriteKeyboardScreenshotAsync(page, visit.KeyboardScreenshot);
         await SaveVisitAsync(page, visit, checkedIn, found, screenshotPath, keyboardPath);
         EnqueueQueued(found);
@@ -832,7 +842,8 @@ internal sealed class SiteCrawl : IAsyncDisposable
             {
                 result = await slot.VisitAsync(
                     new Uri(page.Url), viewport, _ruleIds, checkFinalUrl, fullPage, token, inventory: viewport == _viewports[0],
-                    keyboard: viewport == _viewports[0] ? _keyboardRules : null);
+                    keyboard: viewport == _viewports[0] ? _keyboardRules : null,
+                    layout: viewport == _viewports[0] ? _layoutRules : null);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
@@ -1124,11 +1135,25 @@ internal sealed class SiteCrawl : IAsyncDisposable
     /// path. A file that cannot be written leaves its issue without a screenshot rather than failing the page.
     /// </summary>
     private async Task<string?> WriteScreenshotsAsync(
-        QueuedPage page, List<ScanIssue> issues, Dictionary<ScanIssue, byte[]> screenshots, byte[]? fullPage)
+        QueuedPage page, List<ScanIssue> issues, Dictionary<ScanIssue, byte[]> screenshots, byte[]? fullPage,
+        IReadOnlyDictionary<ScanIssue, byte[]>? before = null)
     {
         for (var index = 0; index < issues.Count; index++)
         {
             var issue = issues[index];
+            if (before is not null && before.TryGetValue(issue, out var earlier))
+            {
+                try
+                {
+                    issue.BeforeScreenshotPath = await _evidence.WriteAsync(
+                        _scan.Id, page.Id, index.ToString(System.Globalization.CultureInfo.InvariantCulture) + "-before", earlier, CancellationToken.None);
+                }
+                catch (IOException exception)
+                {
+                    _logger.LogWarning(exception, "Storing a screenshot of scan {ScanId} failed", _scan.Id);
+                }
+            }
+
             if (!screenshots.TryGetValue(issue, out var image))
             {
                 continue;

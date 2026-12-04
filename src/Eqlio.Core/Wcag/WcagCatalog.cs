@@ -14,7 +14,7 @@ namespace Eqlio.Core.Wcag;
 /// </para>
 /// <para>
 /// <see cref="WcagCriterion.Automation"/> says how much of a criterion the scans cover, with the rule engine's rules and
-/// Eqlio's keyboard rules. The rule catalog test checks it against those rules, so a new engine version that adds or drops a rule for a criterion fails the
+/// Eqlio's own keyboard and layout rules. The rule catalog test checks it against those rules, so a new engine version that adds or drops a rule for a criterion fails the
 /// tests until the status here is updated.
 /// </para>
 /// </remarks>
@@ -51,7 +51,7 @@ public static class WcagCatalog
         C("1.4.7", "AAA", "2.0", WcagAutomation.Manual, "Low or No Background Audio", "Düşük Arka Plan Sesi veya Arka Plan Sesi Olmaması", "Leiser oder kein Hintergrundton"),
         C("1.4.8", "AAA", "2.0", WcagAutomation.Manual, "Visual Presentation", "Görsel Sunum", "Visuelle Darstellung"),
         C("1.4.9", "AAA", "2.0", WcagAutomation.Manual, "Images of Text (No Exception)", "Metin Görselleri (İstisnasız)", "Bilder von Text (ohne Ausnahme)"),
-        C("1.4.10", "AA", "2.1", WcagAutomation.Manual, "Reflow", "Yeniden Akış", "Umfluss (Reflow)"),
+        C("1.4.10", "AA", "2.1", WcagAutomation.Partial, "Reflow", "Yeniden Akış", "Umfluss (Reflow)"),
         C("1.4.11", "AA", "2.1", WcagAutomation.Manual, "Non-text Contrast", "Metin Dışı Kontrast", "Nicht-Text-Kontrast"),
         C("1.4.12", "AA", "2.1", WcagAutomation.Partial, "Text Spacing", "Metin Aralığı", "Textabstand"),
         C("1.4.13", "AA", "2.1", WcagAutomation.Manual, "Content on Hover or Focus", "Üzerine Gelince veya Odaklanınca Görünen İçerik", "Inhalt bei Hover oder Fokus"),

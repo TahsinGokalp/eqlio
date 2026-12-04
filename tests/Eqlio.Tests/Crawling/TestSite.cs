@@ -87,6 +87,7 @@ public sealed partial class TestSite : IAsyncDisposable
     private void Map()
     {
         MapKeyboardPages();
+        MapLayoutPages();
 
         _app.Use(async (context, next) =>
         {

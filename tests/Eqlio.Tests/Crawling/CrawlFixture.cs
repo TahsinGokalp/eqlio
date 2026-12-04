@@ -57,11 +57,11 @@ public sealed class CrawlFixture : IAsyncLifetime
     public static async Task<Scan> QueueScanAsync(
         EqlioDbContext db, string url, Action<ScanSettings>? configure = null, ScanMode mode = ScanMode.Site)
     {
-        // Desktop only unless a test asks for more, so each page is loaded once; keyboard checks only where a test
-        // asks for them, so the other tests' findings stay those of the rule engine.
+        // Desktop only unless a test asks for more, so each page is loaded once; keyboard and layout checks only
+        // where a test asks for them, so the other tests' findings stay those of the rule engine.
         var settings = new ScanSettings
         {
-            RequestDelayMs = 0, MaxPages = 50, Viewports = [ProjectRules.Desktop], KeyboardChecks = false,
+            RequestDelayMs = 0, MaxPages = 50, Viewports = [ProjectRules.Desktop], KeyboardChecks = false, LayoutChecks = false,
         };
         configure?.Invoke(settings);
 

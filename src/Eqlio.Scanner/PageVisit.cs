@@ -11,6 +11,10 @@ namespace Eqlio.Scanner;
 /// </param>
 /// <param name="Inventory">What the page holds for the guided tests, read in the first viewport.</param>
 /// <param name="Keyboard">The keyboard walk of the page, made in the first viewport; its findings are in <paramref name="Issues"/>.</param>
+/// <param name="BeforeScreenshots">
+/// For findings of the layout checks, the element before the page was changed; <paramref name="Screenshots"/> holds
+/// it after the change.
+/// </param>
 /// <param name="KeyboardScreenshot">A WebP screenshot of the page the walk's stops refer to, not yet stored.</param>
 public sealed record PageVisit(
     ScanPageStatus Status,
@@ -28,7 +32,8 @@ public sealed record PageVisit(
     SignOutSign? SignedOut = null,
     PageInventory? Inventory = null,
     KeyboardWalk? Keyboard = null,
-    byte[]? KeyboardScreenshot = null)
+    byte[]? KeyboardScreenshot = null,
+    IReadOnlyDictionary<ScanIssue, byte[]>? BeforeScreenshots = null)
 {
     /// <summary>The problem in English, or for a checked page the viewports it missed.</summary>
     public string? Error => Problem?.Message ??

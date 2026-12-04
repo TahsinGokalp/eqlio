@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { loadRuleTexts, mergeRuleTexts, ruleTextIn, ruleTextLanguages, type RuleTexts } from '@/rules/ruleText'
 import de from '@/rules/texts/de'
 import tr from '@/rules/texts/tr'
-import { keyboardRuleIds } from './keyboardRules'
+import { ownRuleIds } from './ownRules'
 import eqlioDe from './locales/de.json'
 import turkish from './locales/tr.json'
 
@@ -16,8 +16,8 @@ const template = JSON.parse(
   readFileSync(resolve(process.cwd(), 'node_modules/axe-core/locales/_template.json'), 'utf8'),
 ) as Record<string, unknown>
 
-/** The rule engine's rules and Eqlio's keyboard rules. */
-const rules = [...axe.getRules(), ...keyboardRuleIds.map((ruleId) => ({ ruleId }))]
+/** The rule engine's rules and Eqlio's own rules. */
+const rules = [...axe.getRules(), ...ownRuleIds.map((ruleId) => ({ ruleId }))]
 
 /** Every string of a locale object with its path, such as `checks.aria-valid-attr.fail.plural`. */
 function strings(value: unknown, path = ''): Map<string, string> {

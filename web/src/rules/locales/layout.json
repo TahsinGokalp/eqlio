@@ -1,0 +1,60 @@
+{
+  "rules": {
+    "layout-reflow": {
+      "impact": "serious",
+      "tags": ["cat.sensory-and-visual-cues", "wcag21aa", "wcag1410"],
+      "help": {
+        "en": "Content must fit a screen 320 CSS pixels wide without scrolling sideways",
+        "tr": "İçerik 320 CSS piksel genişliğindeki bir ekrana yana kaydırmadan sığmalı",
+        "de": "Inhalte müssen ohne seitliches Scrollen auf einen 320 CSS-Pixel breiten Bildschirm passen"
+      },
+      "description": {
+        "en": "Narrows the page to 320 CSS pixels and checks that nothing but data tables, code, maps and similar content makes it scroll sideways or is cut off",
+        "tr": "Sayfayı 320 CSS piksele daraltır ve veri tablosu, kod, harita gibi içerikler dışında hiçbir şeyin sayfayı yana kaydırmadığını ya da kesilmediğini denetler",
+        "de": "Verschmälert die Seite auf 320 CSS-Pixel und prüft, dass außer Datentabellen, Code, Karten und ähnlichen Inhalten nichts seitliches Scrollen auslöst oder abgeschnitten wird"
+      }
+    },
+    "layout-text-spacing": {
+      "impact": "serious",
+      "tags": ["cat.structure", "wcag21aa", "wcag1412"],
+      "help": {
+        "en": "Text must stay readable when people increase line, paragraph, letter and word spacing",
+        "tr": "Satır, paragraf, harf ve sözcük aralığı artırıldığında metin okunur kalmalı",
+        "de": "Text muss lesbar bleiben, wenn Zeilen-, Absatz-, Buchstaben- und Wortabstand vergrößert werden"
+      },
+      "description": {
+        "en": "Applies the text spacing of the success criterion to the page and checks that no text is cut off or runs over other text",
+        "tr": "Başarı ölçütündeki metin aralıklarını sayfaya uygular ve hiçbir metnin kesilmediğini ya da başka metnin üstüne binmediğini denetler",
+        "de": "Wendet die Textabstände des Erfolgskriteriums auf die Seite an und prüft, dass kein Text abgeschnitten wird oder über anderen Text läuft"
+      }
+    },
+    "layout-resize-text": {
+      "impact": "serious",
+      "tags": ["cat.sensory-and-visual-cues", "wcag2aa", "wcag144"],
+      "help": {
+        "en": "Text must not be cut off or overlap when the page is zoomed to 200 %",
+        "tr": "Sayfa %200 yakınlaştırıldığında metin kesilmemeli ya da üst üste binmemeli",
+        "de": "Text darf beim Zoomen der Seite auf 200 % nicht abgeschnitten werden oder sich überlagern"
+      },
+      "description": {
+        "en": "Zooms the page to 200 % as a browser does and checks that no text is cut off or runs over other text",
+        "tr": "Sayfayı bir tarayıcının yaptığı gibi %200 yakınlaştırır ve hiçbir metnin kesilmediğini ya da başka metnin üstüne binmediğini denetler",
+        "de": "Zoomt die Seite wie ein Browser auf 200 % und prüft, dass kein Text abgeschnitten wird oder über anderen Text läuft"
+      }
+    },
+    "layout-target-size": {
+      "impact": "serious",
+      "tags": ["cat.sensory-and-visual-cues", "wcag22aa", "wcag258"],
+      "help": {
+        "en": "Controls must be at least 24 by 24 CSS pixels or have enough space around them",
+        "tr": "Kontrol öğeleri en az 24×24 CSS piksel olmalı ya da çevrelerinde yeterli boşluk bulunmalı",
+        "de": "Bedienelemente müssen mindestens 24 × 24 CSS-Pixel groß sein oder genug Abstand haben"
+      },
+      "description": {
+        "en": "Measures the clickable elements the rule engine does not judge, such as elements with a click handler, and checks their size and the space around them",
+        "tr": "Kural motorunun değerlendirmediği tıklanabilir öğeleri (ör. tıklama işleyicisi olan öğeler) ölçer, boyutlarını ve çevrelerindeki boşluğu denetler",
+        "de": "Misst die anklickbaren Elemente, die die Regel-Engine nicht beurteilt, etwa Elemente mit einem Klick-Handler, und prüft ihre Größe und den Abstand um sie herum"
+      }
+    }
+  }
+}

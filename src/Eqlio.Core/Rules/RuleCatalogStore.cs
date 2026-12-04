@@ -32,7 +32,7 @@ public static class RuleCatalogStore
 
         var stored = await ReadAsync(db, catalog.EngineVersion, cancellationToken);
 
-        // Eqlio's own rules (KeyboardRules) can be added after an engine version's catalog was first stored.
+        // Eqlio's own rules (OwnRules) can be added after an engine version's catalog was first stored.
         var missing = catalog.Rules.Where(rule => !stored.ContainsKey(rule.RuleId)).ToList();
         if (missing.Count == 0)
         {

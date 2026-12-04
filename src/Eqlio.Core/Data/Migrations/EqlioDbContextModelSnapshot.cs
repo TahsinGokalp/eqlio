@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204204936_KeyboardChecks";
+    public override string LastMigrationId => "20261204221924_LayoutChecks";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1717,6 +1717,10 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
+                b.Property<string>("BeforeScreenshotPath")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
                 b.Property<string>("Description")
                     .HasColumnType("text");
 
@@ -2398,6 +2402,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                         b1.Property<bool>("KeyboardChecks");
 
+                        b1.Property<bool>("LayoutChecks");
+
                         b1.Property<int>("MaxDepth");
 
                         b1.Property<int>("MaxPages");
@@ -2601,6 +2607,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                         b1.Property<bool>("KeyboardChecks");
 
+                        b1.Property<bool>("LayoutChecks");
+
                         b1.Property<int>("MaxDepth");
 
                         b1.Property<int>("MaxPages");
@@ -2702,7 +2710,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Eqlio.Core.Scans.ScanPageKeyboard", b =>
             {
                 b.HasOne("Eqlio.Core.Scans.ScanPage", null)
-                    .WithOne()
+                    .WithOne("Keyboard")
                     .HasForeignKey("Eqlio.Core.Scans.ScanPageKeyboard", "PageId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
@@ -2812,6 +2820,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Eqlio.Core.Scans.ScanPage", b =>
             {
                 b.Navigation("Issues");
+
+                b.Navigation("Keyboard");
             });
 #pragma warning restore 612, 618
     }

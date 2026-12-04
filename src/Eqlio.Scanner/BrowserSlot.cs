@@ -5,6 +5,7 @@ using Eqlio.Core.Rules;
 using Eqlio.Core.Scans;
 using Eqlio.Core.Network;
 using Eqlio.Scanner.Keyboard;
+using Eqlio.Scanner.Layout;
 using Eqlio.Scanner.Network;
 using Microsoft.Extensions.Logging;
 using Microsoft.Playwright;
@@ -66,6 +67,10 @@ public sealed class BrowserSlot : IAsyncDisposable
     /// Also press Tab through the page and run these keyboard rules (<see cref="KeyboardRules"/>); null or empty for
     /// none. The rule engine never gets them, whether or not they are listed in <paramref name="ruleIds"/>.
     /// </param>
+    /// <param name="layout">
+    /// Also narrow, zoom and re-space the page and measure its controls with these layout rules
+    /// (<see cref="LayoutRules"/>); null or empty for none. Like the keyboard rules, never given to the rule engine.
+    /// </param>
     public Task<PageVisit> VisitAsync(
         Uri url,
         ScanViewport viewport,
@@ -74,8 +79,9 @@ public sealed class BrowserSlot : IAsyncDisposable
         bool fullPage,
         CancellationToken cancellationToken,
         bool inventory = false,
-        IReadOnlySet<string>? keyboard = null) =>
-        OpenAsync(url, viewport, ruleIds, checkFinalUrl, fullPage, probe: false, cancellationToken, inventory, keyboard);
+        IReadOnlySet<string>? keyboard = null,
+        IReadOnlySet<string>? layout = null) =>
+        OpenAsync(url, viewport, ruleIds, checkFinalUrl, fullPage, probe: false, cancellationToken, inventory, keyboard, layout);
 
     /// <summary>How many connections the slot's proxy refused so far; a user flow compares it before and after each step.</summary>
     internal int BlockedCount => _proxy.Blocked.Count;
@@ -168,7 +174,7 @@ public sealed class BrowserSlot : IAsyncDisposable
     /// </summary>
     public async Task<SignOutSign?> ProbeSignedOutAsync(Uri url, ScanViewport viewport, CancellationToken cancellationToken)
     {
-        var visit = await OpenAsync(url, viewport, [], _ => null, fullPage: false, probe: true, cancellationToken, inventory: false, keyboard: null);
+        var visit = await OpenAsync(url, viewport, [], _ => null, fullPage: false, probe: true, cancellationToken, inventory: false, keyboard: null, layout: null);
         return visit.SignedOut;
     }
 
@@ -181,7 +187,8 @@ public sealed class BrowserSlot : IAsyncDisposable
         bool probe,
         CancellationToken cancellationToken,
         bool inventory,
-        IReadOnlySet<string>? keyboard)
+        IReadOnlySet<string>? keyboard,
+        IReadOnlySet<string>? layout)
     {
         // Checked here first for a clear message; the proxy repeats the check on every connection.
         var decision = await _policy.CheckUrlAsync(url.AbsoluteUri, cancellationToken);
@@ -201,7 +208,7 @@ public sealed class BrowserSlot : IAsyncDisposable
             }
 
             await using var cancel = cancellationToken.Register(() => _ = page.CloseAsync());
-            return await VisitAsync(page, url, viewport, ruleIds, checkFinalUrl, fullPage, probe, inventory, keyboard, cancellationToken);
+            return await VisitAsync(page, url, viewport, ruleIds, checkFinalUrl, fullPage, probe, inventory, keyboard, layout, cancellationToken);
         }
         catch (Exception) when (cancellationToken.IsCancellationRequested)
         {
@@ -230,6 +237,7 @@ public sealed class BrowserSlot : IAsyncDisposable
         bool probe,
         bool inventory,
         IReadOnlySet<string>? keyboard,
+        IReadOnlySet<string>? layout,
         CancellationToken cancellationToken)
     {
         var blockedBefore = _proxy.Blocked.Count;
@@ -356,8 +364,18 @@ public sealed class BrowserSlot : IAsyncDisposable
             issues.AddRange(walk?.Issues ?? []);
         }
 
+        // After the keyboard walk, which needs the page as it loaded; each layout check undoes its change.
+        LayoutResult? checkedLayout = null;
+        if (layout is { Count: > 0 })
+        {
+            checkedLayout = await new LayoutChecker(page, viewport, _options, layout, _logger)
+                .CheckAsync(JudgedTargets(result), cancellationToken);
+            issues.AddRange(checkedLayout?.Issues ?? []);
+        }
+
         var camera = new EvidenceCamera(page, viewport, _options, _logger);
         var (screenshots, wholePage) = await camera.CaptureAsync(issues, fullPage, cancellationToken);
+        var before = BeforeAndAfter(screenshots, checkedLayout);
 
         return new PageVisit(
             ScanPageStatus.Completed,
@@ -371,7 +389,48 @@ public sealed class BrowserSlot : IAsyncDisposable
             FullPageScreenshot: wholePage,
             Inventory: contents,
             Keyboard: walk?.Walk,
-            KeyboardScreenshot: walk?.Screenshot);
+            KeyboardScreenshot: walk?.Screenshot,
+            BeforeScreenshots: before);
+    }
+
+    /// <summary>
+    /// The elements the rule engine's <c>target-size</c> rule judged on the page, failed, passed or undecided; the
+    /// layout check of the same criterion leaves them to it.
+    /// </summary>
+    private static List<string> JudgedTargets(AxeResult result) =>
+    [
+        .. new[] { result.Violations, result.Incomplete, result.Passes }
+            .SelectMany(items => items ?? [])
+            .Where(item => item.Id == LayoutRules.EngineTargetSize)
+            .SelectMany(item => item.Nodes ?? [])
+            .Select(node => node.Target?.ToString())
+            .OfType<string>(),
+    ];
+
+    /// <summary>
+    /// For findings of the layout checks, the screenshot taken while the page was changed becomes the element's
+    /// screenshot, and the one just taken of the page as it loaded becomes its "before"; returns the latter.
+    /// </summary>
+    private static Dictionary<ScanIssue, byte[]>? BeforeAndAfter(Dictionary<ScanIssue, byte[]> screenshots, LayoutResult? layout)
+    {
+        if (layout is null || layout.After.Count == 0)
+        {
+            return null;
+        }
+
+        var before = new Dictionary<ScanIssue, byte[]>(ReferenceEqualityComparer.Instance);
+        foreach (var (issue, after) in layout.After)
+        {
+            if (screenshots.Remove(issue, out var image))
+            {
+                before[issue] = image;
+            }
+
+            screenshots[issue] = after;
+            issue.ScreenshotSkip = null;
+        }
+
+        return before;
     }
 
     private static PageVisit SignedOut(Uri url, Uri final, int status, bool signInPage)
@@ -428,9 +487,9 @@ public sealed class BrowserSlot : IAsyncDisposable
             final.GetComponents(UriComponents.HttpRequestUrl, UriFormat.UriEscaped),
             StringComparison.Ordinal);
 
-    /// <summary>The rules the rule engine runs: all but Eqlio's own keyboard rules, which the scanner runs itself.</summary>
+    /// <summary>The rules the rule engine runs: all but Eqlio's own rules, which the scanner runs itself.</summary>
     private static List<string> EngineRules(IReadOnlyList<string> ruleIds) =>
-        [.. ruleIds.Where(id => !KeyboardRules.IsKeyboardRule(id))];
+        [.. ruleIds.Where(id => !OwnRules.IsOwnRule(id))];
 
     private static void AddIssues(List<ScanIssue> issues, AxeResultItem[]? items, ScanIssueKind kind, ScanViewport viewport)
     {

@@ -57,6 +57,10 @@ public static class ScanEndpoints
             .WithSummary("The framed screenshot of an issue's element")
             .Produces(StatusCodes.Status200OK, contentType: EvidenceStore.ContentType)
             .ProducesProblem(StatusCodes.Status404NotFound);
+        scans.MapGet("/{id:guid}/issues/{issueId:long}/screenshot/before", IssueBeforeScreenshot)
+            .WithSummary("For a finding of a layout check, the framed screenshot of its element before the page was changed")
+            .Produces(StatusCodes.Status200OK, contentType: EvidenceStore.ContentType)
+            .ProducesProblem(StatusCodes.Status404NotFound);
         scans.MapGet("/{id:guid}/pages/{pageId:long}/screenshot", PageScreenshot)
             .WithSummary("The whole-page screenshot of a page")
             .Produces(StatusCodes.Status200OK, contentType: EvidenceStore.ContentType)
@@ -120,6 +124,18 @@ public static class ScanEndpoints
             .AsNoTracking()
             .Where(issue => issue.Id == issueId && issue.ScanId == id)
             .Select(issue => issue.ScreenshotPath)
+            .FirstOrDefaultAsync(cancellationToken);
+        return Screenshot(evidence, path);
+    }
+
+    /// <summary>The screenshot of an issue's element before the page was changed, for findings of the layout checks.</summary>
+    private static async Task<IResult> IssueBeforeScreenshot(
+        Guid id, long issueId, EqlioDbContext db, EvidenceStore evidence, CancellationToken cancellationToken)
+    {
+        var path = await db.ScanIssues
+            .AsNoTracking()
+            .Where(issue => issue.Id == issueId && issue.ScanId == id)
+            .Select(issue => issue.BeforeScreenshotPath)
             .FirstOrDefaultAsync(cancellationToken);
         return Screenshot(evidence, path);
     }
@@ -516,6 +532,7 @@ public static class ScanEndpoints
             issue.Html,
             issue.ScreenshotPath != null,
             issue.ScreenshotSkip,
+            issue.BeforeScreenshotPath != null,
             issue.EngineRule == null ? null : issue.EngineRule.Criteria,
             issue.EngineRule == null ? null : issue.EngineRule.BestPractice);
 
@@ -536,6 +553,7 @@ public static class ScanEndpoints
         string? Html,
         bool HasScreenshot,
         ScreenshotSkip? ScreenshotSkip,
+        bool HasBeforeScreenshot,
         string[]? Criteria,
         bool? BestPractice)
     {
@@ -560,7 +578,8 @@ public static class ScanEndpoints
                 Selector,
                 Html,
                 HasScreenshot,
-                ScreenshotSkip);
+                ScreenshotSkip,
+                HasBeforeScreenshot);
         }
     }
 
@@ -787,6 +806,10 @@ public record ScanPageKeyboardDto(
 /// <param name="Viewports">The viewports the element failed the rule in.</param>
 /// <param name="HasScreenshot">A framed screenshot of the element is at <c>/api/scans/{scan}/issues/{id}/screenshot</c>.</param>
 /// <param name="ScreenshotSkip">Why there is no screenshot; null when there is one or for issues stored before screenshots.</param>
+/// <param name="HasBeforeScreenshot">
+/// For findings of the layout checks: the element before the page was changed is at
+/// <c>/api/scans/{scan}/issues/{id}/screenshot/before</c>, and the screenshot above shows it after the change.
+/// </param>
 public record ScanIssueDto(
     long Id,
     long? PageId,
@@ -804,4 +827,5 @@ public record ScanIssueDto(
     string? Selector,
     string? Html,
     bool HasScreenshot,
-    ScreenshotSkip? ScreenshotSkip);
+    ScreenshotSkip? ScreenshotSkip,
+    bool HasBeforeScreenshot = false);

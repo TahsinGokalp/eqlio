@@ -59,7 +59,8 @@ public record ScanSettingsRequest(
     string? WcagLevel = null,
     int? Concurrency = null,
     bool? FullPageScreenshots = null,
-    bool? KeyboardChecks = null)
+    bool? KeyboardChecks = null,
+    bool? LayoutChecks = null)
 {
     public ScanSettings Validate(Dictionary<string, string[]> errors)
     {
@@ -74,6 +75,7 @@ public record ScanSettingsRequest(
             Concurrency = Concurrency ?? ProjectRules.DefaultConcurrency,
             FullPageScreenshots = FullPageScreenshots ?? false,
             KeyboardChecks = KeyboardChecks ?? true,
+            LayoutChecks = LayoutChecks ?? true,
             WcagVersion = WcagVersion?.Trim() ?? ProjectRules.DefaultWcagVersion,
             WcagLevel = WcagLevel?.Trim().ToUpperInvariant() ?? ProjectRules.DefaultWcagLevel,
             IncludePatterns = CleanPatterns(IncludePatterns, "settings.includePatterns", errors),

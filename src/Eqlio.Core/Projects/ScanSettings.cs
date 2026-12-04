@@ -38,6 +38,12 @@ public class ScanSettings
     /// </summary>
     public bool KeyboardChecks { get; set; } = true;
 
+    /// <summary>
+    /// Check every page in the first viewport at 320 CSS pixels, at 200 % zoom and with wider text spacing, and
+    /// measure its controls, with the layout rules (<c>docs/layout-checks.md</c>).
+    /// </summary>
+    public bool LayoutChecks { get; set; } = true;
+
     /// <summary><c>2.1</c> or <c>2.2</c>.</summary>
     public string WcagVersion { get; set; } = ProjectRules.DefaultWcagVersion;
 
@@ -60,6 +66,7 @@ public class ScanSettings
         Viewports = [.. Viewports],
         FullPageScreenshots = FullPageScreenshots,
         KeyboardChecks = KeyboardChecks,
+        LayoutChecks = LayoutChecks,
         WcagVersion = WcagVersion,
         WcagLevel = WcagLevel,
         Concurrency = Concurrency,

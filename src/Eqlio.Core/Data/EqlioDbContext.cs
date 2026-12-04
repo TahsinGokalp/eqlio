@@ -180,6 +180,7 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             issue.Property(i => i.Impact).HasMaxLength(16);
             issue.Property(i => i.Kind).HasConversion<string>().HasMaxLength(16);
             issue.Property(i => i.ScreenshotPath).HasMaxLength(256);
+            issue.Property(i => i.BeforeScreenshotPath).HasMaxLength(256);
             issue.Property(i => i.ScreenshotSkip).HasConversion<string>().HasMaxLength(16);
             issue.Property(i => i.Fingerprint).HasMaxLength(64);
             issue.Ignore(i => i.Signature);

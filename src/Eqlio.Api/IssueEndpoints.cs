@@ -550,6 +550,7 @@ public static partial class IssueEndpoints
                 o.Html,
                 HasScreenshot = o.ScreenshotPath != null,
                 o.ScreenshotSkip,
+                HasBeforeScreenshot = o.BeforeScreenshotPath != null,
             })
             .ToListAsync(cancellationToken);
 
@@ -588,7 +589,7 @@ public static partial class IssueEndpoints
                         p.Title,
                         [
                             .. elements.Where(e => e.PageId == p.Id).Select(e => new IssueElementDto(
-                                e.Id, e.Impact, e.Viewports, e.Selector, e.Html, e.HasScreenshot, e.ScreenshotSkip)),
+                                e.Id, e.Impact, e.Viewports, e.Selector, e.Html, e.HasScreenshot, e.ScreenshotSkip, e.HasBeforeScreenshot)),
                         ])),
                 ],
                 pageCount,
@@ -929,6 +930,9 @@ public record IssuePagesDto(IReadOnlyList<IssueDetailPageDto> Items, int Total, 
 public record IssueDetailPageDto(long Id, string Url, string? Title, IReadOnlyList<IssueElementDto> Elements);
 
 /// <param name="Id">The finding; its screenshot is at <c>/api/scans/{scan}/issues/{id}/screenshot</c>.</param>
+/// <param name="HasBeforeScreenshot">
+/// For findings of the layout checks: the element before the page was changed is at <c>…/screenshot/before</c>.
+/// </param>
 public record IssueElementDto(
     long Id,
     string Impact,
@@ -936,4 +940,5 @@ public record IssueElementDto(
     string? Selector,
     string? Html,
     bool HasScreenshot,
-    ScreenshotSkip? ScreenshotSkip);
+    ScreenshotSkip? ScreenshotSkip,
+    bool HasBeforeScreenshot = false);
