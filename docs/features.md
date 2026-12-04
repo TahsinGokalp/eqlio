@@ -66,7 +66,7 @@ Within **Later**, mobile app features come last.
 |---|---|---|
 | IS-01 | Issue list with filters by severity, criterion, page and component (issues of shared elements found on several pages, or an element's selector or HTML) | MVP |
 | IS-02 | Issue status: open, fixed, ignored, false positive, with a note | MVP |
-| IS-03 | Automatic comparison between scans: new, fixed, recurring | Next |
+| IS-03 | Automatic comparison between scans: new, fixed, recurring and reopened issues, on the pages both scans checked; on the scan page, in a scan's issue list and in reports ([scan-comparison.md](scan-comparison.md)) | Next |
 | IS-04 | Assign issues to a person, add comments | Next |
 | IS-05 | "Needs a human" list for results a tool cannot decide | MVP |
 | IS-06 | Send issues to GitHub, GitLab, Jira or Azure DevOps and close them when fixed | Later |
@@ -107,7 +107,7 @@ Within **Later**, mobile app features come last.
 | RP-03 | Score with a visible note on what it does and does not mean | MVP |
 | RP-04 | Per-criterion conformance table: automated result, manual result, evidence | Next |
 | RP-05 | Accessibility statement generator: EU model, German "Erklärung zur Barrierefreiheit", UK model | Next |
-| RP-06 | Reports in a language other than the interface language | Next |
+| RP-06 | Reports in a language other than the interface language | MVP |
 | RP-07 | Accessibility Conformance Report (VPAT 2.5 editions) and machine-readable OpenACR export | Later |
 | RP-08 | Report branding: logo, organisation name, colours | Next |
 | RP-09 | Read-only share link for a report | Next |
