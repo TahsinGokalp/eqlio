@@ -213,6 +213,37 @@ public sealed class ProjectApiTests(PostgresFixture postgres) : IAsyncLifetime
     private sealed record ErrorCode(string Code);
 
     [Fact]
+    public async Task Projects_created_at_the_same_time_with_one_name_make_one_project()
+    {
+        var responses = await Task.WhenAll(Enumerable.Range(0, 12).Select(n =>
+            admin.PostAsync("/api/projects", new { name = n % 2 == 0 ? "Same Name" : "same NAME", baseUrl = $"https://example.com/{n}" })));
+
+        Assert.Single(responses, r => r.StatusCode == HttpStatusCode.Created);
+        Assert.All(responses.Where(r => r.StatusCode != HttpStatusCode.Created), r => Assert.Equal(HttpStatusCode.Conflict, r.StatusCode));
+        foreach (var conflict in responses.Where(r => r.StatusCode == HttpStatusCode.Conflict))
+        {
+            Assert.Equal("projectNameTaken", (await conflict.Content.ReadFromJsonAsync<ErrorCode>())!.Code);
+        }
+        Assert.Single((await admin.Http.GetFromJsonAsync<List<ProjectListItem>>("/api/projects"))!);
+
+        // The database refuses a second name in another case even without the API's check.
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<EqlioDbContext>();
+        db.Projects.Add(new Core.Projects.Project
+        {
+            Id = Guid.CreateVersion7(),
+            Name = "SAME name",
+            BaseUrl = "https://example.org/",
+            DefaultLanguage = "en",
+            Settings = new(),
+            CreatedAt = DateTimeOffset.UtcNow,
+            UpdatedAt = DateTimeOffset.UtcNow,
+        });
+        var refused = await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+        Assert.Equal(Core.Projects.Project.NameIndex, Assert.IsType<Npgsql.PostgresException>(refused.InnerException).ConstraintName);
+    }
+
+    [Fact]
     public async Task Unknown_projects_answer_404()
     {
         var path = $"/api/projects/{Guid.NewGuid()}";

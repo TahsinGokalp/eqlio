@@ -4,6 +4,7 @@ using Eqlio.Core.Evidence;
 using Eqlio.Core.Projects;
 using Eqlio.Core.Scans;
 using Hangfire;
+using Npgsql;
 using Microsoft.EntityFrameworkCore;
 
 namespace Eqlio.Api.Projects;
@@ -132,7 +133,10 @@ public static class ProjectEndpoints
         };
 
         db.Projects.Add(project);
-        await db.SaveChangesAsync(cancellationToken);
+        if (!await TrySaveNameAsync(db, cancellationToken))
+        {
+            return NameTaken();
+        }
 
         return Results.Created($"/api/projects/{project.Id}", ProjectDetail.From(project, scanCount: 0));
     }
@@ -141,6 +145,28 @@ public static class ProjectEndpoints
     private static Task<bool> NameTakenAsync(EqlioDbContext db, string name, Guid? except, CancellationToken cancellationToken) =>
         // Both sides are lowered by the database, so they follow the same rules.
         db.Projects.AnyAsync(project => project.Id != except && project.Name.ToLower() == name.ToLower(), cancellationToken);
+
+    /// <summary>
+    /// Saves a new or renamed project. The name check above leaves a moment in which another request can take the same
+    /// name; the database's unique index then refuses the second one, which is answered like any name taken.
+    /// </summary>
+    private static async Task<bool> TrySaveNameAsync(EqlioDbContext db, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+            return true;
+        }
+        catch (DbUpdateException failure) when (failure.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: Project.NameIndex,
+        })
+        {
+            db.ChangeTracker.Clear();
+            return false;
+        }
+    }
 
     private static IResult NameTaken() => Results.Conflict(new ErrorCodeDto("projectNameTaken"));
 
@@ -184,7 +210,10 @@ public static class ProjectEndpoints
         project.DefaultLanguage = valid.DefaultLanguage;
         project.Settings = valid.Settings;
         project.UpdatedAt = DateTimeOffset.UtcNow;
-        await db.SaveChangesAsync(cancellationToken);
+        if (!await TrySaveNameAsync(db, cancellationToken))
+        {
+            return NameTaken();
+        }
 
         var scanCount = await db.Scans.CountAsync(scan => scan.ProjectId == id, cancellationToken);
         return Results.Ok(ProjectDetail.From(project, scanCount));

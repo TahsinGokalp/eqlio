@@ -290,7 +290,7 @@ A project is one website. Every scan belongs to a project, and scans can only be
 
 | Field | Rule | Default |
 |---|---|---|
-| `name` | 1 to 100 characters, unique (ignoring case); a name another project has is answered with `409` and `{ "code": "projectNameTaken" }` | required |
+| `name` | 1 to 100 characters, unique (ignoring case); a name another project has is answered with `409` and `{ "code": "projectNameTaken" }`; the database holds a unique index on the lowered name, so two requests at the same time cannot both take it | required |
 | `baseUrl` | A full `http` or `https` address without user name or password | required |
 | `defaultLanguage` | The language of the project's reports: `en`, `tr` or `de` | `en` |
 | `settings.maxPages` | 1 to 10,000 | 100 |

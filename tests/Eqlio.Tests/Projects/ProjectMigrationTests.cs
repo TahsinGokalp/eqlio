@@ -71,4 +71,39 @@ public sealed class ProjectMigrationTests(PostgresFixture postgres)
         Assert.Empty(scans[1].Pages[0].Viewports);
         Assert.Equal(["desktop"], scans[0].Issues[0].Viewports);
     }
+
+    [Fact]
+    public async Task Clashing_project_names_get_a_number_before_names_become_unique()
+    {
+        var options = new DbContextOptionsBuilder<EqlioDbContext>().UseNpgsql(postgres.NewDatabase()).Options;
+        await using var db = new EqlioDbContext(options);
+        var migrator = db.GetService<IMigrator>();
+
+        var migrations = db.Database.GetMigrations().ToList();
+        await migrator.MigrateAsync(migrations[migrations.FindIndex(m => m.EndsWith("_ProjectNameUnique", StringComparison.Ordinal)) - 1]);
+
+        var longName = new string('a', 100);
+        // Braces are doubled: the raw SQL is a format string.
+        await db.Database.ExecuteSqlRawAsync("""
+            INSERT INTO "Projects" ("Id", "Name", "BaseUrl", "DefaultLanguage", "Settings", "CreatedAt", "UpdatedAt") VALUES
+              ('0193b0e0-0000-7000-8000-000000000001', 'Shop', 'https://example.com/', 'en', '{{}}', '2026-11-01T10:00:00Z', '2026-11-01T10:00:00Z'),
+              ('0193b0e0-0000-7000-8000-000000000002', 'SHOP', 'https://example.com/', 'en', '{{}}', '2026-11-02T10:00:00Z', '2026-11-02T10:00:00Z'),
+              ('0193b0e0-0000-7000-8000-000000000003', 'shop', 'https://example.com/', 'en', '{{}}', '2026-11-03T10:00:00Z', '2026-11-03T10:00:00Z'),
+              ('0193b0e0-0000-7000-8000-000000000004', 'Shop (2)', 'https://example.com/', 'en', '{{}}', '2026-11-04T10:00:00Z', '2026-11-04T10:00:00Z'),
+              ('0193b0e0-0000-7000-8000-000000000005', repeat('a', 100), 'https://example.com/', 'en', '{{}}', '2026-11-05T10:00:00Z', '2026-11-05T10:00:00Z'),
+              ('0193b0e0-0000-7000-8000-000000000006', repeat('A', 100), 'https://example.com/', 'en', '{{}}', '2026-11-06T10:00:00Z', '2026-11-06T10:00:00Z'),
+              ('0193b0e0-0000-7000-8000-000000000007', 'Docs', 'https://example.com/', 'en', '{{}}', '2026-11-07T10:00:00Z', '2026-11-07T10:00:00Z');
+            """);
+
+        await migrator.MigrateAsync();
+
+        var names = await db.Database
+            .SqlQueryRaw<string>("""SELECT "Name" AS "Value" FROM "Projects" ORDER BY "Id" """)
+            .ToListAsync();
+        // The oldest keeps its name; "Shop (2)" was taken, so the next ones are 3 and 4, and the long one is cut to fit.
+        Assert.Equal(["Shop", "SHOP (3)", "shop (4)", "Shop (2)", longName, new string('A', 96) + " (2)", "Docs"], names);
+
+        await Assert.ThrowsAsync<Npgsql.PostgresException>(() =>
+            db.Database.ExecuteSqlRawAsync("""UPDATE "Projects" SET "Name" = 'DOCS' WHERE "Name" = 'Shop' """));
+    }
 }

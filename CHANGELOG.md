@@ -25,6 +25,10 @@ Each release names the database migrations that rewrite existing data (see the [
 - A status or review decision can be given to every issue that matches the list's filters at once, after confirming how many will change (`POST /api/scans/{id}/issue-groups/status`, `/api/projects/{id}/issues/status`).
 - Issue lists can be filtered to issues of shared elements found on several pages, or to issues on one page only (`shared`), and by part of an element's selector or HTML (`element`); exports and changes to every matching issue take the same filters.
 
+### Changed
+
+- Project names are unique regardless of case in the database too, so two projects with one name can no longer be created at the same time. The `ProjectNameUnique` migration renames projects whose names already clash by adding ` (2)`, ` (3)` and so on.
+
 ### Security
 
 - A stored AI provider key is only sent to the address and type it was entered for; moving a provider needs the key again. Provider redirects are not followed.

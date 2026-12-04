@@ -7,6 +7,9 @@ public class Project
 {
     public const int NameMaxLength = 100;
 
+    /// <summary>The database's unique index on the lowered name: names are unique regardless of case.</summary>
+    public const string NameIndex = "IX_Projects_Name_Lower";
+
     public Guid Id { get; set; }
 
     public required string Name { get; set; }

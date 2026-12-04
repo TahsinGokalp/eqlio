@@ -323,6 +323,7 @@ Migrations that rewrite or move existing data, and so cannot be undone without a
 | `SitePages` | Adds the crawl settings to every project and copies them into its scans |
 | `Viewports` | Marks the pages of earlier scans as checked at the desktop size |
 | `Screenshots` | Adds the whole-page screenshot setting, switched off, to every project and scan |
+| `ProjectNameUnique` | Makes project names unique regardless of case in the database; where names already clash, the newer projects get ` (2)`, ` (3)` and so on |
 
 From the first release on, every release's notes name its migrations of this kind.
 
