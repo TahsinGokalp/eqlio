@@ -195,15 +195,16 @@ Data is kept in three volumes:
 |---|---|
 | `db-data` | The database |
 | `storage` | Screenshots and reports |
-| `keys` | The key ring that encrypts stored secrets such as AI provider keys. It is kept apart from the database on purpose, so a copy of the database alone does not reveal them. Without it, the stored keys must be entered again |
+| `keys` | The key ring that encrypts stored secrets: AI provider keys, the mail password, webhook secrets. It is kept apart from the database on purpose, so a copy of the database alone does not reveal them. Only the API has it. Without it, the stored secrets must be entered again |
+| `site-keys` | The key ring that encrypts the sign-in details of scanned sites ([site-authentication.md](site-authentication.md)). The API and the worker share it; the worker, which opens pages from the internet, never gets the `keys` volume. Without it, the sign-in details must be entered again |
 
 Session keys are stored in the database, so sessions survive a restart.
 
-Both key rings, the session keys in the database and the `keys` volume, are stored unencrypted unless a certificate is set up ([below](#encrypting-the-key-rings)). Whoever can read the database or the volume can then read them; the API says so in its log when it starts (`No XML encryptor configured`).
+The key rings, the session keys in the database and the `keys` and `site-keys` volumes, are stored unencrypted unless a certificate is set up ([below](#encrypting-the-key-rings)). Whoever can read the database or the volume can then read them; the API says so in its log when it starts (`No XML encryptor configured`).
 
 ### Encrypting the key rings
 
-A certificate encrypts both key rings, so that a copy of the database or of the `keys` volume, or a backup, is of no use without it. It is optional: without one, Eqlio works as described above.
+A certificate encrypts the key rings, so that a copy of the database or of the `keys` and `site-keys` volumes, or a backup, is of no use without it. It is optional: without one, Eqlio works as described above.
 
 1. Make a certificate with its private key as a PKCS #12 file next to `compose.yml` (here valid for ten years; Eqlio does not check its dates):
 
@@ -211,7 +212,7 @@ A certificate encrypts both key rings, so that a copy of the database or of the 
    openssl req -x509 -newkey rsa:3072 -nodes -days 3650 -subj "/CN=Eqlio key ring" -keyout key.pem -out certificate.pem
    openssl pkcs12 -export -inkey key.pem -in certificate.pem -out key-ring.pfx -passout pass:<password>
    rm key.pem certificate.pem
-   sudo chown 1654 key-ring.pfx && chmod 400 key-ring.pfx   # 1654 is the API's user in the container
+   sudo chown 1654 key-ring.pfx && chmod 400 key-ring.pfx   # 1654 is the API's and the worker's user in the containers
    ```
 
 2. In `.env`, add `compose.key-certificate.yml` and the password:
@@ -226,14 +227,14 @@ A certificate encrypts both key rings, so that a copy of the database or of the 
 
 3. `docker compose up -d --wait`.
 
-The API refuses to start when the file cannot be read, the password is wrong or the file has no RSA private key, and names the setting in its log.
+The API and the worker refuse to start when the file cannot be read, the password is wrong or the file has no RSA private key, and names the setting in its log.
 
 Keys made from then on are encrypted; keys made before stay readable and unencrypted until they expire (after 90 days new ones replace them). For everything to be encrypted at once, remove the old keys and start again; everyone then signs in again and the stored secrets, such as AI provider keys, must be entered again:
 
 ```sh
 docker compose stop api worker
 docker compose exec db psql -U eqlio -d eqlio -c 'DELETE FROM "DataProtectionKeys"'
-docker compose run --rm --no-deps --entrypoint bash api -c 'rm -f /app/keys/*.xml'
+docker compose run --rm --no-deps --entrypoint bash api -c 'rm -f /app/keys/*.xml /app/site-keys/*.xml'
 docker compose up -d --wait
 ```
 
@@ -268,14 +269,14 @@ New keys are encrypted with the new certificate. Remove the previous one once al
 
 ## Backups
 
-`scripts/backup.sh` copies the database, the stored files and the key ring into a new directory, and `scripts/restore.sh` puts such a copy back. Run both from the directory with `compose.yml` and `.env`.
+`scripts/backup.sh` copies the database, the stored files and the key rings into a new directory, and `scripts/restore.sh` puts such a copy back. Run both from the directory with `compose.yml` and `.env`.
 
 ```sh
 scripts/backup.sh                     # into ./backups/eqlio-<UTC time>
 scripts/backup.sh /mnt/backup/eqlio   # or another directory
 ```
 
-A backup is a directory with `database.dump` (PostgreSQL custom format), `files.tar` (the `storage` and `keys` volumes), `manifest.txt` (time, latest database migration, sizes, whether the key rings are encrypted with a certificate) and `SHA256SUMS`. Eqlio can keep running while it is made; a scan that finishes during the backup may be in the database but miss some screenshots in the copy. For a copy without that gap, stop the worker first (`docker compose stop worker`, then `docker compose start worker`; interrupted scans resume).
+A backup is a directory with `database.dump` (PostgreSQL custom format), `files.tar` (the `storage`, `keys` and `site-keys` volumes), `manifest.txt` (time, latest database migration, sizes, whether the key rings are encrypted with a certificate) and `SHA256SUMS`. Eqlio can keep running while it is made; a scan that finishes during the backup may be in the database but miss some screenshots in the copy. For a copy without that gap, stop the worker first (`docker compose stop worker`, then `docker compose start worker`; interrupted scans resume).
 
 **A backup contains the key rings together with the encrypted secrets.** Keep backups as private as the server, store them on another machine, and test restoring now and then. Without a certificate, whoever has a backup can read the stored secrets and forge sessions.
 
@@ -287,7 +288,7 @@ To restore, into the same or a new installation:
 scripts/restore.sh backups/eqlio-20261203T102301Z
 ```
 
-The script checks the backup's checksums, asks for confirmation (or takes `--yes`), stops the API and the worker, replaces the database, the stored files and the key ring, and starts everything again. The installation may be new and empty, and its database password does not have to match the old one. A backup of an older version can be restored into a newer one: the missing migrations are applied when the API starts. A backup of a newer version cannot be restored into an older one.
+The script checks the backup's checksums, asks for confirmation (or takes `--yes`), stops the API and the worker, replaces the database, the stored files and the key rings, and starts everything again. The installation may be new and empty, and its database password does not have to match the old one. A backup of an older version can be restored into a newer one: the missing migrations are applied when the API starts. A backup of a newer version cannot be restored into an older one.
 
 To restore by hand: `pg_restore --no-owner` the dump into an empty `eqlio` database, and extract `files.tar` into `/app` of a container that has the `storage` and `keys` volumes, before the API starts.
 
@@ -343,5 +344,5 @@ tests/install/backup-check.sh    # backs up one installation and restores it int
 
 ```sh
 docker compose down          # stops and removes the containers; the data stays in the volumes
-docker compose down -v       # also deletes the database, screenshots, reports and the key ring
+docker compose down -v       # also deletes the database, screenshots, reports and the key rings
 ```

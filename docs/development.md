@@ -324,6 +324,8 @@ A scan keeps a copy of the settings it was queued with, so changing the project 
 
 A project can also be scanned on a schedule, daily, weekly or monthly; see [Scheduled scans](scheduled-scans.md).
 
+A project can hold sign-in details for a site that needs signing in (basic authentication, headers, cookies), set with `PUT /api/projects/{id}/authentication`; they are stored encrypted, sent only to the project's site and never sent back. See [Sites that need signing in](site-authentication.md).
+
 When the projects were introduced, existing scans were moved into one project per site (scheme, host and port), named after the host and with the default settings.
 
 ### Site scans
@@ -697,4 +699,4 @@ curl -s -o issues.csv "$BASE/api/scans/<scan-id>/issue-groups/export?format=csv"
 - There is one role for now; the account model has role tables so roles can be added later.
 - The limits can be changed in the `Accounts` configuration section (`AttemptLimit`, `AttemptWindow`, `MaxFailedAttempts`, `AccountLockoutAttempts`, `LockoutDuration`, `SessionLifetime`, `InvalidTokenLimit`, `InvalidTokenWindow`), for example with environment variables such as `Accounts__AttemptLimit=20`.
 - Behind a reverse proxy, every request appears to come from the proxy unless the proxy is trusted (`EQLIO_TRUSTED_PROXIES`, see [install.md](install.md#behind-a-reverse-proxy)), so the per-address limits then apply to all clients together.
-- Both key rings, the session keys in the database and the secrets key ring in `Secrets:KeysPath`, are encrypted with a certificate when `DataProtection:CertificatePath` names a PKCS #12 file with an RSA private key (`DataProtection:CertificatePassword` its password). After a new certificate, the previous one goes into `DataProtection:PreviousCertificates:0:Path` and `…:Password` so keys it encrypted stay readable. A relative path is resolved from the application's directory. Without the setting, the keys are stored unencrypted. A file that cannot be read stops the API at start-up. In Compose this is `compose.key-certificate.yml` ([install.md](install.md#encrypting-the-key-rings)).
+- The key rings, the session keys in the database, the secrets key ring in `Secrets:KeysPath` and the key ring of sites' sign-in details in `Secrets:SiteKeysPath` (shared with the worker), are encrypted with a certificate when `DataProtection:CertificatePath` names a PKCS #12 file with an RSA private key (`DataProtection:CertificatePassword` its password). After a new certificate, the previous one goes into `DataProtection:PreviousCertificates:0:Path` and `…:Password` so keys it encrypted stay readable. A relative path is resolved from the application's directory. Without the setting, the keys are stored unencrypted. A file that cannot be read stops the API at start-up. In Compose this is `compose.key-certificate.yml` ([install.md](install.md#encrypting-the-key-rings)).
