@@ -72,9 +72,9 @@ Translations can be added one page at a time; untranslated pages fall back to En
 
 After an engine upgrade, write the pages for new rules until both tests pass.
 
-## Eqlio's keyboard rules
+## Eqlio's own rules
 
-The six `keyboard-…` rules ([keyboard-checks.md](keyboard-checks.md)) are Eqlio's own, run by the scanner rather than the rule engine. Their severity, tags and names and descriptions in every interface language are in one file, `web/src/rules/locales/keyboard.json`, which the scanner reads too. They have help pages like the engine's rules, and the tests above treat them as rules of the engine.
+The six `keyboard-…` rules ([keyboard-checks.md](keyboard-checks.md)) and the four `layout-…` rules ([layout-checks.md](layout-checks.md)) are Eqlio's own, run by the scanner rather than the rule engine. Their severity, tags and names and descriptions in every interface language are in one file per kind, `web/src/rules/locales/keyboard.json` and `layout.json`, which the scanner reads too (`web/src/rules/ownRules.ts`, `OwnRules` in the core). They have help pages like the engine's rules, and the tests above treat them as rules of the engine.
 
 ## Rule names and descriptions
 

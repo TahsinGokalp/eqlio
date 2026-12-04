@@ -427,7 +427,7 @@ Limits, set in the worker's `Scanner` configuration section:
 
 The screenshots of one page and screen size may take 60 seconds together; elements after that are skipped as `limit`.
 
-The keyboard walk stores one more screenshot of the whole page, before it starts, as `keyboard.webp` ([keyboard-checks.md](keyboard-checks.md#the-tab-order-in-the-interface)).
+The keyboard walk stores one more screenshot of the whole page, before it starts, as `keyboard.webp` ([keyboard-checks.md](keyboard-checks.md#the-tab-order-in-the-interface)). A finding of the layout checks has a second screenshot of its element before the page was changed, as `<n>-before.webp` ([layout-checks.md](layout-checks.md#screenshots-before-and-after)).
 
 **Storage.** Files are kept under `Storage:Path` (default `storage` next to the application, `/app/storage` in the images), as `scans/<scan>/<page>/<n>.webp`; the database holds only these relative paths. The API serves them and the worker writes them, so both need the same directory: Compose mounts the `storage` volume into both. For local runs the development settings of both point at `storage/` in the repository root.
 

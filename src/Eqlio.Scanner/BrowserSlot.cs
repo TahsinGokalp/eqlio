@@ -371,6 +371,7 @@ public sealed class BrowserSlot : IAsyncDisposable
             checkedLayout = await new LayoutChecker(page, viewport, _options, layout, _logger)
                 .CheckAsync(JudgedTargets(result), cancellationToken);
             issues.AddRange(checkedLayout?.Issues ?? []);
+            _logger.LogDebug("Layout checks of {Url}: {Count} findings in {Ms} ms", url, checkedLayout?.Issues.Count, checkedLayout?.DurationMs);
         }
 
         var camera = new EvidenceCamera(page, viewport, _options, _logger);

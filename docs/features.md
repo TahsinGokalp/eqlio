@@ -54,7 +54,7 @@ Within **Later**, mobile app features come last.
 | SC-08 | Keyboard checks: the scanner presses Tab through each page and checks tab order, visible focus, keyboard traps, skip links, focus hidden under fixed content and clickable elements out of keyboard reach; reliable findings are failures, the rest left for review; the tab order shown numbered on the page screenshot and as a list ([keyboard-checks.md](keyboard-checks.md)) | Next |
 | SC-09 | Scans behind a login: basic auth, headers, cookies, sent only to the project's site, with the scan stopping and saying why when the session ends ([site-authentication.md](site-authentication.md)) | Next |
 | SC-10 | Scripted user journeys (log in, fill a form, open a dialog, then scan each step): declarative steps found by role, label or CSS selector, a sign-in flow run before each scan, journeys whose scan steps are page states of their own, encrypted secrets masked in screenshots ([user-flows.md](user-flows.md)) | Next |
-| SC-11 | Extra checks beyond the main engine: reflow at 320 px, text spacing, target size, zoom to 200 % | Next |
+| SC-11 | Extra checks beyond the main engine: reflow at 320 px (data tables, code, maps and other two-dimensional content excepted), text spacing, zoom to 200 % and target size for the controls the engine does not judge; text the change cut off or overlapped, compared with the page as it loaded, each finding with a screenshot before and after ([layout-checks.md](layout-checks.md)) | Next |
 | SC-12 | Dark mode, reduced motion and forced-colours scans | Later |
 | SC-13 | Results from a second rule engine merged with the first, duplicates removed | Later |
 | SC-14 | Scan local HTML files or a build directory without a public URL | Next |
