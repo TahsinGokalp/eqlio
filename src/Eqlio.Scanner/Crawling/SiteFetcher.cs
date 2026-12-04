@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using Eqlio.Core.Scans;
+using Eqlio.Core.Network;
 using Eqlio.Scanner.Network;
 using Microsoft.Extensions.Logging;
 

@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 using Eqlio.Core.Scans;
-using Eqlio.Scanner.Network;
+using Eqlio.Core.Network;
 using Microsoft.Extensions.Configuration;
 
 namespace Eqlio.Tests.Scanning;

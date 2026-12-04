@@ -3,7 +3,7 @@ using System.Net.Sockets;
 using Eqlio.Core.Scans;
 using Microsoft.Extensions.Configuration;
 
-namespace Eqlio.Scanner.Network;
+namespace Eqlio.Core.Network;
 
 /// <summary>
 /// Decides which hosts the scanner may contact. Addresses that are not publicly routable (loopback,

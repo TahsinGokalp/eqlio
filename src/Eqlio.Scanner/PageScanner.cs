@@ -1,4 +1,5 @@
 using Eqlio.Core.Rules;
+using Eqlio.Core.Network;
 using Eqlio.Scanner.Network;
 using Microsoft.Extensions.Logging;
 using Microsoft.Playwright;

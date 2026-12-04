@@ -5,7 +5,7 @@ using Eqlio.Core.Reports;
 using Eqlio.Core.Scans;
 using Eqlio.Scanner;
 using Eqlio.Scanner.Fixes;
-using Eqlio.Scanner.Network;
+using Eqlio.Core.Network;
 using Eqlio.Scanner.Reports;
 using Hangfire;
 using Microsoft.Extensions.DependencyInjection.Extensions;

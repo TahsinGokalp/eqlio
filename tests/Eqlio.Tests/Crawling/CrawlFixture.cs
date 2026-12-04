@@ -3,7 +3,7 @@ using Eqlio.Core.Evidence;
 using Eqlio.Core.Projects;
 using Eqlio.Core.Scans;
 using Eqlio.Scanner;
-using Eqlio.Scanner.Network;
+using Eqlio.Core.Network;
 using Eqlio.Tests.Accounts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
