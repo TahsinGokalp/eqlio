@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { CopyIcon } from '@lucide/vue'
+import { createReusableTemplate } from '@vueuse/core'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
@@ -26,6 +27,9 @@ import { commonErrorMessage, isEmail } from '@/lib/errors'
 import { hasRole, loadSession } from '@/session'
 
 const { t, d, locale } = useI18n()
+
+/** The actions of a row: in their own column on wide screens, under the address on narrow ones. */
+const [DefineActions, ReuseActions] = createReusableTemplate<{ user: UserSummary }>()
 
 const selectClass =
   'border-input bg-background focus-visible:ring-ring h-9 w-full rounded-md border px-3 text-sm outline-hidden focus-visible:ring-2 aria-invalid:border-destructive'
@@ -218,6 +222,70 @@ function eventText(event: SecurityEvent): string {
 </script>
 
 <template>
+  <DefineActions v-slot="{ user }">
+    <div class="flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap">
+      <Button
+        v-if="isOwner && chosenRoles[user.id] !== user.role"
+        type="button"
+        size="sm"
+        :disabled="busy === user.id"
+        :aria-label="t('users.list.changeRoleOf', { email: user.email })"
+        data-testid="save-role"
+        @click="saveRole(user)"
+      >
+        {{ t('users.list.changeRole') }}
+      </Button>
+      <Button
+        v-if="(user.status === 'invited' || user.status === 'invitationExpired') && (isOwner || user.role !== 'owner')"
+        type="button"
+        variant="outline"
+        size="sm"
+        :disabled="busy === user.id"
+        :aria-label="t('users.list.renewOf', { email: user.email })"
+        data-testid="renew-invitation"
+        @click="renew(user)"
+      >
+        {{ t('users.list.renew') }}
+      </Button>
+      <template v-if="isOwner">
+        <Button
+          v-if="user.status === 'disabled'"
+          type="button"
+          variant="outline"
+          size="sm"
+          :disabled="busy === user.id"
+          :aria-label="t('users.list.enableOf', { email: user.email })"
+          data-testid="enable-user"
+          @click="change(user, () => api.enableUser(user.id), t('users.list.enabled', { email: user.email }))"
+        >
+          {{ t('users.list.enable') }}
+        </Button>
+        <Button
+          v-else
+          type="button"
+          variant="outline"
+          size="sm"
+          :disabled="busy === user.id"
+          :aria-label="t('users.list.disableOf', { email: user.email })"
+          data-testid="disable-user"
+          @click="change(user, () => api.disableUser(user.id), t('users.list.disabled', { email: user.email }))"
+        >
+          {{ t('users.list.disable') }}
+        </Button>
+        <Button
+          type="button"
+          variant="destructive"
+          size="sm"
+          :disabled="busy === user.id"
+          :aria-label="t('users.list.deleteOf', { email: user.email })"
+          data-testid="delete-user"
+          @click="askDelete(user)"
+        >
+          {{ t('users.list.delete') }}
+        </Button>
+      </template>
+    </div>
+  </DefineActions>
   <div class="grid grid-cols-1 gap-6">
     <PageHeading>{{ t('users.title') }}</PageHeading>
     <p class="text-muted-foreground max-w-prose">{{ t('users.intro') }}</p>
@@ -312,9 +380,9 @@ function eventText(event: SecurityEvent): string {
             <TableHeader>
               <TableRow>
                 <TableHead scope="col">{{ t('users.list.email') }}</TableHead>
-                <TableHead scope="col">{{ t('users.list.role') }}</TableHead>
+                <TableHead scope="col" class="hidden sm:table-cell">{{ t('users.list.role') }}</TableHead>
                 <TableHead scope="col" class="hidden md:table-cell">{{ t('users.list.status') }}</TableHead>
-                <TableHead scope="col">{{ t('users.list.actions') }}</TableHead>
+                <TableHead scope="col" class="hidden sm:table-cell">{{ t('users.list.actions') }}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -323,14 +391,26 @@ function eventText(event: SecurityEvent): string {
                   {{ user.email }}
                   <span v-if="user.isYou" class="text-muted-foreground font-normal">{{ t('users.list.you') }}</span>
                   <span class="text-muted-foreground block text-xs font-normal md:hidden">{{ statusText(user) }}</span>
+                  <span class="mt-2 block font-normal sm:hidden">
+                    <select
+                      v-if="isOwner"
+                      v-model="chosenRoles[user.id]"
+                      :class="selectClass"
+                      :aria-label="t('users.list.roleOf', { email: user.email })"
+                      data-testid="user-role-narrow"
+                    >
+                      <option v-for="option in userRoles" :key="option" :value="option">{{ t(`users.roles.${option}`) }}</option>
+                    </select>
+                    <template v-else>{{ t(`users.roles.${user.role}`) }}</template>
+                  </span>
+                  <span class="mt-2 block font-normal sm:hidden"><ReuseActions :user="user" /></span>
                 </TableCell>
-                <TableCell class="whitespace-normal">
+                <TableCell class="hidden whitespace-normal sm:table-cell">
                   <select
                     v-if="isOwner"
                     v-model="chosenRoles[user.id]"
                     :class="selectClass"
-                    class="min-w-36"
-                    :aria-label="t('users.list.roleOf', { email: user.email })"
+                                        :aria-label="t('users.list.roleOf', { email: user.email })"
                     data-testid="user-role"
                   >
                     <option v-for="option in userRoles" :key="option" :value="option">{{ t(`users.roles.${option}`) }}</option>
@@ -338,69 +418,8 @@ function eventText(event: SecurityEvent): string {
                   <span v-else data-testid="user-role-text">{{ t(`users.roles.${user.role}`) }}</span>
                 </TableCell>
                 <TableCell class="hidden whitespace-normal md:table-cell" data-testid="user-status">{{ statusText(user) }}</TableCell>
-                <TableCell class="whitespace-normal">
-                  <div class="flex flex-wrap gap-2">
-                    <Button
-                      v-if="isOwner && chosenRoles[user.id] !== user.role"
-                      type="button"
-                      size="sm"
-                      :disabled="busy === user.id"
-                      :aria-label="t('users.list.changeRoleOf', { email: user.email })"
-                      data-testid="save-role"
-                      @click="saveRole(user)"
-                    >
-                      {{ t('users.list.changeRole') }}
-                    </Button>
-                    <Button
-                      v-if="(user.status === 'invited' || user.status === 'invitationExpired') && (isOwner || user.role !== 'owner')"
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      :disabled="busy === user.id"
-                      :aria-label="t('users.list.renewOf', { email: user.email })"
-                      data-testid="renew-invitation"
-                      @click="renew(user)"
-                    >
-                      {{ t('users.list.renew') }}
-                    </Button>
-                    <template v-if="isOwner">
-                      <Button
-                        v-if="user.status === 'disabled'"
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        :disabled="busy === user.id"
-                        :aria-label="t('users.list.enableOf', { email: user.email })"
-                        data-testid="enable-user"
-                        @click="change(user, () => api.enableUser(user.id), t('users.list.enabled', { email: user.email }))"
-                      >
-                        {{ t('users.list.enable') }}
-                      </Button>
-                      <Button
-                        v-else
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        :disabled="busy === user.id"
-                        :aria-label="t('users.list.disableOf', { email: user.email })"
-                        data-testid="disable-user"
-                        @click="change(user, () => api.disableUser(user.id), t('users.list.disabled', { email: user.email }))"
-                      >
-                        {{ t('users.list.disable') }}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="sm"
-                        :disabled="busy === user.id"
-                        :aria-label="t('users.list.deleteOf', { email: user.email })"
-                        data-testid="delete-user"
-                        @click="askDelete(user)"
-                      >
-                        {{ t('users.list.delete') }}
-                      </Button>
-                    </template>
-                  </div>
+                <TableCell class="hidden whitespace-normal sm:table-cell">
+                  <ReuseActions :user="user" />
                 </TableCell>
               </TableRow>
             </TableBody>

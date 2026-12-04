@@ -61,7 +61,18 @@ const openApi = {
   },
 }
 
-const user = { id: '1', email: 'admin@example.com' }
+const user = { id: '1', email: 'admin@example.com', role: 'owner' }
+const users = [
+  { id: '1', email: 'admin@example.com', role: 'owner', status: 'active', createdAt: '2026-12-01T10:00:00Z', disabledAt: null, invitationExpiresAt: null, isYou: true },
+  { id: '2', email: 'accessibility-lead-with-a-long-address@example.org', role: 'admin', status: 'active', createdAt: '2026-12-02T10:00:00Z', disabledAt: null, invitationExpiresAt: null, isYou: false },
+  { id: '3', email: 'editor@example.org', role: 'member', status: 'invited', createdAt: '2026-12-04T10:00:00Z', disabledAt: null, invitationExpiresAt: '2026-12-11T10:00:00Z', isYou: false },
+  { id: '4', email: 'former@example.org', role: 'viewer', status: 'disabled', createdAt: '2026-11-04T10:00:00Z', disabledAt: '2026-12-03T10:00:00Z', invitationExpiresAt: null, isYou: false },
+]
+const securityEvents = [
+  { id: 3, at: '2026-12-04T10:00:00Z', kind: 'userInvited', actorEmail: 'admin@example.com', targetEmail: 'editor@example.org', projectId: null, detail: 'member' },
+  { id: 2, at: '2026-12-03T10:00:00Z', kind: 'roleChanged', actorEmail: 'admin@example.com', targetEmail: 'accessibility-lead-with-a-long-address@example.org', projectId: null, detail: 'member → admin' },
+  { id: 1, at: '2026-12-02T10:00:00Z', kind: 'mailSettingsChanged', actorEmail: 'admin@example.com', targetEmail: null, projectId: null, detail: 'mail.example.org (password changed)' },
+]
 const project = {
   id: 'p1',
   name: 'Example site with a fairly long name for narrow screens',
@@ -695,9 +706,16 @@ async function fakeApi(route, state) {
   const json = (status, body) =>
     route.fulfill({ status, contentType: 'application/json', body: body === undefined ? '' : JSON.stringify(body) })
 
-  if (url.pathname === '/api/session') return json(200, { setupRequired: state.setup, user: state.signedIn ? user : null })
+  if (url.pathname === '/api/session') return json(200, { setupRequired: state.setup, user: state.signedIn ? { ...user, role: state.role ?? 'owner' } : null })
   if (url.pathname === '/api/appearance' && route.request().method() === 'GET') return json(200, state.appearance ?? { palette: 'indigo', customColor: null })
+  if (url.pathname === '/api/invitations/lookup') return state.badInvitation ? json(404) : json(200, { email: 'editor@example.org', role: 'member' })
   if (!state.signedIn) return json(401)
+  if (url.pathname === '/api/users' && route.request().method() === 'GET') return json(200, users)
+  if (url.pathname === '/api/users' && route.request().method() === 'POST') {
+    const invited = { ...users[2], id: '5', email: 'new-colleague@example.org', role: 'member', status: 'invited' }
+    return json(201, { user: invited, mailed: false, link: `${origin}/invite#Zm9vYmFyLXNlY3JldC1saW5rLXRoYXQtaXMtbG9uZw`, mailError: null })
+  }
+  if (url.pathname === '/api/security-events') return json(200, securityEvents)
   if (url.pathname === '/api/scans') return json(200, [pending, running, completed, failed])
   if (url.pathname === '/api/projects') {
     return json(200, [
@@ -869,6 +887,9 @@ const paletteIds = [...readFileSync(join(root, 'src/lib/palette.ts'), 'utf8').ma
 const pages = [
   { name: 'login', path: '/login', state: { setup: false, signedIn: false } },
   { name: 'setup', path: '/setup', state: { setup: true, signedIn: false } },
+  { name: 'invite', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false } },
+  { name: 'invite-errors', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false }, act: (page) => page.getByTestId('invite-submit').click() },
+  { name: 'invite-invalid', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false, badInvitation: true } },
   { name: 'setup-errors', path: '/setup', state: { setup: true, signedIn: false }, act: (page) => page.getByRole('button', { name: 'Create account' }).click() },
   { name: 'projects', path: '/', state: signedIn },
   { name: 'project-new', path: '/projects/new', state: signedIn },
@@ -1042,6 +1063,12 @@ const pages = [
   { name: 'ai-provider-new', path: '/settings/ai/providers/new', state: signedIn },
   { name: 'ai-provider-new-errors', path: '/settings/ai/providers/new', state: signedIn, act: (page) => page.getByRole('button', { name: 'Add provider' }).click() },
   { name: 'ai-provider-edit', path: '/settings/ai/providers/e1/edit', state: signedIn },
+  { name: 'users', path: '/settings/users', state: signedIn },
+  { name: 'users-admin', path: '/settings/users', state: { ...signedIn, role: 'admin' } },
+  { name: 'users-invited', path: '/settings/users', state: signedIn, act: async (page) => { await page.locator('#invite-email').fill('new-colleague@example.org'); await page.getByTestId('invite-submit').click(); await page.getByTestId('invitation-link').waitFor() } },
+  { name: 'users-invite-errors', path: '/settings/users', state: signedIn, act: (page) => page.getByTestId('invite-submit').click() },
+  { name: 'forbidden', path: '/settings/users', state: { ...signedIn, role: 'viewer' } },
+  { name: 'project-viewer', path: '/projects/p1', state: { ...signedIn, role: 'viewer' } },
   { name: 'mail', path: '/settings/mail', state: signedIn },
   { name: 'mail-none', path: '/settings/mail', state: { ...signedIn, noMail: true } },
   { name: 'mail-errors', path: '/settings/mail', state: { ...signedIn, noMail: true }, act: (page) => page.getByTestId('mail-save').click() },
