@@ -345,6 +345,30 @@ const webhooks = [
   { id: 'w2', url: 'https://ci.example.org/hooks/eqlio', events: ['issues.new'], enabled: false, secretUnreadable: true, createdAt: '2026-12-01T09:00:00Z', updatedAt: '2026-12-01T09:00:00Z', lastDelivery: null },
 ]
 
+const auditPages = [
+  { url: 'https://www.example.com/', title: 'Home', pageType: 'home', reason: 'suggested', note: null },
+  { url: 'https://www.example.com/customer-service/contact-us-and-opening-hours-for-every-branch', title: 'Contact us and opening hours for every branch office', pageType: 'contact', reason: 'suggested', note: 'Has the appointment form too' },
+  { url: 'https://www.example.com/products/', title: 'Products', pageType: 'service', reason: 'suggested', note: null },
+  { url: 'https://www.example.com/news/2026/a-rather-long-news-article-address-that-has-to-wrap', title: null, pageType: 'other', reason: 'random', note: null },
+  { url: 'https://www.example.com/search?q=opening', title: 'Search', pageType: 'search', reason: 'manual', note: null },
+]
+const auditBase = {
+  id: 'au1', projectId: 'p1', name: 'Accessibility audit of the customer portal before the spring release', date: '2026-12-04', wcagVersion: '2.2', wcagLevel: 'AA',
+  auditor: 'Accessibility team', createdAt: '2026-12-04T09:00:00Z', updatedAt: '2026-12-04T09:00:00Z',
+}
+function auditOf(state) {
+  return state.auditFrozen
+    ? { ...auditBase, status: 'inProgress', sample: { scanId: 'a1', seed: 1234567890, randomCount: 1, frozenAt: '2026-12-04T11:00:00Z', frozenBy: 'accessibility-lead-with-a-long-address@example.org', pages: auditPages, changes: [
+      { kind: 'added', url: 'https://www.example.com/search?q=opening', pageType: 'search', reason: 'manual', user: 'accessibility-lead-with-a-long-address@example.org', changedAt: '2026-12-04T12:00:00Z' },
+      { kind: 'removed', url: 'https://www.example.com/news/2026/an-older-article', pageType: 'other', reason: 'random', user: null, changedAt: '2026-12-04T11:30:00Z' },
+    ] } }
+    : { ...auditBase, status: 'draft', sample: { scanId: null, seed: null, randomCount: null, frozenAt: null, frozenBy: null, pages: [], changes: [] } }
+}
+const auditSuggestion = {
+  scanId: 'a1', scanUrl: 'https://www.example.com/', scanFinishedAt: '2026-12-03T10:00:00Z', seed: 1234567890, randomCount: 1, pages: auditPages.slice(0, 4),
+  missing: ['signIn', 'search', 'sitemap', 'help', 'legal', 'accessibilityStatement', 'form', 'document'],
+}
+
 async function fakeApi(route, state) {
   const url = new URL(route.request().url())
   const json = (status, body) =>
@@ -385,6 +409,15 @@ async function fakeApi(route, state) {
   if (url.pathname === '/api/projects/p1/webhooks') return json(400, { errors: { url: ['10.0.0.5 is on the internal network. Webhooks are sent there only when it is listed in Scanner:AllowedPrivateTargets.'] } })
   if (url.pathname === '/api/projects/p1/webhooks/w1/deliveries') return json(200, deliveries)
   if (url.pathname === '/api/projects/p1/webhooks/w1/test') return json(200, deliveries[0])
+  if (url.pathname === '/api/projects/p1/audits' && route.request().method() === 'GET') {
+    return json(200, state.noAudits ? [] : [
+      { ...auditBase, status: 'inProgress', pageCount: 5, sampleFrozenAt: '2026-12-04T11:00:00Z' },
+      { ...auditBase, id: 'au2', name: 'Quick check', auditor: null, status: 'completed', pageCount: 0, sampleFrozenAt: null },
+    ])
+  }
+  if (url.pathname === '/api/projects/p1/audits') return json(400, { errors: { name: ['Enter a name.'] } })
+  if (url.pathname === '/api/projects/p1/audits/au1') return json(200, auditOf(state))
+  if (url.pathname === '/api/projects/p1/audits/au1/sample/suggestion') return json(200, auditSuggestion)
   if (url.pathname === '/api/toolbar') {
     return json(200, { available: !state.noToolbar, version: '0.1.0', path: state.noToolbar ? null : '/toolbar/0.1.0-3f2a9c41d0/eqlio-toolbar.js', latestPath: '/toolbar/eqlio-toolbar.js', integrity: state.noToolbar ? null : 'sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC', bytes: 28_300 })
   }
@@ -480,6 +513,10 @@ const pages = [
   { name: 'project-new-errors', path: '/projects/new', state: signedIn, act: (page) => page.getByRole('button', { name: 'Create project' }).click() },
   { name: 'project-edit', path: '/projects/p1/edit', state: signedIn },
   { name: 'project', path: '/projects/p1', state: signedIn },
+  { name: 'audits', path: '/projects/p1/audits', state: signedIn },
+  { name: 'audits-empty-errors', path: '/projects/p1/audits', state: { ...signedIn, noAudits: true }, act: async (page) => { await page.getByTestId('audit-create').click(); await page.locator('#audit-new-name-error').waitFor() } },
+  { name: 'audit-frozen', path: '/projects/p1/audits/au1', state: { ...signedIn, auditFrozen: true } },
+  { name: 'audit-suggested', path: '/projects/p1/audits/au1', state: signedIn, act: async (page) => { await page.getByTestId('sample-suggest').click(); await page.getByTestId('sample-missing').waitFor() } },
   {
     name: 'project-trend-tables',
     path: '/projects/p1',

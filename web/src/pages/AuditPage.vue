@@ -486,7 +486,7 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
                   data-testid="sample-page"
                 >
                   <div class="grid min-w-0 gap-1">
-                    <span class="font-medium break-words">{{ index + 1 }}. {{ label(page) }}</span>
+                    <span class="font-medium break-words">{{ index + 1 }}.{{ page.title?.trim() ? ` ${page.title.trim()}` : '' }}</span>
                     <a
                       :href="page.url"
                       target="_blank"
