@@ -327,6 +327,7 @@ Migrations that rewrite or move existing data, and so cannot be undone without a
 | `Viewports` | Marks the pages of earlier scans as checked at the desktop size |
 | `Screenshots` | Adds the whole-page screenshot setting, switched off, to every project and scan |
 | `ProjectNameUnique` | Makes project names unique regardless of case in the database; where names already clash, the newer projects get ` (2)`, ` (3)` and so on |
+| `UserRoles` | Makes every existing account an owner, so nobody loses a right they had; new accounts get the role they are invited with ([roles.md](roles.md)) |
 | `IssueFingerprintWithoutKind` | Computes issue fingerprints again without the finding type; an element stored as two issues (a failure and an undecided result) becomes one issue, keeping the status of the one found last and the occurrences and history of both |
 
 From the first release on, every release's notes name its migrations of this kind.

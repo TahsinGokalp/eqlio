@@ -205,7 +205,7 @@ A toolbar that lets a visitor adjust how a site is shown. It is a comfort featur
 |---|---|---|
 | AD-01 | Projects (one per site), each with its own settings | MVP |
 | AD-02 | Local user accounts with a first-run setup | MVP |
-| AD-03 | Roles: owner, admin, member, viewer | Next |
+| AD-03 | Roles: owner, admin, member and viewer, checked by the server on every request; invitations by e-mail or one-time link, disabling users, the last owner kept, a security log of role and secret changes ([roles.md](roles.md)) | Next |
 | AD-04 | Single sign-on with OpenID Connect; SAML and LDAP | Next (OIDC), Later (SAML, LDAP) |
 | AD-05 | Teams inside the organisation, for many sites and departments | Later |
 | AD-12 | Several organisations in one installation (multi-tenancy) | No |
