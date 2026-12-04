@@ -231,6 +231,9 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `GET` | `/api/projects/{id}/webhooks/{webhookId}/deliveries` | The webhook's 50 most recent deliveries |
 | `GET`, `PUT`, `DELETE` | `/api/settings/mail` | The mail server alerts are sent through; the password is never sent back ([Alerts by e-mail](alerts.md#the-mail-server)) |
 | `POST` | `/api/settings/mail/test` | Send a test message. Body: `{ "to", "language" }` |
+| `GET`, `POST` | `/api/projects/{id}/flows` | The project's user flows: a sign-in flow and journeys ([User flows](user-flows.md#api)) |
+| `GET`, `PUT`, `DELETE` | `/api/projects/{id}/flows/{flowId}` | One user flow with its latest run; replace or delete it. Secret values are never sent back |
+| `POST` | `/api/projects/{id}/flows/{flowId}/run` | Run a user flow as a scan of its own |
 | `GET`, `POST` | `/api/projects/{id}/audits` | The project's manual audits; start one ([Audits](audits.md#api)) |
 | `GET` | `/api/projects/{id}/audits/{auditId}/guided/` | The audit's guided tests and their progress per page ([guided-tests.md](guided-tests.md#api)) |
 | `GET`, `PUT`, `POST` | `/api/projects/{id}/audits/{auditId}/guided/{test}`, `/answers`, `/apply` | One guided test on a page with the scanned page's contents; answer a step or item; record the results in the checklist |
@@ -333,7 +336,7 @@ A scan keeps a copy of the settings it was queued with, so changing the project 
 
 A project can also be scanned on a schedule, daily, weekly or monthly; see [Scheduled scans](scheduled-scans.md).
 
-A project can hold sign-in details for a site that needs signing in (basic authentication, headers, cookies), set with `PUT /api/projects/{id}/authentication`; they are stored encrypted, sent only to the project's site and never sent back. See [Sites that need signing in](site-authentication.md).
+A project can hold sign-in details for a site that needs signing in (basic authentication, headers, cookies), set with `PUT /api/projects/{id}/authentication`; they are stored encrypted, sent only to the project's site and never sent back. See [Sites that need signing in](site-authentication.md). Signing in by the site's form, and pages reached only by clicking and typing, are covered by [user flows](user-flows.md): declarative steps run in the scan's browser.
 
 When the projects were introduced, existing scans were moved into one project per site (scheme, host and port), named after the host and with the default settings.
 

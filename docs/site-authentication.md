@@ -6,7 +6,7 @@ Portals, customer and student areas and staging sites often show their pages onl
 - **Request headers**, such as `Authorization: Bearer …` or `X-Api-Key: …`, sent with every request to the site.
 - **Cookies**, such as a session cookie copied from a signed-in browser.
 
-They can be combined. Signing in by filling in a form is not supported; scripted journeys that sign in step by step are a separate feature.
+They can be combined. To sign in by filling in the site's form, add a sign-in flow ([User flows](user-flows.md)); it runs at the start of each scan, with these details sent as usual.
 
 The details are set on the project page under **Signing in to the site**, or with the API below.
 

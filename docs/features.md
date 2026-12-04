@@ -53,7 +53,7 @@ Within **Later**, mobile app features come last.
 | SC-07 | Desktop and mobile viewport scans | MVP |
 | SC-08 | Keyboard checks: tab order, focus visible, focus trap, skip link, focus not obscured | Next |
 | SC-09 | Scans behind a login: basic auth, headers, cookies, sent only to the project's site, with the scan stopping and saying why when the session ends ([site-authentication.md](site-authentication.md)) | Next |
-| SC-10 | Scripted user journeys (log in, fill a form, open a dialog, then scan each step) | Next |
+| SC-10 | Scripted user journeys (log in, fill a form, open a dialog, then scan each step): declarative steps found by role, label or CSS selector, a sign-in flow run before each scan, journeys whose scan steps are page states of their own, encrypted secrets masked in screenshots ([user-flows.md](user-flows.md)) | Next |
 | SC-11 | Extra checks beyond the main engine: reflow at 320 px, text spacing, target size, zoom to 200 % | Next |
 | SC-12 | Dark mode, reduced motion and forced-colours scans | Later |
 | SC-13 | Results from a second rule engine merged with the first, duplicates removed | Later |
