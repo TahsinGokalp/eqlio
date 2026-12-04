@@ -28,6 +28,11 @@ public static class ScanEndpoints
             .Produces<ScanPageListDto>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
+        scans.MapGet("/{id:guid}/pages/{pageId:long}", ShowPage)
+            .WithSummary("One page of the scan")
+            .Produces<ScanPageDto>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound);
         scans.MapGet("/{id:guid}/findings", Findings)
             .WithSummary("The scan's findings, one per element and page, filtered and in pages")
             .Produces<ScanFindingListDto>()
@@ -186,25 +191,47 @@ public static class ScanEndpoints
             .ThenBy(p => p.Id)
             .Skip((number - 1) * size)
             .Take(size)
-            .Select(p => new ScanPageDto(
-                p.Id,
-                p.Url,
-                p.FinalUrl,
-                p.Status,
-                p.Reason,
-                p.HttpStatus,
-                p.Title,
-                p.Error,
-                p.Problem,
-                p.ViewportProblems,
-                p.Depth,
-                p.Viewports,
-                p.Issues.Count(issue => issue.Kind == ScanIssueKind.Violation && (viewport == null || issue.Viewports.Contains(viewport))),
-                p.ScreenshotPath != null))
+            .Select(PageProjection(viewport))
             .ToListAsync(cancellationToken);
 
         return Results.Ok(new ScanPageListDto(items, total, number, size));
     }
+
+    /// <summary>One page of the scan, as in the list of its pages.</summary>
+    /// <param name="viewport">A screen size: the page's issue count then counts only the elements that failed at it.</param>
+    private static async Task<IResult> ShowPage(
+        Guid id, long pageId, string? viewport, EqlioDbContext db, CancellationToken cancellationToken)
+    {
+        var errors = new Dictionary<string, string[]>();
+        CheckViewport(viewport, errors);
+        if (errors.Count > 0)
+        {
+            return Results.ValidationProblem(errors);
+        }
+
+        var item = await db.ScanPages
+            .AsNoTracking()
+            .Where(p => p.ScanId == id && p.Id == pageId)
+            .Select(PageProjection(viewport))
+            .FirstOrDefaultAsync(cancellationToken);
+        return item is null ? Results.NotFound() : Results.Ok(item);
+    }
+
+    private static Expression<Func<ScanPage, ScanPageDto>> PageProjection(string? viewport) => p => new ScanPageDto(
+        p.Id,
+        p.Url,
+        p.FinalUrl,
+        p.Status,
+        p.Reason,
+        p.HttpStatus,
+        p.Title,
+        p.Error,
+        p.Problem,
+        p.ViewportProblems,
+        p.Depth,
+        p.Viewports,
+        p.Issues.Count(issue => issue.Kind == ScanIssueKind.Violation && (viewport == null || issue.Viewports.Contains(viewport))),
+        p.ScreenshotPath != null);
 
     /// <summary>One page of the scan's findings, in the order they were found.</summary>
     /// <param name="rule">A rule id: only the elements that failed it.</param>

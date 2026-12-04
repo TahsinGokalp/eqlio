@@ -2,7 +2,7 @@
 import { ArrowLeftIcon, ExternalLinkIcon, ListFilterIcon, SquareIcon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter, type LocationQuery, type LocationQueryRaw } from 'vue-router'
 import { toast } from 'vue-sonner'
 import {
   api,
@@ -31,6 +31,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { usePolling } from '@/composables/usePolling'
 import { commonErrorMessage } from '@/lib/errors'
 import { useDocumentTitle } from '@/lib/documentTitle'
+import { viewports } from '@/lib/issueQuery'
 import { scanProblemText } from '@/lib/scanProblem'
 import { useRuleText } from '@/rules/ruleText'
 
@@ -53,13 +54,45 @@ const openRules = new Set<string>()
 const error = ref<'notFound' | 'loadFailed' | null>(null)
 const cancelling = ref(false)
 const deleteOpen = ref(false)
-/** The page whose issues are shown; null for all pages. */
+/**
+ * The page whose issues are shown, from the address bar (`pageId`), so a reload or a shared link opens the same view;
+ * null for all pages.
+ */
+const pageFilterId = computed<number | null>(() => {
+  const value = Number(firstQueryValue(route.query.pageId))
+  return Number.isSafeInteger(value) && value > 0 ? value : null
+})
+/** The filtered page itself, to name it; read from the page table or, for a shared link, from the API. */
 const pageFilter = ref<ScanPage | null>(null)
-/** The screen size whose issues are shown; empty for all sizes. */
-const viewportFilter = ref<Viewport | ''>('')
+/** The screen size whose issues are shown, from the address bar (`viewport`); empty for all sizes. */
+const viewportFilter = computed<Viewport | ''>({
+  get: () => {
+    const value = firstQueryValue(route.query.viewport)
+    return viewports.includes(value as Viewport) ? (value as Viewport) : ''
+  },
+  set: (value) => setFilters({ viewport: value || undefined }),
+})
 const issuesHeading = ref<HTMLElement | null>(null)
 
 const id = computed(() => String(route.params.id))
+
+function firstQueryValue(value: LocationQuery[string]): string | undefined {
+  const first = Array.isArray(value) ? value[0] : value
+  return typeof first === 'string' && first !== '' ? first : undefined
+}
+
+/** Changes the filters in the address bar, keeping the rest of its query. */
+function setFilters(change: { pageId?: number; viewport?: Viewport }) {
+  const query: LocationQueryRaw = { ...route.query }
+  for (const [key, value] of Object.entries(change)) {
+    if (value === undefined) {
+      delete query[key]
+    } else {
+      query[key] = String(value)
+    }
+  }
+  return router.push({ query })
+}
 const summary = computed(() => scan.value?.summary)
 useDocumentTitle(() => summary.value?.pageTitle || summary.value?.url)
 const active = computed(() => summary.value?.status === 'pending' || summary.value?.status === 'running')
@@ -73,7 +106,7 @@ const manyViewports = computed(() => (scan.value?.viewports.length ?? 0) > 1)
 /** Only elements that failed a rule; results the engine could not decide on are counted separately. */
 const findingFilter = computed<ScanFindingFilter>(() => ({
   kind: 'violation',
-  pageId: pageFilter.value?.id ?? null,
+  pageId: pageFilterId.value,
   viewport: viewportFilter.value || null,
 }))
 
@@ -220,20 +253,48 @@ function resetFindings() {
 // Success criterion names come from the API in the interface language.
 watch(locale, () => void refreshNow())
 
-watch(id, () => {
-  scan.value = null
-  pages.value = null
-  pagesPage.value = 1
-  pageFilter.value = null
-  viewportFilter.value = ''
+watch([id, pageFilterId, viewportFilter], ([newId], [oldId]) => {
+  if (newId !== oldId) {
+    scan.value = null
+    pages.value = null
+    pagesPage.value = 1
+  }
   resetFindings()
   void refreshNow()
 })
 
-watch([pageFilter, viewportFilter], () => {
-  resetFindings()
-  void refreshNow()
-})
+/** Names the filtered page: from the page table when it is there, otherwise from the API. */
+watch(
+  [id, pageFilterId],
+  async ([scanId, pageId]) => {
+    if (pageId === null) {
+      pageFilter.value = null
+      return
+    }
+    if (pageFilter.value?.id === pageId) {
+      return
+    }
+    const shown = pages.value?.items.find((page) => page.id === pageId)
+    if (shown) {
+      pageFilter.value = shown
+      return
+    }
+    try {
+      const page = await api.getScanPage(scanId, pageId)
+      if (pageId === pageFilterId.value && scanId === id.value) {
+        pageFilter.value = page
+      }
+    } catch (failure) {
+      // A page that is not in this scan: show all pages instead.
+      if (failure instanceof NotFoundError && pageId === pageFilterId.value) {
+        const query: LocationQueryRaw = { ...route.query }
+        delete query.pageId
+        await router.replace({ query })
+      }
+    }
+  },
+  { immediate: true },
+)
 
 watch(pagesPage, () => void loadPages().catch(() => (error.value = 'loadFailed')))
 
@@ -265,12 +326,13 @@ async function moreElements(ruleId: string) {
 /** Shows the issues of one page and moves focus to them. */
 async function showPageIssues(page: ScanPage) {
   pageFilter.value = page
+  await setFilters({ pageId: page.id })
   await nextTick()
   issuesHeading.value?.focus()
 }
 
 async function showAllPages() {
-  pageFilter.value = null
+  await setFilters({ pageId: undefined })
   await nextTick()
   issuesHeading.value?.focus()
 }
@@ -410,7 +472,7 @@ async function cancel() {
         </div>
 
         <p v-if="rules && shownCount === 0">
-          {{ pageFilter || checkedPageCount === 1 ? t('results.noIssues') : t('results.noIssuesSite') }}
+          {{ pageFilterId !== null || checkedPageCount === 1 ? t('results.noIssues') : t('results.noIssuesSite') }}
         </p>
 
         <ul class="grid gap-4" aria-labelledby="issues-heading">
@@ -437,7 +499,7 @@ async function cancel() {
             <p v-else-if="group.bestPractice" class="text-sm">{{ t('results.bestPractice') }}</p>
             <p class="flex flex-wrap items-center gap-3 text-sm">
               <code class="bg-muted rounded px-1.5 py-0.5 text-xs">{{ group.ruleId }}</code>
-              <span v-if="!pageFilter && checkedPageCount > 1" class="text-muted-foreground">
+              <span v-if="pageFilterId === null && checkedPageCount > 1" class="text-muted-foreground">
                 {{ t('results.onPages', group.pageCount) }}
               </span>
               <span v-if="manyViewports" class="text-muted-foreground" data-testid="group-viewports">
@@ -459,7 +521,7 @@ async function cancel() {
                   :data-element-index="index"
                 >
                   <span
-                    v-if="!pageFilter && checkedPageCount > 1 && element.pageUrl"
+                    v-if="pageFilterId === null && checkedPageCount > 1 && element.pageUrl"
                     class="text-muted-foreground text-xs break-all"
                   >
                     {{ t('results.onPage', { page: element.pageUrl }) }}
@@ -537,7 +599,7 @@ async function cancel() {
                     <ExternalLinkIcon class="size-3.5" aria-hidden="true" />
                   </a>
                   <Button
-                    v-if="page.status === 'completed' && checkedPageCount > 1 && pageFilter?.id !== page.id"
+                    v-if="page.status === 'completed' && checkedPageCount > 1 && pageFilterId !== page.id"
                     variant="link"
                     class="block h-auto min-h-6 p-0 text-left text-xs whitespace-normal"
                     data-testid="show-page-issues"

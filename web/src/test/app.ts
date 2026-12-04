@@ -450,13 +450,17 @@ function filterFindings(scan: ScanFixture, query: URLSearchParams, withViewport 
 }
 
 function scanPages(scan: ScanFixture, query: URLSearchParams) {
+  return paged(withIssueCounts(scan, query), query)
+}
+
+/** The scan's pages; with a `viewport`, each counts only the issues found at it. */
+function withIssueCounts(scan: ScanFixture, query: URLSearchParams) {
   const viewport = query.get('viewport') as Viewport | null
-  const pages = scan.pages.map((page) =>
+  return scan.pages.map((page) =>
     viewport
       ? { ...page, issueCount: scan.issues.filter((i) => i.pageId === page.id && i.kind === 'violation' && i.viewports.includes(viewport)).length }
       : page,
   )
-  return paged(pages, query)
 }
 
 function scanFindings(scan: ScanFixture, query: URLSearchParams) {
@@ -1252,6 +1256,13 @@ export function installFakeApi(state: FakeApi) {
           ? { ...found.summary, status: 'cancelled', cancelRequested: true }
           : { ...found.summary, cancelRequested: true }
       return respond(202, found.summary)
+    }
+
+    const scanPage = /^\/api\/scans\/([\w-]+)\/pages\/(\d+)$/.exec(path)
+    if (scanPage && method === 'GET') {
+      const found = state.details[scanPage[1]!]
+      const page = found && withIssueCounts(found, address.searchParams).find((p) => String(p.id) === scanPage[2])
+      return page ? respond(200, page) : respond(404)
     }
 
     const scanList = /^\/api\/scans\/([\w-]+)\/(pages|findings|rule-groups)$/.exec(path)

@@ -80,6 +80,49 @@ describe('scan results', () => {
     expect(wrapper.find('[data-testid="page-filter"]').exists()).toBe(false)
   })
 
+  it('keeps the page and screen size filters in the address bar', async () => {
+    const { wrapper, router } = await mountApp(`/scans/${completedScan.id}`)
+
+    await wrapper.findAll('[data-testid="show-page-issues"]')[1]!.trigger('click')
+    await flushPromises()
+    const aboutId = String(completedDetail.pages[1]!.id)
+    expect(router.currentRoute.value.query).toEqual({ pageId: aboutId })
+
+    await wrapper.find('#viewport-filter').setValue('mobile')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ pageId: aboutId, viewport: 'mobile' })
+
+    await wrapper.find('[data-testid="all-pages"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ viewport: 'mobile' })
+  })
+
+  it('opens a shared link with the same page filter, even for a page not in the shown part of the table', async () => {
+    const detail: ScanFixture = structuredClone(completedDetail)
+    detail.pages = [
+      ...Array.from({ length: 60 }, (_, index) =>
+        ({ ...completedDetail.pages[2]!, id: 100 + index, url: `https://example.com/other/${index}`, title: null })),
+      ...completedDetail.pages,
+    ]
+    const api = fakeApi({ details: { [completedScan.id]: detail } })
+    const aboutId = completedDetail.pages[1]!.id
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}?pageId=${aboutId}`, api)
+
+    expect(wrapper.find('[data-testid="page-filter"]').text()).toContain('Showing the issues of one page: About us')
+    expect(wrapper.find('#issues-heading').text()).toBe('1 issue')
+    expect(wrapper.text()).toContain('All page content should be contained by landmarks')
+    expect(wrapper.text()).not.toContain('Images must have alternative text')
+  })
+
+  it('shows all pages when the linked page is not in the scan, and ignores an unknown screen size', async () => {
+    const { wrapper, router } = await mountApp(`/scans/${completedScan.id}?pageId=999999&viewport=tv`)
+
+    expect(router.currentRoute.value.query.pageId).toBeUndefined()
+    expect(wrapper.find('[data-testid="page-filter"]').exists()).toBe(false)
+    expect(wrapper.find('#issues-heading').text()).toBe('2 issues')
+    expect((wrapper.find('#viewport-filter').element as HTMLSelectElement).value).toBe('')
+  })
+
   it('shows issues by screen size and names the sizes each was found at', async () => {
     const { wrapper } = await mountApp(`/scans/${completedScan.id}`)
 

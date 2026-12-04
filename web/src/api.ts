@@ -913,6 +913,9 @@ export const api = {
   /** The scan's pages in visiting order; with a `viewport`, each page counts the issues found at it. */
   listScanPages: (id: string, page: number, viewport: Viewport | null) =>
     request<PagedList<ScanPage>>(`/api/scans/${encodeURIComponent(id)}/pages?${queryString({ page, viewport })}`),
+  /** One page of the scan, as in `listScanPages`. */
+  getScanPage: (id: string, pageId: number, viewport: Viewport | null = null) =>
+    request<ScanPage>(`/api/scans/${encodeURIComponent(id)}/pages/${pageId}?${queryString({ viewport })}`),
   /** The scan's findings counted by rule; `language` names the success criteria. */
   listScanRuleGroups: (id: string, filter: ScanFindingFilter, language: string) =>
     request<ScanRuleGroupList>(`/api/scans/${encodeURIComponent(id)}/rule-groups?${queryString({ ...filter, lang: language })}`),
