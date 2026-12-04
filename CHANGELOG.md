@@ -31,5 +31,10 @@ Each release names the database migrations that rewrite existing data (see the [
 - The web interface is sent with a content security policy, may not be framed, and sends no referrer to other sites.
 - The session and secrets key rings can be encrypted with a certificate (`compose.key-certificate.yml`); backups then cannot be read without it.
 - With `EQLIO_TRUSTED_PROXIES=*`, only the nearest proxy's entry in `X-Forwarded-For` is used, so the sign-in limits per address cannot be avoided with a forged header. The nginx example no longer passes on a client's header.
+- Wrong passwords lock out only the client address they came from (5 tries); the account itself is locked after 50 wrong passwords from any addresses, so knowing an e-mail address is no longer enough to keep its owner out.
+- Invalid API tokens are limited per client address (20 a minute), after which the address gets `429` without the tokens being looked up.
+- Signing out ends every session of the user within a minute, so a copied session cookie stops working too.
+- IPv4-translated IPv6 addresses (`::ffff:0:0:0/96`) are refused as scan targets.
+- The documentation explains that an allowed internal host name is trusted for every address it resolves to, and that an outgoing proxy which can reach internal networks must refuse them itself.
 
 [Unreleased]: https://github.com/TahsinGokalp/eqlio/commits/develop

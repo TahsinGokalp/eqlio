@@ -163,7 +163,7 @@ The worker opens every address a user submits from inside your network, so by de
 - loopback (`127.0.0.0/8`, `::1`) and names such as `localhost` and `*.localhost`
 - private networks (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `100.64.0.0/10`, IPv6 `fc00::/7`)
 - link-local addresses, including the cloud metadata address (`169.254.0.0/16`, `fe80::/10`)
-- other reserved, documentation, multicast and broadcast ranges, and IPv6 forms that embed one of the above (IPv4-mapped, NAT64, 6to4)
+- other reserved, documentation, multicast and broadcast ranges, and IPv6 forms that embed one of the above (IPv4-mapped, NAT64, 6to4); the IPv4-translated range (`::ffff:0:0:0/96`) is refused as a whole
 
 Only `http` and `https` addresses are scanned. Each scan runs with its own small proxy on the worker's loopback interface, and the browser sends all of its traffic through it. The proxy resolves each host name itself, checks every address the name resolves to, and connects only to the addresses it checked. The check therefore also covers redirects, requests the page makes on its own (images, scripts, `fetch`, WebSocket) and names that change their answer between lookups. WebRTC is limited to proxied connections.
 
@@ -173,8 +173,8 @@ To scan your own intranet sites, list them in `Scanner:AllowedPrivateTargets`. E
 
 | Entry | Allows |
 |---|---|
-| `intranet.example.org` | That host name, whatever it resolves to |
-| `*.corp.example.org` | Every name under that domain |
+| `intranet.example.org` | That host name, whatever it resolves to, including loopback and the cloud metadata address |
+| `*.corp.example.org` | Every name under that domain, whatever they resolve to |
 | `10.20.30.40` or `fd00::5` | That address |
 | `10.20.0.0/16` or `fd00::/8` | Every address in that network |
 
@@ -189,6 +189,8 @@ services:
 
 Allow only what you need: an allowed entry is reachable for every user who can start a scan. An invalid entry stops the worker at start-up.
 
+A name entry trusts the name's DNS answers: whoever can change them can point the name at `127.0.0.1`, at the worker's own network or at `169.254.169.254`, and the worker will scan it. List only names whose DNS your organisation controls, and prefer address or network entries when the addresses are known, because those allow exactly the addresses listed.
+
 ## Database migrations
 
 ```sh
@@ -202,7 +204,7 @@ Migrations are applied when the API starts, and only forwards. A migration that 
 
 Apart from the health check, first-run setup, sign-in, the session state and the theme colour, every `/api` endpoint needs a signed-in user or an [API token](#api-tokens) and answers `401` otherwise. Errors are answered as problem details (RFC 9457, `application/problem+json`); invalid input as validation problem details with an `errors` object by field.
 
-The OpenAPI description of every endpoint, with its parameters, answers and error shapes, is at `/openapi/v1.json`. The interface lists it under **API access**.
+The OpenAPI description of every endpoint, with its parameters, answers and error shapes, is at `/openapi/v1.json`. The interface lists it under **API access**. It can be read without signing in: it describes the same endpoints as the public source code and holds no data of the installation.
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -666,7 +668,7 @@ curl -s -o issues.csv "$BASE/api/scans/<scan-id>/issue-groups/export?format=csv"
 - A token may be given a lifetime of 7, 30, 90 or 365 days (the interface suggests 90), or none. From its `expiresAt` on it gets `401` like a revoked token. Tokens created before expiry and scope existed keep full access and do not expire.
 - Requests with a token need no request token (`X-XSRF-TOKEN`) and set no cookie. A browser never adds the `Authorization` header by itself, so such a request cannot be forged from another site.
 - Tokens start with `eqlio_` followed by 256 random bits. Only a SHA-256 hash is stored, with the first 10 characters to tell tokens apart; the token is neither stored nor logged. The time of last use is kept, to the minute.
-- A revoked, expired or unknown token gets `401` with `WWW-Authenticate: Bearer`, even if a session cookie is sent along.
+- A revoked, expired or unknown token gets `401` with `WWW-Authenticate: Bearer`, even if a session cookie is sent along. After 20 such tokens in a minute from one client address, token requests from that address get `429` with `Retry-After` for the rest of the minute, without being looked up (`Accounts__InvalidTokenLimit`, `Accounts__InvalidTokenWindow`).
 - Each token may make 120 requests a minute; beyond that the answer is `429` with `Retry-After`. Change it with `Accounts__TokenRequestLimit` and `Accounts__TokenRequestWindow`. Sessions are not limited by this.
 - A user may hold 50 tokens that are neither revoked nor expired.
 - Tokens are independent of the password: changing the password does not revoke them. After a suspected compromise, revoke the tokens under **API access** as well.
@@ -675,10 +677,11 @@ curl -s -o issues.csv "$BASE/api/scans/<scan-id>/issue-groups/export?format=csv"
 
 - Accounts are local (ASP.NET Core Identity) and stored in PostgreSQL. Passwords are stored as salted PBKDF2 hashes and must be at least 12 characters long.
 - The session is an `HttpOnly`, `SameSite=Strict` cookie that expires after 8 hours without use. Cookie encryption keys are kept in the database, so sessions survive a restart. The cookie is marked `Secure` when the request arrives over HTTPS.
-- After 5 wrong passwords in a row an account is locked for 15 minutes. Setup, sign-in and password changes are limited to 10 requests per minute per client address. A wrong password and an unknown address get the same answer.
+- After 5 wrong passwords for an account from one client address, that address cannot sign in to the account for 15 minutes; the owner can still sign in from another address, so someone who only knows the e-mail address cannot keep the owner out. After 50 wrong passwords in a row from any addresses, the account itself is locked for 15 minutes. The per-address count is kept in memory and starts again when the API restarts. Setup, sign-in and password changes are limited to 10 requests per minute per client address. A wrong password, a locked account and an unknown address get the same answer.
 - Changing the password ends the user's other sessions within a minute.
+- Signing out ends every session of the user within a minute, on every device, so a copied session cookie stops working too. Signing out with an API token ends no sessions.
 - Requests that change something (`POST`, `PUT`, `PATCH`, `DELETE`) must carry the request token: `GET /api/session` sets a readable `XSRF-TOKEN` cookie, and the interface sends its value in the `X-XSRF-TOKEN` header. Sign-in, sign-out and setup issue a new token, because tokens are tied to the user.
 - There is one role for now; the account model has role tables so roles can be added later.
-- The limits can be changed in the `Accounts` configuration section (`AttemptLimit`, `AttemptWindow`, `MaxFailedAttempts`, `LockoutDuration`, `SessionLifetime`), for example with environment variables such as `Accounts__AttemptLimit=20`.
-- Behind a reverse proxy, every request appears to come from the proxy, so the per-address limit applies to all clients together.
+- The limits can be changed in the `Accounts` configuration section (`AttemptLimit`, `AttemptWindow`, `MaxFailedAttempts`, `AccountLockoutAttempts`, `LockoutDuration`, `SessionLifetime`, `InvalidTokenLimit`, `InvalidTokenWindow`), for example with environment variables such as `Accounts__AttemptLimit=20`.
+- Behind a reverse proxy, every request appears to come from the proxy unless the proxy is trusted (`EQLIO_TRUSTED_PROXIES`, see [install.md](install.md#behind-a-reverse-proxy)), so the per-address limits then apply to all clients together.
 - Both key rings, the session keys in the database and the secrets key ring in `Secrets:KeysPath`, are encrypted with a certificate when `DataProtection:CertificatePath` names a PKCS #12 file with an RSA private key (`DataProtection:CertificatePassword` its password). After a new certificate, the previous one goes into `DataProtection:PreviousCertificates:0:Path` and `…:Password` so keys it encrypted stay readable. A relative path is resolved from the application's directory. Without the setting, the keys are stored unencrypted. A file that cannot be read stops the API at start-up. In Compose this is `compose.key-certificate.yml` ([install.md](install.md#encrypting-the-key-rings)).
