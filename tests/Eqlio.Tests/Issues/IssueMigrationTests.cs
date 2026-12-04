@@ -45,8 +45,10 @@ public sealed class IssueMigrationTests(PostgresFixture postgres)
         undecided.Status = IssueStatus.Ignored;
         var failing = OldIssue(project.Id, ScanIssueKind.Violation, "color-contrast", "main > p", second);
         var image = OldIssue(project.Id, ScanIssueKind.Violation, "image-alt", "main > img", second);
-        db.Issues.AddRange(undecided, failing, image);
-        await db.SaveChangesAsync();
+        foreach (var issue in new[] { undecided, failing, image })
+        {
+            await InsertAsync(db, issue);
+        }
 
         db.ScanIssues.AddRange(
             Occurrence(first, undecided, ScanIssueKind.NeedsReview),
@@ -111,6 +113,18 @@ public sealed class IssueMigrationTests(PostgresFixture postgres)
             LastSeenAt = scan.CreatedAt,
             LastScanId = scan.Id,
         };
+    }
+
+    /// <summary>Written as SQL: the issue entity has columns that later migrations add.</summary>
+    private static async Task InsertAsync(EqlioDbContext db, Issue issue)
+    {
+        var kind = issue.Kind.ToString();
+        var status = issue.Status.ToString();
+        issue.Id = (await db.Database.SqlQuery<long>($"""
+            INSERT INTO "Issues" ("ProjectId", "Fingerprint", "Signature", "Kind", "RuleId", "FirstSeenAt", "LastSeenAt", "LastScanId", "Status")
+            VALUES ({issue.ProjectId}, {issue.Fingerprint}, {issue.Signature}, {kind}, {issue.RuleId}, {issue.FirstSeenAt}, {issue.LastSeenAt}, {issue.LastScanId}, {status})
+            RETURNING "Id" AS "Value"
+            """).ToListAsync()).Single();
     }
 
     private static ScanIssue Occurrence(Scan scan, Issue issue, ScanIssueKind kind) => new()
