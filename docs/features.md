@@ -93,7 +93,7 @@ Within **Later**, mobile app features come last.
 |---|---|---|
 | MT-01 | Checklist of the criteria that automation cannot cover, per project, with pass / fail / not applicable and evidence | Next |
 | MT-02 | Guided tests with step-by-step instructions (keyboard, forms, images, headings, media) | Next |
-| MT-03 | Page sample for an audit: key templates plus random pages | Next |
+| MT-03 | Page sample for an audit: key page types, a page of each section and random pages from the latest scan, with a stored seed, frozen once the audit starts ([audits.md](audits.md)) | Next |
 | MT-04 | Full audit workspace: test steps per criterion, screenshots, tester notes, retest | Later |
 | MT-05 | Record of testing with assistive technology and with disabled users (who, with what, when, result) | Later |
 | MT-06 | Checklist for Turkey's Level A control list, with a review report in the required layout | Next |

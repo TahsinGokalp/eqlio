@@ -230,6 +230,10 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `GET` | `/api/projects/{id}/webhooks/{webhookId}/deliveries` | The webhook's 50 most recent deliveries |
 | `GET`, `PUT`, `DELETE` | `/api/settings/mail` | The mail server alerts are sent through; the password is never sent back ([Alerts by e-mail](alerts.md#the-mail-server)) |
 | `POST` | `/api/settings/mail/test` | Send a test message. Body: `{ "to", "language" }` |
+| `GET`, `POST` | `/api/projects/{id}/audits` | The project's manual audits; start one ([Audits](audits.md#api)) |
+| `GET`, `PUT`, `DELETE` | `/api/projects/{id}/audits/{auditId}` | An audit with its page sample; change or remove it |
+| `POST`, `PUT` | `/api/projects/{id}/audits/{auditId}/sample/suggestion`, `/sample` | Suggest a sample from the latest scan; replace the stored sample |
+| `POST` | `/api/projects/{id}/audits/{auditId}/sample/freeze` | Freeze the sample, so later changes are recorded |
 | `DELETE` | `/api/projects/{id}` | Delete a project together with all of its scans and their results |
 | `GET` | `/api/projects/{id}/scans` | The project's 50 most recent scans |
 | `GET` | `/api/projects/{id}/trend` | The project's finished scans that checked a page, oldest first, each with its score, counted issues by severity and new, back again and fixed issues; `?from=` and `?to=` limit the period ([Trends](trends.md)) |
