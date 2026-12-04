@@ -1,3 +1,4 @@
+using Eqlio.Core.Alerts;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
 using Eqlio.Core.Scans;
@@ -6,10 +7,48 @@ using Microsoft.Extensions.Logging;
 
 namespace Eqlio.Scanner;
 
-/// <summary>Runs a queued scan: claims it, crawls it with <see cref="SiteCrawl"/> and records how it ended.</summary>
-public sealed class ScanRunner(EqlioDbContext db, PageScanner scanner, EvidenceStore evidence, ILogger<ScanRunner> logger) : IScanRunner
+/// <summary>
+/// Runs a queued scan: claims it, crawls it with <see cref="SiteCrawl"/> and records how it ended. A scan that completed,
+/// failed or was interrupted is handed on for its alerts.
+/// </summary>
+public sealed class ScanRunner(
+    EqlioDbContext db, PageScanner scanner, EvidenceStore evidence, ILogger<ScanRunner> logger, IScanAlertQueue? alerts = null) : IScanRunner
 {
     public async Task RunAsync(Guid scanId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await RunScanAsync(scanId, cancellationToken);
+        }
+        finally
+        {
+            await QueueAlertsAsync(scanId);
+        }
+    }
+
+    private async Task QueueAlertsAsync(Guid scanId)
+    {
+        if (alerts is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var ended = await db.Scans.AsNoTracking().AnyAsync(scan => scan.Id == scanId && scan.AlertedAt == null &&
+                (scan.Status == ScanStatus.Completed || scan.Status == ScanStatus.Failed || scan.Status == ScanStatus.Interrupted));
+            if (ended)
+            {
+                alerts.ScanFinished(scanId);
+            }
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "Could not queue the alerts of scan {ScanId}", scanId);
+        }
+    }
+
+    private async Task RunScanAsync(Guid scanId, CancellationToken cancellationToken)
     {
         if (!await ClaimAsync(scanId, cancellationToken))
         {

@@ -37,6 +37,9 @@ public class Project
     /// <summary>The scan the schedule last started, or the scan still running that it waited for.</summary>
     public Guid? ScheduleLastScanId { get; set; }
 
+    /// <summary>Who is told about scans by e-mail, and when; null until first saved, which sends no e-mail.</summary>
+    public Alerts.ProjectAlerts? Alerts { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }

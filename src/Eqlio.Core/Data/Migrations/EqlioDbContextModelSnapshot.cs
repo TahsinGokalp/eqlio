@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204073708_ScanSchedules";
+    public override string LastMigrationId => "20261204090417_Alerts";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -442,6 +442,139 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AiUsages");
             });
 
+        modelBuilder.Entity("Eqlio.Core.Alerts.MailSettings", b =>
+            {
+                b.Property<int>("Id")
+                    .HasColumnType("integer");
+
+                b.Property<string>("FromAddress")
+                    .IsRequired()
+                    .HasMaxLength(320)
+                    .HasColumnType("character varying(320)");
+
+                b.Property<string>("FromName")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("Host")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)");
+
+                b.Property<string>("PasswordCipher")
+                    .HasColumnType("text");
+
+                b.Property<int>("Port")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Security")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UserName")
+                    .HasMaxLength(320)
+                    .HasColumnType("character varying(320)");
+
+                b.HasKey("Id");
+
+                b.ToTable("MailSettings");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Alerts.Webhook", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("Enabled")
+                    .HasColumnType("boolean");
+
+                b.Property<int>("Events")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("ProjectId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("SecretCipher")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Url")
+                    .IsRequired()
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ProjectId");
+
+                b.ToTable("Webhooks");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Alerts.WebhookDelivery", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Attempts")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Error")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<string>("Event")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<DateTimeOffset?>("LastAttemptAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("NextAttemptAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Payload")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<int?>("ResponseStatus")
+                    .HasColumnType("integer");
+
+                b.Property<Guid?>("ScanId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<Guid>("WebhookId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ScanId");
+
+                b.HasIndex("WebhookId", "CreatedAt");
+
+                b.ToTable("WebhookDeliveries");
+            });
+
         modelBuilder.Entity("Eqlio.Core.Issues.Issue", b =>
             {
                 var id = b.Property<long>("Id")
@@ -783,6 +916,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("AlertedAt")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<int>("Attempts")
                     .HasColumnType("integer");
@@ -1210,6 +1346,29 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.SetNull);
             });
 
+        modelBuilder.Entity("Eqlio.Core.Alerts.Webhook", b =>
+            {
+                b.HasOne("Eqlio.Core.Projects.Project", null)
+                    .WithMany()
+                    .HasForeignKey("ProjectId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Alerts.WebhookDelivery", b =>
+            {
+                b.HasOne("Eqlio.Core.Scans.Scan", null)
+                    .WithMany()
+                    .HasForeignKey("ScanId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Eqlio.Core.Alerts.Webhook", null)
+                    .WithMany()
+                    .HasForeignKey("WebhookId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Eqlio.Core.Issues.Issue", b =>
             {
                 b.HasOne("Eqlio.Core.Scans.Scan", null)
@@ -1272,6 +1431,31 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Eqlio.Core.Projects.Project", b =>
             {
+                b.OwnsOne("Eqlio.Core.Alerts.ProjectAlerts", "Alerts", b1 =>
+                    {
+                        b1.Property<Guid>("ProjectId");
+
+                        b1.Property<string>("NewIssues");
+
+                        b1.PrimitiveCollection<string>("Recipients")
+                            .IsRequired();
+
+                        b1.Property<bool>("ScanFailed");
+
+                        b1.Property<int?>("ScoreDrop");
+
+                        b1.HasKey("ProjectId");
+
+                        b1.ToTable("Projects");
+
+                        b1
+                            .ToJson("Alerts")
+                            .HasColumnType("jsonb");
+
+                        b1.WithOwner()
+                            .HasForeignKey("ProjectId");
+                    });
+
                 b.OwnsOne("Eqlio.Core.Projects.ScanSettings", "Settings", b1 =>
                     {
                         b1.Property<Guid>("ProjectId");
@@ -1376,6 +1560,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                         b1.WithOwner()
                             .HasForeignKey("ProjectId");
                     });
+
+                b.Navigation("Alerts");
 
                 b.Navigation("Schedule");
 

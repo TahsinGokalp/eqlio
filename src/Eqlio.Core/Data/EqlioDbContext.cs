@@ -1,5 +1,6 @@
 using Eqlio.Core.Accounts;
 using Eqlio.Core.Ai;
+using Eqlio.Core.Alerts;
 using Eqlio.Core.Issues;
 using Eqlio.Core.Organization;
 using Eqlio.Core.Projects;
@@ -51,6 +52,12 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<OrganizationSettings> OrganizationSettings => Set<OrganizationSettings>();
 
+    public DbSet<MailSettings> MailSettings => Set<MailSettings>();
+
+    public DbSet<Webhook> Webhooks => Set<Webhook>();
+
+    public DbSet<WebhookDelivery> WebhookDeliveries => Set<WebhookDelivery>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -63,6 +70,7 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             project.OwnsOne(p => p.Settings, settings => settings.ToJson());
             project.OwnsOne(p => p.Toolbar, toolbar => toolbar.ToJson());
             project.OwnsOne(p => p.Schedule, schedule => schedule.ToJson());
+            project.OwnsOne(p => p.Alerts, alerts => alerts.ToJson());
             project.Property(p => p.ScheduleLastOutcome).HasConversion<string>().HasMaxLength(16);
             project.HasIndex(p => p.Name);
             project.HasMany(p => p.Scans).WithOne(s => s.Project).HasForeignKey(s => s.ProjectId).OnDelete(DeleteBehavior.Cascade);
@@ -243,6 +251,33 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
         {
             settings.Property(s => s.Id).ValueGeneratedNever();
             settings.OwnsOne(s => s.Appearance, appearance => appearance.ToJson());
+        });
+
+        modelBuilder.Entity<MailSettings>(settings =>
+        {
+            settings.Property(s => s.Id).ValueGeneratedNever();
+            settings.Property(s => s.Host).HasMaxLength(Alerts.MailSettings.HostMaxLength);
+            settings.Property(s => s.Security).HasConversion<string>().HasMaxLength(16);
+            settings.Property(s => s.UserName).HasMaxLength(Alerts.MailSettings.UserNameMaxLength);
+            settings.Property(s => s.FromAddress).HasMaxLength(Alerts.MailSettings.AddressMaxLength);
+            settings.Property(s => s.FromName).HasMaxLength(Alerts.MailSettings.NameMaxLength);
+        });
+
+        modelBuilder.Entity<Webhook>(webhook =>
+        {
+            webhook.Property(w => w.Url).HasMaxLength(Webhook.UrlMaxLength);
+            webhook.HasIndex(w => w.ProjectId);
+            webhook.HasOne<Project>().WithMany().HasForeignKey(w => w.ProjectId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<WebhookDelivery>(delivery =>
+        {
+            delivery.Property(d => d.Event).HasMaxLength(32);
+            delivery.Property(d => d.Status).HasConversion<string>().HasMaxLength(16);
+            delivery.Property(d => d.Error).HasMaxLength(WebhookDelivery.ErrorMaxLength);
+            delivery.HasIndex(d => new { d.WebhookId, d.CreatedAt });
+            delivery.HasOne<Webhook>().WithMany().HasForeignKey(d => d.WebhookId).OnDelete(DeleteBehavior.Cascade);
+            delivery.HasOne<Scan>().WithMany().HasForeignKey(d => d.ScanId).OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<ScanReport>(report =>

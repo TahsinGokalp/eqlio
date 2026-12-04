@@ -63,6 +63,9 @@ public class Scan
     /// <summary>The pages both scans checked, which the comparison covers.</summary>
     public int? ComparedPageCount { get; set; }
 
+    /// <summary>When the scan's alerts and webhook events were sent out; empty until it finished and they were.</summary>
+    public DateTimeOffset? AlertedAt { get; set; }
+
     public List<ScanPage> Pages { get; set; } = [];
 
     public List<ScanIssue> Issues { get; set; } = [];

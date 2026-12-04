@@ -1,4 +1,5 @@
 using Eqlio.Core.Ai;
+using Eqlio.Core.Alerts;
 using Eqlio.Core.Data;
 using Hangfire;
 using Hangfire.PostgreSql;
@@ -44,6 +45,22 @@ public static class EqlioServices
         services.AddHttpClient(AiService.HttpClientName, client => client.Timeout = Timeout.InfiniteTimeSpan)
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false })
             .RedactLoggedHeaders(_ => true);
+        return services;
+    }
+
+    /// <summary>
+    /// Sending alerts: the job that sends a finished scan's e-mail and webhook events, and the webhook deliveries. Needs
+    /// <see cref="AddEqlioAi"/> for the key ring and a <see cref="Network.ScanTargetPolicy"/> for webhook addresses.
+    /// </summary>
+    public static IServiceCollection AddEqlioAlerts(this IServiceCollection services, string? publicUrl)
+    {
+        services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton<IMailSender, SmtpMailSender>();
+        services.AddSingleton(new AlertLinks(publicUrl));
+        services.AddSingleton<WebhookClient>();
+        services.AddScoped<IWebhookQueue, HangfireWebhookQueue>();
+        services.AddScoped<WebhookDeliverer>();
+        services.AddScoped<ScanAlerts>();
         return services;
     }
 }

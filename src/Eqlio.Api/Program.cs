@@ -22,6 +22,19 @@ builder.Services.AddEqlioAccounts(builder.Configuration, keyRingCertificates);
 builder.Services.AddEqlioAi(builder.Configuration, builder.Environment.ContentRootPath, keyRingCertificates);
 builder.Services.AddScoped<Eqlio.Core.Ai.IFixCheckQueue, Eqlio.Core.Ai.HangfireFixCheckQueue>();
 builder.Services.AddScoped<Eqlio.Core.Reports.IReportQueue, Eqlio.Core.Reports.HangfireReportQueue>();
+builder.Services.AddSingleton(Eqlio.Core.Network.ScanTargetPolicy.FromConfiguration(builder.Configuration));
+builder.Services.AddEqlioAlerts(Hosting.PublicUrl(builder.Configuration));
+// Alerts are sent here rather than by the worker, because the key ring that encrypts the mail password and webhook
+// secrets is the API's. Sending them takes little, so one small job server is enough.
+if (builder.Configuration.GetValue("Alerts:RunJobs", true))
+{
+    builder.Services.AddHangfireServer(options =>
+    {
+        options.Queues = [Eqlio.Core.Alerts.ScanAlerts.Queue];
+        options.WorkerCount = builder.Configuration.GetValue("Alerts:Concurrency", 2);
+    });
+}
+
 builder.Services.AddSingleton(EvidenceStore.FromConfiguration(builder.Configuration, builder.Environment.ContentRootPath));
 builder.Services.AddProblemDetails(options =>
     // Without a trace id, the same failure gets the same answer (sign-in relies on this).
