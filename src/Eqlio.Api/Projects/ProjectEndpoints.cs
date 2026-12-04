@@ -53,6 +53,14 @@ public static class ProjectEndpoints
             .WithSummary("The project's 50 most recent scans")
             .Produces<IReadOnlyList<ScanSummary>>()
             .ProducesProblem(StatusCodes.Status404NotFound);
+        projects.MapGet("/{id:guid}/trend", ProjectTrend.Get)
+            .WithSummary("The project's finished scans over time, oldest first: each one's score, counted issues by severity, and new, back again and fixed issues")
+            .WithQuery(
+                ("from", "Only scans started at or after this time (ISO 8601)"),
+                ("to", "Only scans started at or before this time (ISO 8601)"))
+            .Produces<ProjectTrendDto>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound);
         projects.MapPost("/{id:guid}/scans", StartScan)
             .WithTags("Scans")
             .WithSummary("Queue a scan: the whole site, one page (url), or a crawl from a page (url and mode site)")
