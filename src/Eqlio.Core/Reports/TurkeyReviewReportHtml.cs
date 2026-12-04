@@ -32,7 +32,8 @@ public static class TurkeyReviewReportHtml
         writer.Raw("<h1>").Text(title).Raw("</h1>\n");
         writer.Raw("<p class=\"subtitle\">").Text($"{review.Source.Title} ({review.Source.Version}) ile yapılan inceleme, {Day(review.Date)}")
             .Raw("</p>\n");
-        writer.Raw("<div class=\"notice\">\n<p>").Text(OwnReview).Raw("</p>\n<p>").Text(LayoutNote).Raw("</p>\n</div>\n");
+        // Borders are drawn on tagged elements (paragraphs, lists); a border on a div is printed as untagged content.
+        writer.Raw("<p class=\"notice\">").Text(OwnReview).Raw("</p>\n<p class=\"notice\">").Text(LayoutNote).Raw("</p>\n");
 
         writer.Raw("<nav aria-labelledby=\"contents\">\n<h2 id=\"contents\">İçindekiler</h2>\n<ol>\n");
         foreach (var (id, heading) in Sections)
@@ -346,13 +347,13 @@ public static class TurkeyReviewReportHtml
             return;
         }
 
-        writer.Raw("<div class=\"warning\">\n<p class=\"label\">Eksikler</p>\n<ul>\n");
+        writer.Raw("<p class=\"label\">Eksikler</p>\n<ul class=\"warning\">\n");
         foreach (var warning in list)
         {
             writer.Raw("<li>").Text(warning).Raw("</li>\n");
         }
 
-        writer.Raw("</ul>\n</div>\n");
+        writer.Raw("</ul>\n");
     }
 
     private static string Automated(ReviewCriterion criterion)
@@ -427,9 +428,14 @@ public static class TurkeyReviewReportHtml
 
     /// <summary>Additions to the shared report styles. Question tables stay tables; long text wraps inside its cell.</summary>
     private const string Style = """
-        .notice p { margin: .25rem 0; }
-        .warning { border: 2px solid #8a1c1c; padding: .5rem 1rem; margin: 1rem 0; }
-        .warning ul { margin: 0; padding-left: 1.25rem; }
-        .questions th[scope="row"] { width: 40%; }
+        .notice + .notice { margin-top: .5rem; }
+        .warning { border: 2px solid #8a1c1c; padding: .5rem 1rem .5rem 2rem; margin: .25rem 0 1rem; }
+        .questions th[scope="row"] { width: 34%; }
+        @media print, (min-width: 40rem) {
+          .questions td:nth-child(2), .questions td:nth-child(3), .questions td:nth-child(4), .questions thead th { overflow-wrap: normal; }
+          .questions td:nth-child(3) { width: 4.5rem; }
+          .questions td:nth-child(4) { width: 6.5rem; }
+          .questions td:nth-child(5) { width: 28%; }
+        }
         """;
 }
