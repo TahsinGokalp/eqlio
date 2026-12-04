@@ -20,6 +20,7 @@ import ScheduleSection from '@/components/projects/ScheduleSection.vue'
 import ToolbarSection from '@/components/projects/ToolbarSection.vue'
 import ScanTable from '@/components/scans/ScanTable.vue'
 import ScoreSummary from '@/components/score/ScoreSummary.vue'
+import TrendSection from '@/components/trends/TrendSection.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -217,6 +218,8 @@ async function deleted() {
           </RouterLink>
         </p>
       </ScoreSummary>
+
+      <TrendSection :project-id="project.id" :refresh-key="project.score?.scanId ?? null" />
 
       <section aria-labelledby="scan-form-heading">
         <Card>

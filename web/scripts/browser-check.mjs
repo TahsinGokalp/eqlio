@@ -308,6 +308,33 @@ const aiUsage = {
   ],
 }
 
+/** Six scans of the example project; with `versions`, the last two use a newer score formula. */
+function trend(kind) {
+  const point = (day, value, issues, changes, extra = {}) => ({
+    scanId: `t${day}`,
+    createdAt: `2026-11-${String(day).padStart(2, '0')}T10:00:00Z`,
+    status: 'completed',
+    mode: 'site',
+    trigger: 'manual',
+    checkedPages: 12,
+    score: { value, version: 1, issues: { critical: issues[0], serious: issues[1], moderate: issues[2], minor: issues[3] } },
+    changes: changes && { comparedScanId: null, new: changes[0], reopened: changes[1], fixed: changes[2] },
+    ...extra,
+  })
+  let points = [
+    point(3, 31, [4, 6, 9, 3], null),
+    point(8, 38, [3, 6, 8, 3], [2, 0, 4]),
+    point(12, 44, [2, 5, 8, 2], null, { status: 'cancelled', checkedPages: 4 }),
+    point(17, 52, [1, 5, 6, 2], [1, 1, 5], { trigger: 'scheduled' }),
+    point(22, 61, [1, 3, 5, 1], [0, 0, 4], { trigger: 'scheduled' }),
+    point(27, 70, [0, 3, 3, 1], [0, 1, 3], { mode: 'page', checkedPages: 1 }),
+  ]
+  if (kind === 'none') points = []
+  if (kind === 'one') points = points.slice(0, 1)
+  if (kind === 'versions') points = points.map((p, i) => (i >= 4 ? { ...p, score: { ...p.score, version: 2 } } : p))
+  return { projectId: 'p1', from: null, to: null, scoreVersion: kind === 'versions' ? 2 : 1, total: points.length, points }
+}
+
 async function fakeApi(route, state) {
   const url = new URL(route.request().url())
   const json = (status, body) =>
@@ -324,6 +351,7 @@ async function fakeApi(route, state) {
     ])
   }
   if (url.pathname === '/api/projects/p1') return json(200, project)
+  if (url.pathname === '/api/projects/p1/trend') return json(200, trend(state.trend))
   if (url.pathname === '/api/projects/p1/schedule') return json(400, { errors: { timeZone: ['Choose a time zone by its IANA name.'] } })
   if (url.pathname === '/api/projects/p1/toolbar') return json(400, { errors: { color: ['Choose a darker colour.'] } })
   if (url.pathname === '/api/toolbar') {
@@ -421,6 +449,19 @@ const pages = [
   { name: 'project-new-errors', path: '/projects/new', state: signedIn, act: (page) => page.getByRole('button', { name: 'Create project' }).click() },
   { name: 'project-edit', path: '/projects/p1/edit', state: signedIn },
   { name: 'project', path: '/projects/p1', state: signedIn },
+  {
+    name: 'project-trend-tables',
+    path: '/projects/p1',
+    state: { ...signedIn, trend: 'versions' },
+    act: async (page) => {
+      await page.getByTestId('chart-table').first().waitFor()
+      for (const summary of await page.locator('[data-testid="chart-table"] summary').all()) await summary.click()
+      await page.getByTestId('chart-point').first().focus()
+      await page.keyboard.press('End')
+    },
+  },
+  { name: 'project-trend-one', path: '/projects/p1', state: { ...signedIn, trend: 'one' }, ready: '[data-testid="trends-one"]' },
+  { name: 'project-trend-none', path: '/projects/p1', state: { ...signedIn, trend: 'none' }, ready: '[data-testid="trends-empty"]' },
   { name: 'project-toolbar-errors', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#toolbar-color').fill('#facc15'); await page.locator('#toolbar-features').uncheck(); await page.getByTestId('toolbar-save').click() } },
   { name: 'project-schedule-monthly-error', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#schedule-frequency-3').check(); await page.getByTestId('schedule-save').click(); await page.locator('#schedule-time-zone-error').waitFor() } },
   { name: 'project-schedule-days-error', path: '/projects/p1', state: signedIn, act: async (page) => { for (const index of ['', '-2', '-4']) await page.locator(`#schedule-days${index}`).uncheck(); await page.getByTestId('schedule-save').click() } },

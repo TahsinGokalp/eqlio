@@ -171,7 +171,7 @@ describe('project page', () => {
     expect(wrapper.text()).toContain('/admin/*')
     expect(wrapper.text()).toContain('From the sitemap, By following links')
     expect(wrapper.text()).toContain('500 ms')
-    expect(wrapper.findAll('tbody tr')).toHaveLength(3)
+    expect(wrapper.findAll('tbody tr').filter((row) => !row.element.closest('[data-testid="trends"]'))).toHaveLength(3)
   })
 
   it('shows the project score with its counts and the note on what it means', async () => {
@@ -193,14 +193,14 @@ describe('project page', () => {
     expect(score.text()).toContain('Formula version 1.')
     expect(score.find('[data-testid="score-scan"]').attributes('href')).toBe(`/scans/${project.score!.scanId}`)
 
-    // The scan table shows scores too, with the same note.
-    expect(wrapper.findAll('[data-testid="score-note"]')).toHaveLength(2)
+    // The trend and the scan table show scores too, with the same note.
+    expect(wrapper.findAll('[data-testid="score-note"]')).toHaveLength(3)
     expect(wrapper.findAll('[data-testid="scan-score"]').map((cell) => cell.text())).toContain('62')
     expect(await axeViolations()).toEqual([])
   })
 
   it('shows no project score before a page has been checked', async () => {
-    const { wrapper } = await mountApp(`/projects/${project.id}`, fakeApi({ projects: [{ ...project, score: null }], scans: [] }))
+    const { wrapper } = await mountApp(`/projects/${project.id}`, fakeApi({ projects: [{ ...project, score: null }], scans: [], trends: {} }))
 
     expect(wrapper.find('[data-testid="score"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="score-note"]').exists()).toBe(false)

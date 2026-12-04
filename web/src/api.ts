@@ -22,6 +22,40 @@ export interface Score {
   issues: SeverityCounts
 }
 
+/** What changed in a completed scan since the completed scan before it. */
+export interface TrendChanges {
+  /** The earlier scan; null when it was deleted since. */
+  comparedScanId: string | null
+  new: number
+  reopened: number
+  fixed: number
+}
+
+/** One finished scan that checked at least one page. */
+export interface TrendPoint {
+  scanId: string
+  createdAt: string
+  status: ScanStatus
+  mode: ScanMode
+  trigger: ScanTrigger
+  checkedPages: number
+  score: Score
+  /** Null for a scan that did not complete or had no completed scan before it. */
+  changes: TrendChanges | null
+}
+
+/** A project's finished scans over time, oldest first. */
+export interface ProjectTrend {
+  projectId: string
+  from: string | null
+  to: string | null
+  /** The version of the score formula the scores are computed with. */
+  scoreVersion: number
+  /** The scans in the range; only the latest 500 are listed. */
+  total: number
+  points: TrendPoint[]
+}
+
 export interface ProjectScore extends Score {
   /** The scan the score is taken from: the project's latest finished scan that checked a page. */
   scanId: string
@@ -1114,6 +1148,14 @@ export const api = {
     request<ProjectSchedule>(`/api/projects/${encodeURIComponent(id)}/schedule`, { method: 'PUT', body: json(schedule) }),
   getToolbarScript: () => request<ToolbarScriptInfo>('/api/toolbar'),
   deleteProject: (id: string) => request<void>(`/api/projects/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  /** The project's finished scans between `from` and `to` (ISO 8601, both optional), oldest first. */
+  getProjectTrend: (id: string, from?: string, to?: string) => {
+    const query = new URLSearchParams()
+    if (from) query.set('from', from)
+    if (to) query.set('to', to)
+    const search = query.size > 0 ? `?${query}` : ''
+    return request<ProjectTrend>(`/api/projects/${encodeURIComponent(id)}/trend${search}`)
+  },
   listProjectScans: (id: string) => request<ScanSummary[]>(`/api/projects/${encodeURIComponent(id)}/scans`),
   /** Scans the whole site from the home address, or only `url` when given (it must be on the same host). */
   startScan: (projectId: string, url?: string) =>

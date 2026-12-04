@@ -1,0 +1,49 @@
+{
+  "heading": "Verlauf",
+  "intro": "Die {count} abgeschlossenen Prüfungen des Projekts, die mindestens eine Seite geprüft haben, die ältesten zuerst.",
+  "truncated": " Nur die letzten {shown} von {total} Prüfungen werden gezeigt; wählen Sie einen kürzeren Zeitraum, um die anderen zu sehen.",
+  "loadFailed": "Der Verlauf konnte nicht geladen werden. Versuchen Sie es später erneut.",
+  "range": {
+    "label": "Zeitraum",
+    "30d": "Letzte 30 Tage",
+    "90d": "Letzte 90 Tage",
+    "12m": "Letzte 12 Monate",
+    "all": "Alle Prüfungen"
+  },
+  "empty": {
+    "none": "Noch kein Verlauf: Die Diagramme erscheinen, sobald zwei Prüfungen Seiten der Website geprüft haben.",
+    "noneInRange": "Keine abgeschlossene Prüfung in diesem Zeitraum. Wählen Sie einen längeren Zeitraum.",
+    "one": "Bisher gibt es nur eine Prüfung. Die Diagramme erscheinen nach der nächsten Prüfung, damit es etwas zu vergleichen gibt.",
+    "oneInRange": "Nur eine Prüfung in diesem Zeitraum. Wählen Sie einen längeren Zeitraum, um einen Verlauf zu sehen."
+  },
+  "legend": "Legende: {chart}",
+  "keys": "Mit den Pfeiltasten wechseln Sie zwischen den Prüfungen; jede wird mit ihren Werten vorgelesen.",
+  "showTable": "Daten von „{chart}“ als Tabelle anzeigen",
+  "noValue": "kein Wert",
+  "version": "Formel {version}",
+  "versionsDiffer": "Diese Werte wurden mit verschiedenen Formelversionen berechnet ({versions}); Werte verschiedener Versionen sind nicht vergleichbar. Die gestrichelte Linie zeigt, wo sich die Version ändert.",
+  "score": {
+    "title": "Wert im Zeitverlauf",
+    "series": "Wert"
+  },
+  "severity": {
+    "title": "Gezählte Probleme nach Schweregrad",
+    "note": "Die Probleme, die jede Prüfung in ihrem Wert zählt, nach ihrer schwersten Auswirkung. Ignorierte Probleme und Fehlalarme sind nicht enthalten."
+  },
+  "changes": {
+    "title": "Neue und behobene Probleme je Prüfung",
+    "new": "Neu",
+    "reopened": "Wieder aufgetreten",
+    "fixed": "Behoben",
+    "notCompared": "nicht verglichen",
+    "note": "Jede abgeschlossene Prüfung wird mit der abgeschlossenen Prüfung davor verglichen, auf den Seiten, die beide geprüft haben. Angehaltene Prüfungen und die erste Prüfung werden nicht verglichen."
+  },
+  "table": {
+    "date": "Prüfung gestartet",
+    "scan": "Prüfung",
+    "version": "Formelversion",
+    "site": "Ganze Website",
+    "page": "Eine Seite",
+    "pages": "keine Seite geprüft | 1 Seite geprüft | {count} Seiten geprüft"
+  }
+}

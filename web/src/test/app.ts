@@ -18,6 +18,8 @@ import type {
   IssueStatus,
   ProjectDetail,
   ProjectInput,
+  ProjectTrend,
+  TrendPoint,
   ScanDetail,
   ScanIssue,
   ScanPage,
@@ -64,6 +66,10 @@ export interface FakeApi {
   appearance: Appearance
   /** The installation's public address the toolbar endpoint reports. */
   publicUrl?: string | null
+  /** The trend of each project by id; a project without one has no finished scans. */
+  trends: Record<string, ProjectTrend>
+  /** Answer the trend with a server error. */
+  failTrend?: boolean
   calls: { method: string; path: string; body?: unknown }[]
 }
 
@@ -730,6 +736,7 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     reports: { [completedScan.id]: [readyReport()] },
     apiTokens: [structuredClone(apiToken)],
     appearance: { palette: 'indigo', customColor: null },
+    trends: { [project.id]: exampleTrend() },
     calls: [],
     ...overrides,
   }
@@ -756,6 +763,33 @@ export const openApiDescription: OpenApiDescription = {
     '/api/scans/{id}': { get: { summary: 'One scan with its screen sizes and counts; its pages and findings are listed in pages', tags: ['Scans'] } },
     '/api/tokens': { get: { summary: "The signed-in user's API tokens", tags: ['API tokens'] } },
   },
+}
+
+/** A finished scan in a project's trend. */
+export function trendPoint(day: number, value: number, issues: [number, number, number, number], changes: [number, number, number] | null, overrides: Partial<TrendPoint> = {}): TrendPoint {
+  return {
+    scanId: `0193b0e0-0000-7000-8000-0000000007${String(day).padStart(2, '0')}`,
+    createdAt: `2026-11-${String(day).padStart(2, '0')}T10:00:00Z`,
+    status: 'completed',
+    mode: 'site',
+    trigger: 'manual',
+    checkedPages: 3,
+    score: { value, version: 1, issues: { critical: issues[0], serious: issues[1], moderate: issues[2], minor: issues[3] } },
+    changes: changes && { comparedScanId: null, new: changes[0], reopened: changes[1], fixed: changes[2] },
+    ...overrides,
+  }
+}
+
+/** Five scans of the example project: the first with nothing to compare with, the third stopped early. */
+export function exampleTrend(points?: TrendPoint[]): ProjectTrend {
+  const list = points ?? [
+    trendPoint(10, 42, [2, 1, 3, 1], null),
+    trendPoint(14, 50, [1, 2, 2, 1], [1, 0, 2]),
+    trendPoint(18, 55, [1, 1, 2, 1], null, { status: 'cancelled', checkedPages: 1 }),
+    trendPoint(22, 58, [1, 1, 1, 0], [0, 1, 3], { trigger: 'scheduled' }),
+    trendPoint(26, 62, [0, 1, 1, 0], [0, 0, 1], { mode: 'page', checkedPages: 1 }),
+  ]
+  return { projectId: project.id, from: null, to: null, scoreVersion: 1, total: list.length, points: list }
 }
 
 /** A Turkish report of the completed scan, ready to download. */
@@ -1139,6 +1173,20 @@ export function installFakeApi(state: FakeApi) {
         bytes: 28000,
         publicUrl: state.publicUrl ?? null,
       })
+    }
+
+    const trendPath = /^\/api\/projects\/([\w-]+)\/trend$/.exec(path)
+    if (trendPath && method === 'GET') {
+      if (state.failTrend) {
+        return respond(500)
+      }
+      if (!state.projects.some((p) => p.id === trendPath[1])) {
+        return respond(404)
+      }
+      const from = address.searchParams.get('from')
+      const trend = state.trends[trendPath[1]!] ?? exampleTrend([])
+      const points = from ? trend.points.filter((point) => point.createdAt >= from) : trend.points
+      return respond(200, { ...trend, from, total: points.length, points })
     }
 
     const schedulePath = /^\/api\/projects\/([\w-]+)\/schedule$/.exec(path)

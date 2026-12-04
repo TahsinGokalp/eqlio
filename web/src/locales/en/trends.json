@@ -1,0 +1,49 @@
+{
+  "heading": "Trends",
+  "intro": "The {count} finished scans of the project that checked at least one page, oldest first.",
+  "truncated": " Only the latest {shown} of {total} scans are shown; choose a shorter period to see the others.",
+  "loadFailed": "The trends could not be loaded. Try again later.",
+  "range": {
+    "label": "Period",
+    "30d": "Last 30 days",
+    "90d": "Last 90 days",
+    "12m": "Last 12 months",
+    "all": "All scans"
+  },
+  "empty": {
+    "none": "No trends yet: the charts appear once two scans have checked pages of the site.",
+    "noneInRange": "No finished scan in this period. Choose a longer period.",
+    "one": "Only one scan so far. The charts appear after the next scan, so there is something to compare with.",
+    "oneInRange": "Only one scan in this period. Choose a longer period to see a trend."
+  },
+  "legend": "Legend: {chart}",
+  "keys": "Use the arrow keys to move between the scans; each one is read out with its values.",
+  "showTable": "Show the data of “{chart}” as a table",
+  "noValue": "no value",
+  "version": "Formula {version}",
+  "versionsDiffer": "These scores were computed with different formula versions ({versions}); scores of different versions do not compare. The dashed line marks where the version changes.",
+  "score": {
+    "title": "Score over time",
+    "series": "Score"
+  },
+  "severity": {
+    "title": "Counted issues by severity",
+    "note": "The issues each scan counts in its score, by their most severe impact. Ignored issues and false positives are left out."
+  },
+  "changes": {
+    "title": "New and fixed issues per scan",
+    "new": "New",
+    "reopened": "Back again",
+    "fixed": "Fixed",
+    "notCompared": "not compared",
+    "note": "Each completed scan compared with the completed scan before it, on the pages both checked. Stopped scans and the first scan are not compared."
+  },
+  "table": {
+    "date": "Scan started",
+    "scan": "Scan",
+    "version": "Formula version",
+    "site": "Whole site",
+    "page": "One page",
+    "pages": "no pages checked | 1 page checked | {count} pages checked"
+  }
+}

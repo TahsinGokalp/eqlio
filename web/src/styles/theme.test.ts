@@ -56,6 +56,22 @@ const controlPairs: Pair[] = [
   ['ring', 'popover', 'focus ring in a dialog'],
   ['sidebar-ring', 'sidebar', 'focus ring in the side menu'],
   ['destructive', 'background', 'border of a field with an error'],
+  ['primary', 'background', 'chart: the score line'],
+  ['primary', 'card', 'chart'],
+  ['severity-critical', 'background', 'chart'],
+  ['severity-critical', 'card', 'chart'],
+  ['severity-serious', 'background', 'chart'],
+  ['severity-serious', 'card', 'chart'],
+  ['severity-moderate', 'background', 'chart'],
+  ['severity-moderate', 'card', 'chart'],
+  ['severity-minor', 'background', 'chart'],
+  ['severity-minor', 'card', 'chart'],
+  ['change-new', 'background', 'chart'],
+  ['change-new', 'card', 'chart'],
+  ['change-reopened', 'background', 'chart'],
+  ['change-reopened', 'card', 'chart'],
+  ['change-fixed', 'background', 'chart'],
+  ['change-fixed', 'card', 'chart'],
 ]
 
 /** Decorative separators carry no information; listed for the record, not required. */
