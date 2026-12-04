@@ -458,6 +458,31 @@ function criterionOf(state) {
     issues: [{ id: 900, criterion: '1.1.1', title: 'The map of branch offices has no text alternative', pageUrl: auditPages[1].url, selector: null, impact: 'serious', status: 'open' }],
   }
 }
+const tableStatus = { pass: 'passed', fail: 'failed', notApplicable: 'notApplicable', notChecked: 'notEvaluated' }
+function auditTableOf() {
+  const criteria = checklistCriteria.map((c) => ({
+    number: c.number, name: c.name, level: c.level, version: c.version, automation: c.automation, understandingUrl: c.understandingUrl,
+    automated: c.automated.violations > 0 ? 'violations' : c.automation === 'manual' ? 'notCovered' : 'clean',
+    violations: c.automated.violations, needsReview: c.automated.needsReview,
+    manual: c.outcome, own: c.own, note: c.number === '2.1.2' ? 'Checked the map, the video player and the appointment form with the keyboard only.' : null,
+    pagesChecked: c.pagesChecked, pagesFailed: c.pagesFailed, status: tableStatus[c.outcome],
+    evidence: c.number === '1.1.1' ? [
+      { id: 1, kind: 'screenshot', pageUrl: auditPages[1].url, value: 'branch-map-without-alternative-text.png', note: 'The map image', filePath: '/api/projects/p1/audits/au1/evidence/1/file' },
+      { id: 2, kind: 'selector', pageUrl: null, value: '#main > section.branches > figure.map-of-every-branch-office > img', note: null, filePath: null },
+      { id: 3, kind: 'url', pageUrl: null, value: 'https://recordings.example.org/screen-reader-session-of-the-branch-map', note: null, filePath: null },
+    ] : [],
+  }))
+  return {
+    auditId: 'au1', projectId: 'p1', auditName: auditBase.name, wcagVersion: '2.2', wcagLevel: 'AA', lockedAt: null,
+    scanId: 'a1', scanCreatedAt: '2026-12-03T10:00:00Z', pages: auditPages.map(({ url, title, pageType }) => ({ url, title, pageType })),
+    summary: { total: 55, passed: 1, failed: 1, notApplicable: 1, notEvaluated: 52, metPercent: null },
+    criteria,
+  }
+}
+const auditReports = [
+  { id: 'ar1', auditId: 'au1', language: 'tr', status: 'ready', createdAt: '2026-12-05T10:00:00Z', finishedAt: '2026-12-05T10:00:05Z', htmlBytes: 24000, pdfBytes: 96000 },
+  { id: 'ar2', auditId: 'au1', language: 'de', status: 'running', createdAt: '2026-12-05T10:01:00Z', finishedAt: null, htmlBytes: null, pdfBytes: null },
+]
 const evidencePng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
 
 async function fakeApi(route, state) {
@@ -511,6 +536,8 @@ async function fakeApi(route, state) {
   if (url.pathname === '/api/projects/p1/audits/au1/sample/suggestion') return json(200, auditSuggestion)
   if (url.pathname === '/api/projects/p1/audits/au1/checklist') return json(200, checklistOf(state))
   if (url.pathname === '/api/projects/p1/audits/au1/criteria/1.1.1') return json(200, criterionOf(state))
+  if (url.pathname === '/api/projects/p1/audits/au1/table') return json(200, auditTableOf())
+  if (url.pathname === '/api/projects/p1/audits/au1/reports') return json(200, { defaultLanguage: 'en', items: auditReports })
   if (url.pathname === '/api/projects/p1/audits/au1/evidence/1/file') return route.fulfill({ status: 200, contentType: 'image/png', body: evidencePng })
   if (url.pathname === '/api/issues/900') return json(200, manualIssueDetail)
   if (url.pathname === '/api/toolbar') {
@@ -615,6 +642,7 @@ const pages = [
   { name: 'audit-checklist', path: '/projects/p1/audits/au1/checklist', state: { ...signedIn, auditFrozen: true } },
   { name: 'audit-checklist-lock', path: '/projects/p1/audits/au1/checklist', state: { ...signedIn, auditFrozen: true }, act: async (page) => { await page.getByTestId('checklist-lock-open-dialog').click(); await page.getByTestId('checklist-lock-confirm').waitFor() } },
   { name: 'audit-checklist-locked', path: '/projects/p1/audits/au1/checklist', state: { ...signedIn, auditFrozen: true, auditLocked: true } },
+  { name: 'audit-results', path: '/projects/p1/audits/au1/results', state: { ...signedIn, auditFrozen: true } },
   { name: 'audit-criterion', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true }, act: (page) => page.getByTestId('evidence-image').evaluate((image) => image.complete || new Promise((resolve) => image.addEventListener('load', resolve))) },
   { name: 'audit-criterion-errors', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true }, act: async (page) => { await page.getByTestId('evidence-add').click(); await page.locator('#evidence-file-error').waitFor(); await page.getByTestId('issue-create').click(); await page.locator('#issue-title-error').waitFor() } },
   { name: 'audit-criterion-locked', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true, auditLocked: true } },

@@ -6,6 +6,7 @@ import ApiAccessPage from '@/pages/ApiAccessPage.vue'
 import AppearancePage from '@/pages/AppearancePage.vue'
 import AuditChecklistPage from '@/pages/AuditChecklistPage.vue'
 import AuditCriterionPage from '@/pages/AuditCriterionPage.vue'
+import AuditResultsPage from '@/pages/AuditResultsPage.vue'
 import AuditPage from '@/pages/AuditPage.vue'
 import AuditsPage from '@/pages/AuditsPage.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
@@ -99,6 +100,12 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'audit-checklist',
             component: AuditChecklistPage,
             meta: { title: 'checklist.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId/results',
+            name: 'audit-results',
+            component: AuditResultsPage,
+            meta: { title: 'auditResults.title', section: 'projects' },
           },
           {
             path: 'projects/:id/audits/:auditId/criteria/:criterion',

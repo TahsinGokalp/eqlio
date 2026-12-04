@@ -14,8 +14,8 @@ import {
 } from '@/components/ui/dialog'
 import { commonErrorMessage } from '@/lib/errors'
 
-/** Asks before a report is deleted with its files; the scan stays. */
-const props = defineProps<{ reportId: string; language: string; date: string }>()
+/** Asks before a report is deleted with its files; the scan or audit stays. */
+const props = defineProps<{ reportId: string; language: string; date: string; audit?: boolean }>()
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ deleted: [] }>()
 
@@ -35,7 +35,7 @@ async function confirm() {
   deleting.value = true
 
   try {
-    await api.deleteReport(props.reportId)
+    await (props.audit ? api.deleteAuditReport(props.reportId) : api.deleteReport(props.reportId))
     open.value = false
     emit('deleted')
   } catch (failure) {
@@ -58,7 +58,7 @@ async function confirm() {
       <DialogHeader>
         <DialogTitle>{{ t('reports.delete.title') }}</DialogTitle>
         <DialogDescription>
-          {{ t('reports.delete.body', { language, date }) }}
+          {{ t(audit ? 'auditResults.reports.deleteBody' : 'reports.delete.body', { language, date }) }}
         </DialogDescription>
       </DialogHeader>
 

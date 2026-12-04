@@ -1064,6 +1064,75 @@ export interface ManualIssueInput {
   note: string
 }
 
+/** What the scan says about a criterion next to a person's result. */
+export type AutomatedStatus = 'violations' | 'clean' | 'notCovered' | 'noScan'
+
+/** A criterion's status in an audit, from a person's results only. */
+export type CriterionStatus = 'passed' | 'failed' | 'notApplicable' | 'notEvaluated'
+export const criterionStatuses: CriterionStatus[] = ['passed', 'failed', 'notApplicable', 'notEvaluated']
+
+export interface AuditTableRow {
+  number: string
+  name: string
+  level: WcagCriterion['level']
+  version: string
+  automation: WcagAutomation
+  understandingUrl: string | null
+  automated: AutomatedStatus
+  violations: number
+  needsReview: number
+  /** The overall result from a person's results. */
+  manual: AuditOutcome
+  own: AuditOutcome
+  note: string | null
+  pagesChecked: number
+  pagesFailed: number
+  status: CriterionStatus
+  evidence: { id: number; kind: EvidenceKind; pageUrl: string | null; value: string; note: string | null; filePath: string | null }[]
+}
+
+export interface AuditTableSummary {
+  total: number
+  passed: number
+  failed: number
+  notApplicable: number
+  notEvaluated: number
+  /** The share of criteria passed or not applicable; null while any criterion is not evaluated. */
+  metPercent: number | null
+}
+
+/** Every success criterion of an audit with the automated result, the manual result, the status and the evidence. */
+export interface AuditTable {
+  auditId: string
+  projectId: string
+  auditName: string
+  wcagVersion: string
+  wcagLevel: string
+  lockedAt: string | null
+  scanId: string | null
+  scanCreatedAt: string | null
+  pages: { url: string; title: string | null; pageType: SamplePageType }[]
+  summary: AuditTableSummary
+  criteria: AuditTableRow[]
+}
+
+/** A report of one audit in one language; its files are at `api.auditReportFileUrl` once it is ready. */
+export interface AuditReport {
+  id: string
+  auditId: string
+  language: ProjectLanguage
+  status: ReportStatus
+  createdAt: string
+  finishedAt: string | null
+  htmlBytes: number | null
+  pdfBytes: number | null
+}
+
+export interface AuditReportList {
+  defaultLanguage: ProjectLanguage
+  items: AuditReport[]
+}
+
 export interface AuditInput {
   name: string
   date: string
@@ -1561,6 +1630,18 @@ export const api = {
     request<WebhookDelivery[]>(
       `/api/projects/${encodeURIComponent(projectId)}/webhooks/${encodeURIComponent(id)}/deliveries`,
     ),
+  getAuditTable: (projectId: string, id: string, language: string) =>
+    request<AuditTable>(`${auditPath(projectId, id)}/table?` + queryString({ lang: language })),
+  /** Download address of the audit's results by criterion; the browser sends the session cookie with it. */
+  auditTableExportUrl: (projectId: string, id: string, format: 'csv' | 'json', language: string) =>
+    `${auditPath(projectId, id)}/table/export?` + queryString({ format, lang: language }),
+  listAuditReports: (projectId: string, id: string) => request<AuditReportList>(`${auditPath(projectId, id)}/reports`),
+  /** Queues an audit report; a report in that language already being prepared is answered instead. */
+  createAuditReport: (projectId: string, id: string, language: ProjectLanguage) =>
+    request<AuditReport>(`${auditPath(projectId, id)}/reports`, { method: 'POST', body: json({ lang: language }) }),
+  auditReportFileUrl: (reportId: string, format: 'html' | 'pdf') => `/api/audit-reports/${encodeURIComponent(reportId)}/${format}`,
+  deleteAuditReport: (reportId: string) =>
+    request<void>(`/api/audit-reports/${encodeURIComponent(reportId)}`, { method: 'DELETE' }),
   getChecklist: (projectId: string, id: string, language: string) =>
     request<AuditChecklist>(`${auditPath(projectId, id)}/checklist?` + queryString({ lang: language })),
   getAuditCriterion: (projectId: string, id: string, criterion: string, language: string) =>

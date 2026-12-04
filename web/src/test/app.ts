@@ -41,6 +41,8 @@ import type {
   ScanSummary,
   Viewport,
   ScanComparison,
+  AuditReport,
+  AuditTable,
 } from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
@@ -106,6 +108,7 @@ export interface FakeApi {
   auditResults: Record<string, StoredResult[]>
   /** Each audit's evidence by audit id. */
   auditEvidence: Record<string, AuditEvidence[]>
+  auditReports: Record<string, AuditReport[]>
   /** Issues recorded by hand, by audit id. */
   manualIssues: Record<string, ManualIssue[]>
   calls: { method: string; path: string; body?: unknown }[]
@@ -824,6 +827,7 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     audits: {},
     auditResults: {},
     auditEvidence: {},
+    auditReports: {},
     manualIssues: {},
     calls: [],
     ...overrides,
@@ -1555,7 +1559,7 @@ export function installFakeApi(state: FakeApi) {
       return respond(200, { mailConfigured: state.mail.configured, ...saved })
     }
 
-    const checklistPath = /^\/api\/projects\/([\w-]+)\/audits\/([\w-]+)\/(checklist|lock|criteria\/([\d.]+)(?:\/(result|evidence|issues))?|evidence\/(\d+)(\/file)?)$/.exec(path)
+    const checklistPath = /^\/api\/projects\/([\w-]+)\/audits\/([\w-]+)\/(checklist|table|reports|lock|criteria\/([\d.]+)(?:\/(result|evidence|issues))?|evidence\/(\d+)(\/file)?)$/.exec(path)
     if (checklistPath) {
       const [, projectId, auditId, action, number, criterionAction, evidenceId] = checklistPath
       const found = state.audits[projectId!]?.find((a) => a.id === auditId)
@@ -1642,6 +1646,78 @@ export function installFakeApi(state: FakeApi) {
           criteria,
         }
         return respond(200, checklist)
+      }
+      if (action === 'table') {
+        const criteria = checklistCriteria.map((c) => {
+          const d = detail(c)
+          const status = ({ pass: 'passed', fail: 'failed', notApplicable: 'notApplicable', notChecked: 'notEvaluated' } as const)[d.outcome]
+          return {
+            number: c.number,
+            name: c.name,
+            level: c.level,
+            version: c.version,
+            automation: c.automation,
+            understandingUrl: c.understandingUrl,
+            automated: c.automated.violations > 0 ? ('violations' as const) : c.automation === 'manual' ? ('notCovered' as const) : ('clean' as const),
+            violations: c.automated.violations,
+            needsReview: c.automated.needsReview,
+            manual: d.outcome,
+            own: d.own.outcome,
+            note: d.own.note,
+            pagesChecked: d.pages.filter((p) => p.result.outcome !== 'notChecked').length,
+            pagesFailed: d.pages.filter((p) => p.result.outcome === 'fail').length,
+            status,
+            evidence: d.evidence.map((e) => ({
+              id: e.id,
+              kind: e.kind,
+              pageUrl: e.pageUrl,
+              value: e.value,
+              note: e.note,
+              filePath: e.kind === 'screenshot' ? `/api/projects/${projectId}/audits/${auditId}/evidence/${e.id}/file` : null,
+            })),
+          }
+        })
+        const count = (status: string) => criteria.filter((c) => c.status === status).length
+        const notEvaluated = count('notEvaluated')
+        const table: AuditTable = {
+          auditId: found.id,
+          projectId: projectId!,
+          auditName: found.name,
+          wcagVersion: found.wcagVersion,
+          wcagLevel: found.wcagLevel,
+          lockedAt: found.lockedAt,
+          scanId: completedScan.id,
+          scanCreatedAt: completedScan.createdAt,
+          pages: found.sample.pages.map((p) => ({ url: p.url, title: p.title, pageType: p.pageType })),
+          summary: {
+            total: criteria.length,
+            passed: count('passed'),
+            failed: count('failed'),
+            notApplicable: count('notApplicable'),
+            notEvaluated,
+            metPercent: notEvaluated === 0 ? Math.floor((100 * (count('passed') + count('notApplicable'))) / criteria.length) : null,
+          },
+          criteria,
+        }
+        return respond(200, table)
+      }
+      if (action === 'reports') {
+        const list = (state.auditReports[auditId!] ??= [])
+        if (method === 'GET') {
+          return respond(200, { defaultLanguage: state.projects[0]?.defaultLanguage ?? 'en', items: list })
+        }
+        const report: AuditReport = {
+          id: `0193b0e0-0000-7000-9000-${String(list.length + 1).padStart(12, '0')}`,
+          auditId: auditId!,
+          language: body?.lang ?? 'en',
+          status: 'ready',
+          createdAt: '2026-12-04T10:00:00Z',
+          finishedAt: '2026-12-04T10:00:05Z',
+          htmlBytes: 20480,
+          pdfBytes: 81920,
+        }
+        list.unshift(report)
+        return respond(202, report)
       }
       if (action === 'lock' && method === 'POST') {
         if (!found.lockedAt) {
@@ -1984,6 +2060,18 @@ export function installFakeApi(state: FakeApi) {
         state.scans = state.scans.filter((scan) => scan.projectId !== found.id)
         return respond(204)
       }
+    }
+
+    const auditReportDelete = /^\/api\/audit-reports\/([\w-]+)$/.exec(path)
+    if (auditReportDelete && method === 'DELETE') {
+      for (const list of Object.values(state.auditReports)) {
+        const index = list.findIndex((report) => report.id === auditReportDelete[1])
+        if (index >= 0) {
+          list.splice(index, 1)
+          return respond(204)
+        }
+      }
+      return respond(404)
     }
 
     const reportDelete = /^\/api\/reports\/([\w-]+)$/.exec(path)
