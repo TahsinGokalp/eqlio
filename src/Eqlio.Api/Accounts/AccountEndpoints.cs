@@ -310,11 +310,11 @@ public record LoginRequest(string? Email, string? Password);
 public record ChangePasswordRequest(string? CurrentPassword, string? NewPassword);
 
 /// <param name="Issues">E-mails when an issue is assigned to the user or a comment mentions them; sent only when a mail server is set up.</param>
-/// <param name="Language">The language of those e-mails: en, tr, de or fr.</param>
+/// <param name="Language">The language of those e-mails: en, tr, de, fr or es.</param>
 public record NotificationSettingsDto(bool Issues, string Language);
 
 /// <param name="Issues">Turn the e-mails about issues on (true) or off (false).</param>
-/// <param name="Language">en, tr, de or fr; leave out to keep it.</param>
+/// <param name="Language">en, tr, de, fr or es; leave out to keep it.</param>
 public record NotificationSettingsRequest(bool? Issues, string? Language = null);
 
 /// <param name="Role">What the user may do: owner, admin, member or viewer.</param>

@@ -557,7 +557,7 @@ internal static class CliParser
           --json <file>           Write the results as JSON; - writes them to standard output instead of the summary.
           --html <file>           Write a report as one HTML file.
           --markdown <file>       Write a summary in Markdown, for example for a CI job summary; - for standard output.
-          --lang <language>       Language of rule names, criteria and the report: en (default), tr, de or fr.
+          --lang <language>       Language of rule names, criteria and the report: en (default), tr, de, fr or es.
           --fail-on <severity>    Exit with 1 when a failure of this severity or worse is found:
                                   critical, serious, moderate, minor (default) or none.
           --quiet, -q             Do not print progress while pages are checked.

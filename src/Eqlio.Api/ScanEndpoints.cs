@@ -24,7 +24,7 @@ public static class ScanEndpoints
             .Produces<IReadOnlyList<ScanSummary>>();
         scans.MapGet("/{id:guid}", Show)
             .WithSummary("One scan with its screen sizes, counts and what changed since the scan before; its pages and findings are listed in pages")
-            .WithQuery(("lang", "Language of the success criterion names in the changes: en, tr, de or fr"))
+            .WithQuery(("lang", "Language of the success criterion names in the changes: en, tr, de, fr or es"))
             .Produces<ScanDetail>()
             .ProducesProblem(StatusCodes.Status404NotFound);
         scans.MapGet("/{id:guid}/pages", Pages)
