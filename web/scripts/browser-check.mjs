@@ -900,8 +900,23 @@ async function fakeApi(route, state) {
     return json(200, { available: !state.noToolbar, version: '0.1.0', path: state.noToolbar ? null : '/toolbar/0.1.0-3f2a9c41d0/eqlio-toolbar.js', latestPath: '/toolbar/eqlio-toolbar.js', integrity: state.noToolbar ? null : 'sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC', bytes: 28_300 })
   }
   if (url.pathname === '/api/ai') return json(200, state.noAi ? { enabled: false, providers: [], tasks: aiSettings.tasks.map((t) => ({ ...t, providerId: null, model: null })) } : aiSettings)
-  if (url.pathname === '/api/ai/status') return json(200, { enabled: !state.noAi, tasks: { explain: !state.noAi, fix: !state.noAi, altText: !state.noAi } })
+  if (url.pathname === '/api/ai/status') return json(200, { enabled: !state.noAi, tasks: { explain: !state.noAi, fix: !state.noAi, altText: !state.noAi, summary: !state.noAi } })
   if (url.pathname === '/api/scans/a1/alt-text') return json(200, altTextOf(state))
+  if (/^\/api\/scans\/\w+\/summary$/.test(url.pathname)) {
+    if (route.request().method() === 'POST') return json(502, { code: 'unverified' })
+    const lang = url.searchParams.get('lang') ?? 'en'
+    const texts = {
+      en: 'Most important issues\nImages without a text alternative and text with too little contrast are the most important issues; the contrast problem is in a shared part of the site, so one fix covers all 12 pages.\nWho is affected most\nBlind people and screen reader users, and people with low vision.\nThree fixes that gain the most\nFixing the contrast would add 9 points to the score.\nChange since the last scan\n2 issues are new and 3 were fixed.',
+      tr: 'En önemli sorunlar\nAlt metni olmayan görseller ve kontrastı düşük metinler en önemli sorunlar; kontrast sorunu sitenin ortak bir bölümünde, bu yüzden tek düzeltme 12 sayfanın hepsini kapsıyor.\nEn çok etkilenenler\nGörme engelliler ve ekran okuyucu kullananlar ile az görenler.\nEn çok kazandıran üç düzeltme\nKontrastı düzeltmek puana 9 puan ekler.\nSon taramadan bu yana değişim\n2 sorun yeni, 3 sorun düzeltildi.',
+      de: 'Wichtigste Probleme\nBilder ohne Textalternative und Text mit zu geringem Kontrast sind die wichtigsten Probleme; das Kontrastproblem liegt in einem gemeinsamen Teil der Website, daher behebt eine Korrektur alle 12 Seiten.\nWer am stärksten betroffen ist\nBlinde Menschen und Nutzende von Screenreadern sowie Menschen mit Sehbehinderung.\nDrei Korrekturen mit der größten Wirkung\nDie Korrektur des Kontrasts würde den Wert um 9 Punkte erhöhen.\nVeränderung seit dem letzten Scan\n2 Probleme sind neu und 3 wurden behoben.',
+    }
+    return json(200, {
+      enabled: !state.noAi,
+      model: 'qwen3:4b-instruct-a-very-long-model-name-2507',
+      summary: { language: lang, text: texts[lang] ?? texts.en, model: 'qwen3:4b-instruct-a-very-long-model-name-2507', attempts: 1, createdAt: '2026-12-05T09:00:00Z' },
+      languages: ['de', 'en', 'tr'],
+    })
+  }
   if (url.pathname.startsWith('/api/alt-text/') && url.pathname.endsWith('/image')) return route.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="#d9c6a0"/><circle cx="80" cy="45" r="30" fill="#8a5a2b"/></svg>' })
   if (url.pathname === '/api/issues/101/explanation') {
     if (state.explainFails) return json(502, { code: 'failed' })
@@ -949,8 +964,8 @@ async function fakeApi(route, state) {
       : json(200, [pending, running, completed, failed])
   }
   if (/^\/api\/scans\/\w+\/reports$/.test(url.pathname)) {
-    const report = (overrides) => ({ id: 'r1', scanId: 'a1', language: 'tr', status: 'ready', detail: 'full', createdAt: '2026-12-02T10:00:00Z', finishedAt: '2026-12-02T10:00:04Z', issueCount: 12, htmlBytes: 31_000, pdfBytes: 2_600_000, htmlMilliseconds: 12, pdfMilliseconds: 140, ...overrides })
-    return json(200, { defaultLanguage: 'de', items: [report({ id: 'r3', language: 'de', status: 'running', issueCount: null, htmlBytes: null, pdfBytes: null }), report({ id: 'r2', language: 'en', status: 'failed' }), report()] })
+    const report = (overrides) => ({ id: 'r1', scanId: 'a1', language: 'tr', status: 'ready', detail: 'full', includeSummary: false, createdAt: '2026-12-02T10:00:00Z', finishedAt: '2026-12-02T10:00:04Z', issueCount: 12, htmlBytes: 31_000, pdfBytes: 2_600_000, htmlMilliseconds: 12, pdfMilliseconds: 140, ...overrides })
+    return json(200, { defaultLanguage: 'de', items: [report({ id: 'r3', language: 'de', status: 'running', issueCount: null, htmlBytes: null, pdfBytes: null }), report({ id: 'r2', language: 'en', status: 'failed' }), report({ includeSummary: true })] })
   }
   // A screenshot as wide as the desktop viewport, to check that it shrinks on narrow screens.
   if (/^\/api\/scans\/\w+\/(issues|pages|flow-steps)\/\d+\/screenshot$/.test(url.pathname)) {
@@ -1189,6 +1204,7 @@ const pages = [
   { name: 'results-failed', path: '/scans/a2', state: signedIn },
   { name: 'results-running', path: '/scans/a3', state: signedIn },
   { name: 'results-cancelled', path: '/scans/a5', state: signedIn },
+  { name: 'results-summary-unverified', path: '/scans/a1', state: signedIn, act: async (page) => { await page.getByTestId('ai-summary-create').click(); await page.getByTestId('ai-summary-error').waitFor() } },
   { name: 'results-delete-report', path: '/scans/a1', state: signedIn, act: async (page) => { await page.getByTestId('delete-report-r1').click(); await page.getByTestId('delete-report-dialog').waitFor() } },
   { name: 'results-one-page', path: '/scans/a1', state: signedIn, act: async (page) => { await page.getByTestId('show-page-issues').nth(1).click(); await page.getByTestId('page-filter').waitFor() } },
   { name: 'results-long', path: '/scans/a6', state: signedIn, act: async (page) => { await page.getByTestId('pager-next').click(); await page.getByText('Page 2 of 3').waitFor(); await page.locator('details summary').first().click(); await page.getByTestId('more-elements').waitFor() } },

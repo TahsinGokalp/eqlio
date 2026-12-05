@@ -76,7 +76,7 @@ describe('scan reports', () => {
     await flushPromises()
 
     const posts = api.calls.filter((call) => call.method === 'POST' && call.path === `/api/scans/${completedScan.id}/reports`)
-    expect(posts.at(-1)!.body).toEqual({ lang: 'de', detail: 'full' })
+    expect(posts.at(-1)!.body).toEqual({ lang: 'de', detail: 'full', includeSummary: false })
     const status = wrapper.find('[data-testid="reports"] [role="status"]')
     expect(status.text()).toBe('The Deutsch report is being prepared.')
     expect(wrapper.find('[data-report-status="pending"]').text()).toContain('Being prepared…')
@@ -110,7 +110,7 @@ describe('scan reports', () => {
     await flushPromises()
 
     const posts = api.calls.filter((call) => call.method === 'POST' && call.path === `/api/scans/${completedScan.id}/reports`)
-    expect(posts.at(-1)!.body).toEqual({ lang: 'en', detail: 'summary' })
+    expect(posts.at(-1)!.body).toEqual({ lang: 'en', detail: 'summary', includeSummary: false })
     expect(wrapper.find('[data-report-status="pending"]').text()).toContain('Summary')
     expect(wrapper.find('[data-report-status="ready"]').text()).toContain('Full report')
     expect(await axeViolations()).toEqual([])

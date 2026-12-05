@@ -55,7 +55,7 @@ const taskFormError = ref('')
 const savingTasks = ref(false)
 
 function emptyTaskForm(): TaskForm {
-  return { explain: { providerId: '', model: '' }, fix: { providerId: '', model: '' }, altText: { providerId: '', model: '' } }
+  return { explain: { providerId: '', model: '' }, fix: { providerId: '', model: '' }, altText: { providerId: '', model: '' }, summary: { providerId: '', model: '' } }
 }
 
 function toTaskForm(value: AiSettings): TaskForm {

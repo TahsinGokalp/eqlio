@@ -12,7 +12,9 @@
     "fix": "Suggest a fix",
     "fixHint": "Suggests a change to the failing code.",
     "altText": "Suggest alternative text",
-    "altTextHint": "Suggests text alternatives for images from the image and its surroundings. Needs a model that can see images; the image itself is sent to the provider."
+    "altTextHint": "Suggests text alternatives for images from the image and its surroundings. Needs a model that can see images; the image itself is sent to the provider.",
+    "summary": "Summarise a scan",
+    "summaryHint": "Summarises a finished scan for managers: the most important issues, who is affected most, the three fixes that gain the most and the change since the last scan. Only counts, rule and criterion names and the comparison are sent; no page content."
   },
   "providers": {
     "title": "Providers",

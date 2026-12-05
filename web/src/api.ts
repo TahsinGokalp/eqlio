@@ -857,9 +857,29 @@ export interface ProjectSummary {
 export type AiProviderKind = 'openAiCompatible' | 'anthropic'
 
 /** The kinds of work a model is chosen for. */
-export type AiTaskName = 'explain' | 'fix' | 'altText'
+export type AiTaskName = 'explain' | 'fix' | 'altText' | 'summary'
 
-export const aiTasks: readonly AiTaskName[] = ['explain', 'fix', 'altText']
+export const aiTasks: readonly AiTaskName[] = ['explain', 'fix', 'altText', 'summary']
+
+/** A scan's AI summary in one language; it passed the number and wording checks before it was stored. */
+export interface ScanAiSummary {
+  language: ProjectLanguage
+  text: string
+  model: string
+  /** How many answers were asked for until one passed the checks. */
+  attempts: number
+  createdAt: string
+}
+
+export interface ScanAiSummaryState {
+  /** The summary task has a model. */
+  enabled: boolean
+  model: string | null
+  /** The stored summary in the language asked for. */
+  summary: ScanAiSummary | null
+  /** The languages a summary of the scan is stored in. */
+  languages: ProjectLanguage[]
+}
 
 export type AltTextReason = 'missing' | 'fileName' | 'generic' | 'tooLong'
 export type AltTextStatus = 'queued' | 'suggesting' | 'ready' | 'failed'
@@ -1122,6 +1142,8 @@ export interface ScanReport {
   status: ReportStatus
   /** A summary leaves out the examples of elements, for scans with many issues. */
   detail: ReportDetail
+  /** The report starts with the scan's AI summary in its language. */
+  includeSummary: boolean
   createdAt: string
   finishedAt: string | null
   issueCount: number | null
@@ -2014,7 +2036,15 @@ export class ConflictError extends ApiError {
 export class TooManyRequestsError extends ApiError {}
 
 /** The AI provider failed or could not be reached (HTTP 502, or a failure part-way through a streamed answer). */
-export class ProviderError extends ApiError {}
+export class ProviderError extends ApiError {
+  /** The API's reason, when it names one: `failed`, or `unverified` for a summary that did not pass its checks. */
+  readonly code: string | undefined
+
+  constructor(status: number, code?: string) {
+    super(status)
+    this.code = code
+  }
+}
 
 /** The API hands out a request token in this cookie; changes must echo it in the header below. */
 const requestTokenCookie = 'XSRF-TOKEN'
@@ -2152,8 +2182,10 @@ function failure(response: Response, body: unknown, expectUnauthorized?: boolean
       return new ConflictError(409, body && typeof body === 'object' ? (body as Record<string, unknown>) : {})
     case 429:
       return new TooManyRequestsError(429)
-    case 502:
-      return new ProviderError(502)
+    case 502: {
+      const code = (body as { code?: unknown } | undefined)?.code
+      return new ProviderError(502, typeof code === 'string' ? code : undefined)
+    }
     default:
       return new ApiError(response.status)
   }
@@ -2361,10 +2393,22 @@ export const api = {
 
   listReports: (scanId: string) => request<ScanReportList>(`/api/scans/${encodeURIComponent(scanId)}/reports`),
   /** Queues a report of a finished scan; a report in that language already being prepared is answered instead. */
-  createReport: (scanId: string, language: ProjectLanguage, detail: ReportDetail = 'full') =>
+  createReport: (scanId: string, language: ProjectLanguage, detail: ReportDetail = 'full', includeSummary = false) =>
     request<ScanReport>(`/api/scans/${encodeURIComponent(scanId)}/reports`, {
       method: 'POST',
-      body: json({ lang: language, detail }),
+      body: json({ lang: language, detail, includeSummary }),
+    }),
+  /** The scan's stored AI summary in a language, and whether the summary task has a model. */
+  getScanSummary: (scanId: string, language: string) =>
+    request<ScanAiSummaryState>(`/api/scans/${encodeURIComponent(scanId)}/summary?` + queryString({ lang: language })),
+  /**
+   * Writes the scan's AI summary in a language, replacing the stored one. Throws `ConflictError` (no model, or the
+   * scan is not finished) and `ProviderError` with code `failed` or `unverified`.
+   */
+  createScanSummary: (scanId: string, language: string) =>
+    request<ScanAiSummary>(`/api/scans/${encodeURIComponent(scanId)}/summary`, {
+      method: 'POST',
+      body: json({ lang: language }),
     }),
   /** Download addresses; the browser sends the session cookie with them. */
   reportFileUrl: (reportId: string, format: 'html' | 'pdf') => `/api/reports/${encodeURIComponent(reportId)}/${format}`,

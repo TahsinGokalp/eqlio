@@ -62,7 +62,7 @@ import type {
 } from '@/api'
 import type { FlowStep, FlowRun, FlowKind, KeyboardStop, ScanPageKeyboard } from '@/api'
 import type { SingleSignOnSettings } from '@/api'
-import type { AltTextList, AltTextReview } from '@/api'
+import type { AltTextList, AltTextReview, ScanAiSummary } from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
 import { buildRouter } from '@/router'
@@ -167,6 +167,9 @@ export interface FakeApi {
   keyboards: Record<string, ScanPageKeyboard>
   /** Alternative-text suggestions by scan id. */
   altText?: Record<string, AltTextList>
+  /** Stored AI summaries by scan; a summary request answers `summaryAnswer` (text, or an error code). */
+  summaries?: Record<string, ScanAiSummary[]>
+  summaryAnswer?: string | { status: number; code: string }
   calls: { method: string; path: string; body?: unknown }[]
   /** The comments of each issue, oldest first. */
   comments?: Record<number, IssueComment[]>
@@ -805,7 +808,7 @@ export function fixSuggestion(overrides: Partial<FixSuggestion> = {}): FixSugges
 export function aiSettingsWithFix(): AiSettings {
   const settings = aiSettings()
   settings.tasks = settings.tasks.map((task) =>
-    task.task === 'altText' ? task : { ...task, providerId: aiProvider.id, model: 'qwen3:4b-instruct' },
+    task.task === 'altText' || task.task === 'summary' ? task : { ...task, providerId: aiProvider.id, model: 'qwen3:4b-instruct' },
   )
   return settings
 }
@@ -815,6 +818,15 @@ export function aiSettingsWithAltText(): AiSettings {
   const settings = aiSettings()
   settings.tasks = settings.tasks.map((task) =>
     task.task === 'altText' ? { ...task, providerId: aiProvider.id, model: 'qwen2.5vl:3b' } : task,
+  )
+  return settings
+}
+
+/** AI settings with a model for scan summaries. */
+export function aiSettingsWithSummary(): AiSettings {
+  const settings = aiSettings()
+  settings.tasks = settings.tasks.map((task) =>
+    task.task === 'summary' ? { ...task, providerId: aiProvider.id, model: 'qwen3:4b-instruct' } : task,
   )
   return settings
 }
@@ -883,6 +895,7 @@ export function aiSettings(withProviders = true): AiSettings {
           { task: 'explain', providerId: aiProvider.id, model: 'qwen3:4b-instruct' },
           { task: 'fix', providerId: null, model: null },
           { task: 'altText', providerId: null, model: null },
+          { task: 'summary', providerId: null, model: null },
         ],
       }
     : {
@@ -892,6 +905,7 @@ export function aiSettings(withProviders = true): AiSettings {
           { task: 'explain', providerId: null, model: null },
           { task: 'fix', providerId: null, model: null },
           { task: 'altText', providerId: null, model: null },
+          { task: 'summary', providerId: null, model: null },
         ],
       }
 }
@@ -1335,6 +1349,7 @@ export function readyReport(overrides: Partial<ScanReport> = {}): ScanReport {
     language: 'tr',
     status: 'ready',
     detail: 'full',
+    includeSummary: false,
     createdAt: '2026-12-01T10:05:00Z',
     finishedAt: '2026-12-01T10:05:03Z',
     issueCount: 2,
@@ -1548,6 +1563,34 @@ export function installFakeApi(state: FakeApi) {
     if (path === '/api/ai/status' && method === 'GET') {
       const tasks = Object.fromEntries(state.ai.tasks.map((task) => [task.task, task.providerId !== null]))
       return respond(200, { enabled: state.ai.enabled, tasks })
+    }
+
+    const scanSummary = /^\/api\/scans\/([^/]+)\/summary$/.exec(path)
+    if (scanSummary) {
+      if (!state.details[scanSummary[1]!]) {
+        return respond(404)
+      }
+      const stored = (state.summaries ??= {})[scanSummary[1]!] ??= []
+      const model = state.ai.tasks.find((task) => task.task === 'summary')?.model ?? null
+      const lang = method === 'GET' ? (address.searchParams.get('lang') ?? 'en') : (body?.lang ?? 'en')
+      if (method === 'GET') {
+        return respond(200, {
+          enabled: model !== null,
+          model,
+          summary: stored.find((summary) => summary.language === lang) ?? null,
+          languages: stored.map((summary) => summary.language).sort(),
+        })
+      }
+      if (model === null) {
+        return respond(409, { code: 'notConfigured' })
+      }
+      const answer = state.summaryAnswer ?? 'Most important issues\nContrast is too low on 2 pages.'
+      if (typeof answer !== 'string') {
+        return respond(answer.status, { code: answer.code })
+      }
+      const summary: ScanAiSummary = { language: lang, text: answer, model, attempts: 1, createdAt: '2026-12-05T09:00:00Z' }
+      stored.splice(0, stored.length, ...stored.filter((item) => item.language !== lang), summary)
+      return respond(200, summary)
     }
 
     const altText = /^\/api\/scans\/([^/]+)\/alt-text$/.exec(path)
@@ -2962,6 +3005,7 @@ export function installFakeApi(state: FakeApi) {
         scanId: found.summary.id,
         language: body?.lang ?? 'en',
         detail: body?.detail ?? 'full',
+        includeSummary: body?.includeSummary ?? false,
         status: 'pending',
         createdAt: '2026-12-03T10:00:00Z',
         finishedAt: null,

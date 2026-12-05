@@ -10,6 +10,7 @@ import {
   NotFoundError,
   UnauthorizedError,
   type PagedList,
+  type ProjectLanguage,
   type ScanDetail,
   type ScanFindingFilter,
   type ScanIssue,
@@ -23,6 +24,7 @@ import PageHeading from '@/components/PageHeading.vue'
 import FlowStepResults from '@/components/flows/FlowStepResults.vue'
 import DeleteScanDialog from '@/components/scans/DeleteScanDialog.vue'
 import PageStatus from '@/components/scans/PageStatus.vue'
+import ScanAiSummary from '@/components/scans/ScanAiSummary.vue'
 import ScanChanges from '@/components/scans/ScanChanges.vue'
 import ScanReports from '@/components/scans/ScanReports.vue'
 import ScoreSummary from '@/components/score/ScoreSummary.vue'
@@ -41,6 +43,8 @@ import { useRuleText } from '@/rules/ruleText'
 import { hasRole } from '@/session'
 
 const ai = useAiStatus()
+/** The languages the scan's AI summary is stored in, for the report option. */
+const summaryLanguages = ref<ProjectLanguage[]>([])
 const { t, te, d, locale } = useI18n()
 const { ruleHelp, ruleDescription } = useRuleText()
 const route = useRoute()
@@ -447,7 +451,8 @@ async function cancel() {
       <template v-if="hasResults">
         <ScoreSummary v-if="summary.score && !active" :score="summary.score" :heading="t('score.heading')" />
         <ScanChanges v-if="scan.comparison && !active" :comparison="scan.comparison" />
-        <ScanReports v-if="!active" :scan-id="summary.id" />
+        <ScanAiSummary v-if="!active" :scan-id="summary.id" @languages="summaryLanguages = $event" />
+        <ScanReports v-if="!active" :scan-id="summary.id" :summary-languages="summaryLanguages" />
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 id="issues-heading" ref="issuesHeading" tabindex="-1" class="text-lg font-semibold outline-hidden">
             {{ t('results.issueCount', shownCount) }}

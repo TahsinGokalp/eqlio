@@ -15,7 +15,7 @@ import { hasRole } from '@/session'
  * The reports of a finished scan: create one in any report language, whatever the interface language, and download
  * it as HTML or PDF once the worker has built it.
  */
-const props = defineProps<{ scanId: string }>()
+const props = withDefaults(defineProps<{ scanId: string; summaryLanguages?: ProjectLanguage[] }>(), { summaryLanguages: () => [] })
 
 const { t, d, n } = useI18n()
 const id = useId()
@@ -24,6 +24,9 @@ const reports = ref<ScanReport[]>([])
 const language = ref<ProjectLanguage>('en')
 const languageChosen = ref(false)
 const detail = ref<ReportDetail>('full')
+const includeSummary = ref(false)
+/** An AI summary is stored in the chosen report language, so the report can start with it. */
+const summaryAvailable = computed(() => props.summaryLanguages.includes(language.value))
 const creating = ref(false)
 const loadFailed = ref(false)
 /** Announced once when a report is queued and once when it is ready or failed, not on every poll. */
@@ -108,11 +111,15 @@ async function deleted() {
 async function create() {
   creating.value = true
   try {
-    const report = await api.createReport(props.scanId, language.value, detail.value)
+    const report = await api.createReport(props.scanId, language.value, detail.value, includeSummary.value && summaryAvailable.value)
     announcement.value = t('reports.announce.queued', { language: languageName(report.language) })
     await refreshNow()
   } catch (failure) {
-    toast.error(failure instanceof ConflictError ? t('reports.scanNotFinished') : commonErrorMessage(failure, t, 'reports.createFailed'))
+    toast.error(
+      failure instanceof ConflictError
+        ? t(failure.problem.code === 'noSummary' ? 'aiSummary.report.noSummary' : 'reports.scanNotFinished')
+        : commonErrorMessage(failure, t, 'reports.createFailed'),
+    )
   } finally {
     creating.value = false
   }
@@ -149,6 +156,20 @@ async function create() {
           <option v-for="option in ['full', 'summary'] as const" :key="option" :value="option">{{ t(`reports.detailOption.${option}`) }}</option>
         </select>
       </div>
+      <div v-if="summaryAvailable" class="flex min-h-9 w-full max-w-sm items-start gap-2">
+        <input
+          :id="`${id}-summary`"
+          v-model="includeSummary"
+          type="checkbox"
+          class="accent-primary focus-visible:ring-ring mt-1 size-4 shrink-0 outline-hidden focus-visible:ring-3"
+          :aria-describedby="`${id}-summary-hint`"
+          data-testid="report-include-summary"
+        />
+        <div class="grid gap-1">
+          <label :for="`${id}-summary`" class="text-sm font-medium">{{ t('aiSummary.report.include') }}</label>
+          <p :id="`${id}-summary-hint`" class="text-muted-foreground text-sm">{{ t('aiSummary.report.includeHint') }}</p>
+        </div>
+      </div>
       <Button type="submit" :disabled="creating" data-testid="create-report">
         <FileTextIcon aria-hidden="true" />
         {{ t('reports.create') }}
@@ -170,6 +191,7 @@ async function create() {
           <span class="font-medium" :lang="report.language">{{ languageName(report.language) }}</span>
           ·
           {{ t(`reports.detailOption.${report.detail}`) }}
+          <template v-if="report.includeSummary">· {{ t('aiSummary.heading') }}</template>
           ·
           {{ created(report) }}
         </p>

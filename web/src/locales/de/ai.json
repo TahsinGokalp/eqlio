@@ -12,7 +12,9 @@
     "fix": "Korrektur vorschlagen",
     "fixHint": "Schlägt eine Änderung am fehlerhaften Code vor.",
     "altText": "Alternativtext vorschlagen",
-    "altTextHint": "Schlägt Alternativtexte für Bilder vor, anhand des Bildes und seiner Umgebung. Braucht ein Modell, das Bilder versteht; das Bild selbst wird an den Anbieter gesendet."
+    "altTextHint": "Schlägt Alternativtexte für Bilder vor, anhand des Bildes und seiner Umgebung. Braucht ein Modell, das Bilder versteht; das Bild selbst wird an den Anbieter gesendet.",
+    "summary": "Scan zusammenfassen",
+    "summaryHint": "Fasst einen abgeschlossenen Scan für Führungskräfte zusammen: die wichtigsten Probleme, wer am stärksten betroffen ist, die drei Korrekturen mit der größten Wirkung und die Veränderung seit dem letzten Scan. Gesendet werden nur Zahlen, Regel- und Kriteriennamen und der Vergleich, keine Seiteninhalte."
   },
   "providers": {
     "title": "Anbieter",

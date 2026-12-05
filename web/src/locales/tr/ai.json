@@ -12,7 +12,9 @@
     "fix": "Düzeltme öner",
     "fixHint": "Hatalı kod için bir değişiklik önerir.",
     "altText": "Alt metin öner",
-    "altTextHint": "Görseller için görselin kendisinden ve çevresinden alt metin önerir. Görsel anlayabilen bir model gerekir; görselin kendisi sağlayıcıya gönderilir."
+    "altTextHint": "Görseller için görselin kendisinden ve çevresinden alt metin önerir. Görsel anlayabilen bir model gerekir; görselin kendisi sağlayıcıya gönderilir.",
+    "summary": "Taramayı özetle",
+    "summaryHint": "Biten bir taramayı yöneticiler için özetler: en önemli sorunlar, en çok kimin etkilendiği, en çok kazandıran üç düzeltme ve son taramadan bu yana değişim. Yalnızca sayılar, kural ve ölçüt adları ve karşılaştırma gönderilir; sayfa içeriği gönderilmez."
   },
   "providers": {
     "title": "Sağlayıcılar",
