@@ -34,11 +34,18 @@ internal sealed record BaselineFile
             .. report.Issues
                 .Where(issue => issue.Kind == ScanIssueKind.Violation)
                 .Select(issue => new BaselineEntry(
-                    FingerprintOf(issue), issue.RuleId, issue.Impact, issue.Example?.PageUrl, issue.Example?.Selector))
+                    FingerprintOf(issue), issue.RuleId, issue.Impact, PathOf(issue.Example?.PageUrl), issue.Example?.Selector))
                 .DistinctBy(entry => entry.Fingerprint)
                 .OrderBy(entry => entry.Fingerprint, StringComparer.Ordinal),
         ],
     };
+
+    /// <summary>
+    /// The page's path and query: a preview deployment or a served directory has another address on every run,
+    /// and the file should not change with it.
+    /// </summary>
+    private static string? PathOf(string? url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.PathAndQuery : url;
 
     public string Serialize() => JsonSerializer.Serialize(this, CliReport.JsonOptions);
 
@@ -118,7 +125,10 @@ internal sealed record BaselineFile
     private sealed record ReportIssues(IReadOnlyList<CliIssue> Issues);
 }
 
-/// <summary>One accepted failure. Only the fingerprint is compared; the rest helps a person reading the file.</summary>
+/// <summary>
+/// One accepted failure. Only the fingerprint is compared; the rest, with the page as a path, helps a person reading
+/// the file.
+/// </summary>
 internal sealed record BaselineEntry(
     string Fingerprint,
     string RuleId,

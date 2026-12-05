@@ -254,6 +254,11 @@ internal static class HtmlReport
         {
             var fresh = failures.Where(i => i.New == true).ToList();
             html.Append($"<h2>{E(t["newFailures"])}: {fresh.Count}</h2>\n");
+            if (fresh.Count == 0)
+            {
+                html.Append($"<p>{E(t["noNewFailures"])}</p>\n");
+            }
+
             Issues(html, t, fresh);
             var known = failures.Where(i => i.New == false).ToList();
             if (known.Count > 0)
@@ -410,12 +415,17 @@ internal static class MarkdownReport
         {
             var fresh = failures.Where(i => i.New == true).ToList();
             md.Append($"\n### {Text(t["newFailures"])}: {fresh.Count}\n\n");
+            if (fresh.Count == 0)
+            {
+                md.Append($"{Text(t["noNewFailures"])}\n");
+            }
+
             List(md, t, fresh);
             var known = failures.Where(i => i.New == false).ToList();
             if (known.Count > 0)
             {
                 // Collapsed: the known failures are not what the change is about.
-                md.Append($"\n<details>\n<summary>{WebUtility.HtmlEncode(t["knownFailures"])}: {known.Count}</summary>\n\n");
+                md.Append($"\n<details>\n<summary>{Html(t["knownFailures"])}: {known.Count}</summary>\n\n");
                 List(md, t, known);
                 md.Append("\n</details>\n");
             }
@@ -487,6 +497,10 @@ internal static class MarkdownReport
 
         return text.ToString();
     }
+
+    /// <summary>Text inside an HTML element: only the characters HTML needs escaped, letters as they are.</summary>
+    private static string Html(string value) =>
+        value.Replace("&", "&amp;", StringComparison.Ordinal).Replace("<", "&lt;", StringComparison.Ordinal).Replace(">", "&gt;", StringComparison.Ordinal);
 
     /// <summary>A code span long enough to hold any backticks in the value.</summary>
     internal static string Code(string value)

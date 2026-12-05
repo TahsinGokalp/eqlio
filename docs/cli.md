@@ -56,6 +56,18 @@ eqlio scan https://example.org/ --viewport both --wcag 2.1 --level AA --html rep
 
 Pages are checked one after another. A page that ends on another site after redirects, a file, or a page that does not answer with HTML is listed as not checked, with the reason. Screenshots are not taken.
 
+### A build directory
+
+`--serve <directory>` serves a directory of static files, such as a site's build output, on the loopback interface for as long as the scan runs, and checks it. The address is then a path in it (default `/`), and `--sitemap` takes a path too:
+
+```sh
+eqlio scan --serve ./dist --crawl                       # from index.html, following links
+eqlio scan /docs/ --serve ./dist                        # one page
+eqlio scan --serve ./dist --sitemap /sitemap.xml        # the pages of the directory's sitemap
+```
+
+A directory is answered with its `index.html` (and `/docs` is redirected to `/docs/`), `/page` with `page.html` when there is no file `page`, and anything else with the directory's `404.html`, or a short page, and status 404. It cannot be combined with `--server` or `--block-private`.
+
 ### Internal addresses
 
 A server refuses to scan internal addresses (`localhost`, private networks, cloud metadata addresses) unless an administrator allows them, because the server would otherwise open pages on its own network for anyone who can start a scan. The command-line tool runs on the developer's own machine, with the developer's own access, and is mostly used to check a site under development; so **the check is off by default** and `localhost`, `127.0.0.1` and private addresses can be scanned. `--block-private` turns it on, for example in a shared CI runner that should only reach public sites.
@@ -79,6 +91,9 @@ The tool calls `POST /api/projects/{id}/scans`, asks `GET /api/scans/{id}` for t
 |---|---|
 | `--json <file>` | The results as JSON (below); `-` writes them to standard output, and the summary then goes to standard error |
 | `--html <file>` | A report in one HTML file |
+| `--markdown <file>` | A summary in Markdown, for a CI job summary or a merge request comment; `-` writes it to standard output |
+| `--baseline <file>` | Failures listed in the file are known; only new failures count for `--fail-on` ([below](#baseline-fail-only-on-new-issues)) |
+| `--update-baseline` | Write the scan's failures to the `--baseline` file |
 | `--lang <language>` | Language of the summary, the report, rule names and success criteria: `en` (default), `tr` or `de` |
 | `--fail-on <severity>` | The least severe failure that makes the exit code 1: `critical`, `serious`, `moderate`, `minor` (default) or `none` |
 | `--quiet`, `-q` | No progress lines while pages are checked |
@@ -92,8 +107,8 @@ The summary is plain text: one fact per line, every severity and the result name
 
 | Code | Meaning |
 |---|---|
-| `0` | No failure at or above `--fail-on` (or `--fail-on none`) |
-| `1` | At least one failure at or above `--fail-on` |
+| `0` | No failure at or above `--fail-on` (or `--fail-on none`); with `--baseline`, no new one; with `--update-baseline`, the baseline was written |
+| `1` | At least one failure at or above `--fail-on`; with `--baseline`, at least one new one |
 | `2` | The scan could not be run: a wrong option, no page could be checked, the browser is missing, the server refused the token or could not be reached, the server's scan failed, was cancelled or did not end in time |
 
 Results that need review never change the exit code.
@@ -141,6 +156,8 @@ Results that need review never change the exit code.
 }
 ```
 
+Each issue also has its `fingerprint`, and with `--baseline` a `new` field; the report then has a `baseline` object with `file`, `known` (failures the baseline lists), `newFailures`, `knownFailures`, `notFound` and `updated`, and `failed` counts only new failures.
+
 An issue is one element failing one rule, grouped across pages as on a server ([issue-grouping.md](issue-grouping.md)): `occurrenceCount` elements on the `pages` listed. `kind` is `violation` or `needsReview`; `impact` is the most severe occurrence. A page's `status` is `completed`, `skipped` or `failed`, with `reason` and `problem` saying why. For a server scan, `source` is `server`, `server`, `projectId`, `scanId` and `scanStatus` are set, and `pages` is empty: the server lists the pages. Fields without a value are left out.
 
 ### HTML report
@@ -162,4 +179,29 @@ One file without scripts or outside resources: the address, rules and screen siz
     path: accessibility.*
 ```
 
-A baseline that fails only on new issues, and a ready GitHub Action, are planned (DV-03 in [features.md](features.md)).
+A ready GitHub Action and a GitLab CI template, with examples for a build directory, a site the job starts and a preview deployment, are described in [ci.md](ci.md).
+
+## Baseline: fail only on new issues
+
+```sh
+eqlio scan --serve ./dist --crawl --baseline accessibility-baseline.json --update-baseline   # accept today's failures
+eqlio scan --serve ./dist --crawl --baseline accessibility-baseline.json                     # fail only on new ones
+```
+
+With `--baseline`, a failure listed in the file is known and does not count for `--fail-on`; a failure that is not listed is new. The summary, the reports and the JSON say which is which: the summary names each failure `new` or `known` and lists new ones first, the HTML report and the Markdown summary list them under separate headings, and in the JSON each issue has `"new": true` or `false` and `baseline` gives the counts. Failures in the baseline that the scan did not find are counted as no longer found: fixed, or on pages this scan did not check.
+
+Failures are matched by their fingerprint, the same one a server uses to tell whether a scan found an issue again: the rule and the element, described by its position in the page and its markup without the parts that change from load to load ([issue-grouping.md](issue-grouping.md)). The page's address is not part of it, so a preview deployment at a new address matches the same baseline; an element that moves elsewhere in the page, or whose markup changes, counts as new. For a server scan the fingerprints come from the server's export, so a baseline written from a local scan and one from a server scan of the same pages match.
+
+`--update-baseline` writes the scan's failures to the file, creating it when it does not exist, and the exit code then reports only whether the scan could run (0 or 2): writing a baseline accepts the failures in it. When no page could be checked, the file is left as it was. The file is meant to be committed with the site:
+
+```json
+{
+  "format": "eqlio-baseline",
+  "version": 1,
+  "issues": [
+    { "fingerprint": "cc462bbc…", "ruleId": "image-alt", "impact": "critical", "page": "/about", "selector": "img" }
+  ]
+}
+```
+
+Only `fingerprint` is compared; the rule, severity, page path and selector are there for people reading the file or a diff. Entries are sorted by fingerprint, so the file only changes when the failures do. Instead of a baseline file, `--baseline` also takes the JSON results of an earlier scan (`--json`); its failures are the baseline. Results that need review are never part of a baseline, as they never change the exit code.

@@ -1,0 +1,205 @@
+name: Eqlio accessibility scan
+description: >
+  Checks a site's pages for accessibility problems with Eqlio's command-line tool: an address such as a preview
+  deployment, a site the job started, or a build directory. Writes an HTML report, JSON results and a job summary,
+  and can fail only on issues that are not in a baseline.
+author: Eqlio
+branding:
+  icon: check-circle
+  color: blue
+
+inputs:
+  url:
+    description: >
+      The page to check, or where a crawl starts. With "directory", a path in it such as /docs/ (default /).
+      A site the job started is reached at http://localhost:<port>/.
+    required: false
+    default: ''
+  directory:
+    description: A build directory (static files) to serve on the runner and check, relative to the workspace.
+    required: false
+    default: ''
+  crawl:
+    description: Follow links to other pages of the same site.
+    required: false
+    default: 'false'
+  sitemap:
+    description: A sitemap's address (or with "directory" its path, such as /sitemap.xml) whose pages are checked.
+    required: false
+    default: ''
+  max-pages:
+    description: Most pages to check.
+    required: false
+    default: '50'
+  fail-on:
+    description: 'The least severe failure that fails the step: critical, serious, moderate, minor or none.'
+    required: false
+    default: 'minor'
+  baseline:
+    description: >
+      A baseline file, relative to the workspace: failures listed in it are known and only new failures count for
+      fail-on. Create it with update-baseline, or use the JSON results of an earlier scan.
+    required: false
+    default: ''
+  update-baseline:
+    description: Write this scan's failures to the baseline file instead of failing on them.
+    required: false
+    default: 'false'
+  viewport:
+    description: desktop, mobile or both.
+    required: false
+    default: 'desktop'
+  wcag:
+    description: 'The WCAG version whose rules are run: 2.0, 2.1 or 2.2.'
+    required: false
+    default: '2.2'
+  level:
+    description: 'The WCAG level: A, AA or AAA.'
+    required: false
+    default: 'AA'
+  lang:
+    description: 'Language of the summary and the report: en, tr or de.'
+    required: false
+    default: 'en'
+  args:
+    description: More options for "eqlio scan", separated by spaces, such as "--keyboard --exclude /admin/*".
+    required: false
+    default: ''
+  server:
+    description: >
+      An Eqlio installation to start the scan on instead of the runner, with "project" and "token". The project's
+      settings then decide what is checked.
+    required: false
+    default: ''
+  project:
+    description: The project's id on the server.
+    required: false
+    default: ''
+  token:
+    description: An API token for the server; pass it from a secret.
+    required: false
+    default: ''
+  report-dir:
+    description: Directory, relative to the workspace, the report, results and summary are written to.
+    required: false
+    default: 'eqlio-report'
+  job-summary:
+    description: Add the summary to the job summary.
+    required: false
+    default: 'true'
+  artifact-name:
+    description: Upload the report directory as an artifact with this name; empty to skip.
+    required: false
+    default: 'accessibility-report'
+  image:
+    description: The command-line tool's container image.
+    required: false
+    default: 'ghcr.io/tahsingokalp/eqlio-cli:latest'
+
+outputs:
+  exit-code:
+    description: 0 no failures at or above fail-on (new failures, with a baseline), 1 failures found, 2 the scan could not run.
+    value: ${{ steps.scan.outputs.exit-code }}
+  failures:
+    description: Failures found.
+    value: ${{ steps.scan.outputs.failures }}
+  new-failures:
+    description: With a baseline, failures that are not in it.
+    value: ${{ steps.scan.outputs.new-failures }}
+  report-html:
+    description: Path of the HTML report.
+    value: ${{ steps.scan.outputs.report-html }}
+  report-json:
+    description: Path of the JSON results.
+    value: ${{ steps.scan.outputs.report-json }}
+
+runs:
+  using: composite
+  steps:
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        IN_URL: ${{ inputs.url }}
+        IN_DIRECTORY: ${{ inputs.directory }}
+        IN_CRAWL: ${{ inputs.crawl }}
+        IN_SITEMAP: ${{ inputs.sitemap }}
+        IN_MAX_PAGES: ${{ inputs.max-pages }}
+        IN_FAIL_ON: ${{ inputs.fail-on }}
+        IN_BASELINE: ${{ inputs.baseline }}
+        IN_UPDATE_BASELINE: ${{ inputs.update-baseline }}
+        IN_VIEWPORT: ${{ inputs.viewport }}
+        IN_WCAG: ${{ inputs.wcag }}
+        IN_LEVEL: ${{ inputs.level }}
+        IN_LANG: ${{ inputs.lang }}
+        IN_ARGS: ${{ inputs.args }}
+        IN_SERVER: ${{ inputs.server }}
+        IN_PROJECT: ${{ inputs.project }}
+        IN_REPORT_DIR: ${{ inputs.report-dir }}
+        IN_JOB_SUMMARY: ${{ inputs.job-summary }}
+        IN_IMAGE: ${{ inputs.image }}
+        EQLIO_TOKEN: ${{ inputs.token }}
+      run: |
+        set -uo pipefail
+        report="$IN_REPORT_DIR"
+        mkdir -p "$report"
+
+        args=(scan)
+        [ -n "$IN_URL" ] && args+=("$IN_URL")
+        [ -n "$IN_DIRECTORY" ] && args+=(--serve "$IN_DIRECTORY")
+        [ "$IN_CRAWL" = "true" ] && args+=(--crawl)
+        [ -n "$IN_SITEMAP" ] && args+=(--sitemap "$IN_SITEMAP")
+        if [ -n "$IN_SERVER" ]; then
+          args+=(--server "$IN_SERVER" --project "$IN_PROJECT")
+        else
+          args+=(--max-pages "$IN_MAX_PAGES" --viewport "$IN_VIEWPORT" --wcag "$IN_WCAG" --level "$IN_LEVEL")
+        fi
+        [ -n "$IN_BASELINE" ] && args+=(--baseline "$IN_BASELINE")
+        [ "$IN_UPDATE_BASELINE" = "true" ] && args+=(--update-baseline)
+        args+=(--fail-on "$IN_FAIL_ON" --lang "$IN_LANG" --no-color
+               --json "$report/accessibility.json" --html "$report/accessibility.html" --markdown "$report/summary.md")
+        if [ -n "$IN_ARGS" ]; then
+          read -r -a extra <<< "$IN_ARGS"
+          args+=("${extra[@]}")
+        fi
+
+        # The workspace is mounted at the same path, so paths relative to it and absolute ones both work;
+        # the host's network lets the scan reach a site the job started on localhost.
+        docker run --rm --network host \
+          -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -w "$PWD" \
+          --user "$(id -u):$(id -g)" -e HOME=/tmp -e EQLIO_TOKEN \
+          "$IN_IMAGE" "${args[@]}"
+        code=$?
+
+        {
+          echo "exit-code=$code"
+          echo "report-html=$report/accessibility.html"
+          echo "report-json=$report/accessibility.json"
+          if [ -f "$report/accessibility.json" ]; then
+            echo "failures=$(jq -r '.summary.failures' "$report/accessibility.json")"
+            echo "new-failures=$(jq -r '.baseline.newFailures // empty' "$report/accessibility.json")"
+          fi
+        } >> "$GITHUB_OUTPUT"
+
+        if [ "$IN_JOB_SUMMARY" = "true" ] && [ -f "$report/summary.md" ]; then
+          cat "$report/summary.md" >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+    - name: Upload the report
+      if: inputs.artifact-name != '' && hashFiles(format('{0}/*', inputs.report-dir)) != ''
+      uses: actions/upload-artifact@v6
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ inputs.report-dir }}
+        if-no-files-found: ignore
+
+    - name: Result
+      shell: bash
+      env:
+        CODE: ${{ steps.scan.outputs.exit-code }}
+      run: |
+        case "$CODE" in
+          0) echo "No failures at or above the threshold." ;;
+          1) echo "::error title=Accessibility::Failures at or above the threshold were found; see the job summary and the report."; exit 1 ;;
+          *) echo "::error title=Accessibility::The scan could not be run; see the Scan step's output."; exit 2 ;;
+        esac

@@ -128,7 +128,7 @@ Within **Later**, mobile app features come last.
 |---|---|---|
 | DV-01 | REST API with tokens and an OpenAPI description | MVP |
 | DV-02 | Command-line tool: `eqlio scan <url>` with exit codes for CI, on its own or starting a scan on a server, as a .NET tool and a container image ([cli.md](cli.md)) | Next |
-| DV-03 | GitHub Action and GitLab CI template with a baseline, failing only on new issues | Next |
+| DV-03 | GitHub Action and GitLab CI template with a baseline, failing only on new issues; a build directory, a site the job starts or a preview address; job summary and report artifacts ([ci.md](ci.md)) | Next |
 | DV-04 | Comment on the pull request with new and fixed issues | Later |
 | DV-05 | Static source-code scan for web frameworks (JSX, Vue, Angular, Svelte templates) | Later |
 | DV-06 | Browser extension that sends the current page, including logged-in pages, to Eqlio | Later |

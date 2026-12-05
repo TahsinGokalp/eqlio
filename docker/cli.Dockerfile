@@ -37,6 +37,8 @@ RUN --mount=type=bind,from=restore,source=/playwright-driver,target=/playwright-
     && rm -rf /var/lib/apt/lists/* /var/cache/apt/* /var/log/apt /var/log/dpkg.log /usr/share/doc/* /usr/share/man/* /tmp/* \
     && chmod -R a+rX /ms-playwright
 COPY --from=build /app ./
+# "eqlio" on the PATH, for CI systems that run a shell in the image instead of its entry point.
+RUN printf '#!/bin/sh\nexec dotnet /app/eqlio.dll "$@"\n' > /usr/local/bin/eqlio && chmod a+rx /usr/local/bin/eqlio
 # Reports are written relative to /work; mount the directory they should go to there.
 RUN mkdir /work && chown $APP_UID /work
 WORKDIR /work
