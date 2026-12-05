@@ -59,7 +59,7 @@
   },
   "project": {
     "edit": "Cambiar regla",
-    "editOf": "Cambiar la regla de {name}",
+    "editOf": "Cambiar regla de {name}",
     "title": "Regla de conservación de {name}",
     "hint": "La regla de la instalación: {rule}.",
     "legend": "Regla",
@@ -69,7 +69,7 @@
   },
   "delete": {
     "button": "Eliminar datos de análisis",
-    "buttonOf": "Eliminar los datos de análisis de {name}",
+    "buttonOf": "Eliminar datos de análisis de {name}",
     "title": "¿Eliminar todos los datos de análisis de {name}?",
     "body": "Se eliminan los {count} análisis del proyecto con sus páginas, hallazgos, capturas de pantalla e informes, y sus tendencias empiezan de nuevo. Se conservan el proyecto, sus problemas, su historial y sus comentarios. Se conservan los análisis de una auditoría completada y los análisis aún en curso. Esta acción no se puede deshacer.",
     "confirm": "Eliminar datos de análisis",

@@ -3,7 +3,7 @@
   "documentTitle": "Lista de comprobación de nivel A: {name}",
   "backToAudit": "Volver a la auditoría",
   "backToReview": "Volver a la lista de comprobación",
-  "open": "Abrir la lista de comprobación de nivel A",
+  "open": "Abrir la lista de nivel A",
   "auditIntro": "Responda a las preguntas de la lista de comprobación de nivel A del ministerio para sitios web y aplicaciones móviles, registre la comisión de revisión y las pruebas de las tres fases, y prepare el informe de revisión en turco.",
   "notice": "Esta es la revisión propia de la institución. No es la evaluación del ministerio ni una declaración de conformidad.",
   "source": "Versión {version}, documento del {date}.",

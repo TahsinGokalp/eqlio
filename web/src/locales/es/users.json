@@ -35,7 +35,7 @@
   "list": {
     "title": "Todos los usuarios",
     "label": "Usuarios",
-    "email": "Dirección de correo electrónico",
+    "email": "Correo electrónico",
     "role": "Rol",
     "status": "Estado",
     "actions": "Acciones",
