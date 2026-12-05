@@ -130,6 +130,7 @@ api.MapAuthenticationEndpoints();
 api.MapFlowEndpoints();
 api.MapScanEndpoints();
 api.MapDocumentEndpoints();
+api.MapMediaEndpoints();
 api.MapIssueEndpoints();
 api.MapRuleEndpoints();
 api.MapAiEndpoints();
