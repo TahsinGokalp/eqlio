@@ -48,8 +48,8 @@ describe('alternative-text suggestions', () => {
     expect(draft.text()).toContain('Draft, needs approval')
     expect(draft.text()).toContain('Complex (chart or diagram)')
     expect(draft.text()).toContain('Written by the AI model qwen2.5vl:3b')
-    const input = draft.find('input')
-    expect((input.element as HTMLInputElement).value).toBe('Aylara göre satışlar artıyor')
+    const input = draft.find('textarea')
+    expect((input.element as HTMLTextAreaElement).value).toBe('Aylara göre satışlar artıyor')
     expect(input.attributes('lang')).toBe('tr')
     expect(draft.find('img').attributes('alt')).toBe('The image IMG_2041.jpg as it was taken from the page')
 

@@ -719,6 +719,29 @@ function guidedOf(state, testId) {
     inventory: { scanId: 'a1', scanCreatedAt: '2026-12-03T10:00:00Z', url: auditPages[1].url, data: guidedInventory },
   }
 }
+function altTextOf(state) {
+  const suggestion = (id, extra) => ({
+    id, status: 'ready', error: null, language: 'tr', role: 'informative', suggestedAlt: null, longDescription: null, note: null,
+    model: 'qwen2.5vl:3b', review: 'draft', approvedAlt: null, reviewedAt: null, hasImage: true, updatedAt: '2026-12-05T09:00:00Z', ...extra,
+  })
+  const image = (selector, extra) => ({
+    pageId: 1, pageUrl: 'https://www.example.com/hakkimizda/ekibimiz-ve-gonullulerimiz', selector, kind: 'img',
+    source: `https://www.example.com/assets/${selector.replace(/\W+/g, '-')}.jpg`, currentAlt: null, reason: 'missing',
+    inLink: false, linkText: null, pageLanguage: 'tr', suggestion: null, ...extra,
+  })
+  return {
+    enabled: true, provider: 'Local models', model: 'qwen2.5vl:3b', signInRequired: !!state.altTextSignIn, estimatedInputTokensPerImage: 1500,
+    images: [
+      image('header > a > img.logo', { inLink: true, linkText: '' }),
+      image('main > article > p > img:nth-of-type(2)', { currentAlt: 'IMG_2041.jpg', reason: 'fileName', suggestion: suggestion('s1', { suggestedAlt: 'Bahçede top oynayan altın renkli bir köpek', note: 'The photo shows the dog the text is about.' }) }),
+      image('main > section > img.chart', { currentAlt: 'grafik', reason: 'generic', suggestion: suggestion('s2', { role: 'complex', suggestedAlt: 'Bu haftaki sunucu yükü: çarşamba günü zirve yapıyor', longDescription: 'Pazartesi %20, salı %35, çarşamba %80, perşembe %40, cuma %25.', review: 'approved', approvedAlt: 'Bu haftaki sunucu yükü, çarşamba en yüksek' }) }),
+      image('main > hr + img', { suggestion: suggestion('s3', { role: 'decorative', suggestedAlt: '', review: 'rejected' }) }),
+      image('footer img', { suggestion: suggestion('s4', { status: 'failed', error: 'requestFailed', model: null, role: null }) }),
+      image('aside img', { suggestion: suggestion('s5', { status: 'suggesting', role: null }) }),
+    ],
+  }
+}
+
 function guidedOverviewOf(state) {
   return {
     wcagVersion: '2.2', wcagLevel: 'AA', lockedAt: state.auditLocked ? '2026-12-06T09:00:00Z' : null,
@@ -877,7 +900,9 @@ async function fakeApi(route, state) {
     return json(200, { available: !state.noToolbar, version: '0.1.0', path: state.noToolbar ? null : '/toolbar/0.1.0-3f2a9c41d0/eqlio-toolbar.js', latestPath: '/toolbar/eqlio-toolbar.js', integrity: state.noToolbar ? null : 'sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC', bytes: 28_300 })
   }
   if (url.pathname === '/api/ai') return json(200, state.noAi ? { enabled: false, providers: [], tasks: aiSettings.tasks.map((t) => ({ ...t, providerId: null, model: null })) } : aiSettings)
-  if (url.pathname === '/api/ai/status') return json(200, { enabled: !state.noAi, tasks: { explain: !state.noAi, fix: !state.noAi } })
+  if (url.pathname === '/api/ai/status') return json(200, { enabled: !state.noAi, tasks: { explain: !state.noAi, fix: !state.noAi, altText: !state.noAi } })
+  if (url.pathname === '/api/scans/a1/alt-text') return json(200, altTextOf(state))
+  if (url.pathname.startsWith('/api/alt-text/') && url.pathname.endsWith('/image')) return route.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="#d9c6a0"/><circle cx="80" cy="45" r="30" fill="#8a5a2b"/></svg>' })
   if (url.pathname === '/api/issues/101/explanation') {
     if (state.explainFails) return json(502, { code: 'failed' })
     const text = 'What is wrong: the logo image has no text alternative, so its meaning is lost.\n\nWho is affected: people who use a screen reader hear only “image” or the file name, such as logo-header-final-version-2.png.\n\nWhy it matters: they cannot tell that the image links to the home page.'
@@ -1143,6 +1168,20 @@ const pages = [
   { name: 'issue-fix-unverified', path: '/issues/101', state: { ...signedIn, fixUnverified: true }, act: async (page) => { await page.getByTestId('suggest-fix').click(); await page.getByTestId('fix-result').waitFor() } },
   { name: 'review', path: '/projects/p1/review', state: signedIn },
   { name: 'review-issue', path: '/issues/103', state: signedIn },
+  { name: 'alt-text', path: '/scans/a1/alt-text', state: signedIn, ready: '[data-testid="alt-list"]' },
+  { name: 'alt-text-tr', path: '/scans/a1/alt-text', state: signedIn, locale: 'tr', ready: '[data-testid="alt-list"]' },
+  { name: 'alt-text-de', path: '/scans/a1/alt-text', state: signedIn, locale: 'de', ready: '[data-testid="alt-list"]' },
+  {
+    name: 'alt-text-ask-sign-in',
+    path: '/scans/a1/alt-text',
+    state: { ...signedIn, altTextSignIn: true },
+    act: async (page) => {
+      await page.getByTestId('alt-suggest-all').click()
+      await page.getByRole('dialog').waitFor()
+      await page.getByTestId('alt-ask-confirm').click()
+      await page.getByTestId('alt-ask-error').waitFor()
+    },
+  },
   { name: 'keyboard', path: '/scans/a1/pages/1/keyboard', state: signedIn, ready: '[data-testid="keyboard-stops"]' },
   { name: 'keyboard-tr', path: '/scans/a1/pages/1/keyboard', state: signedIn, locale: 'tr', ready: '[data-testid="keyboard-stops"]' },
   { name: 'keyboard-de', path: '/scans/a1/pages/1/keyboard', state: signedIn, locale: 'de', ready: '[data-testid="keyboard-stops"]' },

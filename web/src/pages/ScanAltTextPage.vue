@@ -15,11 +15,11 @@ import {
 } from '@/api'
 import PageHeading from '@/components/PageHeading.vue'
 import FormField from '@/components/form/FormField.vue'
+import Textarea from '@/components/form/Textarea.vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
 import { refreshAiStatus } from '@/composables/useAiStatus'
 import { usePolling } from '@/composables/usePolling'
 import { useDocumentTitle } from '@/lib/documentTitle'
@@ -261,13 +261,14 @@ function errorText(code: string | null): string {
           <Button
             v-if="canAct && withoutSuggestion.length > 0"
             type="button"
+            class="h-auto min-h-9 max-w-full py-1.5 text-left whitespace-normal"
             data-testid="alt-suggest-all"
             @click="ask(withoutSuggestion, true)"
           >
             <SparklesIcon aria-hidden="true" />
             {{ t('altText.suggestAll', withoutSuggestion.length) }}
           </Button>
-          <Button v-if="approvedCount > 0" as-child variant="outline">
+          <Button v-if="approvedCount > 0" as-child variant="outline" class="h-auto min-h-9 max-w-full py-1.5 text-left whitespace-normal">
             <a :href="api.altTextExportUrl(scanId, locale)" data-testid="alt-export" download>
               <DownloadIcon aria-hidden="true" />
               {{ t('altText.export', approvedCount) }}
@@ -365,13 +366,15 @@ function errorText(code: string | null): string {
                   :label="t('altText.item.alt')"
                   :hint="t('altText.item.altHint')"
                 >
-                  <Input
+                  <Textarea
                     v-bind="field"
                     v-model="drafts[image.suggestion.id]"
                     :lang="image.suggestion.language"
                     :readonly="!canAct || image.suggestion.review === 'approved'"
                     :data-testid="`alt-input-${index}`"
                     maxlength="1000"
+                    rows="2"
+                    class="min-h-16 font-sans"
                   />
                 </FormField>
                 <p v-else class="text-sm wrap-anywhere">
