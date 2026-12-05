@@ -255,13 +255,16 @@ function formatDate(value: string | null): string {
           <Table v-else :label="t('api.tokens.listLabel')">
             <TableHeader>
               <TableRow>
-                <TableHead scope="col">{{ t('api.tokens.name') }}</TableHead>
+                <TableHead scope="col" class="whitespace-normal">{{ t('api.tokens.name') }}</TableHead>
                 <TableHead scope="col" class="hidden sm:table-cell">{{ t('api.tokens.start') }}</TableHead>
                 <TableHead scope="col" class="hidden sm:table-cell">{{ t('api.tokens.scope') }}</TableHead>
                 <TableHead scope="col" class="hidden md:table-cell">{{ t('api.tokens.createdAt') }}</TableHead>
                 <TableHead scope="col" class="hidden lg:table-cell">{{ t('api.tokens.expiresAt') }}</TableHead>
-                <TableHead scope="col">{{ t('api.tokens.lastUsedAt') }}</TableHead>
-                <TableHead scope="col" class="text-right">{{ t('api.tokens.actions') }}</TableHead>
+                <TableHead scope="col" class="whitespace-normal">{{ t('api.tokens.lastUsedAt') }}</TableHead>
+                <TableHead scope="col" class="text-right whitespace-normal">
+                  <!-- Below the small breakpoint the column holds only the revoke button; its name stays for screen readers. -->
+                  <span class="sr-only sm:not-sr-only">{{ t('api.tokens.actions') }}</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -299,7 +302,8 @@ function formatDate(value: string | null): string {
                   >
                     <Trash2Icon aria-hidden="true" />
                   </Button>
-                  <span v-else class="text-muted-foreground text-sm">{{ token.revokedAt ? t('api.tokens.revoked') : t('api.tokens.expired') }}</span>
+                  <!-- The first column says the token was revoked or has expired; at narrow widths it is not repeated here. -->
+                  <span v-else class="text-muted-foreground hidden text-sm sm:inline">{{ token.revokedAt ? t('api.tokens.revoked') : t('api.tokens.expired') }}</span>
                 </TableCell>
               </TableRow>
             </TableBody>

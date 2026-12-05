@@ -21,7 +21,7 @@
     "listLabel": "Jetons d'API",
     "start": "Commence par",
     "createdAt": "Créé le",
-    "lastUsedAt": "Dernière utilisation",
+    "lastUsedAt": "Dernier usage",
     "never": "Jamais",
     "actions": "Actions",
     "revoke": "Révoquer {name}",
