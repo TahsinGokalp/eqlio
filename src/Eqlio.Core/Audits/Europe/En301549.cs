@@ -59,8 +59,14 @@ public static class En301549
     /// <summary>The version a new audit uses: the one cited in the Official Journal.</summary>
     public const string DefaultVersion = "3.2.1";
 
-    /// <summary>The rule engine's tag that marks a rule as checking part of EN 301 549.</summary>
+    /// <summary>
+    /// The rule engine's tag that marks a rule as checking part of EN 301 549; <c>EN-301-549v4</c> marks a rule for a
+    /// clause that only version 4 has.
+    /// </summary>
     public const string EngineStandardTag = "EN-301-549";
+
+    /// <summary>The rule engine's tag for a rule whose clause only version 4 has.</summary>
+    public const string EngineVersion4Tag = "EN-301-549v4";
 
     /// <summary>The prefix of the rule engine's tags that name a clause, as in <c>EN-9.1.4.3</c>.</summary>
     public const string EngineClauseTagPrefix = "EN-";
@@ -222,14 +228,16 @@ public static class En301549
     /// <summary>
     /// Compares the rule engine's own EN 301 549 tags with this mapping: every tag <c>EN-9.…</c> of a rule must name a
     /// clause kept here that requires one of the rule's WCAG criteria, or a void clause that stands for a Level AAA
-    /// criterion of the rule. Empty when the engine and Eqlio agree.
+    /// criterion of the rule, and a clause only version 4 has must come with the engine's version 4 tag. Empty when the
+    /// engine and Eqlio agree.
     /// </summary>
     public static IReadOnlyList<string> CheckEngineTags(IEnumerable<EngineRule> rules)
     {
         var problems = new List<string>();
         foreach (var rule in rules)
         {
-            foreach (var tag in rule.Tags.Where(t => t.StartsWith(EngineClauseTagPrefix, StringComparison.Ordinal) && t != EngineStandardTag))
+            foreach (var tag in rule.Tags.Where(t => t.StartsWith(EngineClauseTagPrefix, StringComparison.Ordinal) &&
+                                                     !t.StartsWith(EngineStandardTag, StringComparison.Ordinal)))
             {
                 var clause = tag[EngineClauseTagPrefix.Length..];
                 if (!clause.StartsWith("9.", StringComparison.Ordinal))
@@ -251,6 +259,13 @@ public static class En301549
                 else if (!rule.Criteria.Contains(wcag))
                 {
                     problems.Add($"Rule {rule.RuleId}: tag {tag} stands for WCAG {wcag}, which the rule does not check ({string.Join(", ", rule.Criteria)}).");
+                }
+                else if (Default.Clause(clause) is null != rule.Tags.Contains(EngineVersion4Tag))
+                {
+                    // The engine marks rules for clauses new in version 4; Eqlio's versions must agree.
+                    problems.Add(Default.Clause(clause) is null
+                        ? $"Rule {rule.RuleId}: clause {clause} is new in version 4, but the rule lacks the tag {EngineVersion4Tag}."
+                        : $"Rule {rule.RuleId}: the tag {EngineVersion4Tag} marks clause {clause} as new in version 4, but version {DefaultVersion} has it.");
                 }
             }
         }
