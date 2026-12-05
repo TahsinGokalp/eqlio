@@ -178,8 +178,8 @@ const pending = { ...completed, id: 'a4', url: 'https://example.net/', status: '
 const cancelled = { ...completed, id: 'a5', status: 'cancelled', pageCount: 2, pagesDone: 2, limitReached: false }
 const page = (id, url, extra = {}) => ({ id, url, finalUrl: null, status: 'completed', reason: null, httpStatus: 200, title: null, error: null, problem: null, viewportProblems: null, depth: 1, viewports: (extra.status ?? 'completed') === 'completed' ? ['desktop', 'mobile'] : [], issueCount: 0, hasScreenshot: id === 1, ...extra })
 const issues = [
-  { id: 1, hasScreenshot: true, screenshotSkip: null, pageId: 1, ruleId: 'image-alt', impact: 'critical', help: 'Images must have alternative text', description: 'Ensure <img> elements have alternative text or a role of none or presentation', helpUrl: 'https://example.com/rules/image-alt', kind: 'violation', bestPractice: false, criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }], viewports: ['desktop', 'mobile'], selector: 'img.logo', html: '<img class="logo" src="/assets/images/a-very-long-file-name-that-should-wrap.png">' },
-  { id: 2, hasScreenshot: false, screenshotSkip: 'limit', pageId: 2, ruleId: 'color-contrast', impact: 'serious', help: 'Elements must meet minimum color contrast ratio thresholds', description: null, helpUrl: 'https://example.com/rules/color-contrast', kind: 'violation', bestPractice: false, criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0' }], viewports: ['mobile'], selector: 'footer > p', html: '<p>Fine print</p>' },
+  { id: 1, hasScreenshot: true, screenshotSkip: null, pageId: 1, ruleId: 'image-alt', impact: 'critical', help: 'Images must have alternative text', description: 'Ensure <img> elements have alternative text or a role of none or presentation', helpUrl: 'https://example.com/rules/image-alt', kind: 'violation', bestPractice: false, criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0', en301549: '9.1.1.1' }], viewports: ['desktop', 'mobile'], selector: 'img.logo', html: '<img class="logo" src="/assets/images/a-very-long-file-name-that-should-wrap.png">' },
+  { id: 2, hasScreenshot: false, screenshotSkip: 'limit', pageId: 2, ruleId: 'color-contrast', impact: 'serious', help: 'Elements must meet minimum color contrast ratio thresholds', description: null, helpUrl: 'https://example.com/rules/color-contrast', kind: 'violation', bestPractice: false, criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0', en301549: '9.1.4.3' }], viewports: ['mobile'], selector: 'footer > p', html: '<p>Fine print</p>' },
   { id: 3, hasScreenshot: false, screenshotSkip: 'hidden', pageId: 1, ruleId: 'region', impact: 'moderate', help: 'All page content should be contained by landmarks', description: null, helpUrl: null, kind: 'violation', bestPractice: true, criteria: [], viewports: ['desktop'], selector: 'body > p', html: '<p>Hello</p>' },
 ]
 const sitePages = [
@@ -549,11 +549,17 @@ const checklistCriteria = [
   { number: '1.2.1', name: 'Audio-only and Video-only (Prerecorded)', level: 'A', version: '2.0', automation: 'manual', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/audio-only-and-video-only-prerecorded', outcome: 'notApplicable', own: 'notApplicable', suggested: null, pagesChecked: 0, pagesFailed: 0, automated: { violations: 0, needsReview: 0 }, evidenceCount: 0, updatedBy: null, updatedAt: '2026-12-05T09:00:00Z' },
   { number: '2.1.2', name: 'No Keyboard Trap', level: 'A', version: '2.0', automation: 'manual', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap', outcome: 'pass', own: 'pass', suggested: null, pagesChecked: 5, pagesFailed: 0, automated: { violations: 0, needsReview: 0 }, evidenceCount: 0, updatedBy: 'admin@example.org', updatedAt: '2026-12-05T08:00:00Z' },
 ]
+// An audit against EN 301 549 V4.1.1: the same criteria with their clauses, and a clause checked by hand with a long name.
+const enManualClause = { number: '7.3', name: 'User control of audiovisual accessibility features', level: '', version: '4.1.1', automation: 'manual', understandingUrl: null, outcome: 'notChecked', own: 'notChecked', suggested: null, pagesChecked: 0, pagesFailed: 0, automated: { violations: 0, needsReview: 0 }, evidenceCount: 0, updatedBy: null, updatedAt: null, clause: '7.3' }
+const itemsOf = (state) => state.enAudit
+  ? [enManualClause, ...checklistCriteria.map((c) => ({ ...c, clause: `9.${c.number}` }))]
+  : checklistCriteria.map((c) => ({ ...c, clause: null }))
 function checklistOf(state) {
   return {
+    standard: state.enAudit ? 'en301549' : 'wcag', standardVersion: state.enAudit ? '4.1.1' : null,
     auditId: 'au1', wcagVersion: '2.2', wcagLevel: 'AA',
     lockedAt: state.auditLocked ? '2026-12-06T09:00:00Z' : null, lockedBy: state.auditLocked ? 'accessibility-lead-with-a-long-address@example.org' : null,
-    scanId: 'a1', scanCreatedAt: '2026-12-03T10:00:00Z', pageCount: auditPages.length, total: 55, checked: 3, criteria: checklistCriteria,
+    scanId: 'a1', scanCreatedAt: '2026-12-03T10:00:00Z', pageCount: auditPages.length, total: 55, checked: 3, criteria: itemsOf(state),
   }
 }
 const resultOf = (outcome, note, at) => ({ outcome, note, updatedBy: at ? 'accessibility-lead-with-a-long-address@example.org' : null, updatedAt: at })
@@ -586,8 +592,9 @@ function criterionOf(state) {
   }
 }
 const tableStatus = { pass: 'passed', fail: 'failed', notApplicable: 'notApplicable', notChecked: 'notEvaluated' }
-function auditTableOf() {
-  const criteria = checklistCriteria.map((c) => ({
+function auditTableOf(state = {}) {
+  const criteria = itemsOf(state).map((c) => ({
+    clause: c.clause,
     number: c.number, name: c.name, level: c.level, version: c.version, automation: c.automation, understandingUrl: c.understandingUrl,
     automated: c.automated.violations > 0 ? 'violations' : c.automation === 'manual' ? 'notCovered' : 'clean',
     violations: c.automated.violations, needsReview: c.automated.needsReview,
@@ -600,6 +607,7 @@ function auditTableOf() {
     ] : [],
   }))
   return {
+    standard: state.enAudit ? 'en301549' : 'wcag', standardVersion: state.enAudit ? '4.1.1' : null,
     auditId: 'au1', projectId: 'p1', auditName: auditBase.name, wcagVersion: '2.2', wcagLevel: 'AA', lockedAt: null,
     scanId: 'a1', scanCreatedAt: '2026-12-03T10:00:00Z', pages: auditPages.map(({ url, title, pageType }) => ({ url, title, pageType })),
     summary: { total: 55, passed: 1, failed: 1, notApplicable: 1, notEvaluated: 52, metPercent: null },
@@ -891,7 +899,7 @@ async function fakeApi(route, state) {
   }
   if (url.pathname === '/api/projects/p1/audits/au1/checklist') return json(200, checklistOf(state))
   if (url.pathname === '/api/projects/p1/audits/au1/criteria/1.1.1') return json(200, criterionOf(state))
-  if (url.pathname === '/api/projects/p1/audits/au1/table') return json(200, auditTableOf())
+  if (url.pathname === '/api/projects/p1/audits/au1/table') return json(200, auditTableOf(state))
   if (url.pathname === '/api/projects/p1/audits/au1/reports' && url.searchParams.get('statementId')) {
     return json(200, { defaultLanguage: 'en', items: [{ id: 'sr1', auditId: 'au1', kind: 'statement', statementId: url.searchParams.get('statementId'), language: 'de', status: 'ready', createdAt: '2026-12-06T10:00:00Z', finishedAt: '2026-12-06T10:00:05Z', htmlBytes: 9000, pdfBytes: 64000 }] })
   }
@@ -1071,6 +1079,10 @@ const pages = [
   { name: 'audit-criterion', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true }, act: (page) => page.getByTestId('evidence-image').evaluate((image) => image.complete || new Promise((resolve) => image.addEventListener('load', resolve))) },
   { name: 'audit-criterion-errors', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true }, act: async (page) => { await page.getByTestId('evidence-add').click(); await page.locator('#evidence-file-error').waitFor(); await page.getByTestId('issue-create').click(); await page.locator('#issue-title-error').waitFor() } },
   { name: 'audit-review-standard', path: '/projects/p1/audits', state: signedIn, act: (page) => page.locator('#audit-new-standard-1').check() },
+  { name: 'audit-en-standard', path: '/projects/p1/audits', state: signedIn, act: async (page) => { await page.locator('#audit-new-standard-2').check(); await page.locator('#audit-new-en-version-1').check() } },
+  { name: 'audit-en-checklist', path: '/projects/p1/audits/au1/checklist', state: { ...signedIn, auditFrozen: true, enAudit: true } },
+  { name: 'audit-en-results', path: '/projects/p1/audits/au1/results', state: { ...signedIn, auditFrozen: true, enAudit: true } },
+  { name: 'issues-clause', path: '/projects/p1/issues?clause=9.1.1.1', state: signedIn },
   { name: 'audit-review-detail', path: '/projects/p1/audits/au3', state: signedIn },
   { name: 'audit-review', path: '/projects/p1/audits/au3/review', state: signedIn },
   { name: 'audit-review-criterion', path: '/projects/p1/audits/au3/review/criteria/1', state: signedIn },
