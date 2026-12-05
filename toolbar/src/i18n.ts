@@ -34,7 +34,7 @@ export interface Messages {
   resetDone: string
 }
 
-export const LANG_NAMES: Record<Lang, string> = { en: 'English', tr: 'Türkçe', de: 'Deutsch' }
+export const LANG_NAMES: Record<Lang, string> = { en: 'English', tr: 'Türkçe', de: 'Deutsch', fr: 'Français' }
 
 export const MESSAGES: Record<Lang, Messages> = {
   en: {
@@ -132,5 +132,36 @@ export const MESSAGES: Record<Lang, Messages> = {
     lang: 'Sprache der Leiste',
     reset: 'Alle Einstellungen zurücksetzen',
     resetDone: 'Alle Einstellungen sind wieder wie auf der Website vorgesehen.',
+  },  fr: {
+    title: "Préférences d'affichage",
+    close: 'Fermer',
+    intro: "Ces réglages modifient seulement l'apparence de ce site pour vous. Ils sont enregistrés dans ce navigateur et nulle part ailleurs.",
+    textSize: 'Taille du texte',
+    letter: 'Espacement des lettres',
+    word: 'Espacement des mots',
+    line: 'Hauteur de ligne',
+    levels: ['Réglage du site', 'Moyen', 'Grand', 'Très grand'],
+    colors: 'Couleurs',
+    colorDefault: 'Couleurs du site',
+    contrast: 'Contraste élevé',
+    dark: 'Sombre',
+    grayscale: 'Niveaux de gris',
+    font: 'Police lisible',
+    links: 'Mettre les liens en évidence',
+    motion: 'Arrêter les animations',
+    guide: 'Guide de lecture',
+    read: 'Lecture à voix haute',
+    readHint: "Lit le texte sélectionné ou, sans sélection, le contenu principal de la page. La voix est produite par votre navigateur.",
+    start: 'Lancer la lecture',
+    pause: 'Pause',
+    resume: 'Reprendre',
+    stop: 'Arrêter',
+    speed: 'Vitesse',
+    noVoice: "Ce navigateur n'a pas de voix pour {lang} ; ce texte peut être lu avec une autre voix.",
+    readFailed: "Ce navigateur n'a pas pu lire le texte à voix haute.",
+    nothingToRead: "Il n'y a aucun texte à lire.",
+    lang: 'Langue de la barre',
+    reset: 'Réinitialiser tous les réglages',
+    resetDone: 'Tous les réglages sont revenus aux valeurs du site.',
   },
 }
