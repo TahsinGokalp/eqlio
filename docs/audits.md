@@ -1,6 +1,6 @@
 # Audits and page samples
 
-The rule engine finds part of the problems a site can have. The rest needs a person, so a manual audit checks the site by hand against a WCAG version and level, or against Türkiye's Level A checklist ([turkey-checklist.md](turkey-checklist.md)). A person cannot check every page of a large site; the audit is done on a sample of its pages instead. Eqlio keeps the audits of each project, helps put the sample together and records the result of every success criterion in a checklist.
+The rule engine finds part of the problems a site can have. The rest needs a person, so a manual audit checks the site by hand against a WCAG version and level, against the clauses of EN 301 549 for web content ([en-301-549.md](en-301-549.md)) or against Türkiye's Level A checklist ([turkey-checklist.md](turkey-checklist.md)). A person cannot check every page of a large site; the audit is done on a sample of its pages instead. Eqlio keeps the audits of each project, helps put the sample together and records the result of every success criterion in a checklist.
 
 ## An audit
 
@@ -13,7 +13,7 @@ Open a project and choose **Audits** under **Manual audits**. An audit has:
 | WCAG version and level | 2.0, 2.1 or 2.2; A, AA or AAA. A new audit takes the project's version and level |
 | Auditor | Who does the audit; free text, optional |
 | Status | Draft, in progress or completed. Completed locks the audit (see [Locking](#locking-a-completed-audit)) |
-| Standard | WCAG success criteria, or Türkiye's Level A checklist, chosen when the audit is started. The checklist is answered against WCAG 2.2 Level A and adds the platform (website or mobile application) and the institution ([turkey-checklist.md](turkey-checklist.md)) |
+| Standard | WCAG success criteria, EN 301 549 or Türkiye's Level A checklist, chosen when the audit is started. EN 301 549 takes its version too (V3.2.1 or V4.1.1), which fixes the WCAG version and level, and lists its clauses in the standard's order, including those checked by hand only ([en-301-549.md](en-301-549.md#audits-against-en-301-549)). The checklist is answered against WCAG 2.2 Level A and adds the platform (website or mobile application) and the institution ([turkey-checklist.md](turkey-checklist.md)) |
 
 ## The sample
 
@@ -124,6 +124,7 @@ The CSV is written like the [issue export](export.md#csv): UTF-8 with a byte ord
 | `status` | `passed`, `failed`, `notApplicable` or `notEvaluated` |
 | `note` | The note for the whole criterion |
 | `evidence_count`, `evidence` | The evidence, one per line: `kind: value (page) – note` |
+| `en301549_clause` | For an audit against EN 301 549, the clause the row stands for; empty otherwise |
 
 The JSON holds the same table with the audit's details, the sample pages and the summary:
 
@@ -171,7 +172,7 @@ A report shows the audit as it is when the worker builds it. Screenshots are not
 | Method | Path | What it does |
 |---|---|---|
 | `GET` | `/api/projects/{id}/audits` | The project's audits, newest first, with their number of sample pages |
-| `POST` | `/api/projects/{id}/audits` | Start an audit (`201`). Body: `{ "name", "date", "wcagVersion", "wcagLevel", "auditor" }`; left out, the date is today and the version and level are the project's |
+| `POST` | `/api/projects/{id}/audits` | Start an audit (`201`). Body: `{ "name", "date", "wcagVersion", "wcagLevel", "auditor", "standard", "checklistVersion" }`; left out, the date is today and the version and level are the project's. `standard` is `wcag` (the default), `turkeyLevelA` or `en301549`; for `en301549`, `checklistVersion` is `3.2.1` (the default) or `4.1.1` |
 | `GET` | `/api/projects/{id}/audits/{auditId}` | The audit with its sample: `scanId`, `seed`, `randomCount`, `frozenAt`, `frozenBy`, `pages` and the `changes` made since it was frozen (newest first, at most 200) |
 | `PUT` | `/api/projects/{id}/audits/{auditId}` | Replace the details; add `"status": "draft"`, `"inProgress"` or `"completed"`. A status other than draft freezes the sample; `completed` locks the audit |
 | `DELETE` | `/api/projects/{id}/audits/{auditId}` | Remove the audit with its sample |

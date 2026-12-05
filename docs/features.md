@@ -31,7 +31,7 @@ Within **Later**, mobile app features come last.
 |---|---|---|
 | WCAG 2.2, levels A and AA | Primary rule mapping | MVP |
 | WCAG 2.1 | Selectable for rules that still reference it | MVP |
-| EN 301 549 | Clause mapping for web content | Next |
+| EN 301 549 (V3.2.1 and V4.1.1) | Clause mapping for web content, clause filter for issues, audits and audit reports in clause order ([en-301-549.md](en-301-549.md)) | Next |
 | Turkey: Presidential Circular 2025/10, Level A checklist | Checklist workflow and review report ([turkey-checklist.md](turkey-checklist.md)) | Next |
 | EU Web Accessibility Directive | Accessibility statement in the EU model format ([statements.md](statements.md)) | Next |
 | Germany: BITV 2.0 and BFSG | Statement template ([statements.md](statements.md#germany)), test-step mapping | Next |

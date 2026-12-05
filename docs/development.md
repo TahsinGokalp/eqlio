@@ -465,12 +465,13 @@ Measured on a page with 100 failing elements of one rule, desktop size, whole-pa
 { "items": [ … ], "total": 1000, "page": 1, "pageSize": 50, "criteria": [ … ] }
 ```
 
-Each item is one issue with its number of occurrences and affected pages, up to five of those pages, its most severe impact, its screen sizes, its success criteria and its `priority` with what it was computed from ([Issue priority](issue-priority.md)). `total` counts the issues that match the filters; `criteria` lists the success criteria of every issue in the list's scope, whatever the filters, for choosing a criterion filter.
+Each item is one issue with its number of occurrences and affected pages, up to five of those pages, its most severe impact, its screen sizes, its success criteria and its `priority` with what it was computed from ([Issue priority](issue-priority.md)). `total` counts the issues that match the filters; `criteria` lists the success criteria of every issue in the list's scope, whatever the filters, for choosing a criterion filter. Each criterion carries `en301549`, the EN 301 549 clause that requires it (null for Level AAA).
 
 | Parameter | Values | Keeps |
 |---|---|---|
 | `impact` | `critical`, `serious`, `moderate`, `minor` | Issues whose most severe occurrence, after the other filters, has that impact |
 | `criterion` | A success criterion number, such as `1.4.3` | Issues whose rule checks it |
+| `clause` | An EN 301 549 clause, such as `9.1.4.3` | Issues whose rule checks the WCAG criterion the clause requires, or issues recorded from a clause checked by hand in an audit ([en-301-549.md](en-301-549.md#issues)) |
 | `level` | `A`, `AA`, `AAA` | Issues whose rule checks a criterion of that level or a lower one: levels are cumulative as in WCAG, so `AA` keeps level A and AA criteria, `AAA` all three. Best practices check none. Given more than once, the highest level counts |
 | `url` | Text, up to 500 characters | Occurrences on pages whose address contains it, ignoring case |
 | `viewport` | `desktop`, `mobile` | Occurrences found at that screen size |
@@ -500,7 +501,7 @@ Every issue has a status: `open`, `fixed`, `ignored` or `falsePositive`, and an 
 
 `PATCH /api/issues/{id}` takes `{ "status": "falsePositive", "note": "…" }`; either may be left out, and an empty note removes it. A change that leaves both as they were is not recorded. `POST /api/issues/status` changes up to 1,000 issues at once and answers `{ "changed": 2 }`, leaving out the issues that already had that status. Unknown statuses, too long notes and unknown issue ids are refused with `400`.
 
-`POST /api/scans/{id}/issue-groups/status` and `POST /api/projects/{id}/issues/status` change every issue the list with the same filters holds (`impact`, `criterion`, `level`, `url`, `viewport`, `kind`, `status`, `review`, `shared`, `element`, `change`; paging and order are ignored), with no upper limit, in one transaction. The body takes `status`, `note` and `review` as above, and optionally `expected`: the number of issues the person agreed to change. When the filters match a different number by then (a scan finished, or someone changed some of them), nothing changes and the answer is `409` with the current number in `matched`. A review decision is refused with `400` when the filters match any failure, so filter with `kind=needsReview`. The answer is `{ "matched": 734, "changed": 730 }`.
+`POST /api/scans/{id}/issue-groups/status` and `POST /api/projects/{id}/issues/status` change every issue the list with the same filters holds (`impact`, `criterion`, `clause`, `level`, `url`, `viewport`, `kind`, `status`, `review`, `shared`, `element`, `change`; paging and order are ignored), with no upper limit, in one transaction. The body takes `status`, `note` and `review` as above, and optionally `expected`: the number of issues the person agreed to change. When the filters match a different number by then (a scan finished, or someone changed some of them), nothing changes and the answer is `409` with the current number in `matched`. A review decision is refused with `400` when the filters match any failure, so filter with `kind=needsReview`. The answer is `{ "matched": 734, "changed": 730 }`.
 
 Scans change the status on their own:
 
