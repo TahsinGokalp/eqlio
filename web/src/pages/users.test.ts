@@ -52,7 +52,7 @@ describe('Roles in the interface', () => {
   it('shows administrators the settings and the users page', async () => {
     const { wrapper } = await mountApp(`/projects/${project.id}`, asRole('admin'))
 
-    expect(menu(wrapper)).toEqual(['Projects', 'Scans', 'AI assistance', 'API access', 'E-mail', 'Appearance', 'Users'])
+    expect(menu(wrapper)).toEqual(['Projects', 'Scans', 'AI assistance', 'API access', 'E-mail', 'Appearance', 'Storage', 'Users'])
     expect(wrapper.find('[data-testid="delete-project"]').exists()).toBe(true)
   })
 

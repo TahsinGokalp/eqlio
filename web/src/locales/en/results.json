@@ -140,14 +140,16 @@
       "failed": "No screenshot: taking it failed."
     }
   },
+  "pruned": "The results of this scan were removed on {date} under the retention rule. Its counts and score are kept; only the latest finding of issues not found since is left, without screenshots.",
   "delete": {
     "button": "Delete scan",
     "title": "Delete this scan?",
-    "body": "The scan is deleted with its results and screenshots. This cannot be undone.",
+    "body": "The scan is deleted with its results, screenshots and reports. Its issues, their history and comments stay. This cannot be undone.",
     "confirm": "Delete scan",
     "deleting": "Deleting…",
     "done": "The scan has been deleted.",
-    "failed": "The scan could not be deleted. Try again."
+    "failed": "The scan could not be deleted. Try again.",
+    "auditLocked": "This scan cannot be deleted: a completed audit's sample was drawn from it, and its results are kept as evidence."
   },
   "reviewThem": "Review them",
   "changes": {

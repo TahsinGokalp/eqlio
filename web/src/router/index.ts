@@ -33,6 +33,7 @@ import ProjectsPage from '@/pages/ProjectsPage.vue'
 import ScansPage from '@/pages/ScansPage.vue'
 import SetupPage from '@/pages/SetupPage.vue'
 import SingleSignOnSettingsPage from '@/pages/SingleSignOnSettingsPage.vue'
+import StoragePage from '@/pages/StoragePage.vue'
 import UsersPage from '@/pages/UsersPage.vue'
 import type { UserRole } from '@/api'
 import { hasRole, loadSession, session } from '@/session'
@@ -264,6 +265,12 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'api-access',
             component: ApiAccessPage,
             meta: { title: 'api.title', section: 'api' },
+          },
+          {
+            path: 'settings/storage',
+            name: 'storage',
+            component: StoragePage,
+            meta: { role: 'admin', title: 'storage.title', section: 'storage' },
           },
           {
             path: 'settings/users',

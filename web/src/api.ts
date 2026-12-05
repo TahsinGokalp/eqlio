@@ -95,6 +95,60 @@ export interface ScanSummary {
   flowId?: string | null
   /** For a `flow` scan, the name of the flow it ran. */
   flowName?: string | null
+  /**
+   * When the scan's results were removed under a retention rule; empty while they are kept. Its counts and score are
+   * those it had then.
+   */
+  prunedAt?: string | null
+}
+
+/** How long scan results are kept; an empty limit means none. */
+export interface Retention {
+  keepScans: number | null
+  keepDays: number | null
+}
+
+export interface ProjectStorage {
+  id: string
+  name: string
+  /** The project's own rule; null when it follows the installation's. */
+  retention: Retention | null
+  scans: number
+  /** Scans whose results were removed. */
+  prunedScans: number
+  /** The size of the project's rows, without indexes; an estimate. */
+  databaseBytes: number
+  files: number
+  fileBytes: number
+}
+
+export type CleanupKind = 'retention' | 'scan' | 'project'
+
+export interface CleanupCounts {
+  scans: number
+  pages: number
+  findings: number
+  reports: number
+  files: number
+  bytes: number
+}
+
+export interface CleanupRecord extends CleanupCounts {
+  id: number
+  kind: CleanupKind
+  at: string
+  projectId: string | null
+  /** Null once the project is deleted. */
+  projectName: string | null
+}
+
+export interface Storage {
+  retention: Retention
+  databaseBytes: number
+  files: number
+  fileBytes: number
+  projects: ProjectStorage[]
+  cleanups: CleanupRecord[]
 }
 
 /** Why a scan or a page went wrong: a code the interface translates, and the values its text names. */
@@ -2334,6 +2388,18 @@ export const api = {
   createApiToken: (token: CreateApiTokenRequest) => request<CreatedApiToken>('/api/tokens', { method: 'POST', body: json(token) }),
   revokeApiToken: (id: string) => request<void>(`/api/tokens/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   getOpenApi: () => request<OpenApiDescription>(openApiPath),
+  getStorage: () => request<Storage>('/api/storage'),
+  updateRetention: (retention: Retention) =>
+    request<Retention>('/api/storage/retention', { method: 'PUT', body: json(retention) }),
+  /** Gives a project its own rule, or with `null` lets it follow the installation's. */
+  updateProjectRetention: (projectId: string, retention: Retention | null) =>
+    request<{ projectId: string; retention: Retention | null }>(`/api/projects/${encodeURIComponent(projectId)}/retention`, {
+      method: 'PUT',
+      body: json(retention ? { followInstallation: false, ...retention } : { followInstallation: true }),
+    }),
+  cleanUpNow: () => request<CleanupCounts>('/api/storage/clean-up', { method: 'POST' }),
+  deleteProjectScans: (projectId: string) =>
+    request<CleanupCounts>(`/api/projects/${encodeURIComponent(projectId)}/scans`, { method: 'DELETE' }),
   getAppearance: () => request<Appearance>('/api/appearance'),
   updateAppearance: (appearance: Appearance) =>
     request<Appearance>('/api/appearance', { method: 'PUT', body: json(appearance) }),

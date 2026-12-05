@@ -87,6 +87,20 @@ const users = [
   { id: '3', email: 'editor@example.org', role: 'member', status: 'invited', createdAt: '2026-12-04T10:00:00Z', disabledAt: null, invitationExpiresAt: '2026-12-11T10:00:00Z', isYou: false },
   { id: '4', email: 'former@example.org', role: 'viewer', status: 'disabled', createdAt: '2026-11-04T10:00:00Z', disabledAt: '2026-12-03T10:00:00Z', invitationExpiresAt: null, isYou: false },
 ]
+const storage = {
+  retention: { keepScans: null, keepDays: 365 },
+  databaseBytes: 48 * 1024 * 1024,
+  files: 1240,
+  fileBytes: 310 * 1024 * 1024,
+  projects: [
+    { id: 'p1', name: 'Example site with a rather long project name', retention: { keepScans: 20, keepDays: 90 }, scans: 28, prunedScans: 6, databaseBytes: 36 * 1024 * 1024, files: 1200, fileBytes: 300 * 1024 * 1024 },
+    { id: 'p2', name: 'Docs', retention: null, scans: 0, prunedScans: 0, databaseBytes: 12 * 1024, files: 0, fileBytes: 0 },
+  ],
+  cleanups: [
+    { id: 2, kind: 'retention', at: '2026-12-05T03:30:00Z', projectId: 'p1', projectName: 'Example site with a rather long project name', scans: 6, pages: 120, findings: 840, reports: 2, files: 360, bytes: 90 * 1024 * 1024 },
+    { id: 1, kind: 'project', at: '2026-12-01T10:00:00Z', projectId: null, projectName: null, scans: 3, pages: 30, findings: 210, reports: 0, files: 90, bytes: 20 * 1024 * 1024 },
+  ],
+}
 const securityEvents = [
   { id: 3, at: '2026-12-04T10:00:00Z', kind: 'userInvited', actorEmail: 'admin@example.com', targetEmail: 'editor@example.org', projectId: null, detail: 'member' },
   { id: 2, at: '2026-12-03T10:00:00Z', kind: 'roleChanged', actorEmail: 'admin@example.com', targetEmail: 'accessibility-lead-with-a-long-address@example.org', projectId: null, detail: 'member → admin' },
@@ -763,6 +777,8 @@ async function fakeApi(route, state) {
     return json(201, { user: invited, mailed: false, link: `${origin}/invite#Zm9vYmFyLXNlY3JldC1saW5rLXRoYXQtaXMtbG9uZw`, mailError: null })
   }
   if (url.pathname === '/api/security-events') return json(200, securityEvents)
+  if (url.pathname === '/api/storage') return json(200, storage)
+  if (url.pathname === '/api/storage/retention') return json(400, { errors: { keepScans: ['Enter a whole number from 1 to 10000, or leave it empty.'] } })
   if (url.pathname === '/api/scans') return json(200, [pending, running, completed, failed])
   if (url.pathname === '/api/projects') {
     return json(200, [
@@ -1175,6 +1191,35 @@ const pages = [
   { name: 'api-token-errors', path: '/settings/api', state: signedIn, act: (page) => page.getByTestId('create-token').click() },
   { name: 'api-token-revoke', path: '/settings/api', state: signedIn, act: (page) => page.getByTestId('revoke-token').first().click() },
   { name: 'appearance', path: '/settings/appearance', state: signedIn },
+  { name: 'storage', path: '/settings/storage', state: signedIn },
+  {
+    name: 'storage-errors',
+    path: '/settings/storage',
+    state: signedIn,
+    act: async (page) => {
+      await page.locator('#retention-keep-scans').fill('0')
+      await page.getByTestId('retention-save').click()
+      await page.locator('#retention-keep-scans-error').waitFor()
+    },
+  },
+  {
+    name: 'storage-project-rule',
+    path: '/settings/storage',
+    state: signedIn,
+    act: async (page) => {
+      await page.getByTestId('edit-retention').locator('visible=true').first().click()
+      await page.locator('#project-retention-keep-days').waitFor()
+    },
+  },
+  {
+    name: 'storage-delete',
+    path: '/settings/storage',
+    state: signedIn,
+    act: async (page) => {
+      await page.getByTestId('delete-project-scans').locator('visible=true').first().click()
+      await page.getByRole('alertdialog').waitFor()
+    },
+  },
   {
     name: 'appearance-custom-errors',
     path: '/settings/appearance',

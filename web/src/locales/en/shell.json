@@ -8,6 +8,7 @@
     "api": "API access",
     "mail": "E-mail",
     "appearance": "Appearance",
+    "storage": "Storage",
     "users": "Users",
     "sso": "Single sign-on"
   },

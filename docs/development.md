@@ -219,6 +219,11 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `DELETE` | `/api/tokens/{id}` | Revoke an API token (`204`). Session only |
 | `GET` | `/api/appearance` | The panel's theme colour: `{ "palette": "indigo", "customColor": null }`. Public, so the sign-in page shows it too |
 | `PUT` | `/api/appearance` | Set the theme colour. Body: `{ "palette": "teal" }`, or `{ "palette": "custom", "customColor": "#7a1fa2" }`; a custom colour needs 4.5:1 against the light theme's backgrounds (see [Theme colours](#theme-colours)) |
+| `GET` | `/api/storage` | Storage use of the database, the files and each project, the retention rules and the latest removals of scan data ([retention.md](retention.md)) |
+| `PUT` | `/api/storage/retention` | Set the installation's retention rule. Body: `{ "keepScans": 20, "keepDays": null }` |
+| `POST` | `/api/storage/clean-up` | Apply the retention rules now, as the nightly clean-up does |
+| `PUT` | `/api/projects/{id}/retention` | Give a project its own retention rule, or `{ "followInstallation": true }` |
+| `DELETE` | `/api/projects/{id}/scans` | Delete every finished scan of a project with its results; issues stay, and scans of a completed audit are kept |
 | `GET` | `/api/projects` | All projects, by name, each with its number of scans, its latest scan and its `score` (as in `GET /api/projects/{id}`) |
 | `POST` | `/api/projects` | Create a project. Body: see [Projects](#projects); `409` when another project has the name |
 | `GET` | `/api/projects/{id}` | One project with its settings and its `score`, taken from its latest finished scan that checked a page |

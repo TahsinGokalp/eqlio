@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { api, NotFoundError } from '@/api'
+import { api, ConflictError, NotFoundError } from '@/api'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
@@ -42,6 +42,8 @@ async function confirm() {
       // Already gone; the outcome is the same.
       open.value = false
       emit('deleted')
+    } else if (failure instanceof ConflictError) {
+      error.value = t('results.delete.auditLocked')
     } else {
       error.value = commonErrorMessage(failure, t, 'results.delete.failed')
     }

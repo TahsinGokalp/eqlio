@@ -292,6 +292,30 @@ The script checks the backup's checksums, asks for confirmation (or takes `--yes
 
 To restore by hand: `pg_restore --no-owner` the dump into an empty `eqlio` database, and extract `files.tar` into `/app` of a container that has the `storage` and `keys` volumes, before the API starts.
 
+## Database maintenance
+
+The database container runs PostgreSQL's autovacuum, which marks the room of deleted rows for reuse. After a [retention clean-up](retention.md) or a deletion of scan data the database therefore stops growing, but its files on disk do not get smaller.
+
+To see how much each table takes:
+
+```sh
+docker compose exec db psql -U eqlio -d eqlio -c "SELECT relname, pg_size_pretty(pg_total_relation_size(relid)) FROM pg_statio_user_tables ORDER BY pg_total_relation_size(relid) DESC LIMIT 10"
+```
+
+After removing a large share of the data, the room can be given back to the disk:
+
+- `VACUUM (ANALYZE)` is safe while Eqlio runs; it makes room reusable and updates the planner's statistics, but seldom shrinks the files.
+- `VACUUM FULL` rewrites each table into a new file and gives the rest back. It locks each table while it runs and needs free disk space as large as the table, so stop the API and the worker first and make a backup:
+
+```sh
+scripts/backup.sh
+docker compose stop api worker
+docker compose exec db psql -U eqlio -d eqlio -c "VACUUM (FULL, ANALYZE)"
+docker compose start api worker
+```
+
+Scans that were running resume when the worker starts again. The storage page under **Settings → Storage** shows the database size before and after.
+
 ## Upgrading
 
 1. Make a backup: `scripts/backup.sh`.

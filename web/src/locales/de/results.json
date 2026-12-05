@@ -140,14 +140,16 @@
       "failed": "Kein Screenshot: Die Aufnahme ist fehlgeschlagen."
     }
   },
+  "pruned": "Die Ergebnisse dieses Scans wurden am {date} nach der Aufbewahrungsregel entfernt. Seine Zahlen und seine Bewertung bleiben erhalten; nur der letzte Befund von Problemen, die seither nicht mehr gefunden wurden, bleibt ohne Bildschirmfotos.",
   "delete": {
     "button": "Scan löschen",
     "title": "Diesen Scan löschen?",
-    "body": "Der Scan wird mit seinen Ergebnissen und Screenshots gelöscht. Das kann nicht rückgängig gemacht werden.",
+    "body": "Der Scan wird mit seinen Ergebnissen, Bildschirmfotos und Berichten gelöscht. Seine Probleme, ihr Verlauf und Kommentare bleiben. Dies kann nicht rückgängig gemacht werden.",
     "confirm": "Scan löschen",
     "deleting": "Wird gelöscht…",
     "done": "Der Scan wurde gelöscht.",
-    "failed": "Der Scan konnte nicht gelöscht werden. Versuchen Sie es erneut."
+    "failed": "Der Scan konnte nicht gelöscht werden. Versuchen Sie es erneut.",
+    "auditLocked": "Dieser Scan kann nicht gelöscht werden: Die Stichprobe einer abgeschlossenen Prüfung wurde aus ihm gezogen, und seine Ergebnisse bleiben als Nachweis erhalten."
   },
   "reviewThem": "Jetzt prüfen",
   "changes": {

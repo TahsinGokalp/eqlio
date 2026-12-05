@@ -58,6 +58,7 @@ import type {
   StatementContent,
   StatementSummary,
   StatementTemplate,
+  Storage,
 } from '@/api'
 import type { FlowStep, FlowRun, FlowKind, KeyboardStop, ScanPageKeyboard } from '@/api'
 import type { SingleSignOnSettings } from '@/api'
@@ -105,6 +106,12 @@ export interface FakeApi {
   failCriteria?: boolean
   /** The installation's theme colour. */
   appearance: Appearance
+  /** Storage use, retention rules and removals; built from the projects unless set. */
+  storage?: Storage
+  /** Scans a completed audit's sample was drawn from; deleting them is refused. */
+  auditLockedScans?: string[]
+  /** Answer the storage page with a server error. */
+  failStorage?: boolean
   /** The installation's public address the toolbar endpoint reports. */
   publicUrl?: string | null
   /** The trend of each project by id; a project without one has no finished scans. */
@@ -1433,6 +1440,13 @@ export function installFakeApi(state: FakeApi) {
 
     if (path === '/api/security-events' && method === 'GET') {
       return respond(200, state.securityEvents ?? [])
+    }
+
+    if (path.startsWith('/api/storage') || /^\/api\/projects\/[\w-]+\/(retention|scans)$/.test(path)) {
+      const answer = storageRoute(state, method, path, body)
+      if (answer) {
+        return respond(answer.status, answer.body)
+      }
     }
 
     if (path === '/api/appearance' && method === 'PUT') {
@@ -2897,6 +2911,9 @@ export function installFakeApi(state: FakeApi) {
       if (!found) {
         return respond(404)
       }
+      if (state.auditLockedScans?.includes(detail[1]!)) {
+        return respond(409, { title: 'The scan belongs to a completed audit.' })
+      }
 
       delete state.details[detail[1]!]
       state.scans = state.scans.filter((scan) => scan.id !== detail[1])
@@ -3054,4 +3071,74 @@ function statementSummary(statement: Statement): StatementSummary {
     createdAt: statement.createdAt,
     updatedAt: statement.updatedAt,
   }
+}
+
+/** The storage page's data for the fake projects: the first has a rule of its own and removed results. */
+export function exampleStorage(state: FakeApi): Storage {
+  return {
+    retention: { keepScans: null, keepDays: 365 },
+    databaseBytes: 48 * 1024 * 1024,
+    files: 1240,
+    fileBytes: 310 * 1024 * 1024,
+    projects: state.projects.map((p, index) => ({
+      id: p.id,
+      name: p.name,
+      retention: index === 0 ? { keepScans: 20, keepDays: null } : null,
+      scans: state.scans.filter((scan) => scan.projectId === p.id).length + (index === 0 ? 24 : 0),
+      prunedScans: index === 0 ? 6 : 0,
+      databaseBytes: (index + 1) * 12 * 1024 * 1024,
+      files: index === 0 ? 1200 : 40,
+      fileBytes: index === 0 ? 300 * 1024 * 1024 : 10 * 1024 * 1024,
+    })),
+    cleanups: [
+      { id: 2, kind: 'retention', at: '2026-12-05T03:30:00Z', projectId: state.projects[0]?.id ?? null, projectName: state.projects[0]?.name ?? null, scans: 6, pages: 120, findings: 840, reports: 2, files: 360, bytes: 90 * 1024 * 1024 },
+      { id: 1, kind: 'project', at: '2026-12-01T10:00:00Z', projectId: null, projectName: null, scans: 3, pages: 30, findings: 210, reports: 0, files: 90, bytes: 20 * 1024 * 1024 },
+    ],
+  }
+}
+
+function retentionErrors(body: { keepScans?: unknown; keepDays?: unknown }) {
+  const errors: Record<string, string[]> = {}
+  const wrong = (value: unknown, max: number) =>
+    value !== null && value !== undefined && (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > max)
+  if (wrong(body.keepScans, 10000)) errors.keepScans = ['Enter a whole number from 1 to 10000, or leave it empty.']
+  if (wrong(body.keepDays, 36500)) errors.keepDays = ['Enter a whole number from 1 to 36500, or leave it empty.']
+  return errors
+}
+
+/** The storage endpoints; null when the path is not one of them. */
+function storageRoute(state: FakeApi, method: string, path: string, body: any): { status: number; body?: unknown } | null {
+  const storage = (state.storage ??= exampleStorage(state))
+  if (path === '/api/storage' && method === 'GET') {
+    return state.failStorage ? { status: 500 } : { status: 200, body: storage }
+  }
+  if (path === '/api/storage/retention' && method === 'PUT') {
+    const errors = retentionErrors(body)
+    if (Object.keys(errors).length > 0) return { status: 400, body: { errors } }
+    storage.retention = { keepScans: body.keepScans ?? null, keepDays: body.keepDays ?? null }
+    return { status: 200, body: storage.retention }
+  }
+  if (path === '/api/storage/clean-up' && method === 'POST') {
+    const counts = { scans: 2, pages: 10, findings: 40, reports: 1, files: 30, bytes: 3 * 1024 * 1024 }
+    storage.cleanups.unshift({ id: storage.cleanups.length + 1, kind: 'retention', at: '2026-12-05T12:00:00Z', projectId: storage.projects[0]?.id ?? null, projectName: storage.projects[0]?.name ?? null, ...counts })
+    return { status: 200, body: counts }
+  }
+  const projectPath = /^\/api\/projects\/([\w-]+)\/(retention|scans)$/.exec(path)
+  const row = storage.projects.find((p) => p.id === projectPath?.[1])
+  if (projectPath?.[2] === 'retention' && method === 'PUT') {
+    if (!row) return { status: 404 }
+    const errors = body.followInstallation ? {} : retentionErrors(body)
+    if (Object.keys(errors).length > 0) return { status: 400, body: { errors } }
+    row.retention = body.followInstallation ? null : { keepScans: body.keepScans ?? null, keepDays: body.keepDays ?? null }
+    return { status: 200, body: { projectId: row.id, retention: row.retention } }
+  }
+  if (projectPath?.[2] === 'scans' && method === 'DELETE') {
+    if (!row) return { status: 404 }
+    const counts = { scans: row.scans, pages: row.scans * 5, findings: row.scans * 20, reports: 0, files: row.files, bytes: row.fileBytes }
+    state.scans = state.scans.filter((scan) => scan.projectId !== row.id || scan.status === 'running' || scan.status === 'pending')
+    storage.cleanups.unshift({ id: storage.cleanups.length + 1, kind: 'project', at: '2026-12-05T12:00:00Z', projectId: row.id, projectName: row.name, ...counts })
+    Object.assign(row, { scans: 0, prunedScans: 0, files: 0, fileBytes: 0 })
+    return { status: 200, body: counts }
+  }
+  return null
 }

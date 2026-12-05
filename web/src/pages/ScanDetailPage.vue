@@ -418,6 +418,10 @@ async function cancel() {
         <DeleteScanDialog v-model:open="deleteOpen" :scan-id="summary.id" @deleted="deleted" />
       </div>
 
+      <Alert v-if="summary.prunedAt" data-testid="scan-pruned">
+        <AlertDescription>{{ t('results.pruned', { date: d(new Date(summary.prunedAt), { dateStyle: 'medium' }) }) }}</AlertDescription>
+      </Alert>
+
       <Alert v-if="summary.status === 'failed'" variant="destructive">
         <AlertTitle>{{ t('results.failed') }}</AlertTitle>
         <AlertDescription data-testid="scan-problem">{{ problemText(summary.problem, summary.error) }}</AlertDescription>

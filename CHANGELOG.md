@@ -8,6 +8,8 @@ Each release names the database migrations that rewrite existing data (see the [
 
 ### Added
 
+- Data retention: under **Settings → Storage**, keep the results of the latest scans or of the scans of the last days, for the installation or per project. The worker applies the rules every night (`Retention__Schedule`), or on request; a scan past the rule loses its pages, findings, screenshots and reports but keeps its counts and score, so trends do not change, and issues keep their history, comments and latest findings. Scans of an audit's sample, running scans and each project's latest completed scan are never removed. The page shows the database and file size of each project and every removal, and an administrator can delete all scan data of a project. The scan of a completed audit can no longer be deleted ([retention.md](docs/retention.md); `DataRetention` migration adds tables and columns only).
+
 - Site scanning in a real browser with axe-core, crawling from a sitemap or by following links, at desktop and mobile sizes.
 - Issue lists grouped across pages, with filters, status, review decisions, screenshots and CSV or JSON export.
 - An accessibility score, with a note that it is not a statement of conformance.

@@ -214,7 +214,7 @@ A toolbar that lets a visitor adjust how a site is shown. It is a comfort featur
 | AD-08 | Works offline and behind a proxy; no outbound calls unless configured | MVP |
 | AD-09 | Kubernetes Helm chart | Later |
 | AD-10 | CMS plugins (WordPress, Drupal) that show issues next to the content | Later |
-| AD-11 | Data retention settings and deletion of scan data | Next |
+| AD-11 | Data retention: keep the latest scans or the scans of the last days, for the installation or per project, applied every night; scan lists, scores, trends and issues kept; scans of an audit's sample left alone; storage use per project; deleting a scan or all scan data of a project ([retention.md](retention.md)) | Next |
 | AD-13 | Panel theme colour for the installation: ready palettes checked for contrast in both themes, or the organisation's own colour if it has enough contrast; light or dark chosen per browser | MVP |
 
 ## 16. Languages

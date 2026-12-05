@@ -1,0 +1,95 @@
+{
+  "title": "Depolama",
+  "intro": "Her projenin taramalarının ne kadar yer kapladığı ve sonuçlarının ne kadar süre saklandığı. Sonuçların kaldırılması sorunları, geçmişlerini ve yorumları hiçbir zaman silmez.",
+  "loadFailed": "Depolama bilgileri yüklenemedi. Yeniden deneyin.",
+  "kilobytes": "{size} KB",
+  "megabytes": "{size} MB",
+  "gigabytes": "{size} GB",
+  "counts": {
+    "scans": "tarama yok | 1 tarama | {count} tarama",
+    "findings": "bulgu yok | 1 bulgu | {count} bulgu",
+    "files": "dosya yok | 1 dosya | {count} dosya"
+  },
+  "removed": "{scans}, {findings} ve {files} ({size}) kaldırıldı",
+  "rule": {
+    "title": "Saklama kuralı",
+    "hint": "Kendi kuralı olmayan her projeye uygulanır.",
+    "removed": "Kuralın dışında kalan taramanın sayfaları, bulguları, ekran görüntüleri ve raporları kaldırılır.",
+    "kept": "Tarama, sayıları ve puanıyla listelerde kalır; eğilimler değişmez. Sorunlar, durum geçmişleri ve yorumlar her sorunun son bulgusuyla birlikte saklanır.",
+    "exempt": "Bir denetimin örnekleminin alındığı taramalar, süren taramalar ve her projenin tamamlanmış son taraması hiçbir zaman kaldırılmaz.",
+    "nightly": "Kural her gece uygulanır; hemen de uygulayabilirsiniz.",
+    "keepScans": "Son taramaları sakla",
+    "keepDays": "Son günlerin taramalarını sakla",
+    "emptyHint": "Sınır olmaması için boş bırakın.",
+    "keepScansInvalid": "1 ile {max} arasında bir tam sayı girin ya da boş bırakın.",
+    "keepDaysInvalid": "1 ile {max} arasında bir tam sayı girin ya da boş bırakın.",
+    "unlimited": "sonuçlar süresiz saklanır",
+    "latestScans": "son tarama | son tarama | son {count} tarama",
+    "lastDays": "son günün taramaları | son günün taramaları | son {count} günün taramaları",
+    "and": " ve ",
+    "current": "Şu an: {rule}.",
+    "save": "Kuralı kaydet",
+    "saving": "Kaydediliyor…",
+    "saved": "Saklama kuralı kaydedildi.",
+    "saveFailed": "Saklama kuralı kaydedilemedi. Yeniden deneyin."
+  },
+  "cleanUp": {
+    "button": "Kuralları şimdi uygula",
+    "running": "Uygulanıyor…",
+    "done": "Temizlik bitti: {removed}.",
+    "nothing": "Temizlik bitti: kuralların dışında kalan bir şey yoktu.",
+    "failed": "Temizlik çalıştırılamadı. Yeniden deneyin."
+  },
+  "usage": {
+    "title": "Projelere göre depolama kullanımı",
+    "hint": "Veritabanı boyutu her projenin satırlarına ilişkin, dizinler hariç bir tahmindir. Dosyalar; ekran görüntüleri, rapor dosyaları ve denetim kanıtlarıdır.",
+    "database": "Veritabanı",
+    "files": "Dosyalar",
+    "empty": "Henüz proje yok.",
+    "label": "Projeler ve depolama kullanımları",
+    "project": "Proje",
+    "rule": "Saklama",
+    "scans": "Taramalar",
+    "databaseColumn": "Veritabanı",
+    "filesColumn": "Dosyalar",
+    "actions": "İşlemler",
+    "followsInstallation": "Kurulumun kuralına uyar",
+    "scanCount": "{scans}; {pruned} taramanın sonuçları kaldırıldı",
+    "narrowSizes": "Veritabanı {database}, dosyalar {files}"
+  },
+  "project": {
+    "edit": "Kuralı değiştir",
+    "editOf": "Kuralı değiştir: {name}",
+    "title": "{name} projesinin saklama kuralı",
+    "hint": "Kurulumun kuralı: {rule}.",
+    "legend": "Kural",
+    "followInstallation": "Kurulumun kuralına uy",
+    "own": "Kendi kuralını kullan",
+    "saved": "{name} projesinin saklama kuralı kaydedildi."
+  },
+  "delete": {
+    "button": "Tarama verisini sil",
+    "buttonOf": "Tarama verisini sil: {name}",
+    "title": "{name} projesinin tüm tarama verisi silinsin mi?",
+    "body": "Projenin {count} taraması sayfaları, bulguları, ekran görüntüleri ve raporlarıyla birlikte silinir; eğilimleri yeniden başlar. Proje, sorunları, geçmişleri ve yorumlar kalır. Tamamlanmış bir denetimin taramaları ve süren taramalar saklanır. Bu işlem geri alınamaz.",
+    "confirm": "Tarama verisini sil",
+    "deleting": "Siliniyor…",
+    "done": "{name} projesinin tarama verisi silindi: {removed}.",
+    "nothing": "{name} projesinin silinebilecek tarama verisi yoktu.",
+    "failed": "Tarama verisi silinemedi. Yeniden deneyin."
+  },
+  "cleanups": {
+    "title": "Son kaldırmalar",
+    "hint": "Gece temizliğinin ya da bir kişinin yaptığı her tarama verisi kaldırma.",
+    "empty": "Henüz tarama verisi kaldırılmadı.",
+    "label": "Tarama verisinin son kaldırılışları",
+    "at": "Ne zaman",
+    "what": "Ne kaldırıldı",
+    "deletedProject": "silinmiş bir proje",
+    "kinds": {
+      "retention": "Saklama kuralı uygulandı: {project}",
+      "scan": "Bir tarama silindi: {project}",
+      "project": "Tüm tarama verisi silindi: {project}"
+    }
+  }
+}
