@@ -7,7 +7,7 @@ Every user of an installation has one of four roles. Each role may do everything
 | Viewer | Reads projects, scans, pages, issues, reports, audits, statements and rules. Changes nothing except their own password and API tokens. Does not see the installation's settings or any stored secret. |
 | Member | Starts and cancels scans, runs user flows, changes the status of issues, asks the AI for explanations and fixes, builds and deletes reports, and works on audits: samples, checklist results, evidence, guided tests, the Turkish review, statements and locking. |
 | Admin | Creates, changes and deletes projects with their toolbar, schedule, sign-in details, user flows, alerts and webhooks; deletes scans and audits; changes the AI providers, the mail server and the panel colour; invites users with any role but owner; reads the security log. |
-| Owner | Changes roles, disables, enables and deletes users, and invites owners. |
+| Owner | Changes roles, disables, enables and deletes users, invites owners, and sets up single sign-on. |
 
 The first user, created by first-run setup, is an owner. Accounts that existed before roles were added became owners when the installation was upgraded, so nobody lost a right they had.
 
@@ -23,19 +23,19 @@ The first user, created by first-run setup, is an owner. Accounts that existed b
 
 Administrators and owners find the users under **Users** in the settings.
 
-- **Invite.** An invitation creates the account with its role and a link that works once, for seven days, for choosing a password. When a mail server is set, the link is sent by e-mail in the inviter's interface language; otherwise, or when sending fails, it is shown once to the person inviting, who passes it on. The secret is in the part of the link after `#`, so it never reaches a server's access log. Only a hash of it is stored. A new invitation for the same user replaces the old link. An invited user cannot sign in until they have chosen a password.
+- **Invite.** An invitation creates the account with its role and a link that works once, for seven days, for choosing a password. When a mail server is set, the link is sent by e-mail in the inviter's interface language; otherwise, or when sending fails, it is shown once to the person inviting, who passes it on. The secret is in the part of the link after `#`, so it never reaches a server's access log. Only a hash of it is stored. A new invitation for the same user replaces the old link. An invited user cannot sign in until they have chosen a password, or signed in through the organisation's identity provider with the invited address ([single-sign-on.md](single-sign-on.md)).
 - **Change role, disable, delete.** Owners only. A disabled user cannot sign in, and their sessions and tokens are refused at once; enabling them again restores both. Deleting a user deletes their tokens; what they recorded (issue changes, audit results) stays without their name.
 - **The last owner.** The installation always keeps at least one owner who can sign in: the last such owner cannot be given another role, disabled or deleted. Make another user an owner first. An invited owner who has not chosen a password does not count.
 
 ## Security log
 
-Important changes are recorded with who made them and when: invitations and accepted invitations, role changes, disabling, enabling and deleting users, and changes to stored secrets (AI providers, the mail server, a project's sign-in details, the secrets of user flows, webhooks). The log says what changed (for example `member → admin`, a provider's name or a webhook's host) and never holds a secret. Administrators and owners read it on the users page and at `GET /api/security-events`. Entries keep the e-mail addresses when a user is deleted.
+Important changes are recorded with who made them and when: invitations and accepted invitations, role changes, disabling, enabling and deleting users, and changes to stored secrets (AI providers, the mail server, a project's sign-in details, the secrets of user flows, webhooks), changes to single sign-on, accounts it created or linked and roles it changed, and the emergency commands run on the server. The log says what changed (for example `member → admin`, a provider's name or a webhook's host) and never holds a secret. Administrators and owners read it on the users page and at `GET /api/security-events`. Entries keep the e-mail addresses when a user is deleted.
 
 The log is not yet a full record of who changed what across the product; that is planned separately.
 
 ## Permission table
 
-Every endpoint that needs a signed-in user, with the lowest role that may use it. Setup, sign-in, the session state, the panel colour and accepting an invitation need no session.
+Every endpoint that needs a signed-in user, with the lowest role that may use it. Setup, sign-in (with a password or single sign-on), the session state, the panel colour and accepting an invitation need no session.
 
 ### Projects
 
@@ -182,6 +182,10 @@ Every endpoint that needs a signed-in user, with the lowest role that may use it
 | `GET` | `/api/settings/mail` | Admin |
 | `PUT` | `/api/settings/mail` | Admin |
 | `POST` | `/api/settings/mail/test` | Admin |
+| `DELETE` | `/api/settings/sso` | Owner |
+| `GET` | `/api/settings/sso` | Owner |
+| `PUT` | `/api/settings/sso` | Owner |
+| `POST` | `/api/settings/sso/test` | Owner |
 
 ### Users
 

@@ -1,0 +1,112 @@
+{
+  "realm": "eqlio",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "groups": [
+    { "name": "eqlio-admins" },
+    { "name": "eqlio-members" }
+  ],
+  "clients": [
+    {
+      "clientId": "eqlio",
+      "name": "Eqlio",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "keycloak-test-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "redirectUris": ["http://localhost/api/auth/sso/callback"],
+      "webOrigins": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": {
+            "claim.name": "groups",
+            "full.path": "false",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "owner",
+      "email": "admin@example.org",
+      "emailVerified": true,
+      "firstName": "Olive",
+      "lastName": "Owner",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "owner-password", "temporary": false }]
+    },
+    {
+      "username": "alice",
+      "email": "alice@example.org",
+      "emailVerified": true,
+      "firstName": "Alice",
+      "lastName": "Admin",
+      "enabled": true,
+      "groups": ["eqlio-admins"],
+      "credentials": [{ "type": "password", "value": "alice-password", "temporary": false }]
+    },
+    {
+      "username": "bob",
+      "email": "bob@example.org",
+      "emailVerified": true,
+      "firstName": "Bob",
+      "lastName": "Builder",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "bob-password", "temporary": false }]
+    },
+    {
+      "username": "erin",
+      "email": "erin@example.org",
+      "emailVerified": true,
+      "firstName": "Erin",
+      "lastName": "Invited",
+      "enabled": true,
+      "groups": ["eqlio-members"],
+      "credentials": [{ "type": "password", "value": "erin-password", "temporary": false }]
+    },
+    {
+      "username": "carol",
+      "email": "carol@other.test",
+      "emailVerified": true,
+      "firstName": "Carol",
+      "lastName": "Outside",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "carol-password", "temporary": false }]
+    },
+    {
+      "username": "mallory",
+      "email": "victim@example.org",
+      "emailVerified": false,
+      "firstName": "Mallory",
+      "lastName": "Unverified",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "mallory-password", "temporary": false }]
+    },
+    {
+      "username": "dave",
+      "email": "dave@example.org",
+      "emailVerified": false,
+      "firstName": "Dave",
+      "lastName": "Unverified",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "dave-password", "temporary": false }]
+    }
+  ]
+}

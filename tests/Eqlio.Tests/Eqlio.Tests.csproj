@@ -22,6 +22,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="Accounts/Keycloak/eqlio-realm.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Eqlio.Core\Eqlio.Core.csproj" />
     <ProjectReference Include="..\..\src\Eqlio.Api\Eqlio.Api.csproj" />
     <ProjectReference Include="..\..\src\Eqlio.Scanner\Eqlio.Scanner.csproj" />
