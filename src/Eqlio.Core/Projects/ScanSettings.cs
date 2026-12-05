@@ -21,6 +21,12 @@ public class ScanSettings
     /// <summary>Path patterns of pages that are never scanned.</summary>
     public List<string> ExcludePatterns { get; set; } = [];
 
+    /// <summary>
+    /// Path patterns of the site's most important pages; issues found on them get a higher priority
+    /// (<c>docs/issue-priority.md</c>). Scans do not use them.
+    /// </summary>
+    public List<string> ImportantPatterns { get; set; } = [];
+
     /// <summary>Leave out pages the site's robots.txt does not allow.</summary>
     public bool RespectRobotsTxt { get; set; } = true;
 
@@ -61,6 +67,7 @@ public class ScanSettings
         MaxDepth = MaxDepth,
         IncludePatterns = [.. IncludePatterns],
         ExcludePatterns = [.. ExcludePatterns],
+        ImportantPatterns = [.. ImportantPatterns],
         RespectRobotsTxt = RespectRobotsTxt,
         RequestDelayMs = RequestDelayMs,
         Viewports = [.. Viewports],

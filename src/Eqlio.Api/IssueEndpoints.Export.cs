@@ -150,9 +150,18 @@ public static partial class IssueEndpoints
         await writer.FlushAsync(cancellationToken);
     }
 
-    private static Task<List<long>> SortedIdsAsync(
-        EqlioDbContext db, IQueryable<ScanIssue> filtered, Guid? manualProject, IssueQuery query, CancellationToken cancellationToken) =>
-        Sort(WithManual(db, Rows(db, filtered, query), manualProject, query), query).Select(row => row.IssueId).ToListAsync(cancellationToken);
+    private static async Task<List<long>> SortedIdsAsync(
+        EqlioDbContext db, IQueryable<ScanIssue> filtered, Guid? manualProject, IssueQuery query, CancellationToken cancellationToken)
+    {
+        var rows = WithManual(db, Rows(db, filtered, query), manualProject, query);
+        if (query.Sort != IssueSort.Priority)
+        {
+            return await Sort(rows, query).Select(row => row.IssueId).ToListAsync(cancellationToken);
+        }
+
+        var all = await rows.ToListAsync(cancellationToken);
+        return [.. ByPriority(all, await PrioritiesAsync(db, filtered, all, cancellationToken), query.Descending)];
+    }
 
     /// <summary>The issues in <paramref name="ids"/>, in that order, read a batch at a time.</summary>
     private static async IAsyncEnumerable<IssueExportDto> ExportRowsAsync(

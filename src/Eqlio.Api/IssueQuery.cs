@@ -28,6 +28,9 @@ public enum IssueSort
 
     /// <summary>Found last most recently first.</summary>
     LastSeen,
+
+    /// <summary>Highest priority first (see <c>Eqlio.Core.Issues.IssuePriority</c>); the default.</summary>
+    Priority,
 }
 
 /// <summary>
@@ -213,11 +216,11 @@ public sealed record IssueQuery(
             }
         }
 
-        var sort = IssueSort.Pages;
+        var sort = IssueSort.Priority;
         var sortName = query["sort"].ToString();
         if (sortName.Length > 0 && (!Enum.TryParse(sortName, ignoreCase: true, out sort) || !Enum.IsDefined(sort) || int.TryParse(sortName, out _)))
         {
-            errors["sort"] = ["Use pages, impact, occurrences, rule, firstSeen or lastSeen."];
+            errors["sort"] = ["Use priority, pages, impact, occurrences, rule, firstSeen or lastSeen."];
         }
 
         var direction = query["dir"].ToString();

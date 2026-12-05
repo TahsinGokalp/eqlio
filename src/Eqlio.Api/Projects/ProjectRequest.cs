@@ -60,7 +60,8 @@ public record ScanSettingsRequest(
     int? Concurrency = null,
     bool? FullPageScreenshots = null,
     bool? KeyboardChecks = null,
-    bool? LayoutChecks = null)
+    bool? LayoutChecks = null,
+    List<string?>? ImportantPatterns = null)
 {
     public ScanSettings Validate(Dictionary<string, string[]> errors)
     {
@@ -80,6 +81,7 @@ public record ScanSettingsRequest(
             WcagLevel = WcagLevel?.Trim().ToUpperInvariant() ?? ProjectRules.DefaultWcagLevel,
             IncludePatterns = CleanPatterns(IncludePatterns, "settings.includePatterns", errors),
             ExcludePatterns = CleanPatterns(ExcludePatterns, "settings.excludePatterns", errors),
+            ImportantPatterns = CleanPatterns(ImportantPatterns, "settings.importantPatterns", errors),
             Viewports = Viewports is null
                 ? [.. ProjectRules.Viewports]
                 : [.. Viewports.Select(v => v?.Trim().ToLowerInvariant() ?? string.Empty).Distinct()],

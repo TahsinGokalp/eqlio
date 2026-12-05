@@ -237,11 +237,25 @@ public static partial class IssueEndpoints
         var rows = WithManual(db, Rows(db, filtered, query), manualProject, query);
 
         var total = await rows.CountAsync(cancellationToken);
-        var ids = await Sort(rows, query)
-            .Skip((query.Page - 1) * query.PageSize)
-            .Take(query.PageSize)
-            .Select(row => row.IssueId)
-            .ToListAsync(cancellationToken);
+        List<long> ids;
+        Dictionary<long, IssuePriorityResult> priorities;
+        if (query.Sort == IssueSort.Priority)
+        {
+            // The priority is computed, not stored, so the whole list is read and sorted here.
+            var all = await rows.ToListAsync(cancellationToken);
+            priorities = await PrioritiesAsync(db, filtered, all, cancellationToken);
+            ids = [.. ByPriority(all, priorities, query.Descending).Skip((query.Page - 1) * query.PageSize).Take(query.PageSize)];
+        }
+        else
+        {
+            ids = await Sort(rows, query)
+                .Skip((query.Page - 1) * query.PageSize)
+                .Take(query.PageSize)
+                .Select(row => row.IssueId)
+                .ToListAsync(cancellationToken);
+            var shown = ids.Count == 0 ? [] : await rows.Where(row => ids.Contains(row.IssueId)).ToListAsync(cancellationToken);
+            priorities = await PrioritiesAsync(db, filtered, shown, cancellationToken);
+        }
 
         var occurrences = ids.Count == 0
             ? []
@@ -276,7 +290,13 @@ public static partial class IssueEndpoints
                 .ToDictionaryAsync(row => row.Id, row => row.User, cancellationToken);
 
         return new IssueListDto(
-            [.. ids.Select(id => groups[id] with { Assignee = assignees.GetValueOrDefault(id) })],
+            [
+                .. ids.Select(id => groups[id] with
+                {
+                    Assignee = assignees.GetValueOrDefault(id),
+                    Priority = priorities.TryGetValue(id, out var priority) ? IssuePriorityDto.From(priority) : null,
+                }),
+            ],
             total,
             query.Page,
             query.PageSize,
@@ -321,6 +341,7 @@ public static partial class IssueEndpoints
         var manual = issues.Select(i => new IssueRow
         {
             IssueId = i.Id,
+            Manual = true,
             OccurrenceCount = 1,
             PageCount = i.PageUrl == null ? 0 : 1,
             ImpactRank = i.Impact == "critical" ? 0 : i.Impact == "serious" ? 1 : i.Impact == "moderate" ? 2 : i.Impact == "minor" ? 3 : 4,
@@ -391,6 +412,7 @@ public static partial class IssueEndpoints
             select new IssueRow
             {
                 IssueId = g.IssueId,
+                Manual = false,
                 OccurrenceCount = g.OccurrenceCount,
                 PageCount = g.PageCount,
                 ImpactRank = g.ImpactRank,
@@ -450,6 +472,7 @@ public static partial class IssueEndpoints
             IssueSort.Rule => By(rows, r => r.RuleId, query.Descending),
             IssueSort.FirstSeen => By(rows, r => r.FirstSeenAt, query.Descending),
             IssueSort.LastSeen => By(rows, r => r.LastSeenAt, query.Descending),
+            // The priority is computed after reading (see ByPriority); in the database the list falls back to pages.
             _ => By(rows, r => r.PageCount, query.Descending),
         };
 
@@ -459,6 +482,127 @@ public static partial class IssueEndpoints
             .ThenBy(r => r.RuleId)
             .ThenBy(r => r.IssueId);
     }
+
+    /// <summary>
+    /// Orders by priority, then as <see cref="Sort"/> does: by severity, pages, rule and id, so the order is always
+    /// the same for the same issues.
+    /// </summary>
+    private static IEnumerable<long> ByPriority(
+        IEnumerable<IssueRow> rows, IReadOnlyDictionary<long, IssuePriorityResult> priorities, bool descending)
+    {
+        double Score(IssueRow row) => priorities.TryGetValue(row.IssueId, out var p) ? p.Score : 0;
+        var ordered = descending ? rows.OrderByDescending(Score) : rows.OrderBy(Score);
+        return ordered
+            .ThenBy(r => r.ImpactRank)
+            .ThenByDescending(r => r.PageCount)
+            .ThenBy(r => r.RuleId, StringComparer.Ordinal)
+            .ThenBy(r => r.IssueId)
+            .Select(r => r.IssueId);
+    }
+
+    /// <summary>
+    /// The priority of each of <paramref name="rows"/> (see <see cref="IssuePriority"/>), counted in the list's
+    /// filtered occurrences: the pages it is on there, the pages its scan checked, its rule's criteria and whether it is
+    /// on one of the project's important pages.
+    /// </summary>
+    private static async Task<Dictionary<long, IssuePriorityResult>> PrioritiesAsync(
+        EqlioDbContext db, IQueryable<ScanIssue> filtered, IReadOnlyCollection<IssueRow> rows, CancellationToken cancellationToken)
+    {
+        var result = new Dictionary<long, IssuePriorityResult>();
+        if (rows.Count == 0)
+        {
+            return result;
+        }
+
+        // Every issue of a list belongs to the same project.
+        var firstId = rows.First().IssueId;
+        var projectId = await db.Issues.Where(i => i.Id == firstId).Select(i => i.ProjectId).FirstAsync(cancellationToken);
+        var important = await ImportantPagesAsync(db, projectId, cancellationToken);
+
+        var scanIds = rows.Where(r => !r.Manual).Select(r => r.IssueId).ToArray();
+        var inRows = filtered.Where(o => scanIds.Contains(o.IssueId!.Value));
+        var firstOccurrences = inRows.GroupBy(o => o.IssueId).Select(g => g.Min(o => o.Id));
+        var firsts = scanIds.Length == 0
+            ? []
+            : await db.ScanIssues.AsNoTracking()
+                .Where(o => firstOccurrences.Contains(o.Id))
+                .Select(o => new
+                {
+                    IssueId = o.IssueId!.Value,
+                    o.ScanId,
+                    Criteria = o.EngineRule == null ? null : o.EngineRule.Criteria,
+                    o.Tags,
+                })
+                .ToListAsync(cancellationToken);
+
+        var scans = firsts.Select(f => f.ScanId).Distinct().ToArray();
+        var checkedPages = await db.ScanPages
+            .Where(p => scans.Contains(p.ScanId) && p.Status == ScanPageStatus.Completed)
+            .GroupBy(p => p.ScanId)
+            .Select(g => new { g.Key, Count = g.Count() })
+            .ToDictionaryAsync(g => g.Key, g => g.Count, cancellationToken);
+
+        var importantIssues = new HashSet<long>();
+        if (important.Any && scanIds.Length > 0)
+        {
+            var pages = await db.ScanPages.AsNoTracking()
+                .Where(p => inRows.Any(o => o.PageId == p.Id))
+                .Select(p => new { p.Id, p.Url, p.FinalUrl })
+                .ToListAsync(cancellationToken);
+            var importantPages = pages.Where(p => important.IsMatch(p.Url) || important.IsMatch(p.FinalUrl)).Select(p => p.Id).ToArray();
+            if (importantPages.Length > 0)
+            {
+                importantIssues = [.. await inRows
+                    .Where(o => o.PageId != null && importantPages.Contains(o.PageId.Value))
+                    .Select(o => o.IssueId!.Value)
+                    .Distinct()
+                    .ToListAsync(cancellationToken)];
+            }
+        }
+
+        var manualIds = rows.Where(r => r.Manual).Select(r => r.IssueId).ToArray();
+        var manual = manualIds.Length == 0
+            ? []
+            : await db.Issues.AsNoTracking()
+                .Where(i => manualIds.Contains(i.Id))
+                .Select(i => new { i.Id, i.Criterion, i.PageUrl })
+                .ToDictionaryAsync(i => i.Id, cancellationToken);
+
+        var byIssue = firsts.ToDictionary(f => f.IssueId);
+        foreach (var row in rows)
+        {
+            var impact = ImpactOrderName(row.ImpactRank);
+            if (row.Manual)
+            {
+                // A manual issue names at most one page and has no scan to count checked pages in.
+                var recorded = manual.GetValueOrDefault(row.IssueId);
+                result[row.IssueId] = IssuePriority.Compute(new IssuePriorityInput(
+                    impact,
+                    row.PageCount,
+                    0,
+                    recorded?.Criterion is { } criterion ? [criterion] : [],
+                    important.IsMatch(recorded?.PageUrl)));
+                continue;
+            }
+
+            if (!byIssue.TryGetValue(row.IssueId, out var first))
+            {
+                continue;
+            }
+
+            string[] numbers = first.Criteria ?? [.. first.Tags.Select(WcagCatalog.FromTag).OfType<WcagCriterion>().Select(c => c.Number)];
+            result[row.IssueId] = IssuePriority.Compute(new IssuePriorityInput(
+                impact,
+                row.PageCount,
+                checkedPages.GetValueOrDefault(first.ScanId),
+                numbers,
+                importantIssues.Contains(row.IssueId)));
+        }
+
+        return result;
+    }
+
+    private static string ImpactOrderName(int rank) => rank < IssueQuery.ImpactOrder.Count ? IssueQuery.ImpactOrder[rank] : "minor";
 
     private static IOrderedQueryable<IssueRow> By<TKey>(IQueryable<IssueRow> rows, Expression<Func<IssueRow, TKey>> key, bool descending) =>
         descending ? rows.OrderByDescending(key) : rows.OrderBy(key);
@@ -592,6 +736,15 @@ public static partial class IssueEndpoints
         var state = await StateAsync(db, issueId, cancellationToken);
         var numbers = rule.Criteria ?? [.. rule.Tags.Select(WcagCatalog.FromTag).OfType<WcagCriterion>().Select(c => c.Number)];
         var pageCount = light.Where(o => o.PageId is not null).Select(o => o.PageId).Distinct().Count();
+        var important = await ImportantPagesAsync(db, issue.ProjectId, cancellationToken);
+        var checkedPages = await db.ScanPages.CountAsync(p => p.ScanId == scanId && p.Status == ScanPageStatus.Completed, cancellationToken);
+        var onImportantPage = important.Any && (await db.ScanPages.AsNoTracking()
+                .Where(p => pageIds.Contains(p.Id))
+                .Select(p => new { p.Url, p.FinalUrl })
+                .ToListAsync(cancellationToken))
+            .Any(p => important.IsMatch(p.Url) || important.IsMatch(p.FinalUrl));
+        var priority = IssuePriority.Compute(new IssuePriorityInput(
+            light.Select(o => o.Impact).MinBy(ImpactRank), pageCount, checkedPages, numbers, onImportantPage));
 
         return Results.Ok(new IssueDetailDto(
             issue.Id,
@@ -628,7 +781,18 @@ public static partial class IssueEndpoints
                 ],
                 pageCount,
                 pageNumber,
-                size)));
+                size),
+            Priority: IssuePriorityDto.From(priority)));
+    }
+
+    /// <summary>The project's important page patterns.</summary>
+    private static async Task<ImportantPages> ImportantPagesAsync(EqlioDbContext db, Guid projectId, CancellationToken cancellationToken)
+    {
+        var settings = await db.Projects.AsNoTracking()
+            .Where(p => p.Id == projectId)
+            .Select(p => p.Settings)
+            .FirstOrDefaultAsync(cancellationToken);
+        return new ImportantPages(settings?.ImportantPatterns ?? []);
     }
 
     /// <summary>A manual issue: what was recorded, with the audit it came from; it has no scans or elements.</summary>
@@ -676,7 +840,13 @@ public static partial class IssueEndpoints
             i.PageUrl,
             i.Selector,
             i.AuditId,
-            issue.AuditName);
+            issue.AuditName,
+            IssuePriorityDto.From(IssuePriority.Compute(new IssuePriorityInput(
+                i.Impact ?? "serious",
+                i.PageUrl is null ? 0 : 1,
+                0,
+                i.Criterion is null ? [] : [i.Criterion],
+                (await ImportantPagesAsync(db, i.ProjectId, cancellationToken)).IsMatch(i.PageUrl)))));
     }
 
     private static IQueryable<OccurrenceRow> Occurrences(EqlioDbContext db, IQueryable<ScanIssue> query) =>
@@ -750,6 +920,9 @@ public static partial class IssueEndpoints
     private sealed class IssueRow
     {
         public long IssueId { get; init; }
+
+        /// <summary>An issue recorded from an audit, without occurrences.</summary>
+        public bool Manual { get; init; }
 
         public int OccurrenceCount { get; init; }
 
@@ -844,7 +1017,44 @@ public record IssueGroupDto(
     string? PageUrl = null,
     string? Selector = null,
     Guid? AuditId = null,
-    IssueUserDto? Assignee = null);
+    IssueUserDto? Assignee = null,
+    IssuePriorityDto? Priority = null);
+
+/// <summary>How soon an issue is worth fixing, and why (see <c>docs/issue-priority.md</c>).</summary>
+/// <param name="Value">The priority as a whole number; higher is sooner.</param>
+/// <param name="Version">The version of the formula it was computed with.</param>
+/// <param name="Impact">The severity it counted.</param>
+/// <param name="Pages">The pages it counted the issue on.</param>
+/// <param name="CheckedPages">The pages the scan checked; 0 for an issue recorded from an audit.</param>
+/// <param name="Shared">Found on two or more pages: one fix covers all of them.</param>
+/// <param name="Level">The lowest WCAG level among its criteria; empty for a best practice.</param>
+/// <param name="Groups">
+/// The groups of users it affects: <c>blind</c>, <c>lowVision</c>, <c>colour</c>, <c>deaf</c>, <c>motor</c>,
+/// <c>cognitive</c>, <c>seizures</c>.
+/// </param>
+/// <param name="Important">Found on a page that matches one of the project's important page patterns.</param>
+public record IssuePriorityDto(
+    int Value,
+    int Version,
+    string Impact,
+    int Pages,
+    int CheckedPages,
+    bool Shared,
+    string? Level,
+    IReadOnlyList<string> Groups,
+    bool Important)
+{
+    public static IssuePriorityDto From(IssuePriorityResult result) => new(
+        result.Value,
+        IssuePriority.Version,
+        result.Impact,
+        result.Pages,
+        result.CheckedPages,
+        result.Shared,
+        result.Level,
+        result.Groups,
+        result.Important);
+}
 
 /// <summary>A person issues can be assigned to, or who is named in an issue's activity.</summary>
 public record IssueUserDto(Guid Id, string Email);
@@ -883,7 +1093,8 @@ public record IssueDetailDto(
     string? PageUrl = null,
     string? Selector = null,
     Guid? AuditId = null,
-    string? AuditName = null);
+    string? AuditName = null,
+    IssuePriorityDto? Priority = null);
 
 /// <summary>Where an issue stands, and how it got there.</summary>
 /// <param name="StatusChangedAt">When the status or note last changed; empty while neither ever has.</param>
