@@ -2,7 +2,7 @@
 import { nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
-import { api, NotFoundError, ValidationError, type UserRole } from '@/api'
+import { api, ConflictError, NotFoundError, ValidationError, type UserRole } from '@/api'
 import FormField from '@/components/form/FormField.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/
 import { FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { commonErrorMessage, minimumPasswordLength } from '@/lib/errors'
-import { acceptInvitation } from '@/session'
+import { acceptInvitation, loadSession, session } from '@/session'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -69,6 +69,8 @@ async function submit() {
   } catch (error) {
     if (error instanceof NotFoundError) {
       state.value = 'invalid'
+    } else if (error instanceof ConflictError && error.code === 'localSignInDisabled') {
+      await loadSession(true).catch(() => undefined)
     } else if (error instanceof ValidationError && error.has('password')) {
       errors.value = { password: t('auth.passwordRejected') }
       await focusFirstError()
@@ -86,7 +88,11 @@ async function submit() {
     <CardHeader>
       <PageHeading>{{ t('users.accept.title') }}</PageHeading>
       <CardDescription v-if="state === 'ready' && invited" data-testid="invite-intro">
-        {{ t('users.accept.intro', { email: invited.email, role: t(`users.roles.${invited.role}`) }) }}
+        {{
+          session.signIn.local
+            ? t('users.accept.intro', { email: invited.email, role: t(`users.roles.${invited.role}`) })
+            : t('users.accept.ssoIntro', { email: invited.email, role: t(`users.roles.${invited.role}`) })
+        }}
       </CardDescription>
     </CardHeader>
     <CardContent>
@@ -96,6 +102,12 @@ async function submit() {
           <AlertDescription>{{ state === 'invalid' ? t('users.accept.invalid') : t('common.errors.generic') }}</AlertDescription>
         </Alert>
         <RouterLink :to="{ name: 'login' }" class="text-primary w-fit underline underline-offset-4">{{ t('users.accept.toLogin') }}</RouterLink>
+      </div>
+      <div v-else-if="!session.signIn.local" class="grid gap-4">
+        <Button v-if="session.signIn.singleSignOn" as-child size="lg" class="w-full">
+          <a :href="api.singleSignOnUrl()" data-testid="invite-sso">{{ t('auth.sso.button') }}</a>
+        </Button>
+        <p v-else class="text-muted-foreground">{{ t('auth.sso.unavailable') }}</p>
       </div>
       <form v-else class="grid gap-4" novalidate @submit.prevent="submit">
         <Alert v-if="errors.form" variant="destructive" role="alert">
@@ -114,6 +126,12 @@ async function submit() {
         <Button type="submit" size="lg" class="w-full" :disabled="submitting" data-testid="invite-submit">
           {{ submitting ? t('users.accept.submitting') : t('users.accept.submit') }}
         </Button>
+        <template v-if="session.signIn.singleSignOn">
+          <p class="text-muted-foreground text-center text-sm">{{ t('users.accept.ssoAlternative', { email: invited?.email }) }}</p>
+          <Button as-child size="lg" variant="outline" class="w-full">
+            <a :href="api.singleSignOnUrl()" data-testid="invite-sso">{{ t('auth.sso.button') }}</a>
+          </Button>
+        </template>
       </form>
     </CardContent>
   </Card>

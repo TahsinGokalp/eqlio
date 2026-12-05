@@ -56,6 +56,7 @@ import type {
   StatementTemplate,
 } from '@/api'
 import type { FlowStep, FlowRun, FlowKind, KeyboardStop, ScanPageKeyboard } from '@/api'
+import type { SingleSignOnSettings } from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
 import { buildRouter } from '@/router'
@@ -106,6 +107,11 @@ export interface FakeApi {
   trends: Record<string, ProjectTrend>
   /** Answer the trend with a server error. */
   failTrend?: boolean
+  /** The identity provider; not configured unless set. Its client secret is kept apart and never sent back. */
+  sso?: SingleSignOnSettings
+  ssoSecret?: string
+  /** The single sign-on owner has signed in through the provider, so password sign-in may be turned off. */
+  ssoLinked?: boolean
   /** The mail server; not configured unless set. */
   mail: MailSettings
   /** The mail password the fake stored; never sent back. */
@@ -150,7 +156,12 @@ export interface FakeApi {
   calls: { method: string; path: string; body?: unknown }[]
 }
 
-export const user: AccountUser = { id: '0193b0e0-0000-7000-8000-000000000001', email: 'admin@example.com', role: 'owner' }
+export const user: AccountUser = {
+  id: '0193b0e0-0000-7000-8000-000000000001',
+  email: 'admin@example.com',
+  role: 'owner',
+  hasPassword: true,
+}
 
 export const project: ProjectDetail = {
   id: '0193b0e0-0000-7000-8000-0000000000c1',
@@ -1035,6 +1046,45 @@ export interface StoredSiteAuth {
   unreadable?: boolean
 }
 
+export function noSingleSignOn(): SingleSignOnSettings {
+  return {
+    configured: false,
+    enabled: false,
+    discoveryUrl: null,
+    clientId: null,
+    hasClientSecret: false,
+    clientSecretUnreadable: false,
+    scopes: 'openid profile email',
+    signUp: 'closed',
+    allowedDomains: [],
+    roleClaim: null,
+    roleMappings: [],
+    localSignInDisabled: false,
+    redirectUri: 'http://localhost:3000/api/auth/sso/callback',
+    updatedAt: null,
+  }
+}
+
+export function configuredSingleSignOn(overrides: Partial<SingleSignOnSettings> = {}): SingleSignOnSettings {
+  return {
+    ...noSingleSignOn(),
+    configured: true,
+    enabled: true,
+    discoveryUrl: 'https://login.example.org/realms/staff/.well-known/openid-configuration',
+    clientId: 'eqlio',
+    hasClientSecret: true,
+    signUp: 'allowedDomains',
+    allowedDomains: ['example.org'],
+    roleClaim: 'groups',
+    roleMappings: [
+      { value: 'eqlio-admins', role: 'admin' },
+      { value: 'accessibility-team', role: 'member' },
+    ],
+    updatedAt: '2026-12-04T09:00:00Z',
+    ...overrides,
+  }
+}
+
 export function noMail(): MailSettings {
   return {
     configured: false,
@@ -1202,7 +1252,12 @@ export function installFakeApi(state: FakeApi) {
     state.calls.push({ method, path: path + address.search, body })
 
     if (path === '/api/session') {
-      return respond(200, { setupRequired: state.setupRequired, user: state.user })
+      const sso = state.sso ?? noSingleSignOn()
+      return respond(200, {
+        setupRequired: state.setupRequired,
+        user: state.user,
+        signIn: { local: !sso.localSignInDisabled, singleSignOn: sso.configured && sso.enabled },
+      })
     }
 
     if (path === '/api/setup' && method === 'POST') {
@@ -1215,6 +1270,9 @@ export function installFakeApi(state: FakeApi) {
     }
 
     if (path === '/api/auth/login' && method === 'POST') {
+      if (state.sso?.localSignInDisabled) {
+        return respond(409, { code: 'localSignInDisabled' })
+      }
       if (body.email === user.email && body.password === state.password) {
         state.user = user
         return respond(200, user)
@@ -1240,7 +1298,7 @@ export function installFakeApi(state: FakeApi) {
         return respond(400, { errors: { password: ['Passwords must be at least 12 characters.'] } })
       }
       delete state.invitations![body.token]
-      state.user = { id: '0193b0e0-0000-7000-8000-0000000000f1', email: found.email, role: found.role }
+      state.user = { id: '0193b0e0-0000-7000-8000-0000000000f1', email: found.email, role: found.role, hasPassword: true }
       return respond(200, state.user)
     }
 
@@ -1630,6 +1688,64 @@ export function installFakeApi(state: FakeApi) {
       const trend = state.trends[trendPath[1]!] ?? exampleTrend([])
       const points = from ? trend.points.filter((point) => point.createdAt >= from) : trend.points
       return respond(200, { ...trend, from, total: points.length, points })
+    }
+
+    if (path === '/api/settings/sso' && method === 'GET') {
+      return respond(200, state.sso ?? noSingleSignOn())
+    }
+
+    if (path === '/api/settings/sso' && method === 'PUT') {
+      const errors: Record<string, string[]> = {}
+      if (!/^https?:\/\/\S+$/.test(body.discoveryUrl ?? '')) errors.discoveryUrl = ['Enter the provider\'s issuer or discovery address.']
+      if (!body.clientId) errors.clientId = ['Enter the client ID the provider gave Eqlio.']
+      const stored = state.sso ?? noSingleSignOn()
+      if (stored.hasClientSecret && body.clientSecret === undefined && !body.discoveryUrl?.startsWith(stored.discoveryUrl?.replace('/.well-known/openid-configuration', '') ?? '-')) {
+        errors.clientSecret = ['Enter the client secret again or remove it: a stored secret is only sent to the provider and client it was entered for.']
+      }
+      if (Object.keys(errors).length > 0) {
+        return respond(400, { errors })
+      }
+      if (body.localSignInDisabled && !stored.localSignInDisabled) {
+        if (!body.enabled) return respond(409, { code: 'notEnabled' })
+        if (!state.ssoLinked) return respond(409, { code: 'linkFirst' })
+      }
+      if (body.clientSecret !== undefined) {
+        state.ssoSecret = body.clientSecret || undefined
+      }
+      const discoveryUrl: string = body.discoveryUrl.endsWith('/.well-known/openid-configuration')
+        ? body.discoveryUrl
+        : `${body.discoveryUrl.replace(/\/$/, '')}/.well-known/openid-configuration`
+      state.sso = {
+        ...stored,
+        configured: true,
+        enabled: body.enabled,
+        discoveryUrl,
+        clientId: body.clientId,
+        hasClientSecret: body.clientSecret === undefined ? stored.hasClientSecret : !!body.clientSecret,
+        scopes: body.scopes || 'openid profile email',
+        signUp: body.signUp,
+        allowedDomains: body.allowedDomains,
+        roleClaim: body.roleClaim || null,
+        roleMappings: body.roleMappings,
+        localSignInDisabled: body.localSignInDisabled,
+        updatedAt: '2026-12-04T10:00:00Z',
+      }
+      return respond(200, state.sso)
+    }
+
+    if (path === '/api/settings/sso' && method === 'DELETE') {
+      state.sso = noSingleSignOn()
+      state.ssoSecret = undefined
+      return respond(204)
+    }
+
+    if (path === '/api/settings/sso/test' && method === 'POST') {
+      if (!state.sso?.configured) {
+        return respond(409, { code: 'notConfigured' })
+      }
+      return respond(200, state.sso.discoveryUrl?.includes('unreachable')
+        ? { ok: false, issuer: null, error: 'The discovery document could not be read: Connection refused' }
+        : { ok: true, issuer: state.sso.discoveryUrl?.replace('/.well-known/openid-configuration', ''), error: null })
     }
 
     if (path === '/api/settings/mail' && method === 'GET') {

@@ -54,7 +54,8 @@ async function logout() {
         <span class="block truncate font-medium">{{ session.user?.email }}</span>
       </DropdownMenuLabel>
       <DropdownMenuSeparator />
-      <DropdownMenuItem @select="passwordOpen = true">
+      <!-- Accounts made through single sign-on have no password; with password sign-in off there is none to change. -->
+      <DropdownMenuItem v-if="session.user?.hasPassword && session.signIn.local" @select="passwordOpen = true">
         <KeyRoundIcon aria-hidden="true" />
         {{ t('shell.changePassword') }}
       </DropdownMenuItem>

@@ -8,7 +8,8 @@
     "api": "API erişimi",
     "mail": "E-posta",
     "appearance": "Görünüm",
-    "users": "Kullanıcılar"
+    "users": "Kullanıcılar",
+    "sso": "Tek oturum açma"
   },
   "userMenu": "{email} hesap menüsü",
   "signedInAs": "Giriş yapan",

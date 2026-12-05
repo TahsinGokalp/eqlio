@@ -1,14 +1,15 @@
 import { reactive, readonly } from 'vue'
-import { api, type AccountUser, type UserRole } from './api'
+import { api, type AccountUser, type SignInMethods, type UserRole } from './api'
 import { resetAiStatus } from './composables/useAiStatus'
 
 interface State {
   loaded: boolean
   setupRequired: boolean
   user: AccountUser | null
+  signIn: SignInMethods
 }
 
-const state = reactive<State>({ loaded: false, setupRequired: false, user: null })
+const state = reactive<State>({ loaded: false, setupRequired: false, user: null, signIn: { local: true, singleSignOn: false } })
 
 let loading: Promise<void> | undefined
 
@@ -26,6 +27,7 @@ export function loadSession(force = false): Promise<void> {
     .then((result) => {
       state.setupRequired = result.setupRequired
       state.user = result.user
+      state.signIn = result.signIn ?? { local: true, singleSignOn: false }
       state.loaded = true
     })
     .finally(() => {

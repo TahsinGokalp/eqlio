@@ -811,6 +811,8 @@ export interface AccountUser {
   id: string
   email: string
   role: UserRole
+  /** The user can sign in with a password; false for accounts made through single sign-on. */
+  hasPassword: boolean
 }
 
 export type UserStatus = 'active' | 'invited' | 'invitationExpired' | 'disabled'
@@ -857,6 +859,13 @@ export type SecurityEventKind =
   | 'webhookCreated'
   | 'webhookChanged'
   | 'webhookDeleted'
+  | 'singleSignOnChanged'
+  | 'singleSignOnDeleted'
+  | 'singleSignOnUserCreated'
+  | 'singleSignOnLinked'
+  | 'singleSignOnRoleChanged'
+  | 'localSignInEnabledFromCommandLine'
+  | 'passwordResetFromCommandLine'
 
 export interface SecurityEvent {
   id: number
@@ -1062,9 +1071,66 @@ export interface WebhookInput {
   enabled: boolean
 }
 
+/** How users may sign in: with a password, through the organisation's identity provider, or both. */
+export interface SignInMethods {
+  local: boolean
+  singleSignOn: boolean
+}
+
 export interface SessionState {
   setupRequired: boolean
   user: AccountUser | null
+  signIn: SignInMethods
+}
+
+export const singleSignOnSignUps = ['closed', 'open', 'allowedDomains'] as const
+export type SingleSignOnSignUp = (typeof singleSignOnSignUps)[number]
+
+/** A value of the provider's group or role claim and the role it gives; owners are only made in Eqlio. */
+export interface SingleSignOnRoleMapping {
+  value: string
+  role: Exclude<UserRole, 'owner'>
+}
+
+/** The OpenID Connect provider users may sign in with; the client secret is never sent back. */
+export interface SingleSignOnSettings {
+  configured: boolean
+  enabled: boolean
+  discoveryUrl: string | null
+  clientId: string | null
+  hasClientSecret: boolean
+  /** A secret is stored but cannot be decrypted any more; it must be entered again. */
+  clientSecretUnreadable: boolean
+  scopes: string
+  signUp: SingleSignOnSignUp
+  allowedDomains: string[]
+  roleClaim: string | null
+  roleMappings: SingleSignOnRoleMapping[]
+  localSignInDisabled: boolean
+  /** The address to register at the provider as the redirect URI. */
+  redirectUri: string
+  updatedAt: string | null
+}
+
+export interface SingleSignOnSettingsInput {
+  enabled: boolean
+  discoveryUrl: string
+  clientId: string
+  /** Left out keeps the stored secret, an empty string removes it. */
+  clientSecret?: string
+  scopes: string
+  signUp: SingleSignOnSignUp
+  allowedDomains: string[]
+  roleClaim: string
+  roleMappings: SingleSignOnRoleMapping[]
+  localSignInDisabled: boolean
+}
+
+export interface SingleSignOnTestResult {
+  ok: boolean
+  issuer: string | null
+  /** Why the provider's document could not be read, in English. */
+  error: string | null
 }
 
 export type AuditStatus = 'draft' | 'inProgress' | 'completed'
@@ -2190,6 +2256,15 @@ export const api = {
     request<ToolbarSettings>(`/api/projects/${encodeURIComponent(id)}/toolbar`, { method: 'PUT', body: json(toolbar) }),
   updateProjectSchedule: (id: string, schedule: ScheduleInput) =>
     request<ProjectSchedule>(`/api/projects/${encodeURIComponent(id)}/schedule`, { method: 'PUT', body: json(schedule) }),
+  getSingleSignOnSettings: () => request<SingleSignOnSettings>('/api/settings/sso'),
+  updateSingleSignOnSettings: (settings: SingleSignOnSettingsInput) =>
+    request<SingleSignOnSettings>('/api/settings/sso', { method: 'PUT', body: json(settings) }),
+  deleteSingleSignOnSettings: () => request<void>('/api/settings/sso', { method: 'DELETE' }),
+  /** Reads the stored provider's discovery document. Throws `ConflictError` when no provider is set. */
+  testSingleSignOnSettings: () => request<SingleSignOnTestResult>('/api/settings/sso/test', { method: 'POST' }),
+  /** Where the browser goes to sign in through the provider; it comes back to `redirect` afterwards. */
+  singleSignOnUrl: (redirect?: string) =>
+    redirect && redirect !== '/' ? `/api/auth/sso/start?redirect=${encodeURIComponent(redirect)}` : '/api/auth/sso/start',
   getMailSettings: () => request<MailSettings>('/api/settings/mail'),
   updateMailSettings: (settings: MailSettingsInput) =>
     request<MailSettings>('/api/settings/mail', { method: 'PUT', body: json(settings) }),

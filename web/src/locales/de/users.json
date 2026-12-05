@@ -99,7 +99,14 @@
       "flowSecretsChanged": "Hat die Geheimnisse des Benutzerablaufs {detail} geändert",
       "webhookCreated": "Hat einen Webhook an {detail} hinzugefügt",
       "webhookChanged": "Hat einen Webhook an {detail} geändert",
-      "webhookDeleted": "Hat einen Webhook an {detail} gelöscht"
+      "webhookDeleted": "Hat einen Webhook an {detail} gelöscht",
+      "singleSignOnChanged": "Single Sign-on geändert: {detail}",
+      "singleSignOnDeleted": "Single Sign-on entfernt",
+      "singleSignOnUserCreated": "Single Sign-on hat das Konto {target} als {detail} angelegt",
+      "singleSignOnLinked": "{target} hat das Konto mit dem Identitätsanbieter verknüpft: {detail}",
+      "singleSignOnRoleChanged": "Der Identitätsanbieter hat die Rolle von {target} geändert: {detail}",
+      "localSignInEnabledFromCommandLine": "Anmeldung mit Passwort über die Befehlszeile wieder eingeschaltet",
+      "passwordResetFromCommandLine": "Neues Passwort für {target} über die Befehlszeile gesetzt"
     }
   },
   "accept": {
@@ -109,7 +116,9 @@
     "invalid": "Dieser Einladungslink ist nicht gültig: Er wurde verwendet, ist abgelaufen oder es wurde ein neuer gesendet. Bitten Sie die Person, die Sie eingeladen hat, um einen neuen Link.",
     "toLogin": "Zur Anmeldung",
     "submit": "Konto erstellen",
-    "submitting": "Wird erstellt…"
+    "submitting": "Wird erstellt…",
+    "ssoIntro": "Sie wurden als {role} zu Eqlio eingeladen. Melden Sie sich mit Ihrem Organisationskonto für {email} an.",
+    "ssoAlternative": "Oder melden Sie sich mit Ihrem Organisationskonto für {email} an, statt ein Passwort zu wählen."
   },
   "forbidden": {
     "title": "Für Ihre Rolle nicht verfügbar",

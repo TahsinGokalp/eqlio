@@ -32,6 +32,7 @@ import ProjectPage from '@/pages/ProjectPage.vue'
 import ProjectsPage from '@/pages/ProjectsPage.vue'
 import ScansPage from '@/pages/ScansPage.vue'
 import SetupPage from '@/pages/SetupPage.vue'
+import SingleSignOnSettingsPage from '@/pages/SingleSignOnSettingsPage.vue'
 import UsersPage from '@/pages/UsersPage.vue'
 import type { UserRole } from '@/api'
 import { hasRole, loadSession, session } from '@/session'
@@ -269,6 +270,12 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'users',
             component: UsersPage,
             meta: { role: 'admin', title: 'users.title', section: 'users' },
+          },
+          {
+            path: 'settings/sso',
+            name: 'sso-settings',
+            component: SingleSignOnSettingsPage,
+            meta: { role: 'owner', title: 'sso.title', section: 'sso' },
           },
           {
             path: 'forbidden',

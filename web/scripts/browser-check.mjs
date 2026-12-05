@@ -61,7 +61,26 @@ const openApi = {
   },
 }
 
-const user = { id: '1', email: 'admin@example.com', role: 'owner' }
+const user = { id: '1', email: 'admin@example.com', role: 'owner', hasPassword: true }
+const sso = {
+  configured: true,
+  enabled: true,
+  discoveryUrl: 'https://login.identity-provider.example.org/realms/accessibility-team/.well-known/openid-configuration',
+  clientId: 'eqlio-production',
+  hasClientSecret: true,
+  clientSecretUnreadable: false,
+  scopes: 'openid profile email',
+  signUp: 'allowedDomains',
+  allowedDomains: ['example.org', 'accessibility.example.org'],
+  roleClaim: 'groups',
+  roleMappings: [
+    { value: 'eqlio-administrators-of-the-accessibility-team', role: 'admin' },
+    { value: 'web-team', role: 'member' },
+  ],
+  localSignInDisabled: false,
+  redirectUri: 'https://eqlio.example.org/api/auth/sso/callback',
+  updatedAt: '2026-12-04T09:00:00Z',
+}
 const users = [
   { id: '1', email: 'admin@example.com', role: 'owner', status: 'active', createdAt: '2026-12-01T10:00:00Z', disabledAt: null, invitationExpiresAt: null, isYou: true },
   { id: '2', email: 'accessibility-lead-with-a-long-address@example.org', role: 'admin', status: 'active', createdAt: '2026-12-02T10:00:00Z', disabledAt: null, invitationExpiresAt: null, isYou: false },
@@ -706,7 +725,13 @@ async function fakeApi(route, state) {
   const json = (status, body) =>
     route.fulfill({ status, contentType: 'application/json', body: body === undefined ? '' : JSON.stringify(body) })
 
-  if (url.pathname === '/api/session') return json(200, { setupRequired: state.setup, user: state.signedIn ? { ...user, role: state.role ?? 'owner' } : null })
+  if (url.pathname === '/api/session') {
+    return json(200, {
+      setupRequired: state.setup,
+      user: state.signedIn ? { ...user, role: state.role ?? 'owner' } : null,
+      signIn: { local: !state.passwordsOff, singleSignOn: !!state.sso },
+    })
+  }
   if (url.pathname === '/api/appearance' && route.request().method() === 'GET') return json(200, state.appearance ?? { palette: 'indigo', customColor: null })
   if (url.pathname === '/api/invitations/lookup') return state.badInvitation ? json(404) : json(200, { email: 'editor@example.org', role: 'member' })
   if (!state.signedIn) return json(401)
@@ -727,6 +752,13 @@ async function fakeApi(route, state) {
   if (url.pathname === '/api/projects/p1/trend') return json(200, trend(state.trend))
   if (url.pathname === '/api/projects/p1/schedule') return json(400, { errors: { timeZone: ['Choose a time zone by its IANA name.'] } })
   if (url.pathname === '/api/projects/p1/toolbar') return json(400, { errors: { color: ['Choose a darker colour.'] } })
+  if (url.pathname === '/api/settings/sso' && route.request().method() === 'GET') {
+    return json(200, state.noSso
+      ? { ...sso, configured: false, enabled: false, discoveryUrl: null, clientId: null, hasClientSecret: false, signUp: 'closed', allowedDomains: [], roleClaim: null, roleMappings: [], updatedAt: null }
+      : sso)
+  }
+  if (url.pathname === '/api/settings/sso/test') return json(200, { ok: false, issuer: null, error: 'The discovery document could not be read: Connection refused' })
+  if (url.pathname === '/api/settings/sso' && route.request().method() === 'PUT') return json(409, { code: 'linkFirst' })
   if (url.pathname === '/api/settings/mail' && route.request().method() === 'GET') {
     return json(200, state.noMail
       ? { configured: false, host: null, port: null, security: null, userName: null, hasPassword: false, passwordUnreadable: false, fromAddress: null, fromName: null, updatedAt: null }
@@ -888,6 +920,9 @@ const pages = [
   { name: 'login', path: '/login', state: { setup: false, signedIn: false } },
   { name: 'setup', path: '/setup', state: { setup: true, signedIn: false } },
   { name: 'invite', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false } },
+  { name: 'login-sso', path: '/login', state: { setup: false, signedIn: false, sso: true } },
+  { name: 'login-sso-only', path: '/login?ssoError=emailNotVerified', state: { setup: false, signedIn: false, sso: true, passwordsOff: true } },
+  { name: 'invite-sso', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false, sso: true, passwordsOff: true } },
   { name: 'invite-errors', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false }, act: (page) => page.getByTestId('invite-submit').click() },
   { name: 'invite-invalid', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false, badInvitation: true } },
   { name: 'setup-errors', path: '/setup', state: { setup: true, signedIn: false }, act: (page) => page.getByRole('button', { name: 'Create account' }).click() },
@@ -1069,6 +1104,20 @@ const pages = [
   { name: 'users-invite-errors', path: '/settings/users', state: signedIn, act: (page) => page.getByTestId('invite-submit').click() },
   { name: 'forbidden', path: '/settings/users', state: { ...signedIn, role: 'viewer' } },
   { name: 'project-viewer', path: '/projects/p1', state: { ...signedIn, role: 'viewer' } },
+  { name: 'sso', path: '/settings/sso', state: signedIn },
+  { name: 'sso-none-errors', path: '/settings/sso', state: { ...signedIn, noSso: true }, act: (page) => page.getByTestId('sso-save').click() },
+  {
+    name: 'sso-link-first',
+    path: '/settings/sso',
+    state: signedIn,
+    act: async (page) => {
+      await page.locator('#sso-localSignInDisabled').check()
+      await page.getByTestId('sso-save').click()
+      await page.locator('#sso-localSignInDisabled-error').waitFor()
+      await page.getByTestId('sso-test').click()
+      await page.getByTestId('sso-test-result').locator('[data-slot="alert"]').waitFor()
+    },
+  },
   { name: 'mail', path: '/settings/mail', state: signedIn },
   { name: 'mail-none', path: '/settings/mail', state: { ...signedIn, noMail: true } },
   { name: 'mail-errors', path: '/settings/mail', state: { ...signedIn, noMail: true }, act: (page) => page.getByTestId('mail-save').click() },

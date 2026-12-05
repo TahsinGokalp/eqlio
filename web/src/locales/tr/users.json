@@ -99,7 +99,14 @@
       "flowSecretsChanged": "{detail} kullanıcı akışının gizli değerlerini değiştirdi",
       "webhookCreated": "{detail} adresine webhook ekledi",
       "webhookChanged": "{detail} adresine giden webhook'u değiştirdi",
-      "webhookDeleted": "{detail} adresine giden webhook'u sildi"
+      "webhookDeleted": "{detail} adresine giden webhook'u sildi",
+      "singleSignOnChanged": "Tek oturum açmayı değiştirdi: {detail}",
+      "singleSignOnDeleted": "Tek oturum açmayı kaldırdı",
+      "singleSignOnUserCreated": "Tek oturum açma {target} hesabını {detail} olarak oluşturdu",
+      "singleSignOnLinked": "{target} hesabını kimlik sağlayıcıya bağladı: {detail}",
+      "singleSignOnRoleChanged": "Kimlik sağlayıcı {target} kullanıcısının rolünü değiştirdi: {detail}",
+      "localSignInEnabledFromCommandLine": "Parolayla girişi komut satırından yeniden açtı",
+      "passwordResetFromCommandLine": "{target} için komut satırından yeni parola belirledi"
     }
   },
   "accept": {
@@ -109,7 +116,9 @@
     "invalid": "Bu davet bağlantısı geçerli değil: kullanılmış, süresi dolmuş ya da yenisi gönderilmiş. Sizi davet eden kişiden yeni bir bağlantı isteyin.",
     "toLogin": "Giriş sayfasına git",
     "submit": "Hesap oluştur",
-    "submitting": "Oluşturuluyor…"
+    "submitting": "Oluşturuluyor…",
+    "ssoIntro": "Eqlio'ya {role} olarak davet edildiniz. {email} için kurum hesabınızla giriş yapın.",
+    "ssoAlternative": "Ya da parola seçmek yerine {email} için kurum hesabınızla giriş yapın."
   },
   "forbidden": {
     "title": "Rolünüz için kullanılamıyor",
