@@ -86,7 +86,7 @@ internal static class TerminalSummary
             output.WriteLine($"   {t.Format("elements", issue.OccurrenceCount, issue.Pages.Count)}. {t["foundAt"]}: {string.Join(", ", issue.Viewports)}");
             if (issue.Example is { } example)
             {
-                var where = example.Selector is not null ? $"{example.PageUrl} {t["selector"].ToLowerInvariant()} {example.Selector}" : example.PageUrl;
+                var where = example.Selector is not null ? $"{example.PageUrl}, {t["selector"]}: {example.Selector}" : example.PageUrl;
                 output.WriteLine($"   {t["example"]}: {where}");
             }
         }

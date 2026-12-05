@@ -1,7 +1,8 @@
 name: Release images
 
-# Publishes the api and worker images to the GitHub Container Registry when a version is tagged (vX.Y.Z), as
-# X.Y.Z, X.Y and latest. A pre-release version (vX.Y.Z-rc.1) is published under its own tag only.
+# Publishes the api, worker and cli images to the GitHub Container Registry when a version is tagged (vX.Y.Z), as
+# X.Y.Z, X.Y and latest. A pre-release version (vX.Y.Z-rc.1) is published under its own tag only. The command-line
+# tool is also packed as a .NET tool package, kept as an artifact and attached to the tag's GitHub release.
 #
 # Run by hand ("Run workflow") to check the workflow or to publish a tagged version again. With "check" on,
 # the images go to the separate eqlio-check-api and eqlio-check-worker packages, built from the selected
@@ -37,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [api, worker]
+        image: [api, worker, cli]
     steps:
       - name: Version and source
         id: release
@@ -102,3 +103,56 @@ jobs:
         env:
           TAGS: ${{ steps.meta.outputs.tags }}
         run: echo "$TAGS" >> "$GITHUB_STEP_SUMMARY"
+
+  tool:
+    name: Pack the command-line tool
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Version and source
+        id: release
+        env:
+          EVENT: ${{ github.event_name }}
+          TAG: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          CHECK: ${{ inputs.check }}
+        run: |
+          if [ "$EVENT" = push ]; then
+            version=${TAG#v}; ref=refs/tags/$TAG
+          else
+            version=$INPUT_VERSION
+            if [ "$CHECK" = true ]; then ref=$GITHUB_SHA; else ref=refs/tags/v$version; fi
+          fi
+          if ! [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Not a version: $version" >&2
+            exit 1
+          fi
+          { echo "version=$version"; echo "ref=$ref"; } >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.release.outputs.ref }}
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+      - name: Pack
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          dotnet restore src/Eqlio.Cli/Eqlio.Cli.csproj --locked-mode
+          dotnet pack src/Eqlio.Cli/Eqlio.Cli.csproj -c Release --no-restore -o packages -p:Version="$VERSION"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: eqlio-cli-${{ steps.release.outputs.version }}
+          path: packages/*.nupkg
+      - name: Attach to the release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" packages/*.nupkg --clobber
+          else
+            echo "No GitHub release for $TAG yet; the package is kept as a workflow artifact." >> "$GITHUB_STEP_SUMMARY"
+          fi
