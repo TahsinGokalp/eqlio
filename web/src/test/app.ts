@@ -1309,6 +1309,15 @@ export const checklistCriteria: (Omit<ChecklistItem, 'outcome' | 'own' | 'sugges
  * clause and one clause checked by hand after them, in clause order.
  */
 export function auditItems(standard: string): typeof checklistCriteria {
+  if (standard === 'bitv') {
+    // Test steps under BITV 2.0: a part of 9.1.1.1, a whole clause of chapter 9, a clause outside it and a check of BITV 2.0.
+    return [
+      { ...checklistCriteria[0]!, number: '9.1.1.1a', name: 'Image controls have a text alternative', clause: '9.1.1.1', step: '9.1.1.1a' },
+      { ...checklistCriteria[1]!, clause: '9.1.4.3', step: '9.1.4.3' },
+      { number: '12.1.1', name: 'Accessibility and compatibility features', level: '', version: '3.2.1', automation: 'manual', understandingUrl: null, automated: { violations: 0, needsReview: 0 }, clause: '12.1.1', step: '12.1.1' },
+      { number: 'BITV-4.2', name: 'Explanations in Easy Language on the home page', level: '', version: '3.2.1', automation: 'manual', understandingUrl: null, automated: { violations: 0, needsReview: 0 }, clause: null, step: 'BITV-4.2' },
+    ]
+  }
   if (standard !== 'en301549') {
     return checklistCriteria
   }
@@ -2724,7 +2733,7 @@ export function installFakeApi(state: FakeApi) {
       return respond(405)
     }
 
-    const checklistPath = /^\/api\/projects\/([\w-]+)\/audits\/([\w-]+)\/(checklist|table|reports|lock|criteria\/([\d.]+)(?:\/(result|evidence|issues))?|evidence\/(\d+)(\/file)?)$/.exec(path)
+    const checklistPath = /^\/api\/projects\/([\w-]+)\/audits\/([\w-]+)\/(checklist|table|reports|lock|criteria\/([\w.-]+)(?:\/(result|evidence|issues))?|evidence\/(\d+)(\/file)?)$/.exec(path)
     if (checklistPath) {
       const [, projectId, auditId, action, number, criterionAction, evidenceId] = checklistPath
       const found = state.audits[projectId!]?.find((a) => a.id === auditId)
@@ -2779,6 +2788,7 @@ export function installFakeApi(state: FakeApi) {
           history: changes,
           issues: issues.filter((i) => i.criterion === criterion.number),
           clause: criterion.clause,
+          step: criterion.step ?? null,
         }
       }
       const items = auditItems(found.standard)
@@ -2812,7 +2822,7 @@ export function installFakeApi(state: FakeApi) {
           checked: criteria.filter((c) => c.outcome !== 'notChecked').length,
           criteria,
           standard: found.standard,
-          standardVersion: found.standard === 'en301549' ? found.checklistVersion : null,
+          standardVersion: found.standard === 'en301549' || found.standard === 'bitv' ? found.checklistVersion : null,
         }
         return respond(200, checklist)
       }
@@ -2845,6 +2855,7 @@ export function installFakeApi(state: FakeApi) {
               filePath: e.kind === 'screenshot' ? `/api/projects/${projectId}/audits/${auditId}/evidence/${e.id}/file` : null,
             })),
             clause: c.clause,
+            step: c.step ?? null,
           }
         })
         const count = (status: string) => criteria.filter((c) => c.status === status).length
@@ -2869,7 +2880,7 @@ export function installFakeApi(state: FakeApi) {
           },
           criteria,
           standard: found.standard,
-          standardVersion: found.standard === 'en301549' ? found.checklistVersion : null,
+          standardVersion: found.standard === 'en301549' || found.standard === 'bitv' ? found.checklistVersion : null,
         }
         return respond(200, table)
       }
@@ -3032,7 +3043,7 @@ export function installFakeApi(state: FakeApi) {
             wcagLevel: body.wcagLevel,
             auditor: body.auditor || null,
             standard: body.standard ?? 'wcag',
-            checklistVersion: body.standard === 'turkeyLevelA' ? 'V2.2.30.01' : body.standard === 'en301549' ? (body.checklistVersion ?? '3.2.1') : null,
+            checklistVersion: body.standard === 'turkeyLevelA' ? 'V2.2.30.01' : body.standard === 'en301549' || body.standard === 'bitv' ? (body.checklistVersion ?? '3.2.1') : null,
             platform: body.platform ?? 'web',
             institution: body.institution || null,
           })

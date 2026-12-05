@@ -11,6 +11,8 @@ export interface ClauseItem {
   level: string
   clause?: string | null
   en301549?: string | null
+  /** For an audit under BITV 2.0, the test step. */
+  step?: string | null
 }
 
 /** Clause numbers sort part by part: 9.1.4.3 before 9.1.4.10, 9.7 before 10, 10 before 12.1. */
@@ -30,19 +32,36 @@ export function compareClauses(left: string, right: string): number {
  * criterion it requires; a clause checked by hand has only its number and name.
  */
 export function itemTitle(item: ClauseItem): string {
+  if (item.step) {
+    // A test step under BITV 2.0: the step, its name, and the WCAG criterion it checks when it has one.
+    // A whole clause is addressed by its criterion (1.4.3); a part of one by its own number, under clause 9 + criterion.
+    const wcag = !item.level ? null : item.number !== item.step ? item.number : (item.clause?.slice(2) ?? null)
+    return wcag ? `${item.step} ${item.name} · WCAG ${wcag}` : `${item.step} ${item.name}`
+  }
   if (!item.clause) {
     return `${item.number} ${item.name}`
   }
   return item.level ? `${item.clause} · WCAG ${item.number} ${item.name}` : `${item.clause} ${item.name}`
 }
 
-/** Whether the item is an EN 301 549 clause checked by hand, with no WCAG counterpart. */
+/** Whether the item is an EN 301 549 clause or a BITV 2.0 check, checked by hand, with no WCAG counterpart. */
 export function isManualClause(item: ClauseItem): boolean {
-  return !item.level && Boolean(item.clause ?? item.en301549)
+  return !item.level && Boolean(item.clause ?? item.en301549 ?? item.step)
 }
 
-/** A criterion of an issue in a list: `1.4.3 (AA) · EN 9.1.4.3`, or for a clause checked by hand `EN 12.1.1`. */
+/** Whether a number is one of the checks BITV 2.0 adds for websites of public bodies, such as `BITV-4.1`. */
+export function isBitvCheck(number: string): boolean {
+  return number.startsWith('BITV-')
+}
+
+/**
+ * A criterion of an issue in a list: `1.4.3 (AA) · EN 9.1.4.3`, for a clause checked by hand `EN 12.1.1`, and for a check
+ * of BITV 2.0 its number.
+ */
 export function criterionLabel(criterion: ClauseItem): string {
+  if (isBitvCheck(criterion.number)) {
+    return criterion.number
+  }
   if (!criterion.level) {
     return `EN ${criterion.en301549 ?? criterion.number}`
   }

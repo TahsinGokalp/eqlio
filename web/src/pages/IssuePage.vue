@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button'
 import { refreshAiStatus, useAiStatus } from '@/composables/useAiStatus'
 import { useRuleText } from '@/rules/ruleText'
 import { useDocumentTitle } from '@/lib/documentTitle'
+import { isBitvCheck } from '@/lib/en301549'
 import { hasRole } from '@/session'
 
 const { t, d, locale } = useI18n()
@@ -120,6 +121,9 @@ const selectClass =
 
 /** A criterion of the issue with the EN 301 549 clause that requires it, or the clause checked by hand it was recorded from. */
 function criterionText(criterion: WcagCriterion): string {
+  if (isBitvCheck(criterion.number)) {
+    return t('bitv.issueCheck', { check: criterion.number, name: criterion.name })
+  }
   if (!criterion.level) {
     return t('en301549.issueClause', { clause: criterion.en301549 ?? criterion.number, name: criterion.name })
   }

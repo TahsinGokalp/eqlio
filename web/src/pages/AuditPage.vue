@@ -67,8 +67,11 @@ const details = ref<DetailsForm>({
 const detailErrors = ref<Partial<Record<'name' | 'date' | 'auditor' | 'institution', string>>>({})
 const detailFields = ['name', 'date', 'auditor', 'institution'] as const
 const turkey = computed(() => audit.value?.standard === 'turkeyLevelA')
-/** EN 301 549 fixes the WCAG version and level by its version, like the Turkish checklist fixes them. */
-const en301549 = computed(() => audit.value?.standard === 'en301549')
+/**
+ * EN 301 549 fixes the WCAG version and level by its version, like the Turkish checklist fixes them; the test steps for
+ * BITV 2.0 follow a version of EN 301 549 too.
+ */
+const en301549 = computed(() => audit.value?.standard === 'en301549' || audit.value?.standard === 'bitv')
 const fixedLevel = computed(() => turkey.value || en301549.value)
 const platform = computed({
   get: () => details.value.platform as string,
@@ -384,7 +387,8 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
         {{ formatAuditDate(audit.date, locale) }} · WCAG {{ audit.wcagVersion }} {{ audit.wcagLevel }} ·
         {{ t(`audits.status.${audit.status}`) }}
         <template v-if="turkey">· {{ t('review.standardName.turkeyLevelA', { version: audit.checklistVersion ?? '' }) }}</template>
-        <template v-if="en301549">· {{ t('en301549.standardName', { version: audit.checklistVersion ?? '' }) }}</template>
+        <template v-if="audit.standard === 'en301549'">· {{ t('en301549.standardName', { version: audit.checklistVersion ?? '' }) }}</template>
+        <template v-if="audit.standard === 'bitv'">· {{ t('bitv.standardName', { version: audit.checklistVersion ?? '' }) }}</template>
       </p>
     </div>
 

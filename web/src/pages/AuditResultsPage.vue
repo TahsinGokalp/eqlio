@@ -95,6 +95,9 @@ function dateTime(value: string) {
         <template v-if="table.standard === 'en301549'">
           {{ t('en301549.standardName', { version: table.standardVersion ?? '' }) }} · WCAG {{ table.wcagVersion }} {{ table.wcagLevel }}
         </template>
+        <template v-else-if="table.standard === 'bitv'">
+          {{ t('bitv.standardName', { version: table.standardVersion ?? '' }) }} · WCAG {{ table.wcagVersion }} {{ table.wcagLevel }}
+        </template>
         <template v-else>WCAG {{ table.wcagVersion }} {{ table.wcagLevel }}</template>
         <template v-if="table.scanCreatedAt"> · {{ t('checklist.scan', { date: dateTime(table.scanCreatedAt) }) }}</template>
         <template v-else> · {{ t('checklist.noScan') }}</template>
@@ -156,7 +159,13 @@ function dateTime(value: string) {
             <thead class="bg-muted">
               <tr>
                 <th scope="col" class="p-2 text-left font-semibold">
-                  {{ table.standard === 'en301549' ? t('en301549.clause') : t('auditResults.table.criterion') }}
+                  {{
+                    table.standard === 'bitv'
+                      ? t('bitv.step')
+                      : table.standard === 'en301549'
+                        ? t('en301549.clause')
+                        : t('auditResults.table.criterion')
+                  }}
                 </th>
                 <th scope="col" class="p-2 text-left font-semibold">{{ t('auditResults.table.automated') }}</th>
                 <th scope="col" class="p-2 text-left font-semibold">{{ t('auditResults.table.manual') }}</th>

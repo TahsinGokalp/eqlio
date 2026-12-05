@@ -1,0 +1,8 @@
+{
+  "standardName": "Prüfschritte nach BITV 2.0 (EN 301 549 V{version})",
+  "step": "Prüfschritt",
+  "issueCheck": "{check} {name} (BITV 2.0)",
+  "form": {
+    "note": "Die Prüfschritte stammen von Eqlio: die Abschnitte der gewählten Fassung von EN 301 549, wobei 9.1.1.1 und 9.1.3.1 in Teile aufgeteilt sind, und die Prüfungen, die BITV 2.0 für Websites öffentlicher Stellen ergänzt (Deutsche Gebärdensprache und Leichte Sprache auf der Startseite, Erklärung und Feedback-Mechanismus von jeder Seite erreichbar). Sie sind kein amtliches Prüfverfahren; das Audit und sein Bericht sind kein Prüfsiegel und kein Zertifikat."
+  }
+}

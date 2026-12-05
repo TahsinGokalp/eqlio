@@ -193,6 +193,7 @@
     "wcag": "Critères de succès WCAG",
     "turkeyLevelA": "Liste de contrôle niveau A (Turquie, circulaire présidentielle 2025/10)",
     "en301549": "EN 301 549 (norme européenne pour des TIC accessibles, clauses relatives au contenu web)",
+    "bitv": "Étapes de test BITV 2.0 (Allemagne, d'après l'EN 301 549)",
     "fixedLevel": "La liste de contrôle est renseignée par rapport aux WCAG 2.2, niveau A.",
     "platform": "Objet de l'audit",
     "web": "Site web",

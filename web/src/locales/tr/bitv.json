@@ -1,0 +1,8 @@
+{
+  "standardName": "BITV 2.0 test adımları (EN 301 549 V{version})",
+  "step": "Test adımı",
+  "issueCheck": "{check} {name} (BITV 2.0)",
+  "form": {
+    "note": "Test adımları Eqlio'nundur: seçilen EN 301 549 sürümünün maddeleri (9.1.1.1 ve 9.1.3.1 parçalara bölünmüş) ve BITV 2.0'ın kamu kurumlarının web siteleri için eklediği denetimler (ana sayfada Alman İşaret Dili ve Kolay Dil, her sayfadan ulaşılan beyan ve geri bildirim yolu). Resmî bir test yöntemi değildir; denetim ve raporu bir test damgası ya da sertifika değildir."
+  }
+}

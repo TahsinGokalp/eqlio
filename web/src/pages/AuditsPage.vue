@@ -56,7 +56,8 @@ const form = ref({
 })
 const errors = ref<Partial<Record<'name' | 'date' | 'auditor' | 'institution', string>>>({})
 const turkey = computed(() => form.value.standard === 'turkeyLevelA')
-const en301549 = computed(() => form.value.standard === 'en301549')
+/** EN 301 549 and BITV 2.0 both follow a version of EN 301 549, which fixes the WCAG version and level. */
+const en301549 = computed(() => form.value.standard === 'en301549' || form.value.standard === 'bitv')
 const enVersion = computed({
   get: () => form.value.enVersion,
   set: (value: string) => {
@@ -134,7 +135,7 @@ async function create() {
       id.value,
       chosen === 'turkeyLevelA'
         ? { ...rest, name, auditor: rest.auditor.trim(), wcagVersion: '2.2', wcagLevel: 'A', standard: chosen, platform: audited, institution: institution.trim() }
-        : chosen === 'en301549'
+        : chosen === 'en301549' || chosen === 'bitv'
           ? { ...rest, name, auditor: rest.auditor.trim(), wcagVersion: fixed.wcagVersion, wcagLevel: 'AA', standard: chosen, checklistVersion: fixed.version }
           : { ...rest, name, auditor: rest.auditor.trim() },
     )
@@ -178,7 +179,9 @@ function summary(audit: AuditSummary) {
     ? `${text} · ${t('review.standardName.turkeyLevelA', { version: audit.checklistVersion ?? '' })}`
     : audit.standard === 'en301549'
       ? `${text} · ${t('en301549.standardName', { version: audit.checklistVersion ?? '' })}`
-      : text
+      : audit.standard === 'bitv'
+        ? `${text} · ${t('bitv.standardName', { version: audit.checklistVersion ?? '' })}`
+        : text
 }
 </script>
 
@@ -250,6 +253,7 @@ function summary(audit: AuditSummary) {
                 :hint="t('en301549.form.versionHint')"
                 :options="enVersionOptions"
               />
+              <p v-if="form.standard === 'bitv'" class="max-w-prose text-sm" data-testid="audit-new-bitv-note">{{ t('bitv.form.note') }}</p>
               <div class="grid gap-5 sm:grid-cols-3">
                 <FormField id="audit-new-date" v-slot="field" :label="t('audits.form.date')" :error="errors.date">
                   <Input v-bind="field" v-model="form.date" type="date" class="h-9" />

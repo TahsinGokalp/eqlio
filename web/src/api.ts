@@ -1451,9 +1451,12 @@ export interface SingleSignOnTestResult {
 }
 
 export type AuditStatus = 'draft' | 'inProgress' | 'completed'
-/** What an audit is checked against: WCAG criteria, the ministry's Level A checklist (Türkiye) or EN 301 549. */
-export type AuditStandard = 'wcag' | 'turkeyLevelA' | 'en301549'
-export const auditStandards: AuditStandard[] = ['wcag', 'turkeyLevelA', 'en301549']
+/**
+ * What an audit is checked against: WCAG criteria, the ministry's Level A checklist (Türkiye), EN 301 549, or the test
+ * steps for Germany's BITV 2.0 (the clauses of an EN 301 549 version split into steps, with the checks BITV 2.0 adds).
+ */
+export type AuditStandard = 'wcag' | 'turkeyLevelA' | 'en301549' | 'bitv'
+export const auditStandards: AuditStandard[] = ['wcag', 'turkeyLevelA', 'en301549', 'bitv']
 
 /**
  * The versions of EN 301 549 an audit can follow, as the API keeps them (see docs/en-301-549.md): the WCAG version of
@@ -1707,6 +1710,8 @@ export interface ChecklistItem {
   updatedAt: string | null
   /** For an audit against EN 301 549, the clause the item stands for; a clause checked by hand has it as its number. */
   clause: string | null
+  /** For an audit under BITV 2.0, the test step the item stands for, such as `9.1.1.1a` or `BITV-4.1`. */
+  step?: string | null
 }
 
 export interface AuditChecklist {
@@ -1723,7 +1728,7 @@ export interface AuditChecklist {
   checked: number
   criteria: ChecklistItem[]
   standard: AuditStandard
-  /** For EN 301 549, the version of the standard. */
+  /** For EN 301 549 and BITV 2.0, the version of EN 301 549. */
   standardVersion: string | null
 }
 
@@ -1787,6 +1792,8 @@ export interface CriterionResult {
   issues: ManualIssue[]
   /** For an audit against EN 301 549, the clause the criterion stands for. */
   clause: string | null
+  /** For an audit under BITV 2.0, the test step it stands for. */
+  step?: string | null
 }
 
 export interface EvidenceInput {
@@ -1833,6 +1840,8 @@ export interface AuditTableRow {
   evidence: { id: number; kind: EvidenceKind; pageUrl: string | null; value: string; note: string | null; filePath: string | null }[]
   /** For an audit against EN 301 549, the clause the row stands for. */
   clause: string | null
+  /** For an audit under BITV 2.0, the test step the row stands for. */
+  step?: string | null
 }
 
 export interface AuditTableSummary {
@@ -1859,7 +1868,7 @@ export interface AuditTable {
   summary: AuditTableSummary
   criteria: AuditTableRow[]
   standard: AuditStandard
-  /** For EN 301 549, the version of the standard. */
+  /** For EN 301 549 and BITV 2.0, the version of EN 301 549. */
   standardVersion: string | null
 }
 

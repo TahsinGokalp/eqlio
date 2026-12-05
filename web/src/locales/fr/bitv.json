@@ -1,0 +1,8 @@
+{
+  "standardName": "Étapes de test BITV 2.0 (EN 301 549 V{version})",
+  "step": "Étape de test",
+  "issueCheck": "{check} {name} (BITV 2.0)",
+  "form": {
+    "note": "Les étapes de test sont celles d'Eqlio : les clauses de la version choisie de l'EN 301 549, 9.1.1.1 et 9.1.3.1 étant divisées en parties, et les contrôles que la BITV 2.0 ajoute pour les sites des organismes publics (langue des signes allemande et langage facile sur la page d'accueil, déclaration et mécanisme de retour accessibles depuis chaque page). Ce n'est pas une procédure de test officielle ; l'audit et son rapport ne sont ni un label ni un certificat."
+  }
+}
