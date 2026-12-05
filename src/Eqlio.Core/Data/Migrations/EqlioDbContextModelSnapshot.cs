@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205103854_ReportShares";
+    public override string LastMigrationId => "20261205130710_ScanDocuments";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1401,6 +1401,101 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("AuditId", "Date");
 
                 b.ToTable("AuditReviewTests");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Documents.ScanDocument", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTimeOffset?>("CheckedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("ContentType")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<DateTimeOffset>("FoundAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool?>("HasLanguage")
+                    .HasColumnType("boolean");
+
+                b.Property<bool?>("HasTitle")
+                    .HasColumnType("boolean");
+
+                b.Property<int?>("HttpStatus")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Language")
+                    .HasMaxLength(35)
+                    .HasColumnType("character varying(35)");
+
+                b.Property<string>("Problem")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<Guid>("ScanId")
+                    .HasColumnType("uuid");
+
+                b.Property<long?>("Size")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<bool?>("Tagged")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Url")
+                    .IsRequired()
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ScanId", "Url")
+                    .IsUnique();
+
+                b.ToTable("ScanDocuments");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Documents.ScanDocumentLink", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<long>("DocumentId")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("PageId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Text")
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PageId");
+
+                b.HasIndex("DocumentId", "PageId")
+                    .IsUnique();
+
+                b.ToTable("ScanDocumentLinks");
             });
 
         modelBuilder.Entity("Eqlio.Core.Flows.UserFlow", b =>
@@ -2857,6 +2952,30 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("Eqlio.Core.Documents.ScanDocument", b =>
+            {
+                b.HasOne("Eqlio.Core.Scans.Scan", null)
+                    .WithMany()
+                    .HasForeignKey("ScanId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Documents.ScanDocumentLink", b =>
+            {
+                b.HasOne("Eqlio.Core.Documents.ScanDocument", null)
+                    .WithMany("Links")
+                    .HasForeignKey("DocumentId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Eqlio.Core.Scans.ScanPage", null)
+                    .WithMany()
+                    .HasForeignKey("PageId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Eqlio.Core.Flows.UserFlow", b =>
             {
                 b.HasOne("Eqlio.Core.Projects.Project", null)
@@ -3490,6 +3609,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("SampleChanges");
 
                 b.Navigation("SamplePages");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Documents.ScanDocument", b =>
+            {
+                b.Navigation("Links");
             });
 
         modelBuilder.Entity("Eqlio.Core.Issues.Issue", b =>

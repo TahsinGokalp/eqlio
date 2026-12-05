@@ -21,11 +21,39 @@ public sealed class BrowserSlot : IAsyncDisposable
     private const int HtmlSnippetLimit = 2000;
     private const int LoadTimeoutMs = 45_000;
     private const int LinkLimit = 5000;
+    private const int DocumentLinkLimit = 500;
 
     private const string HasPasswordField = "() => document.querySelector('input[type=password]') !== null";
 
     private const string CollectLinks =
         "limit => Array.from(document.querySelectorAll('a[href], area[href]'), a => a.href).slice(0, limit)";
+
+    /// <summary>
+    /// Links to PDF and office files with the text a reader hears for them: <c>aria-labelledby</c>, <c>aria-label</c>,
+    /// the link's text, its images' alternatives, its title. Must match <see cref="Eqlio.Core.Documents.ScanDocument.TypeOf"/>.
+    /// </summary>
+    private const string CollectDocumentLinks = """
+        limit => {
+          const pattern = /\.(pdf|docx?|docm|dotx?|rtf|odt|xlsx?|xlsm|xlsb|ods|pptx?|pptm|ppsx?|odp)$/i;
+          const clean = text => (text || '').replace(/\s+/g, ' ').trim();
+          const label = a => {
+            const ids = (a.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean);
+            const labelled = clean(ids.map(id => document.getElementById(id)?.textContent || '').join(' '));
+            return labelled || clean(a.getAttribute('aria-label')) || clean(a.innerText ?? a.textContent) ||
+              clean(Array.from(a.querySelectorAll('img[alt]'), img => img.alt).join(' ')) ||
+              clean(a.getAttribute('alt')) || clean(a.getAttribute('title'));
+          };
+          const found = [];
+          for (const a of document.querySelectorAll('a[href], area[href]')) {
+            let path;
+            try { path = new URL(a.href).pathname; } catch { continue; }
+            if (!pattern.test(path)) continue;
+            found.push({ href: a.href, text: label(a).slice(0, 300) });
+            if (found.length >= limit) break;
+          }
+          return found;
+        }
+        """;
 
     private readonly ScanTargetPolicy _policy;
     private readonly FilteringProxy _proxy;
@@ -62,7 +90,9 @@ public sealed class BrowserSlot : IAsyncDisposable
     /// Called with the address the page ended on after redirects; a returned reason skips the page without checking it.
     /// </param>
     /// <param name="fullPage">Also take a screenshot of the whole page.</param>
-    /// <param name="inventory">Also read what the page holds for the guided tests (<see cref="PageInventory"/>).</param>
+    /// <param name="inventory">
+    /// Also read what the page holds for the guided tests (<see cref="PageInventory"/>) and its links to documents.
+    /// </param>
     /// <param name="keyboard">
     /// Also press Tab through the page and run these keyboard rules (<see cref="KeyboardRules"/>); null or empty for
     /// none. The rule engine never gets them, whether or not they are listed in <paramref name="ruleIds"/>.
@@ -340,6 +370,7 @@ public sealed class BrowserSlot : IAsyncDisposable
 
         var title = await page.TitleAsync();
         var links = await page.EvaluateAsync<string[]>(CollectLinks, LinkLimit) ?? [];
+        var documents = inventory ? await ReadDocumentLinksAsync(page) : null;
 
         var result = await page.RunAxe(new AxeRunOptions
         {
@@ -386,12 +417,29 @@ public sealed class BrowserSlot : IAsyncDisposable
             EngineVersion: result.TestEngine?.Version,
             Issues: issues,
             Links: links,
+            DocumentLinks: documents,
             Screenshots: screenshots,
             FullPageScreenshot: wholePage,
             Inventory: contents,
             Keyboard: walk?.Walk,
             KeyboardScreenshot: walk?.Screenshot,
             BeforeScreenshots: before);
+    }
+
+    private static async Task<IReadOnlyList<DocumentLink>> ReadDocumentLinksAsync(IPage page)
+    {
+        var found = await page.EvaluateAsync<System.Text.Json.JsonElement>(CollectDocumentLinks, DocumentLinkLimit);
+        if (found.ValueKind != System.Text.Json.JsonValueKind.Array)
+        {
+            return [];
+        }
+
+        return found.EnumerateArray()
+            .Select(link => new DocumentLink(
+                link.TryGetProperty("href", out var href) ? href.GetString() ?? string.Empty : string.Empty,
+                link.TryGetProperty("text", out var text) ? text.GetString() ?? string.Empty : string.Empty))
+            .Where(link => link.Href.Length > 0)
+            .ToList();
     }
 
     /// <summary>

@@ -64,6 +64,7 @@ public sealed partial class TestSite : IAsyncDisposable
         ContrastDecidable = false;
         ChangesSecondVersion = false;
         ChangesFormDown = false;
+        ResetDocuments();
         return this;
     }
 
@@ -88,6 +89,7 @@ public sealed partial class TestSite : IAsyncDisposable
     {
         MapKeyboardPages();
         MapLayoutPages();
+        MapDocumentPages();
 
         _app.Use(async (context, next) =>
         {
