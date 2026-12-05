@@ -20,5 +20,16 @@
     "title": "Page not found",
     "body": "There is no page at this address.",
     "back": "Go to projects"
+  },
+  "notifications": "Notifications",
+  "notificationSettings": {
+    "title": "Notifications",
+    "intro": "E-mails are sent only when the installation has a mail server.",
+    "issues": "E-mail me when an issue is assigned to me or a comment mentions me",
+    "language": "Language of these e-mails",
+    "save": "Save",
+    "saved": "Notification settings saved.",
+    "failed": "The notification settings could not be saved.",
+    "loadFailed": "The notification settings could not be loaded."
   }
 }

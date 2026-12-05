@@ -46,7 +46,11 @@
       "reopened": "Wieder aufgetreten",
       "recurring": "Weiterhin vorhanden"
     },
-    "changeHint": "Verglichen mit dem vorherigen abgeschlossenen Scan des Projekts, auf den Seiten, die beide geprüft haben."
+    "changeHint": "Verglichen mit dem vorherigen abgeschlossenen Scan des Projekts, auf den Seiten, die beide geprüft haben.",
+    "assignee": "Zugewiesen an",
+    "anyone": "Alle",
+    "me": "Mich",
+    "nobody": "Niemanden"
   },
   "kind": {
     "violation": "Verstoß",
@@ -114,7 +118,13 @@
       "body": "Das Problem, das den Filtern entspricht, erhält den Status „{value}“. | Alle {count} Probleme, die den Filtern entsprechen, auf allen Seiten der Liste, erhalten den Status „{value}“.",
       "changed": "Die Liste hat sich inzwischen geändert: Den Filtern entspricht jetzt 1 Problem. Prüfen Sie die Zahl und bestätigen Sie erneut. | Die Liste hat sich inzwischen geändert: Den Filtern entsprechen jetzt {count} Probleme. Prüfen Sie die Zahl und bestätigen Sie erneut.",
       "apply": "1 Problem ändern | {count} Probleme ändern"
-    }
+    },
+    "assignLabel": "Ausgewählte Probleme zuweisen",
+    "assign": "Ausgewählte Probleme zuweisen an (keines ausgewählt) | Ausgewähltes Problem zuweisen an | Die {count} ausgewählten Probleme zuweisen an",
+    "assignChoose": "Person wählen",
+    "assignApply": "Zuweisen",
+    "assignDone": "Kein Problem geändert; sie waren bereits so zugewiesen. | 1 Problem zugewiesen. | {count} Probleme zugewiesen.",
+    "assignFailed": "Die Probleme konnten nicht zugewiesen werden."
   },
   "statusForm": {
     "heading": "Status",
@@ -277,5 +287,55 @@
     "audit": "Audit",
     "auditGone": "Das Audit wurde entfernt.",
     "recorded": "Erfasst"
+  },
+  "assign": {
+    "heading": "Zuständig",
+    "current": "Zugewiesen an",
+    "nobody": "Niemand",
+    "label": "Zuweisen an",
+    "hint": "Probleme können Mitgliedern, Administratoren und Inhabern zugewiesen werden. Ist ein Mailserver eingerichtet, erhält die Person eine E-Mail, sofern sie diese E-Mails nicht ausgeschaltet hat.",
+    "unassigned": "Niemand (nicht zugewiesen)",
+    "save": "Zuweisung speichern",
+    "saved": "Zuweisung gespeichert.",
+    "failed": "Die Zuweisung konnte nicht gespeichert werden.",
+    "invalid": "Dieser Person können keine Probleme mehr zugewiesen werden. Wählen Sie eine andere.",
+    "loadFailed": "Die Personen, denen Probleme zugewiesen werden können, konnten nicht geladen werden.",
+    "assignedTo": "Zugewiesen an {name}"
+  },
+  "activity": {
+    "heading": "Aktivität",
+    "intro": "Änderungen und Kommentare, die ältesten zuerst.",
+    "empty": "Bei diesem Problem ist noch nichts geschehen.",
+    "more": "Die neuesten {shown} von {total} Einträgen werden angezeigt.",
+    "loadFailed": "Die Aktivität konnte nicht geladen werden.",
+    "changedBy": "Änderung von {who}",
+    "commentBy": "Kommentar von {who}",
+    "edited": "bearbeitet am {date}",
+    "assigned": "Zugewiesen an {to}",
+    "reassigned": "Zugewiesen an {to} statt {from}",
+    "unassigned": "Nicht mehr {from} zugewiesen",
+    "accountDisabled": "Zuweisung aufgehoben: Das Konto von {from} wurde deaktiviert",
+    "accountDeleted": "Zuweisung aufgehoben: Das Konto der zuständigen Person wurde gelöscht"
+  },
+  "comments": {
+    "label": "Kommentar hinzufügen",
+    "hint": "Reiner Text, höchstens {max} Zeichen. Webadressen werden zu Links. Um jemanden zu erwähnen, schreiben Sie {'@'} und die E-Mail-Adresse, zum Beispiel {'@'}name{'@'}example.org; die Person erhält eine E-Mail.",
+    "submit": "Kommentar hinzufügen",
+    "added": "Kommentar hinzugefügt.",
+    "required": "Geben Sie einen Kommentar ein.",
+    "tooLong": "Geben Sie höchstens {max} Zeichen ein.",
+    "failed": "Der Kommentar konnte nicht gespeichert werden.",
+    "edit": "Bearbeiten",
+    "editLabel": "Kommentartext",
+    "editAction": "Bearbeiten: Kommentar von {who} vom {date}",
+    "save": "Kommentar speichern",
+    "saved": "Kommentar gespeichert.",
+    "delete": "Löschen",
+    "deleteAction": "Löschen: Kommentar von {who} vom {date}",
+    "confirmDelete": "Diesen Kommentar löschen? Das lässt sich nicht rückgängig machen.",
+    "confirm": "Kommentar löschen",
+    "deleted": "Kommentar gelöscht.",
+    "deleteFailed": "Der Kommentar konnte nicht gelöscht werden.",
+    "viewerNote": "Ihre Rolle kann Kommentare lesen, aber nicht schreiben."
   }
 }

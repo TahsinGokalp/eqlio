@@ -464,6 +464,7 @@ Each item is one issue with its number of occurrences and affected pages, up to 
 | `shared` | `true`, `false` | `true`: issues found on two or more pages of the list (an element of a shared header, footer or component, see [Issue grouping](issue-grouping.md)); `false`: issues found on one page only. Counted on every page of the list, whatever the other filters |
 | `element` | Text, up to 500 characters | Occurrences whose element selector or HTML contains it, ignoring case (for example `header`, `nav` or `class="menu"`) |
 | `change` | `new`, `reopened`, `recurring` | Issues new, back again or still there in the scan that found the occurrence, compared with the scan before it ([Scan comparison](scan-comparison.md)); occurrences of scans without a stored comparison match none. The interface offers it in a scan's list only |
+| `assignee` | `me`, `none`, a user's id | Issues assigned to the signed-in user, to nobody, or to that person ([Assigning issues and comments](issue-collaboration.md)) |
 | `sort` | `pages` (default), `impact`, `occurrences`, `rule`, `firstSeen`, `lastSeen` | |
 | `dir` | `asc`, `desc` | Default `desc` (most pages, most severe, newest first), `asc` for `rule` |
 | `page`, `pageSize` | From 1; `pageSize` 1 to 200 | Default 1 and 50 |

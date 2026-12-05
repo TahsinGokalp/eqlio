@@ -451,6 +451,14 @@ export interface IssueGroup {
   pageUrl: string | null
   selector: string | null
   auditId: string | null
+  /** The person the issue is assigned to; null while it is unassigned. */
+  assignee?: IssueUser | null
+}
+
+/** A person issues can be assigned to. */
+export interface IssueUser {
+  id: string
+  email: string
 }
 
 /** Where an issue comes from: a scan, or a person who recorded it in an audit. */
@@ -464,7 +472,7 @@ export type IssueReview = 'problem' | 'notProblem' | 'later'
 /** The review filter: a decision, or `pending` for none yet. */
 export type IssueReviewFilter = IssueReview | 'pending'
 
-/** One change of an issue's status or note. */
+/** One change of an issue's status, note, review decision or assignee. */
 export interface IssueStatusChange {
   fromStatus: IssueStatus
   toStatus: IssueStatus
@@ -474,13 +482,53 @@ export interface IssueStatusChange {
   reviewChanged: boolean
   /** The new review decision when `reviewChanged`; null when it was removed. */
   review: IssueReview | null
-  /** `manual`, or a scan's `foundAgain` or `notFound`. */
-  cause: 'manual' | 'foundAgain' | 'notFound'
-  /** The e-mail address of the person who made a manual change. */
+  /**
+   * `manual`; a scan's `foundAgain` or `notFound`; or `accountDisabled` / `accountDeleted` when the assignee's account
+   * was disabled or deleted and the issue became unassigned.
+   */
+  cause: 'manual' | 'foundAgain' | 'notFound' | 'accountDisabled' | 'accountDeleted'
+  /** The e-mail address of the person who made the change. */
   changedBy: string | null
   /** The scan that made an automatic change. */
   scanId: string | null
   changedAt: string
+  assignmentChanged?: boolean
+  /** The person it was assigned to before, when `assignmentChanged`; null when unassigned or the account is gone. */
+  fromAssignee?: string | null
+  /** The person it is assigned to now, when `assignmentChanged`; null when unassigned or the account is gone. */
+  toAssignee?: string | null
+}
+
+/** A comment on an issue: plain text, shown as text. */
+export interface IssueComment {
+  id: number
+  issueId: number
+  body: string
+  /** The author's e-mail address, while the account exists. */
+  author: string | null
+  createdAt: string
+  editedAt: string | null
+  /** The signed-in user may change and delete it. */
+  canChange: boolean
+}
+
+/** One entry of an issue's activity stream. */
+export type IssueActivityEntry =
+  | { type: 'change'; at: string; change: IssueStatusChange; comment: null }
+  | { type: 'comment'; at: string; change: null; comment: IssueComment }
+
+export interface IssueActivity {
+  /** The most recent entries, oldest first. */
+  items: IssueActivityEntry[]
+  /** Every change and comment the issue has. */
+  total: number
+  canComment: boolean
+}
+
+/** E-mails about issues assigned to the user or comments that mention them. */
+export interface NotificationSettings {
+  issues: boolean
+  language: 'en' | 'tr' | 'de'
 }
 
 export interface IssueState {
@@ -491,6 +539,8 @@ export interface IssueState {
   review: IssueReview | null
   /** The most recent changes, newest first. */
   history: IssueStatusChange[]
+  /** The person the issue is assigned to; null while it is unassigned. */
+  assignee?: IssueUser | null
 }
 
 export interface IssueList {
@@ -522,6 +572,8 @@ export interface IssueQuery {
   element?: string
   /** Issues new, back or found again in the scan, compared with the scan before; for a scan's list. */
   change?: 'new' | 'reopened' | 'recurring'
+  /** `me`, `none` (unassigned) or a user's id. */
+  assignee?: string
   sort?: IssueSort
   dir?: 'asc' | 'desc'
   page?: number
@@ -2191,8 +2243,24 @@ export const api = {
    * Changes one issue's status, its note (an empty text removes it), its review decision (`pending` removes it), or
    * several of them.
    */
-  updateIssue: (id: number, change: { status?: IssueStatus; note?: string; review?: IssueReviewFilter }) =>
+  updateIssue: (id: number, change: { status?: IssueStatus; note?: string; review?: IssueReviewFilter; assignee?: string }) =>
     request<IssueState>(`/api/issues/${id}`, { method: 'PATCH', body: json(change) }),
+  /** Assigns several issues to a person (a user's id), or leaves them unassigned (`none`); answers how many changed. */
+  assignIssues: (ids: number[], assignee: string) =>
+    request<{ changed: number }>('/api/issues/status', { method: 'POST', body: json({ ids, assignee }) }),
+  /** The people issues can be assigned to. */
+  listAssignees: () => request<IssueUser[]>('/api/issues/assignees'),
+  /** An issue's changes and comments, oldest first. */
+  getIssueActivity: (id: number) => request<IssueActivity>(`/api/issues/${id}/activity`),
+  addIssueComment: (id: number, body: string) =>
+    request<IssueComment>(`/api/issues/${id}/comments`, { method: 'POST', body: json({ body }) }),
+  editIssueComment: (id: number, commentId: number, body: string) =>
+    request<IssueComment>(`/api/issues/${id}/comments/${commentId}`, { method: 'PATCH', body: json({ body }) }),
+  deleteIssueComment: (id: number, commentId: number) =>
+    request<void>(`/api/issues/${id}/comments/${commentId}`, { method: 'DELETE' }),
+  getNotificationSettings: () => request<NotificationSettings>('/api/account/notifications'),
+  setNotificationSettings: (settings: NotificationSettings) =>
+    request<NotificationSettings>('/api/account/notifications', { method: 'PUT', body: json(settings) }),
   /** Sets the status of several issues; answers how many changed. */
   updateIssues: (ids: number[], status: IssueStatus, note?: string) =>
     request<{ changed: number }>('/api/issues/status', { method: 'POST', body: json({ ids, status, note }) }),

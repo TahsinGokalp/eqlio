@@ -285,6 +285,8 @@ const issueGroups = issues.map((issue, index) => ({
   status: ['open', 'ignored', 'falsePositive'][index] ?? 'open',
   reopenedAt: index === 0 ? '2026-12-01T10:00:00Z' : null,
   review: index === 2 ? 'later' : null,
+  // A long address, to check that it wraps in the narrow table.
+  assignee: index === 0 ? { id: '2', email: 'accessibility-lead-with-a-long-address@example.org' } : null,
 }))
 const manualIssueGroup = {
   ...issueGroups[0],
@@ -341,6 +343,7 @@ const issueDetail = {
     statusChangedAt: '2026-12-01T10:00:00Z',
     reopenedAt: '2026-12-01T10:00:00Z',
     review: null,
+    assignee: { id: '2', email: 'accessibility-lead-with-a-long-address@example.org' },
     history: [
       { fromStatus: 'fixed', toStatus: 'open', noteChanged: false, note: null, reviewChanged: false, review: null, cause: 'foundAgain', changedBy: null, scanId: 'a1', changedAt: '2026-12-01T10:00:00Z' },
       { fromStatus: 'open', toStatus: 'fixed', noteChanged: false, note: null, reviewChanged: false, review: null, cause: 'notFound', changedBy: null, scanId: 'a5', changedAt: '2026-11-30T10:00:00Z' },
@@ -829,6 +832,12 @@ async function fakeApi(route, state) {
   // A finding shown before and after a layout check's change.
   if (/^\/api\/scans\/a1\/issues\/1\/screenshot(\/before)?$/.test(url.pathname)) return route.fulfill({ status: 200, contentType: 'image/png', body: evidencePng })
   if (url.pathname === '/api/issues/900') return json(200, manualIssueDetail)
+  if (url.pathname === '/api/issues/assignees') return json(200, [{ id: '1', email: 'admin@example.com' }, { id: '2', email: 'accessibility-lead-with-a-long-address@example.org' }])
+  if (url.pathname === '/api/account/notifications') return json(200, { issues: true, language: 'en' })
+  if (/^\/api\/issues\/\d+\/activity$/.test(url.pathname)) {
+    const detail = url.pathname.includes('/900') ? manualIssueDetail : url.pathname.includes('/103') ? reviewDetail : issueDetail
+    return json(200, issueActivityOf(detail, state))
+  }
   if (url.pathname === '/api/toolbar') {
     return json(200, { available: !state.noToolbar, version: '0.1.0', path: state.noToolbar ? null : '/toolbar/0.1.0-3f2a9c41d0/eqlio-toolbar.js', latestPath: '/toolbar/eqlio-toolbar.js', integrity: state.noToolbar ? null : 'sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC', bytes: 28_300 })
   }
@@ -912,6 +921,18 @@ async function fakeApi(route, state) {
 // --- what to check --------------------------------------------------------------------------
 
 const signedIn = { setup: false, signedIn: true }
+
+/** An issue's changes and two comments, one with a long address and markup that must show as text. */
+function issueActivityOf(detail, state) {
+  const changes = [...(detail.state?.history ?? [])].reverse().map((change) => ({ type: 'change', at: change.changedAt, change, comment: null }))
+  const comments = [
+    { id: 1, issueId: detail.id, body: 'The logo comes from the shared header: https://example.com/design-system/components/header/logo-with-a-very-long-path?variant=dark&size=large\nSee <img> in the template.', author: 'accessibility-lead-with-a-long-address@example.org', createdAt: '2026-11-30T12:00:00Z', editedAt: '2026-11-30T13:00:00Z', canChange: state.role !== 'viewer' },
+    { id: 2, issueId: detail.id, body: '@admin@example.com can you check this?', author: 'admin@example.com', createdAt: '2026-12-01T12:00:00Z', editedAt: null, canChange: state.role !== 'viewer' },
+  ].map((comment) => ({ type: 'comment', at: comment.createdAt, change: null, comment }))
+  const items = [...changes, ...comments, { type: 'change', at: '2026-12-02T09:00:00Z', comment: null, change: { fromStatus: 'open', toStatus: 'open', noteChanged: false, note: null, reviewChanged: false, review: null, cause: 'manual', changedBy: 'admin@example.com', scanId: null, changedAt: '2026-12-02T09:00:00Z', assignmentChanged: true, fromAssignee: null, toAssignee: 'accessibility-lead-with-a-long-address@example.org' } }]
+    .sort((a, b) => a.at.localeCompare(b.at))
+  return { items, total: items.length, canComment: state.role !== 'viewer' }
+}
 
 // The ready palettes, read from the source so a new one is checked without changing this script.
 const paletteIds = [...readFileSync(join(root, 'src/lib/palette.ts'), 'utf8').match(/paletteIds = \[([^\]]+)\]/)[1].matchAll(/'(\w+)'/g)].map((match) => match[1])
@@ -1074,6 +1095,13 @@ const pages = [
   },
   { name: 'scan-issues', path: '/scans/a1/issues', state: signedIn },
   { name: 'issue', path: '/issues/101', state: signedIn },
+  { name: 'issue-viewer', path: '/issues/101', state: { ...signedIn, role: 'viewer' } },
+  { name: 'issue-comment-edit', path: '/issues/101', state: signedIn, act: async (page) => { await page.getByTestId('comment-edit').first().click(); await page.locator('#comment-edit-1').waitFor() } },
+  { name: 'issue-comment-delete', path: '/issues/101', state: signedIn, act: async (page) => { await page.getByTestId('comment-delete').first().click(); await page.getByTestId('comment-confirm').waitFor() } },
+  { name: 'issue-comment-errors', path: '/issues/101', state: signedIn, act: async (page) => { await page.getByTestId('comment-form').getByRole('button').click(); await page.locator('#issue-comment-error').waitFor() } },
+  { name: 'issue-tr', path: '/issues/101', state: signedIn, locale: 'tr' },
+  { name: 'issue-de', path: '/issues/101', state: signedIn, locale: 'de' },
+  { name: 'notification-settings', path: '/', state: signedIn, act: async (page) => { await page.getByTestId('user-menu').click(); await page.getByTestId('open-notifications').click(); await page.getByTestId('notify-issues').waitFor() } },
   { name: 'issue-explained', path: '/issues/101', state: signedIn, act: async (page) => { await page.getByTestId('explain').click(); await page.getByTestId('explanation-text').waitFor() } },
   { name: 'issue-explain-error', path: '/issues/101', state: { ...signedIn, explainFails: true }, act: async (page) => { await page.getByTestId('explain').click(); await page.getByTestId('explain-error').waitFor() } },
   { name: 'issue-fixed', path: '/issues/101', state: signedIn, act: async (page) => { await page.getByTestId('suggest-fix').click(); await page.getByTestId('fix-result').waitFor() } },

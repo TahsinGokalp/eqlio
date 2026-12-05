@@ -28,8 +28,11 @@ import type {
   AiUsage,
   CriterionListItem,
   FixSuggestion,
+  IssueComment,
   IssueDetail,
   IssueGroup,
+  IssueUser,
+  NotificationSettings,
   IssueReviewFilter,
   IssueStatus,
   ProjectDetail,
@@ -154,7 +157,15 @@ export interface FakeApi {
   /** Keyboard walks by `<scan id>/<page id>`; a page without one has none. */
   keyboards: Record<string, ScanPageKeyboard>
   calls: { method: string; path: string; body?: unknown }[]
+  /** The comments of each issue, oldest first. */
+  comments?: Record<number, IssueComment[]>
+  /** The people issues can be assigned to; by default the signed-in user and a member. */
+  assignees?: IssueUser[]
+  notificationSettings?: NotificationSettings
 }
+
+/** A member issues can be assigned to, next to the signed-in user. */
+export const teammate: IssueUser = { id: '0193b0e0-0000-7000-8000-0000000000a2', email: 'dev@example.com' }
 
 export const user: AccountUser = {
   id: '0193b0e0-0000-7000-8000-000000000001',
@@ -659,13 +670,25 @@ function matchingIssues(state: FakeApi, query: URLSearchParams): IssueGroup[] {
       (!level || issue.criteria.some((c) => c.level.length <= level.length)) &&
       (!url || issue.samplePages.some((page) => page.url.toLowerCase().includes(url))) &&
       (!query.get('shared') || (issue.pageCount >= 2) === (query.get('shared') === 'true')) &&
-      (!query.get('change') || state.issueChanges?.[issue.id] === query.get('change'))
+      (!query.get('change') || state.issueChanges?.[issue.id] === query.get('change')) &&
+      (!query.get('assignee') ||
+        (query.get('assignee') === 'none' ? !issue.assignee
+          : query.get('assignee') === 'me' ? issue.assignee?.id === state.user?.id
+          : issue.assignee?.id === query.get('assignee')))
     )
   })
 }
 
-/** Applies a status or review change to one issue; answers it unchanged when it already had that. */
-function changeIssue(issue: IssueGroup, change: { status?: IssueStatus; review?: IssueReviewFilter }): IssueGroup {
+/** Applies a status, review or assignee change to one issue; answers it unchanged when it already had that. */
+function changeIssue(
+  issue: IssueGroup,
+  change: { status?: IssueStatus; review?: IssueReviewFilter; assignee?: string },
+  people: IssueUser[] = [],
+): IssueGroup {
+  if (change.assignee) {
+    const assignee = change.assignee === 'none' ? null : (people.find((p) => p.id === change.assignee) ?? null)
+    return (issue.assignee?.id ?? null) === (assignee?.id ?? null) ? issue : { ...issue, assignee }
+  }
   if (change.review) {
     const review = change.review === 'pending' ? null : change.review
     return issue.review === review ? issue : { ...issue, review, kind: review === 'problem' ? 'violation' : 'needsReview' }
@@ -1237,6 +1260,11 @@ function validateProject(body: ProjectInput): Record<string, string[]> | undefin
   return Object.keys(errors).length > 0 ? errors : undefined
 }
 
+/** The people issues can be assigned to: those set, or the signed-in user and a teammate. */
+function assigneesOf(state: FakeApi): IssueUser[] {
+  return state.assignees ?? [...(state.user ? [{ id: state.user.id, email: state.user.email }] : []), teammate]
+}
+
 /** Replaces `fetch` with an in-memory version of the API. */
 export function installFakeApi(state: FakeApi) {
   /** Project names are unique whatever the case, as in the API. */
@@ -1578,7 +1606,15 @@ export function installFakeApi(state: FakeApi) {
       if (!found) {
         return respond(404)
       }
-      const change = body as { status?: IssueStatus; note?: string; review?: IssueReviewFilter }
+      const change = body as { status?: IssueStatus; note?: string; review?: IssueReviewFilter; assignee?: string }
+      const people = assigneesOf(state)
+      if (change.assignee && change.assignee !== 'none' && !people.some((p) => p.id === change.assignee)) {
+        return respond(400, { errors: { assignee: ['Issues can be assigned only to active members, administrators and owners.'] } })
+      }
+      const fromAssignee = found.state.assignee ?? null
+      const toAssignee = change.assignee === undefined ? fromAssignee
+        : change.assignee === 'none' ? null : people.find((p) => p.id === change.assignee)!
+      const assignmentChanged = (fromAssignee?.id ?? null) !== (toAssignee?.id ?? null)
       const from = found.state.status
       const to = change.status ?? from
       const note = change.note === undefined ? found.state.note : change.note || null
@@ -1590,6 +1626,7 @@ export function installFakeApi(state: FakeApi) {
         status: to,
         note,
         review,
+        assignee: toAssignee,
         reopenedAt: to !== from ? null : found.state.reopenedAt,
         history: [
           {
@@ -1603,6 +1640,9 @@ export function installFakeApi(state: FakeApi) {
             changedBy: state.user?.email ?? null,
             scanId: null,
             changedAt: '2026-12-02T09:00:00Z',
+            assignmentChanged,
+            fromAssignee: assignmentChanged ? (fromAssignee?.email ?? null) : null,
+            toAssignee: assignmentChanged ? (toAssignee?.email ?? null) : null,
           },
           ...found.state.history,
         ],
@@ -1613,14 +1653,91 @@ export function installFakeApi(state: FakeApi) {
         found.kind = kind
         state.issues = state.issues.map((issue) => (issue.id === found.id ? { ...issue, kind, review } : issue))
       }
+      if (assignmentChanged) {
+        state.issues = state.issues.map((issue) => (issue.id === found.id ? { ...issue, assignee: toAssignee } : issue))
+      }
       return respond(200, found.state)
     }
 
+    if (path === '/api/issues/assignees' && method === 'GET') {
+      return respond(200, assigneesOf(state))
+    }
+
+    if (path === '/api/account/notifications') {
+      if (method === 'PUT') {
+        if (typeof body.issues !== 'boolean') {
+          return respond(400, { errors: { issues: ['Give true or false.'] } })
+        }
+        state.notificationSettings = { issues: body.issues, language: body.language ?? state.notificationSettings?.language ?? 'en' }
+      }
+      return respond(200, state.notificationSettings ?? { issues: true, language: 'en' })
+    }
+
+    const activityPath = /^\/api\/issues\/(\d+)\/activity$/.exec(path)
+    if (activityPath && method === 'GET') {
+      const found = state.issueDetails[Number(activityPath[1])]
+      if (!found) {
+        return respond(404)
+      }
+      const role = state.user?.role ?? 'viewer'
+      const comments = (state.comments?.[found.id] ?? []).map((comment) => ({
+        ...comment,
+        canChange: role === 'owner' || role === 'admin' || (role === 'member' && comment.author === state.user?.email),
+      }))
+      const items = [
+        ...[...found.state.history].reverse().map((change) => ({ type: 'change', at: change.changedAt, change, comment: null })),
+        ...comments.map((comment) => ({ type: 'comment', at: comment.createdAt, change: null, comment })),
+      ].sort((a, b) => a.at.localeCompare(b.at))
+      return respond(200, { items, total: items.length, canComment: role !== 'viewer' })
+    }
+
+    const commentsPath = /^\/api\/issues\/(\d+)\/comments(?:\/(\d+))?$/.exec(path)
+    if (commentsPath) {
+      const issueId = Number(commentsPath[1])
+      if (!state.issueDetails[issueId]) {
+        return respond(404)
+      }
+      if (state.user?.role === 'viewer') {
+        return respond(403, { code: 'role' })
+      }
+      const comments = (state.comments ??= {})[issueId] ??= []
+      if (method === 'POST' && !commentsPath[2]) {
+        const text = String(body.body ?? '').trim()
+        if (!text || text.length > 5000) {
+          return respond(400, { errors: { body: ['Enter a comment.'] } })
+        }
+        const comment: IssueComment = {
+          id: comments.length + 1000 * issueId,
+          issueId,
+          body: text,
+          author: state.user?.email ?? null,
+          createdAt: `2026-12-05T1${Math.min(comments.length, 9)}:00:00Z`,
+          editedAt: null,
+          canChange: true,
+        }
+        comments.push(comment)
+        return respond(201, comment)
+      }
+      const comment = comments.find((c) => c.id === Number(commentsPath[2]))
+      if (!comment) {
+        return respond(404)
+      }
+      if (method === 'PATCH') {
+        comment.body = String(body.body ?? '').trim()
+        comment.editedAt = '2026-12-05T20:00:00Z'
+        return respond(200, comment)
+      }
+      if (method === 'DELETE') {
+        state.comments[issueId] = comments.filter((c) => c !== comment)
+        return respond(204)
+      }
+    }
+
     if (path === '/api/issues/status' && method === 'POST') {
-      const change = body as { ids: number[]; status?: IssueStatus; review?: IssueReviewFilter }
+      const change = body as { ids: number[]; status?: IssueStatus; review?: IssueReviewFilter; assignee?: string }
       let changed = 0
       state.issues = state.issues.map((issue) => {
-        const next = change.ids.includes(issue.id) ? changeIssue(issue, change) : issue
+        const next = change.ids.includes(issue.id) ? changeIssue(issue, change, assigneesOf(state)) : issue
         changed += next === issue ? 0 : 1
         return next
       })

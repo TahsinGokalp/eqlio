@@ -10,6 +10,8 @@ import IssueFixPanel from '@/components/issues/IssueFixPanel.vue'
 import IssueStatusBadge from '@/components/issues/IssueStatusBadge.vue'
 import IssueReviewPanel from '@/components/issues/IssueReviewPanel.vue'
 import IssueStatusPanel from '@/components/issues/IssueStatusPanel.vue'
+import IssueActivityPanel from '@/components/issues/IssueActivityPanel.vue'
+import IssueAssigneePanel from '@/components/issues/IssueAssigneePanel.vue'
 import RuleHelpLink from '@/components/help/RuleHelpLink.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -52,7 +54,16 @@ const inReviewList = computed(() => issue.value?.kind === 'needsReview')
 /** A decision can turn the result into a failure or back, so the whole issue is read again. */
 function reviewed(state: IssueState) {
   issue.value!.state = state
+  activityVersion.value++
   void load()
+}
+
+/** Counts the changes made on this page, so the activity list is read again after each. */
+const activityVersion = ref(0)
+
+function updated(state: IssueState) {
+  issue.value!.state = state
+  activityVersion.value++
 }
 
 const pageCount = computed(() => (issue.value ? Math.max(1, Math.ceil(issue.value.pages.total / issue.value.pages.pageSize)) : 1))
@@ -128,6 +139,9 @@ const selectClass =
         </Badge>
         <Badge variant="outline">{{ manual ? t('issues.source.manual') : t(`issues.kind.${issue.kind}`) }}</Badge>
         <IssueStatusBadge :status="issue.state.status" :reopened="issue.state.reopenedAt !== null" />
+        <span class="text-sm" data-testid="issue-assignee">
+          {{ t('issues.assign.current') }}: {{ issue.state.assignee?.email ?? t('issues.assign.nobody') }}
+        </span>
       </div>
     </div>
 
@@ -185,7 +199,11 @@ const selectClass =
         </dl>
       </section>
 
-      <IssueStatusPanel v-if="hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="(state) => (issue!.state = state)" />
+      <IssueStatusPanel v-if="hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="updated" />
+
+      <IssueAssigneePanel v-if="hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="updated" />
+
+      <IssueActivityPanel :issue-id="issue.id" :version="activityVersion" />
     </template>
 
     <template v-else-if="issue">
@@ -213,7 +231,11 @@ const selectClass =
 
       <IssueReviewPanel v-if="reviewable && hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="reviewed" />
 
-      <IssueStatusPanel v-if="hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="(state) => (issue!.state = state)" />
+      <IssueStatusPanel v-if="hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="updated" />
+
+      <IssueAssigneePanel v-if="hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="updated" />
+
+      <IssueActivityPanel :issue-id="issue.id" :version="activityVersion" />
 
       <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[max-content_1fr]">
         <dt class="text-muted-foreground">{{ t('issues.table.pages') }}</dt>

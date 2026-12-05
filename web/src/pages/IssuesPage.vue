@@ -18,6 +18,7 @@ import {
   type ScanSummary,
 } from '@/api'
 import IssueStatusBadge from '@/components/issues/IssueStatusBadge.vue'
+import { useAssignees } from '@/composables/useAssignees'
 import PageHeading from '@/components/PageHeading.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -46,6 +47,8 @@ import { hasRole } from '@/session'
 
 const { t, d, locale } = useI18n()
 const { ruleHelp } = useRuleText()
+const { assignees, load: loadAssignees } = useAssignees()
+void loadAssignees()
 
 /** A manual issue is named by what was entered; a scan issue by its rule's text in the interface language. */
 function issueText(item: IssueGroup) {
@@ -122,6 +125,39 @@ const criterionOptions = computed(() => {
   const chosen = query.value.criterion
   return chosen && !options.some((o) => o.value === chosen) ? [{ value: chosen, label: chosen }, ...options] : options
 })
+
+/** People to filter by: everyone issues can be assigned to, and one from a shared link even if they cannot any more. */
+const assigneeOptions = computed(() => {
+  const options = assignees.value.map((person) => ({ value: person.id, label: person.email }))
+  const chosen = query.value.assignee
+  return chosen && chosen !== 'me' && chosen !== 'none' && !options.some((o) => o.value === chosen)
+    ? [{ value: chosen, label: chosen }, ...options]
+    : options
+})
+
+/** Assigning the ticked issues to a person, or to nobody. */
+const bulkAssignee = ref('')
+const assignSaving = ref(false)
+
+async function applyAssign() {
+  if (assignSaving.value || selected.value.length === 0 || !bulkAssignee.value) {
+    return
+  }
+  assignSaving.value = true
+  bulkMessage.value = ''
+  bulkFailed.value = false
+  try {
+    const { changed } = await api.assignIssues(selected.value, bulkAssignee.value)
+    bulkMessage.value = t('issues.bulk.assignDone', changed)
+    selected.value = []
+    await load()
+  } catch (failure) {
+    bulkFailed.value = true
+    bulkMessage.value = commonErrorMessage(failure, t, 'issues.bulk.assignFailed')
+  } finally {
+    assignSaving.value = false
+  }
+}
 
 const backLink = computed<RouteLocationRaw>(() =>
   'projectId' in scope.value
@@ -422,6 +458,15 @@ const selectClass =
               <option v-for="status in issueStatuses" :key="status" :value="status">{{ t(`issues.status.${status}`) }}</option>
             </select>
           </div>
+          <div class="grid gap-2">
+            <label for="filter-assignee" class="text-sm font-medium">{{ t('issues.filters.assignee') }}</label>
+            <select id="filter-assignee" :class="selectClass" :value="query.assignee ?? ''" @change="setFilter('assignee', $event)">
+              <option value="">{{ t('issues.filters.anyone') }}</option>
+              <option value="me">{{ t('issues.filters.me') }}</option>
+              <option value="none">{{ t('issues.filters.nobody') }}</option>
+              <option v-for="option in assigneeOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+            </select>
+          </div>
           <form class="grid gap-2" role="search" :aria-label="t('issues.filters.url')" @submit.prevent="applyUrl">
             <label for="filter-url" class="text-sm font-medium">{{ t('issues.filters.url') }}</label>
             <div class="flex gap-2">
@@ -514,6 +559,25 @@ const selectClass =
           </div>
           <Button type="submit" variant="outline" :disabled="bulkSaving || selectedCount === 0 || !bulkValue">
             {{ t(tr('bulk.apply')) }}
+          </Button>
+        </form>
+        <form
+          v-if="list && list.items.length > 0 && hasRole('member') && !allMatching"
+          class="flex flex-wrap items-end gap-3"
+          :aria-label="t('issues.bulk.assignLabel')"
+          data-testid="bulk-assign-form"
+          @submit.prevent="applyAssign"
+        >
+          <div class="grid gap-2">
+            <label for="bulk-assignee" class="text-sm font-medium">{{ t('issues.bulk.assign', selected.length) }}</label>
+            <select id="bulk-assignee" v-model="bulkAssignee" :class="selectClass">
+              <option value="">{{ t('issues.bulk.assignChoose') }}</option>
+              <option value="none">{{ t('issues.assign.unassigned') }}</option>
+              <option v-for="person in assignees" :key="person.id" :value="person.id">{{ person.email }}</option>
+            </select>
+          </div>
+          <Button type="submit" variant="outline" :disabled="assignSaving || selected.length === 0 || !bulkAssignee">
+            {{ t('issues.bulk.assignApply') }}
           </Button>
         </form>
         <p v-if="list && allSelected && morePages" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" data-testid="select-matching">
@@ -638,6 +702,9 @@ const selectClass =
                     {{ t(`issues.review.decisions.${item.review ?? 'pending'}`) }}
                   </Badge>
                   <IssueStatusBadge v-else :status="item.status" :reopened="item.reopenedAt !== null" />
+                  <span v-if="item.assignee" class="mt-1 block text-xs wrap-anywhere" data-testid="issue-row-assignee">
+                    {{ t('issues.assign.assignedTo', { name: item.assignee.email }) }}
+                  </span>
                 </TableCell>
               </TableRow>
             </TableBody>

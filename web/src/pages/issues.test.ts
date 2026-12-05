@@ -504,19 +504,19 @@ describe('issue detail', () => {
     expect((wrapper.find('#issue-scan').element as HTMLSelectElement).value).toBe(cancelledScan.id)
   })
 
-  it('shows the status, says when a scan found the issue again, and lists the history', async () => {
+  it('shows the status, says when a scan found the issue again, and lists the changes oldest first', async () => {
     const { wrapper } = await mountApp('/issues/101')
 
     expect(wrapper.find('#status-heading').text()).toBe('Status')
     expect(wrapper.find('[data-testid="reopened"]').text()).toContain('A scan found this issue again')
     expect((wrapper.find('#issue-status').element as HTMLInputElement).checked).toBe(true)
-    const history = wrapper.findAll('[data-testid="issue-history"] li')
+    const history = wrapper.findAll('[data-testid="issue-activity"] li')
     expect(history).toHaveLength(2)
-    expect(history[0]!.text()).toContain('Found again by a scan: Fixed → Open')
-    expect(history[0]!.find('a').attributes('href')).toBe('/scans/scan-1')
-    expect(history[1]!.text()).toContain('Open → Fixed')
-    expect(history[1]!.text()).toContain('admin@example.org')
-    expect(history[1]!.text()).toContain('Note: Alt text added')
+    expect(history[1]!.text()).toContain('Found again by a scan: Fixed → Open')
+    expect(history[1]!.find('a').attributes('href')).toBe('/scans/scan-1')
+    expect(history[0]!.text()).toContain('Open → Fixed')
+    expect(history[0]!.text()).toContain('Change by admin@example.org')
+    expect(history[0]!.text()).toContain('Note: Alt text added')
     expect(await axeViolations()).toEqual([])
   })
 
@@ -539,7 +539,7 @@ describe('issue detail', () => {
     expect(wrapper.findAll('[data-testid="issue-status"]').map((b) => b.text())).toContain('False positive')
     expect(wrapper.find('[data-testid="reopened"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="issue-note"]').text()).toContain('Decorative image')
-    const latest = wrapper.findAll('[data-testid="issue-history"] li')[0]!
+    const latest = wrapper.findAll('[data-testid="issue-activity"] li').at(-1)!
     expect(latest.text()).toContain('Open → False positive')
     expect(latest.text()).toContain('admin@example.com')
     expect(await axeViolations()).toEqual([])
@@ -653,7 +653,7 @@ describe('review decision on the issue page', () => {
     expect(wrapper.find('[data-testid="review-current"]').text()).toBe('Problem')
     expect(wrapper.text()).toContain('Failure')
     expect(wrapper.text()).toContain('Issues of Example site')
-    expect(wrapper.findAll('[data-testid="issue-history"] li')[0]!.text()).toContain('Decision: Problem')
+    expect(wrapper.findAll('[data-testid="issue-activity"] li').at(-1)!.text()).toContain('Decision: Problem')
 
     // The issue list shows it now.
     const list = await mountApp(listPath, api)

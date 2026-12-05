@@ -20,5 +20,16 @@
     "title": "Sayfa bulunamadı",
     "body": "Bu adreste bir sayfa yok.",
     "back": "Projelere git"
+  },
+  "notifications": "Bildirimler",
+  "notificationSettings": {
+    "title": "Bildirimler",
+    "intro": "E-postalar yalnızca kurulumda bir e-posta sunucusu varsa gönderilir.",
+    "issues": "Bana bir sorun atandığında ya da bir yorumda adım geçtiğinde e-posta gönder",
+    "language": "Bu e-postaların dili",
+    "save": "Kaydet",
+    "saved": "Bildirim ayarları kaydedildi.",
+    "failed": "Bildirim ayarları kaydedilemedi.",
+    "loadFailed": "Bildirim ayarları yüklenemedi."
   }
 }

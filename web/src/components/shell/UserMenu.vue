@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { KeyRoundIcon, LogOutIcon, UserRoundIcon } from '@lucide/vue'
+import { BellIcon, KeyRoundIcon, LogOutIcon, UserRoundIcon } from '@lucide/vue'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
@@ -16,11 +16,13 @@ import {
 import { commonErrorMessage } from '@/lib/errors'
 import { session, signOut } from '@/session'
 import ChangePasswordDialog from './ChangePasswordDialog.vue'
+import NotificationSettingsDialog from './NotificationSettingsDialog.vue'
 
 const { t } = useI18n()
 const router = useRouter()
 
 const passwordOpen = ref(false)
+const notificationsOpen = ref(false)
 const trigger = ref<InstanceType<typeof Button> | null>(null)
 
 function focusTrigger() {
@@ -59,6 +61,10 @@ async function logout() {
         <KeyRoundIcon aria-hidden="true" />
         {{ t('shell.changePassword') }}
       </DropdownMenuItem>
+      <DropdownMenuItem data-testid="open-notifications" @select="notificationsOpen = true">
+        <BellIcon aria-hidden="true" />
+        {{ t('shell.notifications') }}
+      </DropdownMenuItem>
       <DropdownMenuItem @select="logout">
         <LogOutIcon aria-hidden="true" />
         {{ t('shell.signOut') }}
@@ -67,4 +73,5 @@ async function logout() {
   </DropdownMenu>
 
   <ChangePasswordDialog v-model:open="passwordOpen" @closed="focusTrigger" />
+  <NotificationSettingsDialog v-model:open="notificationsOpen" @closed="focusTrigger" />
 </template>

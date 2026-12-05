@@ -20,5 +20,16 @@
     "title": "Seite nicht gefunden",
     "body": "Unter dieser Adresse gibt es keine Seite.",
     "back": "Zu den Projekten"
+  },
+  "notifications": "Benachrichtigungen",
+  "notificationSettings": {
+    "title": "Benachrichtigungen",
+    "intro": "E-Mails werden nur versendet, wenn die Installation einen Mailserver hat.",
+    "issues": "Mir eine E-Mail senden, wenn mir ein Problem zugewiesen wird oder ein Kommentar mich erwähnt",
+    "language": "Sprache dieser E-Mails",
+    "save": "Speichern",
+    "saved": "Benachrichtigungseinstellungen gespeichert.",
+    "failed": "Die Benachrichtigungseinstellungen konnten nicht gespeichert werden.",
+    "loadFailed": "Die Benachrichtigungseinstellungen konnten nicht geladen werden."
   }
 }

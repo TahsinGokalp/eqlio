@@ -20,7 +20,10 @@ export const sorts: IssueSort[] = ['pages', 'impact', 'occurrences', 'rule', 'fi
  * The filters that narrow the list; sort and page are not filters. The finding type is not one: the issue list shows
  * failures and the review list the results the engine could not decide on.
  */
-export const filterKeys = ['impact', 'criterion', 'level', 'url', 'viewport', 'status', 'review', 'shared', 'element', 'change'] as const
+export const filterKeys = ['impact', 'criterion', 'level', 'url', 'viewport', 'status', 'review', 'shared', 'element', 'change', 'assignee'] as const
+
+/** The assignee filter: `me`, `none` (unassigned) or a user's id. */
+const assigneePattern = /^(me|none|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i
 
 function one(value: LocationQuery[string]): string | undefined {
   const first = Array.isArray(value) ? value[0] : value
@@ -45,6 +48,7 @@ export const allStatuses = 'all'
 export function readIssueQuery(query: LocationQuery, defaultStatus?: IssueStatus): IssueQuery {
   const statusName = one(query.status)
   const criterion = one(query.criterion)
+  const assignee = one(query.assignee)
   const page = Number(one(query.page))
   return {
     impact: pick(query.impact, impacts),
@@ -57,6 +61,7 @@ export function readIssueQuery(query: LocationQuery, defaultStatus?: IssueStatus
     shared: pick(query.shared, sharedValues),
     element: one(query.element)?.slice(0, 500),
     change: pick(query.change, changeValues),
+    assignee: assignee && assigneePattern.test(assignee) ? assignee : undefined,
     sort: pick(query.sort, sorts),
     dir: pick(query.dir, ['asc', 'desc'] as const),
     page: Number.isInteger(page) && page > 1 ? page : undefined,
