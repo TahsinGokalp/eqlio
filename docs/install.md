@@ -82,7 +82,7 @@ All settings are in `.env`, next to `compose.yml`. Apply a change with `docker c
 | `EQLIO_WORKER_CPUS`, `EQLIO_WORKER_MEMORY` | Limits of the worker container | `2`, `3g` |
 | `EQLIO_DB_CPUS`, `EQLIO_DB_MEMORY` | Limits of the database container | `2`, `1g` |
 
-Other settings of the API and the worker (account limits, screenshot limits and so on, described in [development.md](development.md)) can be added in a `compose.override.yml` next to `compose.yml`, which Compose reads automatically:
+Other settings of the API and the worker (account limits, screenshot limits, [single sign-on](single-sign-on.md#settings-of-the-api) and so on, described in [development.md](development.md)) can be added in a `compose.override.yml` next to `compose.yml`, which Compose reads automatically:
 
 ```yaml
 services:

@@ -92,7 +92,7 @@ public static class EmergencyCommands
         Log(db, SecurityEventKind.PasswordResetFromCommandLine, user);
         await db.SaveChangesAsync();
         Console.WriteLine($"New password for {user.Email}: {password}");
-        Console.WriteLine("Sign in with it and change it under Account.");
+        Console.WriteLine("Sign in with it and change it in the account menu.");
         if (!await SingleSignOnAccounts.LocalSignInAllowedAsync(db, CancellationToken.None))
         {
             Console.WriteLine($"Signing in with a password is turned off; run {EnableLocalSignIn} first.");
