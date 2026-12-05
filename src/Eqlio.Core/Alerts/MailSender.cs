@@ -5,7 +5,11 @@ using MimeKit;
 namespace Eqlio.Core.Alerts;
 
 /// <summary>A message to send: one subject, a plain-text and an HTML body with the same content.</summary>
-public sealed record MailMessage(IReadOnlyList<string> To, string Subject, string Text, string Html, string Language);
+/// <param name="Headers">Extra headers, for example <c>List-Unsubscribe</c>.</param>
+public sealed record MailMessage(IReadOnlyList<string> To, string Subject, string Text, string Html, string Language)
+{
+    public IReadOnlyDictionary<string, string> Headers { get; init; } = new Dictionary<string, string>();
+}
 
 /// <summary>Sends e-mail through the installation's mail server.</summary>
 public interface IMailSender
@@ -35,6 +39,11 @@ public sealed class SmtpMailSender : IMailSender
         mime.Headers.Add(HeaderId.ContentLanguage, message.Language);
         // Automatic messages: out-of-office replies should not answer them.
         mime.Headers.Add("Auto-Submitted", "auto-generated");
+        foreach (var (name, value) in message.Headers)
+        {
+            mime.Headers.Add(name, value);
+        }
+
         mime.Body = new BodyBuilder { TextBody = message.Text, HtmlBody = message.Html }.ToMessageBody();
 
         using var client = new SmtpClient { Timeout = (int)Timeout.TotalMilliseconds };

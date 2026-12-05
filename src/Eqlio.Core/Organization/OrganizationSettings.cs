@@ -19,6 +19,12 @@ public class OrganizationSettings
     /// <summary>How long scan results are kept, for projects without a rule of their own.</summary>
     public Retention.RetentionSettings Retention { get; set; } = new();
 
+    /// <summary>When the weekly digest e-mail is sent, for every user who gets it.</summary>
+    public Alerts.DigestSchedule Digest { get; set; } = new();
+
+    /// <summary>The scheduled time the last weekly digest was sent for; empty until one was.</summary>
+    public DateTimeOffset? DigestSentFor { get; set; }
+
     public DateTimeOffset UpdatedAt { get; set; }
 }
 

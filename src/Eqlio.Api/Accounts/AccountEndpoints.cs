@@ -49,10 +49,10 @@ public static class AccountEndpoints
 
         var notifications = account.MapGroup("/account/notifications");
         notifications.MapGet("", GetNotifications).RequireRole(UserRole.Viewer)
-            .WithSummary("Whether the signed-in user gets e-mails about issues assigned to them or comments that mention them")
+            .WithSummary("The signed-in user's e-mails: about issues assigned to them or comments that mention them, and the weekly digest")
             .Produces<NotificationSettingsDto>();
         notifications.MapPut("", SetNotifications).RequireRole(UserRole.Viewer)
-            .WithSummary("Turn the e-mails about issues on or off, and choose their language")
+            .WithSummary("Turn the e-mails about issues and the weekly digest on or off, and choose their language and the digest's projects")
             .Produces<NotificationSettingsDto>()
             .ProducesValidationProblem();
     }
@@ -60,10 +60,8 @@ public static class AccountEndpoints
     private static async Task<IResult> GetNotifications(HttpContext context, EqlioDbContext db, CancellationToken cancellationToken)
     {
         var id = context.CurrentUser().Id;
-        return Results.Ok(await db.Users.AsNoTracking()
-            .Where(u => u.Id == id)
-            .Select(u => new NotificationSettingsDto(u.IssueNotifications, u.MailLanguage ?? "en"))
-            .FirstAsync(cancellationToken));
+        var user = await db.Users.AsNoTracking().FirstAsync(u => u.Id == id, cancellationToken);
+        return Results.Ok(await NotificationSettingsDto.FromAsync(user, db, cancellationToken));
     }
 
     private static async Task<IResult> SetNotifications(
@@ -80,6 +78,17 @@ public static class AccountEndpoints
             errors["language"] = [$"Use one of: {string.Join(", ", Eqlio.Core.Localization.InterfaceLanguages.All)}."];
         }
 
+        var projects = request.DigestProjects?.Distinct().ToList();
+        if (projects is { Count: > MaxDigestProjects })
+        {
+            errors["digestProjects"] = [$"Choose at most {MaxDigestProjects} projects, or none for all of them."];
+        }
+        else if (projects is { Count: > 0 } &&
+                 await db.Projects.CountAsync(p => projects.Contains(p.Id), cancellationToken) != projects.Count)
+        {
+            errors["digestProjects"] = ["One of the projects does not exist."];
+        }
+
         if (errors.Count > 0)
         {
             return Results.ValidationProblem(errors);
@@ -93,9 +102,27 @@ public static class AccountEndpoints
             user.MailLanguage = request.Language;
         }
 
+        if (request.Digest is { } digest)
+        {
+            user.WeeklyDigest = digest;
+        }
+
+        if (request.DigestWhenQuiet is { } quiet)
+        {
+            user.DigestWhenQuiet = quiet;
+        }
+
+        if (projects is not null)
+        {
+            user.DigestProjects = projects;
+        }
+
         await db.SaveChangesAsync(cancellationToken);
-        return Results.Ok(new NotificationSettingsDto(user.IssueNotifications, user.MailLanguage ?? "en"));
+        return Results.Ok(await NotificationSettingsDto.FromAsync(user, db, cancellationToken));
     }
+
+    /// <summary>The most projects a weekly digest can be limited to; more than that is close enough to all of them.</summary>
+    public const int MaxDigestProjects = 200;
 
     /// <summary>
     /// Tells the interface whether setup is still needed and who is signed in, and hands out a request token.
@@ -310,12 +337,47 @@ public record LoginRequest(string? Email, string? Password);
 public record ChangePasswordRequest(string? CurrentPassword, string? NewPassword);
 
 /// <param name="Issues">E-mails when an issue is assigned to the user or a comment mentions them; sent only when a mail server is set up.</param>
-/// <param name="Language">The language of those e-mails: en, tr, de, fr or es.</param>
-public record NotificationSettingsDto(bool Issues, string Language);
+/// <param name="Language">The language of the user's e-mails: en, tr, de, fr or es.</param>
+/// <param name="Digest">Whether the user gets the weekly digest.</param>
+/// <param name="DigestWhenQuiet">Whether the digest is sent even in a week in which nothing changed.</param>
+/// <param name="DigestProjects">The projects the digest covers; empty for every project.</param>
+/// <param name="MailConfigured">Whether a mail server is set up; without one no e-mail is sent and the interface hides the digest.</param>
+/// <param name="Schedule">When the installation sends the digest.</param>
+public record NotificationSettingsDto(
+    bool Issues, string Language, bool Digest, bool DigestWhenQuiet, IReadOnlyList<Guid> DigestProjects, bool MailConfigured, DigestScheduleDto Schedule)
+{
+    public static async Task<NotificationSettingsDto> FromAsync(EqlioUser user, EqlioDbContext db, CancellationToken cancellationToken)
+    {
+        var schedule = (await db.OrganizationSettings.AsNoTracking().Select(s => s.Digest).FirstOrDefaultAsync(cancellationToken)) ?? new();
+        var existing = user.DigestProjects.Count == 0
+            ? []
+            : await db.Projects.AsNoTracking().Where(p => user.DigestProjects.Contains(p.Id)).Select(p => p.Id).ToListAsync(cancellationToken);
+        return new NotificationSettingsDto(
+            user.IssueNotifications,
+            user.MailLanguage ?? "en",
+            user.WeeklyDigest,
+            user.DigestWhenQuiet,
+            user.DigestProjects.Where(existing.Contains).ToList(),
+            await db.MailSettings.AnyAsync(cancellationToken),
+            DigestScheduleDto.From(schedule));
+    }
+}
+
+/// <param name="Day">monday … sunday.</param>
+/// <param name="Time">HH:mm in the time zone.</param>
+/// <param name="TimeZone">An IANA time zone, for example Europe/Istanbul.</param>
+public record DigestScheduleDto(string Day, string Time, string TimeZone)
+{
+    public static DigestScheduleDto From(Eqlio.Core.Alerts.DigestSchedule schedule) => new(schedule.Day, schedule.Time, schedule.TimeZone);
+}
 
 /// <param name="Issues">Turn the e-mails about issues on (true) or off (false).</param>
 /// <param name="Language">en, tr, de, fr or es; leave out to keep it.</param>
-public record NotificationSettingsRequest(bool? Issues, string? Language = null);
+/// <param name="Digest">Turn the weekly digest on or off; leave out to keep it.</param>
+/// <param name="DigestWhenQuiet">Send the digest even in a week without changes; leave out to keep it.</param>
+/// <param name="DigestProjects">The projects the digest covers, empty for all; leave out to keep them.</param>
+public record NotificationSettingsRequest(
+    bool? Issues, string? Language = null, bool? Digest = null, bool? DigestWhenQuiet = null, List<Guid>? DigestProjects = null);
 
 /// <param name="Role">What the user may do: owner, admin, member or viewer.</param>
 /// <param name="HasPassword">The user can sign in with a password; false for accounts made through single sign-on.</param>

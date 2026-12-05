@@ -85,6 +85,10 @@ app.UseRouting();
 await using (var scope = app.Services.CreateAsyncScope())
 {
     await scope.ServiceProvider.GetRequiredService<EqlioDbContext>().Database.MigrateAsync();
+    if (app.Configuration.GetValue("Alerts:RunJobs", true))
+    {
+        Eqlio.Core.Alerts.WeeklyDigests.Register(scope.ServiceProvider.GetRequiredService<IRecurringJobManager>());
+    }
 }
 
 // Behind a reverse proxy: the client's address and scheme, when the proxy is trusted (see Hosting).
@@ -114,6 +118,8 @@ app.MapToolbarScript();
 app.MapOpenApi(ApiDocumentation.DocumentPath).ExcludeFromDescription();
 // Shared reports for people without an account; the link's secret opens that one report only.
 app.MapSharedReportEndpoints();
+// Turning the weekly digest off by the link in a digest; the link's signed token names the one user it is for.
+app.MapDigestUnsubscribe();
 
 // Every API endpoint needs a signed-in user whose role allows it (see Roles and docs/roles.md) and, for changes, a request token
 // (or an API token that may write), unless it opts out explicitly (first-run setup, sign-in, session state).
@@ -144,6 +150,7 @@ api.MapAppearanceEndpoints();
 api.MapReportBrandingEndpoints();
 api.MapStorageEndpoints();
 api.MapMailSettingsEndpoints();
+api.MapDigestSettingsEndpoints();
 api.MapAlertEndpoints();
 api.MapAuditEndpoints();
 api.MapAuditChecklistEndpoints();

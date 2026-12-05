@@ -4,7 +4,7 @@ Every user of an installation has one of four roles. Each role may do everything
 
 | Role | What it adds |
 |---|---|
-| Viewer | Reads projects, scans, pages, the documents they link to and the media they show, issues with their comments, reports, audits, statements and rules. Changes nothing except their own password, notification settings and API tokens; cannot comment and is not given issues. Does not see the installation's settings or any stored secret. |
+| Viewer | Reads projects, scans, pages, the documents they link to and the media they show, issues with their comments, reports, audits, statements and rules. Changes nothing except their own password, notification settings (including the weekly digest) and API tokens; cannot comment and is not given issues. Does not see the installation's settings or any stored secret. |
 | Member | Starts and cancels scans, runs user flows, changes the status of issues, assigns issues, comments on them and changes or deletes their own comments, asks the AI for explanations, fixes, alternative-text suggestions and scan summaries and reviews the alternative-text suggestions, builds, deletes and shares reports by link and revokes shared links, and works on audits: samples, checklist results, evidence, guided tests, the Turkish review, statements and locking. |
 | Admin | Changes and deletes anyone's comments; creates, changes and deletes projects with their toolbar, schedule, sign-in details, user flows, alerts and webhooks; deletes scans and audits; changes the AI providers, the mail server, the panel colour and the reports' name and logo; invites users with any role but owner; reads the security log. |
 | Owner | Changes roles, disables, enables and deletes users, invites owners, and sets up single sign-on. |
@@ -35,7 +35,7 @@ The log is not yet a full record of who changed what across the product; that is
 
 ## Permission table
 
-Every endpoint that needs a signed-in user, with the lowest role that may use it. Setup, sign-in (with a password or single sign-on), the session state, the panel colour and accepting an invitation need no session.
+Every endpoint that needs a signed-in user, with the lowest role that may use it. Setup, sign-in (with a password or single sign-on), the session state, the panel colour, accepting an invitation and turning the weekly digest off by the link in a digest need no session.
 
 ### Projects
 
@@ -214,6 +214,8 @@ The shared page itself (`/shared/<secret>`) needs no session and opens only its 
 | `PUT` | `/api/report-branding` | Admin |
 | `DELETE` | `/api/report-branding/logo` | Admin |
 | `PUT` | `/api/report-branding/logo` | Admin |
+| `GET` | `/api/settings/digest` | Admin |
+| `PUT` | `/api/settings/digest` | Admin |
 | `DELETE` | `/api/settings/mail` | Admin |
 | `GET` | `/api/settings/mail` | Admin |
 | `PUT` | `/api/settings/mail` | Admin |

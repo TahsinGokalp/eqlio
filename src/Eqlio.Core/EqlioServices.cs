@@ -65,6 +65,8 @@ public static class EqlioServices
         services.AddScoped<ScanAlerts>();
         services.AddScoped<IIssueNotificationQueue, HangfireIssueNotificationQueue>();
         services.AddScoped<IssueNotifications>();
+        services.AddSingleton<DigestUnsubscribe>();
+        services.AddScoped<WeeklyDigests>();
         return services;
     }
 }

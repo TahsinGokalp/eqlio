@@ -388,6 +388,7 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             settings.Property(s => s.Id).ValueGeneratedNever();
             settings.OwnsOne(s => s.Appearance, appearance => appearance.ToJson());
             settings.OwnsOne(s => s.Retention, retention => retention.ToJson());
+            settings.OwnsOne(s => s.Digest, digest => digest.ToJson());
             settings.Property(s => s.ReportOrganisationName).HasMaxLength(ReportLogoRules.MaxOrganisationNameLength);
         });
 
