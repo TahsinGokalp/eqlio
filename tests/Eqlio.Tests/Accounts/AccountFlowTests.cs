@@ -50,7 +50,7 @@ public sealed class AccountFlowTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
-    public void Only_setup_sign_in_single_sign_on_session_state_theme_colour_and_invitations_skip_the_session_check()
+    public void Only_setup_sign_in_single_sign_on_session_state_theme_colour_invitations_and_digest_unsubscribe_skip_the_session_check()
     {
         var endpoints = app.Services.GetRequiredService<EndpointDataSource>().Endpoints
             .OfType<RouteEndpoint>()
@@ -69,7 +69,8 @@ public sealed class AccountFlowTests(PostgresFixture postgres) : IAsyncLifetime
         // The theme colour is public so the sign-in page shows it too; changing it needs a session.
         // Accepting an invitation is how an invited user gets a password; the link itself is the proof.
         // Single sign-on starts signed out and comes back from the provider before there is a session.
-        Assert.Equal(["/api/appearance", "/api/auth/login", "/api/auth/sso/callback", "/api/auth/sso/start", "/api/invitations/accept", "/api/invitations/lookup", "/api/session", "/api/setup"], anonymous);
+        // The weekly digest's unsubscribe link carries a token signed for one user; it only turns that user's digest off.
+        Assert.Equal(["/api/appearance", "/api/auth/login", "/api/auth/sso/callback", "/api/auth/sso/start", "/api/digest/unsubscribe", "/api/invitations/accept", "/api/invitations/lookup", "/api/session", "/api/setup"], anonymous);
     }
 
     [Fact]
