@@ -1073,6 +1073,8 @@ export type SecurityEventKind =
   | 'singleSignOnRoleChanged'
   | 'localSignInEnabledFromCommandLine'
   | 'passwordResetFromCommandLine'
+  | 'reportShareCreated'
+  | 'reportShareRevoked'
 
 export interface SecurityEvent {
   id: number
@@ -1718,6 +1720,48 @@ export interface AuditTable {
   pages: { url: string; title: string | null; pageType: SamplePageType }[]
   summary: AuditTableSummary
   criteria: AuditTableRow[]
+}
+
+/** Whether reports may be shared by link in this installation, and the links' lifetimes in days. */
+export interface ReportSharing {
+  enabled: boolean
+  defaultDays: number
+  maxDays: number
+}
+
+/** What a shared link shows: a scan report, an audit's results, the Turkish review report or a statement. */
+export type ReportShareKind = 'scan' | 'audit' | 'review' | 'statement'
+
+/** A read-only link to one report; its secret is shown only when it is created. */
+export interface ReportShare {
+  id: string
+  projectId: string
+  kind: ReportShareKind
+  reportId: string
+  scanId: string | null
+  auditId: string | null
+  /** The scanned address for a scan report, the audit's name otherwise. */
+  title: string
+  language: string
+  reportCreatedAt: string
+  createdBy: string | null
+  createdAt: string
+  expiresAt: string
+  lastAccessedAt: string | null
+  accessCount: number
+  hasPassword: boolean
+}
+
+export interface CreatedReportShare {
+  share: ReportShare
+  path: string
+  /** The whole link with the installation's address; null when the server does not know it. */
+  url: string | null
+}
+
+export interface ReportShareList {
+  enabled: boolean
+  items: ReportShare[]
 }
 
 /** A report of one audit in one language; its files are at `api.auditReportFileUrl` once it is ready. */
@@ -2429,6 +2473,19 @@ export const api = {
     }),
   /** Download addresses; the browser sends the session cookie with them. */
   reportFileUrl: (reportId: string, format: 'html' | 'pdf') => `/api/reports/${encodeURIComponent(reportId)}/${format}`,
+  /** Whether reports may be shared by link. */
+  getReportSharing: () => request<ReportSharing>('/api/report-sharing'),
+  /** Creates a read-only link to a ready scan or audit report; the link is in this answer only. */
+  createReportShare: (report: { scanReportId: string } | { auditReportId: string }, expiresInDays: number, password: string) =>
+    request<CreatedReportShare>(
+      'scanReportId' in report
+        ? `/api/reports/${encodeURIComponent(report.scanReportId)}/shares`
+        : `/api/audit-reports/${encodeURIComponent(report.auditReportId)}/shares`,
+      { method: 'POST', body: json({ expiresInDays, password: password || null }) },
+    ),
+  /** The project's links that are neither expired nor revoked. */
+  listReportShares: (projectId: string) => request<ReportShareList>(`/api/projects/${encodeURIComponent(projectId)}/report-shares`),
+  revokeReportShare: (shareId: string) => request<void>(`/api/report-shares/${encodeURIComponent(shareId)}`, { method: 'DELETE' }),
   /** Deletes a report and its files. */
   deleteReport: (reportId: string) => request<void>(`/api/reports/${encodeURIComponent(reportId)}`, { method: 'DELETE' }),
 

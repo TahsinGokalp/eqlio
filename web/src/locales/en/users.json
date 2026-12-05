@@ -106,7 +106,9 @@
       "singleSignOnLinked": "{target} linked their account to the identity provider {detail}",
       "singleSignOnRoleChanged": "The identity provider changed the role of {target}: {detail}",
       "localSignInEnabledFromCommandLine": "Turned password sign-in back on from the command line",
-      "passwordResetFromCommandLine": "Set a new password for {target} from the command line"
+      "passwordResetFromCommandLine": "Set a new password for {target} from the command line",
+      "reportShareCreated": "Shared a report by link: {detail}",
+      "reportShareRevoked": "Revoked a shared report link: {detail}"
     }
   },
   "accept": {

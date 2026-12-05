@@ -106,7 +106,9 @@
       "singleSignOnLinked": "{target} hat das Konto mit dem Identitätsanbieter verknüpft: {detail}",
       "singleSignOnRoleChanged": "Der Identitätsanbieter hat die Rolle von {target} geändert: {detail}",
       "localSignInEnabledFromCommandLine": "Anmeldung mit Passwort über die Befehlszeile wieder eingeschaltet",
-      "passwordResetFromCommandLine": "Neues Passwort für {target} über die Befehlszeile gesetzt"
+      "passwordResetFromCommandLine": "Neues Passwort für {target} über die Befehlszeile gesetzt",
+      "reportShareCreated": "Einen Bericht per Link geteilt: {detail}",
+      "reportShareRevoked": "Einen geteilten Berichtslink widerrufen: {detail}"
     }
   },
   "accept": {

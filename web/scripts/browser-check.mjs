@@ -81,6 +81,11 @@ const sso = {
   redirectUri: 'https://eqlio.example.org/api/auth/sso/callback',
   updatedAt: '2026-12-04T09:00:00Z',
 }
+const reportShares = [
+  { id: 's1', projectId: 'p1', kind: 'scan', reportId: 'r1', scanId: 'a1', auditId: null, title: 'https://www.example.com/a/rather/long/start/address/for/narrow/screens', language: 'tr', reportCreatedAt: '2026-12-02T10:00:00Z', createdBy: 'accessibility-lead-with-a-long-address@example.org', createdAt: '2026-12-03T09:00:00Z', expiresAt: '2027-01-02T09:00:00Z', lastAccessedAt: '2026-12-04T12:30:00Z', accessCount: 4, hasPassword: true },
+  { id: 's2', projectId: 'p1', kind: 'audit', reportId: 'ar1', scanId: null, auditId: 'au1', title: 'Accessibility audit of the customer portal before the spring release', language: 'en', reportCreatedAt: '2026-12-05T10:00:00Z', createdBy: null, createdAt: '2026-12-05T11:00:00Z', expiresAt: '2027-12-05T11:00:00Z', lastAccessedAt: null, accessCount: 0, hasPassword: false },
+]
+
 const reportLogo = {
   file: `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40"><rect width="120" height="40" fill="#0f766e"/><text x="10" y="27" fill="#ffffff" font-size="20">Kurum</text></svg>').toString('base64')}`,
   contentType: 'image/svg+xml',
@@ -979,6 +984,12 @@ async function fakeApi(route, state) {
       ? json(400, { errors: { url: ['Enter an address on example.com.'] } })
       : json(200, [pending, running, completed, failed])
   }
+  if (url.pathname === '/api/report-sharing') return json(200, { enabled: !state.sharingOff, defaultDays: 30, maxDays: 365 })
+  if (/^\/api\/(reports|audit-reports)\/\w+\/shares$/.test(url.pathname)) {
+    return json(201, { share: { ...reportShares[0], id: 's9', accessCount: 0, lastAccessedAt: null }, path: '/shared/Xk3pQ9vT2mL8nR5wY1zA7cB4dF6gH0jK2sE9uI3oP5q', url: 'https://eqlio.example.org/shared/Xk3pQ9vT2mL8nR5wY1zA7cB4dF6gH0jK2sE9uI3oP5q' })
+  }
+  if (url.pathname === '/api/projects/p1/report-shares') return json(200, { enabled: !state.sharingOff, items: reportShares })
+  if (/^\/api\/report-shares\/\w+$/.test(url.pathname)) return json(204)
   if (/^\/api\/scans\/\w+\/reports$/.test(url.pathname)) {
     const report = (overrides) => ({ id: 'r1', scanId: 'a1', language: 'tr', status: 'ready', detail: 'full', includeSummary: false, createdAt: '2026-12-02T10:00:00Z', finishedAt: '2026-12-02T10:00:04Z', issueCount: 12, htmlBytes: 31_000, pdfBytes: 2_600_000, htmlMilliseconds: 12, pdfMilliseconds: 140, ...overrides })
     return json(200, { defaultLanguage: 'de', items: [report({ id: 'r3', language: 'de', status: 'running', issueCount: null, htmlBytes: null, pdfBytes: null }), report({ id: 'r2', language: 'en', status: 'failed' }), report({ includeSummary: true })] })
@@ -1128,6 +1139,8 @@ const pages = [
   { name: 'project-webhook-deliveries', path: '/projects/p1', state: signedIn, act: async (page) => { await page.getByTestId('webhook-deliveries-toggle').first().click(); await page.getByTestId('webhook-deliveries').locator('table').waitFor() } },
   { name: 'project-webhook-form-errors', path: '/projects/p1', state: { ...signedIn, noMail: true, noWebhooks: true }, act: async (page) => { await page.getByTestId('webhook-add').click(); await page.locator('#webhook-url').fill('http://10.0.0.5/hook'); await page.getByTestId('webhook-generate').click(); await page.getByTestId('webhook-save').click(); await page.locator('#webhook-url-error').waitFor() } },
   { name: 'project-webhook-remove', path: '/projects/p1', state: signedIn, act: async (page) => { await page.getByTestId('webhook-remove').nth(1).click(); await page.getByRole('alertdialog').waitFor() } },
+  { name: 'project-share-revoke', path: '/projects/p1', state: signedIn, act: async (page) => { await page.getByTestId('revoke-share-s1').click(); await page.getByRole('alertdialog').waitFor() } },
+  { name: 'project-shares-off', path: '/projects/p1', state: { ...signedIn, sharingOff: true }, ready: '[data-testid="report-shares-disabled"]' },
   { name: 'project-toolbar-unavailable', path: '/projects/p1', state: { ...signedIn, noToolbar: true }, ready: '[data-testid="toolbar-unavailable"]' },
   { name: 'project-scan-error', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#scan-url').fill('https://example.org/'); await page.locator('#scan-url').press('Enter') } },
   {
@@ -1217,6 +1230,9 @@ const pages = [
   { name: 'keyboard-tr', path: '/scans/a1/pages/1/keyboard', state: signedIn, locale: 'tr', ready: '[data-testid="keyboard-stops"]' },
   { name: 'keyboard-de', path: '/scans/a1/pages/1/keyboard', state: signedIn, locale: 'de', ready: '[data-testid="keyboard-stops"]' },
   { name: 'results', path: '/scans/a1', state: signedIn, act: async (page) => { await page.locator('details summary').first().click(); await page.locator('[data-element-index]').first().waitFor() } },
+  { name: 'results-share', path: '/scans/a1', state: signedIn, act: async (page) => { await page.getByTestId('share-report-r1').click(); await page.getByTestId('share-report-dialog').waitFor() } },
+  { name: 'results-share-errors', path: '/scans/a1', state: signedIn, act: async (page) => { await page.getByTestId('share-report-r1').click(); await page.getByTestId('share-days').fill('400'); await page.getByTestId('share-password').fill('short'); await page.getByTestId('share-create').click(); await page.locator('[aria-invalid="true"]').first().waitFor() } },
+  { name: 'results-share-created', path: '/scans/a1', state: signedIn, act: async (page) => { await page.getByTestId('share-report-r1').click(); await page.getByTestId('share-password').fill('a shared password'); await page.getByTestId('share-create').click(); await page.getByTestId('share-link').waitFor() } },
   { name: 'results-failed', path: '/scans/a2', state: signedIn },
   { name: 'results-running', path: '/scans/a3', state: signedIn },
   { name: 'results-cancelled', path: '/scans/a5', state: signedIn },

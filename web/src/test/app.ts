@@ -63,7 +63,7 @@ import type {
 import type { FlowStep, FlowRun, FlowKind, KeyboardStop, ScanPageKeyboard } from '@/api'
 import type { SingleSignOnSettings } from '@/api'
 import type { AltTextList, AltTextReview, ScanAiSummary } from '@/api'
-import type { ReportLogo } from '@/api'
+import type { ReportLogo, ReportShare, ReportSharing } from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
 import { buildRouter } from '@/router'
@@ -112,6 +112,10 @@ export interface FakeApi {
   reportBranding?: { organisationName: string | null; logo: ReportLogo | null }
   /** Each project's own report logo. */
   projectLogos?: Record<string, ReportLogo>
+  /** Whether reports may be shared by link; on by default. */
+  reportSharing?: ReportSharing
+  /** Links to reports, revoked ones included (with `revoked`). */
+  reportShares?: (ReportShare & { revoked?: boolean })[]
   /** Storage use, retention rules and removals; built from the projects unless set. */
   storage?: Storage
   /** Scans a completed audit's sample was drawn from; deleting them is refused. */
@@ -1538,6 +1542,57 @@ export function installFakeApi(state: FakeApi) {
       if (answer) {
         return respond(answer.status, answer.body)
       }
+    }
+
+    if (path === '/api/report-sharing' && method === 'GET') {
+      return respond(200, state.reportSharing ?? { enabled: true, defaultDays: 30, maxDays: 365 })
+    }
+
+    const shareCreate = /^\/api\/(reports|audit-reports)\/([\w-]+)\/shares$/.exec(path)
+    if (shareCreate && method === 'POST') {
+      const [, type, reportId] = shareCreate
+      if (state.reportSharing && !state.reportSharing.enabled) return respond(409, { code: 'sharingDisabled' })
+      const days = body?.expiresInDays ?? 30
+      if (days < 1 || days > 365) return respond(400, { errors: { expiresInDays: ['Choose from 1 to 365 days.'] } })
+      if (body?.password && body.password.length < 8) return respond(400, { errors: { password: ['Too short.'] } })
+      const scanId = Object.entries(state.reports).find(([, items]) => items.some((report) => report.id === reportId))?.[0]
+      const scan = state.scans.find((item) => item.id === scanId)
+      const report = scanId ? state.reports[scanId]!.find((item) => item.id === reportId) : undefined
+      const now = new Date('2026-12-05T10:00:00Z')
+      const share: ReportShare = {
+        id: `0193b0e0-0000-7000-8000-${String((state.reportShares?.length ?? 0) + 1).padStart(12, '0')}`,
+        projectId: scan?.projectId ?? state.projects[0]?.id ?? '',
+        kind: type === 'reports' ? 'scan' : 'audit',
+        reportId: reportId!,
+        scanId: scanId ?? null,
+        auditId: null,
+        title: scan?.url ?? 'Audit',
+        language: report?.language ?? 'en',
+        reportCreatedAt: report?.createdAt ?? now.toISOString(),
+        createdBy: state.user?.email ?? null,
+        createdAt: now.toISOString(),
+        expiresAt: new Date(now.getTime() + days * 86_400_000).toISOString(),
+        lastAccessedAt: null,
+        accessCount: 0,
+        hasPassword: Boolean(body?.password),
+      }
+      ;(state.reportShares ??= []).push(share)
+      const secret = 'q'.repeat(43)
+      return respond(201, { share, path: `/shared/${secret}`, url: `https://eqlio.example.org/shared/${secret}` })
+    }
+
+    const shareList = /^\/api\/projects\/([\w-]+)\/report-shares$/.exec(path)
+    if (shareList && method === 'GET') {
+      const items = (state.reportShares ?? []).filter((share) => share.projectId === shareList[1] && !share.revoked)
+      return respond(200, { enabled: state.reportSharing?.enabled ?? true, items })
+    }
+
+    const shareRevoke = /^\/api\/report-shares\/([\w-]+)$/.exec(path)
+    if (shareRevoke && method === 'DELETE') {
+      const share = state.reportShares?.find((item) => item.id === shareRevoke[1])
+      if (!share) return respond(404)
+      share.revoked = true
+      return respond(204)
     }
 
     if (path.startsWith('/api/report-branding') || /^\/api\/projects\/[\w-]+\/report-logo$/.test(path)) {

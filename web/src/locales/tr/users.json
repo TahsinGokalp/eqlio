@@ -106,7 +106,9 @@
       "singleSignOnLinked": "{target} hesabını kimlik sağlayıcıya bağladı: {detail}",
       "singleSignOnRoleChanged": "Kimlik sağlayıcı {target} kullanıcısının rolünü değiştirdi: {detail}",
       "localSignInEnabledFromCommandLine": "Parolayla girişi komut satırından yeniden açtı",
-      "passwordResetFromCommandLine": "{target} için komut satırından yeni parola belirledi"
+      "passwordResetFromCommandLine": "{target} için komut satırından yeni parola belirledi",
+      "reportShareCreated": "Bir raporu bağlantıyla paylaştı: {detail}",
+      "reportShareRevoked": "Paylaşılan bir rapor bağlantısını iptal etti: {detail}"
     }
   },
   "accept": {

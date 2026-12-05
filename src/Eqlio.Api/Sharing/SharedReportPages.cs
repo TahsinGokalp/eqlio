@@ -56,7 +56,7 @@ public static class SharedReportPages
         "html{color-scheme:light dark}" +
         "body{margin:0;font:1rem/1.5 system-ui,sans-serif;color:#1c1d21;background:#fff}" +
         "main{max-width:32rem;margin:0 auto;padding:3rem 1rem}" +
-        "h1{font-size:1.5rem;line-height:1.25;margin:0 0 1rem}" +
+        "h1{font-size:1.5rem;line-height:1.25;margin:0 0 1rem;hyphens:auto;overflow-wrap:anywhere}" +
         "label{display:block;font-weight:600;margin:1.5rem 0 .25rem}" +
         "input{box-sizing:border-box;width:100%;font:inherit;padding:.5rem .75rem;border:1px solid #6b6f7b;border-radius:.375rem;color:inherit;background:inherit}" +
         "input[aria-invalid=true]{border-color:#b42318}" +

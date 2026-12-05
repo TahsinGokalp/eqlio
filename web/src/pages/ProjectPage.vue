@@ -21,6 +21,7 @@ import DeleteProjectDialog from '@/components/projects/DeleteProjectDialog.vue'
 import AlertSection from '@/components/alerts/AlertSection.vue'
 import WebhookSection from '@/components/alerts/WebhookSection.vue'
 import ScheduleSection from '@/components/projects/ScheduleSection.vue'
+import ReportSharesSection from '@/components/projects/ReportSharesSection.vue'
 import ToolbarSection from '@/components/projects/ToolbarSection.vue'
 import ScanTable from '@/components/scans/ScanTable.vue'
 import ScoreSummary from '@/components/score/ScoreSummary.vue'
@@ -405,6 +406,8 @@ async function deleted() {
         <p v-if="scans?.length === 0" class="text-muted-foreground">{{ t('projects.detail.noScans') }}</p>
         <ScanTable v-else-if="scans" :scans="scans" :label="t('scans.list.heading')" />
       </section>
+
+      <ReportSharesSection :key="`shares-${project.id}`" :project-id="project.id" />
 
       <ToolbarSection v-if="hasRole('admin')" :project="project" @saved="(toolbar) => project && (project.toolbar = toolbar)" />
 
