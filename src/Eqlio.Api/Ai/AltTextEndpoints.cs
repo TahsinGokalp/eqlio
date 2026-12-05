@@ -9,7 +9,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Eqlio.Api.Ai;
 
-/// <param name="Items">The images to suggest for; null or empty with <see cref="All"/> for every image of the scan.</param>
+/// <param name="Items">The images to suggest for, also again; null or empty with <see cref="All"/>.</param>
+/// <param name="All">Every image of the scan that has no suggestion yet or whose suggestion failed.</param>
 /// <param name="Lang">The interface language: the model's note is written in it, and so is the alternative of a page without a language.</param>
 /// <param name="ConfirmSignedIn">The person agreed that images of pages behind the project's sign-in go to the provider.</param>
 public record AltTextRequest(IReadOnlyList<AltTextImageRef>? Items, bool All, string? Lang, bool ConfirmSignedIn);
@@ -241,9 +242,22 @@ public static class AltTextEndpoints
             return Results.Conflict(new ErrorCodeDto("signInConfirmationRequired"));
         }
 
+        var existing = await db.AltTextSuggestions
+            .Where(s => s.ScanId == scanId)
+            .ToDictionaryAsync(s => (s.PageId, s.Selector), cancellationToken);
+
+        // "All" asks for the images without a suggestion and those whose suggestion failed; suggestions people may
+        // have reviewed are asked again only by name.
         var wanted = request.All
             ? candidates
+                .Where(c => !existing.TryGetValue((c.PageId, c.Image.Selector), out var s) || s.Status == AltTextStatus.Failed)
+                .ToList()
             : candidates.Where(c => request.Items!.Any(i => i.PageId == c.PageId && i.Selector == c.Image.Selector)).ToList();
+        if (wanted.Count == 0 && request.All)
+        {
+            return Results.Accepted(value: new AltTextQueuedDto(0, 0));
+        }
+
         if (wanted.Count == 0)
         {
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["items"] = ["None of these images can be suggested for."] });
@@ -254,9 +268,6 @@ public static class AltTextEndpoints
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["items"] = [$"Ask for at most {MaxBatch} images at once."] });
         }
 
-        var existing = await db.AltTextSuggestions
-            .Where(s => s.ScanId == scanId)
-            .ToDictionaryAsync(s => (s.PageId, s.Selector), cancellationToken);
         var now = time.GetUtcNow();
         var userId = context.CurrentUser().Id;
         var queued = new List<Guid>();

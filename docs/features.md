@@ -80,7 +80,7 @@ Within **Later**, mobile app features come last.
 | AI-02 | Suggest a code fix for the element, shown as a before/after diff | MVP |
 | AI-03 | Re-check a suggested fix against the rules before showing it | MVP |
 | AI-04 | Several AI providers and models configured side by side, including a local model, with a model chosen per task; the platform works with AI switched off | MVP |
-| AI-05 | Alternative-text suggestions for images, using the page context, with human approval | Next |
+| AI-05 | Alternative-text suggestions for images, using the image and its page context, with the image's role, in the page's language, as drafts a person approves, changes or rejects ([development.md](development.md#alternative-text-suggestions)) | Next |
 | AI-06 | Summary of a scan and of what changed since the last one | Next |
 | AI-07 | Assistant chat about a project's results ("why does 1.4.3 fail on this page?") | Later |
 | AI-08 | Review of things rules cannot judge: alt text quality, link text, heading wording, plain language | Later |

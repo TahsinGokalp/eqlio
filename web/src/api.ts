@@ -857,9 +857,61 @@ export interface ProjectSummary {
 export type AiProviderKind = 'openAiCompatible' | 'anthropic'
 
 /** The kinds of work a model is chosen for. */
-export type AiTaskName = 'explain' | 'fix'
+export type AiTaskName = 'explain' | 'fix' | 'altText'
 
-export const aiTasks: readonly AiTaskName[] = ['explain', 'fix']
+export const aiTasks: readonly AiTaskName[] = ['explain', 'fix', 'altText']
+
+export type AltTextReason = 'missing' | 'fileName' | 'generic' | 'tooLong'
+export type AltTextStatus = 'queued' | 'suggesting' | 'ready' | 'failed'
+export type AltTextRole = 'informative' | 'functional' | 'decorative' | 'complex' | 'text'
+export type AltTextReview = 'draft' | 'approved' | 'rejected'
+
+/** A model's suggestion for one image: a draft until a person approves or rejects it. */
+export interface AltTextSuggestion {
+  id: string
+  status: AltTextStatus
+  /** Why it failed, as a code to translate. */
+  error: string | null
+  /** The language the alternative is written in: the page's. */
+  language: string
+  role: AltTextRole | null
+  /** Empty for a decorative image. */
+  suggestedAlt: string | null
+  longDescription: string | null
+  note: string | null
+  model: string | null
+  review: AltTextReview
+  approvedAlt: string | null
+  reviewedAt: string | null
+  hasImage: boolean
+  updatedAt: string
+}
+
+/** An image of a scanned page whose text alternative is missing or looks wrong. */
+export interface AltTextImage {
+  pageId: number
+  pageUrl: string
+  selector: string
+  kind: string
+  source: string | null
+  currentAlt: string | null
+  reason: AltTextReason
+  inLink: boolean
+  linkText: string | null
+  pageLanguage: string | null
+  suggestion: AltTextSuggestion | null
+}
+
+export interface AltTextList {
+  /** The altText task has a model. */
+  enabled: boolean
+  provider: string | null
+  model: string | null
+  /** The project signs in to its site; its images need a separate confirmation before they are sent. */
+  signInRequired: boolean
+  estimatedInputTokensPerImage: number
+  images: AltTextImage[]
+}
 
 /** An AI provider. Its API key is never sent back; `hasApiKey` says whether one is stored. */
 export interface AiProvider {
@@ -2286,6 +2338,24 @@ export const api = {
   /** The keyboard walk of a page: the elements Tab reached, in order. */
   getPageKeyboard: (scanId: string, pageId: number) =>
     request<ScanPageKeyboard>(`/api/scans/${encodeURIComponent(scanId)}/pages/${pageId}/keyboard`),
+  getAltText: (scanId: string) => request<AltTextList>(`/api/scans/${encodeURIComponent(scanId)}/alt-text`),
+  requestAltText: (
+    scanId: string,
+    body: { items?: { pageId: number; selector: string }[]; all?: boolean; lang: string; confirmSignedIn: boolean },
+  ) =>
+    request<{ queued: number; skipped: number }>(`/api/scans/${encodeURIComponent(scanId)}/alt-text`, {
+      method: 'POST',
+      body: json(body),
+    }),
+  reviewAltText: (id: string, review: AltTextReview, alt?: string) =>
+    request<AltTextSuggestion>(`/api/alt-text/${encodeURIComponent(id)}/review`, {
+      method: 'PUT',
+      body: json({ review, alt }),
+    }),
+  altTextImageUrl: (id: string) => `/api/alt-text/${encodeURIComponent(id)}/image`,
+  /** Download address of the approved alternatives as CSV; the browser sends the session cookie with it. */
+  altTextExportUrl: (scanId: string, language: string) =>
+    `/api/scans/${encodeURIComponent(scanId)}/alt-text/export?` + queryString({ lang: language }),
   keyboardScreenshotUrl: (scanId: string, pageId: number) =>
     `/api/scans/${encodeURIComponent(scanId)}/pages/${pageId}/keyboard/screenshot`,
 

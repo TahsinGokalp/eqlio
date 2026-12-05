@@ -93,6 +93,7 @@ describe('AI settings', () => {
       body: {
         explain: { providerId: aiProvider.id, model: 'qwen3:4b-instruct' },
         fix: { providerId: cloudProvider.id, model: 'large-model' },
+        altText: null,
       },
     })
     expect(api.ai.tasks.find((task) => task.task === 'fix')?.model).toBe('large-model')
@@ -104,6 +105,7 @@ describe('AI settings', () => {
     expect(api.calls.filter((call) => call.method === 'PUT').at(-1)?.body).toEqual({
       explain: null,
       fix: { providerId: cloudProvider.id, model: 'large-model' },
+      altText: null,
     })
   })
 

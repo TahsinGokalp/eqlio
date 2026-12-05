@@ -10,7 +10,9 @@
     "explain": "Problem erklären",
     "explainHint": "Erklärt ein Problem in einfacher Sprache: wen es betrifft und warum.",
     "fix": "Korrektur vorschlagen",
-    "fixHint": "Schlägt eine Änderung am fehlerhaften Code vor."
+    "fixHint": "Schlägt eine Änderung am fehlerhaften Code vor.",
+    "altText": "Alternativtext vorschlagen",
+    "altTextHint": "Schlägt Alternativtexte für Bilder vor, anhand des Bildes und seiner Umgebung. Braucht ein Modell, das Bilder versteht; das Bild selbst wird an den Anbieter gesendet."
   },
   "providers": {
     "title": "Anbieter",

@@ -62,6 +62,7 @@ import type {
 } from '@/api'
 import type { FlowStep, FlowRun, FlowKind, KeyboardStop, ScanPageKeyboard } from '@/api'
 import type { SingleSignOnSettings } from '@/api'
+import type { AltTextList, AltTextReview } from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
 import { buildRouter } from '@/router'
@@ -164,6 +165,8 @@ export interface FakeApi {
   inventories: Record<string, PageInventory>
   /** Keyboard walks by `<scan id>/<page id>`; a page without one has none. */
   keyboards: Record<string, ScanPageKeyboard>
+  /** Alternative-text suggestions by scan id. */
+  altText?: Record<string, AltTextList>
   calls: { method: string; path: string; body?: unknown }[]
   /** The comments of each issue, oldest first. */
   comments?: Record<number, IssueComment[]>
@@ -798,11 +801,77 @@ export function fixSuggestion(overrides: Partial<FixSuggestion> = {}): FixSugges
   }
 }
 
-/** AI settings with a model for both tasks. */
+/** AI settings with a model for explaining and fixing. */
 export function aiSettingsWithFix(): AiSettings {
   const settings = aiSettings()
-  settings.tasks = settings.tasks.map((task) => ({ ...task, providerId: aiProvider.id, model: 'qwen3:4b-instruct' }))
+  settings.tasks = settings.tasks.map((task) =>
+    task.task === 'altText' ? task : { ...task, providerId: aiProvider.id, model: 'qwen3:4b-instruct' },
+  )
   return settings
+}
+
+/** AI settings with a vision model for alternative-text suggestions. */
+export function aiSettingsWithAltText(): AiSettings {
+  const settings = aiSettings()
+  settings.tasks = settings.tasks.map((task) =>
+    task.task === 'altText' ? { ...task, providerId: aiProvider.id, model: 'qwen2.5vl:3b' } : task,
+  )
+  return settings
+}
+
+/** Images of the completed scan with a missing or doubtful alternative: one without a suggestion, one with a draft. */
+export function altTextList(overrides: Partial<AltTextList> = {}): AltTextList {
+  return {
+    enabled: true,
+    provider: aiProvider.name,
+    model: 'qwen2.5vl:3b',
+    signInRequired: false,
+    estimatedInputTokensPerImage: 1500,
+    images: [
+      {
+        pageId: 1,
+        pageUrl: 'https://example.com/',
+        selector: '#logo',
+        kind: 'img',
+        source: 'https://example.com/logo.png',
+        currentAlt: null,
+        reason: 'missing',
+        inLink: true,
+        linkText: '',
+        pageLanguage: 'tr',
+        suggestion: null,
+      },
+      {
+        pageId: 1,
+        pageUrl: 'https://example.com/',
+        selector: '#chart',
+        kind: 'img',
+        source: 'https://example.com/IMG_2041.jpg',
+        currentAlt: 'IMG_2041.jpg',
+        reason: 'fileName',
+        inLink: false,
+        linkText: null,
+        pageLanguage: 'tr',
+        suggestion: {
+          id: '0193a000-0000-7000-8000-00000000a171',
+          status: 'ready',
+          error: null,
+          language: 'tr',
+          role: 'complex',
+          suggestedAlt: 'Aylara göre satışlar artıyor',
+          longDescription: 'Ocak 10, Şubat 20.',
+          note: 'A chart.',
+          model: 'qwen2.5vl:3b',
+          review: 'draft',
+          approvedAlt: null,
+          reviewedAt: null,
+          hasImage: true,
+          updatedAt: '2026-12-05T09:00:00Z',
+        },
+      },
+    ],
+    ...overrides,
+  }
 }
 
 export function aiSettings(withProviders = true): AiSettings {
@@ -813,6 +882,7 @@ export function aiSettings(withProviders = true): AiSettings {
         tasks: [
           { task: 'explain', providerId: aiProvider.id, model: 'qwen3:4b-instruct' },
           { task: 'fix', providerId: null, model: null },
+          { task: 'altText', providerId: null, model: null },
         ],
       }
     : {
@@ -821,6 +891,7 @@ export function aiSettings(withProviders = true): AiSettings {
         tasks: [
           { task: 'explain', providerId: null, model: null },
           { task: 'fix', providerId: null, model: null },
+          { task: 'altText', providerId: null, model: null },
         ],
       }
 }
@@ -1477,6 +1548,60 @@ export function installFakeApi(state: FakeApi) {
     if (path === '/api/ai/status' && method === 'GET') {
       const tasks = Object.fromEntries(state.ai.tasks.map((task) => [task.task, task.providerId !== null]))
       return respond(200, { enabled: state.ai.enabled, tasks })
+    }
+
+    const altText = /^\/api\/scans\/([^/]+)\/alt-text$/.exec(path)
+    if (altText && method === 'GET') {
+      const list = state.altText?.[altText[1]!]
+      return list ? respond(200, list) : respond(404)
+    }
+
+    if (altText && method === 'POST') {
+      const list = state.altText?.[altText[1]!]
+      if (!list) return respond(404)
+      if (!list.enabled) return respond(409, { code: 'notConfigured' })
+      const request = body as { items?: { pageId: number; selector: string }[]; all?: boolean; confirmSignedIn: boolean }
+      if (list.signInRequired && !request.confirmSignedIn) return respond(409, { code: 'signInConfirmationRequired' })
+      const targets = list.images.filter(
+        (image) => (request.all ? !image.suggestion || image.suggestion.status === 'failed' : request.items?.some((item) => item.pageId === image.pageId && item.selector === image.selector)),
+      )
+      for (const image of targets) {
+        image.suggestion = {
+          id: `0193a000-0000-7000-8000-${String(list.images.indexOf(image)).padStart(12, '0')}`,
+          status: 'queued',
+          error: null,
+          language: image.pageLanguage ?? 'en',
+          role: null,
+          suggestedAlt: null,
+          longDescription: null,
+          note: null,
+          model: null,
+          review: 'draft',
+          approvedAlt: null,
+          reviewedAt: null,
+          hasImage: false,
+          updatedAt: '2026-12-05T09:00:00Z',
+        }
+      }
+      return respond(202, { queued: targets.length, skipped: 0 })
+    }
+
+    const altReview = /^\/api\/alt-text\/([^/]+)\/review$/.exec(path)
+    if (altReview && method === 'PUT') {
+      const request = body as { review: AltTextReview; alt?: string }
+      for (const list of Object.values(state.altText ?? {})) {
+        const image = list.images.find((i) => i.suggestion?.id === altReview[1])
+        if (image?.suggestion) {
+          image.suggestion = {
+            ...image.suggestion,
+            review: request.review,
+            approvedAlt: request.review === 'approved' ? (request.alt ?? image.suggestion.suggestedAlt ?? '').trim() : null,
+            reviewedAt: request.review === 'draft' ? null : '2026-12-05T10:00:00Z',
+          }
+          return respond(200, image.suggestion)
+        }
+      }
+      return respond(404)
     }
 
     if (/^\/api\/issues\/\d+\/(explanation|fix)$/.test(path) && method === 'POST') {

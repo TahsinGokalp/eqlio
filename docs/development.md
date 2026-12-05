@@ -273,7 +273,7 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `GET` | `/api/wcag/criteria` | The success criteria of `?version=` (`2.0`, `2.1`, `2.2`; default `2.2`) and `?level=` (`A`, `AA`, `AAA`; default `AA`), each with its automation status and the rules that check it. `?lang=` as above |
 | `GET` | `/api/rules` | The rules of the latest rule catalog with their severity and success criteria |
 | `GET` | `/api/ai` | AI providers (without their keys), the model of each task, and whether any task is switched on (see [AI providers](#ai-providers)) |
-| `GET` | `/api/ai/status` | `{ "enabled", "tasks": { "explain": true, "fix": false } }`: which tasks have a model |
+| `GET` | `/api/ai/status` | `{ "enabled", "tasks": { "explain": true, "fix": false, "altText": false } }`: which tasks have a model |
 | `POST` | `/api/ai/providers` | Add a provider (`201`). Body: see [AI providers](#ai-providers) |
 | `PUT` | `/api/ai/providers/{id}` | Replace a provider's settings; the key is kept unless `apiKey` is given |
 | `DELETE` | `/api/ai/providers/{id}` | Delete a provider (`204`); the tasks that used it are switched off |
@@ -281,6 +281,11 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `PUT` | `/api/ai/tasks` | Set the model of every task: `{ "explain": { "providerId", "model" }, "fix": null }`; a task left out or `null` is switched off |
 | `POST` | `/api/issues/{id}/explanation` | Explain an issue in plain language with the model of the `explain` task, streamed as it is written (see [Issue explanations](#issue-explanations)) |
 | `POST` | `/api/issues/{id}/fix` | Suggest a fix for an issue's element with the model of the `fix` task, checked with the same rule before it is shown (see [Fix suggestions](#fix-suggestions)) |
+| `GET` | `/api/scans/{id}/alt-text` | The scan's images whose text alternative is missing or doubtful, with their suggestions (see [Alternative-text suggestions](#alternative-text-suggestions)) |
+| `POST` | `/api/scans/{id}/alt-text` | Queue suggestions with the model of the `altText` task (`202`). Body: `{ "items": [{ "pageId", "selector" }], "lang", "confirmSignedIn" }` or `{ "all": true, … }` |
+| `PUT` | `/api/alt-text/{id}/review` | Approve (`{ "review": "approved", "alt": "…" }`, the alternative optionally changed), reject or set back to draft |
+| `GET` | `/api/alt-text/{id}/image` | The image as it was taken from the page and sent to the model (`image/jpeg`) |
+| `GET` | `/api/scans/{id}/alt-text/export` | The approved alternatives as CSV |
 | `GET` | `/api/scans/{id}/reports` | The scan's 20 latest reports and the project's report language (`defaultLanguage`), see [Scan reports](#scan-reports) |
 | `POST` | `/api/scans/{id}/reports` | Queue a report of a finished scan (`202`). Body: `{ "lang": "tr", "detail": "summary" }`; the project's report language and `full` when left out ([reports.md](reports.md)). `409` while the scan waits or runs |
 | `GET` | `/api/reports/{id}` | One report and its status |
@@ -580,7 +585,7 @@ The longest answer is sent as `max_tokens`, except to `api.openai.com`, which ge
 
 The provider address is called from the API's process, so a local model server must be reachable from there (in Compose, not as `localhost` but by a name or address the `api` container can reach). Only administrators and owners (in a session or with an API token) can set the address. Unlike scan targets, it is not checked against internal networks, because local model servers usually live there: whoever can sign in can make the API send requests to an address of their choice and see whether it answers like a model server. Redirects from a provider are not followed. A stored key is only sent to the address and type it was entered for: changing either needs the key again (or its removal), so the key cannot be sent to another server.
 
-**Models per task.** Each task is given a provider and a model id, exactly as the provider names it; model ids are never built into Eqlio. The tasks are `explain` (explain an issue) and `fix` (suggest a fix). Two tasks can use different models on different providers. A task without a model is switched off, and so are the tasks of a deleted provider.
+**Models per task.** Each task is given a provider and a model id, exactly as the provider names it; model ids are never built into Eqlio. The tasks are `explain` (explain an issue), `fix` (suggest a fix) and `altText` (suggest a text alternative for an image, which needs a model that can see images). Two tasks can use different models on different providers. A task without a model is switched off, and so are the tasks of a deleted provider.
 
 **API keys.** Keys are encrypted with ASP.NET Core Data Protection before they are stored. The key ring for this lives in a directory, `Secrets:KeysPath` (default `keys` next to the application, `/app/keys` in the image, the `keys` volume in Compose), not in the database, so a copy of the database alone does not reveal the keys. Keep the volume as private as the database and back it up with it: if the key ring is lost, the stored keys cannot be read any more, the provider shows `apiKeyUnreadable`, and each key has to be entered again. The key ring itself can be encrypted with a certificate, see [Accounts and sessions](#accounts-and-sessions). Keys are never sent back by the API (a provider only says `hasApiKey`), the HTTP client used for providers redacts every header value in its logs, and an error message that repeats the key has it replaced with `[hidden]` before it is logged or stored. The interface takes the key in a password field and leaves it empty when editing.
 
@@ -646,6 +651,36 @@ After `failed`, `inconclusive` or `notApplicable`, the model is asked once more,
 **Streaming.** `POST /api/issues/{id}/fix` takes `{ "lang", "scan", "regenerate" }` like the explanation endpoint and answers newline-delimited JSON: `{ "type": "status", "stage": "writing" | "checking", "attempt": 1 | 2 }` as the work goes on, then `{ "type": "done", "fix": { … } }` with `original`, `fixed`, `rationale`, `verification`, `check`, `checkMessage` (in English), `contextDependent`, `draft`, `attempt`, `model`, `cached` and `createdAt`. A stored fix comes as the `done` line alone. `400`, `404` and `409` (`notConfigured`) answer with a status code; when the provider fails or gives no usable fix, the stream ends with `{ "type": "error", "code": "failed" }`.
 
 In the interface the progress is announced in a status message (writing, checking, writing again, ready with the result). The diff lists the changed lines in order; every removed or added line starts with the word *Removed* or *Added* and is marked up with `del` or `ins`, so the colours are not the only cue. The fixed HTML has a copy button. Markup in the fix and in the reason is shown as text, never run.
+
+### Alternative-text suggestions
+
+With a model set for the `altText` task, a scan's results page links to **Suggest text alternatives for images** (`/scans/{id}/alt-text`). Without a model the link is not shown, and the page says the feature is off. The task needs a model that can see images (a vision or multimodal model); Eqlio cannot tell from the provider whether a model can, so a text-only model gives answers that cannot be used and the suggestions fail as `unreadable`.
+
+**Which images.** The images in each scanned page's contents as the [guided tests](guided-tests.md) read them (`img`, inline `svg`, image buttons and elements with the role `img`, at the first screen size), when their text alternative (`AltTextCandidates`):
+
+| Reason | When |
+|---|---|
+| `missing` | There is none (no `alt`, and no name from ARIA or a title) |
+| `fileName` | It looks like a file name: an image extension, a camera name such as `IMG_2041` or `DSC 0042`, the image file's own name, or one word joined with underscores or with a number of four or more digits |
+| `generic` | It is a word that says nothing, in English, Turkish or German ("image", "photo", "resim", "görsel", "Bild" and others), or one character |
+| `tooLong` | It is longer than 150 characters |
+
+Images hidden from assistive technology (`aria-hidden`, the role `presentation` or `none`, an empty `alt`) and image map areas are not listed.
+
+**When an image leaves the installation.** Only when someone (a member or above) asks for its suggestion, for one image or for all the images of the scan without one. Before anything is sent the interface shows the provider and model, the number of requests (one per image) and a rough number of input tokens (`AltTextPrompt.EstimatedInputTokens`, 1,500 per image; the provider's own count depends on the image size). If the project signs in to its site (sign-in details or a sign-in flow), its pages may show what only signed-in people should see: the request then also needs `confirmSignedIn: true`, which the interface asks for with a separate check box, and is refused with `409` `signInConfirmationRequired` without it. Asking with `all` queues the images without a suggestion and those whose suggestion failed; a suggestion people may have reviewed is asked again only by name.
+
+**How a suggestion is made.** Two queued steps, because the browser is in the worker and the key ring of the AI keys is in the API:
+
+1. The worker (queue `alt-text`, `Scanner:AltTextConcurrency`, default 1) opens each page once at desktop size, with the project's sign-in details and sign-in flow as a scan uses them, and for each image takes a JPEG of the image alone (as shown, without the frame of the evidence screenshots) and reads what surrounds it: the page title, the nearest `lang`, the `alt`, `title` and `aria-label`, the file name, the link or button it is in with its address and other text, the figure caption, the nearest heading before it and the text of the block around it (each cut to 600 characters). Images smaller than 8 CSS pixels on a side are skipped (`tooSmall`), and so are those no longer on the page (`notFound`) or not visible (`hidden`). The images are stored with the scan's files (`scans/<scan>/alt-text/<id>.jpg`) and go with it.
+2. The API's job server (queue `alt-text-ai`, `Ai:AltTextConcurrency`, default 1; `Ai:RunJobs=false` switches it off) sends each image with its surroundings to the task's model, one request per image, with the provider's limits and usage records as for the other tasks.
+
+The model is asked to decide the image's role first and to write the alternative that fits it: `informative` (what it shows that matters here), `functional` (inside a link or button: where it goes or what it does), `decorative` (an empty `alt=""`), `complex` (a chart, diagram or map: a short summary, and a draft of the longer description it needs elsewhere on the page) or `text` (the text of an image of text). The alternative is written in the page's language: the primary subtag of the image's nearest `lang` (`tr-TR` → Turkish), or the interface language when the page has none. The model's short note on its choice is written in the interface language of the person who asked.
+
+**Untrusted data.** Everything read from the page is set apart in a marked block the instructions describe as data, as for [explanations](#issue-explanations), and cleared of anything that would close the block early; text inside the image is data too. The suggestions are shown as text, never as markup.
+
+**Review.** Every suggestion is a draft (*Draft, needs approval*), with the model named. A member approves it as it is or after changing it, rejects it, or sets it back to draft; approved alternatives can be copied one by one and downloaded as CSV (`page`, `selector`, `image`, `current_alt`, `approved_alt`, `role`, `long_description`, `language`, `reviewed_utc`; the same safeguards as the issue export). Nothing is written to the site. Suggesting again replaces the suggestion and its review.
+
+**With a local model.** Any OpenAI-compatible server that accepts images in chat completions (`image_url` parts with a `data:` address) works, for example Ollama with a vision model such as `qwen2.5vl`, `gemma3` or `llama3.2-vision`: add the server as a provider (`http://<host>:11434/v1`, see [AI providers](#ai-providers)) and set its model id for **Suggest alternative text**. Images then never leave your servers. Small local models are slower with images (allow a provider time-out of a minute or more) and need more checking; the role and wording they choose are drafts like any other.
 
 ### Scan reports
 

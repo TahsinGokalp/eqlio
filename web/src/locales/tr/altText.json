@@ -1,0 +1,112 @@
+{
+  "title": "Alt metin önerileri",
+  "back": "Tarama sonuçlarına dön",
+  "intro": "Bu taramanın sayfalarında alt metni eksik ya da hatalı görünen görseller: dosya adı, \"resim\" gibi bir sözcük ya da çok uzun bir metin. Bir yapay zekâ modeli görselden ve çevresinden bir öneri yazar. Her öneri bir taslaktır; bir kişi onaylar, değiştirir ya da reddeder. Sitenize hiçbir şey yazılmaz.",
+  "link": "Görseller için alt metin öner",
+  "notFound": "Bu tarama yok.",
+  "loadFailed": "Görseller yüklenemedi. Yeniden deneyin.",
+  "disabled": "Alt metin önerileri kapalı: yapay zekâ ayarlarında bu görev için model seçilmemiş.",
+  "draftTitle": "Bir kişinin onayını bekleyen taslaklar",
+  "privacy": "Görsel, yalnız önerisini istediğinizde, sayfadaki çevresiyle (yakındaki metin, bağlantı, açıklama yazısı, başlık) birlikte {provider} ({model}) sağlayıcısına gider. Öneriler yanlış olabilir; her birini görsele ve sayfaya bakarak denetleyin.",
+  "signInTitle": "Bu proje sitesine oturum açarak erişiyor",
+  "signIn": "Sayfaları yalnız oturum açmış kişilerin görmesi gereken içerik gösterebilir. Görselleri gönderilmeden önce ayrıca onayınız istenecek.",
+  "suggestAll": "Önerisi olmayan görsel için öner | Önerisi olmayan görsel için öner | Önerisi olmayan {count} görselin tümü için öner",
+  "export": "Onaylananları indir (CSV) | Onaylananları indir (CSV) | Onaylanan {count} öneriyi indir (CSV)",
+  "filter": {
+    "label": "Göster",
+    "all": "Tüm görseller",
+    "none": "Önerisi olmayanlar",
+    "draft": "Taslaklar",
+    "approved": "Onaylananlar",
+    "rejected": "Reddedilenler",
+    "failed": "Başarısız olanlar"
+  },
+  "empty": "Bu taramanın sayfalarında alt metni eksik ya da şüpheli görsel yok.",
+  "count": "{total} görselden {shown} tanesi gösteriliyor.",
+  "working": "Yazılan öneri yok. | 1 öneri yazılıyor. | {count} öneri yazılıyor.",
+  "done": "Öneriler hazır.",
+  "queued": "Yeni bir şey istenmedi. | 1 görsel öneri için gönderildi. | {count} görsel öneri için gönderildi.",
+  "copied": "Kopyalandı.",
+  "copyFailed": "Kopyalanamadı. Metni seçip kendiniz kopyalayın.",
+  "reviewed": {
+    "approved": "Onaylandı.",
+    "rejected": "Reddedildi.",
+    "draft": "Taslağa döndü."
+  },
+  "reason": {
+    "missing": "Alt metni yok.",
+    "fileName": "Alt metni bir dosya adına benziyor.",
+    "generic": "Alt metni görsel hakkında bir şey söylemiyor.",
+    "tooLong": "Alt metni çok uzun."
+  },
+  "role": {
+    "informative": "Bilgilendirici",
+    "functional": "İşlevsel (bağlantı ya da düğme)",
+    "decorative": "Süsleme",
+    "complex": "Karmaşık (grafik ya da şema)",
+    "text": "Metin görseli"
+  },
+  "review": {
+    "draft": "Taslak, onay gerekir",
+    "approved": "Onaylandı",
+    "rejected": "Reddedildi",
+    "failed": "Karar kaydedilemedi. Yeniden deneyin."
+  },
+  "state": {
+    "queued": "Görselin sayfadan alınması bekleniyor…",
+    "suggesting": "Model bir öneri yazıyor…"
+  },
+  "errors": {
+    "notFound": "Görsel artık sayfada yok.",
+    "hidden": "Görsel sayfada görünmüyor, bu yüzden alınamadı.",
+    "tooSmall": "Görsel tanımlanamayacak kadar küçük (boşluk ya da izleme pikseli olabilir).",
+    "pageFailed": "Sayfa açılamadı.",
+    "signInFailed": "Siteye oturum açılamadı, bu yüzden sayfa açılamadı.",
+    "notConfigured": "Bu görev için model seçilmemiş.",
+    "requestFailed": "Modele ulaşılamadı ya da model hata döndürdü. Nedeni yapay zekâ kullanım listesinde.",
+    "unreadable": "Modelin yanıtı kullanılamadı. Yeniden deneyin ya da görsel anlayabilen bir model kullanın.",
+    "other": "Öneri başarısız oldu."
+  },
+  "item": {
+    "heading": "Görsel {number}: {name}",
+    "page": "Sayfa",
+    "selector": "Seçici",
+    "current": "Şimdiki alt metin",
+    "none": "Yok",
+    "empty": "Boş (alt=\"\")",
+    "reason": "Neden listelendi",
+    "inLink": "Bulunduğu bağlantının ya da düğmenin metni",
+    "noLinkText": "Başka metin yok",
+    "suggest": "Öner",
+    "retry": "Yeniden dene",
+    "again": "Yeniden öner",
+    "suggestionFor": "{name} için öneri",
+    "language": "Dil: {language}",
+    "imageAlt": "{name} görseli, sayfadan alındığı hâliyle",
+    "decorative": "Model görselin süsleme olduğunu düşünüyor ve boş alt metin (alt=\"\") öneriyor.",
+    "alt": "Alt metin",
+    "altHint": "Gerekirse onaylamadan önce değiştirin. Kısa tutun ve görselin burada ne anlattığını söyleyin.",
+    "suggested": "Öneri: ",
+    "longDescription": "Bu görselin sayfada başka bir yerde daha uzun bir açıklaması olmalı. Bir taslak:",
+    "note": "Modelin notu: {note}",
+    "writtenBy": "{model} yapay zekâ modeli yazdı. Kullanmadan önce denetleyin.",
+    "approve": "Onayla",
+    "reject": "Reddet",
+    "undo": "Taslağa döndür",
+    "copy": "Kopyala"
+  },
+  "ask": {
+    "title": "Görsel öneri için gönderilsin mi? | Görsel öneri için gönderilsin mi? | {count} görsel öneri için gönderilsin mi?",
+    "body": "Her görsel ve sayfadaki çevresi {provider} ({model}) sağlayıcısına gönderilir; her görsel için bir istek.",
+    "requests": "İstek",
+    "tokens": "Girdi belirteci (tahmini)",
+    "tokensValue": "yaklaşık {tokens}",
+    "costHint": "Sağlayıcı belirteçleri sayar ve ücretlendirebilir; yerel bir modelde istek başına maliyet yoktur. Gerçek sayı görsellerin boyutuna bağlıdır.",
+    "confirmSignIn": "Sitenin oturum açma arkasındaki sayfalarının görsellerinin {provider} sağlayıcısına gönderilmesini onaylıyorum.",
+    "confirmRequired": "Oturum açma arkasındaki sayfaların görsellerinin gönderilebileceğini onaylayın.",
+    "notConfigured": "Bu görev için artık model seçili değil.",
+    "failed": "Görseller gönderilemedi. Yeniden deneyin.",
+    "confirm": "Gönder",
+    "sending": "Gönderiliyor…"
+  }
+}

@@ -31,6 +31,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { useAiStatus } from '@/composables/useAiStatus'
 import { usePolling } from '@/composables/usePolling'
 import { commonErrorMessage } from '@/lib/errors'
 import { useDocumentTitle } from '@/lib/documentTitle'
@@ -39,6 +40,7 @@ import { scanProblemText } from '@/lib/scanProblem'
 import { useRuleText } from '@/rules/ruleText'
 import { hasRole } from '@/session'
 
+const ai = useAiStatus()
 const { t, te, d, locale } = useI18n()
 const { ruleHelp, ruleDescription } = useRuleText()
 const route = useRoute()
@@ -467,6 +469,13 @@ async function cancel() {
             class="text-primary inline-flex min-h-6 items-center underline underline-offset-4"
             data-testid="scan-review"
           >{{ t('results.reviewThem') }}</RouterLink>
+        </p>
+        <p v-if="ai.enabled('altText') && !active">
+          <RouterLink
+            :to="{ name: 'scan-alt-text', params: { id: summary.id } }"
+            class="text-primary inline-flex min-h-6 items-center underline underline-offset-4"
+            data-testid="scan-alt-text"
+          >{{ t('altText.link') }}</RouterLink>
         </p>
 
         <div v-if="pageFilter" class="flex flex-wrap items-center gap-3" data-testid="page-filter">

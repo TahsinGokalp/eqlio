@@ -10,7 +10,9 @@
     "explain": "Sorunu açıkla",
     "explainHint": "Sorunu sade bir dille açıklar: kimi etkiler ve neden.",
     "fix": "Düzeltme öner",
-    "fixHint": "Hatalı kod için bir değişiklik önerir."
+    "fixHint": "Hatalı kod için bir değişiklik önerir.",
+    "altText": "Alt metin öner",
+    "altTextHint": "Görseller için görselin kendisinden ve çevresinden alt metin önerir. Görsel anlayabilen bir model gerekir; görselin kendisi sağlayıcıya gönderilir."
   },
   "providers": {
     "title": "Sağlayıcılar",

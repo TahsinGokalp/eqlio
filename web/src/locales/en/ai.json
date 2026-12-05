@@ -10,7 +10,9 @@
     "explain": "Explain an issue",
     "explainHint": "Explains an issue in plain language: who it affects and why.",
     "fix": "Suggest a fix",
-    "fixHint": "Suggests a change to the failing code."
+    "fixHint": "Suggests a change to the failing code.",
+    "altText": "Suggest alternative text",
+    "altTextHint": "Suggests text alternatives for images from the image and its surroundings. Needs a model that can see images; the image itself is sent to the provider."
   },
   "providers": {
     "title": "Providers",
