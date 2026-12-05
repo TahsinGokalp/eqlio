@@ -24,4 +24,15 @@ public class EqlioUser : IdentityUser<Guid>
 
     /// <summary>The user who sent the invitation, if any.</summary>
     public Guid? InvitedBy { get; set; }
+
+    /// <summary>
+    /// Whether the user gets an e-mail when an issue is assigned to them or a comment mentions them (when a mail
+    /// server is set up). On by default.
+    /// </summary>
+    public bool IssueNotifications { get; set; } = true;
+
+    /// <summary>The language of the e-mails the user gets about issues: en, tr or de; empty for English.</summary>
+    public string? MailLanguage { get; set; }
+
+    public const int MailLanguageMaxLength = 8;
 }

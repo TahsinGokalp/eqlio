@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205002006_SingleSignOn";
+    public override string LastMigrationId => "20261205013248_IssueAssignmentAndComments";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -141,11 +141,18 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("InvitedBy")
                     .HasColumnType("uuid");
 
+                b.Property<bool>("IssueNotifications")
+                    .HasColumnType("boolean");
+
                 b.Property<bool>("LockoutEnabled")
                     .HasColumnType("boolean");
 
                 b.Property<DateTimeOffset?>("LockoutEnd")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("MailLanguage")
+                    .HasMaxLength(8)
+                    .HasColumnType("character varying(8)");
 
                 b.Property<string>("NormalizedEmail")
                     .HasMaxLength(256)
@@ -1277,6 +1284,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
+                b.Property<Guid?>("AssigneeId")
+                    .HasColumnType("uuid");
+
                 b.Property<Guid?>("AuditId")
                     .HasColumnType("uuid");
 
@@ -1366,6 +1376,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("LastScanId");
 
+                b.HasIndex("AssigneeId", "Status");
+
                 b.HasIndex("ProjectId", "Fingerprint")
                     .IsUnique();
 
@@ -1376,6 +1388,40 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Issues");
             });
 
+        modelBuilder.Entity("Eqlio.Core.Issues.IssueComment", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<Guid?>("AuthorId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Body")
+                    .IsRequired()
+                    .HasMaxLength(5000)
+                    .HasColumnType("character varying(5000)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("EditedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long>("IssueId")
+                    .HasColumnType("bigint");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AuthorId");
+
+                b.HasIndex("IssueId", "CreatedAt");
+
+                b.ToTable("IssueComments");
+            });
+
         modelBuilder.Entity("Eqlio.Core.Issues.IssueStatusChange", b =>
             {
                 var id = b.Property<long>("Id")
@@ -1384,6 +1430,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
+                b.Property<bool>("AssignmentChanged")
+                    .HasColumnType("boolean");
+
                 b.Property<string>("Cause")
                     .IsRequired()
                     .HasMaxLength(16)
@@ -1391,6 +1440,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<DateTimeOffset>("ChangedAt")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("FromAssigneeId")
+                    .HasColumnType("uuid");
 
                 b.Property<string>("FromStatus")
                     .IsRequired()
@@ -1417,6 +1469,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("ScanId")
                     .HasColumnType("uuid");
 
+                b.Property<Guid?>("ToAssigneeId")
+                    .HasColumnType("uuid");
+
                 b.Property<string>("ToStatus")
                     .IsRequired()
                     .HasMaxLength(16)
@@ -1427,7 +1482,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("FromAssigneeId");
+
                 b.HasIndex("ScanId");
+
+                b.HasIndex("ToAssigneeId");
 
                 b.HasIndex("UserId");
 
@@ -2413,6 +2472,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Eqlio.Core.Issues.Issue", b =>
             {
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("AssigneeId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 b.HasOne("Eqlio.Core.Audits.Audit", null)
                     .WithMany()
                     .HasForeignKey("AuditId")
@@ -2430,8 +2494,27 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("Eqlio.Core.Issues.IssueComment", b =>
+            {
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("AuthorId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Eqlio.Core.Issues.Issue", null)
+                    .WithMany()
+                    .HasForeignKey("IssueId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Eqlio.Core.Issues.IssueStatusChange", b =>
             {
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("FromAssigneeId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 b.HasOne("Eqlio.Core.Issues.Issue", null)
                     .WithMany("StatusChanges")
                     .HasForeignKey("IssueId")
@@ -2441,6 +2524,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Eqlio.Core.Scans.Scan", null)
                     .WithMany()
                     .HasForeignKey("ScanId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("ToAssigneeId")
                     .OnDelete(DeleteBehavior.SetNull);
 
                 b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)

@@ -11,9 +11,15 @@ public enum IssueStatusCause
 
     /// <summary>A completed scan checked every page the issue was last found on and did not find it, so it is fixed.</summary>
     NotFound,
+
+    /// <summary>The assignee's account was disabled, so the issue became unassigned.</summary>
+    AccountDisabled,
+
+    /// <summary>The assignee's account was deleted, so the issue became unassigned.</summary>
+    AccountDeleted,
 }
 
-/// <summary>One change of an issue's status or note: who or which scan made it, and when.</summary>
+/// <summary>One change of an issue's status, note, review decision or assignee: who or which scan made it, and when.</summary>
 public class IssueStatusChange
 {
     public long Id { get; set; }
@@ -33,6 +39,16 @@ public class IssueStatusChange
     public bool ReviewChanged { get; set; }
 
     public IssueReview? Review { get; set; }
+
+    /// <summary>
+    /// Whether the assignee was changed; <see cref="FromAssigneeId"/> and <see cref="ToAssigneeId"/> are then the
+    /// people before and after (empty for unassigned, or once the account is deleted).
+    /// </summary>
+    public bool AssignmentChanged { get; set; }
+
+    public Guid? FromAssigneeId { get; set; }
+
+    public Guid? ToAssigneeId { get; set; }
 
     public IssueStatusCause Cause { get; set; }
 

@@ -1,4 +1,6 @@
 using System.Linq.Expressions;
+using Eqlio.Api.Accounts;
+using Eqlio.Core.Alerts;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
 using Eqlio.Core.Issues;
@@ -26,6 +28,7 @@ public static partial class IssueEndpoints
     {
         var issues = api.MapGroup("").WithTags("Issues");
         MapComparisonEndpoints(issues);
+        MapCollaborationEndpoints(issues);
         issues.MapGet("/scans/{id:guid}/issue-groups", ScanIssues)
             .WithSummary("The scan's findings grouped by issue, filtered, sorted and in pages")
             .WithQuery(ApiDocumentation.IssueListQuery)
@@ -44,12 +47,12 @@ public static partial class IssueEndpoints
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
         issues.MapPatch("/issues/{issueId:long}", Update)
-            .WithSummary("Change an issue's status, note or review decision")
+            .WithSummary("Change an issue's status, note, review decision or assignee")
             .Produces<IssueStateDto>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
         issues.MapPost("/issues/status", UpdateMany)
-            .WithSummary("Change the status, note or review decision of several issues")
+            .WithSummary("Change the status, note, review decision or assignee of several issues")
             .Produces<IssueBulkResultDto>()
             .ProducesValidationProblem();
         MapFilteredChangeEndpoints(issues);
@@ -75,9 +78,10 @@ public static partial class IssueEndpoints
     /// <summary>Changes one issue's status, its note, or both; records who changed it and when.</summary>
     private static async Task<IResult> Update(
         long issueId, IssueStatusRequest request, HttpContext context, UserManager<EqlioUser> users, EqlioDbContext db,
-        CancellationToken cancellationToken)
+        IIssueNotificationQueue notifications, CancellationToken cancellationToken)
     {
         var errors = request.Validate(requireStatus: false);
+        var assignee = await AssigneeAsync(db, request.Assignee, errors, cancellationToken);
         if (errors.Count > 0)
         {
             return Results.ValidationProblem(errors);
@@ -97,16 +101,17 @@ public static partial class IssueEndpoints
             });
         }
 
-        await IssueStatusRules.SetAsync(db, [issueId], request.ToChange(), UserId(context, users), cancellationToken);
+        await SetAndNotifyAsync(db, [issueId], request.ToChange(assignee), UserId(context, users), notifications, cancellationToken);
         return Results.Ok(await StateAsync(db, issueId, cancellationToken));
     }
 
     /// <summary>Sets the status (and optionally the note) of several issues at once.</summary>
     private static async Task<IResult> UpdateMany(
         IssueStatusRequest request, HttpContext context, UserManager<EqlioUser> users, EqlioDbContext db,
-        CancellationToken cancellationToken)
+        IIssueNotificationQueue notifications, CancellationToken cancellationToken)
     {
         var errors = request.Validate(requireStatus: true);
+        var assignee = await AssigneeAsync(db, request.Assignee, errors, cancellationToken);
         var ids = request.Ids?.Distinct().ToArray() ?? [];
         if (ids.Length == 0 || ids.Length > IssueStatusRules.MaxBulkCount)
         {
@@ -138,7 +143,7 @@ public static partial class IssueEndpoints
             });
         }
 
-        var changed = await IssueStatusRules.SetAsync(db, ids, request.ToChange(), UserId(context, users), cancellationToken);
+        var changed = await SetAndNotifyAsync(db, ids, request.ToChange(assignee), UserId(context, users), notifications, cancellationToken);
         return Results.Ok(new IssueBulkResultDto(changed.Count));
     }
 
@@ -151,7 +156,15 @@ public static partial class IssueEndpoints
         var issue = await db.Issues
             .AsNoTracking()
             .Where(i => i.Id == issueId)
-            .Select(i => new { i.Status, i.Note, i.StatusChangedAt, i.ReopenedAt, i.Review })
+            .Select(i => new
+            {
+                i.Status,
+                i.Note,
+                i.StatusChangedAt,
+                i.ReopenedAt,
+                i.Review,
+                Assignee = db.Users.Where(u => u.Id == i.AssigneeId).Select(u => new IssueUserDto(u.Id, u.Email!)).FirstOrDefault(),
+            })
             .FirstAsync(cancellationToken);
         var history = await db.IssueStatusChanges
             .AsNoTracking()
@@ -169,15 +182,18 @@ public static partial class IssueEndpoints
                 c.Cause,
                 db.Users.Where(u => u.Id == c.UserId).Select(u => u.Email).FirstOrDefault(),
                 c.ScanId,
-                c.ChangedAt))
+                c.ChangedAt,
+                c.AssignmentChanged,
+                db.Users.Where(u => u.Id == c.FromAssigneeId).Select(u => u.Email).FirstOrDefault(),
+                db.Users.Where(u => u.Id == c.ToAssigneeId).Select(u => u.Email).FirstOrDefault()))
             .ToListAsync(cancellationToken);
-        return new IssueStateDto(issue.Status, issue.Note, issue.StatusChangedAt, issue.ReopenedAt, issue.Review, history);
+        return new IssueStateDto(issue.Status, issue.Note, issue.StatusChangedAt, issue.ReopenedAt, issue.Review, history, issue.Assignee);
     }
 
     /// <summary>The issues a scan found, filtered, sorted and one page of them.</summary>
     private static async Task<IResult> ScanIssues(Guid id, HttpRequest request, EqlioDbContext db, CancellationToken cancellationToken)
     {
-        var query = IssueQuery.Parse(request.Query, out var errors);
+        var query = IssueQuery.Parse(request.Query, out var errors, request.HttpContext.User.UserId());
         if (errors.Count > 0)
         {
             return Results.ValidationProblem(errors);
@@ -197,7 +213,7 @@ public static partial class IssueEndpoints
     /// </summary>
     private static async Task<IResult> ProjectIssues(Guid id, HttpRequest request, EqlioDbContext db, CancellationToken cancellationToken)
     {
-        var query = IssueQuery.Parse(request.Query, out var errors);
+        var query = IssueQuery.Parse(request.Query, out var errors, request.HttpContext.User.UserId());
         if (errors.Count > 0)
         {
             return Results.ValidationProblem(errors);
@@ -252,8 +268,15 @@ public static partial class IssueEndpoints
             criteria = CriterionDto.For(WcagCatalog.All.Where(c => numbers.Contains(c.Number)).Select(c => c.Number), query.Language);
         }
 
+        var assignees = ids.Count == 0
+            ? []
+            : await db.Issues
+                .Where(i => ids.Contains(i.Id) && i.AssigneeId != null)
+                .Join(db.Users, i => i.AssigneeId, u => u.Id, (i, u) => new { i.Id, User = new IssueUserDto(u.Id, u.Email!) })
+                .ToDictionaryAsync(row => row.Id, row => row.User, cancellationToken);
+
         return new IssueListDto(
-            [.. ids.Select(id => groups[id])],
+            [.. ids.Select(id => groups[id] with { Assignee = assignees.GetValueOrDefault(id) })],
             total,
             query.Page,
             query.PageSize,
@@ -306,6 +329,7 @@ public static partial class IssueEndpoints
             LastSeenAt = i.LastSeenAt,
             Status = i.Status,
             Review = i.Review,
+            AssigneeId = i.AssigneeId,
         });
         return rows.Concat(Filter(manual, query));
     }
@@ -375,12 +399,13 @@ public static partial class IssueEndpoints
                 LastSeenAt = issue.LastSeenAt,
                 Status = issue.Status,
                 Review = issue.Review,
+                AssigneeId = issue.AssigneeId,
             };
 
         return Filter(rows, query);
     }
 
-    /// <summary>Keeps the issues the filters on the whole issue ask for: its status, review decision and severity.</summary>
+    /// <summary>Keeps the issues the filters on the whole issue ask for: its status, review decision, severity and assignee.</summary>
     private static IQueryable<IssueRow> Filter(IQueryable<IssueRow> rows, IssueQuery query)
     {
         if (query.Statuses.Count > 0)
@@ -400,6 +425,15 @@ public static partial class IssueEndpoints
         {
             var ranks = query.Impacts.Select(ImpactRank).ToArray();
             rows = rows.Where(row => ranks.Contains(row.ImpactRank));
+        }
+
+        if (query.Unassigned)
+        {
+            rows = rows.Where(row => row.AssigneeId == null);
+        }
+        else if (query.AssigneeId is { } assignee)
+        {
+            rows = rows.Where(row => row.AssigneeId == assignee);
         }
 
         return rows;
@@ -732,6 +766,8 @@ public static partial class IssueEndpoints
         public IssueStatus Status { get; init; }
 
         public IssueReview? Review { get; init; }
+
+        public Guid? AssigneeId { get; init; }
     }
 
     private sealed record OccurrenceRow(
@@ -783,6 +819,7 @@ public record IssueListDto(
 /// <param name="PageUrl">The page a manual issue names.</param>
 /// <param name="Selector">The element a manual issue names.</param>
 /// <param name="AuditId">The audit a manual issue was recorded in.</param>
+/// <param name="Assignee">The person the issue is assigned to; empty while it is unassigned.</param>
 public record IssueGroupDto(
     long Id,
     Guid? ScanId,
@@ -806,7 +843,11 @@ public record IssueGroupDto(
     string? Title = null,
     string? PageUrl = null,
     string? Selector = null,
-    Guid? AuditId = null);
+    Guid? AuditId = null,
+    IssueUserDto? Assignee = null);
+
+/// <summary>A person issues can be assigned to, or who is named in an issue's activity.</summary>
+public record IssueUserDto(Guid Id, string Email);
 
 public record IssuePageDto(long Id, string Url);
 
@@ -849,20 +890,28 @@ public record IssueDetailDto(
 /// <param name="ReopenedAt">When a scan found the issue again after it had been fixed; empty otherwise.</param>
 /// <param name="Review">A person's decision on a result the engine could not decide on; empty while there is none.</param>
 /// <param name="History">The most recent changes, newest first.</param>
+/// <param name="Assignee">The person the issue is assigned to; empty while it is unassigned.</param>
 public record IssueStateDto(
     IssueStatus Status,
     string? Note,
     DateTimeOffset? StatusChangedAt,
     DateTimeOffset? ReopenedAt,
     IssueReview? Review,
-    IReadOnlyList<IssueStatusChangeDto> History);
+    IReadOnlyList<IssueStatusChangeDto> History,
+    IssueUserDto? Assignee = null);
 
-/// <summary>One change of an issue's status or note.</summary>
+/// <summary>One change of an issue's status, note, review decision or assignee.</summary>
 /// <param name="Note">The new note when <paramref name="NoteChanged"/>; empty when the note was removed.</param>
 /// <param name="Review">The new review decision when <paramref name="ReviewChanged"/>; empty when it was removed.</param>
-/// <param name="Cause"><c>manual</c>, or a scan's <c>foundAgain</c> or <c>notFound</c>.</param>
-/// <param name="ChangedBy">The e-mail address of the person who made a manual change, while the account exists.</param>
+/// <param name="Cause">
+/// <c>manual</c>; a scan's <c>foundAgain</c> or <c>notFound</c>; or <c>accountDisabled</c> or <c>accountDeleted</c>
+/// when the assignee's account was disabled or deleted and the issue became unassigned.
+/// </param>
+/// <param name="ChangedBy">The e-mail address of the person who made the change, while the account exists.</param>
 /// <param name="ScanId">The scan that made an automatic change, while it exists.</param>
+/// <param name="AssignmentChanged">The assignee changed: from <paramref name="FromAssignee"/> to <paramref name="ToAssignee"/>.</param>
+/// <param name="FromAssignee">The e-mail address of the person it was assigned to before; empty when unassigned or the account is gone.</param>
+/// <param name="ToAssignee">The e-mail address of the person it is assigned to now; empty when unassigned or the account is gone.</param>
 public record IssueStatusChangeDto(
     IssueStatus FromStatus,
     IssueStatus ToStatus,
@@ -873,7 +922,10 @@ public record IssueStatusChangeDto(
     IssueStatusCause Cause,
     string? ChangedBy,
     Guid? ScanId,
-    DateTimeOffset ChangedAt);
+    DateTimeOffset ChangedAt,
+    bool AssignmentChanged = false,
+    string? FromAssignee = null,
+    string? ToAssignee = null);
 
 /// <summary>
 /// A change of status, note or review decision: for one issue (<c>PATCH /api/issues/{id}</c>, any field) or several
@@ -885,14 +937,23 @@ public record IssueStatusChangeDto(
 /// For results the engine could not decide on: <c>problem</c>, <c>notProblem</c>, <c>later</c>, or <c>pending</c> to
 /// remove the decision; leave out to keep it.
 /// </param>
-public record IssueStatusRequest(string? Status, string? Note, IReadOnlyList<long>? Ids, string? Review = null)
+/// <param name="Assignee">
+/// The id of a member, administrator or owner to assign the issues to, or <c>none</c> to leave them unassigned; leave
+/// out to keep it.
+/// </param>
+public record IssueStatusRequest(string? Status, string? Note, IReadOnlyList<long>? Ids, string? Review = null, string? Assignee = null)
 {
     public Dictionary<string, string[]> Validate(bool requireStatus)
     {
         var errors = new Dictionary<string, string[]>();
-        if (Status is null ? requireStatus && Review is null : IssueQuery.ParseStatus(Status) is null)
+        if (Status is null ? requireStatus && Review is null && Assignee is null : IssueQuery.ParseStatus(Status) is null)
         {
             errors["status"] = ["Use open, fixed, ignored or falsePositive."];
+        }
+
+        if (Assignee is not null && Assignee != NoAssignee && !Guid.TryParse(Assignee, out _))
+        {
+            errors["assignee"] = ["Use a user's id, or none."];
         }
 
         if (Review is not null && Review != IssueQuery.PendingReview && IssueQuery.ParseReview(Review) is null)
@@ -905,18 +966,23 @@ public record IssueStatusRequest(string? Status, string? Note, IReadOnlyList<lon
             errors["note"] = [$"Enter at most {Issue.NoteMaxLength} characters."];
         }
 
-        if (!requireStatus && Status is null && Note is null && Review is null)
+        if (!requireStatus && Status is null && Note is null && Review is null && Assignee is null)
         {
-            errors["status"] = ["Give a status, a note, a review decision or a combination."];
+            errors["status"] = ["Give a status, a note, a review decision, an assignee or a combination."];
         }
 
         return errors;
     }
 
-    public IssueChange ToChange() => new(
+    /// <summary>The <see cref="Assignee"/> value that leaves issues unassigned.</summary>
+    public const string NoAssignee = "none";
+
+    /// <param name="assignee">The checked assignee (see <c>IssueEndpoints.AssigneeAsync</c>).</param>
+    public IssueChange ToChange(AssigneeChoice? assignee = null) => new(
         IssueQuery.ParseStatus(Status),
         Note,
-        Review is null ? null : new ReviewDecision(IssueQuery.ParseReview(Review)));
+        Review is null ? null : new ReviewDecision(IssueQuery.ParseReview(Review)),
+        assignee);
 }
 
 /// <param name="Changed">Issues whose status or note changed; issues already in that state are left alone.</param>

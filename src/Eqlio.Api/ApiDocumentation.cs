@@ -196,6 +196,7 @@ public static class ApiDocumentation
         ("shared", "true: issues found on two or more pages (shared elements); false: on one page only"),
         ("element", "Part of an element's selector or HTML, case-insensitive"),
         ("change", "Changes since the scan before, repeatable: new, reopened, recurring"),
+        ("assignee", "me (the signed-in user), none (unassigned) or a user's id"),
         ("sort", "pages, impact, occurrences, rule, firstSeen or lastSeen"),
         ("dir", "asc or desc"),
         ("page", "Page number, from 1"),

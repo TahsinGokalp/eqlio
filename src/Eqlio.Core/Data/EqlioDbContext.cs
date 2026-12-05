@@ -37,6 +37,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<IssueStatusChange> IssueStatusChanges => Set<IssueStatusChange>();
 
+    public DbSet<IssueComment> IssueComments => Set<IssueComment>();
+
     public DbSet<RuleCatalog> RuleCatalogs => Set<RuleCatalog>();
 
     public DbSet<EngineRule> EngineRules => Set<EngineRule>();
@@ -104,6 +106,7 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             user.Property(u => u.Role).HasConversion<string>().HasMaxLength(16);
             user.Property(u => u.InvitationHash).HasMaxLength(64);
             user.HasIndex(u => u.InvitationHash).IsUnique();
+            user.Property(u => u.MailLanguage).HasMaxLength(EqlioUser.MailLanguageMaxLength);
         });
 
         modelBuilder.Entity<SecurityEvent>(entry =>
@@ -233,6 +236,16 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             issue.Property(i => i.Impact).HasMaxLength(16);
             issue.HasIndex(i => new { i.ProjectId, i.Source });
             issue.HasOne<Audit>().WithMany().HasForeignKey(i => i.AuditId).OnDelete(DeleteBehavior.SetNull);
+            issue.HasOne<EqlioUser>().WithMany().HasForeignKey(i => i.AssigneeId).OnDelete(DeleteBehavior.SetNull);
+            issue.HasIndex(i => new { i.AssigneeId, i.Status });
+        });
+
+        modelBuilder.Entity<IssueComment>(comment =>
+        {
+            comment.Property(c => c.Body).HasMaxLength(IssueComment.BodyMaxLength);
+            comment.HasIndex(c => new { c.IssueId, c.CreatedAt });
+            comment.HasOne<Issue>().WithMany().HasForeignKey(c => c.IssueId).OnDelete(DeleteBehavior.Cascade);
+            comment.HasOne<EqlioUser>().WithMany().HasForeignKey(c => c.AuthorId).OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<IssueStatusChange>(change =>
@@ -244,6 +257,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             change.Property(c => c.Review).HasConversion<string>().HasMaxLength(16);
             change.HasIndex(c => new { c.IssueId, c.ChangedAt });
             change.HasOne<EqlioUser>().WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.SetNull);
+            change.HasOne<EqlioUser>().WithMany().HasForeignKey(c => c.FromAssigneeId).OnDelete(DeleteBehavior.SetNull);
+            change.HasOne<EqlioUser>().WithMany().HasForeignKey(c => c.ToAssigneeId).OnDelete(DeleteBehavior.SetNull);
             change.HasOne<Scan>().WithMany().HasForeignKey(c => c.ScanId).OnDelete(DeleteBehavior.SetNull);
         });
 

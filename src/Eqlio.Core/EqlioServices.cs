@@ -61,6 +61,8 @@ public static class EqlioServices
         services.AddScoped<IWebhookQueue, HangfireWebhookQueue>();
         services.AddScoped<WebhookDeliverer>();
         services.AddScoped<ScanAlerts>();
+        services.AddScoped<IIssueNotificationQueue, HangfireIssueNotificationQueue>();
+        services.AddScoped<IssueNotifications>();
         return services;
     }
 }

@@ -46,6 +46,55 @@ public static class AccountEndpoints
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status409Conflict);
+
+        var notifications = account.MapGroup("/account/notifications");
+        notifications.MapGet("", GetNotifications).RequireRole(UserRole.Viewer)
+            .WithSummary("Whether the signed-in user gets e-mails about issues assigned to them or comments that mention them")
+            .Produces<NotificationSettingsDto>();
+        notifications.MapPut("", SetNotifications).RequireRole(UserRole.Viewer)
+            .WithSummary("Turn the e-mails about issues on or off, and choose their language")
+            .Produces<NotificationSettingsDto>()
+            .ProducesValidationProblem();
+    }
+
+    private static async Task<IResult> GetNotifications(HttpContext context, EqlioDbContext db, CancellationToken cancellationToken)
+    {
+        var id = context.CurrentUser().Id;
+        return Results.Ok(await db.Users.AsNoTracking()
+            .Where(u => u.Id == id)
+            .Select(u => new NotificationSettingsDto(u.IssueNotifications, u.MailLanguage ?? "en"))
+            .FirstAsync(cancellationToken));
+    }
+
+    private static async Task<IResult> SetNotifications(
+        NotificationSettingsRequest request, HttpContext context, EqlioDbContext db, CancellationToken cancellationToken)
+    {
+        var errors = new Dictionary<string, string[]>();
+        if (request.Issues is null)
+        {
+            errors["issues"] = ["Give true or false."];
+        }
+
+        if (request.Language is not null && request.Language is not ("en" or "tr" or "de"))
+        {
+            errors["language"] = ["Use en, tr or de."];
+        }
+
+        if (errors.Count > 0)
+        {
+            return Results.ValidationProblem(errors);
+        }
+
+        var id = context.CurrentUser().Id;
+        var user = await db.Users.FirstAsync(u => u.Id == id, cancellationToken);
+        user.IssueNotifications = request.Issues!.Value;
+        if (request.Language is not null)
+        {
+            user.MailLanguage = request.Language;
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        return Results.Ok(new NotificationSettingsDto(user.IssueNotifications, user.MailLanguage ?? "en"));
     }
 
     /// <summary>
@@ -259,6 +308,14 @@ public record SetupRequest(string? Email, string? Password);
 public record LoginRequest(string? Email, string? Password);
 
 public record ChangePasswordRequest(string? CurrentPassword, string? NewPassword);
+
+/// <param name="Issues">E-mails when an issue is assigned to the user or a comment mentions them; sent only when a mail server is set up.</param>
+/// <param name="Language">The language of those e-mails: en, tr or de.</param>
+public record NotificationSettingsDto(bool Issues, string Language);
+
+/// <param name="Issues">Turn the e-mails about issues on (true) or off (false).</param>
+/// <param name="Language">en, tr or de; leave out to keep it.</param>
+public record NotificationSettingsRequest(bool? Issues, string? Language = null);
 
 /// <param name="Role">What the user may do: owner, admin, member or viewer.</param>
 /// <param name="HasPassword">The user can sign in with a password; false for accounts made through single sign-on.</param>

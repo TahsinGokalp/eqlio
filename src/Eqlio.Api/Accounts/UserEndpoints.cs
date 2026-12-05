@@ -3,6 +3,7 @@ using Eqlio.Core.Accounts;
 using Eqlio.Core.Ai;
 using Eqlio.Core.Alerts;
 using Eqlio.Core.Data;
+using Eqlio.Core.Issues;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -243,6 +244,7 @@ public static class UserEndpoints
             user.SecurityStamp = Guid.NewGuid().ToString("N").ToUpperInvariant();
             db.Record(context, SecurityEventKind.UserDisabled, null, user);
             await db.SaveChangesAsync(cancellationToken);
+            await IssueAssignments.ReleaseAsync(db, user.Id, IssueStatusCause.AccountDisabled, context.CurrentUser().Id, now, cancellationToken);
         }
 
         await transaction.CommitAsync(cancellationToken);
@@ -283,6 +285,9 @@ public static class UserEndpoints
             return LastOwner();
         }
 
+        await IssueAssignments.ReleaseAsync(
+            db, user.Id, IssueStatusCause.AccountDeleted, context.CurrentUser().Id, context.RequestServices.GetRequiredService<TimeProvider>().GetUtcNow(),
+            cancellationToken);
         db.Record(context, SecurityEventKind.UserDeleted, user.Role.Name(), user);
         db.Users.Remove(user);
         await db.SaveChangesAsync(cancellationToken);

@@ -55,6 +55,8 @@ public enum IssueSort
 /// Changes since the scan before (see <see cref="ScanComparison"/>): <c>new</c>, <c>reopened</c>, <c>recurring</c>.
 /// Matches an issue by what the scan that found the occurrence stored; scans without a stored comparison match none.
 /// </param>
+/// <param name="AssigneeId">Issues assigned to this person (<c>assignee=me</c> or a user's id); null: anyone.</param>
+/// <param name="Unassigned">Issues assigned to nobody (<c>assignee=none</c>).</param>
 public sealed record IssueQuery(
     IReadOnlyList<string> Impacts,
     IReadOnlyList<string> Criteria,
@@ -71,7 +73,9 @@ public sealed record IssueQuery(
     bool Descending,
     int Page,
     int PageSize,
-    string Language)
+    string Language,
+    Guid? AssigneeId = null,
+    bool Unassigned = false)
 {
     public const int DefaultPageSize = 50;
     public const int MaxPageSize = 200;
@@ -120,9 +124,30 @@ public sealed record IssueQuery(
     }
 
     /// <summary>Reads the query string; <paramref name="errors"/> names each parameter with a value it does not know.</summary>
-    public static IssueQuery Parse(IQueryCollection query, out Dictionary<string, string[]> errors)
+    /// <param name="currentUser">The signed-in user, whom <c>assignee=me</c> stands for.</param>
+    public static IssueQuery Parse(IQueryCollection query, out Dictionary<string, string[]> errors, Guid? currentUser = null)
     {
         errors = [];
+
+        Guid? assigneeId = null;
+        var unassigned = false;
+        var assigneeName = query["assignee"].ToString();
+        if (assigneeName == "me" && currentUser is { } me)
+        {
+            assigneeId = me;
+        }
+        else if (assigneeName == "none")
+        {
+            unassigned = true;
+        }
+        else if (Guid.TryParse(assigneeName, out var assignee))
+        {
+            assigneeId = assignee;
+        }
+        else if (assigneeName.Length > 0)
+        {
+            errors["assignee"] = ["Use me, none or a user's id."];
+        }
 
         var impacts = Values(query, "impact");
         Check(errors, "impact", impacts, ImpactOrder);
@@ -210,7 +235,7 @@ public sealed record IssueQuery(
         return new IssueQuery(
             impacts, criteria, levels, url.Length > 0 ? url : null, viewports, kinds, statuses, reviews, shared,
             element.Length > 0 ? element : null, changes, sort, descending, page, pageSize,
-            CriterionDto.Language(query["lang"].ToString()));
+            CriterionDto.Language(query["lang"].ToString()), assigneeId, unassigned);
     }
 
     /// <summary>The criterion numbers the criterion and level filters ask for, or null when neither is given.</summary>

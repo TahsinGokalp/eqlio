@@ -116,6 +116,43 @@ public static class AlertMail
         return mail.Build([to]);
     }
 
+    /// <summary>
+    /// An e-mail to one person about an issue: that it was assigned to them, or that a comment on it mentions them.
+    /// Every text that people entered (the issue's title, the project's name, the comment) is encoded, never markup.
+    /// </summary>
+    /// <param name="actor">Who assigned it or wrote the comment; empty once that account is gone.</param>
+    /// <param name="comment">The comment that mentions the person; empty for an assignment.</param>
+    public static MailMessage ForIssue(
+        string to, string? language, string project, long issueId, string issueTitle, string? actor, string? comment, string? publicUrl)
+    {
+        var text = AlertText.For(language);
+        var mentioned = comment is not null;
+        var mail = new Builder(text, text[mentioned ? "subject.issueMentioned" : "subject.issueAssigned", project]);
+        mail.Heading(1, text[mentioned ? "issue.mentioned.heading" : "issue.assigned.heading"]);
+        mail.Paragraph(text[mentioned ? "issue.mentioned.body" : "issue.assigned.body", actor ?? text["issue.someone"], project]);
+        mail.Paragraph(issueTitle);
+        if (comment is not null)
+        {
+            mail.Heading(2, text["issue.comment"]);
+            foreach (var paragraph in comment.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            {
+                mail.Paragraph(paragraph);
+            }
+        }
+
+        if (publicUrl is not null)
+        {
+            mail.Link(text["issue.open"], publicUrl.TrimEnd('/') + $"/issues/{issueId}");
+        }
+        else
+        {
+            mail.Paragraph(text["issue.openWithoutLink"]);
+        }
+
+        mail.Footer(text["issue.footer"]);
+        return mail.Build([to]);
+    }
+
     private sealed class Builder(AlertText text, string subject)
     {
         private const string Font = "font-family:Arial,Helvetica,sans-serif;";

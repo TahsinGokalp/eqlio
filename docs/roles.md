@@ -4,9 +4,9 @@ Every user of an installation has one of four roles. Each role may do everything
 
 | Role | What it adds |
 |---|---|
-| Viewer | Reads projects, scans, pages, issues, reports, audits, statements and rules. Changes nothing except their own password and API tokens. Does not see the installation's settings or any stored secret. |
-| Member | Starts and cancels scans, runs user flows, changes the status of issues, asks the AI for explanations and fixes, builds and deletes reports, and works on audits: samples, checklist results, evidence, guided tests, the Turkish review, statements and locking. |
-| Admin | Creates, changes and deletes projects with their toolbar, schedule, sign-in details, user flows, alerts and webhooks; deletes scans and audits; changes the AI providers, the mail server and the panel colour; invites users with any role but owner; reads the security log. |
+| Viewer | Reads projects, scans, pages, issues with their comments, reports, audits, statements and rules. Changes nothing except their own password, notification settings and API tokens; cannot comment and is not given issues. Does not see the installation's settings or any stored secret. |
+| Member | Starts and cancels scans, runs user flows, changes the status of issues, assigns issues, comments on them and changes or deletes their own comments, asks the AI for explanations and fixes, builds and deletes reports, and works on audits: samples, checklist results, evidence, guided tests, the Turkish review, statements and locking. |
+| Admin | Changes and deletes anyone's comments; creates, changes and deletes projects with their toolbar, schedule, sign-in details, user flows, alerts and webhooks; deletes scans and audits; changes the AI providers, the mail server and the panel colour; invites users with any role but owner; reads the security log. |
 | Owner | Changes roles, disables, enables and deletes users, invites owners, and sets up single sign-on. |
 
 The first user, created by first-run setup, is an owner. Accounts that existed before roles were added became owners when the installation was upgraded, so nobody lost a right they had.
@@ -24,7 +24,7 @@ The first user, created by first-run setup, is an owner. Accounts that existed b
 Administrators and owners find the users under **Users** in the settings.
 
 - **Invite.** An invitation creates the account with its role and a link that works once, for seven days, for choosing a password. When a mail server is set, the link is sent by e-mail in the inviter's interface language; otherwise, or when sending fails, it is shown once to the person inviting, who passes it on. The secret is in the part of the link after `#`, so it never reaches a server's access log. Only a hash of it is stored. A new invitation for the same user replaces the old link. An invited user cannot sign in until they have chosen a password, or signed in through the organisation's identity provider with the invited address ([single-sign-on.md](single-sign-on.md)).
-- **Change role, disable, delete.** Owners only. A disabled user cannot sign in, and their sessions and tokens are refused at once; enabling them again restores both. Deleting a user deletes their tokens; what they recorded (issue changes, audit results) stays without their name.
+- **Change role, disable, delete.** Owners only. A disabled user cannot sign in, and their sessions and tokens are refused at once; enabling them again restores both. Issues assigned to a user who is disabled or deleted become unassigned, and each issue's activity records it; enabling the user again does not give them back. Deleting a user deletes their tokens; what they recorded (issue changes, comments, audit results) stays without their name.
 - **The last owner.** The installation always keeps at least one owner who can sign in: the last such owner cannot be given another role, disabled or deleted. Make another user an owner first. An invited owner who has not chosen a password does not count.
 
 ## Security log
@@ -88,9 +88,14 @@ Every endpoint that needs a signed-in user, with the lowest role that may use it
 
 | Method | Endpoint | Lowest role |
 |---|---|---|
+| `GET` | `/api/issues/assignees` | Viewer |
 | `POST` | `/api/issues/status` | Member |
 | `GET` | `/api/issues/{issueId:long}` | Viewer |
 | `PATCH` | `/api/issues/{issueId:long}` | Member |
+| `GET` | `/api/issues/{issueId:long}/activity` | Viewer |
+| `POST` | `/api/issues/{issueId:long}/comments` | Member |
+| `DELETE` | `/api/issues/{issueId:long}/comments/{commentId:long}` | Member |
+| `PATCH` | `/api/issues/{issueId:long}/comments/{commentId:long}` | Member |
 | `POST` | `/api/issues/{issueId:long}/explanation` | Member |
 | `POST` | `/api/issues/{issueId:long}/fix` | Member |
 | `GET` | `/api/projects/{id:guid}/issues` | Viewer |
@@ -204,6 +209,8 @@ Every endpoint that needs a signed-in user, with the lowest role that may use it
 
 | Method | Endpoint | Lowest role |
 |---|---|---|
+| `GET` | `/api/account/notifications` | Viewer |
+| `PUT` | `/api/account/notifications` | Viewer |
 | `POST` | `/api/auth/logout` | Viewer |
 | `POST` | `/api/auth/password` | Viewer |
 | `GET` | `/api/tokens` | Viewer |

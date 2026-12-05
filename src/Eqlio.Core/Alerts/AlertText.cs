@@ -75,6 +75,17 @@ public sealed class AlertText
         ["role.admin"] = "administrator",
         ["role.member"] = "member",
         ["role.viewer"] = "viewer",
+        ["subject.issueAssigned"] = "{0}: an issue was assigned to you",
+        ["subject.issueMentioned"] = "{0}: you were mentioned in a comment",
+        ["issue.assigned.heading"] = "An issue was assigned to you",
+        ["issue.assigned.body"] = "{0} assigned this issue of the project {1} to you:",
+        ["issue.mentioned.heading"] = "You were mentioned in a comment",
+        ["issue.mentioned.body"] = "{0} mentioned you in a comment on this issue of the project {1}:",
+        ["issue.comment"] = "The comment:",
+        ["issue.someone"] = "Someone",
+        ["issue.open"] = "Open the issue in Eqlio",
+        ["issue.openWithoutLink"] = "Open the issue in Eqlio to see the details.",
+        ["issue.footer"] = "You receive this e-mail because e-mails about issues are on in your Eqlio account. You can turn them off in your account's notification settings.",
     });
 
     public static readonly AlertText Turkish = new("tr", new Dictionary<string, string>
@@ -115,6 +126,17 @@ public sealed class AlertText
         ["role.admin"] = "yönetici",
         ["role.member"] = "üye",
         ["role.viewer"] = "izleyici",
+        ["subject.issueAssigned"] = "{0}: size bir sorun atandı",
+        ["subject.issueMentioned"] = "{0}: bir yorumda adınız geçti",
+        ["issue.assigned.heading"] = "Size bir sorun atandı",
+        ["issue.assigned.body"] = "{0}, {1} projesindeki bu sorunu size atadı:",
+        ["issue.mentioned.heading"] = "Bir yorumda adınız geçti",
+        ["issue.mentioned.body"] = "{0}, {1} projesindeki bu sorunun bir yorumunda adınızı andı:",
+        ["issue.comment"] = "Yorum:",
+        ["issue.someone"] = "Biri",
+        ["issue.open"] = "Sorunu Eqlio'da açın",
+        ["issue.openWithoutLink"] = "Ayrıntılar için sorunu Eqlio'da açın.",
+        ["issue.footer"] = "Bu e-postayı, Eqlio hesabınızda sorun e-postaları açık olduğu için alıyorsunuz. Hesabınızın bildirim ayarlarından kapatabilirsiniz.",
     });
 
     public static readonly AlertText German = new("de", new Dictionary<string, string>
@@ -155,5 +177,16 @@ public sealed class AlertText
         ["role.admin"] = "Administrator",
         ["role.member"] = "Mitglied",
         ["role.viewer"] = "Betrachter",
+        ["subject.issueAssigned"] = "{0}: Ihnen wurde ein Problem zugewiesen",
+        ["subject.issueMentioned"] = "{0}: Sie wurden in einem Kommentar erwähnt",
+        ["issue.assigned.heading"] = "Ihnen wurde ein Problem zugewiesen",
+        ["issue.assigned.body"] = "{0} hat Ihnen dieses Problem des Projekts {1} zugewiesen:",
+        ["issue.mentioned.heading"] = "Sie wurden in einem Kommentar erwähnt",
+        ["issue.mentioned.body"] = "{0} hat Sie in einem Kommentar zu diesem Problem des Projekts {1} erwähnt:",
+        ["issue.comment"] = "Der Kommentar:",
+        ["issue.someone"] = "Jemand",
+        ["issue.open"] = "Problem in Eqlio öffnen",
+        ["issue.openWithoutLink"] = "Öffnen Sie das Problem in Eqlio, um die Einzelheiten zu sehen.",
+        ["issue.footer"] = "Sie erhalten diese E-Mail, weil E-Mails zu Problemen in Ihrem Eqlio-Konto eingeschaltet sind. Sie können sie in den Benachrichtigungseinstellungen Ihres Kontos ausschalten.",
     });
 }

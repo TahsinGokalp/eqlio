@@ -1,6 +1,7 @@
 using System.IO.Pipelines;
 using System.Text;
 using System.Text.Json;
+using Eqlio.Api.Accounts;
 using Eqlio.Core.Data;
 using Eqlio.Core.Issues;
 using Eqlio.Core.Scans;
@@ -43,7 +44,7 @@ public static partial class IssueEndpoints
         HttpRequest request, EqlioDbContext db, JsonSerializerOptions jsonOptions, IssueExportScope scope, Func<Task<bool>> exists,
         IQueryable<ScanIssue> occurrences, Guid? manualProject)
     {
-        var query = IssueQuery.Parse(request.Query, out var errors);
+        var query = IssueQuery.Parse(request.Query, out var errors, request.HttpContext.User.UserId());
         var format = request.Query["format"].ToString();
         if (format is not ("csv" or "json"))
         {

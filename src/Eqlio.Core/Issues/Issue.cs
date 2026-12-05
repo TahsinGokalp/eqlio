@@ -88,6 +88,9 @@ public class Issue
     /// <summary>A manual issue's severity: <c>critical</c>, <c>serious</c>, <c>moderate</c> or <c>minor</c>.</summary>
     public string? Impact { get; set; }
 
+    /// <summary>The person the issue is assigned to; empty while it is unassigned.</summary>
+    public Guid? AssigneeId { get; set; }
+
     public List<ScanIssue> Occurrences { get; set; } = [];
 
     public List<IssueStatusChange> StatusChanges { get; set; } = [];
