@@ -145,7 +145,7 @@
     "colorInvalid": "Enter a colour as #rrggbb, for example #1d4ed8.",
     "colorLowContrast": "The contrast with white is {ratio}:1, below 4.5:1. Choose a darker colour; the toolbar would use its default colour instead.",
     "language": "Toolbar language",
-    "languageHint": "Used when the page's own language is not English, Turkish or German. Visitors can change it in the toolbar.",
+    "languageHint": "Used when the page's own language is not one the toolbar speaks. Visitors can change it in the toolbar.",
     "features": "Settings the toolbar offers",
     "featuresHint": "Settings you leave out are not shown to visitors, and stay off.",
     "featuresRequired": "Choose at least one setting.",

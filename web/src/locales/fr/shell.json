@@ -1,0 +1,36 @@
+{
+  "skipToContent": "Aller au contenu",
+  "mainNavigation": "Principale",
+  "nav": {
+    "projects": "Projets",
+    "scans": "Analyses",
+    "ai": "Assistance IA",
+    "api": "Accès API",
+    "mail": "E-mail",
+    "appearance": "Apparence",
+    "storage": "Stockage",
+    "users": "Utilisateurs",
+    "sso": "Authentification unique"
+  },
+  "userMenu": "Menu du compte {email}",
+  "signedInAs": "Connecté en tant que",
+  "changePassword": "Changer le mot de passe",
+  "signOut": "Se déconnecter",
+  "signedOut": "Vous êtes déconnecté.",
+  "notFound": {
+    "title": "Page introuvable",
+    "body": "Il n'y a aucune page à cette adresse.",
+    "back": "Aller aux projets"
+  },
+  "notifications": "Notifications",
+  "notificationSettings": {
+    "title": "Notifications",
+    "intro": "Les e-mails ne sont envoyés que si l'installation dispose d'un serveur de messagerie.",
+    "issues": "M'envoyer un e-mail quand un problème m'est attribué ou qu'un commentaire me mentionne",
+    "language": "Langue de ces e-mails",
+    "save": "Enregistrer",
+    "saved": "Paramètres de notification enregistrés.",
+    "failed": "Les paramètres de notification n'ont pas pu être enregistrés.",
+    "loadFailed": "Les paramètres de notification n'ont pas pu être chargés."
+  }
+}

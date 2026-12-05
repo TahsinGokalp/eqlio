@@ -4,12 +4,14 @@ import axe from 'axe-core'
 import { describe, expect, it } from 'vitest'
 import { loadRuleTexts, mergeRuleTexts, ruleTextIn, ruleTextLanguages, type RuleTexts } from '@/rules/ruleText'
 import de from '@/rules/texts/de'
+import fr from '@/rules/texts/fr'
 import tr from '@/rules/texts/tr'
 import { ownRuleIds } from './ownRules'
 import eqlioDe from './locales/de.json'
+import eqlioFr from './locales/fr.json'
 import turkish from './locales/tr.json'
 
-const texts: Record<string, RuleTexts> = { de, tr }
+const texts: Record<string, RuleTexts> = { de, fr, tr }
 
 /** The English texts of the rule engine, in its locale format. */
 const template = JSON.parse(
@@ -41,7 +43,7 @@ function placeholders(message: string): string[] {
 
 describe('rule texts', () => {
   it('has a language for every interface language but English', () => {
-    expect([...ruleTextLanguages].sort()).toEqual(['de', 'tr'])
+    expect([...ruleTextLanguages].sort()).toEqual(['de', 'fr', 'tr'])
   })
 
   it.each(ruleTextLanguages)('has a name and a description in %s for every rule of the engine', (language) => {
@@ -59,8 +61,11 @@ describe('rule texts', () => {
     expect(Object.keys(texts[language]!).filter((id) => !known.has(id))).toEqual([])
   })
 
-  it('replaces the engine’s German texts only for known rules and fields', () => {
-    for (const [ruleId, text] of Object.entries(eqlioDe.rules)) {
+  it.each([
+    ['German', eqlioDe.rules],
+    ['French', eqlioFr.rules],
+  ] as const)('replaces the engine’s %s texts only for known rules and fields', (_, corrections) => {
+    for (const [ruleId, text] of Object.entries(corrections)) {
       expect(rules.some((rule) => rule.ruleId === ruleId), ruleId).toBe(true)
       expect(Object.keys(text).every((field) => field === 'help' || field === 'description'), ruleId).toBe(true)
     }
@@ -79,10 +84,10 @@ describe('rule texts', () => {
     })
   })
 
-  it('keeps an unchanged copy of the engine’s German texts', () => {
+  it.each(['de', 'fr'])('keeps an unchanged copy of the engine’s %s texts', (language) => {
     // The reports read the copy too (they are built without node_modules); an engine upgrade must refresh it.
-    const installed = readFileSync(resolve(process.cwd(), 'node_modules/axe-core/locales/de.json'), 'utf8')
-    const copy = readFileSync(resolve(process.cwd(), 'src/rules/locales/engine/de.json'), 'utf8')
+    const installed = readFileSync(resolve(process.cwd(), `node_modules/axe-core/locales/${language}.json`), 'utf8')
+    const copy = readFileSync(resolve(process.cwd(), `src/rules/locales/engine/${language}.json`), 'utf8')
     expect(JSON.parse(copy)).toEqual(JSON.parse(installed))
   })
 

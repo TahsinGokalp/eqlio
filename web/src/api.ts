@@ -1,4 +1,5 @@
 import type { PaletteId } from '@/lib/palette'
+import type { LocaleCode } from '@/i18n'
 
 export type ScanStatus = 'pending' | 'running' | 'completed' | 'failed' | 'cancelled' | 'interrupted'
 
@@ -613,7 +614,7 @@ export interface IssueActivity {
 /** E-mails about issues assigned to the user or comments that mention them. */
 export interface NotificationSettings {
   issues: boolean
-  language: 'en' | 'tr' | 'de'
+  language: ProjectLanguage
 }
 
 export interface IssueState {
@@ -736,7 +737,8 @@ function queryString(values: Record<string, string | number | null | undefined>)
 }
 export type WcagVersion = '2.1' | '2.2'
 export type WcagLevel = 'A' | 'AA'
-export type ProjectLanguage = 'en' | 'tr' | 'de'
+/** An interface language; projects, reports and e-mails use the same languages (`locales` in `i18n.ts`). */
+export type ProjectLanguage = LocaleCode
 
 export interface ScanSettings {
   maxPages: number

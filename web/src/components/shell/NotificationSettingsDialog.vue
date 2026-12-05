@@ -6,6 +6,7 @@ import { api, type NotificationSettings } from '@/api'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { locales } from '@/i18n'
 import { commonErrorMessage } from '@/lib/errors'
 
 /** The signed-in user's e-mails about issues: on or off, and their language. */
@@ -20,11 +21,7 @@ const loaded = ref(false)
 const saving = ref(false)
 const failure = ref('')
 
-const languages: { value: NotificationSettings['language']; label: string }[] = [
-  { value: 'en', label: 'English' },
-  { value: 'tr', label: 'Türkçe' },
-  { value: 'de', label: 'Deutsch' },
-]
+const languages = locales.map((locale) => ({ value: locale.code, label: locale.name }))
 
 watch(open, async (value) => {
   if (!value) {

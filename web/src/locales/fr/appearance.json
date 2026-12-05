@@ -1,0 +1,73 @@
+{
+  "title": "Apparence",
+  "intro": "Choisissez la couleur du panneau pour toutes les personnes qui utilisent cette installation, et si ce navigateur l'affiche en clair ou en sombre.",
+  "colour": {
+    "heading": "Couleur du thème",
+    "hint": "S'applique à tous les utilisateurs de cette installation. Le contraste de chaque couleur prédéfinie a été vérifié dans les thèmes clair et sombre. Les couleurs des statuts et des gravités restent les mêmes, et elles sont toujours aussi indiquées en texte.",
+    "legend": "Couleur",
+    "palette": {
+      "indigo": "Indigo (par défaut)",
+      "blue": "Bleu",
+      "teal": "Bleu canard",
+      "green": "Vert",
+      "violet": "Violet",
+      "magenta": "Magenta",
+      "orange": "Orange",
+      "graphite": "Graphite",
+      "custom": "Votre propre couleur"
+    },
+    "custom": "Votre couleur",
+    "customHint": "Saisissez une couleur au format #rrggbb, par exemple la couleur de votre organisation. Elle doit avoir un contraste d'au moins {min}:1 avec les arrière-plans du thème clair. La teinte du thème sombre et les teintes de survol et d'appui en sont déduites.",
+    "picker": "Choisir une couleur",
+    "contrast": "Contraste le plus faible avec les arrière-plans du thème clair : {ratio}:1. Suffisant.",
+    "invalid": "Saisissez une couleur au format #rrggbb, par exemple #3b3fd8.",
+    "lowContrast": "Cette couleur est trop claire : son contraste est de {ratio}:1, il faut au moins {min}:1.",
+    "suggestion": "La teinte la plus proche suffisamment foncée est {colour}.",
+    "useSuggestion": "Utiliser {colour}",
+    "save": "Enregistrer la couleur",
+    "saved": "La couleur du thème a été enregistrée.",
+    "saveFailed": "La couleur du thème n'a pas pu être enregistrée."
+  },
+  "mode": {
+    "heading": "Clair ou sombre",
+    "legend": "Thème",
+    "hint": "Enregistré uniquement dans ce navigateur : chaque personne choisit le sien. S'applique immédiatement."
+  },
+  "report": {
+    "heading": "Rapports",
+    "hint": "Les rapports d'analyse, les rapports d'audit et les déclarations d'accessibilité affichent le nom et le logo de l'organisation en haut, et utilisent la couleur du thème pour les titres. Une couleur dont le contraste sur blanc est inférieur à 4,5:1 est remplacée par la couleur par défaut. La mention indiquant que le rapport a été produit avec Eqlio reste en bas.",
+    "name": "Nom de l'organisation",
+    "nameHint": "Affiché en haut de chaque rapport. Laissez vide pour n'afficher aucun nom.",
+    "nameTooLong": "Saisissez {max} caractères au plus.",
+    "saveName": "Enregistrer le nom",
+    "nameSaved": "Le nom de l'organisation a été enregistré.",
+    "nameSaveFailed": "Le nom de l'organisation n'a pas pu être enregistré.",
+    "loadFailed": "Les paramètres des rapports n'ont pas pu être chargés.",
+    "colour": "Couleur utilisée dans les rapports : {colour}.",
+    "logoHeading": "Logo",
+    "logoHint": "Un projet peut avoir son propre logo, défini sur sa page de paramètres ; ses rapports affichent alors celui-ci."
+  },
+  "logo": {
+    "current": "Logo actuel",
+    "none": "Aucun logo n'est défini.",
+    "file": "Fichier du logo",
+    "replace": "Remplacer par un autre fichier",
+    "fileHint": "PNG ou SVG, {size} Kio au plus. Les scripts, les liens vers d'autres fichiers et tout ce qui n'est pas du dessin sont retirés d'un SVG.",
+    "wrongType": "Choisissez un fichier PNG ou SVG.",
+    "tooLarge": "Le fichier est trop volumineux : il ne doit pas dépasser {size} Kio.",
+    "unreadable": "Le fichier n'a pas pu être lu.",
+    "fileRequired": "Choisissez un fichier de logo.",
+    "rejected": "Ce fichier ne peut pas servir de logo. Choisissez une image PNG ou SVG.",
+    "alt": "Alternative textuelle",
+    "altHint": "Lue à la place du logo, dans le HTML et le PDF, par exemple le nom de l'organisation.",
+    "altRequired": "Saisissez une alternative textuelle pour le logo.",
+    "altTooLong": "Saisissez {max} caractères au plus.",
+    "save": "Enregistrer le logo",
+    "saved": "Le logo a été enregistré.",
+    "saveFailed": "Le logo n'a pas pu être enregistré.",
+    "remove": "Supprimer le logo",
+    "removed": "Le logo a été supprimé.",
+    "removeFailed": "Le logo n'a pas pu être supprimé.",
+    "loadFailed": "Le logo n'a pas pu être chargé."
+  }
+}

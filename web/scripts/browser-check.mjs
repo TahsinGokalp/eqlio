@@ -4,6 +4,8 @@
 //
 // Usage: npm run build && npm run check:browser [-- <screenshot directory>]
 // ONLY=<regular expression> checks only some pages; SHARD=<k>/<n> checks the k-th of n parts.
+// LOCALE=<language> shows the pages that do not name a language in that one instead of English, to check a
+// translation for text that does not fit.
 // Needs Chromium for playwright-core (npx playwright-core install chromium).
 
 import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs'
@@ -1454,7 +1456,7 @@ for (const { theme, viewport, spec } of runs) {
       await context.addInitScript(([choice, language]) => {
         localStorage.setItem('eqlio.theme', choice)
         localStorage.setItem('eqlio.locale', language)
-      }, [theme, spec.locale ?? 'en'])
+      }, [theme, spec.locale ?? process.env.LOCALE ?? 'en'])
       await context.route('**/api/**', (route) => fakeApi(route, spec.state))
       await context.route('**/openapi/**', (route) => fakeApi(route, spec.state))
 

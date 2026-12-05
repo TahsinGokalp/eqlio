@@ -1,0 +1,102 @@
+{
+  "rules": {
+    "aria-braille-equivalent": {
+      "description": "Vérifier que aria-braillelabel et aria-brailleroledescription ont un équivalent non braille",
+      "help": "Les attributs aria-braille doivent avoir un équivalent non braille"
+    },
+    "aria-conditional-attr": {
+      "description": "Vérifier que les attributs ARIA sont utilisés comme le prévoit la spécification du rôle de l’élément",
+      "help": "Les attributs ARIA doivent être utilisés comme le prévoit le rôle de l’élément"
+    },
+    "aria-deprecated-role": {
+      "description": "Vérifier que les éléments n’utilisent pas de rôles obsolètes",
+      "help": "Les rôles ARIA obsolètes ne doivent pas être utilisés"
+    },
+    "aria-dialog-name": {
+      "help": "Les nœuds ARIA dialog et alertdialog doivent avoir un nom accessible"
+    },
+    "aria-hidden-focus": {
+      "description": "Vérifier que les éléments masqués avec aria-hidden ne sont pas focalisables et ne contiennent pas d’éléments focalisables",
+      "help": "Les éléments masqués avec aria-hidden ne doivent pas être focalisables ni contenir d’éléments focalisables"
+    },
+    "aria-input-field-name": {
+      "description": "Vérifier que chaque champ de formulaire ARIA a un nom accessible",
+      "help": "Les champs de formulaire ARIA doivent avoir un nom accessible"
+    },
+    "aria-prohibited-attr": {
+      "description": "Vérifier que les attributs ARIA ne sont pas interdits pour le rôle de l’élément",
+      "help": "Les éléments ne doivent utiliser que des attributs ARIA autorisés"
+    },
+    "aria-tab-name": {
+      "description": "Vérifier que chaque nœud ARIA tab a un nom accessible",
+      "help": "Les nœuds ARIA tab doivent avoir un nom accessible"
+    },
+    "aria-toggle-field-name": {
+      "description": "Vérifier que chaque champ de bascule ARIA a un nom accessible",
+      "help": "Les champs de bascule ARIA doivent avoir un nom accessible"
+    },
+    "blink": {
+      "help": "L’élément <blink> est obsolète et ne doit pas être utilisé"
+    },
+    "css-orientation-lock": {
+      "help": "Les requêtes média CSS ne doivent pas verrouiller l’orientation de l’écran"
+    },
+    "identical-links-same-purpose": {
+      "description": "Vérifier que les liens qui ont le même nom accessible ont la même fonction",
+      "help": "Les liens qui ont le même nom doivent avoir la même fonction"
+    },
+    "image-redundant-alt": {
+      "description": "Vérifier que l’alternative textuelle d’une image ne répète pas le texte du lien ou du bouton qui la contient",
+      "help": "L’alternative textuelle d’une image ne doit pas répéter le texte du lien ou du bouton"
+    },
+    "label-content-name-mismatch": {
+      "description": "Vérifier que, pour les éléments nommés par leur contenu textuel, le texte visible fait partie du nom accessible",
+      "help": "Le texte visible des éléments doit faire partie de leur nom accessible"
+    },
+    "label-title-only": {
+      "description": "Vérifier qu’aucun élément de formulaire n’a pour seule étiquette un attribut title ou aria-describedby",
+      "help": "Les éléments de formulaire devraient avoir une étiquette visible"
+    },
+    "landmark-complementary-is-top-level": {
+      "description": "Vérifier que les régions complementary ou aside sont au niveau le plus haut",
+      "help": "La région complementary ne doit pas être contenue dans une autre région"
+    },
+    "landmark-unique": {
+      "description": "Vérifier que chaque région (landmark) a un rôle unique, ou un rôle et un nom accessible (role, label, title) uniques",
+      "help": "Les régions (landmarks) doivent être uniques"
+    },
+    "marquee": {
+      "help": "L’élément <marquee> est obsolète et ne doit pas être utilisé"
+    },
+    "nested-interactive": {
+      "description": "Vérifier que les composants d’interface interactifs ne sont pas imbriqués : les lecteurs d’écran ne les annoncent pas toujours et ils peuvent poser des problèmes de focus aux technologies d’assistance",
+      "help": "Les composants d’interface interactifs ne doivent pas être imbriqués"
+    },
+    "no-autoplay-audio": {
+      "help": "Les éléments <video> ou <audio> ne doivent pas lire de son automatiquement"
+    },
+    "role-img-alt": {
+      "description": "Vérifier que les éléments avec [role=\"img\"] ont une alternative textuelle",
+      "help": "Les éléments avec [role=\"img\"] doivent avoir une alternative textuelle"
+    },
+    "scrollable-region-focusable": {
+      "description": "Vérifier que les éléments dont le contenu défile sont accessibles au clavier",
+      "help": "Les régions défilantes doivent être accessibles au clavier"
+    },
+    "select-name": {
+      "description": "Vérifier que les éléments <select> ont un nom accessible",
+      "help": "Les éléments <select> doivent avoir un nom accessible"
+    },
+    "summary-name": {
+      "description": "Vérifier que les éléments summary ont un texte perceptible",
+      "help": "Les éléments summary doivent avoir un texte perceptible"
+    },
+    "svg-img-alt": {
+      "description": "Vérifier que les éléments <svg> avec le rôle img, graphics-document ou graphics-symbol ont un nom accessible",
+      "help": "Les éléments <svg> avec le rôle img doivent avoir une alternative textuelle"
+    },
+    "target-size": {
+      "help": "Les cibles tactiles doivent avoir une taille ou un espacement suffisant"
+    }
+  }
+}

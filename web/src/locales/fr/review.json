@@ -1,0 +1,210 @@
+{
+  "title": "Liste de contrôle niveau A (Turquie)",
+  "documentTitle": "Liste de contrôle niveau A : {name}",
+  "backToAudit": "Retour à l'audit",
+  "backToReview": "Retour à la liste de contrôle",
+  "open": "Ouvrir la liste de contrôle niveau A",
+  "auditIntro": "Répondez aux questions de la liste de contrôle niveau A du ministère pour les sites web et les applications mobiles, enregistrez la commission d'examen et les tests des trois étapes, et préparez le rapport d'examen en turc.",
+  "notice": "Il s'agit de l'examen propre à l'institution. Ce n'est ni l'évaluation du ministère ni une déclaration de conformité.",
+  "source": "Version {version}, document du {date}.",
+  "sourceLink": "Texte officiel de la liste de contrôle (document du ministère)",
+  "sourceNote": "La liste de contrôle n'existe qu'en turc. Ses questions sont présentées sous forme de résumés courts rédigés par Eqlio ; pour la formulation officielle, consultez le document du ministère.",
+  "loadFailed": "La liste de contrôle n'a pas pu être chargée.",
+  "notFound": "Cet audit n'utilise pas la liste de contrôle niveau A, ou il n'existe pas.",
+  "locked": "L'audit est verrouillé comme terminé ; ses réponses, sa commission et ses tests ne peuvent plus être modifiés.",
+  "summary": {
+    "heading": "Résumé",
+    "counts": "Critères de la liste de contrôle par statut",
+    "total": "Total",
+    "questions": "{notMet} questions non satisfaites sur {total}, {unanswered} en attente de réponse."
+  },
+  "status": {
+    "met": "Satisfait",
+    "notMet": "Non satisfait",
+    "notApplicable": "Non applicable",
+    "open": "Ouvert"
+  },
+  "result": {
+    "unanswered": "Pas encore de réponse",
+    "answered": "Répondu",
+    "met": "Satisfait",
+    "notMet": "Non satisfait",
+    "notApplicable": "Non applicable",
+    "skipped": "Non applicable (ignorée)"
+  },
+  "kind": {
+    "precondition": "Condition préalable",
+    "required": "★ Condition qui doit être remplie",
+    "unwanted": "★★ Situation qui ne doit pas se produire"
+  },
+  "kindHint": "★ : oui signifie que la condition est remplie. ★★ : oui signifie que la situation se produit, donc non satisfait. Une condition préalable détermine seulement les questions qui suivent.",
+  "automated": {
+    "violations": "L'analyse a trouvé un échec | L'analyse a trouvé {count} échecs",
+    "clean": "Les règles qui le vérifient n'ont trouvé aucun échec ; ce n'est pas une réussite",
+    "notCovered": "Aucune règle ne le vérifie",
+    "noScan": "Aucune analyse à comparer",
+    "needsReview": "Un résultat à examiner | {count} résultats à examiner"
+  },
+  "criteria": {
+    "heading": "Critères de la liste de contrôle",
+    "caption": "Les 31 critères de la liste de contrôle avec leur statut",
+    "criterion": "Critère",
+    "status": "Statut",
+    "open": "Questions ouvertes",
+    "automated": "Analyse",
+    "label": "Critère {number}"
+  },
+  "criterion": {
+    "title": "Critère de la liste de contrôle",
+    "heading": "Critère {number} : {wcag} {name}",
+    "nav": "Autres critères",
+    "previous": "Critère précédent",
+    "next": "Critère suivant",
+    "understanding": "Comprendre {wcag} (W3C)",
+    "automatedHeading": "Ce que l'analyse a trouvé",
+    "automatedNote": "Les constats de l'analyse ne modifient jamais une réponse ; c'est une personne qui décide.",
+    "questionsHeading": "Questions",
+    "question": "Question {number}"
+  },
+  "answer": {
+    "legend": "Réponse",
+    "yes": "Oui",
+    "no": "Non",
+    "notApplicable": "Non applicable",
+    "none": "Pas de réponse",
+    "note": "Explication",
+    "noteHint": "Obligatoire pour non applicable.",
+    "evidence": "Preuves",
+    "evidenceHint": "Adresses, sélecteurs d'éléments, noms d'écrans ou de fichiers.",
+    "save": "Enregistrer la réponse",
+    "saving": "Enregistrement…",
+    "saved": "La réponse à la question {number} est enregistrée.",
+    "saveFailed": "La réponse n'a pas pu être enregistrée.",
+    "skipped": "Une réponse précédente fait sauter cette question. Une réponse donnée ici est conservée mais n'est pas prise en compte.",
+    "branchNo": "Non renvoie à la question {to}.",
+    "branchYes": "Oui renvoie à la question {to}.",
+    "branchNoEnd": "Non termine la liste de contrôle.",
+    "exception": "Si l'une des exceptions citées par la liste officielle s'applique, répondez non applicable et indiquez la raison : les questions suivantes sont sautées comme pour non.",
+    "errors": {
+      "note": "Expliquez pourquoi la question ne s'applique pas, en 4000 caractères au maximum.",
+      "evidence": "Utilisez au maximum 4000 caractères."
+    }
+  },
+  "team": {
+    "title": "Commission et tests",
+    "open": "Commission et tests",
+    "intro": "La directive demande une commission d'examen et un examen en trois étapes : un test automatique, un test manuel et un test avec des utilisateurs en situation de handicap.",
+    "commission": {
+      "heading": "Commission d'examen",
+      "intro": "Au moins trois membres, dont au moins un de l'unité responsable des sites web et des applications mobiles.",
+      "member": "Membre {number}",
+      "name": "Nom",
+      "memberTitle": "Fonction",
+      "unit": "Unité",
+      "webMobileUnit": "Travaille dans l'unité responsable des sites web et des applications mobiles",
+      "add": "Ajouter un membre",
+      "remove": "Retirer",
+      "removeLabel": "Retirer le membre {number}",
+      "removed": "Le membre {number} est retiré.",
+      "save": "Enregistrer la commission",
+      "saving": "Enregistrement…",
+      "saved": "La commission est enregistrée.",
+      "saveFailed": "La commission n'a pas pu être enregistrée.",
+      "empty": "Aucun membre pour l'instant.",
+      "errors": {
+        "name": "Saisissez un nom de 200 caractères au maximum.",
+        "length": "Utilisez au maximum 200 caractères."
+      }
+    },
+    "warnings": {
+      "heading": "Ce que demande la directive et qui manque",
+      "tooFewMembers": "Moins de trois membres de la commission sont enregistrés.",
+      "noWebMobileUnit": "Aucun membre de la commission ne vient de l'unité responsable des sites web et des applications mobiles.",
+      "missingStage": "Aucun {stage} enregistré.",
+      "missingGroups": "Aucun test utilisateur enregistré avec ces groupes obligatoires : {groups}."
+    },
+    "tests": {
+      "heading": "Tests",
+      "intro": "Enregistrez chaque test avec sa date et la personne qui l'a effectué. Un test utilisateur indique le groupe de handicap du participant et la technologie d'assistance utilisée.",
+      "empty": "Aucun test pour l'instant.",
+      "listLabel": "Tests enregistrés",
+      "stage": "Étape",
+      "date": "Date",
+      "performedBy": "Effectué par",
+      "performedByHint": "Pour un test utilisateur, le participant, désigné comme l'institution le souhaite, par exemple « Participant 1 ».",
+      "disabilityGroup": "Groupe de handicap",
+      "assistiveTechnology": "Technologie d'assistance",
+      "tools": "Outils, navigateurs ou appareils",
+      "result": "Résultat",
+      "add": "Enregistrer le test",
+      "adding": "Enregistrement…",
+      "added": "Le test est enregistré.",
+      "addFailed": "Le test n'a pas pu être enregistré.",
+      "delete": "Retirer",
+      "deleteLabel": "Retirer le {stage} du {date}",
+      "deleted": "Le test est retiré.",
+      "deleteFailed": "Le test n'a pas pu être retiré.",
+      "newHeading": "Nouveau test",
+      "errors": {
+        "date": "Saisissez le jour du test.",
+        "performedBy": "Indiquez qui a effectué le test, en 200 caractères au maximum.",
+        "disabilityGroup": "Choisissez le groupe de handicap du participant.",
+        "length": "Utilisez au maximum 200 caractères.",
+        "result": "Utilisez au maximum 4000 caractères."
+      }
+    },
+    "stage": {
+      "automated": "test automatique",
+      "manual": "test manuel",
+      "user": "test utilisateur"
+    },
+    "stageTitle": {
+      "automated": "Test automatique",
+      "manual": "Test manuel",
+      "user": "Test avec un utilisateur en situation de handicap"
+    },
+    "group": {
+      "visual": "Visuel (obligatoire)",
+      "hearing": "Auditif (obligatoire)",
+      "physical": "Physique (obligatoire)",
+      "cognitive": "Cognitif (recommandé)",
+      "autism": "Spectre de l'autisme (recommandé)",
+      "specificLearning": "Trouble spécifique des apprentissages (recommandé)",
+      "colourBlindness": "Daltonisme (recommandé)"
+    },
+    "groupName": {
+      "visual": "visuel",
+      "hearing": "auditif",
+      "physical": "physique",
+      "cognitive": "cognitif",
+      "autism": "spectre de l'autisme",
+      "specificLearning": "trouble spécifique des apprentissages",
+      "colourBlindness": "daltonisme"
+    }
+  },
+  "report": {
+    "heading": "Rapport d'examen",
+    "intro": "Le rapport d'examen est rédigé en turc, sous forme de fichier HTML et de PDF balisé. Il indique qu'il s'agit de l'examen propre à l'institution. Le ministère n'a pas encore publié la présentation du rapport ; cette présentation sera mise à jour lorsqu'il le fera.",
+    "language": "Langue : turc"
+  },
+  "form": {
+    "standard": "Norme",
+    "standardHint": "Choisie au lancement de l'audit ; elle ne peut pas être modifiée ensuite.",
+    "wcag": "Critères de succès WCAG",
+    "turkeyLevelA": "Liste de contrôle niveau A (Turquie, circulaire présidentielle 2025/10)",
+    "en301549": "EN 301 549 (norme européenne pour des TIC accessibles, clauses relatives au contenu web)",
+    "fixedLevel": "La liste de contrôle est renseignée par rapport aux WCAG 2.2, niveau A.",
+    "platform": "Objet de l'audit",
+    "web": "Site web",
+    "mobile": "Application mobile",
+    "institution": "Institution",
+    "institutionHint": "L'institution à laquelle le rapport d'examen est destiné. Facultatif.",
+    "errors": {
+      "institution": "Utilisez au maximum 300 caractères."
+    }
+  },
+  "standardName": {
+    "wcag": "WCAG {version} {level}",
+    "turkeyLevelA": "Liste de contrôle niveau A {version}"
+  }
+}

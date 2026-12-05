@@ -145,7 +145,7 @@
     "colorInvalid": "Rengi #rrggbb biçiminde girin, örneğin #1d4ed8.",
     "colorLowContrast": "Beyazla kontrast {ratio}:1, 4,5:1'in altında. Daha koyu bir renk seçin; araç çubuğu bu rengin yerine kendi varsayılan rengini kullanır.",
     "language": "Araç çubuğunun dili",
-    "languageHint": "Sayfanın kendi dili İngilizce, Türkçe ya da Almanca değilse kullanılır. Ziyaretçiler araç çubuğundan değiştirebilir.",
+    "languageHint": "Sayfanın kendi dili araç çubuğunun dillerinden biri değilse kullanılır. Ziyaretçiler araç çubuğundan değiştirebilir.",
     "features": "Araç çubuğunda sunulan ayarlar",
     "featuresHint": "Seçmediğiniz ayarlar ziyaretçilere gösterilmez ve kapalı kalır.",
     "featuresRequired": "En az bir ayar seçin.",

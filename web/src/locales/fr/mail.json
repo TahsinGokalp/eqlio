@@ -1,0 +1,60 @@
+{
+  "title": "E-mail",
+  "intro": "Le serveur de messagerie par lequel Eqlio envoie les alertes. Tant qu'aucun n'est défini, les projets ne peuvent pas envoyer d'alertes par e-mail et leurs paramètres d'e-mail sont masqués.",
+  "loadFailed": "Les paramètres d'e-mail n'ont pas pu être chargés.",
+  "server": {
+    "heading": "Serveur de messagerie",
+    "configured": "Un serveur de messagerie est défini. Les projets qui ont des destinataires envoient leurs alertes par ce serveur.",
+    "notConfigured": "Aucun serveur de messagerie n'est défini. Rien n'est envoyé par e-mail."
+  },
+  "host": "Serveur",
+  "hostHint": "Le nom d'hôte ou l'adresse du serveur SMTP, par exemple smtp.example.org.",
+  "port": "Port",
+  "securityLegend": "Sécurité de la connexion",
+  "security": {
+    "startTls": "STARTTLS : passage à une connexion chiffrée (généralement port 587)",
+    "tls": "TLS dès le début (généralement port 465)",
+    "none": "Aucun chiffrement : uniquement pour un relais sur un réseau de confiance"
+  },
+  "userName": "Nom d'utilisateur",
+  "userNameHint": "Laissez vide si le serveur accepte le courrier sans connexion.",
+  "password": "Mot de passe",
+  "passwordHint": "Stocké chiffré et jamais réaffiché.",
+  "passwordHintStored": "Un mot de passe est stocké. Laissez ce champ vide pour le conserver ; il est stocké chiffré et jamais affiché.",
+  "passwordHintUnreadable": "Le mot de passe stocké ne peut plus être lu, car la clé qui l'a chiffré a été perdue. Saisissez-le à nouveau.",
+  "storedPassword": "Mot de passe stocké",
+  "removePassword": "Supprimer le mot de passe stocké",
+  "fromAddress": "Adresse de l'expéditeur",
+  "fromName": "Nom de l'expéditeur",
+  "fromNameHint": "Affiché comme expéditeur ; « Eqlio » si vide.",
+  "save": "Enregistrer le serveur",
+  "saving": "Enregistrement…",
+  "saved": "Le serveur de messagerie est enregistré.",
+  "saveFailed": "Le serveur de messagerie n'a pas pu être enregistré.",
+  "remove": "Supprimer le serveur",
+  "removed": "Le serveur de messagerie est supprimé. Rien n'est envoyé par e-mail.",
+  "removeFailed": "Le serveur de messagerie n'a pas pu être supprimé.",
+  "errors": {
+    "host": "Saisissez le nom d'hôte ou l'adresse du serveur de messagerie.",
+    "port": "Saisissez un port de 1 à 65535.",
+    "security": "Choisissez comment la connexion est sécurisée.",
+    "userName": "Saisissez un nom d'utilisateur de 320 caractères au plus, sans saut de ligne.",
+    "userNameForPassword": "Saisissez le nom d'utilisateur auquel appartient le mot de passe.",
+    "password": "Saisissez un mot de passe de 1024 caractères au plus, sans saut de ligne.",
+    "passwordAgain": "Saisissez à nouveau le mot de passe, ou supprimez-le : un mot de passe stocké n'est envoyé qu'au serveur et à l'utilisateur pour lesquels il a été saisi.",
+    "fromAddress": "Saisissez l'adresse e-mail de l'expéditeur.",
+    "fromName": "Saisissez un nom de 100 caractères au plus, sans saut de ligne."
+  },
+  "test": {
+    "heading": "Envoyer un message de test",
+    "intro": "Envoie maintenant un court message par le serveur de messagerie enregistré, dans la langue de cette page.",
+    "to": "Envoyer à",
+    "send": "Envoyer le test",
+    "sending": "Envoi…",
+    "invalid": "Saisissez une adresse e-mail.",
+    "sent": "Le message de test a été envoyé à {to}. S'il n'arrive pas, vérifiez le dossier des indésirables et les journaux du serveur.",
+    "failed": "Le message de test n'a pas pu être envoyé : {error}",
+    "notConfigured": "Enregistrez d'abord un serveur de messagerie.",
+    "error": "Le message de test n'a pas pu être envoyé."
+  }
+}

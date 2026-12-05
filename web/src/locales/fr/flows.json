@@ -1,0 +1,159 @@
+{
+  "heading": "Scénarios utilisateur",
+  "intro": "Les actions d'un visiteur, comme se connecter, remplir un formulaire ou ouvrir une boîte de dialogue, écrites sous forme de liste d'étapes. Un scénario de connexion s'exécute au début de chaque analyse de ce projet, et les pages sont analysées avec la session qu'il laisse. Un parcours s'exécute lorsque vous le lancez et vérifie la page à chaque étape d'analyse comme un état de page à part entière.",
+  "loadFailed": "Les scénarios utilisateur n'ont pas pu être chargés.",
+  "none": "Aucun scénario utilisateur pour l'instant.",
+  "add": "Ajouter un scénario",
+  "kind": {
+    "signIn": "Scénario de connexion",
+    "journey": "Parcours"
+  },
+  "list": {
+    "label": "Scénarios utilisateur",
+    "name": "Scénario",
+    "kind": "Type",
+    "lastRun": "Dernière exécution",
+    "never": "Pas encore exécuté",
+    "steps": "{count} étape | {count} étapes",
+    "edit": "Modifier",
+    "editOf": "Modifier {name}"
+  },
+  "sideEffects": "Les scénarios agissent sur le vrai site : une étape qui envoie un formulaire, passe une commande ou modifie un compte le fait à chaque exécution du scénario. Utilisez un compte de test et, si possible, un site de préproduction.",
+  "editor": {
+    "createTitle": "Ajouter un scénario utilisateur",
+    "editTitle": "Modifier le scénario utilisateur",
+    "back": "Retour à {name}",
+    "name": "Nom",
+    "kindLegend": "Type",
+    "kindHint": {
+      "signIn": "Se connecte via le formulaire du site avant chaque analyse du projet. Il n'a pas d'étape d'analyse ; un projet en a un au maximum.",
+      "journey": "S'exécute lorsque vous le lancez, précédé du scénario de connexion s'il y en a un, et vérifie la page à chaque étape d'analyse."
+    },
+    "notFound": "Ce scénario utilisateur n'existe pas, ou il a été supprimé.",
+    "loadFailed": "Le scénario utilisateur n'a pas pu être chargé."
+  },
+  "steps": {
+    "heading": "Étapes",
+    "hint": "Le scénario commence par l'ouverture d'une adresse. Chaque étape attend son élément jusqu'à 15 secondes. Les étapes ne font qu'ouvrir, cliquer, saisir, choisir, attendre et analyser ; aucun script n'est exécuté.",
+    "item": "Étape {number} : {action}",
+    "action": "Action",
+    "add": "Ajouter une étape",
+    "remove": "Retirer",
+    "up": "Monter",
+    "down": "Descendre",
+    "of": "étape {number}",
+    "moved": "Étape déplacée en position {number}.",
+    "removed": "Étape retirée.",
+    "url": "Adresse",
+    "urlHint": "Une adresse complète, ou un chemin sur le site commençant par /.",
+    "targetLegend": "Trouver l'élément par",
+    "target": {
+      "role": "Rôle et nom",
+      "label": "Étiquette du champ",
+      "css": "Sélecteur CSS"
+    },
+    "role": "Rôle",
+    "roleHint": "Un rôle ARIA, comme button, link, textbox ou checkbox.",
+    "name": "Nom accessible",
+    "nameHint": "Facultatif. Une partie du nom suffit ; la casse n'a pas d'importance.",
+    "label": "Texte de l'étiquette",
+    "css": "Sélecteur CSS",
+    "valueLegend": "Que saisir",
+    "value": {
+      "text": "Un texte",
+      "secret": "Une valeur secrète"
+    },
+    "text": "Texte",
+    "textHint": "Enregistré et affiché tel quel. Utilisez une valeur secrète pour les mots de passe et autres valeurs privées.",
+    "secret": "Valeur secrète",
+    "secretNone": "Ajoutez d'abord une valeur secrète ci-dessous.",
+    "option": "Option",
+    "optionHint": "L'étiquette ou la valeur de l'option.",
+    "waitLegend": "Attendre",
+    "wait": {
+      "element": "L'apparition d'un élément",
+      "time": "Une durée"
+    },
+    "milliseconds": "Millisecondes",
+    "millisecondsHint": "De 1 à 30 000.",
+    "state": "Nom de l'état de page",
+    "stateHint": "Par exemple « Panier — erreur affichée ». Chaque étape d'analyse a son propre nom."
+  },
+  "action": {
+    "goto": "Ouvrir une adresse",
+    "click": "Cliquer",
+    "fill": "Saisir dans un champ",
+    "select": "Choisir une option",
+    "wait": "Attendre",
+    "scan": "Analyser la page",
+    "verify": "Vérifier la session"
+  },
+  "secrets": {
+    "legend": "Valeurs secrètes",
+    "hint": "Des valeurs comme un mot de passe, saisies par une étape sans être affichées. Elles sont stockées chiffrées et ne sont plus jamais affichées, saisies uniquement dans des pages du site du projet, et exclues des résultats des étapes, des journaux et des requêtes d'IA. Les captures d'écran masquent les champs de mot de passe et les champs contenant une valeur secrète.",
+    "item": "Valeur secrète {number}",
+    "name": "Nom",
+    "nameHint": "Une lettre, puis des lettres, des chiffres, _ et -.",
+    "value": "Valeur",
+    "keepHint": "Enregistrée. Laissez vide pour la conserver.",
+    "add": "Ajouter une valeur secrète",
+    "remove": "Retirer",
+    "unreadable": "Les valeurs secrètes enregistrées ne peuvent plus être lues, par exemple parce que le trousseau de clés a été perdu. Saisissez-les de nouveau.",
+    "moved": "Les valeurs secrètes ont été saisies pour {origin}, et l'adresse d'accueil du projet se trouve désormais sur un autre site : elles n'y sont donc pas saisies. Saisissez-les de nouveau."
+  },
+  "save": "Enregistrer le scénario",
+  "saving": "Enregistrement…",
+  "saved": "Le scénario a été enregistré.",
+  "saveFailed": "Le scénario n'a pas pu être enregistré.",
+  "delete": "Supprimer le scénario",
+  "deleteTitle": "Supprimer ce scénario ?",
+  "deleteBody": "Le scénario est supprimé ; les analyses qu'il a exécutées sont conservées.",
+  "deleted": "Le scénario a été supprimé.",
+  "deleteFailed": "Le scénario n'a pas pu être supprimé.",
+  "cancel": "Annuler",
+  "run": {
+    "button": "Essayer le scénario",
+    "running": "Exécution…",
+    "hint": "Exécute maintenant le scénario enregistré comme une analyse à part entière. Un scénario de connexion ouvre ensuite l'adresse d'accueil pour voir si le site a accepté la session.",
+    "saveFirst": "Enregistrez d'abord les modifications ; le scénario est essayé tel qu'il est enregistré.",
+    "failed": "Le scénario n'a pas pu être lancé."
+  },
+  "results": {
+    "heading": "Dernière exécution",
+    "none": "Le scénario n'a pas encore été exécuté.",
+    "inProgress": "Le scénario est en cours d'exécution.",
+    "openScan": "Ouvrir l'analyse",
+    "label": "Étapes de l'exécution",
+    "step": "Étape {number}",
+    "signInStep": "Scénario de connexion, étape {number}",
+    "status": {
+      "passed": "Effectuée",
+      "failed": "Échec",
+      "notRun": "Non exécutée"
+    },
+    "seconds": "{value} s",
+    "screenshot": "La page au moment de l'échec de l'étape",
+    "screenshotAlt": "La page au moment de l'échec de l'étape {number}. Les champs de mot de passe et les champs contenant une valeur secrète sont masqués."
+  },
+  "errors": {
+    "name": "Saisissez un nom de 100 caractères au maximum.",
+    "kind": "Choisissez le type de scénario.",
+    "signInTaken": "Le projet a déjà un scénario de connexion.",
+    "steps": "Ajoutez des étapes : la première ouvre une adresse, et un parcours doit comporter au moins une étape d'analyse.",
+    "stepsMax": "Utilisez au maximum 50 étapes.",
+    "action": "Choisissez une action. La première étape ouvre une adresse ; un scénario de connexion n'a pas d'étape d'analyse.",
+    "target": "Trouvez l'élément par un seul de ces moyens : un rôle, une étiquette ou un sélecteur CSS.",
+    "role": "Saisissez un rôle ARIA, comme button, link ou textbox.",
+    "targetValue": "Utilisez au maximum 300 caractères.",
+    "url": "Saisissez une adresse http ou https complète, ou un chemin sur le site commençant par /.",
+    "text": "Saisissez le texte à taper, ou choisissez une valeur secrète.",
+    "secret": "Choisissez l'une des valeurs secrètes du scénario.",
+    "option": "Saisissez l'étiquette ou la valeur de l'option.",
+    "milliseconds": "Saisissez de 1 à 30 000 millisecondes.",
+    "state": "Nommez l'état de page ; chaque étape d'analyse a son propre nom.",
+    "secretName": "Commencez par une lettre et utilisez des lettres, des chiffres, _ et - ; chaque nom une seule fois.",
+    "secretValue": "Saisissez la valeur.",
+    "secretsMax": "Utilisez au maximum 10 valeurs secrètes.",
+    "flowsMax": "Un projet peut avoir au maximum 20 scénarios."
+  }
+}

@@ -1,9 +1,10 @@
-# The rule engine's German texts
+# The rule engine's German and French texts
 
-`de.json` is an unchanged copy of `axe-core/locales/de.json` from the `axe-core` package (Mozilla Public License 2.0, <https://github.com/dequelabs/axe-core>). It is kept here so the web interface and the reports read the same file: the reports are built by the .NET worker, which has no `node_modules`. Eqlio's own corrections are in `../de.json`, never in this file.
+`de.json` and `fr.json` are unchanged copies of `axe-core/locales/de.json` and `axe-core/locales/fr.json` from the `axe-core` package (Mozilla Public License 2.0, <https://github.com/dequelabs/axe-core>). They are kept here so the web interface and the reports read the same files: the reports are built by the .NET worker, which has no `node_modules`. Eqlio's own corrections are in `../de.json` and `../fr.json`, never in these files.
 
-`web/src/rules/ruleText.test.ts` fails when this copy differs from the installed package's file. After an engine upgrade, copy the file again:
+`web/src/rules/ruleText.test.ts` fails when a copy differs from the installed package's file. After an engine upgrade, copy the files again:
 
 ```sh
 cp web/node_modules/axe-core/locales/de.json web/src/rules/locales/engine/de.json
+cp web/node_modules/axe-core/locales/fr.json web/src/rules/locales/engine/fr.json
 ```

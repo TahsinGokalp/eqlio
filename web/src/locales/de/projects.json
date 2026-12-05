@@ -145,7 +145,7 @@
     "colorInvalid": "Geben Sie eine Farbe als #rrggbb ein, zum Beispiel #1d4ed8.",
     "colorLowContrast": "Der Kontrast zu Weiß ist {ratio}:1 und damit unter 4,5:1. Wählen Sie eine dunklere Farbe; die Werkzeugleiste würde sonst ihre Standardfarbe verwenden.",
     "language": "Sprache der Werkzeugleiste",
-    "languageHint": "Wird verwendet, wenn die Sprache der Seite nicht Englisch, Türkisch oder Deutsch ist. Besuchende können sie in der Werkzeugleiste ändern.",
+    "languageHint": "Wird verwendet, wenn die Sprache der Seite keine Sprache der Werkzeugleiste ist. Besuchende können sie in der Werkzeugleiste ändern.",
     "features": "Angebotene Einstellungen",
     "featuresHint": "Einstellungen, die Sie nicht auswählen, werden Besuchenden nicht angezeigt und bleiben aus.",
     "featuresRequired": "Wählen Sie mindestens eine Einstellung.",

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import de from '@/rules/texts/de'
+import fr from '@/rules/texts/fr'
 import turkish from './locales/tr.json'
 
 /**
@@ -41,6 +42,9 @@ const sources: Record<string, { name: string; text: string }[]> = {
   de: Object.entries(de).flatMap(([ruleId, text]) =>
     Object.values(text).map((value) => ({ name: `rule text ${ruleId}`, text: value })),
   ),
+  fr: Object.entries(fr).flatMap(([ruleId, text]) =>
+    Object.values(text).map((value) => ({ name: `rule text ${ruleId}`, text: value })),
+  ),
 }
 for (const [path, markdown] of Object.entries(helpPages)) {
   const language = /\/rules\/([\w-]+)\//.exec(path)![1]!
@@ -48,12 +52,11 @@ for (const [path, markdown] of Object.entries(helpPages)) {
 }
 
 describe('glossary', () => {
-  it('lists words to avoid for Turkish and German', () => {
-    expect(avoid.some((entry) => entry.language === 'tr')).toBe(true)
-    expect(avoid.some((entry) => entry.language === 'de')).toBe(true)
+  it.each(['tr', 'de', 'fr'])('lists words to avoid for %s', (language) => {
+    expect(avoid.some((entry) => entry.language === language)).toBe(true)
   })
 
-  it.each(['tr', 'de'])('is followed by the %s rule texts and help pages', (language) => {
+  it.each(['tr', 'de', 'fr'])('is followed by the %s rule texts and help pages', (language) => {
     const found = avoid
       .filter((entry) => entry.language === language)
       .flatMap((entry) =>
