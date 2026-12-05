@@ -286,8 +286,10 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `PUT` | `/api/alt-text/{id}/review` | Approve (`{ "review": "approved", "alt": "…" }`, the alternative optionally changed), reject or set back to draft |
 | `GET` | `/api/alt-text/{id}/image` | The image as it was taken from the page and sent to the model (`image/jpeg`) |
 | `GET` | `/api/scans/{id}/alt-text/export` | The approved alternatives as CSV |
+| `GET` | `/api/scans/{id}/summary?lang=` | The scan's stored AI summary in that language, whether the `summary` task has a model, and the languages a summary is stored in (see [Scan summaries](#scan-summaries)) |
+| `POST` | `/api/scans/{id}/summary` | Write the scan's AI summary with the model of the `summary` task, replacing the stored one. Body: `{ "lang": "tr" }`. `409` `notConfigured` or `scanNotFinished`; `502` `failed` (the provider failed) or `unverified` (no answer passed the checks) |
 | `GET` | `/api/scans/{id}/reports` | The scan's 20 latest reports and the project's report language (`defaultLanguage`), see [Scan reports](#scan-reports) |
-| `POST` | `/api/scans/{id}/reports` | Queue a report of a finished scan (`202`). Body: `{ "lang": "tr", "detail": "summary" }`; the project's report language and `full` when left out ([reports.md](reports.md)). `409` while the scan waits or runs |
+| `POST` | `/api/scans/{id}/reports` | Queue a report of a finished scan (`202`). Body: `{ "lang": "tr", "detail": "summary", "includeSummary": true }`; the project's report language and `full` when left out ([reports.md](reports.md)). `409` while the scan waits or runs, and `noSummary` when `includeSummary` is set and no AI summary is stored in that language |
 | `GET` | `/api/reports/{id}` | One report and its status |
 | `GET` | `/api/reports/{id}/html`, `/api/reports/{id}/pdf` | Download a ready report; `404` until it is ready |
 | `DELETE` | `/api/reports/{id}` | Delete a report and its files (`204`) |
@@ -682,6 +684,23 @@ The model is asked to decide the image's role first and to write the alternative
 
 **With a local model.** Any OpenAI-compatible server that accepts images in chat completions (`image_url` parts with a `data:` address) works, for example Ollama with a vision model such as `qwen2.5vl`, `gemma3` or `llama3.2-vision`: add the server as a provider (`http://<host>:11434/v1`, see [AI providers](#ai-providers)) and set its model id for **Suggest alternative text**. Images then never leave your servers. Small local models are slower with images (allow a provider time-out of a minute or more) and need more checking; the role and wording they choose are drafts like any other.
 
+### Scan summaries
+
+With a model set for the `summary` task, a finished scan's results page has an **AI summary** section with a **Summarise** button. The summary is written for managers, in the interface language, in four short parts: the most important issues, who is affected most, the three fixes that gain the most and the change since the last scan. It is labelled **AI-generated**, names the model and the time, and says that it is not a statement of conformance. Without a model, and with no summary stored, the section is not shown.
+
+**What is sent.** Only structured data (`SummaryFacts`, `src/Eqlio.Core/Ai/Summary`): the WCAG version and level, the scope, the numbers of pages found, checked and not checked, the [score](score.md), the counted issues by severity, the numbers of best-practice issues, undecided results and criteria only a person can check; up to eight issues by [priority](issue-priority.md) with the rule's name in the summary's language, their criteria (number, name, level), severity, pages, elements, priority, whether they are shared or on an important page and the user groups they affect; the user groups with how many issues and pages affect them; the three fixes that would raise the score most, with the score each would leave (the score computed without that issue) and the gain; and the [comparison](scan-comparison.md) with the scan before (pages compared, new, back again, fixed, still there, the earlier score and the change). No markup, selectors, addresses, page titles or text from the site, and not the project's name, are sent.
+
+**Checks.** The model is told to use only numbers in the data and never to judge conformance. Its answer is checked before it is stored (`SummaryCheck`):
+
+- every number in it (digits, with `.` or `,` as decimal or thousands separator, and criterion numbers such as `1.4.3`) must appear in the facts; the WCAG version, `100` (the score's scale) and `3` (the three fixes) are always allowed, and a list's numbering at the start of a line is ignored. Numbers written as words are not checked;
+- it may not state or deny conformance in any of the three languages (for example *compliant*, *conform*, *meets WCAG*, *fully accessible*; *uyumlu*, *uyum*, *standartları karşılıyor*; *konform*, *erfüllt die WCAG*, *vollständig barrierefrei*).
+
+An answer that fails is sent back to the model with the reason, up to three answers in all (`ScanSummarizer.MaxAttempts`). If none passes, nothing is stored or shown and the API answers `502 unverified`; the interface says so and suggests a larger model. The rejected answers are not kept (the usage records count the requests).
+
+**Stored with the scan.** One summary per scan and language (`ScanSummaries`), with the facts it was checked against, the model, the number of answers asked for and who asked. Writing it again replaces it. It goes with the scan.
+
+**In the report.** When a report is created with **Start the report with the AI summary** (`includeSummary`), offered when a summary is stored in the report's language, the report starts with a **Summary written by AI** section before the scan's summary: a note that it is AI-generated, by which model and when, that it was written from the report's counts only and is not a statement of conformance, then the summary, its four headings as `h3`. The summary stored when the worker builds the report is used.
+
 ### Scan reports
 
 A finished scan can be downloaded as a report: one self-contained HTML file and the same report as a tagged PDF. The interface offers it on the scan's results page. The report's language (English, Turkish or German) is chosen when it is created, with the project's report language suggested; it does not follow the interface language.
@@ -689,6 +708,7 @@ A finished scan can be downloaded as a report: one self-contained HTML file and 
 **Content.** In this order:
 
 - a note that the report is the result of an automated check and not a statement of conformance, and a list of contents;
+- when asked for, the scan's AI summary, marked as AI-generated (see [Scan summaries](#scan-summaries));
 - **Summary**: project, start address, scope (whole site or one page), WCAG version and level, screen sizes, when the scan started and finished, its result, the pages checked out of those found, when the report was created, the [accessibility score](score.md) with its note and formula version, a table of the counted issues by severity, the numbers of undecided results, best-practice issues and issues marked as ignored or false positives, and for a completed scan the changes since the scan before (the pages both checked and the numbers of new, back again, fixed and recurring issues, see [Scan comparison](scan-comparison.md));
 - **Issues by success criterion**: the issues the score counts (failures on checked pages, open or fixed). Each issue is listed once, under the first success criterion its rule checks, with the other criteria named; it shows the rule's name and description in the report's language (from the interface's rule texts; English, marked as English text, where there is no translation), a link to the rule's help page in the installation ([reports.md](reports.md#help-links)), its severity, how many pages and elements it was found on and at which screen sizes, up to 20 affected pages (the rest counted), and up to three elements with their page, selector and HTML (cut to 1,500 characters). A summary report (`detail: summary`) shows each issue as one table row instead (name and rule, severity, counts, help link);
 - **Best practices**: failures of rules no success criterion requires, listed the same way and not counted;

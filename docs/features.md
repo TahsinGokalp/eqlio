@@ -81,7 +81,7 @@ Within **Later**, mobile app features come last.
 | AI-03 | Re-check a suggested fix against the rules before showing it | MVP |
 | AI-04 | Several AI providers and models configured side by side, including a local model, with a model chosen per task; the platform works with AI switched off | MVP |
 | AI-05 | Alternative-text suggestions for images, using the image and its page context, with the image's role, in the page's language, as drafts a person approves, changes or rejects ([development.md](development.md#alternative-text-suggestions)) | Next |
-| AI-06 | Summary of a scan and of what changed since the last one | Next |
+| AI-06 | Summary of a scan and of what changed since the last one, for managers, from counts only, with every number checked before it is shown, optionally at the start of a report ([development.md](development.md#scan-summaries)) | Next |
 | AI-07 | Assistant chat about a project's results ("why does 1.4.3 fail on this page?") | Later |
 | AI-08 | Review of things rules cannot judge: alt text quality, link text, heading wording, plain language | Later |
 | AI-09 | Open a pull request with the fix against a connected repository | Later |
