@@ -52,6 +52,19 @@ Administrators set the organisation's name and a logo under **Settings → Appea
 - **PDF.** The logo becomes a `Figure` in the PDF's structure with the text alternative as its `/Alt`, and is no taller than 4rem, so it prints legibly without pushing the content down.
 - Changes apply to reports built afterwards; reports already built keep what they showed.
 
+## Sharing by link
+
+A ready report can be shared with someone who has no account, such as a contractor or a manager: **Share** next to a ready scan report, audit report or statement file (`POST /api/reports/{id}/shares`, `POST /api/audit-reports/{id}/shares`).
+
+- **What it opens.** The link, `<address>/shared/<secret>`, shows that report's HTML file in the browser and nothing else: no other page, file or API endpoint of Eqlio accepts the secret, and it is no API token. A report never changes once built, so the link shows the report as it was; reports carry no screenshots. The PDF is not offered through the link.
+- **Lifetime.** 1 to 365 days, 30 by default. An expired or revoked link, a link to a deleted report (also one removed by the [retention rules](retention.md)) and an unknown link all answer the same `404` page.
+- **Password.** Optional, 8 to 200 characters, stored as a salted hash. The page asks for it in the report's language before showing the report; send it separately from the link.
+- **The secret.** 256 random bits, shown once, when the link is created; only its SHA-256 hash is stored. The secret is taken out of the request's path before routing, and the host's request lines are not logged, so it does not reach Eqlio's log. A reverse proxy in front of Eqlio may log paths of its own; turn that off for `/shared/` if its logs are kept.
+- **Headers.** `X-Robots-Tag: noindex, nofollow, noarchive`, `Referrer-Policy: no-referrer` (the sites the report links to do not learn the link), `Cache-Control: no-store`, and a content security policy that allows only the report's inline styles and its logo, in a sandbox.
+- **Rate limits.** After 20 unknown, expired or revoked links in a minute from one client address, that address gets `429` for the rest of the minute, before anything is looked up. After 5 wrong passwords for a link from one address, that address is blocked from the link for 15 minutes; after 50 from any addresses, the link itself is. The counts are kept in memory (`ReportSharing__InvalidLinkLimit`, `…InvalidLinkWindow`, `…PasswordAttemptLimit`, `…LinkPasswordAttemptLimit`, `…PasswordLockout`).
+- **The project's links.** The project page lists the links that still work: the report, who created the link and when, when it expires, when it was last opened (to the minute) and how many times, and whether it asks for a password. Members revoke them there (`DELETE /api/report-shares/{id}`). Creating and revoking a link are written to the security log.
+- **Turning it off.** `EQLIO_REPORT_SHARING=false` ([install.md](install.md#settings); `ReportSharing__Enabled` outside Compose) stops new links and makes every existing link answer `404`; the links are kept and work again when it is turned back on.
+
 ## Deleting a report
 
 A ready or failed report can be deleted with its files from the scan results, after a confirmation, or with `DELETE /api/reports/{id}`; the scan and its results stay. A report still being prepared offers no delete button.

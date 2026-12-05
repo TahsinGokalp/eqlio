@@ -74,6 +74,7 @@ All settings are in `.env`, next to `compose.yml`. Apply a change with `docker c
 | `EQLIO_BIND` | The host address the web interface listens on | `127.0.0.1` |
 | `EQLIO_PORT` | The host port of the web interface | `8080` |
 | `EQLIO_PUBLIC_URL` | The address people and other sites use to reach Eqlio, for example `https://eqlio.example.org`. Used in the visitor toolbar's embed code, in the reports' links to the rules' help pages ([reports.md](reports.md#help-links)), and in the links of alert e-mails and webhook events; without it the first two use the address the interface was opened at, and alerts carry no links | none |
+| `EQLIO_REPORT_SHARING` | `false` turns off sharing reports by link: no link can be created and existing links answer 404 until it is turned back on ([reports.md](reports.md#sharing-by-link)) | `true` |
 | `EQLIO_TRUSTED_PROXIES` | Addresses or networks of the reverse proxy, comma-separated, or `*`; see below | none |
 | `EQLIO_ALLOWED_PRIVATE_TARGETS` | Internal sites the scanner may open and [webhooks](webhooks.md) may be sent to, comma-separated: host names, `*.domains`, addresses or networks ([details](development.md#scan-targets-and-internal-networks)) | none |
 | `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY` | The organisation's proxy for outgoing requests; see [Outgoing proxy](#outgoing-proxy) | none |

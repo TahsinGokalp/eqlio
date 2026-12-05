@@ -739,6 +739,10 @@ Measured in `ReportScanTests` (local run, one browser):
 | 100 pages, 500 issues with 5,250 occurrences | 0.6 s, 1.7 MiB | 4.9 s, 12.4 MiB, 964 pages |
 | The same, summary report | 0.1 s, 155 KiB | 0.5 s, 1.9 MiB, 47 pages |
 
+### Shared reports
+
+A ready scan or audit report can be opened without an account through a read-only link, `/shared/<secret>` ([reports.md](reports.md#sharing-by-link)). `ReportShares` stores the link with the hash of its secret, the report it opens (a scan report or an audit report, never both), the project, who created it, when it expires or was revoked, and how often it was opened; it goes with its report. `SharedReportEndpoints` (`src/Eqlio.Api/Sharing`) takes the secret out of the path as the first middleware, before routing, and answers outside `/api`, without a session: the report file, a password form or a `404` page, built in `SharedReportPages` in the report's (or the browser's) language. The API tests are in `ReportShareApiTests`; `SharedReportPageTests` checks those pages in Chromium with axe-core in each language.
+
 ### API tokens
 
 Scripts and build pipelines use the API with a personal token instead of a session. Create one under **API access** in the interface (or `POST /api/tokens` from a session) and send it in the `Authorization` header:

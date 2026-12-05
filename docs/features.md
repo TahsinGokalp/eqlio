@@ -110,7 +110,7 @@ Within **Later**, mobile app features come last.
 | RP-06 | Reports in a language other than the interface language | MVP |
 | RP-07 | Accessibility Conformance Report (VPAT 2.5 editions) and machine-readable OpenACR export | Later |
 | RP-08 | Report branding: logo, organisation name, colours | Next |
-| RP-09 | Read-only share link for a report | Next |
+| RP-09 | Read-only share link for a report: expiry, optional password, revocation, the project's list of links ([reports.md](reports.md#sharing-by-link)) | Next |
 
 ## 6. Monitoring and alerts
 
