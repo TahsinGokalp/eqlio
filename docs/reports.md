@@ -42,6 +42,16 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/jso
 
 While a report of a scan in the same language and detail is being built, asking again answers that one.
 
+## Branding
+
+Administrators set the organisation's name and a logo under **Settings → Appearance → Reports** (`PUT /api/report-branding` and `PUT /api/report-branding/logo`). A project can have its own logo on its settings page (`PUT /api/projects/{id}/report-logo`), which its reports show instead of the installation's.
+
+- **What is shown.** Scan reports, audit reports and accessibility statements start with a banner: the logo as an image with its text alternative, then the organisation's name as text. Without a name or a logo there is no banner. The note that a report was made with Eqlio stays in the footer. The Turkish review report keeps its own layout without a logo ([decisions.md](decisions.md), decision 48).
+- **Colour.** Headings and the rules above them take the panel's theme colour. Reports are printed on white, so a colour with less than 4.5:1 against white is replaced by the default colour; every ready palette has enough.
+- **The logo.** PNG or SVG, at most 256 KiB, with a text alternative of up to 200 characters, which is required. An SVG is cleaned when it is uploaded: only drawing elements and attributes are kept, and scripts, event handlers, embedded HTML, animations, style sheets and references to anything outside the file are removed; a file with a document type declaration is refused. The logo is written into the report as a `data:` image, so the HTML file still loads nothing and the report's content security policy allows only that.
+- **PDF.** The logo becomes a `Figure` in the PDF's structure with the text alternative as its `/Alt`, and is no taller than 4rem, so it prints legibly without pushing the content down.
+- Changes apply to reports built afterwards; reports already built keep what they showed.
+
 ## Deleting a report
 
 A ready or failed report can be deleted with its files from the scan results, after a confirmation, or with `DELETE /api/reports/{id}`; the scan and its results stay. A report still being prepared offers no delete button.

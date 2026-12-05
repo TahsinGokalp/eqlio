@@ -120,7 +120,7 @@ The app writes the tokens into a `<style>` element at run time, so no rebuild is
 
 A custom colour must reach 4.5:1 against the light theme's surfaces (white, the side menu and the muted grey) and with white text on it; the API checks the same rule (`AppearanceRules`). If it does not, the interface offers the nearest tone of the same hue and chroma that does. The status and severity colours (`destructive`, `success`) do not follow the theme colour, and statuses and severities are always named in text.
 
-`src/lib/palette.test.ts` checks every ready palette, and a set of custom colours, in both themes; the browser check below runs axe on the main pages in every palette and in both themes. To add a palette, add it to `paletteIds` and `paletteColors` in `palette.ts`, to `AppearanceRules.Palettes` in the API and to the three `appearance.json` files.
+`src/lib/palette.test.ts` checks every ready palette, and a set of custom colours, in both themes; the browser check below runs axe on the main pages in every palette and in both themes. To add a palette, add it to `paletteIds` and `paletteColors` in `palette.ts`, to `AppearanceRules.Palettes` and `AppearanceRules.PaletteColors` in the API (reports use the colour too; a test compares the two lists) and to the three `appearance.json` files.
 
 ### Tests
 

@@ -63,6 +63,7 @@ import type {
 import type { FlowStep, FlowRun, FlowKind, KeyboardStop, ScanPageKeyboard } from '@/api'
 import type { SingleSignOnSettings } from '@/api'
 import type { AltTextList, AltTextReview, ScanAiSummary } from '@/api'
+import type { ReportLogo } from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
 import { buildRouter } from '@/router'
@@ -107,6 +108,10 @@ export interface FakeApi {
   failCriteria?: boolean
   /** The installation's theme colour. */
   appearance: Appearance
+  /** The organisation's name and the installation's report logo. */
+  reportBranding?: { organisationName: string | null; logo: ReportLogo | null }
+  /** Each project's own report logo. */
+  projectLogos?: Record<string, ReportLogo>
   /** Storage use, retention rules and removals; built from the projects unless set. */
   storage?: Storage
   /** Scans a completed audit's sample was drawn from; deleting them is refused. */
@@ -1532,6 +1537,50 @@ export function installFakeApi(state: FakeApi) {
       const answer = storageRoute(state, method, path, body)
       if (answer) {
         return respond(answer.status, answer.body)
+      }
+    }
+
+    if (path.startsWith('/api/report-branding') || /^\/api\/projects\/[\w-]+\/report-logo$/.test(path)) {
+      state.reportBranding ??= { organisationName: null, logo: null }
+      state.projectLogos ??= {}
+      const projectId = /^\/api\/projects\/([\w-]+)\/report-logo$/.exec(path)?.[1]
+      const current = projectId ? (state.projectLogos[projectId] ?? null) : state.reportBranding.logo
+      const store = (logo: ReportLogo | null) => {
+        if (projectId) {
+          if (logo) state.projectLogos![projectId] = logo
+          else delete state.projectLogos![projectId]
+        } else {
+          state.reportBranding!.logo = logo
+        }
+      }
+      if (path === '/api/report-branding' && method === 'GET') {
+        return respond(200, { ...state.reportBranding, color: '#3b3fd8' })
+      }
+      if (path === '/api/report-branding' && method === 'PUT') {
+        state.reportBranding.organisationName = body.organisationName || null
+        return respond(200, { ...state.reportBranding, color: '#3b3fd8' })
+      }
+      if (method === 'GET') {
+        return current ? respond(200, current) : respond(404)
+      }
+      if (method === 'DELETE') {
+        store(null)
+        return respond(204)
+      }
+      if (method === 'PUT') {
+        const errors: Record<string, string[]> = {}
+        if (!body.file && !current) errors.file = ['Upload the logo as a PNG or SVG file.']
+        if (body.file && !/^data:image\/(png|svg\+xml);base64,/.test(body.file)) errors.file = ['Upload the logo as a PNG or SVG file.']
+        if (!body.altText?.trim()) errors.altText = ['Enter a text alternative.']
+        if (Object.keys(errors).length) return respond(400, { errors })
+        const logo: ReportLogo = {
+          file: body.file ?? current!.file,
+          contentType: (body.file ?? current!.file).startsWith('data:image/png') ? 'image/png' : 'image/svg+xml',
+          altText: body.altText.trim(),
+          updatedAt: '2026-12-05T10:00:00Z',
+        }
+        store(logo)
+        return respond(200, logo)
       }
     }
 

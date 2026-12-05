@@ -81,6 +81,13 @@ const sso = {
   redirectUri: 'https://eqlio.example.org/api/auth/sso/callback',
   updatedAt: '2026-12-04T09:00:00Z',
 }
+const reportLogo = {
+  file: `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40"><rect width="120" height="40" fill="#0f766e"/><text x="10" y="27" fill="#ffffff" font-size="20">Kurum</text></svg>').toString('base64')}`,
+  contentType: 'image/svg+xml',
+  altText: 'Örnek Kurum logosu',
+  updatedAt: '2026-12-05T10:00:00Z',
+}
+
 const users = [
   { id: '1', email: 'admin@example.com', role: 'owner', status: 'active', createdAt: '2026-12-01T10:00:00Z', disabledAt: null, invitationExpiresAt: null, isYou: true },
   { id: '2', email: 'accessibility-lead-with-a-long-address@example.org', role: 'admin', status: 'active', createdAt: '2026-12-02T10:00:00Z', disabledAt: null, invitationExpiresAt: null, isYou: false },
@@ -800,6 +807,15 @@ async function fakeApi(route, state) {
     return json(201, { user: invited, mailed: false, link: `${origin}/invite#Zm9vYmFyLXNlY3JldC1saW5rLXRoYXQtaXMtbG9uZw`, mailError: null })
   }
   if (url.pathname === '/api/security-events') return json(200, securityEvents)
+  if (url.pathname === '/api/report-branding') {
+    return json(200, {
+      organisationName: 'Örnek Kurum',
+      logo: state.reportLogo ? reportLogo : null,
+      color: '#3b3fd8',
+    })
+  }
+  if (url.pathname === '/api/report-branding/logo') return json(400, { errors: { file: ['Upload the logo as a PNG or SVG file.'], altText: ['Enter a text alternative.'] } })
+  if (/^\/api\/projects\/[\w-]+\/report-logo$/.test(url.pathname)) return state.reportLogo ? json(200, reportLogo) : json(404)
   if (url.pathname === '/api/storage') return json(200, storage)
   if (url.pathname === '/api/storage/retention') return json(400, { errors: { keepScans: ['Enter a whole number from 1 to 10000, or leave it empty.'] } })
   if (url.pathname === '/api/scans') return json(200, [pending, running, completed, failed])
@@ -1246,6 +1262,17 @@ const pages = [
   { name: 'api-token-errors', path: '/settings/api', state: signedIn, act: (page) => page.getByTestId('create-token').click() },
   { name: 'api-token-revoke', path: '/settings/api', state: signedIn, act: (page) => page.getByTestId('revoke-token').first().click() },
   { name: 'appearance', path: '/settings/appearance', state: signedIn },
+  { name: 'appearance-report-logo', path: '/settings/appearance', state: { ...signedIn, reportLogo: true } },
+  {
+    name: 'appearance-report-logo-errors',
+    path: '/settings/appearance',
+    state: signedIn,
+    act: async (page) => {
+      await page.getByTestId('report-logo-save').click()
+      await page.locator('#report-logo-alt-error').waitFor()
+    },
+  },
+  { name: 'project-edit-report-logo', path: '/projects/p1/edit', state: { ...signedIn, reportLogo: true } },
   { name: 'storage', path: '/settings/storage', state: signedIn },
   {
     name: 'storage-errors',
