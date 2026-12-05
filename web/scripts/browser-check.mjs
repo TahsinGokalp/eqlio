@@ -517,8 +517,9 @@ const deliveries = [
   { id: 'd3', event: 'ping', scanId: null, status: 'failed', attempts: 1, responseStatus: null, error: 'Address refused: hooks.internal.example.org is on the internal network. Webhooks are sent there only when it is listed in Scanner:AllowedPrivateTargets.', createdAt: '2026-12-02T10:00:00Z', lastAttemptAt: '2026-12-02T10:00:00Z', nextAttemptAt: null },
 ]
 const webhooks = [
-  { id: 'w1', url: 'https://hooks.example.org/services/eqlio/a-rather-long-path-that-has-to-wrap-on-narrow-screens?team=web', events: ['scan.completed', 'scan.failed', 'issues.new', 'issues.fixed'], enabled: true, secretUnreadable: false, createdAt: '2026-12-01T09:00:00Z', updatedAt: '2026-12-01T09:00:00Z', lastDelivery: deliveries[0] },
-  { id: 'w2', url: 'https://ci.example.org/hooks/eqlio', events: ['issues.new'], enabled: false, secretUnreadable: true, createdAt: '2026-12-01T09:00:00Z', updatedAt: '2026-12-01T09:00:00Z', lastDelivery: null },
+  { id: 'w1', kind: 'webhook', url: 'https://hooks.example.org/services/eqlio/a-rather-long-path-that-has-to-wrap-on-narrow-screens?team=web', events: ['scan.completed', 'scan.failed', 'issues.new', 'issues.fixed'], enabled: true, secretUnreadable: false, createdAt: '2026-12-01T09:00:00Z', updatedAt: '2026-12-01T09:00:00Z', lastDelivery: deliveries[0] },
+  { id: 'w2', kind: 'webhook', url: 'https://ci.example.org/hooks/eqlio', events: ['issues.new'], enabled: false, secretUnreadable: true, createdAt: '2026-12-01T09:00:00Z', updatedAt: '2026-12-01T09:00:00Z', lastDelivery: null },
+  { id: 'w3', kind: 'teams', url: 'https://prod-12.westeurope.logic.azure.com/…', events: ['scan.failed', 'issues.new'], enabled: true, secretUnreadable: true, createdAt: '2026-12-01T09:00:00Z', updatedAt: '2026-12-01T09:00:00Z', lastDelivery: deliveries[0] },
 ]
 
 const auditPages = [
@@ -943,6 +944,7 @@ async function fakeApi(route, state) {
   }
   if (url.pathname === '/api/projects/p1/alerts') return json(400, { errors: { recipients: ['Not an address.'] } })
   if (url.pathname === '/api/projects/p1/webhooks' && route.request().method() === 'GET') return json(200, state.noWebhooks ? [] : webhooks)
+  if (url.pathname === '/api/projects/p1/webhooks' && route.request().postDataJSON()?.kind === 'teams') return json(400, { errors: { url: ['example.org is not an address of Microsoft Teams. Use the address the service gives.'] } })
   if (url.pathname === '/api/projects/p1/webhooks') return json(400, { errors: { url: ['10.0.0.5 is on the internal network. Webhooks are sent there only when it is listed in Scanner:AllowedPrivateTargets.'] } })
   if (url.pathname === '/api/projects/p1/webhooks/w1/deliveries') return json(200, deliveries)
   if (url.pathname === '/api/projects/p1/webhooks/w1/test') return json(200, deliveries[0])
@@ -1228,6 +1230,8 @@ const pages = [
   { name: 'project-alerts-errors', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#alerts-recipients').fill('nobody'); await page.getByTestId('alerts-mail-save').click() } },
   { name: 'project-webhook-deliveries', path: '/projects/p1', state: signedIn, act: async (page) => { await page.getByTestId('webhook-deliveries-toggle').first().click(); await page.getByTestId('webhook-deliveries').locator('table').waitFor() } },
   { name: 'project-webhook-form-errors', path: '/projects/p1', state: { ...signedIn, noMail: true, noWebhooks: true }, act: async (page) => { await page.getByTestId('webhook-add').click(); await page.locator('#webhook-url').fill('http://10.0.0.5/hook'); await page.getByTestId('webhook-generate').click(); await page.getByTestId('webhook-save').click(); await page.locator('#webhook-url-error').waitFor() } },
+  { name: 'project-chat-form', path: '/projects/p1', state: { ...signedIn, noMail: true, noWebhooks: true }, act: async (page) => { await page.getByTestId('webhook-add').click(); await page.locator('#webhook-kind-2').check(); await page.locator('#webhook-url').fill('https://example.org/x'); await page.getByTestId('webhook-save').click(); await page.locator('#webhook-url-error').waitFor() } },
+  { name: 'project-chat-edit', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#webhook-edit-w3').click(); await page.getByTestId('webhook-kind-shown').waitFor() } },
   { name: 'project-webhook-remove', path: '/projects/p1', state: signedIn, act: async (page) => { await page.getByTestId('webhook-remove').nth(1).click(); await page.getByRole('alertdialog').waitFor() } },
   { name: 'project-share-revoke', path: '/projects/p1', state: signedIn, act: async (page) => { await page.getByTestId('revoke-share-s1').click(); await page.getByRole('alertdialog').waitFor() } },
   { name: 'project-shares-off', path: '/projects/p1', state: { ...signedIn, sharingOff: true }, ready: '[data-testid="report-shares-disabled"]' },

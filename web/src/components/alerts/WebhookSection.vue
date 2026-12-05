@@ -8,10 +8,12 @@ import {
   UnauthorizedError,
   ValidationError,
   webhookEvents,
+  webhookKinds,
   type Webhook,
   type WebhookDelivery,
   type WebhookEvent,
   type WebhookInput,
+  type WebhookKind,
 } from '@/api'
 import ChoiceGroup from '@/components/form/ChoiceGroup.vue'
 import FormField from '@/components/form/FormField.vue'
@@ -23,7 +25,11 @@ import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { commonErrorMessage } from '@/lib/errors'
 
-/** The project's webhooks: where scan and issue events are posted, how to sign them, and what happened to them. */
+/**
+ * The project's webhooks and chat channels (Slack, Microsoft Teams, Discord): where scan and issue events are posted,
+ * how webhooks sign them, and what happened to them. A chat channel's address is its secret: it is entered once and only
+ * its host is shown afterwards.
+ */
 const props = defineProps<{ projectId: string }>()
 
 const { t, locale } = useI18n()
@@ -51,6 +57,7 @@ async function load() {
 const formOpen = ref(false)
 const editing = ref<Webhook | null>(null)
 interface Form {
+  kind: WebhookKind
   url: string
   secret: string
   events: string[]
@@ -58,21 +65,31 @@ interface Form {
 }
 const form = ref<Form>(emptyForm())
 const errors = ref<Partial<Record<'url' | 'secret' | 'events', string>>>({})
+const isChat = computed(() => form.value.kind !== 'webhook')
 const formError = ref('')
 const saving = ref(false)
 
 function emptyForm(): Form {
-  return { url: '', secret: '', events: [...webhookEvents], enabled: ['on'] }
+  return { kind: 'webhook', url: '', secret: '', events: [...webhookEvents], enabled: ['on'] }
 }
 
 async function openForm(hook: Webhook | null) {
   editing.value = hook
-  form.value = hook ? { url: hook.url, secret: '', events: [...hook.events], enabled: hook.enabled ? ['on'] : [] } : emptyForm()
+  form.value = hook
+    ? {
+        kind: hook.kind,
+        // A chat channel's address is never sent back; left empty, the stored one is kept.
+        url: hook.kind === 'webhook' ? hook.url : '',
+        secret: '',
+        events: [...hook.events],
+        enabled: hook.enabled ? ['on'] : [],
+      }
+    : emptyForm()
   errors.value = {}
   formError.value = ''
   formOpen.value = true
   await nextTick()
-  document.getElementById('webhook-url')?.focus()
+  document.getElementById(hook ? 'webhook-url' : 'webhook-kind')?.focus()
 }
 
 async function closeForm() {
@@ -95,7 +112,37 @@ const enabled = computed({
     form.value.enabled = value
   },
 })
+const kind = computed({
+  get: () => form.value.kind,
+  set: (value: string | string[]) => {
+    form.value.kind = value as WebhookKind
+    errors.value = {}
+  },
+})
+const kindOptions = computed(() => webhookKinds.map((value) => ({ value, label: t(`alerts.webhooks.kinds.${value}`) })))
 const eventOptions = computed(() => webhookEvents.map((value) => ({ value, label: eventLabel(value) })))
+
+/** What a webhook is called on the page: its address, or for a chat channel its service and host. */
+function hookName(hook: Webhook) {
+  if (hook.kind === 'webhook') {
+    return hook.url
+  }
+  let host = hook.url
+  try {
+    host = new URL(hook.url).host
+  } catch {
+    // shown as it is
+  }
+  return t('alerts.webhooks.chatName', { kind: t(`alerts.webhooks.kinds.${hook.kind}`), host })
+}
+
+const urlHint = computed(() => {
+  if (!isChat.value) {
+    return t('alerts.webhooks.urlHint')
+  }
+  const first = editing.value ? t('alerts.webhooks.chatUrlHintEdit') : t(`alerts.webhooks.chatUrlHint.${form.value.kind}`)
+  return `${first} ${t('alerts.webhooks.chatUrlSecret')}`
+})
 
 function eventLabel(event: WebhookEvent | 'ping') {
   return t(`alerts.webhooks.event.${event.replace('.', '_')}`)
@@ -120,11 +167,12 @@ async function copySecret() {
 function validate() {
   const result: typeof errors.value = {}
   const url = form.value.url.trim()
-  if (!/^https?:\/\/[^\s]+$/i.test(url)) {
+  const keepAddress = isChat.value && editing.value && url === ''
+  if (!keepAddress && !/^https?:\/\/[^\s]+$/i.test(url)) {
     result.url = t('alerts.webhooks.errors.url')
   }
   const secret = form.value.secret
-  if ((!editing.value || secret) && (secret.length < secretMinLength || secret.length > 256 || secret.trim() !== secret)) {
+  if (!isChat.value && (!editing.value || secret) && (secret.length < secretMinLength || secret.length > 256 || secret.trim() !== secret)) {
     result.secret = t('alerts.webhooks.errors.secret', { min: secretMinLength })
   }
   if (form.value.events.length === 0) {
@@ -141,11 +189,17 @@ async function save() {
   }
 
   const input: WebhookInput = {
-    url: form.value.url.trim(),
     events: form.value.events as WebhookEvent[],
     enabled: form.value.enabled.length > 0,
   }
-  if (form.value.secret) {
+  const url = form.value.url.trim()
+  if (url || !isChat.value) {
+    input.url = url
+  }
+  if (!editing.value) {
+    input.kind = form.value.kind
+  }
+  if (form.value.secret && !isChat.value) {
     input.secret = form.value.secret
   }
 
@@ -160,8 +214,9 @@ async function save() {
       hooks.value = [...hooks.value, created]
       toast.success(t('alerts.webhooks.created'))
     }
-    // The secret is gone from the page as soon as it is saved.
+    // The secret, and a chat channel's address, is gone from the page as soon as it is saved.
     form.value.secret = ''
+    form.value.url = ''
     await closeForm()
   } catch (failure) {
     if (failure instanceof ValidationError) {
@@ -171,6 +226,8 @@ async function save() {
         const reason = failure.fields.url?.[0] ?? ''
         errors.value.url = reason.startsWith('Enter a full')
           ? t('alerts.webhooks.errors.url')
+          : isChat.value && (reason.includes('is not an address of') || reason.startsWith('Use the https address') || reason.startsWith('This is not a'))
+            ? t('alerts.webhooks.errors.chatUrl', { service: t(`alerts.webhooks.kinds.${form.value.kind}`) })
           : reason.startsWith('A project can have')
             ? t('alerts.webhooks.errors.tooMany', { max: maxWebhooks })
             : reason.includes('is on the internal network')
@@ -211,10 +268,11 @@ async function test(hook: Webhook) {
   try {
     const delivery = await api.testWebhook(props.projectId, hook.id)
     hooks.value = hooks.value.map((item) => (item.id === hook.id ? { ...item, lastDelivery: delivery } : item))
+    const chat = hook.kind !== 'webhook'
     if (delivery.status === 'succeeded') {
-      toast.success(t('alerts.webhooks.testSucceeded', { status: delivery.responseStatus ?? '' }))
+      toast.success(t(chat ? 'alerts.webhooks.testChatSucceeded' : 'alerts.webhooks.testSucceeded', { status: delivery.responseStatus ?? '' }))
     } else {
-      toast.error(t('alerts.webhooks.testFailed', { error: delivery.error ?? '' }))
+      toast.error(t(chat ? 'alerts.webhooks.testChatFailed' : 'alerts.webhooks.testFailed', { error: delivery.error ?? '' }))
     }
     if (shownDeliveries.value === hook.id) {
       await showDeliveries(hook, true)
@@ -313,8 +371,10 @@ function when(iso: string) {
           <p v-if="hooks.length === 0" class="text-muted-foreground text-sm" data-testid="webhooks-empty">{{ t('alerts.webhooks.none') }}</p>
           <ul v-else class="grid min-w-0 gap-4" data-testid="webhook-list">
             <li v-for="hook in hooks" :key="hook.id" class="grid min-w-0 gap-3 rounded-lg border p-4" data-testid="webhook-item">
-              <h3 class="font-mono text-sm break-all">{{ hook.url }}</h3>
+              <h3 :class="hook.kind === 'webhook' ? 'font-mono text-sm break-all' : 'text-sm font-medium break-all'">{{ hookName(hook) }}</h3>
               <dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
+                <dt class="text-muted-foreground">{{ t('alerts.webhooks.kind') }}</dt>
+                <dd>{{ t(`alerts.webhooks.kinds.${hook.kind}`) }}</dd>
                 <dt class="text-muted-foreground">{{ t('alerts.webhooks.state') }}</dt>
                 <dd>{{ hook.enabled ? t('alerts.webhooks.on') : t('alerts.webhooks.off') }}</dd>
                 <dt class="text-muted-foreground">{{ t('alerts.webhooks.events') }}</dt>
@@ -329,14 +389,16 @@ function when(iso: string) {
                 </dd>
               </dl>
               <Alert v-if="hook.secretUnreadable" variant="destructive">
-                <AlertDescription>{{ t('alerts.webhooks.secretUnreadable') }}</AlertDescription>
+                <AlertDescription>
+                  {{ hook.kind === 'webhook' ? t('alerts.webhooks.secretUnreadable') : t('alerts.webhooks.chatUnreadable') }}
+                </AlertDescription>
               </Alert>
               <div class="flex flex-wrap gap-2">
                 <Button :id="`webhook-edit-${hook.id}`" type="button" variant="outline" size="sm" @click="openForm(hook)">
-                  {{ t('alerts.webhooks.edit') }}<span class="sr-only">: {{ hook.url }}</span>
+                  {{ t('alerts.webhooks.edit') }}<span class="sr-only">: {{ hookName(hook) }}</span>
                 </Button>
                 <Button type="button" variant="outline" size="sm" :disabled="testing === hook.id" data-testid="webhook-test" @click="test(hook)">
-                  {{ testing === hook.id ? t('alerts.webhooks.testing') : t('alerts.webhooks.test') }}<span class="sr-only">: {{ hook.url }}</span>
+                  {{ testing === hook.id ? t('alerts.webhooks.testing') : hook.kind === 'webhook' ? t('alerts.webhooks.test') : t('alerts.webhooks.testChat') }}<span class="sr-only">: {{ hookName(hook) }}</span>
                 </Button>
                 <Button
                   type="button"
@@ -347,10 +409,10 @@ function when(iso: string) {
                   data-testid="webhook-deliveries-toggle"
                   @click="showDeliveries(hook)"
                 >
-                  {{ t('alerts.webhooks.deliveries') }}<span class="sr-only">: {{ hook.url }}</span>
+                  {{ t('alerts.webhooks.deliveries') }}<span class="sr-only">: {{ hookName(hook) }}</span>
                 </Button>
                 <Button type="button" variant="outline" size="sm" data-testid="webhook-remove" @click="askRemove(hook)">
-                  {{ t('alerts.webhooks.remove') }}<span class="sr-only">: {{ hook.url }}</span>
+                  {{ t('alerts.webhooks.remove') }}<span class="sr-only">: {{ hookName(hook) }}</span>
                 </Button>
               </div>
               <div v-if="shownDeliveries === hook.id" :id="`webhook-deliveries-${hook.id}`" class="min-w-0" data-testid="webhook-deliveries">
@@ -408,27 +470,49 @@ function when(iso: string) {
             <h3 id="webhook-form-heading" class="font-medium">
               {{ editing ? t('alerts.webhooks.editHeading') : t('alerts.webhooks.addHeading') }}
             </h3>
-            <FormField id="webhook-url" v-slot="field" :label="t('alerts.webhooks.url')" :hint="t('alerts.webhooks.urlHint')" :error="errors.url">
+            <ChoiceGroup
+              v-if="!editing"
+              id="webhook-kind"
+              v-model="kind"
+              type="radio"
+              :legend="t('alerts.webhooks.kind')"
+              :hint="t('alerts.webhooks.kindHint')"
+              :options="kindOptions"
+            />
+            <dl v-else class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
+              <dt class="text-muted-foreground">{{ t('alerts.webhooks.kind') }}</dt>
+              <dd data-testid="webhook-kind-shown">{{ t(`alerts.webhooks.kinds.${form.kind}`) }}</dd>
+            </dl>
+
+            <FormField
+              id="webhook-url"
+              v-slot="field"
+              :label="isChat ? t('alerts.webhooks.chatUrl') : t('alerts.webhooks.url')"
+              :hint="urlHint"
+              :error="errors.url"
+            >
               <Input v-bind="field" v-model="form.url" type="url" autocomplete="off" spellcheck="false" maxlength="2048" />
             </FormField>
 
-            <FormField
-              id="webhook-secret"
-              v-slot="field"
-              :label="t('alerts.webhooks.secret')"
-              :hint="editing ? t('alerts.webhooks.secretHintEdit', { min: secretMinLength }) : t('alerts.webhooks.secretHint', { min: secretMinLength })"
-              :error="errors.secret"
-            >
-              <Input v-bind="field" v-model="form.secret" autocomplete="off" spellcheck="false" maxlength="256" class="font-mono" />
-            </FormField>
-            <div class="flex flex-wrap gap-2">
-              <Button type="button" variant="outline" size="sm" data-testid="webhook-generate" @click="generateSecret">
-                {{ t('alerts.webhooks.generate') }}
-              </Button>
-              <Button v-if="form.secret" type="button" variant="outline" size="sm" @click="copySecret">
-                {{ t('alerts.webhooks.copy') }}
-              </Button>
-            </div>
+            <template v-if="!isChat">
+              <FormField
+                id="webhook-secret"
+                v-slot="field"
+                :label="t('alerts.webhooks.secret')"
+                :hint="editing ? t('alerts.webhooks.secretHintEdit', { min: secretMinLength }) : t('alerts.webhooks.secretHint', { min: secretMinLength })"
+                :error="errors.secret"
+              >
+                <Input v-bind="field" v-model="form.secret" autocomplete="off" spellcheck="false" maxlength="256" class="font-mono" />
+              </FormField>
+              <div class="flex flex-wrap gap-2">
+                <Button type="button" variant="outline" size="sm" data-testid="webhook-generate" @click="generateSecret">
+                  {{ t('alerts.webhooks.generate') }}
+                </Button>
+                <Button v-if="form.secret" type="button" variant="outline" size="sm" @click="copySecret">
+                  {{ t('alerts.webhooks.copy') }}
+                </Button>
+              </div>
+            </template>
 
             <ChoiceGroup id="webhook-events" v-model="events" type="checkbox" :legend="t('alerts.webhooks.events')" :options="eventOptions" :error="errors.events" />
             <ChoiceGroup
@@ -458,7 +542,7 @@ function when(iso: string) {
       <DialogContent class="sm:max-w-md" role="alertdialog">
         <DialogHeader>
           <DialogTitle>{{ t('alerts.webhooks.removeTitle') }}</DialogTitle>
-          <DialogDescription class="break-all">{{ t('alerts.webhooks.removeBody', { url: removing?.url ?? '' }) }}</DialogDescription>
+          <DialogDescription class="break-all">{{ t('alerts.webhooks.removeBody', { url: removing ? hookName(removing) : '' }) }}</DialogDescription>
         </DialogHeader>
         <Alert v-if="removeError" variant="destructive" role="alert">
           <AlertDescription>{{ removeError }}</AlertDescription>

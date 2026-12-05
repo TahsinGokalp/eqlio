@@ -232,7 +232,7 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `PUT` | `/api/projects/{id}` | Replace a project's name, home address, language and settings. Same body as create |
 | `PUT` | `/api/projects/{id}/schedule` | Set or turn off the project's scan schedule ([Scheduled scans](scheduled-scans.md)) |
 | `GET`, `PUT` | `/api/projects/{id}/alerts` | The project's alert e-mail rules: recipients, new issues from a severity, failed scans, a score drop ([Alerts by e-mail](alerts.md)) |
-| `GET`, `POST` | `/api/projects/{id}/webhooks` | The project's webhooks; add one ([Webhooks](webhooks.md#api)) |
+| `GET`, `POST` | `/api/projects/{id}/webhooks` | The project's webhooks and chat channels; add one ([Webhooks](webhooks.md#api), [Chat notifications](chat-notifications.md#api)) |
 | `PUT`, `DELETE` | `/api/projects/{id}/webhooks/{webhookId}` | Change or remove a webhook |
 | `POST` | `/api/projects/{id}/webhooks/{webhookId}/test` | Send a test event now and answer with the delivery |
 | `GET` | `/api/projects/{id}/webhooks/{webhookId}/deliveries` | The webhook's 50 most recent deliveries |

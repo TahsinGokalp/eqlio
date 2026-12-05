@@ -85,7 +85,7 @@ public sealed partial class AlertApiTests
             var all = messages["slack"].Body;
             Assert.Contains("Kritisch: 1, Schwerwiegend: 1", all);
             Assert.Contains("Behobene Probleme", all);
-            Assert.Contains($"<{scanLink}|Scan in Eqlio öffnen>", all);
+            Assert.Contains($"<{scanLink}|Prüfung in Eqlio öffnen>", all);
         }
 
         using (var teams = JsonDocument.Parse(messages["teams"].Body))

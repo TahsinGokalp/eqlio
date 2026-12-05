@@ -1,6 +1,6 @@
 # Webhooks
 
-A project can send its scan and issue events to other systems: Eqlio posts each event as JSON to an address, signed with a secret the receiver knows. Webhooks are set up on the project page under **Alerts**, or through the API ([below](#api)). E-mail alerts are described in [Alerts by e-mail](alerts.md).
+A project can send its scan and issue events to other systems: Eqlio posts each event as JSON to an address, signed with a secret the receiver knows. Webhooks are set up on the project page under **Alerts**, or through the API ([below](#api)). E-mail alerts are described in [Alerts by e-mail](alerts.md); messages to Slack, Microsoft Teams and Discord channels, which use the same events and delivery record, in [Chat notifications](chat-notifications.md).
 
 ## Events
 

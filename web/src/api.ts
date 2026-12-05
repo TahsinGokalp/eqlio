@@ -1368,9 +1368,16 @@ export interface WebhookDelivery {
   nextAttemptAt: string | null
 }
 
-/** A project's webhook; its secret is never sent back. */
+export const webhookKinds = ['webhook', 'slack', 'teams', 'discord'] as const
+export type WebhookKind = (typeof webhookKinds)[number]
+
+/**
+ * A project's webhook or chat channel; its secret is never sent back. A chat channel's address is its secret, so `url`
+ * holds only its scheme and host (`https://hooks.slack.com/…`).
+ */
 export interface Webhook {
   id: string
+  kind: WebhookKind
   url: string
   events: WebhookEvent[]
   enabled: boolean
@@ -1381,8 +1388,11 @@ export interface Webhook {
 }
 
 export interface WebhookInput {
-  url: string
-  /** Needed to add a webhook; left out on change keeps the stored one. */
+  /** Set when adding; it cannot change. */
+  kind?: WebhookKind
+  /** For a chat channel, left out on change keeps the stored address. */
+  url?: string
+  /** Needed to add a webhook; left out on change keeps the stored one. Chat channels have none. */
   secret?: string
   events: WebhookEvent[]
   enabled: boolean

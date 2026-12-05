@@ -31,8 +31,8 @@
     }
   },
   "webhooks": {
-    "heading": "Webhooks",
-    "intro": "Publique los eventos de análisis y de problemas de este proyecto como JSON firmado en otros sistemas, por ejemplo un chat o un sistema de tickets. Cada intento se registra, y uno fallido se vuelve a intentar más tarde.",
+    "heading": "Webhooks y canales de chat",
+    "intro": "Publique los eventos de análisis y de problemas de este proyecto en otros sistemas: como JSON firmado en un webhook, o como un mensaje legible en el idioma del proyecto en un canal de Slack, Microsoft Teams o Discord. Cada intento se registra, y uno fallido se vuelve a intentar más tarde.",
     "loadFailed": "No se pudieron cargar los webhooks.",
     "none": "Aún no hay webhooks.",
     "state": "Estado",
@@ -93,7 +93,7 @@
     "removeBody": "Los eventos dejan de enviarse a {url}. También se elimina su registro de entregas.",
     "removed": "El webhook se ha eliminado.",
     "removeFailed": "No se pudo eliminar el webhook.",
-    "docsNote": "Cómo comprobar la firma y qué contiene cada evento se describe en la página Webhooks de la documentación (docs/webhooks.md).",
+    "docsNote": "Cómo comprobar la firma de un webhook y qué contiene cada evento se describe en la página Webhooks de la documentación (docs/webhooks.md); cómo obtener la dirección de un canal, en Notificaciones de chat (docs/chat-notifications.md).",
     "errors": {
       "url": "Introduzca una dirección http o https completa, sin nombre de usuario ni fragmento.",
       "internal": "Esta dirección está en la red interna. Los webhooks solo se envían allí cuando la instalación lo permite en su configuración.",
@@ -101,7 +101,29 @@
       "refused": "Esta dirección no se puede usar: {reason}",
       "tooMany": "Un proyecto puede tener {max} webhooks como máximo.",
       "secret": "Introduzca un secreto de {min} a 256 caracteres, sin espacios al principio ni al final ni saltos de línea.",
-      "events": "Elija al menos un evento."
-    }
+      "events": "Elija al menos un evento.",
+      "chatUrl": "Use la dirección que da {service}: una dirección https en su propio dominio. Las demás direcciones se rechazan salvo que la instalación las permita."
+    },
+    "kind": "Tipo",
+    "kinds": {
+      "webhook": "Webhook (JSON firmado)",
+      "slack": "Slack",
+      "teams": "Microsoft Teams",
+      "discord": "Discord"
+    },
+    "kindHint": "Los canales de chat reciben un mensaje en el idioma del proyecto; un webhook recibe los eventos JSON firmados de Eqlio. El tipo no se puede cambiar más adelante.",
+    "chatUrl": "Dirección del canal",
+    "chatUrlHint": {
+      "slack": "La dirección del webhook entrante que da Slack; empieza por https://hooks.slack.com/services/.",
+      "teams": "La dirección de un flujo de trabajo de Teams que empieza por «Cuando se recibe una solicitud de webhook de Teams», en logic.azure.com o powerplatform.com.",
+      "discord": "La dirección del webhook en los ajustes de integración del canal de Discord; empieza por https://discord.com/api/webhooks/."
+    },
+    "chatUrlSecret": "Cualquiera que conozca la dirección puede publicar en el canal, por lo que se guarda cifrada y no se vuelve a mostrar.",
+    "chatUrlHintEdit": "Déjelo vacío para conservar la dirección guardada, o pegue una nueva. La dirección guardada nunca se muestra.",
+    "chatUnreadable": "La dirección ya no se puede leer porque se perdió la clave que la cifró. Edite el canal e introduzca de nuevo su dirección; hasta entonces los mensajes fallan.",
+    "testChat": "Enviar un mensaje de prueba",
+    "testChatSucceeded": "Se recibió el mensaje de prueba (estado {status}).",
+    "testChatFailed": "No se recibió el mensaje de prueba: {error}",
+    "chatName": "Canal de {kind} ({host})"
   }
 }

@@ -1446,6 +1446,7 @@ export function configuredMail(overrides: Partial<MailSettings> = {}): MailSetti
 export function webhook(overrides: Partial<Webhook> = {}): Webhook {
   return {
     id: '0193c000-0000-7000-8000-0000000000a1',
+    kind: 'webhook',
     url: 'https://hooks.example.org/eqlio',
     events: ['scan.completed', 'scan.failed', 'issues.new', 'issues.fixed'],
     enabled: true,
@@ -3121,26 +3122,40 @@ export function installFakeApi(state: FakeApi) {
       if (!hookId && method === 'GET') {
         return respond(200, hooks)
       }
-      const validate = (isNew: boolean) => {
+      const chatHosts: Record<string, RegExp> = {
+        slack: /^https:\/\/hooks\.slack\.com\/services\//,
+        teams: /^https:\/\/[\w.-]+\.(logic\.azure\.com|environment\.api\.powerplatform\.com)\//,
+        discord: /^https:\/\/discord(app)?\.com\/api\/webhooks\//,
+      }
+      const validate = (isNew: boolean, kind: string) => {
         const errors: Record<string, string[]> = {}
-        if (!/^https?:\/\//.test(body.url ?? '')) errors.url = ['Enter a full http or https address without a user name or fragment.']
-        else if (/\/\/(10\.|127\.|localhost|192\.168\.)/.test(body.url)) {
+        const chat = kind !== 'webhook'
+        if (chat && !isNew && !body.url) {
+          // keeps the stored address
+        } else if (!/^https?:\/\//.test(body.url ?? '')) errors.url = ['Enter a full http or https address without a user name or fragment.']
+        else if (chat && !chatHosts[kind]!.test(body.url)) {
+          errors.url = [`${new URL(body.url).hostname} is not an address of ${kind}. Use the address the service gives.`]
+        } else if (/\/\/(10\.|127\.|localhost|192\.168\.)/.test(body.url)) {
           errors.url = [`${new URL(body.url).hostname} is on the internal network. Webhooks are sent there only when it is listed in Scanner:AllowedPrivateTargets.`]
         }
-        if ((isNew || body.secret !== undefined) && (typeof body.secret !== 'string' || body.secret.length < 16)) {
+        if (chat && body.secret !== undefined) {
+          errors.secret = ['A chat channel has no secret: its address is kept secret instead.']
+        } else if (!chat && (isNew || body.secret !== undefined) && (typeof body.secret !== 'string' || body.secret.length < 16)) {
           errors.secret = ['Use 16 to 256 characters.']
         }
         if (!body.events?.length) errors.events = ['Choose at least one event.']
         return errors
       }
       if (!hookId && method === 'POST') {
-        const errors = validate(true)
+        const kind = body.kind ?? 'webhook'
+        const errors = validate(true, kind)
         if (Object.keys(errors).length > 0) {
           return respond(400, { errors })
         }
-        const created = webhook({ id: `0193c000-0000-7000-8000-${String(hooks.length + 100).padStart(12, '0')}`, url: body.url, events: body.events, enabled: body.enabled })
+        const shown = kind === 'webhook' ? body.url : `${new URL(body.url).origin}/…`
+        const created = webhook({ id: `0193c000-0000-7000-8000-${String(hooks.length + 100).padStart(12, '0')}`, kind, url: shown, events: body.events, enabled: body.enabled })
         hooks.push(created)
-        state.webhookSecrets[created.id] = body.secret
+        state.webhookSecrets[created.id] = kind === 'webhook' ? body.secret : body.url
         return respond(201, created)
       }
       const found = hooks.find((hook) => hook.id === hookId)
@@ -3148,12 +3163,21 @@ export function installFakeApi(state: FakeApi) {
         return respond(404)
       }
       if (!action && method === 'PUT') {
-        const errors = validate(false)
+        if (body.kind !== undefined && body.kind !== found.kind) {
+          return respond(400, { errors: { kind: ['The kind of a webhook cannot be changed; add a new one instead.'] } })
+        }
+        const errors = validate(false, found.kind)
         if (Object.keys(errors).length > 0) {
           return respond(400, { errors })
         }
-        Object.assign(found, { url: body.url, events: body.events, enabled: body.enabled })
-        if (body.secret) state.webhookSecrets[found.id] = body.secret
+        if (found.kind === 'webhook') {
+          Object.assign(found, { url: body.url })
+          if (body.secret) state.webhookSecrets[found.id] = body.secret
+        } else if (body.url) {
+          Object.assign(found, { url: `${new URL(body.url).origin}/…` })
+          state.webhookSecrets[found.id] = body.url
+        }
+        Object.assign(found, { events: body.events, enabled: body.enabled })
         return respond(200, found)
       }
       if (!action && method === 'DELETE') {

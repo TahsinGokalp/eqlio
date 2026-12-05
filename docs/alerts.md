@@ -1,6 +1,6 @@
 # Alerts by e-mail
 
-A project can tell people by e-mail when a scan finds new critical issues, when a scan fails, or when the score falls. Alerts need a mail server, set once for the installation; until one is set, the interface hides the e-mail settings of projects and nothing is sent. For other systems, a project can also send its events to [webhooks](webhooks.md).
+A project can tell people by e-mail when a scan finds new critical issues, when a scan fails, or when the score falls. Alerts need a mail server, set once for the installation; until one is set, the interface hides the e-mail settings of projects and nothing is sent. For other systems, a project can also send its events to [webhooks](webhooks.md) and to [Slack, Microsoft Teams or Discord channels](chat-notifications.md).
 
 ## The mail server
 

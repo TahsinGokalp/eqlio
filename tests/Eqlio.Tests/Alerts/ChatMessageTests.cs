@@ -13,7 +13,7 @@ public sealed class ChatMessageTests
     [Theory]
     [InlineData("en", "Example <shop> @everyone: new issues (3)", "New issues by severity", "Critical: 2, Serious: 1", "Images must have alternative text", "Open the scan in Eqlio")]
     [InlineData("tr", "Example <shop> @everyone: yeni sorunlar (3)", "Önem derecesine göre yeni sorunlar", "Kritik: 2, Ciddi: 1", "Görsellerin alternatif metni olmalı", "Taramayı Eqlio'da aç")]
-    [InlineData("de", "Example <shop> @everyone: neue Probleme (3)", "Neue Probleme nach Schweregrad", "Kritisch: 2, Schwerwiegend: 1", "Abbildungen müssen einen Alternativtext besitzen", "Scan in Eqlio öffnen")]
+    [InlineData("de", "Example <shop> @everyone: neue Probleme (3)", "Neue Probleme nach Schweregrad", "Kritisch: 2, Schwerwiegend: 1", "Abbildungen müssen einen Alternativtext besitzen", "Prüfung in Eqlio öffnen")]
     [InlineData("fr", "Example <shop> @everyone : nouveaux problèmes (3)", "Nouveaux problèmes par gravité", "Critique: 2, Grave: 1", "Les images doivent avoir une alternative textuelle", "Ouvrir l'analyse dans Eqlio")]
     [InlineData("es", "Example <shop> @everyone: problemas nuevos (3)", "Problemas nuevos por gravedad", "Crítico: 2, Grave: 1", "Las imágenes deben tener texto alternativo", "Abrir el análisis en Eqlio")]
     public void The_new_issues_message_is_in_the_projects_language_in_each_format(
