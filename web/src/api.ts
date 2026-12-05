@@ -328,6 +328,58 @@ export interface ScanDetail {
   flowSteps?: FlowStepResult[] | null
   /** Documents found linked from the scan's pages (site scans only). */
   documentCount?: number
+  /** Video, audio and embedded players found on the scan's pages. */
+  mediaCount?: number
+}
+
+export type MediaKind = 'video' | 'audio' | 'embed'
+export const mediaKinds: readonly MediaKind[] = ['video', 'audio', 'embed']
+export type MediaVerdict = 'failure' | 'review' | 'none'
+export type MediaFindingCode = 'captions' | 'descriptions' | 'transcript' | 'audioControl' | 'pause' | 'embed'
+
+export interface MediaFinding {
+  code: MediaFindingCode
+  /** The page shows the problem for certain; otherwise a person has to check. */
+  failure: boolean
+  /** WCAG success criteria, such as `1.2.2`. */
+  criteria: string[]
+}
+
+export interface ScanMediaPage {
+  pageId: number
+  pageUrl: string
+  pageTitle: string | null
+  selector: string
+}
+
+export interface ScanMedia {
+  kind: MediaKind
+  source: string | null
+  /** For a player: `youtube`, `vimeo` and the like, or `other`. */
+  provider: string | null
+  name: string | null
+  captions: boolean
+  descriptions: boolean
+  autoplay: boolean
+  muted: boolean
+  controls: boolean
+  loop: boolean
+  /** Seconds, when the browser had read it. */
+  duration: number | null
+  hidden: boolean
+  pauseNearby: boolean
+  /** Text of a nearby link or heading that may be a transcript; a guess. */
+  transcript: string | null
+  verdict: MediaVerdict
+  findings: MediaFinding[]
+  pages: ScanMediaPage[]
+}
+
+export interface ScanMediaList {
+  counts: Record<MediaKind, number>
+  failures: number
+  truncated: boolean
+  media: ScanMedia[]
 }
 
 export type DocumentType = 'pdf' | 'word' | 'excel' | 'powerPoint'
@@ -1548,6 +1600,14 @@ export interface InventoryMedia {
   autoplay: boolean
   muted: boolean
   controls: boolean
+  descriptions?: boolean
+  loop?: boolean
+  duration?: number | null
+  hidden?: boolean
+  pauseNearby?: boolean
+  transcript?: string | null
+  provider?: string | null
+  name?: string | null
 }
 
 export interface PageInventory {
@@ -2514,6 +2574,8 @@ export const api = {
   /** The keyboard walk of a page: the elements Tab reached, in order. */
   getPageKeyboard: (scanId: string, pageId: number) =>
     request<ScanPageKeyboard>(`/api/scans/${encodeURIComponent(scanId)}/pages/${pageId}/keyboard`),
+  getScanMedia: (scanId: string, kind?: MediaKind) =>
+    request<ScanMediaList>(`/api/scans/${encodeURIComponent(scanId)}/media?` + queryString({ kind })),
   getScanDocuments: (scanId: string, type?: DocumentType) =>
     request<ScanDocumentList>(`/api/scans/${encodeURIComponent(scanId)}/documents?` + queryString({ type })),
   /** Download address of the scan's documents as CSV; the browser sends the session cookie with it. */

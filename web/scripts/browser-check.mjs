@@ -764,6 +764,49 @@ function documentsOf() {
     ],
   }
 }
+function mediaOf() {
+  const page = (pageId, pageUrl, pageTitle, selector) => ({ pageId, pageUrl, pageTitle, selector })
+  const home = page(1, 'https://www.example.com/', 'Ana sayfa', '#tanitim')
+  const long = page(2, 'https://www.example.com/hakkimizda/kurumsal-yayinlar/tanitim-filmleri-ve-roportajlar', 'Tanıtım filmleri', 'main > video')
+  const base = {
+    source: null, provider: null, name: null, captions: false, descriptions: false, autoplay: false, muted: false, controls: true,
+    loop: false, duration: null, hidden: false, pauseNearby: false, transcript: null,
+  }
+  return {
+    counts: { video: 2, audio: 1, embed: 1 },
+    failures: 2,
+    truncated: false,
+    media: [
+      {
+        ...base, kind: 'video', source: 'https://www.example.com/medya/2026-tanitim-filmi-uzun-surum-erisilebilir-olmayan-kopya.mp4', duration: 184.2,
+        transcript: 'Filmin metin dökümünü okuyun', verdict: 'failure',
+        findings: [{ code: 'captions', failure: true, criteria: ['1.2.2'] }, { code: 'descriptions', failure: false, criteria: ['1.2.3', '1.2.5'] }],
+        pages: [home, long],
+      },
+      {
+        ...base, kind: 'audio', source: 'https://www.example.com/medya/karsilama.mp3', autoplay: true, loop: true, controls: false, hidden: true,
+        verdict: 'failure',
+        findings: [{ code: 'transcript', failure: false, criteria: ['1.2.1'] }, { code: 'audioControl', failure: true, criteria: ['1.4.2'] }],
+        pages: [home],
+      },
+      {
+        ...base, kind: 'video', source: 'https://www.example.com/medya/arka-plan.mp4', autoplay: true, muted: true, loop: true, controls: false,
+        verdict: 'review',
+        findings: [
+          { code: 'captions', failure: false, criteria: ['1.2.2'] },
+          { code: 'descriptions', failure: false, criteria: ['1.2.3', '1.2.5'] },
+          { code: 'pause', failure: false, criteria: ['2.2.2'] },
+        ],
+        pages: [home],
+      },
+      {
+        ...base, kind: 'embed', source: 'https://www.youtube-nocookie.com/embed/abc', provider: 'youtube', name: 'Genel müdürümüzle röportaj',
+        verdict: 'review', findings: [{ code: 'embed', failure: false, criteria: ['1.2.1', '1.2.2', '1.2.3', '1.2.5'] }],
+        pages: [long],
+      },
+    ],
+  }
+}
 function altTextOf(state) {
   const suggestion = (id, extra) => ({
     id, status: 'ready', error: null, language: 'tr', role: 'informative', suggestedAlt: null, longDescription: null, note: null,
@@ -956,6 +999,11 @@ async function fakeApi(route, state) {
   if (url.pathname === '/api/ai') return json(200, state.noAi ? { enabled: false, providers: [], tasks: aiSettings.tasks.map((t) => ({ ...t, providerId: null, model: null })) } : aiSettings)
   if (url.pathname === '/api/ai/status') return json(200, { enabled: !state.noAi, tasks: { explain: !state.noAi, fix: !state.noAi, altText: !state.noAi, summary: !state.noAi } })
   if (url.pathname === '/api/scans/a1/alt-text') return json(200, altTextOf(state))
+  if (url.pathname === '/api/scans/a1/media') {
+    const list = mediaOf()
+    const kind = url.searchParams.get('kind')
+    return json(200, { ...list, media: list.media.filter((m) => !kind || m.kind === kind) })
+  }
   if (url.pathname === '/api/scans/a1/documents') {
     const list = documentsOf()
     const type = url.searchParams.get('type')
@@ -1272,6 +1320,10 @@ const pages = [
   { name: 'documents-tr', path: '/scans/a1/documents', state: signedIn, locale: 'tr', ready: '[data-testid="documents-list"]' },
   { name: 'documents-de', path: '/scans/a1/documents', state: signedIn, locale: 'de', ready: '[data-testid="documents-list"]' },
   { name: 'documents-fr', path: '/scans/a1/documents', state: signedIn, locale: 'fr', ready: '[data-testid="documents-list"]' },
+  { name: 'media', path: '/scans/a1/media', state: signedIn, ready: '[data-testid="media-list"]' },
+  { name: 'media-tr', path: '/scans/a1/media', state: signedIn, locale: 'tr', ready: '[data-testid="media-list"]' },
+  { name: 'media-de', path: '/scans/a1/media', state: signedIn, locale: 'de', ready: '[data-testid="media-list"]' },
+  { name: 'media-fr', path: '/scans/a1/media', state: signedIn, locale: 'fr', ready: '[data-testid="media-list"]' },
   { name: 'keyboard', path: '/scans/a1/pages/1/keyboard', state: signedIn, ready: '[data-testid="keyboard-stops"]' },
   { name: 'keyboard-tr', path: '/scans/a1/pages/1/keyboard', state: signedIn, locale: 'tr', ready: '[data-testid="keyboard-stops"]' },
   { name: 'keyboard-de', path: '/scans/a1/pages/1/keyboard', state: signedIn, locale: 'de', ready: '[data-testid="keyboard-stops"]' },

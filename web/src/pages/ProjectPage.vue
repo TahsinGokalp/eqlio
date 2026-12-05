@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeftIcon, ClipboardCheckIcon, ExternalLinkIcon, EyeIcon, FileTextIcon, ListFilterIcon, PencilIcon, Trash2Icon } from '@lucide/vue'
+import { ArrowLeftIcon, ClipboardCheckIcon, ExternalLinkIcon, EyeIcon, FileTextIcon, ListFilterIcon, PencilIcon, PlayIcon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -57,6 +57,8 @@ const host = computed(() => (project.value ? new URL(project.value.baseUrl).host
 const active = computed(() => (scans.value ?? []).some((scan) => scan.status === 'pending' || scan.status === 'running'))
 /** The latest completed site scan, whose documents the documents section links to. */
 const documentScan = computed(() => (scans.value ?? []).find((scan) => scan.mode === 'site' && scan.status === 'completed') ?? null)
+/** The latest completed scan of pages (not a user flow), whose media the media section links to. */
+const mediaScan = computed(() => (scans.value ?? []).find((scan) => scan.mode !== 'flow' && scan.status === 'completed') ?? null)
 const languageName = computed(() => locales.find((locale) => locale.code === project.value?.defaultLanguage)?.name ?? '')
 
 async function load() {
@@ -380,6 +382,18 @@ async function deleted() {
           </RouterLink>
         </Button>
         <p v-else class="text-muted-foreground text-sm">{{ t('documents.projectNone') }}</p>
+      </section>
+
+      <section aria-labelledby="media-heading" class="grid gap-3" data-testid="project-media">
+        <h2 id="media-heading" class="text-lg font-semibold">{{ t('media.title') }}</h2>
+        <p class="max-w-3xl text-sm">{{ t('media.projectIntro') }}</p>
+        <Button v-if="mediaScan" as-child variant="outline" class="h-auto min-h-9 w-fit max-w-full py-1.5 text-left whitespace-normal">
+          <RouterLink :to="{ name: 'scan-media', params: { id: mediaScan.id } }" data-testid="project-media-link">
+            <PlayIcon aria-hidden="true" />
+            {{ t('media.projectLink', { date: d(new Date(mediaScan.finishedAt ?? mediaScan.createdAt), { dateStyle: 'medium' }) }) }}
+          </RouterLink>
+        </Button>
+        <p v-else class="text-muted-foreground text-sm">{{ t('media.projectNone') }}</p>
       </section>
 
       <section aria-labelledby="manual-heading" class="grid gap-3" data-testid="manual-criteria">

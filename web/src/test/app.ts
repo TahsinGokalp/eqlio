@@ -42,6 +42,7 @@ import type {
   TrendPoint,
   ScanDetail,
   ScanDocumentList,
+  ScanMediaList,
   ScanIssue,
   ScanPage,
   ScanReport,
@@ -179,6 +180,8 @@ export interface FakeApi {
   altText?: Record<string, AltTextList>
   /** Documents linked from a scan's pages, by scan id. */
   documents?: Record<string, ScanDocumentList>
+  /** Media found on a scan's pages, by scan id. */
+  media?: Record<string, ScanMediaList>
   /** Stored AI summaries by scan; a summary request answers `summaryAnswer` (text, or an error code). */
   summaries?: Record<string, ScanAiSummary[]>
   summaryAnswer?: string | { status: number; code: string }
@@ -846,6 +849,86 @@ export function aiSettingsWithSummary(): AiSettings {
 }
 
 /** Documents of the completed scan: a tagged PDF linked from two pages, a PDF that failed and a Word file. */
+export function mediaList(overrides: Partial<ScanMediaList> = {}): ScanMediaList {
+  const page = { pageId: 1, pageUrl: 'https://example.com/', pageTitle: 'Example Domain', selector: '#film' }
+  const base = {
+    source: null,
+    provider: null,
+    name: null,
+    captions: false,
+    descriptions: false,
+    autoplay: false,
+    muted: false,
+    controls: true,
+    loop: false,
+    duration: null,
+    hidden: false,
+    pauseNearby: false,
+    transcript: null,
+  }
+  return {
+    counts: { video: 2, audio: 1, embed: 1 },
+    failures: 2,
+    truncated: false,
+    media: [
+      {
+        ...base,
+        kind: 'video',
+        source: 'https://example.com/media/launch.mp4',
+        duration: 94.4,
+        transcript: 'Read the transcript',
+        verdict: 'failure',
+        findings: [
+          { code: 'captions', failure: true, criteria: ['1.2.2'] },
+          { code: 'descriptions', failure: false, criteria: ['1.2.3', '1.2.5'] },
+        ],
+        pages: [page, { ...page, pageId: 2, pageUrl: 'https://example.com/about', pageTitle: 'About' }],
+      },
+      {
+        ...base,
+        kind: 'audio',
+        source: 'https://example.com/media/welcome.mp3',
+        controls: false,
+        autoplay: true,
+        loop: true,
+        verdict: 'failure',
+        findings: [
+          { code: 'transcript', failure: false, criteria: ['1.2.1'] },
+          { code: 'audioControl', failure: true, criteria: ['1.4.2'] },
+        ],
+        pages: [{ ...page, selector: '#welcome' }],
+      },
+      {
+        ...base,
+        kind: 'video',
+        source: 'https://example.com/media/background.mp4',
+        controls: false,
+        autoplay: true,
+        muted: true,
+        loop: true,
+        verdict: 'review',
+        findings: [
+          { code: 'captions', failure: false, criteria: ['1.2.2'] },
+          { code: 'descriptions', failure: false, criteria: ['1.2.3', '1.2.5'] },
+          { code: 'pause', failure: false, criteria: ['2.2.2'] },
+        ],
+        pages: [{ ...page, selector: '#background' }],
+      },
+      {
+        ...base,
+        kind: 'embed',
+        source: 'https://www.youtube-nocookie.com/embed/abc',
+        provider: 'youtube',
+        name: 'Interview with the team',
+        verdict: 'review',
+        findings: [{ code: 'embed', failure: false, criteria: ['1.2.1', '1.2.2', '1.2.3', '1.2.5'] }],
+        pages: [{ ...page, selector: 'iframe' }],
+      },
+    ],
+    ...overrides,
+  }
+}
+
 export function documentList(overrides: Partial<ScanDocumentList> = {}): ScanDocumentList {
   return {
     counts: { pdf: 2, word: 1, excel: 0, powerPoint: 0 },
@@ -1784,6 +1867,14 @@ export function installFakeApi(state: FakeApi) {
       if (!list) return respond(404)
       const type = address.searchParams.get('type')
       return respond(200, { ...list, documents: list.documents.filter((d) => !type || d.type === type) })
+    }
+
+    const media = /^\/api\/scans\/([^/]+)\/media$/.exec(path)
+    if (media && method === 'GET') {
+      const list = state.media?.[media[1]!]
+      if (!list) return respond(404)
+      const kind = address.searchParams.get('kind')
+      return respond(200, { ...list, media: list.media.filter((m) => !kind || m.kind === kind) })
     }
 
     const altText = /^\/api\/scans\/([^/]+)\/alt-text$/.exec(path)
@@ -3273,6 +3364,7 @@ export function installFakeApi(state: FakeApi) {
         checkedPageCount: pages.filter((p) => p.status === 'completed').length,
         comparison: comparison ?? null,
         documentCount: state.documents?.[detail[1]!]?.documents.length ?? 0,
+        mediaCount: state.media?.[detail[1]!]?.media.reduce((sum, m) => sum + m.pages.length, 0) ?? 0,
       })
     }
 
