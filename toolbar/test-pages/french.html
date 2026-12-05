@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boulangerie Northwind : horaires</title>
+<link rel="icon" href="data:,">
+<style>
+  body { margin: 0; font-family: Georgia, serif; color: #222; background: #fdfaf3; }
+  header, main, footer { max-width: 44rem; margin: 0 auto; padding: 1rem; }
+  header { border-bottom: 1px solid #b9ab8c; }
+  nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 1rem; padding: 0; }
+  a { color: #8a3b12; }
+  h1 { font-size: 2rem; }
+  .badge { display: inline-block; padding: .2rem .6rem; background: #8a3b12; color: #fff; border-radius: 1rem; animation: pulse 2s infinite; }
+  @keyframes pulse { 50% { transform: scale(1.1); } }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: .4rem; border-bottom: 1px solid #b9ab8c; }
+  .hero { width: 100%; height: auto; display: block; }
+  label { display: block; margin-top: .5rem; }
+  input, button { font: inherit; padding: .4rem; }
+  button { background: #8a3b12; color: #fff; border: 0; border-radius: .3rem; margin-top: .5rem; transition: background .5s; }
+</style>
+<script src="/eqlio-toolbar.js" defer></script>
+</head>
+<body>
+<header>
+  <p><strong>Boulangerie Northwind</strong> <span class="badge">Frais aujourd'hui</span></p>
+  <nav aria-label="Principale"><ul><li><a href="/french.html">Accueil</a></li><li><a href="/french.html#hours">Horaires</a></li><li><a href="/french.html#contact">Contact</a></li></ul></nav>
+</header>
+<main>
+  <h1>Horaires d'ouverture</h1>
+  <img class="hero" alt="Un pain sur une planche en bois" width="640" height="200" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 200'%3E%3Crect width='640' height='200' fill='%23e9c99a'/%3E%3Cellipse cx='320' cy='110' rx='170' ry='60' fill='%23a5612b'/%3E%3Cpath d='M220 95q20-20 40 0M300 85q20-20 40 0M380 95q20-20 40 0' stroke='%23f3dcb4' stroke-width='8' fill='none'/%3E%3C/svg%3E">
+  <p>Nous cuisons chaque matin dès cinq heures. Le pain du four à bois est prêt à sept heures ; les gâteaux et viennoiseries suivent dans la matinée. Les jours fériés, nous ouvrons plus tard, et nous fermons deux semaines en août. Nos voisins anglais appellent le pain au levain <span lang="en">sourdough bread</span>.</p>
+  <h2 id="hours">Cette semaine</h2>
+  <table>
+    <caption>Horaires d'ouverture cette semaine</caption>
+    <thead><tr><th scope="col">Jour</th><th scope="col">Ouverture</th><th scope="col">Fermeture</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Du lundi au vendredi</th><td>7:00</td><td>18:30</td></tr>
+      <tr><th scope="row">Samedi</th><td>7:00</td><td>14:00</td></tr>
+      <tr><th scope="row">Dimanche</th><td>8:00</td><td>12:00</td></tr>
+    </tbody>
+  </table>
+  <h2 id="contact">Commander un gâteau</h2>
+  <p>Indiquez-nous la date et le nombre d'invités. Lisez d'abord nos <a href="/french.html#terms">conditions de commande</a>.</p>
+  <form action="/french.html" onsubmit="event.preventDefault()">
+    <label for="name">Votre nom</label>
+    <input id="name" name="name" autocomplete="name">
+    <label for="date">Date</label>
+    <input id="date" name="date" type="date">
+    <button type="submit">Envoyer la commande</button>
+  </form>
+</main>
+<footer><p>Boulangerie Northwind, 4 rue du Marché. <a href="/french.html#privacy">Confidentialité</a></p></footer>
+</body>
+</html>

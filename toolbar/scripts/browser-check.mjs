@@ -152,6 +152,7 @@ const pages = [
   { name: 'static', path: '/static.html', lang: 'en', sel: { text: 'main p', link: 'main a[href]', anim: '.badge' }, foreign: { lang: 'tr', text: 'ekşi mayalı ekmek' } },
   { name: 'spa', path: '/spa.html', lang: 'tr', sel: { text: 'main p', link: 'main a[href]', anim: '.top' }, spa: true, foreign: { lang: 'en', text: 'Books in English are on the top shelf.' } },
   { name: 'heavy', path: '/heavy.html', lang: 'de', sel: { text: 'main p', link: 'main a[href]', anim: '.ticker span' }, foreign: { lang: 'en', text: 'Slow travel, warm welcome.' } },
+  { name: 'french', path: '/french.html', lang: 'fr', sel: { text: 'main p', link: 'main a[href]', anim: '.badge' }, foreign: { lang: 'en', text: 'sourdough bread' } },
 ]
 
 /**
@@ -161,7 +162,7 @@ const pages = [
 function fakeSpeech() {
   const log = []
   let current = null
-  const voices = ['en-US', 'tr-TR', 'de-DE'].map((lang) => ({ lang, name: `Test ${lang}`, localService: true, default: false, voiceURI: lang }))
+  const voices = ['en-US', 'tr-TR', 'de-DE', 'fr-FR'].map((lang) => ({ lang, name: `Test ${lang}`, localService: true, default: false, voiceURI: lang }))
   class Utterance {
     constructor(text) {
       Object.assign(this, { text, lang: '', voice: null, rate: 1, onend: null, onerror: null })
@@ -426,7 +427,7 @@ try {
 
     check((await focus(page)) === 'tb:s-lang', `${def.name}: Tab reaches the language (${await focus(page)})`)
     const langBefore = await control(page, 's-lang')
-    await page.keyboard.press(langBefore === 'de' ? 'ArrowUp' : 'ArrowDown')
+    await page.keyboard.press(langBefore === 'fr' ? 'ArrowUp' : 'ArrowDown')
     const langAfter = await control(page, 's-lang')
     check(langAfter !== langBefore, `${def.name}: an arrow key changes the toolbar language`)
     check((await page.evaluate(() => document.getElementById('eqlio-toolbar').lang)) === langAfter, `${def.name}: the toolbar is shown in ${langAfter}`)
