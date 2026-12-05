@@ -1432,6 +1432,8 @@ const runs = themes.flatMap((theme) =>
   viewports.flatMap((viewport) =>
     pages
       .filter((spec) => !process.env.ONLY || new RegExp(process.env.ONLY).test(spec.name))
+      // the steps of a page with actions find controls by their English names
+      .filter((spec) => !process.env.LOCALE || spec.locale || !spec.act)
       .filter((spec) => !(spec.narrowOnly && !viewport.narrow) && !(spec.wideOnly && viewport.narrow))
       .map((spec) => ({ theme, viewport, spec })),
   ),
