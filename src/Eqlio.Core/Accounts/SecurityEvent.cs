@@ -52,4 +52,11 @@ public enum SecurityEventKind
     WebhookCreated,
     WebhookChanged,
     WebhookDeleted,
+    SingleSignOnChanged,
+    SingleSignOnDeleted,
+    SingleSignOnUserCreated,
+    SingleSignOnLinked,
+    SingleSignOnRoleChanged,
+    LocalSignInEnabledFromCommandLine,
+    PasswordResetFromCommandLine,
 }

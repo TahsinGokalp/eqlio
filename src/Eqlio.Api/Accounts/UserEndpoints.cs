@@ -71,7 +71,8 @@ public static class UserEndpoints
             .WithSummary("Accept an invitation by choosing a password; signs the new user in")
             .Produces<AccountUser>()
             .ProducesValidationProblem()
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
     }
 
     private static async Task<IResult> List(HttpContext context, EqlioDbContext db, TimeProvider time, CancellationToken cancellationToken)
@@ -158,7 +159,7 @@ public static class UserEndpoints
             return RoleMiddleware.Forbidden();
         }
 
-        if (user.PasswordHash is not null || user.DisabledAt is not null)
+        if (user.InvitationHash is null || user.DisabledAt is not null)
         {
             return Results.Problem(title: "Only a user who has not accepted their invitation and is not disabled can get a new one.", statusCode: StatusCodes.Status409Conflict);
         }
@@ -329,6 +330,12 @@ public static class UserEndpoints
             return InvitationNotFound();
         }
 
+        if (!await SingleSignOnAccounts.LocalSignInAllowedAsync(db, cancellationToken))
+        {
+            // The invited user accepts by signing in through the provider with the invited address.
+            return SingleSignOnAccounts.LocalSignInDisabled();
+        }
+
         var password = request.Password ?? string.Empty;
         var refused = new List<string>();
         foreach (var validator in users.PasswordValidators)
@@ -389,11 +396,11 @@ public static class UserEndpoints
     private static async Task<bool> IsLastOwnerAsync(EqlioDbContext db, EqlioUser user, CancellationToken cancellationToken) =>
         IsActiveOwner(user)
         && !await db.Users.AnyAsync(
-            u => u.Id != user.Id && u.Role == UserRole.Owner && u.DisabledAt == null && u.PasswordHash != null,
+            u => u.Id != user.Id && u.Role == UserRole.Owner && u.DisabledAt == null && u.InvitationHash == null,
             cancellationToken);
 
     private static bool IsActiveOwner(EqlioUser user) =>
-        user.Role == UserRole.Owner && user.DisabledAt is null && user.PasswordHash is not null;
+        user.Role == UserRole.Owner && user.DisabledAt is null && user.InvitationHash is null;
 
     private static IResult LastOwner() => Results.Problem(
         title: "The installation needs at least one active owner. Make another user an owner first.",
@@ -497,12 +504,12 @@ public record UserDto(
         user.Email ?? user.UserName ?? string.Empty,
         user.Role,
         user.DisabledAt is not null ? UserStatus.Disabled
-            : user.PasswordHash is not null ? UserStatus.Active
+            : user.InvitationHash is null ? UserStatus.Active
             : user.InvitationExpiresAt > now ? UserStatus.Invited
             : UserStatus.InvitationExpired,
         user.CreatedAt,
         user.DisabledAt,
-        user.PasswordHash is null ? user.InvitationExpiresAt : null,
+        user.InvitationHash is null ? null : user.InvitationExpiresAt,
         user.Id == me);
 }
 

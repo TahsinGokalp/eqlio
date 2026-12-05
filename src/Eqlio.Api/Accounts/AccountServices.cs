@@ -136,6 +136,16 @@ public static class AccountServices
         return services;
     }
 
+    /// <summary>Sign-in through an OpenID Connect provider set up in the interface (see <see cref="SingleSignOnEndpoints"/>).</summary>
+    public static IServiceCollection AddEqlioSingleSignOn(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<SingleSignOnOptions>(configuration.GetSection(SingleSignOnOptions.Section));
+        services.AddHttpClient(OidcProvider.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(20))
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
+        services.AddSingleton<OidcProvider>();
+        return services;
+    }
+
     /// <summary>
     /// Issues a fresh request token for <paramref name="context"/>'s current user and stores it in a cookie
     /// the interface can read. Call again whenever the signed-in user changes, because tokens are tied to the user.

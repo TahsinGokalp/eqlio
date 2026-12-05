@@ -16,11 +16,19 @@ using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetEqlioConnectionString();
 
+// Emergency commands for an owner locked out of the interface (docs/single-sign-on.md#locked-out).
+if (EmergencyCommands.IsCommand(args))
+{
+    Environment.ExitCode = await EmergencyCommands.RunAsync(args, builder.Configuration, builder.Environment.ContentRootPath);
+    return;
+}
+
 builder.Services.AddEqlioData(connectionString);
 builder.Services.AddHangfire(configuration => configuration.UseEqlioStorage(connectionString));
 // Both key rings are encrypted with this certificate when one is configured; otherwise they are stored as they are.
 var keyRingCertificates = KeyRingCertificates.FromConfiguration(builder.Configuration, builder.Environment.ContentRootPath);
 builder.Services.AddEqlioAccounts(builder.Configuration, keyRingCertificates);
+builder.Services.AddEqlioSingleSignOn(builder.Configuration);
 builder.Services.AddEqlioAi(builder.Configuration, builder.Environment.ContentRootPath, keyRingCertificates);
 builder.Services.AddSingleton(Eqlio.Core.Projects.SiteCredentialProtector.FromConfiguration(
     builder.Configuration, builder.Environment.ContentRootPath, keyRingCertificates));
@@ -93,6 +101,7 @@ var api = app.MapGroup("/api")
     .AddEndpointFilter<TokenScopeFilter>()
     .AddEndpointFilter<AntiforgeryFilter>();
 api.MapAccountEndpoints();
+api.MapSingleSignOnEndpoints();
 api.MapApiTokenEndpoints();
 api.MapUserEndpoints();
 api.MapProjectEndpoints();

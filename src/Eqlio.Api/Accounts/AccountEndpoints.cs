@@ -32,6 +32,7 @@ public static class AccountEndpoints
             .WithSummary("Sign in with e-mail address and password; sets the session cookie")
             .Produces<AccountUser>()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status429TooManyRequests);
         auth.MapPost("/logout", Logout).RequireRole(UserRole.Viewer)
             .WithSummary("Sign out; every session of the user ends within a minute")
@@ -43,7 +44,8 @@ public static class AccountEndpoints
             .WithSummary("Change the password (session only); other sessions end within a minute")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem()
-            .ProducesProblem(StatusCodes.Status403Forbidden);
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status409Conflict);
     }
 
     /// <summary>
@@ -52,8 +54,12 @@ public static class AccountEndpoints
     private static async Task<IResult> GetSession(
         HttpContext context,
         UserManager<EqlioUser> users,
+        EqlioDbContext db,
         CancellationToken cancellationToken)
     {
+        var sso = await db.SingleSignOnSettings.AsNoTracking()
+            .Select(s => new { s.Enabled, s.LocalSignInDisabled })
+            .FirstOrDefaultAsync(cancellationToken);
         var setupRequired = !await users.Users.AnyAsync(cancellationToken);
         var user = context.User.Identity?.IsAuthenticated == true ? await users.GetUserAsync(context.User) : null;
         if (user?.DisabledAt is not null)
@@ -62,7 +68,10 @@ public static class AccountEndpoints
         }
 
         context.IssueRequestToken();
-        return Results.Ok(new SessionResponse(setupRequired, user is null ? null : AccountUser.From(user)));
+        return Results.Ok(new SessionResponse(
+            setupRequired,
+            user is null ? null : AccountUser.From(user),
+            new SignInMethods(!(sso?.LocalSignInDisabled ?? false), sso?.Enabled ?? false)));
     }
 
     private static async Task<IResult> Setup(
@@ -116,12 +125,18 @@ public static class AccountEndpoints
     private static async Task<IResult> Login(
         LoginRequest request,
         HttpContext context,
+        EqlioDbContext db,
         UserManager<EqlioUser> users,
         SignInManager<EqlioUser> signIn,
         IPasswordHasher<EqlioUser> hasher,
         AttemptTracker attempts,
         IOptions<AccountOptions> options)
     {
+        if (!await SingleSignOnAccounts.LocalSignInAllowedAsync(db, context.RequestAborted))
+        {
+            return SingleSignOnAccounts.LocalSignInDisabled();
+        }
+
         var email = request.Email?.Trim();
         var password = request.Password ?? string.Empty;
         var user = string.IsNullOrEmpty(email) ? null : await users.FindByEmailAsync(email);
@@ -171,9 +186,15 @@ public static class AccountEndpoints
     private static async Task<IResult> ChangePassword(
         ChangePasswordRequest request,
         HttpContext context,
+        EqlioDbContext db,
         UserManager<EqlioUser> users,
         SignInManager<EqlioUser> signIn)
     {
+        if (!await SingleSignOnAccounts.LocalSignInAllowedAsync(db, context.RequestAborted))
+        {
+            return SingleSignOnAccounts.LocalSignInDisabled();
+        }
+
         var user = await users.GetUserAsync(context.User);
         if (user is null)
         {
@@ -240,9 +261,15 @@ public record LoginRequest(string? Email, string? Password);
 public record ChangePasswordRequest(string? CurrentPassword, string? NewPassword);
 
 /// <param name="Role">What the user may do: owner, admin, member or viewer.</param>
-public record AccountUser(Guid Id, string Email, UserRole Role)
+/// <param name="HasPassword">The user can sign in with a password; false for accounts made through single sign-on.</param>
+public record AccountUser(Guid Id, string Email, UserRole Role, bool HasPassword)
 {
-    public static AccountUser From(EqlioUser user) => new(user.Id, user.Email ?? user.UserName ?? string.Empty, user.Role);
+    public static AccountUser From(EqlioUser user) =>
+        new(user.Id, user.Email ?? user.UserName ?? string.Empty, user.Role, user.PasswordHash is not null);
 }
 
-public record SessionResponse(bool SetupRequired, AccountUser? User);
+/// <param name="Local">Signing in with e-mail address and password is allowed.</param>
+/// <param name="SingleSignOn">The sign-in page offers the organisation's identity provider.</param>
+public record SignInMethods(bool Local, bool SingleSignOn);
+
+public record SessionResponse(bool SetupRequired, AccountUser? User, SignInMethods SignIn);

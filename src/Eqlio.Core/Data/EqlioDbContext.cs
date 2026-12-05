@@ -65,6 +65,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<MailSettings> MailSettings => Set<MailSettings>();
 
+    public DbSet<SingleSignOnSettings> SingleSignOnSettings => Set<SingleSignOnSettings>();
+
     public DbSet<Webhook> Webhooks => Set<Webhook>();
 
     public DbSet<WebhookDelivery> WebhookDeliveries => Set<WebhookDelivery>();
@@ -343,6 +345,20 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             settings.Property(s => s.UserName).HasMaxLength(Alerts.MailSettings.UserNameMaxLength);
             settings.Property(s => s.FromAddress).HasMaxLength(Alerts.MailSettings.AddressMaxLength);
             settings.Property(s => s.FromName).HasMaxLength(Alerts.MailSettings.NameMaxLength);
+        });
+
+        modelBuilder.Entity<SingleSignOnSettings>(settings =>
+        {
+            settings.Property(s => s.Id).ValueGeneratedNever();
+            settings.Property(s => s.DiscoveryUrl).HasMaxLength(Accounts.SingleSignOnSettings.UrlMaxLength);
+            settings.Property(s => s.ClientId).HasMaxLength(Accounts.SingleSignOnSettings.ClientIdMaxLength);
+            settings.Property(s => s.Scopes).HasMaxLength(Accounts.SingleSignOnSettings.ScopesMaxLength);
+            settings.Property(s => s.SignUp).HasConversion<string>().HasMaxLength(16);
+            settings.Property(s => s.RoleClaim).HasMaxLength(Accounts.SingleSignOnSettings.ClaimMaxLength);
+            settings.Property(s => s.AllowedDomains).HasColumnType("jsonb")
+                .HasConversion(JsonColumn.Converter<List<string>>(), JsonColumn.Comparer<List<string>>());
+            settings.Property(s => s.RoleMappings).HasColumnType("jsonb")
+                .HasConversion(JsonColumn.Converter<List<SingleSignOnRoleMapping>>(), JsonColumn.Comparer<List<SingleSignOnRoleMapping>>());
         });
 
         modelBuilder.Entity<Webhook>(webhook =>

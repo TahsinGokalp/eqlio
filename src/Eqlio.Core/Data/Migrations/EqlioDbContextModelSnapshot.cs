@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204231222_UserRoles";
+    public override string LastMigrationId => "20261205002006_SingleSignOn";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -236,6 +236,60 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("At");
 
                 b.ToTable("SecurityEvents");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Accounts.SingleSignOnSettings", b =>
+            {
+                b.Property<int>("Id")
+                    .HasColumnType("integer");
+
+                b.Property<string>("AllowedDomains")
+                    .IsRequired()
+                    .HasColumnType("jsonb");
+
+                b.Property<string>("ClientId")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<string>("ClientSecretCipher")
+                    .HasColumnType("text");
+
+                b.Property<string>("DiscoveryUrl")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<bool>("Enabled")
+                    .HasColumnType("boolean");
+
+                b.Property<bool>("LocalSignInDisabled")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("RoleClaim")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<string>("RoleMappings")
+                    .IsRequired()
+                    .HasColumnType("jsonb");
+
+                b.Property<string>("Scopes")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<string>("SignUp")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.ToTable("SingleSignOnSettings");
             });
 
         modelBuilder.Entity("Eqlio.Core.Ai.AiExplanation", b =>
