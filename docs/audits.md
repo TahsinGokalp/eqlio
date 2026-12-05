@@ -1,6 +1,6 @@
 # Audits and page samples
 
-The rule engine finds part of the problems a site can have. The rest needs a person, so a manual audit checks the site by hand against a WCAG version and level, or against Türkiye's Level A checklist ([turkey-checklist.md](turkey-checklist.md)). A person cannot check every page of a large site; the audit is done on a sample of its pages instead. Eqlio keeps the audits of each project, helps put the sample together and records the result of every success criterion in a checklist.
+The rule engine finds part of the problems a site can have. The rest needs a person, so a manual audit checks the site by hand against a WCAG version and level, against the clauses of EN 301 549 for web content ([en-301-549.md](en-301-549.md)) or against Türkiye's Level A checklist ([turkey-checklist.md](turkey-checklist.md)). A person cannot check every page of a large site; the audit is done on a sample of its pages instead. Eqlio keeps the audits of each project, helps put the sample together and records the result of every success criterion in a checklist.
 
 ## An audit
 
@@ -13,7 +13,7 @@ Open a project and choose **Audits** under **Manual audits**. An audit has:
 | WCAG version and level | 2.0, 2.1 or 2.2; A, AA or AAA. A new audit takes the project's version and level |
 | Auditor | Who does the audit; free text, optional |
 | Status | Draft, in progress or completed. Completed locks the audit (see [Locking](#locking-a-completed-audit)) |
-| Standard | WCAG success criteria, or Türkiye's Level A checklist, chosen when the audit is started. The checklist is answered against WCAG 2.2 Level A and adds the platform (website or mobile application) and the institution ([turkey-checklist.md](turkey-checklist.md)) |
+| Standard | WCAG success criteria, EN 301 549, the test steps for Germany's BITV 2.0 or Türkiye's Level A checklist, chosen when the audit is started. EN 301 549 takes its version too (V3.2.1 or V4.1.1), which fixes the WCAG version and level, and lists its clauses in the standard's order, including those checked by hand only ([en-301-549.md](en-301-549.md#audits-against-en-301-549)). The BITV 2.0 test steps take a version of EN 301 549 the same way, split two of its clauses into parts and add the checks BITV 2.0 makes for websites of public bodies ([bitv.md](bitv.md#audits)). The checklist is answered against WCAG 2.2 Level A and adds the platform (website or mobile application) and the institution ([turkey-checklist.md](turkey-checklist.md)) |
 
 ## The sample
 
@@ -23,7 +23,7 @@ A sample has three parts:
 2. **One page of each section of the site**, the first segment of its address (`/products/…`, `/news/…`), up to ten sections. They stand for the kinds of service or content the site offers.
 3. **Pages picked at random** from the rest, 5 unless another number from 0 to 50 is asked for.
 
-**Suggest** builds the sample from the latest scan of the whole site that checked at least one page (or the latest scan of one page, when there is none). The key types are found from the words in each page's address and title, in English, Turkish and German: `contact`, `iletisim`, `kontakt` and so on. An address match counts more than a title match. A page that answered with something other than HTML, such as a PDF, is a document; a page the scanner took for the sign-in page is the sign-in page. Types no page was found for are named, so they can be added by hand.
+**Suggest** builds the sample from the latest scan of the whole site that checked at least one page (or the latest scan of one page, when there is none). The key types are found from the words in each page's address and title, in every interface language: `contact`, `iletisim`, `kontakt`, `mentions-legales` and so on. An address match counts more than a title match. A page that answered with something other than HTML, such as a PDF, is a document; a page the scanner took for the sign-in page is the sign-in page. Types no page was found for are named, so they can be added by hand.
 
 The suggestion is a starting point. Each page's type can be changed, pages can be removed and others added by hand with a note on why. Nothing is stored until **Save the sample**. Each page keeps its type and the reason it is there: suggested for its type, picked at random, or added by hand.
 
@@ -110,7 +110,7 @@ Above the table the criteria are counted by status: passed, failed, not applicab
 
 **Download CSV** and **Download JSON** give the whole table, with the criterion names in the interface language (`lang`). The file is named `eqlio-audit-<audit date>.csv` or `.json`, is not cached and carries `X-Content-Type-Options: nosniff`.
 
-The CSV is written like the [issue export](export.md#csv): UTF-8 with a byte order mark, a comma for English and a semicolon for Turkish and German unless `delimiter=comma` or `semicolon` is given, a text that starts like a formula kept as text. Its columns:
+The CSV is written like the [issue export](export.md#csv): UTF-8 with a byte order mark, a comma for English and a semicolon for the other languages unless `delimiter=comma` or `semicolon` is given, a text that starts like a formula kept as text. Its columns:
 
 | Column | Meaning |
 |---|---|
@@ -124,6 +124,8 @@ The CSV is written like the [issue export](export.md#csv): UTF-8 with a byte ord
 | `status` | `passed`, `failed`, `notApplicable` or `notEvaluated` |
 | `note` | The note for the whole criterion |
 | `evidence_count`, `evidence` | The evidence, one per line: `kind: value (page) – note` |
+| `en301549_clause` | For an audit against EN 301 549 or under BITV 2.0, the clause the row stands for; empty otherwise |
+| `bitv_step` | For an audit under BITV 2.0, the test step the row stands for, such as `9.1.1.1a` or `BITV-4.1`; empty otherwise |
 
 The JSON holds the same table with the audit's details, the sample pages and the summary:
 
@@ -156,7 +158,7 @@ The JSON holds the same table with the audit's details, the sample pages and the
 
 ### Audit report
 
-The same results can be downloaded as an audit report: one self-contained HTML file and the same document printed to a tagged PDF, built by the worker like the [scan reports](reports.md) and checked against PDF/UA-1 in the tests. The report's language (`en`, `tr` or `de`) is chosen when it is asked for, the project's report language by default. It has:
+The same results can be downloaded as an audit report: one self-contained HTML file and the same document printed to a tagged PDF, built by the worker like the [scan reports](reports.md) and checked against PDF/UA-1 in the tests. The report's language (`en`, `tr`, `de` or `fr`) is chosen when it is asked for, the project's report language by default. It has:
 
 - a notice that it is the result of this audit, on a sample of pages, and not a statement of conformance of the whole site;
 - a summary: the project, the audit, its date, auditor, standard and status, whether it is locked, the scan the automated results come from, and the criteria by status with the share of criteria met (or why it is not given);
@@ -171,7 +173,7 @@ A report shows the audit as it is when the worker builds it. Screenshots are not
 | Method | Path | What it does |
 |---|---|---|
 | `GET` | `/api/projects/{id}/audits` | The project's audits, newest first, with their number of sample pages |
-| `POST` | `/api/projects/{id}/audits` | Start an audit (`201`). Body: `{ "name", "date", "wcagVersion", "wcagLevel", "auditor" }`; left out, the date is today and the version and level are the project's |
+| `POST` | `/api/projects/{id}/audits` | Start an audit (`201`). Body: `{ "name", "date", "wcagVersion", "wcagLevel", "auditor", "standard", "checklistVersion" }`; left out, the date is today and the version and level are the project's. `standard` is `wcag` (the default), `turkeyLevelA`, `en301549` or `bitv`; for `en301549` and `bitv`, `checklistVersion` is the version of EN 301 549, `3.2.1` (the default) or `4.1.1` |
 | `GET` | `/api/projects/{id}/audits/{auditId}` | The audit with its sample: `scanId`, `seed`, `randomCount`, `frozenAt`, `frozenBy`, `pages` and the `changes` made since it was frozen (newest first, at most 200) |
 | `PUT` | `/api/projects/{id}/audits/{auditId}` | Replace the details; add `"status": "draft"`, `"inProgress"` or `"completed"`. A status other than draft freezes the sample; `completed` locks the audit |
 | `DELETE` | `/api/projects/{id}/audits/{auditId}` | Remove the audit with its sample |

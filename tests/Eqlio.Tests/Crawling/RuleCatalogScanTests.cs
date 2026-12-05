@@ -43,6 +43,22 @@ public sealed class RuleCatalogScanTests(CrawlFixture fixture, ITestOutputHelper
     }
 
     /// <summary>
+    /// Fails after an engine upgrade until the engine's own EN 301 549 clause tags agree with the clause mapping in
+    /// <c>En301549</c>.
+    /// </summary>
+    [Fact]
+    public async Task The_bundled_engines_EN_301_549_tags_agree_with_the_clause_mapping()
+    {
+        var build = await fixture.Scanner.GetRuleCatalogAsync();
+
+        Assert.Empty(Eqlio.Core.Audits.Europe.En301549.CheckEngineTags(build.Catalog.Rules));
+        var rules = build.Catalog.Rules.ToDictionary(r => r.RuleId);
+        Assert.Contains("EN-9.1.4.3", rules["color-contrast"].Tags);
+        Assert.Contains("EN-9.1.1.1", rules["image-alt"].Tags);
+        Assert.True(build.Catalog.Rules.Count(r => r.Tags.Contains("EN-301-549")) > 30);
+    }
+
+    /// <summary>
     /// Fails after an engine upgrade until every rule a WCAG A or AA project can run has an English help page in
     /// <c>web/src/help/rules/en</c> (the web tests check the same against the web copy of the engine).
     /// </summary>

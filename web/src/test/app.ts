@@ -19,14 +19,22 @@ import type {
   Appearance,
   OpenApiDescription,
   AccountUser,
+  SecurityEvent,
+  UserRole,
+  UserSummary,
   AiProvider,
   AiSettings,
   AiTaskName,
   AiUsage,
   CriterionListItem,
   FixSuggestion,
+  IssueComment,
   IssueDetail,
   IssueGroup,
+  IssuePriority,
+  IssueUser,
+  NotificationSettings,
+  DigestSchedule,
   IssueReviewFilter,
   IssueStatus,
   ProjectDetail,
@@ -34,6 +42,8 @@ import type {
   ProjectTrend,
   TrendPoint,
   ScanDetail,
+  ScanDocumentList,
+  ScanMediaList,
   ScanIssue,
   ScanPage,
   ScanReport,
@@ -51,8 +61,12 @@ import type {
   StatementContent,
   StatementSummary,
   StatementTemplate,
+  Storage,
 } from '@/api'
-import type { FlowStep, FlowRun, FlowKind } from '@/api'
+import type { FlowStep, FlowRun, FlowKind, KeyboardStop, ScanPageKeyboard } from '@/api'
+import type { SingleSignOnSettings } from '@/api'
+import type { AltTextList, AltTextReview, ScanAiSummary } from '@/api'
+import type { ReportLogo, ReportShare, ReportSharing } from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
 import { buildRouter } from '@/router'
@@ -67,6 +81,13 @@ export interface FakeApi {
   setupRequired: boolean
   user: AccountUser | null
   password: string
+  /** Every user of the installation, for the users page. */
+  users?: UserSummary[]
+  /** Open invitations by their secret. */
+  invitations?: Record<string, { email: string; role: UserRole }>
+  securityEvents?: SecurityEvent[]
+  /** The invitation is sent by e-mail instead of returning a link. */
+  mailConfigured?: boolean
   projects: ProjectDetail[]
   scans: ScanSummary[]
   /** Every scan with all its pages and findings; the fake answers them a page at a time. */
@@ -90,12 +111,31 @@ export interface FakeApi {
   failCriteria?: boolean
   /** The installation's theme colour. */
   appearance: Appearance
+  /** The organisation's name and the installation's report logo. */
+  reportBranding?: { organisationName: string | null; logo: ReportLogo | null }
+  /** Each project's own report logo. */
+  projectLogos?: Record<string, ReportLogo>
+  /** Whether reports may be shared by link; on by default. */
+  reportSharing?: ReportSharing
+  /** Links to reports, revoked ones included (with `revoked`). */
+  reportShares?: (ReportShare & { revoked?: boolean })[]
+  /** Storage use, retention rules and removals; built from the projects unless set. */
+  storage?: Storage
+  /** Scans a completed audit's sample was drawn from; deleting them is refused. */
+  auditLockedScans?: string[]
+  /** Answer the storage page with a server error. */
+  failStorage?: boolean
   /** The installation's public address the toolbar endpoint reports. */
   publicUrl?: string | null
   /** The trend of each project by id; a project without one has no finished scans. */
   trends: Record<string, ProjectTrend>
   /** Answer the trend with a server error. */
   failTrend?: boolean
+  /** The identity provider; not configured unless set. Its client secret is kept apart and never sent back. */
+  sso?: SingleSignOnSettings
+  ssoSecret?: string
+  /** The single sign-on owner has signed in through the provider, so password sign-in may be turned off. */
+  ssoLinked?: boolean
   /** The mail server; not configured unless set. */
   mail: MailSettings
   /** The mail password the fake stored; never sent back. */
@@ -135,10 +175,38 @@ export interface FakeApi {
   guidedAnswers: Record<string, StoredGuidedAnswer[]>
   /** What the latest scan read of each page, by address; a page without one has no scanned contents. */
   inventories: Record<string, PageInventory>
+  /** Keyboard walks by `<scan id>/<page id>`; a page without one has none. */
+  keyboards: Record<string, ScanPageKeyboard>
+  /** Alternative-text suggestions by scan id. */
+  altText?: Record<string, AltTextList>
+  /** Documents linked from a scan's pages, by scan id. */
+  documents?: Record<string, ScanDocumentList>
+  /** Media found on a scan's pages, by scan id. */
+  media?: Record<string, ScanMediaList>
+  /** Stored AI summaries by scan; a summary request answers `summaryAnswer` (text, or an error code). */
+  summaries?: Record<string, ScanAiSummary[]>
+  summaryAnswer?: string | { status: number; code: string }
   calls: { method: string; path: string; body?: unknown }[]
+  /** The comments of each issue, oldest first. */
+  comments?: Record<number, IssueComment[]>
+  /** The people issues can be assigned to; by default the signed-in user and a member. */
+  assignees?: IssueUser[]
+  notificationSettings?: Partial<NotificationSettings>
+  /** When the weekly digest is sent. */
+  digestSchedule: DigestSchedule
+  /** How many times the weekly digest was turned off by a link. */
+  unsubscribed?: number
 }
 
-export const user: AccountUser = { id: '0193b0e0-0000-7000-8000-000000000001', email: 'admin@example.com' }
+/** A member issues can be assigned to, next to the signed-in user. */
+export const teammate: IssueUser = { id: '0193b0e0-0000-7000-8000-0000000000a2', email: 'dev@example.com' }
+
+export const user: AccountUser = {
+  id: '0193b0e0-0000-7000-8000-000000000001',
+  email: 'admin@example.com',
+  role: 'owner',
+  hasPassword: true,
+}
 
 export const project: ProjectDetail = {
   id: '0193b0e0-0000-7000-8000-0000000000c1',
@@ -159,6 +227,8 @@ export const project: ProjectDetail = {
     wcagLevel: 'AA',
     concurrency: 2,
     fullPageScreenshots: false,
+    keyboardChecks: true,
+    layoutChecks: true,
   },
   toolbar: {
     position: 'right',
@@ -268,7 +338,7 @@ export const completedDetail: ScanFixture = {
   engineVersion: '4.11.0',
   viewports: ['desktop', 'mobile'],
   pages: [
-    page(1, 'https://example.com/', { title: 'Example Domain', issueCount: 1, hasScreenshot: true }),
+    page(1, 'https://example.com/', { title: 'Example Domain', issueCount: 1, hasScreenshot: true, hasKeyboard: true }),
     page(2, 'https://example.com/about', { title: 'About us', issueCount: 1, finalUrl: 'https://example.com/about/' }),
     page(3, 'https://example.com/private/', {
       status: 'skipped',
@@ -296,7 +366,7 @@ export const completedDetail: ScanFixture = {
       helpUrl: 'https://example.com/rules/image-alt',
       kind: 'violation',
       bestPractice: false,
-      criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }],
+      criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0', en301549: '9.1.1.1' }],
       viewports: ['desktop', 'mobile'],
       selector: 'img.logo',
       html: '<img class="logo" src="logo.png">',
@@ -330,7 +400,7 @@ export const completedDetail: ScanFixture = {
       description: null,
       helpUrl: null,
       bestPractice: false,
-      criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0' }],
+      criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0', en301549: '9.1.4.3' }],
       viewports: ['desktop'],
       selector: 'header > p',
       html: '<p>On a picture</p>',
@@ -349,7 +419,7 @@ const issueGroup = (id: number, extra: Partial<IssueGroup>): IssueGroup => ({
   help: 'Images must have alternative text',
   helpUrl: 'https://example.com/rules/image-alt',
   bestPractice: false,
-  criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }],
+  criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0', en301549: '9.1.1.1' }],
   viewports: ['desktop', 'mobile'],
   occurrenceCount: 3,
   pageCount: 2,
@@ -389,7 +459,7 @@ export const issueGroups: IssueGroup[] = [
     ruleId: 'color-contrast',
     impact: 'serious',
     help: 'Elements must meet minimum color contrast ratio thresholds',
-    criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0' }],
+    criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0', en301549: '9.1.4.3' }],
     viewports: ['desktop'],
     occurrenceCount: 1,
     pageCount: 1,
@@ -410,12 +480,23 @@ export const issueDetail: IssueDetail = {
   description: 'Ensure <img> elements have alternative text or a role of none or presentation',
   helpUrl: 'https://example.com/rules/image-alt',
   bestPractice: false,
-  criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }],
+  criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0', en301549: '9.1.1.1' }],
   viewports: ['desktop', 'mobile'],
   occurrenceCount: 3,
   pageCount: 2,
   firstSeenAt: '2026-11-30T10:00:00Z',
   lastSeenAt: '2026-12-01T10:00:00Z',
+  priority: {
+    value: 118,
+    version: 1,
+    impact: 'critical',
+    pages: 2,
+    checkedPages: 2,
+    shared: true,
+    level: 'A',
+    groups: ['blind', 'deaf', 'cognitive'],
+    important: true,
+  },
   state: {
     status: 'open',
     note: null,
@@ -475,7 +556,7 @@ export function manualIssueDetail(overrides: Partial<IssueDetail> = {}): IssueDe
     help: 'Focus is trapped in the map',
     description: null,
     helpUrl: null,
-    criteria: [{ number: '2.1.2', name: 'No Keyboard Trap', level: 'A', version: '2.0' }],
+    criteria: [{ number: '2.1.2', name: 'No Keyboard Trap', level: 'A', version: '2.0', en301549: '9.2.1.2' }],
     viewports: [],
     occurrenceCount: 1,
     pageCount: 1,
@@ -502,7 +583,7 @@ export const reviewDetail: IssueDetail = {
   help: 'Elements must meet minimum color contrast ratio thresholds',
   description: null,
   helpUrl: null,
-  criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0' }],
+  criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0', en301549: '9.1.4.3' }],
   viewports: ['desktop'],
   occurrenceCount: 1,
   pageCount: 1,
@@ -621,6 +702,7 @@ function scanRuleGroups(scan: ScanFixture, query: URLSearchParams): ScanRuleGrou
 function matchingIssues(state: FakeApi, query: URLSearchParams): IssueGroup[] {
   return state.issues.filter((issue) => {
     const criterion = query.get('criterion')
+    const clause = query.get('clause')
     const level = query.get('level')
     const url = query.get('url')?.toLowerCase()
     return (
@@ -630,17 +712,30 @@ function matchingIssues(state: FakeApi, query: URLSearchParams): IssueGroup[] {
       (!query.get('review') || (issue.review ?? 'pending') === query.get('review')) &&
       (!query.get('viewport') || issue.viewports.includes(query.get('viewport') as never)) &&
       (!criterion || issue.criteria.some((c) => c.number === criterion)) &&
+      (!clause || issue.criteria.some((c) => c.en301549 === clause)) &&
       // Levels are cumulative: AA is A and AA.
       (!level || issue.criteria.some((c) => c.level.length <= level.length)) &&
       (!url || issue.samplePages.some((page) => page.url.toLowerCase().includes(url))) &&
       (!query.get('shared') || (issue.pageCount >= 2) === (query.get('shared') === 'true')) &&
-      (!query.get('change') || state.issueChanges?.[issue.id] === query.get('change'))
+      (!query.get('change') || state.issueChanges?.[issue.id] === query.get('change')) &&
+      (!query.get('assignee') ||
+        (query.get('assignee') === 'none' ? !issue.assignee
+          : query.get('assignee') === 'me' ? issue.assignee?.id === state.user?.id
+          : issue.assignee?.id === query.get('assignee')))
     )
   })
 }
 
-/** Applies a status or review change to one issue; answers it unchanged when it already had that. */
-function changeIssue(issue: IssueGroup, change: { status?: IssueStatus; review?: IssueReviewFilter }): IssueGroup {
+/** Applies a status, review or assignee change to one issue; answers it unchanged when it already had that. */
+function changeIssue(
+  issue: IssueGroup,
+  change: { status?: IssueStatus; review?: IssueReviewFilter; assignee?: string },
+  people: IssueUser[] = [],
+): IssueGroup {
+  if (change.assignee) {
+    const assignee = change.assignee === 'none' ? null : (people.find((p) => p.id === change.assignee) ?? null)
+    return (issue.assignee?.id ?? null) === (assignee?.id ?? null) ? issue : { ...issue, assignee }
+  }
   if (change.review) {
     const review = change.review === 'pending' ? null : change.review
     return issue.review === review ? issue : { ...issue, review, kind: review === 'problem' ? 'violation' : 'needsReview' }
@@ -648,15 +743,33 @@ function changeIssue(issue: IssueGroup, change: { status?: IssueStatus; review?:
   return issue.status === change.status ? issue : { ...issue, status: change.status!, reopenedAt: null }
 }
 
-function issueList(state: FakeApi, query: URLSearchParams) {
-  let items = matchingIssues(state, query)
+/** A priority in the shape the API gives, from the issue's severity, pages and criteria (not the real formula). */
+export function fakePriority(issue: IssueGroup): IssuePriority {
+  const weight = { critical: 10, serious: 6, moderate: 3, minor: 1 }[issue.impact] ?? 1
+  const level = issue.criteria.length > 0 ? (issue.criteria.some((c) => c.level === 'A') ? 'A' : 'AA') : null
+  return {
+    value: weight * (1 + issue.pageCount) * (level === 'A' ? 2 : 1),
+    version: 1,
+    impact: issue.impact,
+    pages: issue.pageCount,
+    checkedPages: issue.source === 'manual' ? 0 : Math.max(issue.pageCount, 3),
+    shared: issue.pageCount >= 2,
+    level,
+    groups: level === 'A' ? ['blind', 'deaf', 'cognitive'] : level === 'AA' ? ['lowVision', 'colour'] : [],
+    important: false,
+  }
+}
 
-  const sort = query.get('sort') ?? 'pages'
+function issueList(state: FakeApi, query: URLSearchParams) {
+  let items = matchingIssues(state, query).map((issue) => ({ ...issue, priority: issue.priority ?? fakePriority(issue) }))
+
+  const sort = query.get('sort') ?? 'priority'
   const descending = (query.get('dir') ?? (sort === 'rule' ? 'asc' : 'desc')) === 'desc'
   const key = (issue: IssueGroup): number | string =>
     sort === 'rule' ? issue.ruleId
       : sort === 'impact' ? -impactRank.indexOf(issue.impact)
       : sort === 'occurrences' ? issue.occurrenceCount
+      : sort === 'priority' ? issue.priority!.value
       : issue.pageCount
   items = [...items].sort((a, b) => {
     const order = key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0
@@ -664,7 +777,7 @@ function issueList(state: FakeApi, query: URLSearchParams) {
   })
 
   const page = Number(query.get('page') ?? 1)
-  const pageSize = 50
+  const pageSize = Number(query.get('pageSize') ?? 50)
   const criteria = [...new Map(state.issues.flatMap((issue) => issue.criteria).map((c) => [c.number, c])).values()]
   return { items: items.slice((page - 1) * pageSize, page * pageSize), total: items.length, page, pageSize, criteria }
 }
@@ -713,11 +826,228 @@ export function fixSuggestion(overrides: Partial<FixSuggestion> = {}): FixSugges
   }
 }
 
-/** AI settings with a model for both tasks. */
+/** AI settings with a model for explaining and fixing. */
 export function aiSettingsWithFix(): AiSettings {
   const settings = aiSettings()
-  settings.tasks = settings.tasks.map((task) => ({ ...task, providerId: aiProvider.id, model: 'qwen3:4b-instruct' }))
+  settings.tasks = settings.tasks.map((task) =>
+    task.task === 'altText' || task.task === 'summary' ? task : { ...task, providerId: aiProvider.id, model: 'qwen3:4b-instruct' },
+  )
   return settings
+}
+
+/** AI settings with a vision model for alternative-text suggestions. */
+export function aiSettingsWithAltText(): AiSettings {
+  const settings = aiSettings()
+  settings.tasks = settings.tasks.map((task) =>
+    task.task === 'altText' ? { ...task, providerId: aiProvider.id, model: 'qwen2.5vl:3b' } : task,
+  )
+  return settings
+}
+
+/** AI settings with a model for scan summaries. */
+export function aiSettingsWithSummary(): AiSettings {
+  const settings = aiSettings()
+  settings.tasks = settings.tasks.map((task) =>
+    task.task === 'summary' ? { ...task, providerId: aiProvider.id, model: 'qwen3:4b-instruct' } : task,
+  )
+  return settings
+}
+
+/** Documents of the completed scan: a tagged PDF linked from two pages, a PDF that failed and a Word file. */
+export function mediaList(overrides: Partial<ScanMediaList> = {}): ScanMediaList {
+  const page = { pageId: 1, pageUrl: 'https://example.com/', pageTitle: 'Example Domain', selector: '#film' }
+  const base = {
+    source: null,
+    provider: null,
+    name: null,
+    captions: false,
+    descriptions: false,
+    autoplay: false,
+    muted: false,
+    controls: true,
+    loop: false,
+    duration: null,
+    hidden: false,
+    pauseNearby: false,
+    transcript: null,
+  }
+  return {
+    counts: { video: 2, audio: 1, embed: 1 },
+    failures: 2,
+    truncated: false,
+    media: [
+      {
+        ...base,
+        kind: 'video',
+        source: 'https://example.com/media/launch.mp4',
+        duration: 94.4,
+        transcript: 'Read the transcript',
+        verdict: 'failure',
+        findings: [
+          { code: 'captions', failure: true, criteria: ['1.2.2'] },
+          { code: 'descriptions', failure: false, criteria: ['1.2.3', '1.2.5'] },
+        ],
+        pages: [page, { ...page, pageId: 2, pageUrl: 'https://example.com/about', pageTitle: 'About' }],
+      },
+      {
+        ...base,
+        kind: 'audio',
+        source: 'https://example.com/media/welcome.mp3',
+        controls: false,
+        autoplay: true,
+        loop: true,
+        verdict: 'failure',
+        findings: [
+          { code: 'transcript', failure: false, criteria: ['1.2.1'] },
+          { code: 'audioControl', failure: true, criteria: ['1.4.2'] },
+        ],
+        pages: [{ ...page, selector: '#welcome' }],
+      },
+      {
+        ...base,
+        kind: 'video',
+        source: 'https://example.com/media/background.mp4',
+        controls: false,
+        autoplay: true,
+        muted: true,
+        loop: true,
+        verdict: 'review',
+        findings: [
+          { code: 'captions', failure: false, criteria: ['1.2.2'] },
+          { code: 'descriptions', failure: false, criteria: ['1.2.3', '1.2.5'] },
+          { code: 'pause', failure: false, criteria: ['2.2.2'] },
+        ],
+        pages: [{ ...page, selector: '#background' }],
+      },
+      {
+        ...base,
+        kind: 'embed',
+        source: 'https://www.youtube-nocookie.com/embed/abc',
+        provider: 'youtube',
+        name: 'Interview with the team',
+        verdict: 'review',
+        findings: [{ code: 'embed', failure: false, criteria: ['1.2.1', '1.2.2', '1.2.3', '1.2.5'] }],
+        pages: [{ ...page, selector: 'iframe' }],
+      },
+    ],
+    ...overrides,
+  }
+}
+
+export function documentList(overrides: Partial<ScanDocumentList> = {}): ScanDocumentList {
+  return {
+    counts: { pdf: 2, word: 1, excel: 0, powerPoint: 0 },
+    pending: false,
+    documents: [
+      {
+        id: 1,
+        url: 'https://example.com/files/annual-report.pdf',
+        type: 'pdf',
+        status: 'checked',
+        problem: null,
+        httpStatus: 206,
+        contentType: 'application/pdf',
+        size: 1258291,
+        tagged: true,
+        hasTitle: null,
+        hasLanguage: true,
+        language: 'en-GB',
+        linkTextSuggestion: true,
+        links: [
+          { pageId: 1, pageUrl: 'https://example.com/', pageTitle: 'Example Domain', text: 'Annual report (PDF, 1.2 MB)', namesType: true, namesSize: true },
+          { pageId: 2, pageUrl: 'https://example.com/about', pageTitle: 'About', text: 'Annual report', namesType: false, namesSize: false },
+        ],
+      },
+      {
+        id: 2,
+        url: 'https://example.com/files/old.pdf',
+        type: 'pdf',
+        status: 'failed',
+        problem: 'httpError',
+        httpStatus: 404,
+        contentType: null,
+        size: null,
+        tagged: null,
+        hasTitle: null,
+        hasLanguage: null,
+        language: null,
+        linkTextSuggestion: true,
+        links: [{ pageId: 1, pageUrl: 'https://example.com/', pageTitle: 'Example Domain', text: null, namesType: false, namesSize: false }],
+      },
+      {
+        id: 3,
+        url: 'https://example.com/files/letter.docx',
+        type: 'word',
+        status: 'checked',
+        problem: null,
+        httpStatus: 200,
+        contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        size: 800,
+        tagged: null,
+        hasTitle: null,
+        hasLanguage: null,
+        language: null,
+        linkTextSuggestion: true,
+        links: [{ pageId: 2, pageUrl: 'https://example.com/about', pageTitle: 'About', text: 'Letter (Word)', namesType: true, namesSize: false }],
+      },
+    ],
+    ...overrides,
+  }
+}
+
+/** Images of the completed scan with a missing or doubtful alternative: one without a suggestion, one with a draft. */
+export function altTextList(overrides: Partial<AltTextList> = {}): AltTextList {
+  return {
+    enabled: true,
+    provider: aiProvider.name,
+    model: 'qwen2.5vl:3b',
+    signInRequired: false,
+    estimatedInputTokensPerImage: 1500,
+    images: [
+      {
+        pageId: 1,
+        pageUrl: 'https://example.com/',
+        selector: '#logo',
+        kind: 'img',
+        source: 'https://example.com/logo.png',
+        currentAlt: null,
+        reason: 'missing',
+        inLink: true,
+        linkText: '',
+        pageLanguage: 'tr',
+        suggestion: null,
+      },
+      {
+        pageId: 1,
+        pageUrl: 'https://example.com/',
+        selector: '#chart',
+        kind: 'img',
+        source: 'https://example.com/IMG_2041.jpg',
+        currentAlt: 'IMG_2041.jpg',
+        reason: 'fileName',
+        inLink: false,
+        linkText: null,
+        pageLanguage: 'tr',
+        suggestion: {
+          id: '0193a000-0000-7000-8000-00000000a171',
+          status: 'ready',
+          error: null,
+          language: 'tr',
+          role: 'complex',
+          suggestedAlt: 'Aylara göre satışlar artıyor',
+          longDescription: 'Ocak 10, Şubat 20.',
+          note: 'A chart.',
+          model: 'qwen2.5vl:3b',
+          review: 'draft',
+          approvedAlt: null,
+          reviewedAt: null,
+          hasImage: true,
+          updatedAt: '2026-12-05T09:00:00Z',
+        },
+      },
+    ],
+    ...overrides,
+  }
 }
 
 export function aiSettings(withProviders = true): AiSettings {
@@ -728,6 +1058,8 @@ export function aiSettings(withProviders = true): AiSettings {
         tasks: [
           { task: 'explain', providerId: aiProvider.id, model: 'qwen3:4b-instruct' },
           { task: 'fix', providerId: null, model: null },
+          { task: 'altText', providerId: null, model: null },
+          { task: 'summary', providerId: null, model: null },
         ],
       }
     : {
@@ -736,6 +1068,8 @@ export function aiSettings(withProviders = true): AiSettings {
         tasks: [
           { task: 'explain', providerId: null, model: null },
           { task: 'fix', providerId: null, model: null },
+          { task: 'altText', providerId: null, model: null },
+          { task: 'summary', providerId: null, model: null },
         ],
       }
 }
@@ -843,6 +1177,7 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     appearance: { palette: 'indigo', customColor: null },
     trends: { [project.id]: exampleTrend() },
     mail: noMail(),
+    digestSchedule: { day: 'monday', time: '08:00', timeZone: 'UTC' },
     alerts: {},
     webhooks: {},
     siteAuth: {},
@@ -858,6 +1193,7 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     statements: {},
     guidedAnswers: {},
     inventories: { 'https://example.com/': structuredClone(exampleInventory) },
+    keyboards: { [`${completedScan.id}/1`]: structuredClone(exampleKeyboard) },
     calls: [],
     ...overrides,
   }
@@ -888,6 +1224,53 @@ export function audit(overrides: Partial<Audit> = {}): Audit {
 
 /** A result as the fake stores it. */
 /** The scanned contents of the example home page. */
+/** A keyboard walk of the example page: a skip link, a link whose focus cannot be seen and one under a fixed header. */
+export const exampleKeyboard: ScanPageKeyboard = {
+  pageId: 1,
+  url: 'https://example.com/',
+  finalUrl: null,
+  title: 'Example Domain',
+  viewport: 'desktop',
+  hasScreenshot: true,
+  walk: {
+    stops: [
+      keyboardStop(1, 'Skip to main content', { selector: 'body > a', y: 0 }),
+      keyboardStop(2, 'Home', { selector: '#nav > a:nth-of-type(1)', fixed: true }),
+      keyboardStop(3, 'More information', { selector: '#main > a', y: 400, focusVisible: 'none', changedPixels: 0 }),
+      keyboardStop(4, 'Contact', { selector: '#main > p > a', y: 20, obscured: 'entirely', focusVisible: 'notChecked' }),
+    ],
+    end: 'completed',
+    durationMs: 1234,
+    viewportWidth: 1280,
+    viewportHeight: 800,
+    pageWidth: 1280,
+    pageHeight: 1600,
+    tabbable: 4,
+    skipLink: { stop: 1, text: 'Skip to main content', target: 'main', targetExists: true, works: true },
+    trap: [],
+  },
+}
+
+function keyboardStop(number: number, name: string, overrides: Partial<KeyboardStop> = {}): KeyboardStop {
+  return {
+    number,
+    selector: 'a',
+    role: 'a',
+    name,
+    x: 40,
+    y: 100,
+    width: 120,
+    height: 24,
+    fixed: false,
+    tabIndex: null,
+    focusVisible: 'visible',
+    changedPixels: null,
+    obscured: 'no',
+    inFrame: false,
+    ...overrides,
+  }
+}
+
 export const exampleInventory: PageInventory = {
   language: 'en',
   title: 'Home',
@@ -922,10 +1305,33 @@ export interface StoredResult {
 
 /** The criteria of the fake's checklists: a few of WCAG 2.2, with what the latest scan found for each. */
 export const checklistCriteria: (Omit<ChecklistItem, 'outcome' | 'own' | 'suggested' | 'pagesChecked' | 'pagesFailed' | 'evidenceCount' | 'updatedBy' | 'updatedAt'>)[] = [
-  { number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0', automation: 'partial', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/non-text-content', automated: { violations: 2, needsReview: 0 } },
-  { number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0', automation: 'automated', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum', automated: { violations: 0, needsReview: 1 } },
-  { number: '2.1.2', name: 'No Keyboard Trap', level: 'A', version: '2.0', automation: 'manual', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap', automated: { violations: 0, needsReview: 0 } },
+  { number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0', automation: 'partial', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/non-text-content', automated: { violations: 2, needsReview: 0 }, clause: null },
+  { number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0', automation: 'automated', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum', automated: { violations: 0, needsReview: 1 }, clause: null },
+  { number: '2.1.2', name: 'No Keyboard Trap', level: 'A', version: '2.0', automation: 'manual', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap', automated: { violations: 0, needsReview: 0 }, clause: null },
 ]
+
+/**
+ * The items of an audit's checklist in the fake: the criteria above, or for EN 301 549 the same criteria with their
+ * clause and one clause checked by hand after them, in clause order.
+ */
+export function auditItems(standard: string): typeof checklistCriteria {
+  if (standard === 'bitv') {
+    // Test steps under BITV 2.0: a part of 9.1.1.1, a whole clause of chapter 9, a clause outside it and a check of BITV 2.0.
+    return [
+      { ...checklistCriteria[0]!, number: '9.1.1.1a', name: 'Image controls have a text alternative', clause: '9.1.1.1', step: '9.1.1.1a' },
+      { ...checklistCriteria[1]!, clause: '9.1.4.3', step: '9.1.4.3' },
+      { number: '12.1.1', name: 'Accessibility and compatibility features', level: '', version: '3.2.1', automation: 'manual', understandingUrl: null, automated: { violations: 0, needsReview: 0 }, clause: '12.1.1', step: '12.1.1' },
+      { number: 'BITV-4.2', name: 'Explanations in Easy Language on the home page', level: '', version: '3.2.1', automation: 'manual', understandingUrl: null, automated: { violations: 0, needsReview: 0 }, clause: null, step: 'BITV-4.2' },
+    ]
+  }
+  if (standard !== 'en301549') {
+    return checklistCriteria
+  }
+  return [
+    ...checklistCriteria.map((c) => ({ ...c, clause: `9.${c.number}` })),
+    { number: '12.1.1', name: 'Accessibility and compatibility features', level: '', version: '3.2.1', automation: 'manual', understandingUrl: null, automated: { violations: 0, needsReview: 0 }, clause: '12.1.1' },
+  ]
+}
 
 /** The overall result of a criterion, as the API derives it. */
 export function overallOutcome(own: AuditOutcome, pages: AuditOutcome[]): AuditOutcome {
@@ -973,6 +1379,45 @@ export interface StoredSiteAuth {
   unreadable?: boolean
 }
 
+export function noSingleSignOn(): SingleSignOnSettings {
+  return {
+    configured: false,
+    enabled: false,
+    discoveryUrl: null,
+    clientId: null,
+    hasClientSecret: false,
+    clientSecretUnreadable: false,
+    scopes: 'openid profile email',
+    signUp: 'closed',
+    allowedDomains: [],
+    roleClaim: null,
+    roleMappings: [],
+    localSignInDisabled: false,
+    redirectUri: 'http://localhost:3000/api/auth/sso/callback',
+    updatedAt: null,
+  }
+}
+
+export function configuredSingleSignOn(overrides: Partial<SingleSignOnSettings> = {}): SingleSignOnSettings {
+  return {
+    ...noSingleSignOn(),
+    configured: true,
+    enabled: true,
+    discoveryUrl: 'https://login.example.org/realms/staff/.well-known/openid-configuration',
+    clientId: 'eqlio',
+    hasClientSecret: true,
+    signUp: 'allowedDomains',
+    allowedDomains: ['example.org'],
+    roleClaim: 'groups',
+    roleMappings: [
+      { value: 'eqlio-admins', role: 'admin' },
+      { value: 'accessibility-team', role: 'member' },
+    ],
+    updatedAt: '2026-12-04T09:00:00Z',
+    ...overrides,
+  }
+}
+
 export function noMail(): MailSettings {
   return {
     configured: false,
@@ -1007,6 +1452,7 @@ export function configuredMail(overrides: Partial<MailSettings> = {}): MailSetti
 export function webhook(overrides: Partial<Webhook> = {}): Webhook {
   return {
     id: '0193c000-0000-7000-8000-0000000000a1',
+    kind: 'webhook',
     url: 'https://hooks.example.org/eqlio',
     events: ['scan.completed', 'scan.failed', 'issues.new', 'issues.fixed'],
     enabled: true,
@@ -1092,6 +1538,7 @@ export function readyReport(overrides: Partial<ScanReport> = {}): ScanReport {
     language: 'tr',
     status: 'ready',
     detail: 'full',
+    includeSummary: false,
     createdAt: '2026-12-01T10:05:00Z',
     finishedAt: '2026-12-01T10:05:03Z',
     issueCount: 2,
@@ -1125,6 +1572,11 @@ function validateProject(body: ProjectInput): Record<string, string[]> | undefin
   return Object.keys(errors).length > 0 ? errors : undefined
 }
 
+/** The people issues can be assigned to: those set, or the signed-in user and a teammate. */
+function assigneesOf(state: FakeApi): IssueUser[] {
+  return state.assignees ?? [...(state.user ? [{ id: state.user.id, email: state.user.email }] : []), teammate]
+}
+
 /** Replaces `fetch` with an in-memory version of the API. */
 export function installFakeApi(state: FakeApi) {
   /** Project names are unique whatever the case, as in the API. */
@@ -1140,7 +1592,12 @@ export function installFakeApi(state: FakeApi) {
     state.calls.push({ method, path: path + address.search, body })
 
     if (path === '/api/session') {
-      return respond(200, { setupRequired: state.setupRequired, user: state.user })
+      const sso = state.sso ?? noSingleSignOn()
+      return respond(200, {
+        setupRequired: state.setupRequired,
+        user: state.user,
+        signIn: { local: !sso.localSignInDisabled, singleSignOn: sso.configured && sso.enabled },
+      })
     }
 
     if (path === '/api/setup' && method === 'POST') {
@@ -1153,6 +1610,9 @@ export function installFakeApi(state: FakeApi) {
     }
 
     if (path === '/api/auth/login' && method === 'POST') {
+      if (state.sso?.localSignInDisabled) {
+        return respond(409, { code: 'localSignInDisabled' })
+      }
       if (body.email === user.email && body.password === state.password) {
         state.user = user
         return respond(200, user)
@@ -1164,8 +1624,207 @@ export function installFakeApi(state: FakeApi) {
       return respond(200, state.appearance)
     }
 
+    if (path === '/api/invitations/lookup' && method === 'POST') {
+      const found = state.invitations?.[body.token]
+      return found ? respond(200, found) : respond(404)
+    }
+
+    if (path === '/api/invitations/accept' && method === 'POST') {
+      const found = state.invitations?.[body.token]
+      if (!found) {
+        return respond(404)
+      }
+      if (typeof body.password !== 'string' || body.password.length < 12) {
+        return respond(400, { errors: { password: ['Passwords must be at least 12 characters.'] } })
+      }
+      delete state.invitations![body.token]
+      state.user = { id: '0193b0e0-0000-7000-8000-0000000000f1', email: found.email, role: found.role, hasPassword: true }
+      return respond(200, state.user)
+    }
+
+    if (path === '/api/digest/unsubscribe' && method === 'POST') {
+      if (body.token !== 'valid-token') {
+        return respond(400, { title: 'The link is not valid.' })
+      }
+      state.unsubscribed = (state.unsubscribed ?? 0) + 1
+      return respond(204)
+    }
+
     if (!state.user) {
       return respond(401)
+    }
+
+    if (path === '/api/users' && method === 'GET') {
+      return respond(200, state.users ?? [])
+    }
+
+    if (path === '/api/users' && method === 'POST') {
+      if ((state.users ?? []).some((u) => u.email === body.email)) {
+        return respond(400, { errors: { email: ['This e-mail address already has an account.'] } })
+      }
+      const created: UserSummary = {
+        id: `0193b0e0-0000-7000-8000-${String((state.users?.length ?? 0) + 100).padStart(12, '0')}`,
+        email: body.email,
+        role: body.role,
+        status: 'invited',
+        createdAt: '2026-12-05T10:00:00Z',
+        disabledAt: null,
+        invitationExpiresAt: '2026-12-12T10:00:00Z',
+        isYou: false,
+      }
+      state.users = [...(state.users ?? []), created]
+      state.securityEvents = [
+        { id: (state.securityEvents?.length ?? 0) + 1, at: '2026-12-05T10:00:00Z', kind: 'userInvited', actorEmail: state.user.email, targetEmail: body.email, projectId: null, detail: body.role },
+        ...(state.securityEvents ?? []),
+      ]
+      return respond(201, state.mailConfigured
+        ? { user: created, mailed: true, link: null, mailError: null }
+        : { user: created, mailed: false, link: 'http://localhost/invite#secret-link', mailError: null })
+    }
+
+    const userAction = /^\/api\/users\/([^/]+)(?:\/(role|disable|enable|invitation))?$/.exec(path)
+    if (userAction) {
+      const target = (state.users ?? []).find((u) => u.id === userAction[1])
+      if (!target) {
+        return respond(404)
+      }
+      const owners = (state.users ?? []).filter((u) => u.role === 'owner' && u.status === 'active')
+      const lastOwner = target.role === 'owner' && target.status === 'active' && owners.length === 1
+      const action = userAction[2]
+      if (action === 'role' && method === 'PUT') {
+        if (lastOwner && body.role !== 'owner') {
+          return respond(409, { title: 'Last owner.', code: 'lastOwner' })
+        }
+        target.role = body.role
+        return respond(200, target)
+      }
+      if (action === 'disable' && method === 'POST') {
+        if (lastOwner) {
+          return respond(409, { title: 'Last owner.', code: 'lastOwner' })
+        }
+        target.status = 'disabled'
+        return respond(200, target)
+      }
+      if (action === 'enable' && method === 'POST') {
+        target.status = 'active'
+        return respond(200, target)
+      }
+      if (action === 'invitation' && method === 'POST') {
+        return respond(200, { user: target, mailed: false, link: 'http://localhost/invite#renewed-link', mailError: null })
+      }
+      if (!action && method === 'DELETE') {
+        if (lastOwner) {
+          return respond(409, { title: 'Last owner.', code: 'lastOwner' })
+        }
+        state.users = state.users!.filter((u) => u.id !== target.id)
+        return respond(204)
+      }
+    }
+
+    if (path === '/api/security-events' && method === 'GET') {
+      return respond(200, state.securityEvents ?? [])
+    }
+
+    if (path.startsWith('/api/storage') || /^\/api\/projects\/[\w-]+\/(retention|scans)$/.test(path)) {
+      const answer = storageRoute(state, method, path, body)
+      if (answer) {
+        return respond(answer.status, answer.body)
+      }
+    }
+
+    if (path === '/api/report-sharing' && method === 'GET') {
+      return respond(200, state.reportSharing ?? { enabled: true, defaultDays: 30, maxDays: 365 })
+    }
+
+    const shareCreate = /^\/api\/(reports|audit-reports)\/([\w-]+)\/shares$/.exec(path)
+    if (shareCreate && method === 'POST') {
+      const [, type, reportId] = shareCreate
+      if (state.reportSharing && !state.reportSharing.enabled) return respond(409, { code: 'sharingDisabled' })
+      const days = body?.expiresInDays ?? 30
+      if (days < 1 || days > 365) return respond(400, { errors: { expiresInDays: ['Choose from 1 to 365 days.'] } })
+      if (body?.password && body.password.length < 8) return respond(400, { errors: { password: ['Too short.'] } })
+      const scanId = Object.entries(state.reports).find(([, items]) => items.some((report) => report.id === reportId))?.[0]
+      const scan = state.scans.find((item) => item.id === scanId)
+      const report = scanId ? state.reports[scanId]!.find((item) => item.id === reportId) : undefined
+      const now = new Date('2026-12-05T10:00:00Z')
+      const share: ReportShare = {
+        id: `0193b0e0-0000-7000-8000-${String((state.reportShares?.length ?? 0) + 1).padStart(12, '0')}`,
+        projectId: scan?.projectId ?? state.projects[0]?.id ?? '',
+        kind: type === 'reports' ? 'scan' : 'audit',
+        reportId: reportId!,
+        scanId: scanId ?? null,
+        auditId: null,
+        title: scan?.url ?? 'Audit',
+        language: report?.language ?? 'en',
+        reportCreatedAt: report?.createdAt ?? now.toISOString(),
+        createdBy: state.user?.email ?? null,
+        createdAt: now.toISOString(),
+        expiresAt: new Date(now.getTime() + days * 86_400_000).toISOString(),
+        lastAccessedAt: null,
+        accessCount: 0,
+        hasPassword: Boolean(body?.password),
+      }
+      ;(state.reportShares ??= []).push(share)
+      const secret = 'q'.repeat(43)
+      return respond(201, { share, path: `/shared/${secret}`, url: `https://eqlio.example.org/shared/${secret}` })
+    }
+
+    const shareList = /^\/api\/projects\/([\w-]+)\/report-shares$/.exec(path)
+    if (shareList && method === 'GET') {
+      const items = (state.reportShares ?? []).filter((share) => share.projectId === shareList[1] && !share.revoked)
+      return respond(200, { enabled: state.reportSharing?.enabled ?? true, items })
+    }
+
+    const shareRevoke = /^\/api\/report-shares\/([\w-]+)$/.exec(path)
+    if (shareRevoke && method === 'DELETE') {
+      const share = state.reportShares?.find((item) => item.id === shareRevoke[1])
+      if (!share) return respond(404)
+      share.revoked = true
+      return respond(204)
+    }
+
+    if (path.startsWith('/api/report-branding') || /^\/api\/projects\/[\w-]+\/report-logo$/.test(path)) {
+      state.reportBranding ??= { organisationName: null, logo: null }
+      state.projectLogos ??= {}
+      const projectId = /^\/api\/projects\/([\w-]+)\/report-logo$/.exec(path)?.[1]
+      const current = projectId ? (state.projectLogos[projectId] ?? null) : state.reportBranding.logo
+      const store = (logo: ReportLogo | null) => {
+        if (projectId) {
+          if (logo) state.projectLogos![projectId] = logo
+          else delete state.projectLogos![projectId]
+        } else {
+          state.reportBranding!.logo = logo
+        }
+      }
+      if (path === '/api/report-branding' && method === 'GET') {
+        return respond(200, { ...state.reportBranding, color: '#3b3fd8' })
+      }
+      if (path === '/api/report-branding' && method === 'PUT') {
+        state.reportBranding.organisationName = body.organisationName || null
+        return respond(200, { ...state.reportBranding, color: '#3b3fd8' })
+      }
+      if (method === 'GET') {
+        return current ? respond(200, current) : respond(404)
+      }
+      if (method === 'DELETE') {
+        store(null)
+        return respond(204)
+      }
+      if (method === 'PUT') {
+        const errors: Record<string, string[]> = {}
+        if (!body.file && !current) errors.file = ['Upload the logo as a PNG or SVG file.']
+        if (body.file && !/^data:image\/(png|svg\+xml);base64,/.test(body.file)) errors.file = ['Upload the logo as a PNG or SVG file.']
+        if (!body.altText?.trim()) errors.altText = ['Enter a text alternative.']
+        if (Object.keys(errors).length) return respond(400, { errors })
+        const logo: ReportLogo = {
+          file: body.file ?? current!.file,
+          contentType: (body.file ?? current!.file).startsWith('data:image/png') ? 'image/png' : 'image/svg+xml',
+          altText: body.altText.trim(),
+          updatedAt: '2026-12-05T10:00:00Z',
+        }
+        store(logo)
+        return respond(200, logo)
+      }
     }
 
     if (path === '/api/appearance' && method === 'PUT') {
@@ -1196,6 +1855,104 @@ export function installFakeApi(state: FakeApi) {
     if (path === '/api/ai/status' && method === 'GET') {
       const tasks = Object.fromEntries(state.ai.tasks.map((task) => [task.task, task.providerId !== null]))
       return respond(200, { enabled: state.ai.enabled, tasks })
+    }
+
+    const scanSummary = /^\/api\/scans\/([^/]+)\/summary$/.exec(path)
+    if (scanSummary) {
+      if (!state.details[scanSummary[1]!]) {
+        return respond(404)
+      }
+      const stored = (state.summaries ??= {})[scanSummary[1]!] ??= []
+      const model = state.ai.tasks.find((task) => task.task === 'summary')?.model ?? null
+      const lang = method === 'GET' ? (address.searchParams.get('lang') ?? 'en') : (body?.lang ?? 'en')
+      if (method === 'GET') {
+        return respond(200, {
+          enabled: model !== null,
+          model,
+          summary: stored.find((summary) => summary.language === lang) ?? null,
+          languages: stored.map((summary) => summary.language).sort(),
+        })
+      }
+      if (model === null) {
+        return respond(409, { code: 'notConfigured' })
+      }
+      const answer = state.summaryAnswer ?? 'Most important issues\nContrast is too low on 2 pages.'
+      if (typeof answer !== 'string') {
+        return respond(answer.status, { code: answer.code })
+      }
+      const summary: ScanAiSummary = { language: lang, text: answer, model, attempts: 1, createdAt: '2026-12-05T09:00:00Z' }
+      stored.splice(0, stored.length, ...stored.filter((item) => item.language !== lang), summary)
+      return respond(200, summary)
+    }
+
+    const documents = /^\/api\/scans\/([^/]+)\/documents$/.exec(path)
+    if (documents && method === 'GET') {
+      const list = state.documents?.[documents[1]!]
+      if (!list) return respond(404)
+      const type = address.searchParams.get('type')
+      return respond(200, { ...list, documents: list.documents.filter((d) => !type || d.type === type) })
+    }
+
+    const media = /^\/api\/scans\/([^/]+)\/media$/.exec(path)
+    if (media && method === 'GET') {
+      const list = state.media?.[media[1]!]
+      if (!list) return respond(404)
+      const kind = address.searchParams.get('kind')
+      return respond(200, { ...list, media: list.media.filter((m) => !kind || m.kind === kind) })
+    }
+
+    const altText = /^\/api\/scans\/([^/]+)\/alt-text$/.exec(path)
+    if (altText && method === 'GET') {
+      const list = state.altText?.[altText[1]!]
+      return list ? respond(200, list) : respond(404)
+    }
+
+    if (altText && method === 'POST') {
+      const list = state.altText?.[altText[1]!]
+      if (!list) return respond(404)
+      if (!list.enabled) return respond(409, { code: 'notConfigured' })
+      const request = body as { items?: { pageId: number; selector: string }[]; all?: boolean; confirmSignedIn: boolean }
+      if (list.signInRequired && !request.confirmSignedIn) return respond(409, { code: 'signInConfirmationRequired' })
+      const targets = list.images.filter(
+        (image) => (request.all ? !image.suggestion || image.suggestion.status === 'failed' : request.items?.some((item) => item.pageId === image.pageId && item.selector === image.selector)),
+      )
+      for (const image of targets) {
+        image.suggestion = {
+          id: `0193a000-0000-7000-8000-${String(list.images.indexOf(image)).padStart(12, '0')}`,
+          status: 'queued',
+          error: null,
+          language: image.pageLanguage ?? 'en',
+          role: null,
+          suggestedAlt: null,
+          longDescription: null,
+          note: null,
+          model: null,
+          review: 'draft',
+          approvedAlt: null,
+          reviewedAt: null,
+          hasImage: false,
+          updatedAt: '2026-12-05T09:00:00Z',
+        }
+      }
+      return respond(202, { queued: targets.length, skipped: 0 })
+    }
+
+    const altReview = /^\/api\/alt-text\/([^/]+)\/review$/.exec(path)
+    if (altReview && method === 'PUT') {
+      const request = body as { review: AltTextReview; alt?: string }
+      for (const list of Object.values(state.altText ?? {})) {
+        const image = list.images.find((i) => i.suggestion?.id === altReview[1])
+        if (image?.suggestion) {
+          image.suggestion = {
+            ...image.suggestion,
+            review: request.review,
+            approvedAlt: request.review === 'approved' ? (request.alt ?? image.suggestion.suggestedAlt ?? '').trim() : null,
+            reviewedAt: request.review === 'draft' ? null : '2026-12-05T10:00:00Z',
+          }
+          return respond(200, image.suggestion)
+        }
+      }
+      return respond(404)
     }
 
     if (/^\/api\/issues\/\d+\/(explanation|fix)$/.test(path) && method === 'POST') {
@@ -1369,7 +2126,15 @@ export function installFakeApi(state: FakeApi) {
       if (!found) {
         return respond(404)
       }
-      const change = body as { status?: IssueStatus; note?: string; review?: IssueReviewFilter }
+      const change = body as { status?: IssueStatus; note?: string; review?: IssueReviewFilter; assignee?: string }
+      const people = assigneesOf(state)
+      if (change.assignee && change.assignee !== 'none' && !people.some((p) => p.id === change.assignee)) {
+        return respond(400, { errors: { assignee: ['Issues can be assigned only to active members, administrators and owners.'] } })
+      }
+      const fromAssignee = found.state.assignee ?? null
+      const toAssignee = change.assignee === undefined ? fromAssignee
+        : change.assignee === 'none' ? null : people.find((p) => p.id === change.assignee)!
+      const assignmentChanged = (fromAssignee?.id ?? null) !== (toAssignee?.id ?? null)
       const from = found.state.status
       const to = change.status ?? from
       const note = change.note === undefined ? found.state.note : change.note || null
@@ -1381,6 +2146,7 @@ export function installFakeApi(state: FakeApi) {
         status: to,
         note,
         review,
+        assignee: toAssignee,
         reopenedAt: to !== from ? null : found.state.reopenedAt,
         history: [
           {
@@ -1394,6 +2160,9 @@ export function installFakeApi(state: FakeApi) {
             changedBy: state.user?.email ?? null,
             scanId: null,
             changedAt: '2026-12-02T09:00:00Z',
+            assignmentChanged,
+            fromAssignee: assignmentChanged ? (fromAssignee?.email ?? null) : null,
+            toAssignee: assignmentChanged ? (toAssignee?.email ?? null) : null,
           },
           ...found.state.history,
         ],
@@ -1404,14 +2173,102 @@ export function installFakeApi(state: FakeApi) {
         found.kind = kind
         state.issues = state.issues.map((issue) => (issue.id === found.id ? { ...issue, kind, review } : issue))
       }
+      if (assignmentChanged) {
+        state.issues = state.issues.map((issue) => (issue.id === found.id ? { ...issue, assignee: toAssignee } : issue))
+      }
       return respond(200, found.state)
     }
 
+    if (path === '/api/issues/assignees' && method === 'GET') {
+      return respond(200, assigneesOf(state))
+    }
+
+    if (path === '/api/account/notifications') {
+      const current = notificationsOf(state)
+      if (method === 'PUT') {
+        if (typeof body.issues !== 'boolean') {
+          return respond(400, { errors: { issues: ['Give true or false.'] } })
+        }
+        if (body.digestProjects?.some((id: string) => !state.projects.some((p) => p.id === id))) {
+          return respond(400, { errors: { digestProjects: ['One of the projects does not exist.'] } })
+        }
+        state.notificationSettings = {
+          ...current,
+          issues: body.issues,
+          language: body.language ?? current.language,
+          digest: body.digest ?? current.digest,
+          digestWhenQuiet: body.digestWhenQuiet ?? current.digestWhenQuiet,
+          digestProjects: body.digestProjects ?? current.digestProjects,
+        }
+      }
+      return respond(200, notificationsOf(state))
+    }
+
+    const activityPath = /^\/api\/issues\/(\d+)\/activity$/.exec(path)
+    if (activityPath && method === 'GET') {
+      const found = state.issueDetails[Number(activityPath[1])]
+      if (!found) {
+        return respond(404)
+      }
+      const role = state.user?.role ?? 'viewer'
+      const comments = (state.comments?.[found.id] ?? []).map((comment) => ({
+        ...comment,
+        canChange: role === 'owner' || role === 'admin' || (role === 'member' && comment.author === state.user?.email),
+      }))
+      const items = [
+        ...[...found.state.history].reverse().map((change) => ({ type: 'change', at: change.changedAt, change, comment: null })),
+        ...comments.map((comment) => ({ type: 'comment', at: comment.createdAt, change: null, comment })),
+      ].sort((a, b) => a.at.localeCompare(b.at))
+      return respond(200, { items, total: items.length, canComment: role !== 'viewer' })
+    }
+
+    const commentsPath = /^\/api\/issues\/(\d+)\/comments(?:\/(\d+))?$/.exec(path)
+    if (commentsPath) {
+      const issueId = Number(commentsPath[1])
+      if (!state.issueDetails[issueId]) {
+        return respond(404)
+      }
+      if (state.user?.role === 'viewer') {
+        return respond(403, { code: 'role' })
+      }
+      const comments = (state.comments ??= {})[issueId] ??= []
+      if (method === 'POST' && !commentsPath[2]) {
+        const text = String(body.body ?? '').trim()
+        if (!text || text.length > 5000) {
+          return respond(400, { errors: { body: ['Enter a comment.'] } })
+        }
+        const comment: IssueComment = {
+          id: comments.length + 1000 * issueId,
+          issueId,
+          body: text,
+          author: state.user?.email ?? null,
+          createdAt: `2026-12-05T1${Math.min(comments.length, 9)}:00:00Z`,
+          editedAt: null,
+          canChange: true,
+        }
+        comments.push(comment)
+        return respond(201, comment)
+      }
+      const comment = comments.find((c) => c.id === Number(commentsPath[2]))
+      if (!comment) {
+        return respond(404)
+      }
+      if (method === 'PATCH') {
+        comment.body = String(body.body ?? '').trim()
+        comment.editedAt = '2026-12-05T20:00:00Z'
+        return respond(200, comment)
+      }
+      if (method === 'DELETE') {
+        state.comments[issueId] = comments.filter((c) => c !== comment)
+        return respond(204)
+      }
+    }
+
     if (path === '/api/issues/status' && method === 'POST') {
-      const change = body as { ids: number[]; status?: IssueStatus; review?: IssueReviewFilter }
+      const change = body as { ids: number[]; status?: IssueStatus; review?: IssueReviewFilter; assignee?: string }
       let changed = 0
       state.issues = state.issues.map((issue) => {
-        const next = change.ids.includes(issue.id) ? changeIssue(issue, change) : issue
+        const next = change.ids.includes(issue.id) ? changeIssue(issue, change, assigneesOf(state)) : issue
         changed += next === issue ? 0 : 1
         return next
       })
@@ -1479,6 +2336,76 @@ export function installFakeApi(state: FakeApi) {
       const trend = state.trends[trendPath[1]!] ?? exampleTrend([])
       const points = from ? trend.points.filter((point) => point.createdAt >= from) : trend.points
       return respond(200, { ...trend, from, total: points.length, points })
+    }
+
+    if (path === '/api/settings/sso' && method === 'GET') {
+      return respond(200, state.sso ?? noSingleSignOn())
+    }
+
+    if (path === '/api/settings/sso' && method === 'PUT') {
+      const errors: Record<string, string[]> = {}
+      if (!/^https?:\/\/\S+$/.test(body.discoveryUrl ?? '')) errors.discoveryUrl = ['Enter the provider\'s issuer or discovery address.']
+      if (!body.clientId) errors.clientId = ['Enter the client ID the provider gave Eqlio.']
+      const stored = state.sso ?? noSingleSignOn()
+      if (stored.hasClientSecret && body.clientSecret === undefined && !body.discoveryUrl?.startsWith(stored.discoveryUrl?.replace('/.well-known/openid-configuration', '') ?? '-')) {
+        errors.clientSecret = ['Enter the client secret again or remove it: a stored secret is only sent to the provider and client it was entered for.']
+      }
+      if (Object.keys(errors).length > 0) {
+        return respond(400, { errors })
+      }
+      if (body.localSignInDisabled && !stored.localSignInDisabled) {
+        if (!body.enabled) return respond(409, { code: 'notEnabled' })
+        if (!state.ssoLinked) return respond(409, { code: 'linkFirst' })
+      }
+      if (body.clientSecret !== undefined) {
+        state.ssoSecret = body.clientSecret || undefined
+      }
+      const discoveryUrl: string = body.discoveryUrl.endsWith('/.well-known/openid-configuration')
+        ? body.discoveryUrl
+        : `${body.discoveryUrl.replace(/\/$/, '')}/.well-known/openid-configuration`
+      state.sso = {
+        ...stored,
+        configured: true,
+        enabled: body.enabled,
+        discoveryUrl,
+        clientId: body.clientId,
+        hasClientSecret: body.clientSecret === undefined ? stored.hasClientSecret : !!body.clientSecret,
+        scopes: body.scopes || 'openid profile email',
+        signUp: body.signUp,
+        allowedDomains: body.allowedDomains,
+        roleClaim: body.roleClaim || null,
+        roleMappings: body.roleMappings,
+        localSignInDisabled: body.localSignInDisabled,
+        updatedAt: '2026-12-04T10:00:00Z',
+      }
+      return respond(200, state.sso)
+    }
+
+    if (path === '/api/settings/sso' && method === 'DELETE') {
+      state.sso = noSingleSignOn()
+      state.ssoSecret = undefined
+      return respond(204)
+    }
+
+    if (path === '/api/settings/sso/test' && method === 'POST') {
+      if (!state.sso?.configured) {
+        return respond(409, { code: 'notConfigured' })
+      }
+      return respond(200, state.sso.discoveryUrl?.includes('unreachable')
+        ? { ok: false, issuer: null, error: 'The discovery document could not be read: Connection refused' }
+        : { ok: true, issuer: state.sso.discoveryUrl?.replace('/.well-known/openid-configuration', ''), error: null })
+    }
+
+    if (path === '/api/settings/digest' && method === 'GET') {
+      return respond(200, state.digestSchedule)
+    }
+
+    if (path === '/api/settings/digest' && method === 'PUT') {
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(body.time ?? '')) {
+        return respond(400, { errors: { time: ['Use a time of day as HH:mm, from 00:00 to 23:59.'] } })
+      }
+      state.digestSchedule = { day: body.day, time: body.time, timeZone: body.timeZone }
+      return respond(200, state.digestSchedule)
     }
 
     if (path === '/api/settings/mail' && method === 'GET') {
@@ -1844,7 +2771,7 @@ export function installFakeApi(state: FakeApi) {
       return respond(405)
     }
 
-    const checklistPath = /^\/api\/projects\/([\w-]+)\/audits\/([\w-]+)\/(checklist|table|reports|lock|criteria\/([\d.]+)(?:\/(result|evidence|issues))?|evidence\/(\d+)(\/file)?)$/.exec(path)
+    const checklistPath = /^\/api\/projects\/([\w-]+)\/audits\/([\w-]+)\/(checklist|table|reports|lock|criteria\/([\w.-]+)(?:\/(result|evidence|issues))?|evidence\/(\d+)(\/file)?)$/.exec(path)
     if (checklistPath) {
       const [, projectId, auditId, action, number, criterionAction, evidenceId] = checklistPath
       const found = state.audits[projectId!]?.find((a) => a.id === auditId)
@@ -1898,11 +2825,14 @@ export function installFakeApi(state: FakeApi) {
           evidence: evidence.filter((e) => (e as AuditEvidence & { criterion?: string }).criterion === criterion.number),
           history: changes,
           issues: issues.filter((i) => i.criterion === criterion.number),
+          clause: criterion.clause,
+          step: criterion.step ?? null,
         }
       }
+      const items = auditItems(found.standard)
 
       if (action === 'checklist') {
-        const criteria = checklistCriteria.map((c): ChecklistItem => {
+        const criteria = items.map((c): ChecklistItem => {
           const d = detail(c)
           const latest = results.filter((r) => r.criterion === c.number).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]
           return {
@@ -1929,11 +2859,13 @@ export function installFakeApi(state: FakeApi) {
           total: criteria.length,
           checked: criteria.filter((c) => c.outcome !== 'notChecked').length,
           criteria,
+          standard: found.standard,
+          standardVersion: found.standard === 'en301549' || found.standard === 'bitv' ? found.checklistVersion : null,
         }
         return respond(200, checklist)
       }
       if (action === 'table') {
-        const criteria = checklistCriteria.map((c) => {
+        const criteria = items.map((c) => {
           const d = detail(c)
           const status = ({ pass: 'passed', fail: 'failed', notApplicable: 'notApplicable', notChecked: 'notEvaluated' } as const)[d.outcome]
           return {
@@ -1960,6 +2892,8 @@ export function installFakeApi(state: FakeApi) {
               note: e.note,
               filePath: e.kind === 'screenshot' ? `/api/projects/${projectId}/audits/${auditId}/evidence/${e.id}/file` : null,
             })),
+            clause: c.clause,
+            step: c.step ?? null,
           }
         })
         const count = (status: string) => criteria.filter((c) => c.status === status).length
@@ -1983,6 +2917,8 @@ export function installFakeApi(state: FakeApi) {
             metPercent: notEvaluated === 0 ? Math.floor((100 * (count('passed') + count('notApplicable'))) / criteria.length) : null,
           },
           criteria,
+          standard: found.standard,
+          standardVersion: found.standard === 'en301549' || found.standard === 'bitv' ? found.checklistVersion : null,
         }
         return respond(200, table)
       }
@@ -2034,7 +2970,7 @@ export function installFakeApi(state: FakeApi) {
         }
         return new Response(new Uint8Array([0x89, 0x50, 0x4e, 0x47]), { status: 200, headers: { 'Content-Type': 'image/png' } })
       }
-      const criterion = checklistCriteria.find((c) => c.number === number)
+      const criterion = items.find((c) => c.number === number)
       if (!criterion) {
         return respond(404)
       }
@@ -2095,7 +3031,7 @@ export function installFakeApi(state: FakeApi) {
           impact: created.impact,
           help: created.title,
           helpUrl: null,
-          criteria: [{ number: criterion.number, name: criterion.name, level: criterion.level, version: criterion.version }],
+          criteria: [{ number: criterion.number, name: criterion.name, level: criterion.level, version: criterion.version, en301549: criterion.clause }],
           viewports: [],
           occurrenceCount: 1,
           pageCount: created.pageUrl ? 1 : 0,
@@ -2115,7 +3051,7 @@ export function installFakeApi(state: FakeApi) {
           selector: created.selector,
           auditId: found.id,
           auditName: found.name,
-          criteria: [{ number: criterion.number, name: criterion.name, level: criterion.level, version: criterion.version }],
+          criteria: [{ number: criterion.number, name: criterion.name, level: criterion.level, version: criterion.version, en301549: criterion.clause }],
         })
         return respond(201, created)
       }
@@ -2145,7 +3081,7 @@ export function installFakeApi(state: FakeApi) {
             wcagLevel: body.wcagLevel,
             auditor: body.auditor || null,
             standard: body.standard ?? 'wcag',
-            checklistVersion: body.standard === 'turkeyLevelA' ? 'V2.2.30.01' : null,
+            checklistVersion: body.standard === 'turkeyLevelA' ? 'V2.2.30.01' : body.standard === 'en301549' || body.standard === 'bitv' ? (body.checklistVersion ?? '3.2.1') : null,
             platform: body.platform ?? 'web',
             institution: body.institution || null,
           })
@@ -2223,26 +3159,40 @@ export function installFakeApi(state: FakeApi) {
       if (!hookId && method === 'GET') {
         return respond(200, hooks)
       }
-      const validate = (isNew: boolean) => {
+      const chatHosts: Record<string, RegExp> = {
+        slack: /^https:\/\/hooks\.slack\.com\/services\//,
+        teams: /^https:\/\/[\w.-]+\.(logic\.azure\.com|environment\.api\.powerplatform\.com)\//,
+        discord: /^https:\/\/discord(app)?\.com\/api\/webhooks\//,
+      }
+      const validate = (isNew: boolean, kind: string) => {
         const errors: Record<string, string[]> = {}
-        if (!/^https?:\/\//.test(body.url ?? '')) errors.url = ['Enter a full http or https address without a user name or fragment.']
-        else if (/\/\/(10\.|127\.|localhost|192\.168\.)/.test(body.url)) {
+        const chat = kind !== 'webhook'
+        if (chat && !isNew && !body.url) {
+          // keeps the stored address
+        } else if (!/^https?:\/\//.test(body.url ?? '')) errors.url = ['Enter a full http or https address without a user name or fragment.']
+        else if (chat && !chatHosts[kind]!.test(body.url)) {
+          errors.url = [`${new URL(body.url).hostname} is not an address of ${kind}. Use the address the service gives.`]
+        } else if (/\/\/(10\.|127\.|localhost|192\.168\.)/.test(body.url)) {
           errors.url = [`${new URL(body.url).hostname} is on the internal network. Webhooks are sent there only when it is listed in Scanner:AllowedPrivateTargets.`]
         }
-        if ((isNew || body.secret !== undefined) && (typeof body.secret !== 'string' || body.secret.length < 16)) {
+        if (chat && body.secret !== undefined) {
+          errors.secret = ['A chat channel has no secret: its address is kept secret instead.']
+        } else if (!chat && (isNew || body.secret !== undefined) && (typeof body.secret !== 'string' || body.secret.length < 16)) {
           errors.secret = ['Use 16 to 256 characters.']
         }
         if (!body.events?.length) errors.events = ['Choose at least one event.']
         return errors
       }
       if (!hookId && method === 'POST') {
-        const errors = validate(true)
+        const kind = body.kind ?? 'webhook'
+        const errors = validate(true, kind)
         if (Object.keys(errors).length > 0) {
           return respond(400, { errors })
         }
-        const created = webhook({ id: `0193c000-0000-7000-8000-${String(hooks.length + 100).padStart(12, '0')}`, url: body.url, events: body.events, enabled: body.enabled })
+        const shown = kind === 'webhook' ? body.url : `${new URL(body.url).origin}/…`
+        const created = webhook({ id: `0193c000-0000-7000-8000-${String(hooks.length + 100).padStart(12, '0')}`, kind, url: shown, events: body.events, enabled: body.enabled })
         hooks.push(created)
-        state.webhookSecrets[created.id] = body.secret
+        state.webhookSecrets[created.id] = kind === 'webhook' ? body.secret : body.url
         return respond(201, created)
       }
       const found = hooks.find((hook) => hook.id === hookId)
@@ -2250,12 +3200,21 @@ export function installFakeApi(state: FakeApi) {
         return respond(404)
       }
       if (!action && method === 'PUT') {
-        const errors = validate(false)
+        if (body.kind !== undefined && body.kind !== found.kind) {
+          return respond(400, { errors: { kind: ['The kind of a webhook cannot be changed; add a new one instead.'] } })
+        }
+        const errors = validate(false, found.kind)
         if (Object.keys(errors).length > 0) {
           return respond(400, { errors })
         }
-        Object.assign(found, { url: body.url, events: body.events, enabled: body.enabled })
-        if (body.secret) state.webhookSecrets[found.id] = body.secret
+        if (found.kind === 'webhook') {
+          Object.assign(found, { url: body.url })
+          if (body.secret) state.webhookSecrets[found.id] = body.secret
+        } else if (body.url) {
+          Object.assign(found, { url: `${new URL(body.url).origin}/…` })
+          state.webhookSecrets[found.id] = body.url
+        }
+        Object.assign(found, { events: body.events, enabled: body.enabled })
         return respond(200, found)
       }
       if (!action && method === 'DELETE') {
@@ -2409,6 +3368,7 @@ export function installFakeApi(state: FakeApi) {
         scanId: found.summary.id,
         language: body?.lang ?? 'en',
         detail: body?.detail ?? 'full',
+        includeSummary: body?.includeSummary ?? false,
         status: 'pending',
         createdAt: '2026-12-03T10:00:00Z',
         finishedAt: null,
@@ -2434,6 +3394,12 @@ export function installFakeApi(state: FakeApi) {
           ? { ...found.summary, status: 'cancelled', cancelRequested: true }
           : { ...found.summary, cancelRequested: true }
       return respond(202, found.summary)
+    }
+
+    const keyboard = /^\/api\/scans\/([\w-]+)\/pages\/(\d+)\/keyboard$/.exec(path)
+    if (keyboard && method === 'GET') {
+      const found = state.keyboards[`${keyboard[1]}/${keyboard[2]}`]
+      return found ? respond(200, found) : respond(404)
     }
 
     const scanPage = /^\/api\/scans\/([\w-]+)\/pages\/(\d+)$/.exec(path)
@@ -2469,6 +3435,8 @@ export function installFakeApi(state: FakeApi) {
         viewports,
         checkedPageCount: pages.filter((p) => p.status === 'completed').length,
         comparison: comparison ?? null,
+        documentCount: state.documents?.[detail[1]!]?.documents.length ?? 0,
+        mediaCount: state.media?.[detail[1]!]?.media.reduce((sum, m) => sum + m.pages.length, 0) ?? 0,
       })
     }
 
@@ -2476,6 +3444,9 @@ export function installFakeApi(state: FakeApi) {
       const found = state.details[detail[1]!]
       if (!found) {
         return respond(404)
+      }
+      if (state.auditLockedScans?.includes(detail[1]!)) {
+        return respond(409, { title: 'The scan belongs to a completed audit.' })
       }
 
       delete state.details[detail[1]!]
@@ -2634,4 +3605,88 @@ function statementSummary(statement: Statement): StatementSummary {
     createdAt: statement.createdAt,
     updatedAt: statement.updatedAt,
   }
+}
+
+/** The signed-in user's notification settings, with what the installation decides. */
+function notificationsOf(state: FakeApi): NotificationSettings {
+  return {
+    issues: true,
+    language: 'en',
+    digest: false,
+    digestWhenQuiet: false,
+    digestProjects: [],
+    ...state.notificationSettings,
+    mailConfigured: state.mail.configured,
+    schedule: state.digestSchedule,
+  }
+}
+
+/** The storage page's data for the fake projects: the first has a rule of its own and removed results. */
+export function exampleStorage(state: FakeApi): Storage {
+  return {
+    retention: { keepScans: null, keepDays: 365 },
+    databaseBytes: 48 * 1024 * 1024,
+    files: 1240,
+    fileBytes: 310 * 1024 * 1024,
+    projects: state.projects.map((p, index) => ({
+      id: p.id,
+      name: p.name,
+      retention: index === 0 ? { keepScans: 20, keepDays: null } : null,
+      scans: state.scans.filter((scan) => scan.projectId === p.id).length + (index === 0 ? 24 : 0),
+      prunedScans: index === 0 ? 6 : 0,
+      databaseBytes: (index + 1) * 12 * 1024 * 1024,
+      files: index === 0 ? 1200 : 40,
+      fileBytes: index === 0 ? 300 * 1024 * 1024 : 10 * 1024 * 1024,
+    })),
+    cleanups: [
+      { id: 2, kind: 'retention', at: '2026-12-05T03:30:00Z', projectId: state.projects[0]?.id ?? null, projectName: state.projects[0]?.name ?? null, scans: 6, pages: 120, findings: 840, reports: 2, files: 360, bytes: 90 * 1024 * 1024 },
+      { id: 1, kind: 'project', at: '2026-12-01T10:00:00Z', projectId: null, projectName: null, scans: 3, pages: 30, findings: 210, reports: 0, files: 90, bytes: 20 * 1024 * 1024 },
+    ],
+  }
+}
+
+function retentionErrors(body: { keepScans?: unknown; keepDays?: unknown }) {
+  const errors: Record<string, string[]> = {}
+  const wrong = (value: unknown, max: number) =>
+    value !== null && value !== undefined && (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > max)
+  if (wrong(body.keepScans, 10000)) errors.keepScans = ['Enter a whole number from 1 to 10000, or leave it empty.']
+  if (wrong(body.keepDays, 36500)) errors.keepDays = ['Enter a whole number from 1 to 36500, or leave it empty.']
+  return errors
+}
+
+/** The storage endpoints; null when the path is not one of them. */
+function storageRoute(state: FakeApi, method: string, path: string, body: any): { status: number; body?: unknown } | null {
+  const storage = (state.storage ??= exampleStorage(state))
+  if (path === '/api/storage' && method === 'GET') {
+    return state.failStorage ? { status: 500 } : { status: 200, body: storage }
+  }
+  if (path === '/api/storage/retention' && method === 'PUT') {
+    const errors = retentionErrors(body)
+    if (Object.keys(errors).length > 0) return { status: 400, body: { errors } }
+    storage.retention = { keepScans: body.keepScans ?? null, keepDays: body.keepDays ?? null }
+    return { status: 200, body: storage.retention }
+  }
+  if (path === '/api/storage/clean-up' && method === 'POST') {
+    const counts = { scans: 2, pages: 10, findings: 40, reports: 1, files: 30, bytes: 3 * 1024 * 1024 }
+    storage.cleanups.unshift({ id: storage.cleanups.length + 1, kind: 'retention', at: '2026-12-05T12:00:00Z', projectId: storage.projects[0]?.id ?? null, projectName: storage.projects[0]?.name ?? null, ...counts })
+    return { status: 200, body: counts }
+  }
+  const projectPath = /^\/api\/projects\/([\w-]+)\/(retention|scans)$/.exec(path)
+  const row = storage.projects.find((p) => p.id === projectPath?.[1])
+  if (projectPath?.[2] === 'retention' && method === 'PUT') {
+    if (!row) return { status: 404 }
+    const errors = body.followInstallation ? {} : retentionErrors(body)
+    if (Object.keys(errors).length > 0) return { status: 400, body: { errors } }
+    row.retention = body.followInstallation ? null : { keepScans: body.keepScans ?? null, keepDays: body.keepDays ?? null }
+    return { status: 200, body: { projectId: row.id, retention: row.retention } }
+  }
+  if (projectPath?.[2] === 'scans' && method === 'DELETE') {
+    if (!row) return { status: 404 }
+    const counts = { scans: row.scans, pages: row.scans * 5, findings: row.scans * 20, reports: 0, files: row.files, bytes: row.fileBytes }
+    state.scans = state.scans.filter((scan) => scan.projectId !== row.id || scan.status === 'running' || scan.status === 'pending')
+    storage.cleanups.unshift({ id: storage.cleanups.length + 1, kind: 'project', at: '2026-12-05T12:00:00Z', projectId: row.id, projectName: row.name, ...counts })
+    Object.assign(row, { scans: 0, prunedScans: 0, files: 0, fileBytes: 0 })
+    return { status: 200, body: counts }
+  }
+  return null
 }

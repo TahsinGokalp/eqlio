@@ -56,5 +56,20 @@
     "failed": "Die Testnachricht konnte nicht gesendet werden: {error}",
     "notConfigured": "Speichern Sie zuerst einen Mailserver.",
     "error": "Die Testnachricht konnte nicht gesendet werden."
+  },
+  "digest": {
+    "heading": "Wöchentliche Zusammenfassung",
+    "intro": "Wann die wöchentliche Zusammenfassung an die Benutzer geht, die sie in ihren Benachrichtigungseinstellungen eingeschaltet haben. Jeder Benutzer erhält sie in der gewählten Sprache und für die gewählten Projekte.",
+    "day": "Tag",
+    "time": "Uhrzeit",
+    "timeZone": "Zeitzone",
+    "note": "Die Zusammenfassung umfasst die sieben Tage vor diesem Zeitpunkt. In einer Woche ohne Änderungen wird nichts gesendet, es sei denn, der Benutzer hat es trotzdem gewünscht.",
+    "save": "Zeitpunkt der Zusammenfassung speichern",
+    "saved": "Zeitpunkt der Zusammenfassung gespeichert.",
+    "saveFailed": "Der Zeitpunkt der Zusammenfassung konnte nicht gespeichert werden.",
+    "loadFailed": "Der Zeitpunkt der Zusammenfassung konnte nicht geladen werden.",
+    "timeInvalid": "Geben Sie eine Uhrzeit im Format HH:mm ein.",
+    "timeZoneInvalid": "Wählen Sie eine Zeitzone aus der Liste.",
+    "dayInvalid": "Wählen Sie einen Wochentag."
   }
 }

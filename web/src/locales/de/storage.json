@@ -1,0 +1,95 @@
+{
+  "title": "Speicher",
+  "intro": "Wie viel Platz die Scans jedes Projekts belegen und wie lange ihre Ergebnisse aufbewahrt werden. Beim Entfernen von Ergebnissen werden Probleme, ihr Verlauf und Kommentare nie entfernt.",
+  "loadFailed": "Die Speicherangaben konnten nicht geladen werden. Versuchen Sie es erneut.",
+  "kilobytes": "{size} KB",
+  "megabytes": "{size} MB",
+  "gigabytes": "{size} GB",
+  "counts": {
+    "scans": "keine Scans | 1 Scan | {count} Scans",
+    "findings": "keine Befunde | 1 Befund | {count} Befunde",
+    "files": "keine Dateien | 1 Datei | {count} Dateien"
+  },
+  "removed": "{scans}, {findings} und {files} ({size}) entfernt",
+  "rule": {
+    "title": "Aufbewahrungsregel",
+    "hint": "Gilt für jedes Projekt ohne eigene Regel.",
+    "removed": "Liegt ein Scan außerhalb der Regel, werden seine Seiten, Befunde, Bildschirmfotos und Berichte entfernt.",
+    "kept": "Der Scan bleibt mit seinen Zahlen und seiner Bewertung in den Listen, sodass sich die Verläufe nicht ändern. Probleme, ihr Statusverlauf und Kommentare bleiben erhalten, mit dem letzten Befund jedes Problems.",
+    "exempt": "Scans, aus denen die Stichprobe einer Prüfung gezogen wurde, laufende Scans und der letzte abgeschlossene Scan jedes Projekts werden nie entfernt.",
+    "nightly": "Die Regel wird jede Nacht angewendet; Sie können sie auch sofort anwenden.",
+    "keepScans": "Die letzten Scans aufbewahren",
+    "keepDays": "Scans der letzten Tage aufbewahren",
+    "emptyHint": "Leer lassen für keine Grenze.",
+    "keepScansInvalid": "Geben Sie eine ganze Zahl von 1 bis {max} ein oder lassen Sie das Feld leer.",
+    "keepDaysInvalid": "Geben Sie eine ganze Zahl von 1 bis {max} ein oder lassen Sie das Feld leer.",
+    "unlimited": "Ergebnisse werden unbegrenzt aufbewahrt",
+    "latestScans": "der letzte Scan | der letzte Scan | die letzten {count} Scans",
+    "lastDays": "Scans des letzten Tages | Scans des letzten Tages | Scans der letzten {count} Tage",
+    "and": " und ",
+    "current": "Derzeit: {rule}.",
+    "save": "Regel speichern",
+    "saving": "Wird gespeichert…",
+    "saved": "Die Aufbewahrungsregel wurde gespeichert.",
+    "saveFailed": "Die Aufbewahrungsregel konnte nicht gespeichert werden. Versuchen Sie es erneut."
+  },
+  "cleanUp": {
+    "button": "Regeln jetzt anwenden",
+    "running": "Wird angewendet…",
+    "done": "Bereinigung abgeschlossen: {removed}.",
+    "nothing": "Bereinigung abgeschlossen: Nichts lag außerhalb der Regeln.",
+    "failed": "Die Bereinigung konnte nicht ausgeführt werden. Versuchen Sie es erneut."
+  },
+  "usage": {
+    "title": "Speichernutzung nach Projekt",
+    "hint": "Die Datenbankgröße ist eine Schätzung der Zeilen jedes Projekts, ohne Indizes. Dateien sind Bildschirmfotos, Berichtsdateien und Prüfnachweise.",
+    "database": "Datenbank",
+    "files": "Dateien",
+    "empty": "Es gibt noch keine Projekte.",
+    "label": "Projekte und ihre Speichernutzung",
+    "project": "Projekt",
+    "rule": "Aufbewahrung",
+    "scans": "Scans",
+    "databaseColumn": "Datenbank",
+    "filesColumn": "Dateien",
+    "actions": "Aktionen",
+    "followsInstallation": "Folgt der Regel der Installation",
+    "scanCount": "{scans}, bei {pruned} Ergebnisse entfernt",
+    "narrowSizes": "Datenbank {database}, Dateien {files}"
+  },
+  "project": {
+    "edit": "Regel ändern",
+    "editOf": "Regel ändern: {name}",
+    "title": "Aufbewahrungsregel von {name}",
+    "hint": "Regel der Installation: {rule}.",
+    "legend": "Regel",
+    "followInstallation": "Der Regel der Installation folgen",
+    "own": "Eine eigene Regel verwenden",
+    "saved": "Die Aufbewahrungsregel von {name} wurde gespeichert."
+  },
+  "delete": {
+    "button": "Scandaten löschen",
+    "buttonOf": "Scandaten löschen: {name}",
+    "title": "Alle Scandaten von {name} löschen?",
+    "body": "Die {count} Scans des Projekts werden mit ihren Seiten, Befunden, Bildschirmfotos und Berichten gelöscht, und seine Verläufe beginnen neu. Das Projekt, seine Probleme, ihr Verlauf und Kommentare bleiben. Scans einer abgeschlossenen Prüfung und laufende Scans bleiben erhalten. Dies kann nicht rückgängig gemacht werden.",
+    "confirm": "Scandaten löschen",
+    "deleting": "Wird gelöscht…",
+    "done": "Scandaten von {name} gelöscht: {removed}.",
+    "nothing": "{name} hatte keine Scandaten, die gelöscht werden konnten.",
+    "failed": "Die Scandaten konnten nicht gelöscht werden. Versuchen Sie es erneut."
+  },
+  "cleanups": {
+    "title": "Letzte Entfernungen",
+    "hint": "Jede Entfernung von Scandaten, durch die nächtliche Bereinigung oder durch eine Person.",
+    "empty": "Es wurden noch keine Scandaten entfernt.",
+    "label": "Letzte Entfernungen von Scandaten",
+    "at": "Wann",
+    "what": "Was entfernt wurde",
+    "deletedProject": "ein gelöschtes Projekt",
+    "kinds": {
+      "retention": "Aufbewahrungsregel angewendet: {project}",
+      "scan": "Ein Scan gelöscht: {project}",
+      "project": "Alle Scandaten gelöscht: {project}"
+    }
+  }
+}

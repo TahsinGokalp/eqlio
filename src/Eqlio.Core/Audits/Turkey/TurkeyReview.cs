@@ -8,6 +8,15 @@ public enum AuditStandard
 
     /// <summary>The ministry's Level A checklist for websites and mobile applications, with its review report.</summary>
     TurkeyLevelA,
+
+    /// <summary>The clauses of EN 301 549 that apply to web content, in the version the audit was started with.</summary>
+    En301549,
+
+    /// <summary>
+    /// The clauses of EN 301 549 that apply to web content, split into test steps for an audit under Germany's BITV 2.0,
+    /// with the checks BITV 2.0 adds for websites of public bodies.
+    /// </summary>
+    Bitv,
 }
 
 /// <summary>The answer to a question of the checklist, as given; what it means depends on the question's kind.</summary>

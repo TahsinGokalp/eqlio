@@ -1,0 +1,172 @@
+{
+  "title": "Lista de comprobación",
+  "documentTitle": "Lista de comprobación: {name}",
+  "auditIntro": "Registre un resultado para cada criterio de conformidad de la norma de la auditoría: para el criterio completo o página por página, con notas y evidencias.",
+  "open": "Abrir la lista de comprobación",
+  "backToAudit": "Volver a la auditoría",
+  "backToChecklist": "Volver a la lista de comprobación",
+  "pages": "ninguna página de muestra | 1 página de muestra | {count} páginas de muestra",
+  "loadFailed": "No se ha podido cargar la lista de comprobación.",
+  "scan": "Los hallazgos del motor de reglas proceden del análisis del {date}.",
+  "openScan": "Abrir el análisis",
+  "noScan": "Este proyecto no tiene ningún análisis terminado, así que no se muestran hallazgos del motor de reglas.",
+  "noSample": "La auditoría todavía no tiene páginas de muestra. Se pueden dar resultados para criterios completos; añada páginas a la muestra para darlos página por página.",
+  "unknownUser": "una cuenta eliminada",
+  "outcome": {
+    "notChecked": "Sin comprobar",
+    "pass": "Superado",
+    "fail": "No superado",
+    "notApplicable": "No aplicable"
+  },
+  "automation": {
+    "automated": "Comprobado en su mayor parte por el motor de reglas",
+    "partial": "Comprobado en parte por el motor de reglas",
+    "manual": "Comprobado solo por una persona"
+  },
+  "progress": {
+    "heading": "Progreso",
+    "text": "{checked} de {total} criterios comprobados"
+  },
+  "lock": {
+    "heading": "Completar la auditoría",
+    "intro": "Cuando todos los criterios estén comprobados, bloquee la auditoría como completada. Una auditoría bloqueada no se puede cambiar: ni sus datos, ni su muestra, ni sus resultados, ni sus evidencias. A partir de sus fallos todavía se pueden registrar problemas.",
+    "openCriteria": "Todos los criterios están comprobados. | 1 criterio está aún sin comprobar. | {count} criterios están aún sin comprobar.",
+    "button": "Bloquear como completada",
+    "confirmTitle": "¿Bloquear la auditoría?",
+    "confirmBody": "La auditoría pasa a estar completada y ya no se puede cambiar. Esta acción no se puede deshacer.",
+    "apply": "Bloquear la auditoría",
+    "locking": "Bloqueando…",
+    "done": "La auditoría está bloqueada como completada.",
+    "failed": "No se ha podido bloquear la auditoría.",
+    "locked": "Bloqueada como completada el {date} por {user}. No se puede cambiar.",
+    "lockedNoUser": "Bloqueada como completada el {date}. No se puede cambiar."
+  },
+  "list": {
+    "heading": "Criterios de conformidad",
+    "filter": "Mostrar",
+    "filters": {
+      "all": "Todos los criterios",
+      "notChecked": "Sin comprobar",
+      "pass": "Superados",
+      "fail": "No superados",
+      "notApplicable": "No aplicables",
+      "suggested": "Fallo sugerido por el análisis"
+    },
+    "shown": "Se muestran {shown} de {total} criterios"
+  },
+  "item": {
+    "level": "Nivel {level}",
+    "noFindings": "El análisis no encontró nada para este criterio.",
+    "findings": "El análisis encontró {failures} y {review}.",
+    "failures": "ningún fallo | 1 fallo | {count} fallos",
+    "toReview": "ningún resultado por revisar | 1 resultado por revisar | {count} resultados por revisar",
+    "pages": "Páginas comprobadas: {checked} de {total}",
+    "evidence": "ninguna evidencia | 1 evidencia | {count} evidencias",
+    "updated": "{date}, {user}",
+    "suggested": "Sugerido: {outcome}"
+  },
+  "criterion": {
+    "title": "Criterio de conformidad",
+    "overall": "Resultado general",
+    "notFound": "Este criterio no forma parte de la norma de la auditoría, o la auditoría no existe.",
+    "loadFailed": "No se ha podido cargar el criterio.",
+    "locked": "La auditoría está bloqueada como completada. Sus resultados y evidencias no se pueden cambiar.",
+    "lockedNow": "La auditoría se bloqueó entretanto, así que el cambio no se guardó.",
+    "guideHeading": "Cómo comprobarlo",
+    "noGuide": "Todavía no hay una guía breve para este criterio. Lea la explicación del W3C.",
+    "understanding": "Comprender {number} (W3C, en inglés)",
+    "automatedHeading": "Hallazgos del motor de reglas",
+    "automatedScan": "El análisis del {date}:",
+    "suggestedFail": "El análisis encontró fallos para este criterio, así que se sugiere un fallo. La decisión es suya: revise los hallazgos e indique el resultado abajo.",
+    "failure": "fallo",
+    "toReview": "por revisar",
+    "onPages": "en ninguna página | en 1 página | en {count} páginas",
+    "manualOnly": "Ninguna regla comprueba este criterio; solo puede hacerlo una persona.",
+    "ownHeading": "Resultado para el criterio completo",
+    "ownHint": "Úselo cuando el criterio no dependa de una sola página, o para resumir. Un fallo en cualquier página hace que el criterio no se supere, sea cual sea este resultado.",
+    "result": "Resultado",
+    "note": "Nota",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "saved": "Se ha guardado el resultado.",
+    "saveFailed": "No se ha podido guardar el resultado.",
+    "pageSaved": "Se ha guardado el resultado para {page}.",
+    "pagesHeading": "Resultados por página",
+    "pagesHint": "Cuando todas las páginas están comprobadas y ninguna ha fallado, el criterio se supera; cuando no se aplica a ninguna página, no es aplicable.",
+    "noPages": "La muestra todavía no tiene páginas.",
+    "toSample": "Editar la muestra",
+    "pageForm": "Resultado para {page}",
+    "wholeCriterion": "Criterio completo",
+    "errors": {
+      "note": "Use 4000 caracteres como máximo."
+    }
+  },
+  "evidence": {
+    "heading": "Evidencias",
+    "empty": "Todavía no hay evidencias.",
+    "kindLegend": "Tipo de evidencia",
+    "kind": {
+      "screenshot": "Captura de pantalla",
+      "url": "Dirección",
+      "selector": "Selector del elemento"
+    },
+    "imageAlt": "Captura de pantalla {name}",
+    "imageAltNote": "Captura de pantalla {name}: {note}",
+    "open": "Abrir {name}",
+    "remove": "Quitar",
+    "removed": "Se ha quitado {evidence}.",
+    "removeFailed": "No se ha podido quitar la evidencia.",
+    "addHeading": "Añadir una evidencia",
+    "page": "Para",
+    "file": "Imagen",
+    "fileHint": "PNG, JPEG o WebP, hasta 10 MB.",
+    "url": "Dirección",
+    "urlHint": "Una dirección completa que empiece por http:// o https://, por ejemplo de una página o una grabación.",
+    "selector": "Selector",
+    "selectorHint": "El selector CSS del elemento, por ejemplo #main > form button.",
+    "note": "Nota",
+    "add": "Añadir la evidencia",
+    "adding": "Añadiendo…",
+    "added": "Se ha añadido la evidencia.",
+    "addFailed": "No se ha podido añadir la evidencia.",
+    "errors": {
+      "file": "Elija un archivo de imagen.",
+      "type": "Elija una imagen PNG, JPEG o WebP.",
+      "size": "Elija una imagen de 10 MB como máximo.",
+      "url": "Introduzca una dirección completa que empiece por http:// o https://.",
+      "selector": "Introduzca un selector de 2000 caracteres como máximo.",
+      "note": "Use 1000 caracteres como máximo.",
+      "tooMany": "Un resultado puede tener 50 evidencias como máximo."
+    }
+  },
+  "issues": {
+    "heading": "Problemas",
+    "empty": "Todavía no se ha registrado ningún problema de este criterio.",
+    "onlyFailed": "Se puede registrar un problema cuando el criterio no se ha superado.",
+    "addHeading": "Registrar un problema",
+    "addHint": "El problema se añade a la lista de problemas del proyecto, marcado como encontrado manualmente, y su estado se sigue allí.",
+    "title": "Descripción",
+    "page": "Página",
+    "noPage": "Ninguna página concreta",
+    "impact": "Gravedad",
+    "selector": "Selector del elemento",
+    "selectorHint": "Opcional.",
+    "note": "Nota",
+    "create": "Registrar el problema",
+    "creating": "Registrando…",
+    "created": "Se ha registrado el problema “{title}”.",
+    "createFailed": "No se ha podido registrar el problema.",
+    "errors": {
+      "title": "Introduzca una descripción de 300 caracteres como máximo.",
+      "selector": "Use 2000 caracteres como máximo.",
+      "note": "Use 2000 caracteres como máximo.",
+      "notFailed": "El criterio no ha fallado en esta página. Elija otra página o ninguna."
+    }
+  },
+  "history": {
+    "heading": "Registro de cambios",
+    "empty": "Todavía no se ha dado ningún resultado.",
+    "line": "{page}: {outcome}",
+    "lineNote": "{page}: {outcome}, nota cambiada"
+  }
+}

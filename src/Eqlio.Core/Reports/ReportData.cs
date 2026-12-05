@@ -64,8 +64,18 @@ public sealed record ReportData
     /// <summary>What changed since the completed scan before; empty for a scan that is not completed.</summary>
     public ReportChanges? Changes { get; init; }
 
+    /// <summary>The scan's AI summary, when the report was asked to start with it and one is stored.</summary>
+    public ReportSummary? AiSummary { get; init; }
+
+    /// <summary>The organisation's name, logo and colour at the top of the report.</summary>
+    public ReportBrand Brand { get; init; } = ReportBrand.None;
+
     public int CheckedPageCount => Pages.Count(page => page.Status == ScanPageStatus.Completed);
 }
+
+/// <summary>An AI summary as a report shows it.</summary>
+/// <param name="Model">The model that wrote it.</param>
+public sealed record ReportSummary(string Text, string Model, DateTimeOffset CreatedAt);
 
 /// <summary>The issues that changed since the project's completed scan before (see <see cref="ScanComparison"/>).</summary>
 /// <param name="Compared">Whether there was a scan to compare with.</param>

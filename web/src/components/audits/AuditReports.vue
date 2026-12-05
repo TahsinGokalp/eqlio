@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { DownloadIcon, FileTextIcon, Trash2Icon } from '@lucide/vue'
-import { computed, nextTick, ref, useId, watch } from 'vue'
+import { DownloadIcon, FileTextIcon, Share2Icon, Trash2Icon } from '@lucide/vue'
+import { computed, nextTick, onMounted, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { api, ConflictError, UnauthorizedError, type AuditReport, type AuditReportKind, type ProjectLanguage } from '@/api'
+import { api, ConflictError, UnauthorizedError, type ReportSharing, type AuditReport, type AuditReportKind, type ProjectLanguage } from '@/api'
 import DeleteReportDialog from '@/components/scans/DeleteReportDialog.vue'
+import ShareReportDialog from '@/components/scans/ShareReportDialog.vue'
 import { Button } from '@/components/ui/button'
 import { usePolling } from '@/composables/usePolling'
 import { locales } from '@/i18n'
 import { commonErrorMessage } from '@/lib/errors'
+import { hasRole } from '@/session'
 
 /**
  * The reports of an audit: create one in any report language, whatever the interface language, and download it as
@@ -94,6 +96,25 @@ function created(report: AuditReport): string {
 }
 
 /** The report the delete dialog asks about; a report being prepared cannot be deleted. */
+/** Whether reports may be shared by link; the share button shows only then. */
+const sharing = ref<ReportSharing | null>(null)
+onMounted(async () => {
+  try {
+    sharing.value = await api.getReportSharing()
+  } catch {
+    sharing.value = null
+  }
+})
+
+/** The report the share dialog makes a link to. */
+const sharingReport = ref<AuditReport | null>(null)
+const shareOpen = ref(false)
+
+function askShare(report: AuditReport) {
+  sharingReport.value = report
+  shareOpen.value = true
+}
+
 const deleting = ref<AuditReport | null>(null)
 const deleteOpen = ref(false)
 
@@ -150,7 +171,7 @@ async function create() {
     </h2>
     <p class="max-w-3xl text-sm">{{ review ? t('review.report.intro') : statement ? t('statements.files.intro') : t('auditResults.reports.intro') }}</p>
 
-    <form class="flex flex-wrap items-end gap-3" @submit.prevent="create">
+    <form v-if="hasRole('member')" class="flex flex-wrap items-end gap-3" @submit.prevent="create">
       <p v-if="review" class="text-sm">{{ t('review.report.language') }}</p>
       <p v-else-if="statement" class="text-sm">
         {{ t('statements.files.language', { language: languageName(fixedLanguage ?? 'en') }) }}
@@ -211,7 +232,19 @@ async function create() {
             </a>
           </p>
         </template>
-        <p v-if="report.status === 'ready' || report.status === 'failed'">
+        <p v-if="report.status === 'ready' || report.status === 'failed'" class="flex flex-wrap gap-2">
+          <Button
+            v-if="report.status === 'ready' && sharing?.enabled && hasRole('member')"
+            type="button"
+            variant="outline"
+            size="sm"
+            :data-testid="`share-report-${report.id}`"
+            @click="askShare(report)"
+          >
+            <Share2Icon aria-hidden="true" />
+            {{ t('reports.share.button') }}
+            <span class="sr-only">{{ t('reports.share.context', { language: languageName(report.language), date: created(report) }) }}</span>
+          </Button>
           <Button
             type="button"
             variant="outline"
@@ -226,6 +259,17 @@ async function create() {
         </p>
       </li>
     </ul>
+
+    <ShareReportDialog
+      v-if="sharingReport && sharing"
+      v-model:open="shareOpen"
+      :report="{ auditReportId: sharingReport.id }"
+      :language="languageName(sharingReport.language)"
+      :date="created(sharingReport)"
+      :default-days="sharing.defaultDays"
+      :max-days="sharing.maxDays"
+    />
+
 
     <DeleteReportDialog
       v-if="deleting"

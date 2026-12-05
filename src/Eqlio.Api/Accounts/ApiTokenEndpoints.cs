@@ -19,6 +19,7 @@ public static class ApiTokenEndpoints
         var tokens = api.MapGroup("/tokens")
             .WithTags("API tokens")
             .AddEndpointFilter(SessionOnly)
+            .RequireRole(UserRole.Viewer)
             .ProducesProblem(StatusCodes.Status403Forbidden);
 
         tokens.MapGet("/", List)
@@ -86,6 +87,17 @@ public static class ApiTokenEndpoints
             });
         }
 
+        // A token never does more than its user's role allows at the time of each request; a viewer's token can
+        // only read, so it is created read-only rather than promising more.
+        var scope = request.Scope ?? (context.CurrentUser().Role == UserRole.Viewer ? ApiTokenScope.Read : ApiTokenScope.ReadWrite);
+        if (scope == ApiTokenScope.ReadWrite && context.CurrentUser().Role == UserRole.Viewer)
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["scope"] = ["Your role can only read, so your tokens are read-only."],
+            });
+        }
+
         var userId = Guid.Parse(users.GetUserId(context.User)!);
         var now = time.GetUtcNow();
         var active = await db.ApiTokens.CountAsync(
@@ -109,7 +121,7 @@ public static class ApiTokenEndpoints
             Hint = secret[..ApiToken.HintLength],
             CreatedAt = now,
             ExpiresAt = request.ExpiresInDays is { } lifetime ? now.AddDays(lifetime) : null,
-            Scope = request.Scope ?? ApiTokenScope.ReadWrite,
+            Scope = scope,
         };
         db.ApiTokens.Add(token);
         await db.SaveChangesAsync(cancellationToken);

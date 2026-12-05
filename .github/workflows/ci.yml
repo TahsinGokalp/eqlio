@@ -119,7 +119,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [api, worker]
+        image: [api, worker, cli]
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
@@ -156,6 +156,75 @@ jobs:
         run: npm --prefix toolbar ci && npm --prefix toolbar run build && (cd toolbar && npx playwright-core install --with-deps chromium)
       - name: Load the toolbar from the installation on another origin
         run: tests/install/embed-check.sh
+
+  action:
+    name: GitHub Action
+    needs: images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Command-line image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/cli.Dockerfile
+          load: true
+          tags: eqlio-cli:ci
+          cache-from: type=gha,scope=cli
+      - name: A build directory with only the baseline's failure passes
+        id: known
+        uses: ./ci/github-action
+        with:
+          directory: tests/action/site
+          crawl: 'true'
+          baseline: tests/action/baseline.json
+          image: eqlio-cli:ci
+          artifact-name: action-known
+          report-dir: eqlio-report-known
+      - name: A page with a new failure fails
+        id: new
+        continue-on-error: true
+        uses: ./ci/github-action
+        with:
+          url: /new.html
+          directory: tests/action/site
+          baseline: tests/action/baseline.json
+          image: eqlio-cli:ci
+          artifact-name: action-new
+          report-dir: eqlio-report-new
+      - name: Start a site on localhost
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory tests/action/site > /dev/null 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/ > /dev/null && exit 0; sleep 1; done
+          exit 1
+      - name: A site the job started is reached on localhost
+        id: localhost
+        uses: ./ci/github-action
+        with:
+          url: http://localhost:8000/about.html
+          baseline: tests/action/baseline.json
+          lang: tr
+          image: eqlio-cli:ci
+          artifact-name: action-localhost
+          report-dir: eqlio-report-localhost
+      - name: Check the results
+        env:
+          KNOWN: ${{ steps.known.outputs.exit-code }}
+          KNOWN_FAILURES: ${{ steps.known.outputs.failures }}
+          NEW: ${{ steps.new.outputs.exit-code }}
+          NEW_OUTCOME: ${{ steps.new.outcome }}
+          NEW_FAILURES: ${{ steps.new.outputs.new-failures }}
+          LOCALHOST: ${{ steps.localhost.outputs.exit-code }}
+        run: |
+          set -x
+          test "$KNOWN" = 0 && test "$KNOWN_FAILURES" = 1
+          test "$NEW" = 1 && test "$NEW_OUTCOME" = failure && test "$NEW_FAILURES" = 1
+          test "$LOCALHOST" = 0
+          grep -q '^## Accessibility scan' eqlio-report-known/summary.md
+          grep -q 'button-name' eqlio-report-new/summary.md
+          grep -q '^## Erişilebilirlik taraması' eqlio-report-localhost/summary.md
+          test -s eqlio-report-known/accessibility.html
 
   e2e:
     name: End-to-end test

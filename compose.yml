@@ -56,6 +56,8 @@ services:
       <<: [*database, *outbound-proxy]
       PublicUrl: ${EQLIO_PUBLIC_URL:-}
       ReverseProxy__TrustedNetworks: ${EQLIO_TRUSTED_PROXIES:-}
+      # Read-only links to reports for people without an account (docs/reports.md#sharing-by-link).
+      ReportSharing__Enabled: ${EQLIO_REPORT_SHARING:-true}
       # Webhook addresses pass the same internal-network check as scanned sites.
       Scanner__AllowedPrivateTargets: ${EQLIO_ALLOWED_PRIVATE_TARGETS:-}
     ports:

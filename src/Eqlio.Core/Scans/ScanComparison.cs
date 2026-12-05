@@ -40,6 +40,7 @@ public static class ScanComparison
             .SelectMany(scan => db.Scans.Where(other => other.ProjectId == scan.ProjectId
                 && other.Id != scan.Id
                 && other.Status == ScanStatus.Completed
+                && other.PrunedAt == null
                 && other.CreatedAt < scan.CreatedAt
                 // A journey is compared with an earlier run of the same journey, other scans with other scans.
                 && (other.Mode == ScanMode.Flow) == (scan.Mode == ScanMode.Flow)

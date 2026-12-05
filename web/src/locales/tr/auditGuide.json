@@ -85,5 +85,21 @@
   "c3_3_9": "Kimlik doğrulama adımlarını izleyin. Bir alternatif yoksa hiçbir adımın, nesneleri ya da kullanıcının kendi içeriğini tanıma dahil bilişsel işlev testi gerektirmediğini denetleyin.",
   "c4_1_1": "Örneklemdeki sayfaların işaretlemesini bir doğrulayıcıyla denetleyin. Öğelerin başlangıç ve bitiş etiketlerinin tam olduğunu, doğru iç içe geçtiğini, yinelenen öznitelik olmadığını ve id değerlerinin benzersiz olduğunu denetleyin. (WCAG 2.2'de bu ölçüt kullanımdan kaldırılmıştır ve her zaman geçer.)",
   "c4_1_2": "Bir ekran okuyucuyla ya da tarayıcının erişilebilirlik ağacıyla, özel olanlar dahil her kontrolün bir adı ve rolü olduğunu, durumlarının ve değerlerinin (açık, seçili, işaretli) ayarlandığını ve kontrolle birlikte değiştiğini denetleyin.",
-  "c4_1_3": "\"Sepete eklendi\", arama sonucu sayısı, ilerleme ve hatalar gibi odağı taşımayan durum mesajlarını tetikleyin. Ekran okuyucunun bunları seslendirdiğini denetleyin; örneğin bir canlı bölge ya da role=\"status\" ile."
+  "c4_1_3": "\"Sepete eklendi\", arama sonucu sayısı, ilerleme ve hatalar gibi odağı taşımayan durum mesajlarını tetikleyin. Ekran okuyucunun bunları seslendirdiğini denetleyin; örneğin bir canlı bölge ya da role=\"status\" ile.",
+  "c9_1_1_1a": "Etiketi bir görsel ya da simge olan her bağlantıyı, düğmeyi ve girdiyi bulun. Metin alternatifinin denetimin ne yaptığını ya da nereye götürdüğünü söylediğini denetleyin.",
+  "c9_1_1_1b": "Anlam taşıyan her görseli, grafiği ve gömülü nesneyi bulun. Metin alternatifinin aynı bilgiyi kısaca verdiğini, uzun içeriğin (grafiğin verisi) metin olarak da sunulduğunu denetleyin.",
+  "c9_1_1_1c": "Yalnızca süsleme amaçlı görselleri bulun. Yardımcı teknolojinin onları atladığını denetleyin: boş alt, CSS arka planı ya da aria-hidden; okunacak bir title olmamalı.",
+  "c9_1_1_1d": "Her CAPTCHA'yı bulun. Bir metin alternatifinin ne işe yaradığını söylediğini ve göremeyen ya da duyamayan kişiler için başka bir geçme yolu olduğunu denetleyin.",
+  "c9_1_3_1a": "Başlık gibi görünen her metnin başlık olarak (h1–h6 ya da role heading) işaretlendiğini ve başka hiçbir şeyin öyle işaretlenmediğini denetleyin.",
+  "c9_1_3_1b": "Liste gibi görünen öğe gruplarının liste olarak (ul, ol, dl) işaretlendiğini ve liste işaretlemesinin başka amaçla kullanılmadığını denetleyin.",
+  "c9_1_3_1c": "Metinden ayrılmış alıntıların blockquote ya da q ile işaretlendiğini ve blockquote'un yalnızca girinti için kullanılmadığını denetleyin.",
+  "c9_1_3_1d": "Sayfa bölümlerinin (üst bilgi, gezinme, ana içerik, alt bilgi) ve ilişkili denetim gruplarının yardımcı teknolojinin ayırt edebileceği biçimde işaretlendiğini denetleyin: yer işaretleri, fieldset ve legend ya da roller.",
+  "c9_1_3_1e": "Veri içeren her tabloda başlık hücrelerinin th olarak işaretlendiğini ve tabloyu bir caption ya da başlığın adlandırdığını denetleyin.",
+  "c9_1_3_1f": "Birden çok başlık düzeyi olan veri tablolarında her veri hücresinin başlıklarına bağlandığını (scope ya da headers ve id) denetleyin.",
+  "c9_1_3_1g": "Yalnızca düzen için kullanılan her tabloda th, caption ya da summary olmadığını ve anlamlı bir sırayla okunduğunu denetleyin (gerekirse role presentation).",
+  "c9_1_3_1h": "Her form alanında görünen etiketin kodda alana bağlandığını (label for, aria-labelledby ya da saran label) ve yardımcı teknolojinin alanla birlikte okuduğunu denetleyin.",
+  "cBITV-4_1": "Ana sayfada; ana içeriği, gezinmeyi, erişilebilirlik beyanının özünü ve sitede Alman İşaret Dili ile başka hangi içerik olduğunu anlatan Alman İşaret Dili videoları olduğunu denetleyin. Videoların nasıl hazırlanacağını BITV 2.0 Ek 2 Bölüm 1 belirler (işaret dili simgesiyle işaretli, indirilebilir, en az 320 × 240 piksel).",
+  "cBITV-4_2": "Ana sayfada; ana içeriği, gezinmeyi, erişilebilirlik beyanının özünü ve sitede Kolay Dil ile başka hangi içerik olduğunu anlatan Kolay Dil (Leichte Sprache) metinleri olduğunu denetleyin. Metinlerin nasıl yazılacağını BITV 2.0 Ek 2 Bölüm 2 belirler.",
+  "cBITV-7_1": "Ana sayfadan ve örneklemdeki her sayfadan erişilebilirlik beyanına (örneğin alt bilgideki bir bağlantıyla) ulaşılabildiğini ve beyanın erişilebilir bir biçimde yayımlandığını denetleyin.",
+  "cBITV-7_2": "Örneklemdeki her sayfadan engelleri elektronik olarak bildirme yoluna (form ya da e-posta adresi) doğrudan ulaşılabildiğini, kolay kullanıldığını ve kendisinin de erişilebilir olduğunu denetleyin."
 }

@@ -65,6 +65,12 @@ public class ScanIssue
     /// <summary>A framed screenshot of the element, relative to the evidence storage directory.</summary>
     public string? ScreenshotPath { get; set; }
 
+    /// <summary>
+    /// For findings of the layout rules, a framed screenshot of the element before the page was changed (narrowed,
+    /// zoomed or re-spaced); <see cref="ScreenshotPath"/> then shows it after the change.
+    /// </summary>
+    public string? BeforeScreenshotPath { get; set; }
+
     /// <summary>Why there is no screenshot; empty when there is one, or for issues stored before screenshots.</summary>
     public ScreenshotSkip? ScreenshotSkip { get; set; }
 }

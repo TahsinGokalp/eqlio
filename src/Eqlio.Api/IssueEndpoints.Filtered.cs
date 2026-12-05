@@ -1,4 +1,6 @@
+using Eqlio.Api.Accounts;
 using Eqlio.Core.Accounts;
+using Eqlio.Core.Alerts;
 using Eqlio.Core.Data;
 using Eqlio.Core.Issues;
 using Eqlio.Core.Scans;
@@ -23,14 +25,14 @@ public static partial class IssueEndpoints
     private static void MapFilteredChangeEndpoints(RouteGroupBuilder issues)
     {
         issues.MapPost("/scans/{id:guid}/issue-groups/status", UpdateScanIssues)
-            .WithSummary("Change the status or review decision of every issue of the scan that matches the filters")
+            .WithSummary("Change the status, review decision or assignee of every issue of the scan that matches the filters")
             .WithQuery(FilterQuery)
             .Produces<IssueFilteredResultDto>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);
         issues.MapPost("/projects/{id:guid}/issues/status", UpdateProjectIssues)
-            .WithSummary("Change the status or review decision of every issue of the project that matches the filters")
+            .WithSummary("Change the status, review decision or assignee of every issue of the project that matches the filters")
             .WithQuery(FilterQuery)
             .Produces<IssueFilteredResultDto>()
             .ProducesValidationProblem()
@@ -40,18 +42,18 @@ public static partial class IssueEndpoints
 
     private static Task<IResult> UpdateScanIssues(
         Guid id, IssueFilteredChangeRequest body, HttpRequest request, UserManager<EqlioUser> users, EqlioDbContext db,
-        CancellationToken cancellationToken) =>
+        IIssueNotificationQueue notifications, CancellationToken cancellationToken) =>
         UpdateFilteredAsync(
-            body, request, users, db,
+            body, request, users, db, notifications,
             () => db.Scans.AnyAsync(scan => scan.Id == id, cancellationToken),
             db.ScanIssues.Where(o => o.ScanId == id && o.IssueId != null),
             cancellationToken);
 
     private static Task<IResult> UpdateProjectIssues(
         Guid id, IssueFilteredChangeRequest body, HttpRequest request, UserManager<EqlioUser> users, EqlioDbContext db,
-        CancellationToken cancellationToken) =>
+        IIssueNotificationQueue notifications, CancellationToken cancellationToken) =>
         UpdateFilteredAsync(
-            body, request, users, db,
+            body, request, users, db, notifications,
             () => db.Projects.AnyAsync(project => project.Id == id, cancellationToken),
             db.ScanIssues.Where(o => o.Issue != null && o.Issue.ProjectId == id && o.ScanId == o.Issue.LastScanId),
             cancellationToken);
@@ -63,13 +65,15 @@ public static partial class IssueEndpoints
     /// </summary>
     private static async Task<IResult> UpdateFilteredAsync(
         IssueFilteredChangeRequest body, HttpRequest request, UserManager<EqlioUser> users, EqlioDbContext db,
-        Func<Task<bool>> exists, IQueryable<ScanIssue> scope, CancellationToken cancellationToken)
+        IIssueNotificationQueue notifications, Func<Task<bool>> exists, IQueryable<ScanIssue> scope, CancellationToken cancellationToken)
     {
-        var query = IssueQuery.Parse(request.Query, out var errors);
+        var query = IssueQuery.Parse(request.Query, out var errors, request.HttpContext.User.UserId());
         foreach (var (key, messages) in body.Validate())
         {
             errors[key] = messages;
         }
+
+        var assignee = await AssigneeAsync(db, body.Assignee, errors, cancellationToken);
 
         if (errors.Count > 0)
         {
@@ -104,21 +108,23 @@ public static partial class IssueEndpoints
             });
         }
 
-        var change = body.ToChange();
+        var change = body.ToChange(assignee);
         var userId = UserId(request.HttpContext, users);
         var changed = 0;
+        var assigned = new List<long>();
         foreach (var batch in ids.Chunk(IssueStatusRules.MaxBulkCount))
         {
-            changed += (await IssueStatusRules.SetAsync(db, batch, change, userId, cancellationToken)).Count;
+            changed += (await IssueStatusRules.SetAsync(db, batch, change, userId, cancellationToken, assigned)).Count;
             db.ChangeTracker.Clear();
         }
 
         await transaction.CommitAsync(cancellationToken);
+        Notify(notifications, assigned, change, userId);
         return Results.Ok(new IssueFilteredResultDto(ids.Count, changed));
     }
 }
 
-/// <summary>A change of status, note or review decision for every issue the filters in the query string match.</summary>
+/// <summary>A change of status, note, review decision or assignee for every issue the filters in the query string match.</summary>
 /// <param name="Status"><c>open</c>, <c>fixed</c>, <c>ignored</c> or <c>falsePositive</c>; leave out to keep it.</param>
 /// <param name="Note">The new note; an empty text removes it, leaving it out keeps it.</param>
 /// <param name="Review">
@@ -129,9 +135,13 @@ public static partial class IssueEndpoints
 /// The number of issues the person agreed to change. When the filters match a different number, nothing changes and
 /// the answer is 409; leave out to change whatever they match.
 /// </param>
-public record IssueFilteredChangeRequest(string? Status, string? Note, string? Review = null, int? Expected = null)
+/// <param name="Assignee">
+/// The id of a member, administrator or owner to assign the issues to, or <c>none</c> to leave them unassigned; leave
+/// out to keep it.
+/// </param>
+public record IssueFilteredChangeRequest(string? Status, string? Note, string? Review = null, int? Expected = null, string? Assignee = null)
 {
-    private IssueStatusRequest AsStatusRequest() => new(Status, Note, null, Review);
+    private IssueStatusRequest AsStatusRequest() => new(Status, Note, null, Review, Assignee);
 
     public Dictionary<string, string[]> Validate()
     {
@@ -144,7 +154,7 @@ public record IssueFilteredChangeRequest(string? Status, string? Note, string? R
         return errors;
     }
 
-    public IssueChange ToChange() => AsStatusRequest().ToChange();
+    public IssueChange ToChange(AssigneeChoice? assignee) => AsStatusRequest().ToChange(assignee);
 }
 
 /// <param name="Matched">Issues the filters matched.</param>

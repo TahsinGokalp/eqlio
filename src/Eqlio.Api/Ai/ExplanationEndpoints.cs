@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Eqlio.Api.Ai;
 
-/// <param name="Lang">The language to explain in: <c>en</c>, <c>tr</c> or <c>de</c>.</param>
+/// <param name="Lang">The language to explain in: <c>en</c>, <c>tr</c>, <c>de</c> or <c>fr</c>.</param>
 /// <param name="Scan">The scan whose element is explained; by default the latest that found the issue.</param>
 /// <param name="Regenerate">Ask the model again even when an explanation is stored.</param>
 public record ExplanationRequest(string? Lang, Guid? Scan, bool Regenerate = false);

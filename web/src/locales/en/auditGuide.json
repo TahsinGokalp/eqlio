@@ -85,5 +85,21 @@
   "c3_3_9": "Go through authentication. Check that no step needs a cognitive function test, including recognising objects or the user's own content, unless there is an alternative.",
   "c4_1_1": "Check the markup of the sample pages with a validator. Check that elements have complete start and end tags, are nested correctly, have no duplicate attributes and use unique id values. (In WCAG 2.2 this criterion is obsolete and always passes.)",
   "c4_1_2": "With a screen reader or the browser's accessibility tree, check that every control, including custom ones, has a name and a role, and that its states and values (expanded, selected, checked) are set and change with it.",
-  "c4_1_3": "Trigger status messages such as \"added to cart\", search result counts, progress and errors that do not move focus. Check that a screen reader announces them, for example through a live region or role=\"status\"."
+  "c4_1_3": "Trigger status messages such as \"added to cart\", search result counts, progress and errors that do not move focus. Check that a screen reader announces them, for example through a live region or role=\"status\".",
+  "c9_1_1_1a": "Find every link, button and input whose label is an image or icon. Check that its text alternative names what the control does or where it leads.",
+  "c9_1_1_1b": "Find every image, chart and embedded object that carries meaning. Check that its text alternative gives the same information, briefly, and that longer content (a chart's data) is available as text.",
+  "c9_1_1_1c": "Find images that only decorate. Check that assistive technology skips them: an empty alt, a CSS background or aria-hidden, and no title that would be read out.",
+  "c9_1_1_1d": "Find every CAPTCHA. Check that a text alternative says what it is for and that another way to pass it exists for people who cannot see or hear it.",
+  "c9_1_3_1a": "Check that every text that looks like a heading is marked up as a heading (h1–h6 or role heading) and that nothing else is.",
+  "c9_1_3_1b": "Check that groups of items that look like lists are marked up as lists (ul, ol, dl), and that list markup is not used for anything else.",
+  "c9_1_3_1c": "Check that quotations set apart from the text are marked up with blockquote or q, and that blockquote is not used only to indent.",
+  "c9_1_3_1d": "Check that the parts of the page (header, navigation, main content, footer) and groups of related controls are marked up so assistive technology can tell them apart: landmarks, fieldset and legend, or roles.",
+  "c9_1_3_1e": "For every table that holds data, check that its header cells are marked up as th and that a caption or a heading names it.",
+  "c9_1_3_1f": "In data tables with more than one level of headers, check that each data cell is tied to its headers (scope, or headers and id).",
+  "c9_1_3_1g": "For every table used only for layout, check that it has no th, caption or summary and reads in a sensible order (role presentation where needed).",
+  "c9_1_3_1h": "For every form field, check that its visible label is associated in code (label for, aria-labelledby or a wrapping label), so assistive technology reads it with the field.",
+  "cBITV-4_1": "On the home page, check for videos in German Sign Language that explain the main content, how to navigate, the essentials of the accessibility statement and where else on the site there is content in German Sign Language. Anlage 2 Teil 1 of BITV 2.0 sets how the videos are made (marked with the sign language logo, downloadable, at least 320 × 240 pixels).",
+  "cBITV-4_2": "On the home page, check for texts in Easy Language (Leichte Sprache) that explain the main content, how to navigate, the essentials of the accessibility statement and where else on the site there is content in Easy Language. Anlage 2 Teil 2 of BITV 2.0 sets how the texts are written.",
+  "cBITV-7_1": "From the home page and from each sample page, check that the accessibility statement is reachable, for example by a link in the footer, and that it is published in an accessible format.",
+  "cBITV-7_2": "From each sample page, check that a way to report barriers electronically (a form or an e-mail address) is directly reachable and easy to use, and that it is itself accessible."
 }

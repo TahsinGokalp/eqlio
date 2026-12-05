@@ -124,9 +124,15 @@ public static class ReportEndpoints
             return Results.Conflict(new { code = "scanNotFinished" });
         }
 
+        var includeSummary = request?.IncludeSummary == true;
+        if (includeSummary && !await db.ScanSummaries.AnyAsync(s => s.ScanId == id && s.Language == language, cancellationToken))
+        {
+            return Results.Conflict(new { code = "noSummary" });
+        }
+
         var waiting = await db.ScanReports
             .AsNoTracking()
-            .Where(r => r.ScanId == id && r.Language == language && r.Detail == detail &&
+            .Where(r => r.ScanId == id && r.Language == language && r.Detail == detail && r.IncludeSummary == includeSummary &&
                         (r.Status == ScanReportStatus.Pending || r.Status == ScanReportStatus.Running))
             .OrderByDescending(r => r.CreatedAt)
             .FirstOrDefaultAsync(cancellationToken);
@@ -141,6 +147,7 @@ public static class ReportEndpoints
             ScanId = id,
             Language = language,
             Detail = detail,
+            IncludeSummary = includeSummary,
             InstallationUrl = InstallationUrl(publicAddress, http.Request),
             CreatedAt = time.GetUtcNow(),
         };
@@ -229,18 +236,23 @@ public static class ReportEndpoints
     }
 }
 
-/// <param name="Lang"><c>en</c>, <c>tr</c> or <c>de</c>; the project's report language when left out.</param>
+/// <param name="Lang"><c>en</c>, <c>tr</c>, <c>de</c> or <c>fr</c>; the project's report language when left out.</param>
 /// <param name="Detail">
 /// <c>full</c> (the default) shows each issue with its affected pages and examples of elements; <c>summary</c> shows
 /// each issue as one table row, for scans with many issues.
 /// </param>
-public record CreateReportRequest(string? Lang, string? Detail = null);
+/// <param name="IncludeSummary">
+/// Start the report with the scan's AI summary in the report's language, marked as written by AI; one must be stored
+/// (<c>409 noSummary</c> otherwise).
+/// </param>
+public record CreateReportRequest(string? Lang, string? Detail = null, bool IncludeSummary = false);
 
 /// <param name="DefaultLanguage">The project's report language, suggested for a new report.</param>
 public record ReportList(string DefaultLanguage, IReadOnlyList<ReportDto> Items);
 
 /// <param name="Status"><c>pending</c>, <c>running</c>, <c>ready</c> or <c>failed</c>.</param>
 /// <param name="Detail"><c>full</c> or <c>summary</c>.</param>
+/// <param name="IncludeSummary">The report starts with the scan's AI summary.</param>
 /// <param name="IssueCount">The issues the report lists, once it is ready.</param>
 /// <param name="HtmlMilliseconds">How long reading the results and writing the HTML took.</param>
 /// <param name="PdfMilliseconds">How long printing the PDF took.</param>
@@ -250,6 +262,7 @@ public record ReportDto(
     string Language,
     ScanReportStatus Status,
     ReportDetail Detail,
+    bool IncludeSummary,
     DateTimeOffset CreatedAt,
     DateTimeOffset? FinishedAt,
     int? IssueCount,
@@ -264,6 +277,7 @@ public record ReportDto(
         report.Language,
         report.Status,
         report.Detail,
+        report.IncludeSummary,
         report.CreatedAt,
         report.FinishedAt,
         report.IssueCount,

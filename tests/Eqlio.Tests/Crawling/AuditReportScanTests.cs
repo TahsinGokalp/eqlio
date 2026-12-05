@@ -16,7 +16,7 @@ namespace Eqlio.Tests.Crawling;
 [Collection(CrawlCollection.Name)]
 public sealed class AuditReportScanTests(CrawlFixture fixture, ITestOutputHelper output)
 {
-    public static TheoryData<string> Languages => new() { "en", "tr", "de" };
+    public static TheoryData<string> Languages => new(Eqlio.Core.Localization.InterfaceLanguages.All);
 
     [Theory]
     [MemberData(nameof(Languages))]
@@ -25,6 +25,12 @@ public sealed class AuditReportScanTests(CrawlFixture fixture, ITestOutputHelper
         await using var db = await fixture.NewDatabaseAsync();
         var auditId = await SeedAsync(db);
         var text = ReportText.For(language);
+        // One language is built with the organisation's name and the installation's logo, an SVG cleaned of its script.
+        var branded = language == "tr";
+        if (branded)
+        {
+            await ReportBrandingCheck.SeedAsync(db, "Kurum logosu");
+        }
 
         var report = new AuditReport
         {
@@ -58,6 +64,11 @@ public sealed class AuditReportScanTests(CrawlFixture fixture, ITestOutputHelper
         Assert.Matches(
             $"1\\.4\\.3[^<]*</th><td>{System.Text.RegularExpressions.Regex.Escape(Encode(text["audit.auto.Clean"]))}</td><td>[^<]*(<br>[^<]*)?</td><td class=\"status status-notevaluated\">",
             html);
+        if (branded)
+        {
+            ReportBrandingCheck.AssertInHtml(html, "Kurum logosu", "image/svg+xml");
+        }
+
         await CheckHtmlAsync(html);
 
         var pdfPath = fixture.Evidence.Resolve(built.PdfPath)!;
@@ -69,6 +80,62 @@ public sealed class AuditReportScanTests(CrawlFixture fixture, ITestOutputHelper
             Assert.Equal(text["audit.title", "Örnek Şirket — ığüşöçİ"], pdf.Information.Title);
             Assert.True(pdf.Structure.Catalog.CatalogDictionary.ContainsKey(UglyToad.PdfPig.Tokens.NameToken.Create("StructTreeRoot")));
             Assert.True(pdf.Structure.Catalog.CatalogDictionary.ContainsKey(UglyToad.PdfPig.Tokens.NameToken.Create("Lang")));
+        }
+
+        if (branded)
+        {
+            ReportBrandingCheck.AssertInPdf(pdfPath, "Kurum logosu");
+        }
+
+        if (await VeraPdf.ValidateAsync(pdfPath) is { } validation)
+        {
+            output.WriteLine(validation.Output);
+            Assert.True(validation.Passed, validation.Output);
+        }
+    }
+
+    /// <summary>
+    /// An audit against EN 301 549 V3.2.1 lists its clauses in the standard's order, with a clause checked by hand,
+    /// and stays accessible HTML and a PDF/UA document in each language.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public async Task An_EN_301_549_audit_report_follows_the_clauses_in_each_language(string language)
+    {
+        await using var db = await fixture.NewDatabaseAsync();
+        var auditId = await SeedAsync(db);
+        await db.Audits.Where(a => a.Id == auditId).ExecuteUpdateAsync(set => set
+            .SetProperty(a => a.Standard, Eqlio.Core.Audits.Turkey.AuditStandard.En301549)
+            .SetProperty(a => a.ChecklistVersion, "3.2.1")
+            .SetProperty(a => a.WcagVersion, "2.1"));
+        db.AuditResults.Add(new AuditResult { AuditId = auditId, Criterion = "12.1.1", Outcome = AuditOutcome.Fail, Note = "No accessibility page", UpdatedAt = DateTimeOffset.UtcNow });
+        var report = new AuditReport { Id = Guid.CreateVersion7(), AuditId = auditId, Language = language, CreatedAt = DateTimeOffset.UtcNow };
+        db.AuditReports.Add(report);
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        await new AuditReportBuilder(db, fixture.Scanner, fixture.Evidence, TimeProvider.System, new TestOutputLogger<AuditReportBuilder>(output))
+            .BuildAsync(report.Id, CancellationToken.None);
+        var built = await db.AuditReports.AsNoTracking().FirstAsync(r => r.Id == report.Id);
+        Assert.True(built.Error is null, built.Error);
+
+        var text = ReportText.For(language);
+        var html = await File.ReadAllTextAsync(fixture.Evidence.Resolve(built.HtmlPath)!);
+        Assert.Contains(Encode(text["audit.en.notice", "3.2.1", "2.1", "AA"]), html, StringComparison.Ordinal);
+        Assert.Contains(Encode(text["audit.en.clause"]), html, StringComparison.Ordinal);
+        var colon = text.Colon.TrimEnd();
+        var contrast = html.IndexOf($">9.1.4.3{colon} WCAG 1.4.3 ", StringComparison.Ordinal);
+        var parsing = html.IndexOf($">9.4.1.1{colon} WCAG 4.1.1 ", StringComparison.Ordinal);
+        var manual = html.IndexOf(">12.1.1 ", StringComparison.Ordinal);
+        Assert.True(contrast > 0 && contrast < parsing && parsing < manual, "Rows are not in clause order.");
+        await CheckHtmlAsync(html);
+
+        var pdfPath = fixture.Evidence.Resolve(built.PdfPath)!;
+        using (var pdf = PdfDocument.Open(pdfPath))
+        {
+            var pdfText = Squeeze(string.Join("\n", pdf.GetPages().Select(page => page.Text)).Normalize(System.Text.NormalizationForm.FormKC));
+            Assert.Contains(Squeeze(text["audit.en.clause"]), pdfText, StringComparison.Ordinal);
+            Assert.Contains("12.1.1", pdfText, StringComparison.Ordinal);
         }
 
         if (await VeraPdf.ValidateAsync(pdfPath) is { } validation)

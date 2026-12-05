@@ -24,6 +24,7 @@ public sealed class StatementReportScanTests(CrawlFixture fixture, ITestOutputHe
     {
         { "eu", "en", null, false, false },
         { "eu", "tr", null, false, false },
+        { "eu", "es", null, false, false },
         { "eu", "de", null, true, false },
         { "germany", "de", "bitv", false, false },
         { "germany", "de", "bfsg", false, false },
@@ -61,7 +62,13 @@ public sealed class StatementReportScanTests(CrawlFixture fixture, ITestOutputHe
     {
         await using var db = await fixture.NewDatabaseAsync();
         var (auditId, statementId) = await SeedAsync(db, StatementTemplate.Eu, "en", null, false, false);
+        // With the organisation's name and logo, which the page and the PDF show at the top.
+        await ReportBrandingCheck.SeedAsync(db, "Agency logo");
         var built = await BuildAsync(db, auditId, statementId, "en");
+
+        var html = await File.ReadAllTextAsync(fixture.Evidence.Resolve(built.HtmlPath)!);
+        ReportBrandingCheck.AssertInHtml(html, "Agency logo", "image/svg+xml");
+        await CheckHtmlAsync(html);
 
         var pdfPath = fixture.Evidence.Resolve(built.PdfPath)!;
         using (var pdf = PdfDocument.Open(pdfPath))
@@ -73,6 +80,7 @@ public sealed class StatementReportScanTests(CrawlFixture fixture, ITestOutputHe
             Assert.True(pdf.Structure.Catalog.CatalogDictionary.ContainsKey(UglyToad.PdfPig.Tokens.NameToken.Create("StructTreeRoot")));
         }
 
+        ReportBrandingCheck.AssertInPdf(pdfPath, "Agency logo");
         if (await VeraPdf.ValidateAsync(pdfPath) is { } validation)
         {
             output.WriteLine(validation.Output);
@@ -108,6 +116,19 @@ public sealed class StatementReportScanTests(CrawlFixture fixture, ITestOutputHe
                 yield return "Bu beyan 4 Aralık 2026 tarihinde hazırlanmıştır.";
                 yield return "2 sayfalık bir örneklem";
                 yield return "içeriğinden ve doğruluğundan Beispiel &lt;b&gt;Amt&lt;/b&gt; — ığüşöçİ sorumludur.";
+                break;
+            case ("eu", "es", _):
+                yield return "<h1>Declaración de accesibilidad</h1>";
+                yield return "se ha comprometido a hacer accesible su sitio web, de conformidad con";
+                yield return "<h2>Situación de cumplimiento</h2>";
+                yield return "El sitio web es parcialmente conforme con las Pautas de Accesibilidad para el Contenido Web (WCAG) 2.2, nivel AA debido a la falta de conformidad de los aspectos y las excepciones que se indican a continuación.";
+                yield return "<h2>Contenido no accesible</h2>";
+                yield return "(criterio de conformidad 1.1.1)";
+                yield return "<h3>Carga desproporcionada</h3>";
+                yield return "La presente declaración fue preparada el 4 de diciembre de 2026.";
+                yield return "sobre una muestra de 2 páginas";
+                yield return "<h2>Procedimiento de aplicación</h2>";
+                yield return "es responsable de esta declaración y de la exactitud de su contenido.";
                 break;
             case ("eu", "de", _):
                 yield return "<h1>Erklärung zur Barrierefreiheit</h1>";

@@ -92,7 +92,7 @@ public class ApiTokenHandler(
         var token = await db.ApiTokens
             .Include(t => t.User)
             .FirstOrDefaultAsync(t => t.Hash == hash && t.RevokedAt == null, Context.RequestAborted);
-        if (token?.User is null)
+        if (token?.User is null || token.User.DisabledAt is not null)
         {
             return AuthenticateResult.Fail("Invalid token.");
         }

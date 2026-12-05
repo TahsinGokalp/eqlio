@@ -1,0 +1,17 @@
+{
+  "standardName": "EN 301 549 V{version}",
+  "clause": "EN 301 549 clause",
+  "manualClause": "Checked by hand only, no WCAG counterpart",
+  "manualGuide": "This clause of EN 301 549 has no WCAG counterpart and no rule checks it. It applies only where the site has what the clause is about, such as video, documentation or support services; read the clause in the standard, check the sample pages and record not applicable where it does not apply.",
+  "fixedLevel": "EN 301 549 V{version} is audited against WCAG {wcag} Level AA, the version its chapter 9 refers to.",
+  "form": {
+    "versionLegend": "Version of EN 301 549",
+    "versionHint": "Chosen when the audit is started; the version decides the WCAG version of chapter 9.",
+    "version": "V{version} (WCAG {wcag})",
+    "cited": "cited in the Official Journal of the EU",
+    "notCited": "not yet cited in the Official Journal of the EU",
+    "fixedLevel": "The WCAG version and level follow the chosen version of EN 301 549 (Level AA)."
+  },
+  "issueCriterion": "{text} (EN 301 549 clause {clause})",
+  "issueClause": "EN 301 549 clause {clause} {name}"
+}

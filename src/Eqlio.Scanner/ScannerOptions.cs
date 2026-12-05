@@ -31,6 +31,21 @@ public sealed class ScannerOptions
     /// <summary>Tallest full-page screenshot, in CSS pixels; a longer page is cut off there.</summary>
     public int FullPageMaxHeight { get; init; } = 8000;
 
+    /// <summary>Most Tab stops the keyboard walk records per page.</summary>
+    public int KeyboardMaxStops { get; init; } = 100;
+
+    /// <summary>Longest the keyboard walk of one page may take, in seconds; the stops reached by then are kept.</summary>
+    public int KeyboardSeconds { get; init; } = 20;
+
+    /// <summary>
+    /// Most bytes read from the start of a linked PDF for the first look at it (tagged, title, language); 0 reads
+    /// none. Other documents are never read, only their headers asked for.
+    /// </summary>
+    public int DocumentPeekBytes { get; init; } = 64 * 1024;
+
+    /// <summary>Most documents one scan lists.</summary>
+    public int MaxDocuments { get; init; } = 500;
+
     public static ScannerOptions FromConfiguration(IConfiguration configuration) => new()
     {
         ScreenshotsPerRule = Math.Max(0, configuration.GetValue("Scanner:ScreenshotsPerRule", 5)),
@@ -40,6 +55,10 @@ public sealed class ScannerOptions
         UserAgent = configuration["Scanner:UserAgent"] is { Length: > 0 } agent ? agent : null,
         MobileUserAgent = configuration["Scanner:MobileUserAgent"] is { Length: > 0 } mobileAgent ? mobileAgent : null,
         PagesPerBrowserContext = Math.Max(1, configuration.GetValue("Scanner:PagesPerBrowserContext", 25)),
+        KeyboardMaxStops = Math.Clamp(configuration.GetValue("Scanner:KeyboardMaxStops", 100), 1, 1000),
+        KeyboardSeconds = Math.Clamp(configuration.GetValue("Scanner:KeyboardSeconds", 20), 1, 300),
+        DocumentPeekBytes = Math.Clamp(configuration.GetValue("Scanner:DocumentPeekBytes", 64 * 1024), 0, 1024 * 1024),
+        MaxDocuments = Math.Clamp(configuration.GetValue("Scanner:MaxDocuments", 500), 0, 10_000),
     };
 
     /// <summary>A Chrome User-Agent with Eqlio's name, version and an address that explains the visits.</summary>

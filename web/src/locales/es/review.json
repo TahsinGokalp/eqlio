@@ -1,0 +1,211 @@
+{
+  "title": "Lista de comprobación de nivel A (Türkiye)",
+  "documentTitle": "Lista de comprobación de nivel A: {name}",
+  "backToAudit": "Volver a la auditoría",
+  "backToReview": "Volver a la lista de comprobación",
+  "open": "Abrir la lista de nivel A",
+  "auditIntro": "Responda a las preguntas de la lista de comprobación de nivel A del ministerio para sitios web y aplicaciones móviles, registre la comisión de revisión y las pruebas de las tres fases, y prepare el informe de revisión en turco.",
+  "notice": "Esta es la revisión propia de la institución. No es la evaluación del ministerio ni una declaración de conformidad.",
+  "source": "Versión {version}, documento del {date}.",
+  "sourceLink": "Texto oficial de la lista de comprobación (documento del ministerio)",
+  "sourceNote": "La lista de comprobación solo existe en turco. Sus preguntas se muestran como resúmenes breves de Eqlio; para la redacción oficial, consulte el documento del ministerio.",
+  "loadFailed": "No se ha podido cargar la lista de comprobación.",
+  "notFound": "Esta auditoría no usa la lista de comprobación de nivel A, o no existe.",
+  "locked": "La auditoría está bloqueada como completada; sus respuestas, su comisión y sus pruebas ya no pueden cambiar.",
+  "summary": {
+    "heading": "Resumen",
+    "counts": "Criterios de la lista por estado",
+    "total": "Total",
+    "questions": "{notMet} de {total} preguntas no cumplidas, {unanswered} pendientes de respuesta."
+  },
+  "status": {
+    "met": "Cumplido",
+    "notMet": "No cumplido",
+    "notApplicable": "No aplicable",
+    "open": "Abierto"
+  },
+  "result": {
+    "unanswered": "Sin respuesta todavía",
+    "answered": "Respondida",
+    "met": "Cumplida",
+    "notMet": "No cumplida",
+    "notApplicable": "No aplicable",
+    "skipped": "No aplicable (omitida)"
+  },
+  "kind": {
+    "precondition": "Condición previa",
+    "required": "★ Condición que debe cumplirse",
+    "unwanted": "★★ Situación que no debe darse"
+  },
+  "kindHint": "★: sí significa que la condición se cumple. ★★: sí significa que la situación se da, por lo que no se cumple. Una condición previa solo decide qué preguntas siguen.",
+  "automated": {
+    "violations": "El análisis encontró un fallo | El análisis encontró {count} fallos",
+    "clean": "Las reglas que lo comprueban no encontraron fallos; esto no significa que se supere",
+    "notCovered": "Ninguna regla lo comprueba",
+    "noScan": "No hay ningún análisis con el que comparar",
+    "needsReview": "Un resultado por revisar | {count} resultados por revisar"
+  },
+  "criteria": {
+    "heading": "Criterios de la lista de comprobación",
+    "caption": "Los 31 criterios de la lista de comprobación con su estado",
+    "criterion": "Criterio",
+    "status": "Estado",
+    "open": "Preguntas abiertas",
+    "automated": "Análisis",
+    "label": "Criterio {number}"
+  },
+  "criterion": {
+    "title": "Criterio de la lista de comprobación",
+    "heading": "Criterio {number}: {wcag} {name}",
+    "nav": "Otros criterios",
+    "previous": "Criterio anterior",
+    "next": "Criterio siguiente",
+    "understanding": "Comprender {wcag} (W3C)",
+    "automatedHeading": "Qué encontró el análisis",
+    "automatedNote": "Los hallazgos del análisis nunca cambian una respuesta; decide una persona.",
+    "questionsHeading": "Preguntas",
+    "question": "Pregunta {number}"
+  },
+  "answer": {
+    "legend": "Respuesta",
+    "yes": "Sí",
+    "no": "No",
+    "notApplicable": "No aplicable",
+    "none": "Sin respuesta",
+    "note": "Explicación",
+    "noteHint": "Obligatoria para no aplicable.",
+    "evidence": "Evidencia",
+    "evidenceHint": "Direcciones, selectores de elementos, nombres de pantallas o archivos.",
+    "save": "Guardar la respuesta",
+    "saving": "Guardando…",
+    "saved": "Se ha guardado la respuesta a la pregunta {number}.",
+    "saveFailed": "No se ha podido guardar la respuesta.",
+    "skipped": "Una respuesta anterior omite esta pregunta. La respuesta que dé aquí se conserva, pero no cuenta.",
+    "branchNo": "No salta a la pregunta {to}.",
+    "branchYes": "Sí salta a la pregunta {to}.",
+    "branchNoEnd": "No termina la lista de comprobación.",
+    "exception": "Si se aplica una de las excepciones que indica la lista oficial, responda no aplicable e indique el motivo: las preguntas siguientes se omiten como con no.",
+    "errors": {
+      "note": "Explique por qué la pregunta no se aplica, en 4000 caracteres como máximo.",
+      "evidence": "Use 4000 caracteres como máximo."
+    }
+  },
+  "team": {
+    "title": "Comisión y pruebas",
+    "open": "Comisión y pruebas",
+    "intro": "La directiva exige una comisión de revisión y una revisión en tres fases: una prueba automática, una prueba manual y una prueba con usuarios con discapacidad.",
+    "commission": {
+      "heading": "Comisión de revisión",
+      "intro": "Al menos tres miembros, y al menos uno de ellos de la unidad responsable de los sitios web y las aplicaciones móviles.",
+      "member": "Miembro {number}",
+      "name": "Nombre",
+      "memberTitle": "Cargo",
+      "unit": "Unidad",
+      "webMobileUnit": "Trabaja en la unidad responsable de los sitios web y las aplicaciones móviles",
+      "add": "Añadir un miembro",
+      "remove": "Quitar",
+      "removeLabel": "Quitar el miembro {number}",
+      "removed": "Se ha quitado el miembro {number}.",
+      "save": "Guardar la comisión",
+      "saving": "Guardando…",
+      "saved": "Se ha guardado la comisión.",
+      "saveFailed": "No se ha podido guardar la comisión.",
+      "empty": "Todavía no hay miembros.",
+      "errors": {
+        "name": "Introduzca un nombre de 200 caracteres como máximo.",
+        "length": "Use 200 caracteres como máximo."
+      }
+    },
+    "warnings": {
+      "heading": "Lo que exige la directiva y falta",
+      "tooFewMembers": "Hay registrados menos de tres miembros de la comisión.",
+      "noWebMobileUnit": "Ningún miembro de la comisión es de la unidad responsable de los sitios web y las aplicaciones móviles.",
+      "missingStage": "No se ha registrado ninguna {stage}.",
+      "missingGroups": "No se ha registrado ninguna prueba con usuarios de estos grupos obligatorios: {groups}."
+    },
+    "tests": {
+      "heading": "Pruebas",
+      "intro": "Registre cada prueba con su fecha y quién la hizo. Una prueba con usuarios indica el grupo de discapacidad del participante y la tecnología de apoyo utilizada.",
+      "empty": "Todavía no hay pruebas.",
+      "listLabel": "Pruebas registradas",
+      "stage": "Fase",
+      "date": "Fecha",
+      "performedBy": "Quién la hizo",
+      "performedByHint": "En una prueba con usuarios, el participante, nombrado como decida la institución, por ejemplo \"Participante 1\".",
+      "disabilityGroup": "Grupo de discapacidad",
+      "assistiveTechnology": "Tecnología de apoyo",
+      "tools": "Herramientas, navegadores o dispositivos",
+      "result": "Resultado",
+      "add": "Registrar la prueba",
+      "adding": "Registrando…",
+      "added": "Se ha registrado la prueba.",
+      "addFailed": "No se ha podido registrar la prueba.",
+      "delete": "Quitar",
+      "deleteLabel": "Quitar la {stage} del {date}",
+      "deleted": "Se ha quitado la prueba.",
+      "deleteFailed": "No se ha podido quitar la prueba.",
+      "newHeading": "Nueva prueba",
+      "errors": {
+        "date": "Introduzca el día de la prueba.",
+        "performedBy": "Introduzca quién hizo la prueba, en 200 caracteres como máximo.",
+        "disabilityGroup": "Elija el grupo de discapacidad del participante.",
+        "length": "Use 200 caracteres como máximo.",
+        "result": "Use 4000 caracteres como máximo."
+      }
+    },
+    "stage": {
+      "automated": "prueba automática",
+      "manual": "prueba manual",
+      "user": "prueba con usuarios"
+    },
+    "stageTitle": {
+      "automated": "Prueba automática",
+      "manual": "Prueba manual",
+      "user": "Prueba con un usuario con discapacidad"
+    },
+    "group": {
+      "visual": "Visual (obligatorio)",
+      "hearing": "Auditiva (obligatorio)",
+      "physical": "Física (obligatorio)",
+      "cognitive": "Cognitiva (recomendado)",
+      "autism": "Espectro autista (recomendado)",
+      "specificLearning": "Dificultad específica de aprendizaje (recomendado)",
+      "colourBlindness": "Daltonismo (recomendado)"
+    },
+    "groupName": {
+      "visual": "visual",
+      "hearing": "auditiva",
+      "physical": "física",
+      "cognitive": "cognitiva",
+      "autism": "espectro autista",
+      "specificLearning": "dificultad específica de aprendizaje",
+      "colourBlindness": "daltonismo"
+    }
+  },
+  "report": {
+    "heading": "Informe de revisión",
+    "intro": "El informe de revisión se redacta en turco, como archivo HTML y PDF etiquetado. Indica que es la revisión propia de la institución. El ministerio aún no ha publicado la estructura del informe; esta estructura se actualizará cuando lo haga.",
+    "language": "Idioma: turco"
+  },
+  "form": {
+    "standard": "Norma",
+    "standardHint": "Se elige al iniciar la auditoría; no se puede cambiar después.",
+    "wcag": "Criterios de conformidad de las WCAG",
+    "turkeyLevelA": "Lista de comprobación de nivel A (Türkiye, Circular Presidencial 2025/10)",
+    "en301549": "EN 301 549 (norma europea de TIC accesibles, cláusulas de contenido web)",
+    "bitv": "Pasos de prueba de BITV 2.0 (Alemania, según EN 301 549)",
+    "fixedLevel": "La lista de comprobación se responde con respecto a WCAG 2.2, nivel A.",
+    "platform": "Objeto auditado",
+    "web": "Sitio web",
+    "mobile": "Aplicación móvil",
+    "institution": "Institución",
+    "institutionHint": "La institución a la que va dirigido el informe de revisión. Opcional.",
+    "errors": {
+      "institution": "Use 300 caracteres como máximo."
+    }
+  },
+  "standardName": {
+    "wcag": "WCAG {version} {level}",
+    "turkeyLevelA": "Lista de comprobación de nivel A {version}"
+  }
+}

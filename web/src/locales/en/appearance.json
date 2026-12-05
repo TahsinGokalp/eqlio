@@ -32,5 +32,42 @@
     "heading": "Light or dark",
     "legend": "Theme",
     "hint": "Saved in this browser only, so each person chooses their own. It applies at once."
+  },
+  "report": {
+    "heading": "Reports",
+    "hint": "Scan reports, audit reports and accessibility statements show the organisation's name and logo at the top, and use the theme colour for headings. A colour with less than 4.5:1 contrast on white is replaced by the default colour. The note that a report was made with Eqlio stays at the bottom.",
+    "name": "Organisation name",
+    "nameHint": "Shown at the top of every report. Leave it empty to show no name.",
+    "nameTooLong": "Enter at most {max} characters.",
+    "saveName": "Save name",
+    "nameSaved": "The organisation name has been saved.",
+    "nameSaveFailed": "The organisation name could not be saved.",
+    "loadFailed": "The report settings could not be loaded.",
+    "colour": "Colour used in reports: {colour}.",
+    "logoHeading": "Logo",
+    "logoHint": "A project can have its own logo, set on its settings page; its reports then show that one instead."
+  },
+  "logo": {
+    "current": "Current logo",
+    "none": "No logo is set.",
+    "file": "Logo file",
+    "replace": "Replace with another file",
+    "fileHint": "PNG or SVG, at most {size} KiB. Scripts, links to other files and anything else that is not drawing is removed from an SVG.",
+    "wrongType": "Choose a PNG or SVG file.",
+    "tooLarge": "The file is too large: it may be at most {size} KiB.",
+    "unreadable": "The file could not be read.",
+    "fileRequired": "Choose a logo file.",
+    "rejected": "This file cannot be used as a logo. Choose a PNG or SVG image.",
+    "alt": "Text alternative",
+    "altHint": "Read out in place of the logo, in the HTML and the PDF, for example the organisation's name.",
+    "altRequired": "Enter a text alternative for the logo.",
+    "altTooLong": "Enter at most {max} characters.",
+    "save": "Save logo",
+    "saved": "The logo has been saved.",
+    "saveFailed": "The logo could not be saved.",
+    "remove": "Remove logo",
+    "removed": "The logo has been removed.",
+    "removeFailed": "The logo could not be removed.",
+    "loadFailed": "The logo could not be loaded."
   }
 }

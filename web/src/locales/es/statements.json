@@ -1,0 +1,187 @@
+{
+  "title": "Declaraciones de accesibilidad",
+  "documentTitle": "Declaraciones de accesibilidad: {name}",
+  "intro": "Redacte una declaración de accesibilidad a partir de esta auditoría con la estructura del modelo de la UE, de Alemania o del Reino Unido. La auditoría completa las fechas, el método y los criterios no superados; su organización añade el resto y revisa cada frase.",
+  "responsibility": "La responsabilidad legal de una declaración de accesibilidad corresponde a la organización que la publica. Eqlio prepara un borrador a partir de la auditoría; no comprueba la declaración frente a la ley ni emite una declaración de conformidad.",
+  "auditIntro": "Redacte una declaración de accesibilidad a partir de esta auditoría completada: modelo de la UE, Alemania o Reino Unido.",
+  "auditIntroUnlocked": "Cuando la auditoría esté completada y bloqueada, podrá redactarse una declaración de accesibilidad a partir de ella.",
+  "open": "Declaraciones de accesibilidad",
+  "backToAudit": "Volver a la auditoría",
+  "notFound": "No se ha encontrado esta auditoría.",
+  "loadFailed": "No se han podido cargar las declaraciones. Inténtelo de nuevo más tarde.",
+  "listHeading": "Declaraciones de esta auditoría",
+  "empty": "Todavía no se ha redactado ninguna declaración a partir de esta auditoría.",
+  "noStatus": "No se ha elegido una situación de cumplimiento",
+  "missingCount": "Falta un elemento obligatorio | Faltan {count} elementos obligatorios",
+  "complete": "Contenido obligatorio completo",
+  "updated": "Último cambio: {date}",
+  "notCompleted": "Una declaración se redacta a partir de una auditoría completada. Primero complete la auditoría y bloquéela en la lista de comprobación.",
+  "openChecklist": "Abrir la lista de comprobación",
+  "newHeading": "Redactar una declaración",
+  "templateLegend": "Plantilla",
+  "templateHint": {
+    "eu": "La declaración modelo de la Decisión de Ejecución (UE) 2018/1523 de la Comisión, en inglés, turco, alemán o español. No existe un texto oficial en turco; la redacción turca es una traducción de Eqlio.",
+    "germany": "En alemán. Organismos públicos federales: la declaración según el § 12b BGG y el § 7 BITV 2.0. Prestadores de servicios: la información según el § 14 y el anexo 3 de la BFSG.",
+    "unitedKingdom": "En inglés, según la declaración de ejemplo del Gobierno del Reino Unido y la redacción que esta marca como obligatoria por ley."
+  },
+  "template": {
+    "eu": "Declaración modelo de la UE",
+    "germany": "Alemania",
+    "unitedKingdom": "Reino Unido"
+  },
+  "basisLegend": "Quién la publica",
+  "basis": {
+    "bitv": "Alemania: organismo público (BGG, BITV 2.0)",
+    "bfsg": "Alemania: prestador de servicios (BFSG)"
+  },
+  "language": "Idioma",
+  "onlyLanguage": "Esta plantilla está redactada en {language}.",
+  "create": "Redactar la declaración",
+  "creating": "Redactando…",
+  "createFailed": "No se ha podido redactar la declaración. Inténtelo de nuevo.",
+  "status": {
+    "full": "Plenamente conforme",
+    "partial": "Parcialmente conforme",
+    "notCompliant": "No conforme"
+  },
+  "method": {
+    "selfAssessment": "Autoevaluación de la organización",
+    "thirdParty": "Evaluación por un tercero"
+  },
+  "files": {
+    "heading": "HTML y PDF",
+    "intro": "La declaración como página HTML accesible para publicarla en el sitio, y el mismo documento en PDF. Los archivos muestran la declaración tal como está guardada en el momento de generarlos.",
+    "language": "Los archivos están redactados en {language}, el idioma de la declaración.",
+    "create": "Generar los archivos",
+    "incomplete": "A la declaración todavía le falta contenido obligatorio. Complete los elementos indicados arriba."
+  },
+  "editor": {
+    "title": "Declaración de accesibilidad",
+    "documentTitle": "Declaración de accesibilidad: {kind}",
+    "back": "Todas las declaraciones de esta auditoría",
+    "notFound": "No se ha encontrado esta declaración.",
+    "save": "Guardar la declaración",
+    "saving": "Guardando…",
+    "saved": "Se ha guardado la declaración.",
+    "saveFailed": "No se ha podido guardar la declaración. Inténtelo de nuevo.",
+    "fromAudit": {
+      "heading": "Según la auditoría",
+      "counts": "{total} criterios: {passed} superados, {failed} no superados, {notApplicable} no aplicables, {notEvaluated} sin evaluar.",
+      "suggested": "Los resultados de la auditoría indican: {status}.",
+      "noSuggestion": "Los resultados de la auditoría no indican una situación de cumplimiento: ningún criterio ha fallado, pero no todos los criterios están evaluados.",
+      "fullChosenByPerson": "Eqlio no elige la plena conformidad por usted; elíjala usted mismo si es cierta.",
+      "items": "No hay criterios no superados que indicar como no accesibles. | Abajo se indica un criterio no superado como no accesible. | Abajo se indican {count} criterios no superados como no accesibles."
+    },
+    "missing": {
+      "heading": "Aún falta",
+      "intro": "Los archivos podrán generarse cuando se complete y guarde este contenido obligatorio:",
+      "fields": {
+        "organisation": "La organización",
+        "scope": "A qué se aplica la declaración",
+        "siteName": "El nombre del sitio web o de la aplicación",
+        "legislation": "La legislación",
+        "standard": "La norma",
+        "status": "La situación de cumplimiento",
+        "nonAccessibleContent": "El contenido no accesible",
+        "preparedOn": "La fecha de preparación de la declaración",
+        "feedback": "Una vía para enviar comentarios: dirección, correo electrónico o teléfono",
+        "serviceDescription": "Una descripción general del servicio",
+        "serviceDelivery": "Cómo se presta el servicio",
+        "enforcementBody": "El organismo al que dirigirse",
+        "enforcementUrl": "La dirección del organismo al que dirigirse"
+      }
+    },
+    "sections": {
+      "organisation": "Organización y ámbito",
+      "status": "Situación de cumplimiento",
+      "nonAccessible": "Contenido no accesible",
+      "barriers": "Barreras conocidas",
+      "preparation": "Preparación de la declaración",
+      "feedback": "Comentarios y datos de contacto",
+      "enforcement": "Procedimiento de aplicación",
+      "conciliation": "Procedimiento de conciliación",
+      "market": "Autoridad de vigilancia del mercado",
+      "optional": "Contenido opcional"
+    },
+    "fields": {
+      "organisation": "Organización",
+      "siteName": "Nombre del sitio web o de la aplicación",
+      "scope": "A qué se aplica la declaración",
+      "legislation": "Legislación",
+      "standard": "Norma o especificación técnica",
+      "serviceDescription": "Descripción general del servicio",
+      "serviceDelivery": "Cómo se presta el servicio",
+      "status": "Situación de cumplimiento",
+      "disproportionateBurden": "Carga desproporcionada",
+      "outOfScope": "Contenido fuera del ámbito de la legislación",
+      "alternatives": "Alternativas accesibles",
+      "preparedOn": "Preparada el",
+      "lastReviewedOn": "Última revisión (opcional)",
+      "method": "Método",
+      "methodNote": "Más información sobre cómo se evaluó (opcional)",
+      "reportUrl": "Dirección del informe de evaluación (opcional)",
+      "feedbackUrl": "Dirección del formulario o la página de comentarios",
+      "contactEmail": "Correo electrónico",
+      "contactPhone": "Teléfono",
+      "contactDetails": "Quién gestiona los comentarios y otras formas de contacto",
+      "northernIreland": "La organización tiene su sede en Irlanda del Norte (las reclamaciones se dirigen a la Equality Commission for Northern Ireland)",
+      "enforcementBody": "Nombre",
+      "enforcementUrl": "Dirección",
+      "enforcementContact": "Datos de contacto",
+      "improvements": "Qué se está haciendo para mejorar la accesibilidad"
+    },
+    "hints": {
+      "scope": "Por ejemplo, la dirección del sitio y sus subdominios. Para una aplicación móvil, indique su versión y fecha.",
+      "legislation": "Tal como se lee después de \"de conformidad con\", por ejemplo la ley nacional que transpone la Directiva (UE) 2016/2102.",
+      "standard": "Tal como se lee después de \"conforme con\". Se toma de la auditoría; cámbiela si se refiere a una norma armonizada.",
+      "status": "Plenamente conforme solo si se cumplen todos los requisitos sin excepciones; parcialmente conforme si se cumple la mayoría; no conforme si la mayoría no se cumple.",
+      "disproportionateBurden": "Contenido para el que se alega una carga desproporcionada, y por qué. Antes de alegarla se necesita una evaluación.",
+      "preparation": "La declaración indica que se basa en esta auditoría: {pages} páginas de una muestra, con fecha {date}, y el método elegido abajo.",
+      "feedback": "Al menos una vía para notificar barreras y solicitar contenido no accesible.",
+      "feedbackOptional": "Opcional para la información según la BFSG.",
+      "ukEnforcement": "La redacción sobre el procedimiento de aplicación la fija la declaración de ejemplo del Gobierno del Reino Unido y no se puede cambiar.",
+      "enforcement": "El organismo al que dirigirse cuando la respuesta a una notificación o solicitud no es satisfactoria.",
+      "conciliation": "El § 12b BGG exige una nota sobre el procedimiento de conciliación del § 16 BGG y un enlace a la Schlichtungsstelle; cámbiela si una ley de un estado federado designa otro organismo.",
+      "market": "El anexo 3 de la BFSG exige indicar la autoridad de vigilancia del mercado competente."
+    },
+    "confirm": {
+      "warning": "La auditoría no muestra plena conformidad: {failed} criterios no superados y {notEvaluated} sin evaluar.",
+      "explain": "La plena conformidad significa que se cumplen todos los requisitos sin excepciones. Elíjalo solo si su organización lo ha establecido más allá de la auditoría; es responsable de la declaración.",
+      "label": "Confirmo que la declaración puede declarar la plena conformidad y que mi organización asume la responsabilidad.",
+      "done": "Se ha confirmado expresamente la plena conformidad."
+    },
+    "items": {
+      "heading": "Contenido que no cumple los requisitos",
+      "intro": "Redactado a partir de los criterios no superados de la auditoría. Describa con palabras sencillas lo que no es accesible y, si puede, cuándo se corregirá.",
+      "empty": "No hay nada indicado.",
+      "item": "Elemento {number}",
+      "text": "Descripción",
+      "textHint": "Por ejemplo: el formulario de inicio de sesión no se puede usar con el teclado.",
+      "criterion": "Criterio de conformidad (opcional)",
+      "criterionHint": "Su número, por ejemplo 2.1.1.",
+      "remove": "Quitar",
+      "removeLabel": "elemento {number}",
+      "removed": "Se ha quitado el elemento {number}.",
+      "add": "Añadir un elemento"
+    },
+    "errors": {
+      "url": "Introduzca una dirección que empiece por https:// o http://.",
+      "email": "Introduzca una dirección de correo electrónico.",
+      "itemText": "Describa cada elemento o quite los vacíos.",
+      "items": "Revise los elementos: cada uno necesita una descripción de 1000 caracteres como máximo y, si se indica, un criterio de conformidad de la auditoría.",
+      "confirmFull": "Confirme la plena conformidad o elija otra situación.",
+      "length": "Este texto es demasiado largo."
+    },
+    "delete": {
+      "heading": "Eliminar la declaración",
+      "intro": "Elimina la declaración y sus archivos. La auditoría se mantiene sin cambios.",
+      "button": "Eliminar la declaración",
+      "title": "¿Eliminar esta declaración?",
+      "body": "Se eliminan la declaración y sus archivos HTML y PDF. Esta acción no se puede deshacer.",
+      "confirm": "Eliminar",
+      "deleting": "Eliminando…",
+      "done": "Se ha eliminado la declaración.",
+      "failed": "No se ha podido eliminar la declaración. Inténtelo de nuevo."
+    }
+  }
+}

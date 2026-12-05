@@ -45,9 +45,29 @@ public static class ScoreQuery
             })
             .ToListAsync(cancellationToken);
 
+        // Scans whose results were removed keep the score they had then.
+        var archived = await db.Scans
+            .AsNoTracking()
+            .Where(scan => scanIds.Contains(scan.Id) && scan.PrunedAt != null && scan.Archive != null)
+            .Select(scan => new { scan.Id, scan.Archive })
+            .ToDictionaryAsync(row => row.Id, row => row.Archive!.Score, cancellationToken);
+
         var byScan = issues.ToLookup(issue => issue.ScanId, issue => new ScoredIssue(((Severity)issue.Rank).ToString().ToLowerInvariant(), issue.Pages));
-        return scanIds.Distinct().ToDictionary(id => id, id => ScanScore.From(checkedPages.GetValueOrDefault(id), [.. byScan[id]]));
+        return scanIds.Distinct().ToDictionary(
+            id => id,
+            id => archived.TryGetValue(id, out var score) ? score : ScanScore.From(checkedPages.GetValueOrDefault(id), [.. byScan[id]]));
     }
+
+    /// <summary>
+    /// The scans of a project a project score can come from: finished scans of pages (not of a journey) that checked
+    /// at least one page, including scans whose results were removed and that keep their score.
+    /// </summary>
+    public static System.Linq.Expressions.Expression<Func<Scan, bool>> Scored(Guid projectId) =>
+        scan => scan.ProjectId == projectId && scan.Mode != ScanMode.Flow &&
+                (scan.Status == ScanStatus.Completed || scan.Status == ScanStatus.Cancelled || scan.Status == ScanStatus.Interrupted) &&
+                (scan.PrunedAt == null
+                    ? scan.Pages.Any(page => page.Status == ScanPageStatus.Completed)
+                    : scan.ArchivedCheckedPages > 0);
 
     /// <summary>
     /// The score of a project: that of its latest finished scan that checked at least one page. A journey's scan checks
@@ -57,9 +77,7 @@ public static class ScoreQuery
     {
         var scan = await db.Scans
             .AsNoTracking()
-            .Where(scan => scan.ProjectId == projectId && scan.Mode != ScanMode.Flow &&
-                           (scan.Status == ScanStatus.Completed || scan.Status == ScanStatus.Cancelled || scan.Status == ScanStatus.Interrupted) &&
-                           scan.Pages.Any(page => page.Status == ScanPageStatus.Completed))
+            .Where(Scored(projectId))
             .OrderByDescending(scan => scan.CreatedAt)
             .Select(scan => new { scan.Id, scan.CreatedAt })
             .FirstOrDefaultAsync(cancellationToken);

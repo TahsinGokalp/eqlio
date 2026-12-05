@@ -1,0 +1,84 @@
+{
+  "title": "Accès API",
+  "intro": "Utilisez l'API REST pour lancer des analyses et lire les résultats depuis des scripts et des pipelines de build. Signez les requêtes avec un jeton d'API personnel dans l'en-tête Authorization.",
+  "security": "Un jeton agit avec votre compte : gardez-le aussi secret qu'un mot de passe. Ne lui donnez que l'accès dont il a besoin et une date d'expiration. Il ne peut pas créer de jetons ni changer votre mot de passe. Révoquez un jeton dès que vous n'en avez plus besoin.",
+  "copyFailed": "Copie impossible. Sélectionnez le texte et copiez-le vous-même.",
+  "tokens": {
+    "title": "Jetons d'API personnels",
+    "hint": "Le jeton n'est affiché qu'une fois, juste après sa création. Eqlio n'en stocke qu'une empreinte.",
+    "name": "Nom",
+    "nameHint": "À quoi sert le jeton, par exemple « pipeline CI ».",
+    "create": "Créer un jeton",
+    "creating": "Création…",
+    "createFailed": "Le jeton n'a pas pu être créé. Réessayez.",
+    "createdTitle": "Jeton « {name} » créé",
+    "createdBody": "Copiez-le maintenant. Vous ne pourrez plus le voir.",
+    "secret": "Jeton",
+    "copy": "Copier le jeton",
+    "copied": "Jeton copié.",
+    "loadFailed": "Les jetons n'ont pas pu être chargés.",
+    "empty": "Aucun jeton pour l'instant.",
+    "listLabel": "Jetons d'API",
+    "start": "Commence par",
+    "createdAt": "Créé le",
+    "lastUsedAt": "Dernier usage",
+    "never": "Jamais",
+    "actions": "Actions",
+    "revoke": "Révoquer {name}",
+    "revoked": "Révoqué",
+    "revokedAt": "Révoqué le {date}",
+    "scope": "Accès",
+    "scopeHint": "Un jeton en lecture seule peut lire les projets, les analyses et les résultats, mais il est refusé s'il tente de modifier quelque chose.",
+    "scopes": {
+      "readWrite": "Lecture et écriture",
+      "read": "Lecture seule"
+    },
+    "lifetime": "Expire après",
+    "lifetimeHint": "Les requêtes avec ce jeton sont refusées passé ce délai. Choisissez la durée la plus courte qui convient.",
+    "lifetimes": {
+      "7": "7 jours",
+      "30": "30 jours",
+      "90": "90 jours",
+      "365": "1 an",
+      "never": "Jamais"
+    },
+    "expiresAt": "Expire le",
+    "noExpiry": "Jamais",
+    "expired": "Expiré",
+    "expiredAt": "Expiré le {date}",
+    "expiresOn": "Expire le {date}",
+    "neverExpires": "N'expire jamais",
+    "errors": {
+      "nameRequired": "Saisissez un nom.",
+      "nameTooLong": "Utilisez {max} caractères au plus.",
+      "rejected": "Le jeton n'a pas été créé. Vérifiez le nom, ou révoquez un jeton que vous n'utilisez plus."
+    }
+  },
+  "revoke": {
+    "title": "Révoquer « {name} » ?",
+    "body": "Les requêtes signées avec ce jeton seront désormais refusées. Cette action est irréversible.",
+    "confirm": "Révoquer le jeton",
+    "revoking": "Révocation…",
+    "revoked": "Jeton révoqué.",
+    "failed": "Le jeton n'a pas pu être révoqué. Réessayez."
+  },
+  "usage": {
+    "title": "Exemple",
+    "hint": "Lancez l'analyse du site entier d'un projet, puis lisez l'analyse avec ses résultats. Les requêtes avec un jeton n'ont besoin d'aucun autre en-tête.",
+    "exampleLabel": "Exemples de commandes",
+    "copy": "Copier l'exemple",
+    "copied": "Exemple copié.",
+    "readOnly": "Ce jeton est en lecture seule ; l'exemple se contente donc de lire une analyse."
+  },
+  "reference": {
+    "title": "Référence de l'API",
+    "hint": "Tous les points de terminaison, d'après la description OpenAPI. Les erreurs sont renvoyées sous forme de « problem details ».",
+    "open": "Description OpenAPI (JSON)",
+    "newTab": "(s'ouvre dans un nouvel onglet)",
+    "loadFailed": "La description de l'API n'a pas pu être chargée.",
+    "method": "Méthode",
+    "path": "Chemin",
+    "summary": "Objet",
+    "tableLabel": "Points de terminaison : {tag}"
+  }
+}

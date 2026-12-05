@@ -102,6 +102,190 @@ public static class AlertMail
         return mail.Build([to]);
     }
 
+    /// <summary>The invitation to a new account, with the one-time link to choose a password.</summary>
+    /// <param name="role">owner, admin, member or viewer.</param>
+    public static MailMessage Invitation(string to, string? language, string invitedBy, string role, string link, DateTimeOffset expiresAt)
+    {
+        var text = AlertText.For(language);
+        var mail = new Builder(text, text["subject.invitation"]);
+        mail.Heading(1, text["invitation.heading"]);
+        mail.Paragraph(text["invitation.body", invitedBy, text["role." + role]]);
+        mail.Link(text["invitation.open"], link);
+        mail.Paragraph(text["invitation.expires", text.Report.Date(expiresAt)]);
+        mail.Paragraph(text["invitation.ignore"]);
+        return mail.Build([to]);
+    }
+
+    /// <summary>
+    /// An e-mail to one person about an issue: that it was assigned to them, or that a comment on it mentions them.
+    /// Every text that people entered (the issue's title, the project's name, the comment) is encoded, never markup.
+    /// </summary>
+    /// <param name="actor">Who assigned it or wrote the comment; empty once that account is gone.</param>
+    /// <param name="comment">The comment that mentions the person; empty for an assignment.</param>
+    public static MailMessage ForIssue(
+        string to, string? language, string project, long issueId, string issueTitle, string? actor, string? comment, string? publicUrl)
+    {
+        var text = AlertText.For(language);
+        var mentioned = comment is not null;
+        var mail = new Builder(text, text[mentioned ? "subject.issueMentioned" : "subject.issueAssigned", project]);
+        mail.Heading(1, text[mentioned ? "issue.mentioned.heading" : "issue.assigned.heading"]);
+        mail.Paragraph(text[mentioned ? "issue.mentioned.body" : "issue.assigned.body", actor ?? text["issue.someone"], project]);
+        mail.Paragraph(issueTitle);
+        if (comment is not null)
+        {
+            mail.Heading(2, text["issue.comment"]);
+            foreach (var paragraph in comment.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            {
+                mail.Paragraph(paragraph);
+            }
+        }
+
+        if (publicUrl is not null)
+        {
+            mail.Link(text["issue.open"], publicUrl.TrimEnd('/') + $"/issues/{issueId}");
+        }
+        else
+        {
+            mail.Paragraph(text["issue.openWithoutLink"]);
+        }
+
+        mail.Footer(text["issue.footer"]);
+        return mail.Build([to]);
+    }
+
+    /// <summary>
+    /// One person's weekly digest. Project names and issue titles that people entered are encoded, never markup.
+    /// Every message carries the link that turns the digest off without signing in, and the headers that let mail
+    /// programs do the same with one click, when the installation's public address is set.
+    /// </summary>
+    public static MailMessage WeeklyDigest(string to, string? language, WeeklyDigestContent digest, string? publicUrl, string unsubscribeToken)
+    {
+        var text = AlertText.For(language);
+        var report = text.Report;
+        var subject = digest.HasChanges
+            ? text["subject.digest", digest.NewIssues, digest.FixedIssues]
+            : text["subject.digestQuiet"];
+        var mail = new Builder(text, subject);
+        mail.Heading(1, text["digest.heading"]);
+        mail.Paragraph(text["digest.intro", report.Date(digest.From), report.Date(digest.To)]);
+        if (!digest.HasChanges)
+        {
+            mail.Paragraph(text["digest.quiet"]);
+        }
+
+        mail.Heading(2, text["digest.projects"]);
+        if (digest.Projects.Count == 0)
+        {
+            mail.Paragraph(text["digest.noProjects"]);
+        }
+        else
+        {
+            mail.Table(
+                text["digest.projects.caption"],
+                [text["digest.project"], text["digest.score"], text["digest.new"], text["digest.fixed"], text["digest.failed"]],
+                digest.Projects.Select(project => (IReadOnlyList<string>)
+                [
+                    project.Name,
+                    Score(text, project),
+                    report.Number(project.NewIssues.Count),
+                    report.Number(project.FixedIssues),
+                    report.Number(project.FailedScans.Count),
+                ]));
+        }
+
+        mail.Heading(2, text["digest.top"]);
+        if (digest.TopIssues.Count == 0)
+        {
+            mail.Paragraph(text["digest.top.none"]);
+        }
+        else
+        {
+            mail.Table(
+                text["digest.top.caption"],
+                [text["new.rule"], text["digest.project"], report["severity"], text["new.pages"]],
+                digest.TopIssues.Select(item => (IReadOnlyList<string>)
+                [
+                    RuleTexts.Help(text.Language, item.Issue.RuleId, item.Issue.Help).Text,
+                    item.Project,
+                    report[item.Issue.Impact],
+                    report.Number(item.Issue.Pages),
+                ]));
+        }
+
+        var failed = digest.Projects.SelectMany(project => project.FailedScans.Select(scan => (project.Name, Scan: scan))).OrderBy(item => item.Scan.At).ToList();
+        mail.Heading(2, text["digest.failedScans", failed.Count]);
+        if (failed.Count == 0)
+        {
+            mail.Paragraph(text["digest.failedScans.none"]);
+        }
+        else
+        {
+            foreach (var (project, scan) in failed)
+            {
+                mail.Paragraph(text["digest.failedScan", project, scan.Url, report.Date(scan.At), report.Problem(scan.Problem, scan.Error)]);
+            }
+        }
+
+        mail.Heading(2, text["digest.assigned", digest.AssignedTotal]);
+        if (digest.AssignedTotal == 0)
+        {
+            mail.Paragraph(text["digest.assigned.none"]);
+        }
+        else
+        {
+            mail.Table(
+                text["digest.assigned.caption"],
+                [text["digest.issue"], text["digest.project"]],
+                digest.Assigned.Select(issue => (IReadOnlyList<string>)
+                [
+                    issue.Title ?? RuleTexts.Help(text.Language, issue.RuleId, issue.Help ?? issue.RuleId).Text,
+                    issue.Project,
+                ]));
+            if (digest.AssignedTotal > digest.Assigned.Count)
+            {
+                mail.Paragraph(text["new.more", digest.AssignedTotal - digest.Assigned.Count]);
+            }
+        }
+
+        if (digest.Projects.Any(project => project.ScoreAfter is not null))
+        {
+            mail.Paragraph(report["scoreNote"]);
+        }
+
+        var headers = new Dictionary<string, string>();
+        if (publicUrl is not null)
+        {
+            mail.Link(text["digest.open"], publicUrl.TrimEnd('/') + "/projects");
+            mail.Footer(text["digest.footer"]);
+            mail.Link(text["digest.unsubscribe"], DigestUnsubscribe.PageLink(publicUrl, unsubscribeToken));
+            headers["List-Unsubscribe"] = $"<{DigestUnsubscribe.OneClickLink(publicUrl, unsubscribeToken)}>";
+            headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click";
+        }
+        else
+        {
+            mail.Footer(text["digest.footer"] + " " + text["digest.unsubscribeWithoutLink"]);
+        }
+
+        return mail.Build([to]) with { Headers = headers };
+    }
+
+    private static string Score(AlertText text, DigestProject project)
+    {
+        var report = text.Report;
+        if (project.ScoreAfter is not { Value: { } after })
+        {
+            return text["digest.score.none"];
+        }
+
+        return project.ScoreChange switch
+        {
+            null => report.Number(after),
+            0 => text["digest.score.same", after],
+            > 0 and var change => text["digest.score.up", project.ScoreBefore!.Value, after, change],
+            var change => text["digest.score.down", project.ScoreBefore!.Value, after, -change],
+        };
+    }
+
     private sealed class Builder(AlertText text, string subject)
     {
         private const string Font = "font-family:Arial,Helvetica,sans-serif;";
@@ -151,7 +335,7 @@ public static class AlertMail
                 }
 
                 _html.Append("</tr>\n");
-                _text.AppendLine("- " + string.Join(" | ", row.Select((value, i) => i == 0 ? value : $"{headers[i]}: {value}")));
+                _text.AppendLine("- " + string.Join(" | ", row.Select((value, i) => i == 0 ? value : $"{headers[i]}{text.Report.Colon}{value}")));
             }
 
             _html.Append("</tbody>\n</table>\n");
@@ -161,7 +345,7 @@ public static class AlertMail
         public void Link(string label, string url)
         {
             _html.Append($"<p style=\"{Font}font-size:16px;line-height:1.5;margin:16px 0;\"><a href=\"{Encode(url)}\" style=\"color:#1d4ed8;text-decoration:underline;\">{Encode(label)}</a></p>\n");
-            _text.AppendLine($"{label}: {url}");
+            _text.AppendLine($"{label}{text.Report.Colon}{url}");
             _text.AppendLine();
         }
 

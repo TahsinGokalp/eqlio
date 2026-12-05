@@ -1,3 +1,5 @@
+using Eqlio.Api.Accounts;
+using Eqlio.Core.Accounts;
 using Eqlio.Core.Data;
 using Eqlio.Core.Flows;
 using Eqlio.Core.Projects;
@@ -21,7 +23,7 @@ public static class FlowEndpoints
             .WithSummary("The project's user flows, the sign-in flow first")
             .Produces<IReadOnlyList<FlowDto>>()
             .ProducesProblem(StatusCodes.Status404NotFound);
-        group.MapPost("/", Create)
+        group.MapPost("/", Create).RequireRole(UserRole.Admin)
             .WithSummary("Add a user flow: a declarative list of steps (goto, click, fill, select, wait, scan)")
             .Produces<FlowDto>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
@@ -30,12 +32,12 @@ public static class FlowEndpoints
             .WithSummary("A user flow with the result of its latest run; never the values of its secrets")
             .Produces<FlowDto>()
             .ProducesProblem(StatusCodes.Status404NotFound);
-        group.MapPut("/{flowId:guid}", Update)
+        group.MapPut("/{flowId:guid}", Update).RequireRole(UserRole.Admin)
             .WithSummary("Replace a user flow's name, kind, steps and secrets. A secret's value left out keeps the stored one")
             .Produces<FlowDto>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
-        group.MapDelete("/{flowId:guid}", Delete)
+        group.MapDelete("/{flowId:guid}", Delete).RequireRole(UserRole.Admin)
             .WithSummary("Delete a user flow; the scans it ran stay")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status404NotFound);
@@ -76,7 +78,7 @@ public static class FlowEndpoints
     }
 
     private static async Task<IResult> Create(
-        Guid id, FlowRequest request, EqlioDbContext db, SiteCredentialProtector secrets, TimeProvider time, CancellationToken cancellationToken)
+        Guid id, FlowRequest request, HttpContext context, EqlioDbContext db, SiteCredentialProtector secrets, TimeProvider time, CancellationToken cancellationToken)
     {
         var project = await db.Projects.AsNoTracking().FirstOrDefaultAsync(project => project.Id == id, cancellationToken);
         if (project is null)
@@ -103,12 +105,17 @@ public static class FlowEndpoints
 
         flow.UpdatedAt = now;
         db.UserFlows.Add(flow);
+        if (flow.SecretsCipher is not null)
+        {
+            db.Record(context, SecurityEventKind.FlowSecretsChanged, flow.Name, projectId: id);
+        }
+
         await db.SaveChangesAsync(cancellationToken);
         return Results.Created($"/api/projects/{id}/flows/{flow.Id}", FlowDto.From(flow, project, secrets, null));
     }
 
     private static async Task<IResult> Update(
-        Guid id, Guid flowId, FlowRequest request, EqlioDbContext db, SiteCredentialProtector secrets, TimeProvider time, CancellationToken cancellationToken)
+        Guid id, Guid flowId, FlowRequest request, HttpContext context, EqlioDbContext db, SiteCredentialProtector secrets, TimeProvider time, CancellationToken cancellationToken)
     {
         var project = await db.Projects.AsNoTracking().FirstOrDefaultAsync(project => project.Id == id, cancellationToken);
         var flow = await db.UserFlows.FirstOrDefaultAsync(flow => flow.Id == flowId && flow.ProjectId == id, cancellationToken);
@@ -127,6 +134,11 @@ public static class FlowEndpoints
         }
 
         flow.UpdatedAt = time.GetUtcNow();
+        if (db.Entry(flow).Property(f => f.SecretsCipher).IsModified)
+        {
+            db.Record(context, SecurityEventKind.FlowSecretsChanged, flow.Name, projectId: id);
+        }
+
         await db.SaveChangesAsync(cancellationToken);
         var runs = await LastRunsAsync(db, [flow.Id], cancellationToken);
         return Results.Ok(FlowDto.From(flow, project, secrets, runs.GetValueOrDefault(flow.Id)));

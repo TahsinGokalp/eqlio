@@ -1,0 +1,21 @@
+{
+  "appName": "Eqlio",
+  "tagline": "L'accessibilité sans obstacles",
+  "language": "Langue",
+  "theme": {
+    "label": "Thème",
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Comme l'appareil"
+  },
+  "pageTitle": "{page} – Eqlio",
+  "loading": "Chargement…",
+  "cancel": "Annuler",
+  "errors": {
+    "generic": "Une erreur s'est produite. Réessayez.",
+    "tooManyAttempts": "Trop de tentatives. Patientez une minute et réessayez.",
+    "requestToken": "Votre jeton de session a expiré. Rechargez la page et réessayez.",
+    "sessionEnded": "Votre session a pris fin. Reconnectez-vous.",
+    "forbidden": "Votre rôle ne le permet pas."
+  }
+}

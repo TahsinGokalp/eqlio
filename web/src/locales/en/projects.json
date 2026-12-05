@@ -34,6 +34,8 @@
     "includeHint": "One path per line, starting with /. Use * for any characters, for example /blog/*. Leave empty to scan every page.",
     "exclude": "Never scan these paths",
     "excludeHint": "One path per line, for example /admin/*.",
+    "important": "Important pages",
+    "importantHint": "One path per line, for example /checkout/*. Issues on these pages get a higher priority. Scans do not use this list.",
     "create": "Create project",
     "save": "Save changes",
     "saving": "Saving…",
@@ -52,7 +54,17 @@
     "robotsRespect": "Follow the site’s robots.txt",
     "screenshots": "Screenshots",
     "screenshotsFullPage": "Also store a screenshot of each whole page",
-    "screenshotsHint": "Failing elements are always shown in a framed screenshot. Whole-page screenshots use more disk space."
+    "screenshotsHint": "Failing elements are always shown in a framed screenshot. Whole-page screenshots use more disk space.",
+    "keyboard": "Keyboard",
+    "keyboardChecks": "Press Tab through every page",
+    "keyboardHint": "In the first screen size, the scan presses Tab through each page and checks the tab order, visible focus, keyboard traps, skip links and focus hidden under fixed content. This adds a few seconds per page.",
+    "layout": "Layout",
+    "layoutChecks": "Check zoom, narrow screens, text spacing and target size",
+    "layoutHint": "In the first screen size, the scan narrows each page to 320 pixels, lays it out as at 200 % zoom, widens its text spacing and measures small controls, and finds content that scrolls sideways, is cut off or overlaps. This adds a few seconds per page.",
+    "reportLogo": {
+      "heading": "Report logo",
+      "hint": "This project's reports show its own logo instead of the installation's. Without one, they show the installation's logo, set under Appearance."
+    }
   },
   "viewport": {
     "desktop": "Desktop",
@@ -133,7 +145,7 @@
     "colorInvalid": "Enter a colour as #rrggbb, for example #1d4ed8.",
     "colorLowContrast": "The contrast with white is {ratio}:1, below 4.5:1. Choose a darker colour; the toolbar would use its default colour instead.",
     "language": "Toolbar language",
-    "languageHint": "Used when the page's own language is not English, Turkish or German. Visitors can change it in the toolbar.",
+    "languageHint": "Used when the page's own language is not one the toolbar speaks. Visitors can change it in the toolbar.",
     "features": "Settings the toolbar offers",
     "featuresHint": "Settings you leave out are not shown to visitors, and stay off.",
     "featuresRequired": "Choose at least one setting.",

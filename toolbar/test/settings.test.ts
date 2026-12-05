@@ -7,7 +7,7 @@ describe('settings', () => {
   it('falls back to the defaults for missing or broken data', () => {
     expect(sanitize(null)).toEqual(DEFAULTS)
     expect(sanitize('text')).toEqual(DEFAULTS)
-    expect(sanitize({ text: 99, letter: -1, word: 1.5, color: 'pink', font: 'yes', lang: 'fr' })).toEqual(DEFAULTS)
+    expect(sanitize({ text: 99, letter: -1, word: 1.5, color: 'pink', font: 'yes', lang: 'xx' })).toEqual(DEFAULTS)
   })
 
   it('keeps valid values', () => {
@@ -37,8 +37,10 @@ describe('settings', () => {
     expect(pickLang({ ...DEFAULTS, lang: 'tr' }, 'de', 'en')).toBe('tr')
     expect(pickLang(DEFAULTS, 'en', 'de')).toBe('de')
     expect(pickLang(DEFAULTS, 'de-AT')).toBe('de')
+    expect(pickLang(DEFAULTS, 'fr-CA')).toBe('fr')
+    expect(pickLang(DEFAULTS, 'es-MX')).toBe('es')
     expect(pickLang(DEFAULTS, 'TR')).toBe('tr')
-    expect(pickLang(DEFAULTS, 'fr', 'es')).toBe('en')
+    expect(pickLang(DEFAULTS, 'it', 'nl')).toBe('en')
     expect(pickLang(DEFAULTS, '')).toBe('en')
   })
 })

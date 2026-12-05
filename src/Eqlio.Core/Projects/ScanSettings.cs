@@ -21,6 +21,12 @@ public class ScanSettings
     /// <summary>Path patterns of pages that are never scanned.</summary>
     public List<string> ExcludePatterns { get; set; } = [];
 
+    /// <summary>
+    /// Path patterns of the site's most important pages; issues found on them get a higher priority
+    /// (<c>docs/issue-priority.md</c>). Scans do not use them.
+    /// </summary>
+    public List<string> ImportantPatterns { get; set; } = [];
+
     /// <summary>Leave out pages the site's robots.txt does not allow.</summary>
     public bool RespectRobotsTxt { get; set; } = true;
 
@@ -32,6 +38,17 @@ public class ScanSettings
 
     /// <summary>Store a screenshot of the whole of every checked page, besides those of the failing elements.</summary>
     public bool FullPageScreenshots { get; set; }
+
+    /// <summary>
+    /// Press Tab through every page in the first viewport and run the keyboard rules (<c>docs/keyboard-checks.md</c>).
+    /// </summary>
+    public bool KeyboardChecks { get; set; } = true;
+
+    /// <summary>
+    /// Check every page in the first viewport at 320 CSS pixels, at 200 % zoom and with wider text spacing, and
+    /// measure its controls, with the layout rules (<c>docs/layout-checks.md</c>).
+    /// </summary>
+    public bool LayoutChecks { get; set; } = true;
 
     /// <summary><c>2.1</c> or <c>2.2</c>.</summary>
     public string WcagVersion { get; set; } = ProjectRules.DefaultWcagVersion;
@@ -50,10 +67,13 @@ public class ScanSettings
         MaxDepth = MaxDepth,
         IncludePatterns = [.. IncludePatterns],
         ExcludePatterns = [.. ExcludePatterns],
+        ImportantPatterns = [.. ImportantPatterns],
         RespectRobotsTxt = RespectRobotsTxt,
         RequestDelayMs = RequestDelayMs,
         Viewports = [.. Viewports],
         FullPageScreenshots = FullPageScreenshots,
+        KeyboardChecks = KeyboardChecks,
+        LayoutChecks = LayoutChecks,
         WcagVersion = WcagVersion,
         WcagLevel = WcagLevel,
         Concurrency = Concurrency,

@@ -1,0 +1,112 @@
+{
+  "title": "Suggestions d'alternatives textuelles",
+  "back": "Retour aux résultats de l'analyse",
+  "intro": "Les images des pages de cette analyse dont l'alternative textuelle est absente ou semble incorrecte : un nom de fichier, un mot comme « image », ou un texte très long. Un modèle d'IA en propose une à partir de l'image et de son contexte. Chaque suggestion est un brouillon qu'une personne approuve, modifie ou rejette. Rien n'est écrit sur votre site.",
+  "link": "Suggérer des alternatives textuelles pour les images",
+  "notFound": "Cette analyse n'existe pas.",
+  "loadFailed": "Les images n'ont pas pu être chargées. Réessayez.",
+  "disabled": "Les suggestions d'alternatives textuelles sont désactivées : aucun modèle n'est défini pour cette tâche dans les paramètres d'IA.",
+  "draftTitle": "Brouillons à faire approuver par une personne",
+  "privacy": "Une image n'est envoyée à {provider} ({model}) que lorsque vous demandez sa suggestion, avec son contexte sur la page (texte voisin, lien, légende, titre). Les suggestions peuvent être erronées ; comparez chacune avec l'image et la page.",
+  "signInTitle": "Ce projet se connecte à son site",
+  "signIn": "Ses pages peuvent montrer ce que seules les personnes connectées devraient voir. Il vous sera demandé de confirmer séparément avant l'envoi de leurs images.",
+  "suggestAll": "Suggérer pour l'image sans suggestion | Suggérer pour l'image sans suggestion | Suggérer pour les {count} images sans suggestion",
+  "export": "Télécharger la suggestion approuvée (CSV) | Télécharger la suggestion approuvée (CSV) | Télécharger les {count} suggestions approuvées (CSV)",
+  "filter": {
+    "label": "Afficher",
+    "all": "Toutes les images",
+    "none": "Sans suggestion",
+    "draft": "Brouillons",
+    "approved": "Approuvées",
+    "rejected": "Rejetées",
+    "failed": "En échec"
+  },
+  "empty": "Aucune image des pages de cette analyse n'a d'alternative textuelle absente ou douteuse.",
+  "count": "{shown} images affichées sur {total}.",
+  "working": "Aucune suggestion en cours de rédaction. | 1 suggestion en cours de rédaction. | {count} suggestions en cours de rédaction.",
+  "done": "Les suggestions sont prêtes.",
+  "queued": "Rien de nouveau n'a été demandé. | 1 image a été envoyée pour une suggestion. | {count} images ont été envoyées pour des suggestions.",
+  "copied": "Copié.",
+  "copyFailed": "Copie impossible. Sélectionnez le texte et copiez-le vous-même.",
+  "reviewed": {
+    "approved": "Approuvée.",
+    "rejected": "Rejetée.",
+    "draft": "Repassée en brouillon."
+  },
+  "reason": {
+    "missing": "Elle n'a pas d'alternative textuelle.",
+    "fileName": "Son alternative textuelle ressemble à un nom de fichier.",
+    "generic": "Son alternative textuelle ne dit rien d'elle.",
+    "tooLong": "Son alternative textuelle est très longue."
+  },
+  "role": {
+    "informative": "Informative",
+    "functional": "Fonctionnelle (lien ou bouton)",
+    "decorative": "Décorative",
+    "complex": "Complexe (graphique ou diagramme)",
+    "text": "Image texte"
+  },
+  "review": {
+    "draft": "Brouillon, à approuver",
+    "approved": "Approuvée",
+    "rejected": "Rejetée",
+    "failed": "La décision n'a pas pu être enregistrée. Réessayez."
+  },
+  "state": {
+    "queued": "En attente de récupération de l'image sur la page…",
+    "suggesting": "Le modèle rédige une suggestion…"
+  },
+  "errors": {
+    "notFound": "L'image ne se trouve plus sur la page.",
+    "hidden": "L'image n'est pas visible sur la page ; elle n'a donc pas pu être récupérée.",
+    "tooSmall": "L'image est trop petite pour être décrite (une image d'espacement ou un pixel de suivi ?).",
+    "pageFailed": "La page n'a pas pu être ouverte.",
+    "signInFailed": "La connexion au site a échoué ; la page n'a donc pas pu être ouverte.",
+    "notConfigured": "Aucun modèle n'est défini pour cette tâche.",
+    "requestFailed": "Le modèle n'a pas pu être joint ou a répondu par une erreur. La liste d'utilisation de l'IA en indique la raison.",
+    "unreadable": "La réponse du modèle n'a pas pu être utilisée. Réessayez, ou utilisez un modèle capable de voir les images.",
+    "other": "La suggestion a échoué."
+  },
+  "item": {
+    "heading": "Image {number} : {name}",
+    "page": "Page",
+    "selector": "Sélecteur",
+    "current": "Alternative actuelle",
+    "none": "Aucune",
+    "empty": "Vide (alt=\"\")",
+    "reason": "Raison de sa présence",
+    "inLink": "Dans un lien ou un bouton avec le texte",
+    "noLinkText": "Aucun autre texte",
+    "suggest": "Suggérer",
+    "retry": "Réessayer",
+    "again": "Suggérer à nouveau",
+    "suggestionFor": "Suggestion pour {name}",
+    "language": "Rédigée en {language}",
+    "imageAlt": "L'image {name} telle qu'elle a été récupérée sur la page",
+    "decorative": "Le modèle considère l'image comme décorative et propose une alternative textuelle vide (alt=\"\").",
+    "alt": "Alternative textuelle",
+    "altHint": "Modifiez-la si nécessaire avant de l'approuver. Restez bref et dites ce que l'image signifie ici.",
+    "suggested": "Suggestion : ",
+    "longDescription": "Cette image nécessite une description plus longue ailleurs sur la page. Un brouillon :",
+    "note": "Note du modèle : {note}",
+    "writtenBy": "Rédigée par le modèle d'IA {model}. Vérifiez-la avant de l'utiliser.",
+    "approve": "Approuver",
+    "reject": "Rejeter",
+    "undo": "Repasser en brouillon",
+    "copy": "Copier"
+  },
+  "ask": {
+    "title": "Envoyer l'image pour une suggestion ? | Envoyer l'image pour une suggestion ? | Envoyer les {count} images pour des suggestions ?",
+    "body": "Chaque image et son contexte sur la page sont envoyés à {provider} ({model}), une requête par image.",
+    "requests": "Requêtes",
+    "tokens": "Jetons d'entrée (estimation)",
+    "tokensValue": "environ {tokens}",
+    "costHint": "Le fournisseur compte les jetons et peut les facturer ; un modèle local ne coûte rien par requête. Le nombre réel dépend de la taille des images.",
+    "confirmSignIn": "J'accepte que des images de pages situées derrière la connexion du site soient envoyées à {provider}.",
+    "confirmRequired": "Confirmez que des images de pages situées derrière la connexion peuvent être envoyées.",
+    "notConfigured": "Aucun modèle n'est plus défini pour cette tâche.",
+    "failed": "Les images n'ont pas pu être envoyées. Réessayez.",
+    "confirm": "Envoyer",
+    "sending": "Envoi…"
+  }
+}

@@ -331,6 +331,7 @@ public static class AuditTableCsv
     [
         "criterion", "name", "level", "version", "automation", "automated", "violations", "needs_review", "manual",
         "own_result", "pages_checked", "pages_failed", "sample_pages", "status", "note", "evidence_count", "evidence",
+        "en301549_clause", "bitv_step",
     ];
 
     public static IReadOnlyList<string> Cells(AuditTableRow row, int samplePages) =>
@@ -355,6 +356,8 @@ public static class AuditTableCsv
             $"{JsonNamingPolicy.CamelCase.ConvertName(e.Kind.ToString())}: {e.Value}" +
             (e.PageUrl is null ? string.Empty : $" ({e.PageUrl})") +
             (string.IsNullOrWhiteSpace(e.Note) ? string.Empty : $" – {e.Note}"))),
+        row.Clause ?? string.Empty,
+        row.Step ?? string.Empty,
     ];
 }
 
@@ -367,7 +370,7 @@ public record AuditTableExport(string Format, int Version, DateTimeOffset Export
     public const int CurrentVersion = 1;
 }
 
-/// <param name="Lang"><c>en</c>, <c>tr</c> or <c>de</c>; the project's report language when left out. A review report is in Turkish.</param>
+/// <param name="Lang"><c>en</c>, <c>tr</c>, <c>de</c> or <c>fr</c>; the project's report language when left out. A review report is in Turkish.</param>
 /// <param name="Kind">
 /// <c>results</c> (the default), <c>review</c>, the review report of an audit against the Turkish checklist, or
 /// <c>statement</c>, the files of an accessibility statement.

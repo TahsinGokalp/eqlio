@@ -1,0 +1,59 @@
+{
+  "title": "Dokumente",
+  "back": "Zurück zum Scan",
+  "link": "Keine von den Seiten verlinkten Dokumente | 1 von den Seiten verlinktes Dokument | {count} von den Seiten verlinkte Dokumente",
+  "intro": "PDF-, Word-, Excel- und PowerPoint-Dateien, die von den Seiten dieses Scans verlinkt sind. Es wurden nur ihre Header abgefragt; die Dateien wurden nicht heruntergeladen. Bei PDFs wurden für einen ersten Blick die ersten Bytes gelesen.",
+  "noticeTitle": "Dokumente müssen gesondert geprüft werden",
+  "notice": "Dokumente fließen nicht in die Bewertung ein. Ein erster Blick ist keine Prüfung: Öffnen Sie jedes Dokument und prüfen Sie es gesondert.",
+  "notFound": "Diesen Scan gibt es nicht.",
+  "loadFailed": "Die Dokumente konnten nicht geladen werden. Versuchen Sie es erneut.",
+  "pending": "Einige Dokumente werden noch angesehen. Die Liste aktualisiert sich von selbst.",
+  "filter": "Typ",
+  "allTypes": "Alle Typen ({count})",
+  "typeCount": "{type} ({count})",
+  "export": "Als CSV herunterladen",
+  "empty": "Auf den Seiten dieses Scans wurden keine verlinkten PDF-, Word-, Excel- oder PowerPoint-Dateien gefunden. Nach Dokumenten wird nur in Website-Scans gesucht.",
+  "count": "{shown} von {total} Dokumenten angezeigt",
+  "type": {
+    "pdf": "PDF",
+    "word": "Word",
+    "excel": "Excel",
+    "powerPoint": "PowerPoint"
+  },
+  "address": "Adresse",
+  "size": "Größe",
+  "bytes": "0 Byte | 1 Byte | {count} Byte",
+  "statusLabel": "Anfrage",
+  "status": {
+    "pending": "Wartet darauf, angesehen zu werden",
+    "checked": "Der Server hat geantwortet",
+    "failed": "Fehlgeschlagen",
+    "skipped": "Nicht angefragt"
+  },
+  "problem": {
+    "offSite": "Nicht angefragt: Das Dokument liegt auf einer anderen Website",
+    "robots": "Nicht angefragt: Die robots.txt der Website erlaubt es nicht",
+    "blocked": "Nicht angefragt: Die Adresse ist für Scans nicht erlaubt",
+    "httpError": "Der Server hat mit dem Status {status} geantwortet",
+    "unreachable": "Der Server war nicht erreichbar"
+  },
+  "tagged": "Getaggt",
+  "hasTitle": "Titel festgelegt",
+  "language": "Sprache",
+  "yes": "Ja",
+  "no": "Nein",
+  "unknown": "Unbekannt",
+  "firstLook": "Nur nach den ersten Bytes der Datei. „Unbekannt“ heißt, dass sie es nicht gezeigt haben; das Dokument muss trotzdem gesondert geprüft werden.",
+  "linkedFromLabel": "Seiten, die auf {name} verlinken",
+  "linkedFrom": "Von keiner Seite verlinkt | Von 1 Seite verlinkt | Von {count} Seiten verlinkt",
+  "linkText": "Linktext: {text}",
+  "noLinkText": "Der Link hat keinen Text.",
+  "suggestion": {
+    "both": "Vorschlag: Nennen Sie im Linktext Dateityp und Größe, zum Beispiel „Jahresbericht ({type}, 1,2 MB)“.",
+    "type": "Vorschlag: Nennen Sie im Linktext den Dateityp, zum Beispiel „({type})“.",
+    "size": "Vorschlag: Nennen Sie im Linktext die Dateigröße, zum Beispiel „(1,2 MB)“."
+  },
+  "projectIntro": "PDF- und Office-Dateien, die von den Seiten des letzten abgeschlossenen Website-Scans verlinkt sind. Sie werden aufgelistet, nicht bewertet, und müssen gesondert geprüft werden.",
+  "projectLink": "Dokumente des Website-Scans vom {date}",
+  "projectNone": "Es wurde noch kein Website-Scan abgeschlossen."
+}

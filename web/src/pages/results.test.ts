@@ -355,6 +355,27 @@ describe('scan results', () => {
     expect(api.scans.some((scan) => scan.id === completedScan.id)).toBe(false)
   })
 
+  it('refuses to delete the scan of a completed audit', async () => {
+    const { wrapper, api } = await mountApp(`/scans/${completedScan.id}`, fakeApi({ auditLockedScans: [completedScan.id] }))
+
+    await wrapper.find('[data-testid="delete-scan"]').trigger('click')
+    await flushPromises()
+    ;(document.querySelector('[data-testid="delete-confirm"]') as HTMLElement).click()
+    await flushPromises()
+
+    expect(document.querySelector('[role="alertdialog"] [role="alert"]')?.textContent).toContain('a completed audit\'s sample was drawn from it')
+    expect(api.scans.some((scan) => scan.id === completedScan.id)).toBe(true)
+  })
+
+  it('says when the results of a scan were removed under the retention rule', async () => {
+    const api = fakeApi()
+    api.details[completedScan.id]!.summary.prunedAt = '2026-12-05T03:30:00Z'
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}`, api)
+
+    expect(wrapper.find('[data-testid="scan-pruned"]').text()).toContain('The results of this scan were removed on Dec 5, 2026 under the retention rule.')
+    expect(await axeViolations()).toEqual([])
+  })
+
   it('offers no delete button while a scan runs', async () => {
     const { wrapper } = await mountApp(`/scans/${runningScan.id}`)
     expect(wrapper.find('[data-testid="delete-scan"]').exists()).toBe(false)

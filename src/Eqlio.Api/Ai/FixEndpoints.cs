@@ -5,7 +5,7 @@ using Microsoft.Extensions.Options;
 
 namespace Eqlio.Api.Ai;
 
-/// <param name="Lang">The language of the reason: <c>en</c>, <c>tr</c> or <c>de</c>.</param>
+/// <param name="Lang">The language of the reason: <c>en</c>, <c>tr</c>, <c>de</c> or <c>fr</c>.</param>
 /// <param name="Scan">The scan whose element is fixed; by default the latest that found the issue.</param>
 /// <param name="Regenerate">Ask the model again even when a fix is stored.</param>
 public record FixRequest(string? Lang, Guid? Scan, bool Regenerate = false);

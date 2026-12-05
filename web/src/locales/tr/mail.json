@@ -56,5 +56,20 @@
     "failed": "Deneme iletisi gönderilemedi: {error}",
     "notConfigured": "Önce bir e-posta sunucusu kaydedin.",
     "error": "Deneme iletisi gönderilemedi."
+  },
+  "digest": {
+    "heading": "Haftalık özet",
+    "intro": "Haftalık özetin, bildirim ayarlarından açan kullanıcılara ne zaman gönderileceği. Her kullanıcı özeti seçtiği dilde ve seçtiği projeler için alır.",
+    "day": "Gün",
+    "time": "Saat",
+    "timeZone": "Saat dilimi",
+    "note": "Özet bu zamandan önceki yedi günü kapsar. Değişiklik olmayan haftada, kullanıcı yine de istemediyse bir şey gönderilmez.",
+    "save": "Özet zamanını kaydet",
+    "saved": "Özet zamanı kaydedildi.",
+    "saveFailed": "Özet zamanı kaydedilemedi.",
+    "loadFailed": "Özet zamanı yüklenemedi.",
+    "timeInvalid": "Saati SS:dd biçiminde girin.",
+    "timeZoneInvalid": "Listeden bir saat dilimi seçin.",
+    "dayInvalid": "Haftanın bir gününü seçin."
   }
 }

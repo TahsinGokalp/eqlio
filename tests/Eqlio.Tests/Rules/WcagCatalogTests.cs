@@ -40,7 +40,7 @@ public class WcagCatalogTests
         Assert.Equal(WcagCatalog.All.Count, WcagCatalog.All.Select(c => c.Number).Distinct().Count());
         foreach (var criterion in WcagCatalog.All)
         {
-            foreach (var language in new[] { "en", "tr", "de" })
+            foreach (var language in Eqlio.Core.Localization.InterfaceLanguages.All)
             {
                 Assert.False(string.IsNullOrWhiteSpace(criterion.Name(language)), $"{criterion.Number} has no {language} name");
             }

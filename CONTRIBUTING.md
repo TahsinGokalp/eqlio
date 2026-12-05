@@ -66,7 +66,7 @@ Eqlio never promises conformance. Do not write that something is "fully complian
 
 ## Translations
 
-The interface is in English, Turkish and German. Every new text in the interface is added in all three languages in the same pull request; the tests fail when a language is missing a key.
+The interface is in English, Turkish, German, French and Spanish. Every new text in the interface is added in all of them in the same pull request; the tests fail when a language is missing a key. Adding a language is described in [docs/languages.md](docs/languages.md).
 
 - Interface messages are in `web/src/locales/<language>/<area>.json`. The file name is the key prefix.
 - Follow the [glossary](docs/glossary.md) for accessibility terms. If a term is missing, add it there first.

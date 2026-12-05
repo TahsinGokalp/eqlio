@@ -1,4 +1,5 @@
 import type { PaletteId } from '@/lib/palette'
+import type { LocaleCode } from '@/i18n'
 
 export type ScanStatus = 'pending' | 'running' | 'completed' | 'failed' | 'cancelled' | 'interrupted'
 
@@ -95,6 +96,60 @@ export interface ScanSummary {
   flowId?: string | null
   /** For a `flow` scan, the name of the flow it ran. */
   flowName?: string | null
+  /**
+   * When the scan's results were removed under a retention rule; empty while they are kept. Its counts and score are
+   * those it had then.
+   */
+  prunedAt?: string | null
+}
+
+/** How long scan results are kept; an empty limit means none. */
+export interface Retention {
+  keepScans: number | null
+  keepDays: number | null
+}
+
+export interface ProjectStorage {
+  id: string
+  name: string
+  /** The project's own rule; null when it follows the installation's. */
+  retention: Retention | null
+  scans: number
+  /** Scans whose results were removed. */
+  prunedScans: number
+  /** The size of the project's rows, without indexes; an estimate. */
+  databaseBytes: number
+  files: number
+  fileBytes: number
+}
+
+export type CleanupKind = 'retention' | 'scan' | 'project'
+
+export interface CleanupCounts {
+  scans: number
+  pages: number
+  findings: number
+  reports: number
+  files: number
+  bytes: number
+}
+
+export interface CleanupRecord extends CleanupCounts {
+  id: number
+  kind: CleanupKind
+  at: string
+  projectId: string | null
+  /** Null once the project is deleted. */
+  projectName: string | null
+}
+
+export interface Storage {
+  retention: Retention
+  databaseBytes: number
+  files: number
+  fileBytes: number
+  projects: ProjectStorage[]
+  cleanups: CleanupRecord[]
 }
 
 /** Why a scan or a page went wrong: a code the interface translates, and the values its text names. */
@@ -136,15 +191,75 @@ export interface ScanPage {
   hasScreenshot: boolean
   /** The page state a user flow's scan step recorded; null for pages opened by address. */
   state?: string | null
+  /** The scan pressed Tab through the page; see `api.getPageKeyboard`. */
+  hasKeyboard?: boolean
+}
+
+/** Why a keyboard walk ended. */
+export type KeyboardWalkEnd = 'completed' | 'noStops' | 'stopLimit' | 'timeLimit' | 'trapped' | 'interrupted'
+
+/** Whether focus on a stop could be seen. */
+export type KeyboardFocusVisibility = 'visible' | 'faint' | 'none' | 'offscreen' | 'notChecked'
+
+/** One element the focus reached, in CSS pixels of the page screenshot. */
+export interface KeyboardStop {
+  number: number
+  selector: string
+  role: string
+  name: string
+  x: number
+  y: number
+  width: number
+  height: number
+  /** In fixed or sticky content: placed where it shows at the top of the page. */
+  fixed: boolean
+  tabIndex: number | null
+  focusVisible: KeyboardFocusVisibility
+  changedPixels: number | null
+  obscured: 'no' | 'partly' | 'entirely'
+  inFrame: boolean
+}
+
+/** The keyboard walk of one page (docs/keyboard-checks.md). */
+export interface KeyboardWalk {
+  stops: KeyboardStop[]
+  end: KeyboardWalkEnd
+  durationMs: number
+  viewportWidth: number
+  viewportHeight: number
+  /** Size of the page screenshot; 0 without one. */
+  pageWidth: number
+  pageHeight: number
+  /** Elements Tab could reach, counted before the walk. */
+  tabbable: number
+  skipLink: { stop: number; text: string; target: string; targetExists: boolean; works: boolean } | null
+  /** Stop numbers of the part of the page focus stayed in. */
+  trap: number[]
+}
+
+export interface ScanPageKeyboard {
+  pageId: number
+  url: string
+  finalUrl: string | null
+  title: string | null
+  viewport: Viewport | null
+  hasScreenshot: boolean
+  walk: KeyboardWalk
 }
 
 /** A WCAG success criterion, named in the language the results were asked for. */
 export interface WcagCriterion {
   number: string
   name: string
-  level: 'A' | 'AA' | 'AAA'
+  /** Empty only for an EN 301 549 clause checked by hand that an issue was recorded from. */
+  level: 'A' | 'AA' | 'AAA' | ''
   /** The WCAG version that introduced it. */
   version: string
+  /**
+   * The EN 301 549 clause that requires it, for example `9.1.4.3`; null for a Level AAA criterion. An issue recorded
+   * from an EN 301 549 clause checked by hand carries that clause as its number and here, with an empty level.
+   */
+  en301549?: string | null
 }
 
 /** How much of a success criterion the rule engine checks. */
@@ -193,6 +308,11 @@ export interface ScanIssue {
   hasScreenshot: boolean
   /** Why there is no screenshot; null when there is one, or for results stored before screenshots. */
   screenshotSkip: ScreenshotSkip | null
+  /**
+   * For findings of the layout checks: the element before the page was changed is at
+   * `api.issueBeforeScreenshotUrl`, and the screenshot above shows it after the change.
+   */
+  hasBeforeScreenshot?: boolean
 }
 
 export interface ScanDetail {
@@ -206,6 +326,102 @@ export interface ScanDetail {
   comparison: ScanComparison | null
   /** How each step of the user flows the scan ran went; null when it ran none. */
   flowSteps?: FlowStepResult[] | null
+  /** Documents found linked from the scan's pages (site scans only). */
+  documentCount?: number
+  /** Video, audio and embedded players found on the scan's pages. */
+  mediaCount?: number
+}
+
+export type MediaKind = 'video' | 'audio' | 'embed'
+export const mediaKinds: readonly MediaKind[] = ['video', 'audio', 'embed']
+export type MediaVerdict = 'failure' | 'review' | 'none'
+export type MediaFindingCode = 'captions' | 'descriptions' | 'transcript' | 'audioControl' | 'pause' | 'embed'
+
+export interface MediaFinding {
+  code: MediaFindingCode
+  /** The page shows the problem for certain; otherwise a person has to check. */
+  failure: boolean
+  /** WCAG success criteria, such as `1.2.2`. */
+  criteria: string[]
+}
+
+export interface ScanMediaPage {
+  pageId: number
+  pageUrl: string
+  pageTitle: string | null
+  selector: string
+}
+
+export interface ScanMedia {
+  kind: MediaKind
+  source: string | null
+  /** For a player: `youtube`, `vimeo` and the like, or `other`. */
+  provider: string | null
+  name: string | null
+  captions: boolean
+  descriptions: boolean
+  autoplay: boolean
+  muted: boolean
+  controls: boolean
+  loop: boolean
+  /** Seconds, when the browser had read it. */
+  duration: number | null
+  hidden: boolean
+  pauseNearby: boolean
+  /** Text of a nearby link or heading that may be a transcript; a guess. */
+  transcript: string | null
+  verdict: MediaVerdict
+  findings: MediaFinding[]
+  pages: ScanMediaPage[]
+}
+
+export interface ScanMediaList {
+  counts: Record<MediaKind, number>
+  failures: number
+  truncated: boolean
+  media: ScanMedia[]
+}
+
+export type DocumentType = 'pdf' | 'word' | 'excel' | 'powerPoint'
+export const documentTypes: readonly DocumentType[] = ['pdf', 'word', 'excel', 'powerPoint']
+export type DocumentStatus = 'pending' | 'checked' | 'failed' | 'skipped'
+export type DocumentProblem = 'offSite' | 'robots' | 'blocked' | 'httpError' | 'unreachable'
+
+export interface ScanDocumentLink {
+  pageId: number
+  pageUrl: string
+  pageTitle: string | null
+  /** The text a reader hears for the link; null when it has none. */
+  text: string | null
+  namesType: boolean
+  namesSize: boolean
+}
+
+export interface ScanDocument {
+  id: number
+  url: string
+  type: DocumentType
+  status: DocumentStatus
+  problem: DocumentProblem | null
+  httpStatus: number | null
+  contentType: string | null
+  /** Bytes, from the server's headers; null when it did not say. */
+  size: number | null
+  /** PDF only: tagged or not; null when the first bytes did not tell. */
+  tagged: boolean | null
+  hasTitle: boolean | null
+  hasLanguage: boolean | null
+  language: string | null
+  /** Some link to it does not say the file's type and size: a suggestion, not a failure. */
+  linkTextSuggestion: boolean
+  links: ScanDocumentLink[]
+}
+
+export interface ScanDocumentList {
+  counts: Record<DocumentType, number>
+  /** Some documents are still waiting to be checked. */
+  pending: boolean
+  documents: ScanDocument[]
 }
 
 export type FlowKind = 'signIn' | 'journey'
@@ -392,6 +608,39 @@ export interface IssueGroup {
   pageUrl: string | null
   selector: string | null
   auditId: string | null
+  /** The person the issue is assigned to; null while it is unassigned. */
+  assignee?: IssueUser | null
+  /** How soon the issue is worth fixing, and why. */
+  priority?: IssuePriority | null
+}
+
+/** A user group an issue mostly affects (Eqlio's own estimate from its success criteria). */
+export type UserGroup = 'blind' | 'lowVision' | 'colour' | 'deaf' | 'motor' | 'cognitive' | 'seizures'
+
+/** How soon an issue is worth fixing, and what it was computed from (see docs/issue-priority.md). */
+export interface IssuePriority {
+  /** Higher is sooner. */
+  value: number
+  /** The version of the formula. */
+  version: number
+  impact: Impact
+  /** The pages it was counted on. */
+  pages: number
+  /** The pages the scan checked; 0 for an issue recorded from an audit. */
+  checkedPages: number
+  /** Found on two or more pages: one fix covers all of them. */
+  shared: boolean
+  /** The lowest WCAG level among its criteria; null for a best practice. */
+  level: 'A' | 'AA' | 'AAA' | null
+  groups: UserGroup[]
+  /** Found on a page that matches one of the project's important page patterns. */
+  important: boolean
+}
+
+/** A person issues can be assigned to. */
+export interface IssueUser {
+  id: string
+  email: string
 }
 
 /** Where an issue comes from: a scan, or a person who recorded it in an audit. */
@@ -405,7 +654,7 @@ export type IssueReview = 'problem' | 'notProblem' | 'later'
 /** The review filter: a decision, or `pending` for none yet. */
 export type IssueReviewFilter = IssueReview | 'pending'
 
-/** One change of an issue's status or note. */
+/** One change of an issue's status, note, review decision or assignee. */
 export interface IssueStatusChange {
   fromStatus: IssueStatus
   toStatus: IssueStatus
@@ -415,13 +664,78 @@ export interface IssueStatusChange {
   reviewChanged: boolean
   /** The new review decision when `reviewChanged`; null when it was removed. */
   review: IssueReview | null
-  /** `manual`, or a scan's `foundAgain` or `notFound`. */
-  cause: 'manual' | 'foundAgain' | 'notFound'
-  /** The e-mail address of the person who made a manual change. */
+  /**
+   * `manual`; a scan's `foundAgain` or `notFound`; or `accountDisabled` / `accountDeleted` when the assignee's account
+   * was disabled or deleted and the issue became unassigned.
+   */
+  cause: 'manual' | 'foundAgain' | 'notFound' | 'accountDisabled' | 'accountDeleted'
+  /** The e-mail address of the person who made the change. */
   changedBy: string | null
   /** The scan that made an automatic change. */
   scanId: string | null
   changedAt: string
+  assignmentChanged?: boolean
+  /** The person it was assigned to before, when `assignmentChanged`; null when unassigned or the account is gone. */
+  fromAssignee?: string | null
+  /** The person it is assigned to now, when `assignmentChanged`; null when unassigned or the account is gone. */
+  toAssignee?: string | null
+}
+
+/** A comment on an issue: plain text, shown as text. */
+export interface IssueComment {
+  id: number
+  issueId: number
+  body: string
+  /** The author's e-mail address, while the account exists. */
+  author: string | null
+  createdAt: string
+  editedAt: string | null
+  /** The signed-in user may change and delete it. */
+  canChange: boolean
+}
+
+/** One entry of an issue's activity stream. */
+export type IssueActivityEntry =
+  | { type: 'change'; at: string; change: IssueStatusChange; comment: null }
+  | { type: 'comment'; at: string; change: null; comment: IssueComment }
+
+export interface IssueActivity {
+  /** The most recent entries, oldest first. */
+  items: IssueActivityEntry[]
+  /** Every change and comment the issue has. */
+  total: number
+  canComment: boolean
+}
+
+/** When the installation sends the weekly digest. */
+export interface DigestSchedule {
+  day: ScheduleDay
+  /** HH:mm in the time zone. */
+  time: string
+  timeZone: string
+}
+
+/** The signed-in user's e-mails: about issues assigned to them or comments that mention them, and the weekly digest. */
+export interface NotificationSettings {
+  issues: boolean
+  language: ProjectLanguage
+  /** Whether the user gets the weekly digest. */
+  digest: boolean
+  /** Whether the digest is sent even in a week in which nothing changed. */
+  digestWhenQuiet: boolean
+  /** The projects the digest covers; empty for every project. */
+  digestProjects: string[]
+  /** Whether a mail server is set up; without one the digest is hidden. */
+  mailConfigured: boolean
+  schedule: DigestSchedule
+}
+
+export interface NotificationSettingsInput {
+  issues: boolean
+  language: ProjectLanguage
+  digest?: boolean
+  digestWhenQuiet?: boolean
+  digestProjects?: string[]
 }
 
 export interface IssueState {
@@ -432,6 +746,8 @@ export interface IssueState {
   review: IssueReview | null
   /** The most recent changes, newest first. */
   history: IssueStatusChange[]
+  /** The person the issue is assigned to; null while it is unassigned. */
+  assignee?: IssueUser | null
 }
 
 export interface IssueList {
@@ -444,12 +760,14 @@ export interface IssueList {
   criteria: WcagCriterion[]
 }
 
-export type IssueSort = 'pages' | 'impact' | 'occurrences' | 'rule' | 'firstSeen' | 'lastSeen'
+export type IssueSort = 'priority' | 'pages' | 'impact' | 'occurrences' | 'rule' | 'firstSeen' | 'lastSeen'
 
 /** Filters, sort order and page of an issue list; empty fields are left out. */
 export interface IssueQuery {
   impact?: Impact
   criterion?: string
+  /** An EN 301 549 clause, for example `9.1.4.3`. */
+  clause?: string
   level?: 'A' | 'AA' | 'AAA'
   /** Part of a page address. */
   url?: string
@@ -463,6 +781,8 @@ export interface IssueQuery {
   element?: string
   /** Issues new, back or found again in the scan, compared with the scan before; for a scan's list. */
   change?: 'new' | 'reopened' | 'recurring'
+  /** `me`, `none` (unassigned) or a user's id. */
+  assignee?: string
   sort?: IssueSort
   dir?: 'asc' | 'desc'
   page?: number
@@ -479,6 +799,8 @@ export interface IssueElement {
   html: string | null
   hasScreenshot: boolean
   screenshotSkip: ScreenshotSkip | null
+  /** For findings of the layout checks: a screenshot before the page was changed; see `api.issueBeforeScreenshotUrl`. */
+  hasBeforeScreenshot?: boolean
 }
 
 export interface IssueDetail {
@@ -517,6 +839,8 @@ export interface IssueDetail {
   selector: string | null
   auditId: string | null
   auditName: string | null
+  /** How soon the issue is worth fixing, and why. */
+  priority?: IssuePriority | null
 }
 
 function auditPath(projectId: string, id: string): string {
@@ -534,7 +858,8 @@ function queryString(values: Record<string, string | number | null | undefined>)
 }
 export type WcagVersion = '2.1' | '2.2'
 export type WcagLevel = 'A' | 'AA'
-export type ProjectLanguage = 'en' | 'tr' | 'de'
+/** An interface language; projects, reports and e-mails use the same languages (`locales` in `i18n.ts`). */
+export type ProjectLanguage = LocaleCode
 
 export interface ScanSettings {
   maxPages: number
@@ -549,12 +874,18 @@ export interface ScanSettings {
   requestDelayMs: number
   includePatterns: string[]
   excludePatterns: string[]
+  /** Path patterns of the site's most important pages; issues on them get a higher priority. Scans do not use them. */
+  importantPatterns?: string[]
   viewports: Viewport[]
   wcagVersion: WcagVersion
   wcagLevel: WcagLevel
   concurrency: number
   /** Also store a screenshot of every whole page. */
   fullPageScreenshots: boolean
+  /** Press Tab through every page in the first screen size and run the keyboard rules. */
+  keyboardChecks: boolean
+  /** Check every page in the first screen size at 320 px, at 200 % zoom and with wider text spacing, and measure its controls. */
+  layoutChecks: boolean
 }
 
 /** The body of create and update. */
@@ -657,9 +988,81 @@ export interface ProjectSummary {
 export type AiProviderKind = 'openAiCompatible' | 'anthropic'
 
 /** The kinds of work a model is chosen for. */
-export type AiTaskName = 'explain' | 'fix'
+export type AiTaskName = 'explain' | 'fix' | 'altText' | 'summary'
 
-export const aiTasks: readonly AiTaskName[] = ['explain', 'fix']
+export const aiTasks: readonly AiTaskName[] = ['explain', 'fix', 'altText', 'summary']
+
+/** A scan's AI summary in one language; it passed the number and wording checks before it was stored. */
+export interface ScanAiSummary {
+  language: ProjectLanguage
+  text: string
+  model: string
+  /** How many answers were asked for until one passed the checks. */
+  attempts: number
+  createdAt: string
+}
+
+export interface ScanAiSummaryState {
+  /** The summary task has a model. */
+  enabled: boolean
+  model: string | null
+  /** The stored summary in the language asked for. */
+  summary: ScanAiSummary | null
+  /** The languages a summary of the scan is stored in. */
+  languages: ProjectLanguage[]
+}
+
+export type AltTextReason = 'missing' | 'fileName' | 'generic' | 'tooLong'
+export type AltTextStatus = 'queued' | 'suggesting' | 'ready' | 'failed'
+export type AltTextRole = 'informative' | 'functional' | 'decorative' | 'complex' | 'text'
+export type AltTextReview = 'draft' | 'approved' | 'rejected'
+
+/** A model's suggestion for one image: a draft until a person approves or rejects it. */
+export interface AltTextSuggestion {
+  id: string
+  status: AltTextStatus
+  /** Why it failed, as a code to translate. */
+  error: string | null
+  /** The language the alternative is written in: the page's. */
+  language: string
+  role: AltTextRole | null
+  /** Empty for a decorative image. */
+  suggestedAlt: string | null
+  longDescription: string | null
+  note: string | null
+  model: string | null
+  review: AltTextReview
+  approvedAlt: string | null
+  reviewedAt: string | null
+  hasImage: boolean
+  updatedAt: string
+}
+
+/** An image of a scanned page whose text alternative is missing or looks wrong. */
+export interface AltTextImage {
+  pageId: number
+  pageUrl: string
+  selector: string
+  kind: string
+  source: string | null
+  currentAlt: string | null
+  reason: AltTextReason
+  inLink: boolean
+  linkText: string | null
+  pageLanguage: string | null
+  suggestion: AltTextSuggestion | null
+}
+
+export interface AltTextList {
+  /** The altText task has a model. */
+  enabled: boolean
+  provider: string | null
+  model: string | null
+  /** The project signs in to its site; its images need a separate confirmation before they are sent. */
+  signInRequired: boolean
+  estimatedInputTokensPerImage: number
+  images: AltTextImage[]
+}
 
 /** An AI provider. Its API key is never sent back; `hasApiKey` says whether one is stored. */
 export interface AiProvider {
@@ -737,9 +1140,82 @@ export interface AiUsage {
   totals: AiUsageTotal[]
 }
 
+/** What a user may do; each role includes the ones before it (see docs/roles.md). */
+export type UserRole = 'viewer' | 'member' | 'admin' | 'owner'
+
+export const userRoles: readonly UserRole[] = ['viewer', 'member', 'admin', 'owner']
+
 export interface AccountUser {
   id: string
   email: string
+  role: UserRole
+  /** The user can sign in with a password; false for accounts made through single sign-on. */
+  hasPassword: boolean
+}
+
+export type UserStatus = 'active' | 'invited' | 'invitationExpired' | 'disabled'
+
+export interface UserSummary {
+  id: string
+  email: string
+  role: UserRole
+  status: UserStatus
+  createdAt: string
+  disabledAt: string | null
+  /** For an invited user, when the invitation link stops working. */
+  invitationExpiresAt: string | null
+  /** The user is the one signed in. */
+  isYou: boolean
+}
+
+/** The answer to an invitation: sent by e-mail, or a one-time link to pass on. */
+export interface Invitation {
+  user: UserSummary
+  mailed: boolean
+  /** The one-time link, when it was not sent by e-mail; shown only once. */
+  link: string | null
+  /** Why the e-mail could not be sent, in English. */
+  mailError: string | null
+}
+
+export type SecurityEventKind =
+  | 'userInvited'
+  | 'invitationRenewed'
+  | 'invitationAccepted'
+  | 'roleChanged'
+  | 'userDisabled'
+  | 'userEnabled'
+  | 'userDeleted'
+  | 'aiProviderCreated'
+  | 'aiProviderChanged'
+  | 'aiProviderDeleted'
+  | 'mailSettingsChanged'
+  | 'mailSettingsDeleted'
+  | 'siteAuthenticationChanged'
+  | 'siteAuthenticationDeleted'
+  | 'flowSecretsChanged'
+  | 'webhookCreated'
+  | 'webhookChanged'
+  | 'webhookDeleted'
+  | 'singleSignOnChanged'
+  | 'singleSignOnDeleted'
+  | 'singleSignOnUserCreated'
+  | 'singleSignOnLinked'
+  | 'singleSignOnRoleChanged'
+  | 'localSignInEnabledFromCommandLine'
+  | 'passwordResetFromCommandLine'
+  | 'reportShareCreated'
+  | 'reportShareRevoked'
+
+export interface SecurityEvent {
+  id: number
+  at: string
+  kind: SecurityEventKind
+  actorEmail: string | null
+  targetEmail: string | null
+  projectId: string | null
+  /** What changed, in English; never a secret. */
+  detail: string | null
 }
 
 /** A model's explanation of an issue, written in the language it was asked for. */
@@ -799,6 +1275,8 @@ export interface ScanReport {
   status: ReportStatus
   /** A summary leaves out the examples of elements, for scans with many issues. */
   detail: ReportDetail
+  /** The report starts with the scan's AI summary in its language. */
+  includeSummary: boolean
   createdAt: string
   finishedAt: string | null
   issueCount: number | null
@@ -915,9 +1393,16 @@ export interface WebhookDelivery {
   nextAttemptAt: string | null
 }
 
-/** A project's webhook; its secret is never sent back. */
+export const webhookKinds = ['webhook', 'slack', 'teams', 'discord'] as const
+export type WebhookKind = (typeof webhookKinds)[number]
+
+/**
+ * A project's webhook or chat channel; its secret is never sent back. A chat channel's address is its secret, so `url`
+ * holds only its scheme and host (`https://hooks.slack.com/…`).
+ */
 export interface Webhook {
   id: string
+  kind: WebhookKind
   url: string
   events: WebhookEvent[]
   enabled: boolean
@@ -928,22 +1413,97 @@ export interface Webhook {
 }
 
 export interface WebhookInput {
-  url: string
-  /** Needed to add a webhook; left out on change keeps the stored one. */
+  /** Set when adding; it cannot change. */
+  kind?: WebhookKind
+  /** For a chat channel, left out on change keeps the stored address. */
+  url?: string
+  /** Needed to add a webhook; left out on change keeps the stored one. Chat channels have none. */
   secret?: string
   events: WebhookEvent[]
   enabled: boolean
 }
 
+/** How users may sign in: with a password, through the organisation's identity provider, or both. */
+export interface SignInMethods {
+  local: boolean
+  singleSignOn: boolean
+}
+
 export interface SessionState {
   setupRequired: boolean
   user: AccountUser | null
+  signIn: SignInMethods
+}
+
+export const singleSignOnSignUps = ['closed', 'open', 'allowedDomains'] as const
+export type SingleSignOnSignUp = (typeof singleSignOnSignUps)[number]
+
+/** A value of the provider's group or role claim and the role it gives; owners are only made in Eqlio. */
+export interface SingleSignOnRoleMapping {
+  value: string
+  role: Exclude<UserRole, 'owner'>
+}
+
+/** The OpenID Connect provider users may sign in with; the client secret is never sent back. */
+export interface SingleSignOnSettings {
+  configured: boolean
+  enabled: boolean
+  discoveryUrl: string | null
+  clientId: string | null
+  hasClientSecret: boolean
+  /** A secret is stored but cannot be decrypted any more; it must be entered again. */
+  clientSecretUnreadable: boolean
+  scopes: string
+  signUp: SingleSignOnSignUp
+  allowedDomains: string[]
+  roleClaim: string | null
+  roleMappings: SingleSignOnRoleMapping[]
+  localSignInDisabled: boolean
+  /** The address to register at the provider as the redirect URI. */
+  redirectUri: string
+  updatedAt: string | null
+}
+
+export interface SingleSignOnSettingsInput {
+  enabled: boolean
+  discoveryUrl: string
+  clientId: string
+  /** Left out keeps the stored secret, an empty string removes it. */
+  clientSecret?: string
+  scopes: string
+  signUp: SingleSignOnSignUp
+  allowedDomains: string[]
+  roleClaim: string
+  roleMappings: SingleSignOnRoleMapping[]
+  localSignInDisabled: boolean
+}
+
+export interface SingleSignOnTestResult {
+  ok: boolean
+  issuer: string | null
+  /** Why the provider's document could not be read, in English. */
+  error: string | null
 }
 
 export type AuditStatus = 'draft' | 'inProgress' | 'completed'
-/** What an audit is checked against: WCAG criteria, or the ministry's Level A checklist (Türkiye). */
-export type AuditStandard = 'wcag' | 'turkeyLevelA'
-export const auditStandards: AuditStandard[] = ['wcag', 'turkeyLevelA']
+/**
+ * What an audit is checked against: WCAG criteria, the ministry's Level A checklist (Türkiye), EN 301 549, or the test
+ * steps for Germany's BITV 2.0 (the clauses of an EN 301 549 version split into steps, with the checks BITV 2.0 adds).
+ */
+export type AuditStandard = 'wcag' | 'turkeyLevelA' | 'en301549' | 'bitv'
+export const auditStandards: AuditStandard[] = ['wcag', 'turkeyLevelA', 'en301549', 'bitv']
+
+/**
+ * The versions of EN 301 549 an audit can follow, as the API keeps them (see docs/en-301-549.md): the WCAG version of
+ * their chapter 9, and whether the version is cited in the Official Journal of the European Union.
+ */
+export const en301549Versions = [
+  { version: '3.2.1', wcagVersion: '2.1', cited: true },
+  { version: '4.1.1', wcagVersion: '2.2', cited: false },
+] as const
+export type En301549Version = (typeof en301549Versions)[number]['version']
+/** The version a new audit takes: the one cited in the Official Journal. */
+export const defaultEn301549Version: En301549Version = '3.2.1'
 export type AuditPlatform = 'web' | 'mobile'
 export const auditPlatforms: AuditPlatform[] = ['web', 'mobile']
 export const auditStatuses: AuditStatus[] = ['draft', 'inProgress', 'completed']
@@ -1028,7 +1588,7 @@ export interface Audit {
   auditor: string | null
   status: AuditStatus
   standard: AuditStandard
-  /** For the Turkish checklist, the version of the list the audit answers. */
+  /** For the Turkish checklist, the version of the list the audit answers; for EN 301 549, the version of the standard. */
   checklistVersion: string | null
   platform: AuditPlatform
   institution: string | null
@@ -1078,6 +1638,14 @@ export interface InventoryMedia {
   autoplay: boolean
   muted: boolean
   controls: boolean
+  descriptions?: boolean
+  loop?: boolean
+  duration?: number | null
+  hidden?: boolean
+  pauseNearby?: boolean
+  transcript?: string | null
+  provider?: string | null
+  name?: string | null
 }
 
 export interface PageInventory {
@@ -1158,6 +1726,7 @@ export interface AutomatedCount {
 export interface ChecklistItem {
   number: string
   name: string
+  /** Empty for an EN 301 549 clause checked by hand. */
   level: WcagCriterion['level']
   version: string
   automation: WcagAutomation
@@ -1174,6 +1743,10 @@ export interface ChecklistItem {
   evidenceCount: number
   updatedBy: string | null
   updatedAt: string | null
+  /** For an audit against EN 301 549, the clause the item stands for; a clause checked by hand has it as its number. */
+  clause: string | null
+  /** For an audit under BITV 2.0, the test step the item stands for, such as `9.1.1.1a` or `BITV-4.1`. */
+  step?: string | null
 }
 
 export interface AuditChecklist {
@@ -1189,6 +1762,9 @@ export interface AuditChecklist {
   total: number
   checked: number
   criteria: ChecklistItem[]
+  standard: AuditStandard
+  /** For EN 301 549 and BITV 2.0, the version of EN 301 549. */
+  standardVersion: string | null
 }
 
 export interface AuditResultValue {
@@ -1228,6 +1804,7 @@ export interface ManualIssue {
 export interface CriterionResult {
   number: string
   name: string
+  /** Empty for an EN 301 549 clause checked by hand. */
   level: WcagCriterion['level']
   version: string
   automation: WcagAutomation
@@ -1248,6 +1825,10 @@ export interface CriterionResult {
   /** Changes of its results, newest first. */
   history: { pageUrl: string | null; outcome: AuditOutcome; noteChanged: boolean; user: string | null; changedAt: string }[]
   issues: ManualIssue[]
+  /** For an audit against EN 301 549, the clause the criterion stands for. */
+  clause: string | null
+  /** For an audit under BITV 2.0, the test step it stands for. */
+  step?: string | null
 }
 
 export interface EvidenceInput {
@@ -1276,6 +1857,7 @@ export const criterionStatuses: CriterionStatus[] = ['passed', 'failed', 'notApp
 export interface AuditTableRow {
   number: string
   name: string
+  /** Empty for an EN 301 549 clause checked by hand. */
   level: WcagCriterion['level']
   version: string
   automation: WcagAutomation
@@ -1291,6 +1873,10 @@ export interface AuditTableRow {
   pagesFailed: number
   status: CriterionStatus
   evidence: { id: number; kind: EvidenceKind; pageUrl: string | null; value: string; note: string | null; filePath: string | null }[]
+  /** For an audit against EN 301 549, the clause the row stands for. */
+  clause: string | null
+  /** For an audit under BITV 2.0, the test step the row stands for. */
+  step?: string | null
 }
 
 export interface AuditTableSummary {
@@ -1316,6 +1902,51 @@ export interface AuditTable {
   pages: { url: string; title: string | null; pageType: SamplePageType }[]
   summary: AuditTableSummary
   criteria: AuditTableRow[]
+  standard: AuditStandard
+  /** For EN 301 549 and BITV 2.0, the version of EN 301 549. */
+  standardVersion: string | null
+}
+
+/** Whether reports may be shared by link in this installation, and the links' lifetimes in days. */
+export interface ReportSharing {
+  enabled: boolean
+  defaultDays: number
+  maxDays: number
+}
+
+/** What a shared link shows: a scan report, an audit's results, the Turkish review report or a statement. */
+export type ReportShareKind = 'scan' | 'audit' | 'review' | 'statement'
+
+/** A read-only link to one report; its secret is shown only when it is created. */
+export interface ReportShare {
+  id: string
+  projectId: string
+  kind: ReportShareKind
+  reportId: string
+  scanId: string | null
+  auditId: string | null
+  /** The scanned address for a scan report, the audit's name otherwise. */
+  title: string
+  language: string
+  reportCreatedAt: string
+  createdBy: string | null
+  createdAt: string
+  expiresAt: string
+  lastAccessedAt: string | null
+  accessCount: number
+  hasPassword: boolean
+}
+
+export interface CreatedReportShare {
+  share: ReportShare
+  path: string
+  /** The whole link with the installation's address; null when the server does not know it. */
+  url: string | null
+}
+
+export interface ReportShareList {
+  enabled: boolean
+  items: ReportShare[]
 }
 
 /** A report of one audit in one language; its files are at `api.auditReportFileUrl` once it is ready. */
@@ -1347,7 +1978,7 @@ export const statementTemplates: StatementTemplate[] = ['eu', 'germany', 'united
 
 /** The languages each template is written in; the first is the default. */
 export const statementLanguages: Record<StatementTemplate, ProjectLanguage[]> = {
-  eu: ['en', 'tr', 'de'],
+  eu: ['en', 'tr', 'de', 'es'],
   germany: ['de'],
   unitedKingdom: ['en'],
 }
@@ -1451,6 +2082,8 @@ export interface AuditInput {
   auditor: string
   status?: AuditStatus
   standard?: AuditStandard
+  /** For EN 301 549, the version of the standard; chosen when the audit is started. */
+  checklistVersion?: string
   platform?: AuditPlatform
   institution?: string
 }
@@ -1612,6 +2245,9 @@ export class RequestTokenError extends ApiError {}
 
 export class UnauthorizedError extends ApiError {}
 
+/** The signed-in user's role does not allow the request (HTTP 403). */
+export class ForbiddenError extends ApiError {}
+
 export class NotFoundError extends ApiError {}
 
 /** The request conflicts with the current state (HTTP 409); `code` and `problem` say how, when the API names it. */
@@ -1631,7 +2267,15 @@ export class ConflictError extends ApiError {
 export class TooManyRequestsError extends ApiError {}
 
 /** The AI provider failed or could not be reached (HTTP 502, or a failure part-way through a streamed answer). */
-export class ProviderError extends ApiError {}
+export class ProviderError extends ApiError {
+  /** The API's reason, when it names one: `failed`, or `unverified` for a summary that did not pass its checks. */
+  readonly code: string | undefined
+
+  constructor(status: number, code?: string) {
+    super(status)
+    this.code = code
+  }
+}
 
 /** The API hands out a request token in this cookie; changes must echo it in the header below. */
 const requestTokenCookie = 'XSRF-TOKEN'
@@ -1697,6 +2341,23 @@ export interface OpenApiDescription {
 export const openApiPath = '/openapi/v1.json'
 
 /** The panel's theme colour, the same for everyone on the installation. */
+/** A logo shown at the top of reports. */
+export interface ReportLogo {
+  /** The file as stored (an SVG after cleaning), as a `data:` address. */
+  file: string
+  contentType: 'image/png' | 'image/svg+xml'
+  altText: string
+  updatedAt: string
+}
+
+/** The organisation's name, logo and colour at the top of reports. */
+export interface ReportBranding {
+  organisationName: string | null
+  logo: ReportLogo | null
+  /** The theme colour, or the default one when it has less than 4.5:1 against white. */
+  color: string
+}
+
 export interface Appearance {
   /** A ready palette, or `custom` for the organisation's own colour. */
   palette: PaletteId | 'custom'
@@ -1761,14 +2422,18 @@ function failure(response: Response, body: unknown, expectUnauthorized?: boolean
         onUnauthorized?.()
       }
       return new UnauthorizedError(401)
+    case 403:
+      return new ForbiddenError(403)
     case 404:
       return new NotFoundError(404)
     case 409:
       return new ConflictError(409, body && typeof body === 'object' ? (body as Record<string, unknown>) : {})
     case 429:
       return new TooManyRequestsError(429)
-    case 502:
-      return new ProviderError(502)
+    case 502: {
+      const code = (body as { code?: unknown } | undefined)?.code
+      return new ProviderError(502, typeof code === 'string' ? code : undefined)
+    }
     default:
       return new ApiError(response.status)
   }
@@ -1895,6 +2560,30 @@ export const api = {
   changePassword: (currentPassword: string, newPassword: string) =>
     request<void>('/api/auth/password', { method: 'POST', body: json({ currentPassword, newPassword }) }),
 
+  listUsers: () => request<UserSummary[]>('/api/users'),
+  inviteUser: (email: string, role: UserRole, language: string) =>
+    request<Invitation>('/api/users', { method: 'POST', body: json({ email, role, language }) }),
+  renewInvitation: (id: string, language: string) =>
+    request<Invitation>(`/api/users/${encodeURIComponent(id)}/invitation`, { method: 'POST', body: json({ language }) }),
+  changeUserRole: (id: string, role: UserRole) =>
+    request<UserSummary>(`/api/users/${encodeURIComponent(id)}/role`, { method: 'PUT', body: json({ role }) }),
+  disableUser: (id: string) => request<UserSummary>(`/api/users/${encodeURIComponent(id)}/disable`, { method: 'POST' }),
+  enableUser: (id: string) => request<UserSummary>(`/api/users/${encodeURIComponent(id)}/enable`, { method: 'POST' }),
+  deleteUser: (id: string) => request<void>(`/api/users/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  listSecurityEvents: () => request<SecurityEvent[]>('/api/security-events'),
+  lookupInvitation: (token: string) =>
+    request<{ email: string; role: UserRole }>('/api/invitations/lookup', {
+      method: 'POST',
+      body: json({ token }),
+      expectUnauthorized: true,
+    }),
+  acceptInvitation: (token: string, password: string) =>
+    request<AccountUser>('/api/invitations/accept', {
+      method: 'POST',
+      body: json({ token, password }),
+      expectUnauthorized: true,
+    }),
+
   listScans: () => request<ScanSummary[]>('/api/scans'),
   getScan: (id: string, language?: string) =>
     request<ScanDetail>(`/api/scans/${encodeURIComponent(id)}${language ? `?${queryString({ lang: language })}` : ''}`),
@@ -1922,18 +2611,75 @@ export const api = {
   /** Image addresses; the browser sends the session cookie with them. */
   issueScreenshotUrl: (scanId: string, issueId: number) =>
     `/api/scans/${encodeURIComponent(scanId)}/issues/${issueId}/screenshot`,
+  issueBeforeScreenshotUrl: (scanId: string, issueId: number) =>
+    `/api/scans/${encodeURIComponent(scanId)}/issues/${issueId}/screenshot/before`,
   pageScreenshotUrl: (scanId: string, pageId: number) =>
     `/api/scans/${encodeURIComponent(scanId)}/pages/${pageId}/screenshot`,
+  /** The keyboard walk of a page: the elements Tab reached, in order. */
+  getPageKeyboard: (scanId: string, pageId: number) =>
+    request<ScanPageKeyboard>(`/api/scans/${encodeURIComponent(scanId)}/pages/${pageId}/keyboard`),
+  getScanMedia: (scanId: string, kind?: MediaKind) =>
+    request<ScanMediaList>(`/api/scans/${encodeURIComponent(scanId)}/media?` + queryString({ kind })),
+  getScanDocuments: (scanId: string, type?: DocumentType) =>
+    request<ScanDocumentList>(`/api/scans/${encodeURIComponent(scanId)}/documents?` + queryString({ type })),
+  /** Download address of the scan's documents as CSV; the browser sends the session cookie with it. */
+  scanDocumentsExportUrl: (scanId: string, language: string, type?: DocumentType) =>
+    `/api/scans/${encodeURIComponent(scanId)}/documents/export?` + queryString({ type, lang: language }),
+  getAltText: (scanId: string) => request<AltTextList>(`/api/scans/${encodeURIComponent(scanId)}/alt-text`),
+  requestAltText: (
+    scanId: string,
+    body: { items?: { pageId: number; selector: string }[]; all?: boolean; lang: string; confirmSignedIn: boolean },
+  ) =>
+    request<{ queued: number; skipped: number }>(`/api/scans/${encodeURIComponent(scanId)}/alt-text`, {
+      method: 'POST',
+      body: json(body),
+    }),
+  reviewAltText: (id: string, review: AltTextReview, alt?: string) =>
+    request<AltTextSuggestion>(`/api/alt-text/${encodeURIComponent(id)}/review`, {
+      method: 'PUT',
+      body: json({ review, alt }),
+    }),
+  altTextImageUrl: (id: string) => `/api/alt-text/${encodeURIComponent(id)}/image`,
+  /** Download address of the approved alternatives as CSV; the browser sends the session cookie with it. */
+  altTextExportUrl: (scanId: string, language: string) =>
+    `/api/scans/${encodeURIComponent(scanId)}/alt-text/export?` + queryString({ lang: language }),
+  keyboardScreenshotUrl: (scanId: string, pageId: number) =>
+    `/api/scans/${encodeURIComponent(scanId)}/pages/${pageId}/keyboard/screenshot`,
 
   listReports: (scanId: string) => request<ScanReportList>(`/api/scans/${encodeURIComponent(scanId)}/reports`),
   /** Queues a report of a finished scan; a report in that language already being prepared is answered instead. */
-  createReport: (scanId: string, language: ProjectLanguage, detail: ReportDetail = 'full') =>
+  createReport: (scanId: string, language: ProjectLanguage, detail: ReportDetail = 'full', includeSummary = false) =>
     request<ScanReport>(`/api/scans/${encodeURIComponent(scanId)}/reports`, {
       method: 'POST',
-      body: json({ lang: language, detail }),
+      body: json({ lang: language, detail, includeSummary }),
+    }),
+  /** The scan's stored AI summary in a language, and whether the summary task has a model. */
+  getScanSummary: (scanId: string, language: string) =>
+    request<ScanAiSummaryState>(`/api/scans/${encodeURIComponent(scanId)}/summary?` + queryString({ lang: language })),
+  /**
+   * Writes the scan's AI summary in a language, replacing the stored one. Throws `ConflictError` (no model, or the
+   * scan is not finished) and `ProviderError` with code `failed` or `unverified`.
+   */
+  createScanSummary: (scanId: string, language: string) =>
+    request<ScanAiSummary>(`/api/scans/${encodeURIComponent(scanId)}/summary`, {
+      method: 'POST',
+      body: json({ lang: language }),
     }),
   /** Download addresses; the browser sends the session cookie with them. */
   reportFileUrl: (reportId: string, format: 'html' | 'pdf') => `/api/reports/${encodeURIComponent(reportId)}/${format}`,
+  /** Whether reports may be shared by link. */
+  getReportSharing: () => request<ReportSharing>('/api/report-sharing'),
+  /** Creates a read-only link to a ready scan or audit report; the link is in this answer only. */
+  createReportShare: (report: { scanReportId: string } | { auditReportId: string }, expiresInDays: number, password: string) =>
+    request<CreatedReportShare>(
+      'scanReportId' in report
+        ? `/api/reports/${encodeURIComponent(report.scanReportId)}/shares`
+        : `/api/audit-reports/${encodeURIComponent(report.auditReportId)}/shares`,
+      { method: 'POST', body: json({ expiresInDays, password: password || null }) },
+    ),
+  /** The project's links that are neither expired nor revoked. */
+  listReportShares: (projectId: string) => request<ReportShareList>(`/api/projects/${encodeURIComponent(projectId)}/report-shares`),
+  revokeReportShare: (shareId: string) => request<void>(`/api/report-shares/${encodeURIComponent(shareId)}`, { method: 'DELETE' }),
   /** Deletes a report and its files. */
   deleteReport: (reportId: string) => request<void>(`/api/reports/${encodeURIComponent(reportId)}`, { method: 'DELETE' }),
 
@@ -1962,8 +2708,24 @@ export const api = {
    * Changes one issue's status, its note (an empty text removes it), its review decision (`pending` removes it), or
    * several of them.
    */
-  updateIssue: (id: number, change: { status?: IssueStatus; note?: string; review?: IssueReviewFilter }) =>
+  updateIssue: (id: number, change: { status?: IssueStatus; note?: string; review?: IssueReviewFilter; assignee?: string }) =>
     request<IssueState>(`/api/issues/${id}`, { method: 'PATCH', body: json(change) }),
+  /** Assigns several issues to a person (a user's id), or leaves them unassigned (`none`); answers how many changed. */
+  assignIssues: (ids: number[], assignee: string) =>
+    request<{ changed: number }>('/api/issues/status', { method: 'POST', body: json({ ids, assignee }) }),
+  /** The people issues can be assigned to. */
+  listAssignees: () => request<IssueUser[]>('/api/issues/assignees'),
+  /** An issue's changes and comments, oldest first. */
+  getIssueActivity: (id: number) => request<IssueActivity>(`/api/issues/${id}/activity`),
+  addIssueComment: (id: number, body: string) =>
+    request<IssueComment>(`/api/issues/${id}/comments`, { method: 'POST', body: json({ body }) }),
+  editIssueComment: (id: number, commentId: number, body: string) =>
+    request<IssueComment>(`/api/issues/${id}/comments/${commentId}`, { method: 'PATCH', body: json({ body }) }),
+  deleteIssueComment: (id: number, commentId: number) =>
+    request<void>(`/api/issues/${id}/comments/${commentId}`, { method: 'DELETE' }),
+  getNotificationSettings: () => request<NotificationSettings>('/api/account/notifications'),
+  setNotificationSettings: (settings: NotificationSettingsInput) =>
+    request<NotificationSettings>('/api/account/notifications', { method: 'PUT', body: json(settings) }),
   /** Sets the status of several issues; answers how many changed. */
   updateIssues: (ids: number[], status: IssueStatus, note?: string) =>
     request<{ changed: number }>('/api/issues/status', { method: 'POST', body: json({ ids, status, note }) }),
@@ -2008,6 +2770,43 @@ export const api = {
   createApiToken: (token: CreateApiTokenRequest) => request<CreatedApiToken>('/api/tokens', { method: 'POST', body: json(token) }),
   revokeApiToken: (id: string) => request<void>(`/api/tokens/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   getOpenApi: () => request<OpenApiDescription>(openApiPath),
+  getStorage: () => request<Storage>('/api/storage'),
+  updateRetention: (retention: Retention) =>
+    request<Retention>('/api/storage/retention', { method: 'PUT', body: json(retention) }),
+  /** Gives a project its own rule, or with `null` lets it follow the installation's. */
+  updateProjectRetention: (projectId: string, retention: Retention | null) =>
+    request<{ projectId: string; retention: Retention | null }>(`/api/projects/${encodeURIComponent(projectId)}/retention`, {
+      method: 'PUT',
+      body: json(retention ? { followInstallation: false, ...retention } : { followInstallation: true }),
+    }),
+  cleanUpNow: () => request<CleanupCounts>('/api/storage/clean-up', { method: 'POST' }),
+  deleteProjectScans: (projectId: string) =>
+    request<CleanupCounts>(`/api/projects/${encodeURIComponent(projectId)}/scans`, { method: 'DELETE' }),
+  getReportBranding: () => request<ReportBranding>('/api/report-branding'),
+  updateReportOrganisationName: (organisationName: string) =>
+    request<ReportBranding>('/api/report-branding', { method: 'PUT', body: json({ organisationName }) }),
+  /** Uploads (`file` as a data: address) or keeps (`file` null) the logo and sets its text alternative. */
+  saveReportLogo: (file: string | null, altText: string) =>
+    request<ReportLogo>('/api/report-branding/logo', { method: 'PUT', body: json({ file, altText }) }),
+  deleteReportLogo: () => request<void>('/api/report-branding/logo', { method: 'DELETE' }),
+  /** The project's own report logo, or null when its reports use the installation's. */
+  getProjectReportLogo: async (projectId: string) => {
+    try {
+      return await request<ReportLogo>(`/api/projects/${encodeURIComponent(projectId)}/report-logo`)
+    } catch (failure) {
+      if (failure instanceof NotFoundError) {
+        return null
+      }
+      throw failure
+    }
+  },
+  saveProjectReportLogo: (projectId: string, file: string | null, altText: string) =>
+    request<ReportLogo>(`/api/projects/${encodeURIComponent(projectId)}/report-logo`, {
+      method: 'PUT',
+      body: json({ file, altText }),
+    }),
+  deleteProjectReportLogo: (projectId: string) =>
+    request<void>(`/api/projects/${encodeURIComponent(projectId)}/report-logo`, { method: 'DELETE' }),
   getAppearance: () => request<Appearance>('/api/appearance'),
   updateAppearance: (appearance: Appearance) =>
     request<Appearance>('/api/appearance', { method: 'PUT', body: json(appearance) }),
@@ -2027,10 +2826,25 @@ export const api = {
     request<ToolbarSettings>(`/api/projects/${encodeURIComponent(id)}/toolbar`, { method: 'PUT', body: json(toolbar) }),
   updateProjectSchedule: (id: string, schedule: ScheduleInput) =>
     request<ProjectSchedule>(`/api/projects/${encodeURIComponent(id)}/schedule`, { method: 'PUT', body: json(schedule) }),
+  getSingleSignOnSettings: () => request<SingleSignOnSettings>('/api/settings/sso'),
+  updateSingleSignOnSettings: (settings: SingleSignOnSettingsInput) =>
+    request<SingleSignOnSettings>('/api/settings/sso', { method: 'PUT', body: json(settings) }),
+  deleteSingleSignOnSettings: () => request<void>('/api/settings/sso', { method: 'DELETE' }),
+  /** Reads the stored provider's discovery document. Throws `ConflictError` when no provider is set. */
+  testSingleSignOnSettings: () => request<SingleSignOnTestResult>('/api/settings/sso/test', { method: 'POST' }),
+  /** Where the browser goes to sign in through the provider; it comes back to `redirect` afterwards. */
+  singleSignOnUrl: (redirect?: string) =>
+    redirect && redirect !== '/' ? `/api/auth/sso/start?redirect=${encodeURIComponent(redirect)}` : '/api/auth/sso/start',
   getMailSettings: () => request<MailSettings>('/api/settings/mail'),
   updateMailSettings: (settings: MailSettingsInput) =>
     request<MailSettings>('/api/settings/mail', { method: 'PUT', body: json(settings) }),
   deleteMailSettings: () => request<void>('/api/settings/mail', { method: 'DELETE' }),
+  getDigestSchedule: () => request<DigestSchedule>('/api/settings/digest'),
+  setDigestSchedule: (schedule: DigestSchedule) =>
+    request<DigestSchedule>('/api/settings/digest', { method: 'PUT', body: json(schedule) }),
+  /** Turns the weekly digest off with the token of a digest's link; needs no session. */
+  unsubscribeDigest: (token: string) =>
+    request<void>('/api/digest/unsubscribe', { method: 'POST', body: json({ token }), expectUnauthorized: true }),
   /** Sends a test message; answers whether it was sent. Throws `ConflictError` when no mail server is set. */
   testMailSettings: (to: string, language: string) =>
     request<MailTestResult>('/api/settings/mail/test', { method: 'POST', body: json({ to, language }) }),

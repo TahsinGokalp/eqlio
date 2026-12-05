@@ -1,0 +1,112 @@
+{
+  "title": "Alternative text suggestions",
+  "back": "Back to the scan results",
+  "intro": "Images on this scan's pages whose text alternative is missing or looks wrong: a file name, a word like \"image\", or a very long text. An AI model suggests one from the image and what surrounds it. Each suggestion is a draft that a person approves, changes or rejects. Nothing is written to your site.",
+  "link": "Suggest text alternatives for images",
+  "notFound": "This scan does not exist.",
+  "loadFailed": "The images could not be loaded. Try again.",
+  "disabled": "Alternative-text suggestions are switched off: no model is set for this task in the AI settings.",
+  "draftTitle": "Drafts that need a person's approval",
+  "privacy": "An image goes to {provider} ({model}) only when you ask for its suggestion, together with what surrounds it on the page (nearby text, link, caption, heading). Suggestions can be wrong; check each one against the image and the page.",
+  "signInTitle": "This project signs in to its site",
+  "signIn": "Its pages may show what only signed-in people should see. You will be asked to confirm separately before their images are sent.",
+  "suggestAll": "Suggest for the image without a suggestion | Suggest for the image without a suggestion | Suggest for all {count} images without a suggestion",
+  "export": "Download approved (CSV) | Download approved (CSV) | Download {count} approved (CSV)",
+  "filter": {
+    "label": "Show",
+    "all": "All images",
+    "none": "Without a suggestion",
+    "draft": "Drafts",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "failed": "Failed"
+  },
+  "empty": "No image on this scan's pages has a missing or doubtful text alternative.",
+  "count": "Showing {shown} of {total} images.",
+  "working": "No suggestion is being written. | 1 suggestion is being written. | {count} suggestions are being written.",
+  "done": "The suggestions are ready.",
+  "queued": "Nothing new was asked for. | 1 image was sent for a suggestion. | {count} images were sent for suggestions.",
+  "copied": "Copied.",
+  "copyFailed": "Could not copy. Select the text and copy it yourself.",
+  "reviewed": {
+    "approved": "Approved.",
+    "rejected": "Rejected.",
+    "draft": "Back to draft."
+  },
+  "reason": {
+    "missing": "It has no text alternative.",
+    "fileName": "Its text alternative looks like a file name.",
+    "generic": "Its text alternative says nothing about it.",
+    "tooLong": "Its text alternative is very long."
+  },
+  "role": {
+    "informative": "Informative",
+    "functional": "Functional (link or button)",
+    "decorative": "Decorative",
+    "complex": "Complex (chart or diagram)",
+    "text": "Image of text"
+  },
+  "review": {
+    "draft": "Draft, needs approval",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "failed": "The decision could not be saved. Try again."
+  },
+  "state": {
+    "queued": "Waiting to take the image from the page…",
+    "suggesting": "The model is writing a suggestion…"
+  },
+  "errors": {
+    "notFound": "The image is no longer on the page.",
+    "hidden": "The image is not visible on the page, so it could not be taken.",
+    "tooSmall": "The image is too small to describe (a spacer or tracking pixel?).",
+    "pageFailed": "The page could not be opened.",
+    "signInFailed": "Signing in to the site failed, so the page could not be opened.",
+    "notConfigured": "No model is set for this task.",
+    "requestFailed": "The model could not be reached or answered with an error. The AI usage list says why.",
+    "unreadable": "The model's answer could not be used. Try again, or use a model that can see images.",
+    "other": "The suggestion failed."
+  },
+  "item": {
+    "heading": "Image {number}: {name}",
+    "page": "Page",
+    "selector": "Selector",
+    "current": "Current alternative",
+    "none": "None",
+    "empty": "Empty (alt=\"\")",
+    "reason": "Why it is listed",
+    "inLink": "Inside a link or button with the text",
+    "noLinkText": "No other text",
+    "suggest": "Suggest",
+    "retry": "Try again",
+    "again": "Suggest again",
+    "suggestionFor": "Suggestion for {name}",
+    "language": "Written in {language}",
+    "imageAlt": "The image {name} as it was taken from the page",
+    "decorative": "The model thinks the image is decorative and suggests an empty text alternative (alt=\"\").",
+    "alt": "Text alternative",
+    "altHint": "Change it before approving if needed. Keep it short and say what the image means here.",
+    "suggested": "Suggestion: ",
+    "longDescription": "This image needs a longer description elsewhere on the page. A draft:",
+    "note": "Model's note: {note}",
+    "writtenBy": "Written by the AI model {model}. Check it before you use it.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "undo": "Back to draft",
+    "copy": "Copy"
+  },
+  "ask": {
+    "title": "Send the image for a suggestion? | Send the image for a suggestion? | Send {count} images for suggestions?",
+    "body": "Each image and what surrounds it on the page are sent to {provider} ({model}), one request per image.",
+    "requests": "Requests",
+    "tokens": "Input tokens (estimate)",
+    "tokensValue": "about {tokens}",
+    "costHint": "The provider counts the tokens and may charge for them; a local model costs nothing per request. The real number depends on the image sizes.",
+    "confirmSignIn": "I agree that images of pages behind the site's sign-in are sent to {provider}.",
+    "confirmRequired": "Confirm that images of pages behind the sign-in may be sent.",
+    "notConfigured": "No model is set for this task any more.",
+    "failed": "The images could not be sent. Try again.",
+    "confirm": "Send",
+    "sending": "Sending…"
+  }
+}

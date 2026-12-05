@@ -34,6 +34,8 @@
     "includeHint": "Ein Pfad pro Zeile, beginnend mit /. Verwenden Sie * für beliebige Zeichen, zum Beispiel /blog/*. Leer lassen, um alle Seiten zu prüfen.",
     "exclude": "Diese Pfade nie prüfen",
     "excludeHint": "Ein Pfad pro Zeile, zum Beispiel /admin/*.",
+    "important": "Wichtige Seiten",
+    "importantHint": "Ein Pfad pro Zeile, zum Beispiel /kasse/*. Probleme auf diesen Seiten erhalten eine höhere Priorität. Scans verwenden diese Liste nicht.",
     "create": "Projekt anlegen",
     "save": "Änderungen speichern",
     "saving": "Wird gespeichert …",
@@ -52,7 +54,17 @@
     "robotsRespect": "robots.txt der Website beachten",
     "screenshots": "Screenshots",
     "screenshotsFullPage": "Auch einen Screenshot jeder ganzen Seite speichern",
-    "screenshotsHint": "Fehlerhafte Elemente werden immer in einem Screenshot mit Rahmen gezeigt. Screenshots ganzer Seiten belegen mehr Speicherplatz."
+    "screenshotsHint": "Fehlerhafte Elemente werden immer in einem Screenshot mit Rahmen gezeigt. Screenshots ganzer Seiten belegen mehr Speicherplatz.",
+    "keyboard": "Tastatur",
+    "keyboardChecks": "Jede Seite mit der Tabulatortaste durchgehen",
+    "keyboardHint": "In der ersten Bildschirmgröße geht der Scan jede Seite mit der Tabulatortaste durch und prüft die Tab-Reihenfolge, sichtbaren Fokus, Tastaturfallen, Sprunglinks und Fokus unter fixierten Inhalten. Das dauert pro Seite einige Sekunden länger.",
+    "layout": "Layout",
+    "layoutChecks": "Zoom, schmale Bildschirme, Textabstand und Zielgröße prüfen",
+    "layoutHint": "In der ersten Bildschirmgröße verschmälert der Scan jede Seite auf 320 Pixel, ordnet sie wie bei 200 % Zoom an, vergrößert die Textabstände und misst kleine Bedienelemente; er findet Inhalte, die seitlich scrollen, abgeschnitten werden oder sich überlagern. Das kostet einige Sekunden pro Seite.",
+    "reportLogo": {
+      "heading": "Berichtslogo",
+      "hint": "Die Berichte dieses Projekts zeigen sein eigenes Logo statt des Logos der Installation. Ohne eigenes Logo zeigen sie das Logo der Installation, das unter Darstellung festgelegt wird."
+    }
   },
   "viewport": {
     "desktop": "Desktop",
@@ -133,7 +145,7 @@
     "colorInvalid": "Geben Sie eine Farbe als #rrggbb ein, zum Beispiel #1d4ed8.",
     "colorLowContrast": "Der Kontrast zu Weiß ist {ratio}:1 und damit unter 4,5:1. Wählen Sie eine dunklere Farbe; die Werkzeugleiste würde sonst ihre Standardfarbe verwenden.",
     "language": "Sprache der Werkzeugleiste",
-    "languageHint": "Wird verwendet, wenn die Sprache der Seite nicht Englisch, Türkisch oder Deutsch ist. Besuchende können sie in der Werkzeugleiste ändern.",
+    "languageHint": "Wird verwendet, wenn die Sprache der Seite keine Sprache der Werkzeugleiste ist. Besuchende können sie in der Werkzeugleiste ändern.",
     "features": "Angebotene Einstellungen",
     "featuresHint": "Einstellungen, die Sie nicht auswählen, werden Besuchenden nicht angezeigt und bleiben aus.",
     "featuresRequired": "Wählen Sie mindestens eine Einstellung.",

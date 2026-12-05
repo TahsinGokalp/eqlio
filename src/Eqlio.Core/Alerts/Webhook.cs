@@ -12,9 +12,26 @@ public enum WebhookEventTypes
     All = ScanCompleted | ScanFailed | IssuesNew | IssuesFixed,
 }
 
+/// <summary>What a webhook posts: Eqlio's signed JSON events, or a chat message in a chat service's own format.</summary>
+public enum WebhookKind
+{
+    /// <summary>Eqlio's JSON events, signed with a secret the receiver knows (<c>docs/webhooks.md</c>).</summary>
+    Webhook,
+
+    /// <summary>A Slack incoming webhook.</summary>
+    Slack,
+
+    /// <summary>A Microsoft Teams workflow webhook ("When a Teams webhook request is received").</summary>
+    Teams,
+
+    /// <summary>A Discord channel webhook.</summary>
+    Discord,
+}
+
 /// <summary>
-/// An address of a project that Eqlio posts scan and issue events to, signed with a secret the receiver knows
-/// (see <c>docs/webhooks.md</c>).
+/// An address of a project that Eqlio posts scan and issue events to: signed JSON events for a
+/// <see cref="WebhookKind.Webhook"/> (see <c>docs/webhooks.md</c>), or messages to a chat channel
+/// (see <c>docs/chat-notifications.md</c>).
 /// </summary>
 public class Webhook
 {
@@ -27,10 +44,27 @@ public class Webhook
 
     public Guid ProjectId { get; set; }
 
+    public WebhookKind Kind { get; set; } = WebhookKind.Webhook;
+
+    /// <summary>
+    /// The address events are posted to. For a chat channel, whose address is its secret, only the scheme and host
+    /// (<c>https://hooks.slack.com/…</c>) to show; the address itself is in <see cref="UrlCipher"/>.
+    /// </summary>
     public required string Url { get; set; }
 
-    /// <summary>The signing secret, encrypted with <see cref="Ai.SecretProtector"/>; never sent back by the API.</summary>
+    /// <summary>
+    /// A chat channel's full address, encrypted with <see cref="Ai.SecretProtector"/> (<see cref="Ai.SecretProtector.ChatWebhookUrl"/>);
+    /// never sent back by the API. Empty for a <see cref="WebhookKind.Webhook"/>.
+    /// </summary>
+    public string? UrlCipher { get; set; }
+
+    /// <summary>
+    /// The signing secret, encrypted with <see cref="Ai.SecretProtector"/>; never sent back by the API. Empty for a chat
+    /// channel, which is not signed.
+    /// </summary>
     public required string SecretCipher { get; set; }
+
+    public bool IsChat => Kind != WebhookKind.Webhook;
 
     public WebhookEventTypes Events { get; set; } = WebhookEventTypes.All;
 

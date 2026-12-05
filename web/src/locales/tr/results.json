@@ -55,6 +55,7 @@
     "notCheckedAt": "Şu boyutta denetlenemedi: {viewports}",
     "screenshot": "Tam sayfa ekran görüntüsü",
     "screenshotOf": "({page})",
+    "keyboard": "Tab sırası",
     "notCheckedAtBecause": "{viewport} boyutunda denetlenemedi: {reason}",
     "issuesAt": "Sorun ({viewport})",
     "issuesAtInline": "Sorun ({viewport}): {value}",
@@ -121,6 +122,15 @@
   "screenshot": {
     "alt": "{selector} öğesi çerçevelenmiş sayfa ekran görüntüsü. Sorun: {rule}",
     "altNoSelector": "Öğesi çerçevelenmiş sayfa ekran görüntüsü. Sorun: {rule}",
+    "before": "Önce",
+    "beforeAlt": "Sayfanın yüklendiği hâliyle ekran görüntüsü; {selector} öğesi çerçevelenmiş",
+    "beforeAltNoSelector": "Sayfanın yüklendiği hâliyle ekran görüntüsü; öğe çerçevelenmiş",
+    "after": {
+      "layout-reflow": "320 CSS piksel genişlikte",
+      "layout-text-spacing": "Metin aralığı artırılmış",
+      "layout-resize-text": "%200 yakınlaştırmada"
+    },
+    "afterOther": "Değişiklikten sonra",
     "skip": {
       "notFound": "Ekran görüntüsü yok: öğe yeniden bulunamadı, örneğin bir çerçevenin (frame) içinde olduğu için.",
       "hidden": "Ekran görüntüsü yok: öğe sayfada görünmüyor.",
@@ -130,14 +140,16 @@
       "failed": "Ekran görüntüsü yok: görüntü alınamadı."
     }
   },
+  "pruned": "Bu taramanın sonuçları {date} tarihinde saklama kuralıyla kaldırıldı. Sayıları ve puanı saklanır; yalnız o zamandan beri bulunmayan sorunların son bulgusu, ekran görüntüleri olmadan kalır.",
   "delete": {
     "button": "Taramayı sil",
     "title": "Bu tarama silinsin mi?",
-    "body": "Tarama, sonuçları ve ekran görüntüleriyle birlikte silinir. Bu işlem geri alınamaz.",
+    "body": "Tarama, sonuçları, ekran görüntüleri ve raporlarıyla birlikte silinir. Sorunları, geçmişleri ve yorumlar kalır. Bu işlem geri alınamaz.",
     "confirm": "Taramayı sil",
     "deleting": "Siliniyor…",
     "done": "Tarama silindi.",
-    "failed": "Tarama silinemedi. Yeniden deneyin."
+    "failed": "Tarama silinemedi. Yeniden deneyin.",
+    "auditLocked": "Bu tarama silinemez: tamamlanmış bir denetimin örneklemi bu taramadan alındı ve sonuçları kanıt olarak saklanıyor."
   },
   "reviewThem": "Bunlara bakın",
   "changes": {

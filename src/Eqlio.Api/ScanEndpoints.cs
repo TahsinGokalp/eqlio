@@ -1,10 +1,13 @@
 using System.Linq.Expressions;
-using Eqlio.Core.Scoring;
+using Eqlio.Api.Accounts;
+using Eqlio.Core.Accounts;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
 using Eqlio.Core.Projects;
-using Eqlio.Core.Wcag;
+using Eqlio.Core.Retention;
 using Eqlio.Core.Scans;
+using Eqlio.Core.Scoring;
+using Eqlio.Core.Wcag;
 using Microsoft.EntityFrameworkCore;
 
 namespace Eqlio.Api;
@@ -21,7 +24,7 @@ public static class ScanEndpoints
             .Produces<IReadOnlyList<ScanSummary>>();
         scans.MapGet("/{id:guid}", Show)
             .WithSummary("One scan with its screen sizes, counts and what changed since the scan before; its pages and findings are listed in pages")
-            .WithQuery(("lang", "Language of the success criterion names in the changes: en, tr or de"))
+            .WithQuery(("lang", "Language of the success criterion names in the changes: en, tr, de, fr or es"))
             .Produces<ScanDetail>()
             .ProducesProblem(StatusCodes.Status404NotFound);
         scans.MapGet("/{id:guid}/pages", Pages)
@@ -49,16 +52,29 @@ public static class ScanEndpoints
             .Produces<ScanSummary>(StatusCodes.Status202Accepted)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);
-        scans.MapDelete("/{id:guid}", Delete)
-            .WithSummary("Delete a scan with its pages, issues and screenshots")
+        scans.MapDelete("/{id:guid}", Delete).RequireRole(UserRole.Admin)
+            .WithSummary("Delete a scan with its pages, findings, reports and screenshots; issues and their history stay")
             .Produces(StatusCodes.Status204NoContent)
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
         scans.MapGet("/{id:guid}/issues/{issueId:long}/screenshot", IssueScreenshot)
             .WithSummary("The framed screenshot of an issue's element")
             .Produces(StatusCodes.Status200OK, contentType: EvidenceStore.ContentType)
             .ProducesProblem(StatusCodes.Status404NotFound);
+        scans.MapGet("/{id:guid}/issues/{issueId:long}/screenshot/before", IssueBeforeScreenshot)
+            .WithSummary("For a finding of a layout check, the framed screenshot of its element before the page was changed")
+            .Produces(StatusCodes.Status200OK, contentType: EvidenceStore.ContentType)
+            .ProducesProblem(StatusCodes.Status404NotFound);
         scans.MapGet("/{id:guid}/pages/{pageId:long}/screenshot", PageScreenshot)
             .WithSummary("The whole-page screenshot of a page")
+            .Produces(StatusCodes.Status200OK, contentType: EvidenceStore.ContentType)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        scans.MapGet("/{id:guid}/pages/{pageId:long}/keyboard", Keyboard)
+            .WithSummary("The keyboard walk of a page: the elements Tab reached, in order, and what was seen at each one")
+            .Produces<ScanPageKeyboardDto>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        scans.MapGet("/{id:guid}/pages/{pageId:long}/keyboard/screenshot", KeyboardScreenshot)
+            .WithSummary("The page screenshot the keyboard walk's stops are placed on")
             .Produces(StatusCodes.Status200OK, contentType: EvidenceStore.ContentType)
             .ProducesProblem(StatusCodes.Status404NotFound);
         scans.MapGet("/{id:guid}/flow-steps/{position:int}/screenshot", FlowStepScreenshot)
@@ -80,27 +96,33 @@ public static class ScanEndpoints
         return Screenshot(evidence, path);
     }
 
-    /// <summary>Deletes a scan with its pages, issues and screenshots. A running scan stops when its worker notices.</summary>
-    private static async Task<IResult> Delete(Guid id, EqlioDbContext db, EvidenceStore evidence, CancellationToken cancellationToken)
+    /// <summary>
+    /// Deletes a scan with its pages, findings, reports and screenshots. A running scan stops when its worker notices.
+    /// The scan of a completed or locked audit's sample is evidence of the audit and cannot be deleted.
+    /// </summary>
+    private static async Task<IResult> Delete(
+        Guid id, HttpContext context, EqlioDbContext db, EvidenceStore evidence, TimeProvider time, CancellationToken cancellationToken)
     {
         var projectId = await db.Scans.Where(scan => scan.Id == id).Select(scan => (Guid?)scan.ProjectId).FirstOrDefaultAsync(cancellationToken);
-        var deleted = await db.Scans.Where(scan => scan.Id == id).ExecuteDeleteAsync(cancellationToken);
-        if (deleted == 0)
+        if (projectId is null)
         {
             return Results.NotFound();
         }
 
-        // Issues last found by the deleted scan now point at the latest remaining scan that found them.
-        await db.Issues
-            .Where(issue => issue.ProjectId == projectId && issue.LastScanId == null)
-            .ExecuteUpdateAsync(set => set.SetProperty(issue => issue.LastScanId, issue => db.ScanIssues
-                .Where(o => o.IssueId == issue.Id)
-                .Join(db.Scans, o => o.ScanId, scan => scan.Id, (o, scan) => scan)
-                .OrderByDescending(scan => scan.CreatedAt)
-                .Select(scan => (Guid?)scan.Id)
-                .FirstOrDefault()), cancellationToken);
+        if (await DataCleanup.LockedAuditScans(db).AnyAsync(scan => scan == id, cancellationToken))
+        {
+            return Results.Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                title: "The scan belongs to a completed audit.",
+                detail: "A completed or locked audit's sample was drawn from this scan, so its results are kept as evidence.");
+        }
 
-        evidence.DeleteScan(id);
+        if (await DataCleanup.DeleteScanAsync(db, evidence, id, cancellationToken) is not { } counts)
+        {
+            return Results.NotFound();
+        }
+
+        await DataCleanup.RecordAsync(db, CleanupKind.Scan, projectId, context.User.UserId(), time.GetUtcNow(), counts, cancellationToken);
         return Results.NoContent();
     }
 
@@ -116,6 +138,18 @@ public static class ScanEndpoints
         return Screenshot(evidence, path);
     }
 
+    /// <summary>The screenshot of an issue's element before the page was changed, for findings of the layout checks.</summary>
+    private static async Task<IResult> IssueBeforeScreenshot(
+        Guid id, long issueId, EqlioDbContext db, EvidenceStore evidence, CancellationToken cancellationToken)
+    {
+        var path = await db.ScanIssues
+            .AsNoTracking()
+            .Where(issue => issue.Id == issueId && issue.ScanId == id)
+            .Select(issue => issue.BeforeScreenshotPath)
+            .FirstOrDefaultAsync(cancellationToken);
+        return Screenshot(evidence, path);
+    }
+
     /// <summary>The screenshot of a whole page, when the scan took one.</summary>
     private static async Task<IResult> PageScreenshot(
         Guid id, long pageId, EqlioDbContext db, EvidenceStore evidence, CancellationToken cancellationToken)
@@ -124,6 +158,38 @@ public static class ScanEndpoints
             .AsNoTracking()
             .Where(page => page.Id == pageId && page.ScanId == id)
             .Select(page => page.ScreenshotPath)
+            .FirstOrDefaultAsync(cancellationToken);
+        return Screenshot(evidence, path);
+    }
+
+    /// <summary>The keyboard walk of a page, when keyboard checks ran on it.</summary>
+    private static async Task<IResult> Keyboard(Guid id, long pageId, EqlioDbContext db, CancellationToken cancellationToken)
+    {
+        var item = await db.ScanPageKeyboards
+            .AsNoTracking()
+            .Where(k => k.PageId == pageId && db.ScanPages.Any(p => p.Id == pageId && p.ScanId == id))
+            .Select(k => new { k.Data, HasScreenshot = k.ScreenshotPath != null })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (item is null)
+        {
+            return Results.NotFound();
+        }
+
+        var page = await db.ScanPages
+            .AsNoTracking()
+            .Where(p => p.Id == pageId)
+            .Select(p => new { p.Url, p.FinalUrl, p.Title, Viewport = p.Viewports.Length > 0 ? p.Viewports[0] : null })
+            .SingleAsync(cancellationToken);
+        return Results.Ok(new ScanPageKeyboardDto(pageId, page.Url, page.FinalUrl, page.Title, page.Viewport, item.HasScreenshot, item.Data));
+    }
+
+    private static async Task<IResult> KeyboardScreenshot(
+        Guid id, long pageId, EqlioDbContext db, EvidenceStore evidence, CancellationToken cancellationToken)
+    {
+        var path = await db.ScanPageKeyboards
+            .AsNoTracking()
+            .Where(k => k.PageId == pageId && db.ScanPages.Any(p => p.Id == pageId && p.ScanId == id))
+            .Select(k => k.ScreenshotPath)
             .FirstOrDefaultAsync(cancellationToken);
         return Screenshot(evidence, path);
     }
@@ -187,7 +253,9 @@ public static class ScanEndpoints
             row.Scan.Mode == ScanMode.Flow ? [viewports[0]] : viewports,
             checkedPages,
             comparison,
-            row.Scan.FlowSteps?.Select((step, position) => FlowStepResultDto.From(step, position)).ToList()));
+            row.Scan.FlowSteps?.Select((step, position) => FlowStepResultDto.From(step, position)).ToList(),
+            await db.ScanDocuments.CountAsync(document => document.ScanId == id, cancellationToken),
+            await MediaEndpoints.CountAsync(db, id, cancellationToken)));
     }
 
     /// <summary>One page of the scan's pages, in the order they were visited.</summary>
@@ -258,7 +326,8 @@ public static class ScanEndpoints
         p.Viewports,
         p.Issues.Count(issue => issue.Kind == ScanIssueKind.Violation && (viewport == null || issue.Viewports.Contains(viewport))),
         p.ScreenshotPath != null,
-        p.State);
+        p.State,
+        p.Keyboard != null);
 
     /// <summary>One page of the scan's findings, in the order they were found.</summary>
     /// <param name="rule">A rule id: only the elements that failed it.</param>
@@ -267,7 +336,7 @@ public static class ScanEndpoints
     /// <param name="kind"><c>violation</c> or <c>needsReview</c>; both when left out.</param>
     /// <param name="page">Page number of the list, from 1.</param>
     /// <param name="pageSize">Findings per list page, from 1 to 200 (default 50).</param>
-    /// <param name="lang">The language of the success criterion names: <c>en</c> (default), <c>tr</c> or <c>de</c>.</param>
+    /// <param name="lang">The language of the success criterion names: <c>en</c> (default), <c>tr</c>, <c>de</c> or <c>fr</c>.</param>
     private static async Task<IResult> Findings(
         Guid id, string? rule, long? pageId, string? viewport, string? kind, int? page, int? pageSize, string? lang,
         EqlioDbContext db, CancellationToken cancellationToken)
@@ -294,7 +363,7 @@ public static class ScanEndpoints
     /// <param name="pageId">A page of the scan: only the elements on it are counted.</param>
     /// <param name="viewport">A screen size: only the elements found at it are counted.</param>
     /// <param name="kind"><c>violation</c> or <c>needsReview</c>; both when left out.</param>
-    /// <param name="lang">The language of the success criterion names: <c>en</c> (default), <c>tr</c> or <c>de</c>.</param>
+    /// <param name="lang">The language of the success criterion names: <c>en</c> (default), <c>tr</c>, <c>de</c> or <c>fr</c>.</param>
     private static async Task<IResult> RuleGroups(
         Guid id, long? pageId, string? viewport, string? kind, string? lang, EqlioDbContext db, CancellationToken cancellationToken)
     {
@@ -475,6 +544,7 @@ public static class ScanEndpoints
             issue.Html,
             issue.ScreenshotPath != null,
             issue.ScreenshotSkip,
+            issue.BeforeScreenshotPath != null,
             issue.EngineRule == null ? null : issue.EngineRule.Criteria,
             issue.EngineRule == null ? null : issue.EngineRule.BestPractice);
 
@@ -495,6 +565,7 @@ public static class ScanEndpoints
         string? Html,
         bool HasScreenshot,
         ScreenshotSkip? ScreenshotSkip,
+        bool HasBeforeScreenshot,
         string[]? Criteria,
         bool? BestPractice)
     {
@@ -519,7 +590,8 @@ public static class ScanEndpoints
                 Selector,
                 Html,
                 HasScreenshot,
-                ScreenshotSkip);
+                ScreenshotSkip,
+                HasBeforeScreenshot);
         }
     }
 
@@ -587,6 +659,10 @@ public sealed record ScanRow(Scan Scan, Project Project, int IssueCount, int Nee
 /// <param name="Problem">Why the scan failed or was interrupted, as a code and values to show in any language; empty for scans that ended before codes were stored.</param>
 /// <param name="Score">The accessibility score and the issue counts by severity (see <c>docs/score.md</c>); left out where a list does not carry it.</param>
 /// <param name="Trigger"><c>manual</c> when someone started the scan, <c>scheduled</c> when the project's schedule did.</param>
+/// <param name="PrunedAt">
+/// When the scan's results were removed under a retention rule; empty while they are kept. The counts and score are
+/// then those the scan had; only the latest findings of issues not found since, without screenshots, are kept.
+/// </param>
 public record ScanSummary(
     Guid Id,
     Guid ProjectId,
@@ -608,10 +684,18 @@ public record ScanSummary(
     ScanScore? Score = null,
     ScanTrigger Trigger = ScanTrigger.Manual,
     Guid? FlowId = null,
-    string? FlowName = null)
+    string? FlowName = null,
+    DateTimeOffset? PrunedAt = null)
 {
+    /// <remarks>For a scan whose results were removed, the counts come from what was kept of it.</remarks>
     public static ScanSummary From(
         Scan scan, Project project, int issueCount, int needsReviewCount, int pageCount, int pagesDone, ScanScore? score = null) =>
+        scan.Archive is { } archive && scan.PrunedAt is not null
+            ? Of(scan, project, archive.IssueCount, archive.NeedsReviewCount, archive.PageCount, archive.PagesDone, score)
+            : Of(scan, project, issueCount, needsReviewCount, pageCount, pagesDone, score);
+
+    private static ScanSummary Of(
+        Scan scan, Project project, int issueCount, int needsReviewCount, int pageCount, int pagesDone, ScanScore? score) =>
         new(
             scan.Id,
             project.Id,
@@ -633,11 +717,14 @@ public record ScanSummary(
             score,
             scan.Trigger,
             scan.FlowId,
-            scan.FlowName);
+            scan.FlowName,
+            scan.PrunedAt);
 }
 
 /// <param name="Viewports">The viewports the scan checks each page in, in check order.</param>
 /// <param name="CheckedPageCount">Pages checked so far. The pages are listed by <c>GET /api/scans/{id}/pages</c>, the findings by <c>GET /api/scans/{id}/findings</c> and <c>GET /api/scans/{id}/rule-groups</c>.</param>
+/// <param name="DocumentCount">Documents found linked from the scan's pages, listed by <c>GET /api/scans/{id}/documents</c>.</param>
+/// <param name="MediaCount">Video, audio and embedded players found on the scan's pages, listed by <c>GET /api/scans/{id}/media</c>.</param>
 /// <param name="Comparison">
 /// What changed since the project's completed scan before this one, with the counts and up to ten issues of each
 /// group (all of them through <c>GET /api/scans/{id}/comparison</c>); empty while the scan is not completed.
@@ -648,7 +735,9 @@ public record ScanDetail(
     IReadOnlyList<string> Viewports,
     int CheckedPageCount,
     ScanComparisonDto? Comparison = null,
-    IReadOnlyList<FlowStepResultDto>? FlowSteps = null);
+    IReadOnlyList<FlowStepResultDto>? FlowSteps = null,
+    int DocumentCount = 0,
+    int MediaCount = 0);
 
 /// <summary>How one step of the flows a scan ran went.</summary>
 /// <param name="Position">The step's place in the scan's list; its screenshot, if any, is at <c>/api/scans/{id}/flow-steps/{position}/screenshot</c>.</param>
@@ -728,7 +817,14 @@ public record ScanPageDto(
     IReadOnlyList<string> Viewports,
     int IssueCount,
     bool HasScreenshot,
-    string? State = null);
+    string? State = null,
+    bool HasKeyboard = false);
+
+/// <summary>The keyboard walk of one page (<c>docs/keyboard-checks.md</c>).</summary>
+/// <param name="Viewport">The screen size the walk was made in: the scan's first.</param>
+/// <param name="HasScreenshot">Whether <c>GET …/keyboard/screenshot</c> has the page screenshot the stops are placed on.</param>
+public record ScanPageKeyboardDto(
+    long PageId, string Url, string? FinalUrl, string? Title, string? Viewport, bool HasScreenshot, KeyboardWalk Walk);
 
 /// <param name="Id">The finding: one element on one page, an occurrence of the issue <paramref name="IssueId"/>.</param>
 /// <param name="PageUrl">The address of the page the element is on.</param>
@@ -739,6 +835,10 @@ public record ScanPageDto(
 /// <param name="Viewports">The viewports the element failed the rule in.</param>
 /// <param name="HasScreenshot">A framed screenshot of the element is at <c>/api/scans/{scan}/issues/{id}/screenshot</c>.</param>
 /// <param name="ScreenshotSkip">Why there is no screenshot; null when there is one or for issues stored before screenshots.</param>
+/// <param name="HasBeforeScreenshot">
+/// For findings of the layout checks: the element before the page was changed is at
+/// <c>/api/scans/{scan}/issues/{id}/screenshot/before</c>, and the screenshot above shows it after the change.
+/// </param>
 public record ScanIssueDto(
     long Id,
     long? PageId,
@@ -756,4 +856,5 @@ public record ScanIssueDto(
     string? Selector,
     string? Html,
     bool HasScreenshot,
-    ScreenshotSkip? ScreenshotSkip);
+    ScreenshotSkip? ScreenshotSkip,
+    bool HasBeforeScreenshot = false);

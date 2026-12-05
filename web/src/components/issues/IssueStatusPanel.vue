@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { api, ValidationError, type IssueState, type IssueStatus, type IssueStatusChange } from '@/api'
+import { api, ValidationError, type IssueState, type IssueStatus } from '@/api'
 import ChoiceGroup from '@/components/form/ChoiceGroup.vue'
 import FormField from '@/components/form/FormField.vue'
 import Textarea from '@/components/form/Textarea.vue'
@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { issueStatuses } from '@/lib/issueQuery'
 import { commonErrorMessage } from '@/lib/errors'
 
-/** An issue's status and note, a form to change them, and the history of changes. */
+/** An issue's status and note, and a form to change them; the changes are in the activity panel. */
 const props = defineProps<{ issueId: number; state: IssueState }>()
 const emit = defineEmits<{ updated: [state: IssueState] }>()
 
@@ -67,34 +67,6 @@ async function save() {
 function dateTime(value: string): string {
   return d(new Date(value), { dateStyle: 'medium', timeStyle: 'short' })
 }
-
-function who(change: IssueStatusChange): string {
-  if (change.cause !== 'manual') {
-    return t('issues.history.byScan')
-  }
-  return change.changedBy ?? t('issues.history.deletedUser')
-}
-
-function what(change: IssueStatusChange): string {
-  if (change.cause === 'foundAgain') {
-    return t('issues.history.foundAgain')
-  }
-  if (change.cause === 'notFound') {
-    return t('issues.history.notFound')
-  }
-  if (change.reviewChanged && change.fromStatus === change.toStatus && !change.noteChanged) {
-    return change.review
-      ? t('issues.review.history.changed', { decision: t(`issues.review.decisions.${change.review}`) })
-      : t('issues.review.history.removed')
-  }
-  if (change.fromStatus !== change.toStatus) {
-    return t('issues.history.changed', {
-      from: t(`issues.status.${change.fromStatus}`),
-      to: t(`issues.status.${change.toStatus}`),
-    })
-  }
-  return change.note ? t('issues.history.noteChanged') : t('issues.history.noteRemoved')
-}
 </script>
 
 <template>
@@ -138,25 +110,5 @@ function what(change: IssueStatusChange): string {
         <AlertDescription>{{ failure }}</AlertDescription>
       </Alert>
     </form>
-
-    <h3 class="font-medium">{{ t('issues.history.heading') }}</h3>
-    <p v-if="state.history.length === 0" class="text-muted-foreground text-sm">{{ t('issues.history.empty') }}</p>
-    <ol v-else class="grid gap-2 text-sm" data-testid="issue-history">
-      <li v-for="(change, index) in state.history" :key="index" class="grid gap-0.5 border-l-2 pl-3">
-        <span>{{ what(change) }}</span>
-        <span class="text-muted-foreground text-xs">
-          <time :datetime="change.changedAt">{{ dateTime(change.changedAt) }}</time> ·
-          <RouterLink
-            v-if="change.cause !== 'manual' && change.scanId"
-            :to="{ name: 'scan', params: { id: change.scanId } }"
-            class="text-primary underline underline-offset-4"
-          >{{ who(change) }}</RouterLink>
-          <template v-else>{{ who(change) }}</template>
-        </span>
-        <span v-if="change.noteChanged && change.note" class="text-xs whitespace-pre-wrap wrap-anywhere">
-          {{ t('issues.history.note', { note: change.note }) }}
-        </span>
-      </li>
-    </ol>
   </section>
 </template>

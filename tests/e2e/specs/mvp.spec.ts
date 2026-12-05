@@ -95,11 +95,11 @@ test('change an issue status', async () => {
   await page.locator('#issue-note').fill('Decorative test image.')
   await page.getByRole('button', { name: t(language, 'issues.statusForm.save'), exact: true }).click()
   await expect(page.getByTestId('issue-note')).toContainText('Decorative test image.')
-  await expect(page.getByTestId('issue-history')).toContainText(t(language, 'issues.status.ignored'))
+  await expect(page.getByTestId('issue-activity')).toContainText(t(language, 'issues.status.ignored'))
 
   await page.locator('input[name=issue-status][value=open]').check()
   await page.getByRole('button', { name: t(language, 'issues.statusForm.save'), exact: true }).click()
-  await expect(page.getByTestId('issue-history')).toContainText(t(language, 'issues.status.open'))
+  await expect(page.getByTestId('issue-activity')).toContainText(t(language, 'issues.status.open'))
   await checkPage(page, language, 'issue after a status change')
 })
 

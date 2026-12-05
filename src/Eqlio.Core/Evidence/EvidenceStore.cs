@@ -39,6 +39,10 @@ public sealed class EvidenceStore
     public static string ReportPathFor(Guid scanId, Guid reportId, string extension) =>
         $"{ScansDirectory}/{scanId:N}/reports/{reportId:N}.{extension}";
 
+    /// <summary>The relative path of an image taken for an alternative-text suggestion; it is kept with the scan's other files.</summary>
+    public static string AltTextPathFor(Guid scanId, Guid suggestionId) =>
+        $"{ScansDirectory}/{scanId:N}/alt-text/{suggestionId:N}.jpg";
+
     /// <summary>The relative path of a file uploaded as evidence of an audit result.</summary>
     public static string AuditPathFor(Guid auditId, Guid fileId, string extension) =>
         $"{AuditsDirectory}/{auditId:N}/{fileId:N}.{extension}";
@@ -107,12 +111,40 @@ public sealed class EvidenceStore
     }
 
     /// <summary>Bytes stored for a scan.</summary>
-    public long ScanSize(Guid scanId)
+    public long ScanSize(Guid scanId) => ScanUsage(scanId).Bytes;
+
+    /// <summary>The files stored for a scan and their bytes.</summary>
+    public FileUsage ScanUsage(Guid scanId) => Usage(Path.Combine(Root, ScansDirectory, scanId.ToString("N")));
+
+    /// <summary>The files uploaded to an audit and their bytes.</summary>
+    public FileUsage AuditUsage(Guid auditId) => Usage(Path.Combine(Root, AuditsDirectory, auditId.ToString("N")));
+
+    /// <summary>Every file in the storage directory and their bytes.</summary>
+    public FileUsage TotalUsage() => Usage(Root);
+
+    private static FileUsage Usage(string directory)
     {
-        var directory = Path.Combine(Root, ScansDirectory, scanId.ToString("N"));
-        return Directory.Exists(directory)
-            ? Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories).Sum(file => new FileInfo(file).Length)
-            : 0;
+        if (!Directory.Exists(directory))
+        {
+            return FileUsage.None;
+        }
+
+        var files = 0;
+        long bytes = 0;
+        foreach (var file in new DirectoryInfo(directory).EnumerateFiles("*", SearchOption.AllDirectories))
+        {
+            try
+            {
+                bytes += file.Length;
+                files++;
+            }
+            catch (FileNotFoundException)
+            {
+                // Removed while counting.
+            }
+        }
+
+        return new FileUsage(files, bytes);
     }
 
     private static void DeleteDirectory(string directory)
@@ -126,4 +158,12 @@ public sealed class EvidenceStore
             // Nothing stored.
         }
     }
+}
+
+/// <summary>A number of files and their size.</summary>
+public readonly record struct FileUsage(int Files, long Bytes)
+{
+    public static readonly FileUsage None = new(0, 0);
+
+    public static FileUsage operator +(FileUsage a, FileUsage b) => new(a.Files + b.Files, a.Bytes + b.Bytes);
 }

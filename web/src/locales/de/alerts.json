@@ -31,8 +31,8 @@
     }
   },
   "webhooks": {
-    "heading": "Webhooks",
-    "intro": "Senden Sie die Prüfungs- und Problemereignisse dieses Projekts als signiertes JSON an andere Systeme, zum Beispiel einen Chat oder ein Ticketsystem. Jeder Versuch wird protokolliert, ein fehlgeschlagener später wiederholt.",
+    "heading": "Webhooks und Chat-Kanäle",
+    "intro": "Senden Sie die Prüfungs- und Problemereignisse dieses Projekts an andere Systeme: als signiertes JSON an einen Webhook oder als lesbare Nachricht in der Sprache des Projekts an einen Kanal in Slack, Microsoft Teams oder Discord. Jeder Versuch wird protokolliert, ein fehlgeschlagener später wiederholt.",
     "loadFailed": "Die Webhooks konnten nicht geladen werden.",
     "none": "Noch keine Webhooks.",
     "state": "Zustand",
@@ -93,7 +93,7 @@
     "removeBody": "An {url} werden keine Ereignisse mehr gesendet. Das Zustellprotokoll wird ebenfalls entfernt.",
     "removed": "Der Webhook ist entfernt.",
     "removeFailed": "Der Webhook konnte nicht entfernt werden.",
-    "docsNote": "Wie die Signatur geprüft wird und was jedes Ereignis enthält, beschreibt die Seite Webhooks der Dokumentation (docs/webhooks.md).",
+    "docsNote": "Wie die Signatur eines Webhooks geprüft wird und was jedes Ereignis enthält, beschreibt die Seite Webhooks der Dokumentation (docs/webhooks.md); wie man die Adresse eines Kanals erhält, die Seite Chat-Benachrichtigungen (docs/chat-notifications.md).",
     "errors": {
       "url": "Geben Sie eine vollständige http- oder https-Adresse ohne Benutzernamen und Fragment ein.",
       "internal": "Diese Adresse liegt im internen Netz. Webhooks werden dorthin nur gesendet, wenn die Installation es in ihren Einstellungen erlaubt.",
@@ -101,7 +101,29 @@
       "refused": "Diese Adresse kann nicht verwendet werden: {reason}",
       "tooMany": "Ein Projekt kann höchstens {max} Webhooks haben.",
       "secret": "Geben Sie ein Geheimnis mit {min} bis 256 Zeichen ein, ohne Leerzeichen am Anfang oder Ende und ohne Zeilenumbrüche.",
-      "events": "Wählen Sie mindestens ein Ereignis."
-    }
+      "events": "Wählen Sie mindestens ein Ereignis.",
+      "chatUrl": "Verwenden Sie die Adresse, die {service} angibt: eine https-Adresse auf der eigenen Domain des Dienstes. Andere Adressen werden abgelehnt, sofern die Installation sie nicht erlaubt."
+    },
+    "kind": "Art",
+    "kinds": {
+      "webhook": "Webhook (signiertes JSON)",
+      "slack": "Slack",
+      "teams": "Microsoft Teams",
+      "discord": "Discord"
+    },
+    "kindHint": "Chat-Kanäle erhalten eine Nachricht in der Sprache des Projekts, ein Webhook die signierten JSON-Ereignisse von Eqlio. Die Art lässt sich später nicht ändern.",
+    "chatUrl": "Adresse des Kanals",
+    "chatUrlHint": {
+      "slack": "Die Adresse des eingehenden Webhooks, die Slack angibt; sie beginnt mit https://hooks.slack.com/services/.",
+      "teams": "Die Adresse eines Teams-Workflows, der mit „Bei Empfang einer Teams-Webhookanforderung“ beginnt, auf logic.azure.com oder powerplatform.com.",
+      "discord": "Die Webhook-Adresse aus den Integrationseinstellungen des Discord-Kanals; sie beginnt mit https://discord.com/api/webhooks/."
+    },
+    "chatUrlSecret": "Wer die Adresse kennt, kann in den Kanal schreiben; sie wird daher verschlüsselt gespeichert und nie wieder angezeigt.",
+    "chatUrlHintEdit": "Leer lassen, um die gespeicherte Adresse zu behalten, oder eine neue einfügen. Die gespeicherte Adresse wird nie angezeigt.",
+    "chatUnreadable": "Die Adresse kann nicht mehr gelesen werden, weil der Schlüssel verloren ging, mit dem sie verschlüsselt wurde. Bearbeiten Sie den Kanal und geben Sie die Adresse erneut ein; bis dahin schlagen Nachrichten fehl.",
+    "testChat": "Testnachricht senden",
+    "testChatSucceeded": "Die Testnachricht wurde empfangen (Status {status}).",
+    "testChatFailed": "Die Testnachricht wurde nicht empfangen: {error}",
+    "chatName": "{kind}-Kanal ({host})"
   }
 }

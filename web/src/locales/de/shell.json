@@ -7,7 +7,10 @@
     "ai": "KI-Unterstützung",
     "api": "API-Zugriff",
     "mail": "E-Mail",
-    "appearance": "Darstellung"
+    "appearance": "Darstellung",
+    "storage": "Speicher",
+    "users": "Benutzer",
+    "sso": "Single Sign-on"
   },
   "userMenu": "Kontomenü für {email}",
   "signedInAs": "Angemeldet als",
@@ -18,5 +21,40 @@
     "title": "Seite nicht gefunden",
     "body": "Unter dieser Adresse gibt es keine Seite.",
     "back": "Zu den Projekten"
+  },
+  "notifications": "Benachrichtigungen",
+  "notificationSettings": {
+    "title": "Benachrichtigungen",
+    "intro": "E-Mails werden nur versendet, wenn die Installation einen Mailserver hat.",
+    "issues": "Mir eine E-Mail senden, wenn mir ein Problem zugewiesen wird oder ein Kommentar mich erwähnt",
+    "language": "Sprache dieser E-Mails",
+    "save": "Speichern",
+    "saved": "Benachrichtigungseinstellungen gespeichert.",
+    "failed": "Die Benachrichtigungseinstellungen konnten nicht gespeichert werden.",
+    "loadFailed": "Die Benachrichtigungseinstellungen konnten nicht geladen werden.",
+    "digestHeading": "Wöchentliche Zusammenfassung",
+    "digest": "Mir eine wöchentliche Zusammenfassung meiner Projekte per E-Mail senden",
+    "digestSchedule": "Versand: {day}, {time} ({zone}).",
+    "digestHint": "Sie enthält Änderungen der Punktzahl, neue und behobene Probleme, die wichtigsten neuen Probleme, fehlgeschlagene Prüfungen und die Ihnen zugewiesenen offenen Probleme. Jede Zusammenfassung enthält einen Link zum Abbestellen.",
+    "digestQuietLegend": "Wochen ohne Änderungen",
+    "digestWhenQuiet": "Auch senden, wenn sich nichts geändert hat",
+    "digestProjects": "Projekte in der Zusammenfassung",
+    "digestAll": "Alle Projekte",
+    "digestChosen": "Nur die Projekte, die ich auswähle",
+    "digestProjectList": "Projekte",
+    "digestProjectsRequired": "Wählen Sie mindestens ein Projekt aus oder nehmen Sie alle Projekte auf.",
+    "digestNoProjects": "Es gibt noch keine Projekte."
+  },
+  "unsubscribe": {
+    "title": "Wöchentliche Zusammenfassung abbestellen",
+    "intro": "Sie erhalten die wöchentliche Zusammenfassung nicht mehr. Andere E-Mails ändern sich nicht.",
+    "submit": "Wöchentliche Zusammenfassung abbestellen",
+    "sending": "Wird abbestellt …",
+    "done": "Die wöchentliche Zusammenfassung ist ausgeschaltet. Sie können sie in den Benachrichtigungseinstellungen Ihres Kontos wieder einschalten.",
+    "invalid": "Dieser Link ist nicht gültig. Schalten Sie die wöchentliche Zusammenfassung stattdessen in den Benachrichtigungseinstellungen Ihres Kontos aus.",
+    "failed": "Die wöchentliche Zusammenfassung konnte nicht abbestellt werden. Versuchen Sie es erneut.",
+    "settings": "Die Benachrichtigungseinstellungen finden Sie nach der Anmeldung im Kontomenü.",
+    "toLogin": "Zur Anmeldung",
+    "toProjects": "Zu den Projekten"
   }
 }

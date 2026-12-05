@@ -34,6 +34,8 @@
     "includeHint": "Her satıra / ile başlayan bir yol. Herhangi bir karakter dizisi için * kullanın, örneğin /blog/*. Bütün sayfalar için boş bırakın.",
     "exclude": "Bu yolları hiç tarama",
     "excludeHint": "Her satıra bir yol, örneğin /admin/*.",
+    "important": "Önemli sayfalar",
+    "importantHint": "Her satıra bir yol, örneğin /odeme/*. Bu sayfalardaki sorunların önceliği artar. Taramalar bu listeyi kullanmaz.",
     "create": "Projeyi oluştur",
     "save": "Değişiklikleri kaydet",
     "saving": "Kaydediliyor…",
@@ -52,7 +54,17 @@
     "robotsRespect": "Sitenin robots.txt dosyasına uy",
     "screenshots": "Ekran görüntüleri",
     "screenshotsFullPage": "Her sayfanın tamamının ekran görüntüsünü de sakla",
-    "screenshotsHint": "Sorunlu öğeler her zaman çerçeveli bir ekran görüntüsüyle gösterilir. Tam sayfa görüntüleri daha çok disk alanı kullanır."
+    "screenshotsHint": "Sorunlu öğeler her zaman çerçeveli bir ekran görüntüsüyle gösterilir. Tam sayfa görüntüleri daha çok disk alanı kullanır.",
+    "keyboard": "Klavye",
+    "keyboardChecks": "Her sayfada Tab ile ilerle",
+    "keyboardHint": "Tarama, ilk ekran boyutunda her sayfada Tab ile ilerler; Tab sırasını, görünür odağı, klavye tuzaklarını, içeriğe atlama bağlantılarını ve sabit içeriğin altında kalan odağı denetler. Sayfa başına birkaç saniye ekler.",
+    "layout": "Yerleşim",
+    "layoutChecks": "Yakınlaştırmayı, dar ekranı, metin aralığını ve hedef boyutunu denetle",
+    "layoutHint": "Tarama ilk ekran boyutunda her sayfayı 320 piksele daraltır, %200 yakınlaştırılmış gibi dizer, metin aralığını artırır ve küçük kontrol öğelerini ölçer; yana kayan, kesilen ya da üst üste binen içeriği bulur. Bu, sayfa başına birkaç saniye ekler.",
+    "reportLogo": {
+      "heading": "Rapor logosu",
+      "hint": "Bu projenin raporları kurulumun logosu yerine projenin kendi logosunu gösterir. Proje logosu yoksa Görünüm ayarlarındaki kurulum logosu gösterilir."
+    }
   },
   "viewport": {
     "desktop": "Masaüstü",
@@ -133,7 +145,7 @@
     "colorInvalid": "Rengi #rrggbb biçiminde girin, örneğin #1d4ed8.",
     "colorLowContrast": "Beyazla kontrast {ratio}:1, 4,5:1'in altında. Daha koyu bir renk seçin; araç çubuğu bu rengin yerine kendi varsayılan rengini kullanır.",
     "language": "Araç çubuğunun dili",
-    "languageHint": "Sayfanın kendi dili İngilizce, Türkçe ya da Almanca değilse kullanılır. Ziyaretçiler araç çubuğundan değiştirebilir.",
+    "languageHint": "Sayfanın kendi dili araç çubuğunun dillerinden biri değilse kullanılır. Ziyaretçiler araç çubuğundan değiştirebilir.",
     "features": "Araç çubuğunda sunulan ayarlar",
     "featuresHint": "Seçmediğiniz ayarlar ziyaretçilere gösterilmez ve kapalı kalır.",
     "featuresRequired": "En az bir ayar seçin.",

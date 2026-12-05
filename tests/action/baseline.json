@@ -1,0 +1,13 @@
+{
+  "format": "eqlio-baseline",
+  "version": 1,
+  "issues": [
+    {
+      "fingerprint": "cc462bbc9805bd71f3ae1d7036b3db29b3d248a63246d0207dced663d75683ae",
+      "ruleId": "image-alt",
+      "impact": "critical",
+      "page": "/about",
+      "selector": "img"
+    }
+  ]
+}

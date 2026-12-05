@@ -1,0 +1,28 @@
+{
+  "heading": "Synthèse IA",
+  "badge": "Générée par IA",
+  "intro": "Une courte synthèse de cette analyse pour les responsables, rédigée par un modèle d'IA à partir des seuls décomptes, noms de règles et comparaison de l'analyse. Aucun contenu de page n'est envoyé.",
+  "note": "Rédigée par {model} le {date}. Chaque chiffre a été contrôlé par rapport aux résultats de l'analyse, mais la formulation peut quand même être erronée. Ce n'est pas une déclaration de conformité.",
+  "create": "Résumer",
+  "again": "Résumer à nouveau",
+  "creating": "Rédaction de la synthèse…",
+  "done": "La synthèse est prête.",
+  "empty": "Pas encore de synthèse dans cette langue.",
+  "loadFailed": "La synthèse n'a pas pu être chargée.",
+  "failed": "Le fournisseur d'IA n'a pas répondu. Réessayez plus tard.",
+  "unverified": "Les réponses du modèle contenaient des chiffres absents des résultats de l'analyse ou jugeaient la conformité ; aucune n'est donc affichée. Réessayez, ou choisissez un modèle plus grand dans les paramètres d'IA.",
+  "notConfigured": "Aucun modèle d'IA n'est défini pour les synthèses.",
+  "scanNotFinished": "Une synthèse peut être rédigée une fois l'analyse terminée.",
+  "headings": {
+    "important": "Problèmes les plus importants",
+    "groups": "Personnes les plus touchées",
+    "fixes": "Les trois corrections les plus rentables",
+    "changes": "Évolution depuis la dernière analyse"
+  },
+  "report": {
+    "include": "Commencer le rapport par la synthèse IA",
+    "includeHint": "La synthèse dans la langue du rapport est ajoutée avant les résultats et signalée comme générée par IA.",
+    "missing": "Pour ajouter la synthèse IA, rédigez-en d'abord une dans cette langue : passez l'interface dans cette langue et choisissez Résumer.",
+    "noSummary": "Il n'existe pas de synthèse IA dans cette langue. Rédigez-en d'abord une."
+  }
+}

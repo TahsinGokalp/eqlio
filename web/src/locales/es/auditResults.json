@@ -1,0 +1,72 @@
+{
+  "title": "Resultados por criterio",
+  "documentTitle": "Resultados por criterio: {name}",
+  "backToAudit": "Volver a la auditoría",
+  "open": "Mostrar resultados por criterio",
+  "auditIntro": "Vea cada criterio de conformidad con lo que encontró el análisis, el resultado que dio una persona, el estado y las evidencias, y descárguelos o descargue un informe.",
+  "notice": "Estos son los resultados de esta auditoría, sobre su muestra de páginas. No son una declaración de conformidad de todo el sitio.",
+  "loadFailed": "No se pudieron cargar los resultados.",
+  "summary": {
+    "heading": "Resumen",
+    "counts": "Criterios de conformidad por estado",
+    "total": "Total",
+    "met": "En esta auditoría, el {percent} % de los criterios de conformidad se superaron o no son aplicables.",
+    "metNotShown": "No se indica la proporción de criterios cumplidos mientras un criterio de conformidad no esté evaluado. | No se indica la proporción de criterios cumplidos mientras {count} criterios de conformidad no estén evaluados."
+  },
+  "status": {
+    "passed": "Superado",
+    "failed": "Fallido",
+    "notApplicable": "No aplicable",
+    "notEvaluated": "No evaluado"
+  },
+  "automated": {
+    "violations": "Se encontró un fallo | Se encontraron {count} fallos",
+    "clean": "Las reglas que lo comprueban no encontraron fallos",
+    "notCovered": "No cubierto: ninguna regla lo comprueba",
+    "noScan": "No hay ningún análisis con el que comparar",
+    "needsReview": "Un resultado por revisar | {count} resultados por revisar"
+  },
+  "rules": {
+    "heading": "Cómo se determina el estado",
+    "intro": "El estado procede solo de los resultados de una persona; el hallazgo del análisis se muestra a su lado.",
+    "items": [
+      "Un fallo para todo el criterio o en cualquier página de la muestra hace que falle.",
+      "Si no, cuenta el resultado dado para todo el criterio.",
+      "Si no, cuando cada página de la muestra tiene un resultado, se supera si se superó en alguna página, y no es aplicable si no fue aplicable en ninguna página.",
+      "Hasta entonces no está evaluado, aunque el análisis no haya encontrado ningún fallo.",
+      "La proporción de criterios cumplidos solo se indica cuando todos los criterios están evaluados."
+    ]
+  },
+  "table": {
+    "heading": "Criterios de conformidad",
+    "caption": "Criterios de conformidad con resultado automático, resultado manual, estado y evidencias",
+    "region": "Tabla de criterios de conformidad",
+    "filter": "Mostrar",
+    "all": "Todos los criterios",
+    "shown": "Se muestran {shown} de {total} criterios",
+    "criterion": "Criterio de conformidad",
+    "automated": "Resultado automático",
+    "manual": "Resultado manual",
+    "status": "Estado",
+    "evidence": "Evidencias",
+    "level": "Nivel {level}",
+    "pages": "Páginas comprobadas: {checked} de {total}; fallido en {failed}",
+    "noEvidence": "Ninguna",
+    "screenshot": "Captura de pantalla: {name}",
+    "address": "Dirección",
+    "selector": "Elemento",
+    "onPage": "en {page}"
+  },
+  "export": {
+    "heading": "Descargar",
+    "intro": "La tabla como archivo, con los nombres de los criterios en el idioma de la interfaz.",
+    "csv": "Descargar CSV",
+    "json": "Descargar JSON"
+  },
+  "reports": {
+    "heading": "Informe de auditoría",
+    "intro": "Descargue los resultados de la auditoría como un archivo HTML accesible o un PDF etiquetado, en cualquier idioma de informe. El informe muestra la auditoría tal como está cuando se crea el informe; indica que es el resultado de esta auditoría y que no es una declaración de conformidad.",
+    "listLabel": "Informes de esta auditoría",
+    "deleteBody": "El informe en {language} del {date} se elimina con sus archivos HTML y PDF. La auditoría y sus resultados se conservan. Esta acción no se puede deshacer."
+  }
+}

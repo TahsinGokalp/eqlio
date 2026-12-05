@@ -1,20 +1,22 @@
 <script setup lang="ts">
-import { DownloadIcon, FileTextIcon, Trash2Icon } from '@lucide/vue'
-import { computed, nextTick, ref, useId, watch } from 'vue'
+import { DownloadIcon, FileTextIcon, Share2Icon, Trash2Icon } from '@lucide/vue'
+import { computed, nextTick, onMounted, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { api, ConflictError, UnauthorizedError, type ProjectLanguage, type ReportDetail, type ScanReport } from '@/api'
+import { api, ConflictError, UnauthorizedError, type ReportSharing, type ProjectLanguage, type ReportDetail, type ScanReport } from '@/api'
 import DeleteReportDialog from '@/components/scans/DeleteReportDialog.vue'
+import ShareReportDialog from '@/components/scans/ShareReportDialog.vue'
 import { Button } from '@/components/ui/button'
 import { usePolling } from '@/composables/usePolling'
 import { locales } from '@/i18n'
 import { commonErrorMessage } from '@/lib/errors'
+import { hasRole } from '@/session'
 
 /**
  * The reports of a finished scan: create one in any report language, whatever the interface language, and download
  * it as HTML or PDF once the worker has built it.
  */
-const props = defineProps<{ scanId: string }>()
+const props = withDefaults(defineProps<{ scanId: string; summaryLanguages?: ProjectLanguage[] }>(), { summaryLanguages: () => [] })
 
 const { t, d, n } = useI18n()
 const id = useId()
@@ -23,6 +25,9 @@ const reports = ref<ScanReport[]>([])
 const language = ref<ProjectLanguage>('en')
 const languageChosen = ref(false)
 const detail = ref<ReportDetail>('full')
+const includeSummary = ref(false)
+/** An AI summary is stored in the chosen report language, so the report can start with it. */
+const summaryAvailable = computed(() => props.summaryLanguages.includes(language.value))
 const creating = ref(false)
 const loadFailed = ref(false)
 /** Announced once when a report is queued and once when it is ready or failed, not on every poll. */
@@ -83,6 +88,25 @@ function created(report: ScanReport): string {
   return d(new Date(report.createdAt), { dateStyle: 'medium', timeStyle: 'short' })
 }
 
+/** Whether reports may be shared by link; the share button shows only then. */
+const sharing = ref<ReportSharing | null>(null)
+onMounted(async () => {
+  try {
+    sharing.value = await api.getReportSharing()
+  } catch {
+    sharing.value = null
+  }
+})
+
+/** The report the share dialog makes a link to. */
+const sharingReport = ref<ScanReport | null>(null)
+const shareOpen = ref(false)
+
+function askShare(report: ScanReport) {
+  sharingReport.value = report
+  shareOpen.value = true
+}
+
 /** The report the delete dialog asks about; a report being prepared cannot be deleted. */
 const deleting = ref<ScanReport | null>(null)
 const deleteOpen = ref(false)
@@ -107,11 +131,15 @@ async function deleted() {
 async function create() {
   creating.value = true
   try {
-    const report = await api.createReport(props.scanId, language.value, detail.value)
+    const report = await api.createReport(props.scanId, language.value, detail.value, includeSummary.value && summaryAvailable.value)
     announcement.value = t('reports.announce.queued', { language: languageName(report.language) })
     await refreshNow()
   } catch (failure) {
-    toast.error(failure instanceof ConflictError ? t('reports.scanNotFinished') : commonErrorMessage(failure, t, 'reports.createFailed'))
+    toast.error(
+      failure instanceof ConflictError
+        ? t(failure.problem.code === 'noSummary' ? 'aiSummary.report.noSummary' : 'reports.scanNotFinished')
+        : commonErrorMessage(failure, t, 'reports.createFailed'),
+    )
   } finally {
     creating.value = false
   }
@@ -123,7 +151,7 @@ async function create() {
     <h2 :id="`${id}-heading`" tabindex="-1" class="text-lg font-semibold outline-hidden">{{ t('reports.heading') }}</h2>
     <p class="max-w-3xl text-sm">{{ t('reports.intro') }}</p>
 
-    <form class="flex flex-wrap items-end gap-3" @submit.prevent="create">
+    <form v-if="hasRole('member')" class="flex flex-wrap items-end gap-3" @submit.prevent="create">
       <div class="grid w-full max-w-60 gap-2">
         <label :for="`${id}-language`" class="text-sm font-medium">{{ t('reports.language') }}</label>
         <select
@@ -148,6 +176,20 @@ async function create() {
           <option v-for="option in ['full', 'summary'] as const" :key="option" :value="option">{{ t(`reports.detailOption.${option}`) }}</option>
         </select>
       </div>
+      <div v-if="summaryAvailable" class="flex min-h-9 w-full max-w-sm items-start gap-2">
+        <input
+          :id="`${id}-summary`"
+          v-model="includeSummary"
+          type="checkbox"
+          class="accent-primary focus-visible:ring-ring mt-1 size-4 shrink-0 outline-hidden focus-visible:ring-3"
+          :aria-describedby="`${id}-summary-hint`"
+          data-testid="report-include-summary"
+        />
+        <div class="grid gap-1">
+          <label :for="`${id}-summary`" class="text-sm font-medium">{{ t('aiSummary.report.include') }}</label>
+          <p :id="`${id}-summary-hint`" class="text-muted-foreground text-sm">{{ t('aiSummary.report.includeHint') }}</p>
+        </div>
+      </div>
       <Button type="submit" :disabled="creating" data-testid="create-report">
         <FileTextIcon aria-hidden="true" />
         {{ t('reports.create') }}
@@ -169,6 +211,7 @@ async function create() {
           <span class="font-medium" :lang="report.language">{{ languageName(report.language) }}</span>
           ·
           {{ t(`reports.detailOption.${report.detail}`) }}
+          <template v-if="report.includeSummary">· {{ t('aiSummary.heading') }}</template>
           ·
           {{ created(report) }}
         </p>
@@ -196,7 +239,19 @@ async function create() {
             </a>
           </p>
         </template>
-        <p v-if="report.status === 'ready' || report.status === 'failed'">
+        <p v-if="report.status === 'ready' || report.status === 'failed'" class="flex flex-wrap gap-2">
+          <Button
+            v-if="report.status === 'ready' && sharing?.enabled && hasRole('member')"
+            type="button"
+            variant="outline"
+            size="sm"
+            :data-testid="`share-report-${report.id}`"
+            @click="askShare(report)"
+          >
+            <Share2Icon aria-hidden="true" />
+            {{ t('reports.share.button') }}
+            <span class="sr-only">{{ t('reports.share.context', { language: languageName(report.language), date: created(report) }) }}</span>
+          </Button>
           <Button
             type="button"
             variant="outline"
@@ -211,6 +266,17 @@ async function create() {
         </p>
       </li>
     </ul>
+
+    <ShareReportDialog
+      v-if="sharingReport && sharing"
+      v-model:open="shareOpen"
+      :report="{ scanReportId: sharingReport.id }"
+      :language="languageName(sharingReport.language)"
+      :date="created(sharingReport)"
+      :default-days="sharing.defaultDays"
+      :max-days="sharing.maxDays"
+    />
+
 
     <DeleteReportDialog
       v-if="deleting"

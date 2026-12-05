@@ -1,8 +1,12 @@
 using Deque.AxeCore.Commons;
 using Deque.AxeCore.Playwright;
 using Eqlio.Core.Issues;
+using Eqlio.Core.Rules;
 using Eqlio.Core.Scans;
 using Eqlio.Core.Network;
+using Eqlio.Scanner.Keyboard;
+using Eqlio.Scanner.Layout;
+using Eqlio.Scanner.Audiovisual;
 using Eqlio.Scanner.Network;
 using Microsoft.Extensions.Logging;
 using Microsoft.Playwright;
@@ -18,11 +22,39 @@ public sealed class BrowserSlot : IAsyncDisposable
     private const int HtmlSnippetLimit = 2000;
     private const int LoadTimeoutMs = 45_000;
     private const int LinkLimit = 5000;
+    private const int DocumentLinkLimit = 500;
 
     private const string HasPasswordField = "() => document.querySelector('input[type=password]') !== null";
 
     private const string CollectLinks =
         "limit => Array.from(document.querySelectorAll('a[href], area[href]'), a => a.href).slice(0, limit)";
+
+    /// <summary>
+    /// Links to PDF and office files with the text a reader hears for them: <c>aria-labelledby</c>, <c>aria-label</c>,
+    /// the link's text, its images' alternatives, its title. Must match <see cref="Eqlio.Core.Documents.ScanDocument.TypeOf"/>.
+    /// </summary>
+    private const string CollectDocumentLinks = """
+        limit => {
+          const pattern = /\.(pdf|docx?|docm|dotx?|rtf|odt|xlsx?|xlsm|xlsb|ods|pptx?|pptm|ppsx?|odp)$/i;
+          const clean = text => (text || '').replace(/\s+/g, ' ').trim();
+          const label = a => {
+            const ids = (a.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean);
+            const labelled = clean(ids.map(id => document.getElementById(id)?.textContent || '').join(' '));
+            return labelled || clean(a.getAttribute('aria-label')) || clean(a.innerText ?? a.textContent) ||
+              clean(Array.from(a.querySelectorAll('img[alt]'), img => img.alt).join(' ')) ||
+              clean(a.getAttribute('alt')) || clean(a.getAttribute('title'));
+          };
+          const found = [];
+          for (const a of document.querySelectorAll('a[href], area[href]')) {
+            let path;
+            try { path = new URL(a.href).pathname; } catch { continue; }
+            if (!pattern.test(path)) continue;
+            found.push({ href: a.href, text: label(a).slice(0, 300) });
+            if (found.length >= limit) break;
+          }
+          return found;
+        }
+        """;
 
     private readonly ScanTargetPolicy _policy;
     private readonly FilteringProxy _proxy;
@@ -59,7 +91,18 @@ public sealed class BrowserSlot : IAsyncDisposable
     /// Called with the address the page ended on after redirects; a returned reason skips the page without checking it.
     /// </param>
     /// <param name="fullPage">Also take a screenshot of the whole page.</param>
-    /// <param name="inventory">Also read what the page holds for the guided tests (<see cref="PageInventory"/>).</param>
+    /// <param name="inventory">
+    /// Also read what the page holds for the guided tests and the media list (<see cref="PageInventory"/>) and its
+    /// links to documents.
+    /// </param>
+    /// <param name="keyboard">
+    /// Also press Tab through the page and run these keyboard rules (<see cref="KeyboardRules"/>); null or empty for
+    /// none. The rule engine never gets them, whether or not they are listed in <paramref name="ruleIds"/>.
+    /// </param>
+    /// <param name="layout">
+    /// Also narrow, zoom and re-space the page and measure its controls with these layout rules
+    /// (<see cref="LayoutRules"/>); null or empty for none. Like the keyboard rules, never given to the rule engine.
+    /// </param>
     public Task<PageVisit> VisitAsync(
         Uri url,
         ScanViewport viewport,
@@ -67,8 +110,10 @@ public sealed class BrowserSlot : IAsyncDisposable
         Func<Uri, (ScanPageReason Reason, ScanProblem Problem)?> checkFinalUrl,
         bool fullPage,
         CancellationToken cancellationToken,
-        bool inventory = false) =>
-        OpenAsync(url, viewport, ruleIds, checkFinalUrl, fullPage, probe: false, cancellationToken, inventory);
+        bool inventory = false,
+        IReadOnlySet<string>? keyboard = null,
+        IReadOnlySet<string>? layout = null) =>
+        OpenAsync(url, viewport, ruleIds, checkFinalUrl, fullPage, probe: false, cancellationToken, inventory, keyboard, layout);
 
     /// <summary>How many connections the slot's proxy refused so far; a user flow compares it before and after each step.</summary>
     internal int BlockedCount => _proxy.Blocked.Count;
@@ -129,7 +174,7 @@ public sealed class BrowserSlot : IAsyncDisposable
         var title = await page.TitleAsync();
         var result = await page.RunAxe(new AxeRunOptions
         {
-            RunOnly = new RunOnlyOptions { Type = "rule", Values = [.. ruleIds] },
+            RunOnly = new RunOnlyOptions { Type = "rule", Values = EngineRules(ruleIds) },
             Ancestry = true,
         });
 
@@ -161,7 +206,7 @@ public sealed class BrowserSlot : IAsyncDisposable
     /// </summary>
     public async Task<SignOutSign?> ProbeSignedOutAsync(Uri url, ScanViewport viewport, CancellationToken cancellationToken)
     {
-        var visit = await OpenAsync(url, viewport, [], _ => null, fullPage: false, probe: true, cancellationToken, inventory: false);
+        var visit = await OpenAsync(url, viewport, [], _ => null, fullPage: false, probe: true, cancellationToken, inventory: false, keyboard: null, layout: null);
         return visit.SignedOut;
     }
 
@@ -173,7 +218,9 @@ public sealed class BrowserSlot : IAsyncDisposable
         bool fullPage,
         bool probe,
         CancellationToken cancellationToken,
-        bool inventory)
+        bool inventory,
+        IReadOnlySet<string>? keyboard,
+        IReadOnlySet<string>? layout)
     {
         // Checked here first for a clear message; the proxy repeats the check on every connection.
         var decision = await _policy.CheckUrlAsync(url.AbsoluteUri, cancellationToken);
@@ -193,7 +240,7 @@ public sealed class BrowserSlot : IAsyncDisposable
             }
 
             await using var cancel = cancellationToken.Register(() => _ = page.CloseAsync());
-            return await VisitAsync(page, url, viewport, ruleIds, checkFinalUrl, fullPage, probe, inventory, cancellationToken);
+            return await VisitAsync(page, url, viewport, ruleIds, checkFinalUrl, fullPage, probe, inventory, keyboard, layout, cancellationToken);
         }
         catch (Exception) when (cancellationToken.IsCancellationRequested)
         {
@@ -221,6 +268,8 @@ public sealed class BrowserSlot : IAsyncDisposable
         bool fullPage,
         bool probe,
         bool inventory,
+        IReadOnlySet<string>? keyboard,
+        IReadOnlySet<string>? layout,
         CancellationToken cancellationToken)
     {
         var blockedBefore = _proxy.Blocked.Count;
@@ -323,23 +372,52 @@ public sealed class BrowserSlot : IAsyncDisposable
 
         var title = await page.TitleAsync();
         var links = await page.EvaluateAsync<string[]>(CollectLinks, LinkLimit) ?? [];
+        var documents = inventory ? await ReadDocumentLinksAsync(page) : null;
 
         var result = await page.RunAxe(new AxeRunOptions
         {
-            RunOnly = new RunOnlyOptions { Type = "rule", Values = [.. ruleIds] },
+            RunOnly = new RunOnlyOptions { Type = "rule", Values = EngineRules(ruleIds) },
             // The full path of each element, which stays the same across pages; the selector is only unique on one.
             Ancestry = true,
         });
 
         // Read before the screenshots, which scroll the page.
         var contents = inventory ? await PageInventoryReader.ReadAsync(page, _logger) : null;
+        if (contents is not null && await MediaReader.ReadAsync(page, _logger) is { } media)
+        {
+            contents = contents with { Media = media.Media, MediaTruncated = media.Truncated };
+        }
 
         var issues = new List<ScanIssue>();
         AddIssues(issues, result.Violations, ScanIssueKind.Violation, viewport);
         AddIssues(issues, result.Incomplete, ScanIssueKind.NeedsReview, viewport);
 
+        // The rule engine leaves every video without captions and all sound that plays by itself for review; what the
+        // page shows for certain becomes a failure (docs/media.md).
+        await MediaReader.ConfirmAsync(page, issues, _logger);
+
+        // After the rule engine and the inventory, which read the page as it loaded; before the screenshots of the
+        // findings, so the keyboard findings get theirs too. The walk leaves nothing focused and the page at its top.
+        KeyboardResult? walk = null;
+        if (keyboard is { Count: > 0 })
+        {
+            walk = await new KeyboardWalker(page, viewport, _options, keyboard, _logger).WalkAsync(cancellationToken);
+            issues.AddRange(walk?.Issues ?? []);
+        }
+
+        // After the keyboard walk, which needs the page as it loaded; each layout check undoes its change.
+        LayoutResult? checkedLayout = null;
+        if (layout is { Count: > 0 })
+        {
+            checkedLayout = await new LayoutChecker(page, viewport, _options, layout, _logger)
+                .CheckAsync(JudgedTargets(result), cancellationToken);
+            issues.AddRange(checkedLayout?.Issues ?? []);
+            _logger.LogDebug("Layout checks of {Url}: {Count} findings in {Ms} ms", url, checkedLayout?.Issues.Count, checkedLayout?.DurationMs);
+        }
+
         var camera = new EvidenceCamera(page, viewport, _options, _logger);
         var (screenshots, wholePage) = await camera.CaptureAsync(issues, fullPage, cancellationToken);
+        var before = BeforeAndAfter(screenshots, checkedLayout);
 
         return new PageVisit(
             ScanPageStatus.Completed,
@@ -349,9 +427,69 @@ public sealed class BrowserSlot : IAsyncDisposable
             EngineVersion: result.TestEngine?.Version,
             Issues: issues,
             Links: links,
+            DocumentLinks: documents,
             Screenshots: screenshots,
             FullPageScreenshot: wholePage,
-            Inventory: contents);
+            Inventory: contents,
+            Keyboard: walk?.Walk,
+            KeyboardScreenshot: walk?.Screenshot,
+            BeforeScreenshots: before);
+    }
+
+    private static async Task<IReadOnlyList<DocumentLink>> ReadDocumentLinksAsync(IPage page)
+    {
+        var found = await page.EvaluateAsync<System.Text.Json.JsonElement>(CollectDocumentLinks, DocumentLinkLimit);
+        if (found.ValueKind != System.Text.Json.JsonValueKind.Array)
+        {
+            return [];
+        }
+
+        return found.EnumerateArray()
+            .Select(link => new DocumentLink(
+                link.TryGetProperty("href", out var href) ? href.GetString() ?? string.Empty : string.Empty,
+                link.TryGetProperty("text", out var text) ? text.GetString() ?? string.Empty : string.Empty))
+            .Where(link => link.Href.Length > 0)
+            .ToList();
+    }
+
+    /// <summary>
+    /// The elements the rule engine's <c>target-size</c> rule judged on the page, failed, passed or undecided; the
+    /// layout check of the same criterion leaves them to it.
+    /// </summary>
+    private static List<string> JudgedTargets(AxeResult result) =>
+    [
+        .. new[] { result.Violations, result.Incomplete, result.Passes }
+            .SelectMany(items => items ?? [])
+            .Where(item => item.Id == LayoutRules.EngineTargetSize)
+            .SelectMany(item => item.Nodes ?? [])
+            .Select(node => node.Target?.ToString())
+            .OfType<string>(),
+    ];
+
+    /// <summary>
+    /// For findings of the layout checks, the screenshot taken while the page was changed becomes the element's
+    /// screenshot, and the one just taken of the page as it loaded becomes its "before"; returns the latter.
+    /// </summary>
+    private static Dictionary<ScanIssue, byte[]>? BeforeAndAfter(Dictionary<ScanIssue, byte[]> screenshots, LayoutResult? layout)
+    {
+        if (layout is null || layout.After.Count == 0)
+        {
+            return null;
+        }
+
+        var before = new Dictionary<ScanIssue, byte[]>(ReferenceEqualityComparer.Instance);
+        foreach (var (issue, after) in layout.After)
+        {
+            if (screenshots.Remove(issue, out var image))
+            {
+                before[issue] = image;
+            }
+
+            screenshots[issue] = after;
+            issue.ScreenshotSkip = null;
+        }
+
+        return before;
     }
 
     private static PageVisit SignedOut(Uri url, Uri final, int status, bool signInPage)
@@ -407,6 +545,10 @@ public sealed class BrowserSlot : IAsyncDisposable
             url.GetComponents(UriComponents.HttpRequestUrl, UriFormat.UriEscaped),
             final.GetComponents(UriComponents.HttpRequestUrl, UriFormat.UriEscaped),
             StringComparison.Ordinal);
+
+    /// <summary>The rules the rule engine runs: all but Eqlio's own rules, which the scanner runs itself.</summary>
+    private static List<string> EngineRules(IReadOnlyList<string> ruleIds) =>
+        [.. ruleIds.Where(id => !OwnRules.IsOwnRule(id))];
 
     private static void AddIssues(List<ScanIssue> issues, AxeResultItem[]? items, ScanIssueKind kind, ScanViewport viewport)
     {

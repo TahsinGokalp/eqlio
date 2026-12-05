@@ -6,6 +6,7 @@ using Eqlio.Api.Alerts;
 using Eqlio.Api.Audits;
 using Eqlio.Api.Organization;
 using Eqlio.Api.Projects;
+using Eqlio.Api.Sharing;
 using Eqlio.Api.Toolbar;
 using Eqlio.Core;
 using Eqlio.Core.Data;
@@ -16,15 +17,27 @@ using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetEqlioConnectionString();
 
+// Emergency commands for an owner locked out of the interface (docs/single-sign-on.md#locked-out).
+if (EmergencyCommands.IsCommand(args))
+{
+    Environment.ExitCode = await EmergencyCommands.RunAsync(args, builder.Configuration, builder.Environment.ContentRootPath);
+    return;
+}
+
+// The host's request lines carry the path, which for a shared report holds the link's secret (see SharedReportEndpoints).
+builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.Warning);
 builder.Services.AddEqlioData(connectionString);
+builder.Services.Configure<ReportSharingOptions>(builder.Configuration.GetSection(ReportSharingOptions.Section));
 builder.Services.AddHangfire(configuration => configuration.UseEqlioStorage(connectionString));
 // Both key rings are encrypted with this certificate when one is configured; otherwise they are stored as they are.
 var keyRingCertificates = KeyRingCertificates.FromConfiguration(builder.Configuration, builder.Environment.ContentRootPath);
 builder.Services.AddEqlioAccounts(builder.Configuration, keyRingCertificates);
+builder.Services.AddEqlioSingleSignOn(builder.Configuration);
 builder.Services.AddEqlioAi(builder.Configuration, builder.Environment.ContentRootPath, keyRingCertificates);
 builder.Services.AddSingleton(Eqlio.Core.Projects.SiteCredentialProtector.FromConfiguration(
     builder.Configuration, builder.Environment.ContentRootPath, keyRingCertificates));
 builder.Services.AddScoped<Eqlio.Core.Ai.IFixCheckQueue, Eqlio.Core.Ai.HangfireFixCheckQueue>();
+builder.Services.AddScoped<Eqlio.Core.Ai.AltText.IAltTextQueue, Eqlio.Core.Ai.AltText.HangfireAltTextQueue>();
 builder.Services.AddScoped<Eqlio.Core.Reports.IReportQueue, Eqlio.Core.Reports.HangfireReportQueue>();
 builder.Services.AddScoped<Eqlio.Core.Reports.IAuditReportQueue, Eqlio.Core.Reports.HangfireAuditReportQueue>();
 builder.Services.AddSingleton(Eqlio.Core.Network.ScanTargetPolicy.FromConfiguration(builder.Configuration));
@@ -37,6 +50,16 @@ if (builder.Configuration.GetValue("Alerts:RunJobs", true))
     {
         options.Queues = [Eqlio.Core.Alerts.ScanAlerts.Queue];
         options.WorkerCount = builder.Configuration.GetValue("Alerts:Concurrency", 2);
+    });
+}
+
+// Alternative-text suggestions are asked of the model here for the same reason: the AI keys' key ring is the API's.
+if (builder.Configuration.GetValue("Ai:RunJobs", true))
+{
+    builder.Services.AddHangfireServer(options =>
+    {
+        options.Queues = [Eqlio.Core.Ai.AltText.HangfireAltTextQueue.SuggestQueue];
+        options.WorkerCount = builder.Configuration.GetValue("Ai:AltTextConcurrency", 1);
     });
 }
 
@@ -55,9 +78,17 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 
 var app = builder.Build();
 
+// First, so that nothing after it sees a shared link's secret in the path; routing, which would otherwise run first, follows it.
+app.UseSharedReportPath();
+app.UseRouting();
+
 await using (var scope = app.Services.CreateAsyncScope())
 {
     await scope.ServiceProvider.GetRequiredService<EqlioDbContext>().Database.MigrateAsync();
+    if (app.Configuration.GetValue("Alerts:RunJobs", true))
+    {
+        Eqlio.Core.Alerts.WeeklyDigests.Register(scope.ServiceProvider.GetRequiredService<IRecurringJobManager>());
+    }
 }
 
 // Behind a reverse proxy: the client's address and scheme, when the proxy is trusted (see Hosting).
@@ -71,6 +102,7 @@ app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<RoleMiddleware>();
 app.UseRateLimiter();
 
 app.MapGet("/healthz", async (EqlioDbContext db, CancellationToken cancellationToken) =>
@@ -84,28 +116,41 @@ app.MapGet("/healthz", async (EqlioDbContext db, CancellationToken cancellationT
 // The visitor toolbar for other sites; no session and readable from any origin.
 app.MapToolbarScript();
 app.MapOpenApi(ApiDocumentation.DocumentPath).ExcludeFromDescription();
+// Shared reports for people without an account; the link's secret opens that one report only.
+app.MapSharedReportEndpoints();
+// Turning the weekly digest off by the link in a digest; the link's signed token names the one user it is for.
+app.MapDigestUnsubscribe();
 
-// Every API endpoint needs a signed-in user and, for changes, a request token
+// Every API endpoint needs a signed-in user whose role allows it (see Roles and docs/roles.md) and, for changes, a request token
 // (or an API token that may write), unless it opts out explicitly (first-run setup, sign-in, session state).
 var api = app.MapGroup("/api")
     .RequireAuthorization()
     .AddEndpointFilter<TokenScopeFilter>()
     .AddEndpointFilter<AntiforgeryFilter>();
 api.MapAccountEndpoints();
+api.MapSingleSignOnEndpoints();
 api.MapApiTokenEndpoints();
+api.MapUserEndpoints();
 api.MapProjectEndpoints();
 api.MapAuthenticationEndpoints();
 api.MapFlowEndpoints();
 api.MapScanEndpoints();
+api.MapDocumentEndpoints();
+api.MapMediaEndpoints();
 api.MapIssueEndpoints();
 api.MapRuleEndpoints();
 api.MapAiEndpoints();
 api.MapExplanationEndpoints();
 api.MapFixEndpoints();
+api.MapAltTextEndpoints();
+api.MapSummaryEndpoints();
 api.MapReportEndpoints();
 api.MapToolbarEndpoints();
 api.MapAppearanceEndpoints();
+api.MapReportBrandingEndpoints();
+api.MapStorageEndpoints();
 api.MapMailSettingsEndpoints();
+api.MapDigestSettingsEndpoints();
 api.MapAlertEndpoints();
 api.MapAuditEndpoints();
 api.MapAuditChecklistEndpoints();
@@ -113,9 +158,10 @@ api.MapGuidedTestEndpoints();
 api.MapAuditTableEndpoints();
 api.MapTurkeyReviewEndpoints();
 api.MapStatementEndpoints();
+api.MapReportShareEndpoints();
 // A plain catch-all: the default fallback pattern skips paths that look like files
 // (/api/x.json), which would otherwise reach the interface's index.html.
-api.MapFallback("{*path}", () => Results.NotFound()).ExcludeFromDescription();
+api.MapFallback("{*path}", () => Results.NotFound()).RequireRole(Eqlio.Core.Accounts.UserRole.Viewer).ExcludeFromDescription();
 
 app.MapFallbackToFile("index.html").ExcludeFromDescription();
 

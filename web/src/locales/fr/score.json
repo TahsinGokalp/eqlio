@@ -1,0 +1,13 @@
+{
+  "heading": "Score d'accessibilité",
+  "projectHeading": "Score du projet",
+  "value": "{value} sur 100",
+  "none": "Pas encore de score : aucune page n'a été vérifiée.",
+  "column": "Score",
+  "inline": "Score : {value}",
+  "note": "Le score ne reflète que les vérifications automatiques. Ce n'est pas une déclaration de conformité : les vérifications automatiques ne couvrent qu'une partie des WCAG, et une personne doit vérifier le reste.",
+  "how": "Il est calculé à partir de la gravité de chaque non-conformité et de la part des pages vérifiées qu'elle touche. Les bonnes pratiques, les résultats que les vérifications n'ont pas pu trancher, les problèmes ignorés et les faux positifs ne sont pas comptés. Version de la formule : {version}.",
+  "issuesHeading": "Problèmes comptés par gravité",
+  "fromScan": "D'après la dernière analyse terminée, lancée le {date}.",
+  "openScan": "Ouvrir cette analyse"
+}

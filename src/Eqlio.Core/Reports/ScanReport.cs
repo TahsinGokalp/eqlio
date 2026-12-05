@@ -10,13 +10,19 @@ public class ScanReport
 
     public Guid ScanId { get; set; }
 
-    /// <summary>The language the report is written in (<c>en</c>, <c>tr</c> or <c>de</c>), whatever the interface language.</summary>
+    /// <summary>The language the report is written in (<c>en</c>, <c>tr</c>, <c>de</c> or <c>fr</c>), whatever the interface language.</summary>
     public required string Language { get; set; }
 
     public ScanReportStatus Status { get; set; } = ScanReportStatus.Pending;
 
     /// <summary>Whether the report lists element examples, or only a summary of each issue for large scans.</summary>
     public ReportDetail Detail { get; set; } = ReportDetail.Full;
+
+    /// <summary>
+    /// The report starts with the scan's AI summary in its language (see <see cref="Ai.Summary.ScanSummary"/>), marked
+    /// as written by AI; the summary stored when the report is built is used.
+    /// </summary>
+    public bool IncludeSummary { get; set; }
 
     /// <summary>
     /// The installation's address when the report was asked for (the <c>PublicUrl</c> setting, or the address the

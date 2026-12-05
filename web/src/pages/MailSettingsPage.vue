@@ -13,6 +13,7 @@ import {
   type MailSettingsInput,
 } from '@/api'
 import ChoiceGroup from '@/components/form/ChoiceGroup.vue'
+import DigestScheduleSection from '@/components/mail/DigestScheduleSection.vue'
 import FormField from '@/components/form/FormField.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -350,6 +351,8 @@ async function sendTest() {
           </CardContent>
         </Card>
       </section>
+
+      <DigestScheduleSection v-if="stored?.configured" />
     </template>
   </div>
 </template>

@@ -1,0 +1,49 @@
+{
+  "heading": "Tendencias",
+  "intro": "Los {count} análisis terminados del proyecto que comprobaron al menos una página, del más antiguo al más reciente.",
+  "truncated": " Solo se muestran los últimos {shown} de {total} análisis; elija un periodo más corto para ver los demás.",
+  "loadFailed": "No se pudieron cargar las tendencias. Inténtelo de nuevo más tarde.",
+  "range": {
+    "label": "Periodo",
+    "30d": "Últimos 30 días",
+    "90d": "Últimos 90 días",
+    "12m": "Últimos 12 meses",
+    "all": "Todos los análisis"
+  },
+  "empty": {
+    "none": "Aún no hay tendencias: los gráficos aparecen cuando dos análisis han comprobado páginas del sitio.",
+    "noneInRange": "Ningún análisis terminado en este periodo. Elija un periodo más largo.",
+    "one": "Por ahora solo hay un análisis. Los gráficos aparecen tras el siguiente análisis, para que haya algo con lo que comparar.",
+    "oneInRange": "Solo hay un análisis en este periodo. Elija un periodo más largo para ver una tendencia."
+  },
+  "legend": "Leyenda: {chart}",
+  "keys": "Use las teclas de flecha para moverse entre los análisis; cada uno se lee con sus valores.",
+  "showTable": "Mostrar los datos de “{chart}” como tabla",
+  "noValue": "sin valor",
+  "version": "Fórmula {version}",
+  "versionsDiffer": "Estas puntuaciones se calcularon con distintas versiones de la fórmula ({versions}); las puntuaciones de versiones distintas no son comparables. La línea discontinua marca dónde cambia la versión.",
+  "score": {
+    "title": "Puntuación a lo largo del tiempo",
+    "series": "Puntuación"
+  },
+  "severity": {
+    "title": "Problemas contados por gravedad",
+    "note": "Los problemas que cada análisis cuenta en su puntuación, según su impacto más grave. Se excluyen los problemas ignorados y los falsos positivos."
+  },
+  "changes": {
+    "title": "Problemas nuevos y corregidos por análisis",
+    "new": "Nuevos",
+    "reopened": "Reaparecidos",
+    "fixed": "Corregidos",
+    "notCompared": "no comparado",
+    "note": "Cada análisis completado se compara con el análisis completado anterior, en las páginas que ambos comprobaron. Los análisis detenidos y el primer análisis no se comparan."
+  },
+  "table": {
+    "date": "Inicio del análisis",
+    "scan": "Análisis",
+    "version": "Versión de la fórmula",
+    "site": "Todo el sitio",
+    "page": "Una página",
+    "pages": "ninguna página comprobada | 1 página comprobada | {count} páginas comprobadas"
+  }
+}

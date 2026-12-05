@@ -16,6 +16,9 @@
     "allImpacts": "All severities",
     "criterion": "WCAG success criterion",
     "allCriteria": "All success criteria",
+    "clause": "EN 301 549 clause",
+    "allClauses": "All clauses",
+    "clauseOption": "{clause} (WCAG {number} {name})",
     "level": "WCAG level",
     "allLevels": "All levels",
     "levelUpTo": {
@@ -46,7 +49,11 @@
       "reopened": "Back again",
       "recurring": "Still there"
     },
-    "changeHint": "Compared with the project's completed scan before this one, on the pages both checked."
+    "changeHint": "Compared with the project's completed scan before this one, on the pages both checked.",
+    "assignee": "Assigned to",
+    "anyone": "Anyone",
+    "me": "Me",
+    "nobody": "Nobody"
   },
   "kind": {
     "violation": "Failure",
@@ -63,7 +70,8 @@
     "kind": "Type",
     "sortBy": "Sort by {column}",
     "bestPractice": "Best practice",
-    "status": "Status"
+    "status": "Status",
+    "priority": "Priority"
   },
   "pagination": {
     "label": "Pages of the list",
@@ -114,7 +122,13 @@
       "body": "The issue that matches the filters will get the status “{value}”. | All {count} issues that match the filters, on every page of the list, will get the status “{value}”.",
       "changed": "The list changed meanwhile: the filters now match 1 issue. Check the number and confirm again. | The list changed meanwhile: the filters now match {count} issues. Check the number and confirm again.",
       "apply": "Change 1 issue | Change {count} issues"
-    }
+    },
+    "assignLabel": "Assign the selected issues",
+    "assign": "Assign the selected issues to (none selected) | Assign the selected issue to | Assign the {count} selected issues to",
+    "assignChoose": "Choose a person",
+    "assignApply": "Assign",
+    "assignDone": "No issue changed; they were already assigned so. | 1 issue assigned. | {count} issues assigned.",
+    "assignFailed": "The issues could not be assigned."
   },
   "statusForm": {
     "heading": "Status",
@@ -277,5 +291,88 @@
     "audit": "Audit",
     "auditGone": "The audit was removed.",
     "recorded": "Recorded"
+  },
+  "assign": {
+    "heading": "Assignee",
+    "current": "Assigned to",
+    "nobody": "Nobody",
+    "label": "Assign to",
+    "hint": "Members, administrators and owners can be given issues. When a mail server is set up, the person gets an e-mail unless they turned these e-mails off.",
+    "unassigned": "Nobody (unassigned)",
+    "save": "Save assignee",
+    "saved": "Assignee saved.",
+    "failed": "The assignee could not be saved.",
+    "invalid": "This person cannot be given issues any more. Choose someone else.",
+    "loadFailed": "The people issues can be assigned to could not be loaded.",
+    "assignedTo": "Assigned to {name}"
+  },
+  "activity": {
+    "heading": "Activity",
+    "intro": "Changes and comments, oldest first.",
+    "empty": "Nothing has happened to this issue yet.",
+    "more": "Showing the latest {shown} of {total} entries.",
+    "loadFailed": "The activity could not be loaded.",
+    "changedBy": "Change by {who}",
+    "commentBy": "Comment by {who}",
+    "edited": "edited {date}",
+    "assigned": "Assigned to {to}",
+    "reassigned": "Assigned to {to} instead of {from}",
+    "unassigned": "No longer assigned to {from}",
+    "accountDisabled": "Unassigned: the account of {from} was disabled",
+    "accountDeleted": "Unassigned: the assignee's account was deleted"
+  },
+  "comments": {
+    "label": "Add a comment",
+    "hint": "Plain text, at most {max} characters. Web addresses become links. To mention someone, write {'@'} and their e-mail address, for example {'@'}name{'@'}example.org; they get an e-mail.",
+    "submit": "Add comment",
+    "added": "Comment added.",
+    "required": "Enter a comment.",
+    "tooLong": "Enter at most {max} characters.",
+    "failed": "The comment could not be saved.",
+    "edit": "Edit",
+    "editLabel": "Comment text",
+    "editAction": "Edit the comment by {who} from {date}",
+    "save": "Save comment",
+    "saved": "Comment saved.",
+    "delete": "Delete",
+    "deleteAction": "Delete the comment by {who} from {date}",
+    "confirmDelete": "Delete this comment? This cannot be undone.",
+    "confirm": "Delete comment",
+    "deleted": "Comment deleted.",
+    "deleteFailed": "The comment could not be deleted.",
+    "viewerNote": "Your role can read comments but not write them."
+  },
+  "priority": {
+    "heading": "Priority",
+    "value": "Priority",
+    "why": "Why this priority",
+    "note": "Computed from the automated findings with a fixed formula (version {version}), without AI or visitor data. It suggests an order for fixing; it is not a statement of conformance.",
+    "reasons": {
+      "impact": "Severity: {impact}.",
+      "shared": "Found on {pages} of {checked} checked pages: one fix covers all of them.",
+      "onePage": "Found on one page of the {checked} checked page. | Found on one page of the {checked} checked pages.",
+      "recorded": "Recorded from an audit; affected pages are not counted.",
+      "levelA": "Fails a level A success criterion, which comes before level AA.",
+      "levelAA": "Fails a level AA success criterion.",
+      "levelAAA": "Fails a level AAA success criterion.",
+      "bestPractice": "A best practice: no success criterion requires it, so it comes last.",
+      "groups": "Mostly affects: {groups}.",
+      "important": "Found on a page marked as important in the project settings."
+    },
+    "groups": {
+      "blind": "blind and screen reader users",
+      "lowVision": "people with low vision",
+      "colour": "people with colour vision deficiency",
+      "deaf": "deaf and hard of hearing people",
+      "motor": "people with limited movement",
+      "cognitive": "people with cognitive or learning disabilities",
+      "seizures": "people prone to seizures"
+    },
+    "top": {
+      "heading": "Fixes that help most",
+      "intro": "The five open issues with the highest priority. An issue in a shared header or component counts once, so fixing it helps every page it is on.",
+      "empty": "No open issues found by the automated checks.",
+      "loadFailed": "The issues could not be loaded. Try again later."
+    }
   }
 }

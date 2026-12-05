@@ -102,4 +102,4 @@ The answer to all three:
 | `credentialsUnreadable` | Scan | The stored details cannot be read with the worker's key ring |
 | `signInPage` | Page | The address leads to the sign-in page while the session is fine; skipped with the reason `signInPage` (`url`) |
 
-The interface, reports and alert e-mails show each in English, Turkish and German.
+The interface, reports and alert e-mails show each in every interface language.

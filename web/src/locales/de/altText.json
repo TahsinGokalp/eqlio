@@ -1,0 +1,112 @@
+{
+  "title": "Vorschläge für Alternativtexte",
+  "back": "Zurück zu den Scan-Ergebnissen",
+  "intro": "Bilder auf den Seiten dieses Scans, deren Alternativtext fehlt oder fragwürdig aussieht: ein Dateiname, ein Wort wie „Bild“ oder ein sehr langer Text. Ein KI-Modell schlägt einen anhand des Bildes und seiner Umgebung vor. Jeder Vorschlag ist ein Entwurf, den eine Person freigibt, ändert oder ablehnt. Auf Ihrer Website wird nichts geändert.",
+  "link": "Alternativtexte für Bilder vorschlagen",
+  "notFound": "Diesen Scan gibt es nicht.",
+  "loadFailed": "Die Bilder konnten nicht geladen werden. Versuchen Sie es erneut.",
+  "disabled": "Vorschläge für Alternativtexte sind ausgeschaltet: In den KI-Einstellungen ist für diese Aufgabe kein Modell gewählt.",
+  "draftTitle": "Entwürfe, die eine Person freigeben muss",
+  "privacy": "Ein Bild geht nur dann an {provider} ({model}), wenn Sie seinen Vorschlag anfordern, zusammen mit seiner Umgebung auf der Seite (Text in der Nähe, Link, Bildunterschrift, Überschrift). Vorschläge können falsch sein; prüfen Sie jeden anhand des Bildes und der Seite.",
+  "signInTitle": "Dieses Projekt meldet sich auf seiner Website an",
+  "signIn": "Seine Seiten können zeigen, was nur angemeldete Personen sehen sollen. Bevor ihre Bilder gesendet werden, werden Sie gesondert um Bestätigung gebeten.",
+  "suggestAll": "Für das Bild ohne Vorschlag vorschlagen | Für das Bild ohne Vorschlag vorschlagen | Für alle {count} Bilder ohne Vorschlag vorschlagen",
+  "export": "Freigegebene herunterladen (CSV) | Freigegebene herunterladen (CSV) | {count} freigegebene herunterladen (CSV)",
+  "filter": {
+    "label": "Anzeigen",
+    "all": "Alle Bilder",
+    "none": "Ohne Vorschlag",
+    "draft": "Entwürfe",
+    "approved": "Freigegeben",
+    "rejected": "Abgelehnt",
+    "failed": "Fehlgeschlagen"
+  },
+  "empty": "Kein Bild auf den Seiten dieses Scans hat einen fehlenden oder fragwürdigen Alternativtext.",
+  "count": "{shown} von {total} Bildern werden angezeigt.",
+  "working": "Es wird kein Vorschlag geschrieben. | 1 Vorschlag wird geschrieben. | {count} Vorschläge werden geschrieben.",
+  "done": "Die Vorschläge sind fertig.",
+  "queued": "Es wurde nichts Neues angefordert. | 1 Bild wurde für einen Vorschlag gesendet. | {count} Bilder wurden für Vorschläge gesendet.",
+  "copied": "Kopiert.",
+  "copyFailed": "Kopieren nicht möglich. Markieren und kopieren Sie den Text selbst.",
+  "reviewed": {
+    "approved": "Freigegeben.",
+    "rejected": "Abgelehnt.",
+    "draft": "Wieder ein Entwurf."
+  },
+  "reason": {
+    "missing": "Es hat keinen Alternativtext.",
+    "fileName": "Sein Alternativtext sieht wie ein Dateiname aus.",
+    "generic": "Sein Alternativtext sagt nichts über das Bild.",
+    "tooLong": "Sein Alternativtext ist sehr lang."
+  },
+  "role": {
+    "informative": "Informativ",
+    "functional": "Funktional (Link oder Schaltfläche)",
+    "decorative": "Dekorativ",
+    "complex": "Komplex (Diagramm oder Grafik)",
+    "text": "Textbild"
+  },
+  "review": {
+    "draft": "Entwurf, Freigabe nötig",
+    "approved": "Freigegeben",
+    "rejected": "Abgelehnt",
+    "failed": "Die Entscheidung konnte nicht gespeichert werden. Versuchen Sie es erneut."
+  },
+  "state": {
+    "queued": "Warten, bis das Bild von der Seite aufgenommen ist …",
+    "suggesting": "Das Modell schreibt einen Vorschlag …"
+  },
+  "errors": {
+    "notFound": "Das Bild ist nicht mehr auf der Seite.",
+    "hidden": "Das Bild ist auf der Seite nicht sichtbar und konnte nicht aufgenommen werden.",
+    "tooSmall": "Das Bild ist zu klein, um es zu beschreiben (Abstandhalter oder Zählpixel?).",
+    "pageFailed": "Die Seite konnte nicht geöffnet werden.",
+    "signInFailed": "Die Anmeldung auf der Website schlug fehl, daher konnte die Seite nicht geöffnet werden.",
+    "notConfigured": "Für diese Aufgabe ist kein Modell gewählt.",
+    "requestFailed": "Das Modell war nicht erreichbar oder antwortete mit einem Fehler. Die KI-Nutzungsliste nennt den Grund.",
+    "unreadable": "Die Antwort des Modells war nicht verwendbar. Versuchen Sie es erneut oder nutzen Sie ein Modell, das Bilder versteht.",
+    "other": "Der Vorschlag ist fehlgeschlagen."
+  },
+  "item": {
+    "heading": "Bild {number}: {name}",
+    "page": "Seite",
+    "selector": "Selektor",
+    "current": "Jetziger Alternativtext",
+    "none": "Keiner",
+    "empty": "Leer (alt=\"\")",
+    "reason": "Warum es aufgeführt ist",
+    "inLink": "In einem Link oder einer Schaltfläche mit dem Text",
+    "noLinkText": "Kein weiterer Text",
+    "suggest": "Vorschlagen",
+    "retry": "Erneut versuchen",
+    "again": "Neu vorschlagen",
+    "suggestionFor": "Vorschlag für {name}",
+    "language": "Sprache: {language}",
+    "imageAlt": "Das Bild {name}, wie es von der Seite aufgenommen wurde",
+    "decorative": "Das Modell hält das Bild für dekorativ und schlägt einen leeren Alternativtext vor (alt=\"\").",
+    "alt": "Alternativtext",
+    "altHint": "Ändern Sie ihn bei Bedarf vor der Freigabe. Halten Sie ihn kurz und sagen Sie, was das Bild hier bedeutet.",
+    "suggested": "Vorschlag: ",
+    "longDescription": "Dieses Bild braucht an anderer Stelle der Seite eine längere Beschreibung. Ein Entwurf:",
+    "note": "Hinweis des Modells: {note}",
+    "writtenBy": "Geschrieben vom KI-Modell {model}. Prüfen Sie ihn, bevor Sie ihn verwenden.",
+    "approve": "Freigeben",
+    "reject": "Ablehnen",
+    "undo": "Zurück zum Entwurf",
+    "copy": "Kopieren"
+  },
+  "ask": {
+    "title": "Bild für einen Vorschlag senden? | Bild für einen Vorschlag senden? | {count} Bilder für Vorschläge senden?",
+    "body": "Jedes Bild und seine Umgebung auf der Seite werden an {provider} ({model}) gesendet, eine Anfrage je Bild.",
+    "requests": "Anfragen",
+    "tokens": "Eingabe-Tokens (geschätzt)",
+    "tokensValue": "etwa {tokens}",
+    "costHint": "Der Anbieter zählt die Tokens und kann sie berechnen; ein lokales Modell kostet nichts pro Anfrage. Die tatsächliche Zahl hängt von der Bildgröße ab.",
+    "confirmSignIn": "Ich bin einverstanden, dass Bilder von Seiten hinter der Anmeldung der Website an {provider} gesendet werden.",
+    "confirmRequired": "Bestätigen Sie, dass Bilder von Seiten hinter der Anmeldung gesendet werden dürfen.",
+    "notConfigured": "Für diese Aufgabe ist kein Modell mehr gewählt.",
+    "failed": "Die Bilder konnten nicht gesendet werden. Versuchen Sie es erneut.",
+    "confirm": "Senden",
+    "sending": "Wird gesendet …"
+  }
+}

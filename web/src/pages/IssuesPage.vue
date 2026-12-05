@@ -18,6 +18,7 @@ import {
   type ScanSummary,
 } from '@/api'
 import IssueStatusBadge from '@/components/issues/IssueStatusBadge.vue'
+import { useAssignees } from '@/composables/useAssignees'
 import PageHeading from '@/components/PageHeading.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -25,6 +26,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { compareClauses, criterionLabel } from '@/lib/en301549'
 import { commonErrorMessage } from '@/lib/errors'
 import { useDocumentTitle } from '@/lib/documentTitle'
 import {
@@ -42,9 +44,12 @@ import {
   writeIssueQuery,
 } from '@/lib/issueQuery'
 import { useRuleText } from '@/rules/ruleText'
+import { hasRole } from '@/session'
 
 const { t, d, locale } = useI18n()
 const { ruleHelp } = useRuleText()
+const { assignees, load: loadAssignees } = useAssignees()
+void loadAssignees()
 
 /** A manual issue is named by what was entered; a scan issue by its rule's text in the interface language. */
 function issueText(item: IssueGroup) {
@@ -99,7 +104,7 @@ const query = computed<IssueQuery>(() => {
 })
 /** The address bar query for `next`. */
 const addressQuery = (next: IssueQuery) => writeIssueQuery(next, defaultStatus.value)
-const sort = computed<IssueSort>(() => query.value.sort ?? 'pages')
+const sort = computed<IssueSort>(() => query.value.sort ?? 'priority')
 const direction = computed(() => query.value.dir ?? defaultDirection(sort.value))
 const filtered = computed(() =>
   keys.value.some((key) => (key === 'status' ? query.value.status !== defaultStatus.value : query.value[key] !== undefined)),
@@ -121,6 +126,52 @@ const criterionOptions = computed(() => {
   const chosen = query.value.criterion
   return chosen && !options.some((o) => o.value === chosen) ? [{ value: chosen, label: chosen }, ...options] : options
 })
+
+/** EN 301 549 clauses to choose from: those of the criteria in the list's scope, and one from a shared link. */
+const clauseOptions = computed(() => {
+  const options = (list.value?.criteria ?? [])
+    .filter((c) => c.en301549)
+    .map((c) => ({
+      value: c.en301549!,
+      label: c.level ? t('issues.filters.clauseOption', { clause: c.en301549, number: c.number, name: c.name }) : `${c.en301549} ${c.name}`,
+    }))
+    .sort((a, b) => compareClauses(a.value, b.value))
+  const chosen = query.value.clause
+  return chosen && !options.some((o) => o.value === chosen) ? [{ value: chosen, label: chosen }, ...options] : options
+})
+
+/** People to filter by: everyone issues can be assigned to, and one from a shared link even if they cannot any more. */
+const assigneeOptions = computed(() => {
+  const options = assignees.value.map((person) => ({ value: person.id, label: person.email }))
+  const chosen = query.value.assignee
+  return chosen && chosen !== 'me' && chosen !== 'none' && !options.some((o) => o.value === chosen)
+    ? [{ value: chosen, label: chosen }, ...options]
+    : options
+})
+
+/** Assigning the ticked issues to a person, or to nobody. */
+const bulkAssignee = ref('')
+const assignSaving = ref(false)
+
+async function applyAssign() {
+  if (assignSaving.value || selected.value.length === 0 || !bulkAssignee.value) {
+    return
+  }
+  assignSaving.value = true
+  bulkMessage.value = ''
+  bulkFailed.value = false
+  try {
+    const { changed } = await api.assignIssues(selected.value, bulkAssignee.value)
+    bulkMessage.value = t('issues.bulk.assignDone', changed)
+    selected.value = []
+    await load()
+  } catch (failure) {
+    bulkFailed.value = true
+    bulkMessage.value = commonErrorMessage(failure, t, 'issues.bulk.assignFailed')
+  } finally {
+    assignSaving.value = false
+  }
+}
 
 const backLink = computed<RouteLocationRaw>(() =>
   'projectId' in scope.value
@@ -343,6 +394,7 @@ function pageLink(page: number): RouteLocationRaw {
 
 const sortableColumns: { key: IssueSort; label: string; numeric?: boolean }[] = [
   { key: 'rule', label: 'issues.table.issue' },
+  { key: 'priority', label: 'issues.table.priority', numeric: true },
   { key: 'impact', label: 'issues.table.impact' },
   { key: 'pages', label: 'issues.table.pages', numeric: true },
   { key: 'occurrences', label: 'issues.table.occurrences', numeric: true },
@@ -394,6 +446,13 @@ const selectClass =
             </select>
           </div>
           <div class="grid gap-2">
+            <label for="filter-clause" class="text-sm font-medium">{{ t('issues.filters.clause') }}</label>
+            <select id="filter-clause" :class="selectClass" :value="query.clause ?? ''" data-testid="filter-clause" @change="setFilter('clause', $event)">
+              <option value="">{{ t('issues.filters.allClauses') }}</option>
+              <option v-for="option in clauseOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+            </select>
+          </div>
+          <div class="grid gap-2">
             <label for="filter-level" class="text-sm font-medium">{{ t('issues.filters.level') }}</label>
             <select id="filter-level" :class="selectClass" :value="query.level ?? ''" @change="setFilter('level', $event)">
               <option value="">{{ t('issues.filters.allLevels') }}</option>
@@ -419,6 +478,15 @@ const selectClass =
             <select id="filter-status" :class="selectClass" :value="query.status ?? allStatuses" @change="setFilter('status', $event)">
               <option :value="allStatuses">{{ t('issues.filters.allStatuses') }}</option>
               <option v-for="status in issueStatuses" :key="status" :value="status">{{ t(`issues.status.${status}`) }}</option>
+            </select>
+          </div>
+          <div class="grid gap-2">
+            <label for="filter-assignee" class="text-sm font-medium">{{ t('issues.filters.assignee') }}</label>
+            <select id="filter-assignee" :class="selectClass" :value="query.assignee ?? ''" @change="setFilter('assignee', $event)">
+              <option value="">{{ t('issues.filters.anyone') }}</option>
+              <option value="me">{{ t('issues.filters.me') }}</option>
+              <option value="none">{{ t('issues.filters.nobody') }}</option>
+              <option v-for="option in assigneeOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
             </select>
           </div>
           <form class="grid gap-2" role="search" :aria-label="t('issues.filters.url')" @submit.prevent="applyUrl">
@@ -489,7 +557,7 @@ const selectClass =
         </p>
 
         <form
-          v-if="list && list.items.length > 0"
+          v-if="list && list.items.length > 0 && hasRole('member')"
           class="flex flex-wrap items-end gap-3"
           :aria-label="t(tr('bulk.label'))"
           data-testid="bulk-form"
@@ -513,6 +581,25 @@ const selectClass =
           </div>
           <Button type="submit" variant="outline" :disabled="bulkSaving || selectedCount === 0 || !bulkValue">
             {{ t(tr('bulk.apply')) }}
+          </Button>
+        </form>
+        <form
+          v-if="list && list.items.length > 0 && hasRole('member') && !allMatching"
+          class="flex flex-wrap items-end gap-3"
+          :aria-label="t('issues.bulk.assignLabel')"
+          data-testid="bulk-assign-form"
+          @submit.prevent="applyAssign"
+        >
+          <div class="grid gap-2">
+            <label for="bulk-assignee" class="text-sm font-medium">{{ t('issues.bulk.assign', selected.length) }}</label>
+            <select id="bulk-assignee" v-model="bulkAssignee" :class="selectClass">
+              <option value="">{{ t('issues.bulk.assignChoose') }}</option>
+              <option value="none">{{ t('issues.assign.unassigned') }}</option>
+              <option v-for="person in assignees" :key="person.id" :value="person.id">{{ person.email }}</option>
+            </select>
+          </div>
+          <Button type="submit" variant="outline" :disabled="assignSaving || selected.length === 0 || !bulkAssignee">
+            {{ t('issues.bulk.assignApply') }}
           </Button>
         </form>
         <p v-if="list && allSelected && morePages" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" data-testid="select-matching">
@@ -611,6 +698,7 @@ const selectClass =
                   </span>
                   <code v-else class="text-muted-foreground mt-1 block text-xs">{{ item.ruleId }}</code>
                 </TableCell>
+                <TableCell class="text-right tabular-nums" data-testid="issue-row-priority">{{ item.priority?.value ?? '–' }}</TableCell>
                 <TableCell>
                   <Badge :variant="item.impact === 'critical' || item.impact === 'serious' ? 'destructive' : 'secondary'">
                     {{ t(`results.impact.${item.impact}`) }}
@@ -625,7 +713,7 @@ const selectClass =
                       :key="criterion.number"
                       :title="criterion.name"
                       class="no-underline"
-                    >{{ criterion.number }} ({{ criterion.level }}){{ index < item.criteria.length - 1 ? ', ' : '' }}</abbr>
+                    >{{ criterionLabel(criterion) }}{{ index < item.criteria.length - 1 ? ', ' : '' }}</abbr>
                   </template>
                   <span v-else-if="item.bestPractice">{{ t('issues.table.bestPractice') }}</span>
                 </TableCell>
@@ -637,6 +725,9 @@ const selectClass =
                     {{ t(`issues.review.decisions.${item.review ?? 'pending'}`) }}
                   </Badge>
                   <IssueStatusBadge v-else :status="item.status" :reopened="item.reopenedAt !== null" />
+                  <span v-if="item.assignee" class="mt-1 block text-xs wrap-anywhere" data-testid="issue-row-assignee">
+                    {{ t('issues.assign.assignedTo', { name: item.assignee.email }) }}
+                  </span>
                 </TableCell>
               </TableRow>
             </TableBody>
