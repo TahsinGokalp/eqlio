@@ -125,6 +125,7 @@ api.MapAiEndpoints();
 api.MapExplanationEndpoints();
 api.MapFixEndpoints();
 api.MapAltTextEndpoints();
+api.MapSummaryEndpoints();
 api.MapReportEndpoints();
 api.MapToolbarEndpoints();
 api.MapAppearanceEndpoints();

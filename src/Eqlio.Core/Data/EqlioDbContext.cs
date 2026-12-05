@@ -55,6 +55,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<Ai.AltText.AltTextSuggestion> AltTextSuggestions => Set<Ai.AltText.AltTextSuggestion>();
 
+    public DbSet<Ai.Summary.ScanSummary> ScanSummaries => Set<Ai.Summary.ScanSummary>();
+
     public DbSet<ScanReport> ScanReports => Set<ScanReport>();
     public DbSet<Retention.CleanupRecord> CleanupRecords => Set<Retention.CleanupRecord>();
 
@@ -526,6 +528,18 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             suggestion.HasOne<AiProvider>().WithMany().HasForeignKey(s => s.ProviderId).OnDelete(DeleteBehavior.SetNull);
             suggestion.HasOne<EqlioUser>().WithMany().HasForeignKey(s => s.ReviewedById).OnDelete(DeleteBehavior.SetNull);
             suggestion.HasOne<EqlioUser>().WithMany().HasForeignKey(s => s.RequestedById).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<Ai.Summary.ScanSummary>(summary =>
+        {
+            summary.Property(s => s.Language).HasMaxLength(16);
+            summary.Property(s => s.Text).HasMaxLength(Ai.Summary.ScanSummary.TextMaxLength);
+            summary.Property(s => s.Model).HasMaxLength(AiTaskModel.ModelMaxLength);
+            summary.Property(s => s.Facts).HasColumnType("jsonb");
+            summary.HasIndex(s => new { s.ScanId, s.Language }).IsUnique();
+            summary.HasOne<Scan>().WithMany().HasForeignKey(s => s.ScanId).OnDelete(DeleteBehavior.Cascade);
+            summary.HasOne<AiProvider>().WithMany().HasForeignKey(s => s.ProviderId).OnDelete(DeleteBehavior.SetNull);
+            summary.HasOne<EqlioUser>().WithMany().HasForeignKey(s => s.RequestedById).OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<ScanPageInventory>(inventory =>

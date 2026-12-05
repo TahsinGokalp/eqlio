@@ -38,6 +38,18 @@ public sealed class ReportBuilder(
             var data = await ReportQuery.LoadAsync(
                            db, report.ScanId, report.Language, report.CreatedAt, report.Detail, report.InstallationUrl, cancellationToken)
                        ?? throw new InvalidOperationException("The scan no longer exists.");
+            if (report.IncludeSummary)
+            {
+                data = data with
+                {
+                    AiSummary = await db.ScanSummaries
+                        .AsNoTracking()
+                        .Where(s => s.ScanId == report.ScanId && s.Language == report.Language)
+                        .Select(s => new ReportSummary(s.Text, s.Model, s.CreatedAt))
+                        .FirstOrDefaultAsync(cancellationToken),
+                };
+            }
+
             var rendered = ReportHtml.Render(data);
             var html = Encoding.UTF8.GetBytes(rendered.Html);
             htmlPath = await evidence.WriteAsync(EvidenceStore.ReportPathFor(report.ScanId, report.Id, "html"), html, cancellationToken);

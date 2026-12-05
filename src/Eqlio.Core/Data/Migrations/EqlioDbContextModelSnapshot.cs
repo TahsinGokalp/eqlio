@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205065920_AltTextSuggestions";
+    public override string LastMigrationId => "20261205082802_ScanSummaries";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -690,6 +690,61 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("AltTextSuggestions");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Ai.Summary.ScanSummary", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Attempts")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Facts")
+                    .IsRequired()
+                    .HasColumnType("jsonb");
+
+                b.Property<string>("Language")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Model")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<int>("PromptVersion")
+                    .HasColumnType("integer");
+
+                b.Property<Guid?>("ProviderId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("RequestedById")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ScanId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Text")
+                    .IsRequired()
+                    .HasMaxLength(6000)
+                    .HasColumnType("character varying(6000)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ProviderId");
+
+                b.HasIndex("RequestedById");
+
+                b.HasIndex("ScanId", "Language")
+                    .IsUnique();
+
+                b.ToTable("ScanSummaries");
             });
 
         modelBuilder.Entity("Eqlio.Core.Alerts.MailSettings", b =>
@@ -1776,6 +1831,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(256)
                     .HasColumnType("character varying(256)");
 
+                b.Property<bool>("IncludeSummary")
+                    .HasColumnType("boolean");
+
                 b.Property<string>("InstallationUrl")
                     .HasMaxLength(256)
                     .HasColumnType("character varying(256)");
@@ -2508,6 +2566,25 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
                     .WithMany()
                     .HasForeignKey("ReviewedById")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Eqlio.Core.Scans.Scan", null)
+                    .WithMany()
+                    .HasForeignKey("ScanId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Ai.Summary.ScanSummary", b =>
+            {
+                b.HasOne("Eqlio.Core.Ai.AiProvider", null)
+                    .WithMany()
+                    .HasForeignKey("ProviderId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("RequestedById")
                     .OnDelete(DeleteBehavior.SetNull);
 
                 b.HasOne("Eqlio.Core.Scans.Scan", null)

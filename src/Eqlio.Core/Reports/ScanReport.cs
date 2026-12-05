@@ -19,6 +19,12 @@ public class ScanReport
     public ReportDetail Detail { get; set; } = ReportDetail.Full;
 
     /// <summary>
+    /// The report starts with the scan's AI summary in its language (see <see cref="Ai.Summary.ScanSummary"/>), marked
+    /// as written by AI; the summary stored when the report is built is used.
+    /// </summary>
+    public bool IncludeSummary { get; set; }
+
+    /// <summary>
     /// The installation's address when the report was asked for (the <c>PublicUrl</c> setting, or the address the
     /// request came to), for links to the rules' help pages; null when unknown, and the engine's pages are linked.
     /// </summary>
