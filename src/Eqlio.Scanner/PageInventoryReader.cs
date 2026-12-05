@@ -6,8 +6,8 @@ using Microsoft.Playwright;
 namespace Eqlio.Scanner;
 
 /// <summary>
-/// Reads what a page holds for the guided tests (<see cref="PageInventory"/>): images, headings, form fields, media,
-/// landmarks and skip links, each with a selector to find it again.
+/// Reads what a page holds for the guided tests (<see cref="PageInventory"/>): images, headings, form fields,
+/// landmarks and skip links (the media come from <see cref="Audiovisual.MediaReader"/>), each with a selector to find it again.
 /// </summary>
 public static class PageInventoryReader
 {
@@ -178,29 +178,6 @@ public static class PageInventoryReader
             };
           });
 
-          // Media
-          const players = /youtube\.com|youtube-nocookie\.com|youtu\.be|vimeo\.com|dailymotion\.com|wistia|brightcove|jwplayer|kaltura|soundcloud\.com|spotify\.com|twitch\.tv/i;
-          const mediaElements = document.querySelectorAll('video, audio, iframe, embed, object');
-          const [media, mediaTruncated] = take(mediaElements, (el) => {
-            const isPlayer = el.localName === 'video' || el.localName === 'audio';
-            const src = isPlayer
-              ? (el.currentSrc || el.src || (el.querySelector('source') ? el.querySelector('source').src : ''))
-              : (el.src || el.data || '');
-            if (!isPlayer && !players.test(src)) return null;
-            const tracks = isPlayer
-              ? Array.from(el.querySelectorAll('track')).some((t) => ['captions', 'subtitles'].includes((t.getAttribute('kind') || 'subtitles').toLowerCase()))
-              : false;
-            return {
-              selector: selectorOf(el),
-              kind: isPlayer ? el.localName : 'embed',
-              source: address(src),
-              captions: tracks,
-              autoplay: isPlayer ? el.autoplay : /[?&]autoplay=(1|true)/i.test(src),
-              muted: isPlayer ? el.muted : /[?&](mute|muted)=(1|true)/i.test(src),
-              controls: isPlayer ? el.controls : true,
-            };
-          });
-
           // Landmarks
           const implicit = { header: 'banner', nav: 'navigation', main: 'main', aside: 'complementary', footer: 'contentinfo', search: 'search' };
           const landmarkRoles = ['banner', 'navigation', 'main', 'complementary', 'contentinfo', 'search', 'form', 'region'];
@@ -238,7 +215,6 @@ public static class PageInventoryReader
             images, imagesTruncated,
             headings, headingsTruncated,
             fields, fieldsTruncated,
-            media, mediaTruncated,
             landmarks,
             skipLinks,
           };

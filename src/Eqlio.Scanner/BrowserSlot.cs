@@ -6,6 +6,7 @@ using Eqlio.Core.Scans;
 using Eqlio.Core.Network;
 using Eqlio.Scanner.Keyboard;
 using Eqlio.Scanner.Layout;
+using Eqlio.Scanner.Audiovisual;
 using Eqlio.Scanner.Network;
 using Microsoft.Extensions.Logging;
 using Microsoft.Playwright;
@@ -91,7 +92,8 @@ public sealed class BrowserSlot : IAsyncDisposable
     /// </param>
     /// <param name="fullPage">Also take a screenshot of the whole page.</param>
     /// <param name="inventory">
-    /// Also read what the page holds for the guided tests (<see cref="PageInventory"/>) and its links to documents.
+    /// Also read what the page holds for the guided tests and the media list (<see cref="PageInventory"/>) and its
+    /// links to documents.
     /// </param>
     /// <param name="keyboard">
     /// Also press Tab through the page and run these keyboard rules (<see cref="KeyboardRules"/>); null or empty for
@@ -381,10 +383,18 @@ public sealed class BrowserSlot : IAsyncDisposable
 
         // Read before the screenshots, which scroll the page.
         var contents = inventory ? await PageInventoryReader.ReadAsync(page, _logger) : null;
+        if (contents is not null && await MediaReader.ReadAsync(page, _logger) is { } media)
+        {
+            contents = contents with { Media = media.Media, MediaTruncated = media.Truncated };
+        }
 
         var issues = new List<ScanIssue>();
         AddIssues(issues, result.Violations, ScanIssueKind.Violation, viewport);
         AddIssues(issues, result.Incomplete, ScanIssueKind.NeedsReview, viewport);
+
+        // The rule engine leaves every video without captions and all sound that plays by itself for review; what the
+        // page shows for certain becomes a failure (docs/media.md).
+        await MediaReader.ConfirmAsync(page, issues, _logger);
 
         // After the rule engine and the inventory, which read the page as it loaded; before the screenshots of the
         // findings, so the keyboard findings get theirs too. The walk leaves nothing focused and the page at its top.

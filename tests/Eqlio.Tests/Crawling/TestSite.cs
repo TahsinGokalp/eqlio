@@ -90,6 +90,7 @@ public sealed partial class TestSite : IAsyncDisposable
         MapKeyboardPages();
         MapLayoutPages();
         MapDocumentPages();
+        MapMediaPages();
 
         _app.Use(async (context, next) =>
         {
