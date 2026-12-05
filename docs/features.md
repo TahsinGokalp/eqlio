@@ -150,7 +150,7 @@ Within **Later**, mobile app features come last.
 
 | ID | Feature | Phase |
 |---|---|---|
-| MD-01 | Detect video and audio without captions or transcript during a crawl | Next |
+| MD-01 | List the video, audio and embedded players on a scan's pages from the page alone, with their caption and description tracks, autoplay, controls and a possible transcript nearby; a shown video without a caption track and sound that cannot be stopped are failures, embedded players are for review; no request to players or their services ([media.md](media.md)) | Next |
 | MD-02 | Generate captions from speech, with an editor, exported as WebVTT and SRT | Later |
 | MD-03 | Generate a transcript | Later |
 | MD-04 | Draft audio description from the video image, with human review | Later |
