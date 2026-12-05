@@ -78,6 +78,12 @@ public static class AltTextEndpoints
     /// <summary>The most images one request may queue.</summary>
     public const int MaxBatch = 500;
 
+    /// <summary>
+    /// A suggestion still waiting after this long is taken to be lost (its job stopped with the worker or the API)
+    /// and may be asked for again.
+    /// </summary>
+    public static readonly TimeSpan StaleAfter = TimeSpan.FromMinutes(30);
+
     public static void MapAltTextEndpoints(this RouteGroupBuilder api)
     {
         api.MapGet("/scans/{scanId:guid}/alt-text", List)
@@ -248,9 +254,14 @@ public static class AltTextEndpoints
 
         // "All" asks for the images without a suggestion and those whose suggestion failed; suggestions people may
         // have reviewed are asked again only by name.
+        var now = time.GetUtcNow();
+        bool InProgress(AltTextSuggestion s) =>
+            s.Status is AltTextStatus.Queued or AltTextStatus.Suggesting && s.UpdatedAt > now - StaleAfter;
         var wanted = request.All
             ? candidates
-                .Where(c => !existing.TryGetValue((c.PageId, c.Image.Selector), out var s) || s.Status == AltTextStatus.Failed)
+                .Where(c => !existing.TryGetValue((c.PageId, c.Image.Selector), out var s)
+                    || s.Status == AltTextStatus.Failed
+                    || (s.Status != AltTextStatus.Ready && !InProgress(s)))
                 .ToList()
             : candidates.Where(c => request.Items!.Any(i => i.PageId == c.PageId && i.Selector == c.Image.Selector)).ToList();
         if (wanted.Count == 0 && request.All)
@@ -268,7 +279,6 @@ public static class AltTextEndpoints
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["items"] = [$"Ask for at most {MaxBatch} images at once."] });
         }
 
-        var now = time.GetUtcNow();
         var userId = context.CurrentUser().Id;
         var queued = new List<Guid>();
         var skipped = 0;
@@ -276,7 +286,7 @@ public static class AltTextEndpoints
         {
             if (existing.TryGetValue((candidate.PageId, candidate.Image.Selector), out var suggestion))
             {
-                if (suggestion.Status is AltTextStatus.Queued or AltTextStatus.Suggesting)
+                if (InProgress(suggestion))
                 {
                     skipped++;
                     continue;

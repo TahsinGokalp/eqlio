@@ -105,9 +105,18 @@ public sealed class AltTextApiTests(PostgresFixture postgres) : IAsyncLifetime
         var listed = (await ListAsync(scanId))["images"]!.AsArray().Single(i => i!["selector"]!.GetValue<string>() == "#logo")!;
         Assert.Equal("queued", listed["suggestion"]!["status"]!.GetValue<string>());
 
-        // Asking again while it is waiting queues nothing more.
+        // Asking again while it is waiting queues nothing more, unless it has waited so long that its job was lost.
         var again = await admin.PostAsync($"/api/scans/{scanId}/alt-text", new { items = new[] { new { pageId, selector = "#logo" } } });
         Assert.Equal(1, (await again.Content.ReadFromJsonAsync<JsonObject>())!["skipped"]!.GetValue<int>());
+        await using (var scope = app.Services.CreateAsyncScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<EqlioDbContext>().AltTextSuggestions
+                .ExecuteUpdateAsync(set => set.SetProperty(s => s.UpdatedAt, DateTimeOffset.UtcNow.AddHours(-1)));
+        }
+
+        var stale = await admin.PostAsync($"/api/scans/{scanId}/alt-text", new { all = true, lang = "de" });
+        Assert.Equal(4, (await stale.Content.ReadFromJsonAsync<JsonObject>())!["queued"]!.GetValue<int>());
+        calls.Captured.RemoveRange(1, calls.Captured.Count - 1);
 
         await CaptureAndSuggestAsync();
 
