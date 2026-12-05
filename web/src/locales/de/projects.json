@@ -34,6 +34,8 @@
     "includeHint": "Ein Pfad pro Zeile, beginnend mit /. Verwenden Sie * für beliebige Zeichen, zum Beispiel /blog/*. Leer lassen, um alle Seiten zu prüfen.",
     "exclude": "Diese Pfade nie prüfen",
     "excludeHint": "Ein Pfad pro Zeile, zum Beispiel /admin/*.",
+    "important": "Wichtige Seiten",
+    "importantHint": "Ein Pfad pro Zeile, zum Beispiel /kasse/*. Probleme auf diesen Seiten erhalten eine höhere Priorität. Scans verwenden diese Liste nicht.",
     "create": "Projekt anlegen",
     "save": "Änderungen speichern",
     "saving": "Wird gespeichert …",

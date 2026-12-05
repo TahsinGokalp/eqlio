@@ -346,6 +346,15 @@ const backLink = computed(() =>
               >
                 <Textarea v-bind="field" v-model="form.excludePatterns" rows="3" spellcheck="false" autocapitalize="off" />
               </FormField>
+              <FormField
+                id="project-importantPatterns"
+                v-slot="field"
+                :label="t('projects.form.important')"
+                :hint="t('projects.form.importantHint')"
+                :error="error('importantPatterns')"
+              >
+                <Textarea v-bind="field" v-model="form.importantPatterns" rows="3" spellcheck="false" autocapitalize="off" />
+              </FormField>
             </FieldGroup>
           </CardContent>
         </Card>

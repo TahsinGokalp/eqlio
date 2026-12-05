@@ -453,6 +453,31 @@ export interface IssueGroup {
   auditId: string | null
   /** The person the issue is assigned to; null while it is unassigned. */
   assignee?: IssueUser | null
+  /** How soon the issue is worth fixing, and why. */
+  priority?: IssuePriority | null
+}
+
+/** A user group an issue mostly affects (Eqlio's own estimate from its success criteria). */
+export type UserGroup = 'blind' | 'lowVision' | 'colour' | 'deaf' | 'motor' | 'cognitive' | 'seizures'
+
+/** How soon an issue is worth fixing, and what it was computed from (see docs/issue-priority.md). */
+export interface IssuePriority {
+  /** Higher is sooner. */
+  value: number
+  /** The version of the formula. */
+  version: number
+  impact: Impact
+  /** The pages it was counted on. */
+  pages: number
+  /** The pages the scan checked; 0 for an issue recorded from an audit. */
+  checkedPages: number
+  /** Found on two or more pages: one fix covers all of them. */
+  shared: boolean
+  /** The lowest WCAG level among its criteria; null for a best practice. */
+  level: 'A' | 'AA' | 'AAA' | null
+  groups: UserGroup[]
+  /** Found on a page that matches one of the project's important page patterns. */
+  important: boolean
 }
 
 /** A person issues can be assigned to. */
@@ -553,7 +578,7 @@ export interface IssueList {
   criteria: WcagCriterion[]
 }
 
-export type IssueSort = 'pages' | 'impact' | 'occurrences' | 'rule' | 'firstSeen' | 'lastSeen'
+export type IssueSort = 'priority' | 'pages' | 'impact' | 'occurrences' | 'rule' | 'firstSeen' | 'lastSeen'
 
 /** Filters, sort order and page of an issue list; empty fields are left out. */
 export interface IssueQuery {
@@ -630,6 +655,8 @@ export interface IssueDetail {
   selector: string | null
   auditId: string | null
   auditName: string | null
+  /** How soon the issue is worth fixing, and why. */
+  priority?: IssuePriority | null
 }
 
 function auditPath(projectId: string, id: string): string {
@@ -662,6 +689,8 @@ export interface ScanSettings {
   requestDelayMs: number
   includePatterns: string[]
   excludePatterns: string[]
+  /** Path patterns of the site's most important pages; issues on them get a higher priority. Scans do not use them. */
+  importantPatterns?: string[]
   viewports: Viewport[]
   wcagVersion: WcagVersion
   wcagLevel: WcagLevel

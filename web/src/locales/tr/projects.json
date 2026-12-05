@@ -34,6 +34,8 @@
     "includeHint": "Her satıra / ile başlayan bir yol. Herhangi bir karakter dizisi için * kullanın, örneğin /blog/*. Bütün sayfalar için boş bırakın.",
     "exclude": "Bu yolları hiç tarama",
     "excludeHint": "Her satıra bir yol, örneğin /admin/*.",
+    "important": "Önemli sayfalar",
+    "importantHint": "Her satıra bir yol, örneğin /odeme/*. Bu sayfalardaki sorunların önceliği artar. Taramalar bu listeyi kullanmaz.",
     "create": "Projeyi oluştur",
     "save": "Değişiklikleri kaydet",
     "saving": "Kaydediliyor…",

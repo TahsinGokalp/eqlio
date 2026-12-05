@@ -14,7 +14,7 @@ export const reviewFilters: IssueReviewFilter[] = ['pending', 'later', 'notProbl
 export const sharedValues = ['true', 'false'] as const
 /** Changes since the scan before that a scan's issue list filters by. */
 export const changeValues = ['new', 'reopened', 'recurring'] as const
-export const sorts: IssueSort[] = ['pages', 'impact', 'occurrences', 'rule', 'firstSeen', 'lastSeen']
+export const sorts: IssueSort[] = ['priority', 'pages', 'impact', 'occurrences', 'rule', 'firstSeen', 'lastSeen']
 
 /**
  * The filters that narrow the list; sort and page are not filters. The finding type is not one: the issue list shows

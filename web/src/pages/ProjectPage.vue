@@ -25,6 +25,7 @@ import ToolbarSection from '@/components/projects/ToolbarSection.vue'
 import ScanTable from '@/components/scans/ScanTable.vue'
 import ScoreSummary from '@/components/score/ScoreSummary.vue'
 import TrendSection from '@/components/trends/TrendSection.vue'
+import TopFixesSection from '@/components/issues/TopFixesSection.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -253,6 +254,8 @@ async function deleted() {
 
       <TrendSection :project-id="project.id" :refresh-key="project.score?.scanId ?? null" />
 
+      <TopFixesSection :project-id="project.id" :refresh-key="project.score?.scanId ?? null" />
+
       <section v-if="hasRole('member')" aria-labelledby="scan-form-heading">
         <Card>
           <CardHeader>
@@ -335,6 +338,10 @@ async function deleted() {
           <dd class="font-mono break-all">{{ project.settings.includePatterns.join(', ') || t('projects.detail.allPages') }}</dd>
           <dt class="text-muted-foreground">{{ t('projects.form.exclude') }}</dt>
           <dd class="font-mono break-all">{{ project.settings.excludePatterns.join(', ') || t('projects.detail.none') }}</dd>
+          <dt class="text-muted-foreground">{{ t('projects.form.important') }}</dt>
+          <dd class="font-mono break-all" data-testid="important-patterns">
+            {{ (project.settings.importantPatterns ?? []).join(', ') || t('projects.detail.none') }}
+          </dd>
         </dl>
       </section>
 

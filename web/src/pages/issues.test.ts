@@ -156,14 +156,15 @@ describe('issue list', () => {
   it('sorts by a column and reverses on a second press', async () => {
     const { wrapper, router } = await mountApp(listPath)
 
-    const pagesHeader = wrapper.find('[data-testid="sort-pages"]').element.closest('th')!
-    expect(pagesHeader.getAttribute('aria-sort')).toBe('descending')
+    // The list is in priority order until another column is chosen.
+    const priorityHeader = wrapper.find('[data-testid="sort-priority"]').element.closest('th')!
+    expect(priorityHeader.getAttribute('aria-sort')).toBe('descending')
 
     await wrapper.find('[data-testid="sort-impact"]').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.query).toEqual({ sort: 'impact', dir: 'desc' })
     expect(wrapper.find('[data-testid="sort-impact"]').element.closest('th')!.getAttribute('aria-sort')).toBe('descending')
-    expect(wrapper.find('[data-testid="sort-pages"]').element.closest('th')!.hasAttribute('aria-sort')).toBe(false)
+    expect(wrapper.find('[data-testid="sort-priority"]').element.closest('th')!.hasAttribute('aria-sort')).toBe(false)
     expect(rowTitles(wrapper)[0]).toBe('Images must have alternative text')
 
     const button = wrapper.find('[data-testid="sort-impact"]')

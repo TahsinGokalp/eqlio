@@ -301,6 +301,7 @@ A project is one website. Every scan belongs to a project, and scans can only be
     "requestDelayMs": 500,
     "includePatterns": ["/blog/*"],
     "excludePatterns": ["/admin/*"],
+    "importantPatterns": ["/checkout/*"],
     "viewports": ["desktop", "mobile"],
     "fullPageScreenshots": false,
     "wcagVersion": "2.2",
@@ -322,6 +323,7 @@ A project is one website. Every scan belongs to a project, and scans can only be
 | `settings.respectRobotsTxt` | Leave out what the site's `robots.txt` disallows | `true` |
 | `settings.requestDelayMs` | 0 to 60,000 milliseconds between two page requests of a scan | 500 |
 | `settings.includePatterns`, `settings.excludePatterns` | Up to 50 each. A pattern is a path that starts with `/`, has no spaces and may use `*` for any characters; blank entries and duplicates are dropped | none |
+| `settings.importantPatterns` | Up to 50, written as the include and exclude patterns. Issues on these pages get a higher priority ([Issue priority](issue-priority.md)); scans do not use them | none |
 | `settings.viewports` | At least one of `desktop`, `mobile` (see [Screen sizes](#screen-sizes)) | both |
 | `settings.fullPageScreenshots` | Also store a screenshot of each whole page (see [Screenshots](#screenshots)) | `false` |
 | `settings.wcagVersion` | `2.1` or `2.2` | `2.2` |
@@ -449,7 +451,7 @@ Measured on a page with 100 failing elements of one rule, desktop size, whole-pa
 { "items": [ … ], "total": 1000, "page": 1, "pageSize": 50, "criteria": [ … ] }
 ```
 
-Each item is one issue with its number of occurrences and affected pages, up to five of those pages, its most severe impact, its screen sizes and its success criteria. `total` counts the issues that match the filters; `criteria` lists the success criteria of every issue in the list's scope, whatever the filters, for choosing a criterion filter.
+Each item is one issue with its number of occurrences and affected pages, up to five of those pages, its most severe impact, its screen sizes, its success criteria and its `priority` with what it was computed from ([Issue priority](issue-priority.md)). `total` counts the issues that match the filters; `criteria` lists the success criteria of every issue in the list's scope, whatever the filters, for choosing a criterion filter.
 
 | Parameter | Values | Keeps |
 |---|---|---|
@@ -465,8 +467,8 @@ Each item is one issue with its number of occurrences and affected pages, up to 
 | `element` | Text, up to 500 characters | Occurrences whose element selector or HTML contains it, ignoring case (for example `header`, `nav` or `class="menu"`) |
 | `change` | `new`, `reopened`, `recurring` | Issues new, back again or still there in the scan that found the occurrence, compared with the scan before it ([Scan comparison](scan-comparison.md)); occurrences of scans without a stored comparison match none. The interface offers it in a scan's list only |
 | `assignee` | `me`, `none`, a user's id | Issues assigned to the signed-in user, to nobody, or to that person ([Assigning issues and comments](issue-collaboration.md)) |
-| `sort` | `pages` (default), `impact`, `occurrences`, `rule`, `firstSeen`, `lastSeen` | |
-| `dir` | `asc`, `desc` | Default `desc` (most pages, most severe, newest first), `asc` for `rule` |
+| `sort` | `priority` (default), `pages`, `impact`, `occurrences`, `rule`, `firstSeen`, `lastSeen` | `priority` is computed from severity, pages, WCAG level, user groups and important pages ([Issue priority](issue-priority.md)) |
+| `dir` | `asc`, `desc` | Default `desc` (highest priority, most pages, most severe, newest first), `asc` for `rule` |
 | `page`, `pageSize` | From 1; `pageSize` 1 to 200 | Default 1 and 50 |
 | `lang` | `en`, `tr`, `de` | The language of the criterion names |
 

@@ -70,7 +70,7 @@ Within **Later**, mobile app features come last.
 | IS-04 | Assign issues to a person, add comments | Next |
 | IS-05 | "Needs a human" list for results a tool cannot decide | MVP |
 | IS-06 | Send issues to GitHub, GitLab, Jira or Azure DevOps and close them when fixed | Later |
-| IS-07 | Priority by estimated user impact and number of pages affected | Next |
+| IS-07 | Priority by estimated user impact and number of pages affected: a versioned formula without AI or visitor data, the default order of issue lists, the five fixes that help most on the project page, and important pages that raise it ([issue-priority.md](issue-priority.md)) | Next |
 
 ## 3. AI assistance
 

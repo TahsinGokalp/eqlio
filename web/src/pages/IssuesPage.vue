@@ -103,7 +103,7 @@ const query = computed<IssueQuery>(() => {
 })
 /** The address bar query for `next`. */
 const addressQuery = (next: IssueQuery) => writeIssueQuery(next, defaultStatus.value)
-const sort = computed<IssueSort>(() => query.value.sort ?? 'pages')
+const sort = computed<IssueSort>(() => query.value.sort ?? 'priority')
 const direction = computed(() => query.value.dir ?? defaultDirection(sort.value))
 const filtered = computed(() =>
   keys.value.some((key) => (key === 'status' ? query.value.status !== defaultStatus.value : query.value[key] !== undefined)),
@@ -380,6 +380,7 @@ function pageLink(page: number): RouteLocationRaw {
 
 const sortableColumns: { key: IssueSort; label: string; numeric?: boolean }[] = [
   { key: 'rule', label: 'issues.table.issue' },
+  { key: 'priority', label: 'issues.table.priority', numeric: true },
   { key: 'impact', label: 'issues.table.impact' },
   { key: 'pages', label: 'issues.table.pages', numeric: true },
   { key: 'occurrences', label: 'issues.table.occurrences', numeric: true },
@@ -676,6 +677,7 @@ const selectClass =
                   </span>
                   <code v-else class="text-muted-foreground mt-1 block text-xs">{{ item.ruleId }}</code>
                 </TableCell>
+                <TableCell class="text-right tabular-nums" data-testid="issue-row-priority">{{ item.priority?.value ?? '–' }}</TableCell>
                 <TableCell>
                   <Badge :variant="item.impact === 'critical' || item.impact === 'serious' ? 'destructive' : 'secondary'">
                     {{ t(`results.impact.${item.impact}`) }}

@@ -20,6 +20,7 @@ export const defaultSettings = (): ScanSettings => ({
   requestDelayMs: 500,
   includePatterns: [],
   excludePatterns: [],
+  importantPatterns: [],
   viewports: ['desktop', 'mobile'],
   wcagVersion: '2.2',
   wcagLevel: 'AA',
@@ -53,6 +54,7 @@ export interface ProjectForm {
   wcagLevel: string
   includePatterns: string
   excludePatterns: string
+  importantPatterns: string
 }
 
 export type ProjectField =
@@ -70,6 +72,7 @@ export type ProjectField =
   | 'wcagLevel'
   | 'includePatterns'
   | 'excludePatterns'
+  | 'importantPatterns'
 
 /** Field order on the page; the first field with an error takes focus. */
 export const projectFields: ProjectField[] = [
@@ -87,6 +90,7 @@ export const projectFields: ProjectField[] = [
   'wcagLevel',
   'includePatterns',
   'excludePatterns',
+  'importantPatterns',
 ]
 
 /** For each invalid field, the key of its message under `projects.errors`. */
@@ -114,6 +118,8 @@ export function toForm(project?: ProjectInput): ProjectForm {
     wcagLevel: settings.wcagLevel,
     includePatterns: settings.includePatterns.join('\n'),
     excludePatterns: settings.excludePatterns.join('\n'),
+    // Settings stored before important pages have none.
+    importantPatterns: (settings.importantPatterns ?? []).join('\n'),
   }
 }
 
@@ -142,6 +148,7 @@ export function toInput(form: ProjectForm): ProjectInput {
       wcagLevel: form.wcagLevel as ScanSettings['wcagLevel'],
       includePatterns: patternLines(form.includePatterns),
       excludePatterns: patternLines(form.excludePatterns),
+      importantPatterns: patternLines(form.importantPatterns),
     },
   }
 }
@@ -208,6 +215,11 @@ export function validateProject(form: ProjectForm): ProjectErrors {
     errors.excludePatterns = exclude
   }
 
+  const important = patternsError(form.importantPatterns)
+  if (important) {
+    errors.importantPatterns = important
+  }
+
   return errors
 }
 
@@ -229,6 +241,7 @@ export function serverErrors(fields: Record<string, string[]>): ProjectErrors {
     wcagLevel: 'choose',
     includePatterns: 'invalidPattern',
     excludePatterns: 'invalidPattern',
+    importantPatterns: 'invalidPattern',
   }
 
   const formFieldFor: Record<string, ProjectField> = {

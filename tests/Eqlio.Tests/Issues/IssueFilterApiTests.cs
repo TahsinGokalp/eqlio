@@ -447,6 +447,12 @@ public sealed class IssueFilterApiTests(PostgresFixture postgres, ITestOutputHel
 
     private async Task<IssueList> ListAsync(string path)
     {
+        // The expected orders here are by pages; the default order, by priority, has its own tests (IssuePriorityApiTests).
+        if (!path.Contains("sort=", StringComparison.Ordinal))
+        {
+            path += (path.Contains('?') ? "&" : "?") + "sort=pages";
+        }
+
         var response = await admin.Http.GetAsync(path);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return (await response.Content.ReadFromJsonAsync<IssueList>())!;

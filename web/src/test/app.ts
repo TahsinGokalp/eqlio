@@ -31,6 +31,7 @@ import type {
   IssueComment,
   IssueDetail,
   IssueGroup,
+  IssuePriority,
   IssueUser,
   NotificationSettings,
   IssueReviewFilter,
@@ -452,6 +453,17 @@ export const issueDetail: IssueDetail = {
   pageCount: 2,
   firstSeenAt: '2026-11-30T10:00:00Z',
   lastSeenAt: '2026-12-01T10:00:00Z',
+  priority: {
+    value: 118,
+    version: 1,
+    impact: 'critical',
+    pages: 2,
+    checkedPages: 2,
+    shared: true,
+    level: 'A',
+    groups: ['blind', 'deaf', 'cognitive'],
+    important: true,
+  },
   state: {
     status: 'open',
     note: null,
@@ -696,15 +708,33 @@ function changeIssue(
   return issue.status === change.status ? issue : { ...issue, status: change.status!, reopenedAt: null }
 }
 
-function issueList(state: FakeApi, query: URLSearchParams) {
-  let items = matchingIssues(state, query)
+/** A priority in the shape the API gives, from the issue's severity, pages and criteria (not the real formula). */
+export function fakePriority(issue: IssueGroup): IssuePriority {
+  const weight = { critical: 10, serious: 6, moderate: 3, minor: 1 }[issue.impact] ?? 1
+  const level = issue.criteria.length > 0 ? (issue.criteria.some((c) => c.level === 'A') ? 'A' : 'AA') : null
+  return {
+    value: weight * (1 + issue.pageCount) * (level === 'A' ? 2 : 1),
+    version: 1,
+    impact: issue.impact,
+    pages: issue.pageCount,
+    checkedPages: issue.source === 'manual' ? 0 : Math.max(issue.pageCount, 3),
+    shared: issue.pageCount >= 2,
+    level,
+    groups: level === 'A' ? ['blind', 'deaf', 'cognitive'] : level === 'AA' ? ['lowVision', 'colour'] : [],
+    important: false,
+  }
+}
 
-  const sort = query.get('sort') ?? 'pages'
+function issueList(state: FakeApi, query: URLSearchParams) {
+  let items = matchingIssues(state, query).map((issue) => ({ ...issue, priority: issue.priority ?? fakePriority(issue) }))
+
+  const sort = query.get('sort') ?? 'priority'
   const descending = (query.get('dir') ?? (sort === 'rule' ? 'asc' : 'desc')) === 'desc'
   const key = (issue: IssueGroup): number | string =>
     sort === 'rule' ? issue.ruleId
       : sort === 'impact' ? -impactRank.indexOf(issue.impact)
       : sort === 'occurrences' ? issue.occurrenceCount
+      : sort === 'priority' ? issue.priority!.value
       : issue.pageCount
   items = [...items].sort((a, b) => {
     const order = key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0
@@ -712,7 +742,7 @@ function issueList(state: FakeApi, query: URLSearchParams) {
   })
 
   const page = Number(query.get('page') ?? 1)
-  const pageSize = 50
+  const pageSize = Number(query.get('pageSize') ?? 50)
   const criteria = [...new Map(state.issues.flatMap((issue) => issue.criteria).map((c) => [c.number, c])).values()]
   return { items: items.slice((page - 1) * pageSize, page * pageSize), total: items.length, page, pageSize, criteria }
 }

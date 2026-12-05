@@ -67,7 +67,8 @@
     "kind": "Art",
     "sortBy": "Nach {column} sortieren",
     "bestPractice": "Bewährte Praxis",
-    "status": "Status"
+    "status": "Status",
+    "priority": "Priorität"
   },
   "pagination": {
     "label": "Seiten der Liste",
@@ -337,5 +338,38 @@
     "deleted": "Kommentar gelöscht.",
     "deleteFailed": "Der Kommentar konnte nicht gelöscht werden.",
     "viewerNote": "Ihre Rolle kann Kommentare lesen, aber nicht schreiben."
+  },
+  "priority": {
+    "heading": "Priorität",
+    "value": "Priorität",
+    "why": "Warum diese Priorität",
+    "note": "Mit einer festen Formel (Version {version}) aus den automatischen Befunden berechnet, ohne KI und ohne Besucherdaten. Sie schlägt eine Reihenfolge für die Behebung vor; sie ist keine Konformitätsaussage.",
+    "reasons": {
+      "impact": "Schweregrad: {impact}.",
+      "shared": "Auf {pages} von {checked} geprüften Seiten gefunden: Eine Behebung deckt alle ab.",
+      "onePage": "Auf einer der {checked} geprüften Seite gefunden. | Auf einer der {checked} geprüften Seiten gefunden.",
+      "recorded": "Aus einem Audit erfasst; betroffene Seiten werden nicht gezählt.",
+      "levelA": "Verletzt ein Erfolgskriterium der Stufe A, das vor Stufe AA kommt.",
+      "levelAA": "Verletzt ein Erfolgskriterium der Stufe AA.",
+      "levelAAA": "Verletzt ein Erfolgskriterium der Stufe AAA.",
+      "bestPractice": "Eine bewährte Praxis: Kein Erfolgskriterium verlangt sie, daher kommt sie zuletzt.",
+      "groups": "Betrifft vor allem: {groups}.",
+      "important": "Auf einer Seite gefunden, die in den Projekteinstellungen als wichtig markiert ist."
+    },
+    "groups": {
+      "blind": "blinde Menschen und Screenreader-Nutzende",
+      "lowVision": "Menschen mit Sehbehinderung",
+      "colour": "Menschen mit Farbsehschwäche",
+      "deaf": "gehörlose und schwerhörige Menschen",
+      "motor": "Menschen mit eingeschränkter Beweglichkeit",
+      "cognitive": "Menschen mit kognitiven Einschränkungen oder Lernschwierigkeiten",
+      "seizures": "Menschen mit Anfallsneigung"
+    },
+    "top": {
+      "heading": "Behebungen mit der größten Wirkung",
+      "intro": "Die fünf offenen Probleme mit der höchsten Priorität. Ein Problem in einer gemeinsamen Kopfzeile oder Komponente zählt einmal; seine Behebung hilft jeder Seite, auf der es vorkommt.",
+      "empty": "Die automatischen Prüfungen haben keine offenen Probleme gefunden.",
+      "loadFailed": "Die Probleme konnten nicht geladen werden. Versuchen Sie es später erneut."
+    }
   }
 }

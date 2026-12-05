@@ -310,8 +310,25 @@ const manualIssueGroup = {
   selector: null,
   auditId: 'au1',
 }
+/** A priority in the API's shape: the longest explanation it can have, so the layout is checked at its fullest. */
+const priority = (value, extra = {}) => ({
+  value,
+  version: 1,
+  impact: 'critical',
+  pages: 60,
+  checkedPages: 120,
+  shared: true,
+  level: 'A',
+  groups: ['blind', 'lowVision', 'colour', 'deaf', 'motor', 'cognitive', 'seizures'],
+  important: true,
+  ...extra,
+})
 const issueList = (url) => ({
-  items: url.searchParams.get('level') === 'AAA' ? [] : [...issueGroups, manualIssueGroup],
+  items: url.searchParams.get('level') === 'AAA'
+    ? []
+    : [...issueGroups, manualIssueGroup]
+        .map((issue, index) => ({ ...issue, priority: priority(180 - index * 37, index > 0 ? { shared: false, pages: 1, important: false } : {}) }))
+        .slice(0, Number(url.searchParams.get('pageSize') ?? 50)),
   total: url.searchParams.get('level') === 'AAA' ? 0 : 120,
   page: Number(url.searchParams.get('page') ?? 1),
   pageSize: 50,
@@ -379,8 +396,10 @@ const reviewDetail = {
     ],
   },
 }
+issueDetail.priority = priority(218)
 const manualIssueDetail = {
   ...issueDetail,
+  priority: priority(18, { impact: 'serious', pages: 1, checkedPages: 0, shared: false, groups: ['blind', 'deaf', 'cognitive'] }),
   id: 900,
   scanId: null,
   scanCreatedAt: null,

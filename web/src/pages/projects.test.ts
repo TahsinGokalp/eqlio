@@ -139,6 +139,7 @@ describe('project form', () => {
           wcagLevel: 'A',
           includePatterns: ['/guide/*', '/api/*'],
           excludePatterns: [],
+          importantPatterns: [],
         },
       },
     })

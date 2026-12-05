@@ -12,6 +12,7 @@ import IssueReviewPanel from '@/components/issues/IssueReviewPanel.vue'
 import IssueStatusPanel from '@/components/issues/IssueStatusPanel.vue'
 import IssueActivityPanel from '@/components/issues/IssueActivityPanel.vue'
 import IssueAssigneePanel from '@/components/issues/IssueAssigneePanel.vue'
+import IssuePriorityPanel from '@/components/issues/IssuePriorityPanel.vue'
 import RuleHelpLink from '@/components/help/RuleHelpLink.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -199,6 +200,8 @@ const selectClass =
         </dl>
       </section>
 
+      <IssuePriorityPanel v-if="issue.priority" :priority="issue.priority" />
+
       <IssueStatusPanel v-if="hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="updated" />
 
       <IssueAssigneePanel v-if="hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="updated" />
@@ -224,6 +227,8 @@ const selectClass =
         </template>
         <p v-else-if="issue.bestPractice" class="text-sm">{{ t('results.bestPractice') }}</p>
       </section>
+
+      <IssuePriorityPanel v-if="issue.priority" :priority="issue.priority" />
 
       <IssueExplanationPanel v-if="ai.enabled('explain')" :issue-id="issue.id" :scan-id="issue.scanId!" />
 

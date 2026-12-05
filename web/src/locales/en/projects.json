@@ -34,6 +34,8 @@
     "includeHint": "One path per line, starting with /. Use * for any characters, for example /blog/*. Leave empty to scan every page.",
     "exclude": "Never scan these paths",
     "excludeHint": "One path per line, for example /admin/*.",
+    "important": "Important pages",
+    "importantHint": "One path per line, for example /checkout/*. Issues on these pages get a higher priority. Scans do not use this list.",
     "create": "Create project",
     "save": "Save changes",
     "saving": "Saving…",

@@ -67,7 +67,8 @@
     "kind": "Tür",
     "sortBy": "{column} sütununa göre sırala",
     "bestPractice": "İyi uygulama",
-    "status": "Durum"
+    "status": "Durum",
+    "priority": "Öncelik"
   },
   "pagination": {
     "label": "Listenin sayfaları",
@@ -337,5 +338,38 @@
     "deleted": "Yorum silindi.",
     "deleteFailed": "Yorum silinemedi.",
     "viewerNote": "Rolünüz yorumları okuyabilir ama yazamaz."
+  },
+  "priority": {
+    "heading": "Öncelik",
+    "value": "Öncelik",
+    "why": "Neden bu öncelik",
+    "note": "Otomatik bulgulardan sabit bir formülle (sürüm {version}) hesaplanır; yapay zekâ ya da ziyaretçi verisi kullanılmaz. Düzeltme için bir sıra önerir; uyum beyanı değildir.",
+    "reasons": {
+      "impact": "Önem derecesi: {impact}.",
+      "shared": "Denetlenen {checked} sayfanın {pages} tanesinde bulundu: tek düzeltme hepsini kapsar.",
+      "onePage": "Denetlenen {checked} sayfanın bir tanesinde bulundu. | Denetlenen {checked} sayfanın bir tanesinde bulundu.",
+      "recorded": "Bir denetimden kaydedildi; etkilenen sayfalar sayılmaz.",
+      "levelA": "A düzeyi bir başarı ölçütünü karşılamıyor; A düzeyi AA düzeyinden önce gelir.",
+      "levelAA": "AA düzeyi bir başarı ölçütünü karşılamıyor.",
+      "levelAAA": "AAA düzeyi bir başarı ölçütünü karşılamıyor.",
+      "bestPractice": "İyi uygulama: hiçbir başarı ölçütü gerektirmiyor, bu yüzden en sona gelir.",
+      "groups": "En çok etkilenenler: {groups}.",
+      "important": "Proje ayarlarında önemli olarak işaretlenen bir sayfada bulundu."
+    },
+    "groups": {
+      "blind": "görme engelli ve ekran okuyucu kullananlar",
+      "lowVision": "az görenler",
+      "colour": "renk körlüğü olanlar",
+      "deaf": "işitme engelliler",
+      "motor": "hareket kısıtlılığı olanlar",
+      "cognitive": "bilişsel ya da öğrenme güçlüğü olanlar",
+      "seizures": "nöbet riski olanlar"
+    },
+    "top": {
+      "heading": "En çok kazandıran düzeltmeler",
+      "intro": "Önceliği en yüksek beş açık sorun. Ortak bir başlık ya da bileşendeki sorun bir kez sayılır; düzeltildiğinde bulunduğu her sayfaya yarar.",
+      "empty": "Otomatik denetimlerin bulduğu açık sorun yok.",
+      "loadFailed": "Sorunlar yüklenemedi. Daha sonra yeniden deneyin."
+    }
   }
 }
