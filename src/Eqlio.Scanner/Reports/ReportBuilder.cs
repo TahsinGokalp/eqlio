@@ -38,6 +38,8 @@ public sealed class ReportBuilder(
             var data = await ReportQuery.LoadAsync(
                            db, report.ScanId, report.Language, report.CreatedAt, report.Detail, report.InstallationUrl, cancellationToken)
                        ?? throw new InvalidOperationException("The scan no longer exists.");
+            var projectId = await db.Scans.Where(s => s.Id == report.ScanId).Select(s => (Guid?)s.ProjectId).FirstOrDefaultAsync(cancellationToken);
+            data = data with { Brand = await ReportBrand.LoadAsync(db, projectId, cancellationToken) };
             if (report.IncludeSummary)
             {
                 data = data with

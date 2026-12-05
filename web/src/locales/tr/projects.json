@@ -60,7 +60,11 @@
     "keyboardHint": "Tarama, ilk ekran boyutunda her sayfada Tab ile ilerler; Tab sırasını, görünür odağı, klavye tuzaklarını, içeriğe atlama bağlantılarını ve sabit içeriğin altında kalan odağı denetler. Sayfa başına birkaç saniye ekler.",
     "layout": "Yerleşim",
     "layoutChecks": "Yakınlaştırmayı, dar ekranı, metin aralığını ve hedef boyutunu denetle",
-    "layoutHint": "Tarama ilk ekran boyutunda her sayfayı 320 piksele daraltır, %200 yakınlaştırılmış gibi dizer, metin aralığını artırır ve küçük kontrol öğelerini ölçer; yana kayan, kesilen ya da üst üste binen içeriği bulur. Bu, sayfa başına birkaç saniye ekler."
+    "layoutHint": "Tarama ilk ekran boyutunda her sayfayı 320 piksele daraltır, %200 yakınlaştırılmış gibi dizer, metin aralığını artırır ve küçük kontrol öğelerini ölçer; yana kayan, kesilen ya da üst üste binen içeriği bulur. Bu, sayfa başına birkaç saniye ekler.",
+    "reportLogo": {
+      "heading": "Rapor logosu",
+      "hint": "Bu projenin raporları kurulumun logosu yerine projenin kendi logosunu gösterir. Proje logosu yoksa Görünüm ayarlarındaki kurulum logosu gösterilir."
+    }
   },
   "viewport": {
     "desktop": "Masaüstü",

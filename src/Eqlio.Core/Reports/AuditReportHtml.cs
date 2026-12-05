@@ -11,17 +11,21 @@ namespace Eqlio.Core.Reports;
 public static class AuditReportHtml
 {
     /// <param name="installationUrl">The installation's address, for links to screenshots; without it they are named only.</param>
-    public static RenderedReport Render(AuditTable table, string language, DateTimeOffset createdAt, string? installationUrl)
+    /// <param name="brand">The organisation's name, logo and colour; none when not given.</param>
+    public static RenderedReport Render(AuditTable table, string language, DateTimeOffset createdAt, string? installationUrl, ReportBrand? brand = null)
     {
+        brand ??= ReportBrand.None;
         var text = ReportText.For(language);
         var writer = new ReportHtml.Writer();
         var title = text["audit.title", table.ProjectName];
 
         writer.Raw($"<!DOCTYPE html>\n<html lang=\"{text.Language}\">\n<head>\n<meta charset=\"utf-8\">\n");
         writer.Raw("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
-        writer.Raw("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">\n");
+        writer.Raw("<meta http-equiv=\"Content-Security-Policy\" content=\"").Raw(ReportBrand.ContentSecurityPolicy).Raw("\">\n");
         writer.Raw("<meta name=\"generator\" content=\"Eqlio\">\n");
-        writer.Raw("<title>").Text(title).Raw("</title>\n<style>").Raw(ReportHtml.Style).Raw(Style).Raw("</style>\n</head>\n<body>\n<main>\n");
+        writer.Raw("<title>").Text(title).Raw("</title>\n<style>").Raw(ReportHtml.Style).Raw(Style).Raw(brand.Style()).Raw("</style>\n</head>\n<body>\n");
+        brand.WriteHeader(writer);
+        writer.Raw("<main>\n");
 
         writer.Raw("<h1>").Text(title).Raw("</h1>\n");
         writer.Raw("<p class=\"subtitle\">").Text(text["audit.subtitle", table.AuditName, Day(table.Date, text)]).Raw("</p>\n");

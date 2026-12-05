@@ -7,6 +7,7 @@ import { appearance, applyAppearance, loadAppearance } from '@/appearance'
 import ChoiceGroup from '@/components/form/ChoiceGroup.vue'
 import FormField from '@/components/form/FormField.vue'
 import PageHeading from '@/components/PageHeading.vue'
+import ReportLogoForm from '@/components/ReportLogoForm.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -134,6 +135,57 @@ const themeChoice = computed({
 })
 const themeOptions = computed(() => themes.map((value) => ({ value, label: t(`common.theme.${value}`) })))
 
+const maxName = 200
+const reportState = ref<'loading' | 'ready' | 'loadFailed'>('loading')
+const organisationName = ref('')
+const reportColour = ref('')
+const nameError = ref('')
+const nameFormError = ref('')
+const savingName = ref(false)
+
+onMounted(async () => {
+  try {
+    const branding = await api.getReportBranding()
+    organisationName.value = branding.organisationName ?? ''
+    reportColour.value = branding.color
+    reportState.value = 'ready'
+  } catch (failure) {
+    if (!(failure instanceof UnauthorizedError)) {
+      reportState.value = 'loadFailed'
+    }
+  }
+})
+
+async function saveName() {
+  nameFormError.value = ''
+  nameError.value = organisationName.value.trim().length > maxName ? t('appearance.report.nameTooLong', { max: n(maxName) }) : ''
+  if (nameError.value) {
+    await nextTick()
+    document.getElementById('report-organisation-name')?.focus()
+    return
+  }
+  savingName.value = true
+  try {
+    const saved = await api.updateReportOrganisationName(organisationName.value.trim())
+    organisationName.value = saved.organisationName ?? ''
+    toast.success(t('appearance.report.nameSaved'))
+  } catch (failure) {
+    if (failure instanceof ValidationError && failure.has('organisationName')) {
+      nameError.value = t('appearance.report.nameTooLong', { max: n(maxName) })
+      await nextTick()
+      document.getElementById('report-organisation-name')?.focus()
+    } else if (!(failure instanceof UnauthorizedError)) {
+      nameFormError.value = commonErrorMessage(failure, t, 'appearance.report.nameSaveFailed')
+    }
+  } finally {
+    savingName.value = false
+  }
+}
+
+async function loadLogo() {
+  return (await api.getReportBranding()).logo
+}
+
 const swatchClass = 'border-input size-6 shrink-0 rounded-full border bg-(--swatch-light) dark:bg-(--swatch-dark)'
 </script>
 
@@ -252,6 +304,52 @@ const swatchClass = 'border-input size-6 shrink-0 rounded-full border bg-(--swat
               <Button type="submit" :disabled="saving" data-testid="save-appearance">{{ t('appearance.colour.save') }}</Button>
             </div>
           </form>
+        </CardContent>
+      </Card>
+    </section>
+
+    <section aria-labelledby="appearance-report-heading">
+      <Card>
+        <CardHeader>
+          <CardTitle id="appearance-report-heading" as="h2" class="text-lg font-semibold">
+            {{ t('appearance.report.heading') }}
+          </CardTitle>
+          <CardDescription class="max-w-prose">{{ t('appearance.report.hint') }}</CardDescription>
+        </CardHeader>
+        <CardContent class="grid gap-8">
+          <p v-if="reportState === 'loading'" class="text-muted-foreground">{{ t('common.loading') }}</p>
+          <Alert v-else-if="reportState === 'loadFailed'" variant="destructive">
+            <AlertDescription>{{ t('appearance.report.loadFailed') }}</AlertDescription>
+          </Alert>
+          <template v-else>
+            <p class="flex items-center gap-2 text-sm" data-testid="report-colour">
+              <span class="border-input size-4 shrink-0 rounded-full border" :style="{ background: reportColour }" aria-hidden="true"></span>
+              {{ t('appearance.report.colour', { colour: reportColour }) }}
+            </p>
+            <form class="grid max-w-3xl gap-4" novalidate data-testid="report-name-form" @submit.prevent="saveName">
+              <Alert v-if="nameFormError" variant="destructive" role="alert">
+                <AlertDescription>{{ nameFormError }}</AlertDescription>
+              </Alert>
+              <FormField
+                id="report-organisation-name"
+                v-slot="field"
+                :label="t('appearance.report.name')"
+                :hint="t('appearance.report.nameHint')"
+                :error="nameError"
+              >
+                <Input v-bind="field" v-model="organisationName" class="h-9" autocomplete="organization" :maxlength="maxName" />
+              </FormField>
+              <div>
+                <Button type="submit" :disabled="savingName" data-testid="save-report-name">{{ t('appearance.report.saveName') }}</Button>
+              </div>
+            </form>
+          </template>
+
+          <div class="grid gap-3">
+            <h3 class="text-base font-semibold">{{ t('appearance.report.logoHeading') }}</h3>
+            <p class="text-muted-foreground max-w-prose text-sm">{{ t('appearance.report.logoHint') }}</p>
+            <ReportLogoForm id-prefix="report-logo" :load="loadLogo" :save="api.saveReportLogo" :remove="api.deleteReportLogo" />
+          </div>
         </CardContent>
       </Card>
     </section>

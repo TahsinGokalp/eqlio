@@ -32,5 +32,42 @@
     "heading": "Açık ya da koyu",
     "legend": "Tema",
     "hint": "Yalnızca bu tarayıcıda saklanır; herkes kendi tercihini seçer. Hemen uygulanır."
+  },
+  "report": {
+    "heading": "Raporlar",
+    "hint": "Tarama raporları, denetim raporları ve erişilebilirlik beyanları en üstte kurumun adını ve logosunu gösterir, başlıklarda tema rengini kullanır. Beyaz üzerinde 4,5:1'den az kontrastı olan bir renk yerine varsayılan renk kullanılır. Raporun Eqlio ile hazırlandığı notu en altta kalır.",
+    "name": "Kurum adı",
+    "nameHint": "Her raporun en üstünde gösterilir. Ad göstermemek için boş bırakın.",
+    "nameTooLong": "En çok {max} karakter girin.",
+    "saveName": "Adı kaydet",
+    "nameSaved": "Kurum adı kaydedildi.",
+    "nameSaveFailed": "Kurum adı kaydedilemedi.",
+    "loadFailed": "Rapor ayarları yüklenemedi.",
+    "colour": "Raporlarda kullanılan renk: {colour}.",
+    "logoHeading": "Logo",
+    "logoHint": "Bir projenin kendi logosu olabilir; projenin ayarlar sayfasından eklenir ve o projenin raporlarında bunun yerine gösterilir."
+  },
+  "logo": {
+    "current": "Geçerli logo",
+    "none": "Logo eklenmemiş.",
+    "file": "Logo dosyası",
+    "replace": "Başka bir dosyayla değiştir",
+    "fileHint": "PNG ya da SVG, en çok {size} KiB. SVG dosyasından betikler, başka dosyalara bağlantılar ve çizim olmayan her şey çıkarılır.",
+    "wrongType": "PNG ya da SVG dosyası seçin.",
+    "tooLarge": "Dosya çok büyük: en çok {size} KiB olabilir.",
+    "unreadable": "Dosya okunamadı.",
+    "fileRequired": "Bir logo dosyası seçin.",
+    "rejected": "Bu dosya logo olarak kullanılamıyor. PNG ya da SVG bir görsel seçin.",
+    "alt": "Metin alternatifi",
+    "altHint": "HTML'de ve PDF'te logonun yerine okunur; örneğin kurumun adı.",
+    "altRequired": "Logo için bir metin alternatifi girin.",
+    "altTooLong": "En çok {max} karakter girin.",
+    "save": "Logoyu kaydet",
+    "saved": "Logo kaydedildi.",
+    "saveFailed": "Logo kaydedilemedi.",
+    "remove": "Logoyu kaldır",
+    "removed": "Logo kaldırıldı.",
+    "removeFailed": "Logo kaldırılamadı.",
+    "loadFailed": "Logo yüklenemedi."
   }
 }

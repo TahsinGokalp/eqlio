@@ -32,9 +32,11 @@ public static class ReportHtml
 
         writer.Raw($"<!DOCTYPE html>\n<html lang=\"{text.Language}\">\n<head>\n<meta charset=\"utf-8\">\n");
         writer.Raw("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
-        writer.Raw("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">\n");
+        writer.Raw("<meta http-equiv=\"Content-Security-Policy\" content=\"").Raw(ReportBrand.ContentSecurityPolicy).Raw("\">\n");
         writer.Raw("<meta name=\"generator\" content=\"Eqlio\">\n");
-        writer.Raw("<title>").Text(title).Raw("</title>\n<style>").Raw(Style).Raw("</style>\n</head>\n<body>\n<main>\n");
+        writer.Raw("<title>").Text(title).Raw("</title>\n<style>").Raw(Style).Raw(data.Brand.Style()).Raw("</style>\n</head>\n<body>\n");
+        data.Brand.WriteHeader(writer);
+        writer.Raw("<main>\n");
 
         writer.Raw("<h1>").Text(title).Raw("</h1>\n");
         writer.Raw("<p class=\"subtitle\">").Text(text["subtitle", data.StartUrl]).Raw("</p>\n");

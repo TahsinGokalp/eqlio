@@ -70,6 +70,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<OrganizationSettings> OrganizationSettings => Set<OrganizationSettings>();
 
+    public DbSet<ReportLogo> ReportLogos => Set<ReportLogo>();
+
     public DbSet<MailSettings> MailSettings => Set<MailSettings>();
 
     public DbSet<SingleSignOnSettings> SingleSignOnSettings => Set<SingleSignOnSettings>();
@@ -359,6 +361,16 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             settings.Property(s => s.Id).ValueGeneratedNever();
             settings.OwnsOne(s => s.Appearance, appearance => appearance.ToJson());
             settings.OwnsOne(s => s.Retention, retention => retention.ToJson());
+            settings.Property(s => s.ReportOrganisationName).HasMaxLength(ReportLogoRules.MaxOrganisationNameLength);
+        });
+
+        modelBuilder.Entity<ReportLogo>(logo =>
+        {
+            logo.Property(l => l.ContentType).HasMaxLength(32);
+            logo.Property(l => l.AltText).HasMaxLength(ReportLogoRules.MaxAltTextLength);
+            // One logo for the installation (no project) and one for each project.
+            logo.HasIndex(l => l.ProjectId).IsUnique().AreNullsDistinct(false);
+            logo.HasOne<Project>().WithMany().HasForeignKey(l => l.ProjectId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<Retention.CleanupRecord>(record =>

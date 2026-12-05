@@ -129,6 +129,7 @@ api.MapSummaryEndpoints();
 api.MapReportEndpoints();
 api.MapToolbarEndpoints();
 api.MapAppearanceEndpoints();
+api.MapReportBrandingEndpoints();
 api.MapStorageEndpoints();
 api.MapMailSettingsEndpoints();
 api.MapAlertEndpoints();

@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205082802_ScanSummaries";
+    public override string LastMigrationId => "20261205095354_ReportBranding";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1679,12 +1679,52 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Id")
                     .HasColumnType("integer");
 
+                b.Property<string>("ReportOrganisationName")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
                 b.Property<DateTimeOffset>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
 
                 b.HasKey("Id");
 
                 b.ToTable("OrganizationSettings");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Organization.ReportLogo", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<string>("AltText")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<string>("ContentType")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<byte[]>("Data")
+                    .IsRequired()
+                    .HasColumnType("bytea");
+
+                b.Property<Guid?>("ProjectId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                var index = b.HasIndex("ProjectId")
+                    .IsUnique();
+
+                NpgsqlIndexBuilderExtensions.AreNullsDistinct(index, false);
+
+                b.ToTable("ReportLogos");
             });
 
         modelBuilder.Entity("Eqlio.Core.Projects.Project", b =>
@@ -2876,6 +2916,14 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.Navigation("Retention")
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Organization.ReportLogo", b =>
+            {
+                b.HasOne("Eqlio.Core.Projects.Project", null)
+                    .WithMany()
+                    .HasForeignKey("ProjectId")
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
         modelBuilder.Entity("Eqlio.Core.Projects.Project", b =>

@@ -9,9 +9,10 @@ import ChoiceGroup from '@/components/form/ChoiceGroup.vue'
 import FormField from '@/components/form/FormField.vue'
 import Textarea from '@/components/form/Textarea.vue'
 import PageHeading from '@/components/PageHeading.vue'
+import ReportLogoForm from '@/components/ReportLogoForm.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { locales } from '@/i18n'
@@ -369,5 +370,24 @@ const backLink = computed(() =>
         </Button>
       </div>
     </form>
+
+    <section v-if="editing && projectId && loadState === 'ready'" aria-labelledby="project-report-logo-heading">
+      <Card>
+        <CardHeader>
+          <CardTitle id="project-report-logo-heading" as="h2" class="text-lg font-semibold">
+            {{ t('projects.form.reportLogo.heading') }}
+          </CardTitle>
+          <CardDescription class="max-w-prose">{{ t('projects.form.reportLogo.hint') }}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ReportLogoForm
+            id-prefix="project-report-logo"
+            :load="() => api.getProjectReportLogo(projectId!)"
+            :save="(file, altText) => api.saveProjectReportLogo(projectId!, file, altText)"
+            :remove="() => api.deleteProjectReportLogo(projectId!)"
+          />
+        </CardContent>
+      </Card>
+    </section>
   </div>
 </template>

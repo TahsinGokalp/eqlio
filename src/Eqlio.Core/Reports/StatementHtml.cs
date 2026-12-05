@@ -18,8 +18,10 @@ namespace Eqlio.Core.Reports;
 /// </summary>
 public static class StatementHtml
 {
-    public static RenderedReport Render(StatementView view)
+    /// <param name="brand">The organisation's name, logo and colour; none when not given.</param>
+    public static RenderedReport Render(StatementView view, ReportBrand? brand = null)
     {
+        brand ??= ReportBrand.None;
         var writer = new ReportHtml.Writer();
         var title = view.Template switch
         {
@@ -31,9 +33,11 @@ public static class StatementHtml
 
         writer.Raw($"<!DOCTYPE html>\n<html lang=\"{view.Language}\">\n<head>\n<meta charset=\"utf-8\">\n");
         writer.Raw("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
-        writer.Raw("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">\n");
+        writer.Raw("<meta http-equiv=\"Content-Security-Policy\" content=\"").Raw(ReportBrand.ContentSecurityPolicy).Raw("\">\n");
         writer.Raw("<meta name=\"generator\" content=\"Eqlio\">\n");
-        writer.Raw("<title>").Text(title).Raw("</title>\n<style>").Raw(Style).Raw("</style>\n</head>\n<body>\n<main>\n");
+        writer.Raw("<title>").Text(title).Raw("</title>\n<style>").Raw(Style).Raw(brand.Style()).Raw(".brand { max-width: 48rem; }\n@media print { .brand { max-width: none; } }\n</style>\n</head>\n<body>\n");
+        brand.WriteHeader(writer);
+        writer.Raw("<main>\n");
         writer.Raw("<h1>").Text(title).Raw("</h1>\n");
 
         switch (view.Template)

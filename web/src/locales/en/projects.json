@@ -60,7 +60,11 @@
     "keyboardHint": "In the first screen size, the scan presses Tab through each page and checks the tab order, visible focus, keyboard traps, skip links and focus hidden under fixed content. This adds a few seconds per page.",
     "layout": "Layout",
     "layoutChecks": "Check zoom, narrow screens, text spacing and target size",
-    "layoutHint": "In the first screen size, the scan narrows each page to 320 pixels, lays it out as at 200 % zoom, widens its text spacing and measures small controls, and finds content that scrolls sideways, is cut off or overlaps. This adds a few seconds per page."
+    "layoutHint": "In the first screen size, the scan narrows each page to 320 pixels, lays it out as at 200 % zoom, widens its text spacing and measures small controls, and finds content that scrolls sideways, is cut off or overlaps. This adds a few seconds per page.",
+    "reportLogo": {
+      "heading": "Report logo",
+      "hint": "This project's reports show its own logo instead of the installation's. Without one, they show the installation's logo, set under Appearance."
+    }
   },
   "viewport": {
     "desktop": "Desktop",

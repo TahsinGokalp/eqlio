@@ -2110,6 +2110,23 @@ export interface OpenApiDescription {
 export const openApiPath = '/openapi/v1.json'
 
 /** The panel's theme colour, the same for everyone on the installation. */
+/** A logo shown at the top of reports. */
+export interface ReportLogo {
+  /** The file as stored (an SVG after cleaning), as a `data:` address. */
+  file: string
+  contentType: 'image/png' | 'image/svg+xml'
+  altText: string
+  updatedAt: string
+}
+
+/** The organisation's name, logo and colour at the top of reports. */
+export interface ReportBranding {
+  organisationName: string | null
+  logo: ReportLogo | null
+  /** The theme colour, or the default one when it has less than 4.5:1 against white. */
+  color: string
+}
+
 export interface Appearance {
   /** A ready palette, or `custom` for the organisation's own colour. */
   palette: PaletteId | 'custom'
@@ -2514,6 +2531,31 @@ export const api = {
   cleanUpNow: () => request<CleanupCounts>('/api/storage/clean-up', { method: 'POST' }),
   deleteProjectScans: (projectId: string) =>
     request<CleanupCounts>(`/api/projects/${encodeURIComponent(projectId)}/scans`, { method: 'DELETE' }),
+  getReportBranding: () => request<ReportBranding>('/api/report-branding'),
+  updateReportOrganisationName: (organisationName: string) =>
+    request<ReportBranding>('/api/report-branding', { method: 'PUT', body: json({ organisationName }) }),
+  /** Uploads (`file` as a data: address) or keeps (`file` null) the logo and sets its text alternative. */
+  saveReportLogo: (file: string | null, altText: string) =>
+    request<ReportLogo>('/api/report-branding/logo', { method: 'PUT', body: json({ file, altText }) }),
+  deleteReportLogo: () => request<void>('/api/report-branding/logo', { method: 'DELETE' }),
+  /** The project's own report logo, or null when its reports use the installation's. */
+  getProjectReportLogo: async (projectId: string) => {
+    try {
+      return await request<ReportLogo>(`/api/projects/${encodeURIComponent(projectId)}/report-logo`)
+    } catch (failure) {
+      if (failure instanceof NotFoundError) {
+        return null
+      }
+      throw failure
+    }
+  },
+  saveProjectReportLogo: (projectId: string, file: string | null, altText: string) =>
+    request<ReportLogo>(`/api/projects/${encodeURIComponent(projectId)}/report-logo`, {
+      method: 'PUT',
+      body: json({ file, altText }),
+    }),
+  deleteProjectReportLogo: (projectId: string) =>
+    request<void>(`/api/projects/${encodeURIComponent(projectId)}/report-logo`, { method: 'DELETE' }),
   getAppearance: () => request<Appearance>('/api/appearance'),
   updateAppearance: (appearance: Appearance) =>
     request<Appearance>('/api/appearance', { method: 'PUT', body: json(appearance) }),

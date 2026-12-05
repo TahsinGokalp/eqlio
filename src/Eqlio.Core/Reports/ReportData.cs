@@ -67,6 +67,9 @@ public sealed record ReportData
     /// <summary>The scan's AI summary, when the report was asked to start with it and one is stored.</summary>
     public ReportSummary? AiSummary { get; init; }
 
+    /// <summary>The organisation's name, logo and colour at the top of the report.</summary>
+    public ReportBrand Brand { get; init; } = ReportBrand.None;
+
     public int CheckedPageCount => Pages.Count(page => page.Status == ScanPageStatus.Completed);
 }
 

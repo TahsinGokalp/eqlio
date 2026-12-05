@@ -60,7 +60,11 @@
     "keyboardHint": "In der ersten Bildschirmgröße geht der Scan jede Seite mit der Tabulatortaste durch und prüft die Tab-Reihenfolge, sichtbaren Fokus, Tastaturfallen, Sprunglinks und Fokus unter fixierten Inhalten. Das dauert pro Seite einige Sekunden länger.",
     "layout": "Layout",
     "layoutChecks": "Zoom, schmale Bildschirme, Textabstand und Zielgröße prüfen",
-    "layoutHint": "In der ersten Bildschirmgröße verschmälert der Scan jede Seite auf 320 Pixel, ordnet sie wie bei 200 % Zoom an, vergrößert die Textabstände und misst kleine Bedienelemente; er findet Inhalte, die seitlich scrollen, abgeschnitten werden oder sich überlagern. Das kostet einige Sekunden pro Seite."
+    "layoutHint": "In der ersten Bildschirmgröße verschmälert der Scan jede Seite auf 320 Pixel, ordnet sie wie bei 200 % Zoom an, vergrößert die Textabstände und misst kleine Bedienelemente; er findet Inhalte, die seitlich scrollen, abgeschnitten werden oder sich überlagern. Das kostet einige Sekunden pro Seite.",
+    "reportLogo": {
+      "heading": "Berichtslogo",
+      "hint": "Die Berichte dieses Projekts zeigen sein eigenes Logo statt des Logos der Installation. Ohne eigenes Logo zeigen sie das Logo der Installation, das unter Darstellung festgelegt wird."
+    }
   },
   "viewport": {
     "desktop": "Desktop",

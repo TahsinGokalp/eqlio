@@ -6,7 +6,7 @@ Every user of an installation has one of four roles. Each role may do everything
 |---|---|
 | Viewer | Reads projects, scans, pages, issues with their comments, reports, audits, statements and rules. Changes nothing except their own password, notification settings and API tokens; cannot comment and is not given issues. Does not see the installation's settings or any stored secret. |
 | Member | Starts and cancels scans, runs user flows, changes the status of issues, assigns issues, comments on them and changes or deletes their own comments, asks the AI for explanations, fixes, alternative-text suggestions and scan summaries and reviews the alternative-text suggestions, builds and deletes reports, and works on audits: samples, checklist results, evidence, guided tests, the Turkish review, statements and locking. |
-| Admin | Changes and deletes anyone's comments; creates, changes and deletes projects with their toolbar, schedule, sign-in details, user flows, alerts and webhooks; deletes scans and audits; changes the AI providers, the mail server and the panel colour; invites users with any role but owner; reads the security log. |
+| Admin | Changes and deletes anyone's comments; creates, changes and deletes projects with their toolbar, schedule, sign-in details, user flows, alerts and webhooks; deletes scans and audits; changes the AI providers, the mail server, the panel colour and the reports' name and logo; invites users with any role but owner; reads the security log. |
 | Owner | Changes roles, disables, enables and deletes users, invites owners, and sets up single sign-on. |
 
 The first user, created by first-run setup, is an owner. Accounts that existed before roles were added became owners when the installation was upgraded, so nobody lost a right they had.
@@ -49,6 +49,9 @@ Every endpoint that needs a signed-in user, with the lowest role that may use it
 | `DELETE` | `/api/projects/{id:guid}/authentication` | Admin |
 | `GET` | `/api/projects/{id:guid}/authentication` | Admin |
 | `PUT` | `/api/projects/{id:guid}/authentication` | Admin |
+| `DELETE` | `/api/projects/{id:guid}/report-logo` | Admin |
+| `GET` | `/api/projects/{id:guid}/report-logo` | Viewer |
+| `PUT` | `/api/projects/{id:guid}/report-logo` | Admin |
 | `PUT` | `/api/projects/{id:guid}/retention` | Admin |
 | `GET` | `/api/projects/{id:guid}/flows` | Viewer |
 | `POST` | `/api/projects/{id:guid}/flows` | Admin |
@@ -192,6 +195,10 @@ Every endpoint that needs a signed-in user, with the lowest role that may use it
 | Method | Endpoint | Lowest role |
 |---|---|---|
 | `PUT` | `/api/appearance` | Admin |
+| `GET` | `/api/report-branding` | Viewer |
+| `PUT` | `/api/report-branding` | Admin |
+| `DELETE` | `/api/report-branding/logo` | Admin |
+| `PUT` | `/api/report-branding/logo` | Admin |
 | `DELETE` | `/api/settings/mail` | Admin |
 | `GET` | `/api/settings/mail` | Admin |
 | `PUT` | `/api/settings/mail` | Admin |
