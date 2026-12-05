@@ -4,6 +4,7 @@ using Eqlio.Core.Accounts;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
 using Eqlio.Core.Projects;
+using Eqlio.Core.Retention;
 using Eqlio.Core.Scans;
 using Eqlio.Core.Scoring;
 using Eqlio.Core.Wcag;
@@ -52,9 +53,10 @@ public static class ScanEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);
         scans.MapDelete("/{id:guid}", Delete).RequireRole(UserRole.Admin)
-            .WithSummary("Delete a scan with its pages, issues and screenshots")
+            .WithSummary("Delete a scan with its pages, findings, reports and screenshots; issues and their history stay")
             .Produces(StatusCodes.Status204NoContent)
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
         scans.MapGet("/{id:guid}/issues/{issueId:long}/screenshot", IssueScreenshot)
             .WithSummary("The framed screenshot of an issue's element")
             .Produces(StatusCodes.Status200OK, contentType: EvidenceStore.ContentType)
@@ -94,27 +96,33 @@ public static class ScanEndpoints
         return Screenshot(evidence, path);
     }
 
-    /// <summary>Deletes a scan with its pages, issues and screenshots. A running scan stops when its worker notices.</summary>
-    private static async Task<IResult> Delete(Guid id, EqlioDbContext db, EvidenceStore evidence, CancellationToken cancellationToken)
+    /// <summary>
+    /// Deletes a scan with its pages, findings, reports and screenshots. A running scan stops when its worker notices.
+    /// The scan of a completed or locked audit's sample is evidence of the audit and cannot be deleted.
+    /// </summary>
+    private static async Task<IResult> Delete(
+        Guid id, HttpContext context, EqlioDbContext db, EvidenceStore evidence, TimeProvider time, CancellationToken cancellationToken)
     {
         var projectId = await db.Scans.Where(scan => scan.Id == id).Select(scan => (Guid?)scan.ProjectId).FirstOrDefaultAsync(cancellationToken);
-        var deleted = await db.Scans.Where(scan => scan.Id == id).ExecuteDeleteAsync(cancellationToken);
-        if (deleted == 0)
+        if (projectId is null)
         {
             return Results.NotFound();
         }
 
-        // Issues last found by the deleted scan now point at the latest remaining scan that found them.
-        await db.Issues
-            .Where(issue => issue.ProjectId == projectId && issue.LastScanId == null)
-            .ExecuteUpdateAsync(set => set.SetProperty(issue => issue.LastScanId, issue => db.ScanIssues
-                .Where(o => o.IssueId == issue.Id)
-                .Join(db.Scans, o => o.ScanId, scan => scan.Id, (o, scan) => scan)
-                .OrderByDescending(scan => scan.CreatedAt)
-                .Select(scan => (Guid?)scan.Id)
-                .FirstOrDefault()), cancellationToken);
+        if (await DataCleanup.LockedAuditScans(db).AnyAsync(scan => scan == id, cancellationToken))
+        {
+            return Results.Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                title: "The scan belongs to a completed audit.",
+                detail: "A completed or locked audit's sample was drawn from this scan, so its results are kept as evidence.");
+        }
 
-        evidence.DeleteScan(id);
+        if (await DataCleanup.DeleteScanAsync(db, evidence, id, cancellationToken) is not { } counts)
+        {
+            return Results.NotFound();
+        }
+
+        await DataCleanup.RecordAsync(db, CleanupKind.Scan, projectId, context.User.UserId(), time.GetUtcNow(), counts, cancellationToken);
         return Results.NoContent();
     }
 
@@ -649,6 +657,10 @@ public sealed record ScanRow(Scan Scan, Project Project, int IssueCount, int Nee
 /// <param name="Problem">Why the scan failed or was interrupted, as a code and values to show in any language; empty for scans that ended before codes were stored.</param>
 /// <param name="Score">The accessibility score and the issue counts by severity (see <c>docs/score.md</c>); left out where a list does not carry it.</param>
 /// <param name="Trigger"><c>manual</c> when someone started the scan, <c>scheduled</c> when the project's schedule did.</param>
+/// <param name="PrunedAt">
+/// When the scan's results were removed under a retention rule; empty while they are kept. The counts and score are
+/// then those the scan had; only the latest findings of issues not found since, without screenshots, are kept.
+/// </param>
 public record ScanSummary(
     Guid Id,
     Guid ProjectId,
@@ -670,10 +682,18 @@ public record ScanSummary(
     ScanScore? Score = null,
     ScanTrigger Trigger = ScanTrigger.Manual,
     Guid? FlowId = null,
-    string? FlowName = null)
+    string? FlowName = null,
+    DateTimeOffset? PrunedAt = null)
 {
+    /// <remarks>For a scan whose results were removed, the counts come from what was kept of it.</remarks>
     public static ScanSummary From(
         Scan scan, Project project, int issueCount, int needsReviewCount, int pageCount, int pagesDone, ScanScore? score = null) =>
+        scan.Archive is { } archive && scan.PrunedAt is not null
+            ? Of(scan, project, archive.IssueCount, archive.NeedsReviewCount, archive.PageCount, archive.PagesDone, score)
+            : Of(scan, project, issueCount, needsReviewCount, pageCount, pagesDone, score);
+
+    private static ScanSummary Of(
+        Scan scan, Project project, int issueCount, int needsReviewCount, int pageCount, int pagesDone, ScanScore? score) =>
         new(
             scan.Id,
             project.Id,
@@ -695,7 +715,8 @@ public record ScanSummary(
             score,
             scan.Trigger,
             scan.FlowId,
-            scan.FlowName);
+            scan.FlowName,
+            scan.PrunedAt);
 }
 
 /// <param name="Viewports">The viewports the scan checks each page in, in check order.</param>

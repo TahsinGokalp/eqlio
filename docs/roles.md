@@ -49,12 +49,14 @@ Every endpoint that needs a signed-in user, with the lowest role that may use it
 | `DELETE` | `/api/projects/{id:guid}/authentication` | Admin |
 | `GET` | `/api/projects/{id:guid}/authentication` | Admin |
 | `PUT` | `/api/projects/{id:guid}/authentication` | Admin |
+| `PUT` | `/api/projects/{id:guid}/retention` | Admin |
 | `GET` | `/api/projects/{id:guid}/flows` | Viewer |
 | `POST` | `/api/projects/{id:guid}/flows` | Admin |
 | `DELETE` | `/api/projects/{id:guid}/flows/{flowId:guid}` | Admin |
 | `GET` | `/api/projects/{id:guid}/flows/{flowId:guid}` | Viewer |
 | `PUT` | `/api/projects/{id:guid}/flows/{flowId:guid}` | Admin |
 | `POST` | `/api/projects/{id:guid}/flows/{flowId:guid}/run` | Member |
+| `DELETE` | `/api/projects/{id:guid}/scans` | Admin |
 | `GET` | `/api/projects/{id:guid}/scans` | Viewer |
 | `POST` | `/api/projects/{id:guid}/scans` | Member |
 | `PUT` | `/api/projects/{id:guid}/schedule` | Admin |
@@ -191,6 +193,9 @@ Every endpoint that needs a signed-in user, with the lowest role that may use it
 | `GET` | `/api/settings/sso` | Owner |
 | `PUT` | `/api/settings/sso` | Owner |
 | `POST` | `/api/settings/sso/test` | Owner |
+| `GET` | `/api/storage` | Admin |
+| `POST` | `/api/storage/clean-up` | Admin |
+| `PUT` | `/api/storage/retention` | Admin |
 
 ### Users
 

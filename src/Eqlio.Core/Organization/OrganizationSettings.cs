@@ -13,6 +13,9 @@ public class OrganizationSettings
 
     public AppearanceSettings Appearance { get; set; } = new();
 
+    /// <summary>How long scan results are kept, for projects without a rule of their own.</summary>
+    public Retention.RetentionSettings Retention { get; set; } = new();
+
     public DateTimeOffset UpdatedAt { get; set; }
 }
 

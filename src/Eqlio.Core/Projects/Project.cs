@@ -43,6 +43,9 @@ public class Project
     /// <summary>The sign-in details scans send to the site, encrypted; null when the site is scanned signed out.</summary>
     public SiteAuthentication? Authentication { get; set; }
 
+    /// <summary>The project's own retention rule; empty to follow the installation's.</summary>
+    public Retention.RetentionSettings? Retention { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }

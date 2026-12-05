@@ -38,7 +38,7 @@ public sealed class AutomatedFindings
             ? await finished.Where(s => s.Id == sampleScan).Select(s => new { s.Id, s.CreatedAt }).FirstOrDefaultAsync(cancellationToken)
             : null;
         scan ??= await finished
-            .Where(s => s.Mode != ScanMode.Flow && db.ScanPages.Any(p => p.ScanId == s.Id && p.Status == ScanPageStatus.Completed))
+            .Where(s => s.Mode != ScanMode.Flow && s.PrunedAt == null && db.ScanPages.Any(p => p.ScanId == s.Id && p.Status == ScanPageStatus.Completed))
             .OrderByDescending(s => s.Mode == ScanMode.Site)
             .ThenByDescending(s => s.CreatedAt)
             .Select(s => new { s.Id, s.CreatedAt })

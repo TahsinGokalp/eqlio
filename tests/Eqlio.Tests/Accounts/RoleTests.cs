@@ -122,6 +122,9 @@ public sealed partial class RoleTests(PostgresFixture postgres)
             Assert.Equal(HttpStatusCode.Forbidden, (await client.Http.GetAsync("/api/users")).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsync($"/api/projects/{projectId}", new { name = "Renamed", baseUrl = "https://example.com" })).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsync("/api/appearance", new { palette = "teal" })).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await client.Http.GetAsync("/api/storage")).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsync("/api/storage/retention", new { keepScans = 1 })).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await client.DeleteAsync($"/api/projects/{projectId}/scans")).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden, (await client.DeleteAsync($"/api/projects/{projectId}")).StatusCode);
         }
 

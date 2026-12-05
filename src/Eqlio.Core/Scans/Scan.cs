@@ -78,6 +78,18 @@ public class Scan
     /// <summary>When the scan's alerts and webhook events were sent out; empty until it finished and they were.</summary>
     public DateTimeOffset? AlertedAt { get; set; }
 
+    /// <summary>
+    /// When the scan's results were removed under a retention rule (see <c>docs/retention.md</c>); empty while they
+    /// are kept. The scan itself stays, with <see cref="Archive"/>, so lists and trends still show it.
+    /// </summary>
+    public DateTimeOffset? PrunedAt { get; set; }
+
+    /// <summary>For a scan whose results were removed, the pages it checked, which its stored score was computed over.</summary>
+    public int? ArchivedCheckedPages { get; set; }
+
+    /// <summary>For a scan whose results were removed, its counts and score as they were.</summary>
+    public Retention.ScanArchive? Archive { get; set; }
+
     public List<ScanPage> Pages { get; set; } = [];
 
     public List<ScanIssue> Issues { get; set; } = [];

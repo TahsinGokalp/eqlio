@@ -38,6 +38,7 @@ builder.Services.AddScoped<IFixChecker, FixChecker>();
 builder.Services.AddScoped<IReportBuilder, ReportBuilder>();
 builder.Services.AddScoped<IAuditReportBuilder, AuditReportBuilder>();
 builder.Services.AddScoped<IScheduledScanStarter, ScheduledScanStarter>();
+builder.Services.AddScoped<Eqlio.Core.Retention.IRetentionJob, Eqlio.Core.Retention.RetentionJob>();
 // The API's job server sends the alerts: it holds the key ring the mail password and webhook secrets are encrypted with.
 builder.Services.AddScoped<Eqlio.Core.Alerts.IScanAlertQueue, Eqlio.Core.Alerts.HangfireScanAlertQueue>();
 builder.Services.TryAddSingleton(TimeProvider.System);
@@ -74,6 +75,11 @@ builder.Services.AddHangfireServer(options =>
     options.WorkerCount = 1;
 });
 
-await builder.Build().RunAsync();
+var host = builder.Build();
+
+// The nightly clean-up under the retention rules runs on the queue of the recurring jobs.
+Eqlio.Core.Retention.RetentionSchedule.Register(host.Services.GetRequiredService<IRecurringJobManager>(), builder.Configuration);
+
+await host.RunAsync();
 
 return 0;

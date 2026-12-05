@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205024325_ImportantPagePatterns";
+    public override string LastMigrationId => "20261205033316_DataRetention";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1692,6 +1692,57 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ScanReports");
             });
 
+        modelBuilder.Entity("Eqlio.Core.Retention.CleanupRecord", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTimeOffset>("At")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long>("Bytes")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("Files")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Findings")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<int>("Pages")
+                    .HasColumnType("integer");
+
+                b.Property<Guid?>("ProjectId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Reports")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Scans")
+                    .HasColumnType("integer");
+
+                b.Property<Guid?>("UserId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("At");
+
+                b.HasIndex("ProjectId");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("CleanupRecords");
+            });
+
         modelBuilder.Entity("Eqlio.Core.Rules.EngineRule", b =>
             {
                 var id = b.Property<long>("Id")
@@ -1776,6 +1827,12 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset?>("AlertedAt")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<string>("Archive")
+                    .HasColumnType("jsonb");
+
+                b.Property<int?>("ArchivedCheckedPages")
+                    .HasColumnType("integer");
+
                 b.Property<int>("Attempts")
                     .HasColumnType("integer");
 
@@ -1833,6 +1890,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<Guid>("ProjectId")
                     .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("PrunedAt")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<DateTimeOffset?>("StartedAt")
                     .HasColumnType("timestamp with time zone");
@@ -2560,7 +2620,30 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                             .HasForeignKey("OrganizationSettingsId");
                     });
 
+                b.OwnsOne("Eqlio.Core.Retention.RetentionSettings", "Retention", b1 =>
+                    {
+                        b1.Property<int>("OrganizationSettingsId");
+
+                        b1.Property<int?>("KeepDays");
+
+                        b1.Property<int?>("KeepScans");
+
+                        b1.HasKey("OrganizationSettingsId");
+
+                        b1.ToTable("OrganizationSettings");
+
+                        b1
+                            .ToJson("Retention")
+                            .HasColumnType("jsonb");
+
+                        b1.WithOwner()
+                            .HasForeignKey("OrganizationSettingsId");
+                    });
+
                 b.Navigation("Appearance")
+                    .IsRequired();
+
+                b.Navigation("Retention")
                     .IsRequired();
             });
 
@@ -2585,6 +2668,26 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                         b1
                             .ToJson("Alerts")
+                            .HasColumnType("jsonb");
+
+                        b1.WithOwner()
+                            .HasForeignKey("ProjectId");
+                    });
+
+                b.OwnsOne("Eqlio.Core.Retention.RetentionSettings", "Retention", b1 =>
+                    {
+                        b1.Property<Guid>("ProjectId");
+
+                        b1.Property<int?>("KeepDays");
+
+                        b1.Property<int?>("KeepScans");
+
+                        b1.HasKey("ProjectId");
+
+                        b1.ToTable("Projects");
+
+                        b1
+                            .ToJson("Retention")
                             .HasColumnType("jsonb");
 
                         b1.WithOwner()
@@ -2741,6 +2844,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.Navigation("Authentication");
 
+                b.Navigation("Retention");
+
                 b.Navigation("Schedule");
 
                 b.Navigation("Settings")
@@ -2770,6 +2875,19 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("ScanId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Retention.CleanupRecord", b =>
+            {
+                b.HasOne("Eqlio.Core.Projects.Project", null)
+                    .WithMany()
+                    .HasForeignKey("ProjectId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.SetNull);
             });
 
         modelBuilder.Entity("Eqlio.Core.Rules.EngineRule", b =>

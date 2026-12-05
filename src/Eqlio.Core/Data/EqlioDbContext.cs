@@ -54,6 +54,7 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
     public DbSet<AiFix> AiFixes => Set<AiFix>();
 
     public DbSet<ScanReport> ScanReports => Set<ScanReport>();
+    public DbSet<Retention.CleanupRecord> CleanupRecords => Set<Retention.CleanupRecord>();
 
     public DbSet<AuditReport> AuditReports => Set<AuditReport>();
 
@@ -128,6 +129,7 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             project.OwnsOne(p => p.Schedule, schedule => schedule.ToJson());
             project.OwnsOne(p => p.Alerts, alerts => alerts.ToJson());
             project.OwnsOne(p => p.Authentication, authentication => authentication.ToJson());
+            project.OwnsOne(p => p.Retention, retention => retention.ToJson());
             project.Property(p => p.ScheduleLastOutcome).HasConversion<string>().HasMaxLength(16);
             project.HasIndex(p => p.Name);
             project.HasMany(p => p.Scans).WithOne(s => s.Project).HasForeignKey(s => s.ProjectId).OnDelete(DeleteBehavior.Cascade);
@@ -152,6 +154,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             scan.HasMany(s => s.Pages).WithOne().HasForeignKey(p => p.ScanId).OnDelete(DeleteBehavior.Cascade);
             scan.HasMany(s => s.Issues).WithOne().HasForeignKey(i => i.ScanId).OnDelete(DeleteBehavior.Cascade);
             scan.HasOne<Scan>().WithMany().HasForeignKey(s => s.ComparedScanId).OnDelete(DeleteBehavior.SetNull);
+            scan.Property(s => s.Archive).HasColumnType("jsonb")
+                .HasConversion(JsonColumn.Converter<Retention.ScanArchive?>(), JsonColumn.Comparer<Retention.ScanArchive?>());
         });
 
         modelBuilder.Entity<Flows.UserFlow>(flow =>
@@ -350,6 +354,15 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
         {
             settings.Property(s => s.Id).ValueGeneratedNever();
             settings.OwnsOne(s => s.Appearance, appearance => appearance.ToJson());
+            settings.OwnsOne(s => s.Retention, retention => retention.ToJson());
+        });
+
+        modelBuilder.Entity<Retention.CleanupRecord>(record =>
+        {
+            record.Property(r => r.Kind).HasConversion<string>().HasMaxLength(16);
+            record.HasIndex(r => r.At);
+            record.HasOne<Project>().WithMany().HasForeignKey(r => r.ProjectId).OnDelete(DeleteBehavior.SetNull);
+            record.HasOne<EqlioUser>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<MailSettings>(settings =>

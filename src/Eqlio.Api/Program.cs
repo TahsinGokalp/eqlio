@@ -116,6 +116,7 @@ api.MapFixEndpoints();
 api.MapReportEndpoints();
 api.MapToolbarEndpoints();
 api.MapAppearanceEndpoints();
+api.MapStorageEndpoints();
 api.MapMailSettingsEndpoints();
 api.MapAlertEndpoints();
 api.MapAuditEndpoints();
