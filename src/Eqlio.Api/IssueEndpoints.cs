@@ -279,7 +279,12 @@ public static partial class IssueEndpoints
                 .Distinct()
                 .ToListAsync(cancellationToken);
             var numbers = criteria.Select(c => c.Number).Union(manualCriteria, StringComparer.Ordinal).ToHashSet(StringComparer.Ordinal);
-            criteria = CriterionDto.For(WcagCatalog.All.Where(c => numbers.Contains(c.Number)).Select(c => c.Number), query.Language);
+            criteria = CriterionDto.For(
+                [
+                    .. WcagCatalog.All.Where(c => numbers.Contains(c.Number)).Select(c => c.Number),
+                    .. Core.Audits.Europe.En301549.ManualClauses.Where(numbers.Contains),
+                ],
+                query.Language);
         }
 
         var assignees = ids.Count == 0
@@ -334,7 +339,8 @@ public static partial class IssueEndpoints
 
         if (query.CriterionNumbers() is { } numbers)
         {
-            var criteria = numbers.ToArray();
+            // Issues recorded from an EN 301 549 clause checked by hand carry the clause as their criterion.
+            var criteria = numbers.Concat(query.ManualClauseNumbers()).ToArray();
             issues = issues.Where(i => i.Criterion != null && criteria.Contains(i.Criterion));
         }
 

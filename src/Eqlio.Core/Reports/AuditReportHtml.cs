@@ -1,4 +1,5 @@
 using Eqlio.Core.Audits;
+using Eqlio.Core.Audits.Europe;
 
 namespace Eqlio.Core.Reports;
 
@@ -29,7 +30,7 @@ public static class AuditReportHtml
 
         writer.Raw("<h1>").Text(title).Raw("</h1>\n");
         writer.Raw("<p class=\"subtitle\">").Text(text["audit.subtitle", table.AuditName, Day(table.Date, text)]).Raw("</p>\n");
-        writer.Raw("<p class=\"notice\">").Text(text["audit.notice", table.WcagVersion, table.WcagLevel]).Raw("</p>\n");
+        writer.Raw("<p class=\"notice\">").Text(Notice(table, text)).Raw("</p>\n");
 
         writer.Raw("<nav aria-labelledby=\"contents\">\n<h2 id=\"contents\">").Text(text["contents"]).Raw("</h2>\n<ol>\n");
         foreach (var (id, key) in new[] { ("summary", "summary"), ("results", "audit.results"), ("sample", "audit.sample"), ("rules", "audit.rules") })
@@ -45,7 +46,7 @@ public static class AuditReportHtml
         Rules(writer, table, text, installationUrl);
 
         writer.Raw("</main>\n<footer>\n<p>").Text(text["generatedBy"]).Raw(" ")
-            .Text(text["audit.notice", table.WcagVersion, table.WcagLevel]).Raw("</p>\n");
+            .Text(Notice(table, text)).Raw("</p>\n");
         writer.Raw("<p>").Text(text["wcagCopyright"]).Raw("</p>\n</footer>\n</body>\n</html>\n");
 
         return new RenderedReport(writer.ToString(), title, writer.Links);
@@ -59,7 +60,9 @@ public static class AuditReportHtml
         Fact(writer, text["audit.name"], table.AuditName);
         Fact(writer, text["audit.date"], Day(table.Date, text));
         Fact(writer, text["audit.auditor"], table.Auditor ?? text["audit.auditorNone"]);
-        Fact(writer, text["standard"], text["standardValue", table.WcagVersion, table.WcagLevel]);
+        Fact(writer, text["standard"], En(table) is { } en
+            ? text["audit.en.standardValue", en.Version, table.WcagVersion, table.WcagLevel]
+            : text["standardValue", table.WcagVersion, table.WcagLevel]);
         Fact(writer, text["audit.state"], text["audit.state." + table.AuditStatus]);
         Fact(writer, text["audit.locked"], table.LockedAt is { } locked ? text.Date(locked) : text["audit.notLocked"]);
         Fact(writer, text["audit.pageCount"], text.Number(table.Pages.Count));
@@ -92,9 +95,18 @@ public static class AuditReportHtml
     private static void Results(ReportHtml.Writer writer, AuditTable table, ReportText text, string? installationUrl)
     {
         writer.Raw("<section aria-labelledby=\"results\">\n<h2 id=\"results\">").Text(text["audit.results"]).Raw("</h2>\n");
-        writer.Raw("<p>").Text(text["audit.resultsIntro", table.WcagVersion, table.WcagLevel]).Raw("</p>\n");
-        writer.Raw("<table class=\"criteria-table\">\n<caption>").Text(text["audit.resultsCaption"]).Raw("</caption>\n<thead>\n<tr>");
-        foreach (var key in new[] { "audit.criterion", "audit.automated", "audit.manual", "audit.status", "audit.evidence" })
+        var en = En(table);
+        writer.Raw("<p>").Text(en is not null
+            ? text["audit.en.resultsIntro", en.Version]
+            : text["audit.resultsIntro", table.WcagVersion, table.WcagLevel]).Raw("</p>\n");
+        if (en is not null)
+        {
+            writer.Raw("<p>").Text(text["audit.en.manualClauses"]).Raw("</p>\n");
+        }
+
+        writer.Raw("<table class=\"criteria-table\">\n<caption>").Text(text[en is not null ? "audit.en.resultsCaption" : "audit.resultsCaption"])
+            .Raw("</caption>\n<thead>\n<tr>");
+        foreach (var key in new[] { en is not null ? "audit.en.clause" : "audit.criterion", "audit.automated", "audit.manual", "audit.status", "audit.evidence" })
         {
             writer.Raw("<th scope=\"col\">").Text(text[key]).Raw("</th>");
         }
@@ -102,7 +114,7 @@ public static class AuditReportHtml
         writer.Raw("</tr>\n</thead>\n<tbody>\n");
         foreach (var row in table.Criteria)
         {
-            writer.Raw("<tr><th scope=\"row\">").Text(text["criterionHeading", row.Number, row.Name, row.Level]).Raw("</th>");
+            writer.Raw("<tr><th scope=\"row\">").Text(Heading(row, text)).Raw("</th>");
 
             writer.Raw("<td>").Text(row.Automated == AutomatedStatus.Violations
                 ? text["audit.auto.Violations", text.Number(row.Violations)]
@@ -214,7 +226,13 @@ public static class AuditReportHtml
         }
 
         writer.Raw("</ol>\n<h3>").Text(text["method"]).Raw("</h3>\n<ul>\n");
-        writer.Raw("<li>").Text(text["audit.notice", table.WcagVersion, table.WcagLevel]).Raw("</li>\n");
+        writer.Raw("<li>").Text(Notice(table, text)).Raw("</li>\n");
+        if (En(table) is { } en)
+        {
+            writer.Raw("<li>").Text(text["audit.en.source", en.Version, en.Published, en.SourceUrl]).Raw(" ")
+                .Text(en.OfficialJournal is { } act ? text["audit.en.cited", act] : text["audit.en.notCited"]).Raw("</li>\n");
+        }
+
         writer.Raw("<li>").Text(text["audit.limitSample"]).Raw("</li>\n");
         writer.Raw("<li>").Text(text["audit.limitAutomated"]).Raw("</li>\n");
         if (installationUrl is not null && table.Criteria.Any(r => r.Evidence.Any(e => e.Kind == AuditEvidenceKind.Screenshot)))
@@ -229,6 +247,21 @@ public static class AuditReportHtml
 
         writer.Raw("</ul>\n</section>\n");
     }
+
+    /// <summary>The EN 301 549 version of an audit against that standard.</summary>
+    private static En301549Version? En(AuditTable table) =>
+        table.Standard == Audits.Turkey.AuditStandard.En301549 ? En301549.Find(table.StandardVersion) ?? En301549.Default : null;
+
+    private static string Notice(AuditTable table, ReportText text) =>
+        En(table) is { } en
+            ? text["audit.en.notice", en.Version, table.WcagVersion, table.WcagLevel]
+            : text["audit.notice", table.WcagVersion, table.WcagLevel];
+
+    /// <summary>A row's heading: the criterion, or for EN 301 549 the clause with the criterion it requires.</summary>
+    private static string Heading(AuditTableRow row, ReportText text) =>
+        row.Clause is null ? text["criterionHeading", row.Number, row.Name, row.Level]
+        : row.Level.Length == 0 ? text["audit.en.manualHeading", row.Clause, row.Name]
+        : text["audit.en.clauseHeading", row.Clause, row.Number, row.Name, row.Level];
 
     private static string Day(DateOnly date, ReportText text) => date.ToString("d MMMM yyyy", text.Culture);
 

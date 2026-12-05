@@ -142,7 +142,7 @@ public static class WcagCatalog
     public static int CompareVersions(string left, string right) => Version.Parse(left).CompareTo(Version.Parse(right));
 
     /// <summary>Numbers sort by principle, guideline and criterion (1.4.3 before 1.4.10).</summary>
-    public static int CompareNumbers(string left, string right) => Version.Parse(left).CompareTo(Version.Parse(right));
+    public static int CompareNumbers(string left, string right) => Audits.Europe.En301549.CompareClauses(left, right);
 
     private static WcagCriterion C(
         string number, string level, string version, WcagAutomation automation, string en, string tr, string de,

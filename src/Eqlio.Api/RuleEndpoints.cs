@@ -102,7 +102,11 @@ public static class RuleEndpoints
 }
 
 /// <summary>A success criterion as issues and rules show it.</summary>
-public record CriterionDto(string Number, string Name, string Level, string Version)
+/// <param name="En301549">
+/// The EN 301 549 clause that requires the criterion, for example <c>9.1.4.3</c>; null for a Level AAA criterion. For an
+/// issue recorded from an EN 301 549 clause checked by hand, the clause itself, with an empty level and version.
+/// </param>
+public record CriterionDto(string Number, string Name, string Level, string Version, string? En301549 = null)
 {
     /// <summary>A supported language, or English.</summary>
     public static string Language(string? lang) => lang is not null && ProjectRules.Languages.Contains(lang) ? lang : "en";
@@ -110,9 +114,12 @@ public record CriterionDto(string Number, string Name, string Level, string Vers
     public static IReadOnlyList<CriterionDto> For(IEnumerable<string> numbers, string language) =>
     [
         .. numbers
-            .Select(WcagCatalog.Find)
-            .OfType<WcagCriterion>()
-            .Select(c => new CriterionDto(c.Number, c.Name(language), c.Level, c.Version)),
+            .Select(number => WcagCatalog.Find(number) is { } c
+                ? new CriterionDto(c.Number, c.Name(language), c.Level, c.Version, Core.Audits.Europe.En301549.ClauseFor(c.Number))
+                : Core.Audits.Europe.En301549.ManualClauseName(number, language) is { } name
+                    ? new CriterionDto(number, name, string.Empty, string.Empty, number)
+                    : null)
+            .OfType<CriterionDto>(),
     ];
 }
 

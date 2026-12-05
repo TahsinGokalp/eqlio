@@ -37,8 +37,8 @@ public sealed record WcagCriterion(
     /// <summary>The rule engine's tag for the criterion, for example <c>wcag143</c>.</summary>
     public string Tag => "wcag" + Number.Replace(".", string.Empty, StringComparison.Ordinal);
 
-    /// <summary>The criterion's page in the WCAG 2.2 Understanding documents.</summary>
-    public string? UnderstandingUrl => RemovedIn is null ? $"https://www.w3.org/WAI/WCAG22/Understanding/{Slug}" : null;
+    /// <summary>The criterion's page in the WCAG 2.2 Understanding documents; none for an audit item that is not a WCAG criterion.</summary>
+    public string? UnderstandingUrl => RemovedIn is null && Level.Length > 0 ? $"https://www.w3.org/WAI/WCAG22/Understanding/{Slug}" : null;
 
     /// <summary>The criterion's anchor in the specification: the English name in lower case, words joined by dashes.</summary>
     public string Slug => string.Join('-', new string(Names["en"].ToLowerInvariant()

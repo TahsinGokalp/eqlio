@@ -412,8 +412,7 @@ public static class GuidedTestEndpoints
                 StringComparer.Ordinal);
     }
 
-    private static bool InAudit(Audit audit, string number) =>
-        WcagCatalog.Find(number) is { } criterion && criterion.AppliesTo(audit.WcagVersion, audit.WcagLevel);
+    private static bool InAudit(Audit audit, string number) => AuditCriteria.Find(audit, number) is not null;
 
     /// <summary>The sample page a request names, normalised; empty for the whole site. An error if it is not in the sample.</summary>
     private static async Task<string> SamplePageAsync(

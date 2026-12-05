@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using Eqlio.Api.Accounts;
 using Eqlio.Core.Accounts;
+using Eqlio.Core.Audits.Europe;
 using Eqlio.Core.Audits.Turkey;
 using Eqlio.Core.Audits;
 using Eqlio.Core.Data;
@@ -97,7 +98,7 @@ public static class AuditEndpoints
         }
 
         var now = time.GetUtcNow();
-        if (!request.TryValidate(project.Settings.WcagVersion, project.Settings.WcagLevel, DateOnly.FromDateTime(now.UtcDateTime), null, out var valid, out var errors))
+        if (!request.TryValidate(project.Settings.WcagVersion, project.Settings.WcagLevel, DateOnly.FromDateTime(now.UtcDateTime), null, out var valid, out var errors, null))
         {
             return Results.ValidationProblem(errors);
         }
@@ -113,7 +114,7 @@ public static class AuditEndpoints
             Auditor = valid.Auditor,
             Status = AuditStatus.Draft,
             Standard = valid.Standard,
-            ChecklistVersion = valid.Standard == AuditStandard.TurkeyLevelA ? TurkeyChecklist.CurrentVersion : null,
+            ChecklistVersion = valid.ChecklistVersion,
             Platform = valid.Platform ?? AuditPlatform.Web,
             Institution = valid.Institution,
             CreatedAt = now,
@@ -155,7 +156,7 @@ public static class AuditEndpoints
             return AuditChecklistEndpoints.LockedProblem();
         }
 
-        if (!request.TryValidate(audit.WcagVersion, audit.WcagLevel, audit.Date, audit.Standard, out var valid, out var errors))
+        if (!request.TryValidate(audit.WcagVersion, audit.WcagLevel, audit.Date, audit.Standard, out var valid, out var errors, audit.ChecklistVersion))
         {
             return Results.ValidationProblem(errors);
         }
@@ -420,7 +421,8 @@ public record AuditRequest(
     AuditStatus? Status,
     AuditStandard? Standard = null,
     AuditPlatform? Platform = null,
-    string? Institution = null)
+    string? Institution = null,
+    string? ChecklistVersion = null)
 {
     public sealed record Valid(
         string Name,
@@ -431,10 +433,14 @@ public record AuditRequest(
         AuditStatus? Status,
         AuditStandard Standard,
         AuditPlatform? Platform,
-        string? Institution);
+        string? Institution,
+        string? ChecklistVersion);
 
     /// <param name="current">The audit's standard when it is updated; null when it is started.</param>
-    public bool TryValidate(string version, string level, DateOnly date, AuditStandard? current, out Valid valid, out Dictionary<string, string[]> errors)
+    /// <param name="currentChecklistVersion">The audit's checklist or standard version when it is updated.</param>
+    public bool TryValidate(
+        string version, string level, DateOnly date, AuditStandard? current, out Valid valid, out Dictionary<string, string[]> errors,
+        string? currentChecklistVersion)
     {
         errors = [];
         valid = null!;
@@ -470,7 +476,7 @@ public record AuditRequest(
         var standard = Standard ?? current ?? AuditStandard.Wcag;
         if (!Enum.IsDefined(standard))
         {
-            errors["standard"] = ["Choose wcag or turkeyLevelA."];
+            errors["standard"] = ["Choose wcag, turkeyLevelA or en301549."];
         }
         else if (current is { } was && standard != was)
         {
@@ -501,12 +507,48 @@ public record AuditRequest(
             wcagLevel = TurkeyChecklist.Current.WcagLevel;
         }
 
+        var checklistVersion = current is null
+            ? standard == AuditStandard.TurkeyLevelA ? TurkeyChecklist.CurrentVersion : null
+            : currentChecklistVersion;
+        var requestedVersion = string.IsNullOrWhiteSpace(ChecklistVersion) ? null : ChecklistVersion.Trim();
+        if (standard == AuditStandard.En301549)
+        {
+            // The version of the standard is chosen when the audit is started; its chapter 9 decides the WCAG version and level.
+            if (current is null)
+            {
+                checklistVersion = requestedVersion ?? En301549.DefaultVersion;
+                if (En301549.Find(checklistVersion) is null)
+                {
+                    errors["checklistVersion"] = [$"Choose one of: {string.Join(", ", En301549.Versions)}."];
+                    checklistVersion = En301549.DefaultVersion;
+                }
+            }
+            else if (requestedVersion is not null && requestedVersion != checklistVersion)
+            {
+                errors["checklistVersion"] = ["The version of the standard is chosen when the audit is started and cannot be changed."];
+            }
+
+            var en = En301549.Find(checklistVersion) ?? En301549.Default;
+            if (!string.IsNullOrWhiteSpace(WcagVersion) && WcagVersion.Trim() != en.WcagVersion ||
+                !string.IsNullOrWhiteSpace(WcagLevel) && WcagLevel.Trim() != en.WcagLevel)
+            {
+                errors["wcagVersion"] = [$"EN 301 549 V{en.Version} is audited against WCAG {en.WcagVersion} Level {en.WcagLevel}."];
+            }
+
+            wcagVersion = en.WcagVersion;
+            wcagLevel = en.WcagLevel;
+        }
+        else if (requestedVersion is not null && requestedVersion != checklistVersion)
+        {
+            errors["checklistVersion"] = ["Only an EN 301 549 audit takes a version of its standard."];
+        }
+
         if (errors.Count > 0)
         {
             return false;
         }
 
-        valid = new Valid(name, Date ?? date, wcagVersion, wcagLevel, auditor, Status, standard, Platform, institution);
+        valid = new Valid(name, Date ?? date, wcagVersion, wcagLevel, auditor, Status, standard, Platform, institution, checklistVersion);
         return true;
     }
 }
@@ -638,8 +680,10 @@ public record SampleDto(
     IReadOnlyList<SamplePageDto> Pages,
     IReadOnlyList<SampleChangeDto> Changes);
 
-/// <param name="Standard"><c>wcag</c> or <c>turkeyLevelA</c>.</param>
-/// <param name="ChecklistVersion">For the Turkish checklist, the version of the list the audit answers.</param>
+/// <param name="Standard"><c>wcag</c>, <c>turkeyLevelA</c> or <c>en301549</c>.</param>
+/// <param name="ChecklistVersion">
+/// For the Turkish checklist, the version of the list the audit answers; for EN 301 549, the version of the standard.
+/// </param>
 public record AuditDto(
     Guid Id,
     Guid ProjectId,

@@ -1,0 +1,278 @@
+using System.Collections.Frozen;
+using Eqlio.Core.Rules;
+using Eqlio.Core.Wcag;
+
+namespace Eqlio.Core.Audits.Europe;
+
+/// <summary>
+/// A clause of EN 301 549 that an audit of web content lists. A clause of chapter 9 stands for one WCAG success
+/// criterion (<see cref="Wcag"/>); the other clauses have no WCAG counterpart and are checked by hand only.
+/// </summary>
+/// <param name="Number">The clause number, for example <c>9.1.4.3</c> or <c>12.1.1</c>.</param>
+/// <param name="Wcag">The WCAG success criterion the clause requires; null for a clause checked by hand only.</param>
+/// <param name="Names">
+/// For a clause without a WCAG counterpart, its short name by language (<c>en</c>, <c>tr</c>, <c>de</c>); the English
+/// name is the clause title, the others are Eqlio's own translations. Chapter 9 clauses take the criterion's names.
+/// </param>
+public sealed record En301549Clause(string Number, string? Wcag, IReadOnlyDictionary<string, string>? Names = null);
+
+/// <summary>One version of EN 301 549, with where it comes from and the clauses an audit of web content lists.</summary>
+/// <param name="Version">For example <c>3.2.1</c>.</param>
+/// <param name="Published">The month the version was published, as on its title page.</param>
+/// <param name="WcagVersion">The WCAG version its chapter 9 refers to; the audit's criteria follow it.</param>
+/// <param name="SourceUrl">The version's document at ETSI.</param>
+/// <param name="OfficialJournal">
+/// The number of the Commission Implementing Decision that cites it in the Official Journal of the European Union, if
+/// any; until a version is cited, it gives no
+/// presumption of conformity with the directives.
+/// </param>
+public sealed record En301549Version(
+    string Version,
+    string Published,
+    string WcagVersion,
+    string WcagLevel,
+    string SourceUrl,
+    string? OfficialJournal,
+    IReadOnlyList<En301549Clause> Clauses)
+{
+    /// <summary>The clause with this number, if the version lists it.</summary>
+    public En301549Clause? Clause(string number) => Clauses.FirstOrDefault(c => c.Number == number);
+
+    /// <summary>The clause standing for a WCAG success criterion, if the version has one.</summary>
+    public En301549Clause? ClauseForCriterion(string wcag) => Clauses.FirstOrDefault(c => c.Wcag == wcag);
+}
+
+/// <summary>
+/// EN 301 549, the European standard for accessible ICT, as data: the clause numbers of the versions Eqlio keeps, the
+/// WCAG success criterion each clause of chapter 9 requires, and the other clauses that apply to web content and are
+/// checked by hand. Only clause numbers and short names are kept; the standard's text is not reproduced
+/// (see <c>docs/en-301-549.md</c>).
+/// </summary>
+/// <remarks>
+/// Chapter 9 numbers each requirement as 9 followed by the WCAG criterion's number (9.1.4.3 is 1.4.3 Contrast
+/// (Minimum)); Level AAA criteria are void there. Version 4.1.1 refers to WCAG 2.2 and leaves 9.4.1.1 (4.1.1 Parsing)
+/// void. The clause lists of chapter 9 are written out below and checked by the tests against WCAG, so a mistake in
+/// either fails them.
+/// </remarks>
+public static class En301549
+{
+    /// <summary>The version a new audit uses: the one cited in the Official Journal.</summary>
+    public const string DefaultVersion = "3.2.1";
+
+    /// <summary>The rule engine's tag that marks a rule as checking part of EN 301 549.</summary>
+    public const string EngineStandardTag = "EN-301-549";
+
+    /// <summary>The prefix of the rule engine's tags that name a clause, as in <c>EN-9.1.4.3</c>.</summary>
+    public const string EngineClauseTagPrefix = "EN-";
+
+    private static readonly string[] Chapter9V3 =
+    [
+        "9.1.1.1", "9.1.2.1", "9.1.2.2", "9.1.2.3", "9.1.2.4", "9.1.2.5", "9.1.3.1", "9.1.3.2", "9.1.3.3", "9.1.3.4",
+        "9.1.3.5", "9.1.4.1", "9.1.4.2", "9.1.4.3", "9.1.4.4", "9.1.4.5", "9.1.4.10", "9.1.4.11", "9.1.4.12", "9.1.4.13",
+        "9.2.1.1", "9.2.1.2", "9.2.1.4", "9.2.2.1", "9.2.2.2", "9.2.3.1", "9.2.4.1", "9.2.4.2", "9.2.4.3", "9.2.4.4",
+        "9.2.4.5", "9.2.4.6", "9.2.4.7", "9.2.5.1", "9.2.5.2", "9.2.5.3", "9.2.5.4", "9.3.1.1", "9.3.1.2", "9.3.2.1",
+        "9.3.2.2", "9.3.2.3", "9.3.2.4", "9.3.3.1", "9.3.3.2", "9.3.3.3", "9.3.3.4", "9.4.1.1", "9.4.1.2", "9.4.1.3",
+    ];
+
+    private static readonly string[] Chapter9V4 =
+    [
+        "9.1.1.1", "9.1.2.1", "9.1.2.2", "9.1.2.3", "9.1.2.4", "9.1.2.5", "9.1.3.1", "9.1.3.2", "9.1.3.3", "9.1.3.4",
+        "9.1.3.5", "9.1.4.1", "9.1.4.2", "9.1.4.3", "9.1.4.4", "9.1.4.5", "9.1.4.10", "9.1.4.11", "9.1.4.12", "9.1.4.13",
+        "9.2.1.1", "9.2.1.2", "9.2.1.4", "9.2.2.1", "9.2.2.2", "9.2.3.1", "9.2.4.1", "9.2.4.2", "9.2.4.3", "9.2.4.4",
+        "9.2.4.5", "9.2.4.6", "9.2.4.7", "9.2.4.11", "9.2.5.1", "9.2.5.2", "9.2.5.3", "9.2.5.4", "9.2.5.7", "9.2.5.8",
+        "9.3.1.1", "9.3.1.2", "9.3.2.1", "9.3.2.2", "9.3.2.3", "9.3.2.4", "9.3.2.6", "9.3.3.1", "9.3.3.2", "9.3.3.3",
+        "9.3.3.4", "9.3.3.7", "9.3.3.8", "9.4.1.2", "9.4.1.3",
+    ];
+
+    public static readonly IReadOnlyList<En301549Version> All =
+    [
+        new(
+            "3.2.1",
+            "2021-03",
+            "2.1",
+            "AA",
+            "https://www.etsi.org/deliver/etsi_en/301500_301599/301549/03.02.01_60/en_301549v030201p.pdf",
+            "2021/1339",
+            [
+                .. Chapter9V3.Select(Web),
+                M("5.2", "Activation of accessibility features", "Erişilebilirlik özelliklerini etkinleştirme", "Aktivierung von Barrierefreiheitsfunktionen"),
+                M("5.3", "Biometrics", "Biyometri", "Biometrie"),
+                M("5.4", "Preservation of accessibility information during conversion", "Dönüştürmede erişilebilirlik bilgisinin korunması", "Erhalt von Barrierefreiheitsinformationen bei der Konvertierung"),
+                M("7.1.1", "Captioning playback", "Altyazı oynatma", "Wiedergabe von Untertiteln"),
+                M("7.1.2", "Captioning synchronization", "Altyazı eşzamanlaması", "Synchronisation von Untertiteln"),
+                M("7.1.3", "Preservation of captioning", "Altyazının korunması", "Erhalt von Untertiteln"),
+                M("7.1.4", "Captions characteristics", "Altyazı özellikleri", "Eigenschaften von Untertiteln"),
+                M("7.1.5", "Spoken subtitles", "Sesli altyazılar", "Gesprochene Untertitel"),
+                M("7.2.1", "Audio description playback", "Sesli betimleme oynatma", "Wiedergabe von Audiodeskription"),
+                M("7.2.2", "Audio description synchronization", "Sesli betimleme eşzamanlaması", "Synchronisation von Audiodeskription"),
+                M("7.2.3", "Preservation of audio description", "Sesli betimlemenin korunması", "Erhalt von Audiodeskription"),
+                M("7.3", "User controls for captions and audio description", "Altyazı ve sesli betimleme için kullanıcı denetimleri", "Bedienelemente für Untertitel und Audiodeskription"),
+                M("9.6", "WCAG conformance requirements", "WCAG uyum gereklilikleri", "WCAG-Konformitätsanforderungen"),
+                M("10", "Non-web documents", "Web dışı belgeler", "Nicht-Web-Dokumente"),
+                M("11.8.2", "Accessible content creation", "Erişilebilir içerik oluşturma", "Erstellung barrierefreier Inhalte"),
+                M("11.8.3", "Preservation of accessibility information in transformations", "Dönüşümlerde erişilebilirlik bilgisinin korunması", "Erhalt von Barrierefreiheitsinformationen bei Umwandlungen"),
+                M("12.1.1", "Accessibility and compatibility features", "Erişilebilirlik ve uyumluluk özellikleri", "Barrierefreiheits- und Kompatibilitätsfunktionen"),
+                M("12.1.2", "Accessible documentation", "Erişilebilir belgeler (ürün)", "Barrierefreie Dokumentation (Produkt)"),
+                M("12.2.2", "Information on accessibility and compatibility features", "Erişilebilirlik ve uyumluluk özellikleri hakkında bilgi", "Informationen zu Barrierefreiheits- und Kompatibilitätsfunktionen"),
+                M("12.2.3", "Effective communication", "Etkili iletişim", "Wirksame Kommunikation"),
+                M("12.2.4", "Accessible documentation", "Erişilebilir belgeler (destek hizmeti)", "Barrierefreie Dokumentation (Supportdienst)"),
+            ]),
+        new(
+            "4.1.1",
+            "2026-09",
+            "2.2",
+            "AA",
+            "https://www.etsi.org/deliver/etsi_en/301500_301599/301549/04.01.01_60/en_301549v040101p.pdf",
+            null,
+            [
+                .. Chapter9V4.Select(Web),
+                M("5.2", "Activation of accessibility features", "Erişilebilirlik özelliklerini etkinleştirme", "Aktivierung von Barrierefreiheitsfunktionen"),
+                M("5.3", "Biometrics", "Biyometri", "Biometrie"),
+                M("5.4", "Preservation of accessibility information during conversion", "Dönüştürmede erişilebilirlik bilgisinin korunması", "Erhalt von Barrierefreiheitsinformationen bei der Konvertierung"),
+                M("5.10.1", "Content technology", "İçerik teknolojisi", "Inhaltstechnologie"),
+                M("5.10.2", "Accessible content creation", "Erişilebilir içerik oluşturma", "Erstellung barrierefreier Inhalte"),
+                M("5.10.3", "Preservation of accessibility information in transformations", "Dönüşümlerde erişilebilirlik bilgisinin korunması", "Erhalt von Barrierefreiheitsinformationen bei Umwandlungen"),
+                M("5.10.4", "Repair assistance", "Onarım yardımı", "Reparaturhilfe"),
+                M("5.10.5", "Templates", "Şablonlar", "Vorlagen"),
+                M("7.1.1", "Subtitle playback", "Altyazı oynatma", "Wiedergabe von Untertiteln"),
+                M("7.1.2", "Subtitle synchronization", "Altyazı eşzamanlaması", "Synchronisation von Untertiteln"),
+                M("7.1.3", "Preservation of subtitles", "Altyazının korunması", "Erhalt von Untertiteln"),
+                M("7.1.4", "Subtitle characteristics", "Altyazı özellikleri", "Eigenschaften von Untertiteln"),
+                M("7.1.5", "Spoken subtitles", "Sesli altyazılar", "Gesprochene Untertitel"),
+                M("7.2.1", "Audio description playback", "Sesli betimleme oynatma", "Wiedergabe von Audiodeskription"),
+                M("7.2.2", "Audio description synchronization", "Sesli betimleme eşzamanlaması", "Synchronisation von Audiodeskription"),
+                M("7.2.3", "Preservation of audio description", "Sesli betimlemenin korunması", "Erhalt von Audiodeskription"),
+                M("7.3", "User control of audiovisual accessibility features", "Görsel-işitsel erişilebilirlik özelliklerinin kullanıcı denetimi", "Benutzersteuerung audiovisueller Barrierefreiheitsfunktionen"),
+                M("9.6", "WCAG conformance requirements", "WCAG uyum gereklilikleri", "WCAG-Konformitätsanforderungen"),
+                M("9.7", "User preferences for web pages", "Web sayfaları için kullanıcı tercihleri", "Benutzereinstellungen für Webseiten"),
+                M("10", "Non-web documents", "Web dışı belgeler", "Nicht-Web-Dokumente"),
+                M("12.1", "Accessible information about products", "Ürünler hakkında erişilebilir bilgi", "Barrierefreie Informationen über Produkte"),
+                M("12.2", "Accessible information about services", "Hizmetler hakkında erişilebilir bilgi", "Barrierefreie Informationen über Dienstleistungen"),
+                M("12.3", "Accessibility and compatibility features", "Erişilebilirlik ve uyumluluk özellikleri", "Barrierefreiheits- und Kompatibilitätsfunktionen"),
+            ]),
+    ];
+
+    private static readonly FrozenDictionary<string, En301549Version> ByVersion = All.ToFrozenDictionary(v => v.Version);
+
+    /// <summary>The versions kept, as their numbers.</summary>
+    public static IReadOnlyList<string> Versions { get; } = [.. All.Select(v => v.Version)];
+
+    public static En301549Version Default => ByVersion[DefaultVersion];
+
+    public static En301549Version? Find(string? version) => version is null ? null : ByVersion.GetValueOrDefault(version);
+
+    /// <summary>
+    /// The clause of chapter 9 that requires a WCAG success criterion in any version kept, for example <c>9.1.4.3</c>
+    /// for <c>1.4.3</c>; null for a Level AAA criterion, which EN 301 549 does not require.
+    /// </summary>
+    public static string? ClauseFor(string wcag) =>
+        All.Select(v => v.ClauseForCriterion(wcag)?.Number).FirstOrDefault(n => n is not null);
+
+    /// <summary>The WCAG success criterion a clause of chapter 9 requires in any version kept; null for other clauses.</summary>
+    public static string? CriterionFor(string clause) =>
+        All.Select(v => v.Clause(clause)?.Wcag).FirstOrDefault(n => n is not null);
+
+    /// <summary>The short name of a clause checked by hand in any version kept (the newest version's name); null for others.</summary>
+    public static string? ManualClauseName(string clause, string language) =>
+        All.Reverse().Select(v => v.Clause(clause)).FirstOrDefault(c => c is { Wcag: null }) is { Names: { } names }
+            ? names.TryGetValue(language, out var name) ? name : names["en"]
+            : null;
+
+    /// <summary>Every clause checked by hand in any version kept, in clause order.</summary>
+    public static IReadOnlyList<string> ManualClauses { get; } =
+        [.. All.SelectMany(v => v.Clauses).Where(c => c.Wcag is null).Select(c => c.Number).Distinct().Order(Comparer<string>.Create(CompareClauses))];
+
+    /// <summary>Every clause of chapter 9 that stands for a WCAG criterion in any version kept, in clause order.</summary>
+    public static IReadOnlyList<string> WebClauses { get; } =
+        [.. All.SelectMany(v => v.Clauses).Where(c => c.Wcag is not null).Select(c => c.Number).Distinct().Order(Comparer<string>.Create(CompareClauses))];
+
+    /// <summary>
+    /// The items of an audit against <paramref name="version"/>, in clause order: the WCAG success criteria of its
+    /// chapter 9 as they are, and every other clause as an item checked by hand, numbered with the clause.
+    /// </summary>
+    public static IReadOnlyList<WcagCriterion> Items(En301549Version version) =>
+    [
+        .. version.Clauses
+            .OrderBy(c => c.Number, Comparer<string>.Create(CompareClauses))
+            .Select(c => c.Wcag is { } wcag ? WcagCatalog.Find(wcag)! : ManualItem(version, c)),
+    ];
+
+    /// <summary>Whether <paramref name="number"/> is a clause checked by hand only, not a WCAG success criterion.</summary>
+    public static bool IsManualClause(En301549Version version, string number) => version.Clause(number) is { Wcag: null };
+
+    /// <summary>Clause numbers sort part by part (9.1.4.3 before 9.1.4.10, 9.7 before 10, 10 before 12.1).</summary>
+    public static int CompareClauses(string left, string right)
+    {
+        var a = left.Split('.');
+        var b = right.Split('.');
+        for (var i = 0; i < Math.Min(a.Length, b.Length); i++)
+        {
+            var compared = int.TryParse(a[i], out var x) && int.TryParse(b[i], out var y)
+                ? x.CompareTo(y)
+                : string.CompareOrdinal(a[i], b[i]);
+            if (compared != 0)
+            {
+                return compared;
+            }
+        }
+
+        return a.Length.CompareTo(b.Length);
+    }
+
+    /// <summary>
+    /// Compares the rule engine's own EN 301 549 tags with this mapping: every tag <c>EN-9.…</c> of a rule must name a
+    /// clause kept here that requires one of the rule's WCAG criteria, or a void clause that stands for a Level AAA
+    /// criterion of the rule. Empty when the engine and Eqlio agree.
+    /// </summary>
+    public static IReadOnlyList<string> CheckEngineTags(IEnumerable<EngineRule> rules)
+    {
+        var problems = new List<string>();
+        foreach (var rule in rules)
+        {
+            foreach (var tag in rule.Tags.Where(t => t.StartsWith(EngineClauseTagPrefix, StringComparison.Ordinal) && t != EngineStandardTag))
+            {
+                var clause = tag[EngineClauseTagPrefix.Length..];
+                if (!clause.StartsWith("9.", StringComparison.Ordinal))
+                {
+                    problems.Add($"Rule {rule.RuleId}: tag {tag} names a clause outside chapter 9.");
+                    continue;
+                }
+
+                var wcag = CriterionFor(clause);
+                if (wcag is null)
+                {
+                    // A void clause of chapter 9 keeps the number of a criterion EN 301 549 does not require (Level AAA).
+                    var criterion = WcagCatalog.Find(clause[2..]);
+                    if (criterion is not { Level: "AAA" } || !rule.Criteria.Contains(criterion.Number))
+                    {
+                        problems.Add($"Rule {rule.RuleId}: tag {tag} names no clause Eqlio maps to a WCAG criterion of the rule.");
+                    }
+                }
+                else if (!rule.Criteria.Contains(wcag))
+                {
+                    problems.Add($"Rule {rule.RuleId}: tag {tag} stands for WCAG {wcag}, which the rule does not check ({string.Join(", ", rule.Criteria)}).");
+                }
+            }
+        }
+
+        return problems;
+    }
+
+    private static En301549Clause Web(string clause)
+    {
+        var wcag = clause[2..];
+        if (WcagCatalog.Find(wcag) is null)
+        {
+            throw new InvalidOperationException($"Clause {clause} names no known WCAG success criterion.");
+        }
+
+        return new En301549Clause(clause, wcag);
+    }
+
+    private static En301549Clause M(string number, string en, string tr, string de) =>
+        new(number, null, new Dictionary<string, string> { ["en"] = en, ["tr"] = tr, ["de"] = de });
+
+    /// <summary>A clause without a WCAG counterpart, shaped like a criterion so the checklist can hold its results.</summary>
+    private static WcagCriterion ManualItem(En301549Version version, En301549Clause clause) =>
+        new(clause.Number, string.Empty, version.Version, WcagAutomation.Manual, clause.Names!);
+}
