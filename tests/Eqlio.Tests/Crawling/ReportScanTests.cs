@@ -50,6 +50,12 @@ public sealed class ReportScanTests(CrawlFixture fixture, ITestOutputHelper outp
         });
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
+        // One language is built with the organisation's name and logos: the project's own logo replaces the installation's.
+        var branded = language == "de";
+        if (branded)
+        {
+            await ReportBrandingCheck.SeedAsync(db, "Logo des Amts", scan.ProjectId, "Logo des Portals");
+        }
 
         var report = await BuildAsync(db, scan.Id, language, installationUrl: "https://eqlio.example.org");
         Assert.Equal(ScanReportStatus.Ready, report.Status);
@@ -70,6 +76,16 @@ public sealed class ReportScanTests(CrawlFixture fixture, ITestOutputHelper outp
         }
 
         Assert.Contains("href=\"https://eqlio.example.org/rules/image-alt/help\"", html, StringComparison.Ordinal);
+        if (branded)
+        {
+            ReportBrandingCheck.AssertInHtml(html, "Logo des Portals", "image/png");
+            Assert.DoesNotContain("Logo des Amts", html, StringComparison.Ordinal);
+        }
+        else
+        {
+            Assert.DoesNotContain("<img", html, StringComparison.Ordinal);
+        }
+
         await CheckHtmlAsync(html);
 
         var pdfPath = fixture.Evidence.Resolve(report.PdfPath)!;
@@ -84,6 +100,11 @@ public sealed class ReportScanTests(CrawlFixture fixture, ITestOutputHelper outp
             Assert.True(pdf.Structure.Catalog.CatalogDictionary.ContainsKey(UglyToad.PdfPig.Tokens.NameToken.Create("StructTreeRoot")));
             Assert.True(pdf.Structure.Catalog.CatalogDictionary.ContainsKey(UglyToad.PdfPig.Tokens.NameToken.Create("Lang")));
             Assert.True(pdf.Structure.Catalog.CatalogDictionary.ContainsKey(UglyToad.PdfPig.Tokens.NameToken.Create("Metadata")));
+        }
+
+        if (branded)
+        {
+            ReportBrandingCheck.AssertInPdf(pdfPath, "Logo des Portals");
         }
 
         if (await VeraPdf.ValidateAsync(pdfPath) is { } validation)

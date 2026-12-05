@@ -61,7 +61,13 @@ public sealed class StatementReportScanTests(CrawlFixture fixture, ITestOutputHe
     {
         await using var db = await fixture.NewDatabaseAsync();
         var (auditId, statementId) = await SeedAsync(db, StatementTemplate.Eu, "en", null, false, false);
+        // With the organisation's name and logo, which the page and the PDF show at the top.
+        await ReportBrandingCheck.SeedAsync(db, "Agency logo");
         var built = await BuildAsync(db, auditId, statementId, "en");
+
+        var html = await File.ReadAllTextAsync(fixture.Evidence.Resolve(built.HtmlPath)!);
+        ReportBrandingCheck.AssertInHtml(html, "Agency logo", "image/svg+xml");
+        await CheckHtmlAsync(html);
 
         var pdfPath = fixture.Evidence.Resolve(built.PdfPath)!;
         using (var pdf = PdfDocument.Open(pdfPath))
@@ -73,6 +79,7 @@ public sealed class StatementReportScanTests(CrawlFixture fixture, ITestOutputHe
             Assert.True(pdf.Structure.Catalog.CatalogDictionary.ContainsKey(UglyToad.PdfPig.Tokens.NameToken.Create("StructTreeRoot")));
         }
 
+        ReportBrandingCheck.AssertInPdf(pdfPath, "Agency logo");
         if (await VeraPdf.ValidateAsync(pdfPath) is { } validation)
         {
             output.WriteLine(validation.Output);

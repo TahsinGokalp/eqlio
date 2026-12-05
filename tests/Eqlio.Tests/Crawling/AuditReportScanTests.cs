@@ -25,6 +25,12 @@ public sealed class AuditReportScanTests(CrawlFixture fixture, ITestOutputHelper
         await using var db = await fixture.NewDatabaseAsync();
         var auditId = await SeedAsync(db);
         var text = ReportText.For(language);
+        // One language is built with the organisation's name and the installation's logo, an SVG cleaned of its script.
+        var branded = language == "tr";
+        if (branded)
+        {
+            await ReportBrandingCheck.SeedAsync(db, "Kurum logosu");
+        }
 
         var report = new AuditReport
         {
@@ -58,6 +64,11 @@ public sealed class AuditReportScanTests(CrawlFixture fixture, ITestOutputHelper
         Assert.Matches(
             $"1\\.4\\.3[^<]*</th><td>{System.Text.RegularExpressions.Regex.Escape(Encode(text["audit.auto.Clean"]))}</td><td>[^<]*(<br>[^<]*)?</td><td class=\"status status-notevaluated\">",
             html);
+        if (branded)
+        {
+            ReportBrandingCheck.AssertInHtml(html, "Kurum logosu", "image/svg+xml");
+        }
+
         await CheckHtmlAsync(html);
 
         var pdfPath = fixture.Evidence.Resolve(built.PdfPath)!;
@@ -69,6 +80,11 @@ public sealed class AuditReportScanTests(CrawlFixture fixture, ITestOutputHelper
             Assert.Equal(text["audit.title", "Örnek Şirket — ığüşöçİ"], pdf.Information.Title);
             Assert.True(pdf.Structure.Catalog.CatalogDictionary.ContainsKey(UglyToad.PdfPig.Tokens.NameToken.Create("StructTreeRoot")));
             Assert.True(pdf.Structure.Catalog.CatalogDictionary.ContainsKey(UglyToad.PdfPig.Tokens.NameToken.Create("Lang")));
+        }
+
+        if (branded)
+        {
+            ReportBrandingCheck.AssertInPdf(pdfPath, "Kurum logosu");
         }
 
         if (await VeraPdf.ValidateAsync(pdfPath) is { } validation)
