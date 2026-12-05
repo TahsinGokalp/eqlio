@@ -20,6 +20,11 @@ internal static class TerminalSummary
     {
         var t = new CliTexts(report.Language);
         output.WriteLine($"{t["title"]}");
+        if (report.Directory is not null)
+        {
+            output.WriteLine($"{t["directory"]}: {report.Directory}");
+        }
+
         if (report.Url is not null)
         {
             output.WriteLine($"{t["address"]}: {report.Url}");
@@ -170,7 +175,7 @@ internal static class HtmlReport
     {
         var t = new CliTexts(report.Language);
         var html = new StringBuilder();
-        var target = report.Url ?? report.Sitemap ?? report.Server ?? string.Empty;
+        var target = report.Directory ?? report.Url ?? report.Sitemap ?? report.Server ?? string.Empty;
         html.Append($$"""
             <!DOCTYPE html>
             <html lang="{{t.Language}}">
@@ -202,6 +207,7 @@ internal static class HtmlReport
             <dl class="facts">
 
             """);
+        Fact(html, t["directory"], report.Directory);
         Fact(html, t["address"], report.Url);
         Fact(html, t["sitemap"], report.Sitemap);
         Fact(html, t["server"], report.Server);
@@ -371,6 +377,7 @@ internal static class MarkdownReport
         var t = new CliTexts(report.Language);
         var md = new StringBuilder();
         md.Append($"## {Text(t["title"])}\n\n");
+        Fact(md, t["directory"], report.Directory);
         Fact(md, t["address"], report.Url);
         Fact(md, t["sitemap"], report.Sitemap);
         Fact(md, t["server"], report.Server);

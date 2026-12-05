@@ -57,7 +57,7 @@ Within **Later**, mobile app features come last.
 | SC-11 | Extra checks beyond the main engine: reflow at 320 px (data tables, code, maps and other two-dimensional content excepted), text spacing, zoom to 200 % and target size for the controls the engine does not judge; text the change cut off or overlapped, compared with the page as it loaded, each finding with a screenshot before and after ([layout-checks.md](layout-checks.md)) | Next |
 | SC-12 | Dark mode, reduced motion and forced-colours scans | Later |
 | SC-13 | Results from a second rule engine merged with the first, duplicates removed | Later |
-| SC-14 | Scan local HTML files or a build directory without a public URL | Next |
+| SC-14 | Scan local HTML files or a build directory without a public URL: the command-line tool serves it on the loopback interface, with a fallback for single-page apps and a base path; not on a server ([cli.md](cli.md#a-build-directory)) | Next |
 | SC-15 | Broken-link check during the crawl | Later |
 
 ## 2. Issue management

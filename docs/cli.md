@@ -2,7 +2,7 @@
 
 `eqlio scan` checks web pages for accessibility problems from a terminal or a CI job. It works in two ways:
 
-- **On its own:** it opens the pages in a browser on the machine it runs on, with the same browser, rule engine and rule selection as an Eqlio server. Nothing is stored and nothing is sent anywhere. It checks one page, the pages of a sitemap, or a crawl of a site.
+- **On its own:** it opens the pages in a browser on the machine it runs on, with the same browser, rule engine and rule selection as an Eqlio server. Nothing is stored and nothing is sent anywhere. It checks one page, the pages of a sitemap, a crawl of a site, or the pages of a build directory it serves itself.
 - **With a server:** it starts a scan of a project on an Eqlio installation with an API token, waits until the scan ends and downloads its issues. The scan is kept on the server like any other.
 
 Both give the same summary, JSON and HTML report, and the same exit codes.
@@ -58,15 +58,25 @@ Pages are checked one after another. A page that ends on another site after redi
 
 ### A build directory
 
-`--serve <directory>` serves a directory of static files, such as a site's build output, on the loopback interface for as long as the scan runs, and checks it. The address is then a path in it (default `/`), and `--sitemap` takes a path too:
+A site that is not published yet can be checked from its build output, without a public address. Give the directory instead of an address (`--serve <directory>` does the same):
 
 ```sh
-eqlio scan --serve ./dist --crawl                       # from index.html, following links
+eqlio scan ./dist                                       # every HTML file in the directory
+eqlio scan ./dist --crawl                               # from index.html, following links
+eqlio scan ./dist --sitemap /sitemap.xml                # the pages of the directory's sitemap
 eqlio scan /docs/ --serve ./dist                        # one page
-eqlio scan --serve ./dist --sitemap /sitemap.xml        # the pages of the directory's sitemap
+eqlio scan ./dist --spa                                 # a single-page app, crawled from its start page
+eqlio scan ./dist --base-path /app/                     # a site built to live under /app/
 ```
 
-A directory is answered with its `index.html` (and `/docs` is redirected to `/docs/`), `/page` with `page.html` when there is no file `page`, and anything else with the directory's `404.html`, or a short page, and status 404. It cannot be combined with `--server` or `--block-private`.
+The tool serves the directory on the loopback interface (`127.0.0.1`, a free port chosen at random) for as long as the scan runs, and stops the server when the scan ends, also when it fails or is stopped. Without a page, `--crawl` or `--sitemap`, it checks every `.html` and `.htm` file in the directory and its subdirectories, leaving out hidden ones (whose name starts with a dot), up to `--max-pages`; `--include` and `--exclude` apply. A directory's `index.html` is checked at the directory's path, such as `/docs/`.
+
+A directory is answered with its `index.html` (and `/docs` is redirected to `/docs/`), `/page` with `page.html` when there is no file `page`, and anything else with the directory's `404.html`, or a short page, and status 404. Nothing outside the directory is served: paths with `..`, and symbolic links in the directory that lead outside it, are answered with 404. Only GET and HEAD are answered.
+
+- **`--spa`**, for an app that routes in the browser: a path without a file extension that is not a file in the directory, such as `/settings/profile`, is answered with the directory's `index.html` and status 200, so the app can show the view for the address. Without a page or `--sitemap`, the app is crawled from its start page, because its views are only reachable through its links.
+- **`--base-path <path>`**, for a site built to live under a path, such as `/app/`: the directory is served there, and paths outside it are answered with 404.
+
+In the summary, the reports, the JSON results and the baseline, the pages are shown as paths in the site, such as `/docs/`, without the temporary server's address; `directory` in the JSON results names the directory as it was given. A directory cannot be combined with `--server` or `--block-private`: serving a directory is a feature of the command-line tool only, and an Eqlio server cannot scan files on the machine it runs on.
 
 ### Internal addresses
 
@@ -184,8 +194,8 @@ A ready GitHub Action and a GitLab CI template, with examples for a build direct
 ## Baseline: fail only on new issues
 
 ```sh
-eqlio scan --serve ./dist --crawl --baseline accessibility-baseline.json --update-baseline   # accept today's failures
-eqlio scan --serve ./dist --crawl --baseline accessibility-baseline.json                     # fail only on new ones
+eqlio scan ./dist --baseline accessibility-baseline.json --update-baseline   # accept today's failures
+eqlio scan ./dist --baseline accessibility-baseline.json                     # fail only on new ones
 ```
 
 With `--baseline`, a failure listed in the file is known and does not count for `--fail-on`; a failure that is not listed is new. The summary, the reports and the JSON say which is which: the summary names each failure `new` or `known` and lists new ones first, the HTML report and the Markdown summary list them under separate headings, and in the JSON each issue has `"new": true` or `false` and `baseline` gives the counts. Failures in the baseline that the scan did not find are counted as no longer found: fixed, or on pages this scan did not check.

@@ -17,6 +17,9 @@ internal sealed record CliReport
     /// <summary><c>local</c> or <c>server</c>.</summary>
     public required string Source { get; init; }
 
+    /// <summary>The directory that was served and checked, as given; its pages' addresses are then paths in it.</summary>
+    public string? Directory { get; init; }
+
     public string? Url { get; init; }
 
     public string? Sitemap { get; init; }
@@ -86,6 +89,8 @@ internal sealed record CliReport
     public static CliReport FromLocal(
         StandaloneScanResult result, ScanCommandOptions options, DateTimeOffset started, DateTimeOffset finished)
     {
+        // A served directory's pages are shown as paths in it, without the temporary server's address.
+        var display = options.DisplayUrl ?? (url => url);
         var issues = result.Pages
             .SelectMany(page => page.Findings.Select(finding => (page, finding)))
             .GroupBy(pair => (pair.finding.Kind, Key: pair.finding.Fingerprint ?? $"{pair.finding.RuleId}|{pair.finding.Selector}"))
@@ -104,8 +109,8 @@ internal sealed record CliReport
                     Criteria = Criteria(rule?.Criteria ?? [], options.Language),
                     Viewports = [.. Eqlio.Core.Projects.ProjectRules.OrderViewports(group.SelectMany(pair => pair.finding.Viewports))],
                     OccurrenceCount = group.Count(),
-                    Pages = [.. group.Select(pair => pair.page.Url).Distinct().Order(StringComparer.Ordinal)],
-                    Example = new CliExample(firstPage.Url, first.Selector, first.Html),
+                    Pages = [.. group.Select(pair => display(pair.page.Url)).Distinct().Order(StringComparer.Ordinal)],
+                    Example = new CliExample(display(firstPage.Url), first.Selector, first.Html),
                     Fingerprint = first.Fingerprint,
                 };
             })
@@ -116,12 +121,12 @@ internal sealed record CliReport
             .ToList();
 
         var pages = result.Pages.Select(page => new CliPage(
-            page.Url,
+            display(page.Url),
             page.Status,
             page.Reason,
             page.Problem,
             page.HttpStatus,
-            page.FinalUrl is { } final && final != page.Url ? final : null,
+            page.FinalUrl is { } final && final != page.Url ? display(final) : null,
             page.Title,
             page.CheckedViewports,
             page.Findings.Count(f => f.Kind == ScanIssueKind.Violation),
@@ -131,8 +136,9 @@ internal sealed record CliReport
         return new CliReport
         {
             Source = "local",
-            Url = options.Url?.AbsoluteUri,
-            Sitemap = options.Sitemap?.AbsoluteUri,
+            Directory = options.ServeDirectory,
+            Url = options.Url is { } url ? display(url.AbsoluteUri) : null,
+            Sitemap = options.Sitemap is { } sitemap ? display(sitemap.AbsoluteUri) : null,
             EngineVersion = result.EngineVersion,
             WcagVersion = options.WcagVersion,
             WcagLevel = options.WcagLevel,

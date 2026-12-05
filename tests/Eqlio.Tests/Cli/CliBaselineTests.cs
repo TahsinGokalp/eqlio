@@ -107,23 +107,18 @@ public sealed class CliBaselineTests(CliSiteFixture fixture) : IClassFixture<Cli
         Assert.Equal(CliApp.ThresholdExceeded, run.Code);
         using var document = JsonDocument.Parse(run.Out);
         var pages = document.RootElement.GetProperty("pages").EnumerateArray()
-            .ToDictionary(p => new Uri(p.GetProperty("url").GetString()!).AbsolutePath, p => p.GetProperty("status").GetString());
+            .ToDictionary(p => p.GetProperty("url").GetString()!, p => p.GetProperty("status").GetString());
         Assert.Equal("completed", pages["/"]);
         Assert.Equal("completed", pages["/docs/"]);
         Assert.Equal("completed", pages["/about"]);
         Assert.Equal("failed", pages["/missing"]);
-        Assert.StartsWith("http://127.0.0.1:", document.RootElement.GetProperty("url").GetString(), StringComparison.Ordinal);
+        Assert.Equal("/", document.RootElement.GetProperty("url").GetString());
 
         var summary = await File.ReadAllTextAsync(markdown);
         Assert.StartsWith("## Accessibility scan\n", summary, StringComparison.Ordinal);
         Assert.Contains("**Result:** failed: 1 failures of minor severity or worse (--fail-on minor).", summary, StringComparison.Ordinal);
         Assert.Contains("1. **Critical**: Images must have alternative text", summary, StringComparison.Ordinal);
         Assert.Contains("[`image-alt`](https://", summary, StringComparison.Ordinal);
-
-        // The directory is no longer served once the scan has ended.
-        using var http = new HttpClient();
-        var origin = new Uri(document.RootElement.GetProperty("url").GetString()!);
-        await Assert.ThrowsAnyAsync<HttpRequestException>(() => http.GetAsync(origin));
     }
 
     [Fact]

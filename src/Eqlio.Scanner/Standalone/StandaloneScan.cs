@@ -15,6 +15,9 @@ public sealed record StandaloneScanOptions
     /// <summary>A sitemap (or sitemap index) whose pages are checked, on the sitemap's own site.</summary>
     public Uri? Sitemap { get; init; }
 
+    /// <summary>Pages to check as they are, for example the HTML files of a build directory; the include and exclude patterns apply.</summary>
+    public IReadOnlyList<Uri> Pages { get; init; } = [];
+
     /// <summary>Follow the links of the checked pages on the same site.</summary>
     public bool Crawl { get; init; }
 
@@ -93,9 +96,9 @@ public sealed class StandaloneScan(PageScanner scanner, ILogger logger)
 
     public async Task<StandaloneScanResult> RunAsync(StandaloneScanOptions options, CancellationToken cancellationToken)
     {
-        if (options.Url is null && options.Sitemap is null)
+        if (options.Url is null && options.Sitemap is null && options.Pages.Count == 0)
         {
-            throw new ArgumentException("A page address or a sitemap is needed.", nameof(options));
+            throw new ArgumentException("A page address, a sitemap or a list of pages is needed.", nameof(options));
         }
 
         var build = await scanner.GetRuleCatalogAsync();
@@ -124,6 +127,17 @@ public sealed class StandaloneScan(PageScanner scanner, ILogger logger)
             state.Origins.Add(CrawlUrl.Origin(start));
             // The start page is checked even if the include and exclude patterns leave it out, as in a server scan.
             state.Add(start, 0);
+        }
+
+        foreach (var listed in options.Pages)
+        {
+            CrawlUrl.TryNormalize(listed.AbsoluteUri, null, out var uri);
+            uri ??= listed;
+            state.Origins.Add(CrawlUrl.Origin(uri));
+            if (state.Filter.Allows(uri) && !state.Add(uri, 0) && state.BudgetFull)
+            {
+                break;
+            }
         }
 
         if (options.Sitemap is not null)

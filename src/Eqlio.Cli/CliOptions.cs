@@ -51,6 +51,21 @@ internal sealed class ScanCommandOptions
     /// <summary>With <see cref="ServeDirectory"/>: the path of the sitemap to check.</summary>
     public string? ServeSitemapPath { get; set; }
 
+    /// <summary>With <see cref="ServeDirectory"/>: check every HTML file in it (no page, crawl or sitemap given).</summary>
+    public bool ServeAllPages { get; set; }
+
+    /// <summary>With <see cref="ServeDirectory"/>: answer unknown paths without a file extension with <c>index.html</c>.</summary>
+    public bool Spa { get; set; }
+
+    /// <summary>With <see cref="ServeDirectory"/>: the path the directory is served under, such as <c>/app/</c>.</summary>
+    public string BasePath { get; set; } = "/";
+
+    /// <summary>Set while a directory is served with <see cref="ServeAllPages"/>: the addresses of its HTML files.</summary>
+    public List<Uri> Pages { get; } = [];
+
+    /// <summary>Set while a directory is served: turns a page address into the path shown in the results.</summary>
+    public Func<string, string>? DisplayUrl { get; set; }
+
     /// <summary>The least severe failure that makes the exit code 1; null never fails.</summary>
     public string? FailOn { get; set; } = "minor";
 
@@ -260,6 +275,19 @@ internal static class CliParser
 
                     options.StandaloneOnly.Add(arg);
                     break;
+                case "--spa":
+                    options.Spa = true;
+                    options.StandaloneOnly.Add(arg);
+                    break;
+                case "--base-path":
+                    if (StaticSite.NormalizeBasePath(Value()) is not { } basePath)
+                    {
+                        return "--base-path needs a path such as /app/, without . or .. segments.";
+                    }
+
+                    options.BasePath = basePath;
+                    options.StandaloneOnly.Add(arg);
+                    break;
                 case "--fail-on":
                     var failOn = Value();
                     if (failOn == "none")
@@ -358,6 +386,25 @@ internal static class CliParser
             }
         }
 
+        // A directory instead of an address: eqlio scan ./dist serves it as --serve ./dist does.
+        // With --serve, a positional starting with / is a page path in the directory.
+        if (positional is not null && (options.ServeDirectory is null || !positional.StartsWith('/')) && !TryUrl(positional, out _) &&
+            Directory.Exists(positional))
+        {
+            if (options.ServeDirectory is not null)
+            {
+                return "Give the directory once: either eqlio scan <directory> or --serve <directory>.";
+            }
+
+            options.ServeDirectory = positional;
+            positional = null;
+        }
+
+        if (options.ServeDirectory is null && (options.Spa || options.BasePath != "/"))
+        {
+            return "--spa and --base-path work only when a directory is scanned, for example eqlio scan ./dist --spa.";
+        }
+
         if (options.UpdateBaseline && options.BaselinePath is null)
         {
             return "--update-baseline needs --baseline with the file to write.";
@@ -372,12 +419,12 @@ internal static class CliParser
         {
             if (options.Server is not null)
             {
-                return "--serve works only without --server: the pages are served and checked on this machine.";
+                return "A directory works only without --server: its pages are served and checked on this machine.";
             }
 
             if (options.BlockPrivate)
             {
-                return "--serve serves the directory on this machine's loopback address, which --block-private refuses.";
+                return "A directory is served on this machine's loopback address, which --block-private refuses.";
             }
 
             if (options.Sitemap is not null)
@@ -390,7 +437,17 @@ internal static class CliParser
                 return "With --serve, give the page as a path in the directory, for example /docs/, or leave it out for /.";
             }
 
-            options.ServePath = positional ?? (options.ServeSitemapPath is null || options.Crawl ? "/" : null);
+            if (positional is not null && options.BasePath != "/" &&
+                !(positional + "/").StartsWith(options.BasePath, StringComparison.Ordinal))
+            {
+                return $"The page {positional} is outside the base path {options.BasePath}.";
+            }
+
+            // Nothing named: every HTML file in the directory, or for a single-page app a crawl from its start page,
+            // because its views are routes that only its links lead to.
+            options.Crawl |= positional is null && options.ServeSitemapPath is null && options.Spa;
+            options.ServeAllPages = positional is null && options.ServeSitemapPath is null && !options.Crawl;
+            options.ServePath = positional ?? (options.Crawl ? options.BasePath : null);
             return null;
         }
 
@@ -403,7 +460,7 @@ internal static class CliParser
         {
             if (!TryUrl(positional, out var url))
             {
-                return $"{positional} is not a full http or https address.";
+                return $"{positional} is neither a full http or https address nor a directory.";
             }
 
             options.Url = url;
@@ -463,6 +520,7 @@ internal static class CliParser
     public const string ScanHelp = """
         Usage: eqlio scan <address> [options]
                eqlio scan --sitemap <address> [options]
+               eqlio scan <directory> [options]
                eqlio scan [path] --serve <directory> [options]
                eqlio scan [address] --server <address> --project <id> [options]
 
@@ -471,6 +529,8 @@ internal static class CliParser
 
         What to check:
           <address>               The page to check, or with --crawl the page a crawl starts from.
+          <directory>             A site's build output, served on this machine's loopback address while the scan
+                                  runs; every HTML file in it is checked (or a crawl, or its sitemap).
           --crawl                 Follow links on the same site.
           --sitemap <address>     Check the pages of a sitemap or sitemap index.
           --max-pages <n>         Most pages to check (default 50).
@@ -487,8 +547,11 @@ internal static class CliParser
           --layout                Also narrow, zoom and re-space each page (layout checks).
           --block-private         Refuse internal addresses (localhost, private networks), as a server does.
                                   Off by default: a developer usually checks their own machine.
-          --serve <directory>     Serve a directory (a site's build output) on this machine and check it; the
-                                  address is then a path in it, such as /docs/ (default /).
+          --serve <directory>     Serve a directory as <directory> does; the address is then a path in it, such
+                                  as /docs/ (without one, every HTML file is checked).
+          --spa                   For a single-page app: answer paths without a file extension that are not in the
+                                  directory with its index.html; without a page or sitemap, crawls from the start.
+          --base-path <path>      Serve the directory under a path, such as /app/, when the site expects one.
 
         Output:
           --json <file>           Write the results as JSON; - writes them to standard output instead of the summary.
@@ -517,7 +580,8 @@ internal static class CliParser
         Examples:
           eqlio scan http://localhost:3000/ --html report.html
           eqlio scan https://example.org/ --crawl --max-pages 20 --fail-on serious --json results.json
-          eqlio scan --serve ./dist --crawl --baseline accessibility-baseline.json
+          eqlio scan ./dist --baseline accessibility-baseline.json
+          eqlio scan ./dist --spa --base-path /app/
           EQLIO_TOKEN=... eqlio scan --server https://eqlio.example.org --project 0193b0e0-0000-7000-8000-000000000000
         """;
 

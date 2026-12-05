@@ -11,7 +11,7 @@ branding:
 inputs:
   url:
     description: >
-      The page to check, or where a crawl starts. With "directory", a path in it such as /docs/ (default /).
+      The page to check, or where a crawl starts. With "directory", a path in it such as /docs/ (without one, every HTML file is checked, or with "crawl" a crawl from /).
       A site the job started is reached at http://localhost:<port>/.
     required: false
     default: ''

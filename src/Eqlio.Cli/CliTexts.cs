@@ -9,6 +9,7 @@ internal sealed class CliTexts
         {
             ["title"] = "Accessibility scan",
             ["address"] = "Address",
+            ["directory"] = "Directory",
             ["sitemap"] = "Sitemap",
             ["server"] = "Server",
             ["scanId"] = "Scan",
@@ -71,6 +72,7 @@ internal sealed class CliTexts
         {
             ["title"] = "Erişilebilirlik taraması",
             ["address"] = "Adres",
+            ["directory"] = "Klasör",
             ["sitemap"] = "Site haritası",
             ["server"] = "Sunucu",
             ["scanId"] = "Tarama",
@@ -133,6 +135,7 @@ internal sealed class CliTexts
         {
             ["title"] = "Barrierefreiheitsprüfung",
             ["address"] = "Adresse",
+            ["directory"] = "Verzeichnis",
             ["sitemap"] = "Sitemap",
             ["server"] = "Server",
             ["scanId"] = "Prüfung",

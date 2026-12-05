@@ -48,7 +48,7 @@ jobs:
           fail-on: serious
 ```
 
-The tool serves the directory on the runner and checks it: `index.html` for a directory, `page.html` for `/page`, and `404.html` for anything else.
+The tool serves the directory on the runner and checks it: `index.html` for a directory, `page.html` for `/page`, and `404.html` for anything else. Without `crawl`, `url` or `sitemap` it checks every HTML file in the directory; for a single-page app or a site under a path, add `--spa` or `--base-path /app/` to `args` ([cli.md](cli.md#a-build-directory)).
 
 ### A site the job starts
 

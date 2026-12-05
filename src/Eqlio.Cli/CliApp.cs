@@ -20,7 +20,8 @@ internal static class CliApp
         TextWriter Err,
         Func<string, string?> Variable,
         bool OutputRedirected,
-        HttpMessageHandler? ServerHandler = null);
+        HttpMessageHandler? ServerHandler = null,
+        Action<Uri>? SiteStarted = null);
 
     public static Task<int> RunAsync(string[] args, CancellationToken cancellationToken) =>
         RunAsync(args, new CliEnvironment(Console.Out, Console.Error, Environment.GetEnvironmentVariable, Console.IsOutputRedirected), cancellationToken);
@@ -100,12 +101,26 @@ internal static class CliApp
 
             if (options.ServeDirectory is { } directory)
             {
-                site = StaticSite.Start(directory);
+                site = StaticSite.Start(directory, options.BasePath, options.Spa);
+                env.SiteStarted?.Invoke(site.Origin);
+                var origin = site.Origin.GetLeftPart(UriPartial.Authority);
+                options.DisplayUrl = url => url.StartsWith(origin + "/", StringComparison.Ordinal) ? url[origin.Length..] : url;
                 options.Url = options.ServePath is { } path ? new Uri(site.Origin, path) : null;
                 options.Sitemap = options.ServeSitemapPath is { } sitemapPath ? new Uri(site.Origin, sitemapPath) : null;
+                if (options.ServeAllPages)
+                {
+                    options.Pages.AddRange(site.HtmlPages().Select(page => new Uri(site.Origin, page)));
+                    if (options.Pages.Count == 0)
+                    {
+                        throw new CliException($"There are no HTML files in {directory}.");
+                    }
+                }
+
                 if (!quiet)
                 {
-                    env.Err.WriteLine($"Serving {Path.GetFullPath(directory)} at {site.Origin}");
+                    env.Err.WriteLine(options.ServeAllPages
+                        ? $"Serving {Path.GetFullPath(directory)} at {site.Root} and checking its {options.Pages.Count} HTML files"
+                        : $"Serving {Path.GetFullPath(directory)} at {site.Root}");
                 }
             }
 
@@ -260,11 +275,12 @@ internal static class CliApp
         // Screenshots are not part of the command line's results.
         var scannerOptions = new ScannerOptions { ScreenshotsPerRule = 0 };
         await using var scanner = new PageScanner(policy, scannerOptions, NullLogger<PageScanner>.Instance);
+        var display = options.DisplayUrl ?? (url => url);
         var scan = new StandaloneScan(scanner, NullLogger.Instance)
         {
             PageDone = quiet ? null : (page, count) => progress.WriteLine(page.Status == ScanPageStatus.Completed
-                ? $"[{count}] {page.Url}: {page.Findings.Count(f => f.Kind == ScanIssueKind.Violation)} failures, {page.Findings.Count(f => f.Kind == ScanIssueKind.NeedsReview)} to review"
-                : $"[{count}] {page.Url}: {page.Status.ToString().ToLowerInvariant()}, {page.Problem}"),
+                ? $"[{count}] {display(page.Url)}: {page.Findings.Count(f => f.Kind == ScanIssueKind.Violation)} failures, {page.Findings.Count(f => f.Kind == ScanIssueKind.NeedsReview)} to review"
+                : $"[{count}] {display(page.Url)}: {page.Status.ToString().ToLowerInvariant()}, {page.Problem}"),
         };
 
         var started = DateTimeOffset.UtcNow;
@@ -272,6 +288,7 @@ internal static class CliApp
         {
             Url = options.Url,
             Sitemap = options.Sitemap,
+            Pages = options.Pages,
             Crawl = options.Crawl,
             MaxPages = options.MaxPages,
             MaxDepth = options.MaxDepth,
