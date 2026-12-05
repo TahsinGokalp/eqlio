@@ -34,7 +34,7 @@ Within **Later**, mobile app features come last.
 | EN 301 549 (V3.2.1 and V4.1.1) | Clause mapping for web content, clause filter for issues, audits and audit reports in clause order ([en-301-549.md](en-301-549.md)) | Next |
 | Turkey: Presidential Circular 2025/10, Level A checklist | Checklist workflow and review report ([turkey-checklist.md](turkey-checklist.md)) | Next |
 | EU Web Accessibility Directive | Accessibility statement in the EU model format ([statements.md](statements.md)) | Next |
-| Germany: BITV 2.0 and BFSG | Statement template ([statements.md](statements.md#germany)), test-step mapping | Next |
+| Germany: BITV 2.0 and BFSG | Statement template ([statements.md](statements.md#germany)), audits in test steps after EN 301 549 with the checks of BITV 2.0 ([bitv.md](bitv.md)) | Next |
 | Section 508 and VPAT 2.5 | Accessibility Conformance Report export | Later |
 | PDF/UA | Document validation | Later |
 | France: RGAA | Criterion mapping and statement | Later |

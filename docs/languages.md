@@ -35,7 +35,7 @@ Use the language's two-letter code (`es`) everywhere. Translate from English, ne
    - `src/Eqlio.Core/Alerts/AlertText.cs`: e-mails;
    - `src/Eqlio.Api/Sharing/SharedReportPages.cs`: the pages of a shared report link;
    - `src/Eqlio.Cli/CliTexts.cs`: the command-line tool's output and reports;
-   - `src/Eqlio.Core/Wcag/WcagCatalog.cs` and `src/Eqlio.Core/Audits/Europe/En301549.cs`: the names of the success criteria and clauses;
+   - `src/Eqlio.Core/Wcag/WcagCatalog.cs`, `src/Eqlio.Core/Audits/Europe/En301549.cs` and `src/Eqlio.Core/Audits/Europe/BitvSteps.cs`: the names of the success criteria, clauses and BITV 2.0 test steps;
    - `src/Eqlio.Core/Ai/ExplanationPrompt.cs`, `FixPrompt.cs`, `Summary/SummaryPrompt.cs` and `AltText/AltTextPrompt.cs`: the language the AI model is asked to write in, and the headings it uses;
    - `src/Eqlio.Core/Ai/Summary/SummaryCheck.cs`: the wording that states or denies conformance in the language, which an AI summary may not use, and how numbers are written;
    - `src/Eqlio.Core/Ai/AltText/AltTextCandidates.cs`: generic words ("image", "photo") that make a text alternative a candidate for a suggestion;
