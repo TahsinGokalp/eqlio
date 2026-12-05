@@ -72,6 +72,21 @@ public sealed class WebhookDeliverer(
         {
             result = new WebhookResult(false, null, "The webhook is turned off.", false);
         }
+        else if (webhook.IsChat)
+        {
+            if (webhook.UrlCipher is null || secrets.TryUnprotect(webhook.UrlCipher, SecretProtector.ChatWebhookUrl) is not { } url)
+            {
+                result = new WebhookResult(false, null, "The address cannot be read (the key ring was lost); enter it again.", false);
+            }
+            else if (ChatChannels.CheckAddress(webhook.Kind, url, client.Policy) is { } refused)
+            {
+                result = new WebhookResult(false, null, "Address refused: " + refused, false);
+            }
+            else
+            {
+                result = await client.PostAsync(url, delivery.Event, delivery.Id, delivery.Payload, null, now, cancellationToken);
+            }
+        }
         else if (secrets.TryUnprotect(webhook.SecretCipher, SecretProtector.WebhookSecret) is not { } secret)
         {
             result = new WebhookResult(false, null, "The secret cannot be read (the key ring was lost); enter a new one.", false);

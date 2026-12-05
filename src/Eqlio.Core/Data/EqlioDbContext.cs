@@ -435,6 +435,7 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
         modelBuilder.Entity<Webhook>(webhook =>
         {
             webhook.Property(w => w.Url).HasMaxLength(Webhook.UrlMaxLength);
+            webhook.Property(w => w.Kind).HasConversion<string>().HasMaxLength(16).HasDefaultValue(WebhookKind.Webhook).HasSentinel((WebhookKind)(-1));
             webhook.HasIndex(w => w.ProjectId);
             webhook.HasOne<Project>().WithMany().HasForeignKey(w => w.ProjectId).OnDelete(DeleteBehavior.Cascade);
         });

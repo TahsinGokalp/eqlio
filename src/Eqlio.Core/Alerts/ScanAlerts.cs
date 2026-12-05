@@ -21,7 +21,7 @@ public sealed record AlertLinks(string? PublicUrl);
 
 /// <summary>
 /// Sends the alerts of a finished scan once: the project's e-mail when one of its rules is met, and a delivery to each of
-/// its webhooks for every event they are subscribed to. Runs on the API's job server, which holds the key ring the mail
+/// its webhooks and chat channels for every event they are subscribed to. Runs on the API's job server, which holds the key ring the mail
 /// password and webhook secrets are encrypted with.
 /// </summary>
 public sealed class ScanAlerts(
@@ -88,7 +88,7 @@ public sealed class ScanAlerts(
                     WebhookId = hook.Id,
                     Event = webhookEvent.Type,
                     ScanId = facts.Scan.Id,
-                    Payload = webhookEvent.Serialize(id),
+                    Payload = hook.IsChat ? ChatMessages.ForScan(hook.Kind, webhookEvent.Type, facts, links.PublicUrl) : webhookEvent.Serialize(id),
                     CreatedAt = now,
                     NextAttemptAt = now,
                 });

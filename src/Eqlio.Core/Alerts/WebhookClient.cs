@@ -42,8 +42,9 @@ public sealed class WebhookClient(ScanTargetPolicy policy)
         _ => decision.Reason ?? "The address cannot be used.",
     };
 
+    /// <param name="secret">The signing secret; null for a chat channel, which is not signed and gets no Eqlio headers.</param>
     public async Task<WebhookResult> PostAsync(
-        string url, string eventType, Guid deliveryId, string body, string secret, DateTimeOffset now, CancellationToken cancellationToken)
+        string url, string eventType, Guid deliveryId, string body, string? secret, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var decision = await policy.CheckUrlAsync(url, cancellationToken);
         if (!decision.Allowed)
@@ -82,9 +83,12 @@ public sealed class WebhookClient(ScanTargetPolicy policy)
             Content = new StringContent(body, Encoding.UTF8, "application/json"),
         };
         request.Headers.UserAgent.ParseAdd("Eqlio-Webhook/1");
-        request.Headers.Add(EventHeader, eventType);
-        request.Headers.Add(DeliveryHeader, deliveryId.ToString());
-        request.Headers.Add(WebhookSignature.Header, WebhookSignature.HeaderValue(secret, now.ToUnixTimeSeconds(), body));
+        if (secret is not null)
+        {
+            request.Headers.Add(EventHeader, eventType);
+            request.Headers.Add(DeliveryHeader, deliveryId.ToString());
+            request.Headers.Add(WebhookSignature.Header, WebhookSignature.HeaderValue(secret, now.ToUnixTimeSeconds(), body));
+        }
 
         try
         {

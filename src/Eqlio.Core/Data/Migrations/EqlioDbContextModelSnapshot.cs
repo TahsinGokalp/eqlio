@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205130710_ScanDocuments";
+    public override string LastMigrationId => "20261205174601_ChatChannels";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -804,6 +804,13 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Events")
                     .HasColumnType("integer");
 
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)")
+                    .HasDefaultValue("Webhook");
+
                 b.Property<Guid>("ProjectId")
                     .HasColumnType("uuid");
 
@@ -818,6 +825,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(2048)
                     .HasColumnType("character varying(2048)");
+
+                b.Property<string>("UrlCipher")
+                    .HasColumnType("text");
 
                 b.HasKey("Id");
 

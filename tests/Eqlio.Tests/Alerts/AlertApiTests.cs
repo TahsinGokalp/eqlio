@@ -14,7 +14,7 @@ namespace Eqlio.Tests.Alerts;
 
 /// <summary>Alert e-mails and webhooks through the API, with a fake mail server and a local receiver.</summary>
 [Collection(PostgresCollection.Name)]
-public sealed class AlertApiTests(PostgresFixture postgres) : IAsyncLifetime
+public sealed partial class AlertApiTests(PostgresFixture postgres) : IAsyncLifetime
 {
     private const string MailPassword = "smtp-pa55word-that-must-stay-hidden";
     private const string HookSecret = "hook-secret-0123456789-abcdef";
