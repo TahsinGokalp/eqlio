@@ -20,7 +20,7 @@ public record AltTextAnswer(AltTextRole Role, string Alt, string? LongDescriptio
 public static partial class AltTextPrompt
 {
     /// <summary>Raised whenever the instructions or the data sent change.</summary>
-    public const int Version = 1;
+    public const int Version = 2;
 
     public const int MaxTokens = 600;
 
@@ -73,11 +73,15 @@ public static partial class AltTextPrompt
               where the link goes or what the button does, not what the picture looks like.
             - decorative: it adds nothing a reader would miss (ornaments, spacers, a picture that repeats the text
               next to it). The alternative is empty.
-            - complex: a chart, graph, diagram, map or infographic. The alternative is a short summary of what it
-              shows and the main point; the details belong in a longer description elsewhere on the page.
+            - complex: a chart, graph, diagram, map or infographic: anything with axes, bars, lines, plotted values,
+              arrows between boxes or a legend, however simple it looks. The alternative is a short summary of what
+              it shows and the main point; the details belong in a longer description elsewhere on the page.
             - text: an image of text (a logo with words, a scanned quote, a button made of text). The alternative
               repeats the text that matters.
-            If the image is inside a link or button that has no other text, it is functional.
+            If the image is inside a link or button that has no other text, it is functional and never decorative,
+            even if it is a logo: without an alternative the link or button has no name. A logo that links to the
+            home page is named after the site or company and where the link goes.
+            The facts listed before the page data were worked out by Eqlio from the page; trust them.
 
             Rules for the alternative: write it in {name}. Keep it under 125 characters (complex: under 150). Do
             not start with "image of", "picture of", "photo of" or their translations. Do not repeat text that is
@@ -129,15 +133,34 @@ public static partial class AltTextPrompt
             _ => "Its text alternative is too long.",
         };
 
+        var facts = new StringBuilder();
+        if (IsOnlyContent(context))
+        {
+            facts.AppendLine($"Fact: the image is the only content of a {context.Control}, so its role is functional and its alternative must not be empty.");
+        }
+
         var user = $"""
             The attached image is shown on the page described below. {reason}
-
+            {facts}
             {data}
             Decide the role and suggest the alternative in {name}, in the format described.
             """;
 
         return new AiPrompt(system, [AiMessage.User(user, [input.Image])], MaxTokens);
     }
+
+    /// <summary>The image is the only content of a link or button, so it names it.</summary>
+    public static bool IsOnlyContent(AltTextContext context) =>
+        context.Control is not null && string.IsNullOrWhiteSpace(context.ControlText);
+
+    /// <summary>
+    /// What is wrong with a usable answer that contradicts what Eqlio knows about the image, to ask once more with;
+    /// null when nothing is.
+    /// </summary>
+    public static string? Correction(AltTextAnswer answer, AltTextContext context, string language) =>
+        IsOnlyContent(context) && (answer.Role == AltTextRole.Decorative || answer.Alt.Length == 0)
+            ? $"The image is the only content of a {context.Control}, so it cannot be decorative: without an alternative the {context.Control} has no name. Answer again in the same format, with the role functional and an alternative in {LanguageName(language)} that says where the {context.Control} goes or what it does."
+            : null;
 
     /// <summary>The suggestion in the model's answer, or null when the answer cannot be used.</summary>
     public static AltTextAnswer? Parse(string answer)

@@ -226,6 +226,32 @@ public sealed class AltTextApiTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_link_s_only_image_called_decorative_is_asked_for_once_more()
+    {
+        await UseModelAsync("altText");
+        var (scanId, pageId) = await StoreScanAsync();
+        fake.Answer = _ => fake.Requests.Count == 1 ? Answer("decorative", string.Empty, "A logo.") : Answer("functional", "Example home page");
+        await admin.PostAsync($"/api/scans/{scanId}/alt-text", new { items = new[] { new { pageId, selector = "#logo" } } });
+        await CaptureAndSuggestAsync();
+
+        Assert.Equal(2, fake.Requests.Count);
+        var first = fake.Requests.First().Body!["messages"]![1]!["content"]![1]!["text"]!.GetValue<string>();
+        Assert.Contains("Fact: the image is the only content of a link", first, StringComparison.Ordinal);
+        var second = fake.Requests.Last().Body!["messages"]!.AsArray();
+        Assert.Equal("assistant", second[2]!["role"]!.GetValue<string>());
+        Assert.Contains("cannot be decorative", second[3]!["content"]!.GetValue<string>(), StringComparison.Ordinal);
+        var suggestion = (await ListAsync(scanId))["images"]![0]!["suggestion"]!;
+        Assert.Equal(("functional", "Example home page"), (suggestion["role"]!.GetValue<string>(), suggestion["suggestedAlt"]!.GetValue<string>()));
+
+        // Decorative twice cannot be used.
+        fake.Answer = _ => Answer("decorative", string.Empty);
+        await admin.PostAsync($"/api/scans/{scanId}/alt-text", new { items = new[] { new { pageId, selector = "#logo" } } });
+        await CaptureAndSuggestAsync();
+        Assert.Equal(4, fake.Requests.Count);
+        Assert.Equal("unreadable", (await ListAsync(scanId))["images"]![0]!["suggestion"]!["error"]!.GetValue<string>());
+    }
+
+    [Fact]
     public async Task An_unusable_answer_or_a_failing_provider_marks_the_suggestion_failed()
     {
         await UseModelAsync("altText");
@@ -272,6 +298,8 @@ public sealed class AltTextApiTests(PostgresFixture postgres) : IAsyncLifetime
             {
                 PageTitle = "Home",
                 Language = "tr",
+                Control = suggestion.Selector == "#logo" ? "link" : null,
+                LinkTarget = suggestion.Selector == "#logo" ? "https://example.com/" : null,
                 Caption = suggestion.Selector switch
                 {
                     "#file" => "Ornament",

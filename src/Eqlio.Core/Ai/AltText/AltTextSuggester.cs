@@ -49,11 +49,26 @@ public sealed class AltTextSuggester(
 
         var image = new AiImage("image/jpeg", await File.ReadAllBytesAsync(path, cancellationToken));
         var input = new AltTextInput(suggestion.Kind, suggestion.Reason, suggestion.CurrentAlt, suggestion.Context, image);
-        AiResult result;
+        var prompt = AltTextPrompt.Build(input, suggestion.Language, suggestion.NoteLanguage);
+        AltTextAnswer? answer = null;
         try
         {
-            result = await ai.CompleteAsync(
-                AiTask.AltText, AltTextPrompt.Build(input, suggestion.Language, suggestion.NoteLanguage), cancellationToken);
+            var result = await ai.CompleteAsync(AiTask.AltText, prompt, cancellationToken);
+            suggestion.ProviderId = result.ProviderId;
+            suggestion.Model = result.Model;
+            answer = AltTextPrompt.Parse(result.Text);
+
+            // An answer that contradicts what is known about the image (a link's only content called decorative) is
+            // asked for once more, with the reason.
+            if (answer is not null && AltTextPrompt.Correction(answer, suggestion.Context, suggestion.Language) is { } correction)
+            {
+                var again = await ai.CompleteAsync(
+                    AiTask.AltText,
+                    prompt with { Messages = [.. prompt.Messages, AiMessage.Assistant(result.Text), AiMessage.User(correction)] },
+                    cancellationToken);
+                var second = AltTextPrompt.Parse(again.Text);
+                answer = second is not null && AltTextPrompt.Correction(second, suggestion.Context, suggestion.Language) is null ? second : null;
+            }
         }
         catch (AiNotConfiguredException)
         {
@@ -67,9 +82,7 @@ public sealed class AltTextSuggester(
             return;
         }
 
-        suggestion.ProviderId = result.ProviderId;
-        suggestion.Model = result.Model;
-        if (AltTextPrompt.Parse(result.Text) is not { } answer)
+        if (answer is null)
         {
             Fail(suggestion, "unreadable");
             return;
