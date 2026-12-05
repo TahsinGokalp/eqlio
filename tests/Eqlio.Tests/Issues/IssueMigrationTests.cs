@@ -60,15 +60,11 @@ public sealed class IssueMigrationTests(PostgresFixture postgres)
             await InsertAsync(db, occurrence);
         }
 
-        db.IssueStatusChanges.Add(new IssueStatusChange
-        {
-            IssueId = undecided.Id,
-            FromStatus = IssueStatus.Open,
-            ToStatus = IssueStatus.Ignored,
-            Cause = IssueStatusCause.Manual,
-            ChangedAt = first.CreatedAt,
-        });
-        await db.SaveChangesAsync();
+        // Written as SQL: later migrations add columns to the table.
+        await db.Database.ExecuteSqlAsync($"""
+            INSERT INTO "IssueStatusChanges" ("IssueId", "FromStatus", "ToStatus", "NoteChanged", "ReviewChanged", "Cause", "ChangedAt")
+            VALUES ({undecided.Id}, 'Open', 'Ignored', FALSE, FALSE, 'Manual', {first.CreatedAt})
+            """);
         db.ChangeTracker.Clear();
 
         await migrator.MigrateAsync();
