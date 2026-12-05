@@ -253,7 +253,8 @@ public static class ScanEndpoints
             row.Scan.Mode == ScanMode.Flow ? [viewports[0]] : viewports,
             checkedPages,
             comparison,
-            row.Scan.FlowSteps?.Select((step, position) => FlowStepResultDto.From(step, position)).ToList()));
+            row.Scan.FlowSteps?.Select((step, position) => FlowStepResultDto.From(step, position)).ToList(),
+            await db.ScanDocuments.CountAsync(document => document.ScanId == id, cancellationToken)));
     }
 
     /// <summary>One page of the scan's pages, in the order they were visited.</summary>
@@ -721,6 +722,7 @@ public record ScanSummary(
 
 /// <param name="Viewports">The viewports the scan checks each page in, in check order.</param>
 /// <param name="CheckedPageCount">Pages checked so far. The pages are listed by <c>GET /api/scans/{id}/pages</c>, the findings by <c>GET /api/scans/{id}/findings</c> and <c>GET /api/scans/{id}/rule-groups</c>.</param>
+/// <param name="DocumentCount">Documents found linked from the scan's pages, listed by <c>GET /api/scans/{id}/documents</c>.</param>
 /// <param name="Comparison">
 /// What changed since the project's completed scan before this one, with the counts and up to ten issues of each
 /// group (all of them through <c>GET /api/scans/{id}/comparison</c>); empty while the scan is not completed.
@@ -731,7 +733,8 @@ public record ScanDetail(
     IReadOnlyList<string> Viewports,
     int CheckedPageCount,
     ScanComparisonDto? Comparison = null,
-    IReadOnlyList<FlowStepResultDto>? FlowSteps = null);
+    IReadOnlyList<FlowStepResultDto>? FlowSteps = null,
+    int DocumentCount = 0);
 
 /// <summary>How one step of the flows a scan ran went.</summary>
 /// <param name="Position">The step's place in the scan's list; its screenshot, if any, is at <c>/api/scans/{id}/flow-steps/{position}/screenshot</c>.</param>
