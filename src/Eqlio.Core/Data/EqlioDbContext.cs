@@ -53,6 +53,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<AiFix> AiFixes => Set<AiFix>();
 
+    public DbSet<Ai.AltText.AltTextSuggestion> AltTextSuggestions => Set<Ai.AltText.AltTextSuggestion>();
+
     public DbSet<ScanReport> ScanReports => Set<ScanReport>();
     public DbSet<Retention.CleanupRecord> CleanupRecords => Set<Retention.CleanupRecord>();
 
@@ -495,6 +497,35 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             answer.HasIndex(a => new { a.AuditId, a.Test, a.Step });
             answer.HasOne<Audit>().WithMany().HasForeignKey(a => a.AuditId).OnDelete(DeleteBehavior.Cascade);
             answer.HasOne<EqlioUser>().WithMany().HasForeignKey(a => a.UpdatedBy).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<Ai.AltText.AltTextSuggestion>(suggestion =>
+        {
+            suggestion.Property(s => s.Selector).HasMaxLength(Ai.AltText.AltTextSuggestion.SelectorMaxLength);
+            suggestion.Property(s => s.Kind).HasMaxLength(16);
+            suggestion.Property(s => s.Source).HasMaxLength(Ai.AltText.AltTextSuggestion.SourceMaxLength);
+            suggestion.Property(s => s.CurrentAlt).HasMaxLength(Ai.AltText.AltTextSuggestion.AltMaxLength);
+            suggestion.Property(s => s.Reason).HasConversion<string>().HasMaxLength(16);
+            suggestion.Property(s => s.Status).HasConversion<string>().HasMaxLength(16);
+            suggestion.Property(s => s.Error).HasMaxLength(Ai.AltText.AltTextSuggestion.ErrorMaxLength);
+            suggestion.Property(s => s.ImagePath).HasMaxLength(200);
+            suggestion.Property(s => s.Context).HasColumnType("jsonb")
+                .HasConversion(JsonColumn.Converter<Ai.AltText.AltTextContext>(), JsonColumn.Comparer<Ai.AltText.AltTextContext>());
+            suggestion.Property(s => s.Language).HasMaxLength(16);
+            suggestion.Property(s => s.NoteLanguage).HasMaxLength(16);
+            suggestion.Property(s => s.Role).HasConversion<string>().HasMaxLength(16);
+            suggestion.Property(s => s.SuggestedAlt).HasMaxLength(Ai.AltText.AltTextSuggestion.AltMaxLength);
+            suggestion.Property(s => s.LongDescription).HasMaxLength(Ai.AltText.AltTextSuggestion.LongDescriptionMaxLength + 1);
+            suggestion.Property(s => s.Note).HasMaxLength(Ai.AltText.AltTextSuggestion.NoteMaxLength + 1);
+            suggestion.Property(s => s.Model).HasMaxLength(AiTaskModel.ModelMaxLength);
+            suggestion.Property(s => s.Review).HasConversion<string>().HasMaxLength(16);
+            suggestion.Property(s => s.ApprovedAlt).HasMaxLength(Ai.AltText.AltTextSuggestion.AltMaxLength);
+            suggestion.HasIndex(s => new { s.ScanId, s.PageId, s.Selector }).IsUnique();
+            suggestion.HasOne<Scan>().WithMany().HasForeignKey(s => s.ScanId).OnDelete(DeleteBehavior.Cascade);
+            suggestion.HasOne<ScanPage>().WithMany().HasForeignKey(s => s.PageId).OnDelete(DeleteBehavior.Cascade);
+            suggestion.HasOne<AiProvider>().WithMany().HasForeignKey(s => s.ProviderId).OnDelete(DeleteBehavior.SetNull);
+            suggestion.HasOne<EqlioUser>().WithMany().HasForeignKey(s => s.ReviewedById).OnDelete(DeleteBehavior.SetNull);
+            suggestion.HasOne<EqlioUser>().WithMany().HasForeignKey(s => s.RequestedById).OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<ScanPageInventory>(inventory =>

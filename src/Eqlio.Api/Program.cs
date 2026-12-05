@@ -33,6 +33,7 @@ builder.Services.AddEqlioAi(builder.Configuration, builder.Environment.ContentRo
 builder.Services.AddSingleton(Eqlio.Core.Projects.SiteCredentialProtector.FromConfiguration(
     builder.Configuration, builder.Environment.ContentRootPath, keyRingCertificates));
 builder.Services.AddScoped<Eqlio.Core.Ai.IFixCheckQueue, Eqlio.Core.Ai.HangfireFixCheckQueue>();
+builder.Services.AddScoped<Eqlio.Core.Ai.AltText.IAltTextQueue, Eqlio.Core.Ai.AltText.HangfireAltTextQueue>();
 builder.Services.AddScoped<Eqlio.Core.Reports.IReportQueue, Eqlio.Core.Reports.HangfireReportQueue>();
 builder.Services.AddScoped<Eqlio.Core.Reports.IAuditReportQueue, Eqlio.Core.Reports.HangfireAuditReportQueue>();
 builder.Services.AddSingleton(Eqlio.Core.Network.ScanTargetPolicy.FromConfiguration(builder.Configuration));
@@ -45,6 +46,16 @@ if (builder.Configuration.GetValue("Alerts:RunJobs", true))
     {
         options.Queues = [Eqlio.Core.Alerts.ScanAlerts.Queue];
         options.WorkerCount = builder.Configuration.GetValue("Alerts:Concurrency", 2);
+    });
+}
+
+// Alternative-text suggestions are asked of the model here for the same reason: the AI keys' key ring is the API's.
+if (builder.Configuration.GetValue("Ai:RunJobs", true))
+{
+    builder.Services.AddHangfireServer(options =>
+    {
+        options.Queues = [Eqlio.Core.Ai.AltText.HangfireAltTextQueue.SuggestQueue];
+        options.WorkerCount = builder.Configuration.GetValue("Ai:AltTextConcurrency", 1);
     });
 }
 
@@ -113,6 +124,7 @@ api.MapRuleEndpoints();
 api.MapAiEndpoints();
 api.MapExplanationEndpoints();
 api.MapFixEndpoints();
+api.MapAltTextEndpoints();
 api.MapReportEndpoints();
 api.MapToolbarEndpoints();
 api.MapAppearanceEndpoints();

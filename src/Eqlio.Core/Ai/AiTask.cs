@@ -8,6 +8,9 @@ public enum AiTask
 
     /// <summary>Suggest a fix for the failing code.</summary>
     Fix,
+
+    /// <summary>Suggest a text alternative for an image; needs a model that can see images.</summary>
+    AltText,
 }
 
 /// <summary>The model a task uses. A task without one is switched off.</summary>

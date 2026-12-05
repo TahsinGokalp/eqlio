@@ -39,6 +39,10 @@ public sealed class EvidenceStore
     public static string ReportPathFor(Guid scanId, Guid reportId, string extension) =>
         $"{ScansDirectory}/{scanId:N}/reports/{reportId:N}.{extension}";
 
+    /// <summary>The relative path of an image taken for an alternative-text suggestion; it is kept with the scan's other files.</summary>
+    public static string AltTextPathFor(Guid scanId, Guid suggestionId) =>
+        $"{ScansDirectory}/{scanId:N}/alt-text/{suggestionId:N}.jpg";
+
     /// <summary>The relative path of a file uploaded as evidence of an audit result.</summary>
     public static string AuditPathFor(Guid auditId, Guid fileId, string extension) =>
         $"{AuditsDirectory}/{auditId:N}/{fileId:N}.{extension}";

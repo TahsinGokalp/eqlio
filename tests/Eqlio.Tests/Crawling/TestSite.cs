@@ -193,6 +193,18 @@ public sealed partial class TestSite : IAsyncDisposable
             : Page("Form", """<input type="text">"""));
         // Contents for the guided tests: a skip link, images (one decorative, one in a link, one without alt, one
         // hidden), headings with a role heading, fields named in different ways, media and landmarks.
+        _app.MapGet("/alt-images", () => Results.Content(
+            """
+            <!doctype html><html lang="de-DE"><head><meta charset="utf-8"><title>Alt images</title></head><body><main>
+              <h1>Products</h1>
+              <figure><img id="chart" src="/pixel.png" width="200" height="100"><figcaption>Sales by month</figcaption></figure>
+              <p>Our new bicycle is red and light. <img id="photo" src="/pixel.png" alt="IMG_2041.jpg" width="120" height="80"></p>
+              <a href="/b" id="home"><img id="logo" src="/pixel.png" width="60" height="30"> Back to the shop</a>
+              <img id="tiny" src="/pixel.png" width="1" height="1">
+              <section lang="fr"><p>Notre équipe à Lyon, au printemps.</p><img id="team" src="/pixel.png" width="50" height="50"></section>
+            </main></body></html>
+            """,
+            "text/html; charset=utf-8"));
         _app.MapGet("/contents", () => Results.Content(
             """
             <!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Contents</title></head><body>

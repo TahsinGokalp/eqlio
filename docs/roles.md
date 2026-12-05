@@ -5,7 +5,7 @@ Every user of an installation has one of four roles. Each role may do everything
 | Role | What it adds |
 |---|---|
 | Viewer | Reads projects, scans, pages, issues with their comments, reports, audits, statements and rules. Changes nothing except their own password, notification settings and API tokens; cannot comment and is not given issues. Does not see the installation's settings or any stored secret. |
-| Member | Starts and cancels scans, runs user flows, changes the status of issues, assigns issues, comments on them and changes or deletes their own comments, asks the AI for explanations and fixes, builds and deletes reports, and works on audits: samples, checklist results, evidence, guided tests, the Turkish review, statements and locking. |
+| Member | Starts and cancels scans, runs user flows, changes the status of issues, assigns issues, comments on them and changes or deletes their own comments, asks the AI for explanations, fixes and alternative-text suggestions and reviews those suggestions, builds and deletes reports, and works on audits: samples, checklist results, evidence, guided tests, the Turkish review, statements and locking. |
 | Admin | Changes and deletes anyone's comments; creates, changes and deletes projects with their toolbar, schedule, sign-in details, user flows, alerts and webhooks; deletes scans and audits; changes the AI providers, the mail server and the panel colour; invites users with any role but owner; reads the security log. |
 | Owner | Changes roles, disables, enables and deletes users, invites owners, and sets up single sign-on. |
 
@@ -100,6 +100,11 @@ Every endpoint that needs a signed-in user, with the lowest role that may use it
 | `PATCH` | `/api/issues/{issueId:long}/comments/{commentId:long}` | Member |
 | `POST` | `/api/issues/{issueId:long}/explanation` | Member |
 | `POST` | `/api/issues/{issueId:long}/fix` | Member |
+| `GET` | `/api/scans/{scanId:guid}/alt-text` | Viewer |
+| `POST` | `/api/scans/{scanId:guid}/alt-text` | Member |
+| `GET` | `/api/scans/{scanId:guid}/alt-text/export` | Viewer |
+| `PUT` | `/api/alt-text/{id:guid}/review` | Member |
+| `GET` | `/api/alt-text/{id:guid}/image` | Viewer |
 | `GET` | `/api/projects/{id:guid}/issues` | Viewer |
 | `GET` | `/api/projects/{id:guid}/issues/export` | Viewer |
 | `POST` | `/api/projects/{id:guid}/issues/status` | Member |

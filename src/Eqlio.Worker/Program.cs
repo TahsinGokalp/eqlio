@@ -35,6 +35,8 @@ builder.Services.AddHostedService<Eqlio.Worker.ScanRecoveryService>();
 builder.Services.AddHostedService<Eqlio.Worker.HealthFileService>();
 builder.Services.AddScoped<IScanRunner, ScanRunner>();
 builder.Services.AddScoped<IFixChecker, FixChecker>();
+builder.Services.AddScoped<Eqlio.Core.Ai.AltText.IAltTextCapturer, Eqlio.Scanner.AltText.AltTextCapturer>();
+builder.Services.AddScoped<Eqlio.Core.Ai.AltText.IAltTextQueue, Eqlio.Core.Ai.AltText.HangfireAltTextQueue>();
 builder.Services.AddScoped<IReportBuilder, ReportBuilder>();
 builder.Services.AddScoped<IAuditReportBuilder, AuditReportBuilder>();
 builder.Services.AddScoped<IScheduledScanStarter, ScheduledScanStarter>();
@@ -53,6 +55,14 @@ builder.Services.AddHangfireServer(options =>
 {
     options.Queues = [HangfireFixCheckQueue.Queue];
     options.WorkerCount = builder.Configuration.GetValue("Scanner:FixCheckConcurrency", 2);
+});
+
+// Images for alternative-text suggestions: a batch can hold every image of a scan, so it waits behind nothing else
+// and nothing else waits behind it.
+builder.Services.AddHangfireServer(options =>
+{
+    options.Queues = [Eqlio.Core.Ai.AltText.HangfireAltTextQueue.CaptureQueue];
+    options.WorkerCount = builder.Configuration.GetValue("Scanner:AltTextConcurrency", 1);
 });
 
 // Reports are asked for by someone waiting to download them, so they do not wait behind scans either.

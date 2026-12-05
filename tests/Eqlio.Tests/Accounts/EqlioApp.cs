@@ -39,6 +39,7 @@ public sealed class EqlioApp(string connectionString, IDictionary<string, string
         builder.UseSetting("Secrets:SiteKeysPath", Path.Combine(StoragePath, "site-keys"));
         // Alerts are sent by a job server in the API; only the tests that need it turn it on.
         builder.UseSetting("Alerts:RunJobs", "false");
+        builder.UseSetting("Ai:RunJobs", "false");
         builder.ConfigureServices(services => services.AddSingleton<IStartupFilter, ClientAddressFilter>());
         if (TestServices is not null)
         {
