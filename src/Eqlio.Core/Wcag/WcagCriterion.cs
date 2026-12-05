@@ -22,13 +22,17 @@ public enum WcagAutomation
 /// <param name="Version">The WCAG version that introduced it: <c>2.0</c>, <c>2.1</c> or <c>2.2</c>.</param>
 /// <param name="RemovedIn">The WCAG version that removed it, if any (4.1.1 Parsing was removed in 2.2).</param>
 /// <param name="Names">The short name by language (<c>en</c>, <c>tr</c>, <c>de</c>, <c>fr</c>).</param>
+/// <param name="UnderstandingOf">
+/// For an audit item that is part of a criterion (a test step), the criterion whose Understanding page it links to.
+/// </param>
 public sealed record WcagCriterion(
     string Number,
     string Level,
     string Version,
     WcagAutomation Automation,
     IReadOnlyDictionary<string, string> Names,
-    string? RemovedIn = null)
+    string? RemovedIn = null,
+    WcagCriterion? UnderstandingOf = null)
 {
     /// <summary>The short name in <paramref name="language"/>, in English if there is none.</summary>
     public string Name(string? language) =>
@@ -38,7 +42,9 @@ public sealed record WcagCriterion(
     public string Tag => "wcag" + Number.Replace(".", string.Empty, StringComparison.Ordinal);
 
     /// <summary>The criterion's page in the WCAG 2.2 Understanding documents; none for an audit item that is not a WCAG criterion.</summary>
-    public string? UnderstandingUrl => RemovedIn is null && Level.Length > 0 ? $"https://www.w3.org/WAI/WCAG22/Understanding/{Slug}" : null;
+    public string? UnderstandingUrl => UnderstandingOf is { } criterion
+        ? criterion.UnderstandingUrl
+        : RemovedIn is null && Level.Length > 0 ? $"https://www.w3.org/WAI/WCAG22/Understanding/{Slug}" : null;
 
     /// <summary>The criterion's anchor in the specification: the English name in lower case, words joined by dashes.</summary>
     public string Slug => string.Join('-', new string(Names["en"].ToLowerInvariant()

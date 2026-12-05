@@ -331,7 +331,7 @@ public static class AuditTableCsv
     [
         "criterion", "name", "level", "version", "automation", "automated", "violations", "needs_review", "manual",
         "own_result", "pages_checked", "pages_failed", "sample_pages", "status", "note", "evidence_count", "evidence",
-        "en301549_clause",
+        "en301549_clause", "bitv_step",
     ];
 
     public static IReadOnlyList<string> Cells(AuditTableRow row, int samplePages) =>
@@ -357,6 +357,7 @@ public static class AuditTableCsv
             (e.PageUrl is null ? string.Empty : $" ({e.PageUrl})") +
             (string.IsNullOrWhiteSpace(e.Note) ? string.Empty : $" – {e.Note}"))),
         row.Clause ?? string.Empty,
+        row.Step ?? string.Empty,
     ];
 }
 

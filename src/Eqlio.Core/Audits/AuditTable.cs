@@ -92,6 +92,7 @@ public record AuditTableEvidence(long Id, AuditEvidenceKind Kind, string? PageUr
 /// For an audit against EN 301 549, the clause the row stands for; a row of a clause checked by hand has the clause as
 /// its number and no level.
 /// </param>
+/// <param name="Step">For an audit under BITV 2.0, the test step the row stands for, such as <c>9.1.1.1a</c>.</param>
 public record AuditTableRow(
     string Number,
     string Name,
@@ -109,14 +110,15 @@ public record AuditTableRow(
     int PagesFailed,
     CriterionStatus Status,
     IReadOnlyList<AuditTableEvidence> Evidence,
-    string? Clause = null);
+    string? Clause = null,
+    string? Step = null);
 
 public record AuditTablePage(string Url, string? Title, SamplePageType PageType);
 
 /// <summary>Every success criterion of an audit with the scan's finding, a person's result and the evidence.</summary>
 /// <param name="ScanId">The scan the automated results come from; empty when there is none.</param>
 /// <param name="Standard">What the audit is checked against.</param>
-/// <param name="StandardVersion">For EN 301 549, the version of the standard; null for WCAG.</param>
+/// <param name="StandardVersion">For EN 301 549 and BITV 2.0, the version of EN 301 549; null for WCAG.</param>
 public record AuditTable(
     Guid AuditId,
     Guid ProjectId,
@@ -172,7 +174,7 @@ public record AuditTable(
         var rows = AuditCriteria.For(audit)
             .Select(c =>
             {
-                var counts = automated.For(c.Number);
+                var counts = automated.For(AuditCriteria.Wcag(audit, c.Number));
                 var manual = results.Overall(c.Number);
                 var own = results.Own(c.Number);
                 var pageOutcomes = results.Pages.Select(url => results.OnPage(c.Number, url)?.Outcome ?? AuditOutcome.NotChecked).ToList();
@@ -203,7 +205,8 @@ public record AuditTable(
                                 ? $"/api/projects/{audit.ProjectId}/audits/{audit.Id}/evidence/{e.Id}/file"
                                 : null)),
                     ],
-                    AuditCriteria.Clause(audit, c.Number));
+                    AuditCriteria.Clause(audit, c.Number),
+                    AuditCriteria.Step(audit, c.Number));
             })
             .ToList();
 

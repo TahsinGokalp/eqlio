@@ -92,7 +92,7 @@ public static class AuditChecklistEndpoints
         var items = AuditCriteria.For(audit)
             .Select(c =>
             {
-                var counts = automated.For(c.Number);
+                var counts = automated.For(AuditCriteria.Wcag(audit, c.Number));
                 var overall = results.Overall(c.Number);
                 var latest = results.Latest(c.Number);
                 var pageOutcomes = results.Pages.Select(url => results.OnPage(c.Number, url)?.Outcome ?? AuditOutcome.NotChecked).ToList();
@@ -112,7 +112,8 @@ public static class AuditChecklistEndpoints
                     evidence.GetValueOrDefault(c.Number),
                     latest is null ? null : Name(users, latest.UpdatedBy),
                     latest?.UpdatedAt,
-                    AuditCriteria.Clause(audit, c.Number));
+                    AuditCriteria.Clause(audit, c.Number),
+                    AuditCriteria.Step(audit, c.Number));
             })
             .ToList();
 
@@ -479,7 +480,7 @@ public static class AuditChecklistEndpoints
             RuleId = Issue.ManualRuleId,
             Source = IssueSource.Manual,
             AuditId = auditId,
-            Criterion = found.Number,
+            Criterion = AuditCriteria.Wcag(audit, found.Number),
             Title = title,
             PageUrl = pageUrl,
             Selector = selector,
@@ -553,7 +554,7 @@ public static class AuditChecklistEndpoints
     {
         var results = await AuditResults.LoadAsync(db, audit.Id, criterion.Number, cancellationToken);
         var automated = await AutomatedFindings.LoadAsync(db, audit, cancellationToken);
-        var counts = automated.For(criterion.Number);
+        var counts = automated.For(AuditCriteria.Wcag(audit, criterion.Number));
         var users = await UserNamesAsync(db, cancellationToken);
         var pages = await db.AuditSamplePages.AsNoTracking()
             .Where(p => p.AuditId == audit.Id)
@@ -571,8 +572,10 @@ public static class AuditChecklistEndpoints
             .ThenByDescending(c => c.Id)
             .Take(HistoryLimit)
             .ToListAsync(cancellationToken);
+        // An issue recorded from a test step that is part of a criterion carries the whole criterion.
+        var issueCriterion = AuditCriteria.Wcag(audit, criterion.Number);
         var issues = await db.Issues.AsNoTracking()
-            .Where(i => i.AuditId == audit.Id && i.Source == IssueSource.Manual && i.Criterion == criterion.Number)
+            .Where(i => i.AuditId == audit.Id && i.Source == IssueSource.Manual && i.Criterion == issueCriterion)
             .OrderBy(i => i.Id)
             .Select(i => new ManualIssueDto(i.Id, i.Criterion!, i.Title ?? string.Empty, i.PageUrl, i.Selector, i.Impact ?? "serious", i.Status))
             .ToListAsync(cancellationToken);
@@ -606,7 +609,8 @@ public static class AuditChecklistEndpoints
             ],
             [.. history.Select(c => new ResultChangeDto(c.PageUrl, c.Outcome, c.NoteChanged, Name(users, c.UserId), c.ChangedAt))],
             issues,
-            AuditCriteria.Clause(audit, criterion.Number));
+            AuditCriteria.Clause(audit, criterion.Number),
+            AuditCriteria.Step(audit, criterion.Number));
     }
 
     /// <summary>A failure is suggested while nobody has given a result and the scan found the criterion failing.</summary>
@@ -696,6 +700,7 @@ public record ChecklistDto(
 /// For an audit against EN 301 549, the clause the item stands for; an item of a clause checked by hand has the clause
 /// as its number and an empty level.
 /// </param>
+/// <param name="Step">For an audit under BITV 2.0, the test step the item stands for, such as <c>9.1.1.1a</c>.</param>
 public record ChecklistItemDto(
     string Number,
     string Name,
@@ -712,7 +717,8 @@ public record ChecklistItemDto(
     int EvidenceCount,
     string? UpdatedBy,
     DateTimeOffset? UpdatedAt,
-    string? Clause = null);
+    string? Clause = null,
+    string? Step = null);
 
 /// <param name="UpdatedBy">The e-mail address of who set it last.</param>
 public record ResultDto(AuditOutcome Outcome, string? Note, string? UpdatedBy, DateTimeOffset? UpdatedAt);
@@ -741,7 +747,10 @@ public record ResultChangeDto(string? PageUrl, AuditOutcome Outcome, bool NoteCh
 
 /// <param name="Suggested">fail while no result is given and the scan found failures; a person decides.</param>
 /// <param name="History">The most recent changes of its results, newest first (at most 100).</param>
-/// <param name="Issues">The issues recorded from it in this audit.</param>
+/// <param name="Issues">
+/// The issues recorded from it in this audit; for a test step that is part of a criterion, those of the whole criterion.
+/// </param>
+/// <param name="Step">For an audit under BITV 2.0, the test step it stands for.</param>
 public record CriterionResultDto(
     string Number,
     string Name,
@@ -758,4 +767,5 @@ public record CriterionResultDto(
     IReadOnlyList<EvidenceDto> Evidence,
     IReadOnlyList<ResultChangeDto> History,
     IReadOnlyList<ManualIssueDto> Issues,
-    string? Clause = null);
+    string? Clause = null,
+    string? Step = null);

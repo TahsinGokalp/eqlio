@@ -118,7 +118,9 @@ public record CriterionDto(string Number, string Name, string Level, string Vers
                 ? new CriterionDto(c.Number, c.Name(language), c.Level, c.Version, Core.Audits.Europe.En301549.ClauseFor(c.Number))
                 : Core.Audits.Europe.En301549.ManualClauseName(number, language) is { } name
                     ? new CriterionDto(number, name, string.Empty, string.Empty, number)
-                    : null)
+                    : Core.Audits.Europe.BitvSteps.IsLawCheck(number) && Core.Audits.Europe.BitvSteps.OwnName(number, language) is { } check
+                        ? new CriterionDto(number, check, string.Empty, string.Empty)
+                        : null)
             .OfType<CriterionDto>(),
     ];
 }

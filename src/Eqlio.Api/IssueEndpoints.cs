@@ -283,6 +283,7 @@ public static partial class IssueEndpoints
                 [
                     .. WcagCatalog.All.Where(c => numbers.Contains(c.Number)).Select(c => c.Number),
                     .. Core.Audits.Europe.En301549.ManualClauses.Where(numbers.Contains),
+                    .. Core.Audits.Europe.BitvSteps.OwnNumbers.Where(n => Core.Audits.Europe.BitvSteps.IsLawCheck(n) && numbers.Contains(n)),
                 ],
                 query.Language);
         }

@@ -511,7 +511,7 @@ public record AuditRequest(
             ? standard == AuditStandard.TurkeyLevelA ? TurkeyChecklist.CurrentVersion : null
             : currentChecklistVersion;
         var requestedVersion = string.IsNullOrWhiteSpace(ChecklistVersion) ? null : ChecklistVersion.Trim();
-        if (standard == AuditStandard.En301549)
+        if (standard is AuditStandard.En301549 or AuditStandard.Bitv)
         {
             // The version of the standard is chosen when the audit is started; its chapter 9 decides the WCAG version and level.
             if (current is null)
@@ -540,7 +540,7 @@ public record AuditRequest(
         }
         else if (requestedVersion is not null && requestedVersion != checklistVersion)
         {
-            errors["checklistVersion"] = ["Only an EN 301 549 audit takes a version of its standard."];
+            errors["checklistVersion"] = ["Only an audit against EN 301 549 or under BITV 2.0 takes a version of EN 301 549."];
         }
 
         if (errors.Count > 0)

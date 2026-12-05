@@ -104,8 +104,8 @@ public sealed class En301549ApiTests(PostgresFixture postgres) : IAsyncLifetime
 
         var csv = await admin.Http.GetAsync($"/api/projects/{project}/audits/{audit}/table/export?format=csv");
         var lines = Encoding.UTF8.GetString((await csv.Content.ReadAsByteArrayAsync())[3..]).Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
-        Assert.EndsWith(",en301549_clause", lines[0], StringComparison.Ordinal);
-        Assert.EndsWith(",9.1.4.3", lines.Single(l => l.StartsWith("1.4.3,", StringComparison.Ordinal)), StringComparison.Ordinal);
+        Assert.EndsWith(",en301549_clause,bitv_step", lines[0], StringComparison.Ordinal);
+        Assert.EndsWith(",9.1.4.3,", lines.Single(l => l.StartsWith("1.4.3,", StringComparison.Ordinal)), StringComparison.Ordinal);
 
         // The issue recorded from the clause shows with its clause and is found by the clause filter.
         var recorded = await admin.PostAsync($"/api/projects/{project}/audits/{audit}/criteria/12.3/issues", new { title = "No accessibility information" });
