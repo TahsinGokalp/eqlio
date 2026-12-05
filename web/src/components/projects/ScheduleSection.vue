@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { commonErrorMessage } from '@/lib/errors'
+import { browserTimeZone, timeZoneOptions } from '@/lib/timeZones'
 
 /** When the project's site is scanned on its own: the next and last run, and the form that sets it. */
 const props = defineProps<{ project: ProjectDetail }>()
@@ -28,14 +29,6 @@ const { t, locale } = useI18n()
 const status = computed<ProjectSchedule>(
   () => props.project.schedule ?? { schedule: null, nextRunAt: null, lastRunAt: null, lastOutcome: null, lastScanId: null },
 )
-
-function browserTimeZone() {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
-  } catch {
-    return 'UTC'
-  }
-}
 
 function formOf(saved: ProjectSchedule['schedule']): ScheduleInput {
   return saved
@@ -52,17 +45,7 @@ watch(
   },
 )
 
-const timeZones = computed(() => {
-  let zones: string[] = []
-  try {
-    zones = Intl.supportedValuesOf('timeZone')
-  } catch {
-    zones = []
-  }
-  return [...new Set(['UTC', form.value.timeZone, browserTimeZone(), ...zones])].sort((a, b) =>
-    a === 'UTC' ? -1 : b === 'UTC' ? 1 : a.localeCompare(b),
-  )
-})
+const timeZones = computed(() => timeZoneOptions(form.value.timeZone))
 
 const frequency = computed({
   get: () => form.value.frequency as string,

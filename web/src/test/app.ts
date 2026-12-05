@@ -34,6 +34,7 @@ import type {
   IssuePriority,
   IssueUser,
   NotificationSettings,
+  DigestSchedule,
   IssueReviewFilter,
   IssueStatus,
   ProjectDetail,
@@ -190,7 +191,11 @@ export interface FakeApi {
   comments?: Record<number, IssueComment[]>
   /** The people issues can be assigned to; by default the signed-in user and a member. */
   assignees?: IssueUser[]
-  notificationSettings?: NotificationSettings
+  notificationSettings?: Partial<NotificationSettings>
+  /** When the weekly digest is sent. */
+  digestSchedule: DigestSchedule
+  /** How many times the weekly digest was turned off by a link. */
+  unsubscribed?: number
 }
 
 /** A member issues can be assigned to, next to the signed-in user. */
@@ -1172,6 +1177,7 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     appearance: { palette: 'indigo', customColor: null },
     trends: { [project.id]: exampleTrend() },
     mail: noMail(),
+    digestSchedule: { day: 'monday', time: '08:00', timeZone: 'UTC' },
     alerts: {},
     webhooks: {},
     siteAuth: {},
@@ -1634,6 +1640,14 @@ export function installFakeApi(state: FakeApi) {
       delete state.invitations![body.token]
       state.user = { id: '0193b0e0-0000-7000-8000-0000000000f1', email: found.email, role: found.role, hasPassword: true }
       return respond(200, state.user)
+    }
+
+    if (path === '/api/digest/unsubscribe' && method === 'POST') {
+      if (body.token !== 'valid-token') {
+        return respond(400, { title: 'The link is not valid.' })
+      }
+      state.unsubscribed = (state.unsubscribed ?? 0) + 1
+      return respond(204)
     }
 
     if (!state.user) {
@@ -2170,13 +2184,24 @@ export function installFakeApi(state: FakeApi) {
     }
 
     if (path === '/api/account/notifications') {
+      const current = notificationsOf(state)
       if (method === 'PUT') {
         if (typeof body.issues !== 'boolean') {
           return respond(400, { errors: { issues: ['Give true or false.'] } })
         }
-        state.notificationSettings = { issues: body.issues, language: body.language ?? state.notificationSettings?.language ?? 'en' }
+        if (body.digestProjects?.some((id: string) => !state.projects.some((p) => p.id === id))) {
+          return respond(400, { errors: { digestProjects: ['One of the projects does not exist.'] } })
+        }
+        state.notificationSettings = {
+          ...current,
+          issues: body.issues,
+          language: body.language ?? current.language,
+          digest: body.digest ?? current.digest,
+          digestWhenQuiet: body.digestWhenQuiet ?? current.digestWhenQuiet,
+          digestProjects: body.digestProjects ?? current.digestProjects,
+        }
       }
-      return respond(200, state.notificationSettings ?? { issues: true, language: 'en' })
+      return respond(200, notificationsOf(state))
     }
 
     const activityPath = /^\/api\/issues\/(\d+)\/activity$/.exec(path)
@@ -2369,6 +2394,18 @@ export function installFakeApi(state: FakeApi) {
       return respond(200, state.sso.discoveryUrl?.includes('unreachable')
         ? { ok: false, issuer: null, error: 'The discovery document could not be read: Connection refused' }
         : { ok: true, issuer: state.sso.discoveryUrl?.replace('/.well-known/openid-configuration', ''), error: null })
+    }
+
+    if (path === '/api/settings/digest' && method === 'GET') {
+      return respond(200, state.digestSchedule)
+    }
+
+    if (path === '/api/settings/digest' && method === 'PUT') {
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(body.time ?? '')) {
+        return respond(400, { errors: { time: ['Use a time of day as HH:mm, from 00:00 to 23:59.'] } })
+      }
+      state.digestSchedule = { day: body.day, time: body.time, timeZone: body.timeZone }
+      return respond(200, state.digestSchedule)
     }
 
     if (path === '/api/settings/mail' && method === 'GET') {
@@ -3567,6 +3604,20 @@ function statementSummary(statement: Statement): StatementSummary {
     missing: statement.missing.length,
     createdAt: statement.createdAt,
     updatedAt: statement.updatedAt,
+  }
+}
+
+/** The signed-in user's notification settings, with what the installation decides. */
+function notificationsOf(state: FakeApi): NotificationSettings {
+  return {
+    issues: true,
+    language: 'en',
+    digest: false,
+    digestWhenQuiet: false,
+    digestProjects: [],
+    ...state.notificationSettings,
+    mailConfigured: state.mail.configured,
+    schedule: state.digestSchedule,
   }
 }
 

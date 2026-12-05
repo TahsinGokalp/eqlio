@@ -56,5 +56,20 @@
     "failed": "The test message could not be sent: {error}",
     "notConfigured": "Save a mail server first.",
     "error": "The test message could not be sent."
+  },
+  "digest": {
+    "heading": "Weekly digest",
+    "intro": "When the weekly digest goes out to the users who turned it on in their notification settings. Each user gets it in the language they chose, for the projects they chose.",
+    "day": "Day",
+    "time": "Time",
+    "timeZone": "Time zone",
+    "note": "The digest covers the seven days before this time. A week without changes sends nothing, unless the user asked for it anyway.",
+    "save": "Save the digest time",
+    "saved": "Digest time saved.",
+    "saveFailed": "The digest time could not be saved.",
+    "loadFailed": "The digest time could not be loaded.",
+    "timeInvalid": "Enter a time as HH:mm.",
+    "timeZoneInvalid": "Choose a time zone from the list.",
+    "dayInvalid": "Choose a day of the week."
   }
 }

@@ -31,6 +31,30 @@
     "save": "Kaydet",
     "saved": "Bildirim ayarları kaydedildi.",
     "failed": "Bildirim ayarları kaydedilemedi.",
-    "loadFailed": "Bildirim ayarları yüklenemedi."
+    "loadFailed": "Bildirim ayarları yüklenemedi.",
+    "digestHeading": "Haftalık özet",
+    "digest": "Projelerimin haftalık özetini e-postayla gönder",
+    "digestSchedule": "Gönderim: {day}, {time} ({zone}).",
+    "digestHint": "Puan değişimlerini, yeni ve düzelen sorunları, en önemli yeni sorunları, başarısız taramaları ve size atanan açık sorunları listeler. Her özette onu durdurma bağlantısı bulunur.",
+    "digestQuietLegend": "Değişiklik olmayan haftalar",
+    "digestWhenQuiet": "Hiçbir şey değişmese de gönder",
+    "digestProjects": "Özetteki projeler",
+    "digestAll": "Tüm projeler",
+    "digestChosen": "Yalnızca seçtiğim projeler",
+    "digestProjectList": "Projeler",
+    "digestProjectsRequired": "En az bir proje seçin ya da tüm projeleri dahil edin.",
+    "digestNoProjects": "Henüz proje yok."
+  },
+  "unsubscribe": {
+    "title": "Haftalık özeti durdur",
+    "intro": "Artık haftalık özet e-postasını almayacaksınız. Diğer e-postalar değişmez.",
+    "submit": "Haftalık özeti durdur",
+    "sending": "Durduruluyor…",
+    "done": "Haftalık özet kapatıldı. Hesabınızın bildirim ayarlarından yeniden açabilirsiniz.",
+    "invalid": "Bu bağlantı geçerli değil. Haftalık özeti bunun yerine hesabınızın bildirim ayarlarından kapatın.",
+    "failed": "Haftalık özet durdurulamadı. Yeniden deneyin.",
+    "settings": "Bildirim ayarları, oturum açtıktan sonra hesap menüsündedir.",
+    "toLogin": "Oturum açmaya git",
+    "toProjects": "Projelere git"
   }
 }

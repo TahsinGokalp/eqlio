@@ -882,6 +882,7 @@ async function fakeApi(route, state) {
   }
   if (url.pathname === '/api/appearance' && route.request().method() === 'GET') return json(200, state.appearance ?? { palette: 'indigo', customColor: null })
   if (url.pathname === '/api/invitations/lookup') return state.badInvitation ? json(404) : json(200, { email: 'editor@example.org', role: 'member' })
+  if (url.pathname === '/api/digest/unsubscribe') return state.badUnsubscribe ? json(400, { title: 'The link is not valid.' }) : route.fulfill({ status: 204 })
   if (!state.signedIn) return json(401)
   if (url.pathname === '/api/users' && route.request().method() === 'GET') return json(200, users)
   if (url.pathname === '/api/users' && route.request().method() === 'POST') {
@@ -990,7 +991,19 @@ async function fakeApi(route, state) {
   if (/^\/api\/scans\/a1\/issues\/1\/screenshot(\/before)?$/.test(url.pathname)) return route.fulfill({ status: 200, contentType: 'image/png', body: evidencePng })
   if (url.pathname === '/api/issues/900') return json(200, manualIssueDetail)
   if (url.pathname === '/api/issues/assignees') return json(200, [{ id: '1', email: 'admin@example.com' }, { id: '2', email: 'accessibility-lead-with-a-long-address@example.org' }])
-  if (url.pathname === '/api/account/notifications') return json(200, { issues: true, language: 'en' })
+  if (url.pathname === '/api/account/notifications') {
+    return json(200, {
+      issues: true,
+      language: 'en',
+      digest: !!state.digest,
+      digestWhenQuiet: false,
+      digestProjects: state.digest ? ['p1'] : [],
+      mailConfigured: !state.noMail,
+      schedule: { day: 'wednesday', time: '08:30', timeZone: 'America/Argentina/ComodRivadavia' },
+    })
+  }
+  if (url.pathname === '/api/settings/digest' && route.request().method() === 'GET') return json(200, { day: 'monday', time: '08:00', timeZone: 'Europe/Istanbul' })
+  if (url.pathname === '/api/settings/digest') return json(400, { errors: { time: ['Use a time of day as HH:mm.'], timeZone: ['Use a time zone.'] } })
   if (/^\/api\/issues\/\d+\/activity$/.test(url.pathname)) {
     const detail = url.pathname.includes('/900') ? manualIssueDetail : url.pathname.includes('/103') ? reviewDetail : issueDetail
     return json(200, issueActivityOf(detail, state))
@@ -1300,6 +1313,11 @@ const pages = [
   { name: 'issue-tr', path: '/issues/101', state: signedIn, locale: 'tr' },
   { name: 'issue-de', path: '/issues/101', state: signedIn, locale: 'de' },
   { name: 'notification-settings', path: '/', state: signedIn, act: async (page) => { await page.getByTestId('user-menu').click(); await page.getByTestId('open-notifications').click(); await page.getByTestId('notify-issues').waitFor() } },
+  { name: 'notification-settings-digest', path: '/', state: { ...signedIn, digest: true }, act: async (page) => { await page.getByTestId('user-menu').click(); await page.getByTestId('open-notifications').click(); await page.locator('#notify-digest-projects').waitFor() } },
+  { name: 'notification-settings-no-mail', path: '/', state: { ...signedIn, noMail: true }, act: async (page) => { await page.getByTestId('user-menu').click(); await page.getByTestId('open-notifications').click(); await page.getByTestId('notify-issues').waitFor() } },
+  { name: 'unsubscribe', path: '/unsubscribe#dG9rZW4', state: { setup: false, signedIn: false } },
+  { name: 'unsubscribe-done', path: '/unsubscribe#dG9rZW4', state: { setup: false, signedIn: false }, act: async (page) => { await page.getByTestId('unsubscribe-submit').click(); await page.getByTestId('unsubscribe-done').waitFor() } },
+  { name: 'unsubscribe-invalid', path: '/unsubscribe#dG9rZW4', state: { ...signedIn, badUnsubscribe: true }, act: async (page) => { await page.getByTestId('unsubscribe-submit').click(); await page.getByTestId('unsubscribe-invalid').waitFor() } },
   { name: 'issue-explained', path: '/issues/101', state: signedIn, act: async (page) => { await page.getByTestId('explain').click(); await page.getByTestId('explanation-text').waitFor() } },
   { name: 'issue-explain-error', path: '/issues/101', state: { ...signedIn, explainFails: true }, act: async (page) => { await page.getByTestId('explain').click(); await page.getByTestId('explain-error').waitFor() } },
   { name: 'issue-fixed', path: '/issues/101', state: signedIn, act: async (page) => { await page.getByTestId('suggest-fix').click(); await page.getByTestId('fix-result').waitFor() } },
@@ -1373,6 +1391,7 @@ const pages = [
   { name: 'mail', path: '/settings/mail', state: signedIn },
   { name: 'mail-none', path: '/settings/mail', state: { ...signedIn, noMail: true } },
   { name: 'mail-errors', path: '/settings/mail', state: { ...signedIn, noMail: true }, act: (page) => page.getByTestId('mail-save').click() },
+  { name: 'mail-digest-errors', path: '/settings/mail', state: signedIn, act: async (page) => { await page.getByTestId('digest-save').click(); await page.locator('#digest-time-zone-error').or(page.locator('[id^="digest-time-zone"][aria-invalid="true"]')).first().waitFor() } },
   { name: 'mail-test-failed', path: '/settings/mail', state: signedIn, act: async (page) => { await page.locator('#mail-test-to').fill('me@example.org'); await page.getByTestId('mail-test-send').click(); await page.getByTestId('mail-test-result').getByRole('alert').or(page.getByTestId('mail-test-result').locator('[data-slot="alert"]')).first().waitFor() } },
   { name: 'api-access', path: '/settings/api', state: signedIn },
   { name: 'api-access-none', path: '/settings/api', state: { ...signedIn, noTokens: true } },

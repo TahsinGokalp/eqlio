@@ -37,6 +37,7 @@ import ScansPage from '@/pages/ScansPage.vue'
 import SetupPage from '@/pages/SetupPage.vue'
 import SingleSignOnSettingsPage from '@/pages/SingleSignOnSettingsPage.vue'
 import StoragePage from '@/pages/StoragePage.vue'
+import UnsubscribePage from '@/pages/UnsubscribePage.vue'
 import UsersPage from '@/pages/UsersPage.vue'
 import type { UserRole } from '@/api'
 import { hasRole, loadSession, session } from '@/session'
@@ -47,6 +48,8 @@ declare module 'vue-router' {
     title: string
     /** Reachable without signing in. */
     public?: boolean
+    /** Reachable whether signed in or not, and before first-run setup. */
+    anyone?: boolean
     /** Menu entry to mark as current. */
     section?: string
     /**
@@ -70,6 +73,11 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
         path: '/setup',
         component: PublicLayout,
         children: [{ path: '', name: 'setup', component: SetupPage, meta: { title: 'auth.setup.title', public: true } }],
+      },
+      {
+        path: '/unsubscribe',
+        component: PublicLayout,
+        children: [{ path: '', name: 'unsubscribe', component: UnsubscribePage, meta: { title: 'shell.unsubscribe.title', anyone: true } }],
       },
       {
         path: '/invite',
@@ -327,6 +335,10 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
       await loadSession()
     } catch {
       // The API could not be reached; continue as signed out, and sign-in will report the error.
+    }
+
+    if (to.meta.anyone) {
+      return true
     }
 
     if (session.setupRequired) {

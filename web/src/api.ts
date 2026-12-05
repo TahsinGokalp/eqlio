@@ -707,10 +707,35 @@ export interface IssueActivity {
   canComment: boolean
 }
 
-/** E-mails about issues assigned to the user or comments that mention them. */
+/** When the installation sends the weekly digest. */
+export interface DigestSchedule {
+  day: ScheduleDay
+  /** HH:mm in the time zone. */
+  time: string
+  timeZone: string
+}
+
+/** The signed-in user's e-mails: about issues assigned to them or comments that mention them, and the weekly digest. */
 export interface NotificationSettings {
   issues: boolean
   language: ProjectLanguage
+  /** Whether the user gets the weekly digest. */
+  digest: boolean
+  /** Whether the digest is sent even in a week in which nothing changed. */
+  digestWhenQuiet: boolean
+  /** The projects the digest covers; empty for every project. */
+  digestProjects: string[]
+  /** Whether a mail server is set up; without one the digest is hidden. */
+  mailConfigured: boolean
+  schedule: DigestSchedule
+}
+
+export interface NotificationSettingsInput {
+  issues: boolean
+  language: ProjectLanguage
+  digest?: boolean
+  digestWhenQuiet?: boolean
+  digestProjects?: string[]
 }
 
 export interface IssueState {
@@ -2699,7 +2724,7 @@ export const api = {
   deleteIssueComment: (id: number, commentId: number) =>
     request<void>(`/api/issues/${id}/comments/${commentId}`, { method: 'DELETE' }),
   getNotificationSettings: () => request<NotificationSettings>('/api/account/notifications'),
-  setNotificationSettings: (settings: NotificationSettings) =>
+  setNotificationSettings: (settings: NotificationSettingsInput) =>
     request<NotificationSettings>('/api/account/notifications', { method: 'PUT', body: json(settings) }),
   /** Sets the status of several issues; answers how many changed. */
   updateIssues: (ids: number[], status: IssueStatus, note?: string) =>
@@ -2814,6 +2839,12 @@ export const api = {
   updateMailSettings: (settings: MailSettingsInput) =>
     request<MailSettings>('/api/settings/mail', { method: 'PUT', body: json(settings) }),
   deleteMailSettings: () => request<void>('/api/settings/mail', { method: 'DELETE' }),
+  getDigestSchedule: () => request<DigestSchedule>('/api/settings/digest'),
+  setDigestSchedule: (schedule: DigestSchedule) =>
+    request<DigestSchedule>('/api/settings/digest', { method: 'PUT', body: json(schedule) }),
+  /** Turns the weekly digest off with the token of a digest's link; needs no session. */
+  unsubscribeDigest: (token: string) =>
+    request<void>('/api/digest/unsubscribe', { method: 'POST', body: json({ token }), expectUnauthorized: true }),
   /** Sends a test message; answers whether it was sent. Throws `ConflictError` when no mail server is set. */
   testMailSettings: (to: string, language: string) =>
     request<MailTestResult>('/api/settings/mail/test', { method: 'POST', body: json({ to, language }) }),

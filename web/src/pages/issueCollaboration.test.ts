@@ -216,7 +216,9 @@ describe('notification settings', () => {
     await flushPromises()
 
     expect(api.calls.find((c) => c.method === 'PUT' && c.path === '/api/account/notifications')!.body).toEqual({ issues: false, language: 'en' })
-    expect(api.notificationSettings).toEqual({ issues: false, language: 'en' })
+    expect(api.notificationSettings).toMatchObject({ issues: false, language: 'en', digest: false })
+    // Without a mail server the weekly digest is hidden.
+    expect(dialog.querySelector('[data-testid="digest-settings"]')).toBeNull()
   })
 })
 

@@ -56,5 +56,20 @@
     "failed": "No se pudo enviar el mensaje de prueba: {error}",
     "notConfigured": "Guarde primero un servidor de correo.",
     "error": "No se pudo enviar el mensaje de prueba."
+  },
+  "digest": {
+    "heading": "Resumen semanal",
+    "intro": "Cuándo se envía el resumen semanal a los usuarios que lo activaron en su configuración de notificaciones. Cada usuario lo recibe en el idioma elegido, para los proyectos elegidos.",
+    "day": "Día",
+    "time": "Hora",
+    "timeZone": "Zona horaria",
+    "note": "El resumen abarca los siete días anteriores a este momento. Una semana sin cambios no envía nada, salvo que el usuario lo haya pedido de todos modos.",
+    "save": "Guardar la hora del resumen",
+    "saved": "Hora del resumen guardada.",
+    "saveFailed": "No se ha podido guardar la hora del resumen.",
+    "loadFailed": "No se ha podido cargar la hora del resumen.",
+    "timeInvalid": "Introduzca una hora con el formato HH:mm.",
+    "timeZoneInvalid": "Elija una zona horaria de la lista.",
+    "dayInvalid": "Elija un día de la semana."
   }
 }

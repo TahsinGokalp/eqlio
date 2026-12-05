@@ -56,5 +56,20 @@
     "failed": "Le message de test n'a pas pu être envoyé : {error}",
     "notConfigured": "Enregistrez d'abord un serveur de messagerie.",
     "error": "Le message de test n'a pas pu être envoyé."
+  },
+  "digest": {
+    "heading": "Résumé hebdomadaire",
+    "intro": "Quand le résumé hebdomadaire est envoyé aux utilisateurs qui l'ont activé dans leurs paramètres de notification. Chaque utilisateur le reçoit dans la langue choisie, pour les projets choisis.",
+    "day": "Jour",
+    "time": "Heure",
+    "timeZone": "Fuseau horaire",
+    "note": "Le résumé couvre les sept jours précédant ce moment. Une semaine sans changement n'envoie rien, sauf si l'utilisateur l'a demandé quand même.",
+    "save": "Enregistrer l'heure du résumé",
+    "saved": "Heure du résumé enregistrée.",
+    "saveFailed": "L'heure du résumé n'a pas pu être enregistrée.",
+    "loadFailed": "L'heure du résumé n'a pas pu être chargée.",
+    "timeInvalid": "Saisissez une heure au format HH:mm.",
+    "timeZoneInvalid": "Choisissez un fuseau horaire dans la liste.",
+    "dayInvalid": "Choisissez un jour de la semaine."
   }
 }
