@@ -23,7 +23,7 @@ A sample has three parts:
 2. **One page of each section of the site**, the first segment of its address (`/products/…`, `/news/…`), up to ten sections. They stand for the kinds of service or content the site offers.
 3. **Pages picked at random** from the rest, 5 unless another number from 0 to 50 is asked for.
 
-**Suggest** builds the sample from the latest scan of the whole site that checked at least one page (or the latest scan of one page, when there is none). The key types are found from the words in each page's address and title, in English, Turkish and German: `contact`, `iletisim`, `kontakt` and so on. An address match counts more than a title match. A page that answered with something other than HTML, such as a PDF, is a document; a page the scanner took for the sign-in page is the sign-in page. Types no page was found for are named, so they can be added by hand.
+**Suggest** builds the sample from the latest scan of the whole site that checked at least one page (or the latest scan of one page, when there is none). The key types are found from the words in each page's address and title, in every interface language: `contact`, `iletisim`, `kontakt`, `mentions-legales` and so on. An address match counts more than a title match. A page that answered with something other than HTML, such as a PDF, is a document; a page the scanner took for the sign-in page is the sign-in page. Types no page was found for are named, so they can be added by hand.
 
 The suggestion is a starting point. Each page's type can be changed, pages can be removed and others added by hand with a note on why. Nothing is stored until **Save the sample**. Each page keeps its type and the reason it is there: suggested for its type, picked at random, or added by hand.
 
@@ -110,7 +110,7 @@ Above the table the criteria are counted by status: passed, failed, not applicab
 
 **Download CSV** and **Download JSON** give the whole table, with the criterion names in the interface language (`lang`). The file is named `eqlio-audit-<audit date>.csv` or `.json`, is not cached and carries `X-Content-Type-Options: nosniff`.
 
-The CSV is written like the [issue export](export.md#csv): UTF-8 with a byte order mark, a comma for English and a semicolon for Turkish and German unless `delimiter=comma` or `semicolon` is given, a text that starts like a formula kept as text. Its columns:
+The CSV is written like the [issue export](export.md#csv): UTF-8 with a byte order mark, a comma for English and a semicolon for the other languages unless `delimiter=comma` or `semicolon` is given, a text that starts like a formula kept as text. Its columns:
 
 | Column | Meaning |
 |---|---|
@@ -157,7 +157,7 @@ The JSON holds the same table with the audit's details, the sample pages and the
 
 ### Audit report
 
-The same results can be downloaded as an audit report: one self-contained HTML file and the same document printed to a tagged PDF, built by the worker like the [scan reports](reports.md) and checked against PDF/UA-1 in the tests. The report's language (`en`, `tr` or `de`) is chosen when it is asked for, the project's report language by default. It has:
+The same results can be downloaded as an audit report: one self-contained HTML file and the same document printed to a tagged PDF, built by the worker like the [scan reports](reports.md) and checked against PDF/UA-1 in the tests. The report's language (`en`, `tr`, `de` or `fr`) is chosen when it is asked for, the project's report language by default. It has:
 
 - a notice that it is the result of this audit, on a sample of pages, and not a statement of conformance of the whole site;
 - a summary: the project, the audit, its date, auditor, standard and status, whether it is locked, the scan the automated results come from, and the criteria by status with the share of criteria met (or why it is not given);

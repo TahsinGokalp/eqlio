@@ -106,7 +106,7 @@ The scan is kept on the server like any other; the project's settings decide wha
 | `baseline` | | A baseline file; only failures not in it count for `fail-on` |
 | `update-baseline` | `false` | Write this scan's failures to the baseline file instead of failing on them |
 | `viewport`, `wcag`, `level` | `desktop`, `2.2`, `AA` | What is checked, as in [cli.md](cli.md#checking-pages-on-your-own-machine) |
-| `lang` | `en` | Language of the summary and the report: `en`, `tr` or `de` |
+| `lang` | `en` | Language of the summary and the report: `en`, `tr`, `de` or `fr` |
 | `args` | | More options for `eqlio scan`, such as `--keyboard --exclude /admin/*` |
 | `server`, `project`, `token` | | Start the scan on an Eqlio installation instead |
 | `report-dir` | `eqlio-report` | Where `accessibility.html`, `accessibility.json` and `summary.md` are written |

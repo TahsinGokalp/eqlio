@@ -12,7 +12,7 @@ A running record of what has been decided for Eqlio and what is still open. The 
 | 4 | Backend | .NET (ASP.NET Core) with PostgreSQL | Official Playwright and axe-core packages exist for .NET, so scanning runs in the same code base without a second service. Mature, long-term support, built-in localisation. |
 | 5 | Scanning | A real browser driven by Playwright, with axe-core as the first rule engine | Deterministic detection first; AI only explains and suggests. |
 | 6 | AI | Several providers and models side by side, a model chosen per task, local models supported, and the product works with AI switched off | |
-| 7 | Languages | English, Turkish and German in the first release; then French and Spanish; later Italian, Dutch, Portuguese, Polish and Arabic | Interface, rule help and reports are translated together. |
+| 7 | Languages | English, Turkish and German in the first release; French added next; then Spanish; later Italian, Dutch, Portuguese, Polish and Arabic | Interface, rule help and reports are translated together ([languages.md](languages.md)). |
 | 8 | Visitor toolbar | Included in the first release as a comfort feature | It is never presented as a way to reach conformance, and it does not patch pages at runtime. |
 | 9 | Claims | No promise of full or automatic conformance anywhere in the product or its documentation | Automated testing covers only part of WCAG. |
 | 10 | After the first release | Scheduled scans and trends, scans behind a login, the Turkish Level A checklist, statement generator, CLI and CI | |

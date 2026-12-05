@@ -4,7 +4,7 @@ A finished scan can be downloaded as a report: one self-contained HTML file and 
 
 ## Language
 
-The report's language (`lang`: `en`, `tr` or `de`) is chosen when it is asked for; it does not have to be the interface language. Everything in the report is in that language:
+The report's language (`lang`: `en`, `tr`, `de` or `fr`) is chosen when it is asked for; it does not have to be the interface language. Everything in the report is in that language:
 
 - the report's own text (`src/Eqlio.Core/Reports/ReportText.cs`);
 - why a page failed or was skipped, and at which screen sizes a checked page could not be checked and why: the same texts as the web interface's scan page (`results.problem` in `web/src/locales`), kept in `ReportText.cs` and checked against those files in the tests;

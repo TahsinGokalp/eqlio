@@ -136,3 +136,12 @@ The German rule names and descriptions come from the rule engine's own German tr
 - `<form>-Element` is used for any form control; Eqlio says "Formularelement".
 - "Bildschirmlesegerät" and "Hilfstechnologien" are used next to "Screenreader"; Eqlio says "Screenreader" and "assistierende Technik".
 - The rule `aria-tab-name` has no German text; Eqlio adds one.
+
+## The rule engine's French texts
+
+The French rule names and descriptions come from the rule engine's own French translation, with Eqlio's wording in `web/src/rules/locales/fr.json` where it conflicts with this glossary or a rule is missing. The differences:
+
+- "intitulé accessible" and "libellé accessible" are used next to "nom accessible"; Eqlio says "nom accessible".
+- "déprécié" is used for deprecated elements; Eqlio says "obsolète".
+- Some names are statements ("Les champs de formulaire ARIA ont un intitulé accessible") rather than requirements; Eqlio writes them as requirements, like the other rules.
+- The rules `aria-braille-equivalent`, `aria-conditional-attr`, `aria-deprecated-role`, `aria-prohibited-attr`, `aria-tab-name` and `summary-name` have no French text; Eqlio adds one.

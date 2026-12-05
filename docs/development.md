@@ -11,7 +11,7 @@
 | `src/Eqlio.Cli` | The `eqlio` command-line tool: scans without a database (`Eqlio.Scanner/Standalone`) or through a server's API ([cli.md](cli.md)) |
 | `ci` | The GitHub Action and the GitLab CI template that run the command-line tool in other projects' pipelines ([ci.md](ci.md)); `tests/action` holds the site and baseline CI checks the action against |
 | `toolbar` | Visitor toolbar: one dependency-free script a site adds for its visitors, built and tested on its own ([toolbar.md](toolbar.md)) |
-| `web` | Web interface: Vue, TypeScript, Vite, vue-router, vue-i18n (English, Turkish, German), shadcn-vue components on Tailwind CSS |
+| `web` | Web interface: Vue, TypeScript, Vite, vue-router, vue-i18n (English, Turkish, German, French; [languages.md](languages.md)), shadcn-vue components on Tailwind CSS |
 | `tests/Eqlio.Tests` | Unit tests, and API integration tests that start a PostgreSQL container (Docker required) |
 | `docker`, `compose.yml`, `compose.build.yml` | Container images and the production Compose stack, which pulls the published images; `compose.build.yml` builds them from source instead ([install.md](install.md)) |
 | `compose.dev.yml` | A Compose stack for development, with a fixed database password and no limits |
@@ -329,7 +329,7 @@ A project is one website. Every scan belongs to a project, and scans can only be
 |---|---|---|
 | `name` | 1 to 100 characters, unique (ignoring case); a name another project has is answered with `409` and `{ "code": "projectNameTaken" }`; the database holds a unique index on the lowered name, so two requests at the same time cannot both take it | required |
 | `baseUrl` | A full `http` or `https` address without user name or password | required |
-| `defaultLanguage` | The language of the project's reports: `en`, `tr` or `de` | `en` |
+| `defaultLanguage` | The language of the project's reports: `en`, `tr`, `de` or `fr` | `en` |
 | `settings.maxPages` | 1 to 10,000 | 100 |
 | `settings.useSitemap` | Find pages in the site's sitemap | `true` |
 | `settings.followLinks` | Find pages by following links | `true` |
@@ -377,7 +377,7 @@ Addresses are normalised before they are compared: the fragment is dropped, the 
 
 Each page gets its own result: `completed` with its title, HTTP status and issues, `failed` (HTTP error status, refused address, did not load) or `skipped` (not allowed by `robots.txt`, not HTML, redirects to another site or to a page the scan has already). Pages left out by `robots.txt` are listed, up to as many as the page limit, so the result shows why they are missing; they are not counted as scanned pages. A scan is `completed` when at least one page was checked, otherwise `failed` with the first page's reason.
 
-**Problems as codes.** Why a scan failed or was interrupted, and why a page failed or was skipped, is stored as a code with named values (`problem`: `{ "code": "hostNotFound", "args": { "host": "intranet.example" } }`), so the interface shows it in its own language. The codes are listed in `src/Eqlio.Core/Scans/ScanProblem.cs` with their English text, and each has a message under `results.problem` in the web locales (`ScanProblemTests` checks all three languages). The English text stays in `error` for older clients and logs. A code the interface does not know, and a result stored before the codes, is shown as a general message with the details (the `detail` value, or the English `error`). A new code needs its English text in `ScanProblem.Message` and a message in all three locale files.
+**Problems as codes.** Why a scan failed or was interrupted, and why a page failed or was skipped, is stored as a code with named values (`problem`: `{ "code": "hostNotFound", "args": { "host": "intranet.example" } }`), so the interface shows it in its own language. The codes are listed in `src/Eqlio.Core/Scans/ScanProblem.cs` with their English text, and each has a message under `results.problem` in the web locales (`ScanProblemTests` checks every language). The English text stays in `error` for older clients and logs. A code the interface does not know, and a result stored before the codes, is shown as a general message with the details (the `detail` value, or the English `error`). A new code needs its English text in `ScanProblem.Message` and a message in every locale file.
 
 The worker is polite to the site it scans:
 
@@ -485,7 +485,7 @@ Each item is one issue with its number of occurrences and affected pages, up to 
 | `sort` | `priority` (default), `pages`, `impact`, `occurrences`, `rule`, `firstSeen`, `lastSeen` | `priority` is computed from severity, pages, WCAG level, user groups and important pages ([Issue priority](issue-priority.md)) |
 | `dir` | `asc`, `desc` | Default `desc` (highest priority, most pages, most severe, newest first), `asc` for `rule` |
 | `page`, `pageSize` | From 1; `pageSize` 1 to 200 | Default 1 and 50 |
-| `lang` | `en`, `tr`, `de` | The language of the criterion names |
+| `lang` | `en`, `tr`, `de`, `fr` | The language of the criterion names |
 
 A filter may be given more than once or with values separated by commas (`impact=critical,serious`); an issue matching any value matches the filter, and only issues matching every filter given are listed. The `url`, `viewport` and `element` filters also limit the counts and pages shown to the matching occurrences. Unknown values are refused with `400` and the errors per parameter. Ties are broken by severity, pages, rule and issue, so pages do not overlap.
 
@@ -532,7 +532,7 @@ A person decides on each one, on its page or several at once in the list:
 
 ### Rules and success criteria
 
-**Success criteria.** `src/Eqlio.Core/Wcag/WcagCatalog.cs` lists every WCAG 2.2 success criterion, and 4.1.1 Parsing, which WCAG 2.0 and 2.1 still have. Each has its number, level, the version that introduced it, its name in English, Turkish and German, and how much of it the rule engine covers:
+**Success criteria.** `src/Eqlio.Core/Wcag/WcagCatalog.cs` lists every WCAG 2.2 success criterion, and 4.1.1 Parsing, which WCAG 2.0 and 2.1 still have. Each has its number, level, the version that introduced it, its name in English, Turkish, German and French, and how much of it the rule engine covers:
 
 | Status | Meaning |
 |---|---|
@@ -540,7 +540,7 @@ A person decides on each one, on its page or several at once in the list:
 | `partial` | The rules find some failures; most of the criterion needs a person. |
 | `manual` | No rule checks the criterion. |
 
-The English names are from [WCAG 2.2](https://www.w3.org/TR/WCAG22/) (Copyright © 2023 W3C®; this software includes material copied from or derived from that document). W3C has published no authorized Turkish or German translation of WCAG 2.1 or 2.2, so the Turkish and German names are Eqlio's own; only the English names are normative. Replace them when an authorized translation appears.
+The English names are from [WCAG 2.2](https://www.w3.org/TR/WCAG22/) (Copyright © 2023 W3C®; this software includes material copied from or derived from that document). W3C has published no authorized Turkish or German translation of WCAG 2.1 or 2.2, so the Turkish and German names are Eqlio's own. The French names follow the W3C authorized French translation of WCAG 2.1; the names of the criteria new in WCAG 2.2 are Eqlio's own. Only the English names are normative. Replace them when an authorized translation appears.
 
 **Rule catalog.** When a worker first runs a version of the rule engine, it loads the engine into a blank page, reads its rules and stores them as that version's catalog: each rule's id, usual severity, whether it is a best practice, experimental or deprecated, and the success criteria it checks (from the engine's `wcag…` tags). The catalog stays in the database, and every issue points to its rule in it. Issues stored before the catalog existed keep the engine's tags instead, and the API reads their criteria from those.
 
@@ -600,7 +600,7 @@ The provider address is called from the API's process, so a local model server m
 
 ### Issue explanations
 
-With a model set for the `explain` task, the issue page has an **AI explanation** section with an **Explain** button. The model writes, in the interface language (English, Turkish or German), what the problem is on this element, who is affected and how, and why it matters. The rule engine decides what fails; the model only explains what it reported. The answer says it was written by an AI model and names the model, with a reminder to check it against the rule and the success criteria. Without a model for the task the section is not shown.
+With a model set for the `explain` task, the issue page has an **AI explanation** section with an **Explain** button. The model writes, in the interface language (English, Turkish, German or French), what the problem is on this element, who is affected and how, and why it matters. The rule engine decides what fails; the model only explains what it reported. The answer says it was written by an AI model and names the model, with a reminder to check it against the rule and the success criteria. Without a model for the task the section is not shown.
 
 **What is sent to the provider.** Only what the explanation needs, and never the whole page:
 
@@ -665,7 +665,7 @@ With a model set for the `altText` task, a scan's results page links to **Sugges
 |---|---|
 | `missing` | There is none (no `alt`, and no name from ARIA or a title) |
 | `fileName` | It looks like a file name: an image extension, a camera name such as `IMG_2041` or `DSC 0042`, the image file's own name, or one word joined with underscores or with a number of four or more digits |
-| `generic` | It is a word that says nothing, in English, Turkish or German ("image", "photo", "resim", "görsel", "Bild" and others), or one character |
+| `generic` | It is a word that says nothing, in English, Turkish, German or French ("image", "photo", "resim", "görsel", "Bild", "illustration" and others), or one character |
 | `tooLong` | It is longer than 150 characters |
 
 Images hidden from assistive technology (`aria-hidden`, the role `presentation` or `none`, an empty `alt`) and image map areas are not listed.
@@ -694,7 +694,7 @@ With a model set for the `summary` task, a finished scan's results page has an *
 **Checks.** The model is told to use only numbers in the data and never to judge conformance. Its answer is checked before it is stored (`SummaryCheck`):
 
 - every number in it (digits, with `.` or `,` as decimal or thousands separator, and criterion numbers such as `1.4.3`) must appear in the facts; the WCAG version, `100` (the score's scale) and `3` (the three fixes) are always allowed, and a list's numbering at the start of a line is ignored. Numbers written as words are not checked;
-- it may not state or deny conformance in any of the three languages (for example *compliant*, *conform*, *meets WCAG*, *fully accessible*; *uyumlu*, *uyum*, *standartları karşılıyor*; *konform*, *erfüllt die WCAG*, *vollständig barrierefrei*).
+- it may not state or deny conformance in any interface language (for example *compliant*, *conform*, *meets WCAG*, *fully accessible*; *uyumlu*, *uyum*, *standartları karşılıyor*; *konform*, *erfüllt die WCAG*, *vollständig barrierefrei*; *conforme*, *conformité*, *respecte les WCAG*, *entièrement accessible*).
 
 An answer that fails is sent back to the model with the reason, up to three answers in all (`ScanSummarizer.MaxAttempts`). If none passes, nothing is stored or shown and the API answers `502 unverified`; the interface says so and suggests a larger model. The rejected answers are not kept (the usage records count the requests).
 
@@ -704,7 +704,7 @@ An answer that fails is sent back to the model with the reason, up to three answ
 
 ### Scan reports
 
-A finished scan can be downloaded as a report: one self-contained HTML file and the same report as a tagged PDF. The interface offers it on the scan's results page. The report's language (English, Turkish or German) is chosen when it is created, with the project's report language suggested; it does not follow the interface language.
+A finished scan can be downloaded as a report: one self-contained HTML file and the same report as a tagged PDF. The interface offers it on the scan's results page. The report's language (English, Turkish, German or French) is chosen when it is created, with the project's report language suggested; it does not follow the interface language.
 
 **Content.** In this order:
 
@@ -718,7 +718,7 @@ A finished scan can be downloaded as a report: one self-contained HTML file and 
 
 Results the engine could not decide on, ignored issues and false positives are counted but not listed; screenshots stay in Eqlio. Everything that comes from the scanned site (addresses, titles, markup) is written as text. The texts of the report are in `ReportText` (`src/Eqlio.Core/Reports`); a test checks that every language has the same keys.
 
-**HTML.** No script, style sheet, font or image is loaded: the styles are inline and the file carries a content security policy that allows nothing else, so it opens offline and the same everywhere. Headings follow the outline (`h1` title, `h2` sections, `h3` criteria, `h4` issues), tables have captions and header cells, and the layout reflows to 320 CSS pixels. `ReportScanTests` builds reports from a real scan in all three languages and checks each in Chromium with axe-core (WCAG 2.0 to 2.2 A and AA rules and best practices: no violations), with every request recorded (none) and at 320 pixels wide (no sideways scrolling).
+**HTML.** No script, style sheet, font or image is loaded: the styles are inline and the file carries a content security policy that allows nothing else, so it opens offline and the same everywhere. Headings follow the outline (`h1` title, `h2` sections, `h3` criteria, `h4` issues), tables have captions and header cells, and the layout reflows to 320 CSS pixels. `ReportScanTests` builds reports from a real scan in every language and checks each in Chromium with axe-core (WCAG 2.0 to 2.2 A and AA rules and best practices: no violations), with every request recorded (none) and at 320 pixels wide (no sideways scrolling).
 
 **PDF.** The worker prints the HTML with Chromium (`Tagged` and `Outline` on, A4), in a browser context that is offline, has scripts switched off and refuses every request. Chromium writes the structure tree, the document language, the title and the setting to show the title. `PdfAccessibility` (`src/Eqlio.Scanner/Reports`) then appends an incremental update with what PDF/UA-1 also asks for and Chromium leaves out:
 
