@@ -41,6 +41,7 @@ import type {
   ProjectTrend,
   TrendPoint,
   ScanDetail,
+  ScanDocumentList,
   ScanIssue,
   ScanPage,
   ScanReport,
@@ -176,6 +177,8 @@ export interface FakeApi {
   keyboards: Record<string, ScanPageKeyboard>
   /** Alternative-text suggestions by scan id. */
   altText?: Record<string, AltTextList>
+  /** Documents linked from a scan's pages, by scan id. */
+  documents?: Record<string, ScanDocumentList>
   /** Stored AI summaries by scan; a summary request answers `summaryAnswer` (text, or an error code). */
   summaries?: Record<string, ScanAiSummary[]>
   summaryAnswer?: string | { status: number; code: string }
@@ -840,6 +843,68 @@ export function aiSettingsWithSummary(): AiSettings {
     task.task === 'summary' ? { ...task, providerId: aiProvider.id, model: 'qwen3:4b-instruct' } : task,
   )
   return settings
+}
+
+/** Documents of the completed scan: a tagged PDF linked from two pages, a PDF that failed and a Word file. */
+export function documentList(overrides: Partial<ScanDocumentList> = {}): ScanDocumentList {
+  return {
+    counts: { pdf: 2, word: 1, excel: 0, powerPoint: 0 },
+    pending: false,
+    documents: [
+      {
+        id: 1,
+        url: 'https://example.com/files/annual-report.pdf',
+        type: 'pdf',
+        status: 'checked',
+        problem: null,
+        httpStatus: 206,
+        contentType: 'application/pdf',
+        size: 1258291,
+        tagged: true,
+        hasTitle: null,
+        hasLanguage: true,
+        language: 'en-GB',
+        linkTextSuggestion: true,
+        links: [
+          { pageId: 1, pageUrl: 'https://example.com/', pageTitle: 'Example Domain', text: 'Annual report (PDF, 1.2 MB)', namesType: true, namesSize: true },
+          { pageId: 2, pageUrl: 'https://example.com/about', pageTitle: 'About', text: 'Annual report', namesType: false, namesSize: false },
+        ],
+      },
+      {
+        id: 2,
+        url: 'https://example.com/files/old.pdf',
+        type: 'pdf',
+        status: 'failed',
+        problem: 'httpError',
+        httpStatus: 404,
+        contentType: null,
+        size: null,
+        tagged: null,
+        hasTitle: null,
+        hasLanguage: null,
+        language: null,
+        linkTextSuggestion: true,
+        links: [{ pageId: 1, pageUrl: 'https://example.com/', pageTitle: 'Example Domain', text: null, namesType: false, namesSize: false }],
+      },
+      {
+        id: 3,
+        url: 'https://example.com/files/letter.docx',
+        type: 'word',
+        status: 'checked',
+        problem: null,
+        httpStatus: 200,
+        contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        size: 800,
+        tagged: null,
+        hasTitle: null,
+        hasLanguage: null,
+        language: null,
+        linkTextSuggestion: true,
+        links: [{ pageId: 2, pageUrl: 'https://example.com/about', pageTitle: 'About', text: 'Letter (Word)', namesType: true, namesSize: false }],
+      },
+    ],
+    ...overrides,
+  }
 }
 
 /** Images of the completed scan with a missing or doubtful alternative: one without a suggestion, one with a draft. */
@@ -1711,6 +1776,14 @@ export function installFakeApi(state: FakeApi) {
       const summary: ScanAiSummary = { language: lang, text: answer, model, attempts: 1, createdAt: '2026-12-05T09:00:00Z' }
       stored.splice(0, stored.length, ...stored.filter((item) => item.language !== lang), summary)
       return respond(200, summary)
+    }
+
+    const documents = /^\/api\/scans\/([^/]+)\/documents$/.exec(path)
+    if (documents && method === 'GET') {
+      const list = state.documents?.[documents[1]!]
+      if (!list) return respond(404)
+      const type = address.searchParams.get('type')
+      return respond(200, { ...list, documents: list.documents.filter((d) => !type || d.type === type) })
     }
 
     const altText = /^\/api\/scans\/([^/]+)\/alt-text$/.exec(path)
@@ -3199,6 +3272,7 @@ export function installFakeApi(state: FakeApi) {
         viewports,
         checkedPageCount: pages.filter((p) => p.status === 'completed').length,
         comparison: comparison ?? null,
+        documentCount: state.documents?.[detail[1]!]?.documents.length ?? 0,
       })
     }
 

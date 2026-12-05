@@ -26,6 +26,7 @@ import IssuePage from '@/pages/IssuePage.vue'
 import IssuesPage from '@/pages/IssuesPage.vue'
 import ScanDetailPage from '@/pages/ScanDetailPage.vue'
 import ScanAltTextPage from '@/pages/ScanAltTextPage.vue'
+import ScanDocumentsPage from '@/pages/ScanDocumentsPage.vue'
 import ScanKeyboardPage from '@/pages/ScanKeyboardPage.vue'
 import FlowEditorPage from '@/pages/FlowEditorPage.vue'
 import ProjectFormPage from '@/pages/ProjectFormPage.vue'
@@ -223,6 +224,12 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'scan-alt-text',
             component: ScanAltTextPage,
             meta: { title: 'altText.title', section: 'scans' },
+          },
+          {
+            path: 'scans/:id/documents',
+            name: 'scan-documents',
+            component: ScanDocumentsPage,
+            meta: { title: 'documents.title', section: 'scans' },
           },
           {
             path: 'scans/:id/pages/:pageId(\\d+)/keyboard',

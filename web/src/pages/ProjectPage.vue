@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeftIcon, ClipboardCheckIcon, ExternalLinkIcon, EyeIcon, ListFilterIcon, PencilIcon, Trash2Icon } from '@lucide/vue'
+import { ArrowLeftIcon, ClipboardCheckIcon, ExternalLinkIcon, EyeIcon, FileTextIcon, ListFilterIcon, PencilIcon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -55,6 +55,8 @@ const deleteOpen = ref(false)
 
 const host = computed(() => (project.value ? new URL(project.value.baseUrl).host : ''))
 const active = computed(() => (scans.value ?? []).some((scan) => scan.status === 'pending' || scan.status === 'running'))
+/** The latest completed site scan, whose documents the documents section links to. */
+const documentScan = computed(() => (scans.value ?? []).find((scan) => scan.mode === 'site' && scan.status === 'completed') ?? null)
 const languageName = computed(() => locales.find((locale) => locale.code === project.value?.defaultLanguage)?.name ?? '')
 
 async function load() {
@@ -366,6 +368,18 @@ async function deleted() {
             {{ t('audits.title') }}
           </RouterLink>
         </Button>
+      </section>
+
+      <section aria-labelledby="documents-heading" class="grid gap-3" data-testid="project-documents">
+        <h2 id="documents-heading" class="text-lg font-semibold">{{ t('documents.title') }}</h2>
+        <p class="max-w-3xl text-sm">{{ t('documents.projectIntro') }}</p>
+        <Button v-if="documentScan" as-child variant="outline" class="h-auto min-h-9 w-fit max-w-full py-1.5 text-left whitespace-normal">
+          <RouterLink :to="{ name: 'scan-documents', params: { id: documentScan.id } }" data-testid="project-documents-link">
+            <FileTextIcon aria-hidden="true" />
+            {{ t('documents.projectLink', { date: d(new Date(documentScan.finishedAt ?? documentScan.createdAt), { dateStyle: 'medium' }) }) }}
+          </RouterLink>
+        </Button>
+        <p v-else class="text-muted-foreground text-sm">{{ t('documents.projectNone') }}</p>
       </section>
 
       <section aria-labelledby="manual-heading" class="grid gap-3" data-testid="manual-criteria">

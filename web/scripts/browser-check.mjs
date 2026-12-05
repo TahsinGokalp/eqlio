@@ -741,6 +741,29 @@ function guidedOf(state, testId) {
     inventory: { scanId: 'a1', scanCreatedAt: '2026-12-03T10:00:00Z', url: auditPages[1].url, data: guidedInventory },
   }
 }
+function documentsOf() {
+  const link = (pageId, pageUrl, pageTitle, text, namesType, namesSize) => ({ pageId, pageUrl, pageTitle, text, namesType, namesSize })
+  const home = 'https://www.example.com/'
+  const long = 'https://www.example.com/hakkimizda/kurumsal-yayinlar/faaliyet-raporlari'
+  const doc = (id, url, type, extra) => ({
+    id, url, type, status: 'checked', problem: null, httpStatus: 200, contentType: null, size: null, tagged: null, hasTitle: null,
+    hasLanguage: null, language: null, linkTextSuggestion: true, links: [], ...extra,
+  })
+  return {
+    counts: { pdf: 3, word: 1, excel: 1, powerPoint: 0 },
+    pending: false,
+    documents: [
+      doc(1, 'https://www.example.com/dosyalar/2026-yili-faaliyet-raporu-tam-metin-ve-ekleri-erisilebilir-surum.pdf', 'pdf', {
+        size: 1258291, tagged: true, hasTitle: null, hasLanguage: true, language: 'tr-TR',
+        links: [link(1, home, 'Ana sayfa', '2026 faaliyet raporu (PDF, 1,2 MB)', true, true), link(2, long, 'Faaliyet raporları', 'Raporu indir', false, false)],
+      }),
+      doc(2, 'https://www.example.com/dosyalar/fiyat-listesi.pdf', 'pdf', { size: 98304, tagged: false, hasTitle: false, hasLanguage: false, links: [link(1, home, 'Ana sayfa', null, false, false)] }),
+      doc(3, 'https://www.example.com/dosyalar/eski-brosur.pdf', 'pdf', { status: 'failed', problem: 'httpError', httpStatus: 404, links: [link(2, long, 'Faaliyet raporları', 'Broşür', false, false)] }),
+      doc(4, 'https://www.example.com/dosyalar/basvuru-formu.docx', 'word', { size: 20480, links: [link(2, long, 'Faaliyet raporları', 'Başvuru formu (Word)', true, false)] }),
+      doc(5, 'https://cdn.example.org/butce.xlsx', 'excel', { status: 'skipped', problem: 'offSite', httpStatus: null, links: [link(1, home, 'Ana sayfa', 'Bütçe', false, false)] }),
+    ],
+  }
+}
 function altTextOf(state) {
   const suggestion = (id, extra) => ({
     id, status: 'ready', error: null, language: 'tr', role: 'informative', suggestedAlt: null, longDescription: null, note: null,
@@ -933,6 +956,11 @@ async function fakeApi(route, state) {
   if (url.pathname === '/api/ai') return json(200, state.noAi ? { enabled: false, providers: [], tasks: aiSettings.tasks.map((t) => ({ ...t, providerId: null, model: null })) } : aiSettings)
   if (url.pathname === '/api/ai/status') return json(200, { enabled: !state.noAi, tasks: { explain: !state.noAi, fix: !state.noAi, altText: !state.noAi, summary: !state.noAi } })
   if (url.pathname === '/api/scans/a1/alt-text') return json(200, altTextOf(state))
+  if (url.pathname === '/api/scans/a1/documents') {
+    const list = documentsOf()
+    const type = url.searchParams.get('type')
+    return json(200, { ...list, documents: list.documents.filter((d) => !type || d.type === type) })
+  }
   if (/^\/api\/scans\/\w+\/summary$/.test(url.pathname)) {
     if (route.request().method() === 'POST') return json(502, { code: 'unverified' })
     const lang = url.searchParams.get('lang') ?? 'en'
@@ -1240,6 +1268,10 @@ const pages = [
       await page.getByTestId('alt-ask-error').waitFor()
     },
   },
+  { name: 'documents', path: '/scans/a1/documents', state: signedIn, ready: '[data-testid="documents-list"]' },
+  { name: 'documents-tr', path: '/scans/a1/documents', state: signedIn, locale: 'tr', ready: '[data-testid="documents-list"]' },
+  { name: 'documents-de', path: '/scans/a1/documents', state: signedIn, locale: 'de', ready: '[data-testid="documents-list"]' },
+  { name: 'documents-fr', path: '/scans/a1/documents', state: signedIn, locale: 'fr', ready: '[data-testid="documents-list"]' },
   { name: 'keyboard', path: '/scans/a1/pages/1/keyboard', state: signedIn, ready: '[data-testid="keyboard-stops"]' },
   { name: 'keyboard-tr', path: '/scans/a1/pages/1/keyboard', state: signedIn, locale: 'tr', ready: '[data-testid="keyboard-stops"]' },
   { name: 'keyboard-de', path: '/scans/a1/pages/1/keyboard', state: signedIn, locale: 'de', ready: '[data-testid="keyboard-stops"]' },

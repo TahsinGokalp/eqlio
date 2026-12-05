@@ -326,6 +326,50 @@ export interface ScanDetail {
   comparison: ScanComparison | null
   /** How each step of the user flows the scan ran went; null when it ran none. */
   flowSteps?: FlowStepResult[] | null
+  /** Documents found linked from the scan's pages (site scans only). */
+  documentCount?: number
+}
+
+export type DocumentType = 'pdf' | 'word' | 'excel' | 'powerPoint'
+export const documentTypes: readonly DocumentType[] = ['pdf', 'word', 'excel', 'powerPoint']
+export type DocumentStatus = 'pending' | 'checked' | 'failed' | 'skipped'
+export type DocumentProblem = 'offSite' | 'robots' | 'blocked' | 'httpError' | 'unreachable'
+
+export interface ScanDocumentLink {
+  pageId: number
+  pageUrl: string
+  pageTitle: string | null
+  /** The text a reader hears for the link; null when it has none. */
+  text: string | null
+  namesType: boolean
+  namesSize: boolean
+}
+
+export interface ScanDocument {
+  id: number
+  url: string
+  type: DocumentType
+  status: DocumentStatus
+  problem: DocumentProblem | null
+  httpStatus: number | null
+  contentType: string | null
+  /** Bytes, from the server's headers; null when it did not say. */
+  size: number | null
+  /** PDF only: tagged or not; null when the first bytes did not tell. */
+  tagged: boolean | null
+  hasTitle: boolean | null
+  hasLanguage: boolean | null
+  language: string | null
+  /** Some link to it does not say the file's type and size: a suggestion, not a failure. */
+  linkTextSuggestion: boolean
+  links: ScanDocumentLink[]
+}
+
+export interface ScanDocumentList {
+  counts: Record<DocumentType, number>
+  /** Some documents are still waiting to be checked. */
+  pending: boolean
+  documents: ScanDocument[]
 }
 
 export type FlowKind = 'signIn' | 'journey'
@@ -2470,6 +2514,11 @@ export const api = {
   /** The keyboard walk of a page: the elements Tab reached, in order. */
   getPageKeyboard: (scanId: string, pageId: number) =>
     request<ScanPageKeyboard>(`/api/scans/${encodeURIComponent(scanId)}/pages/${pageId}/keyboard`),
+  getScanDocuments: (scanId: string, type?: DocumentType) =>
+    request<ScanDocumentList>(`/api/scans/${encodeURIComponent(scanId)}/documents?` + queryString({ type })),
+  /** Download address of the scan's documents as CSV; the browser sends the session cookie with it. */
+  scanDocumentsExportUrl: (scanId: string, language: string, type?: DocumentType) =>
+    `/api/scans/${encodeURIComponent(scanId)}/documents/export?` + queryString({ type, lang: language }),
   getAltText: (scanId: string) => request<AltTextList>(`/api/scans/${encodeURIComponent(scanId)}/alt-text`),
   requestAltText: (
     scanId: string,
