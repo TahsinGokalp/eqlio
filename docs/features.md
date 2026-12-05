@@ -118,7 +118,7 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 | MO-02 | Score and issue trend charts: score, counted issues by severity, and new and fixed issues per scan over a chosen period, each with a data table ([trends.md](trends.md)) | Done 0.2 |
 | MO-03 | Alerts by email on new critical or serious issues, failed scans and a score drop, in the project's language ([alerts.md](alerts.md)) | Done 0.2 |
 | MO-04 | Slack, Microsoft Teams and Discord notifications in the project's language, with the channel address stored encrypted and limited to the services' domains ([chat-notifications.md](chat-notifications.md)) | Done 0.6 |
-| MO-05 | Weekly digest email | Later 0.6 |
+| MO-05 | Weekly digest email per user, on a day and time set for the installation, in the user's language, skipped in weeks without changes, with a signed one-click unsubscribe link ([weekly-digest.md](weekly-digest.md)) | Done 0.6 |
 
 ## 7. Developer tools
 
