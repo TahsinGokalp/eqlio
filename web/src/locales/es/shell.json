@@ -1,0 +1,36 @@
+{
+  "skipToContent": "Saltar al contenido",
+  "mainNavigation": "Principal",
+  "nav": {
+    "projects": "Proyectos",
+    "scans": "Análisis",
+    "ai": "Asistencia de IA",
+    "api": "Acceso a la API",
+    "mail": "Correo electrónico",
+    "appearance": "Apariencia",
+    "storage": "Almacenamiento",
+    "users": "Usuarios",
+    "sso": "Inicio de sesión único"
+  },
+  "userMenu": "Menú de la cuenta de {email}",
+  "signedInAs": "Sesión iniciada como",
+  "changePassword": "Cambiar contraseña",
+  "signOut": "Cerrar sesión",
+  "signedOut": "Ha cerrado la sesión.",
+  "notFound": {
+    "title": "Página no encontrada",
+    "body": "No hay ninguna página en esta dirección.",
+    "back": "Ir a los proyectos"
+  },
+  "notifications": "Notificaciones",
+  "notificationSettings": {
+    "title": "Notificaciones",
+    "intro": "Los correos electrónicos solo se envían cuando la instalación tiene un servidor de correo.",
+    "issues": "Enviarme un correo electrónico cuando se me asigne un problema o un comentario me mencione",
+    "language": "Idioma de estos correos electrónicos",
+    "save": "Guardar",
+    "saved": "Configuración de notificaciones guardada.",
+    "failed": "No se pudo guardar la configuración de notificaciones.",
+    "loadFailed": "No se pudo cargar la configuración de notificaciones."
+  }
+}

@@ -5,6 +5,7 @@ export const locales = [
   { code: 'tr', name: 'Türkçe' },
   { code: 'de', name: 'Deutsch' },
   { code: 'fr', name: 'Français' },
+  { code: 'es', name: 'Español' },
 ] as const
 
 export type LocaleCode = (typeof locales)[number]['code']

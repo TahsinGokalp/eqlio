@@ -1,0 +1,60 @@
+{
+  "title": "Correo electrónico",
+  "intro": "El servidor de correo a través del cual Eqlio envía las alertas. Hasta que se configure uno, los proyectos no pueden enviar alertas por correo electrónico y su configuración de correo está oculta.",
+  "loadFailed": "No se pudo cargar la configuración de correo electrónico.",
+  "server": {
+    "heading": "Servidor de correo",
+    "configured": "Hay un servidor de correo configurado. Los proyectos con destinatarios envían sus alertas a través de él.",
+    "notConfigured": "No hay ningún servidor de correo configurado. No se envía nada por correo electrónico."
+  },
+  "host": "Servidor",
+  "hostHint": "El nombre de host o la dirección del servidor SMTP, por ejemplo smtp.example.org.",
+  "port": "Puerto",
+  "securityLegend": "Seguridad de la conexión",
+  "security": {
+    "startTls": "STARTTLS: se cambia a una conexión cifrada (normalmente el puerto 587)",
+    "tls": "TLS desde el inicio (normalmente el puerto 465)",
+    "none": "Sin cifrado: solo para un relé en una red de confianza"
+  },
+  "userName": "Nombre de usuario",
+  "userNameHint": "Déjelo vacío si el servidor acepta correo sin iniciar sesión.",
+  "password": "Contraseña",
+  "passwordHint": "Se guarda cifrada y no se vuelve a mostrar.",
+  "passwordHintStored": "Hay una contraseña guardada. Deje esto vacío para conservarla; se guarda cifrada y nunca se muestra.",
+  "passwordHintUnreadable": "La contraseña guardada ya no se puede leer, porque se perdió la clave con la que se cifró. Introdúzcala de nuevo.",
+  "storedPassword": "Contraseña guardada",
+  "removePassword": "Eliminar la contraseña guardada",
+  "fromAddress": "Dirección del remitente",
+  "fromName": "Nombre del remitente",
+  "fromNameHint": "Se muestra como remitente; \"Eqlio\" si está vacío.",
+  "save": "Guardar servidor de correo",
+  "saving": "Guardando…",
+  "saved": "El servidor de correo se ha guardado.",
+  "saveFailed": "No se pudo guardar el servidor de correo.",
+  "remove": "Eliminar servidor de correo",
+  "removed": "El servidor de correo se ha eliminado. No se envía nada por correo electrónico.",
+  "removeFailed": "No se pudo eliminar el servidor de correo.",
+  "errors": {
+    "host": "Introduzca el nombre de host o la dirección del servidor de correo.",
+    "port": "Introduzca un puerto entre 1 y 65535.",
+    "security": "Elija cómo se protege la conexión.",
+    "userName": "Introduzca un nombre de usuario de 320 caracteres como máximo, sin saltos de línea.",
+    "userNameForPassword": "Introduzca el nombre de usuario al que pertenece la contraseña.",
+    "password": "Introduzca una contraseña de 1024 caracteres como máximo, sin saltos de línea.",
+    "passwordAgain": "Introduzca la contraseña de nuevo o elimínela: una contraseña guardada solo se envía al servidor y al usuario para los que se introdujo.",
+    "fromAddress": "Introduzca la dirección de correo electrónico del remitente.",
+    "fromName": "Introduzca un nombre de 100 caracteres como máximo, sin saltos de línea."
+  },
+  "test": {
+    "heading": "Enviar un mensaje de prueba",
+    "intro": "Envía ahora un mensaje breve a través del servidor de correo guardado, en el idioma de esta página.",
+    "to": "Enviar a",
+    "send": "Enviar mensaje de prueba",
+    "sending": "Enviando…",
+    "invalid": "Introduzca una dirección de correo electrónico.",
+    "sent": "El mensaje de prueba se envió a {to}. Si no llega, revise la carpeta de correo no deseado y los registros del servidor.",
+    "failed": "No se pudo enviar el mensaje de prueba: {error}",
+    "notConfigured": "Guarde primero un servidor de correo.",
+    "error": "No se pudo enviar el mensaje de prueba."
+  }
+}

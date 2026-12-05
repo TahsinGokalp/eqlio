@@ -1,0 +1,38 @@
+{
+  "title": "Análisis",
+  "intro": "Los análisis más recientes de cada proyecto. Los análisis se inician desde un proyecto.",
+  "toProjects": "Ir a los proyectos",
+  "form": {
+    "submit": "Iniciar análisis",
+    "submitting": "Iniciando…",
+    "failedToStart": "No se pudo iniciar el análisis. Inténtelo de nuevo.",
+    "started": "El análisis se ha iniciado."
+  },
+  "list": {
+    "heading": "Análisis recientes",
+    "empty": "Aún no hay análisis.",
+    "loadFailed": "No se pudieron cargar los análisis.",
+    "page": "Página",
+    "status": "Estado",
+    "issues": "Problemas",
+    "started": "Iniciado",
+    "view": "Ver los resultados de {url}",
+    "project": "Proyecto",
+    "pages": "Páginas",
+    "pagesProgress": "{done} de {total}",
+    "pagesInline": "Páginas: {value}",
+    "issuesInline": "Problemas: {value}"
+  },
+  "status": {
+    "pending": "En espera",
+    "running": "Analizando",
+    "completed": "Terminado",
+    "failed": "Fallido",
+    "cancelled": "Detenido",
+    "interrupted": "Interrumpido"
+  },
+  "trigger": {
+    "manual": "Iniciado a mano",
+    "scheduled": "Programado"
+  }
+}

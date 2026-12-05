@@ -1,0 +1,73 @@
+{
+  "title": "Apariencia",
+  "intro": "Elija el color del panel para todas las personas que usan esta instalación, y si este navegador lo muestra claro u oscuro.",
+  "colour": {
+    "heading": "Color del tema",
+    "hint": "Se aplica a todos los usuarios de esta instalación. Se ha comprobado el contraste de cada color predefinido en el tema claro y en el oscuro. Los colores de los estados y las gravedades no cambian, y siempre se indican también con texto.",
+    "legend": "Color",
+    "palette": {
+      "indigo": "Índigo (predeterminado)",
+      "blue": "Azul",
+      "teal": "Verde azulado",
+      "green": "Verde",
+      "violet": "Violeta",
+      "magenta": "Magenta",
+      "orange": "Naranja",
+      "graphite": "Grafito",
+      "custom": "Su propio color"
+    },
+    "custom": "Su color",
+    "customHint": "Introduzca un color como #rrggbb, por ejemplo el color de su organización. Necesita un contraste de al menos {min}:1 con los fondos del tema claro. El tono del tema oscuro y los tonos al pasar el puntero y al pulsar se calculan a partir de él.",
+    "picker": "Elegir un color",
+    "contrast": "Contraste más bajo con los fondos del tema claro: {ratio}:1. Suficiente.",
+    "invalid": "Introduzca un color como #rrggbb, por ejemplo #3b3fd8.",
+    "lowContrast": "Este color es demasiado claro: su contraste es {ratio}:1 y necesita al menos {min}:1.",
+    "suggestion": "El tono más cercano que es lo bastante oscuro es {colour}.",
+    "useSuggestion": "Usar {colour}",
+    "save": "Guardar color",
+    "saved": "El color del tema se ha guardado.",
+    "saveFailed": "No se pudo guardar el color del tema."
+  },
+  "mode": {
+    "heading": "Claro u oscuro",
+    "legend": "Tema",
+    "hint": "Se guarda solo en este navegador, así que cada persona elige el suyo. Se aplica de inmediato."
+  },
+  "report": {
+    "heading": "Informes",
+    "hint": "Los informes de análisis, los informes de auditoría y las declaraciones de accesibilidad muestran el nombre y el logotipo de la organización en la parte superior, y usan el color del tema para los encabezados. Un color con un contraste inferior a 4,5:1 sobre blanco se sustituye por el color predeterminado. La nota de que el informe se hizo con Eqlio permanece al final.",
+    "name": "Nombre de la organización",
+    "nameHint": "Se muestra en la parte superior de cada informe. Déjelo vacío para no mostrar ningún nombre.",
+    "nameTooLong": "Introduzca {max} caracteres como máximo.",
+    "saveName": "Guardar nombre",
+    "nameSaved": "El nombre de la organización se ha guardado.",
+    "nameSaveFailed": "No se pudo guardar el nombre de la organización.",
+    "loadFailed": "No se pudo cargar la configuración de los informes.",
+    "colour": "Color usado en los informes: {colour}.",
+    "logoHeading": "Logotipo",
+    "logoHint": "Un proyecto puede tener su propio logotipo, definido en su página de configuración; en ese caso, sus informes muestran ese logotipo."
+  },
+  "logo": {
+    "current": "Logotipo actual",
+    "none": "No hay ningún logotipo definido.",
+    "file": "Archivo del logotipo",
+    "replace": "Sustituir por otro archivo",
+    "fileHint": "PNG o SVG, de {size} KiB como máximo. Los scripts, los enlaces a otros archivos y todo lo que no sea dibujo se eliminan de un SVG.",
+    "wrongType": "Elija un archivo PNG o SVG.",
+    "tooLarge": "El archivo es demasiado grande: puede tener {size} KiB como máximo.",
+    "unreadable": "No se pudo leer el archivo.",
+    "fileRequired": "Elija un archivo de logotipo.",
+    "rejected": "Este archivo no se puede usar como logotipo. Elija una imagen PNG o SVG.",
+    "alt": "Alternativa textual",
+    "altHint": "Se lee en lugar del logotipo, en el HTML y en el PDF; por ejemplo, el nombre de la organización.",
+    "altRequired": "Introduzca una alternativa textual para el logotipo.",
+    "altTooLong": "Introduzca {max} caracteres como máximo.",
+    "save": "Guardar logotipo",
+    "saved": "El logotipo se ha guardado.",
+    "saveFailed": "No se pudo guardar el logotipo.",
+    "remove": "Eliminar logotipo",
+    "removed": "El logotipo se ha eliminado.",
+    "removeFailed": "No se pudo eliminar el logotipo.",
+    "loadFailed": "No se pudo cargar el logotipo."
+  }
+}
