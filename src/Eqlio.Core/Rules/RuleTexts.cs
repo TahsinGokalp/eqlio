@@ -8,9 +8,9 @@ namespace Eqlio.Core.Rules;
 public sealed record ShownRuleText(string Text, string? Lang);
 
 /// <summary>
-/// Rule names and descriptions in English, Turkish, German and French, read from the same files as the web interface
-/// (<c>web/src/rules/locales</c>, embedded at build time): Turkish is Eqlio's translation of the rule engine, German and
-/// French are the engine's own translations with Eqlio's corrections over them. Scans keep the engine's English texts; a text without
+/// Rule names and descriptions in English, Turkish, German, French and Spanish, read from the same files as the web interface
+/// (<c>web/src/rules/locales</c>, embedded at build time): Turkish is Eqlio's translation of the rule engine, German,
+/// French and Spanish are the engine's own translations with Eqlio's corrections over them. Scans keep the engine's English texts; a text without
 /// a translation is shown in English. Eqlio's own rules take their texts from <see cref="OwnRules"/>. Also knows which rules have a help page in the interface.
 /// </summary>
 public static class RuleTexts
@@ -23,6 +23,7 @@ public static class RuleTexts
             ["tr"] = Merge(Read("Eqlio.RuleTexts.tr.json"), OwnRules.Texts("tr")),
             ["de"] = Merge(Read("Eqlio.RuleTexts.engine.de.json"), Read("Eqlio.RuleTexts.de.json"), OwnRules.Texts("de")),
             ["fr"] = Merge(Read("Eqlio.RuleTexts.engine.fr.json"), Read("Eqlio.RuleTexts.fr.json"), OwnRules.Texts("fr")),
+            ["es"] = Merge(Read("Eqlio.RuleTexts.engine.es.json"), Read("Eqlio.RuleTexts.es.json"), OwnRules.Texts("es")),
         }.ToFrozenDictionary();
 
     private static readonly FrozenSet<string> HelpPages = typeof(RuleTexts).Assembly

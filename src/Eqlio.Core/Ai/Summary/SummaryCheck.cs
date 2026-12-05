@@ -76,10 +76,11 @@ public static partial class SummaryCheck
     /// Words that state or deny conformance: compliant, conform(s/ance), meets/fails WCAG or a standard, fully
     /// accessible; uyumlu, uyum, standardı karşılıyor; konform, Konformität, erfüllt/entspricht WCAG or a norm,
     /// vollständig barrierefrei; conforme, conformité, respecte/satisfait aux WCAG, au RGAA, à une norme or à des
-    /// exigences, entièrement/totalement/pleinement accessible.
+    /// exigences, entièrement/totalement/pleinement accessible; conforme, conformidad, cumple/satisface las WCAG, una
+    /// norma or los requisitos, (in)cumplimiento, totalmente/plenamente accesible.
     /// </summary>
     [GeneratedRegex(
-        @"\b(?:non-?)?complian\w*|\bconform\w*|\b(?:meets?|meeting|satisf(?:y|ies)|fails?|passes)\s+(?:all\s+)?(?:the\s+)?(?:wcag|standards?|requirements?|law|regulations?|legal)\w*|\bfully\s+accessible\b|\buyum\w*|\b\w*standart\w*\s+(?:\w+\s+)?karşıl\w*|\bgereklilik\w*\s+(?:\w+\s+)?karşıl\w*|\btamamen\s+erişilebilir\w*|\bkonform\w*|\bkonformität\w*|\b(?:erfüllt|erfüllen|entspricht|entsprechen)\s+(?:\w+\s+)?(?:wcag|norm|standard|anforderung|gesetz|richtlinie)\w*|\bvollständig\s+barrierefrei\w*|\b(?:respecte|respectent|respecter|satisfait|satisfont|satisfaire|remplit|remplissent|remplir)\s+(?:\w+\s+){0,3}?(?:wcag|rgaa|normes?|standards?|exigences?|loi|lois|réglementations?|référentiels?)\b|\b(?:entièrement|totalement|pleinement|parfaitement)\s+accessibles?\b",
+        @"\b(?:non-?)?complian\w*|\bconform\w*|\b(?:meets?|meeting|satisf(?:y|ies)|fails?|passes)\s+(?:all\s+)?(?:the\s+)?(?:wcag|standards?|requirements?|law|regulations?|legal)\w*|\bfully\s+accessible\b|\buyum\w*|\b\w*standart\w*\s+(?:\w+\s+)?karşıl\w*|\bgereklilik\w*\s+(?:\w+\s+)?karşıl\w*|\btamamen\s+erişilebilir\w*|\bkonform\w*|\bkonformität\w*|\b(?:erfüllt|erfüllen|entspricht|entsprechen)\s+(?:\w+\s+)?(?:wcag|norm|standard|anforderung|gesetz|richtlinie)\w*|\bvollständig\s+barrierefrei\w*|\b(?:respecte|respectent|respecter|satisfait|satisfont|satisfaire|remplit|remplissent|remplir)\s+(?:\w+\s+){0,3}?(?:wcag|rgaa|normes?|standards?|exigences?|loi|lois|réglementations?|référentiels?)\b|\b(?:entièrement|totalement|pleinement|parfaitement)\s+accessibles?\b|\b(?:cumple|cumplen|cumplir|satisface|satisfacen|satisfacer)\s+(?:\w+\s+){0,3}?(?:wcag|normas?|normativas?|estándar|estándares|requisitos?|ley|leyes|reglamentos?)\b|\b(?:in)?cumplimiento\b|\b(?:totalmente|completamente|plenamente|perfectamente)\s+accesibles?\b",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Conformance();
 }

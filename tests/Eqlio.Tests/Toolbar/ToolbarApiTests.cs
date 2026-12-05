@@ -128,7 +128,7 @@ public sealed class ToolbarApiTests(PostgresFixture postgres) : IAsyncLifetime
     [InlineData("color", "#facc15")]
     [InlineData("color", "blue")]
     [InlineData("position", "top")]
-    [InlineData("language", "es")]
+    [InlineData("language", "pt")]
     public async Task Invalid_toolbar_settings_are_refused(string field, string value)
     {
         var created = await admin.PostAsync("/api/projects", new { name = $"Site {Guid.NewGuid():N}", baseUrl = "https://example.com" });

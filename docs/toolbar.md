@@ -46,7 +46,7 @@ Change `src` to where you put the file. The toolbar then makes no request to Eql
 | `data-lang="tr"` | The toolbar's language when the page's `lang` attribute is not one of the supported languages |
 | `data-features="text spacing read"` | Only these settings are offered: `text`, `spacing` (letter, word and line spacing), `font`, `colors`, `links`, `motion`, `guide`, `read`. All of them when the attribute is missing. A setting that is left out stays off, even if the visitor turned it on before. The language choice and reset are always offered. |
 
-The toolbar speaks English, Turkish, German and French. It takes the language from the page's `lang` attribute (`tr`, `tr-TR`, `de-AT` …), then from `data-lang`, then uses English. The visitor can pick another language in the toolbar; that choice is kept with the other settings.
+The toolbar speaks English, Turkish, German, French and Spanish. It takes the language from the page's `lang` attribute (`tr`, `tr-TR`, `de-AT` …), then from `data-lang`, then uses English. The visitor can pick another language in the toolbar; that choice is kept with the other settings.
 
 If the site has a content security policy, `script-src` must allow the script's address. The toolbar's styles are constructed style sheets and CSSOM changes, which a `style-src` policy does not block.
 

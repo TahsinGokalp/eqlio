@@ -26,6 +26,7 @@ public sealed class ReportScanTests(CrawlFixture fixture, ITestOutputHelper outp
         { "tr", "Başarı ölçütüne göre sorunlar", "Metin Dışı İçerik" },
         { "de", "Probleme nach Erfolgskriterium", "Nicht-Text-Inhalt" },
         { "fr", "Problèmes par critère de succès", "Contenu non textuel" },
+        { "es", "Problemas por criterio de conformidad", "Contenido no textual" },
     };
 
     [Theory]

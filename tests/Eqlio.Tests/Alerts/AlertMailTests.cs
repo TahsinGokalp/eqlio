@@ -30,6 +30,7 @@ public sealed class AlertMailTests
     [InlineData("tr", "Example <shop>: yeni kritik sorunlar (2)", "Yeni sorunlar (2)", "Görsellerin alternatif metni olmalı", "Kritik", "Taramayı Eqlio'da aç")]
     [InlineData("de", "Example <shop>: neue kritische Probleme (2)", "Neue Probleme (2)", "Abbildungen müssen einen Alternativtext besitzen", "Kritisch", "Prüfung in Eqlio öffnen")]
     [InlineData("fr", "Example <shop>\u00a0: nouveaux problèmes critiques (2)", "Nouveaux problèmes (2)", "Les images doivent avoir une alternative textuelle", "Critique", "Ouvrir l'analyse dans Eqlio")]
+    [InlineData("es", "Example <shop>: nuevos problemas críticos (2)", "Nuevos problemas (2)", "Las imágenes deben tener texto alternativo", "Crítico", "Abrir el análisis en Eqlio")]
     public void An_alert_is_written_in_the_projects_language_as_text_and_accessible_html(
         string language, string subject, string heading, string rule, string severity, string link)
     {
@@ -92,7 +93,8 @@ public sealed class AlertMailTests
     [InlineData("tr", "Eqlio: deneme iletisi")]
     [InlineData("de", "Eqlio: Testnachricht")]
     [InlineData("fr", "Eqlio\u00a0: message de test")]
-    [InlineData("es", "Eqlio: test message")]
+    [InlineData("es", "Eqlio: mensaje de prueba")]
+    [InlineData("pt", "Eqlio: test message")]
     public void The_test_message_is_in_the_chosen_language(string language, string subject)
     {
         var mail = AlertMail.Test("me@example.org", language);

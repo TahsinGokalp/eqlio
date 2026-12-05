@@ -66,6 +66,7 @@ public static class StatementHtml
             "de" when view.Content.Basis == GermanBasis.Bfsg => $"Für den Inhalt dieser Informationen und ihre Richtigkeit ist {organisation} verantwortlich.",
             "de" => $"Für den Inhalt dieser Erklärung und ihre Richtigkeit ist {organisation} verantwortlich.",
             "tr" => $"Bu beyanın içeriğinden ve doğruluğundan {organisation} sorumludur.",
+            "es" => $"{organisation} es responsable de esta declaración y de la exactitud de su contenido.",
             _ => $"{organisation} is responsible for this statement and the accuracy of what it says.",
         };
     }
@@ -114,10 +115,13 @@ public static class StatementHtml
         {
             "de" => German,
             "tr" => Turkish,
+            "es" => Spanish,
             _ => English,
         };
 
-        public string Day(DateOnly date) => date.ToString(Language == "de" ? "d. MMMM yyyy" : "d MMMM yyyy", Culture);
+        public string Day(DateOnly date) => date.ToString(
+            Language switch { "de" => "d. MMMM yyyy", "es" => "d 'de' MMMM 'de' yyyy", _ => "d MMMM yyyy" },
+            Culture);
 
         private static readonly Eu English = new(
             "en",
@@ -236,6 +240,49 @@ public static class StatementHtml
             "Uygulama ve şikâyet yolu",
             "Bildiriminize ya da isteğinize verilen yanıt sizi tatmin etmezse uygulama merciine başvurabilirsiniz:",
             "Erişilebilirliği iyileştirme çalışmaları");
+
+        // The Spanish text of Decision (EU) 2018/1523. "El"/"La" follows the subject: a website is masculine, a mobile
+        // application feminine.
+        private static string SpanishArticle(string subject) => subject.StartsWith("aplicación", StringComparison.Ordinal) ? "La" : "El";
+
+        private static readonly Eu Spanish = new(
+            "es",
+            CultureInfo.GetCultureInfo("es-ES"),
+            "Declaración de accesibilidad",
+            "sitio web",
+            "aplicación para dispositivos móviles",
+            "páginas",
+            "pantallas",
+            (organisation, subject, legislation) => $"{organisation} se ha comprometido a hacer accesible su {subject}, de conformidad con {legislation}.",
+            scope => $"La presente declaración de accesibilidad se aplica a {scope}.",
+            "Situación de cumplimiento",
+            (subject, standard) => $"{SpanishArticle(subject)} {subject} es plenamente conforme con {standard}.",
+            (subject, standard, reasons) => $"{SpanishArticle(subject)} {subject} es parcialmente conforme con {standard} debido a {reasons} que se indican a continuación.",
+            (subject, standard, reasons) => $"{SpanishArticle(subject)} {subject} aún no es conforme con {standard}. {reasons} se indican a continuación.",
+            ("la falta de conformidad de los aspectos", "las excepciones", "la falta de conformidad de los aspectos y las excepciones"),
+            ("Los aspectos no conformes", "Las excepciones", "Los aspectos no conformes y las excepciones"),
+            "Contenido no accesible",
+            "El contenido que se recoge a continuación no es accesible por lo siguiente:",
+            legislation => $"Falta de conformidad con {legislation}",
+            "Carga desproporcionada",
+            "El contenido no entra dentro del ámbito de la legislación aplicable",
+            "Alternativas accesibles",
+            number => $"criterio de conformidad {number}",
+            "Preparación de la presente declaración de accesibilidad",
+            date => $"La presente declaración fue preparada el {date}.",
+            organisation => $"La declaración se basa en una autoevaluación llevada a cabo por {organisation}.",
+            "La declaración se basa en una evaluación llevada a cabo por un tercero.",
+            (subject, standard, count, pages, date) => $"{SpanishArticle(subject)} {subject} se evaluó con respecto a {standard} sobre una muestra de {count} {pages}; la evaluación es del {date}.",
+            date => $"Última revisión de la declaración: {date}.",
+            "Informe de evaluación",
+            "Observaciones y datos de contacto",
+            "Comuníquenos el contenido que no sea accesible, o solicite información y contenido excluidos del ámbito de la legislación:",
+            "Comunicar un problema de accesibilidad",
+            "Correo electrónico",
+            "Teléfono",
+            "Procedimiento de aplicación",
+            "Si la respuesta a su comunicación o solicitud no es satisfactoria, puede dirigirse al organismo encargado de la aplicación:",
+            "Mejora de la accesibilidad");
     }
 
     /// <summary>The EU model, and the German statement of § 12b BGG and § 7 BITV 2.0, which builds on it.</summary>

@@ -68,7 +68,7 @@ When more than one applies, one e-mail lists them all.
 
 ### The message
 
-Each alert is one message to all of the project's recipients, in the project's language (English, Turkish, German or French): a plain-text part and an HTML part with the same content. The HTML part sets its language, uses headings, a table with a caption and header cells for the issues, and links that say where they go; it has no images and does not rely on colour, so it reads the same in a screen reader or with styles turned off. It lists up to 20 new issues, most severe first, with the rule's name in the project's language, the severity and the number of pages, and counts the rest. A message about the score repeats that the score is not a statement of conformance.
+Each alert is one message to all of the project's recipients, in the project's language (English, Turkish, German, French or Spanish): a plain-text part and an HTML part with the same content. The HTML part sets its language, uses headings, a table with a caption and header cells for the issues, and links that say where they go; it has no images and does not rely on colour, so it reads the same in a screen reader or with styles turned off. It lists up to 20 new issues, most severe first, with the rule's name in the project's language, the severity and the number of pages, and counts the rest. A message about the score repeats that the score is not a statement of conformance.
 
 With the installation's public address set (`EQLIO_PUBLIC_URL`, see [install.md](install.md#settings)), the message links to the scan; without it, it says to open the scan in Eqlio.
 

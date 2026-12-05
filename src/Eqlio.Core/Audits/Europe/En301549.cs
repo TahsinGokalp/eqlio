@@ -11,7 +11,7 @@ namespace Eqlio.Core.Audits.Europe;
 /// <param name="Number">The clause number, for example <c>9.1.4.3</c> or <c>12.1.1</c>.</param>
 /// <param name="Wcag">The WCAG success criterion the clause requires; null for a clause checked by hand only.</param>
 /// <param name="Names">
-/// For a clause without a WCAG counterpart, its short name by language (<c>en</c>, <c>tr</c>, <c>de</c>, <c>fr</c>); the English
+/// For a clause without a WCAG counterpart, its short name by language (<c>en</c>, <c>tr</c>, <c>de</c>, <c>fr</c>, <c>es</c>); the English
 /// name is the clause title, the others are Eqlio's own translations. Chapter 9 clauses take the criterion's names.
 /// </param>
 public sealed record En301549Clause(string Number, string? Wcag, IReadOnlyDictionary<string, string>? Names = null);
@@ -101,27 +101,27 @@ public static class En301549
             "2021/1339",
             [
                 .. Chapter9V3.Select(Web),
-                M("5.2", "Activation of accessibility features", "Erişilebilirlik özelliklerini etkinleştirme", "Aktivierung von Barrierefreiheitsfunktionen", "Activation des fonctions d'accessibilité"),
-                M("5.3", "Biometrics", "Biyometri", "Biometrie", "Biométrie"),
-                M("5.4", "Preservation of accessibility information during conversion", "Dönüştürmede erişilebilirlik bilgisinin korunması", "Erhalt von Barrierefreiheitsinformationen bei der Konvertierung", "Préservation des informations d'accessibilité lors de la conversion"),
-                M("7.1.1", "Captioning playback", "Altyazı oynatma", "Wiedergabe von Untertiteln", "Lecture des sous-titres"),
-                M("7.1.2", "Captioning synchronization", "Altyazı eşzamanlaması", "Synchronisation von Untertiteln", "Synchronisation des sous-titres"),
-                M("7.1.3", "Preservation of captioning", "Altyazının korunması", "Erhalt von Untertiteln", "Préservation des sous-titres"),
-                M("7.1.4", "Captions characteristics", "Altyazı özellikleri", "Eigenschaften von Untertiteln", "Caractéristiques des sous-titres"),
-                M("7.1.5", "Spoken subtitles", "Sesli altyazılar", "Gesprochene Untertitel", "Sous-titres parlés"),
-                M("7.2.1", "Audio description playback", "Sesli betimleme oynatma", "Wiedergabe von Audiodeskription", "Lecture de l'audiodescription"),
-                M("7.2.2", "Audio description synchronization", "Sesli betimleme eşzamanlaması", "Synchronisation von Audiodeskription", "Synchronisation de l'audiodescription"),
-                M("7.2.3", "Preservation of audio description", "Sesli betimlemenin korunması", "Erhalt von Audiodeskription", "Préservation de l'audiodescription"),
-                M("7.3", "User controls for captions and audio description", "Altyazı ve sesli betimleme için kullanıcı denetimleri", "Bedienelemente für Untertitel und Audiodeskription", "Commandes utilisateur pour les sous-titres et l'audiodescription"),
-                M("9.6", "WCAG conformance requirements", "WCAG uyum gereklilikleri", "WCAG-Konformitätsanforderungen", "Exigences de conformité aux WCAG"),
-                M("10", "Non-web documents", "Web dışı belgeler", "Nicht-Web-Dokumente", "Documents non web"),
-                M("11.8.2", "Accessible content creation", "Erişilebilir içerik oluşturma", "Erstellung barrierefreier Inhalte", "Création de contenu accessible"),
-                M("11.8.3", "Preservation of accessibility information in transformations", "Dönüşümlerde erişilebilirlik bilgisinin korunması", "Erhalt von Barrierefreiheitsinformationen bei Umwandlungen", "Préservation des informations d'accessibilité lors des transformations"),
-                M("12.1.1", "Accessibility and compatibility features", "Erişilebilirlik ve uyumluluk özellikleri", "Barrierefreiheits- und Kompatibilitätsfunktionen", "Fonctions d'accessibilité et de compatibilité"),
-                M("12.1.2", "Accessible documentation", "Erişilebilir belgeler (ürün)", "Barrierefreie Dokumentation (Produkt)", "Documentation accessible (produit)"),
-                M("12.2.2", "Information on accessibility and compatibility features", "Erişilebilirlik ve uyumluluk özellikleri hakkında bilgi", "Informationen zu Barrierefreiheits- und Kompatibilitätsfunktionen", "Informations sur les fonctions d'accessibilité et de compatibilité"),
-                M("12.2.3", "Effective communication", "Etkili iletişim", "Wirksame Kommunikation", "Communication efficace"),
-                M("12.2.4", "Accessible documentation", "Erişilebilir belgeler (destek hizmeti)", "Barrierefreie Dokumentation (Supportdienst)", "Documentation accessible (service d'assistance)"),
+                M("5.2", "Activation of accessibility features", "Erişilebilirlik özelliklerini etkinleştirme", "Aktivierung von Barrierefreiheitsfunktionen", "Activation des fonctions d'accessibilité", "Activación de las funciones de accesibilidad"),
+                M("5.3", "Biometrics", "Biyometri", "Biometrie", "Biométrie", "Biometría"),
+                M("5.4", "Preservation of accessibility information during conversion", "Dönüştürmede erişilebilirlik bilgisinin korunması", "Erhalt von Barrierefreiheitsinformationen bei der Konvertierung", "Préservation des informations d'accessibilité lors de la conversion", "Conservación de la información de accesibilidad durante la conversión"),
+                M("7.1.1", "Captioning playback", "Altyazı oynatma", "Wiedergabe von Untertiteln", "Lecture des sous-titres", "Reproducción de subtítulos"),
+                M("7.1.2", "Captioning synchronization", "Altyazı eşzamanlaması", "Synchronisation von Untertiteln", "Synchronisation des sous-titres", "Sincronización de subtítulos"),
+                M("7.1.3", "Preservation of captioning", "Altyazının korunması", "Erhalt von Untertiteln", "Préservation des sous-titres", "Conservación de los subtítulos"),
+                M("7.1.4", "Captions characteristics", "Altyazı özellikleri", "Eigenschaften von Untertiteln", "Caractéristiques des sous-titres", "Características de los subtítulos"),
+                M("7.1.5", "Spoken subtitles", "Sesli altyazılar", "Gesprochene Untertitel", "Sous-titres parlés", "Subtítulos hablados"),
+                M("7.2.1", "Audio description playback", "Sesli betimleme oynatma", "Wiedergabe von Audiodeskription", "Lecture de l'audiodescription", "Reproducción de la audiodescripción"),
+                M("7.2.2", "Audio description synchronization", "Sesli betimleme eşzamanlaması", "Synchronisation von Audiodeskription", "Synchronisation de l'audiodescription", "Sincronización de la audiodescripción"),
+                M("7.2.3", "Preservation of audio description", "Sesli betimlemenin korunması", "Erhalt von Audiodeskription", "Préservation de l'audiodescription", "Conservación de la audiodescripción"),
+                M("7.3", "User controls for captions and audio description", "Altyazı ve sesli betimleme için kullanıcı denetimleri", "Bedienelemente für Untertitel und Audiodeskription", "Commandes utilisateur pour les sous-titres et l'audiodescription", "Controles de usuario para subtítulos y audiodescripción"),
+                M("9.6", "WCAG conformance requirements", "WCAG uyum gereklilikleri", "WCAG-Konformitätsanforderungen", "Exigences de conformité aux WCAG", "Requisitos de conformidad con las WCAG"),
+                M("10", "Non-web documents", "Web dışı belgeler", "Nicht-Web-Dokumente", "Documents non web", "Documentos no web"),
+                M("11.8.2", "Accessible content creation", "Erişilebilir içerik oluşturma", "Erstellung barrierefreier Inhalte", "Création de contenu accessible", "Creación de contenido accesible"),
+                M("11.8.3", "Preservation of accessibility information in transformations", "Dönüşümlerde erişilebilirlik bilgisinin korunması", "Erhalt von Barrierefreiheitsinformationen bei Umwandlungen", "Préservation des informations d'accessibilité lors des transformations", "Conservación de la información de accesibilidad en las transformaciones"),
+                M("12.1.1", "Accessibility and compatibility features", "Erişilebilirlik ve uyumluluk özellikleri", "Barrierefreiheits- und Kompatibilitätsfunktionen", "Fonctions d'accessibilité et de compatibilité", "Funciones de accesibilidad y compatibilidad"),
+                M("12.1.2", "Accessible documentation", "Erişilebilir belgeler (ürün)", "Barrierefreie Dokumentation (Produkt)", "Documentation accessible (produit)", "Documentación accesible (producto)"),
+                M("12.2.2", "Information on accessibility and compatibility features", "Erişilebilirlik ve uyumluluk özellikleri hakkında bilgi", "Informationen zu Barrierefreiheits- und Kompatibilitätsfunktionen", "Informations sur les fonctions d'accessibilité et de compatibilité", "Información sobre las funciones de accesibilidad y compatibilidad"),
+                M("12.2.3", "Effective communication", "Etkili iletişim", "Wirksame Kommunikation", "Communication efficace", "Comunicación eficaz"),
+                M("12.2.4", "Accessible documentation", "Erişilebilir belgeler (destek hizmeti)", "Barrierefreie Dokumentation (Supportdienst)", "Documentation accessible (service d'assistance)", "Documentación accesible (servicio de soporte)"),
             ]),
         new(
             "4.1.1",
@@ -132,29 +132,29 @@ public static class En301549
             null,
             [
                 .. Chapter9V4.Select(Web),
-                M("5.2", "Activation of accessibility features", "Erişilebilirlik özelliklerini etkinleştirme", "Aktivierung von Barrierefreiheitsfunktionen", "Activation des fonctions d'accessibilité"),
-                M("5.3", "Biometrics", "Biyometri", "Biometrie", "Biométrie"),
-                M("5.4", "Preservation of accessibility information during conversion", "Dönüştürmede erişilebilirlik bilgisinin korunması", "Erhalt von Barrierefreiheitsinformationen bei der Konvertierung", "Préservation des informations d'accessibilité lors de la conversion"),
-                M("5.10.1", "Content technology", "İçerik teknolojisi", "Inhaltstechnologie", "Technologie de contenu"),
-                M("5.10.2", "Accessible content creation", "Erişilebilir içerik oluşturma", "Erstellung barrierefreier Inhalte", "Création de contenu accessible"),
-                M("5.10.3", "Preservation of accessibility information in transformations", "Dönüşümlerde erişilebilirlik bilgisinin korunması", "Erhalt von Barrierefreiheitsinformationen bei Umwandlungen", "Préservation des informations d'accessibilité lors des transformations"),
-                M("5.10.4", "Repair assistance", "Onarım yardımı", "Reparaturhilfe", "Aide à la réparation"),
-                M("5.10.5", "Templates", "Şablonlar", "Vorlagen", "Modèles"),
-                M("7.1.1", "Subtitle playback", "Altyazı oynatma", "Wiedergabe von Untertiteln", "Lecture des sous-titres"),
-                M("7.1.2", "Subtitle synchronization", "Altyazı eşzamanlaması", "Synchronisation von Untertiteln", "Synchronisation des sous-titres"),
-                M("7.1.3", "Preservation of subtitles", "Altyazının korunması", "Erhalt von Untertiteln", "Préservation des sous-titres"),
-                M("7.1.4", "Subtitle characteristics", "Altyazı özellikleri", "Eigenschaften von Untertiteln", "Caractéristiques des sous-titres"),
-                M("7.1.5", "Spoken subtitles", "Sesli altyazılar", "Gesprochene Untertitel", "Sous-titres parlés"),
-                M("7.2.1", "Audio description playback", "Sesli betimleme oynatma", "Wiedergabe von Audiodeskription", "Lecture de l'audiodescription"),
-                M("7.2.2", "Audio description synchronization", "Sesli betimleme eşzamanlaması", "Synchronisation von Audiodeskription", "Synchronisation de l'audiodescription"),
-                M("7.2.3", "Preservation of audio description", "Sesli betimlemenin korunması", "Erhalt von Audiodeskription", "Préservation de l'audiodescription"),
-                M("7.3", "User control of audiovisual accessibility features", "Görsel-işitsel erişilebilirlik özelliklerinin kullanıcı denetimi", "Benutzersteuerung audiovisueller Barrierefreiheitsfunktionen", "Contrôle par l'utilisateur des fonctions d'accessibilité audiovisuelles"),
-                M("9.6", "WCAG conformance requirements", "WCAG uyum gereklilikleri", "WCAG-Konformitätsanforderungen", "Exigences de conformité aux WCAG"),
-                M("9.7", "User preferences for web pages", "Web sayfaları için kullanıcı tercihleri", "Benutzereinstellungen für Webseiten", "Préférences de l'utilisateur pour les pages web"),
-                M("10", "Non-web documents", "Web dışı belgeler", "Nicht-Web-Dokumente", "Documents non web"),
-                M("12.1", "Accessible information about products", "Ürünler hakkında erişilebilir bilgi", "Barrierefreie Informationen über Produkte", "Informations accessibles sur les produits"),
-                M("12.2", "Accessible information about services", "Hizmetler hakkında erişilebilir bilgi", "Barrierefreie Informationen über Dienstleistungen", "Informations accessibles sur les services"),
-                M("12.3", "Accessibility and compatibility features", "Erişilebilirlik ve uyumluluk özellikleri", "Barrierefreiheits- und Kompatibilitätsfunktionen", "Fonctions d'accessibilité et de compatibilité"),
+                M("5.2", "Activation of accessibility features", "Erişilebilirlik özelliklerini etkinleştirme", "Aktivierung von Barrierefreiheitsfunktionen", "Activation des fonctions d'accessibilité", "Activación de las funciones de accesibilidad"),
+                M("5.3", "Biometrics", "Biyometri", "Biometrie", "Biométrie", "Biometría"),
+                M("5.4", "Preservation of accessibility information during conversion", "Dönüştürmede erişilebilirlik bilgisinin korunması", "Erhalt von Barrierefreiheitsinformationen bei der Konvertierung", "Préservation des informations d'accessibilité lors de la conversion", "Conservación de la información de accesibilidad durante la conversión"),
+                M("5.10.1", "Content technology", "İçerik teknolojisi", "Inhaltstechnologie", "Technologie de contenu", "Tecnología de contenido"),
+                M("5.10.2", "Accessible content creation", "Erişilebilir içerik oluşturma", "Erstellung barrierefreier Inhalte", "Création de contenu accessible", "Creación de contenido accesible"),
+                M("5.10.3", "Preservation of accessibility information in transformations", "Dönüşümlerde erişilebilirlik bilgisinin korunması", "Erhalt von Barrierefreiheitsinformationen bei Umwandlungen", "Préservation des informations d'accessibilité lors des transformations", "Conservación de la información de accesibilidad en las transformaciones"),
+                M("5.10.4", "Repair assistance", "Onarım yardımı", "Reparaturhilfe", "Aide à la réparation", "Asistencia para la reparación"),
+                M("5.10.5", "Templates", "Şablonlar", "Vorlagen", "Modèles", "Plantillas"),
+                M("7.1.1", "Subtitle playback", "Altyazı oynatma", "Wiedergabe von Untertiteln", "Lecture des sous-titres", "Reproducción de subtítulos"),
+                M("7.1.2", "Subtitle synchronization", "Altyazı eşzamanlaması", "Synchronisation von Untertiteln", "Synchronisation des sous-titres", "Sincronización de subtítulos"),
+                M("7.1.3", "Preservation of subtitles", "Altyazının korunması", "Erhalt von Untertiteln", "Préservation des sous-titres", "Conservación de los subtítulos"),
+                M("7.1.4", "Subtitle characteristics", "Altyazı özellikleri", "Eigenschaften von Untertiteln", "Caractéristiques des sous-titres", "Características de los subtítulos"),
+                M("7.1.5", "Spoken subtitles", "Sesli altyazılar", "Gesprochene Untertitel", "Sous-titres parlés", "Subtítulos hablados"),
+                M("7.2.1", "Audio description playback", "Sesli betimleme oynatma", "Wiedergabe von Audiodeskription", "Lecture de l'audiodescription", "Reproducción de la audiodescripción"),
+                M("7.2.2", "Audio description synchronization", "Sesli betimleme eşzamanlaması", "Synchronisation von Audiodeskription", "Synchronisation de l'audiodescription", "Sincronización de la audiodescripción"),
+                M("7.2.3", "Preservation of audio description", "Sesli betimlemenin korunması", "Erhalt von Audiodeskription", "Préservation de l'audiodescription", "Conservación de la audiodescripción"),
+                M("7.3", "User control of audiovisual accessibility features", "Görsel-işitsel erişilebilirlik özelliklerinin kullanıcı denetimi", "Benutzersteuerung audiovisueller Barrierefreiheitsfunktionen", "Contrôle par l'utilisateur des fonctions d'accessibilité audiovisuelles", "Control de usuario de las funciones de accesibilidad audiovisual"),
+                M("9.6", "WCAG conformance requirements", "WCAG uyum gereklilikleri", "WCAG-Konformitätsanforderungen", "Exigences de conformité aux WCAG", "Requisitos de conformidad con las WCAG"),
+                M("9.7", "User preferences for web pages", "Web sayfaları için kullanıcı tercihleri", "Benutzereinstellungen für Webseiten", "Préférences de l'utilisateur pour les pages web", "Preferencias de usuario para páginas web"),
+                M("10", "Non-web documents", "Web dışı belgeler", "Nicht-Web-Dokumente", "Documents non web", "Documentos no web"),
+                M("12.1", "Accessible information about products", "Ürünler hakkında erişilebilir bilgi", "Barrierefreie Informationen über Produkte", "Informations accessibles sur les produits", "Información accesible sobre los productos"),
+                M("12.2", "Accessible information about services", "Hizmetler hakkında erişilebilir bilgi", "Barrierefreie Informationen über Dienstleistungen", "Informations accessibles sur les services", "Información accesible sobre los servicios"),
+                M("12.3", "Accessibility and compatibility features", "Erişilebilirlik ve uyumluluk özellikleri", "Barrierefreiheits- und Kompatibilitätsfunktionen", "Fonctions d'accessibilité et de compatibilité", "Funciones de accesibilidad y compatibilidad"),
             ]),
     ];
 
@@ -284,8 +284,8 @@ public static class En301549
         return new En301549Clause(clause, wcag);
     }
 
-    private static En301549Clause M(string number, string en, string tr, string de, string fr) =>
-        new(number, null, new Dictionary<string, string> { ["en"] = en, ["tr"] = tr, ["de"] = de, ["fr"] = fr });
+    private static En301549Clause M(string number, string en, string tr, string de, string fr, string es) =>
+        new(number, null, new Dictionary<string, string> { ["en"] = en, ["tr"] = tr, ["de"] = de, ["fr"] = fr, ["es"] = es });
 
     /// <summary>A clause without a WCAG counterpart, shaped like a criterion so the checklist can hold its results.</summary>
     private static WcagCriterion ManualItem(En301549Version version, En301549Clause clause) =>

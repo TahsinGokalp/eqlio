@@ -95,6 +95,12 @@ public sealed class SummaryTests
     [InlineData("Le site respecte les WCAG 2.2.")]
     [InlineData("Le site satisfait à toutes les exigences.")]
     [InlineData("Le site est désormais entièrement accessible.")]
+    [InlineData("El sitio es conforme con las WCAG.")]
+    [InlineData("Estos problemas impiden la conformidad.")]
+    [InlineData("El sitio cumple las WCAG 2.2.")]
+    [InlineData("El sitio satisface todos los requisitos.")]
+    [InlineData("Hay un incumplimiento de la norma.")]
+    [InlineData("El sitio ya es totalmente accesible.")]
     public void Claims_of_conformance_are_rejected(string sentence)
     {
         var result = SummaryCheck.Check(sentence, new HashSet<string> { "2.2" });
@@ -107,6 +113,7 @@ public sealed class SummaryTests
     [InlineData("Erişilebilirlik sorunları ekran okuyucu kullananları etkiliyor.")]
     [InlineData("Barrierefreiheitsprobleme betreffen Menschen mit Sehbehinderung.")]
     [InlineData("Les problèmes d'accessibilité concernent les utilisateurs de lecteurs d'écran.")]
+    [InlineData("Los problemas de accesibilidad afectan a los usuarios de lectores de pantalla.")]
     public void Plain_descriptions_pass(string sentence) =>
         Assert.True(SummaryCheck.Check(sentence, new HashSet<string>()).Passed);
 

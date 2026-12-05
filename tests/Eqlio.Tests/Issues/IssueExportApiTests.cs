@@ -216,6 +216,7 @@ public sealed class IssueExportApiTests(PostgresFixture postgres) : IAsyncLifeti
     [InlineData("tr", "", ';')]
     [InlineData("de", "", ';')]
     [InlineData("fr", "", ';')]
+    [InlineData("es", "", ';')]
     [InlineData("en", "", ',')]
     [InlineData("tr", "comma", ',')]
     [InlineData("en", "semicolon", ';')]

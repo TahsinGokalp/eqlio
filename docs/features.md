@@ -226,8 +226,8 @@ Interface, rule help and reports are all translated; a language counts as suppor
 | English | Default | MVP |
 | Turkish | Level A checklist and public-sector deadlines; rule help has to be written from scratch | MVP |
 | German | BITV 2.0, BFSG; also Austria and Switzerland | MVP |
-| French | RGAA has its own method and statement; also Belgium, Switzerland, Canada | Next |
-| Spanish | Public-sector reporting in Spain; Latin America | Next |
+| French | RGAA has its own method and statement; also Belgium, Switzerland, Canada | Done |
+| Spanish | Public-sector reporting in Spain; Latin America | Done |
 | Italian | Yearly statement duty for public bodies | Later |
 | Dutch | Mandatory statement register | Later |
 | Portuguese | Portugal and Brazil | Later |

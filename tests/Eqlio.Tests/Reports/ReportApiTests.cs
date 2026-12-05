@@ -55,7 +55,7 @@ public sealed class ReportApiTests(PostgresFixture postgres) : IAsyncLifetime
         var german = await admin.PostAsync($"/api/scans/{scanId}/reports", new { lang = "de" });
         Assert.Equal(HttpStatusCode.Accepted, german.StatusCode);
 
-        var invalid = await admin.PostAsync($"/api/scans/{scanId}/reports", new { lang = "es" });
+        var invalid = await admin.PostAsync($"/api/scans/{scanId}/reports", new { lang = "pt" });
         Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await admin.PostAsync($"/api/scans/{Guid.NewGuid()}/reports", new { })).StatusCode);
 

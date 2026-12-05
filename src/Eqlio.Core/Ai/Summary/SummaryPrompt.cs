@@ -72,6 +72,20 @@ public static class SummaryPrompt
                 ["seizures"] = "les personnes sujettes aux crises d'épilepsie",
             },
             ["critique", "grave", "modéré", "mineur"]),
+        ["es"] = new(
+            "Spanish",
+            ["Problemas más importantes", "A quién afecta más", "Tres correcciones con mayor efecto", "Cambios desde el último análisis"],
+            new()
+            {
+                ["blind"] = "las personas ciegas y los usuarios de lectores de pantalla",
+                ["lowVision"] = "las personas con baja visión",
+                ["colour"] = "las personas con daltonismo",
+                ["deaf"] = "las personas sordas y con discapacidad auditiva",
+                ["motor"] = "las personas que usan el teclado u otro medio de entrada en lugar del ratón",
+                ["cognitive"] = "las personas con discapacidad cognitiva o dificultades de aprendizaje",
+                ["seizures"] = "las personas con riesgo de convulsiones",
+            },
+            ["crítico", "grave", "moderado", "leve"]),
     };
 
     private sealed record Words(string Name, string[] Headings, Dictionary<string, string> Groups, string[] Severities);

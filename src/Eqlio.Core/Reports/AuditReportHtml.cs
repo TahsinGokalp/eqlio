@@ -292,7 +292,7 @@ public static class AuditReportHtml
             : text["audit.en.clauseHeading", row.Clause, row.Number, row.Name, row.Level];
     }
 
-    private static string Day(DateOnly date, ReportText text) => date.ToString("d MMMM yyyy", text.Culture);
+    private static string Day(DateOnly date, ReportText text) => date.ToString(text.DayPattern, text.Culture);
 
     private static void Fact(ReportHtml.Writer writer, string term, string value) =>
         writer.Raw("<dt>").Text(term).Raw("</dt><dd>").Text(value).Raw("</dd>\n");

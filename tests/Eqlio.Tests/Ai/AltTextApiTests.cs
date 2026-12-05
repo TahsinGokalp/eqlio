@@ -85,7 +85,7 @@ public sealed class AltTextApiTests(PostgresFixture postgres) : IAsyncLifetime
         await UseModelAsync("altText");
         Assert.True((await ListAsync(scanId))["enabled"]!.GetValue<bool>());
         Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync($"/api/scans/{scanId}/alt-text", new { lang = "en" })).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync($"/api/scans/{scanId}/alt-text", new { all = true, lang = "es" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync($"/api/scans/{scanId}/alt-text", new { all = true, lang = "pt" })).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync(
             $"/api/scans/{scanId}/alt-text", new { items = new[] { new { pageId, selector = "#fine" } } })).StatusCode);
         Assert.Empty(calls.Captured);

@@ -10,7 +10,7 @@ Every section of the templates comes from these texts, read on 4 December 2026. 
 
 | Template | Source |
 |---|---|
-| EU model | Commission Implementing Decision (EU) 2018/1523 of 11 October 2018 establishing a model accessibility statement, OJ L 256, 12.10.2018, p. 103: [English](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32018D1523), [German](https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32018D1523) |
+| EU model | Commission Implementing Decision (EU) 2018/1523 of 11 October 2018 establishing a model accessibility statement, OJ L 256, 12.10.2018, p. 103: [English](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32018D1523), [German](https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32018D1523), [Spanish](https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32018D1523) |
 | Germany, public bodies | [§ 12b BGG](https://www.gesetze-im-internet.de/bgg/__12b.html) (Erklärung zur Barrierefreiheit), [§ 16 BGG](https://www.gesetze-im-internet.de/bgg/__16.html) (Schlichtungsstelle), [§ 7 BITV 2.0](https://www.gesetze-im-internet.de/bitv_2_0/__7.html), [§ 3 BITV 2.0](https://www.gesetze-im-internet.de/bitv_2_0/__3.html) |
 | Germany, service providers | [§ 14 BFSG](https://www.gesetze-im-internet.de/bfsg/__14.html) and [Anlage 3 BFSG](https://www.gesetze-im-internet.de/bfsg/anlage_3.html) |
 | United Kingdom | [Sample accessibility statement for a fictional public sector website](https://www.gov.uk/government/publications/sample-accessibility-statement/sample-accessibility-statement-for-a-fictional-public-sector-website) (updated 30 September 2024), based on the [model accessibility statement](https://www.gov.uk/guidance/model-accessibility-statement) |
@@ -31,7 +31,7 @@ Decision 2018/1523, annex, section 1 lists the mandatory content; article 4(1) r
 
 Of section 2 (optional content), Eqlio offers the commitment to improve with the measures taken (item 1) and a link to the evaluation report (item 5).
 
-The English and German statements follow the official texts' wording. Two changes: the German commitment says "die Website" instead of "seine/ihre Website", so the sentence does not depend on the organisation's grammatical gender, and the standard and legislation are entered in the case the sentence needs ("den Web Content Accessibility Guidelines …", "dem … Gesetz"). **There is no official Turkish text** (Türkiye is not an EU member); the Turkish statement is Eqlio's translation of the model.
+The English, German and Spanish statements follow the official texts' wording. Two changes: the German commitment says "die Website" instead of "seine/ihre Website", so the sentence does not depend on the organisation's grammatical gender, and the standard and legislation are entered in the case the sentence needs ("den Web Content Accessibility Guidelines …", "dem … Gesetz"). **There is no official Turkish text** (Türkiye is not an EU member); the Turkish statement is Eqlio's translation of the model. The Spanish commitment says "su sitio web" or "su aplicación para dispositivos móviles" and starts the status sentences with "El" or "La" to match; the evaluation sentence ("se evaluó con respecto a …") is Eqlio's, as in the other languages.
 
 ## Germany
 
@@ -124,7 +124,7 @@ The files are built by the worker like the [audit report](audits.md#audit-report
 | Method | Path | What it does |
 |---|---|---|
 | `GET` | `/api/projects/{id}/audits/{auditId}/statements` | The audit's statements, newest first: `template`, `language`, `basis`, `status` and how many mandatory fields are `missing` |
-| `POST` | `/api/projects/{id}/audits/{auditId}/statements` | Draft a statement (`201`). Body: `{ "template": "eu" \| "germany" \| "unitedKingdom", "language", "basis": "bitv" \| "bfsg" }`. The EU model is `en`, `tr` or `de` (`en` by default), Germany `de`, the United Kingdom `en`; `basis` is for Germany only (`bitv` by default). `409` with the code `notCompleted` while the audit is not locked. At most 20 per audit |
+| `POST` | `/api/projects/{id}/audits/{auditId}/statements` | Draft a statement (`201`). Body: `{ "template": "eu" \| "germany" \| "unitedKingdom", "language", "basis": "bitv" \| "bfsg" }`. The EU model is `en`, `tr`, `de` or `es` (`en` by default), Germany `de`, the United Kingdom `en`; `basis` is for Germany only (`bitv` by default). `409` with the code `notCompleted` while the audit is not locked. At most 20 per audit |
 | `GET` | `/api/projects/{id}/audits/{auditId}/statements/{statementId}` | The statement: its `content`, `fullConfirmedAt`, the audit's details and `summary`, the status it `suggested`, whether full compliance needs a confirmation (`fullNeedsConfirmation`), the `failed` criteria and the `missing` fields |
 | `PUT` | `/api/projects/{id}/audits/{auditId}/statements/{statementId}` | Replace the content. Body: `{ "content": { … }, "confirmFullCompliance": true }`; see [Full compliance](#full-compliance) |
 | `DELETE` | `/api/projects/{id}/audits/{auditId}/statements/{statementId}` | Remove the statement with its files |

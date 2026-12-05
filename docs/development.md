@@ -11,7 +11,7 @@
 | `src/Eqlio.Cli` | The `eqlio` command-line tool: scans without a database (`Eqlio.Scanner/Standalone`) or through a server's API ([cli.md](cli.md)) |
 | `ci` | The GitHub Action and the GitLab CI template that run the command-line tool in other projects' pipelines ([ci.md](ci.md)); `tests/action` holds the site and baseline CI checks the action against |
 | `toolbar` | Visitor toolbar: one dependency-free script a site adds for its visitors, built and tested on its own ([toolbar.md](toolbar.md)) |
-| `web` | Web interface: Vue, TypeScript, Vite, vue-router, vue-i18n (English, Turkish, German, French; [languages.md](languages.md)), shadcn-vue components on Tailwind CSS |
+| `web` | Web interface: Vue, TypeScript, Vite, vue-router, vue-i18n (English, Turkish, German, French, Spanish; [languages.md](languages.md)), shadcn-vue components on Tailwind CSS |
 | `tests/Eqlio.Tests` | Unit tests, and API integration tests that start a PostgreSQL container (Docker required) |
 | `docker`, `compose.yml`, `compose.build.yml` | Container images and the production Compose stack, which pulls the published images; `compose.build.yml` builds them from source instead ([install.md](install.md)) |
 | `compose.dev.yml` | A Compose stack for development, with a fixed database password and no limits |
@@ -534,7 +534,7 @@ A person decides on each one, on its page or several at once in the list:
 
 ### Rules and success criteria
 
-**Success criteria.** `src/Eqlio.Core/Wcag/WcagCatalog.cs` lists every WCAG 2.2 success criterion, and 4.1.1 Parsing, which WCAG 2.0 and 2.1 still have. Each has its number, level, the version that introduced it, its name in English, Turkish, German and French, and how much of it the rule engine covers:
+**Success criteria.** `src/Eqlio.Core/Wcag/WcagCatalog.cs` lists every WCAG 2.2 success criterion, and 4.1.1 Parsing, which WCAG 2.0 and 2.1 still have. Each has its number, level, the version that introduced it, its name in English, Turkish, German, French and Spanish, and how much of it the rule engine covers:
 
 | Status | Meaning |
 |---|---|
@@ -542,7 +542,7 @@ A person decides on each one, on its page or several at once in the list:
 | `partial` | The rules find some failures; most of the criterion needs a person. |
 | `manual` | No rule checks the criterion. |
 
-The English names are from [WCAG 2.2](https://www.w3.org/TR/WCAG22/) (Copyright © 2023 W3C®; this software includes material copied from or derived from that document). W3C has published no authorized Turkish or German translation of WCAG 2.1 or 2.2, so the Turkish and German names are Eqlio's own. The French names follow the W3C authorized French translation of WCAG 2.1; the names of the criteria new in WCAG 2.2 are Eqlio's own. Only the English names are normative. Replace them when an authorized translation appears.
+The English names are from [WCAG 2.2](https://www.w3.org/TR/WCAG22/) (Copyright © 2023 W3C®; this software includes material copied from or derived from that document). W3C has published no authorized Turkish or German translation of WCAG 2.1 or 2.2, so the Turkish and German names are Eqlio's own. The French names follow the W3C authorized French translation of WCAG 2.1; the names of the criteria new in WCAG 2.2 are Eqlio's own. The Spanish names follow the W3C candidate authorised Spanish translation of WCAG 2.0; the names of the criteria new in WCAG 2.1 and 2.2 are Eqlio's own. Only the English names are normative. Replace them when an authorized translation appears.
 
 **Rule catalog.** When a worker first runs a version of the rule engine, it loads the engine into a blank page, reads its rules and stores them as that version's catalog: each rule's id, usual severity, whether it is a best practice, experimental or deprecated, and the success criteria it checks (from the engine's `wcag…` tags). The catalog stays in the database, and every issue points to its rule in it. Issues stored before the catalog existed keep the engine's tags instead, and the API reads their criteria from those.
 
@@ -602,7 +602,7 @@ The provider address is called from the API's process, so a local model server m
 
 ### Issue explanations
 
-With a model set for the `explain` task, the issue page has an **AI explanation** section with an **Explain** button. The model writes, in the interface language (English, Turkish, German or French), what the problem is on this element, who is affected and how, and why it matters. The rule engine decides what fails; the model only explains what it reported. The answer says it was written by an AI model and names the model, with a reminder to check it against the rule and the success criteria. Without a model for the task the section is not shown.
+With a model set for the `explain` task, the issue page has an **AI explanation** section with an **Explain** button. The model writes, in the interface language (English, Turkish, German, French or Spanish), what the problem is on this element, who is affected and how, and why it matters. The rule engine decides what fails; the model only explains what it reported. The answer says it was written by an AI model and names the model, with a reminder to check it against the rule and the success criteria. Without a model for the task the section is not shown.
 
 **What is sent to the provider.** Only what the explanation needs, and never the whole page:
 
@@ -667,7 +667,7 @@ With a model set for the `altText` task, a scan's results page links to **Sugges
 |---|---|
 | `missing` | There is none (no `alt`, and no name from ARIA or a title) |
 | `fileName` | It looks like a file name: an image extension, a camera name such as `IMG_2041` or `DSC 0042`, the image file's own name, or one word joined with underscores or with a number of four or more digits |
-| `generic` | It is a word that says nothing, in English, Turkish, German or French ("image", "photo", "resim", "görsel", "Bild", "illustration" and others), or one character |
+| `generic` | It is a word that says nothing, in English, Turkish, German, French or Spanish ("image", "photo", "resim", "görsel", "Bild", "illustration", "imagen" and others), or one character |
 | `tooLong` | It is longer than 150 characters |
 
 Images hidden from assistive technology (`aria-hidden`, the role `presentation` or `none`, an empty `alt`) and image map areas are not listed.
@@ -706,7 +706,7 @@ An answer that fails is sent back to the model with the reason, up to three answ
 
 ### Scan reports
 
-A finished scan can be downloaded as a report: one self-contained HTML file and the same report as a tagged PDF. The interface offers it on the scan's results page. The report's language (English, Turkish, German or French) is chosen when it is created, with the project's report language suggested; it does not follow the interface language.
+A finished scan can be downloaded as a report: one self-contained HTML file and the same report as a tagged PDF. The interface offers it on the scan's results page. The report's language (English, Turkish, German, French or Spanish) is chosen when it is created, with the project's report language suggested; it does not follow the interface language.
 
 **Content.** In this order:
 

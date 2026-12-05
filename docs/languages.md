@@ -1,6 +1,6 @@
 # Languages
 
-Eqlio speaks English, Turkish, German and French. English is the source: every other language is translated from it, and a text that has no translation yet is shown in English, marked `lang="en"`.
+Eqlio speaks English, Turkish, German, French and Spanish. English is the source: every other language is translated from it, and a text that has no translation yet is shown in English, marked `lang="en"`.
 
 A language covers everything a person reads: the web interface, the rule names and descriptions, the rule help pages, the guided tests, the scan and audit reports, the e-mails, the shared report pages, the command-line tool, the visitor toolbar, and the names of the WCAG success criteria and EN 301 549 clauses. Accessibility statements are not part of a language: each statement template has its own languages, after its legal source ([statements.md](statements.md)).
 
@@ -51,3 +51,7 @@ Use the language's two-letter code (`es`) everywhere. Translate from English, ne
 ## French
 
 French follows the W3C authorised French translation of WCAG 2.1 and the RGAA's wording ([glossary.md](glossary.md)). The rule names and descriptions are the rule engine's French translation, with Eqlio's corrections and the rules it lacks in `web/src/rules/locales/fr.json`. The names of the WCAG 2.2 success criteria that the authorised WCAG 2.1 translation does not have are Eqlio's own. The RGAA criteria and a French accessibility statement template are not part of the language.
+
+## Spanish
+
+Spanish is neutral Spanish that reads the same in Spain and Latin America: buttons use the infinitive, sentences address the reader as "usted", and regional words are avoided ([glossary.md](glossary.md)). The terms follow the W3C candidate authorised Spanish translation of WCAG 2.0, the only Spanish translation of WCAG the W3C lists; the names of the success criteria new in WCAG 2.1 and 2.2 are Eqlio's own. The rule names and descriptions are the rule engine's Spanish translation, with Eqlio's corrections and the rules it lacks in `web/src/rules/locales/es.json`. Dates and numbers are written in the `es-ES` culture. The EU model accessibility statement is offered in Spanish after the official Spanish text of Decision (EU) 2018/1523 ([statements.md](statements.md)).

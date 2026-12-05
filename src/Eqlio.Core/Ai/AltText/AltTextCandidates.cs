@@ -18,6 +18,8 @@ public static partial class AltTextCandidates
         "bild", "grafik", "symbol", "abbildung", "platzhalter", "bildbeschreibung", "logo image",
         "photographie", "illustration", "graphique", "icône", "icone", "bannière", "banniere", "vignette",
         "sans titre", "description de l image", "texte alternatif",
+        "imagen", "fotografía", "fotografia", "gráfico", "grafico", "icono", "ícono", "sin título", "sin titulo",
+        "descripción de la imagen", "descripcion de la imagen", "texto alternativo", "miniatura",
     };
 
     /// <summary>Why the image is offered for a suggestion; null when its alternative looks fine or it is hidden.</summary>

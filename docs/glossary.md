@@ -155,3 +155,16 @@ The French rule names and descriptions come from the rule engine's own French tr
 - "déprécié" is used for deprecated elements; Eqlio says "obsolète".
 - Some names are statements ("Les champs de formulaire ARIA ont un intitulé accessible") rather than requirements; Eqlio writes them as requirements, like the other rules.
 - The rules `aria-braille-equivalent`, `aria-conditional-attr`, `aria-deprecated-role`, `aria-prohibited-attr`, `aria-tab-name` and `summary-name` have no French text; Eqlio adds one.
+
+## The rule engine's Spanish texts
+
+The Spanish rule names and descriptions come from the rule engine's own Spanish translation, with Eqlio's wording in `web/src/rules/locales/es.json` where it conflicts with this glossary, reads badly or a rule is missing. The engine's Spanish file is older than its English texts, so Eqlio replaces most of it. The differences:
+
+- Every description starts with "Garantiza que" ("guarantees that"), which reads as a promise; Eqlio says "Comprueba que" ("checks that").
+- "punto de referencia" is used for landmarks; Eqlio says "región (landmark)", or "región" where the role name follows.
+- English terms are left in quotes ('ARIA roles', 'ARIA input fields', 'Input buttons', 'image buttons', 'IDs', 'labels', 'inline', 'scroll', 'skip', 'CSS Media queries'); Eqlio writes them in Spanish ("roles ARIA", "campos de entrada ARIA", "botones de entrada", "botones de imagen", "valores id", "etiquetas", "consultas de medios CSS", "enlace para saltar al contenido").
+- "texto discernible" is used for buttons, links and headings; Eqlio says "texto perceptible".
+- "zum" is used; Eqlio says "zoom". "admitir el foco" is used; Eqlio says "enfocable". "ratio" is used for the contrast ratio; Eqlio says "relación de contraste".
+- Some names are statements ("Los 'ARIA input fields' tienen un nombre accesible") rather than requirements, or say "must" where the English says "should"; Eqlio writes them as requirements with the English text's strength.
+- Some texts no longer match the English: `frame-title` asks for a `title` attribute instead of an accessible name, `hidden-content` says hidden content cannot be analyzed, the name and description of `landmark-unique` are swapped, and `definition-list` leaves out `<div>`; Eqlio follows the English.
+- The rules `aria-braille-equivalent`, `aria-command-name`, `aria-conditional-attr`, `aria-deprecated-role`, `aria-dialog-name`, `aria-meter-name`, `aria-progressbar-name`, `aria-prohibited-attr`, `aria-roledescription`, `aria-tab-name`, `aria-text`, `aria-tooltip-name`, `aria-treeitem-name`, `empty-table-header`, `frame-focusable-content`, `identical-links-same-purpose`, `landmark-no-duplicate-main`, `meta-refresh-no-exceptions`, `nested-interactive`, `no-autoplay-audio`, `presentation-role-conflict`, `select-name`, `summary-name`, `svg-img-alt` and `target-size` have no Spanish text; Eqlio adds one.

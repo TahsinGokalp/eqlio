@@ -49,7 +49,7 @@ public static class SampleSuggester
         SamplePageType.Document,
     ];
 
-    // Words in English, Turkish, German and French, without their special letters and accents (see Fold).
+    // Words in English, Turkish, German, French and Spanish, without their special letters and accents (see Fold).
     private static readonly IReadOnlyDictionary<SamplePageType, string[]> Words = new Dictionary<SamplePageType, string[]>
     {
         [SamplePageType.AccessibilityStatement] =
@@ -57,12 +57,13 @@ public static class SampleSuggester
             "accessibility", "accessibility statement", "a11y", "erisilebilirlik", "erisilebilirlik beyani",
             "barrierefreiheit", "erklarung zur barrierefreiheit",
             "accessibilite", "declaration d accessibilite",
+            "accesibilidad", "declaracion de accesibilidad",
         ],
-        [SamplePageType.SignIn] = ["login", "log in", "signin", "sign in", "giris", "giris yap", "oturum ac", "anmelden", "anmeldung", "einloggen", "connexion", "se connecter", "identification"],
-        [SamplePageType.Contact] = ["contact", "contact us", "iletisim", "bize ulasin", "kontakt", "kontaktformular", "contactez nous", "nous contacter"],
-        [SamplePageType.Search] = ["search", "arama", "suche", "suchergebnisse", "recherche", "rechercher", "resultats de recherche"],
-        [SamplePageType.Sitemap] = ["sitemap", "site map", "site haritasi", "seitenubersicht", "seitenuebersicht", "plan du site"],
-        [SamplePageType.Help] = ["help", "faq", "support", "yardim", "sss", "destek", "sik sorulan sorular", "hilfe", "haufige fragen", "aide", "assistance", "questions frequentes", "foire aux questions"],
+        [SamplePageType.SignIn] = ["login", "log in", "signin", "sign in", "giris", "giris yap", "oturum ac", "anmelden", "anmeldung", "einloggen", "connexion", "se connecter", "identification", "iniciar sesion", "acceso", "acceder", "identificarse"],
+        [SamplePageType.Contact] = ["contact", "contact us", "iletisim", "bize ulasin", "kontakt", "kontaktformular", "contactez nous", "nous contacter", "contacto", "contactar", "contactenos"],
+        [SamplePageType.Search] = ["search", "arama", "suche", "suchergebnisse", "recherche", "rechercher", "resultats de recherche", "buscar", "busqueda", "resultados de busqueda"],
+        [SamplePageType.Sitemap] = ["sitemap", "site map", "site haritasi", "seitenubersicht", "seitenuebersicht", "plan du site", "mapa del sitio", "mapa web"],
+        [SamplePageType.Help] = ["help", "faq", "support", "yardim", "sss", "destek", "sik sorulan sorular", "hilfe", "haufige fragen", "aide", "assistance", "questions frequentes", "foire aux questions", "ayuda", "soporte", "preguntas frecuentes"],
         [SamplePageType.Legal] =
         [
             "privacy", "privacy policy", "terms", "terms of use", "legal", "cookies", "cookie policy", "imprint",
@@ -70,6 +71,8 @@ public static class SampleSuggester
             "impressum", "datenschutz", "datenschutzerklarung", "agb", "nutzungsbedingungen",
             "mentions legales", "confidentialite", "politique de confidentialite", "donnees personnelles", "cgu", "cgv",
             "conditions generales", "conditions d utilisation",
+            "aviso legal", "privacidad", "politica de privacidad", "politica de cookies", "terminos", "terminos y condiciones",
+            "condiciones de uso", "proteccion de datos",
         ],
         [SamplePageType.Form] =
         [
@@ -77,6 +80,7 @@ public static class SampleSuggester
             "basvuru", "basvuru formu", "kayit", "kayit ol", "abone ol", "rezervasyon",
             "formular", "antrag", "registrieren", "bewerbung",
             "formulaire", "inscription", "s inscrire", "candidature", "reservation", "abonnement", "s abonner",
+            "formulario", "solicitud", "registro", "registrarse", "suscribirse", "suscripcion", "reserva",
         ],
     };
 
@@ -252,7 +256,7 @@ public static class SampleSuggester
         return Regex.IsMatch(text, pattern, RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(200));
     }
 
-    /// <summary>Lower case, Turkish, German and French letters as plain Latin ones, percent-encoding decoded.</summary>
+    /// <summary>Lower case, Turkish, German, French and Spanish letters as plain Latin ones, percent-encoding decoded.</summary>
     internal static string Fold(string text)
     {
         var decoded = Uri.UnescapeDataString(text);

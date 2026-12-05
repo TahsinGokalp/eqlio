@@ -61,6 +61,18 @@ public static class SharedReportPages
             ["tooManyTitle"] = "Trop de tentatives",
             ["tooMany"] = "Trop de tentatives ont été faites. Réessayez dans quelques minutes.",
         },
+        ["es"] = new()
+        {
+            ["passwordTitle"] = "Informe de accesibilidad compartido",
+            ["passwordIntro"] = "Este informe está protegido con una contraseña. Introduzca la contraseña que le dieron para abrirlo.",
+            ["password"] = "Contraseña",
+            ["open"] = "Abrir el informe",
+            ["wrongPassword"] = "La contraseña no es correcta.",
+            ["notFoundTitle"] = "Enlace no disponible",
+            ["notFound"] = "Este enlace no existe, ha caducado o se ha revocado. Pida uno nuevo a la persona que se lo envió.",
+            ["tooManyTitle"] = "Demasiados intentos",
+            ["tooMany"] = "Se han hecho demasiados intentos. Vuelva a intentarlo en unos minutos.",
+        },
     };
 
     // Colours with at least 4.5:1 for text and 3:1 for the field's border and the focus ring, light and dark.
