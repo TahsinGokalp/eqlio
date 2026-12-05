@@ -192,6 +192,7 @@
     "standardHint": "Chosen when the audit is started; it cannot be changed later.",
     "wcag": "WCAG success criteria",
     "turkeyLevelA": "Level A checklist (Türkiye, Presidential Circular 2025/10)",
+    "en301549": "EN 301 549 (European standard for accessible ICT, web content clauses)",
     "fixedLevel": "The checklist is answered against WCAG 2.2, Level A.",
     "platform": "Audited",
     "web": "Website",

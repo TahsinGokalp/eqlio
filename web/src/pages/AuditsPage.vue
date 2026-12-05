@@ -8,6 +8,8 @@ import {
   api,
   auditPlatforms,
   auditStandards,
+  defaultEn301549Version,
+  en301549Versions,
   NotFoundError,
   UnauthorizedError,
   ValidationError,
@@ -48,11 +50,25 @@ const form = ref({
   wcagLevel: 'AA',
   auditor: '',
   standard: 'wcag' as AuditStandard,
+  enVersion: defaultEn301549Version as string,
   platform: 'web' as AuditPlatform,
   institution: '',
 })
 const errors = ref<Partial<Record<'name' | 'date' | 'auditor' | 'institution', string>>>({})
 const turkey = computed(() => form.value.standard === 'turkeyLevelA')
+const en301549 = computed(() => form.value.standard === 'en301549')
+const enVersion = computed({
+  get: () => form.value.enVersion,
+  set: (value: string) => {
+    form.value.enVersion = value
+  },
+})
+const enVersionOptions = computed(() =>
+  en301549Versions.map((v) => ({
+    value: v.version,
+    label: `${t('en301549.form.version', { version: v.version, wcag: v.wcagVersion })} – ${t(v.cited ? 'en301549.form.cited' : 'en301549.form.notCited')}`,
+  })),
+)
 const standard = computed({
   get: () => form.value.standard as string,
   set: (value: string) => {
@@ -112,12 +128,15 @@ async function create() {
 
   creating.value = true
   try {
-    const { standard: chosen, platform: audited, institution, ...rest } = form.value
+    const { standard: chosen, platform: audited, institution, enVersion: version, ...rest } = form.value
+    const fixed = en301549Versions.find((v) => v.version === version) ?? en301549Versions[0]
     const audit = await api.createAudit(
       id.value,
       chosen === 'turkeyLevelA'
         ? { ...rest, name, auditor: rest.auditor.trim(), wcagVersion: '2.2', wcagLevel: 'A', standard: chosen, platform: audited, institution: institution.trim() }
-        : { ...rest, name, auditor: rest.auditor.trim() },
+        : chosen === 'en301549'
+          ? { ...rest, name, auditor: rest.auditor.trim(), wcagVersion: fixed.wcagVersion, wcagLevel: 'AA', standard: chosen, checklistVersion: fixed.version }
+          : { ...rest, name, auditor: rest.auditor.trim() },
     )
     toast.success(t('audits.form.created'))
     await router.push({ name: 'audit', params: { id: id.value, auditId: audit.id } })
@@ -157,7 +176,9 @@ function summary(audit: AuditSummary) {
   })
   return audit.standard === 'turkeyLevelA'
     ? `${text} · ${t('review.standardName.turkeyLevelA', { version: audit.checklistVersion ?? '' })}`
-    : text
+    : audit.standard === 'en301549'
+      ? `${text} · ${t('en301549.standardName', { version: audit.checklistVersion ?? '' })}`
+      : text
 }
 </script>
 
@@ -220,17 +241,29 @@ function summary(audit: AuditSummary) {
                 :hint="t('review.form.standardHint')"
                 :options="standardOptions"
               />
+              <ChoiceGroup
+                v-if="en301549"
+                id="audit-new-en-version"
+                v-model="enVersion"
+                type="radio"
+                :legend="t('en301549.form.versionLegend')"
+                :hint="t('en301549.form.versionHint')"
+                :options="enVersionOptions"
+              />
               <div class="grid gap-5 sm:grid-cols-3">
                 <FormField id="audit-new-date" v-slot="field" :label="t('audits.form.date')" :error="errors.date">
                   <Input v-bind="field" v-model="form.date" type="date" class="h-9" />
                 </FormField>
                 <p v-if="turkey" class="text-sm sm:col-span-2 sm:self-end" data-testid="audit-new-fixed-level">{{ t('review.form.fixedLevel') }}</p>
-                <FormField v-if="!turkey" id="audit-new-version" v-slot="field" :label="t('audits.form.wcagVersion')">
+                <p v-if="en301549" class="text-sm sm:col-span-2 sm:self-end" data-testid="audit-new-en-fixed-level">
+                  {{ t('en301549.form.fixedLevel') }}
+                </p>
+                <FormField v-if="!turkey && !en301549" id="audit-new-version" v-slot="field" :label="t('audits.form.wcagVersion')">
                   <select v-bind="field" v-model="form.wcagVersion" :class="selectClass">
                     <option v-for="version in wcagVersions" :key="version" :value="version">WCAG {{ version }}</option>
                   </select>
                 </FormField>
-                <FormField v-if="!turkey" id="audit-new-level" v-slot="field" :label="t('audits.form.wcagLevel')">
+                <FormField v-if="!turkey && !en301549" id="audit-new-level" v-slot="field" :label="t('audits.form.wcagLevel')">
                   <select v-bind="field" v-model="form.wcagLevel" :class="selectClass">
                     <option v-for="level in wcagLevels" :key="level" :value="level">{{ level }}</option>
                   </select>

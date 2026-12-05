@@ -250,9 +250,15 @@ export interface ScanPageKeyboard {
 export interface WcagCriterion {
   number: string
   name: string
-  level: 'A' | 'AA' | 'AAA'
+  /** Empty only for an EN 301 549 clause checked by hand that an issue was recorded from. */
+  level: 'A' | 'AA' | 'AAA' | ''
   /** The WCAG version that introduced it. */
   version: string
+  /**
+   * The EN 301 549 clause that requires it, for example `9.1.4.3`; null for a Level AAA criterion. An issue recorded
+   * from an EN 301 549 clause checked by hand carries that clause as its number and here, with an empty level.
+   */
+  en301549?: string | null
 }
 
 /** How much of a success criterion the rule engine checks. */
@@ -638,6 +644,8 @@ export type IssueSort = 'priority' | 'pages' | 'impact' | 'occurrences' | 'rule'
 export interface IssueQuery {
   impact?: Impact
   criterion?: string
+  /** An EN 301 549 clause, for example `9.1.4.3`. */
+  clause?: string
   level?: 'A' | 'AA' | 'AAA'
   /** Part of a page address. */
   url?: string
@@ -1345,9 +1353,21 @@ export interface SingleSignOnTestResult {
 }
 
 export type AuditStatus = 'draft' | 'inProgress' | 'completed'
-/** What an audit is checked against: WCAG criteria, or the ministry's Level A checklist (Türkiye). */
-export type AuditStandard = 'wcag' | 'turkeyLevelA'
-export const auditStandards: AuditStandard[] = ['wcag', 'turkeyLevelA']
+/** What an audit is checked against: WCAG criteria, the ministry's Level A checklist (Türkiye) or EN 301 549. */
+export type AuditStandard = 'wcag' | 'turkeyLevelA' | 'en301549'
+export const auditStandards: AuditStandard[] = ['wcag', 'turkeyLevelA', 'en301549']
+
+/**
+ * The versions of EN 301 549 an audit can follow, as the API keeps them (see docs/en-301-549.md): the WCAG version of
+ * their chapter 9, and whether the version is cited in the Official Journal of the European Union.
+ */
+export const en301549Versions = [
+  { version: '3.2.1', wcagVersion: '2.1', cited: true },
+  { version: '4.1.1', wcagVersion: '2.2', cited: false },
+] as const
+export type En301549Version = (typeof en301549Versions)[number]['version']
+/** The version a new audit takes: the one cited in the Official Journal. */
+export const defaultEn301549Version: En301549Version = '3.2.1'
 export type AuditPlatform = 'web' | 'mobile'
 export const auditPlatforms: AuditPlatform[] = ['web', 'mobile']
 export const auditStatuses: AuditStatus[] = ['draft', 'inProgress', 'completed']
@@ -1432,7 +1452,7 @@ export interface Audit {
   auditor: string | null
   status: AuditStatus
   standard: AuditStandard
-  /** For the Turkish checklist, the version of the list the audit answers. */
+  /** For the Turkish checklist, the version of the list the audit answers; for EN 301 549, the version of the standard. */
   checklistVersion: string | null
   platform: AuditPlatform
   institution: string | null
@@ -1562,6 +1582,7 @@ export interface AutomatedCount {
 export interface ChecklistItem {
   number: string
   name: string
+  /** Empty for an EN 301 549 clause checked by hand. */
   level: WcagCriterion['level']
   version: string
   automation: WcagAutomation
@@ -1578,6 +1599,8 @@ export interface ChecklistItem {
   evidenceCount: number
   updatedBy: string | null
   updatedAt: string | null
+  /** For an audit against EN 301 549, the clause the item stands for; a clause checked by hand has it as its number. */
+  clause: string | null
 }
 
 export interface AuditChecklist {
@@ -1593,6 +1616,9 @@ export interface AuditChecklist {
   total: number
   checked: number
   criteria: ChecklistItem[]
+  standard: AuditStandard
+  /** For EN 301 549, the version of the standard. */
+  standardVersion: string | null
 }
 
 export interface AuditResultValue {
@@ -1632,6 +1658,7 @@ export interface ManualIssue {
 export interface CriterionResult {
   number: string
   name: string
+  /** Empty for an EN 301 549 clause checked by hand. */
   level: WcagCriterion['level']
   version: string
   automation: WcagAutomation
@@ -1652,6 +1679,8 @@ export interface CriterionResult {
   /** Changes of its results, newest first. */
   history: { pageUrl: string | null; outcome: AuditOutcome; noteChanged: boolean; user: string | null; changedAt: string }[]
   issues: ManualIssue[]
+  /** For an audit against EN 301 549, the clause the criterion stands for. */
+  clause: string | null
 }
 
 export interface EvidenceInput {
@@ -1680,6 +1709,7 @@ export const criterionStatuses: CriterionStatus[] = ['passed', 'failed', 'notApp
 export interface AuditTableRow {
   number: string
   name: string
+  /** Empty for an EN 301 549 clause checked by hand. */
   level: WcagCriterion['level']
   version: string
   automation: WcagAutomation
@@ -1695,6 +1725,8 @@ export interface AuditTableRow {
   pagesFailed: number
   status: CriterionStatus
   evidence: { id: number; kind: EvidenceKind; pageUrl: string | null; value: string; note: string | null; filePath: string | null }[]
+  /** For an audit against EN 301 549, the clause the row stands for. */
+  clause: string | null
 }
 
 export interface AuditTableSummary {
@@ -1720,6 +1752,9 @@ export interface AuditTable {
   pages: { url: string; title: string | null; pageType: SamplePageType }[]
   summary: AuditTableSummary
   criteria: AuditTableRow[]
+  standard: AuditStandard
+  /** For EN 301 549, the version of the standard. */
+  standardVersion: string | null
 }
 
 /** Whether reports may be shared by link in this installation, and the links' lifetimes in days. */
@@ -1897,6 +1932,8 @@ export interface AuditInput {
   auditor: string
   status?: AuditStatus
   standard?: AuditStandard
+  /** For EN 301 549, the version of the standard; chosen when the audit is started. */
+  checklistVersion?: string
   platform?: AuditPlatform
   institution?: string
 }

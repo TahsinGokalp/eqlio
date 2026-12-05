@@ -475,7 +475,7 @@ describe('issue detail', () => {
     expect(wrapper.text()).toContain('Critical')
     expect(wrapper.text()).toContain('Failure')
     expect(wrapper.text()).toContain('Ensure <img> elements have alternative text')
-    expect(wrapper.find('[data-testid="issue-criteria"]').text()).toBe('WCAG 1.1.1 Non-text Content, Level A')
+    expect(wrapper.find('[data-testid="issue-criteria"]').text()).toBe('WCAG 1.1.1 Non-text Content, Level A (EN 301 549 clause 9.1.1.1)')
     expect(wrapper.find('[data-testid="issue-pages"]').text()).toBe('2')
     expect(wrapper.find('#affected-heading').text()).toBe('Affected pages (2)')
 

@@ -26,6 +26,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { compareClauses, criterionLabel } from '@/lib/en301549'
 import { commonErrorMessage } from '@/lib/errors'
 import { useDocumentTitle } from '@/lib/documentTitle'
 import {
@@ -123,6 +124,19 @@ watch(() => query.value.element, (element) => (elementInput.value = element ?? '
 const criterionOptions = computed(() => {
   const options = (list.value?.criteria ?? []).map((c) => ({ value: c.number, label: `${c.number} ${c.name} (${c.level})` }))
   const chosen = query.value.criterion
+  return chosen && !options.some((o) => o.value === chosen) ? [{ value: chosen, label: chosen }, ...options] : options
+})
+
+/** EN 301 549 clauses to choose from: those of the criteria in the list's scope, and one from a shared link. */
+const clauseOptions = computed(() => {
+  const options = (list.value?.criteria ?? [])
+    .filter((c) => c.en301549)
+    .map((c) => ({
+      value: c.en301549!,
+      label: c.level ? t('issues.filters.clauseOption', { clause: c.en301549, number: c.number, name: c.name }) : `${c.en301549} ${c.name}`,
+    }))
+    .sort((a, b) => compareClauses(a.value, b.value))
+  const chosen = query.value.clause
   return chosen && !options.some((o) => o.value === chosen) ? [{ value: chosen, label: chosen }, ...options] : options
 })
 
@@ -432,6 +446,13 @@ const selectClass =
             </select>
           </div>
           <div class="grid gap-2">
+            <label for="filter-clause" class="text-sm font-medium">{{ t('issues.filters.clause') }}</label>
+            <select id="filter-clause" :class="selectClass" :value="query.clause ?? ''" data-testid="filter-clause" @change="setFilter('clause', $event)">
+              <option value="">{{ t('issues.filters.allClauses') }}</option>
+              <option v-for="option in clauseOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+            </select>
+          </div>
+          <div class="grid gap-2">
             <label for="filter-level" class="text-sm font-medium">{{ t('issues.filters.level') }}</label>
             <select id="filter-level" :class="selectClass" :value="query.level ?? ''" @change="setFilter('level', $event)">
               <option value="">{{ t('issues.filters.allLevels') }}</option>
@@ -692,7 +713,7 @@ const selectClass =
                       :key="criterion.number"
                       :title="criterion.name"
                       class="no-underline"
-                    >{{ criterion.number }} ({{ criterion.level }}){{ index < item.criteria.length - 1 ? ', ' : '' }}</abbr>
+                    >{{ criterionLabel(criterion) }}{{ index < item.criteria.length - 1 ? ', ' : '' }}</abbr>
                   </template>
                   <span v-else-if="item.bestPractice">{{ t('issues.table.bestPractice') }}</span>
                 </TableCell>

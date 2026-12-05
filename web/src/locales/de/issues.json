@@ -16,6 +16,9 @@
     "allImpacts": "Alle Schweregrade",
     "criterion": "WCAG-Erfolgskriterium",
     "allCriteria": "Alle Erfolgskriterien",
+    "clause": "Abschnitt der EN 301 549",
+    "allClauses": "Alle Abschnitte",
+    "clauseOption": "{clause} (WCAG {number} {name})",
     "level": "WCAG-Stufe",
     "allLevels": "Alle Stufen",
     "levelUpTo": {

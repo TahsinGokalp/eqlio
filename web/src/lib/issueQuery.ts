@@ -20,7 +20,7 @@ export const sorts: IssueSort[] = ['priority', 'pages', 'impact', 'occurrences',
  * The filters that narrow the list; sort and page are not filters. The finding type is not one: the issue list shows
  * failures and the review list the results the engine could not decide on.
  */
-export const filterKeys = ['impact', 'criterion', 'level', 'url', 'viewport', 'status', 'review', 'shared', 'element', 'change', 'assignee'] as const
+export const filterKeys = ['impact', 'criterion', 'clause', 'level', 'url', 'viewport', 'status', 'review', 'shared', 'element', 'change', 'assignee'] as const
 
 /** The assignee filter: `me`, `none` (unassigned) or a user's id. */
 const assigneePattern = /^(me|none|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i
@@ -48,11 +48,13 @@ export const allStatuses = 'all'
 export function readIssueQuery(query: LocationQuery, defaultStatus?: IssueStatus): IssueQuery {
   const statusName = one(query.status)
   const criterion = one(query.criterion)
+  const clause = one(query.clause)
   const assignee = one(query.assignee)
   const page = Number(one(query.page))
   return {
     impact: pick(query.impact, impacts),
     criterion: criterion && /^\d\.\d{1,2}\.\d{1,2}$/.test(criterion) ? criterion : undefined,
+    clause: clause && /^\d{1,2}(\.\d{1,2}){0,4}$/.test(clause) ? clause : undefined,
     level: pick(query.level, levels),
     url: one(query.url)?.slice(0, 500),
     viewport: pick(query.viewport, viewports),

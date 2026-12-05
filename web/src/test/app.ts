@@ -355,7 +355,7 @@ export const completedDetail: ScanFixture = {
       helpUrl: 'https://example.com/rules/image-alt',
       kind: 'violation',
       bestPractice: false,
-      criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }],
+      criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0', en301549: '9.1.1.1' }],
       viewports: ['desktop', 'mobile'],
       selector: 'img.logo',
       html: '<img class="logo" src="logo.png">',
@@ -389,7 +389,7 @@ export const completedDetail: ScanFixture = {
       description: null,
       helpUrl: null,
       bestPractice: false,
-      criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0' }],
+      criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0', en301549: '9.1.4.3' }],
       viewports: ['desktop'],
       selector: 'header > p',
       html: '<p>On a picture</p>',
@@ -408,7 +408,7 @@ const issueGroup = (id: number, extra: Partial<IssueGroup>): IssueGroup => ({
   help: 'Images must have alternative text',
   helpUrl: 'https://example.com/rules/image-alt',
   bestPractice: false,
-  criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }],
+  criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0', en301549: '9.1.1.1' }],
   viewports: ['desktop', 'mobile'],
   occurrenceCount: 3,
   pageCount: 2,
@@ -448,7 +448,7 @@ export const issueGroups: IssueGroup[] = [
     ruleId: 'color-contrast',
     impact: 'serious',
     help: 'Elements must meet minimum color contrast ratio thresholds',
-    criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0' }],
+    criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0', en301549: '9.1.4.3' }],
     viewports: ['desktop'],
     occurrenceCount: 1,
     pageCount: 1,
@@ -469,7 +469,7 @@ export const issueDetail: IssueDetail = {
   description: 'Ensure <img> elements have alternative text or a role of none or presentation',
   helpUrl: 'https://example.com/rules/image-alt',
   bestPractice: false,
-  criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }],
+  criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0', en301549: '9.1.1.1' }],
   viewports: ['desktop', 'mobile'],
   occurrenceCount: 3,
   pageCount: 2,
@@ -545,7 +545,7 @@ export function manualIssueDetail(overrides: Partial<IssueDetail> = {}): IssueDe
     help: 'Focus is trapped in the map',
     description: null,
     helpUrl: null,
-    criteria: [{ number: '2.1.2', name: 'No Keyboard Trap', level: 'A', version: '2.0' }],
+    criteria: [{ number: '2.1.2', name: 'No Keyboard Trap', level: 'A', version: '2.0', en301549: '9.2.1.2' }],
     viewports: [],
     occurrenceCount: 1,
     pageCount: 1,
@@ -572,7 +572,7 @@ export const reviewDetail: IssueDetail = {
   help: 'Elements must meet minimum color contrast ratio thresholds',
   description: null,
   helpUrl: null,
-  criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0' }],
+  criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0', en301549: '9.1.4.3' }],
   viewports: ['desktop'],
   occurrenceCount: 1,
   pageCount: 1,
@@ -691,6 +691,7 @@ function scanRuleGroups(scan: ScanFixture, query: URLSearchParams): ScanRuleGrou
 function matchingIssues(state: FakeApi, query: URLSearchParams): IssueGroup[] {
   return state.issues.filter((issue) => {
     const criterion = query.get('criterion')
+    const clause = query.get('clause')
     const level = query.get('level')
     const url = query.get('url')?.toLowerCase()
     return (
@@ -700,6 +701,7 @@ function matchingIssues(state: FakeApi, query: URLSearchParams): IssueGroup[] {
       (!query.get('review') || (issue.review ?? 'pending') === query.get('review')) &&
       (!query.get('viewport') || issue.viewports.includes(query.get('viewport') as never)) &&
       (!criterion || issue.criteria.some((c) => c.number === criterion)) &&
+      (!clause || issue.criteria.some((c) => c.en301549 === clause)) &&
       // Levels are cumulative: AA is A and AA.
       (!level || issue.criteria.some((c) => c.level.length <= level.length)) &&
       (!url || issue.samplePages.some((page) => page.url.toLowerCase().includes(url))) &&
@@ -1149,10 +1151,24 @@ export interface StoredResult {
 
 /** The criteria of the fake's checklists: a few of WCAG 2.2, with what the latest scan found for each. */
 export const checklistCriteria: (Omit<ChecklistItem, 'outcome' | 'own' | 'suggested' | 'pagesChecked' | 'pagesFailed' | 'evidenceCount' | 'updatedBy' | 'updatedAt'>)[] = [
-  { number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0', automation: 'partial', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/non-text-content', automated: { violations: 2, needsReview: 0 } },
-  { number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0', automation: 'automated', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum', automated: { violations: 0, needsReview: 1 } },
-  { number: '2.1.2', name: 'No Keyboard Trap', level: 'A', version: '2.0', automation: 'manual', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap', automated: { violations: 0, needsReview: 0 } },
+  { number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0', automation: 'partial', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/non-text-content', automated: { violations: 2, needsReview: 0 }, clause: null },
+  { number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0', automation: 'automated', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum', automated: { violations: 0, needsReview: 1 }, clause: null },
+  { number: '2.1.2', name: 'No Keyboard Trap', level: 'A', version: '2.0', automation: 'manual', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap', automated: { violations: 0, needsReview: 0 }, clause: null },
 ]
+
+/**
+ * The items of an audit's checklist in the fake: the criteria above, or for EN 301 549 the same criteria with their
+ * clause and one clause checked by hand after them, in clause order.
+ */
+export function auditItems(standard: string): typeof checklistCriteria {
+  if (standard !== 'en301549') {
+    return checklistCriteria
+  }
+  return [
+    ...checklistCriteria.map((c) => ({ ...c, clause: `9.${c.number}` })),
+    { number: '12.1.1', name: 'Accessibility and compatibility features', level: '', version: '3.2.1', automation: 'manual', understandingUrl: null, automated: { violations: 0, needsReview: 0 }, clause: '12.1.1' },
+  ]
+}
 
 /** The overall result of a criterion, as the API derives it. */
 export function overallOutcome(own: AuditOutcome, pages: AuditOutcome[]): AuditOutcome {
@@ -2598,11 +2614,13 @@ export function installFakeApi(state: FakeApi) {
           evidence: evidence.filter((e) => (e as AuditEvidence & { criterion?: string }).criterion === criterion.number),
           history: changes,
           issues: issues.filter((i) => i.criterion === criterion.number),
+          clause: criterion.clause,
         }
       }
+      const items = auditItems(found.standard)
 
       if (action === 'checklist') {
-        const criteria = checklistCriteria.map((c): ChecklistItem => {
+        const criteria = items.map((c): ChecklistItem => {
           const d = detail(c)
           const latest = results.filter((r) => r.criterion === c.number).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]
           return {
@@ -2629,11 +2647,13 @@ export function installFakeApi(state: FakeApi) {
           total: criteria.length,
           checked: criteria.filter((c) => c.outcome !== 'notChecked').length,
           criteria,
+          standard: found.standard,
+          standardVersion: found.standard === 'en301549' ? found.checklistVersion : null,
         }
         return respond(200, checklist)
       }
       if (action === 'table') {
-        const criteria = checklistCriteria.map((c) => {
+        const criteria = items.map((c) => {
           const d = detail(c)
           const status = ({ pass: 'passed', fail: 'failed', notApplicable: 'notApplicable', notChecked: 'notEvaluated' } as const)[d.outcome]
           return {
@@ -2660,6 +2680,7 @@ export function installFakeApi(state: FakeApi) {
               note: e.note,
               filePath: e.kind === 'screenshot' ? `/api/projects/${projectId}/audits/${auditId}/evidence/${e.id}/file` : null,
             })),
+            clause: c.clause,
           }
         })
         const count = (status: string) => criteria.filter((c) => c.status === status).length
@@ -2683,6 +2704,8 @@ export function installFakeApi(state: FakeApi) {
             metPercent: notEvaluated === 0 ? Math.floor((100 * (count('passed') + count('notApplicable'))) / criteria.length) : null,
           },
           criteria,
+          standard: found.standard,
+          standardVersion: found.standard === 'en301549' ? found.checklistVersion : null,
         }
         return respond(200, table)
       }
@@ -2734,7 +2757,7 @@ export function installFakeApi(state: FakeApi) {
         }
         return new Response(new Uint8Array([0x89, 0x50, 0x4e, 0x47]), { status: 200, headers: { 'Content-Type': 'image/png' } })
       }
-      const criterion = checklistCriteria.find((c) => c.number === number)
+      const criterion = items.find((c) => c.number === number)
       if (!criterion) {
         return respond(404)
       }
@@ -2795,7 +2818,7 @@ export function installFakeApi(state: FakeApi) {
           impact: created.impact,
           help: created.title,
           helpUrl: null,
-          criteria: [{ number: criterion.number, name: criterion.name, level: criterion.level, version: criterion.version }],
+          criteria: [{ number: criterion.number, name: criterion.name, level: criterion.level, version: criterion.version, en301549: criterion.clause }],
           viewports: [],
           occurrenceCount: 1,
           pageCount: created.pageUrl ? 1 : 0,
@@ -2815,7 +2838,7 @@ export function installFakeApi(state: FakeApi) {
           selector: created.selector,
           auditId: found.id,
           auditName: found.name,
-          criteria: [{ number: criterion.number, name: criterion.name, level: criterion.level, version: criterion.version }],
+          criteria: [{ number: criterion.number, name: criterion.name, level: criterion.level, version: criterion.version, en301549: criterion.clause }],
         })
         return respond(201, created)
       }
@@ -2845,7 +2868,7 @@ export function installFakeApi(state: FakeApi) {
             wcagLevel: body.wcagLevel,
             auditor: body.auditor || null,
             standard: body.standard ?? 'wcag',
-            checklistVersion: body.standard === 'turkeyLevelA' ? 'V2.2.30.01' : null,
+            checklistVersion: body.standard === 'turkeyLevelA' ? 'V2.2.30.01' : body.standard === 'en301549' ? (body.checklistVersion ?? '3.2.1') : null,
             platform: body.platform ?? 'web',
             institution: body.institution || null,
           })

@@ -26,6 +26,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { selectClass } from '@/lib/audits'
+import { isManualClause, itemTitle } from '@/lib/en301549'
 import { useDocumentTitle } from '@/lib/documentTitle'
 import { commonErrorMessage } from '@/lib/errors'
 
@@ -39,7 +40,7 @@ const number = computed(() => String(route.params.criterion))
 const criterion = ref<CriterionResult | null>(null)
 const error = ref<'notFound' | 'loadFailed' | null>(null)
 const announcement = ref('')
-useDocumentTitle(() => (criterion.value ? `${criterion.value.number} ${criterion.value.name}` : undefined))
+useDocumentTitle(() => (criterion.value ? itemTitle(criterion.value) : undefined))
 
 const guideKey = computed(() => `auditGuide.c${number.value.replaceAll('.', '_')}`)
 const impacts: Impact[] = ['critical', 'serious', 'moderate', 'minor']
@@ -359,11 +360,14 @@ function setBy(result: { updatedBy: string | null; updatedAt: string | null }) {
 
     <div class="grid min-w-0 gap-2">
       <PageHeading>
-        <template v-if="criterion">{{ criterion.number }} {{ criterion.name }}</template>
+        <template v-if="criterion">{{ itemTitle(criterion) }}</template>
         <template v-else>{{ t('checklist.criterion.title') }}</template>
       </PageHeading>
       <div v-if="criterion" class="flex flex-wrap items-center gap-2 text-sm" data-testid="criterion-summary">
-        <span>{{ t('checklist.item.level', { level: criterion.level }) }} · {{ t(`checklist.automation.${criterion.automation}`) }}</span>
+        <span>
+          {{ isManualClause(criterion) ? t('en301549.manualClause') : t('checklist.item.level', { level: criterion.level }) }} ·
+          {{ t(`checklist.automation.${criterion.automation}`) }}
+        </span>
         <span>{{ t('checklist.criterion.overall') }}:</span>
         <AuditOutcomeBadge :outcome="criterion.outcome" />
       </div>
@@ -385,7 +389,9 @@ function setBy(result: { updatedBy: string | null; updatedAt: string | null }) {
 
       <section aria-labelledby="guide-heading" class="grid max-w-3xl gap-2">
         <h2 id="guide-heading" class="text-lg font-semibold">{{ t('checklist.criterion.guideHeading') }}</h2>
-        <p data-testid="criterion-guide">{{ te(guideKey) ? t(guideKey) : t('checklist.criterion.noGuide') }}</p>
+        <p data-testid="criterion-guide">
+          {{ te(guideKey) ? t(guideKey) : isManualClause(criterion) ? t('en301549.manualGuide') : t('checklist.criterion.noGuide') }}
+        </p>
         <a
           v-if="criterion.understandingUrl"
           :href="criterion.understandingUrl"

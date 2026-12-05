@@ -16,6 +16,9 @@
     "allImpacts": "Bütün önem dereceleri",
     "criterion": "WCAG başarı ölçütü",
     "allCriteria": "Bütün başarı ölçütleri",
+    "clause": "EN 301 549 maddesi",
+    "allClauses": "Bütün maddeler",
+    "clauseOption": "{clause} (WCAG {number} {name})",
     "level": "WCAG düzeyi",
     "allLevels": "Bütün düzeyler",
     "levelUpTo": {

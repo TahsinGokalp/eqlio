@@ -1,0 +1,17 @@
+{
+  "standardName": "EN 301 549 V{version}",
+  "clause": "EN 301 549 maddesi",
+  "manualClause": "Yalnızca elle denetlenir, WCAG karşılığı yok",
+  "manualGuide": "EN 301 549'un bu maddesinin WCAG karşılığı yoktur ve hiçbir kural onu denetlemez. Yalnızca sitede maddenin konusu olan şey (ör. video, kullanım belgeleri ya da destek hizmetleri) varsa uygulanır; maddeyi standarttan okuyun, örneklem sayfalarını denetleyin, uygulanmıyorsa uygulanamaz olarak kaydedin.",
+  "fixedLevel": "EN 301 549 V{version}, 9. bölümünün dayandığı WCAG {wcag} AA düzeyine göre denetlenir.",
+  "form": {
+    "versionLegend": "EN 301 549 sürümü",
+    "versionHint": "Denetim başlatılırken seçilir; 9. bölümün WCAG sürümünü sürüm belirler.",
+    "version": "V{version} (WCAG {wcag})",
+    "cited": "AB Resmî Gazetesi'nde atıflı",
+    "notCited": "AB Resmî Gazetesi'nde henüz atıf yok",
+    "fixedLevel": "WCAG sürümü ve düzeyi seçilen EN 301 549 sürümüne göre belirlenir (AA düzeyi)."
+  },
+  "issueCriterion": "{text} (EN 301 549 maddesi {clause})",
+  "issueClause": "EN 301 549 maddesi {clause} {name}"
+}

@@ -67,6 +67,9 @@ const details = ref<DetailsForm>({
 const detailErrors = ref<Partial<Record<'name' | 'date' | 'auditor' | 'institution', string>>>({})
 const detailFields = ['name', 'date', 'auditor', 'institution'] as const
 const turkey = computed(() => audit.value?.standard === 'turkeyLevelA')
+/** EN 301 549 fixes the WCAG version and level by its version, like the Turkish checklist fixes them. */
+const en301549 = computed(() => audit.value?.standard === 'en301549')
+const fixedLevel = computed(() => turkey.value || en301549.value)
 const platform = computed({
   get: () => details.value.platform as string,
   set: (value: string) => {
@@ -381,6 +384,7 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
         {{ formatAuditDate(audit.date, locale) }} · WCAG {{ audit.wcagVersion }} {{ audit.wcagLevel }} ·
         {{ t(`audits.status.${audit.status}`) }}
         <template v-if="turkey">· {{ t('review.standardName.turkeyLevelA', { version: audit.checklistVersion ?? '' }) }}</template>
+        <template v-if="en301549">· {{ t('en301549.standardName', { version: audit.checklistVersion ?? '' }) }}</template>
       </p>
     </div>
 
@@ -479,12 +483,15 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
                   <Input v-bind="field" v-model="details.date" type="date" class="h-9" />
                 </FormField>
                 <p v-if="turkey" class="text-sm sm:col-span-2 sm:self-end">{{ t('review.form.fixedLevel') }}</p>
-                <FormField v-if="!turkey" id="audit-version" v-slot="field" :label="t('audits.form.wcagVersion')">
+                <p v-if="en301549" class="text-sm sm:col-span-2 sm:self-end" data-testid="audit-en-fixed-level">
+                  {{ t('en301549.fixedLevel', { version: audit?.checklistVersion ?? '', wcag: audit?.wcagVersion ?? '' }) }}
+                </p>
+                <FormField v-if="!fixedLevel" id="audit-version" v-slot="field" :label="t('audits.form.wcagVersion')">
                   <select v-bind="field" v-model="details.wcagVersion" :class="selectClass">
                     <option v-for="version in wcagVersions" :key="version" :value="version">WCAG {{ version }}</option>
                   </select>
                 </FormField>
-                <FormField v-if="!turkey" id="audit-level" v-slot="field" :label="t('audits.form.wcagLevel')">
+                <FormField v-if="!fixedLevel" id="audit-level" v-slot="field" :label="t('audits.form.wcagLevel')">
                   <select v-bind="field" v-model="details.wcagLevel" :class="selectClass">
                     <option v-for="level in wcagLevels" :key="level" :value="level">{{ level }}</option>
                   </select>

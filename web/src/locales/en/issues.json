@@ -16,6 +16,9 @@
     "allImpacts": "All severities",
     "criterion": "WCAG success criterion",
     "allCriteria": "All success criteria",
+    "clause": "EN 301 549 clause",
+    "allClauses": "All clauses",
+    "clauseOption": "{clause} (WCAG {number} {name})",
     "level": "WCAG level",
     "allLevels": "All levels",
     "levelUpTo": {

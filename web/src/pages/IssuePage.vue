@@ -4,7 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ElementScreenshot from '@/components/scans/ElementScreenshot.vue'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
-import { api, NotFoundError, UnauthorizedError, type IssueDetail, type IssueState } from '@/api'
+import { api, NotFoundError, UnauthorizedError, type IssueDetail, type IssueState, type WcagCriterion } from '@/api'
 import IssueExplanationPanel from '@/components/issues/IssueExplanationPanel.vue'
 import IssueFixPanel from '@/components/issues/IssueFixPanel.vue'
 import IssueStatusBadge from '@/components/issues/IssueStatusBadge.vue'
@@ -117,6 +117,15 @@ function viewportNames(viewports: string[]): string {
 
 const selectClass =
   'border-input bg-background focus-visible:ring-ring h-9 w-full max-w-sm rounded-md border px-3 text-sm outline-hidden focus-visible:ring-2'
+
+/** A criterion of the issue with the EN 301 549 clause that requires it, or the clause checked by hand it was recorded from. */
+function criterionText(criterion: WcagCriterion): string {
+  if (!criterion.level) {
+    return t('en301549.issueClause', { clause: criterion.en301549 ?? criterion.number, name: criterion.name })
+  }
+  const text = t('results.criterion', { number: criterion.number, name: criterion.name, level: criterion.level })
+  return criterion.en301549 ? t('en301549.issueCriterion', { text, clause: criterion.en301549 }) : text
+}
 </script>
 
 <template>
@@ -161,7 +170,7 @@ const selectClass =
             <dt class="text-muted-foreground">{{ t('results.criteria') }}</dt>
             <dd>
               <template v-for="criterion in issue.criteria" :key="criterion.number">
-                {{ t('results.criterion', { number: criterion.number, name: criterion.name, level: criterion.level }) }}
+                {{ criterionText(criterion) }}
               </template>
             </dd>
           </template>
@@ -221,7 +230,7 @@ const selectClass =
           <h3 class="font-medium">{{ t('results.criteria') }}</h3>
           <ul class="grid gap-1 text-sm" data-testid="issue-criteria">
             <li v-for="criterion in issue.criteria" :key="criterion.number">
-              {{ t('results.criterion', { number: criterion.number, name: criterion.name, level: criterion.level }) }}
+              {{ criterionText(criterion) }}
             </li>
           </ul>
         </template>
