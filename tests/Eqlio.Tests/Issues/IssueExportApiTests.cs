@@ -145,6 +145,7 @@ public sealed class IssueExportApiTests(PostgresFixture postgres) : IAsyncLifeti
         Assert.Equal("1.1.1", first.GetProperty("criteria")[0].GetProperty("number").GetString());
         Assert.Equal("Metin Dışı İçerik", first.GetProperty("criteria")[0].GetProperty("name").GetString());
         Assert.Equal(FormulaHtml, first.GetProperty("example").GetProperty("html").GetString());
+        Assert.Matches("^[0-9a-f]{64}$", first.GetProperty("fingerprint").GetString());
     }
 
     [Theory]

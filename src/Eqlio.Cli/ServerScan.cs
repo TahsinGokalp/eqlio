@@ -120,6 +120,7 @@ internal sealed class ServerScan(HttpClient http, TextWriter progress, bool quie
                 OccurrenceCount = issue.OccurrenceCount,
                 Pages = issue.Pages,
                 Example = issue.Example is { } example ? new CliExample(example.PageUrl, example.Selector, example.Html) : null,
+                Fingerprint = issue.Fingerprint,
             }));
         }
 
@@ -225,7 +226,8 @@ internal sealed class ServerScan(HttpClient http, TextWriter progress, bool quie
         IReadOnlyList<string> Viewports,
         int OccurrenceCount,
         IReadOnlyList<string> Pages,
-        ExportedExample? Example);
+        ExportedExample? Example,
+        string? Fingerprint);
 
     private sealed record ExportedCriterion(string Number, string Name, string Level);
 

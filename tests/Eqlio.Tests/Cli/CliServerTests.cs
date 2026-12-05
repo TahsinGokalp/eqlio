@@ -12,6 +12,32 @@ public sealed class CliServerTests
     private static readonly Guid ScanId = Guid.Parse("0193b0e1-0000-7000-8000-000000000002");
 
     [Fact]
+    public async Task A_server_scan_matches_the_baseline_by_the_fingerprint_the_server_sends()
+    {
+        var baseline = Path.Combine(Path.GetTempPath(), $"eqlio-server-baseline-{Guid.NewGuid():N}.json");
+        try
+        {
+            await File.WriteAllTextAsync(baseline, """
+                {"format":"eqlio-baseline","version":1,"issues":[{"fingerprint":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","ruleId":"color-contrast","impact":"serious"},
+                {"fingerprint":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","ruleId":"image-alt","impact":"critical"}]}
+                """);
+            string[] args = ["scan", "--server", "https://eqlio.example", "--project", ProjectId.ToString(), "--poll-seconds", "0.1", "--baseline", baseline, "-q"];
+            var run = await CliRun.RunAsync(args, variables: new() { ["EQLIO_TOKEN"] = "eqlio_secret" }, server: new FakeServer());
+
+            Assert.Equal(CliApp.Clean, run.Code);
+            Assert.Contains("0 new failures, 1 known, 1 listed in the baseline not found", run.Out, StringComparison.Ordinal);
+
+            await File.WriteAllTextAsync(baseline, """{"format":"eqlio-baseline","version":1,"issues":[]}""");
+            var fresh = await CliRun.RunAsync(args, variables: new() { ["EQLIO_TOKEN"] = "eqlio_secret" }, server: new FakeServer());
+            Assert.Equal(CliApp.ThresholdExceeded, fresh.Code);
+        }
+        finally
+        {
+            File.Delete(baseline);
+        }
+    }
+
+    [Fact]
     public async Task A_server_scan_is_started_with_the_token_waited_for_and_its_issues_downloaded()
     {
         var server = new FakeServer();
@@ -134,7 +160,8 @@ public sealed class CliServerTests
                     "help":"Elements must meet minimum color contrast ratio thresholds","helpUrl":null,"bestPractice":false,
                     "criteria":[{"number":"1.4.3","name":"Contrast (Minimum)","level":"AA","version":"2.0"}],"viewports":["desktop"],
                     "occurrenceCount":3,"pages":["https://site.example/","https://site.example/pricing"],"status":"open",
-                    "example":{"pageUrl":"https://site.example/","selector":".note","html":"<p class=\"note\">"},"pageCount":2}]}
+                    "example":{"pageUrl":"https://site.example/","selector":".note","html":"<p class=\"note\">"},"pageCount":2,
+                    "fingerprint":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]}
                     """);
             }
 

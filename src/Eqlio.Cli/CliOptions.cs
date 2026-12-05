@@ -34,6 +34,23 @@ internal sealed class ScanCommandOptions
 
     public string? HtmlPath { get; set; }
 
+    public string? MarkdownPath { get; set; }
+
+    /// <summary>The baseline file: failures in it do not count towards <see cref="FailOn"/>.</summary>
+    public string? BaselinePath { get; set; }
+
+    /// <summary>Write the scan's failures to <see cref="BaselinePath"/> instead of failing on them.</summary>
+    public bool UpdateBaseline { get; set; }
+
+    /// <summary>A directory to serve on the loopback interface and scan, such as a site's build output.</summary>
+    public string? ServeDirectory { get; set; }
+
+    /// <summary>With <see cref="ServeDirectory"/>: the path of the page to check, or where the crawl starts.</summary>
+    public string? ServePath { get; set; }
+
+    /// <summary>With <see cref="ServeDirectory"/>: the path of the sitemap to check.</summary>
+    public string? ServeSitemapPath { get; set; }
+
     /// <summary>The least severe failure that makes the exit code 1; null never fails.</summary>
     public string? FailOn { get; set; } = "minor";
 
@@ -102,12 +119,20 @@ internal static class CliParser
             switch (arg)
             {
                 case "--sitemap":
-                    if (!TryUrl(Value(), out var sitemap))
+                    var sitemapValue = Value();
+                    if (sitemapValue is not null && sitemapValue.StartsWith('/'))
                     {
-                        return "--sitemap needs a full http or https address.";
+                        options.ServeSitemapPath = sitemapValue;
+                    }
+                    else if (!TryUrl(sitemapValue, out var sitemap))
+                    {
+                        return "--sitemap needs a full http or https address (or, with --serve, a path such as /sitemap.xml).";
+                    }
+                    else
+                    {
+                        options.Sitemap = sitemap;
                     }
 
-                    options.Sitemap = sitemap;
                     options.StandaloneOnly.Add(arg);
                     break;
                 case "--crawl":
@@ -201,6 +226,39 @@ internal static class CliParser
                         return "--html needs a file path.";
                     }
 
+                    break;
+                case "--markdown":
+                    options.MarkdownPath = Value();
+                    if (string.IsNullOrEmpty(options.MarkdownPath))
+                    {
+                        return "--markdown needs a file path, or - for standard output.";
+                    }
+
+                    break;
+                case "--baseline":
+                    options.BaselinePath = Value();
+                    if (string.IsNullOrEmpty(options.BaselinePath) || options.BaselinePath == "-")
+                    {
+                        return "--baseline needs a file path.";
+                    }
+
+                    break;
+                case "--update-baseline":
+                    options.UpdateBaseline = true;
+                    break;
+                case "--serve":
+                    options.ServeDirectory = Value();
+                    if (string.IsNullOrEmpty(options.ServeDirectory))
+                    {
+                        return "--serve needs a directory, for example ./dist.";
+                    }
+
+                    if (!Directory.Exists(options.ServeDirectory))
+                    {
+                        return $"--serve: the directory {options.ServeDirectory} does not exist.";
+                    }
+
+                    options.StandaloneOnly.Add(arg);
                     break;
                 case "--fail-on":
                     var failOn = Value();
@@ -300,6 +358,47 @@ internal static class CliParser
             }
         }
 
+        if (options.UpdateBaseline && options.BaselinePath is null)
+        {
+            return "--update-baseline needs --baseline with the file to write.";
+        }
+
+        if (options.MarkdownPath == "-" && options.JsonPath == "-")
+        {
+            return "Only one of --json and --markdown can write to standard output.";
+        }
+
+        if (options.ServeDirectory is not null)
+        {
+            if (options.Server is not null)
+            {
+                return "--serve works only without --server: the pages are served and checked on this machine.";
+            }
+
+            if (options.BlockPrivate)
+            {
+                return "--serve serves the directory on this machine's loopback address, which --block-private refuses.";
+            }
+
+            if (options.Sitemap is not null)
+            {
+                return "With --serve, give the sitemap as a path in the directory, for example --sitemap /sitemap.xml.";
+            }
+
+            if (positional is not null && !positional.StartsWith('/'))
+            {
+                return "With --serve, give the page as a path in the directory, for example /docs/, or leave it out for /.";
+            }
+
+            options.ServePath = positional ?? (options.ServeSitemapPath is null || options.Crawl ? "/" : null);
+            return null;
+        }
+
+        if (options.ServeSitemapPath is not null)
+        {
+            return "--sitemap needs a full http or https address; a path works only with --serve.";
+        }
+
         if (positional is not null)
         {
             if (!TryUrl(positional, out var url))
@@ -364,6 +463,7 @@ internal static class CliParser
     public const string ScanHelp = """
         Usage: eqlio scan <address> [options]
                eqlio scan --sitemap <address> [options]
+               eqlio scan [path] --serve <directory> [options]
                eqlio scan [address] --server <address> --project <id> [options]
 
         Checks web pages for accessibility problems with the same browser and rules as an Eqlio server.
@@ -387,15 +487,23 @@ internal static class CliParser
           --layout                Also narrow, zoom and re-space each page (layout checks).
           --block-private         Refuse internal addresses (localhost, private networks), as a server does.
                                   Off by default: a developer usually checks their own machine.
+          --serve <directory>     Serve a directory (a site's build output) on this machine and check it; the
+                                  address is then a path in it, such as /docs/ (default /).
 
         Output:
           --json <file>           Write the results as JSON; - writes them to standard output instead of the summary.
           --html <file>           Write a report as one HTML file.
+          --markdown <file>       Write a summary in Markdown, for example for a CI job summary; - for standard output.
           --lang <language>       Language of rule names, criteria and the report: en (default), tr or de.
           --fail-on <severity>    Exit with 1 when a failure of this severity or worse is found:
                                   critical, serious, moderate, minor (default) or none.
           --quiet, -q             Do not print progress while pages are checked.
           --no-color              No colours. NO_COLOR in the environment does the same.
+
+        Baseline:
+          --baseline <file>       Failures listed in this file are known: only new failures count for --fail-on.
+          --update-baseline       Write the scan's failures to the --baseline file (created if missing) and
+                                  exit with 0 unless the scan could not be run.
 
         Scan on a server:
           --server <address>      The Eqlio installation, for example https://eqlio.example.org.
@@ -409,6 +517,7 @@ internal static class CliParser
         Examples:
           eqlio scan http://localhost:3000/ --html report.html
           eqlio scan https://example.org/ --crawl --max-pages 20 --fail-on serious --json results.json
+          eqlio scan --serve ./dist --crawl --baseline accessibility-baseline.json
           EQLIO_TOKEN=... eqlio scan --server https://eqlio.example.org --project 0193b0e0-0000-7000-8000-000000000000
         """;
 

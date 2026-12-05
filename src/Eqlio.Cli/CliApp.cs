@@ -88,15 +88,44 @@ internal static class CliApp
         var quiet = options.Quiet;
 
         CliReport report;
+        StaticSite? site = null;
         try
         {
+            // Read first, so a missing or broken baseline stops the run before any page is opened.
+            IReadOnlySet<string>? known = null;
+            if (options.BaselinePath is { } baselinePath && !(options.UpdateBaseline && !File.Exists(baselinePath)))
+            {
+                known = await BaselineFile.ReadAsync(baselinePath, cancellationToken);
+            }
+
+            if (options.ServeDirectory is { } directory)
+            {
+                site = StaticSite.Start(directory);
+                options.Url = options.ServePath is { } path ? new Uri(site.Origin, path) : null;
+                options.Sitemap = options.ServeSitemapPath is { } sitemapPath ? new Uri(site.Origin, sitemapPath) : null;
+                if (!quiet)
+                {
+                    env.Err.WriteLine($"Serving {Path.GetFullPath(directory)} at {site.Origin}");
+                }
+            }
+
             report = options.Server is not null
                 ? await ServerAsync(options, env, quiet, cancellationToken)
                 : await LocalAsync(options, progress, quiet, cancellationToken);
+
+            if (options.BaselinePath is { } file)
+            {
+                report = BaselineFile.Apply(report, known ?? new HashSet<string>(), file, options.UpdateBaseline);
+            }
         }
         catch (CliException exception)
         {
             env.Err.WriteLine(exception.Message);
+            return Error;
+        }
+        catch (Exception exception) when (exception is System.Net.HttpListenerException or System.Net.Sockets.SocketException)
+        {
+            env.Err.WriteLine($"The directory could not be served: {exception.Message}");
             return Error;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -116,6 +145,17 @@ internal static class CliApp
             env.Err.WriteLine("On Linux, missing system libraries are installed with: eqlio install-browsers --with-deps (as root).");
             return Error;
         }
+        finally
+        {
+            if (site is not null)
+            {
+                await site.DisposeAsync();
+            }
+        }
+
+        // A local scan whose pages could all not be checked did not check anything: that is not a clean result,
+        // and its empty list of failures must not replace a baseline.
+        var nothingChecked = report.Source == "local" && report.Summary.PagesChecked == 0;
 
         try
         {
@@ -136,6 +176,24 @@ internal static class CliApp
             {
                 await File.WriteAllTextAsync(htmlPath, HtmlReport.Build(report), cancellationToken);
             }
+
+            if (options.MarkdownPath is { } markdownPath)
+            {
+                var markdown = MarkdownReport.Build(report);
+                if (markdownPath == "-")
+                {
+                    env.Out.WriteLine(markdown);
+                }
+                else
+                {
+                    await File.WriteAllTextAsync(markdownPath, markdown, cancellationToken);
+                }
+            }
+
+            if (options.UpdateBaseline && !nothingChecked)
+            {
+                await File.WriteAllTextAsync(options.BaselinePath!, BaselineFile.From(report).Serialize(), cancellationToken);
+            }
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -143,8 +201,8 @@ internal static class CliApp
             return Error;
         }
 
-        // With JSON on standard output, the summary goes to standard error so the JSON stays readable by tools.
-        var summary = options.JsonPath == "-" ? env.Err : env.Out;
+        // With JSON or Markdown on standard output, the summary goes to standard error so the output stays readable by tools.
+        var summary = options.JsonPath == "-" || options.MarkdownPath == "-" ? env.Err : env.Out;
         TerminalSummary.Write(summary, report, color);
         var t = new CliTexts(report.Language);
         if (options.JsonPath is { } written && written != "-")
@@ -157,11 +215,20 @@ internal static class CliApp
             summary.WriteLine(t.Format("htmlWritten", options.HtmlPath));
         }
 
-        // A local scan whose pages could all not be checked did not check anything: that is not a clean result.
-        if (report.Source == "local" && report.Summary.PagesChecked == 0)
+        if (options.MarkdownPath is { } md && md != "-")
         {
-            env.Err.WriteLine("No page could be checked.");
+            summary.WriteLine(t.Format("markdownWritten", md));
+        }
+
+        if (nothingChecked)
+        {
+            env.Err.WriteLine(options.UpdateBaseline ? "No page could be checked; the baseline was not changed." : "No page could be checked.");
             return Error;
+        }
+
+        if (options.UpdateBaseline)
+        {
+            summary.WriteLine(t.Format("baselineWritten", options.BaselinePath!, report.Summary.Failures));
         }
 
         return report.Failed ? ThresholdExceeded : Clean;

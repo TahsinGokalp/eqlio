@@ -48,6 +48,9 @@ internal sealed record CliReport
 
     public bool Failed { get; init; }
 
+    /// <summary>Set when a baseline was given: how many failures are new, known and no longer found.</summary>
+    public CliBaseline? Baseline { get; init; }
+
     public required CliSummary Summary { get; init; }
 
     public IReadOnlyList<CliIssue> Issues { get; init; } = [];
@@ -103,6 +106,7 @@ internal sealed record CliReport
                     OccurrenceCount = group.Count(),
                     Pages = [.. group.Select(pair => pair.page.Url).Distinct().Order(StringComparer.Ordinal)],
                     Example = new CliExample(firstPage.Url, first.Selector, first.Html),
+                    Fingerprint = first.Fingerprint,
                 };
             })
             .OrderBy(issue => issue.Kind)
@@ -184,6 +188,12 @@ internal sealed record CliIssue
     public IReadOnlyList<string> Pages { get; init; } = [];
 
     public CliExample? Example { get; init; }
+
+    /// <summary>The issue fingerprint a baseline matches failures by.</summary>
+    public string? Fingerprint { get; init; }
+
+    /// <summary>With a baseline: true when the baseline does not list this issue.</summary>
+    public bool? New { get; init; }
 }
 
 internal sealed record CliCriterion(string Number, string Name, string Level);

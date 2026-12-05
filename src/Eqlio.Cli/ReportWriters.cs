@@ -64,8 +64,13 @@ internal static class TerminalSummary
             .Select(s => $"{report.Summary.FailuresBySeverity[s]} {t[s].ToLowerInvariant()}"));
         output.WriteLine($"{t["failures"]}: {report.Summary.Failures}{(bySeverity.Length > 0 ? $" ({bySeverity})" : string.Empty)}");
         output.WriteLine($"{t["needsReview"]}: {report.Summary.NeedsReview}");
+        if (BaselineLine(report, t) is { } baselineLine)
+        {
+            output.WriteLine(baselineLine);
+        }
 
-        var failures = report.Issues.Where(i => i.Kind == ScanIssueKind.Violation).ToList();
+        // New failures first, so they are read before the known ones.
+        var failures = report.Issues.Where(i => i.Kind == ScanIssueKind.Violation).OrderBy(i => i.New == false).ToList();
         if (failures.Count == 0)
         {
             output.WriteLine(t["noFailures"]);
@@ -76,8 +81,8 @@ internal static class TerminalSummary
         {
             number++;
             output.WriteLine();
-            var severity = t[issue.Impact];
-            var label = color && StandaloneRank(issue.Impact) <= 1 ? $"{Bold}{Red}{severity}{Reset}" : severity;
+            var severity = Severity(issue, t);
+            var label = color && StandaloneRank(issue.Impact) <= 1 && issue.New != false ? $"{Bold}{Red}{severity}{Reset}" : severity;
             output.WriteLine($"{number}. {label}: {issue.Help}");
             var criteria = issue.Criteria.Count > 0
                 ? $"{t["criteria"]} {string.Join("; ", issue.Criteria.Select(c => $"{c.Number} {c.Name} ({c.Level})"))}"
@@ -103,13 +108,49 @@ internal static class TerminalSummary
         }
 
         output.WriteLine();
-        var result = report.FailOn is null
-            ? t.Format("resultNoThreshold", report.Summary.Failures)
-            : report.Failed
-                ? t.Format("resultFailed", failures.Count(i => StandaloneRank(i.Impact) <= StandaloneRank(report.FailOn)), report.FailOn)
-                : t.Format("resultPassed", report.FailOn);
+        var result = Result(report, t);
         output.WriteLine(color ? $"{Bold}{t["result"]}: {result}{Reset}" : $"{t["result"]}: {result}");
     }
+
+    /// <summary>The result line's words, the same in the summary and the reports.</summary>
+    public static string Result(CliReport report, CliTexts t)
+    {
+        var failures = report.Issues.Where(i => i.Kind == ScanIssueKind.Violation).ToList();
+        int AtThreshold(IEnumerable<CliIssue> issues) => issues.Count(i => StandaloneRank(i.Impact) <= StandaloneRank(report.FailOn!));
+        if (report.Baseline is { } baseline)
+        {
+            if (baseline.Updated)
+            {
+                return t.Format("resultUpdated", baseline.NewFailures + baseline.KnownFailures);
+            }
+
+            var fresh = failures.Where(i => i.New == true).ToList();
+            return report.FailOn is null
+                ? t.Format("resultNoThresholdNew", fresh.Count)
+                : report.Failed
+                    ? t.Format("resultFailedNew", AtThreshold(fresh), report.FailOn, baseline.KnownFailures)
+                    : t.Format("resultPassedNew", report.FailOn, baseline.KnownFailures);
+        }
+
+        return report.FailOn is null
+            ? t.Format("resultNoThreshold", report.Summary.Failures)
+            : report.Failed
+                ? t.Format("resultFailed", AtThreshold(failures), report.FailOn)
+                : t.Format("resultPassed", report.FailOn);
+    }
+
+    /// <summary>The baseline line, or null without a baseline.</summary>
+    public static string? BaselineLine(CliReport report, CliTexts t) => report.Baseline is { } b
+        ? $"{t["baseline"]}: {t.Format("baselineLine", b.File, b.NewFailures, b.KnownFailures, b.NotFound)}"
+        : null;
+
+    /// <summary>The issue's severity, with "new" or "known" when a baseline was given.</summary>
+    public static string Severity(CliIssue issue, CliTexts t) => issue.New switch
+    {
+        true => $"{t[issue.Impact]} ({t["new"]})",
+        false => $"{t[issue.Impact]} ({t["known"]})",
+        null => t[issue.Impact],
+    };
 
     private static int StandaloneRank(string impact) => Eqlio.Scanner.Standalone.StandaloneScan.ImpactRank(impact);
 }
@@ -189,23 +230,38 @@ internal static class HtmlReport
             html.Append($"<li>{E(t[severity])}: {report.Summary.FailuresBySeverity.GetValueOrDefault(severity)}</li>\n");
         }
 
-        html.Append($"<li>{E(t["needsReview"])}: {report.Summary.NeedsReview}</li>\n</ul>\n");
-        var result = report.FailOn is null
-            ? t.Format("resultNoThreshold", report.Summary.Failures)
-            : report.Failed
-                ? t.Format("resultFailed", report.Issues.Count(i => i.Kind == ScanIssueKind.Violation &&
-                    Eqlio.Scanner.Standalone.StandaloneScan.ImpactRank(i.Impact) <= Eqlio.Scanner.Standalone.StandaloneScan.ImpactRank(report.FailOn)), report.FailOn)
-                : t.Format("resultPassed", report.FailOn);
-        html.Append($"<p><strong>{E(t["result"])}:</strong> {E(result)}</p>\n");
-
-        html.Append($"<h2>{E(t["failures"])}</h2>\n");
-        var failures = report.Issues.Where(i => i.Kind == ScanIssueKind.Violation).ToList();
-        if (failures.Count == 0)
+        html.Append($"<li>{E(t["needsReview"])}: {report.Summary.NeedsReview}</li>\n");
+        if (TerminalSummary.BaselineLine(report, t) is { } baselineLine)
         {
-            html.Append($"<p>{E(t["noFailures"])}</p>\n");
+            html.Append($"<li>{E(baselineLine)}</li>\n");
         }
 
-        Issues(html, t, failures);
+        html.Append("</ul>\n");
+        html.Append($"<p><strong>{E(t["result"])}:</strong> {E(TerminalSummary.Result(report, t))}</p>\n");
+
+        var failures = report.Issues.Where(i => i.Kind == ScanIssueKind.Violation).ToList();
+        if (report.Baseline is null)
+        {
+            html.Append($"<h2>{E(t["failures"])}</h2>\n");
+            if (failures.Count == 0)
+            {
+                html.Append($"<p>{E(t["noFailures"])}</p>\n");
+            }
+
+            Issues(html, t, failures);
+        }
+        else
+        {
+            var fresh = failures.Where(i => i.New == true).ToList();
+            html.Append($"<h2>{E(t["newFailures"])}: {fresh.Count}</h2>\n");
+            Issues(html, t, fresh);
+            var known = failures.Where(i => i.New == false).ToList();
+            if (known.Count > 0)
+            {
+                html.Append($"<h2>{E(t["knownFailures"])}: {known.Count}</h2>\n");
+                Issues(html, t, known);
+            }
+        }
 
         var review = report.Issues.Where(i => i.Kind == ScanIssueKind.NeedsReview).ToList();
         if (review.Count > 0)
@@ -294,4 +350,158 @@ internal static class HtmlReport
     }
 
     private static string E(string value) => WebUtility.HtmlEncode(value);
+}
+
+/// <summary>
+/// A short summary in Markdown, for a CI job summary or a merge request: headings, lists and words, with the
+/// failures (new ones first, when a baseline was given) up to a limit; the HTML report has the rest.
+/// </summary>
+internal static class MarkdownReport
+{
+    /// <summary>Most failures listed; a job summary has a size limit and is read on one screen.</summary>
+    public const int MaxListed = 30;
+
+    public static string Build(CliReport report)
+    {
+        var t = new CliTexts(report.Language);
+        var md = new StringBuilder();
+        md.Append($"## {Text(t["title"])}\n\n");
+        Fact(md, t["address"], report.Url);
+        Fact(md, t["sitemap"], report.Sitemap);
+        Fact(md, t["server"], report.Server);
+        Fact(md, t["scanId"], report.ScanId is null ? null : $"{report.ScanId} ({report.ScanStatus})");
+        Fact(md, t["rules"], report.WcagVersion is null ? null : $"WCAG {report.WcagVersion} {report.WcagLevel}, {t["engine"]} {report.EngineVersion}");
+        Fact(md, t["viewports"], report.Viewports.Count > 0 ? string.Join(", ", report.Viewports) : null);
+        var pages = report.Summary.PagesChecked.ToString(CultureInfo.InvariantCulture);
+        if (report.Summary.PagesNotChecked > 0)
+        {
+            pages += $" ({t.Format("pagesNotChecked", report.Summary.PagesNotChecked)})";
+        }
+
+        Fact(md, t["pages"], pages);
+        var bySeverity = string.Join(", ", CliParser.Severities
+            .Where(s => report.Summary.FailuresBySeverity.GetValueOrDefault(s) > 0)
+            .Select(s => $"{report.Summary.FailuresBySeverity[s]} {t[s].ToLowerInvariant()}"));
+        Fact(md, t["failures"], $"{report.Summary.Failures}{(bySeverity.Length > 0 ? $" ({bySeverity})" : string.Empty)}");
+        Fact(md, t["needsReview"], report.Summary.NeedsReview.ToString(CultureInfo.InvariantCulture));
+        if (report.Baseline is { } b)
+        {
+            Fact(md, t["baseline"], t.Format("baselineLine", b.File, b.NewFailures, b.KnownFailures, b.NotFound));
+        }
+
+        md.Append($"\n**{Text(t["result"])}:** {Text(TerminalSummary.Result(report, t))}\n");
+        if (report.Summary.LimitReached)
+        {
+            md.Append($"\n{Text(t["limit"])}\n");
+        }
+
+        var failures = report.Issues.Where(i => i.Kind == ScanIssueKind.Violation).ToList();
+        if (report.Baseline is null)
+        {
+            md.Append($"\n### {Text(t["failures"])}\n\n");
+            if (failures.Count == 0)
+            {
+                md.Append($"{Text(t["noFailures"])}\n");
+            }
+
+            List(md, t, failures);
+        }
+        else
+        {
+            var fresh = failures.Where(i => i.New == true).ToList();
+            md.Append($"\n### {Text(t["newFailures"])}: {fresh.Count}\n\n");
+            List(md, t, fresh);
+            var known = failures.Where(i => i.New == false).ToList();
+            if (known.Count > 0)
+            {
+                // Collapsed: the known failures are not what the change is about.
+                md.Append($"\n<details>\n<summary>{WebUtility.HtmlEncode(t["knownFailures"])}: {known.Count}</summary>\n\n");
+                List(md, t, known);
+                md.Append("\n</details>\n");
+            }
+        }
+
+        var notChecked = report.Pages.Where(p => p.Status != ScanPageStatus.Completed).ToList();
+        if (notChecked.Count > 0)
+        {
+            md.Append($"\n### {Text(t["pagesHeading"])}, {Text(t.Format("pagesNotChecked", notChecked.Count))}\n\n");
+            foreach (var page in notChecked.Take(MaxListed))
+            {
+                md.Append($"- {Code(page.Url)}: {Text(page.Problem ?? page.Reason?.ToString() ?? string.Empty)}\n");
+            }
+        }
+
+        md.Append($"\n{Text(t["generated"])}\n");
+        return md.ToString();
+    }
+
+    private static void List(StringBuilder md, CliTexts t, IReadOnlyList<CliIssue> issues)
+    {
+        var number = 0;
+        foreach (var issue in issues.Take(MaxListed))
+        {
+            number++;
+            md.Append($"{number}. **{Text(t[issue.Impact])}**: {Text(issue.Help)}  \n");
+            var criteria = issue.Criteria.Count > 0
+                ? $"{t["criteria"]} {string.Join("; ", issue.Criteria.Select(c => $"{c.Number} {c.Name} ({c.Level})"))}"
+                : t["bestPractice"];
+            var rule = issue.HelpUrl is { Length: > 0 } url && Uri.TryCreate(url, UriKind.Absolute, out var help) && help.Scheme is "https" or "http"
+                ? $"[{Code(issue.RuleId)}]({help.AbsoluteUri.Replace(")", "%29", StringComparison.Ordinal)})"
+                : Code(issue.RuleId);
+            md.Append($"   {Text(t["rule"])}: {rule}. {Text(criteria)}. {Text(t.Format("elements", issue.OccurrenceCount, issue.Pages.Count))}.");
+            if (issue.Example is { PageUrl: { } page } example)
+            {
+                md.Append($"  \n   {Text(t["example"])}: {Code(page)}{(example.Selector is { } selector ? $", {Code(selector)}" : string.Empty)}");
+            }
+
+            md.Append('\n');
+        }
+
+        if (issues.Count > MaxListed)
+        {
+            md.Append($"\n{Text(t.Format("moreInReport", issues.Count - MaxListed))}\n");
+        }
+    }
+
+    private static void Fact(StringBuilder md, string name, string? value)
+    {
+        if (value is not null)
+        {
+            md.Append($"- {Text(name)}: {Text(value)}\n");
+        }
+    }
+
+    /// <summary>Text with Markdown and HTML characters escaped, so a page's words cannot change the layout.</summary>
+    internal static string Text(string value)
+    {
+        var text = new StringBuilder(value.Length);
+        foreach (var c in value.ReplaceLineEndings(" "))
+        {
+            if (c is '\\' or '`' or '*' or '_' or '[' or ']' or '<' or '>' or '#' or '|' or '~' or '!' or '&')
+            {
+                text.Append('\\');
+            }
+
+            text.Append(c);
+        }
+
+        return text.ToString();
+    }
+
+    /// <summary>A code span long enough to hold any backticks in the value.</summary>
+    internal static string Code(string value)
+    {
+        value = value.ReplaceLineEndings(" ");
+        var longest = 0;
+        var run = 0;
+        foreach (var c in value)
+        {
+            run = c == '`' ? run + 1 : 0;
+            longest = Math.Max(longest, run);
+        }
+
+        var fence = new string('`', longest + 1);
+        var pad = value.StartsWith('`') || value.EndsWith('`') ? " " : string.Empty;
+        return $"{fence}{pad}{value}{pad}{fence}";
+    }
 }

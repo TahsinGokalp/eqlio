@@ -37,6 +37,7 @@ Each issue is counted as the list counts it: in the list's scan (a scan's list) 
 | `review` | `review` | `problem`, `notProblem` or `later` for an undecided result a person has decided on; empty otherwise |
 | `note` | `note` | The issue's note; empty when there is none |
 | `example` | `example_page`, `example_selector`, `example_html` | The first element found: its page address, CSS selector and HTML |
+| `fingerprint` | | JSON only: what tells the issue from others across scans ([issue-grouping.md](issue-grouping.md)); the command-line tool's [baseline](cli.md#baseline-fail-only-on-new-issues) matches issues by it |
 
 Times are UTC: ISO 8601 with offset in JSON (`2026-12-03T06:28:57.804+00:00`), `2026-12-03 06:28:57` in CSV, which spreadsheets read as a date and time.
 
