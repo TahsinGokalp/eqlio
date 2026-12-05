@@ -385,6 +385,7 @@ The worker is polite to the site it scans:
 - Page requests of one scan start at least the project's wait apart, and at most as many pages as the concurrency setting are open at once.
 - Requests carry a Chrome User-Agent with `Eqlio/<version>` and a link to this repository appended; the mobile screen size sends a Chrome for Android one. Set `Scanner:UserAgent` to replace both, or `Scanner:MobileUserAgent` to replace only the mobile one. `robots.txt` and sitemaps are always read with the desktop one.
 - `robots.txt` and sitemaps are fetched through the same filtering proxy as the browser, so the internal-network rules below apply to them and to their redirects too.
+- Documents linked from the pages (PDF and office files) are not visited; after the last page the worker asks only for their headers, and for the first bytes of each PDF, through the same proxy and wait ([documents.md](documents.md)).
 
 Progress is in the scan summary: `pageCount` (pages found so far that the scan visits) and `pagesDone` (of those, the ones visited). The interface shows it and updates every two seconds while a scan runs.
 

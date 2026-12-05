@@ -139,7 +139,7 @@ Within **Later**, mobile app features come last.
 
 | ID | Feature | Phase |
 |---|---|---|
-| DC-01 | Find PDF files during a crawl and list them | Next |
+| DC-01 | Find PDF, Word, Excel and PowerPoint files linked from a site scan's pages and list them with their pages, link texts and sizes, without downloading them; a first look at each PDF from its first bytes (tagged, title, language); not scored ([documents.md](documents.md)) | Next |
 | DC-02 | PDF check: tagged or not, title, language, reading order, alt text, headings, tables, PDF/UA validation | Later |
 | DC-03 | AI-assisted PDF tagging with human review | Later |
 | DC-04 | Word, PowerPoint and Excel checks: headings, alt text, tables, reading order | Later |
