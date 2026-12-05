@@ -12,7 +12,7 @@ public sealed record SummaryCheckResult(IReadOnlyList<string> UnknownNumbers, IR
 
 /// <summary>
 /// Checks a model's summary before it is shown: every number in it must appear in the facts it was given, and it may
-/// not state or deny conformance in any of the three languages. Numbers written as words are not checked.
+/// not state or deny conformance in any of the interface languages. Numbers written as words are not checked.
 /// </summary>
 public static partial class SummaryCheck
 {
@@ -61,7 +61,9 @@ public static partial class SummaryCheck
                && allowed.Contains(number.ToString(CultureInfo.InvariantCulture));
     }
 
-    [GeneratedRegex(@"\d+(?:[.,]\d+)*", RegexOptions.CultureInvariant)]
+    // A no-break space (U+00A0) or narrow no-break space (U+202F) before three digits separates thousands, as French
+    // writes them ("1 234").
+    [GeneratedRegex(@"\d+(?:[.,]\d+|[\u00A0\u202F]\d{3}(?!\d))*", RegexOptions.CultureInvariant)]
     private static partial Regex Number();
 
     [GeneratedRegex(@"^\d{1,3}(?:[.,   ]\d{3})+$", RegexOptions.CultureInvariant)]
@@ -73,10 +75,11 @@ public static partial class SummaryCheck
     /// <summary>
     /// Words that state or deny conformance: compliant, conform(s/ance), meets/fails WCAG or a standard, fully
     /// accessible; uyumlu, uyum, standardı karşılıyor; konform, Konformität, erfüllt/entspricht WCAG or a norm,
-    /// vollständig barrierefrei.
+    /// vollständig barrierefrei; conforme, conformité, respecte/satisfait aux WCAG, au RGAA, à une norme or à des
+    /// exigences, entièrement/totalement/pleinement accessible.
     /// </summary>
     [GeneratedRegex(
-        @"\b(?:non-?)?complian\w*|\bconform\w*|\b(?:meets?|meeting|satisf(?:y|ies)|fails?|passes)\s+(?:all\s+)?(?:the\s+)?(?:wcag|standards?|requirements?|law|regulations?|legal)\w*|\bfully\s+accessible\b|\buyum\w*|\b\w*standart\w*\s+(?:\w+\s+)?karşıl\w*|\bgereklilik\w*\s+(?:\w+\s+)?karşıl\w*|\btamamen\s+erişilebilir\w*|\bkonform\w*|\bkonformität\w*|\b(?:erfüllt|erfüllen|entspricht|entsprechen)\s+(?:\w+\s+)?(?:wcag|norm|standard|anforderung|gesetz|richtlinie)\w*|\bvollständig\s+barrierefrei\w*",
+        @"\b(?:non-?)?complian\w*|\bconform\w*|\b(?:meets?|meeting|satisf(?:y|ies)|fails?|passes)\s+(?:all\s+)?(?:the\s+)?(?:wcag|standards?|requirements?|law|regulations?|legal)\w*|\bfully\s+accessible\b|\buyum\w*|\b\w*standart\w*\s+(?:\w+\s+)?karşıl\w*|\bgereklilik\w*\s+(?:\w+\s+)?karşıl\w*|\btamamen\s+erişilebilir\w*|\bkonform\w*|\bkonformität\w*|\b(?:erfüllt|erfüllen|entspricht|entsprechen)\s+(?:\w+\s+)?(?:wcag|norm|standard|anforderung|gesetz|richtlinie)\w*|\bvollständig\s+barrierefrei\w*|\b(?:respecte|respectent|respecter|satisfait|satisfont|satisfaire|remplit|remplissent|remplir)\s+(?:\w+\s+){0,3}?(?:wcag|rgaa|normes?|standards?|exigences?|loi|lois|réglementations?|référentiels?)\b|\b(?:entièrement|totalement|pleinement|parfaitement)\s+accessibles?\b",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Conformance();
 }

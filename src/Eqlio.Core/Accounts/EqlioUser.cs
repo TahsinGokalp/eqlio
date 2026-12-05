@@ -31,7 +31,7 @@ public class EqlioUser : IdentityUser<Guid>
     /// </summary>
     public bool IssueNotifications { get; set; } = true;
 
-    /// <summary>The language of the e-mails the user gets about issues: en, tr or de; empty for English.</summary>
+    /// <summary>The language of the e-mails the user gets about issues: en, tr, de or fr; empty for English.</summary>
     public string? MailLanguage { get; set; }
 
     public const int MailLanguageMaxLength = 8;

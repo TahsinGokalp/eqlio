@@ -22,36 +22,36 @@ internal static class TerminalSummary
         output.WriteLine($"{t["title"]}");
         if (report.Directory is not null)
         {
-            output.WriteLine($"{t["directory"]}: {report.Directory}");
+            output.WriteLine($"{t["directory"]}{t.Colon}{report.Directory}");
         }
 
         if (report.Url is not null)
         {
-            output.WriteLine($"{t["address"]}: {report.Url}");
+            output.WriteLine($"{t["address"]}{t.Colon}{report.Url}");
         }
 
         if (report.Sitemap is not null)
         {
-            output.WriteLine($"{t["sitemap"]}: {report.Sitemap}");
+            output.WriteLine($"{t["sitemap"]}{t.Colon}{report.Sitemap}");
         }
 
         if (report.Server is not null)
         {
-            output.WriteLine($"{t["server"]}: {report.Server}");
-            output.WriteLine($"{t["scanId"]}: {report.ScanId} ({report.ScanStatus})");
+            output.WriteLine($"{t["server"]}{t.Colon}{report.Server}");
+            output.WriteLine($"{t["scanId"]}{t.Colon}{report.ScanId} ({report.ScanStatus})");
         }
 
         if (report.WcagVersion is not null)
         {
-            output.WriteLine($"{t["rules"]}: WCAG {report.WcagVersion} {report.WcagLevel}, {t["engine"]} {report.EngineVersion}");
+            output.WriteLine($"{t["rules"]}{t.Colon}WCAG {report.WcagVersion} {report.WcagLevel}, {t["engine"]} {report.EngineVersion}");
         }
 
         if (report.Viewports.Count > 0)
         {
-            output.WriteLine($"{t["viewports"]}: {string.Join(", ", report.Viewports)}");
+            output.WriteLine($"{t["viewports"]}{t.Colon}{string.Join(", ", report.Viewports)}");
         }
 
-        var pages = $"{t["pages"]}: {report.Summary.PagesChecked}";
+        var pages = $"{t["pages"]}{t.Colon}{report.Summary.PagesChecked}";
         if (report.Summary.PagesNotChecked > 0)
         {
             pages += $" ({t.Format("pagesNotChecked", report.Summary.PagesNotChecked)})";
@@ -67,8 +67,8 @@ internal static class TerminalSummary
         var bySeverity = string.Join(", ", CliParser.Severities
             .Where(s => report.Summary.FailuresBySeverity.GetValueOrDefault(s) > 0)
             .Select(s => $"{report.Summary.FailuresBySeverity[s]} {t[s].ToLowerInvariant()}"));
-        output.WriteLine($"{t["failures"]}: {report.Summary.Failures}{(bySeverity.Length > 0 ? $" ({bySeverity})" : string.Empty)}");
-        output.WriteLine($"{t["needsReview"]}: {report.Summary.NeedsReview}");
+        output.WriteLine($"{t["failures"]}{t.Colon}{report.Summary.Failures}{(bySeverity.Length > 0 ? $" ({bySeverity})" : string.Empty)}");
+        output.WriteLine($"{t["needsReview"]}{t.Colon}{report.Summary.NeedsReview}");
         if (BaselineLine(report, t) is { } baselineLine)
         {
             output.WriteLine(baselineLine);
@@ -88,16 +88,16 @@ internal static class TerminalSummary
             output.WriteLine();
             var severity = Severity(issue, t);
             var label = color && StandaloneRank(issue.Impact) <= 1 && issue.New != false ? $"{Bold}{Red}{severity}{Reset}" : severity;
-            output.WriteLine($"{number}. {label}: {issue.Help}");
+            output.WriteLine($"{number}. {label}{t.Colon}{issue.Help}");
             var criteria = issue.Criteria.Count > 0
                 ? $"{t["criteria"]} {string.Join("; ", issue.Criteria.Select(c => $"{c.Number} {c.Name} ({c.Level})"))}"
                 : t["bestPractice"];
-            output.WriteLine($"   {t["rule"]}: {issue.RuleId}. {criteria}");
-            output.WriteLine($"   {t.Format("elements", issue.OccurrenceCount, issue.Pages.Count)}. {t["foundAt"]}: {string.Join(", ", issue.Viewports)}");
+            output.WriteLine($"   {t["rule"]}{t.Colon}{issue.RuleId}. {criteria}");
+            output.WriteLine($"   {t.Format("elements", issue.OccurrenceCount, issue.Pages.Count)}. {t["foundAt"]}{t.Colon}{string.Join(", ", issue.Viewports)}");
             if (issue.Example is { } example)
             {
-                var where = example.Selector is not null ? $"{example.PageUrl}, {t["selector"]}: {example.Selector}" : example.PageUrl;
-                output.WriteLine($"   {t["example"]}: {where}");
+                var where = example.Selector is not null ? $"{example.PageUrl}, {t["selector"]}{t.Colon}{example.Selector}" : example.PageUrl;
+                output.WriteLine($"   {t["example"]}{t.Colon}{where}");
             }
         }
 
@@ -114,7 +114,7 @@ internal static class TerminalSummary
 
         output.WriteLine();
         var result = Result(report, t);
-        output.WriteLine(color ? $"{Bold}{t["result"]}: {result}{Reset}" : $"{t["result"]}: {result}");
+        output.WriteLine(color ? $"{Bold}{t["result"]}{t.Colon}{result}{Reset}" : $"{t["result"]}{t.Colon}{result}");
     }
 
     /// <summary>The result line's words, the same in the summary and the reports.</summary>
@@ -146,7 +146,7 @@ internal static class TerminalSummary
 
     /// <summary>The baseline line, or null without a baseline.</summary>
     public static string? BaselineLine(CliReport report, CliTexts t) => report.Baseline is { } b
-        ? $"{t["baseline"]}: {t.Format("baselineLine", b.File, b.NewFailures, b.KnownFailures, b.NotFound)}"
+        ? $"{t["baseline"]}{t.Colon}{t.Format("baselineLine", b.File, b.NewFailures, b.KnownFailures, b.NotFound)}"
         : null;
 
     /// <summary>The issue's severity, with "new" or "known" when a baseline was given.</summary>
@@ -183,7 +183,7 @@ internal static class HtmlReport
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-            <title>{{E(t["title"])}}: {{E(target)}}</title>
+            <title>{{E(t["title"])}}{{t.Colon}}{{E(target)}}</title>
             <style>
             :root { color-scheme: light dark; --fg: #1a1a1a; --bg: #ffffff; --muted: #4a4a4a; --line: #767676; --link: #0842a0; }
             @media (prefers-color-scheme: dark) { :root { --fg: #f2f2f2; --bg: #121212; --muted: #c8c8c8; --line: #8a8a8a; --link: #8ab4f8; } }
@@ -230,13 +230,13 @@ internal static class HtmlReport
         }
 
         html.Append($"<h2>{E(t["summary"])}</h2>\n<ul>\n");
-        html.Append($"<li>{E(t["failures"])}: {report.Summary.Failures}</li>\n");
+        html.Append($"<li>{E(t["failures"])}{t.Colon}{report.Summary.Failures}</li>\n");
         foreach (var severity in CliParser.Severities)
         {
-            html.Append($"<li>{E(t[severity])}: {report.Summary.FailuresBySeverity.GetValueOrDefault(severity)}</li>\n");
+            html.Append($"<li>{E(t[severity])}{t.Colon}{report.Summary.FailuresBySeverity.GetValueOrDefault(severity)}</li>\n");
         }
 
-        html.Append($"<li>{E(t["needsReview"])}: {report.Summary.NeedsReview}</li>\n");
+        html.Append($"<li>{E(t["needsReview"])}{t.Colon}{report.Summary.NeedsReview}</li>\n");
         if (TerminalSummary.BaselineLine(report, t) is { } baselineLine)
         {
             html.Append($"<li>{E(baselineLine)}</li>\n");
@@ -259,7 +259,7 @@ internal static class HtmlReport
         else
         {
             var fresh = failures.Where(i => i.New == true).ToList();
-            html.Append($"<h2>{E(t["newFailures"])}: {fresh.Count}</h2>\n");
+            html.Append($"<h2>{E(t["newFailures"])}{t.Colon}{fresh.Count}</h2>\n");
             if (fresh.Count == 0)
             {
                 html.Append($"<p>{E(t["noNewFailures"])}</p>\n");
@@ -269,7 +269,7 @@ internal static class HtmlReport
             var known = failures.Where(i => i.New == false).ToList();
             if (known.Count > 0)
             {
-                html.Append($"<h2>{E(t["knownFailures"])}: {known.Count}</h2>\n");
+                html.Append($"<h2>{E(t["knownFailures"])}{t.Colon}{known.Count}</h2>\n");
                 Issues(html, t, known);
             }
         }
@@ -296,7 +296,7 @@ internal static class HtmlReport
                 };
                 if (page.Problem is not null)
                 {
-                    status += ": " + page.Problem;
+                    status += t.Colon + page.Problem;
                 }
 
                 var name = page.Title is { Length: > 0 } title ? $"{E(title)}<br><code>{E(page.Url)}</code>" : $"<code>{E(page.Url)}</code>";
@@ -315,7 +315,7 @@ internal static class HtmlReport
         foreach (var issue in issues)
         {
             html.Append("<section class=\"issue\">\n");
-            html.Append($"<h3>{E(t[issue.Impact])}: {E(issue.Help)}</h3>\n<dl class=\"facts\">\n");
+            html.Append($"<h3>{E(t[issue.Impact])}{t.Colon}{E(issue.Help)}</h3>\n<dl class=\"facts\">\n");
             Fact(html, t["rule"], issue.RuleId);
             Fact(html, t["criteria"], issue.Criteria.Count > 0
                 ? string.Join("; ", issue.Criteria.Select(c => $"{c.Number} {c.Name} ({c.Level})"))
@@ -336,7 +336,7 @@ internal static class HtmlReport
 
             if (issue.Example is { } example)
             {
-                html.Append($"<p>{E(t["example"])}: <code>{E(example.Selector ?? string.Empty)}</code></p>\n");
+                html.Append($"<p>{E(t["example"])}{t.Colon}<code>{E(example.Selector ?? string.Empty)}</code></p>\n");
                 if (example.Html is { Length: > 0 } snippet)
                 {
                     html.Append($"<pre><code>{E(snippet)}</code></pre>\n");
@@ -345,7 +345,7 @@ internal static class HtmlReport
 
             if (issue.HelpUrl is { Length: > 0 } helpUrl && Uri.TryCreate(helpUrl, UriKind.Absolute, out var help) && help.Scheme is "https" or "http")
             {
-                html.Append($"<p><a href=\"{E(help.AbsoluteUri)}\">{E(t["moreInfo"])}: {E(issue.RuleId)}</a></p>\n");
+                html.Append($"<p><a href=\"{E(help.AbsoluteUri)}\">{E(t["moreInfo"])}{t.Colon}{E(issue.RuleId)}</a></p>\n");
             }
 
             html.Append("</section>\n");
@@ -377,28 +377,28 @@ internal static class MarkdownReport
         var t = new CliTexts(report.Language);
         var md = new StringBuilder();
         md.Append($"## {Text(t["title"])}\n\n");
-        Fact(md, t["directory"], report.Directory);
-        Fact(md, t["address"], report.Url);
-        Fact(md, t["sitemap"], report.Sitemap);
-        Fact(md, t["server"], report.Server);
-        Fact(md, t["scanId"], report.ScanId is null ? null : $"{report.ScanId} ({report.ScanStatus})");
-        Fact(md, t["rules"], report.WcagVersion is null ? null : $"WCAG {report.WcagVersion} {report.WcagLevel}, {t["engine"]} {report.EngineVersion}");
-        Fact(md, t["viewports"], report.Viewports.Count > 0 ? string.Join(", ", report.Viewports) : null);
+        Fact(md, t["directory"], report.Directory, t.Colon);
+        Fact(md, t["address"], report.Url, t.Colon);
+        Fact(md, t["sitemap"], report.Sitemap, t.Colon);
+        Fact(md, t["server"], report.Server, t.Colon);
+        Fact(md, t["scanId"], report.ScanId is null ? null : $"{report.ScanId} ({report.ScanStatus})", t.Colon);
+        Fact(md, t["rules"], report.WcagVersion is null ? null : $"WCAG {report.WcagVersion} {report.WcagLevel}, {t["engine"]} {report.EngineVersion}", t.Colon);
+        Fact(md, t["viewports"], report.Viewports.Count > 0 ? string.Join(", ", report.Viewports) : null, t.Colon);
         var pages = report.Summary.PagesChecked.ToString(CultureInfo.InvariantCulture);
         if (report.Summary.PagesNotChecked > 0)
         {
             pages += $" ({t.Format("pagesNotChecked", report.Summary.PagesNotChecked)})";
         }
 
-        Fact(md, t["pages"], pages);
+        Fact(md, t["pages"], pages, t.Colon);
         var bySeverity = string.Join(", ", CliParser.Severities
             .Where(s => report.Summary.FailuresBySeverity.GetValueOrDefault(s) > 0)
             .Select(s => $"{report.Summary.FailuresBySeverity[s]} {t[s].ToLowerInvariant()}"));
-        Fact(md, t["failures"], $"{report.Summary.Failures}{(bySeverity.Length > 0 ? $" ({bySeverity})" : string.Empty)}");
-        Fact(md, t["needsReview"], report.Summary.NeedsReview.ToString(CultureInfo.InvariantCulture));
+        Fact(md, t["failures"], $"{report.Summary.Failures}{(bySeverity.Length > 0 ? $" ({bySeverity})" : string.Empty)}", t.Colon);
+        Fact(md, t["needsReview"], report.Summary.NeedsReview.ToString(CultureInfo.InvariantCulture), t.Colon);
         if (report.Baseline is { } b)
         {
-            Fact(md, t["baseline"], t.Format("baselineLine", b.File, b.NewFailures, b.KnownFailures, b.NotFound));
+            Fact(md, t["baseline"], t.Format("baselineLine", b.File, b.NewFailures, b.KnownFailures, b.NotFound), t.Colon);
         }
 
         md.Append($"\n**{Text(t["result"])}:** {Text(TerminalSummary.Result(report, t))}\n");
@@ -421,7 +421,7 @@ internal static class MarkdownReport
         else
         {
             var fresh = failures.Where(i => i.New == true).ToList();
-            md.Append($"\n### {Text(t["newFailures"])}: {fresh.Count}\n\n");
+            md.Append($"\n### {Text(t["newFailures"])}{t.Colon}{fresh.Count}\n\n");
             if (fresh.Count == 0)
             {
                 md.Append($"{Text(t["noNewFailures"])}\n");
@@ -432,7 +432,7 @@ internal static class MarkdownReport
             if (known.Count > 0)
             {
                 // Collapsed: the known failures are not what the change is about.
-                md.Append($"\n<details>\n<summary>{Html(t["knownFailures"])}: {known.Count}</summary>\n\n");
+                md.Append($"\n<details>\n<summary>{Html(t["knownFailures"])}{t.Colon}{known.Count}</summary>\n\n");
                 List(md, t, known);
                 md.Append("\n</details>\n");
             }
@@ -458,17 +458,17 @@ internal static class MarkdownReport
         foreach (var issue in issues.Take(MaxListed))
         {
             number++;
-            md.Append($"{number}. **{Text(t[issue.Impact])}**: {Text(issue.Help)}  \n");
+            md.Append($"{number}. **{Text(t[issue.Impact])}**{t.Colon}{Text(issue.Help)}  \n");
             var criteria = issue.Criteria.Count > 0
                 ? $"{t["criteria"]} {string.Join("; ", issue.Criteria.Select(c => $"{c.Number} {c.Name} ({c.Level})"))}"
                 : t["bestPractice"];
             var rule = issue.HelpUrl is { Length: > 0 } url && Uri.TryCreate(url, UriKind.Absolute, out var help) && help.Scheme is "https" or "http"
                 ? $"[{Code(issue.RuleId)}]({help.AbsoluteUri.Replace(")", "%29", StringComparison.Ordinal)})"
                 : Code(issue.RuleId);
-            md.Append($"   {Text(t["rule"])}: {rule}. {Text(criteria)}. {Text(t.Format("elements", issue.OccurrenceCount, issue.Pages.Count))}.");
+            md.Append($"   {Text(t["rule"])}{t.Colon}{rule}. {Text(criteria)}. {Text(t.Format("elements", issue.OccurrenceCount, issue.Pages.Count))}.");
             if (issue.Example is { PageUrl: { } page } example)
             {
-                md.Append($"  \n   {Text(t["example"])}: {Code(page)}{(example.Selector is { } selector ? $", {Code(selector)}" : string.Empty)}");
+                md.Append($"  \n   {Text(t["example"])}{t.Colon}{Code(page)}{(example.Selector is { } selector ? $", {Code(selector)}" : string.Empty)}");
             }
 
             md.Append('\n');
@@ -480,11 +480,11 @@ internal static class MarkdownReport
         }
     }
 
-    private static void Fact(StringBuilder md, string name, string? value)
+    private static void Fact(StringBuilder md, string name, string? value, string colon = ": ")
     {
         if (value is not null)
         {
-            md.Append($"- {Text(name)}: {Text(value)}\n");
+            md.Append($"- {Text(name)}{colon}{Text(value)}\n");
         }
     }
 

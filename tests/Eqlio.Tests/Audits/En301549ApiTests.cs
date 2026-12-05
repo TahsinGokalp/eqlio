@@ -116,7 +116,7 @@ public sealed class En301549ApiTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Contains(list.Criteria, c => c.Number == "12.3");
 
         // A report is asked for in each language.
-        foreach (var lang in new[] { "en", "tr", "de" })
+        foreach (var lang in Eqlio.Core.Localization.InterfaceLanguages.All)
         {
             var queued = await admin.PostAsync($"/api/projects/{project}/audits/{audit}/reports", new { lang });
             Assert.Equal(HttpStatusCode.Accepted, queued.StatusCode);

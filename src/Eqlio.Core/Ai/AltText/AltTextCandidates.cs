@@ -16,6 +16,8 @@ public static partial class AltTextCandidates
         "untitled", "spacer", "blank", "alt", "alt text", "alttext", "image description", "description", "thumbnail",
         "resim", "görsel", "gorsel", "fotoğraf", "fotograf", "foto", "simge", "ikon", "görüntü", "resim açıklaması",
         "bild", "grafik", "symbol", "abbildung", "platzhalter", "bildbeschreibung", "logo image",
+        "photographie", "illustration", "graphique", "icône", "icone", "bannière", "banniere", "vignette",
+        "sans titre", "description de l image", "texte alternatif",
     };
 
     /// <summary>Why the image is offered for a suggestion; null when its alternative looks fine or it is hidden.</summary>
@@ -81,7 +83,7 @@ public static partial class AltTextCandidates
     [GeneratedRegex(@"\.(jpe?g|png|gif|webp|svg|avif|bmp|tiff?|ico|heic)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex ImageExtension();
 
-    [GeneratedRegex(@"^(img|dsc|dscn|dscf|pxl|image|screenshot|screen shot|photo|bildschirmfoto|ekran görüntüsü)[\s_-]*\d{2,}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^(img|dsc|dscn|dscf|pxl|image|screenshot|screen shot|photo|bildschirmfoto|ekran görüntüsü|capture d.écran)[\s_-]*\d{2,}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex CameraName();
 
     [GeneratedRegex(@"\d{4,}")]

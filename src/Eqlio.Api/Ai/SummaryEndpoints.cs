@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Eqlio.Api.Ai;
 
-/// <param name="Lang">The language to write in: <c>en</c>, <c>tr</c> or <c>de</c>; usually the interface language.</param>
+/// <param name="Lang">The language to write in: <c>en</c>, <c>tr</c>, <c>de</c> or <c>fr</c>; usually the interface language.</param>
 public record SummaryRequest(string? Lang);
 
 /// <param name="Attempts">How many answers were asked for until one passed the checks.</param>

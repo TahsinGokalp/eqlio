@@ -369,7 +369,7 @@ public record AuditTableExport(string Format, int Version, DateTimeOffset Export
     public const int CurrentVersion = 1;
 }
 
-/// <param name="Lang"><c>en</c>, <c>tr</c> or <c>de</c>; the project's report language when left out. A review report is in Turkish.</param>
+/// <param name="Lang"><c>en</c>, <c>tr</c>, <c>de</c> or <c>fr</c>; the project's report language when left out. A review report is in Turkish.</param>
 /// <param name="Kind">
 /// <c>results</c> (the default), <c>review</c>, the review report of an audit against the Turkish checklist, or
 /// <c>statement</c>, the files of an accessibility statement.

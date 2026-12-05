@@ -73,7 +73,7 @@ public class En301549Tests
             Assert.Equal(string.Empty, item.Level);
             Assert.Equal(WcagAutomation.Manual, item.Automation);
             Assert.Null(item.UnderstandingUrl);
-            Assert.All(new[] { "en", "tr", "de" }, language => Assert.False(string.IsNullOrWhiteSpace(item.Name(language))));
+            Assert.All(Eqlio.Core.Localization.InterfaceLanguages.All, language => Assert.False(string.IsNullOrWhiteSpace(item.Name(language))));
             // A clause checked by hand never shares a number with a WCAG criterion.
             Assert.Null(WcagCatalog.Find(manual.Number));
         }
@@ -133,6 +133,7 @@ public class En301549Tests
     [InlineData("en", "Clause", "9.1.4.3: WCAG 1.4.3 Contrast (Minimum) (level AA)", "12.1.1 Accessibility and compatibility features", "Commission Implementing Decision (EU) 2021/1339")]
     [InlineData("tr", "Madde", "9.1.4.3: WCAG 1.4.3 Kontrast (En Az) (AA düzeyi)", "12.1.1 Erişilebilirlik ve uyumluluk özellikleri", "Komisyon Uygulama Kararı (AB) 2021/1339")]
     [InlineData("de", "Abschnitt", "9.1.4.3: WCAG 1.4.3 Kontrast (Minimum) (Stufe AA)", "12.1.1 Barrierefreiheits- und Kompatibilitätsfunktionen", "Durchführungsbeschluss (EU) 2021/1339")]
+    [InlineData("fr", "Clause", "9.1.4.3\u00a0: WCAG 1.4.3 Contraste (minimum) (niveau AA)", "12.1.1 Fonctions d'accessibilité et de compatibilité", "décision d'exécution (UE) 2021/1339")]
     public void The_audit_report_follows_the_clauses_in_each_language(string language, string column, string clauseRow, string manualRow, string citation)
     {
         var audit = Audit("3.2.1");
@@ -156,8 +157,10 @@ public class En301549Tests
         Assert.Contains(citation, html, StringComparison.Ordinal);
         Assert.Contains("en_301549v030201p.pdf", html, StringComparison.Ordinal);
         // Rows follow the clause order: 9.1.4.3 before 9.1.4.10, chapter 9 before chapter 12.
-        Assert.True(html.IndexOf(">9.1.4.3:", StringComparison.Ordinal) < html.IndexOf(">9.1.4.10:", StringComparison.Ordinal));
-        Assert.True(html.IndexOf(">9.4.1.3:", StringComparison.Ordinal) < html.IndexOf(">12.1.1 ", StringComparison.Ordinal));
+        // French puts a no-break space before the colon.
+        var colon = language == "fr" ? "\u00a0:" : ":";
+        Assert.True(html.IndexOf($">9.1.4.3{colon}", StringComparison.Ordinal) < html.IndexOf($">9.1.4.10{colon}", StringComparison.Ordinal));
+        Assert.True(html.IndexOf($">9.4.1.3{colon}", StringComparison.Ordinal) < html.IndexOf(">12.1.1 ", StringComparison.Ordinal));
     }
 
     private static Audit Audit(string version) => new()

@@ -75,9 +75,9 @@ public static class AccountEndpoints
             errors["issues"] = ["Give true or false."];
         }
 
-        if (request.Language is not null && request.Language is not ("en" or "tr" or "de"))
+        if (request.Language is not null && !Eqlio.Core.Localization.InterfaceLanguages.IsSupported(request.Language))
         {
-            errors["language"] = ["Use en, tr or de."];
+            errors["language"] = [$"Use one of: {string.Join(", ", Eqlio.Core.Localization.InterfaceLanguages.All)}."];
         }
 
         if (errors.Count > 0)
@@ -310,11 +310,11 @@ public record LoginRequest(string? Email, string? Password);
 public record ChangePasswordRequest(string? CurrentPassword, string? NewPassword);
 
 /// <param name="Issues">E-mails when an issue is assigned to the user or a comment mentions them; sent only when a mail server is set up.</param>
-/// <param name="Language">The language of those e-mails: en, tr or de.</param>
+/// <param name="Language">The language of those e-mails: en, tr, de or fr.</param>
 public record NotificationSettingsDto(bool Issues, string Language);
 
 /// <param name="Issues">Turn the e-mails about issues on (true) or off (false).</param>
-/// <param name="Language">en, tr or de; leave out to keep it.</param>
+/// <param name="Language">en, tr, de or fr; leave out to keep it.</param>
 public record NotificationSettingsRequest(bool? Issues, string? Language = null);
 
 /// <param name="Role">What the user may do: owner, admin, member or viewer.</param>

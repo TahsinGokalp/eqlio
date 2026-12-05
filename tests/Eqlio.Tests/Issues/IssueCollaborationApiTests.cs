@@ -248,7 +248,7 @@ public sealed class IssueCollaborationApiTests(PostgresFixture postgres) : IAsyn
         // The settings of one's own account.
         var settings = await otherMember.Http.GetFromJsonAsync<Settings>("/api/account/notifications", Json);
         Assert.Equal(new Settings(true, "en"), settings);
-        Assert.Equal(HttpStatusCode.BadRequest, (await viewer.PutAsync("/api/account/notifications", new { issues = true, language = "fr" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await viewer.PutAsync("/api/account/notifications", new { issues = true, language = "es" })).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await viewer.PutAsync("/api/account/notifications", new { })).StatusCode);
         response = await otherMember.PutAsync("/api/account/notifications", new { issues = false });
         Assert.Equal(new Settings(false, "en"), await response.Content.ReadFromJsonAsync<Settings>(Json));

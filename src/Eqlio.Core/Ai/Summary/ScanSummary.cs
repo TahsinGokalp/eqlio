@@ -15,7 +15,7 @@ public class ScanSummary
     /// <summary>The scan summarised; deleting the scan deletes its summaries.</summary>
     public Guid ScanId { get; set; }
 
-    /// <summary>The language it is written in: <c>en</c>, <c>tr</c> or <c>de</c>.</summary>
+    /// <summary>The language it is written in: <c>en</c>, <c>tr</c>, <c>de</c> or <c>fr</c>.</summary>
     public required string Language { get; set; }
 
     public required string Text { get; set; }

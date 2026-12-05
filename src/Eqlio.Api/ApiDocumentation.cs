@@ -201,7 +201,7 @@ public static class ApiDocumentation
         ("dir", "asc or desc"),
         ("page", "Page number, from 1"),
         ("pageSize", "Items per page"),
-        ("lang", "Language of the success criterion names: en, tr or de"),
+        ("lang", "Language of the success criterion names: en, tr, de or fr"),
     ];
 
     public static readonly (string, string)[] ExportQuery =

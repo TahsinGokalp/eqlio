@@ -24,7 +24,7 @@ public static class ScanEndpoints
             .Produces<IReadOnlyList<ScanSummary>>();
         scans.MapGet("/{id:guid}", Show)
             .WithSummary("One scan with its screen sizes, counts and what changed since the scan before; its pages and findings are listed in pages")
-            .WithQuery(("lang", "Language of the success criterion names in the changes: en, tr or de"))
+            .WithQuery(("lang", "Language of the success criterion names in the changes: en, tr, de or fr"))
             .Produces<ScanDetail>()
             .ProducesProblem(StatusCodes.Status404NotFound);
         scans.MapGet("/{id:guid}/pages", Pages)
@@ -334,7 +334,7 @@ public static class ScanEndpoints
     /// <param name="kind"><c>violation</c> or <c>needsReview</c>; both when left out.</param>
     /// <param name="page">Page number of the list, from 1.</param>
     /// <param name="pageSize">Findings per list page, from 1 to 200 (default 50).</param>
-    /// <param name="lang">The language of the success criterion names: <c>en</c> (default), <c>tr</c> or <c>de</c>.</param>
+    /// <param name="lang">The language of the success criterion names: <c>en</c> (default), <c>tr</c>, <c>de</c> or <c>fr</c>.</param>
     private static async Task<IResult> Findings(
         Guid id, string? rule, long? pageId, string? viewport, string? kind, int? page, int? pageSize, string? lang,
         EqlioDbContext db, CancellationToken cancellationToken)
@@ -361,7 +361,7 @@ public static class ScanEndpoints
     /// <param name="pageId">A page of the scan: only the elements on it are counted.</param>
     /// <param name="viewport">A screen size: only the elements found at it are counted.</param>
     /// <param name="kind"><c>violation</c> or <c>needsReview</c>; both when left out.</param>
-    /// <param name="lang">The language of the success criterion names: <c>en</c> (default), <c>tr</c> or <c>de</c>.</param>
+    /// <param name="lang">The language of the success criterion names: <c>en</c> (default), <c>tr</c>, <c>de</c> or <c>fr</c>.</param>
     private static async Task<IResult> RuleGroups(
         Guid id, long? pageId, string? viewport, string? kind, string? lang, EqlioDbContext db, CancellationToken cancellationToken)
     {

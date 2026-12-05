@@ -48,11 +48,12 @@ public class ScanProblemTests
         Assert.Equal("The page answered with HTTP status 404.", read.Message);
     }
 
-    /// <summary>The web interface shows each code in English, Turkish and German.</summary>
+    /// <summary>The web interface shows each code in every interface language.</summary>
     [Theory]
     [InlineData("en")]
     [InlineData("tr")]
     [InlineData("de")]
+    [InlineData("fr")]
     public void Every_code_is_translated_in_the_web_interface(string language)
     {
         var path = Path.Combine(RepositoryRoot(), "web", "src", "locales", language, "results.json");
@@ -68,6 +69,7 @@ public class ScanProblemTests
     [InlineData("en")]
     [InlineData("tr")]
     [InlineData("de")]
+    [InlineData("fr")]
     public void Reports_say_each_code_as_the_web_interface_does(string language)
     {
         var path = Path.Combine(RepositoryRoot(), "web", "src", "locales", language, "results.json");

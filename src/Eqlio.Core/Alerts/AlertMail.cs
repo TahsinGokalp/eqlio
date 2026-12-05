@@ -202,7 +202,7 @@ public static class AlertMail
                 }
 
                 _html.Append("</tr>\n");
-                _text.AppendLine("- " + string.Join(" | ", row.Select((value, i) => i == 0 ? value : $"{headers[i]}: {value}")));
+                _text.AppendLine("- " + string.Join(" | ", row.Select((value, i) => i == 0 ? value : $"{headers[i]}{text.Report.Colon}{value}")));
             }
 
             _html.Append("</tbody>\n</table>\n");
@@ -212,7 +212,7 @@ public static class AlertMail
         public void Link(string label, string url)
         {
             _html.Append($"<p style=\"{Font}font-size:16px;line-height:1.5;margin:16px 0;\"><a href=\"{Encode(url)}\" style=\"color:#1d4ed8;text-decoration:underline;\">{Encode(label)}</a></p>\n");
-            _text.AppendLine($"{label}: {url}");
+            _text.AppendLine($"{label}{text.Report.Colon}{url}");
             _text.AppendLine();
         }
 

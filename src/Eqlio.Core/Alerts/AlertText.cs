@@ -4,7 +4,7 @@ using System.Globalization;
 namespace Eqlio.Core.Alerts;
 
 /// <summary>
-/// The fixed text of alert e-mails in English, Turkish and German, chosen by the project's language. Severity names,
+/// The fixed text of alert e-mails in English, Turkish, German and French, chosen by the project's language. Severity names,
 /// dates, the score note and scan problems come from <see cref="Reports.ReportText"/>, so they read as in reports.
 /// </summary>
 public sealed class AlertText
@@ -28,6 +28,7 @@ public sealed class AlertText
     {
         "tr" => Turkish,
         "de" => German,
+        "fr" => French,
         _ => English,
     };
 
@@ -188,5 +189,56 @@ public sealed class AlertText
         ["issue.open"] = "Problem in Eqlio öffnen",
         ["issue.openWithoutLink"] = "Öffnen Sie das Problem in Eqlio, um die Einzelheiten zu sehen.",
         ["issue.footer"] = "Sie erhalten diese E-Mail, weil E-Mails zu Problemen in Ihrem Eqlio-Konto eingeschaltet sind. Sie können sie in den Benachrichtigungseinstellungen Ihres Kontos ausschalten.",
+    });
+
+    public static readonly AlertText French = new("fr", new Dictionary<string, string>
+    {
+        ["subject.failed"] = "{0} : l'analyse a échoué",
+        ["subject.new.critical"] = "{0} : nouveaux problèmes critiques ({1})",
+        ["subject.new.serious"] = "{0} : nouveaux problèmes critiques ou graves ({1})",
+        ["subject.scoreDrop"] = "{0} : le score est passé de {1} à {2}",
+        ["subject.test"] = "Eqlio : message de test",
+        ["heading"] = "Analyse de {0}",
+        ["intro.completed"] = "Eqlio a terminé une analyse de {0} commencée le {1}.",
+        ["intro.failed"] = "Une analyse de {0} commencée le {1} n'a pas abouti.",
+        ["failed.heading"] = "L'analyse a échoué",
+        ["new.heading"] = "Nouveaux problèmes ({0})",
+        ["new.critical"] = "Problèmes critiques que l'analyse précédente n'avait pas trouvés.",
+        ["new.serious"] = "Problèmes critiques et graves que l'analyse précédente n'avait pas trouvés.",
+        ["new.caption"] = "Nouveaux problèmes, les plus graves en premier",
+        ["new.rule"] = "Règle",
+        ["new.pages"] = "Pages",
+        ["new.change"] = "Évolution",
+        ["change.new"] = "Nouveau",
+        ["change.reopened"] = "Réapparu",
+        ["new.more"] = "Et {0} de plus.",
+        ["score.heading"] = "Score",
+        ["score.drop"] = "Le score d'accessibilité est passé de {0} à {1}, soit {2} points de moins que lors de l'analyse précédente.",
+        ["open"] = "Ouvrir l'analyse dans Eqlio",
+        ["openWithoutLink"] = "Ouvrez l'analyse dans Eqlio pour voir les détails.",
+        ["footer"] = "Vous recevez cet e-mail parce que votre adresse figure dans la liste d'alertes du projet {0}. Cette liste se trouve sur la page du projet dans Eqlio.",
+        ["test.heading"] = "Message de test",
+        ["test.body"] = "Ce message vérifie les paramètres de messagerie d'Eqlio. Si vous pouvez le lire, les alertes peuvent être envoyées par ce serveur de messagerie.",
+        ["subject.invitation"] = "Vous êtes invité à rejoindre Eqlio",
+        ["invitation.heading"] = "Invitation à rejoindre Eqlio",
+        ["invitation.body"] = "{0} vous a invité à rejoindre Eqlio en tant que {1}. Choisissez un mot de passe pour créer votre compte.",
+        ["invitation.open"] = "Créer votre compte",
+        ["invitation.expires"] = "Le lien ne fonctionne qu'une fois, jusqu'au {0}. S'il a expiré, demandez-en un nouveau.",
+        ["invitation.ignore"] = "Si vous n'attendiez pas cette invitation, vous pouvez ignorer ce message.",
+        ["role.owner"] = "propriétaire",
+        ["role.admin"] = "administrateur",
+        ["role.member"] = "membre",
+        ["role.viewer"] = "lecteur",
+        ["subject.issueAssigned"] = "{0} : un problème vous a été attribué",
+        ["subject.issueMentioned"] = "{0} : vous avez été mentionné dans un commentaire",
+        ["issue.assigned.heading"] = "Un problème vous a été attribué",
+        ["issue.assigned.body"] = "{0} vous a attribué ce problème du projet {1} :",
+        ["issue.mentioned.heading"] = "Vous avez été mentionné dans un commentaire",
+        ["issue.mentioned.body"] = "{0} vous a mentionné dans un commentaire sur ce problème du projet {1} :",
+        ["issue.comment"] = "Le commentaire :",
+        ["issue.someone"] = "Quelqu'un",
+        ["issue.open"] = "Ouvrir le problème dans Eqlio",
+        ["issue.openWithoutLink"] = "Ouvrez le problème dans Eqlio pour voir les détails.",
+        ["issue.footer"] = "Vous recevez cet e-mail parce que les e-mails sur les problèmes sont activés dans votre compte Eqlio. Vous pouvez les désactiver dans les paramètres de notification de votre compte.",
     });
 }

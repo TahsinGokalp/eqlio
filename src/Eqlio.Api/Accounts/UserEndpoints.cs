@@ -467,7 +467,7 @@ public static class UserEndpoints
 }
 
 /// <param name="Role">owner, admin, member or viewer. Administrators cannot invite owners.</param>
-/// <param name="Language">The language of the invitation e-mail: en, tr or de.</param>
+/// <param name="Language">The language of the invitation e-mail: en, tr, de or fr.</param>
 public record InviteRequest(string? Email, UserRole? Role, string? Language = null);
 
 public record RenewInvitationRequest(string? Language = null);

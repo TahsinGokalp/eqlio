@@ -59,7 +59,7 @@ public sealed class FixApiTests(PostgresFixture postgres) : IAsyncLifetime
         await UseModelAsync("explain");
         Assert.Equal(HttpStatusCode.Conflict, (await admin.PostAsync($"/api/issues/{issueId}/fix", new { lang = "en" })).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await admin.PostAsync("/api/issues/999999/fix", new { lang = "en" })).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync($"/api/issues/{issueId}/fix", new { lang = "fr" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync($"/api/issues/{issueId}/fix", new { lang = "es" })).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync($"/api/issues/{issueId}/fix", new { lang = "en" }, withToken: false)).StatusCode);
         Assert.Empty(fake.Requests);
     }

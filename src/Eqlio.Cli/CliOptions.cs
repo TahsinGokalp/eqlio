@@ -100,7 +100,7 @@ internal static class CliParser
 {
     public static readonly string[] Severities = ["critical", "serious", "moderate", "minor"];
 
-    public static readonly string[] Languages = ["en", "tr", "de"];
+    public static readonly IReadOnlyList<string> Languages = Eqlio.Core.Localization.InterfaceLanguages.All;
 
     /// <summary>Parses the arguments after <c>scan</c>; returns an error message, or null.</summary>
     public static string? Parse(IReadOnlyList<string> args, ScanCommandOptions options)
@@ -221,7 +221,7 @@ internal static class CliParser
                     var language = Value();
                     if (language is null || !Languages.Contains(language))
                     {
-                        return "--lang takes en, tr or de.";
+                        return $"--lang takes {string.Join(", ", Languages)}.";
                     }
 
                     options.Language = language;
@@ -557,7 +557,7 @@ internal static class CliParser
           --json <file>           Write the results as JSON; - writes them to standard output instead of the summary.
           --html <file>           Write a report as one HTML file.
           --markdown <file>       Write a summary in Markdown, for example for a CI job summary; - for standard output.
-          --lang <language>       Language of rule names, criteria and the report: en (default), tr or de.
+          --lang <language>       Language of rule names, criteria and the report: en (default), tr, de or fr.
           --fail-on <severity>    Exit with 1 when a failure of this severity or worse is found:
                                   critical, serious, moderate, minor (default) or none.
           --quiet, -q             Do not print progress while pages are checked.

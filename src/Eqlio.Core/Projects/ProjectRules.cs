@@ -37,5 +37,5 @@ public static class ProjectRules
     }
     public static readonly IReadOnlyList<string> WcagVersions = ["2.1", "2.2"];
     public static readonly IReadOnlyList<string> WcagLevels = ["A", "AA"];
-    public static readonly IReadOnlyList<string> Languages = ["en", "tr", "de"];
+    public static readonly IReadOnlyList<string> Languages = Localization.InterfaceLanguages.All;
 }

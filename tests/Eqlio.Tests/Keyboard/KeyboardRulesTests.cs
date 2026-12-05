@@ -35,7 +35,7 @@ public sealed class KeyboardRulesTests
 
         foreach (var rule in KeyboardRules.Rules)
         {
-            foreach (var language in new[] { "tr", "de" })
+            foreach (var language in Eqlio.Core.Localization.InterfaceLanguages.All.Where(l => l != "en"))
             {
                 Assert.Null(RuleTexts.Help(language, rule.Id, rule.Help).Lang);
                 Assert.Null(RuleTexts.Description(language, rule.Id, rule.Description!).Lang);

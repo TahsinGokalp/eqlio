@@ -21,7 +21,7 @@ public enum WcagAutomation
 /// <param name="Level"><c>A</c>, <c>AA</c> or <c>AAA</c>.</param>
 /// <param name="Version">The WCAG version that introduced it: <c>2.0</c>, <c>2.1</c> or <c>2.2</c>.</param>
 /// <param name="RemovedIn">The WCAG version that removed it, if any (4.1.1 Parsing was removed in 2.2).</param>
-/// <param name="Names">The short name by language (<c>en</c>, <c>tr</c>, <c>de</c>).</param>
+/// <param name="Names">The short name by language (<c>en</c>, <c>tr</c>, <c>de</c>, <c>fr</c>).</param>
 public sealed record WcagCriterion(
     string Number,
     string Level,

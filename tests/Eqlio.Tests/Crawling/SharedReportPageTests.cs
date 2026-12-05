@@ -14,7 +14,7 @@ namespace Eqlio.Tests.Crawling;
 [Collection(CrawlCollection.Name)]
 public sealed class SharedReportPageTests(CrawlFixture fixture, ITestOutputHelper output)
 {
-    public static TheoryData<string> Languages => new() { "en", "tr", "de" };
+    public static TheoryData<string> Languages => new(Eqlio.Core.Localization.InterfaceLanguages.All);
 
     [Theory]
     [MemberData(nameof(Languages))]

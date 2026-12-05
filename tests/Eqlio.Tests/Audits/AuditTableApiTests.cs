@@ -147,7 +147,7 @@ public sealed class AuditTableApiTests(PostgresFixture postgres) : IAsyncLifetim
         var again = await (await admin.PostAsync($"/api/projects/{project}/audits/{audit}/reports", new { lang = "en" })).Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(id, again.GetProperty("id").GetGuid());
         Assert.Equal(HttpStatusCode.Accepted, (await admin.PostAsync($"/api/projects/{project}/audits/{audit}/reports", new { lang = "tr" })).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync($"/api/projects/{project}/audits/{audit}/reports", new { lang = "fr" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync($"/api/projects/{project}/audits/{audit}/reports", new { lang = "es" })).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await admin.PostAsync($"/api/projects/{project}/audits/{Guid.NewGuid()}/reports", new { })).StatusCode);
 
         var list = await admin.Http.GetFromJsonAsync<JsonElement>($"/api/projects/{project}/audits/{audit}/reports");

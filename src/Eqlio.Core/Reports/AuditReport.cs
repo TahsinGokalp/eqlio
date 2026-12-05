@@ -17,7 +17,7 @@ public class AuditReport
     /// <summary>For a statement's files, the statement; removed with it.</summary>
     public Guid? StatementId { get; set; }
 
-    /// <summary>The language the report is written in (<c>en</c>, <c>tr</c> or <c>de</c>), whatever the interface language.</summary>
+    /// <summary>The language the report is written in (<c>en</c>, <c>tr</c>, <c>de</c> or <c>fr</c>), whatever the interface language.</summary>
     public required string Language { get; set; }
 
     public ScanReportStatus Status { get; set; } = ScanReportStatus.Pending;

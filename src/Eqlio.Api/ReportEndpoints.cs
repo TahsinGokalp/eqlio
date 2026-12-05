@@ -236,7 +236,7 @@ public static class ReportEndpoints
     }
 }
 
-/// <param name="Lang"><c>en</c>, <c>tr</c> or <c>de</c>; the project's report language when left out.</param>
+/// <param name="Lang"><c>en</c>, <c>tr</c>, <c>de</c> or <c>fr</c>; the project's report language when left out.</param>
 /// <param name="Detail">
 /// <c>full</c> (the default) shows each issue with its affected pages and examples of elements; <c>summary</c> shows
 /// each issue as one table row, for scans with many issues.

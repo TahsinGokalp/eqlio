@@ -1,6 +1,6 @@
 namespace Eqlio.Cli;
 
-/// <summary>The words of the summary and the HTML report in English, Turkish and German.</summary>
+/// <summary>The words of the summary and the HTML report in English, Turkish, German and French.</summary>
 internal sealed class CliTexts
 {
     private static readonly Dictionary<string, Dictionary<string, string>> All = new()
@@ -194,6 +194,69 @@ internal sealed class CliTexts
             ["moreInReport"] = "{0} weitere stehen im HTML-Bericht und in den JSON-Ergebnissen.",
             ["generated"] = "Erstellt mit dem Eqlio-Kommandozeilenwerkzeug. Automatische Regeln finden nur einen Teil der Barrieren einer Seite; dieser Bericht ist keine Konformitätserklärung.",
         },
+        ["fr"] = new()
+        {
+            ["title"] = "Analyse d'accessibilité",
+            ["address"] = "Adresse",
+            ["directory"] = "Dossier",
+            ["sitemap"] = "Plan du site",
+            ["server"] = "Serveur",
+            ["scanId"] = "Analyse",
+            ["rules"] = "Règles",
+            ["engine"] = "moteur de règles",
+            ["viewports"] = "Tailles d'écran",
+            ["started"] = "Début",
+            ["finished"] = "Fin",
+            ["pages"] = "Pages vérifiées",
+            ["pagesNotChecked"] = "{0} non vérifiées",
+            ["limit"] = "La limite de pages a été atteinte ; plus de pages ont été trouvées que vérifiées.",
+            ["summary"] = "Résumé",
+            ["failures"] = "Échecs",
+            ["needsReview"] = "À examiner",
+            ["needsReviewLong"] = "Résultats qu'une personne doit vérifier",
+            ["noFailures"] = "Aucun échec n'a été trouvé. Les règles automatiques ne trouvent qu'une partie des problèmes ; vérifiez aussi les pages à la main.",
+            ["critical"] = "Critique",
+            ["serious"] = "Grave",
+            ["moderate"] = "Modéré",
+            ["minor"] = "Mineur",
+            ["rule"] = "Règle",
+            ["criteria"] = "WCAG",
+            ["bestPractice"] = "Bonne pratique, pas un critère de succès des WCAG",
+            ["elements"] = "Éléments : {0}, pages : {1}",
+            ["foundAt"] = "Tailles d'écran",
+            ["example"] = "Exemple",
+            ["selector"] = "Sélecteur",
+            ["page"] = "Page",
+            ["status"] = "Statut",
+            ["found"] = "Trouvés",
+            ["completed"] = "Vérifiée",
+            ["skipped"] = "Ignorée",
+            ["failed"] = "Non vérifiée",
+            ["moreInfo"] = "À propos de cette règle",
+            ["result"] = "Résultat",
+            ["resultFailed"] = "échec : {0} échecs de gravité {1} ou plus (--fail-on {1}).",
+            ["resultPassed"] = "réussi : aucun échec de gravité {0} ou plus.",
+            ["resultNoThreshold"] = "{0} échecs ; avec --fail-on none, ils ne changent pas le code de sortie.",
+            ["jsonWritten"] = "JSON écrit dans {0}",
+            ["htmlWritten"] = "Rapport HTML écrit dans {0}",
+            ["pagesHeading"] = "Pages",
+            ["issuesHeading"] = "Problèmes",
+            ["baseline"] = "Référence",
+            ["baselineLine"] = "{0} : {1} nouveaux échecs, {2} connus, {3} de la référence non retrouvés",
+            ["new"] = "nouveau",
+            ["known"] = "connu",
+            ["newFailures"] = "Nouveaux échecs",
+            ["knownFailures"] = "Échecs connus, dans la référence",
+            ["noNewFailures"] = "Aucun nouvel échec n'a été trouvé.",
+            ["resultFailedNew"] = "échec : {0} nouveaux échecs de gravité {1} ou plus (--fail-on {1}) ; {2} échecs connus sont dans la référence.",
+            ["resultPassedNew"] = "réussi : aucun nouvel échec de gravité {0} ou plus ; {1} échecs connus sont dans la référence.",
+            ["resultNoThresholdNew"] = "{0} nouveaux échecs ; avec --fail-on none, ils ne changent pas le code de sortie.",
+            ["resultUpdated"] = "la référence a été écrite avec les {0} échecs de cette analyse ; ils ne changent pas le code de sortie.",
+            ["markdownWritten"] = "Résumé Markdown écrit dans {0}",
+            ["baselineWritten"] = "Référence écrite dans {0} ({1} échecs)",
+            ["moreInReport"] = "{0} autres sont listés dans le rapport HTML et les résultats JSON.",
+            ["generated"] = "Créé avec l'outil en ligne de commande d'Eqlio. Les règles automatiques ne trouvent qu'une partie des problèmes d'accessibilité d'une page ; ce rapport n'est pas une déclaration de conformité.",
+        },
     };
 
     private readonly Dictionary<string, string> _texts;
@@ -205,6 +268,9 @@ internal sealed class CliTexts
     }
 
     public string Language { get; }
+
+    /// <summary>What goes between a label and its value, as the language writes it.</summary>
+    public string Colon => Eqlio.Core.Localization.InterfaceLanguages.Colon(Language);
 
     public string this[string key] => _texts.TryGetValue(key, out var text) ? text : All["en"][key];
 

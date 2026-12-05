@@ -16,7 +16,7 @@ namespace Eqlio.Tests.Crawling;
 [Collection(CrawlCollection.Name)]
 public sealed class AuditReportScanTests(CrawlFixture fixture, ITestOutputHelper output)
 {
-    public static TheoryData<string> Languages => new() { "en", "tr", "de" };
+    public static TheoryData<string> Languages => new(Eqlio.Core.Localization.InterfaceLanguages.All);
 
     [Theory]
     [MemberData(nameof(Languages))]
@@ -123,8 +123,9 @@ public sealed class AuditReportScanTests(CrawlFixture fixture, ITestOutputHelper
         var html = await File.ReadAllTextAsync(fixture.Evidence.Resolve(built.HtmlPath)!);
         Assert.Contains(Encode(text["audit.en.notice", "3.2.1", "2.1", "AA"]), html, StringComparison.Ordinal);
         Assert.Contains(Encode(text["audit.en.clause"]), html, StringComparison.Ordinal);
-        var contrast = html.IndexOf(">9.1.4.3: WCAG 1.4.3 ", StringComparison.Ordinal);
-        var parsing = html.IndexOf(">9.4.1.1: WCAG 4.1.1 ", StringComparison.Ordinal);
+        var colon = text.Colon.TrimEnd();
+        var contrast = html.IndexOf($">9.1.4.3{colon} WCAG 1.4.3 ", StringComparison.Ordinal);
+        var parsing = html.IndexOf($">9.4.1.1{colon} WCAG 4.1.1 ", StringComparison.Ordinal);
         var manual = html.IndexOf(">12.1.1 ", StringComparison.Ordinal);
         Assert.True(contrast > 0 && contrast < parsing && parsing < manual, "Rows are not in clause order.");
         await CheckHtmlAsync(html);

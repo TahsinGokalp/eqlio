@@ -13,8 +13,13 @@ public sealed class AlertMailTests
     {
         var english = AlertText.English.Keys.Order().ToList();
         Assert.Equal(english, AlertText.Turkish.Keys.Order());
-        Assert.Equal(english, AlertText.German.Keys.Order());
-        foreach (var text in new[] { AlertText.English, AlertText.Turkish, AlertText.German })
+        foreach (var text in Eqlio.Core.Localization.InterfaceLanguages.All.Select(AlertText.For))
+        {
+            Assert.Equal(text.Language, text.Report.Language);
+            Assert.Equal(english, text.Keys.Order());
+        }
+
+        foreach (var text in Eqlio.Core.Localization.InterfaceLanguages.All.Select(AlertText.For))
         {
             Assert.All(text.Keys, key => Assert.False(string.IsNullOrWhiteSpace(text[key]), $"{text.Language}: {key}"));
         }
@@ -24,6 +29,7 @@ public sealed class AlertMailTests
     [InlineData("en", "Example <shop>: new critical issues (2)", "New issues (2)", "Images must have alternative text", "Critical", "Open the scan in Eqlio")]
     [InlineData("tr", "Example <shop>: yeni kritik sorunlar (2)", "Yeni sorunlar (2)", "Görsellerin alternatif metni olmalı", "Kritik", "Taramayı Eqlio'da aç")]
     [InlineData("de", "Example <shop>: neue kritische Probleme (2)", "Neue Probleme (2)", "Abbildungen müssen einen Alternativtext besitzen", "Kritisch", "Prüfung in Eqlio öffnen")]
+    [InlineData("fr", "Example <shop>\u00a0: nouveaux problèmes critiques (2)", "Nouveaux problèmes (2)", "Les images doivent avoir une alternative textuelle", "Critique", "Ouvrir l'analyse dans Eqlio")]
     public void An_alert_is_written_in_the_projects_language_as_text_and_accessible_html(
         string language, string subject, string heading, string rule, string severity, string link)
     {
@@ -85,7 +91,8 @@ public sealed class AlertMailTests
     [InlineData("en", "Eqlio: test message")]
     [InlineData("tr", "Eqlio: deneme iletisi")]
     [InlineData("de", "Eqlio: Testnachricht")]
-    [InlineData("fr", "Eqlio: test message")]
+    [InlineData("fr", "Eqlio\u00a0: message de test")]
+    [InlineData("es", "Eqlio: test message")]
     public void The_test_message_is_in_the_chosen_language(string language, string subject)
     {
         var mail = AlertMail.Test("me@example.org", language);

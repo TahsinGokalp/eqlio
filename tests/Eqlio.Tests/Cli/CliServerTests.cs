@@ -116,9 +116,8 @@ public sealed class CliServerTests
     public void Every_language_has_the_english_texts()
     {
         var all = CliTexts.Keys().ToDictionary(pair => pair.Language, pair => pair.Keys.Order().ToList());
-        Assert.Equal(["de", "en", "tr"], all.Keys.Order());
-        Assert.Equal(all["en"], all["tr"]);
-        Assert.Equal(all["en"], all["de"]);
+        Assert.Equal(Eqlio.Core.Localization.InterfaceLanguages.All.Order(), all.Keys.Order());
+        Assert.All(all.Values, keys => Assert.Equal(all["en"], keys));
     }
 
     private sealed class FakeServer : HttpMessageHandler

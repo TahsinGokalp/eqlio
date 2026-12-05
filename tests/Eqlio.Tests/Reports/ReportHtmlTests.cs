@@ -12,8 +12,12 @@ public sealed class ReportHtmlTests
     public void Every_language_has_the_same_texts()
     {
         var english = ReportText.English.Keys.Order().ToList();
-        Assert.Equal(english, ReportText.Turkish.Keys.Order());
-        Assert.Equal(english, ReportText.German.Keys.Order());
+        foreach (var language in Eqlio.Core.Localization.InterfaceLanguages.All)
+        {
+            var text = ReportText.For(language);
+            Assert.Equal(language, text.Language);
+            Assert.Equal(english, text.Keys.Order());
+        }
     }
 
     [Fact]
@@ -44,6 +48,7 @@ public sealed class ReportHtmlTests
     [Theory]
     [InlineData("tr", "Görsellerin alternatif metni olmalı")]
     [InlineData("de", "Abbildungen müssen einen Alternativtext besitzen.")]
+    [InlineData("fr", "Les images doivent avoir une alternative textuelle")]
     public void Rule_names_and_descriptions_are_in_the_report_language_and_link_to_the_help_page(string language, string help)
     {
         var report = ReportHtml.Render(Data(language, new ReportIssue(
@@ -151,10 +156,10 @@ public sealed class ReportHtmlTests
     [Fact]
     public void The_rule_texts_are_the_web_interface_files()
     {
-        // Every rule with a help page has a Turkish and a German name; the help pages are the interface's English pages.
+        // Every rule with a help page has a name in every interface language; the help pages are the interface's English pages.
         Assert.True(RuleTexts.RulesWithHelpPage.Count >= 50, $"{RuleTexts.RulesWithHelpPage.Count} help pages.");
         Assert.Contains("image-alt", RuleTexts.RulesWithHelpPage);
-        foreach (var language in new[] { "tr", "de" })
+        foreach (var language in Eqlio.Core.Localization.InterfaceLanguages.All.Where(l => l != "en"))
         {
             Assert.True(RuleTexts.Count(language) >= 90, $"{RuleTexts.Count(language)} {language} rule texts.");
             foreach (var rule in RuleTexts.RulesWithHelpPage)

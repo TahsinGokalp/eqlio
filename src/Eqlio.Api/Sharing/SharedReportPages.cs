@@ -9,7 +9,7 @@ namespace Eqlio.Api.Sharing;
 /// </summary>
 public static class SharedReportPages
 {
-    public static readonly string[] Languages = ["en", "tr", "de"];
+    public static readonly IReadOnlyList<string> Languages = Eqlio.Core.Localization.InterfaceLanguages.All;
 
     private static readonly Dictionary<string, Dictionary<string, string>> Texts = new()
     {
@@ -48,6 +48,18 @@ public static class SharedReportPages
             ["notFound"] = "Dieser Link existiert nicht, ist abgelaufen oder wurde widerrufen. Bitten Sie die Person, die ihn geschickt hat, um einen neuen.",
             ["tooManyTitle"] = "Zu viele Versuche",
             ["tooMany"] = "Es wurden zu viele Versuche unternommen. Versuchen Sie es in einigen Minuten erneut.",
+        },
+        ["fr"] = new()
+        {
+            ["passwordTitle"] = "Rapport d'accessibilité partagé",
+            ["passwordIntro"] = "Ce rapport est protégé par un mot de passe. Saisissez le mot de passe qui vous a été communiqué pour l'ouvrir.",
+            ["password"] = "Mot de passe",
+            ["open"] = "Ouvrir le rapport",
+            ["wrongPassword"] = "Le mot de passe est incorrect.",
+            ["notFoundTitle"] = "Lien indisponible",
+            ["notFound"] = "Ce lien n'existe pas, a expiré ou a été révoqué. Demandez-en un nouveau à la personne qui vous l'a envoyé.",
+            ["tooManyTitle"] = "Trop de tentatives",
+            ["tooMany"] = "Trop de tentatives ont été faites. Réessayez dans quelques minutes.",
         },
     };
 
@@ -98,7 +110,7 @@ public static class SharedReportPages
     public static string TooMany(string language) =>
         Page(language, Text(language, "tooManyTitle"), "<p>" + Encode(Text(language, "tooMany")) + "</p>\n", error: false);
 
-    /// <summary>The first of <c>en</c>, <c>tr</c> and <c>de</c> the browser asks for, English otherwise.</summary>
+    /// <summary>The first interface language the browser asks for, English otherwise.</summary>
     public static string FromAcceptLanguage(HttpRequest request)
     {
         if (StringWithQualityHeaderValue.TryParseList(request.Headers.AcceptLanguage, out var values))

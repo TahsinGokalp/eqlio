@@ -58,6 +58,20 @@ public static class SummaryPrompt
                 ["seizures"] = "Menschen mit Anfallsrisiko",
             },
             ["kritisch", "schwerwiegend", "mittel", "gering"]),
+        ["fr"] = new(
+            "French",
+            ["Problèmes les plus importants", "Qui est le plus concerné", "Trois corrections les plus utiles", "Évolution depuis la dernière analyse"],
+            new()
+            {
+                ["blind"] = "les personnes aveugles et les utilisateurs de lecteurs d'écran",
+                ["lowVision"] = "les personnes malvoyantes",
+                ["colour"] = "les personnes daltoniennes",
+                ["deaf"] = "les personnes sourdes et malentendantes",
+                ["motor"] = "les personnes qui utilisent un clavier ou un autre moyen de saisie au lieu d'une souris",
+                ["cognitive"] = "les personnes ayant des troubles cognitifs ou des troubles de l'apprentissage",
+                ["seizures"] = "les personnes sujettes aux crises d'épilepsie",
+            },
+            ["critique", "grave", "modéré", "mineur"]),
     };
 
     private sealed record Words(string Name, string[] Headings, Dictionary<string, string> Groups, string[] Severities);

@@ -161,16 +161,16 @@ public static class AuditReportHtml
             switch (item.Kind)
             {
                 case AuditEvidenceKind.Screenshot when installationUrl is not null && item.FilePath is not null:
-                    writer.Link(installationUrl.TrimEnd('/') + item.FilePath, $"{kind}: {item.Value}");
+                    writer.Link(installationUrl.TrimEnd('/') + item.FilePath, $"{kind}{text.Colon}{item.Value}");
                     break;
                 case AuditEvidenceKind.Url:
-                    writer.Text(kind).Raw(": ").Link(item.Value, item.Value);
+                    writer.Text(kind).Raw(text.Colon).Link(item.Value, item.Value);
                     break;
                 case AuditEvidenceKind.Selector:
-                    writer.Text(kind).Raw(": <code>").Text(item.Value).Raw("</code>");
+                    writer.Text(kind).Raw(text.Colon + "<code>").Text(item.Value).Raw("</code>");
                     break;
                 default:
-                    writer.Text($"{kind}: {item.Value}");
+                    writer.Text($"{kind}{text.Colon}{item.Value}");
                     break;
             }
 
@@ -208,7 +208,7 @@ public static class AuditReportHtml
             writer.Raw("<tr><th scope=\"row\">").Text(page.Url);
             if (!string.IsNullOrWhiteSpace(page.Title))
             {
-                writer.Raw("<br><span class=\"page-title\">").Text(text["pageTitle"]).Raw(": ").Text(page.Title).Raw("</span>");
+                writer.Raw("<br><span class=\"page-title\">").Text(text["pageTitle"]).Raw(text.Colon).Text(page.Title).Raw("</span>");
             }
 
             writer.Raw("</th><td>").Text(text["audit.type." + page.PageType]).Raw("</td></tr>\n");

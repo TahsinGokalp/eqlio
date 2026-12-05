@@ -72,6 +72,9 @@ public sealed class SummaryTests
         var allowed = new HashSet<string> { "1234", "7", "2.2" };
         Assert.True(SummaryCheck.Check("1,234 and 1.234 and 07 and 2,2", allowed).Passed);
         Assert.False(SummaryCheck.Check("1,235", allowed).Passed);
+        // French writes thousands with a (narrow) no-break space.
+        Assert.True(SummaryCheck.Check("1\u00a0234 et 1\u202f234 problèmes, 7\u00a0%", allowed).Passed);
+        Assert.False(SummaryCheck.Check("1\u00a0235", allowed).Passed);
         Assert.True(SummaryCheck.Check(" ", allowed).Empty);
     }
 
@@ -87,6 +90,11 @@ public sealed class SummaryTests
     [InlineData("Die Website ist WCAG-konform.")]
     [InlineData("Die Seite erfüllt die WCAG vollständig.")]
     [InlineData("Damit ist die Seite vollständig barrierefrei.")]
+    [InlineData("Le site est conforme aux WCAG.")]
+    [InlineData("Ces problèmes empêchent la conformité.")]
+    [InlineData("Le site respecte les WCAG 2.2.")]
+    [InlineData("Le site satisfait à toutes les exigences.")]
+    [InlineData("Le site est désormais entièrement accessible.")]
     public void Claims_of_conformance_are_rejected(string sentence)
     {
         var result = SummaryCheck.Check(sentence, new HashSet<string> { "2.2" });
@@ -98,6 +106,7 @@ public sealed class SummaryTests
     [InlineData("Accessibility problems affect people who use a screen reader.")]
     [InlineData("Erişilebilirlik sorunları ekran okuyucu kullananları etkiliyor.")]
     [InlineData("Barrierefreiheitsprobleme betreffen Menschen mit Sehbehinderung.")]
+    [InlineData("Les problèmes d'accessibilité concernent les utilisateurs de lecteurs d'écran.")]
     public void Plain_descriptions_pass(string sentence) =>
         Assert.True(SummaryCheck.Check(sentence, new HashSet<string>()).Passed);
 

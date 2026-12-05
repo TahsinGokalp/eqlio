@@ -172,9 +172,9 @@ public static class ReportHtml
         writer.Raw("<tr class=\"total\"><th scope=\"row\">").Text(text["total"]).Raw("</th><td>")
             .Text(text.Number(counts.Critical + counts.Serious + counts.Moderate + counts.Minor)).Raw("</td></tr>\n");
         writer.Raw("</tbody>\n</table>\n<ul>\n");
-        writer.Raw("<li>").Text(text["needsReviewCount"]).Raw(": ").Text(text.Number(data.NeedsReviewCount)).Raw("</li>\n");
-        writer.Raw("<li>").Text(text["bestPracticeCount"]).Raw(": ").Text(text.Number(data.BestPractices.Count)).Raw("</li>\n");
-        writer.Raw("<li>").Text(text["leftOutCount"]).Raw(": ").Text(text.Number(data.LeftOutCount)).Raw("</li>\n");
+        writer.Raw("<li>").Text(text["needsReviewCount"]).Raw(text.Colon).Text(text.Number(data.NeedsReviewCount)).Raw("</li>\n");
+        writer.Raw("<li>").Text(text["bestPracticeCount"]).Raw(text.Colon).Text(text.Number(data.BestPractices.Count)).Raw("</li>\n");
+        writer.Raw("<li>").Text(text["leftOutCount"]).Raw(text.Colon).Text(text.Number(data.LeftOutCount)).Raw("</li>\n");
         writer.Raw("</ul>\n");
         Changes(writer, data.Changes, text);
         writer.Raw("</section>\n");
@@ -207,7 +207,7 @@ public static class ReportHtml
             ("changesRecurring", changes.Recurring),
         })
         {
-            writer.Raw("<li>").Text(text[key]).Raw(": ").Text(text.Number(count)).Raw("</li>\n");
+            writer.Raw("<li>").Text(text[key]).Raw(text.Colon).Text(text.Number(count)).Raw("</li>\n");
         }
 
         writer.Raw("</ul>\n<p>").Text(text["changesNote"]).Raw("</p>\n");
@@ -421,13 +421,13 @@ public static class ReportHtml
             }
             else if (page.Reason is { } reason)
             {
-                result += ": " + text["reason." + reason, page.HttpStatus];
+                result += text.Colon + text["reason." + reason, page.HttpStatus];
             }
 
             writer.Raw("<tr><th scope=\"row\">").Text(page.Url);
             if (!string.IsNullOrWhiteSpace(page.Title))
             {
-                writer.Raw("<br><span class=\"page-title\">").Text(text["pageTitle"]).Raw(": ").Text(page.Title).Raw("</span>");
+                writer.Raw("<br><span class=\"page-title\">").Text(text["pageTitle"]).Raw(text.Colon).Text(page.Title).Raw("</span>");
             }
 
             writer.Raw("</th><td>").Text(result);

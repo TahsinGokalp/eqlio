@@ -40,6 +40,7 @@ public static partial class ExplanationPrompt
         ["en"] = ("English", "What is wrong", "Who is affected", "Why it matters"),
         ["tr"] = ("Turkish", "Sorun ne", "Kimi etkiliyor", "Neden önemli"),
         ["de"] = ("German", "Was ist falsch", "Wer ist betroffen", "Warum es wichtig ist"),
+        ["fr"] = ("French", "Ce qui ne va pas", "Qui est concerné", "Pourquoi c'est important"),
     };
 
     public static IReadOnlyCollection<string> SupportedLanguages => Languages.Keys;
