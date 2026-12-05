@@ -7,13 +7,15 @@
         "en": "Content must fit a screen 320 CSS pixels wide without scrolling sideways",
         "tr": "İçerik 320 CSS piksel genişliğindeki bir ekrana yana kaydırmadan sığmalı",
         "de": "Inhalte müssen ohne seitliches Scrollen auf einen 320 CSS-Pixel breiten Bildschirm passen",
-        "fr": "Le contenu doit tenir dans un écran de 320 pixels CSS de large sans défilement horizontal"
+        "fr": "Le contenu doit tenir dans un écran de 320 pixels CSS de large sans défilement horizontal",
+        "es": "El contenido debe caber en una pantalla de 320 píxeles CSS de ancho sin desplazamiento horizontal"
       },
       "description": {
         "en": "Narrows the page to 320 CSS pixels and checks that nothing but data tables, code, maps and similar content makes it scroll sideways or is cut off",
         "tr": "Sayfayı 320 CSS piksele daraltır ve veri tablosu, kod, harita gibi içerikler dışında hiçbir şeyin sayfayı yana kaydırmadığını ya da kesilmediğini denetler",
         "de": "Verschmälert die Seite auf 320 CSS-Pixel und prüft, dass außer Datentabellen, Code, Karten und ähnlichen Inhalten nichts seitliches Scrollen auslöst oder abgeschnitten wird",
-        "fr": "Réduit la page à 320 pixels CSS de large et vérifie que seuls les tableaux de données, le code, les cartes et les contenus semblables la font défiler horizontalement ou sont coupés"
+        "fr": "Réduit la page à 320 pixels CSS de large et vérifie que seuls les tableaux de données, le code, les cartes et les contenus semblables la font défiler horizontalement ou sont coupés",
+        "es": "Estrecha la página a 320 píxeles CSS y comprueba que solo las tablas de datos, el código, los mapas y contenido similar la hacen desplazarse horizontalmente o quedan cortados"
       }
     },
     "layout-text-spacing": {
@@ -23,13 +25,15 @@
         "en": "Text must stay readable when people increase line, paragraph, letter and word spacing",
         "tr": "Satır, paragraf, harf ve sözcük aralığı artırıldığında metin okunur kalmalı",
         "de": "Text muss lesbar bleiben, wenn Zeilen-, Absatz-, Buchstaben- und Wortabstand vergrößert werden",
-        "fr": "Le texte doit rester lisible quand on augmente l'espacement des lignes, des paragraphes, des lettres et des mots"
+        "fr": "Le texte doit rester lisible quand on augmente l'espacement des lignes, des paragraphes, des lettres et des mots",
+        "es": "El texto debe seguir siendo legible cuando se aumenta el espaciado entre líneas, párrafos, letras y palabras"
       },
       "description": {
         "en": "Applies the text spacing of the success criterion to the page and checks that no text is cut off or runs over other text",
         "tr": "Başarı ölçütündeki metin aralıklarını sayfaya uygular ve hiçbir metnin kesilmediğini ya da başka metnin üstüne binmediğini denetler",
         "de": "Wendet die Textabstände des Erfolgskriteriums auf die Seite an und prüft, dass kein Text abgeschnitten wird oder über anderen Text läuft",
-        "fr": "Applique à la page l'espacement du texte du critère de succès et vérifie qu'aucun texte n'est coupé ni ne chevauche un autre texte"
+        "fr": "Applique à la page l'espacement du texte du critère de succès et vérifie qu'aucun texte n'est coupé ni ne chevauche un autre texte",
+        "es": "Aplica a la página el espaciado de texto del criterio de conformidad y comprueba que ningún texto queda cortado ni se superpone a otro texto"
       }
     },
     "layout-resize-text": {
@@ -39,13 +43,15 @@
         "en": "Text must not be cut off or overlap when the page is zoomed to 200 %",
         "tr": "Sayfa %200 yakınlaştırıldığında metin kesilmemeli ya da üst üste binmemeli",
         "de": "Text darf beim Zoomen der Seite auf 200 % nicht abgeschnitten werden oder sich überlagern",
-        "fr": "Le texte ne doit pas être coupé ni se chevaucher quand la page est agrandie à 200 %"
+        "fr": "Le texte ne doit pas être coupé ni se chevaucher quand la page est agrandie à 200 %",
+        "es": "El texto no debe quedar cortado ni superponerse cuando la página se amplía al 200 %"
       },
       "description": {
         "en": "Zooms the page to 200 % as a browser does and checks that no text is cut off or runs over other text",
         "tr": "Sayfayı bir tarayıcının yaptığı gibi %200 yakınlaştırır ve hiçbir metnin kesilmediğini ya da başka metnin üstüne binmediğini denetler",
         "de": "Zoomt die Seite wie ein Browser auf 200 % und prüft, dass kein Text abgeschnitten wird oder über anderen Text läuft",
-        "fr": "Agrandit la page à 200 % comme le fait un navigateur et vérifie qu'aucun texte n'est coupé ni ne chevauche un autre texte"
+        "fr": "Agrandit la page à 200 % comme le fait un navigateur et vérifie qu'aucun texte n'est coupé ni ne chevauche un autre texte",
+        "es": "Amplía la página al 200 % como lo hace un navegador y comprueba que ningún texto queda cortado ni se superpone a otro texto"
       }
     },
     "layout-target-size": {
@@ -55,13 +61,15 @@
         "en": "Controls must be at least 24 by 24 CSS pixels or have enough space around them",
         "tr": "Kontrol öğeleri en az 24×24 CSS piksel olmalı ya da çevrelerinde yeterli boşluk bulunmalı",
         "de": "Bedienelemente müssen mindestens 24 × 24 CSS-Pixel groß sein oder genug Abstand haben",
-        "fr": "Les composants d'interface doivent mesurer au moins 24 × 24 pixels CSS ou avoir assez d'espace autour d'eux"
+        "fr": "Les composants d'interface doivent mesurer au moins 24 × 24 pixels CSS ou avoir assez d'espace autour d'eux",
+        "es": "Los controles deben medir al menos 24 × 24 píxeles CSS o tener espacio suficiente a su alrededor"
       },
       "description": {
         "en": "Measures the clickable elements the rule engine does not judge, such as elements with a click handler, and checks their size and the space around them",
         "tr": "Kural motorunun değerlendirmediği tıklanabilir öğeleri (ör. tıklama işleyicisi olan öğeler) ölçer, boyutlarını ve çevrelerindeki boşluğu denetler",
         "de": "Misst die anklickbaren Elemente, die die Regel-Engine nicht beurteilt, etwa Elemente mit einem Klick-Handler, und prüft ihre Größe und den Abstand um sie herum",
-        "fr": "Mesure les éléments cliquables que le moteur de règles ne juge pas, comme les éléments avec un gestionnaire de clic, et vérifie leur taille et l'espace qui les entoure"
+        "fr": "Mesure les éléments cliquables que le moteur de règles ne juge pas, comme les éléments avec un gestionnaire de clic, et vérifie leur taille et l'espace qui les entoure",
+        "es": "Mide los elementos clicables que el motor de reglas no evalúa, como los elementos con un controlador de clic, y comprueba su tamaño y el espacio a su alrededor"
       }
     }
   }

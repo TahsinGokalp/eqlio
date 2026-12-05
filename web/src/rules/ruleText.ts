@@ -21,6 +21,7 @@ export interface ShownText {
 
 const loaders: Record<string, () => Promise<RuleTexts>> = {
   de: () => import('./texts/de').then((module) => module.default),
+  es: () => import('./texts/es').then((module) => module.default),
   fr: () => import('./texts/fr').then((module) => module.default),
   tr: () => import('./texts/tr').then((module) => module.default),
 }

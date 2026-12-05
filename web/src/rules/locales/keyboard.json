@@ -7,13 +7,15 @@
         "en": "Elements must show where the keyboard focus is",
         "tr": "Öğeler klavye odağının nerede olduğunu göstermeli",
         "de": "Elemente müssen zeigen, wo der Tastaturfokus ist",
-        "fr": "Les éléments doivent montrer où se trouve le focus clavier"
+        "fr": "Les éléments doivent montrer où se trouve le focus clavier",
+        "es": "Los elementos deben mostrar dónde está el foco del teclado"
       },
       "description": {
         "en": "Presses Tab through the page and compares each element with and without focus, to find focus that cannot be seen",
         "tr": "Sayfada Tab ile ilerler ve her öğeyi odaklıyken ve odaksızken karşılaştırarak görülemeyen odağı bulur",
         "de": "Geht mit der Tabulatortaste durch die Seite und vergleicht jedes Element mit und ohne Fokus, um nicht sichtbaren Fokus zu finden",
-        "fr": "Parcourt la page avec la touche Tab et compare chaque élément avec et sans focus, pour trouver un focus invisible"
+        "fr": "Parcourt la page avec la touche Tab et compare chaque élément avec et sans focus, pour trouver un focus invisible",
+        "es": "Recorre la página con la tecla Tab y compara cada elemento con y sin foco, para encontrar un foco que no se ve"
       }
     },
     "keyboard-focus-obscured": {
@@ -23,13 +25,15 @@
         "en": "Focused elements must not be hidden behind fixed content",
         "tr": "Odaklanan öğeler sabit içeriğin arkasında kalmamalı",
         "de": "Fokussierte Elemente dürfen nicht von fixierten Inhalten verdeckt werden",
-        "fr": "Les éléments qui ont le focus ne doivent pas être masqués par du contenu fixe"
+        "fr": "Les éléments qui ont le focus ne doivent pas être masqués par du contenu fixe",
+        "es": "Los elementos con el foco no deben quedar ocultos tras contenido fijo"
       },
       "description": {
         "en": "Presses Tab through the page and checks that no fixed or sticky element, such as a header or a banner, covers the focused element entirely",
         "tr": "Sayfada Tab ile ilerler ve üst bilgi ya da duyuru şeridi gibi sabit ya da yapışkan bir öğenin odaklanan öğeyi tamamen örtmediğini denetler",
         "de": "Geht mit der Tabulatortaste durch die Seite und prüft, dass kein fixiertes oder klebendes Element wie eine Kopfzeile oder ein Banner das fokussierte Element ganz verdeckt",
-        "fr": "Parcourt la page avec la touche Tab et vérifie qu'aucun élément fixe ou collant, comme un en-tête ou une bannière, ne recouvre entièrement l'élément qui a le focus"
+        "fr": "Parcourt la page avec la touche Tab et vérifie qu'aucun élément fixe ou collant, comme un en-tête ou une bannière, ne recouvre entièrement l'élément qui a le focus",
+        "es": "Recorre la página con la tecla Tab y comprueba que ningún elemento fijo o adherido, como un encabezado de página o un banner, cubre por completo el elemento con el foco"
       }
     },
     "keyboard-trap": {
@@ -39,13 +43,15 @@
         "en": "Keyboard focus must not get stuck in a part of the page",
         "tr": "Klavye odağı sayfanın bir bölümünde sıkışıp kalmamalı",
         "de": "Der Tastaturfokus darf nicht in einem Teil der Seite hängen bleiben",
-        "fr": "Le focus clavier ne doit pas rester bloqué dans une partie de la page"
+        "fr": "Le focus clavier ne doit pas rester bloqué dans une partie de la page",
+        "es": "El foco del teclado no debe quedar atrapado en una parte de la página"
       },
       "description": {
         "en": "Presses Tab through the page and checks that focus can leave every part of it with Tab or Escape",
         "tr": "Sayfada Tab ile ilerler ve odağın her bölümden Tab ya da Escape ile çıkabildiğini denetler",
         "de": "Geht mit der Tabulatortaste durch die Seite und prüft, dass der Fokus jeden Teil mit Tab oder Escape verlassen kann",
-        "fr": "Parcourt la page avec la touche Tab et vérifie que le focus peut quitter chaque partie avec Tab ou Échap"
+        "fr": "Parcourt la page avec la touche Tab et vérifie que le focus peut quitter chaque partie avec Tab ou Échap",
+        "es": "Recorre la página con la tecla Tab y comprueba que el foco puede salir de cada parte con Tab o Escape"
       }
     },
     "keyboard-skip-link": {
@@ -55,13 +61,15 @@
         "en": "Pages must have a working skip link among the first keyboard stops",
         "tr": "Sayfaların ilk klavye duraklarında çalışan bir içeriğe atlama bağlantısı olmalı",
         "de": "Seiten müssen unter den ersten Tastaturhalten einen funktionierenden Sprunglink haben",
-        "fr": "Les pages doivent avoir un lien d'évitement fonctionnel parmi les premiers arrêts du clavier"
+        "fr": "Les pages doivent avoir un lien d'évitement fonctionnel parmi les premiers arrêts du clavier",
+        "es": "Las páginas deben tener un enlace para saltar al contenido que funcione entre las primeras paradas del teclado"
       },
       "description": {
         "en": "Checks that one of the first Tab stops is a link to the main content, and that following it moves the focus there",
         "tr": "İlk Tab duraklarından birinin ana içeriğe giden bir bağlantı olduğunu ve izlenince odağı oraya taşıdığını denetler",
         "de": "Prüft, dass einer der ersten Tabulatorhalte ein Link zum Hauptinhalt ist und dass er den Fokus dorthin bewegt",
-        "fr": "Vérifie que l'un des premiers arrêts de tabulation est un lien vers le contenu principal et que le suivre y déplace le focus"
+        "fr": "Vérifie que l'un des premiers arrêts de tabulation est un lien vers le contenu principal et que le suivre y déplace le focus",
+        "es": "Comprueba que una de las primeras paradas de Tab es un enlace al contenido principal y que, al seguirlo, el foco se mueve allí"
       }
     },
     "keyboard-focus-order": {
@@ -71,13 +79,15 @@
         "en": "The Tab order should follow the visual order of the page",
         "tr": "Tab sırası sayfanın görsel sırasını izlemeli",
         "de": "Die Tab-Reihenfolge sollte der visuellen Reihenfolge der Seite folgen",
-        "fr": "L'ordre de tabulation devrait suivre l'ordre visuel de la page"
+        "fr": "L'ordre de tabulation devrait suivre l'ordre visuel de la page",
+        "es": "El orden de tabulación debería seguir el orden visual de la página"
       },
       "description": {
         "en": "Presses Tab through the page and finds jumps back up the page that may not match the order in which the content is read",
         "tr": "Sayfada Tab ile ilerler ve içeriğin okunma sırasına uymayabilecek, sayfada yukarı doğru sıçramaları bulur",
         "de": "Geht mit der Tabulatortaste durch die Seite und findet Sprünge nach oben, die der Lesereihenfolge des Inhalts widersprechen können",
-        "fr": "Parcourt la page avec la touche Tab et repère les retours vers le haut de la page qui peuvent ne pas correspondre à l'ordre de lecture du contenu"
+        "fr": "Parcourt la page avec la touche Tab et repère les retours vers le haut de la page qui peuvent ne pas correspondre à l'ordre de lecture du contenu",
+        "es": "Recorre la página con la tecla Tab y encuentra saltos hacia arriba que pueden no coincidir con el orden de lectura del contenido"
       }
     },
     "keyboard-unreachable": {
@@ -87,13 +97,15 @@
         "en": "Elements that react to clicks must be reachable with the keyboard",
         "tr": "Tıklamaya tepki veren öğelere klavyeyle ulaşılabilmeli",
         "de": "Elemente, die auf Klicks reagieren, müssen mit der Tastatur erreichbar sein",
-        "fr": "Les éléments qui réagissent aux clics doivent être accessibles au clavier"
+        "fr": "Les éléments qui réagissent aux clics doivent être accessibles au clavier",
+        "es": "Los elementos que responden a los clics deben ser accesibles con el teclado"
       },
       "description": {
         "en": "Finds elements that look clickable (a pointer cursor or a click attribute) but cannot get keyboard focus",
         "tr": "Tıklanabilir görünen (işaretçi imleci ya da tıklama özniteliği olan) ama klavye odağı alamayan öğeleri bulur",
         "de": "Findet Elemente, die anklickbar wirken (Zeiger-Mauszeiger oder Klick-Attribut), aber keinen Tastaturfokus erhalten können",
-        "fr": "Repère les éléments qui semblent cliquables (curseur en forme de main ou attribut de clic) mais ne peuvent pas recevoir le focus clavier"
+        "fr": "Repère les éléments qui semblent cliquables (curseur en forme de main ou attribut de clic) mais ne peuvent pas recevoir le focus clavier",
+        "es": "Encuentra elementos que parecen clicables (cursor de mano o atributo de clic) pero no pueden recibir el foco del teclado"
       }
     }
   }

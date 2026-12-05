@@ -100,7 +100,7 @@
     "robotsUnreadable": "No se pudo leer el robots.txt del sitio, así que no se analiza ninguna página.",
     "robotsStatus": "No se pudo leer el robots.txt del sitio (estado HTTP {status}), así que no se analiza ninguna página.",
     "internalError": "El análisis se detuvo por un error interno.",
-    "interrupted": "El análisis se interrumpió {count} veces, por ejemplo por reinicios del worker, y no se reanudó de nuevo.",
+    "interrupted": "El análisis se interrumpió {count} veces, por ejemplo por reinicios del proceso de trabajo, y no se reanudó de nuevo.",
     "noPageScanned": "No se pudo analizar ninguna página.",
     "signInRejected": "El sitio no aceptó los datos de inicio de sesión del proyecto: {url} respondió con el estado HTTP {status}.",
     "signInRedirected": "El sitio no aceptó los datos de inicio de sesión del proyecto: {url} llevó a la página de inicio de sesión {signInUrl}.",
