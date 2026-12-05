@@ -59,4 +59,6 @@ public enum SecurityEventKind
     SingleSignOnRoleChanged,
     LocalSignInEnabledFromCommandLine,
     PasswordResetFromCommandLine,
+    ReportShareCreated,
+    ReportShareRevoked,
 }

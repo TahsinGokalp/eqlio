@@ -62,6 +62,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<AuditReport> AuditReports => Set<AuditReport>();
 
+    public DbSet<ReportShare> ReportShares => Set<ReportShare>();
+
     public DbSet<AccessibilityStatement> AccessibilityStatements => Set<AccessibilityStatement>();
 
     public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
@@ -639,6 +641,21 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             report.Property(r => r.Error).HasMaxLength(ScanReport.ErrorMaxLength);
             report.HasIndex(r => new { r.ScanId, r.CreatedAt });
             report.HasOne<Scan>().WithMany().HasForeignKey(r => r.ScanId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ReportShare>(share =>
+        {
+            share.Property(s => s.Hash).HasMaxLength(64);
+            share.Property(s => s.PasswordHash).HasMaxLength(256);
+            share.Property(s => s.CreatedByEmail).HasMaxLength(ReportShare.EmailMaxLength);
+            share.HasIndex(s => s.Hash).IsUnique();
+            share.HasIndex(s => new { s.ProjectId, s.CreatedAt });
+            share.ToTable(table => table.HasCheckConstraint(
+                "CK_ReportShares_OneReport", "(\"ScanReportId\" IS NULL) <> (\"AuditReportId\" IS NULL)"));
+            share.HasOne<Project>().WithMany().HasForeignKey(s => s.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            share.HasOne<ScanReport>().WithMany().HasForeignKey(s => s.ScanReportId).OnDelete(DeleteBehavior.Cascade);
+            share.HasOne<AuditReport>().WithMany().HasForeignKey(s => s.AuditReportId).OnDelete(DeleteBehavior.Cascade);
+            share.HasOne<EqlioUser>().WithMany().HasForeignKey(s => s.CreatedById).OnDelete(DeleteBehavior.SetNull);
         });
     }
 }

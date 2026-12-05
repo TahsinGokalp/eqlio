@@ -6,6 +6,7 @@ using Eqlio.Api.Alerts;
 using Eqlio.Api.Audits;
 using Eqlio.Api.Organization;
 using Eqlio.Api.Projects;
+using Eqlio.Api.Sharing;
 using Eqlio.Api.Toolbar;
 using Eqlio.Core;
 using Eqlio.Core.Data;
@@ -23,7 +24,10 @@ if (EmergencyCommands.IsCommand(args))
     return;
 }
 
+// The host's request lines carry the path, which for a shared report holds the link's secret (see SharedReportEndpoints).
+builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.Warning);
 builder.Services.AddEqlioData(connectionString);
+builder.Services.Configure<ReportSharingOptions>(builder.Configuration.GetSection(ReportSharingOptions.Section));
 builder.Services.AddHangfire(configuration => configuration.UseEqlioStorage(connectionString));
 // Both key rings are encrypted with this certificate when one is configured; otherwise they are stored as they are.
 var keyRingCertificates = KeyRingCertificates.FromConfiguration(builder.Configuration, builder.Environment.ContentRootPath);
@@ -74,6 +78,10 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 
 var app = builder.Build();
 
+// First, so that nothing after it sees a shared link's secret in the path; routing, which would otherwise run first, follows it.
+app.UseSharedReportPath();
+app.UseRouting();
+
 await using (var scope = app.Services.CreateAsyncScope())
 {
     await scope.ServiceProvider.GetRequiredService<EqlioDbContext>().Database.MigrateAsync();
@@ -104,6 +112,8 @@ app.MapGet("/healthz", async (EqlioDbContext db, CancellationToken cancellationT
 // The visitor toolbar for other sites; no session and readable from any origin.
 app.MapToolbarScript();
 app.MapOpenApi(ApiDocumentation.DocumentPath).ExcludeFromDescription();
+// Shared reports for people without an account; the link's secret opens that one report only.
+app.MapSharedReportEndpoints();
 
 // Every API endpoint needs a signed-in user whose role allows it (see Roles and docs/roles.md) and, for changes, a request token
 // (or an API token that may write), unless it opts out explicitly (first-run setup, sign-in, session state).
@@ -139,6 +149,7 @@ api.MapGuidedTestEndpoints();
 api.MapAuditTableEndpoints();
 api.MapTurkeyReviewEndpoints();
 api.MapStatementEndpoints();
+api.MapReportShareEndpoints();
 // A plain catch-all: the default fallback pattern skips paths that look like files
 // (/api/x.json), which would otherwise reach the interface's index.html.
 api.MapFallback("{*path}", () => Results.NotFound()).RequireRole(Eqlio.Core.Accounts.UserRole.Viewer).ExcludeFromDescription();

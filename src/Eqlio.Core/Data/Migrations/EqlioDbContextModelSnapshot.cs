@@ -16,7 +16,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205095354_ReportBranding";
+    public override string LastMigrationId => "20261205103854_ReportShares";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1840,6 +1840,71 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AuditReports");
             });
 
+        modelBuilder.Entity("Eqlio.Core.Reports.ReportShare", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<int>("AccessCount")
+                    .HasColumnType("integer");
+
+                b.Property<Guid?>("AuditReportId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedByEmail")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<Guid?>("CreatedById")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Hash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<DateTimeOffset?>("LastAccessedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("PasswordHash")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<Guid>("ProjectId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("RevokedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("ScanReportId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AuditReportId");
+
+                b.HasIndex("CreatedById");
+
+                b.HasIndex("Hash")
+                    .IsUnique();
+
+                b.HasIndex("ScanReportId");
+
+                b.HasIndex("ProjectId", "CreatedAt");
+
+                b.ToTable("ReportShares", t =>
+                    {
+                        t.HasCheckConstraint("CK_ReportShares_OneReport", "(\"ScanReportId\" IS NULL) <> (\"AuditReportId\" IS NULL)");
+                    });
+            });
+
         modelBuilder.Entity("Eqlio.Core.Reports.ScanReport", b =>
             {
                 b.Property<Guid>("Id")
@@ -3144,6 +3209,30 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Eqlio.Core.Statements.AccessibilityStatement", null)
                     .WithMany()
                     .HasForeignKey("StatementId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Reports.ReportShare", b =>
+            {
+                b.HasOne("Eqlio.Core.Reports.AuditReport", null)
+                    .WithMany()
+                    .HasForeignKey("AuditReportId")
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("CreatedById")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Eqlio.Core.Projects.Project", null)
+                    .WithMany()
+                    .HasForeignKey("ProjectId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Eqlio.Core.Reports.ScanReport", null)
+                    .WithMany()
+                    .HasForeignKey("ScanReportId")
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
