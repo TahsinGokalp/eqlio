@@ -738,6 +738,13 @@
           "Microsoft.IdentityModel.Protocols.OpenIdConnect": "[8.25.0, )"
         }
       },
+      "eqlio.cli": {
+        "type": "Project",
+        "dependencies": {
+          "Eqlio.Core": "[1.0.0, )",
+          "Eqlio.Scanner": "[1.0.0, )"
+        }
+      },
       "eqlio.core": {
         "type": "Project",
         "dependencies": {

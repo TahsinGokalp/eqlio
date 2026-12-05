@@ -1,0 +1,171 @@
+namespace Eqlio.Cli;
+
+/// <summary>The words of the summary and the HTML report in English, Turkish and German.</summary>
+internal sealed class CliTexts
+{
+    private static readonly Dictionary<string, Dictionary<string, string>> All = new()
+    {
+        ["en"] = new()
+        {
+            ["title"] = "Accessibility scan",
+            ["address"] = "Address",
+            ["sitemap"] = "Sitemap",
+            ["server"] = "Server",
+            ["scanId"] = "Scan",
+            ["rules"] = "Rules",
+            ["engine"] = "rule engine",
+            ["viewports"] = "Screen sizes",
+            ["started"] = "Started",
+            ["finished"] = "Finished",
+            ["pages"] = "Pages checked",
+            ["pagesNotChecked"] = "{0} not checked",
+            ["limit"] = "The page limit was reached; more pages were found than checked.",
+            ["summary"] = "Summary",
+            ["failures"] = "Failures",
+            ["needsReview"] = "Need review",
+            ["needsReviewLong"] = "Results a person needs to check",
+            ["noFailures"] = "No failures were found. Automated rules find only part of the problems; check the pages by hand too.",
+            ["critical"] = "Critical",
+            ["serious"] = "Serious",
+            ["moderate"] = "Moderate",
+            ["minor"] = "Minor",
+            ["rule"] = "Rule",
+            ["criteria"] = "WCAG",
+            ["bestPractice"] = "Best practice, not a WCAG success criterion",
+            ["elements"] = "Elements: {0}, pages: {1}",
+            ["foundAt"] = "Screen sizes",
+            ["example"] = "Example",
+            ["selector"] = "Selector",
+            ["page"] = "Page",
+            ["status"] = "Status",
+            ["found"] = "Found",
+            ["completed"] = "Checked",
+            ["skipped"] = "Skipped",
+            ["failed"] = "Not checked",
+            ["moreInfo"] = "About this rule",
+            ["result"] = "Result",
+            ["resultFailed"] = "failed: {0} failures of {1} severity or worse (--fail-on {1}).",
+            ["resultPassed"] = "passed: no failures of {0} severity or worse.",
+            ["resultNoThreshold"] = "{0} failures; --fail-on none, so they do not change the exit code.",
+            ["jsonWritten"] = "JSON written to {0}",
+            ["htmlWritten"] = "HTML report written to {0}",
+            ["pagesHeading"] = "Pages",
+            ["issuesHeading"] = "Issues",
+            ["generated"] = "Made with the Eqlio command-line tool. Automated rules find only part of the accessibility problems of a page; this report is not a statement of conformance.",
+        },
+        ["tr"] = new()
+        {
+            ["title"] = "Erişilebilirlik taraması",
+            ["address"] = "Adres",
+            ["sitemap"] = "Site haritası",
+            ["server"] = "Sunucu",
+            ["scanId"] = "Tarama",
+            ["rules"] = "Kurallar",
+            ["engine"] = "kural motoru",
+            ["viewports"] = "Ekran boyutları",
+            ["started"] = "Başladı",
+            ["finished"] = "Bitti",
+            ["pages"] = "Denetlenen sayfa",
+            ["pagesNotChecked"] = "{0} denetlenemedi",
+            ["limit"] = "Sayfa sınırına ulaşıldı; denetlenenden fazla sayfa bulundu.",
+            ["summary"] = "Özet",
+            ["failures"] = "Hatalar",
+            ["needsReview"] = "İnceleme gerekli",
+            ["needsReviewLong"] = "Bir kişinin bakması gereken sonuçlar",
+            ["noFailures"] = "Hata bulunmadı. Otomatik kurallar sorunların yalnızca bir kısmını bulur; sayfaları elle de denetleyin.",
+            ["critical"] = "Kritik",
+            ["serious"] = "Ciddi",
+            ["moderate"] = "Orta",
+            ["minor"] = "Düşük",
+            ["rule"] = "Kural",
+            ["criteria"] = "WCAG",
+            ["bestPractice"] = "İyi uygulama, WCAG başarı ölçütü değil",
+            ["elements"] = "Öğe: {0}, sayfa: {1}",
+            ["foundAt"] = "Ekran boyutları",
+            ["example"] = "Örnek",
+            ["selector"] = "Seçici",
+            ["page"] = "Sayfa",
+            ["status"] = "Durum",
+            ["found"] = "Bulunan",
+            ["completed"] = "Denetlendi",
+            ["skipped"] = "Atlandı",
+            ["failed"] = "Denetlenemedi",
+            ["moreInfo"] = "Bu kural hakkında",
+            ["result"] = "Sonuç",
+            ["resultFailed"] = "başarısız: {1} ya da daha ağır önemde {0} hata (--fail-on {1}).",
+            ["resultPassed"] = "geçti: {0} ya da daha ağır önemde hata yok.",
+            ["resultNoThreshold"] = "{0} hata; --fail-on none olduğundan çıkış kodunu değiştirmiyor.",
+            ["jsonWritten"] = "JSON yazıldı: {0}",
+            ["htmlWritten"] = "HTML rapor yazıldı: {0}",
+            ["pagesHeading"] = "Sayfalar",
+            ["issuesHeading"] = "Sorunlar",
+            ["generated"] = "Eqlio komut satırı aracıyla oluşturuldu. Otomatik kurallar bir sayfanın erişilebilirlik sorunlarının yalnızca bir kısmını bulur; bu rapor bir uygunluk beyanı değildir.",
+        },
+        ["de"] = new()
+        {
+            ["title"] = "Barrierefreiheitsprüfung",
+            ["address"] = "Adresse",
+            ["sitemap"] = "Sitemap",
+            ["server"] = "Server",
+            ["scanId"] = "Prüfung",
+            ["rules"] = "Regeln",
+            ["engine"] = "Regel-Engine",
+            ["viewports"] = "Bildschirmgrößen",
+            ["started"] = "Begonnen",
+            ["finished"] = "Beendet",
+            ["pages"] = "Geprüfte Seiten",
+            ["pagesNotChecked"] = "{0} nicht geprüft",
+            ["limit"] = "Die Seitengrenze wurde erreicht; es wurden mehr Seiten gefunden als geprüft.",
+            ["summary"] = "Zusammenfassung",
+            ["failures"] = "Verstöße",
+            ["needsReview"] = "Zu prüfen",
+            ["needsReviewLong"] = "Ergebnisse, die ein Mensch prüfen muss",
+            ["noFailures"] = "Es wurden keine Verstöße gefunden. Automatische Regeln finden nur einen Teil der Probleme; prüfen Sie die Seiten auch von Hand.",
+            ["critical"] = "Kritisch",
+            ["serious"] = "Schwer",
+            ["moderate"] = "Mittel",
+            ["minor"] = "Gering",
+            ["rule"] = "Regel",
+            ["criteria"] = "WCAG",
+            ["bestPractice"] = "Bewährte Praxis, kein WCAG-Erfolgskriterium",
+            ["elements"] = "Elemente: {0}, Seiten: {1}",
+            ["foundAt"] = "Bildschirmgrößen",
+            ["example"] = "Beispiel",
+            ["selector"] = "Selektor",
+            ["page"] = "Seite",
+            ["status"] = "Status",
+            ["found"] = "Gefunden",
+            ["completed"] = "Geprüft",
+            ["skipped"] = "Übersprungen",
+            ["failed"] = "Nicht geprüft",
+            ["moreInfo"] = "Zu dieser Regel",
+            ["result"] = "Ergebnis",
+            ["resultFailed"] = "nicht bestanden: {0} Verstöße mit Schweregrad {1} oder höher (--fail-on {1}).",
+            ["resultPassed"] = "bestanden: keine Verstöße mit Schweregrad {0} oder höher.",
+            ["resultNoThreshold"] = "{0} Verstöße; mit --fail-on none ändern sie den Exit-Code nicht.",
+            ["jsonWritten"] = "JSON geschrieben: {0}",
+            ["htmlWritten"] = "HTML-Bericht geschrieben: {0}",
+            ["pagesHeading"] = "Seiten",
+            ["issuesHeading"] = "Probleme",
+            ["generated"] = "Erstellt mit dem Eqlio-Kommandozeilenwerkzeug. Automatische Regeln finden nur einen Teil der Barrieren einer Seite; dieser Bericht ist keine Konformitätserklärung.",
+        },
+    };
+
+    private readonly Dictionary<string, string> _texts;
+
+    public CliTexts(string language)
+    {
+        Language = All.ContainsKey(language) ? language : "en";
+        _texts = All[Language];
+    }
+
+    public string Language { get; }
+
+    public string this[string key] => _texts.TryGetValue(key, out var text) ? text : All["en"][key];
+
+    public string Format(string key, params object[] args) => string.Format(System.Globalization.CultureInfo.InvariantCulture, this[key], args);
+
+    /// <summary>For tests: every language has the English keys.</summary>
+    internal static IEnumerable<(string Language, IReadOnlyCollection<string> Keys)> Keys() =>
+        All.Select(pair => (pair.Key, (IReadOnlyCollection<string>)pair.Value.Keys));
+}

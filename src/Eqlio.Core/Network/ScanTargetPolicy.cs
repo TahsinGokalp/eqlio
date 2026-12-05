@@ -122,7 +122,13 @@ public sealed class ScanTargetPolicy
     /// </summary>
     public OutboundProxy Outbound { get; init; } = OutboundProxy.None;
 
-    public bool HasAllowList => _allowedHosts.Count + _allowedDomainSuffixes.Count + _allowedNetworks.Count > 0;
+    /// <summary>
+    /// Allows every internal host and address: the check is off. Used by the command-line tool, where a developer
+    /// scans their own machine; never by the server.
+    /// </summary>
+    public bool AllowInternal { get; init; }
+
+    public bool HasAllowList => AllowInternal || _allowedHosts.Count + _allowedDomainSuffixes.Count + _allowedNetworks.Count > 0;
 
     /// <summary>Whether an address is outside the public internet (loopback, private, link-local, reserved).</summary>
     public static bool IsInternal(IPAddress address)
@@ -165,6 +171,11 @@ public sealed class ScanTargetPolicy
     /// <summary>Whether an administrator has allowed this host or address even though it is internal.</summary>
     public bool IsAllowed(string host, IPAddress? address = null)
     {
+        if (AllowInternal)
+        {
+            return true;
+        }
+
         host = host.TrimEnd('.');
         if (_allowedHosts.Contains(host))
         {
