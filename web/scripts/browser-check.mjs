@@ -936,6 +936,9 @@ async function fakeApi(route, state) {
   }
   if (url.pathname === '/api/projects/p1') return json(200, project)
   if (url.pathname === '/api/projects/p1/trend') return json(200, trend(state.trend))
+  if (url.pathname === '/api/projects/p1/contrast-colors') {
+    return json(200, { scanId: 'a1', scanCreatedAt: '2026-12-01T09:00:00Z', pairs: [{ foreground: '#999999', background: '#ffffff', occurrences: 4 }, { foreground: '#ffffff', background: '#f59e0b', occurrences: 1 }] })
+  }
   if (url.pathname === '/api/projects/p1/schedule') return json(400, { errors: { timeZone: ['Choose a time zone by its IANA name.'] } })
   if (url.pathname === '/api/projects/p1/toolbar') return json(400, { errors: { color: ['Choose a darker colour.'] } })
   if (url.pathname === '/api/settings/sso' && route.request().method() === 'GET') {
@@ -1389,6 +1392,20 @@ const pages = [
     act: async (page) => {
       await page.getByTestId('links-status').selectOption('')
       await page.getByText('https://www.example.com/iletisim').waitFor()
+    },
+  },
+  { name: 'colors', path: '/tools/colors?c=--text:777777&c=--background:ffffff&c=--brand:2563eb&c=--error:d32f2f&c=--success:388e3c&c=--muted:9ca3af', state: signedIn, ready: '[data-testid="colors-matrix"]' },
+  { name: 'colors-tr', path: '/tools/colors?c=--text:777777&c=--background:ffffff&c=--brand:2563eb&c=--error:d32f2f&c=--success:388e3c&c=--muted:9ca3af', state: signedIn, locale: 'tr', ready: '[data-testid="colors-matrix"]' },
+  { name: 'colors-de', path: '/tools/colors?c=--text:777777&c=--background:ffffff&c=--brand:2563eb&c=--error:d32f2f&c=--success:388e3c&c=--muted:9ca3af', state: signedIn, locale: 'de', ready: '[data-testid="colors-matrix"]' },
+  { name: 'colors-fr', path: '/tools/colors?c=--text:777777&c=--background:ffffff&c=--brand:2563eb&c=--error:d32f2f&c=--success:388e3c&c=--muted:9ca3af', state: signedIn, locale: 'fr', ready: '[data-testid="colors-matrix"]' },
+  { name: 'colors-es', path: '/tools/colors?c=--text:777777&c=--background:ffffff&c=--brand:2563eb&c=--error:d32f2f&c=--success:388e3c&c=--muted:9ca3af', state: signedIn, locale: 'es', ready: '[data-testid="colors-matrix"]' },
+  {
+    name: 'colors-import',
+    path: '/tools/colors?project=p1',
+    state: signedIn,
+    ready: '[data-testid="colors-matrix"]',
+    act: async (page) => {
+      await page.getByTestId('colors-import-message').getByText(/Added/).waitFor()
     },
   },
   { name: 'media', path: '/scans/a1/media', state: signedIn, ready: '[data-testid="media-list"]' },

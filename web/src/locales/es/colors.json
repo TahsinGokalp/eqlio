@@ -1,0 +1,95 @@
+{
+  "title": "Contraste de color",
+  "intro": "Compruebe una paleta antes de que llegue a una página: el contraste de cada par de colores según el nivel AA de las WCAG 2.2 y cómo se ven los colores con deficiencias de la visión del color. Todo se calcula en su navegador; los colores no se envían al servidor.",
+  "named": "{name} ({hex})",
+  "input": {
+    "heading": "Paleta",
+    "label": "Colores",
+    "hint": "Uno o más por línea: #rgb, #rrggbb, rgb() o hsl(). Las propiedades personalizadas de CSS pegadas desde una hoja de estilo conservan su nombre, por ejemplo --brand: #1d4ed8;. Hasta {max} colores.",
+    "count": "Ningún color leído | 1 color leído | {count} colores leídos",
+    "invalid": "No se ha leído como color: {entries}",
+    "alpha": "La transparencia no se tiene en cuenta: cada color se comprueba como si fuera opaco.",
+    "dropped": "Solo se comprueban los primeros {max} colores; {count} más se han dejado fuera."
+  },
+  "import": {
+    "heading": "Colores de un escaneo",
+    "intro": "Incorpore los colores de texto y de fondo de los fallos de contraste encontrados en el último escaneo de un proyecto. Solo este paso consulta al servidor.",
+    "show": "Elegir un proyecto",
+    "project": "Proyecto",
+    "run": "Incorporar los colores",
+    "noProjects": "Todavía no hay proyectos.",
+    "projectsFailed": "No se han podido cargar los proyectos. Inténtelo de nuevo.",
+    "noScan": "Este proyecto todavía no tiene ningún escaneo terminado.",
+    "none": "El escaneo del {date} no tiene fallos de contraste con colores medidos. Los escaneos hechos antes de que se guardaran los colores no los tienen.",
+    "done": "El escaneo del {date} tenía {pairs} pares de colores insuficientes; no se ha añadido ningún color nuevo. | Se ha añadido 1 color de los {pairs} pares de colores insuficientes del escaneo del {date}. | Se han añadido {count} colores de los {pairs} pares de colores insuficientes del escaneo del {date}.",
+    "full": "La paleta está llena ({max} colores); los demás se han dejado fuera.",
+    "notFound": "Este proyecto no existe.",
+    "failed": "No se han podido cargar los colores. Inténtelo de nuevo."
+  },
+  "share": {
+    "heading": "Compartir y descargar",
+    "intro": "La dirección de esta página contiene la paleta, así que puede compartirla como enlace. Los archivos se crean en su navegador.",
+    "copy": "Copiar el enlace",
+    "copied": "El enlace se ha copiado.",
+    "copyFailed": "No se ha podido copiar el enlace. Cópielo desde la barra de direcciones.",
+    "json": "Descargar como JSON",
+    "css": "Descargar como CSS"
+  },
+  "contrast": {
+    "heading": "Contraste de cada par",
+    "intro": "Las filas son colores de texto y las columnas, colores de fondo. El texto normal necesita 4,5:1, el texto grande (24 px, o 18,66 px en negrita) 3:1 (criterio 1.4.3), y los componentes de interfaz y gráficos 3:1 (criterio 1.4.11). Para un par insuficiente en texto normal se propone el tono más cercano de su color de texto que sí basta.",
+    "tooFew": "Introduzca al menos dos colores para compararlos.",
+    "summary": "{passing} de {total} pares bastan para texto normal.",
+    "region": "Contraste de cada par de colores",
+    "caption": "Relación de contraste y resultado WCAG AA de cada color de texto (filas) sobre cada color de fondo (columnas)",
+    "corner": "Color de texto sobre fondo",
+    "same": "Mismo color",
+    "ratio": "{ratio}:1",
+    "use": {
+      "normalText": "Texto normal",
+      "largeText": "Texto grande",
+      "ui": "Interfaz"
+    },
+    "pass": "suficiente",
+    "fail": "insuficiente",
+    "suggestion": "Tono suficiente más cercano: {hex} ({ratio}:1)",
+    "useSuggestion": "Usar este tono",
+    "useSuggestionLabel": "Usar este tono: {hex} en lugar de {color}"
+  },
+  "vision": {
+    "heading": "Visión del color",
+    "intro": "La paleta y una interfaz de ejemplo hecha con ella, tal como se ven con cada deficiencia. Los pares difíciles de distinguir necesitan algo más que el color, como un texto, un patrón o un icono (criterio 1.4.1).",
+    "paletteLabel": "La paleta vista con {view}",
+    "sampleLabel": "Una interfaz de ejemplo con los colores de la paleta, vista con {view}: el color más claro como página, el más oscuro como texto y los demás como enlace, botón y marcadores",
+    "noConfusion": "Ningún par de colores es difícil de distinguir.",
+    "confusion": "Ningún par es difícil de distinguir | 1 par es difícil de distinguir: | {count} pares son difíciles de distinguir:",
+    "pair": "{first} y {second}",
+    "note": "Las simulaciones son modelos de dicromacia completa y de ausencia total de visión del color; la visión real del color varía de una persona a otra. Úselas para encontrar problemas, no para demostrar que no los hay.",
+    "views": {
+      "normal": {
+        "name": "Visión del color típica",
+        "description": "Los colores tal como se han introducido."
+      },
+      "protanopia": {
+        "name": "Protanopía",
+        "description": "Sin conos sensibles al rojo: los rojos se ven más oscuros y se confunden con verdes y marrones."
+      },
+      "deuteranopia": {
+        "name": "Deuteranopía",
+        "description": "Sin conos sensibles al verde, la forma más común: rojos y verdes se confunden."
+      },
+      "tritanopia": {
+        "name": "Tritanopía",
+        "description": "Sin conos sensibles al azul, poco frecuente: se confunden azules y verdes, y amarillos y rosas."
+      },
+      "achromatopsia": {
+        "name": "Sin visión del color",
+        "description": "Acromatopsia: solo se percibe la claridad, en tonos de gris."
+      }
+    }
+  },
+  "project": {
+    "intro": "Incorpore los colores de texto y de fondo de los fallos de contraste del último escaneo a la herramienta de contraste de color, para encontrar tonos suficientes.",
+    "link": "Comprobar los colores de contraste"
+  }
+}

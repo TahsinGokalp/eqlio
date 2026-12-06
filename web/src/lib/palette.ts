@@ -64,7 +64,7 @@ export interface DerivedTheme {
 
 /* ---- OKLCH ---- */
 
-interface Oklch {
+export interface Oklch {
   l: number
   c: number
   h: number
@@ -178,7 +178,7 @@ export function isUsableColor(hex: string): boolean {
 }
 
 /** Hex of an OKLCH colour, rounded to 8 bits per channel. */
-function toHex(base: Oklch, l: number): string {
+export function toHex(base: Oklch, l: number): string {
   const rgb = parseOklch(tone(base, l))
   const hex = (channel: number) => Math.round(Math.min(1, Math.max(0, channel)) * 255).toString(16).padStart(2, '0')
   return `#${hex(rgb.r)}${hex(rgb.g)}${hex(rgb.b)}`

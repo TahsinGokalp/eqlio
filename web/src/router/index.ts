@@ -16,6 +16,7 @@ import AuditStatementPage from '@/pages/AuditStatementPage.vue'
 import AuditStatementsPage from '@/pages/AuditStatementsPage.vue'
 import AuditPage from '@/pages/AuditPage.vue'
 import AuditsPage from '@/pages/AuditsPage.vue'
+import ColorToolPage from '@/pages/ColorToolPage.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import LoginPage from '@/pages/LoginPage.vue'
 import MailSettingsPage from '@/pages/MailSettingsPage.vue'
@@ -258,6 +259,12 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'scan-keyboard',
             component: ScanKeyboardPage,
             meta: { title: 'keyboard.title', section: 'scans' },
+          },
+          {
+            path: 'tools/colors',
+            name: 'color-tool',
+            component: ColorToolPage,
+            meta: { title: 'colors.title', section: 'colors' },
           },
           {
             path: 'settings/appearance',

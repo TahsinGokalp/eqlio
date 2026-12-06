@@ -379,6 +379,22 @@ export interface ScanMedia {
   pages: ScanMediaPage[]
 }
 
+/** A text and background colour that failed the contrast check together in a scan. */
+export interface ContrastColorPair {
+  foreground: string
+  background: string
+  /** Elements with this pair. */
+  occurrences: number
+}
+
+/** The colours of the contrast failures in a project's latest finished scan, for the palette tool. */
+export interface ContrastColorList {
+  /** Null when the project has no finished scan. */
+  scanId: string | null
+  scanCreatedAt: string | null
+  pairs: ContrastColorPair[]
+}
+
 export interface ScanMediaList {
   counts: Record<MediaKind, number>
   failures: number
@@ -2678,6 +2694,8 @@ export const api = {
   /** The keyboard walk of a page: the elements Tab reached, in order. */
   getPageKeyboard: (scanId: string, pageId: number) =>
     request<ScanPageKeyboard>(`/api/scans/${encodeURIComponent(scanId)}/pages/${pageId}/keyboard`),
+  getContrastColors: (projectId: string) =>
+    request<ContrastColorList>(`/api/projects/${encodeURIComponent(projectId)}/contrast-colors`),
   getScanMedia: (scanId: string, kind?: MediaKind) =>
     request<ScanMediaList>(`/api/scans/${encodeURIComponent(scanId)}/media?` + queryString({ kind })),
   getScanDocuments: (scanId: string, type?: DocumentType) =>

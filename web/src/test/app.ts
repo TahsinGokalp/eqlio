@@ -67,6 +67,7 @@ import type {
 import type { FlowStep, FlowRun, FlowKind, KeyboardStop, ScanPageKeyboard } from '@/api'
 import type { SingleSignOnSettings } from '@/api'
 import type { AltTextList, AltTextReview, ScanAiSummary } from '@/api'
+import type { ContrastColorList } from '@/api'
 import type { ReportLogo, ReportShare, ReportSharing } from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
@@ -186,6 +187,8 @@ export interface FakeApi {
   links?: Record<string, ScanLinkList>
   /** Media found on a scan's pages, by scan id. */
   media?: Record<string, ScanMediaList>
+  /** The colours of the contrast failures in a project's latest scan, by project id; a project without one has no finished scan. */
+  contrastColors?: Record<string, ContrastColorList>
   /** Stored AI summaries by scan; a summary request answers `summaryAnswer` (text, or an error code). */
   summaries?: Record<string, ScanAiSummary[]>
   summaryAnswer?: string | { status: number; code: string }
@@ -1943,6 +1946,12 @@ export function installFakeApi(state: FakeApi) {
       if (!list) return respond(404)
       const type = address.searchParams.get('type')
       return respond(200, { ...list, documents: list.documents.filter((d) => !type || d.type === type) })
+    }
+
+    const contrastColors = /^\/api\/projects\/([^/]+)\/contrast-colors$/.exec(path)
+    if (contrastColors && method === 'GET') {
+      if (!state.projects.some((p) => p.id === contrastColors[1])) return respond(404)
+      return respond(200, state.contrastColors?.[contrastColors[1]!] ?? { scanId: null, scanCreatedAt: null, pairs: [] })
     }
 
     const media = /^\/api\/scans\/([^/]+)\/media$/.exec(path)
