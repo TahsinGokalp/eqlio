@@ -1,0 +1,424 @@
+{
+  "rules": {
+    "accesskeys": {
+      "description": "Controleert of elke waarde van het attribuut accesskey uniek is",
+      "help": "De waarde van het attribuut accesskey zou uniek moeten zijn"
+    },
+    "area-alt": {
+      "description": "Controleert of <area>-elementen van image maps een tekstalternatief hebben",
+      "help": "Actieve <area>-elementen moeten een tekstalternatief hebben"
+    },
+    "aria-allowed-attr": {
+      "description": "Controleert of de rol van een element zijn ARIA-attributen ondersteunt",
+      "help": "Elementen mogen alleen ondersteunde ARIA-attributen gebruiken"
+    },
+    "aria-allowed-role": {
+      "description": "Controleert of het attribuut role een passende waarde voor het element heeft",
+      "help": "De ARIA-rol zou bij het element moeten passen"
+    },
+    "aria-braille-equivalent": {
+      "description": "Controleert of aria-braillelabel en aria-brailleroledescription een equivalent zonder braille hebben",
+      "help": "aria-braille-attributen moeten een equivalent zonder braille hebben"
+    },
+    "aria-command-name": {
+      "description": "Controleert of elke ARIA-button, -link en -menuitem een toegankelijke naam heeft",
+      "help": "ARIA-commando's moeten een toegankelijke naam hebben"
+    },
+    "aria-conditional-attr": {
+      "description": "Controleert of ARIA-attributen worden gebruikt zoals de specificatie van de rol van het element beschrijft",
+      "help": "ARIA-attributen moeten worden gebruikt zoals gespecificeerd voor de rol van het element"
+    },
+    "aria-deprecated-role": {
+      "description": "Controleert of elementen geen verouderde rollen gebruiken",
+      "help": "Verouderde ARIA-rollen mogen niet worden gebruikt"
+    },
+    "aria-dialog-name": {
+      "description": "Controleert of elk ARIA-element met de rol dialog of alertdialog een toegankelijke naam heeft",
+      "help": "ARIA-elementen met de rol dialog en alertdialog zouden een toegankelijke naam moeten hebben"
+    },
+    "aria-hidden-body": {
+      "description": "Controleert of aria-hidden=\"true\" niet op de body van het document staat.",
+      "help": "aria-hidden=\"true\" mag niet op de body van het document staan"
+    },
+    "aria-hidden-focus": {
+      "description": "Controleert of elementen met aria-hidden niet focusbaar zijn en geen focusbare elementen bevatten",
+      "help": "Met ARIA verborgen elementen mogen niet focusbaar zijn en geen focusbare elementen bevatten"
+    },
+    "aria-input-field-name": {
+      "description": "Controleert of elk ARIA-invoerveld een toegankelijke naam heeft",
+      "help": "ARIA-invoervelden moeten een toegankelijke naam hebben"
+    },
+    "aria-meter-name": {
+      "description": "Controleert of elk ARIA-element met de rol meter een toegankelijke naam heeft",
+      "help": "ARIA-elementen met de rol meter moeten een toegankelijke naam hebben"
+    },
+    "aria-progressbar-name": {
+      "description": "Controleert of elk ARIA-element met de rol progressbar een toegankelijke naam heeft",
+      "help": "ARIA-elementen met de rol progressbar moeten een toegankelijke naam hebben"
+    },
+    "aria-prohibited-attr": {
+      "description": "Controleert of ARIA-attributen niet verboden zijn voor de rol van een element",
+      "help": "Elementen mogen alleen toegestane ARIA-attributen gebruiken"
+    },
+    "aria-required-attr": {
+      "description": "Controleert of elementen met een ARIA-rol alle vereiste ARIA-attributen hebben",
+      "help": "Vereiste ARIA-attributen moeten aanwezig zijn"
+    },
+    "aria-required-children": {
+      "description": "Controleert of elementen met een ARIA-rol die onderliggende rollen vereist, die ook bevatten",
+      "help": "Bepaalde ARIA-rollen moeten bepaalde onderliggende elementen bevatten"
+    },
+    "aria-required-parent": {
+      "description": "Controleert of elementen met een ARIA-rol die bovenliggende rollen vereist, daarin zijn opgenomen",
+      "help": "Bepaalde ARIA-rollen moeten in bepaalde bovenliggende elementen staan"
+    },
+    "aria-roledescription": {
+      "description": "Controleert of aria-roledescription alleen wordt gebruikt op elementen met een impliciete of expliciete rol",
+      "help": "aria-roledescription moet op elementen met een semantische rol staan"
+    },
+    "aria-roles": {
+      "description": "Controleert of alle elementen met een attribuut role een geldige waarde gebruiken",
+      "help": "Gebruikte ARIA-rollen moeten geldige waarden hebben"
+    },
+    "aria-tab-name": {
+      "description": "Controleert of elk ARIA-element met de rol tab een toegankelijke naam heeft",
+      "help": "ARIA-elementen met de rol tab moeten een toegankelijke naam hebben"
+    },
+    "aria-text": {
+      "description": "Controleert of role=\"text\" wordt gebruikt op elementen zonder focusbare onderliggende elementen",
+      "help": "\"role=text\" zou geen focusbare onderliggende elementen moeten hebben"
+    },
+    "aria-toggle-field-name": {
+      "description": "Controleert of elk ARIA-schakelveld een toegankelijke naam heeft",
+      "help": "ARIA-schakelvelden moeten een toegankelijke naam hebben"
+    },
+    "aria-tooltip-name": {
+      "description": "Controleert of elk ARIA-element met de rol tooltip een toegankelijke naam heeft",
+      "help": "ARIA-elementen met de rol tooltip moeten een toegankelijke naam hebben"
+    },
+    "aria-treeitem-name": {
+      "description": "Controleert of elk ARIA-element met de rol treeitem een toegankelijke naam heeft",
+      "help": "ARIA-elementen met de rol treeitem zouden een toegankelijke naam moeten hebben"
+    },
+    "aria-valid-attr-value": {
+      "description": "Controleert of alle ARIA-attributen geldige waarden hebben",
+      "help": "ARIA-attributen moeten geldige waarden hebben"
+    },
+    "aria-valid-attr": {
+      "description": "Controleert of attributen die met aria- beginnen geldige ARIA-attributen zijn",
+      "help": "ARIA-attributen moeten geldige namen hebben"
+    },
+    "audio-caption": {
+      "description": "Controleert of <audio>-elementen ondertitels hebben",
+      "help": "<audio>-elementen moeten een spoor met ondertitels hebben"
+    },
+    "autocomplete-valid": {
+      "description": "Controleert of het attribuut autocomplete juist is en bij het formulierveld past",
+      "help": "Het attribuut autocomplete moet juist worden gebruikt"
+    },
+    "avoid-inline-spacing": {
+      "description": "Controleert of tekstafstand die via style-attributen is ingesteld, met eigen stylesheets kan worden aangepast",
+      "help": "Inline tekstafstand moet met eigen stylesheets aan te passen zijn"
+    },
+    "blink": {
+      "description": "Controleert of er geen <blink>-elementen worden gebruikt",
+      "help": "<blink>-elementen zijn verouderd en mogen niet worden gebruikt"
+    },
+    "button-name": {
+      "description": "Controleert of knoppen waarneembare tekst hebben",
+      "help": "Knoppen moeten waarneembare tekst hebben"
+    },
+    "bypass": {
+      "description": "Controleert of elke pagina ten minste één manier heeft om de navigatie over te slaan en direct naar de content te gaan",
+      "help": "De pagina moet een manier hebben om herhaalde blokken te omzeilen"
+    },
+    "color-contrast-enhanced": {
+      "description": "Controleert of het contrast tussen voorgrond- en achtergrondkleur voldoet aan de verhoogde drempels voor de contrastverhouding van WCAG 2 AAA",
+      "help": "Elementen moeten voldoen aan de verhoogde drempels voor de contrastverhouding"
+    },
+    "color-contrast": {
+      "description": "Controleert of het contrast tussen voorgrond- en achtergrondkleur voldoet aan de minimale drempels voor de contrastverhouding van WCAG 2 AA",
+      "help": "Elementen moeten voldoen aan de minimale drempels voor de contrastverhouding"
+    },
+    "css-orientation-lock": {
+      "description": "Controleert of content niet aan een bepaalde schermoriëntatie is vastgezet en in elke schermoriëntatie bediend kan worden",
+      "help": "CSS-mediaquery's mogen de schermoriëntatie niet vastzetten"
+    },
+    "definition-list": {
+      "description": "Controleert of <dl>-elementen juist zijn opgebouwd",
+      "help": "<dl>-elementen mogen direct alleen juist geordende groepen <dt> en <dd>, <script>, <template> of <div> bevatten"
+    },
+    "dlitem": {
+      "description": "Controleert of <dt>- en <dd>-elementen in een <dl> staan",
+      "help": "<dt>- en <dd>-elementen moeten in een <dl> staan"
+    },
+    "document-title": {
+      "description": "Controleert of elk HTML-document een niet-leeg <title>-element bevat",
+      "help": "Documenten moeten een <title>-element hebben als hulp bij het navigeren"
+    },
+    "duplicate-id-active": {
+      "description": "Controleert of elke waarde van het attribuut id van actieve elementen uniek is",
+      "help": "De id-waarden van actieve elementen moeten uniek zijn"
+    },
+    "duplicate-id-aria": {
+      "description": "Controleert of elke waarde van het attribuut id die in ARIA en in labels wordt gebruikt, uniek is",
+      "help": "id-waarden die in ARIA en labels worden gebruikt, moeten uniek zijn"
+    },
+    "duplicate-id": {
+      "description": "Controleert of elke waarde van het attribuut id uniek is",
+      "help": "De waarde van het attribuut id moet uniek zijn"
+    },
+    "empty-heading": {
+      "description": "Controleert of koppen waarneembare tekst hebben",
+      "help": "Koppen zouden niet leeg moeten zijn"
+    },
+    "empty-table-header": {
+      "description": "Controleert of kopcellen van tabellen waarneembare tekst hebben",
+      "help": "De tekst van kopcellen zou niet leeg moeten zijn"
+    },
+    "focus-order-semantics": {
+      "description": "Controleert of elementen in de focusvolgorde een rol hebben die past bij interactieve content",
+      "help": "Elementen in de focusvolgorde zouden een passende rol moeten hebben"
+    },
+    "form-field-multiple-labels": {
+      "description": "Controleert of een formulierveld niet meerdere label-elementen heeft",
+      "help": "Een formulierveld mag niet meerdere label-elementen hebben"
+    },
+    "frame-focusable-content": {
+      "description": "Controleert of <frame>- en <iframe>-elementen met focusbare content geen tabindex=-1 hebben",
+      "help": "Frames met focusbare content mogen geen tabindex=-1 hebben"
+    },
+    "frame-tested": {
+      "description": "Controleert of <iframe>- en <frame>-elementen het script van axe-core bevatten",
+      "help": "Frames zouden met axe-core getest moeten worden"
+    },
+    "frame-title-unique": {
+      "description": "Controleert of <iframe>- en <frame>-elementen een uniek attribuut title hebben",
+      "help": "Frames moeten een uniek attribuut title hebben"
+    },
+    "frame-title": {
+      "description": "Controleert of <iframe>- en <frame>-elementen een toegankelijke naam hebben",
+      "help": "Frames moeten een toegankelijke naam hebben"
+    },
+    "heading-order": {
+      "description": "Controleert of de volgorde van de koppen semantisch juist is",
+      "help": "Kopniveaus zouden steeds maar met één moeten oplopen"
+    },
+    "hidden-content": {
+      "description": "Informeert gebruikers over verborgen content.",
+      "help": "Verborgen content op de pagina zou geanalyseerd moeten worden"
+    },
+    "html-has-lang": {
+      "description": "Controleert of elk HTML-document een attribuut lang heeft",
+      "help": "Het <html>-element moet een attribuut lang hebben"
+    },
+    "html-lang-valid": {
+      "description": "Controleert of het attribuut lang van het <html>-element een geldige waarde heeft",
+      "help": "Het <html>-element moet een geldige waarde voor het attribuut lang hebben"
+    },
+    "html-xml-lang-mismatch": {
+      "description": "Controleert of HTML-elementen met zowel een geldig attribuut lang als xml:lang dezelfde basistaal van de pagina aangeven",
+      "help": "HTML-elementen met lang en xml:lang moeten dezelfde basistaal hebben"
+    },
+    "identical-links-same-purpose": {
+      "description": "Controleert of links met dezelfde toegankelijke naam een vergelijkbaar doel hebben",
+      "help": "Links met dezelfde naam moeten een vergelijkbaar doel hebben"
+    },
+    "image-alt": {
+      "description": "Controleert of <img>-elementen een tekstalternatief of de rol none of presentation hebben",
+      "help": "Afbeeldingen moeten een tekstalternatief hebben"
+    },
+    "image-redundant-alt": {
+      "description": "Controleert of het tekstalternatief van een afbeelding niet als tekst wordt herhaald",
+      "help": "Het tekstalternatief van afbeeldingen zou niet als tekst herhaald moeten worden"
+    },
+    "input-button-name": {
+      "description": "Controleert of invoerknoppen waarneembare tekst hebben",
+      "help": "Invoerknoppen moeten waarneembare tekst hebben"
+    },
+    "input-image-alt": {
+      "description": "Controleert of <input type=\"image\">-elementen een tekstalternatief hebben",
+      "help": "Afbeeldingsknoppen moeten een tekstalternatief hebben"
+    },
+    "label-content-name-mismatch": {
+      "description": "Controleert of elementen die via hun inhoud een label krijgen, hun zichtbare tekst als deel van hun toegankelijke naam hebben",
+      "help": "De zichtbare tekst van elementen moet deel zijn van hun toegankelijke naam"
+    },
+    "label-title-only": {
+      "description": "Controleert of elk formulierelement een zichtbaar label heeft en niet alleen via verborgen labels of de attributen title of aria-describedby wordt benoemd",
+      "help": "Formulierelementen zouden een zichtbaar label moeten hebben"
+    },
+    "label": {
+      "description": "Controleert of elk formulierelement een label heeft",
+      "help": "Formulierelementen moeten labels hebben"
+    },
+    "landmark-banner-is-top-level": {
+      "description": "Controleert of de landmark banner op het hoogste niveau staat",
+      "help": "De landmark banner zou niet in een andere landmark moeten staan"
+    },
+    "landmark-complementary-is-top-level": {
+      "description": "Controleert of de landmark complementary of aside op het hoogste niveau staat",
+      "help": "Aside zou niet in een andere landmark moeten staan"
+    },
+    "landmark-contentinfo-is-top-level": {
+      "description": "Controleert of de landmark contentinfo op het hoogste niveau staat",
+      "help": "De landmark contentinfo zou niet in een andere landmark moeten staan"
+    },
+    "landmark-main-is-top-level": {
+      "description": "Controleert of de landmark main op het hoogste niveau staat",
+      "help": "De landmark main zou niet in een andere landmark moeten staan"
+    },
+    "landmark-no-duplicate-banner": {
+      "description": "Controleert of het document hoogstens één landmark banner heeft",
+      "help": "Het document zou niet meer dan één landmark banner moeten hebben"
+    },
+    "landmark-no-duplicate-contentinfo": {
+      "description": "Controleert of het document hoogstens één landmark contentinfo heeft",
+      "help": "Het document zou niet meer dan één landmark contentinfo moeten hebben"
+    },
+    "landmark-no-duplicate-main": {
+      "description": "Controleert of het document hoogstens één landmark main heeft",
+      "help": "Het document zou niet meer dan één landmark main moeten hebben"
+    },
+    "landmark-one-main": {
+      "description": "Controleert of het document een landmark main heeft",
+      "help": "Het document zou één landmark main moeten hebben"
+    },
+    "landmark-unique": {
+      "description": "Controleert of landmarks uniek zijn",
+      "help": "Landmarks zouden een unieke rol of een unieke combinatie van rol, label en titel (dus toegankelijke naam) moeten hebben"
+    },
+    "link-in-text-block": {
+      "description": "Controleert of links zich van de omringende tekst onderscheiden op een manier die niet van kleur afhangt",
+      "help": "Links moeten te onderscheiden zijn zonder op kleur te steunen"
+    },
+    "link-name": {
+      "description": "Controleert of links waarneembare tekst hebben",
+      "help": "Links moeten waarneembare tekst hebben"
+    },
+    "list": {
+      "description": "Controleert of lijsten juist zijn opgebouwd",
+      "help": "<ul> en <ol> mogen direct alleen <li>-, <script>- of <template>-elementen bevatten"
+    },
+    "listitem": {
+      "description": "Controleert of <li>-elementen semantisch worden gebruikt",
+      "help": "<li>-elementen moeten in een <ul> of <ol> staan"
+    },
+    "marquee": {
+      "description": "Controleert of er geen <marquee>-elementen worden gebruikt",
+      "help": "<marquee>-elementen zijn verouderd en mogen niet worden gebruikt"
+    },
+    "meta-refresh-no-exceptions": {
+      "description": "Controleert of <meta http-equiv=\"refresh\"> niet wordt gebruikt voor vertraagd verversen",
+      "help": "Vertraagd verversen mag niet worden gebruikt"
+    },
+    "meta-refresh": {
+      "description": "Controleert of <meta http-equiv=\"refresh\"> niet wordt gebruikt voor vertraagd verversen",
+      "help": "Vertraagd verversen onder 20 uur mag niet worden gebruikt"
+    },
+    "meta-viewport-large": {
+      "description": "Controleert of <meta name=\"viewport\"> een flinke vergroting toestaat",
+      "help": "Gebruikers zouden moeten kunnen zoomen en de tekst tot 500% moeten kunnen vergroten"
+    },
+    "meta-viewport": {
+      "description": "Controleert of <meta name=\"viewport\"> het vergroten van tekst en zoomen niet uitschakelt",
+      "help": "Zoomen en vergroten mogen niet uitgeschakeld zijn"
+    },
+    "nested-interactive": {
+      "description": "Controleert of interactieve bedieningselementen niet genest zijn, omdat schermlezers ze dan niet altijd voorlezen of hulptechnologie focusproblemen kan krijgen",
+      "help": "Interactieve bedieningselementen mogen niet genest zijn"
+    },
+    "no-autoplay-audio": {
+      "description": "Controleert of <video>- of <audio>-elementen niet langer dan 3 seconden automatisch geluid afspelen zonder een mechanisme om het geluid te stoppen of te dempen",
+      "help": "<video>- of <audio>-elementen mogen niet automatisch afspelen"
+    },
+    "object-alt": {
+      "description": "Controleert of <object>-elementen een tekstalternatief hebben",
+      "help": "<object>-elementen moeten een tekstalternatief hebben"
+    },
+    "p-as-heading": {
+      "description": "Controleert of <p>-elementen niet met vet, cursief of lettergrootte als kop worden opgemaakt",
+      "help": "Opgemaakte <p>-elementen mogen niet als kop worden gebruikt"
+    },
+    "page-has-heading-one": {
+      "description": "Controleert of de pagina, of ten minste een van haar frames, een kop van niveau één bevat",
+      "help": "De pagina zou een kop van niveau één moeten bevatten"
+    },
+    "presentation-role-conflict": {
+      "description": "Controleert of elementen die als presentatief zijn gemarkeerd geen globale ARIA-attributen of tabindex hebben, zodat alle schermlezers ze negeren",
+      "help": "Elementen die als presentatief zijn gemarkeerd, zouden consequent genegeerd moeten worden"
+    },
+    "region": {
+      "description": "Controleert of alle content van de pagina in landmarks staat",
+      "help": "Alle content van de pagina zou in landmarks moeten staan"
+    },
+    "role-img-alt": {
+      "description": "Controleert of elementen met [role=\"img\"] en [role=\"image\"] een tekstalternatief hebben",
+      "help": "Elementen met [role=\"img\"] en [role=\"image\"] moeten een tekstalternatief hebben"
+    },
+    "scope-attr-valid": {
+      "description": "Controleert of het attribuut scope in tabellen juist wordt gebruikt",
+      "help": "Het attribuut scope zou juist gebruikt moeten worden"
+    },
+    "scrollable-region-focusable": {
+      "description": "Controleert of elementen met scrollbare content in Safari met het toetsenbord bereikbaar zijn",
+      "help": "Een scrollbaar gebied moet met het toetsenbord bereikbaar zijn"
+    },
+    "select-name": {
+      "description": "Controleert of een select-element een toegankelijke naam heeft",
+      "help": "Een select-element moet een toegankelijke naam hebben"
+    },
+    "server-side-image-map": {
+      "description": "Controleert of er geen server-side image maps worden gebruikt",
+      "help": "Server-side image maps mogen niet worden gebruikt"
+    },
+    "skip-link": {
+      "description": "Controleert of alle skiplinks een focusbaar doel hebben",
+      "help": "Het doel van de skiplink zou moeten bestaan en focusbaar moeten zijn"
+    },
+    "summary-name": {
+      "description": "Controleert of summary-elementen waarneembare tekst hebben",
+      "help": "Summary-elementen moeten waarneembare tekst hebben"
+    },
+    "svg-img-alt": {
+      "description": "Controleert of <svg>-elementen met de rol img, image, graphics-document of graphics-symbol een toegankelijke tekst hebben",
+      "help": "<svg>-elementen met de rol img of image moeten een tekstalternatief hebben"
+    },
+    "tabindex": {
+      "description": "Controleert of waarden van het attribuut tabindex niet groter zijn dan 0",
+      "help": "Elementen zouden geen tabindex groter dan nul moeten hebben"
+    },
+    "table-duplicate-name": {
+      "description": "Controleert of het <caption>-element niet dezelfde tekst bevat als het attribuut summary",
+      "help": "Tabellen zouden niet dezelfde summary en hetzelfde bijschrift moeten hebben"
+    },
+    "table-fake-caption": {
+      "description": "Controleert of tabellen met een bijschrift het <caption>-element gebruiken.",
+      "help": "Data- of kopcellen mogen niet worden gebruikt om een datatabel een bijschrift te geven."
+    },
+    "target-size": {
+      "description": "Controleert of aanraakdoelen groot genoeg zijn en genoeg ruimte hebben",
+      "help": "Alle aanraakdoelen moeten 24 px groot zijn of genoeg ruimte laten"
+    },
+    "td-has-header": {
+      "description": "Controleert of elke niet-lege datacel in een <table> groter dan 3 bij 3 een of meer kopcellen heeft",
+      "help": "Niet-lege <td>-elementen in grotere tabellen moeten een bijbehorende kopcel hebben"
+    },
+    "td-headers-attr": {
+      "description": "Controleert of elke cel in een tabel die het attribuut headers gebruikt, alleen naar andere <th>-elementen in die tabel verwijst",
+      "help": "Het attribuut headers van tabelcellen moet naar andere <th>-elementen in dezelfde tabel verwijzen"
+    },
+    "th-has-data-cells": {
+      "description": "Controleert of <th>-elementen en elementen met role=columnheader/rowheader datacellen hebben die ze beschrijven",
+      "help": "Kopcellen in een datatabel moeten naar datacellen verwijzen"
+    },
+    "valid-lang": {
+      "description": "Controleert of attributen lang geldige waarden hebben",
+      "help": "Het attribuut lang moet een geldige waarde hebben"
+    },
+    "video-caption": {
+      "description": "Controleert of <video>-elementen ondertitels hebben",
+      "help": "<video>-elementen moeten ondertitels hebben"
+    }
+  }
+}
