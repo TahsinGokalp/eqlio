@@ -16,6 +16,7 @@ import {
   type ScanIssue,
   type ScanPage,
   type ScanRuleGroupList,
+  type DisplayMode,
   type Viewport,
 } from '@/api'
 import RuleHelpLink from '@/components/help/RuleHelpLink.vue'
@@ -37,7 +38,7 @@ import { useAiStatus } from '@/composables/useAiStatus'
 import { usePolling } from '@/composables/usePolling'
 import { commonErrorMessage } from '@/lib/errors'
 import { useDocumentTitle } from '@/lib/documentTitle'
-import { viewports } from '@/lib/issueQuery'
+import { displayModes, viewports } from '@/lib/issueQuery'
 import { scanProblemText } from '@/lib/scanProblem'
 import { useRuleText } from '@/rules/ruleText'
 import { hasRole } from '@/session'
@@ -82,6 +83,14 @@ const viewportFilter = computed<Viewport | ''>({
   },
   set: (value) => setFilters({ viewport: value || undefined }),
 })
+/** The mode whose issues are shown, from the address bar (`mode`); empty for all modes. */
+const modeFilter = computed<DisplayMode | ''>({
+  get: () => {
+    const value = firstQueryValue(route.query.mode)
+    return displayModes.includes(value as DisplayMode) ? (value as DisplayMode) : ''
+  },
+  set: (value) => setFilters({ mode: value || undefined }),
+})
 const issuesHeading = ref<HTMLElement | null>(null)
 
 const id = computed(() => String(route.params.id))
@@ -92,7 +101,7 @@ function firstQueryValue(value: LocationQuery[string]): string | undefined {
 }
 
 /** Changes the filters in the address bar, keeping the rest of its query. */
-function setFilters(change: { pageId?: number; viewport?: Viewport }) {
+function setFilters(change: { pageId?: number; viewport?: Viewport; mode?: DisplayMode }) {
   const query: LocationQueryRaw = { ...route.query }
   for (const [key, value] of Object.entries(change)) {
     if (value === undefined) {
@@ -118,7 +127,18 @@ const findingFilter = computed<ScanFindingFilter>(() => ({
   kind: 'violation',
   pageId: pageFilterId.value,
   viewport: viewportFilter.value || null,
+  mode: modeFilter.value || null,
 }))
+
+/** The scan checks extra modes, so issues name the modes they were found in. */
+const manyModes = computed(() => (scan.value?.modes?.length ?? 0) > 0)
+const modeOptions = computed(() => rules.value?.modes ?? [])
+/** Checked pages not checked again in the dark mode because they look the same in it (no dark colour scheme). */
+const darkSkipped = computed(() => scan.value?.modes?.find((mode) => mode.mode === 'dark')?.skippedPageCount ?? 0)
+
+function modeNames(modes: string[]): string {
+  return modes.map((mode) => t(`projects.mode.${mode}`)).join(', ')
+}
 
 const shownCount = computed(() => rules.value?.total ?? 0)
 
@@ -257,7 +277,7 @@ function resetFindings() {
 // Success criterion names come from the API in the interface language.
 watch(locale, () => void refreshNow())
 
-watch([id, pageFilterId, viewportFilter], ([newId], [oldId]) => {
+watch([id, pageFilterId, viewportFilter, modeFilter], ([newId], [oldId]) => {
   if (newId !== oldId) {
     scan.value = null
     pages.value = null
@@ -523,6 +543,23 @@ async function cancel() {
           </select>
         </div>
 
+        <div v-if="manyModes" class="grid w-full max-w-60 gap-2">
+          <label for="mode-filter" class="text-sm font-medium">{{ t('results.modeFilter') }}</label>
+          <select
+            id="mode-filter"
+            v-model="modeFilter"
+            class="border-input bg-background focus-visible:ring-ring h-9 w-full rounded-md border px-3 text-sm outline-hidden focus-visible:ring-2"
+          >
+            <option value="">{{ t('results.allModes') }} ({{ rules?.anyModeTotal ?? 0 }})</option>
+            <option v-for="option in modeOptions" :key="option.mode" :value="option.mode">
+              {{ t(`projects.mode.${option.mode}`) }} ({{ option.count }})
+            </option>
+          </select>
+        </div>
+        <p v-if="darkSkipped" class="text-sm" data-testid="dark-skipped">
+          {{ t('results.darkSkipped', { count: darkSkipped, total: checkedPageCount }, darkSkipped) }}
+        </p>
+
         <p v-if="rules && shownCount === 0">
           {{ pageFilterId !== null || checkedPageCount === 1 ? t('results.noIssues') : t('results.noIssuesSite') }}
         </p>
@@ -580,6 +617,9 @@ async function cancel() {
                   </span>
                   <span v-if="manyViewports" class="text-muted-foreground text-xs" data-testid="element-viewports">
                     {{ t('results.foundAt', { viewports: viewportNames(element.viewports) }) }}
+                  </span>
+                  <span v-if="manyModes && element.modes" class="text-muted-foreground text-xs" data-testid="element-modes">
+                    {{ t('results.foundIn', { modes: modeNames(element.modes) }) }}
                   </span>
                   <code class="text-xs break-all">{{ element.selector }}</code>
                   <pre

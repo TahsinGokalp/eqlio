@@ -1,7 +1,7 @@
 import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { axeViolations } from '@/test/axe'
-import { cancelledScan, completedScan, fakeApi, issueGroups, mountApp, project, project as project_ } from '@/test/app'
+import { cancelledScan, completedScan, fakeApi, issueDetail, issueGroups, mountApp, project, project as project_ } from '@/test/app'
 
 const reviewPath = `/projects/${project.id}/review`
 
@@ -17,6 +17,49 @@ function lastListCall(api: ReturnType<typeof fakeApi>): URLSearchParams {
 }
 
 describe('issue list', () => {
+  it('filters by mode when the project checks extra modes', async () => {
+    const withModes = { ...structuredClone(project), settings: { ...structuredClone(project.settings), modes: ['dark' as const] } }
+    const groups = structuredClone(issueGroups)
+    groups[0]!.modes = ['default', 'dark']
+    groups[1]!.modes = ['default']
+    const api = fakeApi({ projects: [withModes], issues: groups })
+    const { wrapper, router } = await mountApp(listPath, api)
+
+    const filter = wrapper.find('#filter-mode')
+    expect(filter.findAll('option').map((option) => option.text())).toEqual([
+      'All modes',
+      'Default',
+      'Dark colour scheme',
+      'Reduced motion',
+      'Forced colours',
+    ])
+    await filter.setValue('dark')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ mode: 'dark' })
+    expect(lastListCall(api).get('mode')).toBe('dark')
+    expect(rowTitles(wrapper)).toEqual(['Images must have alternative text'])
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('offers no mode filter for a project without extra modes', async () => {
+    const { wrapper } = await mountApp(listPath)
+    expect(wrapper.find('#filter-mode').exists()).toBe(false)
+  })
+
+  it('names the modes an issue was found in when an extra mode is among them', async () => {
+    const detail = structuredClone(issueDetail)
+    detail.modes = ['default', 'dark']
+    detail.pages.items[0]!.elements[0]!.modes = ['dark']
+    const api = fakeApi({ issueDetails: { [detail.id]: detail } })
+    const { wrapper } = await mountApp(`/issues/${detail.id}`, api)
+
+    expect(wrapper.find('[data-testid="issue-modes"]').text()).toBe('Default, Dark colour scheme')
+    expect(wrapper.text()).toContain('Found in: Dark colour scheme')
+
+    const plain = await mountApp(`/issues/${issueDetail.id}`)
+    expect(plain.wrapper.find('[data-testid="issue-modes"]').exists()).toBe(false)
+  })
+
   it('lists the project issues with their severity, criteria and pages, without the undecided results', async () => {
     const { wrapper, api } = await mountApp(listPath)
 

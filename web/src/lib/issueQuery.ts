@@ -1,9 +1,11 @@
 import type { LocationQuery, LocationQueryRaw } from 'vue-router'
-import type { FindingKind, Impact, IssueQuery, IssueReview, IssueReviewFilter, IssueSort, IssueStatus, Viewport } from '@/api'
+import type { DisplayMode, FindingKind, Impact, IssueQuery, IssueReview, IssueReviewFilter, IssueSort, IssueStatus, Viewport } from '@/api'
 
 export const impacts: Impact[] = ['critical', 'serious', 'moderate', 'minor']
 export const levels = ['A', 'AA', 'AAA'] as const
 export const viewports: Viewport[] = ['desktop', 'mobile']
+/** The modes a finding can be found in, the default first (docs/display-modes.md). */
+export const displayModes: DisplayMode[] = ['default', 'dark', 'reduced-motion', 'forced-colors']
 export const kinds: FindingKind[] = ['violation', 'needsReview']
 export const issueStatuses: IssueStatus[] = ['open', 'fixed', 'ignored', 'falsePositive']
 export const reviews: IssueReview[] = ['problem', 'notProblem', 'later']
@@ -20,7 +22,7 @@ export const sorts: IssueSort[] = ['priority', 'pages', 'impact', 'occurrences',
  * The filters that narrow the list; sort and page are not filters. The finding type is not one: the issue list shows
  * failures and the review list the results the engine could not decide on.
  */
-export const filterKeys = ['impact', 'criterion', 'clause', 'level', 'url', 'viewport', 'status', 'review', 'shared', 'element', 'change', 'assignee'] as const
+export const filterKeys = ['impact', 'criterion', 'clause', 'level', 'url', 'viewport', 'mode', 'status', 'review', 'shared', 'element', 'change', 'assignee'] as const
 
 /** The assignee filter: `me`, `none` (unassigned) or a user's id. */
 const assigneePattern = /^(me|none|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i
@@ -58,6 +60,7 @@ export function readIssueQuery(query: LocationQuery, defaultStatus?: IssueStatus
     level: pick(query.level, levels),
     url: one(query.url)?.slice(0, 500),
     viewport: pick(query.viewport, viewports),
+    mode: pick(query.mode, displayModes),
     status: defaultStatus && statusName === allStatuses ? undefined : (pick(query.status, issueStatuses) ?? defaultStatus),
     review: pick(query.review, reviewFilters),
     shared: pick(query.shared, sharedValues),

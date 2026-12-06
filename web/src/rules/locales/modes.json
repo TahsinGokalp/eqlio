@@ -23,14 +23,14 @@
       "tags": ["cat.color", "wcag21aa", "wcag1411"],
       "help": {
         "en": "Control edges and icons should stay visible with forced colours",
-        "tr": "Zorunlu renklerde denetimlerin kenarları ve simgeler görünür kalmalı",
+        "tr": "Zorunlu renklerde kontrol öğelerinin kenarları ve simgeler görünür kalmalı",
         "de": "Ränder von Bedienelementen und Symbole sollten mit erzwungenen Farben sichtbar bleiben",
         "fr": "Les bords des commandes et les icônes devraient rester visibles avec les couleurs forcées",
         "es": "Los bordes de los controles y los iconos deberían seguir siendo visibles con colores forzados"
       },
       "description": {
         "en": "Turns on forced colours, as with a high contrast theme, and finds controls whose edge was drawn only with a background or a shadow and small pictures that become one flat colour",
-        "tr": "Yüksek karşıtlık temasındaki gibi zorunlu renkleri açar; kenarı yalnız arka plan ya da gölgeyle çizilmiş denetimleri ve tek düz renge dönüşen küçük resimleri bulur",
+        "tr": "Yüksek kontrast temasındaki gibi zorunlu renkleri açar; kenarı yalnız arka plan ya da gölgeyle çizilmiş kontrol öğelerini ve tek düz renge dönüşen küçük resimleri bulur",
         "de": "Schaltet erzwungene Farben ein, wie bei einem Kontrastdesign, und findet Bedienelemente, deren Rand nur durch einen Hintergrund oder Schatten gezeichnet war, und kleine Bilder, die zu einer einzigen Farbfläche werden",
         "fr": "Active les couleurs forcées, comme avec un thème à contraste élevé, et trouve les commandes dont le bord n'était dessiné que par un arrière-plan ou une ombre et les petites images qui deviennent une seule couleur unie",
         "es": "Activa los colores forzados, como con un tema de alto contraste, y encuentra los controles cuyo borde solo se dibujaba con un fondo o una sombra y las imágenes pequeñas que se convierten en un solo color plano"

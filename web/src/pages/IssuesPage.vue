@@ -41,6 +41,7 @@ import {
   reviewDecisions,
   reviewFilters,
   viewports,
+  displayModes,
   writeIssueQuery,
 } from '@/lib/issueQuery'
 import { useRuleText } from '@/rules/ruleText'
@@ -60,6 +61,8 @@ const router = useRouter()
 
 const list = ref<IssueList | null>(null)
 const project = ref<ProjectDetail | null>(null)
+/** The mode filter is offered when the project checks extra modes, or across projects, or when it is set. */
+const showModeFilter = computed(() => !!query.value.mode || !project.value || (project.value.settings.modes?.length ?? 0) > 0)
 /** The scan of a scan's list, to name it in the document title. */
 const scan = ref<ScanSummary | null>(null)
 useDocumentTitle(() =>
@@ -464,6 +467,13 @@ const selectClass =
             <select id="filter-viewport" :class="selectClass" :value="query.viewport ?? ''" @change="setFilter('viewport', $event)">
               <option value="">{{ t('issues.filters.allViewports') }}</option>
               <option v-for="viewport in viewports" :key="viewport" :value="viewport">{{ t(`projects.viewport.${viewport}`) }}</option>
+            </select>
+          </div>
+          <div v-if="showModeFilter" class="grid gap-2">
+            <label for="filter-mode" class="text-sm font-medium">{{ t('issues.filters.mode') }}</label>
+            <select id="filter-mode" :class="selectClass" :value="query.mode ?? ''" @change="setFilter('mode', $event)">
+              <option value="">{{ t('issues.filters.allModes') }}</option>
+              <option v-for="mode in displayModes" :key="mode" :value="mode">{{ t(`projects.mode.${mode}`) }}</option>
             </select>
           </div>
           <div v-if="reviewMode" class="grid gap-2">

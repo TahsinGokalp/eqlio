@@ -52,6 +52,7 @@ import type {
   ScanRuleGroupList,
   ScanSummary,
   Viewport,
+  DisplayMode,
   ScanComparison,
   AuditReport,
   AuditTable,
@@ -645,15 +646,17 @@ function paged<T>(items: T[], query: URLSearchParams) {
 }
 
 /** The findings of a scan the query's page, screen size and kind filters ask for. */
-function filterFindings(scan: ScanFixture, query: URLSearchParams, withViewport = true): ScanIssue[] {
+function filterFindings(scan: ScanFixture, query: URLSearchParams, withViewport = true, withMode = true): ScanIssue[] {
   const pageId = query.get('pageId')
   const viewport = query.get('viewport') as Viewport | null
+  const mode = query.get('mode') as DisplayMode | null
   const kind = query.get('kind')
   return scan.issues
     .filter((issue) =>
       (!pageId || String(issue.pageId) === pageId) &&
       (!kind || issue.kind === kind) &&
-      (!withViewport || !viewport || issue.viewports.includes(viewport)))
+      (!withViewport || !viewport || issue.viewports.includes(viewport)) &&
+      (!withMode || !mode || (issue.modes ?? ['default']).includes(mode)))
     .map((issue) => ({ ...issue, pageUrl: scan.pages.find((p) => p.id === issue.pageId)?.url ?? null }))
 }
 
@@ -702,11 +705,17 @@ function scanRuleGroups(scan: ScanFixture, query: URLSearchParams): ScanRuleGrou
     group.pageCount = new Set(ofRule.map((issue) => issue.pageId)).size
     group.viewports = scan.viewports.filter((v) => (!viewport || v === viewport) && ofRule.some((issue) => issue.viewports.includes(v)))
   }
+  const unmoded = filterFindings(scan, query, true, false)
+  const modes: DisplayMode[] = scan.modes?.length ? ['default', ...scan.modes.map((m) => m.mode)] : []
   return {
     items: [...groups.values()].sort((a, b) => impactRank.indexOf(a.impact) - impactRank.indexOf(b.impact)),
     total: shown.length,
     anyViewportTotal: unsized.length,
     viewports: scan.viewports.map((v) => ({ viewport: v, count: unsized.filter((issue) => issue.viewports.includes(v)).length })),
+    modes: modes.length
+      ? modes.map((m) => ({ mode: m, count: unmoded.filter((issue) => (issue.modes ?? ['default']).includes(m)).length }))
+      : null,
+    anyModeTotal: unmoded.length,
   }
 }
 
@@ -723,6 +732,7 @@ function matchingIssues(state: FakeApi, query: URLSearchParams): IssueGroup[] {
       (!query.get('status') || issue.status === query.get('status')) &&
       (!query.get('review') || (issue.review ?? 'pending') === query.get('review')) &&
       (!query.get('viewport') || issue.viewports.includes(query.get('viewport') as never)) &&
+      (!query.get('mode') || (issue.modes ?? ['default']).includes(query.get('mode') as never)) &&
       (!criterion || issue.criteria.some((c) => c.number === criterion)) &&
       (!clause || issue.criteria.some((c) => c.en301549 === clause)) &&
       // Levels are cumulative: AA is A and AA.
@@ -3532,6 +3542,7 @@ export function installFakeApi(state: FakeApi) {
         linkCount: state.links?.[detail[1]!]?.links.length ?? 0,
         brokenLinkCount: state.links?.[detail[1]!]?.links.filter((l) => l.status === 'broken').length ?? 0,
         mediaCount: state.media?.[detail[1]!]?.media.reduce((sum, m) => sum + m.pages.length, 0) ?? 0,
+        modes: found.modes ?? null,
       })
     }
 

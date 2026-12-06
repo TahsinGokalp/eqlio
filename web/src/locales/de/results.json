@@ -44,7 +44,11 @@
   "onPage": "Seite: {page}",
   "viewportFilter": "Probleme anzeigen für",
   "allViewports": "Alle Bildschirmgrößen",
+  "modeFilter": "Probleme anzeigen im Modus",
+  "allModes": "Alle Modi",
+  "darkSkipped": "Dunkles Farbschema: {count} von {total} geprüften Seiten sieht darin gleich aus und wurde darin nicht erneut geprüft. | Dunkles Farbschema: {count} von {total} geprüften Seiten sehen darin gleich aus und wurden darin nicht erneut geprüft.",
   "foundAt": "Gefunden bei: {viewports}",
+  "foundIn": "Gefunden im Modus: {modes}",
   "pages": {
     "heading": "Seiten | Seite | Seiten ({count})",
     "label": "Seiten dieser Prüfung",

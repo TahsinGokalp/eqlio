@@ -74,7 +74,7 @@ After an engine upgrade, write the pages for new rules until both tests pass.
 
 ## Eqlio's own rules
 
-The six `keyboard-…` rules ([keyboard-checks.md](keyboard-checks.md)) and the four `layout-…` rules ([layout-checks.md](layout-checks.md)) are Eqlio's own, run by the scanner rather than the rule engine. Their severity, tags and names and descriptions in every interface language are in one file per kind, `web/src/rules/locales/keyboard.json` and `layout.json`, which the scanner reads too (`web/src/rules/ownRules.ts`, `OwnRules` in the core). They have help pages like the engine's rules, and the tests above treat them as rules of the engine.
+The six `keyboard-…` rules ([keyboard-checks.md](keyboard-checks.md)), the four `layout-…` rules ([layout-checks.md](layout-checks.md)) and the rules of the extra modes, `reduced-motion` and `forced-colors-visibility` ([display-modes.md](display-modes.md)), are Eqlio's own, run by the scanner rather than the rule engine. Their severity, tags and names and descriptions in every interface language are in one file per kind, `web/src/rules/locales/keyboard.json`, `layout.json` and `modes.json`, which the scanner reads too (`web/src/rules/ownRules.ts`, `OwnRules` in the core). They have help pages like the engine's rules, and the tests above treat them as rules of the engine.
 
 ## Rule names and descriptions
 

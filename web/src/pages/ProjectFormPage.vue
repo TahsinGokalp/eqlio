@@ -19,6 +19,7 @@ import { locales } from '@/i18n'
 import { commonErrorMessage } from '@/lib/errors'
 import { useDocumentTitle } from '@/lib/documentTitle'
 import {
+  extraModes,
   projectFields,
   projectLimits,
   serverErrors,
@@ -57,6 +58,7 @@ const robotsOptions = computed(() => [{ value: 'respect', label: t('projects.for
 const screenshotOptions = computed(() => [{ value: 'fullPage', label: t('projects.form.screenshotsFullPage') }])
 const keyboardOptions = computed(() => [{ value: 'keyboard', label: t('projects.form.keyboardChecks') }])
 const layoutOptions = computed(() => [{ value: 'layout', label: t('projects.form.layoutChecks') }])
+const modeOptions = computed(() => extraModes.map((mode) => ({ value: mode, label: t(`projects.form.modeOption.${mode}`) })))
 const linkOptions = computed(() => [
   { value: 'check', label: t('projects.form.linksCheck') },
   { value: 'external', label: t('projects.form.linksExternal') },
@@ -316,6 +318,14 @@ const backLink = computed(() =>
                 :legend="t('projects.form.layout')"
                 :hint="t('projects.form.layoutHint')"
                 :options="layoutOptions"
+              />
+              <ChoiceGroup
+                id="project-modes"
+                v-model="form.modes"
+                type="checkbox"
+                :legend="t('projects.form.modes')"
+                :hint="t('projects.form.modesHint')"
+                :options="modeOptions"
               />
               <ChoiceGroup
                 id="project-links"

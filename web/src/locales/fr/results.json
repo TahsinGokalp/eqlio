@@ -44,7 +44,11 @@
   "onPage": "Page : {page}",
   "viewportFilter": "Afficher les problèmes trouvés en",
   "allViewports": "Toutes les tailles d'écran",
+  "modeFilter": "Afficher les problèmes trouvés en mode",
+  "allModes": "Tous les modes",
+  "darkSkipped": "Jeu de couleurs sombre : {count} page vérifiée sur {total} reste identique et n'y a pas été vérifiée de nouveau. | Jeu de couleurs sombre : {count} pages vérifiées sur {total} restent identiques et n'y ont pas été vérifiées de nouveau.",
   "foundAt": "Trouvé en : {viewports}",
+  "foundIn": "Trouvé en mode : {modes}",
   "pages": {
     "heading": "Pages | Page | Pages ({count})",
     "label": "Pages de cette analyse",

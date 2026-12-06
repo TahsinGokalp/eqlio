@@ -193,6 +193,8 @@ export interface ScanPage {
   state?: string | null
   /** The scan pressed Tab through the page; see `api.getPageKeyboard`. */
   hasKeyboard?: boolean
+  /** Extra modes not checked on the page because it looked the same in them (no dark colour scheme); null for none. */
+  skippedModes?: ExtraMode[] | null
 }
 
 /** Why a keyboard walk ended. */
@@ -313,6 +315,8 @@ export interface ScanIssue {
    * `api.issueBeforeScreenshotUrl`, and the screenshot above shows it after the change.
    */
   hasBeforeScreenshot?: boolean
+  /** The modes the element failed the rule in (`default` unless the project checks extra modes). */
+  modes?: DisplayMode[] | null
 }
 
 export interface ScanDetail {
@@ -334,6 +338,8 @@ export interface ScanDetail {
   brokenLinkCount?: number
   /** Video, audio and embedded players found on the scan's pages. */
   mediaCount?: number
+  /** The extra modes every page is also checked in, with the pages skipped in each; null for none. */
+  modes?: { mode: ExtraMode; skippedPageCount: number }[] | null
 }
 
 export type MediaKind = 'video' | 'audio' | 'embed'
@@ -632,16 +638,27 @@ export interface ScanRuleGroupList {
   anyViewportTotal: number
   /** For each screen size of the scan, the findings at it that match the other filters. */
   viewports: { viewport: Viewport; count: number }[]
+  /** For a scan with extra modes, the findings in each mode (the default included) that match the other filters. */
+  modes?: { mode: DisplayMode; count: number }[] | null
+  /** Findings that match the filters other than the mode. */
+  anyModeTotal?: number
 }
 
 /** Filters of a scan's findings; `kind` defaults to both kinds. */
 export interface ScanFindingFilter {
   pageId?: number | null
   viewport?: Viewport | null
+  mode?: DisplayMode | null
   kind?: FindingKind
 }
 
 export type Viewport = 'desktop' | 'mobile'
+
+/** An extra mode a project can have its pages checked in (docs/display-modes.md). */
+export type ExtraMode = 'dark' | 'reduced-motion' | 'forced-colors'
+
+/** A mode a finding was found in: the default, or one of the extra modes. */
+export type DisplayMode = 'default' | ExtraMode
 
 export type Impact = ScanIssue['impact']
 export type FindingKind = ScanIssue['kind']
@@ -684,6 +701,8 @@ export interface IssueGroup {
   assignee?: IssueUser | null
   /** How soon the issue is worth fixing, and why. */
   priority?: IssuePriority | null
+  /** The modes it was found in on any page. */
+  modes?: DisplayMode[] | null
 }
 
 /** A user group an issue mostly affects (Eqlio's own estimate from its success criteria). */
@@ -844,6 +863,8 @@ export interface IssueQuery {
   /** Part of a page address. */
   url?: string
   viewport?: Viewport
+  /** Only occurrences found in this mode. */
+  mode?: DisplayMode
   kind?: FindingKind
   status?: IssueStatus
   review?: IssueReviewFilter
@@ -873,6 +894,8 @@ export interface IssueElement {
   screenshotSkip: ScreenshotSkip | null
   /** For findings of the layout checks: a screenshot before the page was changed; see `api.issueBeforeScreenshotUrl`. */
   hasBeforeScreenshot?: boolean
+  /** The modes the element failed the rule in. */
+  modes?: DisplayMode[] | null
 }
 
 export interface IssueDetail {
@@ -913,6 +936,8 @@ export interface IssueDetail {
   auditName: string | null
   /** How soon the issue is worth fixing, and why. */
   priority?: IssuePriority | null
+  /** The modes it was found in on any page. */
+  modes?: DisplayMode[] | null
 }
 
 function auditPath(projectId: string, id: string): string {
@@ -962,6 +987,8 @@ export interface ScanSettings {
   checkLinks?: boolean
   /** With `checkLinks`, also check links to other sites. */
   checkExternalLinks?: boolean
+  /** Extra modes every page is also checked in, in the first screen size. Missing in settings stored before them: none. */
+  modes?: ExtraMode[]
 }
 
 /** The body of create and update. */

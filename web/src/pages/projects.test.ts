@@ -110,6 +110,8 @@ describe('project form', () => {
     await wrapper.find('#project-robots').setValue(false)
     await wrapper.find('#project-viewports-1').setValue(false)
     await wrapper.find('#project-screenshots').setValue(true)
+    await wrapper.find('#project-modes-2').setValue(true)
+    await wrapper.find('#project-modes').setValue(true)
     await wrapper.find('#project-wcagVersion-1').setValue(true)
     await wrapper.find('#project-wcagLevel').setValue(true)
     await wrapper.find('#project-includePatterns').setValue('/guide/*\n\n /api/* ')
@@ -137,6 +139,8 @@ describe('project form', () => {
           layoutChecks: true,
           checkLinks: true,
           checkExternalLinks: true,
+          // In check order, whatever order they were ticked in.
+          modes: ['dark', 'forced-colors'],
           wcagVersion: '2.1',
           wcagLevel: 'A',
           includePatterns: ['/guide/*', '/api/*'],

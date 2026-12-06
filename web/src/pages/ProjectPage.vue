@@ -327,6 +327,10 @@ async function deleted() {
           <dd>WCAG {{ project.settings.wcagVersion }} {{ project.settings.wcagLevel }}</dd>
           <dt class="text-muted-foreground">{{ t('projects.form.viewports') }}</dt>
           <dd>{{ project.settings.viewports.map((v) => t(`projects.viewport.${v}`)).join(', ') }}</dd>
+          <template v-if="project.settings.modes?.length">
+            <dt class="text-muted-foreground">{{ t('projects.form.modes') }}</dt>
+            <dd>{{ project.settings.modes.map((m) => t(`projects.mode.${m}`)).join(', ') }}</dd>
+          </template>
           <dt class="text-muted-foreground">{{ t('projects.form.discovery') }}</dt>
           <dd>{{ discoveryText }}</dd>
           <dt class="text-muted-foreground">{{ t('projects.form.maxPages') }}</dt>

@@ -44,7 +44,11 @@
   "onPage": "Page: {page}",
   "viewportFilter": "Show issues found at",
   "allViewports": "All screen sizes",
+  "modeFilter": "Show issues found in",
+  "allModes": "All modes",
+  "darkSkipped": "Dark colour scheme: {count} of {total} checked pages looks the same in it and was not checked again in it. | Dark colour scheme: {count} of {total} checked pages look the same in it and were not checked again in it.",
   "foundAt": "Found at: {viewports}",
+  "foundIn": "Found in: {modes}",
   "pages": {
     "heading": "Pages | Page | Pages ({count})",
     "label": "Pages of this scan",
