@@ -25,7 +25,7 @@ All requests go through the scan's filtering proxy: an internal address, or an a
 
 Links to other sites are asked politely:
 
-- one request at a time per host, at least a second apart (`Scanner:ExternalLinkDelayMs`); at most four addresses are checked at once in all (`Scanner:LinkConcurrency`);
+- requests to one host start at least a second apart (`Scanner:ExternalLinkDelayMs`); at most four addresses are checked at once in all (`Scanner:LinkConcurrency`);
 - the host's `robots.txt` is followed like the site's own;
 - a result is kept by the worker for an hour (`Scanner:ExternalLinkCacheMinutes`, 0 for none), so a link many scans find is not asked again each time;
 - places on another site's page (`#…`) are not looked for.
