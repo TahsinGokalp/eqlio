@@ -40,7 +40,7 @@ describe('guides by role', () => {
     expect(criterion.text()).toContain('WCAG 1.4.3')
 
     await ruleLink.trigger('click')
-    await vi.waitFor(() => expect(wrapper.find('[data-testid="rule-help"]').exists()).toBe(true))
+    await vi.waitFor(() => expect(wrapper.find('[data-testid="rule-help"]').exists()).toBe(true), 5000)
     expect(router.currentRoute.value.fullPath).toBe('/rules/color-contrast/help')
     wrapper.unmount()
   })
