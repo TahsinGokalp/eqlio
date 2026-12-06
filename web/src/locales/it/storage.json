@@ -1,0 +1,95 @@
+{
+  "title": "Archiviazione",
+  "intro": "Quanto spazio occupano le scansioni di ogni progetto e per quanto tempo se ne conservano i risultati. La rimozione dei risultati non rimuove mai i problemi, la loro cronologia o i commenti.",
+  "loadFailed": "Impossibile caricare i dettagli dell'archiviazione. Riprova.",
+  "kilobytes": "{size} KB",
+  "megabytes": "{size} MB",
+  "gigabytes": "{size} GB",
+  "counts": {
+    "scans": "nessuna scansione | 1 scansione | {count} scansioni",
+    "findings": "nessun rilevamento | 1 rilevamento | {count} rilevamenti",
+    "files": "nessun file | 1 file | {count} file"
+  },
+  "removed": "Rimossi: {scans}, {findings} e {files} ({size})",
+  "rule": {
+    "title": "Regola di conservazione",
+    "hint": "Si applica a ogni progetto che non ha una regola propria.",
+    "removed": "Oltre la regola, le pagine, i rilevamenti, le schermate e i report di una scansione vengono rimossi.",
+    "kept": "La scansione resta negli elenchi con i suoi conteggi e il punteggio, quindi gli andamenti non cambiano. I problemi, la cronologia del loro stato e i commenti vengono conservati, con l'ultimo rilevamento di ogni problema.",
+    "exempt": "Le scansioni da cui è stato estratto il campione di un audit, le scansioni ancora in corso e l'ultima scansione completata di ogni progetto non vengono mai rimosse.",
+    "nightly": "La regola viene applicata ogni notte; puoi anche applicarla subito.",
+    "keepScans": "Conserva le ultime scansioni",
+    "keepDays": "Conserva le scansioni degli ultimi giorni",
+    "emptyHint": "Lascia vuoto per nessun limite.",
+    "keepScansInvalid": "Inserisci un numero intero da 1 a {max} o lascia vuoto.",
+    "keepDaysInvalid": "Inserisci un numero intero da 1 a {max} o lascia vuoto.",
+    "unlimited": "i risultati vengono conservati per sempre",
+    "latestScans": "l'ultima scansione | l'ultima scansione | le ultime {count} scansioni",
+    "lastDays": "le scansioni dell'ultimo giorno | le scansioni dell'ultimo giorno | le scansioni degli ultimi {count} giorni",
+    "and": " e ",
+    "current": "Ora: {rule}.",
+    "save": "Salva la regola",
+    "saving": "Salvataggio…",
+    "saved": "La regola di conservazione è stata salvata.",
+    "saveFailed": "Impossibile salvare la regola di conservazione. Riprova."
+  },
+  "cleanUp": {
+    "button": "Applica ora le regole",
+    "running": "Applicazione…",
+    "done": "Pulizia completata: {removed}.",
+    "nothing": "Pulizia completata: nulla oltrepassava le regole.",
+    "failed": "Impossibile eseguire la pulizia. Riprova."
+  },
+  "usage": {
+    "title": "Spazio occupato per progetto",
+    "hint": "La dimensione del database è una stima delle righe di ogni progetto, senza indici. I file sono schermate, file dei report e prove degli audit.",
+    "database": "Database",
+    "files": "File",
+    "empty": "Non ci sono ancora progetti.",
+    "label": "Progetti e spazio occupato",
+    "project": "Progetto",
+    "rule": "Conservazione",
+    "scans": "Scansioni",
+    "databaseColumn": "Database",
+    "filesColumn": "File",
+    "actions": "Azioni",
+    "followsInstallation": "Segue la regola dell'installazione",
+    "scanCount": "{scans}, risultati rimossi da {pruned}",
+    "narrowSizes": "Database {database}, file {files}"
+  },
+  "project": {
+    "edit": "Cambia regola",
+    "editOf": "Cambia la regola di {name}",
+    "title": "Regola di conservazione di {name}",
+    "hint": "La regola dell'installazione: {rule}.",
+    "legend": "Regola",
+    "followInstallation": "Segui la regola dell'installazione",
+    "own": "Usa una regola propria",
+    "saved": "La regola di conservazione di {name} è stata salvata."
+  },
+  "delete": {
+    "button": "Elimina i dati di scansione",
+    "buttonOf": "Elimina i dati di scansione di {name}",
+    "title": "Eliminare tutti i dati di scansione di {name}?",
+    "body": "Le {count} scansioni del progetto vengono eliminate con le loro pagine, i rilevamenti, le schermate e i report, e i suoi andamenti ripartono da zero. Il progetto, i suoi problemi, la loro cronologia e i commenti restano. Le scansioni di un audit completato e quelle ancora in corso vengono conservate. L'operazione non può essere annullata.",
+    "confirm": "Elimina i dati di scansione",
+    "deleting": "Eliminazione…",
+    "done": "Dati di scansione di {name} eliminati: {removed}.",
+    "nothing": "{name} non aveva dati di scansione eliminabili.",
+    "failed": "Impossibile eliminare i dati di scansione. Riprova."
+  },
+  "cleanups": {
+    "title": "Ultime rimozioni",
+    "hint": "Ogni rimozione di dati di scansione, dalla pulizia notturna o da una persona.",
+    "empty": "Nessun dato di scansione è ancora stato rimosso.",
+    "label": "Ultime rimozioni di dati di scansione",
+    "at": "Quando",
+    "what": "Cosa è stato rimosso",
+    "deletedProject": "un progetto eliminato",
+    "kinds": {
+      "retention": "Regola di conservazione applicata a {project}",
+      "scan": "Eliminata una scansione di {project}",
+      "project": "Eliminati tutti i dati di scansione di {project}"
+    }
+  }
+}

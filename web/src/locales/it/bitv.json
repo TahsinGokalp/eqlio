@@ -1,0 +1,8 @@
+{
+  "standardName": "Passi di verifica BITV 2.0 (EN 301 549 V{version})",
+  "step": "Passo di verifica",
+  "issueCheck": "{check} {name} (BITV 2.0)",
+  "form": {
+    "note": "I passi di verifica sono di Eqlio: le clausole della versione scelta di EN 301 549, con 9.1.1.1 e 9.1.3.1 divise in parti, e le verifiche che la BITV 2.0 aggiunge per i siti web degli enti pubblici (lingua dei segni tedesca e lingua facile nella pagina iniziale, la dichiarazione e il meccanismo di feedback raggiungibili da ogni pagina). Non sono una procedura di verifica ufficiale, e l'audit e il suo report non sono un marchio di verifica né un certificato."
+  }
+}

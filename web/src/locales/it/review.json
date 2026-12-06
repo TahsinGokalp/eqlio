@@ -1,0 +1,211 @@
+{
+  "title": "Checklist di livello A (Türkiye)",
+  "documentTitle": "Checklist di livello A: {name}",
+  "backToAudit": "Torna all'audit",
+  "backToReview": "Torna alla checklist",
+  "open": "Apri la checklist di livello A",
+  "auditIntro": "Rispondi alle domande della checklist di livello A del ministero per siti web e applicazioni mobili, registra la commissione di valutazione e i test delle tre fasi e prepara il rapporto di valutazione in turco.",
+  "notice": "Questa è la valutazione dell'istituzione stessa. Non è la valutazione del ministero né una dichiarazione di conformità.",
+  "source": "Versione {version}, documento del {date}.",
+  "sourceLink": "Testo ufficiale della checklist (documento del ministero)",
+  "sourceNote": "La checklist esiste solo in turco. Le sue domande sono mostrate come brevi riassunti di Eqlio; per la formulazione ufficiale, vedi il documento del ministero.",
+  "loadFailed": "Impossibile caricare la checklist.",
+  "notFound": "Questo audit non usa la checklist di livello A oppure non esiste.",
+  "locked": "L'audit è bloccato come completato; le risposte, la commissione e i test non possono più cambiare.",
+  "summary": {
+    "heading": "Riepilogo",
+    "counts": "Criteri della checklist per stato",
+    "total": "Totale",
+    "questions": "{notMet} domande su {total} non soddisfatte, {unanswered} in attesa di risposta."
+  },
+  "status": {
+    "met": "Soddisfatto",
+    "notMet": "Non soddisfatto",
+    "notApplicable": "Non applicabile",
+    "open": "Aperto"
+  },
+  "result": {
+    "unanswered": "Ancora nessuna risposta",
+    "answered": "Risposta data",
+    "met": "Soddisfatto",
+    "notMet": "Non soddisfatto",
+    "notApplicable": "Non applicabile",
+    "skipped": "Non applicabile (saltata)"
+  },
+  "kind": {
+    "precondition": "Prerequisito",
+    "required": "★ Condizione da soddisfare",
+    "unwanted": "★★ Situazione che non deve verificarsi"
+  },
+  "kindHint": "★: sì significa che la condizione è soddisfatta. ★★: sì significa che la situazione si verifica, quindi non è soddisfatto. Un prerequisito decide solo quali domande seguono.",
+  "automated": {
+    "violations": "La scansione ha trovato un errore | La scansione ha trovato {count} errori",
+    "clean": "Le regole che lo verificano non hanno trovato errori; questo non equivale a un esito positivo",
+    "notCovered": "Nessuna regola lo verifica",
+    "noScan": "Nessuna scansione con cui confrontare",
+    "needsReview": "Un risultato da rivedere | {count} risultati da rivedere"
+  },
+  "criteria": {
+    "heading": "Criteri della checklist",
+    "caption": "I 31 criteri della checklist con il loro stato",
+    "criterion": "Criterio",
+    "status": "Stato",
+    "open": "Domande aperte",
+    "automated": "Scansione",
+    "label": "Criterio {number}"
+  },
+  "criterion": {
+    "title": "Criterio della checklist",
+    "heading": "Criterio {number}: {wcag} {name}",
+    "nav": "Altri criteri",
+    "previous": "Criterio precedente",
+    "next": "Criterio successivo",
+    "understanding": "Understanding {wcag} (W3C)",
+    "automatedHeading": "Cosa ha trovato la scansione",
+    "automatedNote": "I rilevamenti della scansione non cambiano mai una risposta; decide una persona.",
+    "questionsHeading": "Domande",
+    "question": "Domanda {number}"
+  },
+  "answer": {
+    "legend": "Risposta",
+    "yes": "Sì",
+    "no": "No",
+    "notApplicable": "Non applicabile",
+    "none": "Nessuna risposta",
+    "note": "Spiegazione",
+    "noteHint": "Obbligatoria per non applicabile.",
+    "evidence": "Prove",
+    "evidenceHint": "Indirizzi, selettori di elementi, nomi di schermate o di file.",
+    "save": "Salva la risposta",
+    "saving": "Salvataggio…",
+    "saved": "La risposta alla domanda {number} è stata salvata.",
+    "saveFailed": "Impossibile salvare la risposta.",
+    "skipped": "Una risposta precedente fa saltare questa domanda. Una risposta data qui viene conservata ma non conta.",
+    "branchNo": "No passa alla domanda {to}.",
+    "branchYes": "Sì passa alla domanda {to}.",
+    "branchNoEnd": "No conclude la checklist.",
+    "exception": "Se si applica una delle eccezioni indicate dall'elenco ufficiale, rispondi non applicabile e indica il motivo: le domande successive vengono saltate come per no.",
+    "errors": {
+      "note": "Spiega perché la domanda non si applica, in al massimo 4000 caratteri.",
+      "evidence": "Usa al massimo 4000 caratteri."
+    }
+  },
+  "team": {
+    "title": "Commissione e test",
+    "open": "Commissione e test",
+    "intro": "La direttiva richiede una commissione di valutazione e una valutazione in tre fasi: un test automatico, un test manuale e un test con utenti con disabilità.",
+    "commission": {
+      "heading": "Commissione di valutazione",
+      "intro": "Almeno tre membri, di cui almeno uno dell'unità responsabile dei siti web e delle applicazioni mobili.",
+      "member": "Membro {number}",
+      "name": "Nome",
+      "memberTitle": "Qualifica",
+      "unit": "Unità",
+      "webMobileUnit": "Lavora nell'unità responsabile dei siti web e delle applicazioni mobili",
+      "add": "Aggiungi un membro",
+      "remove": "Rimuovi",
+      "removeLabel": "Rimuovi il membro {number}",
+      "removed": "Il membro {number} è stato rimosso.",
+      "save": "Salva la commissione",
+      "saving": "Salvataggio…",
+      "saved": "La commissione è stata salvata.",
+      "saveFailed": "Impossibile salvare la commissione.",
+      "empty": "Ancora nessun membro.",
+      "errors": {
+        "name": "Inserisci un nome di al massimo 200 caratteri.",
+        "length": "Usa al massimo 200 caratteri."
+      }
+    },
+    "warnings": {
+      "heading": "Cosa richiede la direttiva e manca",
+      "tooFewMembers": "Sono registrati meno di tre membri della commissione.",
+      "noWebMobileUnit": "Nessun membro della commissione dell'unità responsabile dei siti web e delle applicazioni mobili.",
+      "missingStage": "Nessun {stage} registrato.",
+      "missingGroups": "Nessun test con utenti registrato per questi gruppi obbligatori: {groups}."
+    },
+    "tests": {
+      "heading": "Test",
+      "intro": "Registra ogni test con la data e chi lo ha eseguito. Un test con utenti indica il gruppo di disabilità del partecipante e la tecnologia assistiva usata.",
+      "empty": "Ancora nessun test.",
+      "listLabel": "Test registrati",
+      "stage": "Fase",
+      "date": "Data",
+      "performedBy": "Chi lo ha eseguito",
+      "performedByHint": "Per un test con utenti, il partecipante, indicato come preferisce l'istituzione, per esempio \"Partecipante 1\".",
+      "disabilityGroup": "Gruppo di disabilità",
+      "assistiveTechnology": "Tecnologia assistiva",
+      "tools": "Strumenti, browser o dispositivi",
+      "result": "Esito",
+      "add": "Registra il test",
+      "adding": "Registrazione…",
+      "added": "Il test è stato registrato.",
+      "addFailed": "Impossibile registrare il test.",
+      "delete": "Rimuovi",
+      "deleteLabel": "Rimuovi il {stage} del {date}",
+      "deleted": "Il test è stato rimosso.",
+      "deleteFailed": "Impossibile rimuovere il test.",
+      "newHeading": "Nuovo test",
+      "errors": {
+        "date": "Inserisci il giorno del test.",
+        "performedBy": "Inserisci chi ha eseguito il test, in al massimo 200 caratteri.",
+        "disabilityGroup": "Scegli il gruppo di disabilità del partecipante.",
+        "length": "Usa al massimo 200 caratteri.",
+        "result": "Usa al massimo 4000 caratteri."
+      }
+    },
+    "stage": {
+      "automated": "test automatico",
+      "manual": "test manuale",
+      "user": "test con utenti"
+    },
+    "stageTitle": {
+      "automated": "Test automatico",
+      "manual": "Test manuale",
+      "user": "Test con un utente con disabilità"
+    },
+    "group": {
+      "visual": "Visiva (obbligatorio)",
+      "hearing": "Uditiva (obbligatorio)",
+      "physical": "Fisica (obbligatorio)",
+      "cognitive": "Cognitiva (consigliato)",
+      "autism": "Spettro autistico (consigliato)",
+      "specificLearning": "Disturbo specifico dell'apprendimento (consigliato)",
+      "colourBlindness": "Daltonismo (consigliato)"
+    },
+    "groupName": {
+      "visual": "visiva",
+      "hearing": "uditiva",
+      "physical": "fisica",
+      "cognitive": "cognitiva",
+      "autism": "spettro autistico",
+      "specificLearning": "disturbo specifico dell'apprendimento",
+      "colourBlindness": "daltonismo"
+    }
+  },
+  "report": {
+    "heading": "Rapporto di valutazione",
+    "intro": "Il rapporto di valutazione è scritto in turco, come file HTML e PDF con tag. Indica che si tratta della valutazione dell'istituzione stessa. Il ministero non ha ancora pubblicato l'impaginazione del rapporto; questa impaginazione verrà aggiornata quando lo farà.",
+    "language": "Lingua: turco"
+  },
+  "form": {
+    "standard": "Standard",
+    "standardHint": "Scelto all'avvio dell'audit; non può essere cambiato in seguito.",
+    "wcag": "Criteri di successo WCAG",
+    "turkeyLevelA": "Checklist di livello A (Türkiye, Circolare presidenziale 2025/10)",
+    "en301549": "EN 301 549 (norma europea per le TIC accessibili, clausole sui contenuti web)",
+    "bitv": "Passi di verifica BITV 2.0 (Germania, basati su EN 301 549)",
+    "fixedLevel": "Si risponde alla checklist rispetto alle WCAG 2.2, livello A.",
+    "platform": "Oggetto dell'audit",
+    "web": "Sito web",
+    "mobile": "Applicazione mobile",
+    "institution": "Istituzione",
+    "institutionHint": "L'istituzione a cui è destinato il rapporto di valutazione. Facoltativo.",
+    "errors": {
+      "institution": "Usa al massimo 300 caratteri."
+    }
+  },
+  "standardName": {
+    "wcag": "WCAG {version} {level}",
+    "turkeyLevelA": "Checklist di livello A {version}"
+  }
+}

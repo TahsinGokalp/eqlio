@@ -1,0 +1,38 @@
+{
+  "title": "Scansioni",
+  "intro": "Le scansioni più recenti di ogni progetto. Le scansioni si avviano da un progetto.",
+  "toProjects": "Vai ai progetti",
+  "form": {
+    "submit": "Avvia la scansione",
+    "submitting": "Avvio…",
+    "failedToStart": "Impossibile avviare la scansione. Riprova.",
+    "started": "La scansione è stata avviata."
+  },
+  "list": {
+    "heading": "Scansioni recenti",
+    "empty": "Ancora nessuna scansione.",
+    "loadFailed": "Impossibile caricare le scansioni.",
+    "page": "Pagina",
+    "status": "Stato",
+    "issues": "Problemi",
+    "started": "Avviata",
+    "view": "Mostra i risultati per {url}",
+    "project": "Progetto",
+    "pages": "Pagine",
+    "pagesProgress": "{done} di {total}",
+    "pagesInline": "Pagine: {value}",
+    "issuesInline": "Problemi: {value}"
+  },
+  "status": {
+    "pending": "In attesa",
+    "running": "In corso",
+    "completed": "Completata",
+    "failed": "Non riuscita",
+    "cancelled": "Interrotta",
+    "interrupted": "Interrotta per errore"
+  },
+  "trigger": {
+    "manual": "Avviata manualmente",
+    "scheduled": "Pianificata"
+  }
+}

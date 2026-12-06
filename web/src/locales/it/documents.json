@@ -1,0 +1,59 @@
+{
+  "title": "Documenti",
+  "back": "Torna alla scansione",
+  "link": "Nessun documento collegato dalle pagine | 1 documento collegato dalle pagine | {count} documenti collegati dalle pagine",
+  "intro": "File PDF, Word, Excel e PowerPoint collegati dalle pagine di questa scansione. Sono state richieste solo le intestazioni HTTP; i file non sono stati scaricati. Di un PDF sono stati letti i primi byte per una prima occhiata.",
+  "noticeTitle": "I documenti si verificano a parte",
+  "notice": "I documenti non contano nel punteggio. Una prima occhiata non è una verifica: apri ogni documento e verificalo separatamente.",
+  "notFound": "Questa scansione non esiste.",
+  "loadFailed": "Impossibile caricare i documenti. Riprova.",
+  "pending": "Alcuni documenti sono ancora in esame. L'elenco si aggiorna da solo.",
+  "filter": "Tipo",
+  "allTypes": "Tutti i tipi ({count})",
+  "typeCount": "{type} ({count})",
+  "export": "Scarica in CSV",
+  "empty": "Nessun file PDF, Word, Excel o PowerPoint trovato tra i link delle pagine di questa scansione. I documenti vengono cercati solo nelle scansioni del sito.",
+  "count": "Sono mostrati {shown} documenti su {total}",
+  "type": {
+    "pdf": "PDF",
+    "word": "Word",
+    "excel": "Excel",
+    "powerPoint": "PowerPoint"
+  },
+  "address": "Indirizzo",
+  "size": "Dimensione",
+  "bytes": "0 byte | 1 byte | {count} byte",
+  "statusLabel": "Richiesta",
+  "status": {
+    "pending": "In attesa di esame",
+    "checked": "Il server ha risposto",
+    "failed": "Non riuscita",
+    "skipped": "Non richiesto"
+  },
+  "problem": {
+    "offSite": "Non richiesto: il documento è su un altro sito",
+    "robots": "Non richiesto: il robots.txt del sito non lo consente",
+    "blocked": "Non richiesto: l'indirizzo non è consentito per le scansioni",
+    "httpError": "Il server ha risposto con lo stato {status}",
+    "unreachable": "Impossibile raggiungere il server"
+  },
+  "tagged": "Con tag",
+  "hasTitle": "Titolo impostato",
+  "language": "Lingua",
+  "yes": "Sì",
+  "no": "No",
+  "unknown": "Sconosciuto",
+  "firstLook": "Solo dai primi byte del file. \"Sconosciuto\" significa che non lo indicavano; il documento richiede comunque una verifica a sé.",
+  "linkedFromLabel": "Pagine che rimandano a {name}",
+  "linkedFrom": "Collegato da nessuna pagina | Collegato da 1 pagina | Collegato da {count} pagine",
+  "linkText": "Testo del link: {text}",
+  "noLinkText": "Il link non ha testo.",
+  "suggestion": {
+    "both": "Suggerimento: indica il tipo e la dimensione del file nel testo del link, per esempio \"Relazione annuale ({type}, 1,2 MB)\".",
+    "type": "Suggerimento: indica il tipo di file nel testo del link, per esempio \"({type})\".",
+    "size": "Suggerimento: indica la dimensione del file nel testo del link, per esempio \"(1,2 MB)\"."
+  },
+  "projectIntro": "File PDF e da ufficio collegati dalle pagine dell'ultima scansione del sito completata. Sono elencati, non valutati, e vanno verificati separatamente.",
+  "projectLink": "Documenti della scansione del sito del {date}",
+  "projectNone": "Nessuna scansione del sito è ancora stata completata."
+}

@@ -1,0 +1,172 @@
+{
+  "title": "Checklist",
+  "documentTitle": "Checklist: {name}",
+  "auditIntro": "Registra un risultato per ogni criterio di successo dello standard dell'audit: per l'intero criterio o pagina per pagina, con note e prove.",
+  "open": "Apri la checklist",
+  "backToAudit": "Torna all'audit",
+  "backToChecklist": "Torna alla checklist",
+  "pages": "nessuna pagina del campione | 1 pagina del campione | {count} pagine del campione",
+  "loadFailed": "Non è stato possibile caricare la checklist.",
+  "scan": "I risultati del motore di regole provengono dalla scansione del {date}.",
+  "openScan": "Apri la scansione",
+  "noScan": "Questo progetto non ha scansioni completate, quindi non vengono mostrati risultati del motore di regole.",
+  "noSample": "L'audit non ha ancora pagine nel campione. Si possono dare risultati per interi criteri; aggiungi pagine al campione per darli pagina per pagina.",
+  "unknownUser": "un account rimosso",
+  "outcome": {
+    "notChecked": "Non verificato",
+    "pass": "Superato",
+    "fail": "Non superato",
+    "notApplicable": "Non applicabile"
+  },
+  "automation": {
+    "automated": "Verificato in gran parte dal motore di regole",
+    "partial": "Verificato in parte dal motore di regole",
+    "manual": "Verificato solo da una persona"
+  },
+  "progress": {
+    "heading": "Avanzamento",
+    "text": "{checked} di {total} criteri verificati"
+  },
+  "lock": {
+    "heading": "Completa l'audit",
+    "intro": "Quando tutti i criteri sono verificati, blocca l'audit come completato. Un audit bloccato non può essere modificato: né i dettagli, né il campione, né i risultati, né le prove. Dai suoi fallimenti si possono ancora registrare problemi.",
+    "openCriteria": "Tutti i criteri sono verificati. | 1 criterio non è ancora verificato. | {count} criteri non sono ancora verificati.",
+    "button": "Blocca come completato",
+    "confirmTitle": "Bloccare l'audit?",
+    "confirmBody": "L'audit viene impostato come completato e non può più essere modificato. L'operazione non può essere annullata.",
+    "apply": "Blocca l'audit",
+    "locking": "Blocco in corso…",
+    "done": "L'audit è bloccato come completato.",
+    "failed": "Non è stato possibile bloccare l'audit.",
+    "locked": "Bloccato come completato il {date} da {user}. Non può essere modificato.",
+    "lockedNoUser": "Bloccato come completato il {date}. Non può essere modificato."
+  },
+  "list": {
+    "heading": "Criteri di successo",
+    "filter": "Mostra",
+    "filters": {
+      "all": "Tutti i criteri",
+      "notChecked": "Non verificati",
+      "pass": "Superati",
+      "fail": "Non superati",
+      "notApplicable": "Non applicabili",
+      "suggested": "Fallimento suggerito dalla scansione"
+    },
+    "shown": "{shown} di {total} criteri mostrati"
+  },
+  "item": {
+    "level": "Livello {level}",
+    "noFindings": "La scansione non ha trovato nulla per questo criterio.",
+    "findings": "La scansione ha trovato {failures} e {review}.",
+    "failures": "nessun fallimento | 1 fallimento | {count} fallimenti",
+    "toReview": "nessun risultato da esaminare | 1 risultato da esaminare | {count} risultati da esaminare",
+    "pages": "Pagine verificate: {checked} di {total}",
+    "evidence": "nessuna prova | 1 prova | {count} prove",
+    "updated": "{date}, {user}",
+    "suggested": "Suggerito: {outcome}"
+  },
+  "criterion": {
+    "title": "Criterio di successo",
+    "overall": "Risultato complessivo",
+    "notFound": "Questo criterio non fa parte dello standard dell'audit, oppure l'audit non esiste.",
+    "loadFailed": "Non è stato possibile caricare il criterio.",
+    "locked": "L'audit è bloccato come completato. I risultati e le prove non possono essere modificati.",
+    "lockedNow": "Nel frattempo l'audit è stato bloccato, quindi la modifica non è stata salvata.",
+    "guideHeading": "Come verificare",
+    "noGuide": "Non esiste ancora una breve guida per questo criterio. Leggi la spiegazione del W3C.",
+    "understanding": "Understanding {number} (W3C, in inglese)",
+    "automatedHeading": "Risultati del motore di regole",
+    "automatedScan": "La scansione del {date}:",
+    "suggestedFail": "La scansione ha trovato fallimenti per questo criterio, quindi viene suggerito un fallimento. La decisione spetta a te: controlla i risultati e indica l'esito qui sotto.",
+    "failure": "fallimento",
+    "toReview": "da esaminare",
+    "onPages": "su nessuna pagina | su 1 pagina | su {count} pagine",
+    "manualOnly": "Nessuna regola verifica questo criterio; può farlo solo una persona.",
+    "ownHeading": "Risultato per l'intero criterio",
+    "ownHint": "Usalo quando il criterio non dipende da una singola pagina, o per riassumere. Un fallimento su qualsiasi pagina fa fallire il criterio, qualunque sia questo risultato.",
+    "result": "Risultato",
+    "note": "Nota",
+    "save": "Salva",
+    "saving": "Salvataggio…",
+    "saved": "Il risultato è stato salvato.",
+    "saveFailed": "Non è stato possibile salvare il risultato.",
+    "pageSaved": "Il risultato per {page} è stato salvato.",
+    "pagesHeading": "Risultati per pagina",
+    "pagesHint": "Quando tutte le pagine sono verificate e nessuna è fallita, il criterio è superato; quando non si applica a nessuna pagina, è non applicabile.",
+    "noPages": "Il campione non ha ancora pagine.",
+    "toSample": "Modifica il campione",
+    "pageForm": "Risultato per {page}",
+    "wholeCriterion": "Intero criterio",
+    "errors": {
+      "note": "Usa al massimo 4000 caratteri."
+    }
+  },
+  "evidence": {
+    "heading": "Prove",
+    "empty": "Ancora nessuna prova.",
+    "kindLegend": "Tipo di prova",
+    "kind": {
+      "screenshot": "Screenshot",
+      "url": "Indirizzo",
+      "selector": "Selettore dell'elemento"
+    },
+    "imageAlt": "Screenshot {name}",
+    "imageAltNote": "Screenshot {name}: {note}",
+    "open": "Apri {name}",
+    "remove": "Rimuovi",
+    "removed": "{evidence} è stato rimosso.",
+    "removeFailed": "Non è stato possibile rimuovere la prova.",
+    "addHeading": "Aggiungi una prova",
+    "page": "Per",
+    "file": "Immagine",
+    "fileHint": "PNG, JPEG o WebP, fino a 10 MB.",
+    "url": "Indirizzo",
+    "urlHint": "Un indirizzo completo che inizia con http:// o https://, ad esempio di una pagina o di una registrazione.",
+    "selector": "Selettore",
+    "selectorHint": "Il selettore CSS dell'elemento, ad esempio #main > form button.",
+    "note": "Nota",
+    "add": "Aggiungi prova",
+    "adding": "Aggiunta…",
+    "added": "La prova è stata aggiunta.",
+    "addFailed": "Non è stato possibile aggiungere la prova.",
+    "errors": {
+      "file": "Scegli un file immagine.",
+      "type": "Scegli un'immagine PNG, JPEG o WebP.",
+      "size": "Scegli un'immagine di al massimo 10 MB.",
+      "url": "Inserisci un indirizzo completo che inizia con http:// o https://.",
+      "selector": "Inserisci un selettore di al massimo 2000 caratteri.",
+      "note": "Usa al massimo 1000 caratteri.",
+      "tooMany": "Un risultato può avere al massimo 50 prove."
+    }
+  },
+  "issues": {
+    "heading": "Problemi",
+    "empty": "Nessun problema ancora registrato da questo criterio.",
+    "onlyFailed": "Si può registrare un problema solo dopo che il criterio è fallito.",
+    "addHeading": "Registra un problema",
+    "addHint": "Il problema viene aggiunto all'elenco dei problemi del progetto, contrassegnato come trovato manualmente, e il suo stato viene seguito lì.",
+    "title": "Descrizione",
+    "page": "Pagina",
+    "noPage": "Nessuna pagina specifica",
+    "impact": "Gravità",
+    "selector": "Selettore dell'elemento",
+    "selectorHint": "Facoltativo.",
+    "note": "Nota",
+    "create": "Registra il problema",
+    "creating": "Registrazione…",
+    "created": "Il problema “{title}” è stato registrato.",
+    "createFailed": "Non è stato possibile registrare il problema.",
+    "errors": {
+      "title": "Inserisci una descrizione di al massimo 300 caratteri.",
+      "selector": "Usa al massimo 2000 caratteri.",
+      "note": "Usa al massimo 2000 caratteri.",
+      "notFailed": "Il criterio non è fallito su questa pagina. Scegli un'altra pagina o nessuna."
+    }
+  },
+  "history": {
+    "heading": "Cronologia delle modifiche",
+    "empty": "Non è ancora stato dato alcun risultato.",
+    "line": "{page}: {outcome}",
+    "lineNote": "{page}: {outcome}, nota modificata"
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "title": "Contrasto dei colori",
+  "intro": "Verifica una tavolozza prima che arrivi su una pagina: il contrasto di ogni coppia di colori rispetto al livello AA delle WCAG 2.2, e come appaiono i colori con le alterazioni della visione dei colori. Tutto viene calcolato nel browser; i colori non vengono inviati al server.",
+  "named": "{name} ({hex})",
+  "input": {
+    "heading": "Tavolozza",
+    "label": "Colori",
+    "hint": "Uno o più per riga: #rgb, #rrggbb, rgb() o hsl(). Le proprietà personalizzate CSS incollate da un foglio di stile mantengono il nome, ad esempio --brand: #1d4ed8;. Fino a {max} colori.",
+    "count": "Nessun colore letto | 1 colore letto | {count} colori letti",
+    "invalid": "Non letto come colore: {entries}",
+    "alpha": "La trasparenza viene ignorata: ogni colore è verificato come se fosse opaco.",
+    "dropped": "Vengono verificati solo i primi {max} colori; altri {count} sono stati esclusi."
+  },
+  "import": {
+    "heading": "Colori da una scansione",
+    "intro": "Importa i colori del testo e dello sfondo dei fallimenti di contrasto trovati nell'ultima scansione di un progetto. Solo questa funzione interroga il server.",
+    "show": "Scegli un progetto",
+    "project": "Progetto",
+    "run": "Importa i colori",
+    "noProjects": "Non ci sono ancora progetti.",
+    "projectsFailed": "Non è stato possibile caricare i progetti. Riprova.",
+    "noScan": "Questo progetto non ha ancora una scansione completata.",
+    "none": "La scansione del {date} non ha fallimenti di contrasto con colori misurati. Le scansioni eseguite prima che i colori venissero conservati non ne hanno.",
+    "done": "La scansione del {date} aveva {pairs} coppie di colori non superate; nessun nuovo colore aggiunto. | Aggiunto 1 colore dalle {pairs} coppie di colori non superate della scansione del {date}. | Aggiunti {count} colori dalle {pairs} coppie di colori non superate della scansione del {date}.",
+    "full": "La tavolozza è piena ({max} colori); gli altri sono stati esclusi.",
+    "notFound": "Questo progetto non esiste.",
+    "failed": "Non è stato possibile caricare i colori. Riprova."
+  },
+  "share": {
+    "heading": "Condividi e scarica",
+    "intro": "L'indirizzo di questa pagina contiene la tavolozza, quindi puoi condividerla come link. I file vengono creati nel browser.",
+    "copy": "Copia link",
+    "copied": "Il link è stato copiato.",
+    "copyFailed": "Non è stato possibile copiare il link. Copialo dalla barra degli indirizzi.",
+    "json": "Scarica come JSON",
+    "css": "Scarica come CSS"
+  },
+  "contrast": {
+    "heading": "Contrasto di ogni coppia",
+    "intro": "Le righe sono i colori del testo, le colonne i colori dello sfondo. Il testo normale richiede 4,5:1, il testo grande (24 px, o 18,66 px in grassetto) 3:1 (criterio 1.4.3), i componenti dell'interfaccia e la grafica 3:1 (criterio 1.4.11). A una coppia non superata per il testo normale viene proposta la tonalità più vicina del colore del testo che la supera.",
+    "tooFew": "Inserisci almeno due colori per confrontarli.",
+    "summary": "{passing} coppie su {total} superano la verifica per il testo normale.",
+    "region": "Contrasto di ogni coppia di colori",
+    "caption": "Rapporto di contrasto e risultato WCAG AA di ogni colore del testo (righe) su ogni colore dello sfondo (colonne)",
+    "corner": "Colore del testo sullo sfondo",
+    "same": "Stesso colore",
+    "ratio": "{ratio}:1",
+    "use": {
+      "normalText": "Testo normale",
+      "largeText": "Testo grande",
+      "ui": "Interfaccia"
+    },
+    "pass": "superato",
+    "fail": "non superato",
+    "suggestion": "Tonalità più vicina che supera: {hex} ({ratio}:1)",
+    "useSuggestion": "Usa questa tonalità",
+    "useSuggestionLabel": "Usa questa tonalità: {hex} invece di {color}"
+  },
+  "vision": {
+    "heading": "Visione dei colori",
+    "intro": "La tavolozza e un'interfaccia di esempio costruita con essa, come appaiono con ogni alterazione. Le coppie difficili da distinguere richiedono qualcosa oltre al colore, come un testo, un motivo o un'icona (criterio 1.4.1).",
+    "paletteLabel": "La tavolozza vista con {view}",
+    "sampleLabel": "Un'interfaccia di esempio nei colori della tavolozza vista con {view}: il colore più chiaro come pagina, il più scuro come testo, gli altri come link, pulsante e indicatori",
+    "noConfusion": "Nessuna coppia di colori è difficile da distinguere.",
+    "confusion": "Nessuna coppia è difficile da distinguere | 1 coppia è difficile da distinguere: | {count} coppie sono difficili da distinguere:",
+    "pair": "{first} e {second}",
+    "note": "Le simulazioni sono modelli di dicromatismo completo e dell'assenza totale di visione dei colori; la visione reale dei colori varia da persona a persona. Usale per trovare problemi, non per dimostrare che non ce ne sono.",
+    "views": {
+      "normal": {
+        "name": "Visione dei colori tipica",
+        "description": "I colori come inseriti."
+      },
+      "protanopia": {
+        "name": "Protanopia",
+        "description": "Assenza dei coni sensibili al rosso: i rossi appaiono più scuri e si confondono con verdi e marroni."
+      },
+      "deuteranopia": {
+        "name": "Deuteranopia",
+        "description": "Assenza dei coni sensibili al verde, la forma più comune: rossi e verdi si confondono."
+      },
+      "tritanopia": {
+        "name": "Tritanopia",
+        "description": "Assenza dei coni sensibili al blu, rara: si confondono blu e verdi, e gialli e rosa."
+      },
+      "achromatopsia": {
+        "name": "Nessuna visione dei colori",
+        "description": "Acromatopsia: si percepisce solo la luminosità, come sfumature di grigio."
+      }
+    }
+  },
+  "project": {
+    "intro": "Importa i colori del testo e dello sfondo dei fallimenti di contrasto dell'ultima scansione nello strumento di contrasto dei colori, per trovare tonalità che superano la verifica.",
+    "link": "Verifica i colori del contrasto"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "heading": "Punteggio di accessibilità",
+  "projectHeading": "Punteggio del progetto",
+  "value": "{value} su 100",
+  "none": "Nessun punteggio: non è stata ancora verificata alcuna pagina.",
+  "column": "Punteggio",
+  "inline": "Punteggio: {value}",
+  "note": "Il punteggio riflette solo le verifiche automatiche. Non è una dichiarazione di conformità: le verifiche automatiche coprono solo una parte delle WCAG e il resto deve essere verificato da una persona.",
+  "how": "È calcolato in base alla gravità di ogni errore e alla quota di pagine verificate che interessa. Sono escluse le buone pratiche, gli errori delle regole che verificano solo criteri di livello AAA, i risultati non determinabili dalle verifiche, i problemi ignorati e i falsi positivi. Versione della formula {version}.",
+  "issuesHeading": "Problemi conteggiati per gravità",
+  "aaaIssues": "Errori di regole di livello AAA, esclusi dal punteggio: {count}",
+  "fromScan": "Dall'ultima scansione completata, avviata il {date}.",
+  "openScan": "Apri la scansione"
+}

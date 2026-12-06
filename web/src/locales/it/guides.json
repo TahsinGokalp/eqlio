@@ -1,0 +1,23 @@
+{
+  "title": "Guide",
+  "intro": "Brevi guide per ruolo, ciascuna da leggere in una volta sola. Ogni sezione ha brevi esempi errati e corretti e link alle pagine di aiuto delle regole e ai criteri di successo su cui si basa.",
+  "back": "Tutte le guide",
+  "notFound": "Non esiste una guida chiamata {guide}.",
+  "loadFailed": "Impossibile caricare la guida.",
+  "untranslated": "Questa guida non è ancora stata tradotta in {language}, quindi è mostrata in inglese.",
+  "relatedRules": "Regole che lo verificano",
+  "relatedCriteria": "Criteri di successo",
+  "notice": "Le verifiche automatiche trovano solo una parte di questi problemi. Dopo una scansione, percorri la pagina con la tastiera e, se possibile, con uno screen reader.",
+  "name": {
+    "developer": "Guida per sviluppatori",
+    "designer": "Guida per designer",
+    "contentEditor": "Guida per redattori di contenuti"
+  },
+  "hint": {
+    "heading": "Di chi è il compito?",
+    "developer": "Di solito si corregge nel codice, a cura di uno sviluppatore.",
+    "designer": "Di solito si decide nel design: colori, dimensioni, stato del focus o movimento.",
+    "contentEditor": "Di solito si corregge nel contenuto, a cura di chi scrive o modifica la pagina.",
+    "read": "Per saperne di più:"
+  }
+}
