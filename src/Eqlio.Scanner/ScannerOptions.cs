@@ -46,6 +46,21 @@ public sealed class ScannerOptions
     /// <summary>Most documents one scan lists.</summary>
     public int MaxDocuments { get; init; } = 500;
 
+    /// <summary>Most distinct link addresses one scan checks for broken links.</summary>
+    public int MaxLinks { get; init; } = 5000;
+
+    /// <summary>Longest one link may take to answer, redirects included, in seconds.</summary>
+    public int LinkTimeoutSeconds { get; init; } = 10;
+
+    /// <summary>Milliseconds between two requests to the same host on another site.</summary>
+    public int ExternalLinkDelayMs { get; init; } = 1000;
+
+    /// <summary>Minutes a worker keeps the result of a link to another site for later scans; 0 keeps none.</summary>
+    public int ExternalLinkCacheMinutes { get; init; } = 60;
+
+    /// <summary>Links checked at the same time; requests to one host still wait their turn.</summary>
+    public int LinkConcurrency { get; init; } = 4;
+
     public static ScannerOptions FromConfiguration(IConfiguration configuration) => new()
     {
         ScreenshotsPerRule = Math.Max(0, configuration.GetValue("Scanner:ScreenshotsPerRule", 5)),
@@ -59,6 +74,11 @@ public sealed class ScannerOptions
         KeyboardSeconds = Math.Clamp(configuration.GetValue("Scanner:KeyboardSeconds", 20), 1, 300),
         DocumentPeekBytes = Math.Clamp(configuration.GetValue("Scanner:DocumentPeekBytes", 64 * 1024), 0, 1024 * 1024),
         MaxDocuments = Math.Clamp(configuration.GetValue("Scanner:MaxDocuments", 500), 0, 10_000),
+        MaxLinks = Math.Clamp(configuration.GetValue("Scanner:MaxLinks", 5000), 0, 50_000),
+        LinkTimeoutSeconds = Math.Clamp(configuration.GetValue("Scanner:LinkTimeoutSeconds", 10), 1, 120),
+        ExternalLinkDelayMs = Math.Clamp(configuration.GetValue("Scanner:ExternalLinkDelayMs", 1000), 0, 60_000),
+        ExternalLinkCacheMinutes = Math.Clamp(configuration.GetValue("Scanner:ExternalLinkCacheMinutes", 60), 0, 7 * 24 * 60),
+        LinkConcurrency = Math.Clamp(configuration.GetValue("Scanner:LinkConcurrency", 4), 1, 16),
     };
 
     /// <summary>A Chrome User-Agent with Eqlio's name, version and an address that explains the visits.</summary>

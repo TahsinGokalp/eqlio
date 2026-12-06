@@ -25,7 +25,7 @@ namespace Eqlio.Scanner;
 /// checked by as many browser contexts as the scan's concurrency allows. Pages found by following links are
 /// queued as they are found. The database context is shared, so every database call holds <see cref="_dbLock"/>.
 /// </remarks>
-internal sealed class SiteCrawl : IAsyncDisposable
+internal sealed partial class SiteCrawl : IAsyncDisposable
 {
     private const int MaxSitemapFiles = 50;
     private const int MaxSitemapNesting = 3;
@@ -265,6 +265,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
         if (_site)
         {
             await CheckDocumentsAsync(token);
+            await CheckLinksAsync(token);
         }
     }
 
@@ -534,6 +535,8 @@ internal sealed class SiteCrawl : IAsyncDisposable
             {
                 _documents[document.Url] = document;
             }
+
+            await LoadLinksAsync(token);
         }
 
         foreach (var page in pages)
@@ -1275,6 +1278,7 @@ internal sealed class SiteCrawl : IAsyncDisposable
         if (_site)
         {
             await StageDocumentLinksAsync(page, visit);
+            await StagePageLinksAsync(page, visit);
         }
     });
 

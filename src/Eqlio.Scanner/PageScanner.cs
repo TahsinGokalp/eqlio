@@ -24,6 +24,9 @@ public sealed class PageScanner(ScanTargetPolicy policy, ScannerOptions options,
 
     public ScannerOptions Options => options;
 
+    /// <summary>Results of links to other sites, kept for later scans of this worker.</summary>
+    public Crawling.LinkResultCache LinkCache { get; } = new(TimeSpan.FromMinutes(options.ExternalLinkCacheMinutes));
+
     /// <summary>The User-Agent sent with every request of a scan.</summary>
     public async Task<string> GetUserAgentAsync() => options.UserAgentFor((await GetBrowserAsync()).Version);
 

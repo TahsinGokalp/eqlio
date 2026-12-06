@@ -157,6 +157,9 @@ public sealed class SiteAccess
     public HttpMessageHandler CreateHandler(HttpMessageHandler inner) =>
         new RedirectHandler(new CredentialHandler(this, inner));
 
+    /// <summary>A handler that adds the details to requests to the origin and leaves redirects to the caller.</summary>
+    public HttpMessageHandler CreateCredentialHandler(HttpMessageHandler inner) => new CredentialHandler(this, inner);
+
     private sealed class CredentialHandler(SiteAccess access, HttpMessageHandler inner) : DelegatingHandler(inner)
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)

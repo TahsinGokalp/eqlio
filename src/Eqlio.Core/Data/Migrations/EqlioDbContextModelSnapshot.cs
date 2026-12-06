@@ -17,7 +17,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205194830_WeeklyDigest";
+    public override string LastMigrationId => "20261206132701_ScanLinks";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1790,6 +1790,91 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("IssueStatusChanges");
             });
 
+        modelBuilder.Entity("Eqlio.Core.Links.ScanLink", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTimeOffset?>("CheckedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("External")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("FinalUrl")
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
+
+                b.Property<DateTimeOffset>("FoundAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int?>("HttpStatus")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Problem")
+                    .HasMaxLength(24)
+                    .HasColumnType("character varying(24)");
+
+                b.Property<int>("Redirects")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("ScanId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Url")
+                    .IsRequired()
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ScanId", "Status");
+
+                b.HasIndex("ScanId", "Url")
+                    .IsUnique();
+
+                b.ToTable("ScanLinks");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Links.ScanLinkOccurrence", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<long>("LinkId")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("PageId")
+                    .HasColumnType("bigint");
+
+                b.Property<bool>("SkipLink")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Text")
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PageId");
+
+                b.HasIndex("LinkId", "PageId")
+                    .IsUnique();
+
+                b.ToTable("ScanLinkOccurrences");
+            });
+
         modelBuilder.Entity("Eqlio.Core.Organization.OrganizationSettings", b =>
             {
                 b.Property<int>("Id")
@@ -3076,6 +3161,30 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.SetNull);
             });
 
+        modelBuilder.Entity("Eqlio.Core.Links.ScanLink", b =>
+            {
+                b.HasOne("Eqlio.Core.Scans.Scan", null)
+                    .WithMany()
+                    .HasForeignKey("ScanId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Links.ScanLinkOccurrence", b =>
+            {
+                b.HasOne("Eqlio.Core.Links.ScanLink", null)
+                    .WithMany("Occurrences")
+                    .HasForeignKey("LinkId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Eqlio.Core.Scans.ScanPage", null)
+                    .WithMany()
+                    .HasForeignKey("PageId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Eqlio.Core.Organization.OrganizationSettings", b =>
             {
                 b.OwnsOne("Eqlio.Core.Alerts.DigestSchedule", "Digest", b1 =>
@@ -3212,6 +3321,10 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.OwnsOne("Eqlio.Core.Projects.ScanSettings", "Settings", b1 =>
                     {
                         b1.Property<Guid>("ProjectId");
+
+                        b1.Property<bool>("CheckExternalLinks");
+
+                        b1.Property<bool>("CheckLinks");
 
                         b1.Property<int>("Concurrency");
 
@@ -3460,6 +3573,10 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     {
                         b1.Property<Guid>("ScanId");
 
+                        b1.Property<bool>("CheckExternalLinks");
+
+                        b1.Property<bool>("CheckLinks");
+
                         b1.Property<int>("Concurrency");
 
                         b1.PrimitiveCollection<string>("ExcludePatterns")
@@ -3673,6 +3790,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Occurrences");
 
                 b.Navigation("StatusChanges");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Links.ScanLink", b =>
+            {
+                b.Navigation("Occurrences");
             });
 
         modelBuilder.Entity("Eqlio.Core.Projects.Project", b =>

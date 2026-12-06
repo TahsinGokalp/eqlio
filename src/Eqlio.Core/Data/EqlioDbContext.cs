@@ -59,6 +59,10 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<Documents.ScanDocumentLink> ScanDocumentLinks => Set<Documents.ScanDocumentLink>();
 
+    public DbSet<Links.ScanLink> ScanLinks => Set<Links.ScanLink>();
+
+    public DbSet<Links.ScanLinkOccurrence> ScanLinkOccurrences => Set<Links.ScanLinkOccurrence>();
+
     public DbSet<Ai.Summary.ScanSummary> ScanSummaries => Set<Ai.Summary.ScanSummary>();
 
     public DbSet<ScanReport> ScanReports => Set<ScanReport>();
@@ -224,6 +228,26 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             document.HasIndex(d => new { d.ScanId, d.Url }).IsUnique();
             document.HasOne<Scan>().WithMany().HasForeignKey(d => d.ScanId).OnDelete(DeleteBehavior.Cascade);
             document.HasMany(d => d.Links).WithOne().HasForeignKey(l => l.DocumentId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Links.ScanLink>(link =>
+        {
+            link.Property(l => l.Url).HasMaxLength(ScanUrl.MaxLength);
+            link.Property(l => l.FinalUrl).HasMaxLength(ScanUrl.MaxLength);
+            link.Property(l => l.Status).HasConversion<string>().HasMaxLength(16);
+            link.Property(l => l.Problem).HasConversion<string>().HasMaxLength(24);
+            link.HasIndex(l => new { l.ScanId, l.Url }).IsUnique();
+            link.HasIndex(l => new { l.ScanId, l.Status });
+            link.HasOne<Scan>().WithMany().HasForeignKey(l => l.ScanId).OnDelete(DeleteBehavior.Cascade);
+            link.HasMany(l => l.Occurrences).WithOne().HasForeignKey(o => o.LinkId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Links.ScanLinkOccurrence>(occurrence =>
+        {
+            occurrence.Property(o => o.Text).HasMaxLength(Links.ScanLinkOccurrence.TextMaxLength);
+            occurrence.HasIndex(o => new { o.LinkId, o.PageId }).IsUnique();
+            occurrence.HasIndex(o => o.PageId);
+            occurrence.HasOne<ScanPage>().WithMany().HasForeignKey(o => o.PageId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<Documents.ScanDocumentLink>(link =>

@@ -11,10 +11,13 @@ namespace Eqlio.Scanner.Crawling;
 /// Downloads robots.txt and sitemaps, and asks for the headers of linked documents. Requests go through a <see cref="FilteringProxy"/> like the browser's, so
 /// the same target checks apply, also to redirects.
 /// </summary>
-public sealed class SiteFetcher : IAsyncDisposable
+public sealed partial class SiteFetcher : IAsyncDisposable
 {
     private readonly FilteringProxy _proxy;
     private readonly HttpClient _http;
+
+    /// <summary>For the broken-link check: follows no redirects, so that each hop is counted and checked.</summary>
+    private readonly HttpClient _links;
     private readonly ILogger _logger;
 
     /// <param name="access">
@@ -39,6 +42,21 @@ public sealed class SiteFetcher : IAsyncDisposable
             Timeout = TimeSpan.FromSeconds(30),
         };
         _http.DefaultRequestHeaders.UserAgent.ParseAdd(userAgent);
+
+        var linkHandler = new SocketsHttpHandler
+        {
+            Proxy = new WebProxy(_proxy.Address),
+            UseProxy = true,
+            AllowAutoRedirect = false,
+            AutomaticDecompression = DecompressionMethods.All,
+            UseCookies = false,
+        };
+        _links = new HttpClient(access is null ? linkHandler : access.CreateCredentialHandler(linkHandler))
+        {
+            // Each link has its own time limit.
+            Timeout = Timeout.InfiniteTimeSpan,
+        };
+        _links.DefaultRequestHeaders.UserAgent.ParseAdd(userAgent);
     }
 
     /// <summary>Reads the robots.txt of an origin (<c>https://example.com</c>).</summary>
@@ -188,6 +206,7 @@ public sealed class SiteFetcher : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         _http.Dispose();
+        _links.Dispose();
         await _proxy.DisposeAsync();
     }
 }
