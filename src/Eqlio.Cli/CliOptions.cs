@@ -36,6 +36,18 @@ internal sealed class ScanCommandOptions
 
     public string? MarkdownPath { get; set; }
 
+    /// <summary>Where the pull request comment is written: new, fixed and remaining failures in Markdown.</summary>
+    public string? CommentPath { get; set; }
+
+    /// <summary>Language of the comment; null for <see cref="Language"/>.</summary>
+    public string? CommentLanguage { get; set; }
+
+    /// <summary>Most new failures (and fixed ones) the comment lists.</summary>
+    public int CommentMaxIssues { get; set; } = CommentReport.DefaultMaxIssues;
+
+    /// <summary>Where the full report can be found, linked from the comment, such as the CI run's page.</summary>
+    public Uri? ReportUrl { get; set; }
+
     /// <summary>The baseline file: failures in it do not count towards <see cref="FailOn"/>.</summary>
     public string? BaselinePath { get; set; }
 
@@ -250,6 +262,39 @@ internal static class CliParser
                     }
 
                     break;
+                case "--comment":
+                    options.CommentPath = Value();
+                    if (string.IsNullOrEmpty(options.CommentPath))
+                    {
+                        return "--comment needs a file path, or - for standard output.";
+                    }
+
+                    break;
+                case "--comment-lang":
+                    var commentLanguage = Value();
+                    if (commentLanguage is null || !Languages.Contains(commentLanguage))
+                    {
+                        return $"--comment-lang takes {string.Join(", ", Languages)}.";
+                    }
+
+                    options.CommentLanguage = commentLanguage;
+                    break;
+                case "--comment-max":
+                    if (!int.TryParse(Value(), out var commentMax) || commentMax is < 1 or > CommentReport.MostIssues)
+                    {
+                        return $"--comment-max needs a number from 1 to {CommentReport.MostIssues}.";
+                    }
+
+                    options.CommentMaxIssues = commentMax;
+                    break;
+                case "--report-url":
+                    if (!TryUrl(Value(), out var reportUrl))
+                    {
+                        return "--report-url needs a full http or https address.";
+                    }
+
+                    options.ReportUrl = reportUrl;
+                    break;
                 case "--baseline":
                     options.BaselinePath = Value();
                     if (string.IsNullOrEmpty(options.BaselinePath) || options.BaselinePath == "-")
@@ -410,9 +455,9 @@ internal static class CliParser
             return "--update-baseline needs --baseline with the file to write.";
         }
 
-        if (options.MarkdownPath == "-" && options.JsonPath == "-")
+        if (new[] { options.JsonPath, options.MarkdownPath, options.CommentPath }.Count(path => path == "-") > 1)
         {
-            return "Only one of --json and --markdown can write to standard output.";
+            return "Only one of --json, --markdown and --comment can write to standard output.";
         }
 
         if (options.ServeDirectory is not null)
@@ -557,6 +602,11 @@ internal static class CliParser
           --json <file>           Write the results as JSON; - writes them to standard output instead of the summary.
           --html <file>           Write a report as one HTML file.
           --markdown <file>       Write a summary in Markdown, for example for a CI job summary; - for standard output.
+          --comment <file>        Write a pull request comment in Markdown: new, fixed and remaining failures by
+                                  severity (against --baseline), the first new ones in detail; - for standard output.
+          --comment-lang <lang>   Language of the comment (default: as --lang).
+          --comment-max <n>       Most new and fixed failures the comment lists (default 10, at most 50).
+          --report-url <address>  Link the comment to the full report, such as the CI run's page.
           --lang <language>       Language of rule names, criteria and the report: en (default), tr, de, fr or es.
           --fail-on <severity>    Exit with 1 when a failure of this severity or worse is found:
                                   critical, serious, moderate, minor (default) or none.
@@ -590,6 +640,8 @@ internal static class CliParser
 
         Commands:
           scan               Check pages for accessibility problems (eqlio scan --help).
+          comment            Post a comment written by scan --comment to a pull or merge request, or update the
+                             one an earlier run posted (eqlio comment --help).
           install-browsers   Download the browser the scanner uses; needed once before the first scan.
                              Add --with-deps to also install its system libraries (Linux, needs root).
           --version          Show the version.

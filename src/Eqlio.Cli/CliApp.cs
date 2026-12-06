@@ -43,6 +43,11 @@ internal static class CliApp
                 return Clean;
             case ["scan", .. var rest]:
                 return await ScanAsync(rest, env, cancellationToken);
+            case ["comment", .. var rest] when rest.Contains("--help") || rest.Contains("-h"):
+                env.Out.WriteLine(CommentPoster.Help);
+                return Clean;
+            case ["comment", .. var rest]:
+                return await CommentPoster.RunAsync(rest, env, cancellationToken);
             default:
                 env.Err.WriteLine($"Unknown command {args[0]}.");
                 env.Err.WriteLine(CliParser.MainHelp);
@@ -93,7 +98,7 @@ internal static class CliApp
         try
         {
             // Read first, so a missing or broken baseline stops the run before any page is opened.
-            IReadOnlySet<string>? known = null;
+            IReadOnlyList<BaselineEntry>? known = null;
             if (options.BaselinePath is { } baselinePath && !(options.UpdateBaseline && !File.Exists(baselinePath)))
             {
                 known = await BaselineFile.ReadAsync(baselinePath, cancellationToken);
@@ -130,7 +135,7 @@ internal static class CliApp
 
             if (options.BaselinePath is { } file)
             {
-                report = BaselineFile.Apply(report, known ?? new HashSet<string>(), file, options.UpdateBaseline);
+                report = BaselineFile.Apply(report, known ?? [], file, options.UpdateBaseline);
             }
         }
         catch (CliException exception)
@@ -205,6 +210,19 @@ internal static class CliApp
                 }
             }
 
+            if (options.CommentPath is { } commentPath)
+            {
+                var comment = CommentReport.Build(report, options.CommentLanguage ?? report.Language, options.CommentMaxIssues, options.ReportUrl);
+                if (commentPath == "-")
+                {
+                    env.Out.WriteLine(comment);
+                }
+                else
+                {
+                    await File.WriteAllTextAsync(commentPath, comment, cancellationToken);
+                }
+            }
+
             if (options.UpdateBaseline && !nothingChecked)
             {
                 await File.WriteAllTextAsync(options.BaselinePath!, BaselineFile.From(report).Serialize(), cancellationToken);
@@ -217,7 +235,7 @@ internal static class CliApp
         }
 
         // With JSON or Markdown on standard output, the summary goes to standard error so the output stays readable by tools.
-        var summary = options.JsonPath == "-" || options.MarkdownPath == "-" ? env.Err : env.Out;
+        var summary = options.JsonPath == "-" || options.MarkdownPath == "-" || options.CommentPath == "-" ? env.Err : env.Out;
         TerminalSummary.Write(summary, report, color);
         var t = new CliTexts(report.Language);
         if (options.JsonPath is { } written && written != "-")
@@ -233,6 +251,11 @@ internal static class CliApp
         if (options.MarkdownPath is { } md && md != "-")
         {
             summary.WriteLine(t.Format("markdownWritten", md));
+        }
+
+        if (options.CommentPath is { } cm && cm != "-")
+        {
+            summary.WriteLine(t.Format("commentWritten", cm));
         }
 
         if (nothingChecked)

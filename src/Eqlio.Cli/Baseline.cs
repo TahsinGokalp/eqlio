@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Eqlio.Core.Issues;
 using Eqlio.Core.Scans;
+using Eqlio.Scanner.Standalone;
 
 namespace Eqlio.Cli;
 
@@ -27,18 +28,17 @@ internal sealed record BaselineFile
         issue.Fingerprint ?? IssueFingerprint.Compute(issue.RuleId, issue.Example?.Selector, issue.Example?.Html).Fingerprint;
 
     /// <summary>A baseline of the report's failures, ordered by fingerprint so that an unchanged site writes the same file.</summary>
-    public static BaselineFile From(CliReport report) => new()
-    {
-        Issues =
-        [
-            .. report.Issues
-                .Where(issue => issue.Kind == ScanIssueKind.Violation)
-                .Select(issue => new BaselineEntry(
-                    FingerprintOf(issue), issue.RuleId, issue.Impact, PathOf(issue.Example?.PageUrl), issue.Example?.Selector))
-                .DistinctBy(entry => entry.Fingerprint)
-                .OrderBy(entry => entry.Fingerprint, StringComparer.Ordinal),
-        ],
-    };
+    public static BaselineFile From(CliReport report) => new() { Issues = EntriesOf(report.Issues) };
+
+    private static IReadOnlyList<BaselineEntry> EntriesOf(IEnumerable<CliIssue> issues) =>
+    [
+        .. issues
+            .Where(issue => issue.Kind == ScanIssueKind.Violation)
+            .Select(issue => new BaselineEntry(
+                FingerprintOf(issue), issue.RuleId, issue.Impact, PathOf(issue.Example?.PageUrl), issue.Example?.Selector))
+            .DistinctBy(entry => entry.Fingerprint)
+            .OrderBy(entry => entry.Fingerprint, StringComparer.Ordinal),
+    ];
 
     /// <summary>
     /// The page's path and query: a preview deployment or a served directory has another address on every run,
@@ -53,7 +53,7 @@ internal sealed record BaselineFile
     /// Reads a baseline file, or the JSON results of an earlier scan (<c>--json</c>), whose failures then form the
     /// baseline. Throws <see cref="CliException"/> when the file cannot be read.
     /// </summary>
-    public static async Task<IReadOnlySet<string>> ReadAsync(string path, CancellationToken cancellationToken)
+    public static async Task<IReadOnlyList<BaselineEntry>> ReadAsync(string path, CancellationToken cancellationToken)
     {
         string text;
         try
@@ -82,16 +82,13 @@ internal sealed record BaselineFile
                     throw new CliException($"The baseline {path} has version {file.Version}, which this version of the tool cannot read.");
                 }
 
-                return file.Issues.Select(entry => entry.Fingerprint).ToHashSet(StringComparer.Ordinal);
+                return file.Issues;
             }
 
             if (format == "eqlio-cli-scan")
             {
                 var report = root.Deserialize<ReportIssues>(CliReport.JsonOptions)!;
-                return report.Issues
-                    .Where(issue => issue.Kind == ScanIssueKind.Violation)
-                    .Select(FingerprintOf)
-                    .ToHashSet(StringComparer.Ordinal);
+                return EntriesOf(report.Issues);
             }
         }
         catch (Exception exception) when (exception is JsonException or NotSupportedException or InvalidOperationException)
@@ -102,12 +99,31 @@ internal sealed record BaselineFile
         throw new CliException($"The baseline {path} is neither a baseline file nor the JSON results of a scan.");
     }
 
-    /// <summary>Marks each issue as new or known and counts the baseline's failures that were not found again.</summary>
-    public static CliReport Apply(CliReport report, IReadOnlySet<string> known, string path, bool updated)
+    /// <summary>
+    /// Marks each issue as new or known, counts the baseline's failures that were not found again, and lists those
+    /// whose page was checked as fixed.
+    /// </summary>
+    public static CliReport Apply(CliReport report, IReadOnlyList<BaselineEntry> entries, string path, bool updated)
     {
+        var known = entries.Select(entry => entry.Fingerprint).ToHashSet(StringComparer.Ordinal);
         var issues = report.Issues.Select(issue => issue with { New = !known.Contains(FingerprintOf(issue)) }).ToList();
         var failures = issues.Where(issue => issue.Kind == ScanIssueKind.Violation).ToList();
         var found = failures.Select(FingerprintOf).ToHashSet(StringComparer.Ordinal);
+        var notFound = entries.Where(entry => !found.Contains(entry.Fingerprint)).DistinctBy(entry => entry.Fingerprint).ToList();
+
+        // A failure is fixed when the page it was on was checked and it was not found there; one on a page this scan
+        // did not check is only not found. A server scan does not list its pages, so there every one counts as fixed.
+        var checkedPages = report.Pages
+            .Where(page => page.Status == ScanPageStatus.Completed)
+            .SelectMany(page => new[] { PathOf(page.Url), PathOf(page.FinalUrl) })
+            .OfType<string>()
+            .ToHashSet(StringComparer.Ordinal);
+        var fixedEntries = notFound
+            .Where(entry => report.Source == "server" || entry.Page is null || checkedPages.Contains(entry.Page))
+            .OrderBy(entry => StandaloneScan.ImpactRank(entry.Impact))
+            .ThenBy(entry => entry.RuleId, StringComparer.Ordinal)
+            .ThenBy(entry => entry.Page, StringComparer.Ordinal)
+            .ToList();
         return report with
         {
             Issues = issues,
@@ -117,8 +133,11 @@ internal sealed record BaselineFile
                 known.Count,
                 failures.Count(issue => issue.New == true),
                 failures.Count(issue => issue.New == false),
-                known.Count(fingerprint => !found.Contains(fingerprint)),
-                updated),
+                notFound.Count,
+                updated)
+            {
+                Fixed = fixedEntries,
+            },
         };
     }
 
@@ -143,4 +162,8 @@ internal sealed record BaselineEntry(
 /// <param name="KnownFailures">Failures of this scan that are in the baseline.</param>
 /// <param name="NotFound">Failures in the baseline this scan did not find (fixed, or on pages it did not check).</param>
 /// <param name="Updated">Whether the file was written with this scan's failures.</param>
-internal sealed record CliBaseline(string File, int Known, int NewFailures, int KnownFailures, int NotFound, bool Updated);
+internal sealed record CliBaseline(string File, int Known, int NewFailures, int KnownFailures, int NotFound, bool Updated)
+{
+    /// <summary>Failures in the baseline that were not found again on a page this scan checked.</summary>
+    public IReadOnlyList<BaselineEntry> Fixed { get; init; } = [];
+}

@@ -16,6 +16,9 @@
 #
 # The report (HTML), the results (JSON) and a summary (Markdown) are kept as the job's artifacts, and the job fails
 # when a failure at or above EQLIO_FAIL_ON is found (with a baseline, only failures that are not in it).
+# With EQLIO_COMMENT: "true", a merge request pipeline also writes one note on the merge request with the new, fixed
+# and remaining failures, and updates it on later runs; it needs a project access token with the api scope in the
+# masked CI/CD variable EQLIO_GITLAB_TOKEN.
 # See docs/ci.md in the Eqlio repository.
 
 .eqlio-scan:
@@ -38,6 +41,9 @@
     EQLIO_ARGS: ""           # more options for "eqlio scan", separated by spaces
     EQLIO_SERVER: ""         # start the scan on an Eqlio installation instead, with EQLIO_PROJECT
     EQLIO_PROJECT: ""        # and an API token in the masked CI/CD variable EQLIO_TOKEN
+    EQLIO_COMMENT: "false"   # "true" to write a note on the merge request (needs EQLIO_GITLAB_TOKEN)
+    EQLIO_COMMENT_LANG: ""   # language of the note; empty for EQLIO_LANG
+    EQLIO_COMMENT_MAX_ISSUES: "10"
   script:
     - |
       set -u
@@ -57,9 +63,20 @@
       set -- "$@" --fail-on "$EQLIO_FAIL_ON" --lang "$EQLIO_LANG" --no-color \
         --json "eqlio-report/accessibility.json" --html "eqlio-report/accessibility.html" \
         --markdown "eqlio-report/summary.md"
+      if [ "$EQLIO_COMMENT" = "true" ]; then
+        set -- "$@" --comment "eqlio-report/comment.md" --comment-max "$EQLIO_COMMENT_MAX_ISSUES" \
+          --report-url "$CI_JOB_URL/artifacts/browse/eqlio-report/"
+        [ -n "$EQLIO_COMMENT_LANG" ] && set -- "$@" --comment-lang "$EQLIO_COMMENT_LANG"
+      fi
+      code=0
       # EQLIO_ARGS is split on spaces on purpose.
       # shellcheck disable=SC2086
-      eqlio "$@" $EQLIO_ARGS
+      eqlio "$@" $EQLIO_ARGS || code=$?
+      # The note is posted whatever the scan's result; a note that cannot be posted does not fail the job.
+      if [ "$EQLIO_COMMENT" = "true" ] && [ -f eqlio-report/comment.md ]; then
+        eqlio comment eqlio-report/comment.md --gitlab || echo "The merge request note could not be posted."
+      fi
+      exit "$code"
   artifacts:
     when: always
     expose_as: Accessibility report
