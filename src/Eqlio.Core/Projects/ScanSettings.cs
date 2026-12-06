@@ -50,6 +50,12 @@ public class ScanSettings
     /// </summary>
     public bool LayoutChecks { get; set; } = true;
 
+    /// <summary>
+    /// Extra modes every page is also checked in, in the first viewport: <c>dark</c>, <c>reduced-motion</c>,
+    /// <c>forced-colors</c> (<c>docs/display-modes.md</c>). Empty for none; each one adds to the time a scan takes.
+    /// </summary>
+    public List<string> Modes { get; set; } = [];
+
     /// <summary>In a site scan, check the links on every checked page for broken links (<c>docs/broken-links.md</c>).</summary>
     public bool CheckLinks { get; set; } = true;
 
@@ -80,6 +86,7 @@ public class ScanSettings
         FullPageScreenshots = FullPageScreenshots,
         KeyboardChecks = KeyboardChecks,
         LayoutChecks = LayoutChecks,
+        Modes = [.. Modes],
         CheckLinks = CheckLinks,
         CheckExternalLinks = CheckExternalLinks,
         WcagVersion = WcagVersion,

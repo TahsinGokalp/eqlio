@@ -35,6 +35,35 @@ public static class ProjectRules
         var ordered = Viewports.Where(set.Contains).ToList();
         return ordered.Count > 0 ? ordered : [Desktop];
     }
+
+    /// <summary>The page as the browser shows it by default: light colours, motion allowed, no forced colours.</summary>
+    public const string DefaultMode = "default";
+
+    /// <summary>A dark colour scheme (<c>prefers-color-scheme: dark</c>).</summary>
+    public const string DarkMode = "dark";
+
+    /// <summary>A request for less motion (<c>prefers-reduced-motion: reduce</c>).</summary>
+    public const string ReducedMotionMode = "reduced-motion";
+
+    /// <summary>Forced colours, as with a high contrast theme (<c>forced-colors: active</c>).</summary>
+    public const string ForcedColorsMode = "forced-colors";
+
+    /// <summary>
+    /// The extra modes a project can have its pages checked in besides <see cref="DefaultMode"/>, in check order
+    /// (<c>docs/display-modes.md</c>); a new project uses none of them.
+    /// </summary>
+    public static readonly IReadOnlyList<string> ExtraModes = [DarkMode, ReducedMotionMode, ForcedColorsMode];
+
+    /// <summary>Every mode a finding can be found in, the default first.</summary>
+    public static readonly IReadOnlyList<string> Modes = [DefaultMode, .. ExtraModes];
+
+    /// <summary>The known modes of <paramref name="chosen"/> in the order of <see cref="Modes"/>.</summary>
+    public static IReadOnlyList<string> OrderModes(IEnumerable<string>? chosen)
+    {
+        var set = (chosen ?? []).ToHashSet(StringComparer.Ordinal);
+        return [.. Modes.Where(set.Contains)];
+    }
+
     public static readonly IReadOnlyList<string> WcagVersions = ["2.1", "2.2"];
     public static readonly IReadOnlyList<string> WcagLevels = ["A", "AA"];
     public static readonly IReadOnlyList<string> Languages = Localization.InterfaceLanguages.All;

@@ -73,6 +73,9 @@ internal sealed partial class SiteCrawl : IAsyncDisposable
 
     /// <summary>The layout rules among <see cref="_ruleIds"/>, run by changing each page in the first viewport.</summary>
     private IReadOnlySet<string> _layoutRules = new HashSet<string>();
+
+    /// <summary>The extra modes each page is checked in, in the first viewport, and the rules run in them.</summary>
+    private Modes.ModePlan? _modes;
     private StopReason _stopReason;
     private CancellationTokenSource? _stop;
     private ScanProblem? _sessionProblem;
@@ -503,8 +506,34 @@ internal sealed partial class SiteCrawl : IAsyncDisposable
             _ruleIds = [.. _ruleIds.Where(id => !LayoutRules.IsLayoutRule(id))];
         }
 
+        // The extra modes likewise; without them their rules do not run (docs/display-modes.md).
+        var modes = _scan.Mode == ScanMode.Flow ? [] : ProjectRules.OrderModes(_settings.Modes).Where(m => m != ProjectRules.DefaultMode).ToList();
+        if (modes.Count == 0)
+        {
+            _ruleIds = [.. _ruleIds.Where(id => !ModeRules.IsModeRule(id))];
+        }
+        else
+        {
+            if (!modes.Contains(ProjectRules.ReducedMotionMode))
+            {
+                _ruleIds = [.. _ruleIds.Where(id => id != ModeRules.ReducedMotion)];
+            }
+
+            if (!modes.Contains(ProjectRules.ForcedColorsMode))
+            {
+                _ruleIds = [.. _ruleIds.Where(id => id != ModeRules.ForcedColorsVisibility)];
+            }
+        }
+
         _keyboardRules = _ruleIds.Where(KeyboardRules.IsKeyboardRule).ToHashSet(StringComparer.Ordinal);
         _layoutRules = _ruleIds.Where(LayoutRules.IsLayoutRule).ToHashSet(StringComparer.Ordinal);
+        _modes = modes.Count == 0
+            ? null
+            : new Modes.ModePlan(
+                modes,
+                [.. _ruleIds.Where(ScanIssue.ContrastRules.Contains)],
+                _ruleIds.Where(id => ModeRules.IsModeRule(id) || (id == KeyboardRules.FocusVisible && _keyboardRules.Contains(id)))
+                    .ToHashSet(StringComparer.Ordinal));
         _engineVersion = build.Catalog.EngineVersion;
         await SaveEngineVersionAsync();
     }
@@ -869,7 +898,8 @@ internal sealed partial class SiteCrawl : IAsyncDisposable
                 result = await slot.VisitAsync(
                     new Uri(page.Url), viewport, _ruleIds, checkFinalUrl, fullPage, token, inventory: viewport == _viewports[0],
                     keyboard: viewport == _viewports[0] ? _keyboardRules : null,
-                    layout: viewport == _viewports[0] ? _layoutRules : null);
+                    layout: viewport == _viewports[0] ? _layoutRules : null,
+                    modes: viewport == _viewports[0] ? _modes : null);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
@@ -967,6 +997,10 @@ internal sealed partial class SiteCrawl : IAsyncDisposable
             if (earlier.TryGetValue(IssueKey(issue), out var same) && same.TryDequeue(out var match))
             {
                 match.Viewports = [.. match.Viewports, viewport];
+                if (issue.Modes.Except(match.Modes).Any())
+                {
+                    match.Modes = [.. ProjectRules.OrderModes([.. match.Modes, .. issue.Modes])];
+                }
                 if (!screenshots.ContainsKey(match) && shots.TryGetValue(issue, out var image))
                 {
                     screenshots[match] = image;
@@ -1255,6 +1289,7 @@ internal sealed partial class SiteCrawl : IAsyncDisposable
         entity.FinalUrl = visit.FinalUrl is { Length: <= ScanUrl.MaxLength } final && final != page.Url ? final : null;
         entity.Title = Truncate(visit.Title, 500);
         entity.Viewports = [.. viewports];
+        entity.SkippedModes = visit.SkippedModes is { Count: > 0 } skipped ? [.. skipped] : null;
         entity.ScreenshotPath = screenshotPath;
         entity.FinishedAt = DateTimeOffset.UtcNow;
 

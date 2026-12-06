@@ -17,7 +17,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206165645_AuditLog";
+    public override string LastMigrationId => "20261206175044_DisplayModes";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2520,6 +2520,10 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(16)
                     .HasColumnType("character varying(16)");
 
+                b.PrimitiveCollection<string[]>("Modes")
+                    .IsRequired()
+                    .HasColumnType("text[]");
+
                 b.Property<long?>("PageId")
                     .HasColumnType("bigint");
 
@@ -2604,6 +2608,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int>("Sequence")
                     .HasColumnType("integer");
+
+                b.PrimitiveCollection<string[]>("SkippedModes")
+                    .HasColumnType("text[]");
 
                 b.Property<string>("State")
                     .HasMaxLength(100)
@@ -3409,6 +3416,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                         b1.Property<int>("MaxPages");
 
+                        b1.PrimitiveCollection<string>("Modes")
+                            .IsRequired();
+
                         b1.Property<int>("RequestDelayMs");
 
                         b1.Property<bool>("RespectRobotsTxt");
@@ -3659,6 +3669,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                         b1.Property<int>("MaxDepth");
 
                         b1.Property<int>("MaxPages");
+
+                        b1.PrimitiveCollection<string>("Modes")
+                            .IsRequired();
 
                         b1.Property<int>("RequestDelayMs");
 

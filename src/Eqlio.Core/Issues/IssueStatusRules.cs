@@ -1,3 +1,4 @@
+using Eqlio.Core.Projects;
 using Eqlio.Core.Data;
 using Eqlio.Core.Scans;
 using Microsoft.EntityFrameworkCore;
@@ -196,7 +197,7 @@ public static class IssueStatusRules
         var scan = await db.Scans
             .AsNoTracking()
             .Where(s => s.Id == scanId && s.Status == ScanStatus.Completed)
-            .Select(s => new { s.ProjectId, Started = s.StartedAt ?? s.CreatedAt })
+            .Select(s => new { s.ProjectId, Started = s.StartedAt ?? s.CreatedAt, s.Settings, s.Mode })
             .SingleOrDefaultAsync(cancellationToken);
         var rules = ruleIds.Distinct(StringComparer.Ordinal).ToArray();
         if (scan is null || rules.Length == 0)
@@ -215,7 +216,7 @@ public static class IssueStatusRules
                 && rules.Contains(o.Issue.RuleId)
                 && o.ScanId == o.Issue.LastScanId
                 && o.PageId != null)
-            .Join(db.ScanPages, o => o.PageId, page => page.Id, (o, page) => new { IssueId = o.IssueId!.Value, o.Viewports, page.Url, page.FinalUrl })
+            .Join(db.ScanPages, o => o.PageId, page => page.Id, (o, page) => new { IssueId = o.IssueId!.Value, o.Viewports, o.Modes, page.Url, page.FinalUrl })
             .ToListAsync(cancellationToken);
         if (occurrences.Count == 0)
         {
@@ -243,9 +244,17 @@ public static class IssueStatusRules
             }
         }
 
+        // The modes every checked page was checked in: the default and the scan's extra modes, which a flow's pages
+        // are not checked in. A page skipped in a mode looked the same in it, so what it showed there was checked.
+        var modes = new HashSet<string>(StringComparer.Ordinal) { ProjectRules.DefaultMode };
+        if (scan.Mode != ScanMode.Flow)
+        {
+            modes.UnionWith(scan.Settings.Modes);
+        }
+
         var fixedIds = occurrences
             .GroupBy(o => o.IssueId)
-            .Where(issue => issue.All(o => PageAddress.Keys(o.Url, o.FinalUrl)
+            .Where(issue => issue.All(o => modes.IsSupersetOf(o.Modes) && PageAddress.Keys(o.Url, o.FinalUrl)
                 .Any(key => checkedAt.TryGetValue(key, out var viewports) && viewports.IsSupersetOf(o.Viewports))))
             .Select(issue => issue.Key)
             .ToArray();

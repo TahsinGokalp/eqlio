@@ -58,6 +58,12 @@ public class ScanIssue
     /// </summary>
     public string[] Viewports { get; set; } = [];
 
+    /// <summary>
+    /// The modes (<c>default</c>, <c>dark</c>, <c>reduced-motion</c>, <c>forced-colors</c>) the element failed the rule
+    /// in. Like <see cref="Viewports"/>, the same element failing the same rule in several modes is stored once.
+    /// </summary>
+    public string[] Modes { get; set; } = [Projects.ProjectRules.DefaultMode];
+
     public string? Selector { get; set; }
 
     public string? Html { get; set; }

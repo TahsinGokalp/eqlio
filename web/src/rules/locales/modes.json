@@ -1,0 +1,40 @@
+{
+  "rules": {
+    "reduced-motion": {
+      "impact": "moderate",
+      "tags": ["cat.sensory-and-visual-cues", "wcag2a", "wcag222", "wcag21aaa", "wcag233"],
+      "help": {
+        "en": "Animations and moving content should stop when people ask for reduced motion",
+        "tr": "Hareketin azaltılması istendiğinde animasyonlar ve hareket eden içerik durmalı",
+        "de": "Animationen und bewegte Inhalte sollten anhalten, wenn weniger Bewegung gewünscht wird",
+        "fr": "Les animations et les contenus en mouvement devraient s'arrêter quand on demande moins de mouvement",
+        "es": "Las animaciones y el contenido en movimiento deberían detenerse cuando se pide reducir el movimiento"
+      },
+      "description": {
+        "en": "Turns on the reduced motion preference and finds animations that still run for more than five seconds and content that still moves or fades by itself",
+        "tr": "Hareketi azaltma tercihini açar; beş saniyeden uzun süren animasyonları ve kendiliğinden hareket etmeyi ya da solup belirmeyi sürdüren içeriği bulur",
+        "de": "Schaltet die Einstellung für weniger Bewegung ein und findet Animationen, die noch länger als fünf Sekunden laufen, und Inhalte, die sich weiter von selbst bewegen oder ein- und ausblenden",
+        "fr": "Active la préférence de mouvement réduit et trouve les animations qui durent encore plus de cinq secondes et les contenus qui bougent ou apparaissent et disparaissent encore d'eux-mêmes",
+        "es": "Activa la preferencia de movimiento reducido y encuentra las animaciones que siguen durando más de cinco segundos y el contenido que sigue moviéndose o apareciendo y desapareciendo por sí solo"
+      }
+    },
+    "forced-colors-visibility": {
+      "impact": "moderate",
+      "tags": ["cat.color", "wcag21aa", "wcag1411"],
+      "help": {
+        "en": "Control edges and icons should stay visible with forced colours",
+        "tr": "Zorunlu renklerde denetimlerin kenarları ve simgeler görünür kalmalı",
+        "de": "Ränder von Bedienelementen und Symbole sollten mit erzwungenen Farben sichtbar bleiben",
+        "fr": "Les bords des commandes et les icônes devraient rester visibles avec les couleurs forcées",
+        "es": "Los bordes de los controles y los iconos deberían seguir siendo visibles con colores forzados"
+      },
+      "description": {
+        "en": "Turns on forced colours, as with a high contrast theme, and finds controls whose edge was drawn only with a background or a shadow and small pictures that become one flat colour",
+        "tr": "Yüksek karşıtlık temasındaki gibi zorunlu renkleri açar; kenarı yalnız arka plan ya da gölgeyle çizilmiş denetimleri ve tek düz renge dönüşen küçük resimleri bulur",
+        "de": "Schaltet erzwungene Farben ein, wie bei einem Kontrastdesign, und findet Bedienelemente, deren Rand nur durch einen Hintergrund oder Schatten gezeichnet war, und kleine Bilder, die zu einer einzigen Farbfläche werden",
+        "fr": "Active les couleurs forcées, comme avec un thème à contraste élevé, et trouve les commandes dont le bord n'était dessiné que par un arrière-plan ou une ombre et les petites images qui deviennent une seule couleur unie",
+        "es": "Activa los colores forzados, como con un tema de alto contraste, y encuentra los controles cuyo borde solo se dibujaba con un fondo o una sombra y las imágenes pequeñas que se convierten en un solo color plano"
+      }
+    }
+  }
+}
