@@ -1,0 +1,72 @@
+{
+  "title": "Resultados por critério",
+  "documentTitle": "Resultados por critério: {name}",
+  "backToAudit": "Voltar à auditoria",
+  "open": "Mostrar resultados por critério",
+  "auditIntro": "Veja cada critério de sucesso com o que a análise encontrou, o resultado atribuído por uma pessoa, o estado e as evidências, e transfira-os ou um relatório.",
+  "notice": "Estes são os resultados desta auditoria, na sua amostra de páginas. Não são uma declaração de conformidade do site inteiro.",
+  "loadFailed": "Não foi possível carregar os resultados.",
+  "summary": {
+    "heading": "Resumo",
+    "counts": "Critérios de sucesso por estado",
+    "total": "Total",
+    "met": "Nesta auditoria, {percent} % dos critérios de sucesso foram cumpridos ou não são aplicáveis.",
+    "metNotShown": "Não é indicada a proporção de critérios cumpridos enquanto um critério de sucesso não estiver avaliado. | Não é indicada a proporção de critérios cumpridos enquanto {count} critérios de sucesso não estiverem avaliados."
+  },
+  "status": {
+    "passed": "Cumprido",
+    "failed": "Não cumprido",
+    "notApplicable": "Não aplicável",
+    "notEvaluated": "Não avaliado"
+  },
+  "automated": {
+    "violations": "Uma falha encontrada | {count} falhas encontradas",
+    "clean": "Nenhuma falha encontrada pelas regras que o verificam",
+    "notCovered": "Não abrangido: nenhuma regra o verifica",
+    "noScan": "Nenhuma análise para comparar",
+    "needsReview": "Um resultado para rever | {count} resultados para rever"
+  },
+  "rules": {
+    "heading": "Como é determinado o estado",
+    "intro": "O estado resulta apenas dos resultados de uma pessoa; o que a análise encontrou é mostrado ao lado.",
+    "items": [
+      "Uma falha no critério inteiro ou em qualquer página da amostra faz com que não seja cumprido.",
+      "Caso contrário, conta o resultado atribuído ao critério inteiro.",
+      "Caso contrário, quando todas as páginas da amostra tiverem um resultado, é cumprido se tiver sido cumprido numa página, e não aplicável se não tiver sido aplicável em nenhuma página.",
+      "Até lá, não está avaliado, mesmo quando a análise não encontrou nenhuma falha.",
+      "A proporção de critérios cumpridos só é indicada quando todos os critérios estiverem avaliados."
+    ]
+  },
+  "table": {
+    "heading": "Critérios de sucesso",
+    "caption": "Critérios de sucesso com resultado automático, resultado manual, estado e evidências",
+    "region": "Tabela de critérios de sucesso",
+    "filter": "Mostrar",
+    "all": "Todos os critérios",
+    "shown": "{shown} de {total} critérios mostrados",
+    "criterion": "Critério de sucesso",
+    "automated": "Resultado automático",
+    "manual": "Resultado manual",
+    "status": "Estado",
+    "evidence": "Evidências",
+    "level": "Nível {level}",
+    "pages": "Páginas verificadas: {checked} de {total}; não cumprido em {failed}",
+    "noEvidence": "Nenhuma",
+    "screenshot": "Captura de ecrã: {name}",
+    "address": "Endereço",
+    "selector": "Elemento",
+    "onPage": "em {page}"
+  },
+  "export": {
+    "heading": "Transferir",
+    "intro": "A tabela como ficheiro, com os nomes dos critérios no idioma da interface.",
+    "csv": "Transferir CSV",
+    "json": "Transferir JSON"
+  },
+  "reports": {
+    "heading": "Relatório de auditoria",
+    "intro": "Transfira os resultados da auditoria como ficheiro HTML acessível ou PDF etiquetado, em qualquer idioma de relatório. O relatório mostra a auditoria tal como está no momento em que o relatório é criado; indica que é o resultado desta auditoria e que não é uma declaração de conformidade.",
+    "listLabel": "Relatórios desta auditoria",
+    "deleteBody": "O relatório em {language} de {date} é eliminado juntamente com os ficheiros HTML e PDF. A auditoria e os seus resultados mantêm-se. Esta ação não pode ser anulada."
+  }
+}

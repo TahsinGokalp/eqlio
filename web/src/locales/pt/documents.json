@@ -1,0 +1,59 @@
+{
+  "title": "Documentos",
+  "back": "Voltar à análise",
+  "link": "Nenhum documento com ligação a partir das páginas | 1 documento com ligação a partir das páginas | {count} documentos com ligação a partir das páginas",
+  "intro": "Ficheiros PDF, Word, Excel e PowerPoint com ligação a partir das páginas desta análise. Foram pedidos apenas os cabeçalhos HTTP; os ficheiros não foram transferidos. Num PDF, foram lidos os primeiros bytes para uma primeira observação.",
+  "noticeTitle": "Os documentos são verificados à parte",
+  "notice": "Os documentos não contam para a pontuação. Uma primeira observação não é uma verificação: abra cada documento e verifique-o individualmente.",
+  "notFound": "Esta análise não existe.",
+  "loadFailed": "Não foi possível carregar os documentos. Tente novamente.",
+  "pending": "Alguns documentos ainda estão a ser observados. A lista atualiza-se automaticamente.",
+  "filter": "Tipo",
+  "allTypes": "Todos os tipos ({count})",
+  "typeCount": "{type} ({count})",
+  "export": "Transferir como CSV",
+  "empty": "Não foram encontrados ficheiros PDF, Word, Excel ou PowerPoint com ligação a partir das páginas desta análise. Os documentos só são procurados em análises de sítio.",
+  "count": "A mostrar {shown} de {total} documentos",
+  "type": {
+    "pdf": "PDF",
+    "word": "Word",
+    "excel": "Excel",
+    "powerPoint": "PowerPoint"
+  },
+  "address": "Endereço",
+  "size": "Tamanho",
+  "bytes": "0 bytes | 1 byte | {count} bytes",
+  "statusLabel": "Pedido",
+  "status": {
+    "pending": "À espera de observação",
+    "checked": "O servidor respondeu",
+    "failed": "Falhou",
+    "skipped": "Não pedido"
+  },
+  "problem": {
+    "offSite": "Não pedido: o documento está noutro sítio",
+    "robots": "Não pedido: o robots.txt do sítio não o permite",
+    "blocked": "Não pedido: o endereço não é permitido em análises",
+    "httpError": "O servidor respondeu com o estado {status}",
+    "unreachable": "Não foi possível contactar o servidor"
+  },
+  "tagged": "Etiquetado",
+  "hasTitle": "Título definido",
+  "language": "Idioma",
+  "yes": "Sim",
+  "no": "Não",
+  "unknown": "Desconhecido",
+  "firstLook": "Apenas a partir dos primeiros bytes do ficheiro. \"Desconhecido\" significa que estes não o indicavam; o documento continua a precisar de uma verificação própria.",
+  "linkedFromLabel": "Páginas com ligação para {name}",
+  "linkedFrom": "Sem ligação a partir de nenhuma página | Com ligação a partir de 1 página | Com ligação a partir de {count} páginas",
+  "linkText": "Texto da ligação: {text}",
+  "noLinkText": "A ligação não tem texto.",
+  "suggestion": {
+    "both": "Sugestão: indique o tipo e o tamanho do ficheiro no texto da ligação, por exemplo \"Relatório anual ({type}, 1,2 MB)\".",
+    "type": "Sugestão: indique o tipo de ficheiro no texto da ligação, por exemplo \"({type})\".",
+    "size": "Sugestão: indique o tamanho do ficheiro no texto da ligação, por exemplo \"(1,2 MB)\"."
+  },
+  "projectIntro": "Ficheiros PDF e de escritório com ligação a partir das páginas da última análise de sítio concluída. São listados, não pontuados, e precisam de ser verificados individualmente.",
+  "projectLink": "Documentos da análise de sítio de {date}",
+  "projectNone": "Ainda não foi concluída nenhuma análise de sítio."
+}

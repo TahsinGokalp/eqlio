@@ -1,0 +1,73 @@
+{
+  "title": "Aparência",
+  "intro": "Escolha a cor do painel para todas as pessoas que usam esta instalação e se este navegador o mostra claro ou escuro.",
+  "colour": {
+    "heading": "Cor do tema",
+    "hint": "Aplica-se a todos os utilizadores desta instalação. O contraste de cada cor predefinida foi verificado no tema claro e no tema escuro. As cores dos estados e das gravidades mantêm-se e são sempre indicadas também por texto.",
+    "legend": "Cor",
+    "palette": {
+      "indigo": "Índigo (predefinição)",
+      "blue": "Azul",
+      "teal": "Azul-petróleo",
+      "green": "Verde",
+      "violet": "Violeta",
+      "magenta": "Magenta",
+      "orange": "Laranja",
+      "graphite": "Grafite",
+      "custom": "Cor própria"
+    },
+    "custom": "A sua cor",
+    "customHint": "Introduza uma cor no formato #rrggbb, por exemplo a cor da sua organização. Precisa de um contraste de pelo menos {min}:1 com os fundos do tema claro. O tom do tema escuro e os tons ao passar o rato e ao premir são calculados a partir dela.",
+    "picker": "Escolher uma cor",
+    "contrast": "Contraste mais baixo com os fundos do tema claro: {ratio}:1. Suficiente.",
+    "invalid": "Introduza uma cor no formato #rrggbb, por exemplo #3b3fd8.",
+    "lowContrast": "Esta cor é demasiado clara: o seu contraste é {ratio}:1 e precisa de pelo menos {min}:1.",
+    "suggestion": "O tom mais próximo suficientemente escuro é {colour}.",
+    "useSuggestion": "Usar {colour}",
+    "save": "Guardar cor",
+    "saved": "A cor do tema foi guardada.",
+    "saveFailed": "Não foi possível guardar a cor do tema."
+  },
+  "mode": {
+    "heading": "Claro ou escuro",
+    "legend": "Tema",
+    "hint": "Guardado apenas neste navegador, para que cada pessoa escolha o seu. Aplica-se de imediato."
+  },
+  "report": {
+    "heading": "Relatórios",
+    "hint": "Os relatórios de análise, os relatórios de auditoria e as declarações de acessibilidade mostram o nome e o logótipo da organização no topo e usam a cor do tema nos títulos. Uma cor com contraste inferior a 4,5:1 sobre branco é substituída pela cor predefinida. A nota de que o relatório foi feito com o Eqlio mantém-se no fundo.",
+    "name": "Nome da organização",
+    "nameHint": "Mostrado no topo de cada relatório. Deixe vazio para não mostrar nenhum nome.",
+    "nameTooLong": "Introduza no máximo {max} caracteres.",
+    "saveName": "Guardar nome",
+    "nameSaved": "O nome da organização foi guardado.",
+    "nameSaveFailed": "Não foi possível guardar o nome da organização.",
+    "loadFailed": "Não foi possível carregar as definições dos relatórios.",
+    "colour": "Cor usada nos relatórios: {colour}.",
+    "logoHeading": "Logótipo",
+    "logoHint": "Um projeto pode ter o seu próprio logótipo, definido na sua página de definições; os seus relatórios mostram então esse logótipo."
+  },
+  "logo": {
+    "current": "Logótipo atual",
+    "none": "Nenhum logótipo definido.",
+    "file": "Ficheiro do logótipo",
+    "replace": "Substituir por outro ficheiro",
+    "fileHint": "PNG ou SVG, no máximo {size} KiB. Os scripts, as ligações para outros ficheiros e tudo o que não seja desenho são removidos de um SVG.",
+    "wrongType": "Escolha um ficheiro PNG ou SVG.",
+    "tooLarge": "O ficheiro é demasiado grande: pode ter no máximo {size} KiB.",
+    "unreadable": "Não foi possível ler o ficheiro.",
+    "fileRequired": "Escolha um ficheiro de logótipo.",
+    "rejected": "Este ficheiro não pode ser usado como logótipo. Escolha uma imagem PNG ou SVG.",
+    "alt": "Alternativa textual",
+    "altHint": "Lida em vez do logótipo, no HTML e no PDF, por exemplo o nome da organização.",
+    "altRequired": "Introduza uma alternativa textual para o logótipo.",
+    "altTooLong": "Introduza no máximo {max} caracteres.",
+    "save": "Guardar logótipo",
+    "saved": "O logótipo foi guardado.",
+    "saveFailed": "Não foi possível guardar o logótipo.",
+    "remove": "Remover logótipo",
+    "removed": "O logótipo foi removido.",
+    "removeFailed": "Não foi possível remover o logótipo.",
+    "loadFailed": "Não foi possível carregar o logótipo."
+  }
+}

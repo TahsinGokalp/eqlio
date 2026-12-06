@@ -1,0 +1,23 @@
+{
+  "title": "Guias",
+  "intro": "Guias curtos por função, cada um para ler de uma só vez. Cada secção tem exemplos curtos incorretos e corretos e ligações para as páginas de ajuda das regras e os critérios de sucesso em que se baseia.",
+  "back": "Todos os guias",
+  "notFound": "Não existe nenhum guia chamado {guide}.",
+  "loadFailed": "Não foi possível carregar o guia.",
+  "untranslated": "Este guia ainda não foi traduzido para {language}, por isso é apresentado em inglês.",
+  "relatedRules": "Regras que verificam isto",
+  "relatedCriteria": "Critérios de sucesso",
+  "notice": "As verificações automáticas encontram apenas parte destes problemas. Depois de uma análise, percorra a página com o teclado e, se puder, com um leitor de ecrã.",
+  "name": {
+    "developer": "Guia para programadores",
+    "designer": "Guia para designers",
+    "contentEditor": "Guia para editores de conteúdo"
+  },
+  "hint": {
+    "heading": "De quem é esta tarefa?",
+    "developer": "Normalmente, isto é corrigido no código, por um programador.",
+    "designer": "Normalmente, isto é decidido no design: cores, tamanhos, o estado de foco ou o movimento.",
+    "contentEditor": "Normalmente, isto é corrigido no conteúdo, por quem escreve ou edita a página.",
+    "read": "Saiba mais:"
+  }
+}

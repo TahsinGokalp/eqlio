@@ -1,0 +1,112 @@
+{
+  "title": "Sugestões de texto alternativo",
+  "back": "Voltar aos resultados da análise",
+  "intro": "Imagens nas páginas desta análise cuja alternativa textual falta ou parece errada: um nome de ficheiro, uma palavra como \"imagem\" ou um texto muito longo. Um modelo de IA sugere uma a partir da imagem e do que a rodeia. Cada sugestão é um rascunho que uma pessoa aprova, altera ou rejeita. Nada é escrito no seu sítio.",
+  "link": "Sugerir alternativas textuais para imagens",
+  "notFound": "Esta análise não existe.",
+  "loadFailed": "Não foi possível carregar as imagens. Tente novamente.",
+  "disabled": "As sugestões de texto alternativo estão desativadas: não está definido nenhum modelo para esta tarefa nas definições de IA.",
+  "draftTitle": "Rascunhos que precisam da aprovação de uma pessoa",
+  "privacy": "Uma imagem só é enviada para {provider} ({model}) quando pede a respetiva sugestão, juntamente com o que a rodeia na página (texto próximo, ligação, legenda, cabeçalho). As sugestões podem estar erradas; compare cada uma com a imagem e a página.",
+  "signInTitle": "Este projeto inicia sessão no seu sítio",
+  "signIn": "As páginas podem mostrar o que só pessoas com sessão iniciada deviam ver. Será pedida uma confirmação à parte antes de as respetivas imagens serem enviadas.",
+  "suggestAll": "Sugerir para a imagem sem sugestão | Sugerir para a imagem sem sugestão | Sugerir para as {count} imagens sem sugestão",
+  "export": "Transferir aprovadas (CSV) | Transferir aprovadas (CSV) | Transferir {count} aprovadas (CSV)",
+  "filter": {
+    "label": "Mostrar",
+    "all": "Todas as imagens",
+    "none": "Sem sugestão",
+    "draft": "Rascunhos",
+    "approved": "Aprovadas",
+    "rejected": "Rejeitadas",
+    "failed": "Falhadas"
+  },
+  "empty": "Nenhuma imagem nas páginas desta análise tem uma alternativa textual em falta ou duvidosa.",
+  "count": "A mostrar {shown} de {total} imagens.",
+  "working": "Nenhuma sugestão está a ser escrita. | 1 sugestão está a ser escrita. | {count} sugestões estão a ser escritas.",
+  "done": "As sugestões estão prontas.",
+  "queued": "Não foi pedido nada de novo. | 1 imagem foi enviada para sugestão. | {count} imagens foram enviadas para sugestão.",
+  "copied": "Copiado.",
+  "copyFailed": "Não foi possível copiar. Selecione o texto e copie-o manualmente.",
+  "reviewed": {
+    "approved": "Aprovada.",
+    "rejected": "Rejeitada.",
+    "draft": "Voltou a rascunho."
+  },
+  "reason": {
+    "missing": "Não tem alternativa textual.",
+    "fileName": "A alternativa textual parece um nome de ficheiro.",
+    "generic": "A alternativa textual não diz nada sobre ela.",
+    "tooLong": "A alternativa textual é muito longa."
+  },
+  "role": {
+    "informative": "Informativa",
+    "functional": "Funcional (ligação ou botão)",
+    "decorative": "Decorativa",
+    "complex": "Complexa (gráfico ou diagrama)",
+    "text": "Imagem de texto"
+  },
+  "review": {
+    "draft": "Rascunho, requer aprovação",
+    "approved": "Aprovada",
+    "rejected": "Rejeitada",
+    "failed": "Não foi possível guardar a decisão. Tente novamente."
+  },
+  "state": {
+    "queued": "À espera de obter a imagem da página…",
+    "suggesting": "O modelo está a escrever uma sugestão…"
+  },
+  "errors": {
+    "notFound": "A imagem já não está na página.",
+    "hidden": "A imagem não está visível na página, por isso não foi possível obtê-la.",
+    "tooSmall": "A imagem é demasiado pequena para descrever (um espaçador ou um píxel de rastreio?).",
+    "pageFailed": "Não foi possível abrir a página.",
+    "signInFailed": "O início de sessão no sítio falhou, por isso não foi possível abrir a página.",
+    "notConfigured": "Não está definido nenhum modelo para esta tarefa.",
+    "requestFailed": "Não foi possível contactar o modelo ou este respondeu com um erro. A lista de utilização de IA indica o motivo.",
+    "unreadable": "Não foi possível usar a resposta do modelo. Tente novamente ou use um modelo que consiga ver imagens.",
+    "other": "A sugestão falhou."
+  },
+  "item": {
+    "heading": "Imagem {number}: {name}",
+    "page": "Página",
+    "selector": "Seletor",
+    "current": "Alternativa atual",
+    "none": "Nenhuma",
+    "empty": "Vazia (alt=\"\")",
+    "reason": "Porque está listada",
+    "inLink": "Dentro de uma ligação ou botão com o texto",
+    "noLinkText": "Nenhum outro texto",
+    "suggest": "Sugerir",
+    "retry": "Tentar novamente",
+    "again": "Sugerir novamente",
+    "suggestionFor": "Sugestão para {name}",
+    "language": "Escrita em {language}",
+    "imageAlt": "A imagem {name} tal como foi obtida da página",
+    "decorative": "O modelo considera a imagem decorativa e sugere uma alternativa textual vazia (alt=\"\").",
+    "alt": "Alternativa textual",
+    "altHint": "Altere-a antes de aprovar, se necessário. Mantenha-a curta e diga o que a imagem significa aqui.",
+    "suggested": "Sugestão: ",
+    "longDescription": "Esta imagem precisa de uma descrição mais longa noutro ponto da página. Um rascunho:",
+    "note": "Nota do modelo: {note}",
+    "writtenBy": "Escrito pelo modelo de IA {model}. Verifique-o antes de o usar.",
+    "approve": "Aprovar",
+    "reject": "Rejeitar",
+    "undo": "Voltar a rascunho",
+    "copy": "Copiar"
+  },
+  "ask": {
+    "title": "Enviar a imagem para sugestão? | Enviar a imagem para sugestão? | Enviar {count} imagens para sugestão?",
+    "body": "Cada imagem e o que a rodeia na página são enviados para {provider} ({model}), um pedido por imagem.",
+    "requests": "Pedidos",
+    "tokens": "Tokens de entrada (estimativa)",
+    "tokensValue": "cerca de {tokens}",
+    "costHint": "O fornecedor conta os tokens e pode cobrá-los; um modelo local não tem custo por pedido. O número real depende do tamanho das imagens.",
+    "confirmSignIn": "Aceito que imagens de páginas protegidas pelo início de sessão do sítio sejam enviadas para {provider}.",
+    "confirmRequired": "Confirme que podem ser enviadas imagens de páginas protegidas pelo início de sessão.",
+    "notConfigured": "Já não está definido nenhum modelo para esta tarefa.",
+    "failed": "Não foi possível enviar as imagens. Tente novamente.",
+    "confirm": "Enviar",
+    "sending": "A enviar…"
+  }
+}

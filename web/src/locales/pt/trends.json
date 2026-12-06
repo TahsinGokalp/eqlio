@@ -1,0 +1,49 @@
+{
+  "heading": "Tendências",
+  "intro": "As {count} análises concluídas do projeto que verificaram pelo menos uma página, da mais antiga para a mais recente.",
+  "truncated": " São apresentadas apenas as últimas {shown} de {total} análises; escolha um período mais curto para ver as outras.",
+  "loadFailed": "Não foi possível carregar as tendências. Tente novamente mais tarde.",
+  "range": {
+    "label": "Período",
+    "30d": "Últimos 30 dias",
+    "90d": "Últimos 90 dias",
+    "12m": "Últimos 12 meses",
+    "all": "Todas as análises"
+  },
+  "empty": {
+    "none": "Ainda sem tendências: os gráficos aparecem quando duas análises tiverem verificado páginas do site.",
+    "noneInRange": "Nenhuma análise concluída neste período. Escolha um período mais longo.",
+    "one": "Até agora só existe uma análise. Os gráficos aparecem após a próxima análise, para haver algo com que comparar.",
+    "oneInRange": "Só existe uma análise neste período. Escolha um período mais longo para ver uma tendência."
+  },
+  "legend": "Legenda: {chart}",
+  "keys": "Use as teclas de seta para percorrer as análises; cada uma é lida com os seus valores.",
+  "showTable": "Mostrar os dados de “{chart}” como tabela",
+  "noValue": "sem valor",
+  "version": "Fórmula {version}",
+  "versionsDiffer": "Estas pontuações foram calculadas com versões diferentes da fórmula ({versions}); pontuações de versões diferentes não são comparáveis. A linha tracejada marca onde a versão muda.",
+  "score": {
+    "title": "Pontuação ao longo do tempo",
+    "series": "Pontuação"
+  },
+  "severity": {
+    "title": "Problemas contabilizados por gravidade",
+    "note": "Os problemas que cada análise conta na pontuação, pelo seu impacto mais grave. Os problemas ignorados e os falsos positivos ficam de fora."
+  },
+  "changes": {
+    "title": "Problemas novos e corrigidos por análise",
+    "new": "Novos",
+    "reopened": "De volta",
+    "fixed": "Corrigidos",
+    "notCompared": "não comparada",
+    "note": "Cada análise concluída é comparada com a análise concluída anterior, nas páginas que ambas verificaram. As análises interrompidas e a primeira análise não são comparadas."
+  },
+  "table": {
+    "date": "Início da análise",
+    "scan": "Análise",
+    "version": "Versão da fórmula",
+    "site": "Site inteiro",
+    "page": "Uma página",
+    "pages": "nenhuma página verificada | 1 página verificada | {count} páginas verificadas"
+  }
+}

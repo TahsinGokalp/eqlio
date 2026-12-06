@@ -1,0 +1,172 @@
+{
+  "title": "Lista de verificação",
+  "documentTitle": "Lista de verificação: {name}",
+  "auditIntro": "Registe um resultado para cada critério de sucesso da norma da auditoria: para o critério inteiro ou página a página, com notas e evidências.",
+  "open": "Abrir a lista de verificação",
+  "backToAudit": "Voltar à auditoria",
+  "backToChecklist": "Voltar à lista de verificação",
+  "pages": "nenhuma página de amostra | 1 página de amostra | {count} páginas de amostra",
+  "loadFailed": "Não foi possível carregar a lista de verificação.",
+  "scan": "As constatações do motor de regras provêm da análise de {date}.",
+  "openScan": "Abrir a análise",
+  "noScan": "Este projeto não tem nenhuma análise concluída, por isso não são mostradas constatações do motor de regras.",
+  "noSample": "A auditoria ainda não tem páginas de amostra. Podem ser atribuídos resultados a critérios inteiros; adicione páginas à amostra para os atribuir página a página.",
+  "unknownUser": "uma conta removida",
+  "outcome": {
+    "notChecked": "Não verificado",
+    "pass": "Cumprido",
+    "fail": "Não cumprido",
+    "notApplicable": "Não aplicável"
+  },
+  "automation": {
+    "automated": "Verificado sobretudo pelo motor de regras",
+    "partial": "Verificado em parte pelo motor de regras",
+    "manual": "Verificado apenas por uma pessoa"
+  },
+  "progress": {
+    "heading": "Progresso",
+    "text": "{checked} de {total} critérios verificados"
+  },
+  "lock": {
+    "heading": "Concluir a auditoria",
+    "intro": "Quando todos os critérios estiverem verificados, bloqueie a auditoria como concluída. Uma auditoria bloqueada não pode ser alterada: nem os seus dados, nem a amostra, nem os resultados, nem as evidências. Continua a ser possível registar problemas a partir das suas falhas.",
+    "openCriteria": "Todos os critérios estão verificados. | Ainda falta verificar 1 critério. | Ainda falta verificar {count} critérios.",
+    "button": "Bloquear como concluída",
+    "confirmTitle": "Bloquear a auditoria?",
+    "confirmBody": "A auditoria passa a concluída e deixa de poder ser alterada. Esta ação não pode ser anulada.",
+    "apply": "Bloquear a auditoria",
+    "locking": "A bloquear…",
+    "done": "A auditoria está bloqueada como concluída.",
+    "failed": "Não foi possível bloquear a auditoria.",
+    "locked": "Bloqueada como concluída em {date} por {user}. Não pode ser alterada.",
+    "lockedNoUser": "Bloqueada como concluída em {date}. Não pode ser alterada."
+  },
+  "list": {
+    "heading": "Critérios de sucesso",
+    "filter": "Mostrar",
+    "filters": {
+      "all": "Todos os critérios",
+      "notChecked": "Não verificados",
+      "pass": "Cumpridos",
+      "fail": "Não cumpridos",
+      "notApplicable": "Não aplicáveis",
+      "suggested": "Falha sugerida pela análise"
+    },
+    "shown": "{shown} de {total} critérios mostrados"
+  },
+  "item": {
+    "level": "Nível {level}",
+    "noFindings": "A análise não encontrou nada para este critério.",
+    "findings": "A análise encontrou {failures} e {review}.",
+    "failures": "nenhuma falha | 1 falha | {count} falhas",
+    "toReview": "nenhum resultado para rever | 1 resultado para rever | {count} resultados para rever",
+    "pages": "Páginas verificadas: {checked} de {total}",
+    "evidence": "nenhuma evidência | 1 evidência | {count} evidências",
+    "updated": "{date}, {user}",
+    "suggested": "Sugerido: {outcome}"
+  },
+  "criterion": {
+    "title": "Critério de sucesso",
+    "overall": "Resultado global",
+    "notFound": "Este critério não faz parte da norma da auditoria ou a auditoria não existe.",
+    "loadFailed": "Não foi possível carregar o critério.",
+    "locked": "A auditoria está bloqueada como concluída. Os seus resultados e evidências não podem ser alterados.",
+    "lockedNow": "Entretanto, a auditoria foi bloqueada, por isso a alteração não foi guardada.",
+    "guideHeading": "Como verificar",
+    "noGuide": "Ainda não existe um guia breve para este critério. Leia a explicação do W3C.",
+    "understanding": "Understanding {number} (W3C, em inglês)",
+    "automatedHeading": "Constatações do motor de regras",
+    "automatedScan": "A análise de {date}:",
+    "suggestedFail": "A análise encontrou falhas para este critério, por isso é sugerida uma falha. A decisão é sua: verifique as constatações e atribua o resultado abaixo.",
+    "failure": "falha",
+    "toReview": "para rever",
+    "onPages": "em nenhuma página | em 1 página | em {count} páginas",
+    "manualOnly": "Nenhuma regra verifica este critério; só uma pessoa o pode fazer.",
+    "ownHeading": "Resultado para o critério inteiro",
+    "ownHint": "Use-o quando o critério não depende de uma única página ou para resumir. Uma falha em qualquer página faz com que o critério não seja cumprido, seja qual for este resultado.",
+    "result": "Resultado",
+    "note": "Nota",
+    "save": "Guardar",
+    "saving": "A guardar…",
+    "saved": "O resultado foi guardado.",
+    "saveFailed": "Não foi possível guardar o resultado.",
+    "pageSaved": "O resultado para {page} foi guardado.",
+    "pagesHeading": "Resultados por página",
+    "pagesHint": "Quando todas as páginas estão verificadas e nenhuma falhou, o critério é cumprido; quando não se aplica a nenhuma página, não é aplicável.",
+    "noPages": "A amostra ainda não tem páginas.",
+    "toSample": "Editar a amostra",
+    "pageForm": "Resultado para {page}",
+    "wholeCriterion": "Critério inteiro",
+    "errors": {
+      "note": "Use no máximo 4000 caracteres."
+    }
+  },
+  "evidence": {
+    "heading": "Evidências",
+    "empty": "Ainda não existem evidências.",
+    "kindLegend": "Tipo de evidência",
+    "kind": {
+      "screenshot": "Captura de ecrã",
+      "url": "Endereço",
+      "selector": "Seletor do elemento"
+    },
+    "imageAlt": "Captura de ecrã {name}",
+    "imageAltNote": "Captura de ecrã {name}: {note}",
+    "open": "Abrir {name}",
+    "remove": "Remover",
+    "removed": "Removido: {evidence}.",
+    "removeFailed": "Não foi possível remover a evidência.",
+    "addHeading": "Adicionar evidência",
+    "page": "Para",
+    "file": "Imagem",
+    "fileHint": "PNG, JPEG ou WebP, até 10 MB.",
+    "url": "Endereço",
+    "urlHint": "Um endereço completo que comece por http:// ou https://, por exemplo de uma página ou de uma gravação.",
+    "selector": "Seletor",
+    "selectorHint": "O seletor CSS do elemento, por exemplo #main > form button.",
+    "note": "Nota",
+    "add": "Adicionar evidência",
+    "adding": "A adicionar…",
+    "added": "A evidência foi adicionada.",
+    "addFailed": "Não foi possível adicionar a evidência.",
+    "errors": {
+      "file": "Escolha um ficheiro de imagem.",
+      "type": "Escolha uma imagem PNG, JPEG ou WebP.",
+      "size": "Escolha uma imagem com no máximo 10 MB.",
+      "url": "Introduza um endereço completo que comece por http:// ou https://.",
+      "selector": "Introduza um seletor com no máximo 2000 caracteres.",
+      "note": "Use no máximo 1000 caracteres.",
+      "tooMany": "Um resultado pode ter no máximo 50 evidências."
+    }
+  },
+  "issues": {
+    "heading": "Problemas",
+    "empty": "Ainda não foi registado nenhum problema a partir deste critério.",
+    "onlyFailed": "Só é possível registar um problema depois de o critério não ter sido cumprido.",
+    "addHeading": "Registar um problema",
+    "addHint": "O problema é adicionado à lista de problemas do projeto, marcado como encontrado manualmente, e o seu estado é acompanhado aí.",
+    "title": "Descrição",
+    "page": "Página",
+    "noPage": "Nenhuma página específica",
+    "impact": "Gravidade",
+    "selector": "Seletor do elemento",
+    "selectorHint": "Opcional.",
+    "note": "Nota",
+    "create": "Registar o problema",
+    "creating": "A registar…",
+    "created": "O problema “{title}” foi registado.",
+    "createFailed": "Não foi possível registar o problema.",
+    "errors": {
+      "title": "Introduza uma descrição com no máximo 300 caracteres.",
+      "selector": "Use no máximo 2000 caracteres.",
+      "note": "Use no máximo 2000 caracteres.",
+      "notFailed": "O critério não falhou nesta página. Escolha outra página ou nenhuma."
+    }
+  },
+  "history": {
+    "heading": "Histórico de alterações",
+    "empty": "Ainda não foi atribuído nenhum resultado.",
+    "line": "{page}: {outcome}",
+    "lineNote": "{page}: {outcome}, nota alterada"
+  }
+}

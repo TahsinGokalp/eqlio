@@ -1,0 +1,95 @@
+{
+  "title": "Armazenamento",
+  "intro": "Quanto espaço ocupam as análises de cada projeto e durante quanto tempo os resultados são guardados. A remoção de resultados nunca remove problemas, o respetivo histórico nem comentários.",
+  "loadFailed": "Não foi possível carregar os detalhes do armazenamento. Tente novamente.",
+  "kilobytes": "{size} KB",
+  "megabytes": "{size} MB",
+  "gigabytes": "{size} GB",
+  "counts": {
+    "scans": "nenhuma análise | 1 análise | {count} análises",
+    "findings": "nenhuma constatação | 1 constatação | {count} constatações",
+    "files": "nenhum ficheiro | 1 ficheiro | {count} ficheiros"
+  },
+  "removed": "{scans}, {findings} e {files} ({size}) removidos",
+  "rule": {
+    "title": "Regra de retenção",
+    "hint": "Aplica-se a todos os projetos que não têm uma regra própria.",
+    "removed": "Para além da regra, as páginas, constatações, capturas de ecrã e relatórios de uma análise são removidos.",
+    "kept": "A análise permanece nas listas com as contagens e a pontuação, por isso as tendências não mudam. Os problemas, o histórico de estados e os comentários são mantidos, com a constatação mais recente de cada problema.",
+    "exempt": "Nunca são removidas as análises das quais foi retirada a amostra de uma auditoria, as análises ainda em curso nem a análise concluída mais recente de cada projeto.",
+    "nightly": "A regra é aplicada todas as noites; também pode aplicá-la agora.",
+    "keepScans": "Manter as análises mais recentes",
+    "keepDays": "Manter as análises dos últimos dias",
+    "emptyHint": "Deixe vazio para não ter limite.",
+    "keepScansInvalid": "Introduza um número inteiro de 1 a {max} ou deixe vazio.",
+    "keepDaysInvalid": "Introduza um número inteiro de 1 a {max} ou deixe vazio.",
+    "unlimited": "os resultados são mantidos para sempre",
+    "latestScans": "a análise mais recente | a análise mais recente | as {count} análises mais recentes",
+    "lastDays": "as análises do último dia | as análises do último dia | as análises dos últimos {count} dias",
+    "and": " e ",
+    "current": "Atual: {rule}.",
+    "save": "Guardar regra",
+    "saving": "A guardar…",
+    "saved": "A regra de retenção foi guardada.",
+    "saveFailed": "Não foi possível guardar a regra de retenção. Tente novamente."
+  },
+  "cleanUp": {
+    "button": "Aplicar as regras agora",
+    "running": "A aplicar…",
+    "done": "Limpeza concluída: {removed}.",
+    "nothing": "Limpeza concluída: nada ultrapassava as regras.",
+    "failed": "Não foi possível executar a limpeza. Tente novamente."
+  },
+  "usage": {
+    "title": "Uso de armazenamento por projeto",
+    "hint": "O tamanho da base de dados é uma estimativa das linhas de cada projeto, sem índices. Os ficheiros são capturas de ecrã, ficheiros de relatório e evidências de auditoria.",
+    "database": "Base de dados",
+    "files": "Ficheiros",
+    "empty": "Ainda não há projetos.",
+    "label": "Projetos e o respetivo uso de armazenamento",
+    "project": "Projeto",
+    "rule": "Retenção",
+    "scans": "Análises",
+    "databaseColumn": "Base de dados",
+    "filesColumn": "Ficheiros",
+    "actions": "Ações",
+    "followsInstallation": "Segue a regra da instalação",
+    "scanCount": "{scans}, resultados removidos de {pruned}",
+    "narrowSizes": "Base de dados {database}, ficheiros {files}"
+  },
+  "project": {
+    "edit": "Alterar regra",
+    "editOf": "Alterar a regra de {name}",
+    "title": "Regra de retenção de {name}",
+    "hint": "Regra da instalação: {rule}.",
+    "legend": "Regra",
+    "followInstallation": "Seguir a regra da instalação",
+    "own": "Usar uma regra própria",
+    "saved": "A regra de retenção de {name} foi guardada."
+  },
+  "delete": {
+    "button": "Eliminar dados de análise",
+    "buttonOf": "Eliminar os dados de análise de {name}",
+    "title": "Eliminar todos os dados de análise de {name}?",
+    "body": "As {count} análises do projeto são eliminadas com as respetivas páginas, constatações, capturas de ecrã e relatórios, e as tendências recomeçam. O projeto, os problemas, o respetivo histórico e os comentários permanecem. As análises de uma auditoria concluída e as análises ainda em curso são mantidas. Esta ação não pode ser anulada.",
+    "confirm": "Eliminar dados de análise",
+    "deleting": "A eliminar…",
+    "done": "Dados de análise de {name} eliminados: {removed}.",
+    "nothing": "{name} não tinha dados de análise que pudessem ser eliminados.",
+    "failed": "Não foi possível eliminar os dados de análise. Tente novamente."
+  },
+  "cleanups": {
+    "title": "Remoções mais recentes",
+    "hint": "Todas as remoções de dados de análise, pela limpeza noturna ou por uma pessoa.",
+    "empty": "Ainda não foram removidos dados de análise.",
+    "label": "Remoções mais recentes de dados de análise",
+    "at": "Quando",
+    "what": "O que foi removido",
+    "deletedProject": "um projeto eliminado",
+    "kinds": {
+      "retention": "Regra de retenção aplicada a {project}",
+      "scan": "Uma análise de {project} eliminada",
+      "project": "Todos os dados de análise de {project} eliminados"
+    }
+  }
+}

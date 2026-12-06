@@ -1,0 +1,21 @@
+{
+  "appName": "Eqlio",
+  "tagline": "Acessibilidade sem barreiras",
+  "language": "Idioma",
+  "theme": {
+    "label": "Tema",
+    "light": "Claro",
+    "dark": "Escuro",
+    "system": "Igual ao dispositivo"
+  },
+  "pageTitle": "{page} – Eqlio",
+  "loading": "A carregar…",
+  "cancel": "Cancelar",
+  "errors": {
+    "generic": "Ocorreu um erro. Tente novamente.",
+    "tooManyAttempts": "Demasiadas tentativas. Aguarde um minuto e tente novamente.",
+    "requestToken": "O token da sessão expirou. Recarregue a página e tente novamente.",
+    "sessionEnded": "A sessão terminou. Inicie sessão novamente.",
+    "forbidden": "A sua função não permite esta ação."
+  }
+}
