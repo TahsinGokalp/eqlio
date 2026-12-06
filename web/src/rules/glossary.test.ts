@@ -4,6 +4,10 @@ import { describe, expect, it } from 'vitest'
 import de from '@/rules/texts/de'
 import es from '@/rules/texts/es'
 import fr from '@/rules/texts/fr'
+import it_ from '@/rules/texts/it'
+import nl from '@/rules/texts/nl'
+import pl from '@/rules/texts/pl'
+import pt from '@/rules/texts/pt'
 import turkish from './locales/tr.json'
 
 /**
@@ -49,6 +53,18 @@ const sources: Record<string, { name: string; text: string }[]> = {
   es: Object.entries(es).flatMap(([ruleId, text]) =>
     Object.values(text).map((value) => ({ name: `rule text ${ruleId}`, text: value })),
   ),
+  it: Object.entries(it_).flatMap(([ruleId, text]) =>
+    Object.values(text).map((value) => ({ name: `rule text ${ruleId}`, text: value })),
+  ),
+  nl: Object.entries(nl).flatMap(([ruleId, text]) =>
+    Object.values(text).map((value) => ({ name: `rule text ${ruleId}`, text: value })),
+  ),
+  pt: Object.entries(pt).flatMap(([ruleId, text]) =>
+    Object.values(text).map((value) => ({ name: `rule text ${ruleId}`, text: value })),
+  ),
+  pl: Object.entries(pl).flatMap(([ruleId, text]) =>
+    Object.values(text).map((value) => ({ name: `rule text ${ruleId}`, text: value })),
+  ),
 }
 for (const [path, markdown] of Object.entries(helpPages)) {
   const language = /\/(?:rules|guides)\/([\w-]+)\//.exec(path)![1]!
@@ -56,11 +72,11 @@ for (const [path, markdown] of Object.entries(helpPages)) {
 }
 
 describe('glossary', () => {
-  it.each(['tr', 'de', 'fr', 'es'])('lists words to avoid for %s', (language) => {
+  it.each(['tr', 'de', 'fr', 'es', 'it', 'nl', 'pt', 'pl'])('lists words to avoid for %s', (language) => {
     expect(avoid.some((entry) => entry.language === language)).toBe(true)
   })
 
-  it.each(['tr', 'de', 'fr', 'es'])('is followed by the %s rule texts and help pages', (language) => {
+  it.each(['tr', 'de', 'fr', 'es', 'it', 'nl', 'pt', 'pl'])('is followed by the %s rule texts and help pages', (language) => {
     const found = avoid
       .filter((entry) => entry.language === language)
       .flatMap((entry) =>

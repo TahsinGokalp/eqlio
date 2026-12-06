@@ -11,7 +11,7 @@ public static class InterfaceLanguages
     public const string Default = "en";
 
     /// <summary>The language codes, English (the source) first.</summary>
-    public static readonly IReadOnlyList<string> All = ["en", "tr", "de", "fr", "es"];
+    public static readonly IReadOnlyList<string> All = ["en", "tr", "de", "fr", "es", "it", "nl", "pt", "pl"];
 
     private static readonly IReadOnlyDictionary<string, CultureInfo> Cultures = new Dictionary<string, CultureInfo>
     {
@@ -20,6 +20,10 @@ public static class InterfaceLanguages
         ["de"] = CultureOrInvariant("de-DE"),
         ["fr"] = CultureOrInvariant("fr-FR"),
         ["es"] = CultureOrInvariant("es-ES"),
+        ["it"] = CultureOrInvariant("it-IT"),
+        ["nl"] = CultureOrInvariant("nl-NL"),
+        ["pt"] = CultureOrInvariant("pt-PT"),
+        ["pl"] = CultureOrInvariant("pl-PL"),
     };
 
     /// <summary>

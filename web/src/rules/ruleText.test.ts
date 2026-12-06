@@ -6,14 +6,22 @@ import { loadRuleTexts, mergeRuleTexts, ruleTextIn, ruleTextLanguages, type Rule
 import de from '@/rules/texts/de'
 import es from '@/rules/texts/es'
 import fr from '@/rules/texts/fr'
+import it_ from '@/rules/texts/it'
+import nl from '@/rules/texts/nl'
+import pl from '@/rules/texts/pl'
+import pt from '@/rules/texts/pt'
 import tr from '@/rules/texts/tr'
 import { ownRuleIds } from './ownRules'
 import eqlioDe from './locales/de.json'
 import eqlioEs from './locales/es.json'
 import eqlioFr from './locales/fr.json'
+import eqlioIt from './locales/it.json'
+import eqlioNl from './locales/nl.json'
+import eqlioPl from './locales/pl.json'
+import eqlioPt from './locales/pt.json'
 import turkish from './locales/tr.json'
 
-const texts: Record<string, RuleTexts> = { de, es, fr, tr }
+const texts: Record<string, RuleTexts> = { de, es, fr, it: it_, nl, pl, pt, tr }
 
 /** The English texts of the rule engine, in its locale format. */
 const template = JSON.parse(
@@ -45,7 +53,7 @@ function placeholders(message: string): string[] {
 
 describe('rule texts', () => {
   it('has a language for every interface language but English', () => {
-    expect([...ruleTextLanguages].sort()).toEqual(['de', 'es', 'fr', 'tr'])
+    expect([...ruleTextLanguages].sort()).toEqual(['de', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'tr'])
   })
 
   it.each(ruleTextLanguages)('has a name and a description in %s for every rule of the engine', (language) => {
@@ -67,6 +75,10 @@ describe('rule texts', () => {
     ['German', eqlioDe.rules],
     ['French', eqlioFr.rules],
     ['Spanish', eqlioEs.rules],
+    ['Italian', eqlioIt.rules],
+    ['Dutch', eqlioNl.rules],
+    ['Portuguese', eqlioPt.rules],
+    ['Polish', eqlioPl.rules],
   ] as const)('replaces the engine’s %s texts only for known rules and fields', (_, corrections) => {
     for (const [ruleId, text] of Object.entries(corrections)) {
       expect(rules.some((rule) => rule.ruleId === ruleId), ruleId).toBe(true)
@@ -87,9 +99,18 @@ describe('rule texts', () => {
     })
   })
 
-  it.each(['de', 'fr', 'es'])('keeps an unchanged copy of the engine’s %s texts', (language) => {
+  it.each([
+    ['de', 'de'],
+    ['fr', 'fr'],
+    ['es', 'es'],
+    ['it', 'it'],
+    ['nl', 'nl'],
+    ['pl', 'pl'],
+    ['pt', 'pt_PT'],
+  ])('keeps an unchanged copy of the engine’s %s texts', (language, engineFile) => {
     // The reports read the copy too (they are built without node_modules); an engine upgrade must refresh it.
-    const installed = readFileSync(resolve(process.cwd(), `node_modules/axe-core/locales/${language}.json`), 'utf8')
+    // Portuguese is European Portuguese: the engine's pt_PT file.
+    const installed = readFileSync(resolve(process.cwd(), `node_modules/axe-core/locales/${engineFile}.json`), 'utf8')
     const copy = readFileSync(resolve(process.cwd(), `src/rules/locales/engine/${language}.json`), 'utf8')
     expect(JSON.parse(copy)).toEqual(JSON.parse(installed))
   })
