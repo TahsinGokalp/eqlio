@@ -186,7 +186,7 @@ A toolbar that lets a visitor adjust how a site is shown. It is a comfort featur
 
 | ID | Feature | Phase |
 |---|---|---|
-| DS-01 | Contrast checker and colour-blindness simulation for a palette | Later 0.6 |
+| DS-01 | Contrast checker and colour-blindness simulation for a palette: every pair against level AA for normal text, large text and interface components in a readable table, the nearest tone that passes, protanopia, deuteranopia, tritanopia and no colour vision with pairs that are hard to tell apart, the colours of a project's latest contrast failures in one click, shared by link and downloaded as JSON or CSS, worked out in the browser ([color-tool.md](color-tool.md)) | Done 0.6 |
 | DS-02 | Design-file plugin (contrast, focus order, annotations) | Open |
 
 ## 14. Knowledge base
