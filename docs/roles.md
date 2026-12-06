@@ -49,6 +49,7 @@ Every endpoint that needs a signed-in user, with the lowest role that may use it
 | `DELETE` | `/api/projects/{id:guid}/authentication` | Admin |
 | `GET` | `/api/projects/{id:guid}/authentication` | Admin |
 | `PUT` | `/api/projects/{id:guid}/authentication` | Admin |
+| `GET` | `/api/projects/{id:guid}/contrast-colors` | Viewer |
 | `DELETE` | `/api/projects/{id:guid}/report-logo` | Admin |
 | `GET` | `/api/projects/{id:guid}/report-logo` | Viewer |
 | `PUT` | `/api/projects/{id:guid}/report-logo` | Admin |

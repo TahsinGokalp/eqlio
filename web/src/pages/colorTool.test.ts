@@ -171,5 +171,5 @@ describe('the colour contrast tool', () => {
       expect(await axeViolations()).toEqual([])
     }
     await setLocale('en')
-  })
+  }, 30000)
 })

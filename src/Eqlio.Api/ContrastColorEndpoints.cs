@@ -22,22 +22,22 @@ public static class ContrastColorEndpoints
 
     public static void MapContrastColorEndpoints(this RouteGroupBuilder api)
     {
-        api.MapGet("/projects/{projectId:guid}/contrast-colors", List)
+        api.MapGet("/projects/{id:guid}/contrast-colors", List)
             .WithTags("Projects")
             .WithSummary("The text and background colours of the contrast failures in the project's latest finished scan")
             .Produces<ContrastColorListDto>()
             .ProducesProblem(StatusCodes.Status404NotFound);
     }
 
-    private static async Task<IResult> List(Guid projectId, EqlioDbContext db, CancellationToken cancellationToken)
+    private static async Task<IResult> List(Guid id, EqlioDbContext db, CancellationToken cancellationToken)
     {
-        if (!await db.Projects.AnyAsync(p => p.Id == projectId, cancellationToken))
+        if (!await db.Projects.AnyAsync(p => p.Id == id, cancellationToken))
         {
             return Results.NotFound();
         }
 
         var scan = await db.Scans
-            .Where(s => s.ProjectId == projectId &&
+            .Where(s => s.ProjectId == id &&
                         (s.Status == ScanStatus.Completed || s.Status == ScanStatus.Cancelled || s.Status == ScanStatus.Interrupted) &&
                         s.Pages.Any(page => page.Status == ScanPageStatus.Completed))
             .OrderByDescending(s => s.CreatedAt)
