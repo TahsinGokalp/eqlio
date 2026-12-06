@@ -286,7 +286,7 @@ describe('reading controls', () => {
 
   it('passes axe with the reading controls in every language', async () => {
     fakeSpeech([])
-    for (const lang of ['en', 'tr', 'de'] as const) {
+    for (const lang of ['en', 'tr', 'de', 'fr', 'es'] as const) {
       document.body.innerHTML = '<main><h1>Page</h1><p>Text</p></main>'
       const { $ } = mount(new Reader(document, () => null), { lang })
       $('launch').click()

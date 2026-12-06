@@ -19,6 +19,7 @@ import PageHeading from '@/components/PageHeading.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Table } from '@/components/ui/table'
 import { selectClass } from '@/lib/audits'
+import { isManualClause, itemTitle } from '@/lib/en301549'
 import { useDocumentTitle } from '@/lib/documentTitle'
 
 /**
@@ -91,7 +92,13 @@ function dateTime(value: string) {
         {{ t('auditResults.title') }}<template v-if="table">: {{ table.auditName }}</template>
       </PageHeading>
       <p v-if="table" class="text-muted-foreground text-sm">
-        WCAG {{ table.wcagVersion }} {{ table.wcagLevel }}
+        <template v-if="table.standard === 'en301549'">
+          {{ t('en301549.standardName', { version: table.standardVersion ?? '' }) }} · WCAG {{ table.wcagVersion }} {{ table.wcagLevel }}
+        </template>
+        <template v-else-if="table.standard === 'bitv'">
+          {{ t('bitv.standardName', { version: table.standardVersion ?? '' }) }} · WCAG {{ table.wcagVersion }} {{ table.wcagLevel }}
+        </template>
+        <template v-else>WCAG {{ table.wcagVersion }} {{ table.wcagLevel }}</template>
         <template v-if="table.scanCreatedAt"> · {{ t('checklist.scan', { date: dateTime(table.scanCreatedAt) }) }}</template>
         <template v-else> · {{ t('checklist.noScan') }}</template>
       </p>
@@ -151,7 +158,15 @@ function dateTime(value: string) {
             <caption class="sr-only">{{ t('auditResults.table.caption') }}</caption>
             <thead class="bg-muted">
               <tr>
-                <th scope="col" class="p-2 text-left font-semibold">{{ t('auditResults.table.criterion') }}</th>
+                <th scope="col" class="p-2 text-left font-semibold">
+                  {{
+                    table.standard === 'bitv'
+                      ? t('bitv.step')
+                      : table.standard === 'en301549'
+                        ? t('en301549.clause')
+                        : t('auditResults.table.criterion')
+                  }}
+                </th>
                 <th scope="col" class="p-2 text-left font-semibold">{{ t('auditResults.table.automated') }}</th>
                 <th scope="col" class="p-2 text-left font-semibold">{{ t('auditResults.table.manual') }}</th>
                 <th scope="col" class="p-2 text-left font-semibold">{{ t('auditResults.table.status') }}</th>
@@ -165,9 +180,11 @@ function dateTime(value: string) {
                     :to="{ name: 'audit-criterion', params: { id: projectId, auditId, criterion: row.number } }"
                     class="text-primary font-medium underline underline-offset-4"
                   >
-                    {{ row.number }} {{ row.name }}
+                    {{ itemTitle(row) }}
                   </RouterLink>
-                  <span class="text-muted-foreground block text-xs">{{ t('auditResults.table.level', { level: row.level }) }}</span>
+                  <span class="text-muted-foreground block text-xs">
+                    {{ isManualClause(row) ? t('en301549.manualClause') : t('auditResults.table.level', { level: row.level }) }}
+                  </span>
                 </th>
                 <td class="p-2" data-testid="audit-results-automated">
                   {{ automated(row) }}

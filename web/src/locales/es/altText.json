@@ -1,0 +1,112 @@
+{
+  "title": "Sugerencias de texto alternativo",
+  "back": "Volver a los resultados del análisis",
+  "intro": "Imágenes de las páginas de este análisis cuya alternativa textual falta o parece incorrecta: un nombre de archivo, una palabra como \"imagen\" o un texto muy largo. Un modelo de IA sugiere una a partir de la imagen y de lo que la rodea. Cada sugerencia es un borrador que una persona aprueba, cambia o rechaza. No se escribe nada en su sitio.",
+  "link": "Sugerir alternativas textuales para imágenes",
+  "notFound": "Este análisis no existe.",
+  "loadFailed": "No se han podido cargar las imágenes. Inténtelo de nuevo.",
+  "disabled": "Las sugerencias de texto alternativo están desactivadas: no hay ningún modelo configurado para esta tarea en la configuración de IA.",
+  "draftTitle": "Borradores que necesitan la aprobación de una persona",
+  "privacy": "Una imagen se envía a {provider} ({model}) solo cuando usted pide su sugerencia, junto con lo que la rodea en la página (texto cercano, enlace, leyenda, encabezado). Las sugerencias pueden ser incorrectas; compruebe cada una con la imagen y la página.",
+  "signInTitle": "Este proyecto inicia sesión en su sitio",
+  "signIn": "Sus páginas pueden mostrar lo que solo deberían ver las personas que han iniciado sesión. Se le pedirá una confirmación aparte antes de enviar sus imágenes.",
+  "suggestAll": "Sugerir para la imagen sin sugerencia | Sugerir para la imagen sin sugerencia | Sugerir para las {count} imágenes sin sugerencia",
+  "export": "Descargar las aprobadas (CSV) | Descargar la aprobada (CSV) | Descargar las {count} aprobadas (CSV)",
+  "filter": {
+    "label": "Mostrar",
+    "all": "Todas las imágenes",
+    "none": "Sin sugerencia",
+    "draft": "Borradores",
+    "approved": "Aprobadas",
+    "rejected": "Rechazadas",
+    "failed": "Fallidas"
+  },
+  "empty": "Ninguna imagen de las páginas de este análisis tiene una alternativa textual ausente o dudosa.",
+  "count": "Se muestran {shown} de {total} imágenes.",
+  "working": "No se está redactando ninguna sugerencia. | Se está redactando 1 sugerencia. | Se están redactando {count} sugerencias.",
+  "done": "Las sugerencias están listas.",
+  "queued": "No se ha pedido nada nuevo. | Se ha enviado 1 imagen para una sugerencia. | Se han enviado {count} imágenes para sugerencias.",
+  "copied": "Copiado.",
+  "copyFailed": "No se ha podido copiar. Seleccione el texto y cópielo usted mismo.",
+  "reviewed": {
+    "approved": "Aprobada.",
+    "rejected": "Rechazada.",
+    "draft": "Vuelve a ser un borrador."
+  },
+  "reason": {
+    "missing": "No tiene alternativa textual.",
+    "fileName": "Su alternativa textual parece un nombre de archivo.",
+    "generic": "Su alternativa textual no dice nada de ella.",
+    "tooLong": "Su alternativa textual es muy larga."
+  },
+  "role": {
+    "informative": "Informativa",
+    "functional": "Funcional (enlace o botón)",
+    "decorative": "Decorativa",
+    "complex": "Compleja (gráfico o diagrama)",
+    "text": "Imagen de texto"
+  },
+  "review": {
+    "draft": "Borrador, necesita aprobación",
+    "approved": "Aprobada",
+    "rejected": "Rechazada",
+    "failed": "No se ha podido guardar la decisión. Inténtelo de nuevo."
+  },
+  "state": {
+    "queued": "Esperando para tomar la imagen de la página…",
+    "suggesting": "El modelo está redactando una sugerencia…"
+  },
+  "errors": {
+    "notFound": "La imagen ya no está en la página.",
+    "hidden": "La imagen no es visible en la página, así que no se ha podido tomar.",
+    "tooSmall": "La imagen es demasiado pequeña para describirla (¿un espaciador o un píxel de seguimiento?).",
+    "pageFailed": "No se ha podido abrir la página.",
+    "signInFailed": "No se ha podido iniciar sesión en el sitio, así que no se ha podido abrir la página.",
+    "notConfigured": "No hay ningún modelo configurado para esta tarea.",
+    "requestFailed": "No se ha podido contactar con el modelo o ha respondido con un error. La lista de uso de la IA indica el motivo.",
+    "unreadable": "No se ha podido usar la respuesta del modelo. Inténtelo de nuevo o use un modelo que pueda ver imágenes.",
+    "other": "La sugerencia ha fallado."
+  },
+  "item": {
+    "heading": "Imagen {number}: {name}",
+    "page": "Página",
+    "selector": "Selector",
+    "current": "Alternativa actual",
+    "none": "Ninguna",
+    "empty": "Vacía (alt=\"\")",
+    "reason": "Por qué aparece en la lista",
+    "inLink": "Dentro de un enlace o botón con el texto",
+    "noLinkText": "Ningún otro texto",
+    "suggest": "Sugerir",
+    "retry": "Intentar de nuevo",
+    "again": "Volver a sugerir",
+    "suggestionFor": "Sugerencia para {name}",
+    "language": "Redactada en {language}",
+    "imageAlt": "La imagen {name} tal como se tomó de la página",
+    "decorative": "El modelo considera que la imagen es decorativa y sugiere una alternativa textual vacía (alt=\"\").",
+    "alt": "Alternativa textual",
+    "altHint": "Cámbiela antes de aprobarla si es necesario. Que sea breve y diga qué significa la imagen aquí.",
+    "suggested": "Sugerencia: ",
+    "longDescription": "Esta imagen necesita una descripción más larga en otro lugar de la página. Un borrador:",
+    "note": "Nota del modelo: {note}",
+    "writtenBy": "Redactado por el modelo de IA {model}. Revíselo antes de usarlo.",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "undo": "Volver a borrador",
+    "copy": "Copiar"
+  },
+  "ask": {
+    "title": "¿Enviar la imagen para una sugerencia? | ¿Enviar la imagen para una sugerencia? | ¿Enviar {count} imágenes para sugerencias?",
+    "body": "Cada imagen y lo que la rodea en la página se envían a {provider} ({model}), con una solicitud por imagen.",
+    "requests": "Solicitudes",
+    "tokens": "Tokens de entrada (estimación)",
+    "tokensValue": "unos {tokens}",
+    "costHint": "El proveedor cuenta los tokens y puede cobrarlos; un modelo local no cuesta nada por solicitud. El número real depende del tamaño de las imágenes.",
+    "confirmSignIn": "Acepto que se envíen a {provider} imágenes de páginas que están tras el inicio de sesión del sitio.",
+    "confirmRequired": "Confirme que se pueden enviar imágenes de páginas que están tras el inicio de sesión.",
+    "notConfigured": "Ya no hay ningún modelo configurado para esta tarea.",
+    "failed": "No se han podido enviar las imágenes. Inténtelo de nuevo.",
+    "confirm": "Enviar",
+    "sending": "Enviando…"
+  }
+}

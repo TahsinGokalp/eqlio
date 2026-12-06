@@ -21,5 +21,7 @@ export default defineConfig({
     { name: 'en', testMatch: /mvp\.spec\.ts/, dependencies: ['setup'], use: { locale: 'en-GB' } },
     { name: 'tr', testMatch: /mvp\.spec\.ts/, dependencies: ['setup'], use: { locale: 'tr-TR' } },
     { name: 'de', testMatch: /mvp\.spec\.ts/, dependencies: ['setup'], use: { locale: 'de-DE' } },
+    { name: 'fr', testMatch: /mvp\.spec\.ts/, dependencies: ['setup'], use: { locale: 'fr-FR' } },
+    { name: 'es', testMatch: /mvp\.spec\.ts/, dependencies: ['setup'], use: { locale: 'es-ES' } },
   ],
 })

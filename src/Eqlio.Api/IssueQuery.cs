@@ -1,3 +1,4 @@
+using Eqlio.Core.Audits.Europe;
 using Eqlio.Core.Data;
 using Eqlio.Core.Issues;
 using Eqlio.Core.Projects;
@@ -28,6 +29,9 @@ public enum IssueSort
 
     /// <summary>Found last most recently first.</summary>
     LastSeen,
+
+    /// <summary>Highest priority first (see <c>Eqlio.Core.Issues.IssuePriority</c>); the default.</summary>
+    Priority,
 }
 
 /// <summary>
@@ -55,6 +59,12 @@ public enum IssueSort
 /// Changes since the scan before (see <see cref="ScanComparison"/>): <c>new</c>, <c>reopened</c>, <c>recurring</c>.
 /// Matches an issue by what the scan that found the occurrence stored; scans without a stored comparison match none.
 /// </param>
+/// <param name="AssigneeId">Issues assigned to this person (<c>assignee=me</c> or a user's id); null: anyone.</param>
+/// <param name="Unassigned">Issues assigned to nobody (<c>assignee=none</c>).</param>
+/// <param name="Clauses">
+/// EN 301 549 clauses (<c>clause</c>), for example <c>9.1.4.3</c>: a clause of chapter 9 matches the WCAG criterion it
+/// requires; a clause checked by hand matches the issues recorded from it in an audit.
+/// </param>
 public sealed record IssueQuery(
     IReadOnlyList<string> Impacts,
     IReadOnlyList<string> Criteria,
@@ -71,7 +81,10 @@ public sealed record IssueQuery(
     bool Descending,
     int Page,
     int PageSize,
-    string Language)
+    string Language,
+    Guid? AssigneeId = null,
+    bool Unassigned = false,
+    IReadOnlyList<string>? Clauses = null)
 {
     public const int DefaultPageSize = 50;
     public const int MaxPageSize = 200;
@@ -120,9 +133,30 @@ public sealed record IssueQuery(
     }
 
     /// <summary>Reads the query string; <paramref name="errors"/> names each parameter with a value it does not know.</summary>
-    public static IssueQuery Parse(IQueryCollection query, out Dictionary<string, string[]> errors)
+    /// <param name="currentUser">The signed-in user, whom <c>assignee=me</c> stands for.</param>
+    public static IssueQuery Parse(IQueryCollection query, out Dictionary<string, string[]> errors, Guid? currentUser = null)
     {
         errors = [];
+
+        Guid? assigneeId = null;
+        var unassigned = false;
+        var assigneeName = query["assignee"].ToString();
+        if (assigneeName == "me" && currentUser is { } me)
+        {
+            assigneeId = me;
+        }
+        else if (assigneeName == "none")
+        {
+            unassigned = true;
+        }
+        else if (Guid.TryParse(assigneeName, out var assignee))
+        {
+            assigneeId = assignee;
+        }
+        else if (assigneeName.Length > 0)
+        {
+            errors["assignee"] = ["Use me, none or a user's id."];
+        }
 
         var impacts = Values(query, "impact");
         Check(errors, "impact", impacts, ImpactOrder);
@@ -132,6 +166,9 @@ public sealed record IssueQuery(
 
         var levels = Values(query, "level");
         Check(errors, "level", levels, WcagCatalog.Levels);
+
+        var clauses = Values(query, "clause");
+        Check(errors, "clause", clauses, [.. En301549.WebClauses, .. En301549.ManualClauses]);
 
         var viewports = Values(query, "viewport");
         Check(errors, "viewport", viewports, ProjectRules.Viewports);
@@ -188,11 +225,11 @@ public sealed record IssueQuery(
             }
         }
 
-        var sort = IssueSort.Pages;
+        var sort = IssueSort.Priority;
         var sortName = query["sort"].ToString();
         if (sortName.Length > 0 && (!Enum.TryParse(sortName, ignoreCase: true, out sort) || !Enum.IsDefined(sort) || int.TryParse(sortName, out _)))
         {
-            errors["sort"] = ["Use pages, impact, occurrences, rule, firstSeen or lastSeen."];
+            errors["sort"] = ["Use priority, pages, impact, occurrences, rule, firstSeen or lastSeen."];
         }
 
         var direction = query["dir"].ToString();
@@ -210,16 +247,26 @@ public sealed record IssueQuery(
         return new IssueQuery(
             impacts, criteria, levels, url.Length > 0 ? url : null, viewports, kinds, statuses, reviews, shared,
             element.Length > 0 ? element : null, changes, sort, descending, page, pageSize,
-            CriterionDto.Language(query["lang"].ToString()));
+            CriterionDto.Language(query["lang"].ToString()), assigneeId, unassigned, clauses);
     }
 
-    /// <summary>The criterion numbers the criterion and level filters ask for, or null when neither is given.</summary>
+    /// <summary>
+    /// The EN 301 549 clauses checked by hand the clause filter asks for; issues recorded from them match. Empty when a
+    /// criterion or level filter is given too, which such a clause cannot meet.
+    /// </summary>
+    public IReadOnlyList<string> ManualClauseNumbers() =>
+        Criteria.Count > 0 || Levels.Count > 0 ? [] : [.. (Clauses ?? []).Where(c => En301549.CriterionFor(c) is null)];
+
+    /// <summary>The criterion numbers the criterion, level and clause filters ask for, or null when none is given.</summary>
     public IReadOnlyList<string>? CriterionNumbers()
     {
-        if (Criteria.Count == 0 && Levels.Count == 0)
+        var clauses = Clauses ?? [];
+        if (Criteria.Count == 0 && Levels.Count == 0 && clauses.Count == 0)
         {
             return null;
         }
+
+        var fromClauses = clauses.Select(En301549.CriterionFor).OfType<string>().ToHashSet(StringComparer.Ordinal);
 
         // Levels are cumulative: AA is A and AA.
         var highest = Levels.Count == 0 ? WcagCatalog.Levels.Count - 1 : Levels.Max(Rank);
@@ -227,6 +274,7 @@ public sealed record IssueQuery(
         [
             .. WcagCatalog.All
                 .Where(c => Criteria.Count == 0 || Criteria.Contains(c.Number))
+                .Where(c => clauses.Count == 0 || fromClauses.Contains(c.Number))
                 .Where(c => Rank(c.Level) <= highest)
                 .Select(c => c.Number),
         ];

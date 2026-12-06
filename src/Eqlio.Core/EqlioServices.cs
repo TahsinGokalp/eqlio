@@ -39,6 +39,8 @@ public static class EqlioServices
         services.AddSingleton<AiConcurrency>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<AiService>();
+        services.AddScoped<Ai.AltText.IAltTextSuggester, Ai.AltText.AltTextSuggester>();
+        services.AddScoped<Ai.Summary.ScanSummarizer>();
 
         // Time-outs are per attempt and set by AiService; header values (the API key) never reach the logs. Redirects
         // are not followed, so a provider's answer cannot send the request (and its key) on to another address.
@@ -61,6 +63,10 @@ public static class EqlioServices
         services.AddScoped<IWebhookQueue, HangfireWebhookQueue>();
         services.AddScoped<WebhookDeliverer>();
         services.AddScoped<ScanAlerts>();
+        services.AddScoped<IIssueNotificationQueue, HangfireIssueNotificationQueue>();
+        services.AddScoped<IssueNotifications>();
+        services.AddSingleton<DigestUnsubscribe>();
+        services.AddScoped<WeeklyDigests>();
         return services;
     }
 }

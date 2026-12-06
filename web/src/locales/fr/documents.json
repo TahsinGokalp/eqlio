@@ -1,0 +1,59 @@
+{
+  "title": "Documents",
+  "back": "Retour à l'analyse",
+  "link": "Aucun document lié depuis les pages | 1 document lié depuis les pages | {count} documents liés depuis les pages",
+  "intro": "Fichiers PDF, Word, Excel et PowerPoint liés depuis les pages de cette analyse. Seuls leurs en-têtes ont été demandés ; les fichiers n'ont pas été téléchargés. Pour un PDF, ses premiers octets ont été lus pour un premier aperçu.",
+  "noticeTitle": "Les documents doivent être vérifiés à part",
+  "notice": "Les documents ne comptent pas dans le score. Un premier aperçu n'est pas une vérification : ouvrez chaque document et vérifiez-le à part.",
+  "notFound": "Cette analyse n'existe pas.",
+  "loadFailed": "Les documents n'ont pas pu être chargés. Réessayez.",
+  "pending": "Certains documents sont encore en cours d'examen. La liste se met à jour d'elle-même.",
+  "filter": "Type",
+  "allTypes": "Tous les types ({count})",
+  "typeCount": "{type} ({count})",
+  "export": "Télécharger en CSV",
+  "empty": "Aucun fichier PDF, Word, Excel ou PowerPoint lié n'a été trouvé sur les pages de cette analyse. Les documents ne sont recherchés que dans les analyses de site.",
+  "count": "{shown} documents affichés sur {total}",
+  "type": {
+    "pdf": "PDF",
+    "word": "Word",
+    "excel": "Excel",
+    "powerPoint": "PowerPoint"
+  },
+  "address": "Adresse",
+  "size": "Taille",
+  "bytes": "0 octet | 1 octet | {count} octets",
+  "statusLabel": "Requête",
+  "status": {
+    "pending": "En attente d'examen",
+    "checked": "Le serveur a répondu",
+    "failed": "Échec",
+    "skipped": "Non demandé"
+  },
+  "problem": {
+    "offSite": "Non demandé : le document est sur un autre site",
+    "robots": "Non demandé : le fichier robots.txt du site ne l'autorise pas",
+    "blocked": "Non demandé : cette adresse n'est pas autorisée pour les analyses",
+    "httpError": "Le serveur a répondu avec le statut {status}",
+    "unreachable": "Le serveur n'a pas pu être joint"
+  },
+  "tagged": "Balisé",
+  "hasTitle": "Titre défini",
+  "language": "Langue",
+  "yes": "Oui",
+  "no": "Non",
+  "unknown": "Inconnu",
+  "firstLook": "D'après les premiers octets du fichier seulement. « Inconnu » signifie qu'ils ne l'indiquaient pas ; le document doit tout de même être vérifié à part.",
+  "linkedFromLabel": "Pages qui renvoient vers {name}",
+  "linkedFrom": "Lié depuis aucune page | Lié depuis 1 page | Lié depuis {count} pages",
+  "linkText": "Texte du lien : {text}",
+  "noLinkText": "Le lien n'a pas de texte.",
+  "suggestion": {
+    "both": "Suggestion : indiquez le type et la taille du fichier dans le texte du lien, par exemple « Rapport annuel ({type}, 1,2 Mo) ».",
+    "type": "Suggestion : indiquez le type du fichier dans le texte du lien, par exemple « ({type}) ».",
+    "size": "Suggestion : indiquez la taille du fichier dans le texte du lien, par exemple « (1,2 Mo) »."
+  },
+  "projectIntro": "Fichiers PDF et bureautiques liés depuis les pages de la dernière analyse de site terminée. Ils sont listés, non notés, et doivent être vérifiés à part.",
+  "projectLink": "Documents de l'analyse de site du {date}",
+  "projectNone": "Aucune analyse de site n'est encore terminée."
+}

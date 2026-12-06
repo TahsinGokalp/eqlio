@@ -74,6 +74,7 @@ All settings are in `.env`, next to `compose.yml`. Apply a change with `docker c
 | `EQLIO_BIND` | The host address the web interface listens on | `127.0.0.1` |
 | `EQLIO_PORT` | The host port of the web interface | `8080` |
 | `EQLIO_PUBLIC_URL` | The address people and other sites use to reach Eqlio, for example `https://eqlio.example.org`. Used in the visitor toolbar's embed code, in the reports' links to the rules' help pages ([reports.md](reports.md#help-links)), and in the links of alert e-mails and webhook events; without it the first two use the address the interface was opened at, and alerts carry no links | none |
+| `EQLIO_REPORT_SHARING` | `false` turns off sharing reports by link: no link can be created and existing links answer 404 until it is turned back on ([reports.md](reports.md#sharing-by-link)) | `true` |
 | `EQLIO_TRUSTED_PROXIES` | Addresses or networks of the reverse proxy, comma-separated, or `*`; see below | none |
 | `EQLIO_ALLOWED_PRIVATE_TARGETS` | Internal sites the scanner may open and [webhooks](webhooks.md) may be sent to, comma-separated: host names, `*.domains`, addresses or networks ([details](development.md#scan-targets-and-internal-networks)) | none |
 | `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY` | The organisation's proxy for outgoing requests; see [Outgoing proxy](#outgoing-proxy) | none |
@@ -82,7 +83,7 @@ All settings are in `.env`, next to `compose.yml`. Apply a change with `docker c
 | `EQLIO_WORKER_CPUS`, `EQLIO_WORKER_MEMORY` | Limits of the worker container | `2`, `3g` |
 | `EQLIO_DB_CPUS`, `EQLIO_DB_MEMORY` | Limits of the database container | `2`, `1g` |
 
-Other settings of the API and the worker (account limits, screenshot limits and so on, described in [development.md](development.md)) can be added in a `compose.override.yml` next to `compose.yml`, which Compose reads automatically:
+Other settings of the API and the worker (account limits, screenshot limits, [single sign-on](single-sign-on.md#settings-of-the-api) and so on, described in [development.md](development.md)) can be added in a `compose.override.yml` next to `compose.yml`, which Compose reads automatically:
 
 ```yaml
 services:
@@ -292,6 +293,30 @@ The script checks the backup's checksums, asks for confirmation (or takes `--yes
 
 To restore by hand: `pg_restore --no-owner` the dump into an empty `eqlio` database, and extract `files.tar` into `/app` of a container that has the `storage` and `keys` volumes, before the API starts.
 
+## Database maintenance
+
+The database container runs PostgreSQL's autovacuum, which marks the room of deleted rows for reuse. After a [retention clean-up](retention.md) or a deletion of scan data the database therefore stops growing, but its files on disk do not get smaller.
+
+To see how much each table takes:
+
+```sh
+docker compose exec db psql -U eqlio -d eqlio -c "SELECT relname, pg_size_pretty(pg_total_relation_size(relid)) FROM pg_statio_user_tables ORDER BY pg_total_relation_size(relid) DESC LIMIT 10"
+```
+
+After removing a large share of the data, the room can be given back to the disk:
+
+- `VACUUM (ANALYZE)` is safe while Eqlio runs; it makes room reusable and updates the planner's statistics, but seldom shrinks the files.
+- `VACUUM FULL` rewrites each table into a new file and gives the rest back. It locks each table while it runs and needs free disk space as large as the table, so stop the API and the worker first and make a backup:
+
+```sh
+scripts/backup.sh
+docker compose stop api worker
+docker compose exec db psql -U eqlio -d eqlio -c "VACUUM (FULL, ANALYZE)"
+docker compose start api worker
+```
+
+Scans that were running resume when the worker starts again. The storage page under **Settings → Storage** shows the database size before and after.
+
 ## Upgrading
 
 1. Make a backup: `scripts/backup.sh`.
@@ -326,7 +351,9 @@ Migrations that rewrite or move existing data, and so cannot be undone without a
 | `SitePages` | Adds the crawl settings to every project and copies them into its scans |
 | `Viewports` | Marks the pages of earlier scans as checked at the desktop size |
 | `Screenshots` | Adds the whole-page screenshot setting, switched off, to every project and scan |
+| `ImportantPagePatterns` | Adds an empty list of important pages to the settings of every project and scan |
 | `ProjectNameUnique` | Makes project names unique regardless of case in the database; where names already clash, the newer projects get ` (2)`, ` (3)` and so on |
+| `UserRoles` | Makes every existing account an owner, so nobody loses a right they had; new accounts get the role they are invited with ([roles.md](roles.md)) |
 | `IssueFingerprintWithoutKind` | Computes issue fingerprints again without the finding type; an element stored as two issues (a failure and an undecided result) becomes one issue, keeping the status of the one found last and the occurrences and history of both |
 
 From the first release on, every release's notes name its migrations of this kind.

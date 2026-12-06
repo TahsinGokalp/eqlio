@@ -1,0 +1,159 @@
+{
+  "heading": "Flujos de usuario",
+  "intro": "Pasos que da un visitante, como iniciar sesión, completar un formulario o abrir un cuadro de diálogo, escritos como una lista de pasos. Un flujo de inicio de sesión se ejecuta al principio de cada análisis de este proyecto, y las páginas se analizan con la sesión que deja abierta. Un recorrido se ejecuta cuando usted lo inicia y comprueba la página en cada paso de análisis como un estado de página propio.",
+  "loadFailed": "No se han podido cargar los flujos de usuario.",
+  "none": "Todavía no hay flujos de usuario.",
+  "add": "Añadir un flujo",
+  "kind": {
+    "signIn": "Flujo de inicio de sesión",
+    "journey": "Recorrido"
+  },
+  "list": {
+    "label": "Flujos de usuario",
+    "name": "Flujo",
+    "kind": "Tipo",
+    "lastRun": "Última ejecución",
+    "never": "Aún no se ha ejecutado",
+    "steps": "{count} paso | {count} pasos",
+    "edit": "Editar",
+    "editOf": "Editar {name}"
+  },
+  "sideEffects": "Los flujos actúan sobre el sitio real: un paso que envía un formulario, hace un pedido o cambia una cuenta lo hace cada vez que se ejecuta el flujo. Use una cuenta de prueba y, si es posible, un sitio de preproducción.",
+  "editor": {
+    "createTitle": "Añadir un flujo de usuario",
+    "editTitle": "Editar el flujo de usuario",
+    "back": "Volver a {name}",
+    "name": "Nombre",
+    "kindLegend": "Tipo",
+    "kindHint": {
+      "signIn": "Inicia sesión mediante el formulario del sitio antes de cada análisis del proyecto. No tiene pasos de análisis; un proyecto tiene uno como máximo.",
+      "journey": "Se ejecuta cuando usted lo inicia, precedido del flujo de inicio de sesión si lo hay, y comprueba la página en cada paso de análisis."
+    },
+    "notFound": "Este flujo de usuario no existe o se ha eliminado.",
+    "loadFailed": "No se ha podido cargar el flujo de usuario."
+  },
+  "steps": {
+    "heading": "Pasos",
+    "hint": "El flujo empieza abriendo una dirección. Cada paso espera hasta 15 segundos a que aparezca su elemento. Los pasos solo abren, hacen clic, escriben, eligen, esperan y analizan; no se ejecuta ningún script.",
+    "item": "Paso {number}: {action}",
+    "action": "Acción",
+    "add": "Añadir un paso",
+    "remove": "Quitar",
+    "up": "Subir",
+    "down": "Bajar",
+    "of": "paso {number}",
+    "moved": "Paso movido a la posición {number}.",
+    "removed": "Paso quitado.",
+    "url": "Dirección",
+    "urlHint": "Una dirección completa, o una ruta del sitio que empiece por /.",
+    "targetLegend": "Buscar el elemento por",
+    "target": {
+      "role": "Rol y nombre",
+      "label": "Etiqueta del campo",
+      "css": "Selector CSS"
+    },
+    "role": "Rol",
+    "roleHint": "Un rol ARIA, como button, link, textbox o checkbox.",
+    "name": "Nombre accesible",
+    "nameHint": "Opcional. Basta con una parte del nombre; no importan las mayúsculas.",
+    "label": "Texto de la etiqueta",
+    "css": "Selector CSS",
+    "valueLegend": "Qué escribir",
+    "value": {
+      "text": "Un texto",
+      "secret": "Un secreto"
+    },
+    "text": "Texto",
+    "textHint": "Se guarda y se muestra tal cual. Use un secreto para contraseñas y otros valores privados.",
+    "secret": "Secreto",
+    "secretNone": "Primero añada un secreto abajo.",
+    "option": "Opción",
+    "optionHint": "La etiqueta o el valor de la opción.",
+    "waitLegend": "Esperar a",
+    "wait": {
+      "element": "Que aparezca un elemento",
+      "time": "Un tiempo"
+    },
+    "milliseconds": "Milisegundos",
+    "millisecondsHint": "De 1 a 30 000.",
+    "state": "Nombre del estado de página",
+    "stateHint": "Por ejemplo “Carrito — error mostrado”. Cada paso de análisis tiene un nombre propio."
+  },
+  "action": {
+    "goto": "Abrir una dirección",
+    "click": "Hacer clic",
+    "fill": "Escribir en un campo",
+    "select": "Elegir una opción",
+    "wait": "Esperar",
+    "scan": "Analizar la página",
+    "verify": "Comprobar la sesión"
+  },
+  "secrets": {
+    "legend": "Secretos",
+    "hint": "Valores como una contraseña, que un paso escribe sin mostrarlos. Se guardan cifrados y no se vuelven a mostrar nunca, solo se escriben en páginas del sitio del proyecto y se excluyen de los resultados de los pasos, los registros y las solicitudes a la IA. Las capturas de pantalla ocultan los campos de contraseña y los campos que contienen un secreto.",
+    "item": "Secreto {number}",
+    "name": "Nombre",
+    "nameHint": "Una letra y después letras, dígitos, _ y -.",
+    "value": "Valor",
+    "keepHint": "Guardado. Déjelo vacío para conservarlo.",
+    "add": "Añadir un secreto",
+    "remove": "Quitar",
+    "unreadable": "Los secretos guardados ya no se pueden leer, por ejemplo porque se perdió el conjunto de claves. Vuelva a introducirlos.",
+    "moved": "Los secretos se introdujeron para {origin} y la dirección de inicio del proyecto está ahora en otro sitio, así que no se escriben allí. Vuelva a introducirlos."
+  },
+  "save": "Guardar el flujo",
+  "saving": "Guardando…",
+  "saved": "Se ha guardado el flujo.",
+  "saveFailed": "No se ha podido guardar el flujo.",
+  "delete": "Eliminar el flujo",
+  "deleteTitle": "¿Eliminar este flujo?",
+  "deleteBody": "Se elimina el flujo; los análisis que ejecutó se mantienen.",
+  "deleted": "Se ha eliminado el flujo.",
+  "deleteFailed": "No se ha podido eliminar el flujo.",
+  "cancel": "Cancelar",
+  "run": {
+    "button": "Probar el flujo",
+    "running": "Ejecutando…",
+    "hint": "Ejecuta ahora el flujo guardado como un análisis propio. Después, un flujo de inicio de sesión abre la dirección de inicio para ver si el sitio aceptó la sesión.",
+    "saveFirst": "Primero guarde los cambios; el flujo se prueba tal como está guardado.",
+    "failed": "No se ha podido iniciar el flujo."
+  },
+  "results": {
+    "heading": "Última ejecución",
+    "none": "El flujo todavía no se ha ejecutado.",
+    "inProgress": "El flujo se está ejecutando.",
+    "openScan": "Abrir el análisis",
+    "label": "Pasos de la ejecución",
+    "step": "Paso {number}",
+    "signInStep": "Flujo de inicio de sesión, paso {number}",
+    "status": {
+      "passed": "Hecho",
+      "failed": "Fallido",
+      "notRun": "No ejecutado"
+    },
+    "seconds": "{value} s",
+    "screenshot": "La página cuando falló el paso",
+    "screenshotAlt": "La página cuando falló el paso {number}. Los campos de contraseña y los campos que contienen un secreto están ocultos."
+  },
+  "errors": {
+    "name": "Introduzca un nombre de 100 caracteres como máximo.",
+    "kind": "Elija el tipo de flujo.",
+    "signInTaken": "El proyecto ya tiene un flujo de inicio de sesión.",
+    "steps": "Añada pasos: el primero abre una dirección, y un recorrido necesita al menos un paso de análisis.",
+    "stepsMax": "Use 50 pasos como máximo.",
+    "action": "Elija una acción. El primer paso abre una dirección; un flujo de inicio de sesión no tiene pasos de análisis.",
+    "target": "Busque el elemento exactamente por una de estas opciones: un rol, una etiqueta o un selector CSS.",
+    "role": "Introduzca un rol ARIA, como button, link o textbox.",
+    "targetValue": "Use 300 caracteres como máximo.",
+    "url": "Introduzca una dirección http o https completa, o una ruta del sitio que empiece por /.",
+    "text": "Introduzca el texto que se debe escribir o elija un secreto.",
+    "secret": "Elija uno de los secretos del flujo.",
+    "option": "Introduzca la etiqueta o el valor de la opción.",
+    "milliseconds": "Introduzca de 1 a 30 000 milisegundos.",
+    "state": "Dé un nombre al estado de página; cada paso de análisis tiene un nombre propio.",
+    "secretName": "Empiece por una letra y use letras, dígitos, _ y -; cada nombre una sola vez.",
+    "secretValue": "Introduzca el valor.",
+    "secretsMax": "Use 10 secretos como máximo.",
+    "flowsMax": "Un proyecto tiene 20 flujos como máximo."
+  }
+}

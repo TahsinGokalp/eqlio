@@ -1,0 +1,72 @@
+{
+  "title": "Résultats par critère",
+  "documentTitle": "Résultats par critère : {name}",
+  "backToAudit": "Retour à l'audit",
+  "open": "Afficher les résultats par critère",
+  "auditIntro": "Consultez chaque critère de succès avec ce que l'analyse a trouvé, le résultat donné par une personne, le statut et les preuves, et téléchargez-les ou un rapport.",
+  "notice": "Ce sont les résultats de cet audit, sur son échantillon de pages. Ils ne constituent pas une déclaration de conformité de l'ensemble du site.",
+  "loadFailed": "Les résultats n'ont pas pu être chargés.",
+  "summary": {
+    "heading": "Synthèse",
+    "counts": "Critères de succès par statut",
+    "total": "Total",
+    "met": "Dans cet audit, {percent} % des critères de succès sont réussis ou non applicables.",
+    "metNotShown": "Aucune part de critères respectés n'est donnée tant qu'un critère de succès n'est pas évalué. | Aucune part de critères respectés n'est donnée tant que {count} critères de succès ne sont pas évalués."
+  },
+  "status": {
+    "passed": "Réussi",
+    "failed": "Échoué",
+    "notApplicable": "Non applicable",
+    "notEvaluated": "Non évalué"
+  },
+  "automated": {
+    "violations": "Une non-conformité trouvée | {count} non-conformités trouvées",
+    "clean": "Aucune non-conformité trouvée par les règles qui le vérifient",
+    "notCovered": "Non couvert : aucune règle ne le vérifie",
+    "noScan": "Aucune analyse de comparaison",
+    "needsReview": "Un résultat à examiner | {count} résultats à examiner"
+  },
+  "rules": {
+    "heading": "Comment le statut est déterminé",
+    "intro": "Le statut provient uniquement des résultats donnés par une personne ; le constat de l'analyse est affiché à côté.",
+    "items": [
+      "Une non-conformité pour l'ensemble du critère ou sur une page de l'échantillon le fait échouer.",
+      "Sinon, le résultat donné pour l'ensemble du critère compte.",
+      "Sinon, une fois que chaque page de l'échantillon a un résultat, il est réussi s'il a réussi sur une page, et non applicable s'il était non applicable sur chaque page.",
+      "Jusque-là, il est non évalué, même si l'analyse n'a trouvé aucune non-conformité.",
+      "La part de critères respectés n'est donnée qu'une fois chaque critère évalué."
+    ]
+  },
+  "table": {
+    "heading": "Critères de succès",
+    "caption": "Critères de succès avec résultat automatique, résultat manuel, statut et preuves",
+    "region": "Tableau des critères de succès",
+    "filter": "Afficher",
+    "all": "Tous les critères",
+    "shown": "{shown} critères affichés sur {total}",
+    "criterion": "Critère de succès",
+    "automated": "Résultat automatique",
+    "manual": "Résultat manuel",
+    "status": "Statut",
+    "evidence": "Preuves",
+    "level": "Niveau {level}",
+    "pages": "Pages vérifiées : {checked} sur {total} ; échec sur {failed}",
+    "noEvidence": "Aucune",
+    "screenshot": "Capture d'écran : {name}",
+    "address": "Adresse",
+    "selector": "Élément",
+    "onPage": "sur {page}"
+  },
+  "export": {
+    "heading": "Télécharger",
+    "intro": "Le tableau sous forme de fichier, avec les noms des critères dans la langue de l'interface.",
+    "csv": "Télécharger CSV",
+    "json": "Télécharger JSON"
+  },
+  "reports": {
+    "heading": "Rapport d'audit",
+    "intro": "Téléchargez les résultats de l'audit sous forme de fichier HTML accessible ou de PDF balisé, dans n'importe quelle langue de rapport. Le rapport montre l'audit tel qu'il est au moment de sa création ; il indique qu'il est le résultat de cet audit et qu'il ne constitue pas une déclaration de conformité.",
+    "listLabel": "Rapports de cet audit",
+    "deleteBody": "Le rapport en {language} du {date} est supprimé avec ses fichiers HTML et PDF. L'audit et ses résultats sont conservés. Cette action est irréversible."
+  }
+}

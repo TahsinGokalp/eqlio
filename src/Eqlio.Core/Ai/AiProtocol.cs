@@ -6,10 +6,19 @@ using System.Text.Json.Nodes;
 
 namespace Eqlio.Core.Ai;
 
-/// <summary>A message of a conversation; <see cref="Role"/> is <c>user</c> or <c>assistant</c>.</summary>
-public record AiMessage(string Role, string Content)
+/// <summary>An image sent with a message, for models that can see images.</summary>
+/// <param name="MediaType"><c>image/jpeg</c>, <c>image/png</c>, <c>image/gif</c> or <c>image/webp</c>.</param>
+public record AiImage(string MediaType, byte[] Data);
+
+/// <summary>
+/// A message of a conversation; <see cref="Role"/> is <c>user</c> or <c>assistant</c>. A user message may carry
+/// images, which are sent before its text.
+/// </summary>
+public record AiMessage(string Role, string Content, IReadOnlyList<AiImage>? Images = null)
 {
     public static AiMessage User(string content) => new("user", content);
+
+    public static AiMessage User(string content, IReadOnlyList<AiImage> images) => new("user", content, images);
 
     public static AiMessage Assistant(string content) => new("assistant", content);
 }
@@ -331,7 +340,7 @@ public abstract class AiProtocol
 
             foreach (var message in prompt.Messages)
             {
-                messages.Add(new JsonObject { ["role"] = message.Role, ["content"] = message.Content });
+                messages.Add(new JsonObject { ["role"] = message.Role, ["content"] = Content(message) });
             }
 
             var body = new JsonObject
@@ -348,6 +357,28 @@ public abstract class AiProtocol
             }
 
             return body;
+        }
+
+        /// <summary>The text alone, or with images a list of parts with each image as a data URL.</summary>
+        private static JsonNode Content(AiMessage message)
+        {
+            if (message.Images is not { Count: > 0 } images)
+            {
+                return JsonValue.Create(message.Content);
+            }
+
+            var parts = new JsonArray();
+            foreach (var image in images)
+            {
+                parts.Add(new JsonObject
+                {
+                    ["type"] = "image_url",
+                    ["image_url"] = new JsonObject { ["url"] = $"data:{image.MediaType};base64,{Convert.ToBase64String(image.Data)}" },
+                });
+            }
+
+            parts.Add(new JsonObject { ["type"] = "text", ["text"] = message.Content });
+            return parts;
         }
 
         private static AiCompletion Read(JsonNode answer)
@@ -457,7 +488,7 @@ public abstract class AiProtocol
             var messages = new JsonArray();
             foreach (var message in prompt.Messages)
             {
-                messages.Add(new JsonObject { ["role"] = message.Role, ["content"] = message.Content });
+                messages.Add(new JsonObject { ["role"] = message.Role, ["content"] = Content(message) });
             }
 
             var body = new JsonObject
@@ -477,6 +508,33 @@ public abstract class AiProtocol
             }
 
             return body;
+        }
+
+        /// <summary>The text alone, or with images a list of blocks with each image as base64 data.</summary>
+        private static JsonNode Content(AiMessage message)
+        {
+            if (message.Images is not { Count: > 0 } images)
+            {
+                return JsonValue.Create(message.Content);
+            }
+
+            var blocks = new JsonArray();
+            foreach (var image in images)
+            {
+                blocks.Add(new JsonObject
+                {
+                    ["type"] = "image",
+                    ["source"] = new JsonObject
+                    {
+                        ["type"] = "base64",
+                        ["media_type"] = image.MediaType,
+                        ["data"] = Convert.ToBase64String(image.Data),
+                    },
+                });
+            }
+
+            blocks.Add(new JsonObject { ["type"] = "text", ["text"] = message.Content });
+            return blocks;
         }
 
         private static AiCompletion Read(JsonNode answer)

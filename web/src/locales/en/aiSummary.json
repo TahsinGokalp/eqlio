@@ -1,0 +1,28 @@
+{
+  "heading": "AI summary",
+  "badge": "AI-generated",
+  "intro": "A short summary of this scan for managers, written by an AI model from the scan's counts, rule names and comparison only. No page content is sent.",
+  "note": "Written by {model} on {date}. Every number in it was checked against the scan's results, but the wording can still be wrong. It is not a statement of conformance.",
+  "create": "Summarise",
+  "again": "Summarise again",
+  "creating": "Writing the summary…",
+  "done": "The summary is ready.",
+  "empty": "No summary in this language yet.",
+  "loadFailed": "The summary could not be loaded.",
+  "failed": "The AI provider did not answer. Try again later.",
+  "unverified": "The model's answers used numbers that are not in the scan's results or judged conformance, so none is shown. Try again, or choose a larger model in the AI settings.",
+  "notConfigured": "No AI model is set for summaries.",
+  "scanNotFinished": "A summary can be written once the scan has finished.",
+  "headings": {
+    "important": "Most important issues",
+    "groups": "Who is affected most",
+    "fixes": "Three fixes that gain the most",
+    "changes": "Change since the last scan"
+  },
+  "report": {
+    "include": "Start the report with the AI summary",
+    "includeHint": "The summary in the report's language is added before the results and marked as AI-generated.",
+    "missing": "To add the AI summary, write one in this language first: switch the interface to it and choose Summarise.",
+    "noSummary": "There is no AI summary in this language. Write one first."
+  }
+}

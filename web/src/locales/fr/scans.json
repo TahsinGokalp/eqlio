@@ -1,0 +1,38 @@
+{
+  "title": "Analyses",
+  "intro": "Les analyses les plus récentes de chaque projet. Les analyses se lancent depuis un projet.",
+  "toProjects": "Aller aux projets",
+  "form": {
+    "submit": "Lancer l'analyse",
+    "submitting": "Lancement…",
+    "failedToStart": "L'analyse n'a pas pu être lancée. Réessayez.",
+    "started": "L'analyse a démarré."
+  },
+  "list": {
+    "heading": "Analyses récentes",
+    "empty": "Aucune analyse pour l'instant.",
+    "loadFailed": "Les analyses n'ont pas pu être chargées.",
+    "page": "Page",
+    "status": "Statut",
+    "issues": "Problèmes",
+    "started": "Lancée le",
+    "view": "Voir les résultats pour {url}",
+    "project": "Projet",
+    "pages": "Pages",
+    "pagesProgress": "{done} sur {total}",
+    "pagesInline": "Pages : {value}",
+    "issuesInline": "Problèmes : {value}"
+  },
+  "status": {
+    "pending": "En attente",
+    "running": "En cours",
+    "completed": "Terminée",
+    "failed": "Échec",
+    "cancelled": "Arrêtée",
+    "interrupted": "Interrompue"
+  },
+  "trigger": {
+    "manual": "Lancée manuellement",
+    "scheduled": "Planifiée"
+  }
+}

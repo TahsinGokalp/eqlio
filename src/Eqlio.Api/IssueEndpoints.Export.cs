@@ -1,6 +1,7 @@
 using System.IO.Pipelines;
 using System.Text;
 using System.Text.Json;
+using Eqlio.Api.Accounts;
 using Eqlio.Core.Data;
 using Eqlio.Core.Issues;
 using Eqlio.Core.Scans;
@@ -43,7 +44,7 @@ public static partial class IssueEndpoints
         HttpRequest request, EqlioDbContext db, JsonSerializerOptions jsonOptions, IssueExportScope scope, Func<Task<bool>> exists,
         IQueryable<ScanIssue> occurrences, Guid? manualProject)
     {
-        var query = IssueQuery.Parse(request.Query, out var errors);
+        var query = IssueQuery.Parse(request.Query, out var errors, request.HttpContext.User.UserId());
         var format = request.Query["format"].ToString();
         if (format is not ("csv" or "json"))
         {
@@ -149,9 +150,18 @@ public static partial class IssueEndpoints
         await writer.FlushAsync(cancellationToken);
     }
 
-    private static Task<List<long>> SortedIdsAsync(
-        EqlioDbContext db, IQueryable<ScanIssue> filtered, Guid? manualProject, IssueQuery query, CancellationToken cancellationToken) =>
-        Sort(WithManual(db, Rows(db, filtered, query), manualProject, query), query).Select(row => row.IssueId).ToListAsync(cancellationToken);
+    private static async Task<List<long>> SortedIdsAsync(
+        EqlioDbContext db, IQueryable<ScanIssue> filtered, Guid? manualProject, IssueQuery query, CancellationToken cancellationToken)
+    {
+        var rows = WithManual(db, Rows(db, filtered, query), manualProject, query);
+        if (query.Sort != IssueSort.Priority)
+        {
+            return await Sort(rows, query).Select(row => row.IssueId).ToListAsync(cancellationToken);
+        }
+
+        var all = await rows.ToListAsync(cancellationToken);
+        return [.. ByPriority(all, await PrioritiesAsync(db, filtered, all, cancellationToken), query.Descending)];
+    }
 
     /// <summary>The issues in <paramref name="ids"/>, in that order, read a batch at a time.</summary>
     private static async IAsyncEnumerable<IssueExportDto> ExportRowsAsync(
@@ -198,7 +208,7 @@ public static partial class IssueEndpoints
                 .Select(i => new
                 {
                     i.Id, i.FirstSeenAt, i.LastSeenAt, i.Status, i.ReopenedAt, i.Review, i.Note,
-                    i.Source, i.RuleId, i.Title, i.Criterion, i.Impact, i.PageUrl, i.Selector,
+                    i.Source, i.RuleId, i.Title, i.Criterion, i.Impact, i.PageUrl, i.Selector, i.Fingerprint,
                 })
                 .ToDictionaryAsync(i => i.Id, cancellationToken);
 
@@ -229,7 +239,8 @@ public static partial class IssueEndpoints
                         issue.Review,
                         issue.Note,
                         new IssueExampleDto(issue.PageUrl, issue.Selector, null),
-                        IssueSource.Manual);
+                        IssueSource.Manual,
+                        issue.Fingerprint);
                     continue;
                 }
 
@@ -255,7 +266,8 @@ public static partial class IssueEndpoints
                     issue.ReopenedAt,
                     issue.Review,
                     issue.Note,
-                    new IssueExampleDto(first.PageUrl, first.Selector, first.Html));
+                    new IssueExampleDto(first.PageUrl, first.Selector, first.Html),
+                    Fingerprint: issue.Fingerprint);
             }
         }
     }
@@ -280,6 +292,7 @@ public record IssueExportScope(string Type, Guid Id);
 /// <summary>One issue in an export; <c>docs/export.md</c> describes every field.</summary>
 /// <param name="ScanId">The scan the issue's counts come from; empty for a manual issue.</param>
 /// <param name="Source">scan, or manual for an issue recorded from a failed criterion of an audit.</param>
+/// <param name="Fingerprint">What tells this issue from others across scans (<c>docs/issue-grouping.md</c>).</param>
 public record IssueExportDto(
     long Id,
     Guid? ScanId,
@@ -300,7 +313,8 @@ public record IssueExportDto(
     IssueReview? Review,
     string? Note,
     IssueExampleDto Example,
-    IssueSource Source = IssueSource.Scan)
+    IssueSource Source = IssueSource.Scan,
+    string? Fingerprint = null)
 {
     public int PageCount => Pages.Count;
 }

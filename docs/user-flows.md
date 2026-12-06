@@ -86,7 +86,7 @@ Step problems, besides those of loading a page (`timeout`, `httpStatus`, `privat
 | `flowSecretOrigin` | The secret would be typed into a page of another site (`url`, `origin`) |
 | `flowActionFailed` | The browser could not do the step (`detail`) |
 
-Scan problems: `flowStepFailed` (`flow`, `step`, `action`), `flowNotFound` (the flow was deleted before the scan ran), `flowSecretsUnreadable` (the key ring that encrypted the secrets is gone; enter them again). The interface, reports and alert e-mails show each in English, Turkish and German.
+Scan problems: `flowStepFailed` (`flow`, `step`, `action`), `flowNotFound` (the flow was deleted before the scan ran), `flowSecretsUnreadable` (the key ring that encrypted the secrets is gone; enter them again). The interface, reports and alert e-mails show each in every interface language.
 
 ## Trying a flow
 

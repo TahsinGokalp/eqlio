@@ -1,0 +1,77 @@
+{
+  "heading": "Connexion au site",
+  "intro": "Pour les pages qui ne s'affichent qu'après connexion. Les informations ne sont envoyées qu'au site du projet, jamais aux autres sites dont ses pages chargent des ressources, et sont stockées chiffrées. Elles ne sont jamais réaffichées. Pour se connecter par le formulaire du site, ajoutez un scénario de connexion sous « Scénarios utilisateur ».",
+  "loadFailed": "Les informations de connexion n'ont pas pu être chargées.",
+  "none": "Aucune information de connexion : le site est analysé sans connexion.",
+  "set": "Des informations de connexion sont définies pour {origin}.",
+  "summary": {
+    "basic": "authentification basique",
+    "headers": "en-têtes : {names}",
+    "cookies": "cookies : {names}"
+  },
+  "unreadable": "Les informations de connexion stockées ne peuvent plus être lues, par exemple parce que le trousseau de clés a été perdu. Les analyses de ce projet échouent tant que vous ne les saisissez pas à nouveau.",
+  "moved": "Les informations ont été saisies pour {origin}, et l'adresse d'accueil du projet se trouve désormais sur un autre site ; elles ne sont donc pas envoyées. Saisissez-les à nouveau.",
+  "suggestion": "Une analyse qui ouvre un lien de déconnexion met fin à sa propre session et s'arrête. Ces chemins de liens de déconnexion ne figurent pas encore dans « Ne jamais analyser ces chemins » :",
+  "addSuggestion": "Les ajouter à « Ne jamais analyser ces chemins »",
+  "excludesAdded": "Les chemins ont été ajoutés à « Ne jamais analyser ces chemins ».",
+  "excludesFailed": "Les chemins n'ont pas pu être ajoutés.",
+  "basic": {
+    "legend": "Authentification HTTP basique",
+    "hint": "La fenêtre de connexion propre au navigateur, comme sur les sites qui demandent un nom d'utilisateur et un mot de passe avant toute page.",
+    "label": "Utiliser l'authentification basique",
+    "userName": "Nom d'utilisateur",
+    "password": "Mot de passe",
+    "keepHint": "Stockés. Laissez les deux champs vides pour les conserver."
+  },
+  "headers": {
+    "legend": "En-têtes de requête",
+    "hint": "Envoyés avec chaque requête vers le site, par exemple Authorization: Bearer … ou X-Api-Key.",
+    "item": "En-tête {number}",
+    "name": "Nom de l'en-tête",
+    "value": "Valeur",
+    "valueHint": "Par exemple Bearer suivi du jeton.",
+    "remove": "Supprimer l'en-tête",
+    "add": "Ajouter un en-tête"
+  },
+  "cookies": {
+    "legend": "Cookies",
+    "hint": "Un cookie de session copié depuis un navigateur connecté, par exemple. Il n'est envoyé qu'à l'hôte propre du site.",
+    "item": "Cookie {number}",
+    "name": "Nom du cookie",
+    "value": "Valeur",
+    "remove": "Supprimer le cookie",
+    "add": "Ajouter un cookie"
+  },
+  "keepHint": "Stocké. Laissez vide pour le conserver.",
+  "signInPattern": "Page de connexion (facultatif)",
+  "signInPatternHint": "Un chemin comme /login*. Une page qui aboutit là signifie que la session a pris fin, et la page de connexion n'est jamais analysée comme résultat. Une page redirigée ailleurs qui demande un mot de passe compte aussi.",
+  "formNote": "Si une page répond 401 ou 403 ou aboutit à la page de connexion, la page de départ est vérifiée à nouveau. Si elle est aussi déconnectée, l'analyse s'arrête en indiquant pourquoi ; sinon, seule cette page est signalée.",
+  "save": "Enregistrer les informations",
+  "saving": "Enregistrement…",
+  "saved": "Les informations de connexion ont été enregistrées.",
+  "saveFailed": "Les informations de connexion n'ont pas pu être enregistrées.",
+  "remove": "Supprimer les informations",
+  "removeTitle": "Supprimer les informations de connexion ?",
+  "removeBody": "Les analyses de ce projet ouvriront alors le site sans connexion. Pour les réutiliser, il faudra les saisir à nouveau.",
+  "removed": "Les informations de connexion ont été supprimées.",
+  "removeFailed": "Les informations de connexion n'ont pas pu être supprimées.",
+  "cancel": "Annuler",
+  "errors": {
+    "none": "Saisissez une authentification basique, un en-tête ou un cookie. Pour analyser le site sans connexion, supprimez les informations de connexion.",
+    "userName": "Saisissez un nom d'utilisateur sans deux-points, de 200 caractères au plus.",
+    "password": "Saisissez le mot de passe correspondant au nom d'utilisateur, de 500 caractères au plus.",
+    "enterAgain": "Saisissez à nouveau la valeur : les valeurs stockées ne sont conservées que pour le site pour lequel elles ont été saisies.",
+    "signInPattern": "Saisissez un chemin qui commence par / et sans espaces, par exemple /login*.",
+    "tooMany": "{max} au plus.",
+    "headers": {
+      "name": "Saisissez un nom d'en-tête comme Authorization ou X-Api-Key, chaque nom une seule fois. Host, Cookie, User-Agent, Origin et les autres en-têtes que le navigateur définit lui-même ne peuvent pas être utilisés ; saisissez les cookies sous Cookies.",
+      "value": "Saisissez une valeur de 4 000 caractères au plus sur une seule ligne.",
+      "valueMissing": "Saisissez la valeur de l'en-tête."
+    },
+    "cookies": {
+      "name": "Saisissez le nom du cookie sans espaces, = ni ;, chaque nom une seule fois.",
+      "value": "Saisissez une valeur de 4 000 caractères au plus, sans espaces, guillemets, virgules, points-virgules ni barres obliques inverses.",
+      "valueMissing": "Saisissez la valeur du cookie."
+    }
+  }
+}

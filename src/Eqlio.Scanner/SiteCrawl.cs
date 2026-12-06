@@ -1,4 +1,5 @@
 using Eqlio.Core.Data;
+using Eqlio.Core.Documents;
 using Eqlio.Core.Evidence;
 using Eqlio.Core.Flows;
 using Eqlio.Core.Issues;
@@ -6,6 +7,7 @@ using Eqlio.Core.Projects;
 using Eqlio.Core.Rules;
 using Eqlio.Core.Scans;
 using Eqlio.Scanner.Crawling;
+using Eqlio.Scanner.Documents;
 using Eqlio.Scanner.Flows;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -51,6 +53,9 @@ internal sealed class SiteCrawl : IAsyncDisposable
     private readonly SemaphoreSlim _available = new(0);
     private readonly Dictionary<string, Task<(RobotsTxt Robots, ScanProblem? Problem)>> _robots = new(StringComparer.Ordinal);
 
+    /// <summary>Documents listed so far by address; only read and changed inside a save, which holds <see cref="_dbLock"/>.</summary>
+    private readonly Dictionary<string, ScanDocument> _documents = new(StringComparer.Ordinal);
+
     private SiteFetcher? _fetcher;
     private RequestGate _gate = null!;
     private int _budgetUsed;
@@ -62,6 +67,12 @@ internal sealed class SiteCrawl : IAsyncDisposable
     private string? _engineVersion;
     private IReadOnlyDictionary<string, EngineRule> _rules = null!;
     private string[] _ruleIds = [];
+
+    /// <summary>The keyboard rules among <see cref="_ruleIds"/>, run by pressing Tab through each page in the first viewport.</summary>
+    private IReadOnlySet<string> _keyboardRules = new HashSet<string>();
+
+    /// <summary>The layout rules among <see cref="_ruleIds"/>, run by changing each page in the first viewport.</summary>
+    private IReadOnlySet<string> _layoutRules = new HashSet<string>();
     private StopReason _stopReason;
     private CancellationTokenSource? _stop;
     private ScanProblem? _sessionProblem;
@@ -250,6 +261,11 @@ internal sealed class SiteCrawl : IAsyncDisposable
         }
 
         await RunWorkersAsync(token);
+
+        if (_site)
+        {
+            await CheckDocumentsAsync(token);
+        }
     }
 
     /// <summary>
@@ -472,6 +488,22 @@ internal sealed class SiteCrawl : IAsyncDisposable
         var build = await _scanner.GetRuleCatalogAsync();
         _rules = await WithDbAsync(() => RuleCatalogStore.EnsureAsync(_db, build.Catalog, CancellationToken.None));
         _ruleIds = RuleSelection.Select(_rules.Values, _settings.WcagVersion, _settings.WcagLevel);
+
+        // Keyboard rules run only when the project has them on, and never on the pages of a user flow, which are
+        // checked as the flow left them; rules that do not run must not mark their issues fixed.
+        if (!_settings.KeyboardChecks || _scan.Mode == ScanMode.Flow)
+        {
+            _ruleIds = [.. _ruleIds.Where(id => !KeyboardRules.IsKeyboardRule(id))];
+        }
+
+        // Layout rules likewise: a flow's page state cannot be narrowed or zoomed without changing it.
+        if (!_settings.LayoutChecks || _scan.Mode == ScanMode.Flow)
+        {
+            _ruleIds = [.. _ruleIds.Where(id => !LayoutRules.IsLayoutRule(id))];
+        }
+
+        _keyboardRules = _ruleIds.Where(KeyboardRules.IsKeyboardRule).ToHashSet(StringComparer.Ordinal);
+        _layoutRules = _ruleIds.Where(LayoutRules.IsLayoutRule).ToHashSet(StringComparer.Ordinal);
         _engineVersion = build.Catalog.EngineVersion;
         await SaveEngineVersionAsync();
     }
@@ -490,6 +522,19 @@ internal sealed class SiteCrawl : IAsyncDisposable
             .ToListAsync(token));
 
         _gate = new RequestGate(TimeSpan.FromMilliseconds(_settings.RequestDelayMs));
+
+        if (_site)
+        {
+            var documents = await WithDbAsync(() => _db.ScanDocuments
+                .AsNoTracking()
+                .Where(document => document.ScanId == _scan.Id)
+                .Select(document => new ScanDocument { Id = document.Id, Url = document.Url, Type = document.Type })
+                .ToListAsync(token));
+            foreach (var document in documents)
+            {
+                _documents[document.Url] = document;
+            }
+        }
 
         foreach (var page in pages)
         {
@@ -804,8 +849,9 @@ internal sealed class SiteCrawl : IAsyncDisposable
             }
         }
 
-        var screenshotPath = await WriteScreenshotsAsync(page, issues, screenshots, visit.FullPageScreenshot);
-        await SaveVisitAsync(page, visit, checkedIn, found, screenshotPath);
+        var screenshotPath = await WriteScreenshotsAsync(page, issues, screenshots, visit.FullPageScreenshot, visit.BeforeScreenshots);
+        var keyboardPath = await WriteKeyboardScreenshotAsync(page, visit.KeyboardScreenshot);
+        await SaveVisitAsync(page, visit, checkedIn, found, screenshotPath, keyboardPath);
         EnqueueQueued(found);
         await SaveLimitAsync();
         return healthy;
@@ -818,7 +864,9 @@ internal sealed class SiteCrawl : IAsyncDisposable
             try
             {
                 result = await slot.VisitAsync(
-                    new Uri(page.Url), viewport, _ruleIds, checkFinalUrl, fullPage, token, inventory: viewport == _viewports[0]);
+                    new Uri(page.Url), viewport, _ruleIds, checkFinalUrl, fullPage, token, inventory: viewport == _viewports[0],
+                    keyboard: viewport == _viewports[0] ? _keyboardRules : null,
+                    layout: viewport == _viewports[0] ? _layoutRules : null);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
@@ -1110,11 +1158,25 @@ internal sealed class SiteCrawl : IAsyncDisposable
     /// path. A file that cannot be written leaves its issue without a screenshot rather than failing the page.
     /// </summary>
     private async Task<string?> WriteScreenshotsAsync(
-        QueuedPage page, List<ScanIssue> issues, Dictionary<ScanIssue, byte[]> screenshots, byte[]? fullPage)
+        QueuedPage page, List<ScanIssue> issues, Dictionary<ScanIssue, byte[]> screenshots, byte[]? fullPage,
+        IReadOnlyDictionary<ScanIssue, byte[]>? before = null)
     {
         for (var index = 0; index < issues.Count; index++)
         {
             var issue = issues[index];
+            if (before is not null && before.TryGetValue(issue, out var earlier))
+            {
+                try
+                {
+                    issue.BeforeScreenshotPath = await _evidence.WriteAsync(
+                        _scan.Id, page.Id, index.ToString(System.Globalization.CultureInfo.InvariantCulture) + "-before", earlier, CancellationToken.None);
+                }
+                catch (IOException exception)
+                {
+                    _logger.LogWarning(exception, "Storing a screenshot of scan {ScanId} failed", _scan.Id);
+                }
+            }
+
             if (!screenshots.TryGetValue(issue, out var image))
             {
                 continue;
@@ -1148,8 +1210,28 @@ internal sealed class SiteCrawl : IAsyncDisposable
         }
     }
 
+    /// <summary>Writes the page screenshot of the keyboard walk; null without one or when it cannot be written.</summary>
+    private async Task<string?> WriteKeyboardScreenshotAsync(QueuedPage page, byte[]? image)
+    {
+        if (image is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            return await _evidence.WriteAsync(_scan.Id, page.Id, "keyboard", image, CancellationToken.None);
+        }
+        catch (IOException exception)
+        {
+            _logger.LogWarning(exception, "Storing the keyboard screenshot of scan {ScanId} failed", _scan.Id);
+            return null;
+        }
+    }
+
     private Task SaveVisitAsync(
-        QueuedPage page, PageVisit visit, List<string> viewports, List<ScanPage> found, string? screenshotPath) => SaveAsync(async () =>
+        QueuedPage page, PageVisit visit, List<string> viewports, List<ScanPage> found, string? screenshotPath,
+        string? keyboardPath = null) => SaveAsync(async () =>
     {
         await LinkIssuesAsync(visit.Issues ?? []);
 
@@ -1182,8 +1264,167 @@ internal sealed class SiteCrawl : IAsyncDisposable
             _db.ScanPageInventories.Add(new ScanPageInventory { PageId = page.Id, Data = inventory });
         }
 
+        if (visit.Keyboard is { } keyboard)
+        {
+            await _db.ScanPageKeyboards.Where(k => k.PageId == page.Id).ExecuteDeleteAsync(CancellationToken.None);
+            _db.ScanPageKeyboards.Add(new ScanPageKeyboard { PageId = page.Id, Data = keyboard, ScreenshotPath = keyboardPath });
+        }
+
         _db.ScanPages.AddRange(found);
+
+        if (_site)
+        {
+            await StageDocumentLinksAsync(page, visit);
+        }
     });
+
+    /// <summary>
+    /// Lists the documents the page links to, with the link's text there. A page checked again after a restart
+    /// replaces its links of the earlier attempt; a document already listed gets the page added to it.
+    /// </summary>
+    private async Task StageDocumentLinksAsync(QueuedPage page, PageVisit visit)
+    {
+        await _db.ScanDocumentLinks.Where(link => link.PageId == page.Id).ExecuteDeleteAsync(CancellationToken.None);
+        if (visit.Status != ScanPageStatus.Completed || visit.DocumentLinks is not { Count: > 0 } links)
+        {
+            return;
+        }
+
+        var baseUri = new Uri(visit.FinalUrl ?? page.Url);
+        var byUrl = new Dictionary<string, (DocumentType Type, string? Text)>(StringComparer.Ordinal);
+        foreach (var link in links)
+        {
+            if (!CrawlUrl.TryNormalize(link.Href, baseUri, out var uri) || ScanDocument.TypeOf(uri) is not { } type)
+            {
+                continue;
+            }
+
+            var text = string.IsNullOrWhiteSpace(link.Text) ? null : Truncate(link.Text.Trim(), ScanDocumentLink.TextMaxLength);
+            if (!byUrl.TryGetValue(uri.AbsoluteUri, out var known) || (known.Text is null && text is not null))
+            {
+                // The first link with a text names the document on this page.
+                byUrl[uri.AbsoluteUri] = (type, text);
+            }
+        }
+
+        var now = DateTimeOffset.UtcNow;
+        foreach (var (url, (type, text)) in byUrl)
+        {
+            if (_documents.TryGetValue(url, out var document) && document.Id > 0)
+            {
+                _db.ScanDocumentLinks.Add(new ScanDocumentLink { DocumentId = document.Id, PageId = page.Id, Text = text });
+                continue;
+            }
+
+            if (_documents.Count >= _scanner.Options.MaxDocuments)
+            {
+                continue;
+            }
+
+            // Its id is set when the save goes through, before the next save reads it.
+            document = new ScanDocument
+            {
+                ScanId = _scan.Id,
+                Url = url,
+                Type = type,
+                FoundAt = now,
+                Links = [new ScanDocumentLink { PageId = page.Id, Text = text }],
+            };
+            _documents[url] = document;
+            _db.ScanDocuments.Add(document);
+        }
+    }
+
+    /// <summary>
+    /// Asks for the headers of every document not yet checked, and for the first bytes of each PDF, through the same
+    /// target checks and with the same spacing between requests as the pages. Documents on other sites, or that
+    /// robots.txt refuses, are listed without a request.
+    /// </summary>
+    private async Task CheckDocumentsAsync(CancellationToken token)
+    {
+        var pending = await WithDbAsync(() => _db.ScanDocuments
+            .AsNoTracking()
+            .Where(document => document.ScanId == _scan.Id && document.Status == DocumentStatus.Pending)
+            .OrderBy(document => document.Id)
+            .Select(document => new { document.Id, document.Url, document.Type })
+            .ToListAsync(token));
+
+        foreach (var document in pending)
+        {
+            token.ThrowIfCancellationRequested();
+            var uri = new Uri(document.Url);
+            var result = new ScanDocument { Id = document.Id, Url = document.Url, Type = document.Type };
+
+            if (!IsOnSite(uri))
+            {
+                result.Status = DocumentStatus.Skipped;
+                result.Problem = DocumentProblem.OffSite;
+            }
+            else if (_settings.RespectRobotsTxt && !(await RobotsForAsync(CrawlUrl.Origin(uri))).Robots.IsAllowed(CrawlUrl.PathAndQuery(uri)))
+            {
+                result.Status = DocumentStatus.Skipped;
+                result.Problem = DocumentProblem.Robots;
+            }
+            else
+            {
+                await _gate.WaitTurnAsync(token);
+                var peek = document.Type == DocumentType.Pdf ? _scanner.Options.DocumentPeekBytes : 0;
+                var response = await _fetcher!.InspectDocumentAsync(uri, peek, token);
+                Describe(result, response);
+            }
+
+            await WithDbAsync(() => _db.ScanDocuments
+                .Where(d => d.Id == document.Id)
+                .ExecuteUpdateAsync(set => set
+                    .SetProperty(d => d.Status, result.Status)
+                    .SetProperty(d => d.Problem, result.Problem)
+                    .SetProperty(d => d.HttpStatus, result.HttpStatus)
+                    .SetProperty(d => d.ContentType, result.ContentType)
+                    .SetProperty(d => d.Size, result.Size)
+                    .SetProperty(d => d.Tagged, result.Tagged)
+                    .SetProperty(d => d.HasTitle, result.HasTitle)
+                    .SetProperty(d => d.HasLanguage, result.HasLanguage)
+                    .SetProperty(d => d.Language, result.Language)
+                    .SetProperty(d => d.CheckedAt, DateTimeOffset.UtcNow), CancellationToken.None));
+        }
+
+        static void Describe(ScanDocument result, DocumentResponse response)
+        {
+            result.HttpStatus = response.Status;
+            result.ContentType = Truncate(response.ContentType, ScanDocument.ContentTypeMaxLength);
+            result.Size = response.Size;
+            if (response.Blocked)
+            {
+                result.Status = DocumentStatus.Skipped;
+                result.Problem = DocumentProblem.Blocked;
+                return;
+            }
+
+            if (response.Status is not { } status)
+            {
+                result.Status = DocumentStatus.Failed;
+                result.Problem = DocumentProblem.Unreachable;
+                return;
+            }
+
+            if (status >= 400)
+            {
+                result.Status = DocumentStatus.Failed;
+                result.Problem = DocumentProblem.HttpError;
+                return;
+            }
+
+            result.Status = DocumentStatus.Checked;
+            if (result.Type == DocumentType.Pdf && response.Head is { } head)
+            {
+                var facts = PdfFirstLook.Read(head, response.Complete);
+                result.Tagged = facts.Tagged;
+                result.HasTitle = facts.HasTitle;
+                result.HasLanguage = facts.HasLanguage;
+                result.Language = facts.Language;
+            }
+        }
+    }
 
     /// <summary>
     /// Links each finding to the project's issue with the same fingerprint, creating the issues seen for the first

@@ -55,7 +55,7 @@ const taskFormError = ref('')
 const savingTasks = ref(false)
 
 function emptyTaskForm(): TaskForm {
-  return { explain: { providerId: '', model: '' }, fix: { providerId: '', model: '' } }
+  return { explain: { providerId: '', model: '' }, fix: { providerId: '', model: '' }, altText: { providerId: '', model: '' }, summary: { providerId: '', model: '' } }
 }
 
 function toTaskForm(value: AiSettings): TaskForm {
@@ -392,13 +392,13 @@ const selectClass =
             <Table v-else :label="t('ai.usage.listLabel')">
               <TableHeader>
                 <TableRow>
-                  <TableHead scope="col">{{ t('ai.usage.provider') }}</TableHead>
-                  <TableHead scope="col">{{ t('ai.usage.task') }}</TableHead>
-                  <TableHead scope="col" class="hidden md:table-cell">{{ t('ai.usage.model') }}</TableHead>
-                  <TableHead scope="col" class="hidden text-right sm:table-cell">{{ t('ai.usage.requests') }}</TableHead>
-                  <TableHead scope="col" class="hidden text-right sm:table-cell">{{ t('ai.usage.failures') }}</TableHead>
-                  <TableHead scope="col" class="hidden text-right sm:table-cell">{{ t('ai.usage.inputTokens') }}</TableHead>
-                  <TableHead scope="col" class="hidden text-right sm:table-cell">{{ t('ai.usage.outputTokens') }}</TableHead>
+                  <TableHead scope="col" class="whitespace-normal">{{ t('ai.usage.provider') }}</TableHead>
+                  <TableHead scope="col" class="whitespace-normal">{{ t('ai.usage.task') }}</TableHead>
+                  <TableHead scope="col" class="hidden whitespace-normal md:table-cell">{{ t('ai.usage.model') }}</TableHead>
+                  <TableHead scope="col" class="hidden text-right whitespace-normal sm:table-cell">{{ t('ai.usage.requests') }}</TableHead>
+                  <TableHead scope="col" class="hidden text-right whitespace-normal sm:table-cell">{{ t('ai.usage.failures') }}</TableHead>
+                  <TableHead scope="col" class="hidden text-right whitespace-normal sm:table-cell">{{ t('ai.usage.inputTokens') }}</TableHead>
+                  <TableHead scope="col" class="hidden text-right whitespace-normal sm:table-cell">{{ t('ai.usage.outputTokens') }}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

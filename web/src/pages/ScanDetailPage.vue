@@ -2,6 +2,7 @@
 import { ArrowLeftIcon, ExternalLinkIcon, ListFilterIcon, SquareIcon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import ElementScreenshot from '@/components/scans/ElementScreenshot.vue'
 import { useRoute, useRouter, type LocationQuery, type LocationQueryRaw } from 'vue-router'
 import { toast } from 'vue-sonner'
 import {
@@ -9,6 +10,7 @@ import {
   NotFoundError,
   UnauthorizedError,
   type PagedList,
+  type ProjectLanguage,
   type ScanDetail,
   type ScanFindingFilter,
   type ScanIssue,
@@ -22,6 +24,7 @@ import PageHeading from '@/components/PageHeading.vue'
 import FlowStepResults from '@/components/flows/FlowStepResults.vue'
 import DeleteScanDialog from '@/components/scans/DeleteScanDialog.vue'
 import PageStatus from '@/components/scans/PageStatus.vue'
+import ScanAiSummary from '@/components/scans/ScanAiSummary.vue'
 import ScanChanges from '@/components/scans/ScanChanges.vue'
 import ScanReports from '@/components/scans/ScanReports.vue'
 import ScoreSummary from '@/components/score/ScoreSummary.vue'
@@ -30,13 +33,18 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { useAiStatus } from '@/composables/useAiStatus'
 import { usePolling } from '@/composables/usePolling'
 import { commonErrorMessage } from '@/lib/errors'
 import { useDocumentTitle } from '@/lib/documentTitle'
 import { viewports } from '@/lib/issueQuery'
 import { scanProblemText } from '@/lib/scanProblem'
 import { useRuleText } from '@/rules/ruleText'
+import { hasRole } from '@/session'
 
+const ai = useAiStatus()
+/** The languages the scan's AI summary is stored in, for the report option. */
+const summaryLanguages = ref<ProjectLanguage[]>([])
 const { t, te, d, locale } = useI18n()
 const { ruleHelp, ruleDescription } = useRuleText()
 const route = useRoute()
@@ -148,12 +156,6 @@ function problemText(problem: ScanPage['problem'], error: string | null): string
   return scanProblemText(problem, error, t, te)
 }
 
-/** The text alternative of an element's screenshot: which element, and which rule it fails. */
-function screenshotAlt(element: ScanIssue, rule: string): string {
-  return element.selector
-    ? t('results.screenshot.alt', { selector: element.selector, rule })
-    : t('results.screenshot.altNoSelector', { rule })
-}
 
 async function deleted() {
   const projectId = summary.value?.projectId
@@ -404,7 +406,7 @@ async function cancel() {
       <div v-if="active" class="flex flex-wrap items-center gap-3">
         <p class="text-muted-foreground">{{ t('results.inProgress') }}</p>
         <Button
-          v-if="!stopping"
+          v-if="!stopping && hasRole('member')"
           variant="outline"
           :disabled="cancelling"
           data-testid="cancel-scan"
@@ -414,13 +416,17 @@ async function cancel() {
           {{ t('results.cancel') }}
         </Button>
       </div>
-      <div v-else>
+      <div v-else-if="hasRole('admin')">
         <Button variant="outline" data-testid="delete-scan" @click="deleteOpen = true">
           <Trash2Icon aria-hidden="true" />
           {{ t('results.delete.button') }}
         </Button>
         <DeleteScanDialog v-model:open="deleteOpen" :scan-id="summary.id" @deleted="deleted" />
       </div>
+
+      <Alert v-if="summary.prunedAt" data-testid="scan-pruned">
+        <AlertDescription>{{ t('results.pruned', { date: d(new Date(summary.prunedAt), { dateStyle: 'medium' }) }) }}</AlertDescription>
+      </Alert>
 
       <Alert v-if="summary.status === 'failed'" variant="destructive">
         <AlertTitle>{{ t('results.failed') }}</AlertTitle>
@@ -445,7 +451,8 @@ async function cancel() {
       <template v-if="hasResults">
         <ScoreSummary v-if="summary.score && !active" :score="summary.score" :heading="t('score.heading')" />
         <ScanChanges v-if="scan.comparison && !active" :comparison="scan.comparison" />
-        <ScanReports v-if="!active" :scan-id="summary.id" />
+        <ScanAiSummary v-if="!active" :scan-id="summary.id" @languages="summaryLanguages = $event" />
+        <ScanReports v-if="!active" :scan-id="summary.id" :summary-languages="summaryLanguages" />
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 id="issues-heading" ref="issuesHeading" tabindex="-1" class="text-lg font-semibold outline-hidden">
             {{ t('results.issueCount', shownCount) }}
@@ -467,6 +474,27 @@ async function cancel() {
             class="text-primary inline-flex min-h-6 items-center underline underline-offset-4"
             data-testid="scan-review"
           >{{ t('results.reviewThem') }}</RouterLink>
+        </p>
+        <p v-if="(scan?.documentCount ?? 0) > 0">
+          <RouterLink
+            :to="{ name: 'scan-documents', params: { id: summary.id } }"
+            class="text-primary inline-flex min-h-6 items-center underline underline-offset-4"
+            data-testid="scan-documents"
+          >{{ t('documents.link', scan?.documentCount ?? 0) }}</RouterLink>
+        </p>
+        <p v-if="(scan?.mediaCount ?? 0) > 0">
+          <RouterLink
+            :to="{ name: 'scan-media', params: { id: summary.id } }"
+            class="text-primary inline-flex min-h-6 items-center underline underline-offset-4"
+            data-testid="scan-media"
+          >{{ t('media.link', scan?.mediaCount ?? 0) }}</RouterLink>
+        </p>
+        <p v-if="ai.enabled('altText') && !active">
+          <RouterLink
+            :to="{ name: 'scan-alt-text', params: { id: summary.id } }"
+            class="text-primary inline-flex min-h-6 items-center underline underline-offset-4"
+            data-testid="scan-alt-text"
+          >{{ t('altText.link') }}</RouterLink>
         </p>
 
         <div v-if="pageFilter" class="flex flex-wrap items-center gap-3" data-testid="page-filter">
@@ -551,18 +579,12 @@ async function cancel() {
                     v-if="element.html"
                     class="bg-muted overflow-x-auto rounded-md p-2 text-xs whitespace-pre-wrap break-all"
                   ><code>{{ element.html }}</code></pre>
-                  <img
-                    v-if="element.hasScreenshot"
-                    :src="api.issueScreenshotUrl(summary.id, element.id)"
-                    :alt="screenshotAlt(element, ruleHelp(group).text)"
-                    loading="lazy"
-                    decoding="async"
-                    class="h-auto max-w-full justify-self-start rounded-md border"
-                    data-testid="element-screenshot"
+                  <ElementScreenshot
+                    :scan-id="summary.id"
+                    :rule-id="group.ruleId"
+                    :rule="ruleHelp(group).text"
+                    :element="element"
                   />
-                  <p v-else-if="element.screenshotSkip" class="text-muted-foreground text-xs" data-testid="screenshot-skip">
-                    {{ t(`results.screenshot.skip.${element.screenshotSkip}`) }}
-                  </p>
                 </li>
               </ul>
               <div
@@ -616,6 +638,14 @@ async function cancel() {
                     <span class="sr-only">{{ t('results.pages.screenshotOf', { page: pageLabel(page) }) }} {{ t('results.newTab') }}</span>
                     <ExternalLinkIcon class="size-3.5" aria-hidden="true" />
                   </a>
+                  <RouterLink
+                    v-if="page.hasKeyboard"
+                    :to="{ name: 'scan-keyboard', params: { id: summary.id, pageId: page.id } }"
+                    class="text-primary flex min-h-6 w-fit items-center text-xs underline underline-offset-4"
+                    data-testid="page-keyboard"
+                  >
+                    {{ t('results.pages.keyboard') }}<span class="sr-only">: {{ pageLabel(page) }}</span>
+                  </RouterLink>
                   <Button
                     v-if="page.status === 'completed' && checkedPageCount > 1 && pageFilterId !== page.id"
                     variant="link"

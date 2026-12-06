@@ -21,7 +21,7 @@ A criterion outside the audit's standard (a Level AA criterion in a Level A audi
 The steps are data, in two kinds of file:
 
 - `web/src/guided/tests.json`: the tests and their steps, with what each step checks. Read by the interface and built into the server, which works out the results from it.
-- `web/src/locales/<language>/guided.json`, under `tests`: the wording of every test and step in English, Turkish and German. Each step has a `title` (the question), `do` (what to do), `expect` (what to expect) and, for a step that lists the page's items, `item` (the question asked of each). A translation is changed without touching code; the tests check that every step has all its texts in every language.
+- `web/src/locales/<language>/guided.json`, under `tests`: the wording of every test and step in every interface language ([languages.md](languages.md)). Each step has a `title` (the question), `do` (what to do), `expect` (what to expect) and, for a step that lists the page's items, `item` (the question asked of each). A translation is changed without touching code; the tests check that every step has all its texts in every language.
 
 A step in `tests.json` has:
 

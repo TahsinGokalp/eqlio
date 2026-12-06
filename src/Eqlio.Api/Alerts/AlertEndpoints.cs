@@ -1,3 +1,5 @@
+using Eqlio.Api.Accounts;
+using Eqlio.Core.Accounts;
 using Eqlio.Core.Ai;
 using Eqlio.Core.Alerts;
 using Eqlio.Core.Data;
@@ -12,7 +14,7 @@ public static class AlertEndpoints
 
     public static void MapAlertEndpoints(this RouteGroupBuilder api)
     {
-        var projects = api.MapGroup("/projects/{id:guid}").WithTags("Alerts");
+        var projects = api.MapGroup("/projects/{id:guid}").WithTags("Alerts").RequireRole(UserRole.Admin);
         projects.MapGet("/alerts", GetAlerts)
             .WithSummary("Who is told about the project's scans by e-mail and when, and whether a mail server is set")
             .Produces<ProjectAlertsDto>()
@@ -28,7 +30,7 @@ public static class AlertEndpoints
             .Produces<IReadOnlyList<WebhookDto>>()
             .ProducesProblem(StatusCodes.Status404NotFound);
         projects.MapPost("/webhooks", CreateWebhook)
-            .WithSummary("Add a webhook: an address that passes the internal-network check, a signing secret and its events")
+            .WithSummary("Add a webhook or a Slack, Teams or Discord channel: an address that passes the internal-network check, a signing secret (webhooks only) and its events")
             .Produces<WebhookDto>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
@@ -106,6 +108,7 @@ public static class AlertEndpoints
     private static async Task<IResult> CreateWebhook(
         Guid id,
         WebhookRequest request,
+        HttpContext context,
         EqlioDbContext db,
         SecretProtector secrets,
         WebhookClient client,
@@ -117,7 +120,7 @@ public static class AlertEndpoints
             return Results.NotFound();
         }
 
-        var (valid, errors) = await request.ValidateAsync(isNew: true, client, cancellationToken);
+        var (valid, errors) = await request.ValidateAsync(null, client, cancellationToken);
         if (valid is null)
         {
             return Results.ValidationProblem(errors);
@@ -136,14 +139,17 @@ public static class AlertEndpoints
         {
             Id = Guid.CreateVersion7(),
             ProjectId = id,
-            Url = valid.Url,
-            SecretCipher = secrets.Protect(valid.Secret!, SecretProtector.WebhookSecret),
+            Kind = valid.Kind,
+            Url = string.Empty,
+            SecretCipher = string.Empty,
             Events = valid.Events,
             Enabled = valid.Enabled,
             CreatedAt = now,
             UpdatedAt = now,
         };
+        valid.ApplyTo(hook, secrets);
         db.Webhooks.Add(hook);
+        db.Record(context, SecurityEventKind.WebhookCreated, WebhookHost(hook.Url), projectId: id);
         await db.SaveChangesAsync(cancellationToken);
         return Results.Created($"/api/projects/{id}/webhooks/{hook.Id}", WebhookDto.From(hook, secrets, null));
     }
@@ -152,6 +158,7 @@ public static class AlertEndpoints
         Guid id,
         Guid webhookId,
         WebhookRequest request,
+        HttpContext context,
         EqlioDbContext db,
         SecretProtector secrets,
         WebhookClient client,
@@ -164,21 +171,22 @@ public static class AlertEndpoints
             return Results.NotFound();
         }
 
-        var (valid, errors) = await request.ValidateAsync(isNew: false, client, cancellationToken);
+        var (valid, errors) = await request.ValidateAsync(hook, client, cancellationToken);
         if (valid is null)
         {
             return Results.ValidationProblem(errors);
         }
 
-        hook.Url = valid.Url;
         hook.Events = valid.Events;
         hook.Enabled = valid.Enabled;
-        if (valid.Secret is { } secret)
-        {
-            hook.SecretCipher = secrets.Protect(secret, SecretProtector.WebhookSecret);
-        }
-
+        valid.ApplyTo(hook, secrets);
         hook.UpdatedAt = time.GetUtcNow();
+        var changedSecret = valid.Kind == WebhookKind.Webhook ? valid.Secret is not null : valid.Url is not null;
+        db.Record(
+            context,
+            SecurityEventKind.WebhookChanged,
+            WebhookHost(hook.Url) + (changedSecret ? (hook.IsChat ? " (address changed)" : " (secret changed)") : string.Empty),
+            projectId: id);
         await db.SaveChangesAsync(cancellationToken);
         var last = await db.WebhookDeliveries.AsNoTracking()
             .Where(delivery => delivery.WebhookId == hook.Id)
@@ -187,11 +195,22 @@ public static class AlertEndpoints
         return Results.Ok(WebhookDto.From(hook, secrets, last));
     }
 
-    private static async Task<IResult> DeleteWebhook(Guid id, Guid webhookId, EqlioDbContext db, CancellationToken cancellationToken)
+    private static async Task<IResult> DeleteWebhook(Guid id, Guid webhookId, HttpContext context, EqlioDbContext db, CancellationToken cancellationToken)
     {
+        var url = await db.Webhooks.Where(h => h.Id == webhookId && h.ProjectId == id).Select(h => h.Url).FirstOrDefaultAsync(cancellationToken);
         var deleted = await db.Webhooks.Where(h => h.Id == webhookId && h.ProjectId == id).ExecuteDeleteAsync(cancellationToken);
-        return deleted == 0 ? Results.NotFound() : Results.NoContent();
+        if (deleted == 0)
+        {
+            return Results.NotFound();
+        }
+
+        db.Record(context, SecurityEventKind.WebhookDeleted, url is null ? null : WebhookHost(url), projectId: id);
+        await db.SaveChangesAsync(cancellationToken);
+        return Results.NoContent();
     }
+
+    /// <summary>Only the host of a webhook goes into the security log: its path or query may hold a secret.</summary>
+    private static string WebhookHost(string url) => Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.Host : string.Empty;
 
     private static async Task<IResult> TestWebhook(
         Guid id, Guid webhookId, EqlioDbContext db, WebhookDeliverer deliverer, TimeProvider time, CancellationToken cancellationToken)
@@ -213,14 +232,16 @@ public static class AlertEndpoints
             CreatedAt = now,
             Payload = string.Empty,
         };
-        delivery.Payload = ping.Serialize(delivery.Id);
+        delivery.Payload = hook.IsChat ? ChatMessages.ForPing(hook.Kind, project) : ping.Serialize(delivery.Id);
 
         // A test is tried once, even when turned off, so the address can be checked before events are sent to it.
         var result = await deliverer.AttemptAsync(new Webhook
         {
             Id = hook.Id,
             ProjectId = hook.ProjectId,
+            Kind = hook.Kind,
             Url = hook.Url,
+            UrlCipher = hook.UrlCipher,
             SecretCipher = hook.SecretCipher,
             Events = hook.Events,
             Enabled = true,
@@ -322,36 +343,102 @@ public record ProjectAlertsRequest(IReadOnlyList<string>? Recipients, string? Ne
 }
 
 /// <summary>
-/// The body of create and update. <see cref="Secret"/> is needed to create a webhook; on update, left out (or null) it
-/// keeps the stored one.
+/// The body of create and update. For a <c>webhook</c>, <see cref="Secret"/> is needed to create it; on update, left out
+/// (or null) it keeps the stored one. For a chat channel (<c>slack</c>, <c>teams</c>, <c>discord</c>) there is no secret:
+/// its address is the secret, so on update a <see cref="Url"/> left out keeps the stored one.
 /// </summary>
+/// <param name="Kind">webhook (the default), slack, teams or discord; it cannot change once the webhook is added.</param>
+/// <param name="Url">For a chat channel, the address the service gives, on its own domain (see <c>docs/chat-notifications.md</c>).</param>
 /// <param name="Events">Any of scan.completed, scan.failed, issues.new, issues.fixed; at least one.</param>
 /// <param name="Enabled">Whether events are sent; true when left out.</param>
-public record WebhookRequest(string? Url, string? Secret, IReadOnlyList<string>? Events, bool? Enabled)
+public record WebhookRequest(string? Url, string? Secret, IReadOnlyList<string>? Events, bool? Enabled, string? Kind = null)
 {
-    public sealed record Valid(string Url, string? Secret, WebhookEventTypes Events, bool Enabled);
+    public static readonly IReadOnlyDictionary<string, WebhookKind> Kinds = new Dictionary<string, WebhookKind>
+    {
+        ["webhook"] = WebhookKind.Webhook,
+        ["slack"] = WebhookKind.Slack,
+        ["teams"] = WebhookKind.Teams,
+        ["discord"] = WebhookKind.Discord,
+    };
 
+    /// <param name="Url">The address to store; null to keep a chat channel's stored one.</param>
+    /// <param name="Secret">The signing secret to store; null to keep the stored one (or for a chat channel).</param>
+    public sealed record Valid(WebhookKind Kind, string? Url, string? Secret, WebhookEventTypes Events, bool Enabled)
+    {
+        /// <summary>Stores the address and secret: a chat channel's address encrypted, with only its host shown.</summary>
+        public void ApplyTo(Webhook hook, SecretProtector secrets)
+        {
+            if (Kind == WebhookKind.Webhook)
+            {
+                hook.Url = Url!;
+                if (Secret is not null)
+                {
+                    hook.SecretCipher = secrets.Protect(Secret, SecretProtector.WebhookSecret);
+                }
+            }
+            else if (Url is not null)
+            {
+                hook.Url = ChatChannels.Shown(Url);
+                hook.UrlCipher = secrets.Protect(Url, SecretProtector.ChatWebhookUrl);
+            }
+        }
+    }
+
+    /// <param name="stored">The webhook being changed; null when one is added.</param>
     public async Task<(Valid? Valid, Dictionary<string, string[]> Errors)> ValidateAsync(
-        bool isNew, WebhookClient client, CancellationToken cancellationToken)
+        Webhook? stored, WebhookClient client, CancellationToken cancellationToken)
     {
         var errors = new Dictionary<string, string[]>();
 
+        var kind = stored?.Kind ?? WebhookKind.Webhook;
+        if (!string.IsNullOrWhiteSpace(Kind))
+        {
+            if (!Kinds.TryGetValue(Kind.Trim(), out var asked))
+            {
+                errors["kind"] = [$"Choose one of: {string.Join(", ", Kinds.Keys)}."];
+            }
+            else if (stored is not null && asked != stored.Kind)
+            {
+                errors["kind"] = ["The kind of a webhook cannot be changed; add a new one instead."];
+            }
+            else
+            {
+                kind = asked;
+            }
+        }
+
         var url = Url?.Trim() ?? string.Empty;
-        if (url.Length is 0 or > Webhook.UrlMaxLength ||
+        var keepUrl = kind != WebhookKind.Webhook && stored is not null && url.Length == 0;
+        if (keepUrl)
+        {
+            url = string.Empty;
+        }
+        else if (url.Length is 0 or > Webhook.UrlMaxLength ||
             !Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
             (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps) ||
             uri.UserInfo.Length > 0 || uri.Fragment.Length > 0)
         {
             errors["url"] = ["Enter a full http or https address without a user name or fragment."];
         }
+        else if (kind != WebhookKind.Webhook && ChatChannels.CheckAddress(kind, url, client.Policy) is { } notService)
+        {
+            errors["url"] = [notService];
+        }
         else if (await client.CheckAsync(url, cancellationToken) is { } refused)
         {
             errors["url"] = [refused];
         }
 
-        if (Secret is null)
+        if (kind != WebhookKind.Webhook)
         {
-            if (isNew)
+            if (Secret is not null)
+            {
+                errors["secret"] = ["A chat channel has no secret: its address is kept secret instead."];
+            }
+        }
+        else if (Secret is null)
+        {
+            if (stored is null)
             {
                 errors["secret"] = [$"Enter a secret of at least {Webhook.SecretMinLength} characters."];
             }
@@ -380,15 +467,20 @@ public record WebhookRequest(string? Url, string? Secret, IReadOnlyList<string>?
             errors["events"] = ["Choose at least one event."];
         }
 
-        return errors.Count > 0 ? (null, errors) : (new Valid(url, Secret, events, Enabled ?? true), errors);
+        return errors.Count > 0
+            ? (null, errors)
+            : (new Valid(kind, keepUrl ? null : url, kind == WebhookKind.Webhook ? Secret : null, events, Enabled ?? true), errors);
     }
 }
 
 /// <param name="Events">The events it is sent, by their names on the wire.</param>
-/// <param name="SecretUnreadable">The stored secret cannot be decrypted (the key ring was lost); a new one must be entered. The secret itself is never sent back.</param>
+/// <param name="Kind">webhook, slack, teams or discord.</param>
+/// <param name="Url">The address; for a chat channel, whose address is its secret, only its scheme and host (<c>https://hooks.slack.com/…</c>).</param>
+/// <param name="SecretUnreadable">The stored secret (for a chat channel, its address) cannot be decrypted (the key ring was lost); it must be entered again. Neither is ever sent back.</param>
 /// <param name="LastDelivery">The most recent delivery; empty while there has been none.</param>
 public record WebhookDto(
     Guid Id,
+    string Kind,
     string Url,
     IReadOnlyList<string> Events,
     bool Enabled,
@@ -399,10 +491,13 @@ public record WebhookDto(
 {
     public static WebhookDto From(Webhook hook, SecretProtector secrets, WebhookDelivery? last) => new(
         hook.Id,
+        hook.Kind.ToString().ToLowerInvariant(),
         hook.Url,
         WebhookEvents.ToNames(hook.Events),
         hook.Enabled,
-        secrets.TryUnprotect(hook.SecretCipher, SecretProtector.WebhookSecret) is null,
+        hook.IsChat
+            ? hook.UrlCipher is null || secrets.TryUnprotect(hook.UrlCipher, SecretProtector.ChatWebhookUrl) is null
+            : secrets.TryUnprotect(hook.SecretCipher, SecretProtector.WebhookSecret) is null,
         hook.CreatedAt,
         hook.UpdatedAt,
         last is null ? null : WebhookDeliveryDto.From(last));

@@ -1,0 +1,95 @@
+{
+  "title": "Storage",
+  "intro": "How much space each project's scans take, and how long their results are kept. Removing results never removes issues, their history or comments.",
+  "loadFailed": "The storage details could not be loaded. Try again.",
+  "kilobytes": "{size} KB",
+  "megabytes": "{size} MB",
+  "gigabytes": "{size} GB",
+  "counts": {
+    "scans": "no scans | 1 scan | {count} scans",
+    "findings": "no findings | 1 finding | {count} findings",
+    "files": "no files | 1 file | {count} files"
+  },
+  "removed": "{scans}, {findings} and {files} ({size}) removed",
+  "rule": {
+    "title": "Retention rule",
+    "hint": "Applies to every project that has no rule of its own.",
+    "removed": "Past the rule, a scan's pages, findings, screenshots and reports are removed.",
+    "kept": "The scan stays in the lists with its counts and score, so trends do not change. Issues, their status history and comments are kept, with the latest finding of each issue.",
+    "exempt": "Scans an audit's sample was drawn from, scans still running and each project's latest completed scan are never removed.",
+    "nightly": "The rule is applied every night; you can also apply it now.",
+    "keepScans": "Keep the latest scans",
+    "keepDays": "Keep scans of the last days",
+    "emptyHint": "Leave empty for no limit.",
+    "keepScansInvalid": "Enter a whole number from 1 to {max}, or leave it empty.",
+    "keepDaysInvalid": "Enter a whole number from 1 to {max}, or leave it empty.",
+    "unlimited": "results are kept for good",
+    "latestScans": "the latest scan | the latest scan | the latest {count} scans",
+    "lastDays": "scans of the last day | scans of the last day | scans of the last {count} days",
+    "and": " and ",
+    "current": "Now: {rule}.",
+    "save": "Save rule",
+    "saving": "Saving…",
+    "saved": "The retention rule has been saved.",
+    "saveFailed": "The retention rule could not be saved. Try again."
+  },
+  "cleanUp": {
+    "button": "Apply the rules now",
+    "running": "Applying…",
+    "done": "Clean-up finished: {removed}.",
+    "nothing": "Clean-up finished: nothing was past the rules.",
+    "failed": "The clean-up could not be run. Try again."
+  },
+  "usage": {
+    "title": "Storage use by project",
+    "hint": "The database size is an estimate of each project's rows, without indexes. Files are screenshots, report files and audit evidence.",
+    "database": "Database",
+    "files": "Files",
+    "empty": "There are no projects yet.",
+    "label": "Projects and their storage use",
+    "project": "Project",
+    "rule": "Retention",
+    "scans": "Scans",
+    "databaseColumn": "Database",
+    "filesColumn": "Files",
+    "actions": "Actions",
+    "followsInstallation": "Follows the installation's rule",
+    "scanCount": "{scans}, results removed from {pruned}",
+    "narrowSizes": "Database {database}, files {files}"
+  },
+  "project": {
+    "edit": "Change rule",
+    "editOf": "Change rule for {name}",
+    "title": "Retention rule of {name}",
+    "hint": "The installation's rule: {rule}.",
+    "legend": "Rule",
+    "followInstallation": "Follow the installation's rule",
+    "own": "Use a rule of its own",
+    "saved": "The retention rule of {name} has been saved."
+  },
+  "delete": {
+    "button": "Delete scan data",
+    "buttonOf": "Delete scan data of {name}",
+    "title": "Delete all scan data of {name}?",
+    "body": "The project's {count} scans are deleted with their pages, findings, screenshots and reports, and its trends start again. The project, its issues, their history and comments stay. Scans of a completed audit and scans still running are kept. This cannot be undone.",
+    "confirm": "Delete scan data",
+    "deleting": "Deleting…",
+    "done": "Scan data of {name} deleted: {removed}.",
+    "nothing": "{name} had no scan data that could be deleted.",
+    "failed": "The scan data could not be deleted. Try again."
+  },
+  "cleanups": {
+    "title": "Latest removals",
+    "hint": "Every removal of scan data, by the nightly clean-up or by a person.",
+    "empty": "No scan data has been removed yet.",
+    "label": "Latest removals of scan data",
+    "at": "When",
+    "what": "What was removed",
+    "deletedProject": "a deleted project",
+    "kinds": {
+      "retention": "Retention rule applied to {project}",
+      "scan": "A scan of {project} deleted",
+      "project": "All scan data of {project} deleted"
+    }
+  }
+}

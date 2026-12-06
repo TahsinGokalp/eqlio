@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panadería Northwind: horario</title>
+<link rel="icon" href="data:,">
+<style>
+  body { margin: 0; font-family: Georgia, serif; color: #222; background: #fdfaf3; }
+  header, main, footer { max-width: 44rem; margin: 0 auto; padding: 1rem; }
+  header { border-bottom: 1px solid #b9ab8c; }
+  nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 1rem; padding: 0; }
+  a { color: #8a3b12; }
+  h1 { font-size: 2rem; }
+  .badge { display: inline-block; padding: .2rem .6rem; background: #8a3b12; color: #fff; border-radius: 1rem; animation: pulse 2s infinite; }
+  @keyframes pulse { 50% { transform: scale(1.1); } }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: .4rem; border-bottom: 1px solid #b9ab8c; }
+  .hero { width: 100%; height: auto; display: block; }
+  label { display: block; margin-top: .5rem; }
+  input, button { font: inherit; padding: .4rem; }
+  button { background: #8a3b12; color: #fff; border: 0; border-radius: .3rem; margin-top: .5rem; transition: background .5s; }
+</style>
+<script src="/eqlio-toolbar.js" defer></script>
+</head>
+<body>
+<header>
+  <p><strong>Panadería Northwind</strong> <span class="badge">Recién hecho hoy</span></p>
+  <nav aria-label="Principal"><ul><li><a href="/spanish.html">Inicio</a></li><li><a href="/spanish.html#hours">Horario</a></li><li><a href="/spanish.html#contact">Contacto</a></li></ul></nav>
+</header>
+<main>
+  <h1>Horario de apertura</h1>
+  <img class="hero" alt="Un pan sobre una tabla de madera" width="640" height="200" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 200'%3E%3Crect width='640' height='200' fill='%23e9c99a'/%3E%3Cellipse cx='320' cy='110' rx='170' ry='60' fill='%23a5612b'/%3E%3Cpath d='M220 95q20-20 40 0M300 85q20-20 40 0M380 95q20-20 40 0' stroke='%23f3dcb4' stroke-width='8' fill='none'/%3E%3C/svg%3E">
+  <p>Horneamos cada mañana desde las cinco. El pan de horno de leña está listo a las siete; los pasteles y la bollería llegan a lo largo de la mañana. Los días festivos abrimos más tarde, y cerramos dos semanas en agosto. Nuestros vecinos ingleses llaman al pan de masa madre <span lang="en">sourdough bread</span>.</p>
+  <h2 id="hours">Esta semana</h2>
+  <table>
+    <caption>Horario de apertura de esta semana</caption>
+    <thead><tr><th scope="col">Día</th><th scope="col">Apertura</th><th scope="col">Cierre</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">De lunes a viernes</th><td>7:00</td><td>18:30</td></tr>
+      <tr><th scope="row">Sábado</th><td>7:00</td><td>14:00</td></tr>
+      <tr><th scope="row">Domingo</th><td>8:00</td><td>12:00</td></tr>
+    </tbody>
+  </table>
+  <h2 id="contact">Encargar una tarta</h2>
+  <p>Indíquenos la fecha y el número de invitados. Lea antes nuestras <a href="/spanish.html#terms">condiciones de pedido</a>.</p>
+  <form action="/spanish.html" onsubmit="event.preventDefault()">
+    <label for="name">Su nombre</label>
+    <input id="name" name="name" autocomplete="name">
+    <label for="date">Fecha</label>
+    <input id="date" name="date" type="date">
+    <button type="submit">Enviar el pedido</button>
+  </form>
+</main>
+<footer><p>Panadería Northwind, calle del Mercado 4. <a href="/spanish.html#privacy">Privacidad</a></p></footer>
+</body>
+</html>

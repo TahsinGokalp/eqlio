@@ -1,0 +1,17 @@
+{
+  "standardName": "EN 301 549 V{version}",
+  "clause": "Abschnitt der EN 301 549",
+  "manualClause": "Nur manuell geprüft, keine Entsprechung in WCAG",
+  "manualGuide": "Dieser Abschnitt der EN 301 549 hat keine Entsprechung in WCAG, und keine Regel prüft ihn. Er gilt nur, wo die Website das hat, worum es im Abschnitt geht, etwa Videos, Dokumentation oder Supportdienste; lesen Sie den Abschnitt in der Norm, prüfen Sie die Seiten der Stichprobe und erfassen Sie „nicht anwendbar“, wo er nicht gilt.",
+  "fixedLevel": "EN 301 549 V{version} wird nach WCAG {wcag}, Stufe AA geprüft, auf die sich ihr Kapitel 9 bezieht.",
+  "form": {
+    "versionLegend": "Fassung der EN 301 549",
+    "versionHint": "Wird beim Start des Audits gewählt; die Fassung bestimmt die WCAG-Version von Kapitel 9.",
+    "version": "V{version} (WCAG {wcag})",
+    "cited": "im Amtsblatt der EU angegeben",
+    "notCited": "noch nicht im Amtsblatt der EU angegeben",
+    "fixedLevel": "WCAG-Version und Stufe folgen der gewählten Fassung der EN 301 549 (Stufe AA)."
+  },
+  "issueCriterion": "{text} (EN 301 549, Abschnitt {clause})",
+  "issueClause": "EN 301 549, Abschnitt {clause} {name}"
+}

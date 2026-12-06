@@ -86,7 +86,8 @@ public sealed class SiteCrawlTests(CrawlFixture fixture, ITestOutputHelper outpu
         // Depth 2 is the last level followed: /a/deep (2) is visited, /a/deeper (3) is not.
         Assert.False(Site.WasRequested("/a/deeper"));
         Assert.False(Site.WasRequested("/admin/"));
-        Assert.False(Site.WasRequested("/file.pdf"));
+        // The PDF is not visited as a page; it is listed as a document instead.
+        Assert.Contains(await db.ScanDocuments.AsNoTracking().Where(d => d.ScanId == scan.Id).Select(d => d.Url).ToListAsync(), url => url == Site.Url("/file.pdf"));
         Assert.False(Site.WasRequested("/a?utm_source"));
     }
 

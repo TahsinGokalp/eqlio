@@ -1,0 +1,77 @@
+{
+  "heading": "Inicio de sesión en el sitio",
+  "intro": "Para páginas que solo se muestran tras iniciar sesión. Los datos se envían solo al sitio del proyecto, nunca a otros sitios desde los que sus páginas cargan contenido, y se guardan cifrados. No se vuelven a mostrar. Para iniciar sesión mediante el formulario del sitio, añada un flujo de inicio de sesión en “Flujos de usuario”.",
+  "loadFailed": "No se pudieron cargar los datos de inicio de sesión.",
+  "none": "Sin datos de inicio de sesión: el sitio se analiza sin sesión iniciada.",
+  "set": "Hay datos de inicio de sesión definidos para {origin}.",
+  "summary": {
+    "basic": "autenticación básica",
+    "headers": "encabezados: {names}",
+    "cookies": "cookies: {names}"
+  },
+  "unreadable": "Los datos de inicio de sesión guardados ya no se pueden leer, por ejemplo porque se perdió el conjunto de claves. Los análisis de este proyecto fallarán hasta que los introduzca de nuevo.",
+  "moved": "Los datos se introdujeron para {origin}, y la dirección de inicio del proyecto está ahora en otro sitio, así que no se envían. Introdúzcalos de nuevo.",
+  "suggestion": "Un análisis que abre un enlace para cerrar sesión termina su propia sesión y se detiene. Estas rutas de enlaces para cerrar sesión aún no están en “No analizar nunca estas rutas”:",
+  "addSuggestion": "Añadirlas a “No analizar nunca estas rutas”",
+  "excludesAdded": "Las rutas se añadieron a “No analizar nunca estas rutas”.",
+  "excludesFailed": "No se pudieron añadir las rutas.",
+  "basic": {
+    "legend": "Autenticación básica HTTP",
+    "hint": "La ventana de inicio de sesión del propio navegador, como en los sitios que piden un nombre de usuario y una contraseña antes de cualquier página.",
+    "label": "Usar autenticación básica",
+    "userName": "Nombre de usuario",
+    "password": "Contraseña",
+    "keepHint": "Guardado. Deje ambos campos vacíos para conservarlos."
+  },
+  "headers": {
+    "legend": "Encabezados de la solicitud",
+    "hint": "Se envían con cada solicitud al sitio, por ejemplo Authorization: Bearer … o X-Api-Key.",
+    "item": "Encabezado {number}",
+    "name": "Nombre del encabezado",
+    "value": "Valor",
+    "valueHint": "Por ejemplo, Bearer y el token.",
+    "remove": "Eliminar encabezado",
+    "add": "Añadir un encabezado"
+  },
+  "cookies": {
+    "legend": "Cookies",
+    "hint": "Por ejemplo, una cookie de sesión copiada de un navegador con la sesión iniciada. Solo se envía al host del propio sitio.",
+    "item": "Cookie {number}",
+    "name": "Nombre de la cookie",
+    "value": "Valor",
+    "remove": "Eliminar cookie",
+    "add": "Añadir una cookie"
+  },
+  "keepHint": "Guardado. Déjelo vacío para conservarlo.",
+  "signInPattern": "Página de inicio de sesión (opcional)",
+  "signInPatternHint": "Una ruta como /login*. Una página que termina ahí significa que la sesión ha finalizado, y la página de inicio de sesión nunca se analiza como resultado. También cuenta una página que se redirige a otro lugar y pide una contraseña.",
+  "formNote": "Si una página responde con 401 o 403 o termina en la página de inicio de sesión, se vuelve a comprobar la página inicial. Si también está sin sesión, el análisis se detiene e indica el motivo; si no, solo se marca esa página.",
+  "save": "Guardar datos de inicio de sesión",
+  "saving": "Guardando…",
+  "saved": "Los datos de inicio de sesión se guardaron.",
+  "saveFailed": "No se pudieron guardar los datos de inicio de sesión.",
+  "remove": "Eliminar datos de inicio de sesión",
+  "removeTitle": "¿Eliminar los datos de inicio de sesión?",
+  "removeBody": "Los análisis de este proyecto abrirán entonces el sitio sin sesión iniciada. Para volver a usarlos, habrá que introducirlos de nuevo.",
+  "removed": "Los datos de inicio de sesión se eliminaron.",
+  "removeFailed": "No se pudieron eliminar los datos de inicio de sesión.",
+  "cancel": "Cancelar",
+  "errors": {
+    "none": "Introduzca autenticación básica, un encabezado o una cookie. Para analizar el sitio sin sesión iniciada, elimine los datos de inicio de sesión.",
+    "userName": "Introduzca un nombre de usuario sin dos puntos, de hasta 200 caracteres.",
+    "password": "Introduzca la contraseña que corresponde al nombre de usuario, de hasta 500 caracteres.",
+    "enterAgain": "Introduzca el valor de nuevo: los valores guardados solo se conservan para el sitio para el que se introdujeron.",
+    "signInPattern": "Introduzca una ruta que empiece por / y no tenga espacios, por ejemplo /login*.",
+    "tooMany": "Use {max} como máximo.",
+    "headers": {
+      "name": "Introduzca un nombre de encabezado como Authorization o X-Api-Key, cada nombre una sola vez. No se pueden usar Host, Cookie, User-Agent, Origin ni otros encabezados que el propio navegador define; introduzca las cookies en Cookies.",
+      "value": "Introduzca un valor de hasta 4000 caracteres en una sola línea.",
+      "valueMissing": "Introduzca el valor del encabezado."
+    },
+    "cookies": {
+      "name": "Introduzca el nombre de la cookie sin espacios, = ni ;, cada nombre una sola vez.",
+      "value": "Introduzca un valor de hasta 4000 caracteres sin espacios, comillas, comas, puntos y coma ni barras invertidas.",
+      "valueMissing": "Introduzca el valor de la cookie."
+    }
+  }
+}

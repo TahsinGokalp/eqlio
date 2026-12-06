@@ -1,0 +1,8 @@
+{
+  "standardName": "Pasos de prueba de BITV 2.0 (EN 301 549 V{version})",
+  "step": "Paso de prueba",
+  "issueCheck": "{check} {name} (BITV 2.0)",
+  "form": {
+    "note": "Los pasos de prueba son propios de Eqlio: las cláusulas de la versión elegida de EN 301 549, con 9.1.1.1 y 9.1.3.1 divididas en partes, y las comprobaciones que BITV 2.0 añade para los sitios web de organismos públicos (lengua de señas alemana y lenguaje sencillo en la página de inicio, y la declaración y el mecanismo de comentarios accesibles desde todas las páginas). No son un procedimiento de prueba oficial, y ni la auditoría ni su informe son un sello de prueba o un certificado."
+  }
+}

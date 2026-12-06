@@ -113,7 +113,7 @@ public sealed class AuditTableApiTests(PostgresFixture postgres) : IAsyncLifetim
         var bytes = await csv.Content.ReadAsByteArrayAsync();
         Assert.Equal(Encoding.UTF8.GetPreamble(), bytes[..3]);
         var lines = Encoding.UTF8.GetString(bytes[3..]).Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
-        Assert.Equal("criterion;name;level;version;automation;automated;violations;needs_review;manual;own_result;pages_checked;pages_failed;sample_pages;status;note;evidence_count;evidence", lines[0]);
+        Assert.Equal("criterion;name;level;version;automation;automated;violations;needs_review;manual;own_result;pages_checked;pages_failed;sample_pages;status;note;evidence_count;evidence;en301549_clause;bitv_step", lines[0]);
         Assert.Equal(56, lines.Length);
         Assert.StartsWith("1.1.1;Nicht-Text-Inhalt;A;2.0;partial;violations;1;0;fail;fail;0;0;0;failed;'=cmd|' /C calc'!A0;0;", lines[1]);
         Assert.Contains("2.1.1;", lines.Single(l => l.StartsWith("2.1.1;", StringComparison.Ordinal)));
@@ -147,7 +147,7 @@ public sealed class AuditTableApiTests(PostgresFixture postgres) : IAsyncLifetim
         var again = await (await admin.PostAsync($"/api/projects/{project}/audits/{audit}/reports", new { lang = "en" })).Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(id, again.GetProperty("id").GetGuid());
         Assert.Equal(HttpStatusCode.Accepted, (await admin.PostAsync($"/api/projects/{project}/audits/{audit}/reports", new { lang = "tr" })).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync($"/api/projects/{project}/audits/{audit}/reports", new { lang = "fr" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync($"/api/projects/{project}/audits/{audit}/reports", new { lang = "pt" })).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await admin.PostAsync($"/api/projects/{project}/audits/{Guid.NewGuid()}/reports", new { })).StatusCode);
 
         var list = await admin.Http.GetFromJsonAsync<JsonElement>($"/api/projects/{project}/audits/{audit}/reports");

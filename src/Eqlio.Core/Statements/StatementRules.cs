@@ -20,7 +20,7 @@ public static class StatementRules
     {
         StatementTemplate.Germany => ["de"],
         StatementTemplate.UnitedKingdom => ["en"],
-        _ => ["en", "tr", "de"],
+        _ => ["en", "tr", "de", "es"],
     };
 
     /// <summary>
@@ -88,6 +88,7 @@ public static class StatementRules
     {
         "tr" => $"Web İçeriği Erişilebilirlik Yönergeleri (WCAG) {version}, {level} düzeyi",
         "de" => $"den Web Content Accessibility Guidelines (WCAG) {version}, Konformitätsstufe {level}",
+        "es" => $"las Pautas de Accesibilidad para el Contenido Web (WCAG) {version}, nivel {level}",
         _ => $"the Web Content Accessibility Guidelines (WCAG) {version}, Level {level}",
     };
 

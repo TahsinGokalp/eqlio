@@ -31,8 +31,8 @@
     }
   },
   "webhooks": {
-    "heading": "Webhook'lar",
-    "intro": "Bu projenin tarama ve sorun olaylarını imzalı JSON olarak başka sistemlere, örneğin bir sohbet ya da iş takip sistemine gönderin. Her deneme kaydedilir; başarısız olan daha sonra yeniden denenir.",
+    "heading": "Webhook'lar ve sohbet kanalları",
+    "intro": "Bu projenin tarama ve sorun olaylarını başka sistemlere gönderin: imzalı JSON olarak bir webhook'a ya da projenin dilinde okunur bir ileti olarak Slack, Microsoft Teams veya Discord kanalına. Her deneme kaydedilir; başarısız olan daha sonra yeniden denenir.",
     "loadFailed": "Webhook'lar yüklenemedi.",
     "none": "Henüz webhook yok.",
     "state": "Durum",
@@ -93,7 +93,7 @@
     "removeBody": "Olaylar artık {url} adresine gönderilmez. Gönderim kaydı da silinir.",
     "removed": "Webhook kaldırıldı.",
     "removeFailed": "Webhook kaldırılamadı.",
-    "docsNote": "İmzanın nasıl denetleneceği ve her olayın içeriği belgelerdeki Webhooks sayfasında (docs/webhooks.md) anlatılır.",
+    "docsNote": "Webhook imzasının nasıl denetleneceği ve her olayın içeriği belgelerdeki Webhooks sayfasında (docs/webhooks.md), kanal adresinin nasıl alınacağı Sohbet bildirimleri sayfasında (docs/chat-notifications.md) anlatılır.",
     "errors": {
       "url": "Kullanıcı adı ya da parça (#) içermeyen tam bir http veya https adresi girin.",
       "internal": "Bu adres iç ağda. Webhook'lar oraya yalnızca kurulum ayarlarında izin verildiyse gönderilir.",
@@ -101,7 +101,29 @@
       "refused": "Bu adres kullanılamaz: {reason}",
       "tooMany": "Bir projenin en fazla {max} webhook'u olabilir.",
       "secret": "Başında ve sonunda boşluk, içinde satır sonu olmayan {min} ile 256 karakter arası bir anahtar girin.",
-      "events": "En az bir olay seçin."
-    }
+      "events": "En az bir olay seçin.",
+      "chatUrl": "{service} hizmetinin verdiği adresi kullanın: kendi alan adında bir https adresi. Kurulum izin vermedikçe başka adresler reddedilir."
+    },
+    "kind": "Tür",
+    "kinds": {
+      "webhook": "Webhook (imzalı JSON)",
+      "slack": "Slack",
+      "teams": "Microsoft Teams",
+      "discord": "Discord"
+    },
+    "kindHint": "Sohbet kanallarına projenin dilinde bir ileti gider; webhook'a Eqlio'nun imzalı JSON olayları gider. Tür sonradan değiştirilemez.",
+    "chatUrl": "Kanal adresi",
+    "chatUrlHint": {
+      "slack": "Slack'in verdiği gelen webhook adresi; https://hooks.slack.com/services/ ile başlar.",
+      "teams": "\"Bir Teams webhook isteği alındığında\" ile başlayan Teams iş akışının adresi; logic.azure.com ya da powerplatform.com üzerindedir.",
+      "discord": "Discord kanalının entegrasyon ayarlarındaki webhook adresi; https://discord.com/api/webhooks/ ile başlar."
+    },
+    "chatUrlSecret": "Adresi bilen herkes kanala ileti gönderebilir; bu yüzden şifreli saklanır ve bir daha gösterilmez.",
+    "chatUrlHintEdit": "Kayıtlı adresi korumak için boş bırakın ya da yenisini yapıştırın. Kayıtlı adres hiçbir zaman gösterilmez.",
+    "chatUnreadable": "Adresi şifreleyen anahtar kaybolduğu için adres artık okunamıyor. Kanalı düzenleyip adresini yeniden girin; o zamana kadar iletiler gönderilemez.",
+    "testChat": "Deneme iletisi gönder",
+    "testChatSucceeded": "Deneme iletisi alındı (durum {status}).",
+    "testChatFailed": "Deneme iletisi alınamadı: {error}",
+    "chatName": "{kind} kanalı ({host})"
   }
 }

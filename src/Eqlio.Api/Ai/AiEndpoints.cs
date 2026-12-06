@@ -1,3 +1,5 @@
+using Eqlio.Api.Accounts;
+using Eqlio.Core.Accounts;
 using Eqlio.Core.Ai;
 using Eqlio.Core.Data;
 using Microsoft.EntityFrameworkCore;
@@ -14,35 +16,35 @@ public static class AiEndpoints
     {
         var ai = api.MapGroup("/ai");
         ai.WithTags("AI");
-        ai.MapGet("/", Settings)
+        ai.MapGet("/", Settings).RequireRole(UserRole.Admin)
             .WithSummary("AI providers (without their keys) and the model of each task")
             .Produces<AiSettingsDto>();
         ai.MapGet("/status", Status)
             .WithSummary("Which AI tasks have a model")
             .Produces<AiStatusDto>();
-        ai.MapPost("/providers", CreateProvider)
+        ai.MapPost("/providers", CreateProvider).RequireRole(UserRole.Admin)
             .WithSummary("Add an AI provider")
             .Produces<AiProviderDto>(StatusCodes.Status201Created)
             .ProducesValidationProblem();
-        ai.MapPut("/providers/{id:guid}", UpdateProvider)
+        ai.MapPut("/providers/{id:guid}", UpdateProvider).RequireRole(UserRole.Admin)
             .WithSummary("Replace a provider's settings; the key is kept unless apiKey is given")
             .Produces<AiProviderDto>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
-        ai.MapDelete("/providers/{id:guid}", DeleteProvider)
+        ai.MapDelete("/providers/{id:guid}", DeleteProvider).RequireRole(UserRole.Admin)
             .WithSummary("Delete a provider; the tasks that used it are switched off")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status404NotFound);
-        ai.MapPost("/providers/{id:guid}/test", TestProvider)
+        ai.MapPost("/providers/{id:guid}/test", TestProvider).RequireRole(UserRole.Admin)
             .WithSummary("Test the connection to a provider, and optionally a model")
             .Produces<Eqlio.Core.Ai.AiTestResult>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
-        ai.MapPut("/tasks", SetTasks)
+        ai.MapPut("/tasks", SetTasks).RequireRole(UserRole.Admin)
             .WithSummary("Set the model of every AI task")
             .Produces<AiSettingsDto>()
             .ProducesValidationProblem();
-        ai.MapGet("/usage", Usage)
+        ai.MapGet("/usage", Usage).RequireRole(UserRole.Admin)
             .WithSummary("Requests, failures and tokens per provider, task and model")
             .Produces<AiUsageDto>()
             .ProducesValidationProblem();
@@ -61,7 +63,7 @@ public static class AiEndpoints
     }
 
     private static async Task<IResult> CreateProvider(
-        AiProviderRequest request, EqlioDbContext db, SecretProtector secrets, TimeProvider time, CancellationToken cancellationToken)
+        AiProviderRequest request, HttpContext context, EqlioDbContext db, SecretProtector secrets, TimeProvider time, CancellationToken cancellationToken)
     {
         if (!request.TryValidate(isNew: true, out var valid, out var errors))
         {
@@ -83,12 +85,13 @@ public static class AiEndpoints
         };
         valid.ApplyTo(provider, secrets, now);
         db.AiProviders.Add(provider);
+        db.Record(context, SecurityEventKind.AiProviderCreated, provider.Name);
         await db.SaveChangesAsync(cancellationToken);
         return Results.Created($"/api/ai/providers/{provider.Id}", AiProviderDto.From(provider, secrets));
     }
 
     private static async Task<IResult> UpdateProvider(
-        Guid id, AiProviderRequest request, EqlioDbContext db, SecretProtector secrets, TimeProvider time, CancellationToken cancellationToken)
+        Guid id, AiProviderRequest request, HttpContext context, EqlioDbContext db, SecretProtector secrets, TimeProvider time, CancellationToken cancellationToken)
     {
         var provider = await db.AiProviders.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
         if (provider is null)
@@ -118,15 +121,24 @@ public static class AiEndpoints
         }
 
         valid.ApplyTo(provider, secrets, time.GetUtcNow());
+        db.Record(context, SecurityEventKind.AiProviderChanged, valid.KeyChange == ApiKeyChange.Keep ? provider.Name : $"{provider.Name} (API key {valid.KeyChange.ToString().ToLowerInvariant()}d)");
         await db.SaveChangesAsync(cancellationToken);
         return Results.Ok(AiProviderDto.From(provider, secrets));
     }
 
     /// <summary>Deletes a provider; the tasks that used it are switched off. Usage keeps the provider's name.</summary>
-    private static async Task<IResult> DeleteProvider(Guid id, EqlioDbContext db, CancellationToken cancellationToken)
+    private static async Task<IResult> DeleteProvider(Guid id, HttpContext context, EqlioDbContext db, CancellationToken cancellationToken)
     {
+        var name = await db.AiProviders.Where(p => p.Id == id).Select(p => p.Name).FirstOrDefaultAsync(cancellationToken);
         var deleted = await db.AiProviders.Where(p => p.Id == id).ExecuteDeleteAsync(cancellationToken);
-        return deleted == 0 ? Results.NotFound() : Results.NoContent();
+        if (deleted == 0)
+        {
+            return Results.NotFound();
+        }
+
+        db.Record(context, SecurityEventKind.AiProviderDeleted, name);
+        await db.SaveChangesAsync(cancellationToken);
+        return Results.NoContent();
     }
 
     private static async Task<IResult> TestProvider(

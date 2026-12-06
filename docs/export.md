@@ -7,7 +7,7 @@ An issue list can be downloaded as CSV or JSON, with the filters and sort order 
 | `GET` | `/api/scans/{id}/issue-groups/export?format=csv` or `?format=json` |
 | `GET` | `/api/projects/{id}/issues/export?format=csv` or `?format=json` |
 
-Both take the filters and sort order of the [issue lists](development.md#issue-lists) (`impact`, `criterion`, `level`, `url`, `viewport`, `kind`, `status`, `review`, `shared`, `element`, `sort`, `dir`); `page` and `pageSize` are ignored. `lang` (`en`, `tr`, `de`) names the success criteria and, for CSV, chooses the field separator. Without `kind`, only failures are exported, as in the lists; the interface sends `kind=violation` from the issue list and `kind=needsReview` from the review list. Unknown values are refused with `400`, an unknown scan or project with `404`. The response is a download (`Content-Disposition: attachment`, file name `eqlio-issues-<date>.csv` or `.json`), is not cached and carries `X-Content-Type-Options: nosniff`.
+Both take the filters and sort order of the [issue lists](development.md#issue-lists) (`impact`, `criterion`, `clause`, `level`, `url`, `viewport`, `kind`, `status`, `review`, `shared`, `element`, `sort`, `dir`); `page` and `pageSize` are ignored. `lang` (`en`, `tr`, `de`, `fr`) names the success criteria and, for CSV, chooses the field separator. Without `kind`, only failures are exported, as in the lists; the interface sends `kind=violation` from the issue list and `kind=needsReview` from the review list. Unknown values are refused with `400`, an unknown scan or project with `404`. The response is a download (`Content-Disposition: attachment`, file name `eqlio-issues-<date>.csv` or `.json`), is not cached and carries `X-Content-Type-Options: nosniff`.
 
 The interface offers both downloads above the issue list and the review list, for the filters in use.
 
@@ -37,6 +37,7 @@ Each issue is counted as the list counts it: in the list's scan (a scan's list) 
 | `review` | `review` | `problem`, `notProblem` or `later` for an undecided result a person has decided on; empty otherwise |
 | `note` | `note` | The issue's note; empty when there is none |
 | `example` | `example_page`, `example_selector`, `example_html` | The first element found: its page address, CSS selector and HTML |
+| `fingerprint` | | JSON only: what tells the issue from others across scans ([issue-grouping.md](issue-grouping.md)); the command-line tool's [baseline](cli.md#baseline-fail-only-on-new-issues) matches issues by it |
 
 Times are UTC: ISO 8601 with offset in JSON (`2026-12-03T06:28:57.804+00:00`), `2026-12-03 06:28:57` in CSV, which spreadsheets read as a date and time.
 

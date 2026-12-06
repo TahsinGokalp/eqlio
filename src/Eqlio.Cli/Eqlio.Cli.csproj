@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>eqlio</AssemblyName>
+    <RootNamespace>Eqlio.Cli</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <!-- Installed as a .NET global tool (package Eqlio.Cli); the command is eqlio. -->
+  <PropertyGroup>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>eqlio</ToolCommandName>
+    <PackageId>Eqlio.Cli</PackageId>
+    <Version>0.4.0</Version>
+    <Description>Command-line accessibility scanner: checks a page, a sitemap or a site with the same browser and rules as an Eqlio server, or starts a scan on a server.</Description>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <PackageProjectUrl>https://github.com/TahsinGokalp/eqlio</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/TahsinGokalp/eqlio</RepositoryUrl>
+    <PackageTags>accessibility;a11y;wcag;cli</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../../LICENSE" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Eqlio.Core\Eqlio.Core.csproj" />
+    <ProjectReference Include="..\Eqlio.Scanner\Eqlio.Scanner.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Eqlio.Tests" />
+  </ItemGroup>
+
+</Project>

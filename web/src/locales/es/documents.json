@@ -1,0 +1,59 @@
+{
+  "title": "Documentos",
+  "back": "Volver al análisis",
+  "link": "Ningún documento enlazado desde las páginas | 1 documento enlazado desde las páginas | {count} documentos enlazados desde las páginas",
+  "intro": "Archivos PDF, Word, Excel y PowerPoint enlazados desde las páginas de este análisis. Solo se pidieron sus encabezados HTTP; los archivos no se descargaron. En un PDF se leyeron sus primeros bytes para una primera revisión.",
+  "noticeTitle": "Los documentos se comprueban por separado",
+  "notice": "Los documentos no cuentan en la puntuación. Una primera revisión no es una comprobación: abra cada documento y compruébelo por separado.",
+  "notFound": "Este análisis no existe.",
+  "loadFailed": "No se pudieron cargar los documentos. Inténtelo de nuevo.",
+  "pending": "Todavía se están revisando algunos documentos. La lista se actualiza sola.",
+  "filter": "Tipo",
+  "allTypes": "Todos los tipos ({count})",
+  "typeCount": "{type} ({count})",
+  "export": "Descargar como CSV",
+  "empty": "No se encontraron archivos PDF, Word, Excel ni PowerPoint enlazados desde las páginas de este análisis. Los documentos solo se buscan en los análisis de sitio.",
+  "count": "Se muestran {shown} de {total} documentos",
+  "type": {
+    "pdf": "PDF",
+    "word": "Word",
+    "excel": "Excel",
+    "powerPoint": "PowerPoint"
+  },
+  "address": "Dirección",
+  "size": "Tamaño",
+  "bytes": "0 bytes | 1 byte | {count} bytes",
+  "statusLabel": "Solicitud",
+  "status": {
+    "pending": "En espera de revisión",
+    "checked": "El servidor respondió",
+    "failed": "Fallido",
+    "skipped": "No solicitado"
+  },
+  "problem": {
+    "offSite": "No solicitado: el documento está en otro sitio",
+    "robots": "No solicitado: el robots.txt del sitio no lo permite",
+    "blocked": "No solicitado: la dirección no está permitida para los análisis",
+    "httpError": "El servidor respondió con el estado {status}",
+    "unreachable": "No se pudo acceder al servidor"
+  },
+  "tagged": "Etiquetado",
+  "hasTitle": "Título definido",
+  "language": "Idioma",
+  "yes": "Sí",
+  "no": "No",
+  "unknown": "Desconocido",
+  "firstLook": "Solo a partir de los primeros bytes del archivo. \"Desconocido\" significa que no lo indicaban; el documento sigue necesitando su propia comprobación.",
+  "linkedFromLabel": "Páginas que enlazan a {name}",
+  "linkedFrom": "Enlazado desde ninguna página | Enlazado desde 1 página | Enlazado desde {count} páginas",
+  "linkText": "Texto del enlace: {text}",
+  "noLinkText": "El enlace no tiene texto.",
+  "suggestion": {
+    "both": "Sugerencia: indique el tipo y el tamaño del archivo en el texto del enlace, por ejemplo \"Informe anual ({type}, 1,2 MB)\".",
+    "type": "Sugerencia: indique el tipo de archivo en el texto del enlace, por ejemplo \"({type})\".",
+    "size": "Sugerencia: indique el tamaño del archivo en el texto del enlace, por ejemplo \"(1,2 MB)\"."
+  },
+  "projectIntro": "Archivos PDF y de ofimática enlazados desde las páginas del último análisis de sitio completado. Se enumeran, no se puntúan, y deben comprobarse por separado.",
+  "projectLink": "Documentos del análisis de sitio del {date}",
+  "projectNone": "Aún no se ha completado ningún análisis de sitio."
+}

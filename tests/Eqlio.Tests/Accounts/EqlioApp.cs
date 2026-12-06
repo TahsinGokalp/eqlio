@@ -39,6 +39,7 @@ public sealed class EqlioApp(string connectionString, IDictionary<string, string
         builder.UseSetting("Secrets:SiteKeysPath", Path.Combine(StoragePath, "site-keys"));
         // Alerts are sent by a job server in the API; only the tests that need it turn it on.
         builder.UseSetting("Alerts:RunJobs", "false");
+        builder.UseSetting("Ai:RunJobs", "false");
         builder.ConfigureServices(services => services.AddSingleton<IStartupFilter, ClientAddressFilter>());
         if (TestServices is not null)
         {
@@ -134,6 +135,12 @@ public sealed class EqlioApp(string connectionString, IDictionary<string, string
 
 public sealed class TestClient(HttpClient http, CookieContainer cookies)
 {
+    /// <summary>The API's own JSON settings: camel-case names and enums as camel-case strings.</summary>
+    public static readonly System.Text.Json.JsonSerializerOptions JsonOptions = new(System.Text.Json.JsonSerializerDefaults.Web)
+    {
+        Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter(System.Text.Json.JsonNamingPolicy.CamelCase) },
+    };
+
     public HttpClient Http => http;
 
     public string? Cookie(string name) => cookies.GetCookies(http.BaseAddress!)[name]?.Value;
@@ -143,7 +150,7 @@ public sealed class TestClient(HttpClient http, CookieContainer cookies)
     /// <summary>Loads the session state, which also hands out the request token.</summary>
     public async Task<SessionResponse> StartSessionAsync()
     {
-        var session = await http.GetFromJsonAsync<SessionResponse>("/api/session");
+        var session = await http.GetFromJsonAsync<SessionResponse>("/api/session", JsonOptions);
         return session!;
     }
 

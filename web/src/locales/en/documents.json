@@ -1,0 +1,59 @@
+{
+  "title": "Documents",
+  "back": "Back to the scan",
+  "link": "No documents linked from the pages | 1 document linked from the pages | {count} documents linked from the pages",
+  "intro": "PDF, Word, Excel and PowerPoint files linked from the pages of this scan. Only their headers were asked for; the files were not downloaded. For a PDF, its first bytes were read for a first look.",
+  "noticeTitle": "Documents are checked separately",
+  "notice": "Documents do not count in the score. A first look is not a check: open each document and check it on its own.",
+  "notFound": "This scan does not exist.",
+  "loadFailed": "The documents could not be loaded. Try again.",
+  "pending": "Some documents are still being looked at. The list updates by itself.",
+  "filter": "Type",
+  "allTypes": "All types ({count})",
+  "typeCount": "{type} ({count})",
+  "export": "Download as CSV",
+  "empty": "No PDF, Word, Excel or PowerPoint files were found linked from the pages of this scan. Documents are looked for in site scans only.",
+  "count": "Showing {shown} of {total} documents",
+  "type": {
+    "pdf": "PDF",
+    "word": "Word",
+    "excel": "Excel",
+    "powerPoint": "PowerPoint"
+  },
+  "address": "Address",
+  "size": "Size",
+  "bytes": "0 bytes | 1 byte | {count} bytes",
+  "statusLabel": "Request",
+  "status": {
+    "pending": "Waiting to be looked at",
+    "checked": "The server answered",
+    "failed": "Failed",
+    "skipped": "Not requested"
+  },
+  "problem": {
+    "offSite": "Not requested: the document is on another site",
+    "robots": "Not requested: the site's robots.txt does not allow it",
+    "blocked": "Not requested: the address is not allowed for scans",
+    "httpError": "The server answered with status {status}",
+    "unreachable": "The server could not be reached"
+  },
+  "tagged": "Tagged",
+  "hasTitle": "Title set",
+  "language": "Language",
+  "yes": "Yes",
+  "no": "No",
+  "unknown": "Unknown",
+  "firstLook": "From the first bytes of the file only. \"Unknown\" means they did not tell; the document still needs a check of its own.",
+  "linkedFromLabel": "Pages that link to {name}",
+  "linkedFrom": "Linked from no page | Linked from 1 page | Linked from {count} pages",
+  "linkText": "Link text: {text}",
+  "noLinkText": "The link has no text.",
+  "suggestion": {
+    "both": "Suggestion: say the file type and size in the link text, for example \"Annual report ({type}, 1.2 MB)\".",
+    "type": "Suggestion: say the file type in the link text, for example \"({type})\".",
+    "size": "Suggestion: say the file size in the link text, for example \"(1.2 MB)\"."
+  },
+  "projectIntro": "PDF and office files linked from the pages of the latest completed site scan. They are listed, not scored, and need checking on their own.",
+  "projectLink": "Documents of the site scan of {date}",
+  "projectNone": "No site scan has completed yet."
+}

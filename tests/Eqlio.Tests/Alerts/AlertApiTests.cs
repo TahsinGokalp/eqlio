@@ -14,7 +14,7 @@ namespace Eqlio.Tests.Alerts;
 
 /// <summary>Alert e-mails and webhooks through the API, with a fake mail server and a local receiver.</summary>
 [Collection(PostgresCollection.Name)]
-public sealed class AlertApiTests(PostgresFixture postgres) : IAsyncLifetime
+public sealed partial class AlertApiTests(PostgresFixture postgres) : IAsyncLifetime
 {
     private const string MailPassword = "smtp-pa55word-that-must-stay-hidden";
     private const string HookSecret = "hook-secret-0123456789-abcdef";
@@ -417,11 +417,14 @@ public sealed class AlertApiTests(PostgresFixture postgres) : IAsyncLifetime
 
         public string Name => name;
 
-        public async Task<Guid> ScanAsync(params string[] paths)
+        public Task<Guid> ScanAsync(params string[] paths) => ScanAtAsync(clock.AddDays(1), paths);
+
+        /// <summary>A completed scan that finished at <paramref name="at"/>.</summary>
+        public async Task<Guid> ScanAtAsync(DateTimeOffset at, params string[] paths)
         {
             await using var scope = app.Services.CreateAsyncScope();
             var db = scope.ServiceProvider.GetRequiredService<EqlioDbContext>();
-            clock = clock.AddDays(1);
+            clock = at;
             var scan = new Scan
             {
                 Id = Guid.CreateVersion7(),
@@ -477,6 +480,13 @@ public sealed class AlertApiTests(PostgresFixture postgres) : IAsyncLifetime
                     db.Issues.Add(issue);
                     await db.SaveChangesAsync();
                     issues[finding.Element] = issueId = issue.Id;
+                }
+                else
+                {
+                    // Found again: the scan is the issue's last, as the worker records it.
+                    await db.Issues.Where(i => i.Id == issueId).ExecuteUpdateAsync(set => set
+                        .SetProperty(i => i.LastScanId, finding.Scan)
+                        .SetProperty(i => i.LastSeenAt, clock));
                 }
 
                 db.ScanIssues.Add(new ScanIssue

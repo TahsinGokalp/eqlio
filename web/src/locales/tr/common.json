@@ -15,6 +15,7 @@
     "generic": "Bir sorun oluştu. Yeniden deneyin.",
     "tooManyAttempts": "Çok fazla deneme yapıldı. Bir dakika bekleyip yeniden deneyin.",
     "requestToken": "Oturum belirtecinizin süresi doldu. Sayfayı yenileyip yeniden deneyin.",
-    "sessionEnded": "Oturumunuz sona erdi. Yeniden giriş yapın."
+    "sessionEnded": "Oturumunuz sona erdi. Yeniden giriş yapın.",
+    "forbidden": "Rolünüz buna izin vermiyor."
   }
 }

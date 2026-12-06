@@ -159,7 +159,7 @@ public static class StatementEndpoints
             return Results.NotFound();
         }
 
-        var criteria = WcagCatalog.For(audit!.WcagVersion, audit.WcagLevel).Select(c => c.Number).ToHashSet(StringComparer.Ordinal);
+        var criteria = AuditCriteria.For(audit!).Select(c => c.Number).ToHashSet(StringComparer.Ordinal);
         if (!StatementRules.TryValidate(statement.Template, request.Content, criteria, out var content, out var errors))
         {
             return Results.ValidationProblem(errors);

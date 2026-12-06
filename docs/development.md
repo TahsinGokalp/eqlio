@@ -8,15 +8,17 @@
 | `src/Eqlio.Scanner` | Opens pages in a browser (Playwright) and runs the rule engine (axe-core) |
 | `src/Eqlio.Api` | HTTP API; also serves the built web interface |
 | `src/Eqlio.Worker` | Background worker that runs queued scans (Hangfire) |
+| `src/Eqlio.Cli` | The `eqlio` command-line tool: scans without a database (`Eqlio.Scanner/Standalone`) or through a server's API ([cli.md](cli.md)) |
+| `ci` | The GitHub Action and the GitLab CI template that run the command-line tool in other projects' pipelines ([ci.md](ci.md)); `tests/action` holds the site and baseline CI checks the action against |
 | `toolbar` | Visitor toolbar: one dependency-free script a site adds for its visitors, built and tested on its own ([toolbar.md](toolbar.md)) |
-| `web` | Web interface: Vue, TypeScript, Vite, vue-router, vue-i18n (English, Turkish, German), shadcn-vue components on Tailwind CSS |
+| `web` | Web interface: Vue, TypeScript, Vite, vue-router, vue-i18n (English, Turkish, German, French, Spanish; [languages.md](languages.md)), shadcn-vue components on Tailwind CSS |
 | `tests/Eqlio.Tests` | Unit tests, and API integration tests that start a PostgreSQL container (Docker required) |
 | `docker`, `compose.yml`, `compose.build.yml` | Container images and the production Compose stack, which pulls the published images; `compose.build.yml` builds them from source instead ([install.md](install.md)) |
 | `compose.dev.yml` | A Compose stack for development, with a fixed database password and no limits |
 | `scripts` | Backup and restore of an installation ([install.md](install.md#backups)) |
 | `tests/install` | Checks of the Compose stack: offline start and scan, backup and restore into a new installation |
 
-The API and the worker are separate images. The worker carries the browser, so it is the large one.
+The API and the worker are separate images. The worker carries the browser, so it is the large one. `docker/cli.Dockerfile` builds the command-line tool's image, which carries the same browser.
 
 ## Run with Docker
 
@@ -62,9 +64,9 @@ The crawl tests in `tests/Eqlio.Tests/Crawling` run whole scans in a real browse
 
 `tests/install/offline-check.sh` and `tests/install/backup-check.sh` check the production Compose stack, with the images built from source (`compose.build.yml`): the first starts it on a network without any route outside and scans a test site there, the second backs up one installation and restores it into a new one ([install.md](install.md#checking-an-installation)). `tests/install/embed-check.sh` starts the API from `compose.yml`, takes the embed code that loads the visitor toolbar from the installation, and runs the toolbar's embed check with it on a page of another origin ([toolbar.md](toolbar.md)).
 
-Continuous integration (`.github/workflows/ci.yml`) runs on every pull request and on pushes to `develop` and `main`. It restores `Eqlio.slnx` in locked mode, builds it in Release mode, installs the scanner's browser and runs the tests; installs the web dependencies with `npm ci`, tests and builds the web interface and checks every page in a real browser (in four parallel parts); tests and builds the visitor toolbar (within its size budget) and checks it in Chromium and Firefox; builds the API and worker images from `docker/api.Dockerfile` and `docker/worker.Dockerfile` without pushing them; and runs the three Compose checks above and the end-to-end test with those images. NuGet packages, npm downloads and Docker layers are cached between runs: the image job writes the layer cache, and the Compose and end-to-end jobs build from it (`.github/actions/images`) and set `EQLIO_PREBUILT=1` so the scripts use those images instead of building again. In the worker image the browser is installed before the application is copied in, so its layer is only built again when the Playwright package changes.
+Continuous integration (`.github/workflows/ci.yml`) runs on every pull request and on pushes to `develop` and `main`. It restores `Eqlio.slnx` in locked mode, builds it in Release mode, installs the scanner's browser and runs the tests; installs the web dependencies with `npm ci`, tests and builds the web interface and checks every page in a real browser (in four parallel parts); tests and builds the visitor toolbar (within its size budget) and checks it in Chromium and Firefox; builds the API, worker and command-line images from `docker/api.Dockerfile`, `docker/worker.Dockerfile` and `docker/cli.Dockerfile` without pushing them; runs the GitHub Action from `ci/github-action` with the command-line image against `tests/action/site` (a build directory with only the baseline's failure passes, a page with a new failure fails, a site started on localhost is reached); and runs the three Compose checks above and the end-to-end test with those images. NuGet packages, npm downloads and Docker layers are cached between runs: the image job writes the layer cache, and the Compose and end-to-end jobs build from it (`.github/actions/images`) and set `EQLIO_PREBUILT=1` so the scripts use those images instead of building again. In the worker image the browser is installed before the application is copied in, so its layer is only built again when the Playwright package changes.
 
-Releases (`.github/workflows/release.yml`): pushing a tag `vX.Y.Z` publishes the API and worker images to the GitHub Container Registry as `ghcr.io/tahsingokalp/eqlio-api` and `ghcr.io/tahsingokalp/eqlio-worker`, tagged `X.Y.Z`, `X.Y` and `latest`; a pre-release tag such as `v0.2.0-rc.1` is published under its own tag only. The workflow can also be run by hand with a version: with "check" on (the default) it builds the selected branch and pushes to the separate `eqlio-check-api` and `eqlio-check-worker` packages, to check the workflow without touching the published images; with "check" off it publishes the tagged version `vX.Y.Z` again. Newly created packages may be private; make `eqlio-api` and `eqlio-worker` public in the package settings after the first release.
+Releases (`.github/workflows/release.yml`): pushing a tag `vX.Y.Z` publishes the API, worker and command-line images to the GitHub Container Registry as `ghcr.io/tahsingokalp/eqlio-api`, `ghcr.io/tahsingokalp/eqlio-worker` and `ghcr.io/tahsingokalp/eqlio-cli`, tagged `X.Y.Z`, `X.Y` and `latest`; a pre-release tag such as `v0.2.0-rc.1` is published under its own tag only. The workflow can also be run by hand with a version: with "check" on (the default) it builds the selected branch and pushes to the separate `eqlio-check-api` and `eqlio-check-worker` packages, to check the workflow without touching the published images; with "check" off it publishes the tagged version `vX.Y.Z` again. Newly created packages may be private; make `eqlio-api`, `eqlio-worker` and `eqlio-cli` public in the package settings after the first release. The same workflow packs the command-line tool as a .NET tool package (`Eqlio.Cli.X.Y.Z.nupkg`) with the version of the tag and keeps it as a workflow artifact; on a tag push it is also attached to the GitHub release of that tag, if one exists.
 
 NuGet restores from the `packages.lock.json` file next to each project (`RestorePackagesWithLockFile` in `Directory.Build.props`); CI and the images restore with `--locked-mode`, which fails when a lock file is out of date. After changing a package reference, run `dotnet restore Eqlio.slnx` and commit the changed lock files.
 
@@ -118,7 +120,7 @@ The app writes the tokens into a `<style>` element at run time, so no rebuild is
 
 A custom colour must reach 4.5:1 against the light theme's surfaces (white, the side menu and the muted grey) and with white text on it; the API checks the same rule (`AppearanceRules`). If it does not, the interface offers the nearest tone of the same hue and chroma that does. The status and severity colours (`destructive`, `success`) do not follow the theme colour, and statuses and severities are always named in text.
 
-`src/lib/palette.test.ts` checks every ready palette, and a set of custom colours, in both themes; the browser check below runs axe on the main pages in every palette and in both themes. To add a palette, add it to `paletteIds` and `paletteColors` in `palette.ts`, to `AppearanceRules.Palettes` in the API and to the three `appearance.json` files.
+`src/lib/palette.test.ts` checks every ready palette, and a set of custom colours, in both themes; the browser check below runs axe on the main pages in every palette and in both themes. To add a palette, add it to `paletteIds` and `paletteColors` in `palette.ts`, to `AppearanceRules.Palettes` and `AppearanceRules.PaletteColors` in the API (reports use the colour too; a test compares the two lists) and to the three `appearance.json` files.
 
 ### Tests
 
@@ -219,13 +221,18 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `DELETE` | `/api/tokens/{id}` | Revoke an API token (`204`). Session only |
 | `GET` | `/api/appearance` | The panel's theme colour: `{ "palette": "indigo", "customColor": null }`. Public, so the sign-in page shows it too |
 | `PUT` | `/api/appearance` | Set the theme colour. Body: `{ "palette": "teal" }`, or `{ "palette": "custom", "customColor": "#7a1fa2" }`; a custom colour needs 4.5:1 against the light theme's backgrounds (see [Theme colours](#theme-colours)) |
+| `GET` | `/api/storage` | Storage use of the database, the files and each project, the retention rules and the latest removals of scan data ([retention.md](retention.md)) |
+| `PUT` | `/api/storage/retention` | Set the installation's retention rule. Body: `{ "keepScans": 20, "keepDays": null }` |
+| `POST` | `/api/storage/clean-up` | Apply the retention rules now, as the nightly clean-up does |
+| `PUT` | `/api/projects/{id}/retention` | Give a project its own retention rule, or `{ "followInstallation": true }` |
+| `DELETE` | `/api/projects/{id}/scans` | Delete every finished scan of a project with its results; issues stay, and scans of a completed audit are kept |
 | `GET` | `/api/projects` | All projects, by name, each with its number of scans, its latest scan and its `score` (as in `GET /api/projects/{id}`) |
 | `POST` | `/api/projects` | Create a project. Body: see [Projects](#projects); `409` when another project has the name |
 | `GET` | `/api/projects/{id}` | One project with its settings and its `score`, taken from its latest finished scan that checked a page |
 | `PUT` | `/api/projects/{id}` | Replace a project's name, home address, language and settings. Same body as create |
 | `PUT` | `/api/projects/{id}/schedule` | Set or turn off the project's scan schedule ([Scheduled scans](scheduled-scans.md)) |
 | `GET`, `PUT` | `/api/projects/{id}/alerts` | The project's alert e-mail rules: recipients, new issues from a severity, failed scans, a score drop ([Alerts by e-mail](alerts.md)) |
-| `GET`, `POST` | `/api/projects/{id}/webhooks` | The project's webhooks; add one ([Webhooks](webhooks.md#api)) |
+| `GET`, `POST` | `/api/projects/{id}/webhooks` | The project's webhooks and chat channels; add one ([Webhooks](webhooks.md#api), [Chat notifications](chat-notifications.md#api)) |
 | `PUT`, `DELETE` | `/api/projects/{id}/webhooks/{webhookId}` | Change or remove a webhook |
 | `POST` | `/api/projects/{id}/webhooks/{webhookId}/test` | Send a test event now and answer with the delivery |
 | `GET` | `/api/projects/{id}/webhooks/{webhookId}/deliveries` | The webhook's 50 most recent deliveries |
@@ -266,7 +273,7 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `GET` | `/api/wcag/criteria` | The success criteria of `?version=` (`2.0`, `2.1`, `2.2`; default `2.2`) and `?level=` (`A`, `AA`, `AAA`; default `AA`), each with its automation status and the rules that check it. `?lang=` as above |
 | `GET` | `/api/rules` | The rules of the latest rule catalog with their severity and success criteria |
 | `GET` | `/api/ai` | AI providers (without their keys), the model of each task, and whether any task is switched on (see [AI providers](#ai-providers)) |
-| `GET` | `/api/ai/status` | `{ "enabled", "tasks": { "explain": true, "fix": false } }`: which tasks have a model |
+| `GET` | `/api/ai/status` | `{ "enabled", "tasks": { "explain": true, "fix": false, "altText": false } }`: which tasks have a model |
 | `POST` | `/api/ai/providers` | Add a provider (`201`). Body: see [AI providers](#ai-providers) |
 | `PUT` | `/api/ai/providers/{id}` | Replace a provider's settings; the key is kept unless `apiKey` is given |
 | `DELETE` | `/api/ai/providers/{id}` | Delete a provider (`204`); the tasks that used it are switched off |
@@ -274,8 +281,15 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `PUT` | `/api/ai/tasks` | Set the model of every task: `{ "explain": { "providerId", "model" }, "fix": null }`; a task left out or `null` is switched off |
 | `POST` | `/api/issues/{id}/explanation` | Explain an issue in plain language with the model of the `explain` task, streamed as it is written (see [Issue explanations](#issue-explanations)) |
 | `POST` | `/api/issues/{id}/fix` | Suggest a fix for an issue's element with the model of the `fix` task, checked with the same rule before it is shown (see [Fix suggestions](#fix-suggestions)) |
+| `GET` | `/api/scans/{id}/alt-text` | The scan's images whose text alternative is missing or doubtful, with their suggestions (see [Alternative-text suggestions](#alternative-text-suggestions)) |
+| `POST` | `/api/scans/{id}/alt-text` | Queue suggestions with the model of the `altText` task (`202`). Body: `{ "items": [{ "pageId", "selector" }], "lang", "confirmSignedIn" }` or `{ "all": true, … }` |
+| `PUT` | `/api/alt-text/{id}/review` | Approve (`{ "review": "approved", "alt": "…" }`, the alternative optionally changed), reject or set back to draft |
+| `GET` | `/api/alt-text/{id}/image` | The image as it was taken from the page and sent to the model (`image/jpeg`) |
+| `GET` | `/api/scans/{id}/alt-text/export` | The approved alternatives as CSV |
+| `GET` | `/api/scans/{id}/summary?lang=` | The scan's stored AI summary in that language, whether the `summary` task has a model, and the languages a summary is stored in (see [Scan summaries](#scan-summaries)) |
+| `POST` | `/api/scans/{id}/summary` | Write the scan's AI summary with the model of the `summary` task, replacing the stored one. Body: `{ "lang": "tr" }`. `409` `notConfigured` or `scanNotFinished`; `502` `failed` (the provider failed) or `unverified` (no answer passed the checks) |
 | `GET` | `/api/scans/{id}/reports` | The scan's 20 latest reports and the project's report language (`defaultLanguage`), see [Scan reports](#scan-reports) |
-| `POST` | `/api/scans/{id}/reports` | Queue a report of a finished scan (`202`). Body: `{ "lang": "tr", "detail": "summary" }`; the project's report language and `full` when left out ([reports.md](reports.md)). `409` while the scan waits or runs |
+| `POST` | `/api/scans/{id}/reports` | Queue a report of a finished scan (`202`). Body: `{ "lang": "tr", "detail": "summary", "includeSummary": true }`; the project's report language and `full` when left out ([reports.md](reports.md)). `409` while the scan waits or runs, and `noSummary` when `includeSummary` is set and no AI summary is stored in that language |
 | `GET` | `/api/reports/{id}` | One report and its status |
 | `GET` | `/api/reports/{id}/html`, `/api/reports/{id}/pdf` | Download a ready report; `404` until it is ready |
 | `DELETE` | `/api/reports/{id}` | Delete a report and its files (`204`) |
@@ -301,6 +315,7 @@ A project is one website. Every scan belongs to a project, and scans can only be
     "requestDelayMs": 500,
     "includePatterns": ["/blog/*"],
     "excludePatterns": ["/admin/*"],
+    "importantPatterns": ["/checkout/*"],
     "viewports": ["desktop", "mobile"],
     "fullPageScreenshots": false,
     "wcagVersion": "2.2",
@@ -314,7 +329,7 @@ A project is one website. Every scan belongs to a project, and scans can only be
 |---|---|---|
 | `name` | 1 to 100 characters, unique (ignoring case); a name another project has is answered with `409` and `{ "code": "projectNameTaken" }`; the database holds a unique index on the lowered name, so two requests at the same time cannot both take it | required |
 | `baseUrl` | A full `http` or `https` address without user name or password | required |
-| `defaultLanguage` | The language of the project's reports: `en`, `tr` or `de` | `en` |
+| `defaultLanguage` | The language of the project's reports: `en`, `tr`, `de` or `fr` | `en` |
 | `settings.maxPages` | 1 to 10,000 | 100 |
 | `settings.useSitemap` | Find pages in the site's sitemap | `true` |
 | `settings.followLinks` | Find pages by following links | `true` |
@@ -322,6 +337,7 @@ A project is one website. Every scan belongs to a project, and scans can only be
 | `settings.respectRobotsTxt` | Leave out what the site's `robots.txt` disallows | `true` |
 | `settings.requestDelayMs` | 0 to 60,000 milliseconds between two page requests of a scan | 500 |
 | `settings.includePatterns`, `settings.excludePatterns` | Up to 50 each. A pattern is a path that starts with `/`, has no spaces and may use `*` for any characters; blank entries and duplicates are dropped | none |
+| `settings.importantPatterns` | Up to 50, written as the include and exclude patterns. Issues on these pages get a higher priority ([Issue priority](issue-priority.md)); scans do not use them | none |
 | `settings.viewports` | At least one of `desktop`, `mobile` (see [Screen sizes](#screen-sizes)) | both |
 | `settings.fullPageScreenshots` | Also store a screenshot of each whole page (see [Screenshots](#screenshots)) | `false` |
 | `settings.wcagVersion` | `2.1` or `2.2` | `2.2` |
@@ -361,7 +377,7 @@ Addresses are normalised before they are compared: the fragment is dropped, the 
 
 Each page gets its own result: `completed` with its title, HTTP status and issues, `failed` (HTTP error status, refused address, did not load) or `skipped` (not allowed by `robots.txt`, not HTML, redirects to another site or to a page the scan has already). Pages left out by `robots.txt` are listed, up to as many as the page limit, so the result shows why they are missing; they are not counted as scanned pages. A scan is `completed` when at least one page was checked, otherwise `failed` with the first page's reason.
 
-**Problems as codes.** Why a scan failed or was interrupted, and why a page failed or was skipped, is stored as a code with named values (`problem`: `{ "code": "hostNotFound", "args": { "host": "intranet.example" } }`), so the interface shows it in its own language. The codes are listed in `src/Eqlio.Core/Scans/ScanProblem.cs` with their English text, and each has a message under `results.problem` in the web locales (`ScanProblemTests` checks all three languages). The English text stays in `error` for older clients and logs. A code the interface does not know, and a result stored before the codes, is shown as a general message with the details (the `detail` value, or the English `error`). A new code needs its English text in `ScanProblem.Message` and a message in all three locale files.
+**Problems as codes.** Why a scan failed or was interrupted, and why a page failed or was skipped, is stored as a code with named values (`problem`: `{ "code": "hostNotFound", "args": { "host": "intranet.example" } }`), so the interface shows it in its own language. The codes are listed in `src/Eqlio.Core/Scans/ScanProblem.cs` with their English text, and each has a message under `results.problem` in the web locales (`ScanProblemTests` checks every language). The English text stays in `error` for older clients and logs. A code the interface does not know, and a result stored before the codes, is shown as a general message with the details (the `detail` value, or the English `error`). A new code needs its English text in `ScanProblem.Message` and a message in every locale file.
 
 The worker is polite to the site it scans:
 
@@ -369,6 +385,8 @@ The worker is polite to the site it scans:
 - Page requests of one scan start at least the project's wait apart, and at most as many pages as the concurrency setting are open at once.
 - Requests carry a Chrome User-Agent with `Eqlio/<version>` and a link to this repository appended; the mobile screen size sends a Chrome for Android one. Set `Scanner:UserAgent` to replace both, or `Scanner:MobileUserAgent` to replace only the mobile one. `robots.txt` and sitemaps are always read with the desktop one.
 - `robots.txt` and sitemaps are fetched through the same filtering proxy as the browser, so the internal-network rules below apply to them and to their redirects too.
+- Documents linked from the pages (PDF and office files) are not visited; after the last page the worker asks only for their headers, and for the first bytes of each PDF, through the same proxy and wait ([documents.md](documents.md)).
+- Video, audio and embedded players are read from the page's DOM only; no player, service, caption file or media file is asked anything for the media list ([media.md](media.md)).
 
 Progress is in the scan summary: `pageCount` (pages found so far that the scan visits) and `pagesDone` (of those, the ones visited). The interface shows it and updates every two seconds while a scan runs.
 
@@ -422,8 +440,12 @@ Limits, set in the worker's `Scanner` configuration section:
 | `ScreenshotMaxBytes` | 524288 | Largest file kept. A larger one is taken again at quality 40, then dropped |
 | `ScreenshotQuality` | 75 | WebP quality, 1 to 100 |
 | `FullPageMaxHeight` | 8000 | Tallest whole-page screenshot, in CSS pixels |
+| `KeyboardMaxStops` | 100 | Most Tab stops the keyboard walk records per page ([keyboard-checks.md](keyboard-checks.md)) |
+| `KeyboardSeconds` | 20 | Longest a page's keyboard walk may take, in seconds |
 
 The screenshots of one page and screen size may take 60 seconds together; elements after that are skipped as `limit`.
+
+The keyboard walk stores one more screenshot of the whole page, before it starts, as `keyboard.webp` ([keyboard-checks.md](keyboard-checks.md#the-tab-order-in-the-interface)). A finding of the layout checks has a second screenshot of its element before the page was changed, as `<n>-before.webp` ([layout-checks.md](layout-checks.md#screenshots-before-and-after)).
 
 **Storage.** Files are kept under `Storage:Path` (default `storage` next to the application, `/app/storage` in the images), as `scans/<scan>/<page>/<n>.webp`; the database holds only these relative paths. The API serves them and the worker writes them, so both need the same directory: Compose mounts the `storage` volume into both. For local runs the development settings of both point at `storage/` in the repository root.
 
@@ -445,12 +467,13 @@ Measured on a page with 100 failing elements of one rule, desktop size, whole-pa
 { "items": [ … ], "total": 1000, "page": 1, "pageSize": 50, "criteria": [ … ] }
 ```
 
-Each item is one issue with its number of occurrences and affected pages, up to five of those pages, its most severe impact, its screen sizes and its success criteria. `total` counts the issues that match the filters; `criteria` lists the success criteria of every issue in the list's scope, whatever the filters, for choosing a criterion filter.
+Each item is one issue with its number of occurrences and affected pages, up to five of those pages, its most severe impact, its screen sizes, its success criteria and its `priority` with what it was computed from ([Issue priority](issue-priority.md)). `total` counts the issues that match the filters; `criteria` lists the success criteria of every issue in the list's scope, whatever the filters, for choosing a criterion filter. Each criterion carries `en301549`, the EN 301 549 clause that requires it (null for Level AAA).
 
 | Parameter | Values | Keeps |
 |---|---|---|
 | `impact` | `critical`, `serious`, `moderate`, `minor` | Issues whose most severe occurrence, after the other filters, has that impact |
 | `criterion` | A success criterion number, such as `1.4.3` | Issues whose rule checks it |
+| `clause` | An EN 301 549 clause, such as `9.1.4.3` | Issues whose rule checks the WCAG criterion the clause requires, or issues recorded from a clause checked by hand in an audit ([en-301-549.md](en-301-549.md#issues)) |
 | `level` | `A`, `AA`, `AAA` | Issues whose rule checks a criterion of that level or a lower one: levels are cumulative as in WCAG, so `AA` keeps level A and AA criteria, `AAA` all three. Best practices check none. Given more than once, the highest level counts |
 | `url` | Text, up to 500 characters | Occurrences on pages whose address contains it, ignoring case |
 | `viewport` | `desktop`, `mobile` | Occurrences found at that screen size |
@@ -460,10 +483,11 @@ Each item is one issue with its number of occurrences and affected pages, up to 
 | `shared` | `true`, `false` | `true`: issues found on two or more pages of the list (an element of a shared header, footer or component, see [Issue grouping](issue-grouping.md)); `false`: issues found on one page only. Counted on every page of the list, whatever the other filters |
 | `element` | Text, up to 500 characters | Occurrences whose element selector or HTML contains it, ignoring case (for example `header`, `nav` or `class="menu"`) |
 | `change` | `new`, `reopened`, `recurring` | Issues new, back again or still there in the scan that found the occurrence, compared with the scan before it ([Scan comparison](scan-comparison.md)); occurrences of scans without a stored comparison match none. The interface offers it in a scan's list only |
-| `sort` | `pages` (default), `impact`, `occurrences`, `rule`, `firstSeen`, `lastSeen` | |
-| `dir` | `asc`, `desc` | Default `desc` (most pages, most severe, newest first), `asc` for `rule` |
+| `assignee` | `me`, `none`, a user's id | Issues assigned to the signed-in user, to nobody, or to that person ([Assigning issues and comments](issue-collaboration.md)) |
+| `sort` | `priority` (default), `pages`, `impact`, `occurrences`, `rule`, `firstSeen`, `lastSeen` | `priority` is computed from severity, pages, WCAG level, user groups and important pages ([Issue priority](issue-priority.md)) |
+| `dir` | `asc`, `desc` | Default `desc` (highest priority, most pages, most severe, newest first), `asc` for `rule` |
 | `page`, `pageSize` | From 1; `pageSize` 1 to 200 | Default 1 and 50 |
-| `lang` | `en`, `tr`, `de` | The language of the criterion names |
+| `lang` | `en`, `tr`, `de`, `fr` | The language of the criterion names |
 
 A filter may be given more than once or with values separated by commas (`impact=critical,serious`); an issue matching any value matches the filter, and only issues matching every filter given are listed. The `url`, `viewport` and `element` filters also limit the counts and pages shown to the matching occurrences. Unknown values are refused with `400` and the errors per parameter. Ties are broken by severity, pages, rule and issue, so pages do not overlap.
 
@@ -479,7 +503,7 @@ Every issue has a status: `open`, `fixed`, `ignored` or `falsePositive`, and an 
 
 `PATCH /api/issues/{id}` takes `{ "status": "falsePositive", "note": "…" }`; either may be left out, and an empty note removes it. A change that leaves both as they were is not recorded. `POST /api/issues/status` changes up to 1,000 issues at once and answers `{ "changed": 2 }`, leaving out the issues that already had that status. Unknown statuses, too long notes and unknown issue ids are refused with `400`.
 
-`POST /api/scans/{id}/issue-groups/status` and `POST /api/projects/{id}/issues/status` change every issue the list with the same filters holds (`impact`, `criterion`, `level`, `url`, `viewport`, `kind`, `status`, `review`, `shared`, `element`, `change`; paging and order are ignored), with no upper limit, in one transaction. The body takes `status`, `note` and `review` as above, and optionally `expected`: the number of issues the person agreed to change. When the filters match a different number by then (a scan finished, or someone changed some of them), nothing changes and the answer is `409` with the current number in `matched`. A review decision is refused with `400` when the filters match any failure, so filter with `kind=needsReview`. The answer is `{ "matched": 734, "changed": 730 }`.
+`POST /api/scans/{id}/issue-groups/status` and `POST /api/projects/{id}/issues/status` change every issue the list with the same filters holds (`impact`, `criterion`, `clause`, `level`, `url`, `viewport`, `kind`, `status`, `review`, `shared`, `element`, `change`; paging and order are ignored), with no upper limit, in one transaction. The body takes `status`, `note` and `review` as above, and optionally `expected`: the number of issues the person agreed to change. When the filters match a different number by then (a scan finished, or someone changed some of them), nothing changes and the answer is `409` with the current number in `matched`. A review decision is refused with `400` when the filters match any failure, so filter with `kind=needsReview`. The answer is `{ "matched": 734, "changed": 730 }`.
 
 Scans change the status on their own:
 
@@ -510,7 +534,7 @@ A person decides on each one, on its page or several at once in the list:
 
 ### Rules and success criteria
 
-**Success criteria.** `src/Eqlio.Core/Wcag/WcagCatalog.cs` lists every WCAG 2.2 success criterion, and 4.1.1 Parsing, which WCAG 2.0 and 2.1 still have. Each has its number, level, the version that introduced it, its name in English, Turkish and German, and how much of it the rule engine covers:
+**Success criteria.** `src/Eqlio.Core/Wcag/WcagCatalog.cs` lists every WCAG 2.2 success criterion, and 4.1.1 Parsing, which WCAG 2.0 and 2.1 still have. Each has its number, level, the version that introduced it, its name in English, Turkish, German, French and Spanish, and how much of it the rule engine covers:
 
 | Status | Meaning |
 |---|---|
@@ -518,7 +542,7 @@ A person decides on each one, on its page or several at once in the list:
 | `partial` | The rules find some failures; most of the criterion needs a person. |
 | `manual` | No rule checks the criterion. |
 
-The English names are from [WCAG 2.2](https://www.w3.org/TR/WCAG22/) (Copyright © 2023 W3C®; this software includes material copied from or derived from that document). W3C has published no authorized Turkish or German translation of WCAG 2.1 or 2.2, so the Turkish and German names are Eqlio's own; only the English names are normative. Replace them when an authorized translation appears.
+The English names are from [WCAG 2.2](https://www.w3.org/TR/WCAG22/) (Copyright © 2023 W3C®; this software includes material copied from or derived from that document). W3C has published no authorized Turkish or German translation of WCAG 2.1 or 2.2, so the Turkish and German names are Eqlio's own. The French names follow the W3C authorized French translation of WCAG 2.1; the names of the criteria new in WCAG 2.2 are Eqlio's own. The Spanish names follow the W3C candidate authorised Spanish translation of WCAG 2.0; the names of the criteria new in WCAG 2.1 and 2.2 are Eqlio's own. Only the English names are normative. Replace them when an authorized translation appears.
 
 **Rule catalog.** When a worker first runs a version of the rule engine, it loads the engine into a blank page, reads its rules and stores them as that version's catalog: each rule's id, usual severity, whether it is a best practice, experimental or deprecated, and the success criteria it checks (from the engine's `wcag…` tags). The catalog stays in the database, and every issue points to its rule in it. Issues stored before the catalog existed keep the engine's tags instead, and the API reads their criteria from those.
 
@@ -564,9 +588,9 @@ The longest answer is sent as `max_tokens`, except to `api.openai.com`, which ge
 | `maxRetries` | 0 to 5; further attempts after a time-out, a connection error, `408`, `429` or a `5xx` answer. The wait starts at one second and doubles, or follows the provider's `Retry-After`, up to 30 seconds (`Ai:RetryDelay`, `Ai:MaxRetryDelay`). Other errors are not retried | 2 |
 | `maxConcurrency` | 1 to 20 requests to this provider at the same time, per API process; more wait their turn | 2 |
 
-The provider address is called from the API's process, so a local model server must be reachable from there (in Compose, not as `localhost` but by a name or address the `api` container can reach). Only signed-in users (or API tokens) can set the address. Unlike scan targets, it is not checked against internal networks, because local model servers usually live there: whoever can sign in can make the API send requests to an address of their choice and see whether it answers like a model server. Redirects from a provider are not followed. A stored key is only sent to the address and type it was entered for: changing either needs the key again (or its removal), so the key cannot be sent to another server.
+The provider address is called from the API's process, so a local model server must be reachable from there (in Compose, not as `localhost` but by a name or address the `api` container can reach). Only administrators and owners (in a session or with an API token) can set the address. Unlike scan targets, it is not checked against internal networks, because local model servers usually live there: whoever can sign in can make the API send requests to an address of their choice and see whether it answers like a model server. Redirects from a provider are not followed. A stored key is only sent to the address and type it was entered for: changing either needs the key again (or its removal), so the key cannot be sent to another server.
 
-**Models per task.** Each task is given a provider and a model id, exactly as the provider names it; model ids are never built into Eqlio. The tasks are `explain` (explain an issue) and `fix` (suggest a fix). Two tasks can use different models on different providers. A task without a model is switched off, and so are the tasks of a deleted provider.
+**Models per task.** Each task is given a provider and a model id, exactly as the provider names it; model ids are never built into Eqlio. The tasks are `explain` (explain an issue), `fix` (suggest a fix) and `altText` (suggest a text alternative for an image, which needs a model that can see images). Two tasks can use different models on different providers. A task without a model is switched off, and so are the tasks of a deleted provider.
 
 **API keys.** Keys are encrypted with ASP.NET Core Data Protection before they are stored. The key ring for this lives in a directory, `Secrets:KeysPath` (default `keys` next to the application, `/app/keys` in the image, the `keys` volume in Compose), not in the database, so a copy of the database alone does not reveal the keys. Keep the volume as private as the database and back it up with it: if the key ring is lost, the stored keys cannot be read any more, the provider shows `apiKeyUnreadable`, and each key has to be entered again. The key ring itself can be encrypted with a certificate, see [Accounts and sessions](#accounts-and-sessions). Keys are never sent back by the API (a provider only says `hasApiKey`), the HTTP client used for providers redacts every header value in its logs, and an error message that repeats the key has it replaced with `[hidden]` before it is logged or stored. The interface takes the key in a password field and leaves it empty when editing.
 
@@ -578,7 +602,7 @@ The provider address is called from the API's process, so a local model server m
 
 ### Issue explanations
 
-With a model set for the `explain` task, the issue page has an **AI explanation** section with an **Explain** button. The model writes, in the interface language (English, Turkish or German), what the problem is on this element, who is affected and how, and why it matters. The rule engine decides what fails; the model only explains what it reported. The answer says it was written by an AI model and names the model, with a reminder to check it against the rule and the success criteria. Without a model for the task the section is not shown.
+With a model set for the `explain` task, the issue page has an **AI explanation** section with an **Explain** button. The model writes, in the interface language (English, Turkish, German, French or Spanish), what the problem is on this element, who is affected and how, and why it matters. The rule engine decides what fails; the model only explains what it reported. The answer says it was written by an AI model and names the model, with a reminder to check it against the rule and the success criteria. Without a model for the task the section is not shown.
 
 **What is sent to the provider.** Only what the explanation needs, and never the whole page:
 
@@ -633,13 +657,61 @@ After `failed`, `inconclusive` or `notApplicable`, the model is asked once more,
 
 In the interface the progress is announced in a status message (writing, checking, writing again, ready with the result). The diff lists the changed lines in order; every removed or added line starts with the word *Removed* or *Added* and is marked up with `del` or `ins`, so the colours are not the only cue. The fixed HTML has a copy button. Markup in the fix and in the reason is shown as text, never run.
 
+### Alternative-text suggestions
+
+With a model set for the `altText` task, a scan's results page links to **Suggest text alternatives for images** (`/scans/{id}/alt-text`). Without a model the link is not shown, and the page says the feature is off. The task needs a model that can see images (a vision or multimodal model); Eqlio cannot tell from the provider whether a model can, so a text-only model gives answers that cannot be used and the suggestions fail as `unreadable`.
+
+**Which images.** The images in each scanned page's contents as the [guided tests](guided-tests.md) read them (`img`, inline `svg`, image buttons and elements with the role `img`, at the first screen size), when their text alternative (`AltTextCandidates`):
+
+| Reason | When |
+|---|---|
+| `missing` | There is none (no `alt`, and no name from ARIA or a title) |
+| `fileName` | It looks like a file name: an image extension, a camera name such as `IMG_2041` or `DSC 0042`, the image file's own name, or one word joined with underscores or with a number of four or more digits |
+| `generic` | It is a word that says nothing, in English, Turkish, German, French or Spanish ("image", "photo", "resim", "görsel", "Bild", "illustration", "imagen" and others), or one character |
+| `tooLong` | It is longer than 150 characters |
+
+Images hidden from assistive technology (`aria-hidden`, the role `presentation` or `none`, an empty `alt`) and image map areas are not listed.
+
+**When an image leaves the installation.** Only when someone (a member or above) asks for its suggestion, for one image or for all the images of the scan without one. Before anything is sent the interface shows the provider and model, the number of requests (one per image) and a rough number of input tokens (`AltTextPrompt.EstimatedInputTokens`, 1,500 per image; the provider's own count depends on the image size). If the project signs in to its site (sign-in details or a sign-in flow), its pages may show what only signed-in people should see: the request then also needs `confirmSignedIn: true`, which the interface asks for with a separate check box, and is refused with `409` `signInConfirmationRequired` without it. Asking with `all` queues the images without a suggestion and those whose suggestion failed; a suggestion people may have reviewed is asked again only by name. A suggestion still waiting after 30 minutes is taken to be lost (its job stopped with the worker or the API) and can be asked for again.
+
+**How a suggestion is made.** Two queued steps, because the browser is in the worker and the key ring of the AI keys is in the API:
+
+1. The worker (queue `alt-text`, `Scanner:AltTextConcurrency`, default 1) opens each page once at desktop size, with the project's sign-in details and sign-in flow as a scan uses them, and for each image takes a JPEG of the image alone (as shown, without the frame of the evidence screenshots) and reads what surrounds it: the page title, the nearest `lang`, the `alt`, `title` and `aria-label`, the file name, the link or button it is in with its address and other text, the figure caption, the nearest heading before it and the text of the block around it (each cut to 600 characters). Images smaller than 8 CSS pixels on a side are skipped (`tooSmall`), and so are those no longer on the page (`notFound`) or not visible (`hidden`). The images are stored with the scan's files (`scans/<scan>/alt-text/<id>.jpg`) and go with it.
+2. The API's job server (queue `alt-text-ai`, `Ai:AltTextConcurrency`, default 1; `Ai:RunJobs=false` switches it off) sends each image with its surroundings to the task's model, one request per image, with the provider's limits and usage records as for the other tasks.
+
+The model is asked to decide the image's role first and to write the alternative that fits it: `informative` (what it shows that matters here), `functional` (inside a link or button: where it goes or what it does), `decorative` (an empty `alt=""`), `complex` (a chart, diagram or map: a short summary, and a draft of the longer description it needs elsewhere on the page) or `text` (the text of an image of text). The alternative is written in the page's language: the primary subtag of the image's nearest `lang` (`tr-TR` → Turkish), or the interface language when the page has none. The model's short note on its choice is written in the interface language of the person who asked.
+
+**Untrusted data.** Everything read from the page is set apart in a marked block the instructions describe as data, as for [explanations](#issue-explanations), and cleared of anything that would close the block early; text inside the image is data too. The suggestions are shown as text, never as markup.
+
+**Review.** Every suggestion is a draft (*Draft, needs approval*), with the model named. A member approves it as it is or after changing it, rejects it, or sets it back to draft; approved alternatives can be copied one by one and downloaded as CSV (`page`, `selector`, `image`, `current_alt`, `approved_alt`, `role`, `long_description`, `language`, `reviewed_utc`; the same safeguards as the issue export). Nothing is written to the site. Suggesting again replaces the suggestion and its review.
+
+**With a local model.** Any OpenAI-compatible server that accepts images in chat completions (`image_url` parts with a `data:` address) works, for example Ollama with a vision model such as `qwen2.5vl`, `gemma3` or `llama3.2-vision`: add the server as a provider (`http://<host>:11434/v1`, see [AI providers](#ai-providers)) and set its model id for **Suggest alternative text**. Images then never leave your servers. Small local models are slower with images (allow a provider time-out of a minute or more) and need more checking; the role and wording they choose are drafts like any other.
+
+### Scan summaries
+
+With a model set for the `summary` task, a finished scan's results page has an **AI summary** section with a **Summarise** button. The summary is written for managers, in the interface language, in four short parts: the most important issues, who is affected most, the three fixes that gain the most and the change since the last scan. It is labelled **AI-generated**, names the model and the time, and says that it is not a statement of conformance. Without a model, and with no summary stored, the section is not shown.
+
+**What is sent.** Only structured data (`SummaryFacts`, `src/Eqlio.Core/Ai/Summary`): the WCAG version and level, the scope, the numbers of pages found, checked and not checked, the [score](score.md), the counted issues by severity, the numbers of best-practice issues, undecided results and criteria only a person can check; up to eight issues by [priority](issue-priority.md) with the rule's name in the summary's language, their criteria (number, name, level), severity, pages, elements, priority, whether they are shared or on an important page and the user groups they affect; the user groups with how many issues and pages affect them; the three fixes that would raise the score most, with the score each would leave (the score computed without that issue) and the gain; and the [comparison](scan-comparison.md) with the scan before (pages compared, new, back again, fixed, still there, the earlier score and the change). No markup, selectors, addresses, page titles or text from the site, and not the project's name, are sent.
+
+**Checks.** The model is told to use only numbers in the data and never to judge conformance. Its answer is checked before it is stored (`SummaryCheck`):
+
+- every number in it (digits, with `.` or `,` as decimal or thousands separator, and criterion numbers such as `1.4.3`) must appear in the facts; the WCAG version, `100` (the score's scale) and `3` (the three fixes) are always allowed, and a list's numbering at the start of a line is ignored. Numbers written as words are not checked;
+- it may not state or deny conformance in any interface language (for example *compliant*, *conform*, *meets WCAG*, *fully accessible*; *uyumlu*, *uyum*, *standartları karşılıyor*; *konform*, *erfüllt die WCAG*, *vollständig barrierefrei*; *conforme*, *conformité*, *respecte les WCAG*, *entièrement accessible*).
+
+An answer that fails is sent back to the model with the reason, up to three answers in all (`ScanSummarizer.MaxAttempts`). If none passes, nothing is stored or shown and the API answers `502 unverified`; the interface says so and suggests a larger model. The rejected answers are not kept (the usage records count the requests).
+
+**Stored with the scan.** One summary per scan and language (`ScanSummaries`), with the facts it was checked against, the model, the number of answers asked for and who asked. Writing it again replaces it. It goes with the scan.
+
+**In the report.** When a report is created with **Start the report with the AI summary** (`includeSummary`), offered when a summary is stored in the report's language, the report starts with a **Summary written by AI** section before the scan's summary: a note that it is AI-generated, by which model and when, that it was written from the report's counts only and is not a statement of conformance, then the summary, its four headings as `h3`. The summary stored when the worker builds the report is used.
+
 ### Scan reports
 
-A finished scan can be downloaded as a report: one self-contained HTML file and the same report as a tagged PDF. The interface offers it on the scan's results page. The report's language (English, Turkish or German) is chosen when it is created, with the project's report language suggested; it does not follow the interface language.
+A finished scan can be downloaded as a report: one self-contained HTML file and the same report as a tagged PDF. The interface offers it on the scan's results page. The report's language (English, Turkish, German, French or Spanish) is chosen when it is created, with the project's report language suggested; it does not follow the interface language.
 
 **Content.** In this order:
 
 - a note that the report is the result of an automated check and not a statement of conformance, and a list of contents;
+- when asked for, the scan's AI summary, marked as AI-generated (see [Scan summaries](#scan-summaries));
 - **Summary**: project, start address, scope (whole site or one page), WCAG version and level, screen sizes, when the scan started and finished, its result, the pages checked out of those found, when the report was created, the [accessibility score](score.md) with its note and formula version, a table of the counted issues by severity, the numbers of undecided results, best-practice issues and issues marked as ignored or false positives, and for a completed scan the changes since the scan before (the pages both checked and the numbers of new, back again, fixed and recurring issues, see [Scan comparison](scan-comparison.md));
 - **Issues by success criterion**: the issues the score counts (failures on checked pages, open or fixed). Each issue is listed once, under the first success criterion its rule checks, with the other criteria named; it shows the rule's name and description in the report's language (from the interface's rule texts; English, marked as English text, where there is no translation), a link to the rule's help page in the installation ([reports.md](reports.md#help-links)), its severity, how many pages and elements it was found on and at which screen sizes, up to 20 affected pages (the rest counted), and up to three elements with their page, selector and HTML (cut to 1,500 characters). A summary report (`detail: summary`) shows each issue as one table row instead (name and rule, severity, counts, help link);
 - **Best practices**: failures of rules no success criterion requires, listed the same way and not counted;
@@ -648,7 +720,7 @@ A finished scan can be downloaded as a report: one self-contained HTML file and 
 
 Results the engine could not decide on, ignored issues and false positives are counted but not listed; screenshots stay in Eqlio. Everything that comes from the scanned site (addresses, titles, markup) is written as text. The texts of the report are in `ReportText` (`src/Eqlio.Core/Reports`); a test checks that every language has the same keys.
 
-**HTML.** No script, style sheet, font or image is loaded: the styles are inline and the file carries a content security policy that allows nothing else, so it opens offline and the same everywhere. Headings follow the outline (`h1` title, `h2` sections, `h3` criteria, `h4` issues), tables have captions and header cells, and the layout reflows to 320 CSS pixels. `ReportScanTests` builds reports from a real scan in all three languages and checks each in Chromium with axe-core (WCAG 2.0 to 2.2 A and AA rules and best practices: no violations), with every request recorded (none) and at 320 pixels wide (no sideways scrolling).
+**HTML.** No script, style sheet, font or image is loaded: the styles are inline and the file carries a content security policy that allows nothing else, so it opens offline and the same everywhere. Headings follow the outline (`h1` title, `h2` sections, `h3` criteria, `h4` issues), tables have captions and header cells, and the layout reflows to 320 CSS pixels. `ReportScanTests` builds reports from a real scan in every language and checks each in Chromium with axe-core (WCAG 2.0 to 2.2 A and AA rules and best practices: no violations), with every request recorded (none) and at 320 pixels wide (no sideways scrolling).
 
 **PDF.** The worker prints the HTML with Chromium (`Tagged` and `Outline` on, A4), in a browser context that is offline, has scripts switched off and refuses every request. Chromium writes the structure tree, the document language, the title and the setting to show the title. `PdfAccessibility` (`src/Eqlio.Scanner/Reports`) then appends an incremental update with what PDF/UA-1 also asks for and Chromium leaves out:
 
@@ -669,6 +741,10 @@ Measured in `ReportScanTests` (local run, one browser):
 | 10 pages, 14 issues | 10 to 20 ms, 31 KiB | 140 to 170 ms, 330 KiB |
 | 100 pages, 500 issues with 5,250 occurrences | 0.6 s, 1.7 MiB | 4.9 s, 12.4 MiB, 964 pages |
 | The same, summary report | 0.1 s, 155 KiB | 0.5 s, 1.9 MiB, 47 pages |
+
+### Shared reports
+
+A ready scan or audit report can be opened without an account through a read-only link, `/shared/<secret>` ([reports.md](reports.md#sharing-by-link)). `ReportShares` stores the link with the hash of its secret, the report it opens (a scan report or an audit report, never both), the project, who created it, when it expires or was revoked, and how often it was opened; it goes with its report. `SharedReportEndpoints` (`src/Eqlio.Api/Sharing`) takes the secret out of the path as the first middleware, before routing, and answers outside `/api`, without a session: the report file, a password form or a `404` page, built in `SharedReportPages` in the report's (or the browser's) language. The API tests are in `ReportShareApiTests`; `SharedReportPageTests` checks those pages in Chromium with axe-core in each language.
 
 ### API tokens
 
@@ -708,7 +784,8 @@ curl -s -o issues.csv "$BASE/api/scans/<scan-id>/issue-groups/export?format=csv"
 - Changing the password ends the user's other sessions within a minute.
 - Signing out ends every session of the user within a minute, on every device, so a copied session cookie stops working too. Signing out with an API token ends no sessions.
 - Requests that change something (`POST`, `PUT`, `PATCH`, `DELETE`) must carry the request token: `GET /api/session` sets a readable `XSRF-TOKEN` cookie, and the interface sends its value in the `X-XSRF-TOKEN` header. Sign-in, sign-out and setup issue a new token, because tokens are tied to the user.
-- There is one role for now; the account model has role tables so roles can be added later.
+- Every user has one of four roles: owner, admin, member or viewer. The role is read from the database on every API request, before anything of the request is read, and checked against the endpoint; an API token can never do more than its user's role at that moment ([roles.md](roles.md)). A disabled user gets `401` at once, in every session and with every token.
+- Users other than the first are invited by an administrator or owner: a one-time link, valid for seven days, sent by e-mail when a mail server is set and shown once otherwise. Only its SHA-256 hash is stored. `POST /api/invitations/lookup` and `/accept` need no session and share the sign-in rate limit.
 - The limits can be changed in the `Accounts` configuration section (`AttemptLimit`, `AttemptWindow`, `MaxFailedAttempts`, `AccountLockoutAttempts`, `LockoutDuration`, `SessionLifetime`, `InvalidTokenLimit`, `InvalidTokenWindow`), for example with environment variables such as `Accounts__AttemptLimit=20`.
 - Behind a reverse proxy, every request appears to come from the proxy unless the proxy is trusted (`EQLIO_TRUSTED_PROXIES`, see [install.md](install.md#behind-a-reverse-proxy)), so the per-address limits then apply to all clients together.
 - The key rings, the session keys in the database, the secrets key ring in `Secrets:KeysPath` and the key ring of sites' sign-in details in `Secrets:SiteKeysPath` (shared with the worker), are encrypted with a certificate when `DataProtection:CertificatePath` names a PKCS #12 file with an RSA private key (`DataProtection:CertificatePassword` its password). After a new certificate, the previous one goes into `DataProtection:PreviousCertificates:0:Path` and `…:Password` so keys it encrypted stay readable. A relative path is resolved from the application's directory. Without the setting, the keys are stored unencrypted. A file that cannot be read stops the API at start-up. In Compose this is `compose.key-certificate.yml` ([install.md](install.md#encrypting-the-key-rings)).

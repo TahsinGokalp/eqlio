@@ -1,0 +1,69 @@
+# Eqlio accessibility scan for GitLab CI.
+#
+# Include this file and extend the hidden job .eqlio-scan, setting the variables below:
+#
+#   include:
+#     - remote: https://raw.githubusercontent.com/TahsinGokalp/eqlio/main/ci/gitlab/eqlio.gitlab-ci.yml
+#
+#   accessibility:
+#     extends: .eqlio-scan
+#     stage: test
+#     variables:
+#       EQLIO_DIRECTORY: public          # a build directory from an earlier job's artifacts, or
+#       # EQLIO_URL: $CI_ENVIRONMENT_URL # a review app's address
+#       EQLIO_CRAWL: "true"
+#       EQLIO_BASELINE: accessibility-baseline.json
+#
+# The report (HTML), the results (JSON) and a summary (Markdown) are kept as the job's artifacts, and the job fails
+# when a failure at or above EQLIO_FAIL_ON is found (with a baseline, only failures that are not in it).
+# See docs/ci.md in the Eqlio repository.
+
+.eqlio-scan:
+  image:
+    name: ghcr.io/tahsingokalp/eqlio-cli:latest
+    entrypoint: [""]
+  variables:
+    EQLIO_URL: ""            # the page to check, or where a crawl starts; with EQLIO_DIRECTORY a path such as /docs/
+    EQLIO_DIRECTORY: ""      # a build directory (static files) to serve in the job and check
+    EQLIO_CRAWL: "false"     # "true" to follow links to other pages of the same site
+    EQLIO_SITEMAP: ""        # a sitemap's address (with EQLIO_DIRECTORY, its path) whose pages are checked
+    EQLIO_MAX_PAGES: "50"
+    EQLIO_FAIL_ON: "minor"   # critical, serious, moderate, minor or none
+    EQLIO_BASELINE: ""       # a baseline file: only failures not listed in it fail the job
+    EQLIO_UPDATE_BASELINE: "false"
+    EQLIO_VIEWPORT: "desktop"  # desktop, mobile or both
+    EQLIO_WCAG: "2.2"
+    EQLIO_LEVEL: "AA"
+    EQLIO_LANG: "en"         # en, tr or de
+    EQLIO_ARGS: ""           # more options for "eqlio scan", separated by spaces
+    EQLIO_SERVER: ""         # start the scan on an Eqlio installation instead, with EQLIO_PROJECT
+    EQLIO_PROJECT: ""        # and an API token in the masked CI/CD variable EQLIO_TOKEN
+  script:
+    - |
+      set -u
+      mkdir -p eqlio-report
+      set -- scan
+      [ -n "$EQLIO_URL" ] && set -- "$@" "$EQLIO_URL"
+      [ -n "$EQLIO_DIRECTORY" ] && set -- "$@" --serve "$EQLIO_DIRECTORY"
+      [ "$EQLIO_CRAWL" = "true" ] && set -- "$@" --crawl
+      [ -n "$EQLIO_SITEMAP" ] && set -- "$@" --sitemap "$EQLIO_SITEMAP"
+      if [ -n "$EQLIO_SERVER" ]; then
+        set -- "$@" --server "$EQLIO_SERVER" --project "$EQLIO_PROJECT"
+      else
+        set -- "$@" --max-pages "$EQLIO_MAX_PAGES" --viewport "$EQLIO_VIEWPORT" --wcag "$EQLIO_WCAG" --level "$EQLIO_LEVEL"
+      fi
+      [ -n "$EQLIO_BASELINE" ] && set -- "$@" --baseline "$EQLIO_BASELINE"
+      [ "$EQLIO_UPDATE_BASELINE" = "true" ] && set -- "$@" --update-baseline
+      set -- "$@" --fail-on "$EQLIO_FAIL_ON" --lang "$EQLIO_LANG" --no-color \
+        --json "eqlio-report/accessibility.json" --html "eqlio-report/accessibility.html" \
+        --markdown "eqlio-report/summary.md"
+      # EQLIO_ARGS is split on spaces on purpose.
+      # shellcheck disable=SC2086
+      eqlio "$@" $EQLIO_ARGS
+  artifacts:
+    when: always
+    expose_as: Accessibility report
+    # A fixed path: expose_as does not allow variables in it.
+    paths:
+      - eqlio-report/
+    expire_in: 30 days

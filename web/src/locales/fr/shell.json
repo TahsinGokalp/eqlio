@@ -1,0 +1,60 @@
+{
+  "skipToContent": "Aller au contenu",
+  "mainNavigation": "Principale",
+  "nav": {
+    "projects": "Projets",
+    "scans": "Analyses",
+    "ai": "Assistance IA",
+    "api": "Accès API",
+    "mail": "E-mail",
+    "appearance": "Apparence",
+    "storage": "Stockage",
+    "users": "Utilisateurs",
+    "sso": "Authentification unique"
+  },
+  "userMenu": "Menu du compte {email}",
+  "signedInAs": "Connecté en tant que",
+  "changePassword": "Changer le mot de passe",
+  "signOut": "Se déconnecter",
+  "signedOut": "Vous êtes déconnecté.",
+  "notFound": {
+    "title": "Page introuvable",
+    "body": "Il n'y a aucune page à cette adresse.",
+    "back": "Aller aux projets"
+  },
+  "notifications": "Notifications",
+  "notificationSettings": {
+    "title": "Notifications",
+    "intro": "Les e-mails ne sont envoyés que si l'installation dispose d'un serveur de messagerie.",
+    "issues": "M'envoyer un e-mail quand un problème m'est attribué ou qu'un commentaire me mentionne",
+    "language": "Langue de ces e-mails",
+    "save": "Enregistrer",
+    "saved": "Paramètres de notification enregistrés.",
+    "failed": "Les paramètres de notification n'ont pas pu être enregistrés.",
+    "loadFailed": "Les paramètres de notification n'ont pas pu être chargés.",
+    "digestHeading": "Résumé hebdomadaire",
+    "digest": "M'envoyer par e-mail un résumé hebdomadaire de mes projets",
+    "digestSchedule": "Envoi : {day}, {time} ({zone}).",
+    "digestHint": "Il présente les changements de score, les problèmes nouveaux et corrigés, les nouveaux problèmes les plus importants, les analyses échouées et les problèmes ouverts qui vous sont attribués. Chaque résumé contient un lien pour l'arrêter.",
+    "digestQuietLegend": "Semaines sans changement",
+    "digestWhenQuiet": "L'envoyer même si rien n'a changé",
+    "digestProjects": "Projets du résumé",
+    "digestAll": "Tous les projets",
+    "digestChosen": "Seulement les projets que je choisis",
+    "digestProjectList": "Projets",
+    "digestProjectsRequired": "Choisissez au moins un projet, ou incluez tous les projets.",
+    "digestNoProjects": "Il n'y a pas encore de projet."
+  },
+  "unsubscribe": {
+    "title": "Arrêter le résumé hebdomadaire",
+    "intro": "Vous ne recevrez plus le résumé hebdomadaire. Les autres e-mails ne changent pas.",
+    "submit": "Arrêter le résumé hebdomadaire",
+    "sending": "Arrêt en cours…",
+    "done": "Le résumé hebdomadaire est désactivé. Vous pouvez le réactiver dans les paramètres de notification de votre compte.",
+    "invalid": "Ce lien n'est pas valide. Désactivez plutôt le résumé hebdomadaire dans les paramètres de notification de votre compte.",
+    "failed": "Le résumé hebdomadaire n'a pas pu être arrêté. Réessayez.",
+    "settings": "Les paramètres de notification se trouvent dans le menu du compte après connexion.",
+    "toLogin": "Aller à la connexion",
+    "toProjects": "Aller aux projets"
+  }
+}

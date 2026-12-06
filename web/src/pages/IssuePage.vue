@@ -2,13 +2,17 @@
 import { ArrowLeftIcon, ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import ElementScreenshot from '@/components/scans/ElementScreenshot.vue'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
-import { api, NotFoundError, UnauthorizedError, type IssueDetail, type IssueElement, type IssueState } from '@/api'
+import { api, NotFoundError, UnauthorizedError, type IssueDetail, type IssueState, type WcagCriterion } from '@/api'
 import IssueExplanationPanel from '@/components/issues/IssueExplanationPanel.vue'
 import IssueFixPanel from '@/components/issues/IssueFixPanel.vue'
 import IssueStatusBadge from '@/components/issues/IssueStatusBadge.vue'
 import IssueReviewPanel from '@/components/issues/IssueReviewPanel.vue'
 import IssueStatusPanel from '@/components/issues/IssueStatusPanel.vue'
+import IssueActivityPanel from '@/components/issues/IssueActivityPanel.vue'
+import IssueAssigneePanel from '@/components/issues/IssueAssigneePanel.vue'
+import IssuePriorityPanel from '@/components/issues/IssuePriorityPanel.vue'
 import RuleHelpLink from '@/components/help/RuleHelpLink.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -17,6 +21,8 @@ import { Button } from '@/components/ui/button'
 import { refreshAiStatus, useAiStatus } from '@/composables/useAiStatus'
 import { useRuleText } from '@/rules/ruleText'
 import { useDocumentTitle } from '@/lib/documentTitle'
+import { isBitvCheck } from '@/lib/en301549'
+import { hasRole } from '@/session'
 
 const { t, d, locale } = useI18n()
 const { ruleHelp, ruleDescription } = useRuleText()
@@ -50,7 +56,16 @@ const inReviewList = computed(() => issue.value?.kind === 'needsReview')
 /** A decision can turn the result into a failure or back, so the whole issue is read again. */
 function reviewed(state: IssueState) {
   issue.value!.state = state
+  activityVersion.value++
   void load()
+}
+
+/** Counts the changes made on this page, so the activity list is read again after each. */
+const activityVersion = ref(0)
+
+function updated(state: IssueState) {
+  issue.value!.state = state
+  activityVersion.value++
 }
 
 const pageCount = computed(() => (issue.value ? Math.max(1, Math.ceil(issue.value.pages.total / issue.value.pages.pageSize)) : 1))
@@ -100,14 +115,21 @@ function viewportNames(viewports: string[]): string {
   return viewports.map((viewport) => t(`projects.viewport.${viewport}`)).join(', ')
 }
 
-function screenshotAlt(element: IssueElement, rule: string): string {
-  return element.selector
-    ? t('results.screenshot.alt', { selector: element.selector, rule })
-    : t('results.screenshot.altNoSelector', { rule })
-}
 
 const selectClass =
   'border-input bg-background focus-visible:ring-ring h-9 w-full max-w-sm rounded-md border px-3 text-sm outline-hidden focus-visible:ring-2'
+
+/** A criterion of the issue with the EN 301 549 clause that requires it, or the clause checked by hand it was recorded from. */
+function criterionText(criterion: WcagCriterion): string {
+  if (isBitvCheck(criterion.number)) {
+    return t('bitv.issueCheck', { check: criterion.number, name: criterion.name })
+  }
+  if (!criterion.level) {
+    return t('en301549.issueClause', { clause: criterion.en301549 ?? criterion.number, name: criterion.name })
+  }
+  const text = t('results.criterion', { number: criterion.number, name: criterion.name, level: criterion.level })
+  return criterion.en301549 ? t('en301549.issueCriterion', { text, clause: criterion.en301549 }) : text
+}
 </script>
 
 <template>
@@ -131,6 +153,9 @@ const selectClass =
         </Badge>
         <Badge variant="outline">{{ manual ? t('issues.source.manual') : t(`issues.kind.${issue.kind}`) }}</Badge>
         <IssueStatusBadge :status="issue.state.status" :reopened="issue.state.reopenedAt !== null" />
+        <span class="text-sm" data-testid="issue-assignee">
+          {{ t('issues.assign.current') }}: {{ issue.state.assignee?.email ?? t('issues.assign.nobody') }}
+        </span>
       </div>
     </div>
 
@@ -149,7 +174,7 @@ const selectClass =
             <dt class="text-muted-foreground">{{ t('results.criteria') }}</dt>
             <dd>
               <template v-for="criterion in issue.criteria" :key="criterion.number">
-                {{ t('results.criterion', { number: criterion.number, name: criterion.name, level: criterion.level }) }}
+                {{ criterionText(criterion) }}
               </template>
             </dd>
           </template>
@@ -188,7 +213,13 @@ const selectClass =
         </dl>
       </section>
 
-      <IssueStatusPanel :issue-id="issue.id" :state="issue.state" @updated="(state) => (issue!.state = state)" />
+      <IssuePriorityPanel v-if="issue.priority" :priority="issue.priority" />
+
+      <IssueStatusPanel v-if="hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="updated" />
+
+      <IssueAssigneePanel v-if="hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="updated" />
+
+      <IssueActivityPanel :issue-id="issue.id" :version="activityVersion" />
     </template>
 
     <template v-else-if="issue">
@@ -203,20 +234,26 @@ const selectClass =
           <h3 class="font-medium">{{ t('results.criteria') }}</h3>
           <ul class="grid gap-1 text-sm" data-testid="issue-criteria">
             <li v-for="criterion in issue.criteria" :key="criterion.number">
-              {{ t('results.criterion', { number: criterion.number, name: criterion.name, level: criterion.level }) }}
+              {{ criterionText(criterion) }}
             </li>
           </ul>
         </template>
         <p v-else-if="issue.bestPractice" class="text-sm">{{ t('results.bestPractice') }}</p>
       </section>
 
+      <IssuePriorityPanel v-if="issue.priority" :priority="issue.priority" />
+
       <IssueExplanationPanel v-if="ai.enabled('explain')" :issue-id="issue.id" :scan-id="issue.scanId!" />
 
       <IssueFixPanel v-if="ai.enabled('fix')" :issue-id="issue.id" :scan-id="issue.scanId!" />
 
-      <IssueReviewPanel v-if="reviewable" :issue-id="issue.id" :state="issue.state" @updated="reviewed" />
+      <IssueReviewPanel v-if="reviewable && hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="reviewed" />
 
-      <IssueStatusPanel :issue-id="issue.id" :state="issue.state" @updated="(state) => (issue!.state = state)" />
+      <IssueStatusPanel v-if="hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="updated" />
+
+      <IssueAssigneePanel v-if="hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="updated" />
+
+      <IssueActivityPanel :issue-id="issue.id" :version="activityVersion" />
 
       <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[max-content_1fr]">
         <dt class="text-muted-foreground">{{ t('issues.table.pages') }}</dt>
@@ -285,18 +322,12 @@ const selectClass =
                   v-if="element.html"
                   class="bg-muted overflow-x-auto rounded-md p-2 text-xs whitespace-pre-wrap break-all"
                 ><code>{{ element.html }}</code></pre>
-                <img
-                  v-if="element.hasScreenshot"
-                  :src="api.issueScreenshotUrl(issue.scanId!, element.id)"
-                  :alt="screenshotAlt(element, ruleHelp(issue).text)"
-                  loading="lazy"
-                  decoding="async"
-                  class="h-auto max-w-full justify-self-start rounded-md border"
-                  data-testid="element-screenshot"
+                <ElementScreenshot
+                  :scan-id="issue.scanId!"
+                  :rule-id="issue.ruleId"
+                  :rule="ruleHelp(issue).text"
+                  :element="element"
                 />
-                <p v-else-if="element.screenshotSkip" class="text-muted-foreground text-xs">
-                  {{ t(`results.screenshot.skip.${element.screenshotSkip}`) }}
-                </p>
               </li>
             </ul>
           </li>

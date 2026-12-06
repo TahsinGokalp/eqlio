@@ -69,14 +69,14 @@ describe('scan reports', () => {
     const select = wrapper.find<HTMLSelectElement>('[data-testid="report-language"]')
     // The project's report language is suggested.
     expect(select.element.value).toBe('en')
-    expect(select.findAll('option').map((option) => option.attributes('lang'))).toEqual(['en', 'tr', 'de'])
+    expect(select.findAll('option').map((option) => option.attributes('lang'))).toEqual(['en', 'tr', 'de', 'fr', 'es'])
     await select.setValue('de')
 
     await wrapper.find('[data-testid="reports"] form').trigger('submit')
     await flushPromises()
 
     const posts = api.calls.filter((call) => call.method === 'POST' && call.path === `/api/scans/${completedScan.id}/reports`)
-    expect(posts.at(-1)!.body).toEqual({ lang: 'de', detail: 'full' })
+    expect(posts.at(-1)!.body).toEqual({ lang: 'de', detail: 'full', includeSummary: false })
     const status = wrapper.find('[data-testid="reports"] [role="status"]')
     expect(status.text()).toBe('The Deutsch report is being prepared.')
     expect(wrapper.find('[data-report-status="pending"]').text()).toContain('Being prepared…')
@@ -110,7 +110,7 @@ describe('scan reports', () => {
     await flushPromises()
 
     const posts = api.calls.filter((call) => call.method === 'POST' && call.path === `/api/scans/${completedScan.id}/reports`)
-    expect(posts.at(-1)!.body).toEqual({ lang: 'en', detail: 'summary' })
+    expect(posts.at(-1)!.body).toEqual({ lang: 'en', detail: 'summary', includeSummary: false })
     expect(wrapper.find('[data-report-status="pending"]').text()).toContain('Summary')
     expect(wrapper.find('[data-report-status="ready"]').text()).toContain('Full report')
     expect(await axeViolations()).toEqual([])

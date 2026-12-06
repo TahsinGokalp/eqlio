@@ -32,5 +32,42 @@
     "heading": "Hell oder dunkel",
     "legend": "Farbschema",
     "hint": "Wird nur in diesem Browser gespeichert, so wählt jede Person selbst. Gilt sofort."
+  },
+  "report": {
+    "heading": "Berichte",
+    "hint": "Scanberichte, Prüfberichte und Erklärungen zur Barrierefreiheit zeigen oben den Namen und das Logo der Organisation und verwenden die Designfarbe für Überschriften. Eine Farbe mit weniger als 4,5:1 Kontrast auf Weiß wird durch die Standardfarbe ersetzt. Der Hinweis, dass ein Bericht mit Eqlio erstellt wurde, bleibt am Ende.",
+    "name": "Name der Organisation",
+    "nameHint": "Wird oben in jedem Bericht angezeigt. Leer lassen, um keinen Namen anzuzeigen.",
+    "nameTooLong": "Geben Sie höchstens {max} Zeichen ein.",
+    "saveName": "Namen speichern",
+    "nameSaved": "Der Name der Organisation wurde gespeichert.",
+    "nameSaveFailed": "Der Name der Organisation konnte nicht gespeichert werden.",
+    "loadFailed": "Die Berichtseinstellungen konnten nicht geladen werden.",
+    "colour": "In Berichten verwendete Farbe: {colour}.",
+    "logoHeading": "Logo",
+    "logoHint": "Ein Projekt kann ein eigenes Logo haben, das auf seiner Einstellungsseite festgelegt wird; seine Berichte zeigen dann dieses."
+  },
+  "logo": {
+    "current": "Aktuelles Logo",
+    "none": "Kein Logo festgelegt.",
+    "file": "Logodatei",
+    "replace": "Durch eine andere Datei ersetzen",
+    "fileHint": "PNG oder SVG, höchstens {size} KiB. Aus einer SVG-Datei werden Skripte, Verweise auf andere Dateien und alles, was keine Zeichnung ist, entfernt.",
+    "wrongType": "Wählen Sie eine PNG- oder SVG-Datei.",
+    "tooLarge": "Die Datei ist zu groß: Sie darf höchstens {size} KiB haben.",
+    "unreadable": "Die Datei konnte nicht gelesen werden.",
+    "fileRequired": "Wählen Sie eine Logodatei.",
+    "rejected": "Diese Datei kann nicht als Logo verwendet werden. Wählen Sie ein PNG- oder SVG-Bild.",
+    "alt": "Textalternative",
+    "altHint": "Wird im HTML und im PDF anstelle des Logos vorgelesen, zum Beispiel der Name der Organisation.",
+    "altRequired": "Geben Sie eine Textalternative für das Logo ein.",
+    "altTooLong": "Geben Sie höchstens {max} Zeichen ein.",
+    "save": "Logo speichern",
+    "saved": "Das Logo wurde gespeichert.",
+    "saveFailed": "Das Logo konnte nicht gespeichert werden.",
+    "remove": "Logo entfernen",
+    "removed": "Das Logo wurde entfernt.",
+    "removeFailed": "Das Logo konnte nicht entfernt werden.",
+    "loadFailed": "Das Logo konnte nicht geladen werden."
   }
 }

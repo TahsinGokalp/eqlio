@@ -1,0 +1,28 @@
+{
+  "heading": "Yapay zekâ özeti",
+  "badge": "Yapay zekâ ürünü",
+  "intro": "Bu taramanın yöneticiler için kısa özeti; bir yapay zekâ modeli tarafından yalnızca taramanın sayılarından, kural adlarından ve karşılaştırmasından yazılır. Sayfa içeriği gönderilmez.",
+  "note": "{model} tarafından {date} tarihinde yazıldı. İçindeki her sayı taramanın sonuçlarıyla karşılaştırıldı, ama ifadeler yine de yanlış olabilir. Bir uyum beyanı değildir.",
+  "create": "Özetle",
+  "again": "Yeniden özetle",
+  "creating": "Özet yazılıyor…",
+  "done": "Özet hazır.",
+  "empty": "Bu dilde henüz özet yok.",
+  "loadFailed": "Özet yüklenemedi.",
+  "failed": "Yapay zekâ sağlayıcısı yanıt vermedi. Daha sonra yeniden deneyin.",
+  "unverified": "Modelin yanıtlarında taramanın sonuçlarında olmayan sayılar ya da uyum hakkında yargı vardı, bu yüzden hiçbiri gösterilmiyor. Yeniden deneyin ya da yapay zekâ ayarlarından daha büyük bir model seçin.",
+  "notConfigured": "Özet için bir yapay zekâ modeli seçilmemiş.",
+  "scanNotFinished": "Özet, tarama bittiğinde yazılabilir.",
+  "headings": {
+    "important": "En önemli sorunlar",
+    "groups": "En çok etkilenenler",
+    "fixes": "En çok kazandıran üç düzeltme",
+    "changes": "Son taramadan bu yana değişim"
+  },
+  "report": {
+    "include": "Raporun başına yapay zekâ özetini ekle",
+    "includeHint": "Rapor dilindeki özet sonuçlardan önce eklenir ve yapay zekâ ürünü olarak işaretlenir.",
+    "missing": "Yapay zekâ özetini eklemek için önce bu dilde bir özet yazın: arayüzü o dile çevirip Özetle'yi seçin.",
+    "noSummary": "Bu dilde yapay zekâ özeti yok. Önce bir özet yazın."
+  }
+}

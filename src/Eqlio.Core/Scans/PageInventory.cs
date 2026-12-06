@@ -70,8 +70,23 @@ public sealed record InventoryField(
     bool Required,
     string? Autocomplete);
 
-/// <param name="Kind"><c>video</c>, <c>audio</c> or <c>embed</c> (a frame of a known video player).</param>
+/// <summary>
+/// A video, an audio element or an embedded player, as the page shows it; <c>Eqlio.Core.Media.MediaJudgement</c>
+/// decides what it means (<c>docs/media.md</c>).
+/// </summary>
+/// <param name="Kind"><c>video</c>, <c>audio</c> or <c>embed</c> (a frame or object of an embedded player).</param>
 /// <param name="Captions">For video and audio: whether it has a <c>track</c> of the kind captions or subtitles.</param>
+/// <param name="Autoplay">Plays by itself: the <c>autoplay</c> attribute, or for a player an <c>autoplay=1</c> parameter.</param>
+/// <param name="Muted">Starts muted: the <c>muted</c> attribute, or for a player a <c>mute=1</c> parameter.</param>
+/// <param name="Controls">Has the browser's controls; always true for a player, which brings its own.</param>
+/// <param name="Descriptions">For video and audio: whether it has a <c>track</c> of the kind descriptions.</param>
+/// <param name="Loop">Starts again when it ends (the <c>loop</c> attribute).</param>
+/// <param name="Duration">Length in seconds, when the browser had read it; null when unknown or endless.</param>
+/// <param name="Hidden">Not shown on the page as it loaded (an audio element without controls never is).</param>
+/// <param name="PauseNearby">A button next to it (in its figure or parent element) that may be the page's own pause or mute control.</param>
+/// <param name="Transcript">The text of a link or heading near it that looks like a transcript; null when none was seen.</param>
+/// <param name="Provider">For a player: <c>youtube</c>, <c>vimeo</c> and the like, or <c>other</c> for a frame that only looks like a player.</param>
+/// <param name="Name">Its accessible name or title, if any.</param>
 public sealed record InventoryMedia(
     string Selector,
     string Kind,
@@ -79,7 +94,15 @@ public sealed record InventoryMedia(
     bool Captions,
     bool Autoplay,
     bool Muted,
-    bool Controls);
+    bool Controls,
+    bool Descriptions = false,
+    bool Loop = false,
+    double? Duration = null,
+    bool Hidden = false,
+    bool PauseNearby = false,
+    string? Transcript = null,
+    string? Provider = null,
+    string? Name = null);
 
 /// <param name="Role">banner, navigation, main, complementary, contentinfo, search, form or region.</param>
 public sealed record InventoryLandmark(string Role, string? Name);

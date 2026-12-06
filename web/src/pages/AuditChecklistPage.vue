@@ -11,6 +11,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { selectClass } from '@/lib/audits'
+import { isManualClause, itemTitle } from '@/lib/en301549'
 import { useDocumentTitle } from '@/lib/documentTitle'
 import { commonErrorMessage } from '@/lib/errors'
 
@@ -232,11 +233,12 @@ function findings(item: ChecklistItem) {
                   :to="{ name: 'audit-criterion', params: { id: projectId, auditId, criterion: item.number } }"
                   class="text-primary underline underline-offset-4"
                 >
-                  {{ item.number }} {{ item.name }}
+                  {{ itemTitle(item) }}
                 </RouterLink>
               </h3>
               <p class="text-muted-foreground text-sm">
-                {{ t('checklist.item.level', { level: item.level }) }} · {{ t(`checklist.automation.${item.automation}`) }}
+                {{ isManualClause(item) ? t('en301549.manualClause') : t('checklist.item.level', { level: item.level }) }} ·
+                {{ t(`checklist.automation.${item.automation}`) }}
               </p>
               <p class="text-sm">{{ findings(item) }}</p>
               <p class="text-sm">

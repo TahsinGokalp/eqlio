@@ -50,19 +50,21 @@ public sealed class IssueMigrationTests(PostgresFixture postgres)
             await InsertAsync(db, issue);
         }
 
-        db.ScanIssues.AddRange(
-            Occurrence(first, undecided, ScanIssueKind.NeedsReview),
-            Occurrence(second, failing, ScanIssueKind.Violation),
-            Occurrence(second, image, ScanIssueKind.Violation));
-        db.IssueStatusChanges.Add(new IssueStatusChange
+        foreach (var occurrence in new[]
+                 {
+                     Occurrence(first, undecided, ScanIssueKind.NeedsReview),
+                     Occurrence(second, failing, ScanIssueKind.Violation),
+                     Occurrence(second, image, ScanIssueKind.Violation),
+                 })
         {
-            IssueId = undecided.Id,
-            FromStatus = IssueStatus.Open,
-            ToStatus = IssueStatus.Ignored,
-            Cause = IssueStatusCause.Manual,
-            ChangedAt = first.CreatedAt,
-        });
-        await db.SaveChangesAsync();
+            await InsertAsync(db, occurrence);
+        }
+
+        // Written as SQL: later migrations add columns to the table.
+        await db.Database.ExecuteSqlAsync($"""
+            INSERT INTO "IssueStatusChanges" ("IssueId", "FromStatus", "ToStatus", "NoteChanged", "ReviewChanged", "Cause", "ChangedAt")
+            VALUES ({undecided.Id}, 'Open', 'Ignored', FALSE, FALSE, 'Manual', {first.CreatedAt})
+            """);
         db.ChangeTracker.Clear();
 
         await migrator.MigrateAsync();
@@ -125,6 +127,17 @@ public sealed class IssueMigrationTests(PostgresFixture postgres)
             VALUES ({issue.ProjectId}, {issue.Fingerprint}, {issue.Signature}, {kind}, {issue.RuleId}, {issue.FirstSeenAt}, {issue.LastSeenAt}, {issue.LastScanId}, {status})
             RETURNING "Id" AS "Value"
             """).ToListAsync()).Single();
+    }
+
+    /// <summary>Written as SQL: the scan issue entity has columns that later migrations add.</summary>
+    private static async Task InsertAsync(EqlioDbContext db, ScanIssue occurrence)
+    {
+        var kind = occurrence.Kind.ToString();
+        await db.Database.ExecuteSqlAsync($"""
+            INSERT INTO "ScanIssues" ("ScanId", "IssueId", "Fingerprint", "Kind", "RuleId", "Impact", "Help", "Tags", "Viewports", "Selector")
+            VALUES ({occurrence.ScanId}, {occurrence.IssueId}, {occurrence.Fingerprint}, {kind}, {occurrence.RuleId}, {occurrence.Impact},
+                    {occurrence.Help}, {occurrence.Tags}, {occurrence.Viewports}, {occurrence.Selector})
+            """);
     }
 
     private static ScanIssue Occurrence(Scan scan, Issue issue, ScanIssueKind kind) => new()

@@ -1,0 +1,95 @@
+{
+  "title": "Stockage",
+  "intro": "L'espace occupé par les analyses de chaque projet, et la durée de conservation de leurs résultats. La suppression des résultats ne supprime jamais les problèmes, leur historique ni les commentaires.",
+  "loadFailed": "Les informations de stockage n'ont pas pu être chargées. Réessayez.",
+  "kilobytes": "{size} Ko",
+  "megabytes": "{size} Mo",
+  "gigabytes": "{size} Go",
+  "counts": {
+    "scans": "aucune analyse | 1 analyse | {count} analyses",
+    "findings": "aucun constat | 1 constat | {count} constats",
+    "files": "aucun fichier | 1 fichier | {count} fichiers"
+  },
+  "removed": "{scans}, {findings} et {files} ({size}) supprimés",
+  "rule": {
+    "title": "Règle de conservation",
+    "hint": "S'applique à chaque projet qui n'a pas sa propre règle.",
+    "removed": "Au-delà de la règle, les pages, constats, captures d'écran et rapports d'une analyse sont supprimés.",
+    "kept": "L'analyse reste dans les listes avec ses décomptes et son score, les tendances ne changent donc pas. Les problèmes, l'historique de leur statut et les commentaires sont conservés, avec le dernier constat de chaque problème.",
+    "exempt": "Les analyses dont est tiré l'échantillon d'un audit, les analyses en cours et la dernière analyse terminée de chaque projet ne sont jamais supprimées.",
+    "nightly": "La règle est appliquée chaque nuit ; vous pouvez aussi l'appliquer maintenant.",
+    "keepScans": "Conserver les dernières analyses",
+    "keepDays": "Conserver les analyses des derniers jours",
+    "emptyHint": "Laissez vide pour ne fixer aucune limite.",
+    "keepScansInvalid": "Saisissez un nombre entier de 1 à {max}, ou laissez vide.",
+    "keepDaysInvalid": "Saisissez un nombre entier de 1 à {max}, ou laissez vide.",
+    "unlimited": "les résultats sont conservés indéfiniment",
+    "latestScans": "la dernière analyse | la dernière analyse | les {count} dernières analyses",
+    "lastDays": "les analyses du dernier jour | les analyses du dernier jour | les analyses des {count} derniers jours",
+    "and": " et ",
+    "current": "Actuellement : {rule}.",
+    "save": "Enregistrer la règle",
+    "saving": "Enregistrement…",
+    "saved": "La règle de conservation a été enregistrée.",
+    "saveFailed": "La règle de conservation n'a pas pu être enregistrée. Réessayez."
+  },
+  "cleanUp": {
+    "button": "Appliquer les règles maintenant",
+    "running": "Application…",
+    "done": "Nettoyage terminé : {removed}.",
+    "nothing": "Nettoyage terminé : rien ne dépassait les règles.",
+    "failed": "Le nettoyage n'a pas pu être exécuté. Réessayez."
+  },
+  "usage": {
+    "title": "Stockage utilisé par projet",
+    "hint": "La taille dans la base de données est une estimation des lignes de chaque projet, sans les index. Les fichiers sont les captures d'écran, les fichiers de rapport et les preuves d'audit.",
+    "database": "Base de données",
+    "files": "Fichiers",
+    "empty": "Il n'y a pas encore de projet.",
+    "label": "Projets et stockage utilisé",
+    "project": "Projet",
+    "rule": "Conservation",
+    "scans": "Analyses",
+    "databaseColumn": "Base de données",
+    "filesColumn": "Fichiers",
+    "actions": "Actions",
+    "followsInstallation": "Suit la règle de l'installation",
+    "scanCount": "{scans}, résultats supprimés pour {pruned}",
+    "narrowSizes": "Base de données {database}, fichiers {files}"
+  },
+  "project": {
+    "edit": "Modifier la règle",
+    "editOf": "Modifier la règle de {name}",
+    "title": "Règle de conservation de {name}",
+    "hint": "La règle de l'installation : {rule}.",
+    "legend": "Règle",
+    "followInstallation": "Suivre la règle de l'installation",
+    "own": "Utiliser une règle propre",
+    "saved": "La règle de conservation de {name} a été enregistrée."
+  },
+  "delete": {
+    "button": "Supprimer les données d'analyse",
+    "buttonOf": "Supprimer les données d'analyse de {name}",
+    "title": "Supprimer toutes les données d'analyse de {name} ?",
+    "body": "Les {count} analyses du projet sont supprimées avec leurs pages, constats, captures d'écran et rapports, et ses tendances repartent de zéro. Le projet, ses problèmes, leur historique et les commentaires sont conservés. Les analyses d'un audit terminé et les analyses en cours sont conservées. Cette action est irréversible.",
+    "confirm": "Supprimer les données",
+    "deleting": "Suppression…",
+    "done": "Données d'analyse de {name} supprimées : {removed}.",
+    "nothing": "{name} n'avait aucune donnée d'analyse pouvant être supprimée.",
+    "failed": "Les données d'analyse n'ont pas pu être supprimées. Réessayez."
+  },
+  "cleanups": {
+    "title": "Dernières suppressions",
+    "hint": "Chaque suppression de données d'analyse, par le nettoyage nocturne ou par une personne.",
+    "empty": "Aucune donnée d'analyse n'a encore été supprimée.",
+    "label": "Dernières suppressions de données d'analyse",
+    "at": "Date",
+    "what": "Éléments supprimés",
+    "deletedProject": "un projet supprimé",
+    "kinds": {
+      "retention": "Règle de conservation appliquée à {project}",
+      "scan": "Une analyse de {project} supprimée",
+      "project": "Toutes les données d'analyse de {project} supprimées"
+    }
+  }
+}

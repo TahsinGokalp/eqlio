@@ -30,6 +30,8 @@ public static partial class FixPrompt
         ["en"] = "English",
         ["tr"] = "Turkish",
         ["de"] = "German",
+        ["fr"] = "French",
+        ["es"] = "Spanish",
     };
 
     public static AiPrompt Build(ExplanationInput input, string language, FixRetry? retry = null)

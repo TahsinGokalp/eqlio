@@ -88,6 +88,11 @@ public record AuditTableEvidence(long Id, AuditEvidenceKind Kind, string? PageUr
 /// <param name="Own">The result given for the whole criterion.</param>
 /// <param name="Note">The note of the result for the whole criterion.</param>
 /// <param name="Status">The criterion's status in the audit, from <paramref name="Manual"/> only.</param>
+/// <param name="Clause">
+/// For an audit against EN 301 549, the clause the row stands for; a row of a clause checked by hand has the clause as
+/// its number and no level.
+/// </param>
+/// <param name="Step">For an audit under BITV 2.0, the test step the row stands for, such as <c>9.1.1.1a</c>.</param>
 public record AuditTableRow(
     string Number,
     string Name,
@@ -104,12 +109,16 @@ public record AuditTableRow(
     int PagesChecked,
     int PagesFailed,
     CriterionStatus Status,
-    IReadOnlyList<AuditTableEvidence> Evidence);
+    IReadOnlyList<AuditTableEvidence> Evidence,
+    string? Clause = null,
+    string? Step = null);
 
 public record AuditTablePage(string Url, string? Title, SamplePageType PageType);
 
 /// <summary>Every success criterion of an audit with the scan's finding, a person's result and the evidence.</summary>
 /// <param name="ScanId">The scan the automated results come from; empty when there is none.</param>
+/// <param name="Standard">What the audit is checked against.</param>
+/// <param name="StandardVersion">For EN 301 549 and BITV 2.0, the version of EN 301 549; null for WCAG.</param>
 public record AuditTable(
     Guid AuditId,
     Guid ProjectId,
@@ -126,7 +135,9 @@ public record AuditTable(
     DateTimeOffset? ScanCreatedAt,
     IReadOnlyList<AuditTablePage> Pages,
     AuditTableSummary Summary,
-    IReadOnlyList<AuditTableRow> Criteria)
+    IReadOnlyList<AuditTableRow> Criteria,
+    Turkey.AuditStandard Standard = Turkey.AuditStandard.Wcag,
+    string? StandardVersion = null)
 {
     /// <summary>The table of an audit, with criterion names in <paramref name="language"/>; null when the audit is not there.</summary>
     public static async Task<AuditTable?> LoadAsync(
@@ -160,10 +171,10 @@ public record AuditTable(
             .Where(e => e.PageUrl is null || results.Pages.Contains(e.PageUrl))
             .ToLookup(e => e.Criterion);
 
-        var rows = WcagCatalog.For(audit.WcagVersion, audit.WcagLevel)
+        var rows = AuditCriteria.For(audit)
             .Select(c =>
             {
-                var counts = automated.For(c.Number);
+                var counts = automated.For(AuditCriteria.Wcag(audit, c.Number));
                 var manual = results.Overall(c.Number);
                 var own = results.Own(c.Number);
                 var pageOutcomes = results.Pages.Select(url => results.OnPage(c.Number, url)?.Outcome ?? AuditOutcome.NotChecked).ToList();
@@ -193,7 +204,9 @@ public record AuditTable(
                             e.Kind == AuditEvidenceKind.Screenshot
                                 ? $"/api/projects/{audit.ProjectId}/audits/{audit.Id}/evidence/{e.Id}/file"
                                 : null)),
-                    ]);
+                    ],
+                    AuditCriteria.Clause(audit, c.Number),
+                    AuditCriteria.Step(audit, c.Number));
             })
             .ToList();
 
@@ -213,6 +226,8 @@ public record AuditTable(
             automated.ScanDate,
             pages,
             AuditStatusRules.Summarize([.. rows.Select(r => r.Status)]),
-            rows);
+            rows,
+            audit.Standard,
+            AuditCriteria.Version(audit)?.Version);
     }
 }

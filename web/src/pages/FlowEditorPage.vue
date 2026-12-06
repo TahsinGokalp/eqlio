@@ -29,6 +29,7 @@ import { Input } from '@/components/ui/input'
 import { selectClass } from '@/lib/audits'
 import { useDocumentTitle } from '@/lib/documentTitle'
 import { commonErrorMessage } from '@/lib/errors'
+import { hasRole } from '@/session'
 
 /**
  * Adds or edits a user flow: its kind, its steps (each a fixed action on an element found by role, label or CSS
@@ -703,7 +704,7 @@ async function run() {
         <Alert v-if="formError || errors.flows" variant="destructive" role="alert">
           <AlertDescription>{{ formError || errors.flows }}</AlertDescription>
         </Alert>
-        <div class="flex flex-wrap gap-3">
+        <div v-if="hasRole('admin')" class="flex flex-wrap gap-3">
           <Button type="submit" class="w-full sm:w-fit" :disabled="saving" data-testid="flow-save">
             {{ saving ? t('flows.saving') : t('flows.save') }}
           </Button>
@@ -724,7 +725,7 @@ async function run() {
             <Alert v-if="runError" variant="destructive" role="alert">
               <AlertDescription>{{ runError }}</AlertDescription>
             </Alert>
-            <Button type="button" class="w-full sm:w-fit" :disabled="runActive" data-testid="flow-run" @click="run">
+            <Button v-if="hasRole('member')" type="button" class="w-full sm:w-fit" :disabled="runActive" data-testid="flow-run" @click="run">
               <PlayIcon aria-hidden="true" />
               {{ runActive ? t('flows.run.running') : t('flows.run.button') }}
             </Button>

@@ -192,6 +192,8 @@
     "standardHint": "Denetim başlatılırken seçilir; sonradan değiştirilemez.",
     "wcag": "WCAG başarı ölçütleri",
     "turkeyLevelA": "A Seviyesi kontrol listesi (Türkiye, 2025/10 sayılı Cumhurbaşkanlığı Genelgesi)",
+    "en301549": "EN 301 549 (erişilebilir BİT için Avrupa standardı, web içeriği maddeleri)",
+    "bitv": "BITV 2.0 test adımları (Almanya, EN 301 549 temelli)",
     "fixedLevel": "Kontrol listesi WCAG 2.2, A düzeyine göre yanıtlanır.",
     "platform": "İncelenen",
     "web": "Web sitesi",

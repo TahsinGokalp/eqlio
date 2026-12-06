@@ -1,0 +1,59 @@
+{
+  "title": "Belgeler",
+  "back": "Taramaya dön",
+  "link": "Sayfalardan bağlantı verilen belge yok | Sayfalardan bağlantı verilen 1 belge | Sayfalardan bağlantı verilen {count} belge",
+  "intro": "Bu taramanın sayfalarından bağlantı verilen PDF, Word, Excel ve PowerPoint dosyaları. Yalnızca başlık bilgileri istendi; dosyalar indirilmedi. PDF'lerde ilk bakış için dosyanın ilk baytları okundu.",
+  "noticeTitle": "Belgeler ayrıca denetlenmelidir",
+  "notice": "Belgeler puana girmez. İlk bakış bir denetim değildir: her belgeyi açıp ayrıca denetleyin.",
+  "notFound": "Bu tarama yok.",
+  "loadFailed": "Belgeler yüklenemedi. Yeniden deneyin.",
+  "pending": "Bazı belgelere hâlâ bakılıyor. Liste kendiliğinden güncellenir.",
+  "filter": "Tür",
+  "allTypes": "Tüm türler ({count})",
+  "typeCount": "{type} ({count})",
+  "export": "CSV olarak indir",
+  "empty": "Bu taramanın sayfalarında bağlantı verilen PDF, Word, Excel ya da PowerPoint dosyası bulunmadı. Belgeler yalnızca site taramalarında aranır.",
+  "count": "{total} belgeden {shown} tanesi gösteriliyor",
+  "type": {
+    "pdf": "PDF",
+    "word": "Word",
+    "excel": "Excel",
+    "powerPoint": "PowerPoint"
+  },
+  "address": "Adres",
+  "size": "Boyut",
+  "bytes": "0 bayt | 1 bayt | {count} bayt",
+  "statusLabel": "İstek",
+  "status": {
+    "pending": "Bakılmayı bekliyor",
+    "checked": "Sunucu yanıt verdi",
+    "failed": "Başarısız",
+    "skipped": "İstenmedi"
+  },
+  "problem": {
+    "offSite": "İstenmedi: belge başka bir sitede",
+    "robots": "İstenmedi: sitenin robots.txt dosyası izin vermiyor",
+    "blocked": "İstenmedi: bu adres taramalar için izinli değil",
+    "httpError": "Sunucu {status} durum koduyla yanıt verdi",
+    "unreachable": "Sunucuya ulaşılamadı"
+  },
+  "tagged": "Etiketli",
+  "hasTitle": "Başlık tanımlı",
+  "language": "Dil",
+  "yes": "Evet",
+  "no": "Hayır",
+  "unknown": "Bilinmiyor",
+  "firstLook": "Yalnızca dosyanın ilk baytlarına göre. \"Bilinmiyor\", ilk baytların bunu göstermediği anlamına gelir; belge yine de ayrıca denetlenmelidir.",
+  "linkedFromLabel": "{name} belgesine bağlantı veren sayfalar",
+  "linkedFrom": "Hiçbir sayfadan bağlantı verilmiyor | 1 sayfadan bağlantı veriliyor | {count} sayfadan bağlantı veriliyor",
+  "linkText": "Bağlantı metni: {text}",
+  "noLinkText": "Bağlantının metni yok.",
+  "suggestion": {
+    "both": "Öneri: bağlantı metninde dosya türünü ve boyutunu belirtin, örneğin \"Faaliyet raporu ({type}, 1,2 MB)\".",
+    "type": "Öneri: bağlantı metninde dosya türünü belirtin, örneğin \"({type})\".",
+    "size": "Öneri: bağlantı metninde dosya boyutunu belirtin, örneğin \"(1,2 MB)\"."
+  },
+  "projectIntro": "Son tamamlanan site taramasının sayfalarından bağlantı verilen PDF ve ofis dosyaları. Listelenirler, puana girmezler ve ayrıca denetlenmeleri gerekir.",
+  "projectLink": "{date} tarihli site taramasının belgeleri",
+  "projectNone": "Henüz tamamlanmış bir site taraması yok."
+}

@@ -7,7 +7,10 @@
     "ai": "AI assistance",
     "api": "API access",
     "mail": "E-mail",
-    "appearance": "Appearance"
+    "appearance": "Appearance",
+    "storage": "Storage",
+    "users": "Users",
+    "sso": "Single sign-on"
   },
   "userMenu": "Account menu for {email}",
   "signedInAs": "Signed in as",
@@ -18,5 +21,40 @@
     "title": "Page not found",
     "body": "There is no page at this address.",
     "back": "Go to projects"
+  },
+  "notifications": "Notifications",
+  "notificationSettings": {
+    "title": "Notifications",
+    "intro": "E-mails are sent only when the installation has a mail server.",
+    "issues": "E-mail me when an issue is assigned to me or a comment mentions me",
+    "language": "Language of these e-mails",
+    "save": "Save",
+    "saved": "Notification settings saved.",
+    "failed": "The notification settings could not be saved.",
+    "loadFailed": "The notification settings could not be loaded.",
+    "digestHeading": "Weekly digest",
+    "digest": "E-mail me a weekly digest of my projects",
+    "digestSchedule": "Sent on {day} at {time} ({zone}).",
+    "digestHint": "It lists score changes, new and fixed issues, the most important new issues, failed scans and the open issues assigned to you. Every digest has a link to stop it.",
+    "digestQuietLegend": "Weeks without changes",
+    "digestWhenQuiet": "Send it even when nothing changed",
+    "digestProjects": "Projects in the digest",
+    "digestAll": "All projects",
+    "digestChosen": "Only the projects I choose",
+    "digestProjectList": "Projects",
+    "digestProjectsRequired": "Choose at least one project, or include all projects.",
+    "digestNoProjects": "There are no projects yet."
+  },
+  "unsubscribe": {
+    "title": "Stop the weekly digest",
+    "intro": "You will no longer get the weekly digest e-mail. Other e-mails do not change.",
+    "submit": "Stop the weekly digest",
+    "sending": "Stopping…",
+    "done": "The weekly digest is off. You can turn it on again in your account's notification settings.",
+    "invalid": "This link is not valid. Turn the weekly digest off in your account's notification settings instead.",
+    "failed": "The weekly digest could not be stopped. Try again.",
+    "settings": "Notification settings are in the account menu after signing in.",
+    "toLogin": "Go to sign-in",
+    "toProjects": "Go to projects"
   }
 }

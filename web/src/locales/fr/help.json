@@ -1,0 +1,16 @@
+{
+  "title": "Aide sur la règle",
+  "back": "Retour",
+  "rule": "Règle",
+  "notFound": "Il n'existe pas de page d'aide pour la règle {rule}.",
+  "loadFailed": "La page d'aide n'a pas pu être chargée.",
+  "untranslated": "Cette page n'est pas encore traduite en {language}, elle est donc affichée en anglais.",
+  "criterionNumber": "WCAG {number}",
+  "understanding": "Document « Understanding »",
+  "understandingOf": "(WCAG {number})",
+  "notice": "Les vérifications automatiques ne détectent qu'une partie des non-conformités à ces critères de succès. Une personne doit encore vérifier le reste.",
+  "example": {
+    "incorrect": "Exemple incorrect",
+    "correct": "Exemple correct"
+  }
+}

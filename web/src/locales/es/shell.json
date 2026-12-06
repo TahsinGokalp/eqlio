@@ -1,0 +1,60 @@
+{
+  "skipToContent": "Saltar al contenido",
+  "mainNavigation": "Principal",
+  "nav": {
+    "projects": "Proyectos",
+    "scans": "Análisis",
+    "ai": "Asistencia de IA",
+    "api": "Acceso a la API",
+    "mail": "Correo electrónico",
+    "appearance": "Apariencia",
+    "storage": "Almacenamiento",
+    "users": "Usuarios",
+    "sso": "Inicio de sesión único"
+  },
+  "userMenu": "Menú de la cuenta de {email}",
+  "signedInAs": "Sesión iniciada como",
+  "changePassword": "Cambiar contraseña",
+  "signOut": "Cerrar sesión",
+  "signedOut": "Ha cerrado la sesión.",
+  "notFound": {
+    "title": "Página no encontrada",
+    "body": "No hay ninguna página en esta dirección.",
+    "back": "Ir a los proyectos"
+  },
+  "notifications": "Notificaciones",
+  "notificationSettings": {
+    "title": "Notificaciones",
+    "intro": "Los correos electrónicos solo se envían cuando la instalación tiene un servidor de correo.",
+    "issues": "Enviarme un correo electrónico cuando se me asigne un problema o un comentario me mencione",
+    "language": "Idioma de estos correos electrónicos",
+    "save": "Guardar",
+    "saved": "Configuración de notificaciones guardada.",
+    "failed": "No se pudo guardar la configuración de notificaciones.",
+    "loadFailed": "No se pudo cargar la configuración de notificaciones.",
+    "digestHeading": "Resumen semanal",
+    "digest": "Enviarme por correo un resumen semanal de mis proyectos",
+    "digestSchedule": "Envío: {day}, {time} ({zone}).",
+    "digestHint": "Incluye los cambios de puntuación, los problemas nuevos y corregidos, los problemas nuevos más importantes, los análisis fallidos y los problemas abiertos asignados a usted. Cada resumen tiene un enlace para dejar de recibirlo.",
+    "digestQuietLegend": "Semanas sin cambios",
+    "digestWhenQuiet": "Enviarlo aunque no haya cambios",
+    "digestProjects": "Proyectos del resumen",
+    "digestAll": "Todos los proyectos",
+    "digestChosen": "Solo los proyectos que elija",
+    "digestProjectList": "Proyectos",
+    "digestProjectsRequired": "Elija al menos un proyecto o incluya todos los proyectos.",
+    "digestNoProjects": "Todavía no hay proyectos."
+  },
+  "unsubscribe": {
+    "title": "Dejar de recibir el resumen semanal",
+    "intro": "Ya no recibirá el resumen semanal. Los demás correos no cambian.",
+    "submit": "Dejar de recibir el resumen semanal",
+    "sending": "Cancelando…",
+    "done": "El resumen semanal está desactivado. Puede volver a activarlo en la configuración de notificaciones de su cuenta.",
+    "invalid": "Este enlace no es válido. Desactive el resumen semanal en la configuración de notificaciones de su cuenta.",
+    "failed": "No se ha podido cancelar el resumen semanal. Inténtelo de nuevo.",
+    "settings": "La configuración de notificaciones está en el menú de la cuenta después de iniciar sesión.",
+    "toLogin": "Ir al inicio de sesión",
+    "toProjects": "Ir a los proyectos"
+  }
+}

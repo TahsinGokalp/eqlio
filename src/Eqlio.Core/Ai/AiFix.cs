@@ -44,7 +44,7 @@ public class AiFix
     /// <summary>The SHA-256, in hexadecimal, of the element's selector and HTML as sent to the model.</summary>
     public required string ElementSignature { get; set; }
 
-    /// <summary>The language the rationale is written in: <c>en</c>, <c>tr</c> or <c>de</c>.</summary>
+    /// <summary>The language the rationale is written in: <c>en</c>, <c>tr</c>, <c>de</c> or <c>fr</c>.</summary>
     public required string Language { get; set; }
 
     /// <summary>The provider that wrote it; deleting the provider deletes its fixes.</summary>

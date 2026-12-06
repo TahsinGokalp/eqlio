@@ -1,0 +1,172 @@
+{
+  "title": "Liste de contrôle",
+  "documentTitle": "Liste de contrôle : {name}",
+  "auditIntro": "Enregistrez un résultat pour chaque critère de succès de la norme de l'audit : pour l'ensemble du critère ou page par page, avec des notes et des preuves.",
+  "open": "Ouvrir la liste de contrôle",
+  "backToAudit": "Retour à l'audit",
+  "backToChecklist": "Retour à la liste de contrôle",
+  "pages": "aucune page d'échantillon | 1 page d'échantillon | {count} pages d'échantillon",
+  "loadFailed": "La liste de contrôle n'a pas pu être chargée.",
+  "scan": "Les constats du moteur de règles proviennent de l'analyse du {date}.",
+  "openScan": "Ouvrir l'analyse",
+  "noScan": "Ce projet n'a aucune analyse terminée : aucun constat du moteur de règles n'est donc affiché.",
+  "noSample": "L'audit n'a pas encore de pages d'échantillon. Des résultats peuvent être donnés pour des critères entiers ; ajoutez des pages à l'échantillon pour les donner page par page.",
+  "unknownUser": "un compte supprimé",
+  "outcome": {
+    "notChecked": "Non vérifié",
+    "pass": "Réussi",
+    "fail": "Échoué",
+    "notApplicable": "Non applicable"
+  },
+  "automation": {
+    "automated": "Vérifié en grande partie par le moteur de règles",
+    "partial": "Vérifié en partie par le moteur de règles",
+    "manual": "Vérifié uniquement par une personne"
+  },
+  "progress": {
+    "heading": "Avancement",
+    "text": "{checked} critères vérifiés sur {total}"
+  },
+  "lock": {
+    "heading": "Terminer l'audit",
+    "intro": "Lorsque chaque critère est vérifié, verrouillez l'audit comme terminé. Un audit verrouillé ne peut plus être modifié : ni ses informations, ni son échantillon, ni ses résultats, ni ses preuves. Des problèmes peuvent encore être enregistrés à partir de ses échecs.",
+    "openCriteria": "Chaque critère est vérifié. | 1 critère n'est pas encore vérifié. | {count} critères ne sont pas encore vérifiés.",
+    "button": "Verrouiller comme terminé",
+    "confirmTitle": "Verrouiller l'audit ?",
+    "confirmBody": "L'audit passe à l'état terminé et ne peut plus être modifié. Cette action est irréversible.",
+    "apply": "Verrouiller l'audit",
+    "locking": "Verrouillage…",
+    "done": "L'audit est verrouillé comme terminé.",
+    "failed": "L'audit n'a pas pu être verrouillé.",
+    "locked": "Verrouillé comme terminé le {date} par {user}. Il ne peut plus être modifié.",
+    "lockedNoUser": "Verrouillé comme terminé le {date}. Il ne peut plus être modifié."
+  },
+  "list": {
+    "heading": "Critères de succès",
+    "filter": "Afficher",
+    "filters": {
+      "all": "Tous les critères",
+      "notChecked": "Non vérifiés",
+      "pass": "Réussis",
+      "fail": "Échoués",
+      "notApplicable": "Non applicables",
+      "suggested": "Échec suggéré par l'analyse"
+    },
+    "shown": "{shown} critères affichés sur {total}"
+  },
+  "item": {
+    "level": "Niveau {level}",
+    "noFindings": "L'analyse n'a rien trouvé pour ce critère.",
+    "findings": "L'analyse a trouvé {failures} et {review}.",
+    "failures": "aucun échec | 1 échec | {count} échecs",
+    "toReview": "aucun résultat à examiner | 1 résultat à examiner | {count} résultats à examiner",
+    "pages": "Pages vérifiées : {checked} sur {total}",
+    "evidence": "aucune preuve | 1 preuve | {count} preuves",
+    "updated": "{date}, {user}",
+    "suggested": "Suggéré : {outcome}"
+  },
+  "criterion": {
+    "title": "Critère de succès",
+    "overall": "Résultat global",
+    "notFound": "Ce critère ne fait pas partie de la norme de l'audit, ou l'audit n'existe pas.",
+    "loadFailed": "Le critère n'a pas pu être chargé.",
+    "locked": "L'audit est verrouillé comme terminé. Ses résultats et ses preuves ne peuvent plus être modifiés.",
+    "lockedNow": "L'audit a été verrouillé entre-temps : la modification n'a donc pas été enregistrée.",
+    "guideHeading": "Comment vérifier",
+    "noGuide": "Il n'existe pas encore de guide court pour ce critère. Lisez l'explication du W3C.",
+    "understanding": "Comprendre {number} (W3C, en anglais)",
+    "automatedHeading": "Constats du moteur de règles",
+    "automatedScan": "L'analyse du {date} :",
+    "suggestedFail": "L'analyse a trouvé des échecs pour ce critère : un échec est donc suggéré. La décision vous appartient : vérifiez les constats et donnez le résultat ci-dessous.",
+    "failure": "échec",
+    "toReview": "à examiner",
+    "onPages": "sur aucune page | sur 1 page | sur {count} pages",
+    "manualOnly": "Aucune règle ne vérifie ce critère ; seule une personne peut le faire.",
+    "ownHeading": "Résultat pour l'ensemble du critère",
+    "ownHint": "À utiliser lorsque le critère ne dépend pas d'une seule page, ou pour faire la synthèse. Un échec sur n'importe quelle page fait échouer le critère, quel que soit ce résultat.",
+    "result": "Résultat",
+    "note": "Note",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saved": "Le résultat est enregistré.",
+    "saveFailed": "Le résultat n'a pas pu être enregistré.",
+    "pageSaved": "Le résultat pour {page} est enregistré.",
+    "pagesHeading": "Résultats par page",
+    "pagesHint": "Lorsque chaque page est vérifiée et qu'aucune n'a échoué, le critère est réussi ; lorsqu'il ne s'applique à aucune page, il est non applicable.",
+    "noPages": "L'échantillon n'a pas encore de pages.",
+    "toSample": "Modifier l'échantillon",
+    "pageForm": "Résultat pour {page}",
+    "wholeCriterion": "Ensemble du critère",
+    "errors": {
+      "note": "Utilisez au maximum 4000 caractères."
+    }
+  },
+  "evidence": {
+    "heading": "Preuves",
+    "empty": "Aucune preuve pour l'instant.",
+    "kindLegend": "Type de preuve",
+    "kind": {
+      "screenshot": "Capture d'écran",
+      "url": "Adresse",
+      "selector": "Sélecteur d'élément"
+    },
+    "imageAlt": "Capture d'écran {name}",
+    "imageAltNote": "Capture d'écran {name} : {note}",
+    "open": "Ouvrir {name}",
+    "remove": "Retirer",
+    "removed": "Retiré : {evidence}.",
+    "removeFailed": "La preuve n'a pas pu être retirée.",
+    "addHeading": "Ajouter une preuve",
+    "page": "Pour",
+    "file": "Image",
+    "fileHint": "PNG, JPEG ou WebP, jusqu'à 10 Mo.",
+    "url": "Adresse",
+    "urlHint": "Une adresse complète commençant par http:// ou https://, par exemple celle d'une page ou d'un enregistrement.",
+    "selector": "Sélecteur",
+    "selectorHint": "Le sélecteur CSS de l'élément, par exemple #main > form button.",
+    "note": "Note",
+    "add": "Ajouter la preuve",
+    "adding": "Ajout…",
+    "added": "La preuve est ajoutée.",
+    "addFailed": "La preuve n'a pas pu être ajoutée.",
+    "errors": {
+      "file": "Choisissez un fichier image.",
+      "type": "Choisissez une image PNG, JPEG ou WebP.",
+      "size": "Choisissez une image de 10 Mo au maximum.",
+      "url": "Saisissez une adresse complète commençant par http:// ou https://.",
+      "selector": "Saisissez un sélecteur de 2000 caractères au maximum.",
+      "note": "Utilisez au maximum 1000 caractères.",
+      "tooMany": "Un résultat peut avoir au maximum 50 preuves."
+    }
+  },
+  "issues": {
+    "heading": "Problèmes",
+    "empty": "Aucun problème enregistré à partir de ce critère pour l'instant.",
+    "onlyFailed": "Un problème peut être enregistré une fois que le critère a échoué.",
+    "addHeading": "Enregistrer un problème",
+    "addHint": "Le problème est ajouté à la liste des problèmes du projet, marqué comme trouvé manuellement, et son statut y est suivi.",
+    "title": "Description",
+    "page": "Page",
+    "noPage": "Aucune page particulière",
+    "impact": "Gravité",
+    "selector": "Sélecteur d'élément",
+    "selectorHint": "Facultatif.",
+    "note": "Note",
+    "create": "Enregistrer le problème",
+    "creating": "Enregistrement…",
+    "created": "Le problème « {title} » est enregistré.",
+    "createFailed": "Le problème n'a pas pu être enregistré.",
+    "errors": {
+      "title": "Saisissez une description de 300 caractères au maximum.",
+      "selector": "Utilisez au maximum 2000 caractères.",
+      "note": "Utilisez au maximum 2000 caractères.",
+      "notFailed": "Le critère n'a pas échoué sur cette page. Choisissez une autre page ou aucune."
+    }
+  },
+  "history": {
+    "heading": "Historique des modifications",
+    "empty": "Aucun résultat n'a encore été donné.",
+    "line": "{page} : {outcome}",
+    "lineNote": "{page} : {outcome}, note modifiée"
+  }
+}

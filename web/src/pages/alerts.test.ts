@@ -151,7 +151,7 @@ describe('webhooks', () => {
 
     await section.find('[data-testid="webhook-add"]').trigger('click')
     await flushPromises()
-    expect(document.activeElement?.id).toBe('webhook-url')
+    expect(document.activeElement?.id).toBe('webhook-kind')
 
     // An internal address is refused by the server, with a translated reason.
     await section.find('#webhook-url').setValue('http://10.0.0.5/hook')
@@ -173,6 +173,7 @@ describe('webhooks', () => {
 
     const created = api.calls.filter((call) => call.method === 'POST' && call.path === `/api/projects/${project.id}/webhooks`).at(-1)
     expect(created?.body).toEqual({
+      kind: 'webhook',
       url: 'https://hooks.example.org/eqlio',
       secret,
       events: ['scan.completed', 'scan.failed', 'issues.new'],
@@ -260,11 +261,80 @@ describe('webhooks', () => {
 
     await setLocale('tr')
     await flushPromises()
-    expect(section.find('h2').text()).toBe("Webhook'lar")
+    expect(section.find('h2').text()).toBe("Webhook'lar ve sohbet kanalları")
     expect(section.find('[data-testid="webhook-item"]').text()).toContain('Kapalı')
     await setLocale('de')
     await flushPromises()
     expect(section.find('[data-testid="webhook-item"]').text()).toContain('Inaktiv')
+    await setLocale('en')
+  })
+
+  it('adds a chat channel whose address is never shown again, and sends it a test message', async () => {
+    const api = fakeApi({ webhooks: { [project.id]: [] } })
+    const { wrapper } = await mountApp(`/projects/${project.id}`, api)
+    const section = wrapper.find('[data-testid="webhooks-section"]')
+
+    await section.find('[data-testid="webhook-add"]').trigger('click')
+    await flushPromises()
+    await section.find('#webhook-kind-1').setValue(true) // Slack
+    await flushPromises()
+    expect(section.find('label[for="webhook-url"]').text()).toContain('Channel address')
+    expect(section.find('#webhook-url-hint').text()).toContain('https://hooks.slack.com/services/')
+    expect(section.find('#webhook-url-hint').text()).toContain('stored encrypted and never shown again')
+    expect(section.find('#webhook-secret').exists()).toBe(false)
+    expect(await axeViolations()).toEqual([])
+
+    // An address that is not Slack's is refused, with a translated reason.
+    await section.find('#webhook-url').setValue('https://example.org/services/T0/B0/x')
+    await section.find('[data-testid="webhook-form"]').trigger('submit')
+    await flushPromises()
+    expect(section.find('#webhook-url-error').text()).toBe(
+      'Use the address Slack gives: an https address on its own domain. Other addresses are refused unless the installation allows them.',
+    )
+    expect(document.activeElement?.id).toBe('webhook-url')
+
+    const address = 'https://hooks.slack.com/services/T000/B000/very-secret-token'
+    await section.find('#webhook-url').setValue(address)
+    await section.find('[data-testid="webhook-form"]').trigger('submit')
+    await flushPromises()
+    const created = api.calls.filter((call) => call.method === 'POST' && call.path === `/api/projects/${project.id}/webhooks`).at(-1)
+    expect(created?.body).toEqual({ kind: 'slack', url: address, events: ['scan.completed', 'scan.failed', 'issues.new', 'issues.fixed'], enabled: true })
+    expect(wrapper.html()).not.toContain('very-secret-token')
+    const item = section.find('[data-testid="webhook-item"]')
+    expect(item.find('h3').text()).toBe('Slack channel (hooks.slack.com)')
+    expect(item.find('[data-testid="webhook-test"]').text()).toContain('Send a test message')
+
+    await item.find('[data-testid="webhook-test"]').trigger('click')
+    await flushPromises()
+    expect(item.find('[data-testid="webhook-last-delivery"]').text()).toContain('Test event: Received (status 200)')
+
+    // Changing it without an address keeps the stored one; the type is shown, not offered.
+    const hook = api.webhooks[project.id]![0]!
+    await section.find(`#webhook-edit-${hook.id}`).trigger('click')
+    await flushPromises()
+    expect(section.find('#webhook-kind').exists()).toBe(false)
+    expect(section.find('[data-testid="webhook-kind-shown"]').text()).toBe('Slack')
+    expect((section.find('#webhook-url').element as HTMLInputElement).value).toBe('')
+    expect(section.find('#webhook-url-hint').text()).toContain('Leave it empty to keep the stored address')
+    await section.find('#webhook-events-3').setValue(false)
+    await section.find('[data-testid="webhook-form"]').trigger('submit')
+    await flushPromises()
+    const saved = api.calls.find((call) => call.method === 'PUT' && call.path === `/api/projects/${project.id}/webhooks/${hook.id}`)
+    expect(saved?.body).toEqual({ events: ['scan.completed', 'scan.failed', 'issues.new'], enabled: true })
+    expect(api.webhookSecrets[hook.id]).toBe(address)
+    expect(await axeViolations()).toEqual([])
+
+    for (const [locale, heading, test] of [
+      ['tr', 'Slack kanalı (hooks.slack.com)', 'Deneme iletisi gönder'],
+      ['de', 'Slack-Kanal (hooks.slack.com)', 'Testnachricht senden'],
+      ['fr', 'Canal Slack (hooks.slack.com)', 'Envoyer un message de test'],
+      ['es', 'Canal de Slack (hooks.slack.com)', 'Enviar un mensaje de prueba'],
+    ] as const) {
+      await setLocale(locale)
+      await flushPromises()
+      expect(section.find('[data-testid="webhook-item"] h3').text()).toBe(heading)
+      expect(section.find('[data-testid="webhook-test"]').text()).toContain(test)
+    }
     await setLocale('en')
   })
 })

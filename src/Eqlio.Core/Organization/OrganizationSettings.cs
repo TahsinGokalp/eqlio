@@ -13,6 +13,18 @@ public class OrganizationSettings
 
     public AppearanceSettings Appearance { get; set; } = new();
 
+    /// <summary>The organisation's name as shown at the top of reports; none when empty.</summary>
+    public string? ReportOrganisationName { get; set; }
+
+    /// <summary>How long scan results are kept, for projects without a rule of their own.</summary>
+    public Retention.RetentionSettings Retention { get; set; } = new();
+
+    /// <summary>When the weekly digest e-mail is sent, for every user who gets it.</summary>
+    public Alerts.DigestSchedule Digest { get; set; } = new();
+
+    /// <summary>The scheduled time the last weekly digest was sent for; empty until one was.</summary>
+    public DateTimeOffset? DigestSentFor { get; set; }
+
     public DateTimeOffset UpdatedAt { get; set; }
 }
 
@@ -37,6 +49,35 @@ public static class AppearanceRules
 
     /// <summary>The ready palettes, each checked in both themes by the interface's tests.</summary>
     public static readonly IReadOnlyList<string> Palettes = ["indigo", "blue", "teal", "green", "violet", "magenta", "orange", "graphite"];
+
+    /// <summary>The light-theme colour of each ready palette, the same as <c>paletteColors</c> in the interface (checked in the tests).</summary>
+    public static readonly IReadOnlyDictionary<string, string> PaletteColors = new Dictionary<string, string>
+    {
+        ["indigo"] = "#3b3fd8",
+        ["blue"] = "#1d4ed8",
+        ["teal"] = "#0f766e",
+        ["green"] = "#166534",
+        ["violet"] = "#6d28d9",
+        ["magenta"] = "#be185d",
+        ["orange"] = "#c2410c",
+        ["graphite"] = "#262626",
+    };
+
+    /// <summary>
+    /// The colour of a setting for reports, which are printed on white: the palette's colour or the custom one when it
+    /// has 4.5:1 against white, and otherwise the default palette's.
+    /// </summary>
+    public static string ReportColor(AppearanceSettings? settings)
+    {
+        var fallback = PaletteColors[DefaultPalette];
+        var color = settings?.Palette == Custom
+            ? NormalizeColor(settings.CustomColor)
+            : settings?.Palette is { } palette && PaletteColors.TryGetValue(palette, out var value) ? value : fallback;
+        return color is not null && ContrastWithWhite(color) >= MinContrast ? color : fallback;
+    }
+
+    /// <summary>The contrast of a <c>#rrggbb</c> colour with white.</summary>
+    public static double ContrastWithWhite(string color) => 1.05 / (Luminance(color) + 0.05);
 
     /// <summary>Text in the theme colour and text on it (WCAG 1.4.3).</summary>
     public const double MinContrast = 4.5;

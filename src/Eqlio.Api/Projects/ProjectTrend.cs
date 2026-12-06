@@ -37,9 +37,7 @@ public static class ProjectTrend
         // The scans a project score can come from (see ScoreQuery.ForProjectAsync).
         var query = db.Scans
             .AsNoTracking()
-            .Where(scan => scan.ProjectId == projectId && scan.Mode != ScanMode.Flow &&
-                           (scan.Status == ScanStatus.Completed || scan.Status == ScanStatus.Cancelled || scan.Status == ScanStatus.Interrupted) &&
-                           scan.Pages.Any(page => page.Status == ScanPageStatus.Completed));
+            .Where(ScoreQuery.Scored(projectId));
         if (from is { } start)
         {
             query = query.Where(scan => scan.CreatedAt >= start);
@@ -65,7 +63,9 @@ public static class ProjectTrend
                 scan.ComparedAt,
                 scan.ComparedScanId,
                 scan.ComparedPageCount,
-                CheckedPages = scan.Pages.Count(page => page.Status == ScanPageStatus.Completed),
+                CheckedPages = scan.PrunedAt == null
+                    ? scan.Pages.Count(page => page.Status == ScanPageStatus.Completed)
+                    : scan.ArchivedCheckedPages ?? 0,
             })
             .ToListAsync(cancellationToken);
         scans.Reverse();

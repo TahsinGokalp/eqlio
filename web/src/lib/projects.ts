@@ -20,11 +20,14 @@ export const defaultSettings = (): ScanSettings => ({
   requestDelayMs: 500,
   includePatterns: [],
   excludePatterns: [],
+  importantPatterns: [],
   viewports: ['desktop', 'mobile'],
   wcagVersion: '2.2',
   wcagLevel: 'AA',
   concurrency: 2,
   fullPageScreenshots: false,
+  keyboardChecks: true,
+  layoutChecks: true,
 })
 
 /** The form keeps numbers and pattern lists as the text the user typed. */
@@ -43,10 +46,15 @@ export interface ProjectForm {
   viewports: string[]
   /** `fullPage` when ticked. */
   screenshots: string[]
+  /** `keyboard` when ticked. */
+  keyboard: string[]
+  /** `layout` when ticked. */
+  layout: string[]
   wcagVersion: string
   wcagLevel: string
   includePatterns: string
   excludePatterns: string
+  importantPatterns: string
 }
 
 export type ProjectField =
@@ -64,6 +72,7 @@ export type ProjectField =
   | 'wcagLevel'
   | 'includePatterns'
   | 'excludePatterns'
+  | 'importantPatterns'
 
 /** Field order on the page; the first field with an error takes focus. */
 export const projectFields: ProjectField[] = [
@@ -81,6 +90,7 @@ export const projectFields: ProjectField[] = [
   'wcagLevel',
   'includePatterns',
   'excludePatterns',
+  'importantPatterns',
 ]
 
 /** For each invalid field, the key of its message under `projects.errors`. */
@@ -100,10 +110,16 @@ export function toForm(project?: ProjectInput): ProjectForm {
     robots: settings.respectRobotsTxt ? ['respect'] : [],
     viewports: [...settings.viewports],
     screenshots: settings.fullPageScreenshots ? ['fullPage'] : [],
+    // Settings stored before keyboard checks existed have none; the API treats that as on.
+    keyboard: settings.keyboardChecks === false ? [] : ['keyboard'],
+    // Likewise for layout checks.
+    layout: settings.layoutChecks === false ? [] : ['layout'],
     wcagVersion: settings.wcagVersion,
     wcagLevel: settings.wcagLevel,
     includePatterns: settings.includePatterns.join('\n'),
     excludePatterns: settings.excludePatterns.join('\n'),
+    // Settings stored before important pages have none.
+    importantPatterns: (settings.importantPatterns ?? []).join('\n'),
   }
 }
 
@@ -126,10 +142,13 @@ export function toInput(form: ProjectForm): ProjectInput {
       concurrency: Number(form.concurrency),
       viewports: form.viewports as ScanSettings['viewports'],
       fullPageScreenshots: form.screenshots.includes('fullPage'),
+      keyboardChecks: form.keyboard.includes('keyboard'),
+      layoutChecks: form.layout.includes('layout'),
       wcagVersion: form.wcagVersion as ScanSettings['wcagVersion'],
       wcagLevel: form.wcagLevel as ScanSettings['wcagLevel'],
       includePatterns: patternLines(form.includePatterns),
       excludePatterns: patternLines(form.excludePatterns),
+      importantPatterns: patternLines(form.importantPatterns),
     },
   }
 }
@@ -196,6 +215,11 @@ export function validateProject(form: ProjectForm): ProjectErrors {
     errors.excludePatterns = exclude
   }
 
+  const important = patternsError(form.importantPatterns)
+  if (important) {
+    errors.importantPatterns = important
+  }
+
   return errors
 }
 
@@ -217,6 +241,7 @@ export function serverErrors(fields: Record<string, string[]>): ProjectErrors {
     wcagLevel: 'choose',
     includePatterns: 'invalidPattern',
     excludePatterns: 'invalidPattern',
+    importantPatterns: 'invalidPattern',
   }
 
   const formFieldFor: Record<string, ProjectField> = {

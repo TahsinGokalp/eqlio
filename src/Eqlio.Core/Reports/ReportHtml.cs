@@ -32,19 +32,27 @@ public static class ReportHtml
 
         writer.Raw($"<!DOCTYPE html>\n<html lang=\"{text.Language}\">\n<head>\n<meta charset=\"utf-8\">\n");
         writer.Raw("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
-        writer.Raw("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">\n");
+        writer.Raw("<meta http-equiv=\"Content-Security-Policy\" content=\"").Raw(ReportBrand.ContentSecurityPolicy).Raw("\">\n");
         writer.Raw("<meta name=\"generator\" content=\"Eqlio\">\n");
-        writer.Raw("<title>").Text(title).Raw("</title>\n<style>").Raw(Style).Raw("</style>\n</head>\n<body>\n<main>\n");
+        writer.Raw("<title>").Text(title).Raw("</title>\n<style>").Raw(Style).Raw(data.Brand.Style()).Raw("</style>\n</head>\n<body>\n");
+        data.Brand.WriteHeader(writer);
+        writer.Raw("<main>\n");
 
         writer.Raw("<h1>").Text(title).Raw("</h1>\n");
         writer.Raw("<p class=\"subtitle\">").Text(text["subtitle", data.StartUrl]).Raw("</p>\n");
         writer.Raw("<p class=\"notice\">").Text(text["notice"]).Raw("</p>\n");
 
-        var sections = new List<(string Id, string Heading)>
+        var sections = new List<(string Id, string Heading)>();
+        if (data.AiSummary is not null)
         {
+            sections.Add(("ai-summary", text["aiSummary"]));
+        }
+
+        sections.AddRange(
+        [
             ("summary", text["summary"]),
             ("issues", text["issuesByCriterion"]),
-        };
+        ]);
         if (data.BestPractices.Count > 0)
         {
             sections.Add(("best-practices", text["bestPractices"]));
@@ -60,6 +68,11 @@ public static class ReportHtml
         }
 
         writer.Raw("</ol>\n</nav>\n");
+
+        if (data.AiSummary is { } aiSummary)
+        {
+            AiSummary(writer, aiSummary, text);
+        }
 
         Summary(writer, data, text);
         Issues(writer, data, text);
@@ -79,6 +92,37 @@ public static class ReportHtml
         writer.Raw("<p>").Text(text["wcagCopyright"]).Raw("</p>\n</footer>\n</body>\n</html>\n");
 
         return new RenderedReport(writer.ToString(), title, writer.Links);
+    }
+
+    /// <summary>
+    /// The AI summary, marked as written by AI. Its section headings, which the model was asked to write on lines of
+    /// their own, become headings; every other line is a paragraph. Everything is written as text.
+    /// </summary>
+    private static void AiSummary(Writer writer, ReportSummary summary, ReportText text)
+    {
+        writer.Raw("<section aria-labelledby=\"ai-summary\" class=\"ai-summary\">\n<h2 id=\"ai-summary\">").Text(text["aiSummary"]).Raw("</h2>\n");
+        writer.Raw("<p class=\"ai-label\">").Text(text["aiSummaryLabel", summary.Model, text.Date(summary.CreatedAt)]).Raw("</p>\n");
+        var headings = Ai.Summary.SummaryPrompt.Headings(text.Language);
+        foreach (var line in summary.Text.Split('\n'))
+        {
+            var trimmed = line.Trim();
+            if (trimmed.Length == 0)
+            {
+                continue;
+            }
+
+            var bare = trimmed.Trim('#', '*', ' ').TrimEnd(':').Trim();
+            if (headings.Contains(bare, StringComparer.OrdinalIgnoreCase))
+            {
+                writer.Raw("<h3>").Text(bare).Raw("</h3>\n");
+            }
+            else
+            {
+                writer.Raw("<p>").Text(trimmed).Raw("</p>\n");
+            }
+        }
+
+        writer.Raw("</section>\n");
     }
 
     private static void Summary(Writer writer, ReportData data, ReportText text)
@@ -128,9 +172,9 @@ public static class ReportHtml
         writer.Raw("<tr class=\"total\"><th scope=\"row\">").Text(text["total"]).Raw("</th><td>")
             .Text(text.Number(counts.Critical + counts.Serious + counts.Moderate + counts.Minor)).Raw("</td></tr>\n");
         writer.Raw("</tbody>\n</table>\n<ul>\n");
-        writer.Raw("<li>").Text(text["needsReviewCount"]).Raw(": ").Text(text.Number(data.NeedsReviewCount)).Raw("</li>\n");
-        writer.Raw("<li>").Text(text["bestPracticeCount"]).Raw(": ").Text(text.Number(data.BestPractices.Count)).Raw("</li>\n");
-        writer.Raw("<li>").Text(text["leftOutCount"]).Raw(": ").Text(text.Number(data.LeftOutCount)).Raw("</li>\n");
+        writer.Raw("<li>").Text(text["needsReviewCount"]).Raw(text.Colon).Text(text.Number(data.NeedsReviewCount)).Raw("</li>\n");
+        writer.Raw("<li>").Text(text["bestPracticeCount"]).Raw(text.Colon).Text(text.Number(data.BestPractices.Count)).Raw("</li>\n");
+        writer.Raw("<li>").Text(text["leftOutCount"]).Raw(text.Colon).Text(text.Number(data.LeftOutCount)).Raw("</li>\n");
         writer.Raw("</ul>\n");
         Changes(writer, data.Changes, text);
         writer.Raw("</section>\n");
@@ -163,7 +207,7 @@ public static class ReportHtml
             ("changesRecurring", changes.Recurring),
         })
         {
-            writer.Raw("<li>").Text(text[key]).Raw(": ").Text(text.Number(count)).Raw("</li>\n");
+            writer.Raw("<li>").Text(text[key]).Raw(text.Colon).Text(text.Number(count)).Raw("</li>\n");
         }
 
         writer.Raw("</ul>\n<p>").Text(text["changesNote"]).Raw("</p>\n");
@@ -377,13 +421,13 @@ public static class ReportHtml
             }
             else if (page.Reason is { } reason)
             {
-                result += ": " + text["reason." + reason, page.HttpStatus];
+                result += text.Colon + text["reason." + reason, page.HttpStatus];
             }
 
             writer.Raw("<tr><th scope=\"row\">").Text(page.Url);
             if (!string.IsNullOrWhiteSpace(page.Title))
             {
-                writer.Raw("<br><span class=\"page-title\">").Text(text["pageTitle"]).Raw(": ").Text(page.Title).Raw("</span>");
+                writer.Raw("<br><span class=\"page-title\">").Text(text["pageTitle"]).Raw(text.Colon).Text(page.Title).Raw("</span>");
             }
 
             writer.Raw("</th><td>").Text(result);
@@ -467,6 +511,7 @@ public static class ReportHtml
         pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f3f3f3; border: 1px solid #6b6b6b; padding: .5rem; margin: .25rem 0 .75rem; }
         .subtitle { font-size: 1.1rem; margin: 0 0 1rem; overflow-wrap: anywhere; }
         .notice { border: 2px solid #1a1a1a; padding: .75rem 1rem; font-weight: bold; }
+        .ai-label { border-left: 4px solid #1a1a1a; padding: .25rem .75rem; font-style: italic; }
         .score { font-size: 1.5rem; font-weight: bold; margin: .25rem 0; }
         .label { font-weight: bold; }
         .facts { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: .25rem 1rem; margin: .5rem 0 1rem; }

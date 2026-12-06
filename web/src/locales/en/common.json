@@ -15,6 +15,7 @@
     "generic": "Something went wrong. Try again.",
     "tooManyAttempts": "Too many attempts. Wait a minute and try again.",
     "requestToken": "Your session token has expired. Reload the page and try again.",
-    "sessionEnded": "Your session has ended. Sign in again."
+    "sessionEnded": "Your session has ended. Sign in again.",
+    "forbidden": "Your role does not allow this."
   }
 }

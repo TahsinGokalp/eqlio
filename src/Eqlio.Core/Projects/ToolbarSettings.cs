@@ -30,7 +30,7 @@ public static class ToolbarRules
     public const double MinContrast = 4.5;
 
     public static readonly IReadOnlyList<string> Positions = ["right", "left"];
-    public static readonly IReadOnlyList<string> Languages = ["en", "tr", "de"];
+    public static readonly IReadOnlyList<string> Languages = Localization.InterfaceLanguages.All;
     public static readonly IReadOnlyList<string> Features = ["text", "spacing", "font", "colors", "links", "motion", "guide", "read"];
 
     /// <summary>Reads <c>#rgb</c> or <c>#rrggbb</c>; returns the lower-case long form, or null.</summary>

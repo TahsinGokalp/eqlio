@@ -1,0 +1,8 @@
+{
+  "standardName": "BITV 2.0 test steps (EN 301 549 V{version})",
+  "step": "Test step",
+  "issueCheck": "{check} {name} (BITV 2.0)",
+  "form": {
+    "note": "The test steps are Eqlio's own: the clauses of the chosen EN 301 549 version, with 9.1.1.1 and 9.1.3.1 split into parts, and the checks BITV 2.0 adds for websites of public bodies (German Sign Language and Easy Language on the home page, the statement and the feedback mechanism reachable from every page). They are not an official test procedure, and the audit and its report are no test mark or certificate."
+  }
+}

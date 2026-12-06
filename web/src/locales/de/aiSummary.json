@@ -1,0 +1,28 @@
+{
+  "heading": "KI-Zusammenfassung",
+  "badge": "KI-generiert",
+  "intro": "Eine kurze Zusammenfassung dieses Scans für Führungskräfte, von einem KI-Modell nur aus den Zahlen, Regelnamen und dem Vergleich des Scans geschrieben. Es werden keine Seiteninhalte gesendet.",
+  "note": "Geschrieben von {model} am {date}. Jede Zahl darin wurde mit den Ergebnissen des Scans abgeglichen, die Formulierung kann aber trotzdem falsch sein. Sie ist keine Konformitätserklärung.",
+  "create": "Zusammenfassen",
+  "again": "Erneut zusammenfassen",
+  "creating": "Die Zusammenfassung wird geschrieben …",
+  "done": "Die Zusammenfassung ist fertig.",
+  "empty": "In dieser Sprache gibt es noch keine Zusammenfassung.",
+  "loadFailed": "Die Zusammenfassung konnte nicht geladen werden.",
+  "failed": "Der KI-Anbieter hat nicht geantwortet. Versuchen Sie es später erneut.",
+  "unverified": "Die Antworten des Modells enthielten Zahlen, die nicht in den Ergebnissen des Scans stehen, oder Urteile über Konformität; deshalb wird keine angezeigt. Versuchen Sie es erneut oder wählen Sie in den KI-Einstellungen ein größeres Modell.",
+  "notConfigured": "Für Zusammenfassungen ist kein KI-Modell gewählt.",
+  "scanNotFinished": "Eine Zusammenfassung kann geschrieben werden, sobald der Scan abgeschlossen ist.",
+  "headings": {
+    "important": "Wichtigste Probleme",
+    "groups": "Wer am stärksten betroffen ist",
+    "fixes": "Drei Korrekturen mit der größten Wirkung",
+    "changes": "Veränderung seit dem letzten Scan"
+  },
+  "report": {
+    "include": "Den Bericht mit der KI-Zusammenfassung beginnen",
+    "includeHint": "Die Zusammenfassung in der Sprache des Berichts wird vor den Ergebnissen eingefügt und als KI-generiert gekennzeichnet.",
+    "missing": "Um die KI-Zusammenfassung einzufügen, schreiben Sie zuerst eine in dieser Sprache: Stellen Sie die Oberfläche auf diese Sprache um und wählen Sie Zusammenfassen.",
+    "noSummary": "In dieser Sprache gibt es keine KI-Zusammenfassung. Schreiben Sie zuerst eine."
+  }
+}

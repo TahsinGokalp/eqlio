@@ -39,14 +39,17 @@ public static class IssueStatusRules
     /// decision, each when given. Issues already in that state are left alone. A review decision applies only to
     /// issues the engine could not decide on; deciding that one is a <see cref="IssueReview.Problem"/> turns its
     /// occurrences into violations, and taking that decision back turns them into results to review again.
-    /// Returns the ids of the issues that changed.
+    /// An assignee is set or removed without touching <see cref="Issue.StatusChangedAt"/>.
+    /// Returns the ids of the issues that changed; <paramref name="assigned"/>, when given, receives those that were
+    /// assigned to a (new) person.
     /// </summary>
     public static async Task<IReadOnlyList<long>> SetAsync(
         EqlioDbContext db,
         IReadOnlyCollection<long> issueIds,
         IssueChange change,
         Guid? userId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        List<long>? assigned = null)
     {
         var note = change.Note;
         var newNote = note is null ? null : note.Trim() is { Length: > 0 } trimmed ? trimmed : null;
@@ -66,7 +69,8 @@ public static class IssueStatusRules
             var toStatus = change.Status ?? issue.Status;
             var noteChanged = note is not null && !string.Equals(issue.Note, newNote, StringComparison.Ordinal);
             var reviewChanged = change.Review is { } review && issue.Kind == ScanIssueKind.NeedsReview && issue.Review != review.Value;
-            if (toStatus == issue.Status && !noteChanged && !reviewChanged)
+            var assignmentChanged = change.Assignee is { } assignee && issue.AssigneeId != assignee.Value;
+            if (toStatus == issue.Status && !noteChanged && !reviewChanged && !assignmentChanged)
             {
                 continue;
             }
@@ -80,12 +84,16 @@ public static class IssueStatusRules
                 Note = noteChanged ? newNote : null,
                 ReviewChanged = reviewChanged,
                 Review = reviewChanged ? change.Review!.Value.Value : null,
+                AssignmentChanged = assignmentChanged,
+                FromAssigneeId = assignmentChanged ? issue.AssigneeId : null,
+                ToAssigneeId = assignmentChanged ? change.Assignee!.Value.Value : null,
                 Cause = IssueStatusCause.Manual,
                 UserId = userId,
                 ChangedAt = now,
             });
 
-            if (toStatus != issue.Status)
+            var statusChanged = toStatus != issue.Status;
+            if (statusChanged)
             {
                 issue.ReopenedAt = null;
             }
@@ -111,7 +119,20 @@ public static class IssueStatusRules
                 issue.Review = toReview;
             }
 
-            issue.StatusChangedAt = now;
+            if (assignmentChanged)
+            {
+                issue.AssigneeId = change.Assignee!.Value.Value;
+                if (issue.AssigneeId is not null)
+                {
+                    assigned?.Add(issue.Id);
+                }
+            }
+
+            if (statusChanged || noteChanged || reviewChanged)
+            {
+                issue.StatusChangedAt = now;
+            }
+
             changed.Add(issue.Id);
         }
 
@@ -263,7 +284,44 @@ public static class IssueStatusRules
 /// <param name="Status">The new status.</param>
 /// <param name="Note">The new note; empty text removes it.</param>
 /// <param name="Review">The new review decision; a value of <c>null</c> inside removes the decision.</param>
-public readonly record struct IssueChange(IssueStatus? Status, string? Note, ReviewDecision? Review);
+/// <param name="Assignee">The new assignee; a value of <c>null</c> inside leaves the issue unassigned.</param>
+public readonly record struct IssueChange(IssueStatus? Status, string? Note, ReviewDecision? Review, AssigneeChoice? Assignee = null);
+
+/// <summary>A person to assign, or <c>null</c> <see cref="Value"/> to leave the issue unassigned.</summary>
+public readonly record struct AssigneeChoice(Guid? Value);
 
 /// <summary>A review decision to set, or <c>null</c> <see cref="Value"/> to remove it.</summary>
 public readonly record struct ReviewDecision(IssueReview? Value);
+
+/// <summary>What happens to the issues of a person who can no longer work on them.</summary>
+public static class IssueAssignments
+{
+    /// <summary>
+    /// Leaves every issue assigned to <paramref name="userId"/> unassigned and records it on each issue with
+    /// <paramref name="cause"/> and the person who made the change. Run before the account is deleted, so the record
+    /// still names the person it was assigned to until the deletion empties that.
+    /// </summary>
+    public static async Task<int> ReleaseAsync(
+        EqlioDbContext db, Guid userId, IssueStatusCause cause, Guid? actorId, DateTimeOffset now, CancellationToken cancellationToken = default)
+    {
+        var issues = await db.Issues.Where(issue => issue.AssigneeId == userId).ToListAsync(cancellationToken);
+        foreach (var issue in issues)
+        {
+            db.Add(new IssueStatusChange
+            {
+                IssueId = issue.Id,
+                FromStatus = issue.Status,
+                ToStatus = issue.Status,
+                AssignmentChanged = true,
+                FromAssigneeId = userId,
+                Cause = cause,
+                UserId = actorId,
+                ChangedAt = now,
+            });
+            issue.AssigneeId = null;
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        return issues.Count;
+    }
+}

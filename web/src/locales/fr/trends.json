@@ -1,0 +1,49 @@
+{
+  "heading": "Tendances",
+  "intro": "Les {count} analyses terminées du projet qui ont vérifié au moins une page, de la plus ancienne à la plus récente.",
+  "truncated": " Seules les {shown} dernières analyses sur {total} sont affichées ; choisissez une période plus courte pour voir les autres.",
+  "loadFailed": "Les tendances n'ont pas pu être chargées. Réessayez plus tard.",
+  "range": {
+    "label": "Période",
+    "30d": "30 derniers jours",
+    "90d": "90 derniers jours",
+    "12m": "12 derniers mois",
+    "all": "Toutes les analyses"
+  },
+  "empty": {
+    "none": "Pas encore de tendances : les graphiques apparaissent dès que deux analyses ont vérifié des pages du site.",
+    "noneInRange": "Aucune analyse terminée sur cette période. Choisissez une période plus longue.",
+    "one": "Une seule analyse pour l'instant. Les graphiques apparaissent après la prochaine analyse, pour qu'il y ait un point de comparaison.",
+    "oneInRange": "Une seule analyse sur cette période. Choisissez une période plus longue pour voir une tendance."
+  },
+  "legend": "Légende : {chart}",
+  "keys": "Utilisez les touches fléchées pour passer d'une analyse à l'autre ; chacune est annoncée avec ses valeurs.",
+  "showTable": "Afficher les données de « {chart} » sous forme de tableau",
+  "noValue": "aucune valeur",
+  "version": "Formule {version}",
+  "versionsDiffer": "Ces scores ont été calculés avec des versions différentes de la formule ({versions}) ; des scores de versions différentes ne sont pas comparables. La ligne en pointillés indique le changement de version.",
+  "score": {
+    "title": "Évolution du score",
+    "series": "Score"
+  },
+  "severity": {
+    "title": "Problèmes comptés par gravité",
+    "note": "Les problèmes que chaque analyse compte dans son score, selon leur impact le plus grave. Les problèmes ignorés et les faux positifs ne sont pas comptés."
+  },
+  "changes": {
+    "title": "Problèmes nouveaux et corrigés par analyse",
+    "new": "Nouveaux",
+    "reopened": "Réapparus",
+    "fixed": "Corrigés",
+    "notCompared": "non comparée",
+    "note": "Chaque analyse terminée est comparée à l'analyse terminée précédente, sur les pages vérifiées par les deux. Les analyses arrêtées et la première analyse ne sont pas comparées."
+  },
+  "table": {
+    "date": "Analyse lancée le",
+    "scan": "Analyse",
+    "version": "Version de la formule",
+    "site": "Site entier",
+    "page": "Une page",
+    "pages": "aucune page vérifiée | 1 page vérifiée | {count} pages vérifiées"
+  }
+}

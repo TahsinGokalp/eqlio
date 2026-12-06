@@ -52,4 +52,7 @@ public class ScanPage
     public DateTimeOffset? FinishedAt { get; set; }
 
     public List<ScanIssue> Issues { get; set; } = [];
+
+    /// <summary>The keyboard walk of the page; null when keyboard checks did not run on it.</summary>
+    public ScanPageKeyboard? Keyboard { get; set; }
 }

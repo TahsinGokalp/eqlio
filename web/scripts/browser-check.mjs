@@ -4,6 +4,8 @@
 //
 // Usage: npm run build && npm run check:browser [-- <screenshot directory>]
 // ONLY=<regular expression> checks only some pages; SHARD=<k>/<n> checks the k-th of n parts.
+// LOCALE=<language> shows the pages that do not name a language in that one instead of English, to check a
+// translation for text that does not fit.
 // Needs Chromium for playwright-core (npx playwright-core install chromium).
 
 import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs'
@@ -61,7 +63,63 @@ const openApi = {
   },
 }
 
-const user = { id: '1', email: 'admin@example.com' }
+const user = { id: '1', email: 'admin@example.com', role: 'owner', hasPassword: true }
+const sso = {
+  configured: true,
+  enabled: true,
+  discoveryUrl: 'https://login.identity-provider.example.org/realms/accessibility-team/.well-known/openid-configuration',
+  clientId: 'eqlio-production',
+  hasClientSecret: true,
+  clientSecretUnreadable: false,
+  scopes: 'openid profile email',
+  signUp: 'allowedDomains',
+  allowedDomains: ['example.org', 'accessibility.example.org'],
+  roleClaim: 'groups',
+  roleMappings: [
+    { value: 'eqlio-administrators-of-the-accessibility-team', role: 'admin' },
+    { value: 'web-team', role: 'member' },
+  ],
+  localSignInDisabled: false,
+  redirectUri: 'https://eqlio.example.org/api/auth/sso/callback',
+  updatedAt: '2026-12-04T09:00:00Z',
+}
+const reportShares = [
+  { id: 's1', projectId: 'p1', kind: 'scan', reportId: 'r1', scanId: 'a1', auditId: null, title: 'https://www.example.com/a/rather/long/start/address/for/narrow/screens', language: 'tr', reportCreatedAt: '2026-12-02T10:00:00Z', createdBy: 'accessibility-lead-with-a-long-address@example.org', createdAt: '2026-12-03T09:00:00Z', expiresAt: '2027-01-02T09:00:00Z', lastAccessedAt: '2026-12-04T12:30:00Z', accessCount: 4, hasPassword: true },
+  { id: 's2', projectId: 'p1', kind: 'audit', reportId: 'ar1', scanId: null, auditId: 'au1', title: 'Accessibility audit of the customer portal before the spring release', language: 'en', reportCreatedAt: '2026-12-05T10:00:00Z', createdBy: null, createdAt: '2026-12-05T11:00:00Z', expiresAt: '2027-12-05T11:00:00Z', lastAccessedAt: null, accessCount: 0, hasPassword: false },
+]
+
+const reportLogo = {
+  file: `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40"><rect width="120" height="40" fill="#0f766e"/><text x="10" y="27" fill="#ffffff" font-size="20">Kurum</text></svg>').toString('base64')}`,
+  contentType: 'image/svg+xml',
+  altText: 'Örnek Kurum logosu',
+  updatedAt: '2026-12-05T10:00:00Z',
+}
+
+const users = [
+  { id: '1', email: 'admin@example.com', role: 'owner', status: 'active', createdAt: '2026-12-01T10:00:00Z', disabledAt: null, invitationExpiresAt: null, isYou: true },
+  { id: '2', email: 'accessibility-lead-with-a-long-address@example.org', role: 'admin', status: 'active', createdAt: '2026-12-02T10:00:00Z', disabledAt: null, invitationExpiresAt: null, isYou: false },
+  { id: '3', email: 'editor@example.org', role: 'member', status: 'invited', createdAt: '2026-12-04T10:00:00Z', disabledAt: null, invitationExpiresAt: '2026-12-11T10:00:00Z', isYou: false },
+  { id: '4', email: 'former@example.org', role: 'viewer', status: 'disabled', createdAt: '2026-11-04T10:00:00Z', disabledAt: '2026-12-03T10:00:00Z', invitationExpiresAt: null, isYou: false },
+]
+const storage = {
+  retention: { keepScans: null, keepDays: 365 },
+  databaseBytes: 48 * 1024 * 1024,
+  files: 1240,
+  fileBytes: 310 * 1024 * 1024,
+  projects: [
+    { id: 'p1', name: 'Example site with a rather long project name', retention: { keepScans: 20, keepDays: 90 }, scans: 28, prunedScans: 6, databaseBytes: 36 * 1024 * 1024, files: 1200, fileBytes: 300 * 1024 * 1024 },
+    { id: 'p2', name: 'Docs', retention: null, scans: 0, prunedScans: 0, databaseBytes: 12 * 1024, files: 0, fileBytes: 0 },
+  ],
+  cleanups: [
+    { id: 2, kind: 'retention', at: '2026-12-05T03:30:00Z', projectId: 'p1', projectName: 'Example site with a rather long project name', scans: 6, pages: 120, findings: 840, reports: 2, files: 360, bytes: 90 * 1024 * 1024 },
+    { id: 1, kind: 'project', at: '2026-12-01T10:00:00Z', projectId: null, projectName: null, scans: 3, pages: 30, findings: 210, reports: 0, files: 90, bytes: 20 * 1024 * 1024 },
+  ],
+}
+const securityEvents = [
+  { id: 3, at: '2026-12-04T10:00:00Z', kind: 'userInvited', actorEmail: 'admin@example.com', targetEmail: 'editor@example.org', projectId: null, detail: 'member' },
+  { id: 2, at: '2026-12-03T10:00:00Z', kind: 'roleChanged', actorEmail: 'admin@example.com', targetEmail: 'accessibility-lead-with-a-long-address@example.org', projectId: null, detail: 'member → admin' },
+  { id: 1, at: '2026-12-02T10:00:00Z', kind: 'mailSettingsChanged', actorEmail: 'admin@example.com', targetEmail: null, projectId: null, detail: 'mail.example.org (password changed)' },
+]
 const project = {
   id: 'p1',
   name: 'Example site with a fairly long name for narrow screens',
@@ -122,12 +180,12 @@ const pending = { ...completed, id: 'a4', url: 'https://example.net/', status: '
 const cancelled = { ...completed, id: 'a5', status: 'cancelled', pageCount: 2, pagesDone: 2, limitReached: false }
 const page = (id, url, extra = {}) => ({ id, url, finalUrl: null, status: 'completed', reason: null, httpStatus: 200, title: null, error: null, problem: null, viewportProblems: null, depth: 1, viewports: (extra.status ?? 'completed') === 'completed' ? ['desktop', 'mobile'] : [], issueCount: 0, hasScreenshot: id === 1, ...extra })
 const issues = [
-  { id: 1, hasScreenshot: true, screenshotSkip: null, pageId: 1, ruleId: 'image-alt', impact: 'critical', help: 'Images must have alternative text', description: 'Ensure <img> elements have alternative text or a role of none or presentation', helpUrl: 'https://example.com/rules/image-alt', kind: 'violation', bestPractice: false, criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0' }], viewports: ['desktop', 'mobile'], selector: 'img.logo', html: '<img class="logo" src="/assets/images/a-very-long-file-name-that-should-wrap.png">' },
-  { id: 2, hasScreenshot: false, screenshotSkip: 'limit', pageId: 2, ruleId: 'color-contrast', impact: 'serious', help: 'Elements must meet minimum color contrast ratio thresholds', description: null, helpUrl: 'https://example.com/rules/color-contrast', kind: 'violation', bestPractice: false, criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0' }], viewports: ['mobile'], selector: 'footer > p', html: '<p>Fine print</p>' },
+  { id: 1, hasScreenshot: true, screenshotSkip: null, pageId: 1, ruleId: 'image-alt', impact: 'critical', help: 'Images must have alternative text', description: 'Ensure <img> elements have alternative text or a role of none or presentation', helpUrl: 'https://example.com/rules/image-alt', kind: 'violation', bestPractice: false, criteria: [{ number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0', en301549: '9.1.1.1' }], viewports: ['desktop', 'mobile'], selector: 'img.logo', html: '<img class="logo" src="/assets/images/a-very-long-file-name-that-should-wrap.png">' },
+  { id: 2, hasScreenshot: false, screenshotSkip: 'limit', pageId: 2, ruleId: 'color-contrast', impact: 'serious', help: 'Elements must meet minimum color contrast ratio thresholds', description: null, helpUrl: 'https://example.com/rules/color-contrast', kind: 'violation', bestPractice: false, criteria: [{ number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0', en301549: '9.1.4.3' }], viewports: ['mobile'], selector: 'footer > p', html: '<p>Fine print</p>' },
   { id: 3, hasScreenshot: false, screenshotSkip: 'hidden', pageId: 1, ruleId: 'region', impact: 'moderate', help: 'All page content should be contained by landmarks', description: null, helpUrl: null, kind: 'violation', bestPractice: true, criteria: [], viewports: ['desktop'], selector: 'body > p', html: '<p>Hello</p>' },
 ]
 const sitePages = [
-  page(1, 'https://example.com/', { title: 'Example Domain', depth: 0, issueCount: 2 }),
+  page(1, 'https://example.com/', { title: 'Example Domain', depth: 0, issueCount: 2, hasKeyboard: true }),
   page(2, 'https://example.com/a/very/long/path/that/has/to/wrap/on/narrow/screens/about', { title: 'About us', issueCount: 1, viewports: ['desktop'], viewportProblems: [{ viewport: 'mobile', problem: { code: 'networkError', args: { detail: 'net::ERR_CONNECTION_RESET at https://example.com/a/very/long/path/that/has/to/wrap/on/narrow/screens/about' } } }], finalUrl: 'https://example.com/a/very/long/path/that/has/to/wrap/on/narrow/screens/about/' }),
   page(3, 'https://example.com/private/', { status: 'skipped', reason: 'robots', httpStatus: null, problem: { code: 'robotsDisallowed' } }),
   page(4, 'https://example.com/missing', { status: 'failed', reason: 'httpError', httpStatus: 404, problem: { code: 'httpStatus', args: { status: '404' } } }),
@@ -255,6 +313,8 @@ const issueGroups = issues.map((issue, index) => ({
   status: ['open', 'ignored', 'falsePositive'][index] ?? 'open',
   reopenedAt: index === 0 ? '2026-12-01T10:00:00Z' : null,
   review: index === 2 ? 'later' : null,
+  // A long address, to check that it wraps in the narrow table.
+  assignee: index === 0 ? { id: '2', email: 'accessibility-lead-with-a-long-address@example.org' } : null,
 }))
 const manualIssueGroup = {
   ...issueGroups[0],
@@ -278,8 +338,25 @@ const manualIssueGroup = {
   selector: null,
   auditId: 'au1',
 }
+/** A priority in the API's shape: the longest explanation it can have, so the layout is checked at its fullest. */
+const priority = (value, extra = {}) => ({
+  value,
+  version: 1,
+  impact: 'critical',
+  pages: 60,
+  checkedPages: 120,
+  shared: true,
+  level: 'A',
+  groups: ['blind', 'lowVision', 'colour', 'deaf', 'motor', 'cognitive', 'seizures'],
+  important: true,
+  ...extra,
+})
 const issueList = (url) => ({
-  items: url.searchParams.get('level') === 'AAA' ? [] : [...issueGroups, manualIssueGroup],
+  items: url.searchParams.get('level') === 'AAA'
+    ? []
+    : [...issueGroups, manualIssueGroup]
+        .map((issue, index) => ({ ...issue, priority: priority(180 - index * 37, index > 0 ? { shared: false, pages: 1, important: false } : {}) }))
+        .slice(0, Number(url.searchParams.get('pageSize') ?? 50)),
   total: url.searchParams.get('level') === 'AAA' ? 0 : 120,
   page: Number(url.searchParams.get('page') ?? 1),
   pageSize: 50,
@@ -311,6 +388,7 @@ const issueDetail = {
     statusChangedAt: '2026-12-01T10:00:00Z',
     reopenedAt: '2026-12-01T10:00:00Z',
     review: null,
+    assignee: { id: '2', email: 'accessibility-lead-with-a-long-address@example.org' },
     history: [
       { fromStatus: 'fixed', toStatus: 'open', noteChanged: false, note: null, reviewChanged: false, review: null, cause: 'foundAgain', changedBy: null, scanId: 'a1', changedAt: '2026-12-01T10:00:00Z' },
       { fromStatus: 'open', toStatus: 'fixed', noteChanged: false, note: null, reviewChanged: false, review: null, cause: 'notFound', changedBy: null, scanId: 'a5', changedAt: '2026-11-30T10:00:00Z' },
@@ -320,7 +398,7 @@ const issueDetail = {
   scans: [{ id: 'a1', createdAt: completed.createdAt }, { id: 'a5', createdAt: '2026-11-30T10:00:00Z' }],
   pages: {
     items: [
-      { id: 1, url: 'https://example.com/', title: 'Example Domain', elements: [{ id: 1, impact: 'critical', viewports: ['desktop', 'mobile'], selector: issues[0].selector, html: issues[0].html, hasScreenshot: true, screenshotSkip: null }] },
+      { id: 1, url: 'https://example.com/', title: 'Example Domain', elements: [{ id: 1, impact: 'critical', viewports: ['desktop', 'mobile'], selector: issues[0].selector, html: issues[0].html, hasScreenshot: true, screenshotSkip: null, hasBeforeScreenshot: true }] },
       { id: 2, url: sitePages[1].url, title: null, elements: [{ id: 4, impact: 'critical', viewports: ['mobile'], selector: 'header > a > img', html: '<img src="logo.png">', hasScreenshot: false, screenshotSkip: 'hidden' }] },
     ],
     total: 60,
@@ -346,8 +424,10 @@ const reviewDetail = {
     ],
   },
 }
+issueDetail.priority = priority(218)
 const manualIssueDetail = {
   ...issueDetail,
+  priority: priority(18, { impact: 'serious', pages: 1, checkedPages: 0, shared: false, groups: ['blind', 'deaf', 'cognitive'] }),
   id: 900,
   scanId: null,
   scanCreatedAt: null,
@@ -437,8 +517,9 @@ const deliveries = [
   { id: 'd3', event: 'ping', scanId: null, status: 'failed', attempts: 1, responseStatus: null, error: 'Address refused: hooks.internal.example.org is on the internal network. Webhooks are sent there only when it is listed in Scanner:AllowedPrivateTargets.', createdAt: '2026-12-02T10:00:00Z', lastAttemptAt: '2026-12-02T10:00:00Z', nextAttemptAt: null },
 ]
 const webhooks = [
-  { id: 'w1', url: 'https://hooks.example.org/services/eqlio/a-rather-long-path-that-has-to-wrap-on-narrow-screens?team=web', events: ['scan.completed', 'scan.failed', 'issues.new', 'issues.fixed'], enabled: true, secretUnreadable: false, createdAt: '2026-12-01T09:00:00Z', updatedAt: '2026-12-01T09:00:00Z', lastDelivery: deliveries[0] },
-  { id: 'w2', url: 'https://ci.example.org/hooks/eqlio', events: ['issues.new'], enabled: false, secretUnreadable: true, createdAt: '2026-12-01T09:00:00Z', updatedAt: '2026-12-01T09:00:00Z', lastDelivery: null },
+  { id: 'w1', kind: 'webhook', url: 'https://hooks.example.org/services/eqlio/a-rather-long-path-that-has-to-wrap-on-narrow-screens?team=web', events: ['scan.completed', 'scan.failed', 'issues.new', 'issues.fixed'], enabled: true, secretUnreadable: false, createdAt: '2026-12-01T09:00:00Z', updatedAt: '2026-12-01T09:00:00Z', lastDelivery: deliveries[0] },
+  { id: 'w2', kind: 'webhook', url: 'https://ci.example.org/hooks/eqlio', events: ['issues.new'], enabled: false, secretUnreadable: true, createdAt: '2026-12-01T09:00:00Z', updatedAt: '2026-12-01T09:00:00Z', lastDelivery: null },
+  { id: 'w3', kind: 'teams', url: 'https://prod-12.westeurope.logic.azure.com/…', events: ['scan.failed', 'issues.new'], enabled: true, secretUnreadable: true, createdAt: '2026-12-01T09:00:00Z', updatedAt: '2026-12-01T09:00:00Z', lastDelivery: deliveries[0] },
 ]
 
 const auditPages = [
@@ -471,11 +552,17 @@ const checklistCriteria = [
   { number: '1.2.1', name: 'Audio-only and Video-only (Prerecorded)', level: 'A', version: '2.0', automation: 'manual', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/audio-only-and-video-only-prerecorded', outcome: 'notApplicable', own: 'notApplicable', suggested: null, pagesChecked: 0, pagesFailed: 0, automated: { violations: 0, needsReview: 0 }, evidenceCount: 0, updatedBy: null, updatedAt: '2026-12-05T09:00:00Z' },
   { number: '2.1.2', name: 'No Keyboard Trap', level: 'A', version: '2.0', automation: 'manual', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap', outcome: 'pass', own: 'pass', suggested: null, pagesChecked: 5, pagesFailed: 0, automated: { violations: 0, needsReview: 0 }, evidenceCount: 0, updatedBy: 'admin@example.org', updatedAt: '2026-12-05T08:00:00Z' },
 ]
+// An audit against EN 301 549 V4.1.1: the same criteria with their clauses, and a clause checked by hand with a long name.
+const enManualClause = { number: '7.3', name: 'User control of audiovisual accessibility features', level: '', version: '4.1.1', automation: 'manual', understandingUrl: null, outcome: 'notChecked', own: 'notChecked', suggested: null, pagesChecked: 0, pagesFailed: 0, automated: { violations: 0, needsReview: 0 }, evidenceCount: 0, updatedBy: null, updatedAt: null, clause: '7.3' }
+const itemsOf = (state) => state.enAudit
+  ? [enManualClause, ...checklistCriteria.map((c) => ({ ...c, clause: `9.${c.number}` }))]
+  : checklistCriteria.map((c) => ({ ...c, clause: null }))
 function checklistOf(state) {
   return {
+    standard: state.enAudit ? 'en301549' : 'wcag', standardVersion: state.enAudit ? '4.1.1' : null,
     auditId: 'au1', wcagVersion: '2.2', wcagLevel: 'AA',
     lockedAt: state.auditLocked ? '2026-12-06T09:00:00Z' : null, lockedBy: state.auditLocked ? 'accessibility-lead-with-a-long-address@example.org' : null,
-    scanId: 'a1', scanCreatedAt: '2026-12-03T10:00:00Z', pageCount: auditPages.length, total: 55, checked: 3, criteria: checklistCriteria,
+    scanId: 'a1', scanCreatedAt: '2026-12-03T10:00:00Z', pageCount: auditPages.length, total: 55, checked: 3, criteria: itemsOf(state),
   }
 }
 const resultOf = (outcome, note, at) => ({ outcome, note, updatedBy: at ? 'accessibility-lead-with-a-long-address@example.org' : null, updatedAt: at })
@@ -508,8 +595,9 @@ function criterionOf(state) {
   }
 }
 const tableStatus = { pass: 'passed', fail: 'failed', notApplicable: 'notApplicable', notChecked: 'notEvaluated' }
-function auditTableOf() {
-  const criteria = checklistCriteria.map((c) => ({
+function auditTableOf(state = {}) {
+  const criteria = itemsOf(state).map((c) => ({
+    clause: c.clause,
     number: c.number, name: c.name, level: c.level, version: c.version, automation: c.automation, understandingUrl: c.understandingUrl,
     automated: c.automated.violations > 0 ? 'violations' : c.automation === 'manual' ? 'notCovered' : 'clean',
     violations: c.automated.violations, needsReview: c.automated.needsReview,
@@ -522,6 +610,7 @@ function auditTableOf() {
     ] : [],
   }))
   return {
+    standard: state.enAudit ? 'en301549' : 'wcag', standardVersion: state.enAudit ? '4.1.1' : null,
     auditId: 'au1', projectId: 'p1', auditName: auditBase.name, wcagVersion: '2.2', wcagLevel: 'AA', lockedAt: null,
     scanId: 'a1', scanCreatedAt: '2026-12-03T10:00:00Z', pages: auditPages.map(({ url, title, pageType }) => ({ url, title, pageType })),
     summary: { total: 55, passed: 1, failed: 1, notApplicable: 1, notEvaluated: 52, metPercent: null },
@@ -653,6 +742,95 @@ function guidedOf(state, testId) {
     inventory: { scanId: 'a1', scanCreatedAt: '2026-12-03T10:00:00Z', url: auditPages[1].url, data: guidedInventory },
   }
 }
+function documentsOf() {
+  const link = (pageId, pageUrl, pageTitle, text, namesType, namesSize) => ({ pageId, pageUrl, pageTitle, text, namesType, namesSize })
+  const home = 'https://www.example.com/'
+  const long = 'https://www.example.com/hakkimizda/kurumsal-yayinlar/faaliyet-raporlari'
+  const doc = (id, url, type, extra) => ({
+    id, url, type, status: 'checked', problem: null, httpStatus: 200, contentType: null, size: null, tagged: null, hasTitle: null,
+    hasLanguage: null, language: null, linkTextSuggestion: true, links: [], ...extra,
+  })
+  return {
+    counts: { pdf: 3, word: 1, excel: 1, powerPoint: 0 },
+    pending: false,
+    documents: [
+      doc(1, 'https://www.example.com/dosyalar/2026-yili-faaliyet-raporu-tam-metin-ve-ekleri-erisilebilir-surum.pdf', 'pdf', {
+        size: 1258291, tagged: true, hasTitle: null, hasLanguage: true, language: 'tr-TR',
+        links: [link(1, home, 'Ana sayfa', '2026 faaliyet raporu (PDF, 1,2 MB)', true, true), link(2, long, 'Faaliyet raporları', 'Raporu indir', false, false)],
+      }),
+      doc(2, 'https://www.example.com/dosyalar/fiyat-listesi.pdf', 'pdf', { size: 98304, tagged: false, hasTitle: false, hasLanguage: false, links: [link(1, home, 'Ana sayfa', null, false, false)] }),
+      doc(3, 'https://www.example.com/dosyalar/eski-brosur.pdf', 'pdf', { status: 'failed', problem: 'httpError', httpStatus: 404, links: [link(2, long, 'Faaliyet raporları', 'Broşür', false, false)] }),
+      doc(4, 'https://www.example.com/dosyalar/basvuru-formu.docx', 'word', { size: 20480, links: [link(2, long, 'Faaliyet raporları', 'Başvuru formu (Word)', true, false)] }),
+      doc(5, 'https://cdn.example.org/butce.xlsx', 'excel', { status: 'skipped', problem: 'offSite', httpStatus: null, links: [link(1, home, 'Ana sayfa', 'Bütçe', false, false)] }),
+    ],
+  }
+}
+function mediaOf() {
+  const page = (pageId, pageUrl, pageTitle, selector) => ({ pageId, pageUrl, pageTitle, selector })
+  const home = page(1, 'https://www.example.com/', 'Ana sayfa', '#tanitim')
+  const long = page(2, 'https://www.example.com/hakkimizda/kurumsal-yayinlar/tanitim-filmleri-ve-roportajlar', 'Tanıtım filmleri', 'main > video')
+  const base = {
+    source: null, provider: null, name: null, captions: false, descriptions: false, autoplay: false, muted: false, controls: true,
+    loop: false, duration: null, hidden: false, pauseNearby: false, transcript: null,
+  }
+  return {
+    counts: { video: 2, audio: 1, embed: 1 },
+    failures: 2,
+    truncated: false,
+    media: [
+      {
+        ...base, kind: 'video', source: 'https://www.example.com/medya/2026-tanitim-filmi-uzun-surum-erisilebilir-olmayan-kopya.mp4', duration: 184.2,
+        transcript: 'Filmin metin dökümünü okuyun', verdict: 'failure',
+        findings: [{ code: 'captions', failure: true, criteria: ['1.2.2'] }, { code: 'descriptions', failure: false, criteria: ['1.2.3', '1.2.5'] }],
+        pages: [home, long],
+      },
+      {
+        ...base, kind: 'audio', source: 'https://www.example.com/medya/karsilama.mp3', autoplay: true, loop: true, controls: false, hidden: true,
+        verdict: 'failure',
+        findings: [{ code: 'transcript', failure: false, criteria: ['1.2.1'] }, { code: 'audioControl', failure: true, criteria: ['1.4.2'] }],
+        pages: [home],
+      },
+      {
+        ...base, kind: 'video', source: 'https://www.example.com/medya/arka-plan.mp4', autoplay: true, muted: true, loop: true, controls: false,
+        verdict: 'review',
+        findings: [
+          { code: 'captions', failure: false, criteria: ['1.2.2'] },
+          { code: 'descriptions', failure: false, criteria: ['1.2.3', '1.2.5'] },
+          { code: 'pause', failure: false, criteria: ['2.2.2'] },
+        ],
+        pages: [home],
+      },
+      {
+        ...base, kind: 'embed', source: 'https://www.youtube-nocookie.com/embed/abc', provider: 'youtube', name: 'Genel müdürümüzle röportaj',
+        verdict: 'review', findings: [{ code: 'embed', failure: false, criteria: ['1.2.1', '1.2.2', '1.2.3', '1.2.5'] }],
+        pages: [long],
+      },
+    ],
+  }
+}
+function altTextOf(state) {
+  const suggestion = (id, extra) => ({
+    id, status: 'ready', error: null, language: 'tr', role: 'informative', suggestedAlt: null, longDescription: null, note: null,
+    model: 'qwen2.5vl:3b', review: 'draft', approvedAlt: null, reviewedAt: null, hasImage: true, updatedAt: '2026-12-05T09:00:00Z', ...extra,
+  })
+  const image = (selector, extra) => ({
+    pageId: 1, pageUrl: 'https://www.example.com/hakkimizda/ekibimiz-ve-gonullulerimiz', selector, kind: 'img',
+    source: `https://www.example.com/assets/${selector.replace(/\W+/g, '-')}.jpg`, currentAlt: null, reason: 'missing',
+    inLink: false, linkText: null, pageLanguage: 'tr', suggestion: null, ...extra,
+  })
+  return {
+    enabled: true, provider: 'Local models', model: 'qwen2.5vl:3b', signInRequired: !!state.altTextSignIn, estimatedInputTokensPerImage: 1500,
+    images: [
+      image('header > a > img.logo', { inLink: true, linkText: '' }),
+      image('main > article > p > img:nth-of-type(2)', { currentAlt: 'IMG_2041.jpg', reason: 'fileName', suggestion: suggestion('s1', { suggestedAlt: 'Bahçede top oynayan altın renkli bir köpek', note: 'The photo shows the dog the text is about.' }) }),
+      image('main > section > img.chart', { currentAlt: 'grafik', reason: 'generic', suggestion: suggestion('s2', { role: 'complex', suggestedAlt: 'Bu haftaki sunucu yükü: çarşamba günü zirve yapıyor', longDescription: 'Pazartesi %20, salı %35, çarşamba %80, perşembe %40, cuma %25.', review: 'approved', approvedAlt: 'Bu haftaki sunucu yükü, çarşamba en yüksek' }) }),
+      image('main > hr + img', { suggestion: suggestion('s3', { role: 'decorative', suggestedAlt: '', review: 'rejected' }) }),
+      image('footer img', { suggestion: suggestion('s4', { status: 'failed', error: 'requestFailed', model: null, role: null }) }),
+      image('aside img', { suggestion: suggestion('s5', { status: 'suggesting', role: null }) }),
+    ],
+  }
+}
+
 function guidedOverviewOf(state) {
   return {
     wcagVersion: '2.2', wcagLevel: 'AA', lockedAt: state.auditLocked ? '2026-12-06T09:00:00Z' : null,
@@ -669,6 +847,25 @@ const auditReports = [
   { id: 'ar1', auditId: 'au1', language: 'tr', status: 'ready', createdAt: '2026-12-05T10:00:00Z', finishedAt: '2026-12-05T10:00:05Z', htmlBytes: 24000, pdfBytes: 96000 },
   { id: 'ar2', auditId: 'au1', language: 'de', status: 'running', createdAt: '2026-12-05T10:01:00Z', finishedAt: null, htmlBytes: null, pdfBytes: null },
 ]
+// A keyboard walk of the start page: long names, a stop whose focus cannot be seen, one under fixed content, a trap.
+const keyboardStop = (number, name, extra = {}) => ({ number, selector: `#main > p:nth-of-type(${number}) > a.a-rather-long-class-name-that-has-to-wrap`, role: 'a', name, x: 40, y: number * 90, width: 220, height: 28, fixed: false, tabIndex: null, focusVisible: 'visible', changedPixels: 140, obscured: 'no', inFrame: false, ...extra })
+const keyboardWalk = {
+  pageId: 1, url: 'https://example.com/', finalUrl: null, title: 'Example Domain', viewport: 'desktop', hasScreenshot: true,
+  walk: {
+    stops: [
+      keyboardStop(1, 'Skip to main content', { y: 0 }),
+      keyboardStop(2, 'Home', { fixed: true, y: 10 }),
+      keyboardStop(3, 'Read the whole annual report of the organisation for the year 2026', { focusVisible: 'none', changedPixels: 0 }),
+      keyboardStop(4, 'Contact', { obscured: 'entirely', focusVisible: 'notChecked' }),
+      keyboardStop(5, '', { role: 'input:email', focusVisible: 'faint', changedPixels: 4, tabIndex: 2 }),
+      keyboardStop(6, 'Close', { role: 'button' }),
+    ],
+    end: 'trapped', durationMs: 2345, viewportWidth: 1280, viewportHeight: 800, pageWidth: 1280, pageHeight: 1280, tabbable: 9,
+    skipLink: { stop: 1, text: 'Skip to main content', target: 'main', targetExists: true, works: false },
+    trap: [5, 6],
+  },
+}
+
 const evidencePng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
 
 async function fakeApi(route, state) {
@@ -676,9 +873,34 @@ async function fakeApi(route, state) {
   const json = (status, body) =>
     route.fulfill({ status, contentType: 'application/json', body: body === undefined ? '' : JSON.stringify(body) })
 
-  if (url.pathname === '/api/session') return json(200, { setupRequired: state.setup, user: state.signedIn ? user : null })
+  if (url.pathname === '/api/session') {
+    return json(200, {
+      setupRequired: state.setup,
+      user: state.signedIn ? { ...user, role: state.role ?? 'owner' } : null,
+      signIn: { local: !state.passwordsOff, singleSignOn: !!state.sso },
+    })
+  }
   if (url.pathname === '/api/appearance' && route.request().method() === 'GET') return json(200, state.appearance ?? { palette: 'indigo', customColor: null })
+  if (url.pathname === '/api/invitations/lookup') return state.badInvitation ? json(404) : json(200, { email: 'editor@example.org', role: 'member' })
+  if (url.pathname === '/api/digest/unsubscribe') return state.badUnsubscribe ? json(400, { title: 'The link is not valid.' }) : route.fulfill({ status: 204 })
   if (!state.signedIn) return json(401)
+  if (url.pathname === '/api/users' && route.request().method() === 'GET') return json(200, users)
+  if (url.pathname === '/api/users' && route.request().method() === 'POST') {
+    const invited = { ...users[2], id: '5', email: 'new-colleague@example.org', role: 'member', status: 'invited' }
+    return json(201, { user: invited, mailed: false, link: `${origin}/invite#Zm9vYmFyLXNlY3JldC1saW5rLXRoYXQtaXMtbG9uZw`, mailError: null })
+  }
+  if (url.pathname === '/api/security-events') return json(200, securityEvents)
+  if (url.pathname === '/api/report-branding') {
+    return json(200, {
+      organisationName: 'Örnek Kurum',
+      logo: state.reportLogo ? reportLogo : null,
+      color: '#3b3fd8',
+    })
+  }
+  if (url.pathname === '/api/report-branding/logo') return json(400, { errors: { file: ['Upload the logo as a PNG or SVG file.'], altText: ['Enter a text alternative.'] } })
+  if (/^\/api\/projects\/[\w-]+\/report-logo$/.test(url.pathname)) return state.reportLogo ? json(200, reportLogo) : json(404)
+  if (url.pathname === '/api/storage') return json(200, storage)
+  if (url.pathname === '/api/storage/retention') return json(400, { errors: { keepScans: ['Enter a whole number from 1 to 10000, or leave it empty.'] } })
   if (url.pathname === '/api/scans') return json(200, [pending, running, completed, failed])
   if (url.pathname === '/api/projects') {
     return json(200, [
@@ -690,6 +912,13 @@ async function fakeApi(route, state) {
   if (url.pathname === '/api/projects/p1/trend') return json(200, trend(state.trend))
   if (url.pathname === '/api/projects/p1/schedule') return json(400, { errors: { timeZone: ['Choose a time zone by its IANA name.'] } })
   if (url.pathname === '/api/projects/p1/toolbar') return json(400, { errors: { color: ['Choose a darker colour.'] } })
+  if (url.pathname === '/api/settings/sso' && route.request().method() === 'GET') {
+    return json(200, state.noSso
+      ? { ...sso, configured: false, enabled: false, discoveryUrl: null, clientId: null, hasClientSecret: false, signUp: 'closed', allowedDomains: [], roleClaim: null, roleMappings: [], updatedAt: null }
+      : sso)
+  }
+  if (url.pathname === '/api/settings/sso/test') return json(200, { ok: false, issuer: null, error: 'The discovery document could not be read: Connection refused' })
+  if (url.pathname === '/api/settings/sso' && route.request().method() === 'PUT') return json(409, { code: 'linkFirst' })
   if (url.pathname === '/api/settings/mail' && route.request().method() === 'GET') {
     return json(200, state.noMail
       ? { configured: false, host: null, port: null, security: null, userName: null, hasPassword: false, passwordUnreadable: false, fromAddress: null, fromName: null, updatedAt: null }
@@ -716,6 +945,7 @@ async function fakeApi(route, state) {
   }
   if (url.pathname === '/api/projects/p1/alerts') return json(400, { errors: { recipients: ['Not an address.'] } })
   if (url.pathname === '/api/projects/p1/webhooks' && route.request().method() === 'GET') return json(200, state.noWebhooks ? [] : webhooks)
+  if (url.pathname === '/api/projects/p1/webhooks' && route.request().postDataJSON()?.kind === 'teams') return json(400, { errors: { url: ['example.org is not an address of Microsoft Teams. Use the address the service gives.'] } })
   if (url.pathname === '/api/projects/p1/webhooks') return json(400, { errors: { url: ['10.0.0.5 is on the internal network. Webhooks are sent there only when it is listed in Scanner:AllowedPrivateTargets.'] } })
   if (url.pathname === '/api/projects/p1/webhooks/w1/deliveries') return json(200, deliveries)
   if (url.pathname === '/api/projects/p1/webhooks/w1/test') return json(200, deliveries[0])
@@ -740,7 +970,7 @@ async function fakeApi(route, state) {
   }
   if (url.pathname === '/api/projects/p1/audits/au1/checklist') return json(200, checklistOf(state))
   if (url.pathname === '/api/projects/p1/audits/au1/criteria/1.1.1') return json(200, criterionOf(state))
-  if (url.pathname === '/api/projects/p1/audits/au1/table') return json(200, auditTableOf())
+  if (url.pathname === '/api/projects/p1/audits/au1/table') return json(200, auditTableOf(state))
   if (url.pathname === '/api/projects/p1/audits/au1/reports' && url.searchParams.get('statementId')) {
     return json(200, { defaultLanguage: 'en', items: [{ id: 'sr1', auditId: 'au1', kind: 'statement', statementId: url.searchParams.get('statementId'), language: 'de', status: 'ready', createdAt: '2026-12-06T10:00:00Z', finishedAt: '2026-12-06T10:00:05Z', htmlBytes: 9000, pdfBytes: 64000 }] })
   }
@@ -755,12 +985,61 @@ async function fakeApi(route, state) {
     return found ? json(200, found) : json(404, {})
   }
   if (url.pathname === '/api/projects/p1/audits/au1/evidence/1/file') return route.fulfill({ status: 200, contentType: 'image/png', body: evidencePng })
+  if (url.pathname === '/api/scans/a1/pages/1/keyboard') return json(200, keyboardWalk)
+  if (url.pathname === '/api/scans/a1/pages/1/keyboard/screenshot') return route.fulfill({ status: 200, contentType: 'image/png', body: evidencePng })
+  // A finding shown before and after a layout check's change.
+  if (/^\/api\/scans\/a1\/issues\/1\/screenshot(\/before)?$/.test(url.pathname)) return route.fulfill({ status: 200, contentType: 'image/png', body: evidencePng })
   if (url.pathname === '/api/issues/900') return json(200, manualIssueDetail)
+  if (url.pathname === '/api/issues/assignees') return json(200, [{ id: '1', email: 'admin@example.com' }, { id: '2', email: 'accessibility-lead-with-a-long-address@example.org' }])
+  if (url.pathname === '/api/account/notifications') {
+    return json(200, {
+      issues: true,
+      language: 'en',
+      digest: !!state.digest,
+      digestWhenQuiet: false,
+      digestProjects: state.digest ? ['p1'] : [],
+      mailConfigured: !state.noMail,
+      schedule: { day: 'wednesday', time: '08:30', timeZone: 'America/Argentina/ComodRivadavia' },
+    })
+  }
+  if (url.pathname === '/api/settings/digest' && route.request().method() === 'GET') return json(200, { day: 'monday', time: '08:00', timeZone: 'Europe/Istanbul' })
+  if (url.pathname === '/api/settings/digest') return json(400, { errors: { time: ['Use a time of day as HH:mm.'], timeZone: ['Use a time zone.'] } })
+  if (/^\/api\/issues\/\d+\/activity$/.test(url.pathname)) {
+    const detail = url.pathname.includes('/900') ? manualIssueDetail : url.pathname.includes('/103') ? reviewDetail : issueDetail
+    return json(200, issueActivityOf(detail, state))
+  }
   if (url.pathname === '/api/toolbar') {
     return json(200, { available: !state.noToolbar, version: '0.1.0', path: state.noToolbar ? null : '/toolbar/0.1.0-3f2a9c41d0/eqlio-toolbar.js', latestPath: '/toolbar/eqlio-toolbar.js', integrity: state.noToolbar ? null : 'sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC', bytes: 28_300 })
   }
   if (url.pathname === '/api/ai') return json(200, state.noAi ? { enabled: false, providers: [], tasks: aiSettings.tasks.map((t) => ({ ...t, providerId: null, model: null })) } : aiSettings)
-  if (url.pathname === '/api/ai/status') return json(200, { enabled: !state.noAi, tasks: { explain: !state.noAi, fix: !state.noAi } })
+  if (url.pathname === '/api/ai/status') return json(200, { enabled: !state.noAi, tasks: { explain: !state.noAi, fix: !state.noAi, altText: !state.noAi, summary: !state.noAi } })
+  if (url.pathname === '/api/scans/a1/alt-text') return json(200, altTextOf(state))
+  if (url.pathname === '/api/scans/a1/media') {
+    const list = mediaOf()
+    const kind = url.searchParams.get('kind')
+    return json(200, { ...list, media: list.media.filter((m) => !kind || m.kind === kind) })
+  }
+  if (url.pathname === '/api/scans/a1/documents') {
+    const list = documentsOf()
+    const type = url.searchParams.get('type')
+    return json(200, { ...list, documents: list.documents.filter((d) => !type || d.type === type) })
+  }
+  if (/^\/api\/scans\/\w+\/summary$/.test(url.pathname)) {
+    if (route.request().method() === 'POST') return json(502, { code: 'unverified' })
+    const lang = url.searchParams.get('lang') ?? 'en'
+    const texts = {
+      en: 'Most important issues\nImages without a text alternative and text with too little contrast are the most important issues; the contrast problem is in a shared part of the site, so one fix covers all 12 pages.\nWho is affected most\nBlind people and screen reader users, and people with low vision.\nThree fixes that gain the most\nFixing the contrast would add 9 points to the score.\nChange since the last scan\n2 issues are new and 3 were fixed.',
+      tr: 'En önemli sorunlar\nAlt metni olmayan görseller ve kontrastı düşük metinler en önemli sorunlar; kontrast sorunu sitenin ortak bir bölümünde, bu yüzden tek düzeltme 12 sayfanın hepsini kapsıyor.\nEn çok etkilenenler\nGörme engelliler ve ekran okuyucu kullananlar ile az görenler.\nEn çok kazandıran üç düzeltme\nKontrastı düzeltmek puana 9 puan ekler.\nSon taramadan bu yana değişim\n2 sorun yeni, 3 sorun düzeltildi.',
+      de: 'Wichtigste Probleme\nBilder ohne Textalternative und Text mit zu geringem Kontrast sind die wichtigsten Probleme; das Kontrastproblem liegt in einem gemeinsamen Teil der Website, daher behebt eine Korrektur alle 12 Seiten.\nWer am stärksten betroffen ist\nBlinde Menschen und Nutzende von Screenreadern sowie Menschen mit Sehbehinderung.\nDrei Korrekturen mit der größten Wirkung\nDie Korrektur des Kontrasts würde den Wert um 9 Punkte erhöhen.\nVeränderung seit dem letzten Scan\n2 Probleme sind neu und 3 wurden behoben.',
+    }
+    return json(200, {
+      enabled: !state.noAi,
+      model: 'qwen3:4b-instruct-a-very-long-model-name-2507',
+      summary: { language: lang, text: texts[lang] ?? texts.en, model: 'qwen3:4b-instruct-a-very-long-model-name-2507', attempts: 1, createdAt: '2026-12-05T09:00:00Z' },
+      languages: ['de', 'en', 'tr'],
+    })
+  }
+  if (url.pathname.startsWith('/api/alt-text/') && url.pathname.endsWith('/image')) return route.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="#d9c6a0"/><circle cx="80" cy="45" r="30" fill="#8a5a2b"/></svg>' })
   if (url.pathname === '/api/issues/101/explanation') {
     if (state.explainFails) return json(502, { code: 'failed' })
     const text = 'What is wrong: the logo image has no text alternative, so its meaning is lost.\n\nWho is affected: people who use a screen reader hear only “image” or the file name, such as logo-header-final-version-2.png.\n\nWhy it matters: they cannot tell that the image links to the home page.'
@@ -806,9 +1085,15 @@ async function fakeApi(route, state) {
       ? json(400, { errors: { url: ['Enter an address on example.com.'] } })
       : json(200, [pending, running, completed, failed])
   }
+  if (url.pathname === '/api/report-sharing') return json(200, { enabled: !state.sharingOff, defaultDays: 30, maxDays: 365 })
+  if (/^\/api\/(reports|audit-reports)\/\w+\/shares$/.test(url.pathname)) {
+    return json(201, { share: { ...reportShares[0], id: 's9', accessCount: 0, lastAccessedAt: null }, path: '/shared/Xk3pQ9vT2mL8nR5wY1zA7cB4dF6gH0jK2sE9uI3oP5q', url: 'https://eqlio.example.org/shared/Xk3pQ9vT2mL8nR5wY1zA7cB4dF6gH0jK2sE9uI3oP5q' })
+  }
+  if (url.pathname === '/api/projects/p1/report-shares') return json(200, { enabled: !state.sharingOff, items: reportShares })
+  if (/^\/api\/report-shares\/\w+$/.test(url.pathname)) return json(204)
   if (/^\/api\/scans\/\w+\/reports$/.test(url.pathname)) {
-    const report = (overrides) => ({ id: 'r1', scanId: 'a1', language: 'tr', status: 'ready', detail: 'full', createdAt: '2026-12-02T10:00:00Z', finishedAt: '2026-12-02T10:00:04Z', issueCount: 12, htmlBytes: 31_000, pdfBytes: 2_600_000, htmlMilliseconds: 12, pdfMilliseconds: 140, ...overrides })
-    return json(200, { defaultLanguage: 'de', items: [report({ id: 'r3', language: 'de', status: 'running', issueCount: null, htmlBytes: null, pdfBytes: null }), report({ id: 'r2', language: 'en', status: 'failed' }), report()] })
+    const report = (overrides) => ({ id: 'r1', scanId: 'a1', language: 'tr', status: 'ready', detail: 'full', includeSummary: false, createdAt: '2026-12-02T10:00:00Z', finishedAt: '2026-12-02T10:00:04Z', issueCount: 12, htmlBytes: 31_000, pdfBytes: 2_600_000, htmlMilliseconds: 12, pdfMilliseconds: 140, ...overrides })
+    return json(200, { defaultLanguage: 'de', items: [report({ id: 'r3', language: 'de', status: 'running', issueCount: null, htmlBytes: null, pdfBytes: null }), report({ id: 'r2', language: 'en', status: 'failed' }), report({ includeSummary: true })] })
   }
   // A screenshot as wide as the desktop viewport, to check that it shrinks on narrow screens.
   if (/^\/api\/scans\/\w+\/(issues|pages|flow-steps)\/\d+\/screenshot$/.test(url.pathname)) {
@@ -840,12 +1125,30 @@ async function fakeApi(route, state) {
 
 const signedIn = { setup: false, signedIn: true }
 
+/** An issue's changes and two comments, one with a long address and markup that must show as text. */
+function issueActivityOf(detail, state) {
+  const changes = [...(detail.state?.history ?? [])].reverse().map((change) => ({ type: 'change', at: change.changedAt, change, comment: null }))
+  const comments = [
+    { id: 1, issueId: detail.id, body: 'The logo comes from the shared header: https://example.com/design-system/components/header/logo-with-a-very-long-path?variant=dark&size=large\nSee <img> in the template.', author: 'accessibility-lead-with-a-long-address@example.org', createdAt: '2026-11-30T12:00:00Z', editedAt: '2026-11-30T13:00:00Z', canChange: state.role !== 'viewer' },
+    { id: 2, issueId: detail.id, body: '@admin@example.com can you check this?', author: 'admin@example.com', createdAt: '2026-12-01T12:00:00Z', editedAt: null, canChange: state.role !== 'viewer' },
+  ].map((comment) => ({ type: 'comment', at: comment.createdAt, change: null, comment }))
+  const items = [...changes, ...comments, { type: 'change', at: '2026-12-02T09:00:00Z', comment: null, change: { fromStatus: 'open', toStatus: 'open', noteChanged: false, note: null, reviewChanged: false, review: null, cause: 'manual', changedBy: 'admin@example.com', scanId: null, changedAt: '2026-12-02T09:00:00Z', assignmentChanged: true, fromAssignee: null, toAssignee: 'accessibility-lead-with-a-long-address@example.org' } }]
+    .sort((a, b) => a.at.localeCompare(b.at))
+  return { items, total: items.length, canComment: state.role !== 'viewer' }
+}
+
 // The ready palettes, read from the source so a new one is checked without changing this script.
 const paletteIds = [...readFileSync(join(root, 'src/lib/palette.ts'), 'utf8').match(/paletteIds = \[([^\]]+)\]/)[1].matchAll(/'(\w+)'/g)].map((match) => match[1])
 
 const pages = [
   { name: 'login', path: '/login', state: { setup: false, signedIn: false } },
   { name: 'setup', path: '/setup', state: { setup: true, signedIn: false } },
+  { name: 'invite', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false } },
+  { name: 'login-sso', path: '/login', state: { setup: false, signedIn: false, sso: true } },
+  { name: 'login-sso-only', path: '/login?ssoError=emailNotVerified', state: { setup: false, signedIn: false, sso: true, passwordsOff: true } },
+  { name: 'invite-sso', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false, sso: true, passwordsOff: true } },
+  { name: 'invite-errors', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false }, act: (page) => page.getByTestId('invite-submit').click() },
+  { name: 'invite-invalid', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false, badInvitation: true } },
   { name: 'setup-errors', path: '/setup', state: { setup: true, signedIn: false }, act: (page) => page.getByRole('button', { name: 'Create account' }).click() },
   { name: 'projects', path: '/', state: signedIn },
   { name: 'project-new', path: '/projects/new', state: signedIn },
@@ -869,6 +1172,10 @@ const pages = [
   { name: 'audit-criterion', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true }, act: (page) => page.getByTestId('evidence-image').evaluate((image) => image.complete || new Promise((resolve) => image.addEventListener('load', resolve))) },
   { name: 'audit-criterion-errors', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true }, act: async (page) => { await page.getByTestId('evidence-add').click(); await page.locator('#evidence-file-error').waitFor(); await page.getByTestId('issue-create').click(); await page.locator('#issue-title-error').waitFor() } },
   { name: 'audit-review-standard', path: '/projects/p1/audits', state: signedIn, act: (page) => page.locator('#audit-new-standard-1').check() },
+  { name: 'audit-en-standard', path: '/projects/p1/audits', state: signedIn, act: async (page) => { await page.locator('#audit-new-standard-2').check(); await page.locator('#audit-new-en-version-1').check() } },
+  { name: 'audit-en-checklist', path: '/projects/p1/audits/au1/checklist', state: { ...signedIn, auditFrozen: true, enAudit: true } },
+  { name: 'audit-en-results', path: '/projects/p1/audits/au1/results', state: { ...signedIn, auditFrozen: true, enAudit: true } },
+  { name: 'issues-clause', path: '/projects/p1/issues?clause=9.1.1.1', state: signedIn },
   { name: 'audit-review-detail', path: '/projects/p1/audits/au3', state: signedIn },
   { name: 'audit-review', path: '/projects/p1/audits/au3/review', state: signedIn },
   { name: 'audit-review-criterion', path: '/projects/p1/audits/au3/review/criteria/1', state: signedIn },
@@ -936,7 +1243,11 @@ const pages = [
   { name: 'project-alerts-errors', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#alerts-recipients').fill('nobody'); await page.getByTestId('alerts-mail-save').click() } },
   { name: 'project-webhook-deliveries', path: '/projects/p1', state: signedIn, act: async (page) => { await page.getByTestId('webhook-deliveries-toggle').first().click(); await page.getByTestId('webhook-deliveries').locator('table').waitFor() } },
   { name: 'project-webhook-form-errors', path: '/projects/p1', state: { ...signedIn, noMail: true, noWebhooks: true }, act: async (page) => { await page.getByTestId('webhook-add').click(); await page.locator('#webhook-url').fill('http://10.0.0.5/hook'); await page.getByTestId('webhook-generate').click(); await page.getByTestId('webhook-save').click(); await page.locator('#webhook-url-error').waitFor() } },
+  { name: 'project-chat-form', path: '/projects/p1', state: { ...signedIn, noMail: true, noWebhooks: true }, act: async (page) => { await page.getByTestId('webhook-add').click(); await page.locator('#webhook-kind-2').check(); await page.locator('#webhook-url').fill('https://example.org/x'); await page.getByTestId('webhook-save').click(); await page.locator('#webhook-url-error').waitFor() } },
+  { name: 'project-chat-edit', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#webhook-edit-w3').click(); await page.getByTestId('webhook-kind-shown').waitFor() } },
   { name: 'project-webhook-remove', path: '/projects/p1', state: signedIn, act: async (page) => { await page.getByTestId('webhook-remove').nth(1).click(); await page.getByRole('alertdialog').waitFor() } },
+  { name: 'project-share-revoke', path: '/projects/p1', state: signedIn, act: async (page) => { await page.getByTestId('revoke-share-s1').click(); await page.getByRole('alertdialog').waitFor() } },
+  { name: 'project-shares-off', path: '/projects/p1', state: { ...signedIn, sharingOff: true }, ready: '[data-testid="report-shares-disabled"]' },
   { name: 'project-toolbar-unavailable', path: '/projects/p1', state: { ...signedIn, noToolbar: true }, ready: '[data-testid="toolbar-unavailable"]' },
   { name: 'project-scan-error', path: '/projects/p1', state: signedIn, act: async (page) => { await page.locator('#scan-url').fill('https://example.org/'); await page.locator('#scan-url').press('Enter') } },
   {
@@ -995,16 +1306,57 @@ const pages = [
   },
   { name: 'scan-issues', path: '/scans/a1/issues', state: signedIn },
   { name: 'issue', path: '/issues/101', state: signedIn },
+  { name: 'issue-viewer', path: '/issues/101', state: { ...signedIn, role: 'viewer' } },
+  { name: 'issue-comment-edit', path: '/issues/101', state: signedIn, act: async (page) => { await page.getByTestId('comment-edit').first().click(); await page.locator('#comment-edit-1').waitFor() } },
+  { name: 'issue-comment-delete', path: '/issues/101', state: signedIn, act: async (page) => { await page.getByTestId('comment-delete').first().click(); await page.getByTestId('comment-confirm').waitFor() } },
+  { name: 'issue-comment-errors', path: '/issues/101', state: signedIn, act: async (page) => { await page.getByTestId('comment-form').getByRole('button').click(); await page.locator('#issue-comment-error').waitFor() } },
+  { name: 'issue-tr', path: '/issues/101', state: signedIn, locale: 'tr' },
+  { name: 'issue-de', path: '/issues/101', state: signedIn, locale: 'de' },
+  { name: 'notification-settings', path: '/', state: signedIn, act: async (page) => { await page.getByTestId('user-menu').click(); await page.getByTestId('open-notifications').click(); await page.getByTestId('notify-issues').waitFor() } },
+  { name: 'notification-settings-digest', path: '/', state: { ...signedIn, digest: true }, act: async (page) => { await page.getByTestId('user-menu').click(); await page.getByTestId('open-notifications').click(); await page.locator('#notify-digest-projects').waitFor() } },
+  { name: 'notification-settings-no-mail', path: '/', state: { ...signedIn, noMail: true }, act: async (page) => { await page.getByTestId('user-menu').click(); await page.getByTestId('open-notifications').click(); await page.getByTestId('notify-issues').waitFor() } },
+  { name: 'unsubscribe', path: '/unsubscribe#dG9rZW4', state: { setup: false, signedIn: false } },
+  { name: 'unsubscribe-done', path: '/unsubscribe#dG9rZW4', state: { setup: false, signedIn: false }, act: async (page) => { await page.getByTestId('unsubscribe-submit').click(); await page.getByTestId('unsubscribe-done').waitFor() } },
+  { name: 'unsubscribe-invalid', path: '/unsubscribe#dG9rZW4', state: { ...signedIn, badUnsubscribe: true }, act: async (page) => { await page.getByTestId('unsubscribe-submit').click(); await page.getByTestId('unsubscribe-invalid').waitFor() } },
   { name: 'issue-explained', path: '/issues/101', state: signedIn, act: async (page) => { await page.getByTestId('explain').click(); await page.getByTestId('explanation-text').waitFor() } },
   { name: 'issue-explain-error', path: '/issues/101', state: { ...signedIn, explainFails: true }, act: async (page) => { await page.getByTestId('explain').click(); await page.getByTestId('explain-error').waitFor() } },
   { name: 'issue-fixed', path: '/issues/101', state: signedIn, act: async (page) => { await page.getByTestId('suggest-fix').click(); await page.getByTestId('fix-result').waitFor() } },
   { name: 'issue-fix-unverified', path: '/issues/101', state: { ...signedIn, fixUnverified: true }, act: async (page) => { await page.getByTestId('suggest-fix').click(); await page.getByTestId('fix-result').waitFor() } },
   { name: 'review', path: '/projects/p1/review', state: signedIn },
   { name: 'review-issue', path: '/issues/103', state: signedIn },
+  { name: 'alt-text', path: '/scans/a1/alt-text', state: signedIn, ready: '[data-testid="alt-list"]' },
+  { name: 'alt-text-tr', path: '/scans/a1/alt-text', state: signedIn, locale: 'tr', ready: '[data-testid="alt-list"]' },
+  { name: 'alt-text-de', path: '/scans/a1/alt-text', state: signedIn, locale: 'de', ready: '[data-testid="alt-list"]' },
+  {
+    name: 'alt-text-ask-sign-in',
+    path: '/scans/a1/alt-text',
+    state: { ...signedIn, altTextSignIn: true },
+    act: async (page) => {
+      await page.getByTestId('alt-suggest-all').click()
+      await page.getByRole('dialog').waitFor()
+      await page.getByTestId('alt-ask-confirm').click()
+      await page.getByTestId('alt-ask-error').waitFor()
+    },
+  },
+  { name: 'documents', path: '/scans/a1/documents', state: signedIn, ready: '[data-testid="documents-list"]' },
+  { name: 'documents-tr', path: '/scans/a1/documents', state: signedIn, locale: 'tr', ready: '[data-testid="documents-list"]' },
+  { name: 'documents-de', path: '/scans/a1/documents', state: signedIn, locale: 'de', ready: '[data-testid="documents-list"]' },
+  { name: 'documents-fr', path: '/scans/a1/documents', state: signedIn, locale: 'fr', ready: '[data-testid="documents-list"]' },
+  { name: 'media', path: '/scans/a1/media', state: signedIn, ready: '[data-testid="media-list"]' },
+  { name: 'media-tr', path: '/scans/a1/media', state: signedIn, locale: 'tr', ready: '[data-testid="media-list"]' },
+  { name: 'media-de', path: '/scans/a1/media', state: signedIn, locale: 'de', ready: '[data-testid="media-list"]' },
+  { name: 'media-fr', path: '/scans/a1/media', state: signedIn, locale: 'fr', ready: '[data-testid="media-list"]' },
+  { name: 'keyboard', path: '/scans/a1/pages/1/keyboard', state: signedIn, ready: '[data-testid="keyboard-stops"]' },
+  { name: 'keyboard-tr', path: '/scans/a1/pages/1/keyboard', state: signedIn, locale: 'tr', ready: '[data-testid="keyboard-stops"]' },
+  { name: 'keyboard-de', path: '/scans/a1/pages/1/keyboard', state: signedIn, locale: 'de', ready: '[data-testid="keyboard-stops"]' },
   { name: 'results', path: '/scans/a1', state: signedIn, act: async (page) => { await page.locator('details summary').first().click(); await page.locator('[data-element-index]').first().waitFor() } },
+  { name: 'results-share', path: '/scans/a1', state: signedIn, act: async (page) => { await page.getByTestId('share-report-r1').click(); await page.getByTestId('share-report-dialog').waitFor() } },
+  { name: 'results-share-errors', path: '/scans/a1', state: signedIn, act: async (page) => { await page.getByTestId('share-report-r1').click(); await page.getByTestId('share-days').fill('400'); await page.getByTestId('share-password').fill('short'); await page.getByTestId('share-create').click(); await page.locator('[aria-invalid="true"]').first().waitFor() } },
+  { name: 'results-share-created', path: '/scans/a1', state: signedIn, act: async (page) => { await page.getByTestId('share-report-r1').click(); await page.getByTestId('share-password').fill('a shared password'); await page.getByTestId('share-create').click(); await page.getByTestId('share-link').waitFor() } },
   { name: 'results-failed', path: '/scans/a2', state: signedIn },
   { name: 'results-running', path: '/scans/a3', state: signedIn },
   { name: 'results-cancelled', path: '/scans/a5', state: signedIn },
+  { name: 'results-summary-unverified', path: '/scans/a1', state: signedIn, act: async (page) => { await page.getByTestId('ai-summary-create').click(); await page.getByTestId('ai-summary-error').waitFor() } },
   { name: 'results-delete-report', path: '/scans/a1', state: signedIn, act: async (page) => { await page.getByTestId('delete-report-r1').click(); await page.getByTestId('delete-report-dialog').waitFor() } },
   { name: 'results-one-page', path: '/scans/a1', state: signedIn, act: async (page) => { await page.getByTestId('show-page-issues').nth(1).click(); await page.getByTestId('page-filter').waitFor() } },
   { name: 'results-long', path: '/scans/a6', state: signedIn, act: async (page) => { await page.getByTestId('pager-next').click(); await page.getByText('Page 2 of 3').waitFor(); await page.locator('details summary').first().click(); await page.getByTestId('more-elements').waitFor() } },
@@ -1016,9 +1368,30 @@ const pages = [
   { name: 'ai-provider-new', path: '/settings/ai/providers/new', state: signedIn },
   { name: 'ai-provider-new-errors', path: '/settings/ai/providers/new', state: signedIn, act: (page) => page.getByRole('button', { name: 'Add provider' }).click() },
   { name: 'ai-provider-edit', path: '/settings/ai/providers/e1/edit', state: signedIn },
+  { name: 'users', path: '/settings/users', state: signedIn },
+  { name: 'users-admin', path: '/settings/users', state: { ...signedIn, role: 'admin' } },
+  { name: 'users-invited', path: '/settings/users', state: signedIn, act: async (page) => { await page.locator('#invite-email').fill('new-colleague@example.org'); await page.getByTestId('invite-submit').click(); await page.getByTestId('invitation-link').waitFor() } },
+  { name: 'users-invite-errors', path: '/settings/users', state: signedIn, act: (page) => page.getByTestId('invite-submit').click() },
+  { name: 'forbidden', path: '/settings/users', state: { ...signedIn, role: 'viewer' } },
+  { name: 'project-viewer', path: '/projects/p1', state: { ...signedIn, role: 'viewer' } },
+  { name: 'sso', path: '/settings/sso', state: signedIn },
+  { name: 'sso-none-errors', path: '/settings/sso', state: { ...signedIn, noSso: true }, act: (page) => page.getByTestId('sso-save').click() },
+  {
+    name: 'sso-link-first',
+    path: '/settings/sso',
+    state: signedIn,
+    act: async (page) => {
+      await page.locator('#sso-localSignInDisabled').check()
+      await page.getByTestId('sso-save').click()
+      await page.locator('#sso-localSignInDisabled-error').waitFor()
+      await page.getByTestId('sso-test').click()
+      await page.getByTestId('sso-test-result').locator('[data-slot="alert"]').waitFor()
+    },
+  },
   { name: 'mail', path: '/settings/mail', state: signedIn },
   { name: 'mail-none', path: '/settings/mail', state: { ...signedIn, noMail: true } },
   { name: 'mail-errors', path: '/settings/mail', state: { ...signedIn, noMail: true }, act: (page) => page.getByTestId('mail-save').click() },
+  { name: 'mail-digest-errors', path: '/settings/mail', state: signedIn, act: async (page) => { await page.getByTestId('digest-save').click(); await page.locator('#digest-time-zone-error').or(page.locator('[id^="digest-time-zone"][aria-invalid="true"]')).first().waitFor() } },
   { name: 'mail-test-failed', path: '/settings/mail', state: signedIn, act: async (page) => { await page.locator('#mail-test-to').fill('me@example.org'); await page.getByTestId('mail-test-send').click(); await page.getByTestId('mail-test-result').getByRole('alert').or(page.getByTestId('mail-test-result').locator('[data-slot="alert"]')).first().waitFor() } },
   { name: 'api-access', path: '/settings/api', state: signedIn },
   { name: 'api-access-none', path: '/settings/api', state: { ...signedIn, noTokens: true } },
@@ -1026,6 +1399,46 @@ const pages = [
   { name: 'api-token-errors', path: '/settings/api', state: signedIn, act: (page) => page.getByTestId('create-token').click() },
   { name: 'api-token-revoke', path: '/settings/api', state: signedIn, act: (page) => page.getByTestId('revoke-token').first().click() },
   { name: 'appearance', path: '/settings/appearance', state: signedIn },
+  { name: 'appearance-report-logo', path: '/settings/appearance', state: { ...signedIn, reportLogo: true } },
+  {
+    name: 'appearance-report-logo-errors',
+    path: '/settings/appearance',
+    state: signedIn,
+    act: async (page) => {
+      await page.getByTestId('report-logo-save').click()
+      await page.locator('#report-logo-alt-error').waitFor()
+    },
+  },
+  { name: 'project-edit-report-logo', path: '/projects/p1/edit', state: { ...signedIn, reportLogo: true } },
+  { name: 'storage', path: '/settings/storage', state: signedIn },
+  {
+    name: 'storage-errors',
+    path: '/settings/storage',
+    state: signedIn,
+    act: async (page) => {
+      await page.locator('#retention-keep-scans').fill('0')
+      await page.getByTestId('retention-save').click()
+      await page.locator('#retention-keep-scans-error').waitFor()
+    },
+  },
+  {
+    name: 'storage-project-rule',
+    path: '/settings/storage',
+    state: signedIn,
+    act: async (page) => {
+      await page.getByTestId('edit-retention').locator('visible=true').first().click()
+      await page.locator('#project-retention-keep-days').waitFor()
+    },
+  },
+  {
+    name: 'storage-delete',
+    path: '/settings/storage',
+    state: signedIn,
+    act: async (page) => {
+      await page.getByTestId('delete-project-scans').locator('visible=true').first().click()
+      await page.getByRole('alertdialog').waitFor()
+    },
+  },
   {
     name: 'appearance-custom-errors',
     path: '/settings/appearance',
@@ -1126,6 +1539,8 @@ const runs = themes.flatMap((theme) =>
   viewports.flatMap((viewport) =>
     pages
       .filter((spec) => !process.env.ONLY || new RegExp(process.env.ONLY).test(spec.name))
+      // the steps of a page with actions find controls by their English names
+      .filter((spec) => !process.env.LOCALE || spec.locale || !spec.act)
       .filter((spec) => !(spec.narrowOnly && !viewport.narrow) && !(spec.wideOnly && viewport.narrow))
       .map((spec) => ({ theme, viewport, spec })),
   ),
@@ -1150,7 +1565,7 @@ for (const { theme, viewport, spec } of runs) {
       await context.addInitScript(([choice, language]) => {
         localStorage.setItem('eqlio.theme', choice)
         localStorage.setItem('eqlio.locale', language)
-      }, [theme, spec.locale ?? 'en'])
+      }, [theme, spec.locale ?? process.env.LOCALE ?? 'en'])
       await context.route('**/api/**', (route) => fakeApi(route, spec.state))
       await context.route('**/openapi/**', (route) => fakeApi(route, spec.state))
 

@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 namespace Eqlio.Scanner.Crawling;
 
 /// <summary>
-/// Downloads robots.txt and sitemaps. Requests go through a <see cref="FilteringProxy"/> like the browser's, so
+/// Downloads robots.txt and sitemaps, and asks for the headers of linked documents. Requests go through a <see cref="FilteringProxy"/> like the browser's, so
 /// the same target checks apply, also to redirects.
 /// </summary>
 public sealed class SiteFetcher : IAsyncDisposable
@@ -104,9 +104,98 @@ public sealed class SiteFetcher : IAsyncDisposable
         }
     }
 
+    /// <summary>
+    /// Asks for a document's headers without downloading it: a <c>HEAD</c> request, or with
+    /// <paramref name="peekBytes"/> a ranged <c>GET</c> of at most that many bytes from the start. A server that
+    /// ignores the range still sends no more than that: the response is closed once the bytes are read.
+    /// </summary>
+    public async Task<DocumentResponse> InspectDocumentAsync(Uri url, int peekBytes, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (peekBytes > 0)
+            {
+                return await PeekAsync(url, peekBytes, cancellationToken);
+            }
+
+            using (var head = new HttpRequestMessage(HttpMethod.Head, url))
+            using (var response = await _http.SendAsync(head, HttpCompletionOption.ResponseHeadersRead, cancellationToken))
+            {
+                if (response.StatusCode is not (HttpStatusCode.MethodNotAllowed or HttpStatusCode.NotImplemented))
+                {
+                    return Describe(url, response, Size(response), null, false);
+                }
+            }
+
+            // Some servers refuse HEAD; a range of one byte gives the same headers.
+            return await PeekAsync(url, 0, cancellationToken);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or IOException ||
+                                          (exception is TaskCanceledException && !cancellationToken.IsCancellationRequested))
+        {
+            _logger.LogInformation("Document {Url} could not be checked: {Message}", url, exception.Message);
+            return new DocumentResponse(null, null, null, null, false, _proxy.FindBlocked(url.Host) is not null, Unreachable: true);
+        }
+    }
+
+    private async Task<DocumentResponse> PeekAsync(Uri url, int peekBytes, CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        request.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(0, Math.Max(0, peekBytes - 1));
+        // A range of compressed bytes could not be read; ask for the file as it is.
+        request.Headers.AcceptEncoding.ParseAdd("identity");
+        using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        var size = Size(response);
+        if (!response.IsSuccessStatusCode || peekBytes == 0)
+        {
+            return Describe(url, response, size, null, false);
+        }
+
+        await using var body = await response.Content.ReadAsStreamAsync(cancellationToken);
+        // One byte more than asked for shows whether the file goes on.
+        var buffer = new byte[peekBytes + 1];
+        var length = 0;
+        int read;
+        while (length < buffer.Length && (read = await body.ReadAsync(buffer.AsMemory(length), cancellationToken)) > 0)
+        {
+            length += read;
+        }
+
+        var complete = length <= peekBytes && (response.StatusCode == HttpStatusCode.OK || (size is { } total && total <= length));
+        return Describe(url, response, size, buffer[..Math.Min(length, peekBytes)], complete);
+    }
+
+    private DocumentResponse Describe(Uri url, HttpResponseMessage response, long? size, byte[]? head, bool complete)
+    {
+        var status = (int)response.StatusCode;
+        var blocked = status == 403 && _proxy.FindBlocked(url.Host) is not null;
+        var type = response.Content.Headers.ContentType?.MediaType;
+        return new DocumentResponse(status, type, size, head, complete, blocked, Unreachable: false);
+    }
+
+    /// <summary>The whole file's size: the total of a <c>Content-Range</c>, or the <c>Content-Length</c> of a full answer.</summary>
+    private static long? Size(HttpResponseMessage response)
+    {
+        var headers = response.Content.Headers;
+        if (headers.ContentRange is { Length: { } total })
+        {
+            return total;
+        }
+
+        return response.StatusCode == HttpStatusCode.PartialContent ? null : headers.ContentLength;
+    }
+
     public async ValueTask DisposeAsync()
     {
         _http.Dispose();
         await _proxy.DisposeAsync();
     }
 }
+
+/// <summary>What a server said about a document.</summary>
+/// <param name="Status">The HTTP status; null when the server could not be reached.</param>
+/// <param name="Head">The first bytes, when they were asked for and the server sent them.</param>
+/// <param name="Complete">Whether <paramref name="Head"/> is the whole file.</param>
+/// <param name="Blocked">Whether the scan target checks refused the address.</param>
+public sealed record DocumentResponse(
+    int? Status, string? ContentType, long? Size, byte[]? Head, bool Complete, bool Blocked, bool Unreachable);

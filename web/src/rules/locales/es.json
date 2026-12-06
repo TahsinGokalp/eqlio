@@ -1,0 +1,405 @@
+{
+  "rules": {
+    "accesskeys": {
+      "description": "Comprueba que cada valor del atributo accesskey es único",
+      "help": "El valor del atributo accesskey debería ser único"
+    },
+    "area-alt": {
+      "description": "Comprueba que los elementos <area> de los mapas de imagen tienen texto alternativo"
+    },
+    "aria-allowed-attr": {
+      "description": "Comprueba que el rol del elemento admite sus atributos ARIA",
+      "help": "Los elementos solo deben usar atributos ARIA admitidos"
+    },
+    "aria-allowed-role": {
+      "description": "Comprueba que el atributo role tiene un valor apropiado para el elemento",
+      "help": "El rol ARIA debería ser apropiado para el elemento"
+    },
+    "aria-braille-equivalent": {
+      "description": "Comprueba que aria-braillelabel y aria-brailleroledescription tienen un equivalente no braille",
+      "help": "Los atributos aria-braille deben tener un equivalente no braille"
+    },
+    "aria-command-name": {
+      "description": "Comprueba que cada elemento ARIA button, link y menuitem tiene un nombre accesible",
+      "help": "Los comandos ARIA deben tener un nombre accesible"
+    },
+    "aria-conditional-attr": {
+      "description": "Comprueba que los atributos ARIA se usan como describe la especificación del rol del elemento",
+      "help": "Los atributos ARIA deben usarse como se especifica para el rol del elemento"
+    },
+    "aria-deprecated-role": {
+      "description": "Comprueba que los elementos no usan roles obsoletos",
+      "help": "No deben usarse roles ARIA obsoletos"
+    },
+    "aria-dialog-name": {
+      "description": "Comprueba que cada elemento ARIA dialog y alertdialog tiene un nombre accesible",
+      "help": "Los elementos ARIA dialog y alertdialog deberían tener un nombre accesible"
+    },
+    "aria-hidden-body": {
+      "description": "Comprueba que aria-hidden=\"true\" no está presente en el elemento body del documento",
+      "help": "aria-hidden=\"true\" no debe estar presente en el elemento body del documento"
+    },
+    "aria-hidden-focus": {
+      "description": "Comprueba que los elementos con aria-hidden no son enfocables ni contienen elementos enfocables",
+      "help": "Los elementos ocultos con aria-hidden no deben ser enfocables ni contener elementos enfocables"
+    },
+    "aria-input-field-name": {
+      "description": "Comprueba que cada campo de entrada ARIA tiene un nombre accesible",
+      "help": "Los campos de entrada ARIA deben tener un nombre accesible"
+    },
+    "aria-meter-name": {
+      "description": "Comprueba que cada elemento ARIA meter tiene un nombre accesible",
+      "help": "Los elementos ARIA meter deben tener un nombre accesible"
+    },
+    "aria-progressbar-name": {
+      "description": "Comprueba que cada elemento ARIA progressbar tiene un nombre accesible",
+      "help": "Los elementos ARIA progressbar deben tener un nombre accesible"
+    },
+    "aria-prohibited-attr": {
+      "description": "Comprueba que los atributos ARIA no están prohibidos para el rol del elemento",
+      "help": "Los elementos solo deben usar atributos ARIA permitidos"
+    },
+    "aria-required-attr": {
+      "description": "Comprueba que los elementos con roles ARIA tienen todos los atributos ARIA requeridos"
+    },
+    "aria-required-children": {
+      "description": "Comprueba que los elementos con un rol ARIA que requiere roles hijos los contienen",
+      "help": "Ciertos roles ARIA deben contener determinados elementos hijos"
+    },
+    "aria-required-parent": {
+      "description": "Comprueba que los elementos con un rol ARIA que requiere roles padres están contenidos en ellos",
+      "help": "Ciertos roles ARIA deben estar contenidos en determinados elementos padres"
+    },
+    "aria-roledescription": {
+      "description": "Comprueba que aria-roledescription solo se usa en elementos con un rol implícito o explícito",
+      "help": "aria-roledescription debe usarse en elementos con un rol semántico"
+    },
+    "aria-roles": {
+      "description": "Comprueba que todos los elementos con un atributo role usan un valor válido",
+      "help": "Los roles ARIA usados deben tener valores válidos"
+    },
+    "aria-tab-name": {
+      "description": "Comprueba que cada elemento ARIA tab tiene un nombre accesible",
+      "help": "Los elementos ARIA tab deben tener un nombre accesible"
+    },
+    "aria-text": {
+      "description": "Comprueba que role=\"text\" se usa en elementos sin descendientes enfocables",
+      "help": "\"role=text\" no debería tener descendientes enfocables"
+    },
+    "aria-toggle-field-name": {
+      "description": "Comprueba que cada campo de alternancia ARIA tiene un nombre accesible",
+      "help": "Los campos de alternancia ARIA deben tener un nombre accesible"
+    },
+    "aria-tooltip-name": {
+      "description": "Comprueba que cada elemento ARIA tooltip tiene un nombre accesible",
+      "help": "Los elementos ARIA tooltip deben tener un nombre accesible"
+    },
+    "aria-treeitem-name": {
+      "description": "Comprueba que cada elemento ARIA treeitem tiene un nombre accesible",
+      "help": "Los elementos ARIA treeitem deberían tener un nombre accesible"
+    },
+    "aria-valid-attr": {
+      "description": "Comprueba que los atributos que empiezan por aria- son atributos ARIA válidos",
+      "help": "Los atributos ARIA deben tener nombres válidos"
+    },
+    "aria-valid-attr-value": {
+      "description": "Comprueba que todos los atributos ARIA tienen valores válidos",
+      "help": "Los atributos ARIA deben tener valores válidos"
+    },
+    "audio-caption": {
+      "description": "Comprueba que los elementos <audio> tienen subtítulos"
+    },
+    "autocomplete-valid": {
+      "description": "Comprueba que el atributo autocomplete es correcto y adecuado para el campo de formulario"
+    },
+    "avoid-inline-spacing": {
+      "description": "Comprueba que el espaciado de texto definido con atributos style puede ajustarse con hojas de estilo personalizadas",
+      "help": "El espaciado de texto definido en atributos style debe poder ajustarse con hojas de estilo personalizadas"
+    },
+    "blink": {
+      "description": "Comprueba que no se usan elementos <blink>"
+    },
+    "button-name": {
+      "description": "Comprueba que los botones tienen texto perceptible",
+      "help": "Los botones deben tener texto perceptible"
+    },
+    "bypass": {
+      "description": "Comprueba que cada página tiene al menos un mecanismo para que el usuario evite la navegación y vaya directamente al contenido",
+      "help": "La página debe tener medios para evitar los bloques repetidos"
+    },
+    "color-contrast": {
+      "description": "Comprueba que el contraste entre los colores de primer plano y de fondo alcanza la relación de contraste mínima de WCAG 2 AA",
+      "help": "Los elementos deben alcanzar la relación de contraste de color mínima"
+    },
+    "color-contrast-enhanced": {
+      "description": "Comprueba que el contraste entre los colores de primer plano y de fondo alcanza la relación de contraste mejorada de WCAG 2 AAA",
+      "help": "Los elementos deben alcanzar la relación de contraste de color mejorada"
+    },
+    "css-orientation-lock": {
+      "description": "Comprueba que el contenido no está bloqueado en una orientación de pantalla concreta y puede usarse en todas las orientaciones",
+      "help": "Las consultas de medios CSS no deben bloquear la orientación de la pantalla"
+    },
+    "definition-list": {
+      "description": "Comprueba que los elementos <dl> tienen una estructura correcta",
+      "help": "Los elementos <dl> solo deben contener directamente grupos <dt> y <dd> bien ordenados, o elementos <script>, <template> o <div>"
+    },
+    "dlitem": {
+      "description": "Comprueba que los elementos <dt> y <dd> están contenidos en un <dl>"
+    },
+    "document-title": {
+      "description": "Comprueba que cada documento HTML tiene un elemento <title> no vacío",
+      "help": "Los documentos deben tener un elemento <title> para facilitar la navegación"
+    },
+    "duplicate-id": {
+      "description": "Comprueba que cada valor del atributo id es único"
+    },
+    "duplicate-id-active": {
+      "description": "Comprueba que cada valor del atributo id de los elementos activos es único",
+      "help": "Los valores id de los elementos activos deben ser únicos"
+    },
+    "duplicate-id-aria": {
+      "description": "Comprueba que cada valor del atributo id usado en ARIA y en etiquetas es único",
+      "help": "Los valores id usados en ARIA y en etiquetas deben ser únicos"
+    },
+    "empty-heading": {
+      "description": "Comprueba que los encabezados tienen texto perceptible",
+      "help": "Los encabezados no deberían estar vacíos"
+    },
+    "empty-table-header": {
+      "description": "Comprueba que las celdas de encabezado de las tablas tienen texto perceptible",
+      "help": "El texto de las celdas de encabezado no debería estar vacío"
+    },
+    "focus-order-semantics": {
+      "description": "Comprueba que los elementos del orden del foco tienen un rol apropiado para contenido interactivo",
+      "help": "Los elementos del orden del foco deberían tener un rol apropiado"
+    },
+    "form-field-multiple-labels": {
+      "description": "Comprueba que el campo de formulario no tiene varios elementos label",
+      "help": "Un campo de formulario no debe tener varios elementos label"
+    },
+    "frame-focusable-content": {
+      "description": "Comprueba que los elementos <frame> e <iframe> con contenido enfocable no tienen tabindex=-1",
+      "help": "Los marcos con contenido enfocable no deben tener tabindex=-1"
+    },
+    "frame-tested": {
+      "description": "Comprueba que los elementos <iframe> y <frame> contienen el script de axe-core",
+      "help": "Los marcos deberían analizarse con axe-core"
+    },
+    "frame-title": {
+      "description": "Comprueba que los elementos <iframe> y <frame> tienen un nombre accesible",
+      "help": "Los marcos deben tener un nombre accesible"
+    },
+    "frame-title-unique": {
+      "description": "Comprueba que los elementos <iframe> y <frame> tienen un atributo title único",
+      "help": "Los marcos deben tener un atributo title único"
+    },
+    "heading-order": {
+      "description": "Comprueba que el orden de los encabezados es semánticamente correcto",
+      "help": "El nivel de los encabezados solo debería aumentar de uno en uno"
+    },
+    "hidden-content": {
+      "description": "Informa a los usuarios sobre el contenido oculto.",
+      "help": "El contenido oculto de la página debería analizarse"
+    },
+    "html-has-lang": {
+      "description": "Comprueba que cada documento HTML tiene un atributo lang"
+    },
+    "html-lang-valid": {
+      "description": "Comprueba que el atributo lang del elemento <html> tiene un valor válido"
+    },
+    "html-xml-lang-mismatch": {
+      "description": "Comprueba que en los elementos HTML con atributos lang y xml:lang válidos coincide el idioma base de la página"
+    },
+    "identical-links-same-purpose": {
+      "description": "Comprueba que los enlaces con el mismo nombre accesible tienen un propósito similar",
+      "help": "Los enlaces con el mismo nombre deben tener un propósito similar"
+    },
+    "image-alt": {
+      "description": "Comprueba que los elementos <img> tienen texto alternativo o un rol none o presentation"
+    },
+    "image-redundant-alt": {
+      "description": "Comprueba que el texto alternativo de la imagen no se repite como texto",
+      "help": "El texto alternativo de las imágenes no debería repetirse como texto"
+    },
+    "input-button-name": {
+      "description": "Comprueba que los botones de entrada tienen texto perceptible",
+      "help": "Los botones de entrada deben tener texto perceptible"
+    },
+    "input-image-alt": {
+      "description": "Comprueba que los elementos <input type=\"image\"> tienen texto alternativo",
+      "help": "Los botones de imagen deben tener texto alternativo"
+    },
+    "label": {
+      "description": "Comprueba que cada elemento de formulario tiene una etiqueta"
+    },
+    "label-content-name-mismatch": {
+      "description": "Comprueba que en los elementos etiquetados por su contenido, el texto visible forma parte del nombre accesible",
+      "help": "El texto visible de los elementos debe formar parte de su nombre accesible"
+    },
+    "label-title-only": {
+      "description": "Comprueba que cada elemento de formulario tiene una etiqueta visible y no se etiqueta solo con etiquetas ocultas o con los atributos title o aria-describedby",
+      "help": "Los elementos de formulario deberían tener una etiqueta visible"
+    },
+    "landmark-banner-is-top-level": {
+      "description": "Comprueba que la región (landmark) banner está en el nivel superior",
+      "help": "La región banner no debería estar contenida en otra región"
+    },
+    "landmark-complementary-is-top-level": {
+      "description": "Comprueba que la región (landmark) complementary o el elemento aside está en el nivel superior",
+      "help": "La región complementary (aside) no debería estar contenida en otra región"
+    },
+    "landmark-contentinfo-is-top-level": {
+      "description": "Comprueba que la región (landmark) contentinfo está en el nivel superior",
+      "help": "La región contentinfo no debería estar contenida en otra región"
+    },
+    "landmark-main-is-top-level": {
+      "description": "Comprueba que la región (landmark) main está en el nivel superior",
+      "help": "La región main no debería estar contenida en otra región"
+    },
+    "landmark-no-duplicate-banner": {
+      "description": "Comprueba que el documento tiene como máximo una región (landmark) banner",
+      "help": "El documento no debería tener más de una región banner"
+    },
+    "landmark-no-duplicate-contentinfo": {
+      "description": "Comprueba que el documento tiene como máximo una región (landmark) contentinfo",
+      "help": "El documento no debería tener más de una región contentinfo"
+    },
+    "landmark-no-duplicate-main": {
+      "description": "Comprueba que el documento tiene como máximo una región (landmark) main",
+      "help": "El documento no debería tener más de una región main"
+    },
+    "landmark-one-main": {
+      "description": "Comprueba que el documento tiene una región (landmark) main",
+      "help": "El documento debería tener una región main"
+    },
+    "landmark-unique": {
+      "description": "Comprueba que las regiones (landmarks) son únicas",
+      "help": "Las regiones deberían tener una combinación única de rol o de rol, etiqueta y título (es decir, de nombre accesible)"
+    },
+    "link-in-text-block": {
+      "description": "Comprueba que los enlaces se distinguen del texto que los rodea de un modo que no depende del color",
+      "help": "Los enlaces deben poder distinguirse sin depender del color"
+    },
+    "link-name": {
+      "description": "Comprueba que los enlaces tienen texto perceptible",
+      "help": "Los enlaces deben tener texto perceptible"
+    },
+    "list": {
+      "description": "Comprueba que las listas tienen una estructura correcta",
+      "help": "Los elementos <ul> y <ol> solo deben contener directamente elementos <li>, <script> o <template>"
+    },
+    "listitem": {
+      "description": "Comprueba que los elementos <li> se usan de forma semántica"
+    },
+    "marquee": {
+      "description": "Comprueba que no se usan elementos <marquee>"
+    },
+    "meta-refresh": {
+      "description": "Comprueba que no se usa <meta http-equiv=\"refresh\"> para actualizar la página con retardo",
+      "help": "No debe usarse la actualización automática con un retardo inferior a 20 horas"
+    },
+    "meta-refresh-no-exceptions": {
+      "description": "Comprueba que no se usa <meta http-equiv=\"refresh\"> para actualizar la página con retardo",
+      "help": "No debe usarse la actualización automática con retardo"
+    },
+    "meta-viewport": {
+      "description": "Comprueba que <meta name=\"viewport\"> no desactiva la ampliación del texto ni el zoom",
+      "help": "No deben desactivarse el zoom ni la ampliación"
+    },
+    "meta-viewport-large": {
+      "description": "Comprueba que <meta name=\"viewport\"> permite una ampliación considerable",
+      "help": "Los usuarios deberían poder hacer zoom y ampliar el texto hasta el 500 %"
+    },
+    "nested-interactive": {
+      "description": "Comprueba que los controles interactivos no están anidados, ya que los lectores de pantalla no siempre los anuncian y pueden causar problemas de foco a las tecnologías de apoyo",
+      "help": "Los controles interactivos no deben estar anidados"
+    },
+    "no-autoplay-audio": {
+      "description": "Comprueba que los elementos <video> o <audio> no reproducen audio automáticamente durante más de 3 segundos sin un mecanismo para detenerlo o silenciarlo",
+      "help": "Los elementos <video> o <audio> no deben reproducirse automáticamente"
+    },
+    "object-alt": {
+      "description": "Comprueba que los elementos <object> tienen texto alternativo"
+    },
+    "p-as-heading": {
+      "description": "Comprueba que no se usan la negrita, la cursiva ni el tamaño de fuente para dar a elementos <p> aspecto de encabezado",
+      "help": "No deben usarse elementos <p> con estilo como encabezados"
+    },
+    "page-has-heading-one": {
+      "description": "Comprueba que la página, o al menos uno de sus marcos, contiene un encabezado de nivel 1",
+      "help": "La página debería contener un encabezado de nivel 1"
+    },
+    "presentation-role-conflict": {
+      "description": "Comprueba que los elementos marcados como de presentación no tienen atributos ARIA globales ni tabindex, para que todos los lectores de pantalla los ignoren",
+      "help": "Los elementos marcados como de presentación deberían ignorarse de forma coherente"
+    },
+    "region": {
+      "description": "Comprueba que todo el contenido de la página está dentro de regiones (landmarks)",
+      "help": "Todo el contenido de la página debería estar dentro de regiones (landmarks)"
+    },
+    "role-img-alt": {
+      "description": "Comprueba que los elementos [role=\"img\"] y [role=\"image\"] tienen texto alternativo",
+      "help": "Los elementos [role=\"img\"] y [role=\"image\"] deben tener texto alternativo"
+    },
+    "scope-attr-valid": {
+      "description": "Comprueba que el atributo scope se usa correctamente en las tablas"
+    },
+    "scrollable-region-focusable": {
+      "description": "Comprueba que los elementos con contenido desplazable son accesibles con el teclado en Safari",
+      "help": "Las regiones desplazables deben ser accesibles con el teclado"
+    },
+    "select-name": {
+      "description": "Comprueba que los elementos <select> tienen un nombre accesible",
+      "help": "Los elementos <select> deben tener un nombre accesible"
+    },
+    "server-side-image-map": {
+      "description": "Comprueba que no se usan mapas de imagen del lado del servidor",
+      "help": "No deben usarse mapas de imagen del lado del servidor"
+    },
+    "skip-link": {
+      "description": "Comprueba que todos los enlaces para saltar al contenido tienen un destino enfocable",
+      "help": "El destino del enlace para saltar al contenido debería existir y ser enfocable"
+    },
+    "summary-name": {
+      "description": "Comprueba que los elementos <summary> tienen texto perceptible",
+      "help": "Los elementos <summary> deben tener texto perceptible"
+    },
+    "svg-img-alt": {
+      "description": "Comprueba que los elementos <svg> con rol img, image, graphics-document o graphics-symbol tienen un texto accesible",
+      "help": "Los elementos <svg> con rol img o image deben tener texto alternativo"
+    },
+    "tabindex": {
+      "description": "Comprueba que los valores del atributo tabindex no son mayores que 0"
+    },
+    "table-duplicate-name": {
+      "description": "Comprueba que el elemento <caption> no contiene el mismo texto que el atributo summary",
+      "help": "Las tablas no deberían tener el mismo texto en summary y en caption"
+    },
+    "table-fake-caption": {
+      "description": "Comprueba que las tablas con título usan el elemento <caption>.",
+      "help": "No deben usarse celdas de datos ni de encabezado como título de una tabla de datos."
+    },
+    "target-size": {
+      "description": "Comprueba que los objetivos táctiles tienen tamaño y espacio suficientes",
+      "help": "Todos los objetivos táctiles deben medir 24 px o dejar espacio suficiente"
+    },
+    "td-has-header": {
+      "description": "Comprueba que cada celda de datos no vacía de una <table> mayor de 3 por 3 tiene uno o más encabezados de tabla",
+      "help": "Los elementos <td> no vacíos de una <table> grande deben tener un encabezado de tabla asociado"
+    },
+    "td-headers-attr": {
+      "description": "Comprueba que cada celda de una tabla que usa el atributo headers hace referencia solo a otros elementos <th> de esa tabla",
+      "help": "Los atributos headers de las celdas deben hacer referencia a otros elementos <th> de la misma tabla"
+    },
+    "th-has-data-cells": {
+      "description": "Comprueba que los elementos <th> y los elementos con role=columnheader/rowheader tienen celdas de datos que describir",
+      "help": "Los encabezados de una tabla de datos deben hacer referencia a celdas de datos"
+    },
+    "valid-lang": {
+      "description": "Comprueba que los atributos lang tienen valores válidos"
+    },
+    "video-caption": {
+      "description": "Comprueba que los elementos <video> tienen subtítulos"
+    }
+  }
+}

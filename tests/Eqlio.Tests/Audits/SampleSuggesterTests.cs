@@ -52,6 +52,62 @@ public class SampleSuggesterTests
     }
 
     [Fact]
+    public void French_addresses_and_titles_are_recognised()
+    {
+        SampleCandidate[] site =
+        [
+            new("https://example.fr/", "Accueil", 0),
+            new("https://example.fr/connexion", "Se connecter", 1),
+            new("https://example.fr/nous-contacter", "Contact", 1),
+            new("https://example.fr/recherche", "Résultats de recherche", 1),
+            new("https://example.fr/plan-du-site", "Plan du site", 1),
+            new("https://example.fr/aide", "Aide", 1),
+            new("https://example.fr/mentions-legales", "Mentions légales", 1),
+            new("https://example.fr/infos/page-12", "Déclaration d'accessibilité", 2),
+            new("https://example.fr/inscription", "Formulaire d'inscription", 1),
+        ];
+        var suggestion = SampleSuggester.Suggest(site, seed: 1, randomCount: 0);
+        string Of(SamplePageType type) => suggestion.Pages.Single(p => p.PageType == type).Url;
+
+        Assert.Equal("https://example.fr/connexion", Of(SamplePageType.SignIn));
+        Assert.Equal("https://example.fr/nous-contacter", Of(SamplePageType.Contact));
+        Assert.Equal("https://example.fr/recherche", Of(SamplePageType.Search));
+        Assert.Equal("https://example.fr/plan-du-site", Of(SamplePageType.Sitemap));
+        Assert.Equal("https://example.fr/aide", Of(SamplePageType.Help));
+        Assert.Equal("https://example.fr/mentions-legales", Of(SamplePageType.Legal));
+        Assert.Equal("https://example.fr/infos/page-12", Of(SamplePageType.AccessibilityStatement));
+        Assert.Equal("https://example.fr/inscription", Of(SamplePageType.Form));
+    }
+
+    [Fact]
+    public void Spanish_addresses_and_titles_are_recognised()
+    {
+        SampleCandidate[] site =
+        [
+            new("https://example.es/", "Inicio", 0),
+            new("https://example.es/iniciar-sesion", "Iniciar sesión", 1),
+            new("https://example.es/contacto", "Contacto", 1),
+            new("https://example.es/buscar", "Resultados de búsqueda", 1),
+            new("https://example.es/mapa-del-sitio", "Mapa del sitio", 1),
+            new("https://example.es/ayuda", "Preguntas frecuentes", 1),
+            new("https://example.es/aviso-legal", "Aviso legal", 1),
+            new("https://example.es/info/pagina-12", "Declaración de accesibilidad", 2),
+            new("https://example.es/registro", "Formulario de registro", 1),
+        ];
+        var suggestion = SampleSuggester.Suggest(site, seed: 1, randomCount: 0);
+        string Of(SamplePageType type) => suggestion.Pages.Single(p => p.PageType == type).Url;
+
+        Assert.Equal("https://example.es/iniciar-sesion", Of(SamplePageType.SignIn));
+        Assert.Equal("https://example.es/contacto", Of(SamplePageType.Contact));
+        Assert.Equal("https://example.es/buscar", Of(SamplePageType.Search));
+        Assert.Equal("https://example.es/mapa-del-sitio", Of(SamplePageType.Sitemap));
+        Assert.Equal("https://example.es/ayuda", Of(SamplePageType.Help));
+        Assert.Equal("https://example.es/aviso-legal", Of(SamplePageType.Legal));
+        Assert.Equal("https://example.es/info/pagina-12", Of(SamplePageType.AccessibilityStatement));
+        Assert.Equal("https://example.es/registro", Of(SamplePageType.Form));
+    }
+
+    [Fact]
     public void The_same_seed_picks_the_same_random_pages_whatever_the_order_and_another_seed_others()
     {
         var pages = Enumerable.Range(1, 60).Select(i => new SampleCandidate($"https://example.com/p/{i}", null, 1)).ToList();

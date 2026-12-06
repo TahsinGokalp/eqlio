@@ -16,6 +16,9 @@
     "allImpacts": "Bütün önem dereceleri",
     "criterion": "WCAG başarı ölçütü",
     "allCriteria": "Bütün başarı ölçütleri",
+    "clause": "EN 301 549 maddesi",
+    "allClauses": "Bütün maddeler",
+    "clauseOption": "{clause} (WCAG {number} {name})",
     "level": "WCAG düzeyi",
     "allLevels": "Bütün düzeyler",
     "levelUpTo": {
@@ -46,7 +49,11 @@
       "reopened": "Yeniden çıkan",
       "recurring": "Süren"
     },
-    "changeHint": "Projenin bundan önce tamamlanan taramasıyla, ikisinin de denetlediği sayfalarda karşılaştırılır."
+    "changeHint": "Projenin bundan önce tamamlanan taramasıyla, ikisinin de denetlediği sayfalarda karşılaştırılır.",
+    "assignee": "Atanan",
+    "anyone": "Herkes",
+    "me": "Ben",
+    "nobody": "Kimse"
   },
   "kind": {
     "violation": "İhlal",
@@ -63,7 +70,8 @@
     "kind": "Tür",
     "sortBy": "{column} sütununa göre sırala",
     "bestPractice": "İyi uygulama",
-    "status": "Durum"
+    "status": "Durum",
+    "priority": "Öncelik"
   },
   "pagination": {
     "label": "Listenin sayfaları",
@@ -114,7 +122,13 @@
       "body": "Süzgeçlere uyan sorunun durumu “{value}” olacak. | Süzgeçlere uyan {count} sorunun hepsinin, listenin bütün sayfalarında, durumu “{value}” olacak.",
       "changed": "Liste bu arada değişti: süzgeçlere artık 1 sorun uyuyor. Sayıya bakıp yeniden onaylayın. | Liste bu arada değişti: süzgeçlere artık {count} sorun uyuyor. Sayıya bakıp yeniden onaylayın.",
       "apply": "1 sorunu değiştir | {count} sorunu değiştir"
-    }
+    },
+    "assignLabel": "Seçili sorunları ata",
+    "assign": "Seçili sorunları ata (hiçbiri seçili değil) | Seçili sorunu ata | Seçili {count} sorunu ata",
+    "assignChoose": "Bir kişi seçin",
+    "assignApply": "Ata",
+    "assignDone": "Hiçbir sorun değişmedi; zaten böyle atanmışlardı. | 1 sorun atandı. | {count} sorun atandı.",
+    "assignFailed": "Sorunlar atanamadı."
   },
   "statusForm": {
     "heading": "Durum",
@@ -277,5 +291,88 @@
     "audit": "Denetim",
     "auditGone": "Denetim silindi.",
     "recorded": "Kaydedildi"
+  },
+  "assign": {
+    "heading": "Atanan kişi",
+    "current": "Atanan",
+    "nobody": "Kimse",
+    "label": "Ata",
+    "hint": "Sorunlar üyelere, yöneticilere ve sahiplere atanabilir. E-posta sunucusu ayarlıysa kişi, bu e-postaları kapatmadıysa bir e-posta alır.",
+    "unassigned": "Kimse (atanmamış)",
+    "save": "Atamayı kaydet",
+    "saved": "Atama kaydedildi.",
+    "failed": "Atama kaydedilemedi.",
+    "invalid": "Bu kişiye artık sorun atanamaz. Başka birini seçin.",
+    "loadFailed": "Sorun atanabilecek kişiler yüklenemedi.",
+    "assignedTo": "Atanan: {name}"
+  },
+  "activity": {
+    "heading": "Etkinlik",
+    "intro": "Değişiklikler ve yorumlar, en eskisi önce.",
+    "empty": "Bu sorunda henüz bir şey olmadı.",
+    "more": "{total} kaydın en yeni {shown} tanesi gösteriliyor.",
+    "loadFailed": "Etkinlik yüklenemedi.",
+    "changedBy": "Değişiklik: {who}",
+    "commentBy": "Yorum: {who}",
+    "edited": "{date} tarihinde düzenlendi",
+    "assigned": "{to} kişisine atandı",
+    "reassigned": "{from} yerine {to} kişisine atandı",
+    "unassigned": "Artık {from} kişisine atanmış değil",
+    "accountDisabled": "Atama kaldırıldı: {from} hesabı devre dışı bırakıldı",
+    "accountDeleted": "Atama kaldırıldı: atanan kişinin hesabı silindi"
+  },
+  "comments": {
+    "label": "Yorum ekleyin",
+    "hint": "Düz metin, en çok {max} karakter. Web adresleri bağlantıya dönüşür. Birini anmak için {'@'} ve e-posta adresini yazın, örneğin {'@'}ad{'@'}example.org; o kişi bir e-posta alır.",
+    "submit": "Yorum ekle",
+    "added": "Yorum eklendi.",
+    "required": "Bir yorum yazın.",
+    "tooLong": "En çok {max} karakter girin.",
+    "failed": "Yorum kaydedilemedi.",
+    "edit": "Düzenle",
+    "editLabel": "Yorum metni",
+    "editAction": "Düzenle: {who} kişisinin {date} tarihli yorumu",
+    "save": "Yorumu kaydet",
+    "saved": "Yorum kaydedildi.",
+    "delete": "Sil",
+    "deleteAction": "Sil: {who} kişisinin {date} tarihli yorumu",
+    "confirmDelete": "Bu yorum silinsin mi? Bu geri alınamaz.",
+    "confirm": "Yorumu sil",
+    "deleted": "Yorum silindi.",
+    "deleteFailed": "Yorum silinemedi.",
+    "viewerNote": "Rolünüz yorumları okuyabilir ama yazamaz."
+  },
+  "priority": {
+    "heading": "Öncelik",
+    "value": "Öncelik",
+    "why": "Neden bu öncelik",
+    "note": "Otomatik bulgulardan sabit bir formülle (sürüm {version}) hesaplanır; yapay zekâ ya da ziyaretçi verisi kullanılmaz. Düzeltme için bir sıra önerir; uyum beyanı değildir.",
+    "reasons": {
+      "impact": "Önem derecesi: {impact}.",
+      "shared": "Denetlenen {checked} sayfanın {pages} tanesinde bulundu: tek düzeltme hepsini kapsar.",
+      "onePage": "Denetlenen {checked} sayfanın bir tanesinde bulundu. | Denetlenen {checked} sayfanın bir tanesinde bulundu.",
+      "recorded": "Bir denetimden kaydedildi; etkilenen sayfalar sayılmaz.",
+      "levelA": "A düzeyi bir başarı ölçütünü karşılamıyor; A düzeyi AA düzeyinden önce gelir.",
+      "levelAA": "AA düzeyi bir başarı ölçütünü karşılamıyor.",
+      "levelAAA": "AAA düzeyi bir başarı ölçütünü karşılamıyor.",
+      "bestPractice": "İyi uygulama: hiçbir başarı ölçütü gerektirmiyor, bu yüzden en sona gelir.",
+      "groups": "En çok etkilenenler: {groups}.",
+      "important": "Proje ayarlarında önemli olarak işaretlenen bir sayfada bulundu."
+    },
+    "groups": {
+      "blind": "görme engelli ve ekran okuyucu kullananlar",
+      "lowVision": "az görenler",
+      "colour": "renk körlüğü olanlar",
+      "deaf": "işitme engelliler",
+      "motor": "hareket kısıtlılığı olanlar",
+      "cognitive": "bilişsel ya da öğrenme güçlüğü olanlar",
+      "seizures": "nöbet riski olanlar"
+    },
+    "top": {
+      "heading": "En çok kazandıran düzeltmeler",
+      "intro": "Önceliği en yüksek beş açık sorun. Ortak bir başlık ya da bileşendeki sorun bir kez sayılır; düzeltildiğinde bulunduğu her sayfaya yarar.",
+      "empty": "Otomatik denetimlerin bulduğu açık sorun yok.",
+      "loadFailed": "Sorunlar yüklenemedi. Daha sonra yeniden deneyin."
+    }
   }
 }
