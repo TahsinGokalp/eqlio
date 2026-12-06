@@ -62,7 +62,7 @@ public static partial class SummaryCheck
     }
 
     // A no-break space (U+00A0) or narrow no-break space (U+202F) before three digits separates thousands, as French
-    // writes them ("1 234").
+    // and Polish write them ("1 234").
     [GeneratedRegex(@"\d+(?:[.,]\d+|[\u00A0\u202F]\d{3}(?!\d))*", RegexOptions.CultureInvariant)]
     private static partial Regex Number();
 
@@ -77,10 +77,14 @@ public static partial class SummaryCheck
     /// accessible; uyumlu, uyum, standardı karşılıyor; konform, Konformität, erfüllt/entspricht WCAG or a norm,
     /// vollständig barrierefrei; conforme, conformité, respecte/satisfait aux WCAG, au RGAA, à une norme or à des
     /// exigences, entièrement/totalement/pleinement accessible; conforme, conformidad, cumple/satisface las WCAG, una
-    /// norma or los requisitos, (in)cumplimiento, totalmente/plenamente accesible.
+    /// norma or los requisitos, (in)cumplimiento, totalmente/plenamente accesible; conforme, conformità, rispetta/soddisfa le WCAG, una norma or i requisiti, (in)ottemperanza, pienamente/totalmente accessibile; voldoet/voldoen aan WCAG, een norm, de
+    /// eisen or de wet, naleving, volledig toegankelijk; cumpre/satisfaz/respeita as WCAG, uma norma or os requisitos,
+    /// (in)cumprimento, totalmente/plenamente acessível.
+    /// Polish: zgodny, zgodność, niezgodność (not "zgodnie"), spełnia WCAG, normy, wymagania or przepisy, w pełni/całkowicie
+    /// dostępny.
     /// </summary>
     [GeneratedRegex(
-        @"\b(?:non-?)?complian\w*|\bconform\w*|\b(?:meets?|meeting|satisf(?:y|ies)|fails?|passes)\s+(?:all\s+)?(?:the\s+)?(?:wcag|standards?|requirements?|law|regulations?|legal)\w*|\bfully\s+accessible\b|\buyum\w*|\b\w*standart\w*\s+(?:\w+\s+)?karşıl\w*|\bgereklilik\w*\s+(?:\w+\s+)?karşıl\w*|\btamamen\s+erişilebilir\w*|\bkonform\w*|\bkonformität\w*|\b(?:erfüllt|erfüllen|entspricht|entsprechen)\s+(?:\w+\s+)?(?:wcag|norm|standard|anforderung|gesetz|richtlinie)\w*|\bvollständig\s+barrierefrei\w*|\b(?:respecte|respectent|respecter|satisfait|satisfont|satisfaire|remplit|remplissent|remplir)\s+(?:\w+\s+){0,3}?(?:wcag|rgaa|normes?|standards?|exigences?|loi|lois|réglementations?|référentiels?)\b|\b(?:entièrement|totalement|pleinement|parfaitement)\s+accessibles?\b|\b(?:cumple|cumplen|cumplir|satisface|satisfacen|satisfacer)\s+(?:\w+\s+){0,3}?(?:wcag|normas?|normativas?|estándar|estándares|requisitos?|ley|leyes|reglamentos?)\b|\b(?:in)?cumplimiento\b|\b(?:totalmente|completamente|plenamente|perfectamente)\s+accesibles?\b",
+        @"\b(?:non-?)?complian\w*|\bconform\w*|\b(?:meets?|meeting|satisf(?:y|ies)|fails?|passes)\s+(?:all\s+)?(?:the\s+)?(?:wcag|standards?|requirements?|law|regulations?|legal)\w*|\bfully\s+accessible\b|\buyum\w*|\b\w*standart\w*\s+(?:\w+\s+)?karşıl\w*|\bgereklilik\w*\s+(?:\w+\s+)?karşıl\w*|\btamamen\s+erişilebilir\w*|\bkonform\w*|\bkonformität\w*|\b(?:erfüllt|erfüllen|entspricht|entsprechen)\s+(?:\w+\s+)?(?:wcag|norm|standard|anforderung|gesetz|richtlinie)\w*|\bvollständig\s+barrierefrei\w*|\b(?:respecte|respectent|respecter|satisfait|satisfont|satisfaire|remplit|remplissent|remplir)\s+(?:\w+\s+){0,3}?(?:wcag|rgaa|normes?|standards?|exigences?|loi|lois|réglementations?|référentiels?)\b|\b(?:entièrement|totalement|pleinement|parfaitement)\s+accessibles?\b|\b(?:cumple|cumplen|cumplir|satisface|satisfacen|satisfacer)\s+(?:\w+\s+){0,3}?(?:wcag|normas?|normativas?|estándar|estándares|requisitos?|ley|leyes|reglamentos?)\b|\b(?:in)?cumplimiento\b|\b(?:totalmente|completamente|plenamente|perfectamente)\s+accesibles?\b|\b(?:rispetta|rispettano|rispettare|soddisfa|soddisfano|soddisfare|ottempera|ottemperano)\s+(?:\w+\s+){0,3}?(?:wcag|norme|norma|standard|requisiti|requisito|legge|leggi|normativa|normative|regolamenti|regolamento)\b|\b(?:in)?ottemperanza\b|\b(?:pienamente|completamente|totalmente|perfettamente|interamente)\s+accessibil[ei]\b|\b(?:voldoet|voldoen|voldeed|voldeden|voldaan)\s+(?:\w+\s+){0,4}?(?:wcag|normen|norm|standaarden|standaard|eisen|eis|wet|wetten|wetgeving|richtlijnen|richtlijn|regelgeving)\b|\bnaleving\w*|\b(?:volledig|geheel|helemaal|volkomen)\s+toegankelijke?\b|\b(?:cumpre|cumprem|cumprir|satisfaz|satisfazem|satisfazer|respeita|respeitam|respeitar|atende|atendem|atender)\s+(?:\w+\s+){0,3}?(?:wcag|normas?|padr(?:ão|ões)|requisitos?|lei|leis|legislação|regulamentos?)\b|\b(?:in)?cumprimento\b|\b(?:totalmente|completamente|plenamente|perfeitamente|inteiramente)\s+acess[ií]ve(?:l|is)\b|\b(?:nie)?zgodn(?!ie\b)\w*|\b(?:nie\s+)?spełni\w*\s+(?:\w+\s+){0,3}?(?:wcag|norm\w*|standard\w*|wymaga\w*|wymog\w*|wymóg|przepis\w*|ustaw\w*)\b|\b(?:w\s+pełni|całkowicie|całkiem|zupełnie|w\s+całości)\s+dostępn\w*",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Conformance();
 }

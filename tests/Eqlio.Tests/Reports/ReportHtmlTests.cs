@@ -50,6 +50,10 @@ public sealed class ReportHtmlTests
     [InlineData("de", "Abbildungen müssen einen Alternativtext besitzen.")]
     [InlineData("fr", "Les images doivent avoir une alternative textuelle")]
     [InlineData("es", "Las imágenes deben tener texto alternativo")]
+    [InlineData("it", "Le immagini devono avere un testo alternativo")]
+    [InlineData("pl", "Obrazy muszą mieć tekst alternatywny")]
+    [InlineData("pt", "As imagens devem ter texto alternativo")]
+    [InlineData("nl", "Afbeeldingen moeten een tekstalternatief hebben")]
     public void Rule_names_and_descriptions_are_in_the_report_language_and_link_to_the_help_page(string language, string help)
     {
         var report = ReportHtml.Render(Data(language, new ReportIssue(

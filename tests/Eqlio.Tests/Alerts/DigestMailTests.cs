@@ -15,6 +15,10 @@ public sealed class DigestMailTests
     [InlineData("de", "Wöchentliche Zusammenfassung von Eqlio: 3 neue und 2 behobene Probleme", "Wöchentliche Zusammenfassung", "Wichtigste neue Probleme", "Abbildungen müssen einen Alternativtext besitzen", "Wöchentliche Zusammenfassung abbestellen")]
     [InlineData("fr", "Résumé hebdomadaire d'Eqlio : 3 nouveaux problèmes et 2 corrigés", "Résumé hebdomadaire", "Nouveaux problèmes les plus importants", "Les images doivent avoir une alternative textuelle", "Arrêter le résumé hebdomadaire")]
     [InlineData("es", "Resumen semanal de Eqlio: 3 problemas nuevos y 2 corregidos", "Resumen semanal", "Problemas nuevos más importantes", "Las imágenes deben tener texto alternativo", "Dejar de recibir el resumen semanal")]
+    [InlineData("it", "Riepilogo settimanale di Eqlio: 3 problemi nuovi e 2 risolti", "Riepilogo settimanale", "Nuovi problemi più importanti", "Le immagini devono avere un testo alternativo", "Disattiva il riepilogo settimanale")]
+    [InlineData("pl", "Tygodniowe podsumowanie Eqlio: nowe problemy (3) i naprawione (2)", "Tygodniowe podsumowanie", "Najważniejsze nowe problemy", "Obrazy muszą mieć tekst alternatywny", "Wyłącz tygodniowe podsumowanie")]
+    [InlineData("pt", "Resumo semanal do Eqlio: 3 problemas novos e 2 corrigidos", "Resumo semanal", "Problemas novos mais importantes", "As imagens devem ter texto alternativo", "Deixar de receber o resumo semanal")]
+    [InlineData("nl", "Wekelijks overzicht van Eqlio: 3 nieuwe en 2 opgeloste problemen", "Wekelijks overzicht", "Belangrijkste nieuwe problemen", "Afbeeldingen moeten een tekstalternatief hebben", "Wekelijks overzicht stoppen")]
     public void The_digest_is_written_in_the_users_language_as_text_and_accessible_html(
         string language, string subject, string heading, string top, string rule, string unsubscribe)
     {

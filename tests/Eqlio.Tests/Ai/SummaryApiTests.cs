@@ -59,7 +59,7 @@ public sealed class SummaryApiTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Empty(fake.Requests);
 
         await UseModelAsync();
-        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync($"/api/scans/{scanId}/summary", new { lang = "pt" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync($"/api/scans/{scanId}/summary", new { lang = "ja" })).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await admin.PostAsync($"/api/scans/{Guid.NewGuid()}/summary", new { lang = "en" })).StatusCode);
         Assert.Empty(fake.Requests);
     }

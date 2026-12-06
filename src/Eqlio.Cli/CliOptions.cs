@@ -607,7 +607,7 @@ internal static class CliParser
           --comment-lang <lang>   Language of the comment (default: as --lang).
           --comment-max <n>       Most new and fixed failures the comment lists (default 10, at most 50).
           --report-url <address>  Link the comment to the full report, such as the CI run's page.
-          --lang <language>       Language of rule names, criteria and the report: en (default), tr, de, fr or es.
+          --lang <language>       Language of rule names, criteria and the report: en (default), tr, de, fr, es, it, nl, pt or pl.
           --fail-on <severity>    Exit with 1 when a failure of this severity or worse is found:
                                   critical, serious, moderate, minor (default) or none.
           --quiet, -q             Do not print progress while pages are checked.

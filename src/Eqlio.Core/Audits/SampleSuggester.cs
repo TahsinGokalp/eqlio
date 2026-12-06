@@ -49,7 +49,7 @@ public static class SampleSuggester
         SamplePageType.Document,
     ];
 
-    // Words in English, Turkish, German, French and Spanish, without their special letters and accents (see Fold).
+    // Words in English, Turkish, German, French, Spanish, Dutch, Portuguese, Italian and Polish, without their special letters and accents (see Fold).
     private static readonly IReadOnlyDictionary<SamplePageType, string[]> Words = new Dictionary<SamplePageType, string[]>
     {
         [SamplePageType.AccessibilityStatement] =
@@ -58,12 +58,16 @@ public static class SampleSuggester
             "barrierefreiheit", "erklarung zur barrierefreiheit",
             "accessibilite", "declaration d accessibilite",
             "accesibilidad", "declaracion de accesibilidad",
+            "accessibilita", "dichiarazione di accessibilita",
+            "toegankelijkheid", "toegankelijkheidsverklaring",
+            "acessibilidade", "declaracao de acessibilidade",
+            "dostepnosc", "dostepnosci", "deklaracja dostepnosci",
         ],
-        [SamplePageType.SignIn] = ["login", "log in", "signin", "sign in", "giris", "giris yap", "oturum ac", "anmelden", "anmeldung", "einloggen", "connexion", "se connecter", "identification", "iniciar sesion", "acceso", "acceder", "identificarse"],
-        [SamplePageType.Contact] = ["contact", "contact us", "iletisim", "bize ulasin", "kontakt", "kontaktformular", "contactez nous", "nous contacter", "contacto", "contactar", "contactenos"],
-        [SamplePageType.Search] = ["search", "arama", "suche", "suchergebnisse", "recherche", "rechercher", "resultats de recherche", "buscar", "busqueda", "resultados de busqueda"],
-        [SamplePageType.Sitemap] = ["sitemap", "site map", "site haritasi", "seitenubersicht", "seitenuebersicht", "plan du site", "mapa del sitio", "mapa web"],
-        [SamplePageType.Help] = ["help", "faq", "support", "yardim", "sss", "destek", "sik sorulan sorular", "hilfe", "haufige fragen", "aide", "assistance", "questions frequentes", "foire aux questions", "ayuda", "soporte", "preguntas frecuentes"],
+        [SamplePageType.SignIn] = ["login", "log in", "signin", "sign in", "giris", "giris yap", "oturum ac", "anmelden", "anmeldung", "einloggen", "connexion", "se connecter", "identification", "iniciar sesion", "acceso", "acceder", "identificarse", "accedi", "accesso", "area riservata", "inloggen", "aanmelden", "inlog", "iniciar sessao", "autenticacao", "entrar", "area reservada", "logowanie", "zaloguj", "zaloguj sie"],
+        [SamplePageType.Contact] = ["contact", "contact us", "iletisim", "bize ulasin", "kontakt", "kontaktformular", "contactez nous", "nous contacter", "contacto", "contactar", "contactenos", "contatti", "contattaci", "contatto", "contactformulier", "neem contact op", "contactos", "contacte nos", "fale connosco", "kontakt z nami", "skontaktuj sie", "formularz kontaktowy", "dane kontaktowe"],
+        [SamplePageType.Search] = ["search", "arama", "suche", "suchergebnisse", "recherche", "rechercher", "resultats de recherche", "buscar", "busqueda", "resultados de busqueda", "cerca", "ricerca", "risultati della ricerca", "zoeken", "zoekresultaten", "pesquisa", "pesquisar", "resultados da pesquisa", "szukaj", "wyszukaj", "wyszukiwanie", "wyniki wyszukiwania"],
+        [SamplePageType.Sitemap] = ["sitemap", "site map", "site haritasi", "seitenubersicht", "seitenuebersicht", "plan du site", "mapa del sitio", "mapa web", "mappa del sito", "mappa sito", "sitekaart", "siteoverzicht", "mapa do site", "mapa do sitio", "mapa strony", "mapa witryny", "mapa serwisu"],
+        [SamplePageType.Help] = ["help", "faq", "support", "yardim", "sss", "destek", "sik sorulan sorular", "hilfe", "haufige fragen", "aide", "assistance", "questions frequentes", "foire aux questions", "ayuda", "soporte", "preguntas frecuentes", "aiuto", "assistenza", "domande frequenti", "supporto", "hulp", "ondersteuning", "veelgestelde vragen", "klantenservice", "ajuda", "apoio", "apoio ao cliente", "perguntas frequentes", "pomoc", "wsparcie", "najczestsze pytania", "czeste pytania", "najczesciej zadawane pytania"],
         [SamplePageType.Legal] =
         [
             "privacy", "privacy policy", "terms", "terms of use", "legal", "cookies", "cookie policy", "imprint",
@@ -73,6 +77,14 @@ public static class SampleSuggester
             "conditions generales", "conditions d utilisation",
             "aviso legal", "privacidad", "politica de privacidad", "politica de cookies", "terminos", "terminos y condiciones",
             "condiciones de uso", "proteccion de datos",
+            "note legali", "informativa privacy", "informativa sulla privacy", "informativa cookie", "termini",
+            "termini e condizioni", "condizioni d uso", "condizioni di utilizzo", "protezione dei dati",
+            "privacyverklaring", "privacybeleid", "cookiebeleid", "cookieverklaring", "voorwaarden", "algemene voorwaarden",
+            "gebruiksvoorwaarden", "disclaimer", "colofon", "juridisch",
+            "privacidade", "politica de privacidade", "termos", "termos e condicoes", "termos de utilizacao",
+            "protecao de dados", "informacao legal", "avisos legais",
+            "polityka prywatnosci", "prywatnosc", "regulamin", "polityka cookies", "ochrona danych",
+            "ochrona danych osobowych", "rodo", "nota prawna", "informacje prawne", "warunki korzystania",
         ],
         [SamplePageType.Form] =
         [
@@ -81,6 +93,10 @@ public static class SampleSuggester
             "formular", "antrag", "registrieren", "bewerbung",
             "formulaire", "inscription", "s inscrire", "candidature", "reservation", "abonnement", "s abonner",
             "formulario", "solicitud", "registro", "registrarse", "suscribirse", "suscripcion", "reserva",
+            "modulo", "richiesta", "registrazione", "registrati", "iscrizione", "iscriviti", "prenotazione", "prenota",
+            "formulier", "aanvraag", "aanvragen", "registreren", "inschrijven", "abonneren", "nieuwsbrief", "reserveren", "solliciteren",
+            "candidatura", "inscricao", "registo", "registar", "subscrever", "subscricao", "marcacao",
+            "formularz", "wniosek", "rejestracja", "zarejestruj", "zarejestruj sie", "zapisz sie", "subskrypcja", "rezerwacja", "zgloszenie", "zloz wniosek",
         ],
     };
 
@@ -256,7 +272,7 @@ public static class SampleSuggester
         return Regex.IsMatch(text, pattern, RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(200));
     }
 
-    /// <summary>Lower case, Turkish, German, French and Spanish letters as plain Latin ones, percent-encoding decoded.</summary>
+    /// <summary>Lower case, Turkish, German, French, Spanish, Dutch, Portuguese, Italian and Polish letters as plain Latin ones, percent-encoding decoded.</summary>
     internal static string Fold(string text)
     {
         var decoded = Uri.UnescapeDataString(text);
@@ -272,6 +288,7 @@ public static class SampleSuggester
             {
                 'ı' or 'I' or 'İ' => 'i',
                 'ß' => 's',
+                'ł' or 'Ł' => 'l',
                 _ => char.ToLowerInvariant(ch),
             });
         }

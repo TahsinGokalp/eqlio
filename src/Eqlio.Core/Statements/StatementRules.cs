@@ -20,7 +20,7 @@ public static class StatementRules
     {
         StatementTemplate.Germany => ["de"],
         StatementTemplate.UnitedKingdom => ["en"],
-        _ => ["en", "tr", "de", "es"],
+        _ => ["en", "tr", "de", "es", "it", "nl", "pt", "pl"],
     };
 
     /// <summary>
@@ -82,13 +82,17 @@ public static class StatementRules
 
     /// <summary>
     /// The name of the audit's WCAG version and level, in the statement's language, as it reads after "compliant with"
-    /// (in German in the dative, after "mit").
+    /// (in German in the dative, after "mit"; in Polish in the instrumental, after "z"; in Italian with the preposition "a" joined to the article, after "conforme").
     /// </summary>
     public static string StandardName(string language, string version, string level) => language switch
     {
         "tr" => $"Web İçeriği Erişilebilirlik Yönergeleri (WCAG) {version}, {level} düzeyi",
         "de" => $"den Web Content Accessibility Guidelines (WCAG) {version}, Konformitätsstufe {level}",
         "es" => $"las Pautas de Accesibilidad para el Contenido Web (WCAG) {version}, nivel {level}",
+        "it" => $"alle Linee guida per l'accessibilità dei contenuti Web (WCAG) {version}, livello {level}",
+        "pl" => $"Wytycznymi dotyczącymi dostępności treści internetowych (WCAG) {version} na poziomie {level}",
+        "pt" => $"as Diretrizes de Acessibilidade para Conteúdo Web (WCAG) {version}, nível {level}",
+        "nl" => $"de Richtlijnen voor Toegankelijkheid van Webcontent (WCAG) {version}, niveau {level}",
         _ => $"the Web Content Accessibility Guidelines (WCAG) {version}, Level {level}",
     };
 

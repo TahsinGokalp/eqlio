@@ -16,6 +16,10 @@ public sealed class ChatMessageTests
     [InlineData("de", "Example <shop> @everyone: neue Probleme (3)", "Neue Probleme nach Schweregrad", "Kritisch: 2, Schwerwiegend: 1", "Abbildungen müssen einen Alternativtext besitzen", "Prüfung in Eqlio öffnen")]
     [InlineData("fr", "Example <shop> @everyone : nouveaux problèmes (3)", "Nouveaux problèmes par gravité", "Critique: 2, Grave: 1", "Les images doivent avoir une alternative textuelle", "Ouvrir l'analyse dans Eqlio")]
     [InlineData("es", "Example <shop> @everyone: problemas nuevos (3)", "Problemas nuevos por gravedad", "Crítico: 2, Grave: 1", "Las imágenes deben tener texto alternativo", "Abrir el análisis en Eqlio")]
+    [InlineData("it", "Example <shop> @everyone: nuovi problemi (3)", "Nuovi problemi per gravità", "Critico: 2, Grave: 1", "Le immagini devono avere un testo alternativo", "Apri la scansione in Eqlio")]
+    [InlineData("pl", "Example <shop> @everyone: nowe problemy (3)", "Nowe problemy według wagi", "Krytyczny: 2, Poważny: 1", "Obrazy muszą mieć tekst alternatywny", "Otwórz skanowanie w Eqlio")]
+    [InlineData("pt", "Example <shop> @everyone: problemas novos (3)", "Problemas novos por gravidade", "Crítico: 2, Grave: 1", "As imagens devem ter texto alternativo", "Abrir a análise no Eqlio")]
+    [InlineData("nl", "Example <shop> @everyone: nieuwe problemen (3)", "Nieuwe problemen per ernst", "Kritiek: 2, Ernstig: 1", "Afbeeldingen moeten een tekstalternatief hebben", "Open de scan in Eqlio")]
     public void The_new_issues_message_is_in_the_projects_language_in_each_format(
         string language, string title, string severitiesName, string severities, string rule, string open)
     {
@@ -107,6 +111,10 @@ public sealed class ChatMessageTests
     [InlineData("de", "Example <shop> @everyone: Testnachricht von Eqlio")]
     [InlineData("fr", "Example <shop> @everyone : message de test d'Eqlio")]
     [InlineData("es", "Example <shop> @everyone: mensaje de prueba de Eqlio")]
+    [InlineData("it", "Example <shop> @everyone: messaggio di prova di Eqlio")]
+    [InlineData("pl", "Example <shop> @everyone: wiadomość testowa z Eqlio")]
+    [InlineData("pt", "Example <shop> @everyone: mensagem de teste do Eqlio")]
+    [InlineData("nl", "Example <shop> @everyone: testbericht van Eqlio")]
     public void The_test_message_is_in_the_projects_language(string language, string title)
     {
         var project = Project(language);

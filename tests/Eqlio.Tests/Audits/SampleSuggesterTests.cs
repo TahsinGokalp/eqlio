@@ -80,6 +80,34 @@ public class SampleSuggesterTests
     }
 
     [Fact]
+    public void Italian_addresses_and_titles_are_recognised()
+    {
+        SampleCandidate[] site =
+        [
+            new("https://example.it/", "Home", 0),
+            new("https://example.it/area-riservata", "Accedi", 1),
+            new("https://example.it/contatti", "Contattaci", 1),
+            new("https://example.it/cerca", "Risultati della ricerca", 1),
+            new("https://example.it/mappa-del-sito", "Mappa del sito", 1),
+            new("https://example.it/aiuto", "Domande frequenti", 1),
+            new("https://example.it/note-legali", "Note legali", 1),
+            new("https://example.it/info/pagina-12", "Dichiarazione di accessibilità", 2),
+            new("https://example.it/iscrizione", "Modulo di iscrizione", 1),
+        ];
+        var suggestion = SampleSuggester.Suggest(site, seed: 1, randomCount: 0);
+        string Of(SamplePageType type) => suggestion.Pages.Single(p => p.PageType == type).Url;
+
+        Assert.Equal("https://example.it/area-riservata", Of(SamplePageType.SignIn));
+        Assert.Equal("https://example.it/contatti", Of(SamplePageType.Contact));
+        Assert.Equal("https://example.it/cerca", Of(SamplePageType.Search));
+        Assert.Equal("https://example.it/mappa-del-sito", Of(SamplePageType.Sitemap));
+        Assert.Equal("https://example.it/aiuto", Of(SamplePageType.Help));
+        Assert.Equal("https://example.it/note-legali", Of(SamplePageType.Legal));
+        Assert.Equal("https://example.it/info/pagina-12", Of(SamplePageType.AccessibilityStatement));
+        Assert.Equal("https://example.it/iscrizione", Of(SamplePageType.Form));
+    }
+
+    [Fact]
     public void Spanish_addresses_and_titles_are_recognised()
     {
         SampleCandidate[] site =
@@ -105,6 +133,90 @@ public class SampleSuggesterTests
         Assert.Equal("https://example.es/aviso-legal", Of(SamplePageType.Legal));
         Assert.Equal("https://example.es/info/pagina-12", Of(SamplePageType.AccessibilityStatement));
         Assert.Equal("https://example.es/registro", Of(SamplePageType.Form));
+    }
+
+    [Fact]
+    public void Polish_addresses_and_titles_are_recognised()
+    {
+        SampleCandidate[] site =
+        [
+            new("https://example.pl/", "Strona główna", 0),
+            new("https://example.pl/logowanie", "Zaloguj się", 1),
+            new("https://example.pl/kontakt", "Kontakt z nami", 1),
+            new("https://example.pl/szukaj", "Wyniki wyszukiwania", 1),
+            new("https://example.pl/mapa-strony", "Mapa strony", 1),
+            new("https://example.pl/pomoc", "Najczęściej zadawane pytania", 1),
+            new("https://example.pl/polityka-prywatnosci", "Polityka prywatności", 1),
+            new("https://example.pl/informacje/strona-12", "Deklaracja dostępności", 2),
+            new("https://example.pl/e-urzad/sprawa-7", "Złóż wniosek", 1),
+        ];
+        var suggestion = SampleSuggester.Suggest(site, seed: 1, randomCount: 0);
+        string Of(SamplePageType type) => suggestion.Pages.Single(p => p.PageType == type).Url;
+
+        Assert.Equal("https://example.pl/logowanie", Of(SamplePageType.SignIn));
+        Assert.Equal("https://example.pl/kontakt", Of(SamplePageType.Contact));
+        Assert.Equal("https://example.pl/szukaj", Of(SamplePageType.Search));
+        Assert.Equal("https://example.pl/mapa-strony", Of(SamplePageType.Sitemap));
+        Assert.Equal("https://example.pl/pomoc", Of(SamplePageType.Help));
+        Assert.Equal("https://example.pl/polityka-prywatnosci", Of(SamplePageType.Legal));
+        Assert.Equal("https://example.pl/informacje/strona-12", Of(SamplePageType.AccessibilityStatement));
+        Assert.Equal("https://example.pl/e-urzad/sprawa-7", Of(SamplePageType.Form));
+    }
+
+    [Fact]
+    public void Dutch_addresses_and_titles_are_recognised()
+    {
+        SampleCandidate[] site =
+        [
+            new("https://example.nl/", "Home", 0),
+            new("https://example.nl/inloggen", "Inloggen", 1),
+            new("https://example.nl/contact", "Neem contact op", 1),
+            new("https://example.nl/zoeken", "Zoekresultaten", 1),
+            new("https://example.nl/sitekaart", "Sitekaart", 1),
+            new("https://example.nl/hulp", "Veelgestelde vragen", 1),
+            new("https://example.nl/privacyverklaring", "Privacyverklaring", 1),
+            new("https://example.nl/info/pagina-12", "Toegankelijkheidsverklaring", 2),
+            new("https://example.nl/aanvragen", "Aanvraagformulier", 1),
+        ];
+        var suggestion = SampleSuggester.Suggest(site, seed: 1, randomCount: 0);
+        string Of(SamplePageType type) => suggestion.Pages.Single(p => p.PageType == type).Url;
+
+        Assert.Equal("https://example.nl/inloggen", Of(SamplePageType.SignIn));
+        Assert.Equal("https://example.nl/contact", Of(SamplePageType.Contact));
+        Assert.Equal("https://example.nl/zoeken", Of(SamplePageType.Search));
+        Assert.Equal("https://example.nl/sitekaart", Of(SamplePageType.Sitemap));
+        Assert.Equal("https://example.nl/hulp", Of(SamplePageType.Help));
+        Assert.Equal("https://example.nl/privacyverklaring", Of(SamplePageType.Legal));
+        Assert.Equal("https://example.nl/info/pagina-12", Of(SamplePageType.AccessibilityStatement));
+        Assert.Equal("https://example.nl/aanvragen", Of(SamplePageType.Form));
+    }
+
+    [Fact]
+    public void Portuguese_addresses_and_titles_are_recognised()
+    {
+        SampleCandidate[] site =
+        [
+            new("https://example.pt/", "Início", 0),
+            new("https://example.pt/iniciar-sessao", "Iniciar sessão", 1),
+            new("https://example.pt/contactos", "Contactos", 1),
+            new("https://example.pt/pesquisa", "Resultados da pesquisa", 1),
+            new("https://example.pt/mapa-do-site", "Mapa do sítio", 1),
+            new("https://example.pt/ajuda", "Perguntas frequentes", 1),
+            new("https://example.pt/termos-e-condicoes", "Termos e condições", 1),
+            new("https://example.pt/info/pagina-12", "Declaração de acessibilidade", 2),
+            new("https://example.pt/inscricao", "Formulário de inscrição", 1),
+        ];
+        var suggestion = SampleSuggester.Suggest(site, seed: 1, randomCount: 0);
+        string Of(SamplePageType type) => suggestion.Pages.Single(p => p.PageType == type).Url;
+
+        Assert.Equal("https://example.pt/iniciar-sessao", Of(SamplePageType.SignIn));
+        Assert.Equal("https://example.pt/contactos", Of(SamplePageType.Contact));
+        Assert.Equal("https://example.pt/pesquisa", Of(SamplePageType.Search));
+        Assert.Equal("https://example.pt/mapa-do-site", Of(SamplePageType.Sitemap));
+        Assert.Equal("https://example.pt/ajuda", Of(SamplePageType.Help));
+        Assert.Equal("https://example.pt/termos-e-condicoes", Of(SamplePageType.Legal));
+        Assert.Equal("https://example.pt/info/pagina-12", Of(SamplePageType.AccessibilityStatement));
+        Assert.Equal("https://example.pt/inscricao", Of(SamplePageType.Form));
     }
 
     [Fact]

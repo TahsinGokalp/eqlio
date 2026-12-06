@@ -20,7 +20,7 @@ public static partial class IssueEndpoints
             .WithQuery(
                 ("with", "Another scan of the same project to compare with, earlier or later; without it, the completed scan before this one"),
                 ("limit", $"Issues listed per group, from 0 to {MaxChangeCount} (default {DefaultChangeCount})"),
-                ("lang", "Language of the success criterion names: en, tr, de, fr or es"))
+                ("lang", "Language of the success criterion names: en, tr, de, fr, es, it, nl, pt or pl"))
             .Produces<ScanComparisonDto>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);

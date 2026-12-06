@@ -2186,7 +2186,7 @@ export const statementTemplates: StatementTemplate[] = ['eu', 'germany', 'united
 
 /** The languages each template is written in; the first is the default. */
 export const statementLanguages: Record<StatementTemplate, ProjectLanguage[]> = {
-  eu: ['en', 'tr', 'de', 'es'],
+  eu: ['en', 'tr', 'de', 'es', 'it', 'nl', 'pt', 'pl'],
   germany: ['de'],
   unitedKingdom: ['en'],
 }
