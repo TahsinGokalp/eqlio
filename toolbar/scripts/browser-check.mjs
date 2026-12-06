@@ -505,11 +505,13 @@ try {
     const pageWidth = await page.evaluate(() => document.scrollingElement.scrollWidth)
     await page.evaluate(() => document.getElementById('eqlio-toolbar').shadowRoot.getElementById('launch').click())
     const box = await page.evaluate(() => {
-      const r = document.getElementById('eqlio-toolbar').shadowRoot.getElementById('panel').getBoundingClientRect()
-      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, w: document.scrollingElement.scrollWidth }
+      const panel = document.getElementById('eqlio-toolbar').shadowRoot.getElementById('panel')
+      const r = panel.getBoundingClientRect()
+      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, w: document.scrollingElement.scrollWidth, panelOverflow: panel.scrollWidth - panel.clientWidth }
     })
     check(box.left >= 0 && box.right <= 320 && box.top >= 0 && box.bottom <= 640, `${def.name}: the panel fits at 320 px (${JSON.stringify(box)})`)
     check(box.w <= Math.max(320, pageWidth), `${def.name}: the toolbar adds no sideways scrolling at 320 px`)
+    check(box.panelOverflow <= 0, `${def.name}: the panel contents fit at 320 px (${box.panelOverflow} px overflow)`)
     const narrow = newViolations(baseline, await axe(page))
     check(narrow.length === 0, `${def.name}: no new axe violations at 320 px: ${narrow.join(', ')}`)
     await shot(page, def.name, '30-320px-open')
