@@ -127,7 +127,7 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 | DV-01 | REST API with tokens and an OpenAPI description | Done 0.1 |
 | DV-02 | Command-line tool: `eqlio scan <url>` with exit codes for CI, on its own or starting a scan on a server, as a .NET tool and a container image ([cli.md](cli.md)) | Done 0.4 |
 | DV-03 | GitHub Action and GitLab CI template with a baseline, failing only on new issues; a build directory, a site the job starts or a preview address; job summary and report artifacts ([ci.md](ci.md)) | Done 0.4 |
-| DV-04 | Comment on the pull request with new and fixed issues | Later 0.6 |
+| DV-04 | Comment on the pull or merge request with new, fixed and remaining failures against the baseline: a table by severity, the first new failures with rule, criteria and element (HTML in code blocks), a link to the full report; one comment updated on every run, skipped for forks without write access, in a chosen language ([ci.md](ci.md#pull-request-comments)) | Done 0.6 |
 | DV-05 | Static source-code scan for web frameworks (JSX, Vue, Angular, Svelte templates) | Later 0.8 |
 | DV-06 | Browser extension that sends the current page, including logged-in pages, to Eqlio | Later 0.8 |
 | DV-07 | Outgoing webhooks for scan and issue events: signed, retried, recorded, and refused for internal addresses unless allowed ([webhooks.md](webhooks.md)) | Done 0.2 |
