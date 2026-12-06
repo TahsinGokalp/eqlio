@@ -1,0 +1,77 @@
+{
+  "heading": "Inloggen op de site",
+  "intro": "Voor pagina's die pas na het inloggen worden getoond. De gegevens worden alleen naar de site van het project gestuurd, nooit naar andere sites waaruit de pagina's laden, en worden versleuteld opgeslagen. Ze worden nooit meer getoond. Om via het formulier van de site in te loggen, voeg je een inlogflow toe onder ‘Gebruikersflows’.",
+  "loadFailed": "De inloggegevens konden niet worden geladen.",
+  "none": "Geen inloggegevens: de site wordt uitgelogd gescand.",
+  "set": "Er zijn inloggegevens ingesteld voor {origin}.",
+  "summary": {
+    "basic": "basisauthenticatie",
+    "headers": "headers: {names}",
+    "cookies": "cookies: {names}"
+  },
+  "unreadable": "De opgeslagen inloggegevens kunnen niet meer worden gelezen, bijvoorbeeld omdat de sleutelring verloren is gegaan. Scans van dit project mislukken tot je ze opnieuw invoert.",
+  "moved": "De gegevens zijn ingevoerd voor {origin}, en het startadres van het project staat nu op een andere site, dus ze worden niet verstuurd. Voer ze opnieuw in.",
+  "suggestion": "Een scan die een uitloglink opent, beëindigt zijn eigen sessie en stopt. Deze paden voor uitloglinks staan nog niet in ‘Deze paden nooit scannen’:",
+  "addSuggestion": "Toevoegen aan ‘Deze paden nooit scannen’",
+  "excludesAdded": "De paden zijn toegevoegd aan ‘Deze paden nooit scannen’.",
+  "excludesFailed": "De paden konden niet worden toegevoegd.",
+  "basic": {
+    "legend": "HTTP-basisauthenticatie",
+    "hint": "Het eigen inlogvenster van de browser, zoals op sites die vóór elke pagina om een gebruikersnaam en wachtwoord vragen.",
+    "label": "Basisauthenticatie gebruiken",
+    "userName": "Gebruikersnaam",
+    "password": "Wachtwoord",
+    "keepHint": "Opgeslagen. Laat beide velden leeg om ze te behouden."
+  },
+  "headers": {
+    "legend": "Request-headers",
+    "hint": "Met elk verzoek aan de site meegestuurd, bijvoorbeeld Authorization: Bearer … of X-Api-Key.",
+    "item": "Header {number}",
+    "name": "Naam van de header",
+    "value": "Waarde",
+    "valueHint": "Bijvoorbeeld Bearer en het token.",
+    "remove": "Header verwijderen",
+    "add": "Header toevoegen"
+  },
+  "cookies": {
+    "legend": "Cookies",
+    "hint": "Bijvoorbeeld een sessiecookie die uit een ingelogde browser is gekopieerd. Hij wordt alleen naar de eigen host van de site gestuurd.",
+    "item": "Cookie {number}",
+    "name": "Naam van de cookie",
+    "value": "Waarde",
+    "remove": "Cookie verwijderen",
+    "add": "Cookie toevoegen"
+  },
+  "keepHint": "Opgeslagen. Laat leeg om te behouden.",
+  "signInPattern": "Inlogpagina (optioneel)",
+  "signInPatternHint": "Een pad zoals /login*. Een pagina die daar eindigt, betekent dat de sessie is beëindigd, en de inlogpagina wordt nooit als resultaat gescand. Een pagina die doorstuurt en om een wachtwoord vraagt, telt ook mee.",
+  "formNote": "Als een pagina antwoordt met 401 of 403 of op de inlogpagina eindigt, wordt de startpagina opnieuw gecontroleerd. Is die ook uitgelogd, dan stopt de scan en meldt waarom; anders wordt alleen die pagina gemarkeerd.",
+  "save": "Inloggegevens opslaan",
+  "saving": "Bezig met opslaan…",
+  "saved": "De inloggegevens zijn opgeslagen.",
+  "saveFailed": "De inloggegevens konden niet worden opgeslagen.",
+  "remove": "Inloggegevens verwijderen",
+  "removeTitle": "De inloggegevens verwijderen?",
+  "removeBody": "Scans van dit project openen de site dan uitgelogd. Om ze weer te gebruiken, moeten ze opnieuw worden ingevoerd.",
+  "removed": "De inloggegevens zijn verwijderd.",
+  "removeFailed": "De inloggegevens konden niet worden verwijderd.",
+  "cancel": "Annuleren",
+  "errors": {
+    "none": "Voer basisauthenticatie, een header of een cookie in. Om de site uitgelogd te scannen, verwijder je de inloggegevens.",
+    "userName": "Voer een gebruikersnaam in zonder dubbele punt, van maximaal 200 tekens.",
+    "password": "Voer het wachtwoord in dat bij de gebruikersnaam hoort, van maximaal 500 tekens.",
+    "enterAgain": "Voer de waarde opnieuw in: opgeslagen waarden worden alleen bewaard voor de site waarvoor ze zijn ingevoerd.",
+    "signInPattern": "Voer een pad in dat begint met / en geen spaties bevat, bijvoorbeeld /login*.",
+    "tooMany": "Gebruik er maximaal {max}.",
+    "headers": {
+      "name": "Voer een headernaam in zoals Authorization of X-Api-Key, elke naam één keer. Host, Cookie, User-Agent, Origin en andere headers die de browser zelf instelt, kunnen niet worden gebruikt; voer cookies in onder Cookies.",
+      "value": "Voer een waarde van maximaal 4.000 tekens op één regel in.",
+      "valueMissing": "Voer de waarde van de header in."
+    },
+    "cookies": {
+      "name": "Voer de naam van de cookie in zonder spaties, = of ;, elke naam één keer.",
+      "value": "Voer een waarde van maximaal 4.000 tekens in zonder spaties, aanhalingstekens, komma's, puntkomma's of backslashes.",
+      "valueMissing": "Voer de waarde van de cookie in."
+    }
+  }
+}

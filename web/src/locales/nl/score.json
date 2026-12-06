@@ -1,0 +1,14 @@
+{
+  "heading": "Toegankelijkheidsscore",
+  "projectHeading": "Projectscore",
+  "value": "{value} van 100",
+  "none": "Nog geen score: er is nog geen pagina gecontroleerd.",
+  "column": "Score",
+  "inline": "Score: {value}",
+  "note": "De score geeft alleen de automatische controles weer. Het is geen verklaring van conformiteit: automatische controles dekken maar een deel van WCAG, en de rest moet door een persoon worden gecontroleerd.",
+  "how": "De score wordt berekend uit de ernst van elke fout en het aandeel van de gecontroleerde pagina's waarop die voorkomt. Goede praktijken, fouten op regels die alleen criteria van niveau AAA controleren, resultaten waarover de controles geen beslissing konden nemen, genegeerde problemen en fout-positieven tellen niet mee. Formuleversie {version}.",
+  "issuesHeading": "Getelde problemen per ernst",
+  "aaaIssues": "Fouten op regels van niveau AAA, niet in de score: {count}",
+  "fromScan": "Uit de laatste voltooide scan, gestart op {date}.",
+  "openScan": "Die scan openen"
+}

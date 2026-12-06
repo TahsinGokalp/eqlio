@@ -1,0 +1,389 @@
+{
+  "title": "Begeleide tests",
+  "documentTitle": "Begeleide tests: {name}",
+  "testDocumentTitle": "{test}: {name}",
+  "open": "Begeleide tests openen",
+  "openHint": "Stapsgewijze controles van toetsenbord, formulieren, afbeeldingen, koppen en media, vastgelegd als resultaten in de checklist.",
+  "backToAudit": "Terug naar de audit",
+  "backToTests": "Terug naar de begeleide tests",
+  "loadFailed": "De begeleide tests konden niet worden geladen.",
+  "notFound": "Deze begeleide test bestaat niet.",
+  "intro": "Elke test leidt je door een paar controles die je handmatig kunt doen, zonder toegankelijkheidsspecialist te zijn. Kies een pagina uit de steekproef en daarna een test. Elk antwoord wordt meteen opgeslagen, zodat je een test kunt verlaten en later kunt hervatten.",
+  "locked": "De audit is als voltooid vergrendeld: de antwoorden kunnen worden gelezen maar niet meer worden gewijzigd.",
+  "page": {
+    "label": "Pagina",
+    "whole": "Hele site, geen specifieke pagina",
+    "hint": "De tests worden op één pagina tegelijk gedaan. De resultaten worden in de checklist voor die pagina vastgelegd; voor de hele site voor het hele criterium.",
+    "noSample": "De audit heeft nog geen steekproef van pagina's, dus tests kunnen alleen voor de hele site worden gedaan."
+  },
+  "list": {
+    "heading": "Tests",
+    "steps": "{count} stap | {count} stappen",
+    "criteria": "Criteria: {list}",
+    "progress": "{answered} van {total} stappen beantwoord",
+    "notStarted": "Niet gestart",
+    "complete": "Klaar",
+    "failed": "{count} criterium gefaald | {count} criteria gefaald",
+    "start": "{test} starten",
+    "resume": "{test} hervatten",
+    "review": "{test} bekijken"
+  },
+  "step": {
+    "of": "Stap {current} van {total}",
+    "navigation": "Stappen",
+    "whatToDo": "Wat je doet",
+    "whatToExpect": "Wat je kunt verwachten",
+    "criteria": "Controleert: {list}",
+    "partly": "{number} (deels)",
+    "note": "Opmerking (optioneel)",
+    "noteHint": "Wat je hebt gevonden, waar, en hoe het kan worden opgelost.",
+    "save": "Opslaan en verder",
+    "saveItems": "Verder",
+    "saving": "Bezig met opslaan…",
+    "saved": "Antwoord opgeslagen.",
+    "saveFailed": "Het antwoord kon niet worden opgeslagen.",
+    "clear": "Antwoord wissen",
+    "previous": "Vorige stap",
+    "next": "Volgende stap",
+    "summary": "Resultaten",
+    "skipped": "Overgeslagen: de pagina heeft geen content waar deze stap over gaat.",
+    "chooseAnswer": "Kies een antwoord.",
+    "stepAnswer": "Antwoord voor de hele stap",
+    "stepAnswerHint": "Beoordeel elk item hieronder, of antwoord voor de hele stap, bijvoorbeeld als de lijst onvolledig is."
+  },
+  "answer": {
+    "yes": "Ja",
+    "no": "Nee",
+    "notApplicable": "Niet van toepassing"
+  },
+  "status": {
+    "open": "Niet beantwoord",
+    "yes": "Ja",
+    "no": "Nee",
+    "notApplicable": "Niet van toepassing",
+    "skipped": "Overgeslagen"
+  },
+  "scan": {
+    "from": "Overgenomen uit de scan van {date}.",
+    "openScan": "Scan openen",
+    "none": "Nog geen scan van deze pagina geeft de inhoud ervan weer. Controleer de pagina zelf, of scan de site opnieuw om de inhoud hier te zien.",
+    "whole": "Voor de hele site is er geen overzicht van de inhoud; controleer de pagina's zelf.",
+    "empty": "De scan heeft er op deze pagina geen gevonden.",
+    "truncated": "Alleen de eerste {count} worden vermeld.",
+    "itemsHeading": "Gevonden op de pagina"
+  },
+  "image": {
+    "alt": "Tekstalternatief",
+    "noAlt": "geen: de afbeelding heeft geen alt-attribuut",
+    "emptyAlt": "leeg: gemarkeerd als decoratief",
+    "name": "Voorgelezen als",
+    "noName": "niets",
+    "inLink": "In een link of knop: ‘{text}’",
+    "hidden": "Verborgen voor schermlezers",
+    "source": "Bestand",
+    "kind": {
+      "img": "Afbeelding",
+      "svg": "SVG-afbeelding",
+      "input": "Afbeeldingsknop",
+      "area": "Gebied van image map",
+      "role": "Element getoond als afbeelding"
+    }
+  },
+  "heading": {
+    "level": "Niveau {level}",
+    "empty": "(lege kop)"
+  },
+  "field": {
+    "label": "Voorgelezen naam",
+    "noLabel": "geen",
+    "source": "Afkomstig van",
+    "required": "Gemarkeerd als verplicht",
+    "autocomplete": "autocomplete: {value}",
+    "labelSource": {
+      "label": "een label-element",
+      "aria-labelledby": "aria-labelledby",
+      "aria-label": "aria-label",
+      "title": "het title-attribuut",
+      "placeholder": "alleen de placeholder",
+      "none": "niets"
+    }
+  },
+  "media": {
+    "kind": {
+      "video": "Video",
+      "audio": "Audio",
+      "embed": "Ingesloten speler"
+    },
+    "captions": "Heeft een ondertitelspoor",
+    "noCaptions": "Geen ondertitelspoor in de pagina; ondertitels kunnen nog deel zijn van de speler of de video",
+    "autoplay": "Start vanzelf",
+    "muted": "Gedempt",
+    "controls": "Toont bediening",
+    "noControls": "Geen bediening getoond"
+  },
+  "landmark": {
+    "heading": "Landmarks",
+    "none": "De scan heeft geen landmarks gevonden.",
+    "role": {
+      "banner": "Kop (banner)",
+      "navigation": "Navigatie",
+      "main": "Hoofdinhoud",
+      "complementary": "Aanvullend",
+      "contentinfo": "Voettekst (contentinfo)",
+      "search": "Zoeken",
+      "form": "Formulier",
+      "region": "Regio"
+    }
+  },
+  "skipLink": {
+    "heading": "Links naar een plek op de pagina onder de eerste focusbare elementen",
+    "none": "De scan heeft zo'n link niet gevonden.",
+    "missing": "de plek waarnaar hij verwijst, is niet gevonden",
+    "target": "naar #{target}"
+  },
+  "pageInfo": {
+    "title": "Paginatitel",
+    "language": "Taal van de pagina",
+    "none": "geen"
+  },
+  "summary": {
+    "heading": "Resultaten",
+    "intro": "Wat de antwoorden per criterium op deze pagina opleveren. Een ‘nee’ laat het criterium falen; het slaagt zodra elke stap die het controleert is beantwoord en er één ‘ja’ is.",
+    "partly": "Sommige criteria worden door een test maar deels gecontroleerd: een ‘nee’ laat ze falen, maar bij een ‘ja’ moeten ze nog in de checklist worden beslist.",
+    "caption": "Resultaten per criterium",
+    "criterion": "Criterium",
+    "thisTest": "Deze test",
+    "allTests": "Alle begeleide tests op deze pagina",
+    "checklist": "Nu in de checklist",
+    "notInAudit": "hoort niet bij de norm van deze audit; niet vastgelegd",
+    "apply": "In de checklist vastleggen",
+    "applying": "Bezig met vastleggen…",
+    "applyHint": "Vastleggen zet het checklistresultaat van deze pagina voor elk criterium dat hier een resultaat heeft; criteria die nog open zijn, blijven ongemoeid en opmerkingen blijven bewaard. De resultaten blijven die van de steekproef van deze audit, niet van de hele site.",
+    "applyHintWhole": "Vastleggen zet het resultaat van het hele criterium voor elk criterium dat hier een resultaat heeft; criteria die nog open zijn, blijven ongemoeid en opmerkingen blijven bewaard.",
+    "applied": "{count} resultaat in de checklist vastgelegd. | {count} resultaten in de checklist vastgelegd.",
+    "nothing": "De checklist heeft deze resultaten al.",
+    "applyFailed": "De resultaten konden niet worden vastgelegd.",
+    "openChecklist": "Checklist openen"
+  },
+  "tests": {
+    "keyboard": {
+      "name": "Toetsenbord",
+      "summary": "Gebruik de pagina alleen met het toetsenbord: de focusvolgorde, of de focus zichtbaar is, toetsenbordvallen en de link om naar de inhoud te springen.",
+      "steps": {
+        "skipLink": {
+          "title": "Kan de herhaalde content bovenaan worden overgeslagen?",
+          "do": "Open de pagina, klik in de adresbalk en druk één of twee keer op Tab. Let erop of er een link als ‘Naar de inhoud’ verschijnt, en druk erop op Enter.",
+          "expect": "Ja, als er een link verschijnt om naar de hoofdinhoud te springen en die de focus daarheen verplaatst, of als de pagina koppen of landmarks heeft om de menu's voorbij te gaan. Nee, als het toetsenbord op elke pagina door elke menulink moet."
+        },
+        "reach": {
+          "title": "Is elk bedieningselement met het toetsenbord bereikbaar en bruikbaar?",
+          "do": "Ga met Tab en Shift+Tab door de hele pagina. Open menu's, knoppen, tabbladen, schuifregelaars en pop-ups met Enter, spatie en de pijltoetsen; sluit ze met Escape.",
+          "expect": "Elke link, knop, elk veld en elk bedieningselement is alleen met het toetsenbord bereikbaar en werkt, zonder muis en zonder tijdslimiet per toetsaanslag."
+        },
+        "trap": {
+          "title": "Kan de focus altijd verder?",
+          "do": "Ga tijdens het tabben in elke ingesloten speler, kaart, editor, elk dialoogvenster en elke pop-up, en probeer die met Tab, Shift+Tab of Escape weer te verlaten.",
+          "expect": "De focus raakt nooit vast: hij kan altijd van elk deel van de pagina worden weggehaald, of de pagina zegt welke toets je moet gebruiken."
+        },
+        "order": {
+          "title": "Verplaatst de focus zich in een logische volgorde?",
+          "do": "Druk op Tab van boven tot onder op de pagina en volg waar de focus heen gaat. Open ook een dialoogvenster of menu en kijk waar de focus heen gaat en waar hij terugkomt bij het sluiten.",
+          "expect": "De focus volgt de volgorde waarin je de pagina zou lezen: hij springt niet heen en weer, gaat niet naar verborgen content en komt bij het sluiten van een dialoogvenster terug op het bedieningselement dat het opende."
+        },
+        "visible": {
+          "title": "Zie je altijd waar de focus is?",
+          "do": "Druk langzaam op Tab door de pagina en kijk naar elk element dat focus krijgt, in het lichte en donkere thema als de site beide heeft.",
+          "expect": "Elk element met focus toont een duidelijk zichtbare omlijning, onderstreping of kleurwijziging, zodat je altijd weet waar je bent."
+        },
+        "obscured": {
+          "title": "Is het element met focus zichtbaar op het scherm?",
+          "do": "Druk op Tab door de pagina terwijl vaste kopteksten, voetteksten, cookiebanners en chatknoppen zichtbaar zijn, en scrol als dat nodig is.",
+          "expect": "Geen enkel element met focus is helemaal verborgen achter een vaste koptekst, voettekst, banner of andere content die eroverheen ligt."
+        },
+        "onFocus": {
+          "title": "Laat alleen focus de pagina zoals ze is?",
+          "do": "Druk op Tab door elk bedieningselement zonder op Enter of spatie te drukken.",
+          "expect": "Alleen het verplaatsen van de focus opent geen nieuw venster, verstuurt geen formulier, gaat niet naar een andere pagina en verplaatst de focus niet ergens anders heen."
+        },
+        "shortcuts": {
+          "title": "Kunnen sneltoetsen van één toets worden uitgezet of gewijzigd?",
+          "do": "Zoek uit of de pagina reageert op losse letters, cijfers of leestekens (buiten een veld), bijvoorbeeld in een speler, editor of webapp. Kijk in de hulp of instellingen.",
+          "expect": "Ja, als zulke sneltoetsen kunnen worden uitgezet, ingesteld op Ctrl, Alt of iets dergelijks, of alleen werken als hun bedieningselement focus heeft. Niet van toepassing, als de pagina geen sneltoetsen van één toets heeft."
+        }
+      }
+    },
+    "forms": {
+      "name": "Formulieren",
+      "summary": "Labels van velden, verplichte velden, foutmeldingen en wat er gebeurt tijdens het invullen van een formulier.",
+      "steps": {
+        "hasForm": {
+          "title": "Heeft de pagina een formulier of velden om in te vullen?",
+          "do": "Zoek naar velden, vervolgkeuzelijsten, selectievakjes, keuzerondjes en zoekvakken. De velden die de scan heeft gevonden, staan hieronder.",
+          "expect": "Antwoord ja als er minstens één is. Als je nee antwoordt, worden de andere stappen overgeslagen en zijn hun criteria op deze pagina niet van toepassing."
+        },
+        "labels": {
+          "title": "Heeft elk veld een label dat zegt wat je moet invullen?",
+          "do": "Zoek elk veld hieronder op de pagina. Vergelijk het zichtbare label met de naam die een schermlezer voorleest, die hier staat.",
+          "expect": "Elk veld heeft een zichtbaar label of zichtbare instructie die zegt wat je moet invullen, en de voorgelezen naam bevat de woorden van dat zichtbare label. Een placeholder die verdwijnt tijdens het typen, is op zich niet genoeg.",
+          "item": "Heeft dit veld een goed label?"
+        },
+        "required": {
+          "title": "Zijn verplichte velden in tekst gemarkeerd?",
+          "do": "Kijk hoe verplichte velden zijn gemarkeerd voordat je iets invult.",
+          "expect": "Verplichte velden worden in tekst genoemd of met een symbool dat op de pagina wordt uitgelegd, zoals ‘* verplicht’; niet alleen met kleur."
+        },
+        "errors": {
+          "title": "Worden fouten in tekst beschreven?",
+          "do": "Verstuur het formulier leeg, en daarna met een onjuiste waarde in een veld zoals een e-mailadres of een datum.",
+          "expect": "Elke fout wordt in tekst beschreven en noemt het veld waar het om gaat; ze wordt niet alleen met een rode rand of een pictogram getoond."
+        },
+        "suggestion": {
+          "title": "Zeggen foutmeldingen hoe je de fout herstelt?",
+          "do": "Lees de foutmeldingen van de vorige stap.",
+          "expect": "Als een correctie bekend is, noemt de melding die, bijvoorbeeld het verwachte formaat van een datum (‘dd-mm-jjjj’) of het bereik van een getal. Niet van toepassing, als het formulier geen fouten toonde."
+        },
+        "onInput": {
+          "title": "Laat het invullen van een veld de pagina zoals ze is?",
+          "do": "Wijzig de waarde van elk veld, elke lijst en elk selectievakje zonder op een verzendknop te drukken.",
+          "expect": "Alleen het wijzigen van een waarde verstuurt het formulier niet, opent geen nieuw venster en gaat niet naar een andere pagina, tenzij de pagina dat vooraf heeft gemeld."
+        },
+        "autocomplete": {
+          "title": "Kan de browser velden over de gebruiker invullen?",
+          "do": "Zoek de velden die naar de eigen gegevens van de gebruiker vragen: naam, e-mail, telefoon, adres, geboortedatum. Het autocomplete-attribuut van elk veld staat hieronder.",
+          "expect": "Elk van deze velden heeft een autocomplete-attribuut dat het doel noemt, zoals name, email, tel of street-address. Niet van toepassing, als geen enkel veld naar de eigen gegevens van de gebruiker vraagt."
+        },
+        "redundant": {
+          "title": "Wordt eerder gegeven informatie opnieuw ingevuld?",
+          "do": "Als het formulier meerdere stappen heeft, doorloop ze en kijk of je opnieuw wordt gevraagd naar iets wat je eerder hebt ingevuld.",
+          "expect": "Informatie die eerder in hetzelfde proces is ingevoerd, wordt ingevuld of kan worden geselecteerd, tenzij opnieuw invoeren essentieel is, zoals voor de beveiliging. Niet van toepassing, voor een formulier van één stap."
+        }
+      }
+    },
+    "images": {
+      "name": "Afbeeldingen",
+      "summary": "Of het tekstalternatief van elke afbeelding zegt wat ze overbrengt, afbeeldingen in links, complexe afbeeldingen en afbeeldingen van tekst.",
+      "steps": {
+        "hasImages": {
+          "title": "Heeft de pagina afbeeldingen?",
+          "do": "Zoek naar foto's, pictogrammen, logo's, grafieken, afbeeldingsknoppen en illustraties. De afbeeldingen die de scan heeft gevonden, staan hieronder.",
+          "expect": "Antwoord ja als er minstens één is. Als je nee antwoordt, worden de andere stappen overgeslagen."
+        },
+        "alt": {
+          "title": "Heeft elke afbeelding het juiste tekstalternatief?",
+          "do": "Zoek elke afbeelding hieronder op de pagina en lees het tekstalternatief. Vraag je af wat de afbeelding een ziende bezoeker vertelt.",
+          "expect": "Een afbeelding die betekenis draagt, heeft een tekstalternatief dat kort hetzelfde zegt (niet ‘afbeelding’ of een bestandsnaam). Een decoratieve afbeelding heeft een leeg tekstalternatief, zodat schermlezers haar overslaan. Een pictogram dat als knop dient, wordt genoemd naar wat het doet.",
+          "item": "Is dit tekstalternatief juist voor deze afbeelding?"
+        },
+        "linked": {
+          "title": "Zeggen afbeeldingen in links waar de link heen gaat?",
+          "do": "Bekijk de afbeeldingen in links en knoppen, gemarkeerd in de lijst. Lees de tekst van de link samen met het tekstalternatief van de afbeelding.",
+          "expect": "Als een afbeelding de enige inhoud van een link of knop is, zegt het tekstalternatief waar de link heen gaat of wat de knop doet, zoals ‘Home’ voor een logo. Niet van toepassing, als er geen afbeelding in een link staat."
+        },
+        "complex": {
+          "title": "Worden grafieken en diagrammen volledig beschreven?",
+          "do": "Zoek naar grafieken, kaarten, infographics en diagrammen.",
+          "expect": "De informatie die ze tonen, staat ook in tekst op de pagina of achter een link vlak bij, zoals een tabel met de waarden van de grafiek. Niet van toepassing, als er geen zijn."
+        },
+        "textImages": {
+          "title": "Wordt tekst als tekst getoond, niet als afbeelding?",
+          "do": "Zoek naar tekst die deel is van een afbeelding: banners, knoppen, citaten, koppen. Zoom in; tekst in een afbeelding wordt wazig.",
+          "expect": "Tekst is echte tekst, opgemaakt met CSS, behalve in logo's of waar de specifieke weergave essentieel is. Niet van toepassing, als geen enkele afbeelding tekst bevat."
+        }
+      }
+    },
+    "headings": {
+      "name": "Koppen en paginastructuur",
+      "summary": "De paginatitel, de taal, de opbouw van de koppen, landmarks en de leesvolgorde.",
+      "steps": {
+        "title": {
+          "title": "Zegt de paginatitel wat de pagina is?",
+          "do": "Lees de titel in het browsertabblad, die ook hieronder staat.",
+          "expect": "De titel noemt het onderwerp of doel van de pagina en onderscheidt haar van de andere pagina's van de site, bijvoorbeeld ‘Contact – Stadsbibliotheek’."
+        },
+        "language": {
+          "title": "Is de taal van de pagina juist ingesteld?",
+          "do": "Vergelijk de taalcode hieronder met de taal waarin de pagina is geschreven.",
+          "expect": "De code is de hoofdtaal van de pagina, zoals en voor Engels, tr voor Turks of de voor Duits."
+        },
+        "describe": {
+          "title": "Beschrijft elke kop zijn sectie?",
+          "do": "Lees bij elke kop hieronder de content die erop volgt op de pagina.",
+          "expect": "De kop zegt waar de sectie over gaat; hij is niet leeg, vaag (‘Meer’) of herhaald voor verschillende secties.",
+          "item": "Beschrijft deze kop de sectie erna?"
+        },
+        "structure": {
+          "title": "Passen de kopniveaus bij de structuur van de pagina?",
+          "do": "Bekijk de opbouw van de koppen hieronder en vergelijk die met de pagina. Zoek naar tekst die eruitziet als een kop (groter, vet, op een eigen regel) maar niet in de lijst staat.",
+          "expect": "De pagina heeft een hoofdkop, meestal één kop van niveau 1, en secties en subsecties gebruiken lagere niveaus op volgorde. Tekst die eruitziet als een kop, is als kop gemarkeerd, en tekst die geen kop is, is dat niet."
+        },
+        "landmarks": {
+          "title": "Zijn de belangrijkste gebieden van de pagina gemarkeerd?",
+          "do": "Bekijk de landmarks die de scan heeft gevonden, hieronder, en vergelijk ze met de kop, menu's, hoofdinhoud en voettekst van de pagina.",
+          "expect": "De hoofdinhoud, de menu's, de kop en de voettekst zijn elk als landmark gemarkeerd, en meerdere gebieden van dezelfde soort hebben namen die ze onderscheiden."
+        },
+        "readingOrder": {
+          "title": "Is de pagina begrijpelijk in haar leesvolgorde?",
+          "do": "Lees de pagina in de volgorde van de code: met een schermlezer, door stijlen uit te zetten (in Firefox: Beeld → Paginastijl → Geen stijl), of door alle tekst te selecteren en in een teksteditor te plakken.",
+          "expect": "De content leest nog steeds in een volgorde die de betekenis behoudt: instructies komen vóór de velden waar ze over gaan, en kolommen of vakken mengen geen zinnen."
+        }
+      }
+    },
+    "media": {
+      "name": "Media",
+      "summary": "Geluid dat vanzelf afspeelt, bewegende en flitsende content, ondertitels, transcripten en audiodescriptie.",
+      "steps": {
+        "autoplay": {
+          "title": "Kan geluid dat vanzelf start, worden gestopt?",
+          "do": "Laad de pagina met het geluid aan en luister een paar seconden. De spelers die de scan heeft gevonden, staan hieronder.",
+          "expect": "Er speelt geen geluid vanzelf langer dan 3 seconden af, of een bedieningselement aan het begin van de pagina pauzeert of stopt het of regelt het volume. Niet van toepassing, als er niets vanzelf afspeelt."
+        },
+        "moving": {
+          "title": "Kan bewegende content worden gepauzeerd?",
+          "do": "Zoek naar carrousels, sliders, scrollend nieuws, animaties en video's die vanzelf starten en langer dan 5 seconden duren.",
+          "expect": "Elk ervan kan door de gebruiker worden gepauzeerd, gestopt of verborgen. Niet van toepassing, als niets langer dan 5 seconden vanzelf beweegt, knippert of scrolt."
+        },
+        "flashing": {
+          "title": "Is de pagina vrij van snel flitsen?",
+          "do": "Bekijk de pagina en de video's en animaties erop op flitsen: snelle wisselingen tussen licht en donker, of fel rood.",
+          "expect": "Niets flitst meer dan drie keer in één seconde."
+        },
+        "hasMedia": {
+          "title": "Heeft de pagina video of audio?",
+          "do": "Zoek naar video's, audiospelers, podcasts en ingesloten spelers, die hieronder staan zoals de scan ze heeft gevonden.",
+          "expect": "Antwoord ja als er minstens één vooraf opgenomen of live video- of audio-item is. Als je nee antwoordt, worden de andere stappen overgeslagen en zijn hun criteria op deze pagina niet van toepassing."
+        },
+        "captions": {
+          "title": "Heeft elke video met geluid ondertitels?",
+          "do": "Speel elke video hieronder af en zet de ondertitels in de speler aan.",
+          "expect": "Er zijn ondertitels, gelijk met de spraak, met alle spraak, wie er spreekt en belangrijke geluiden. Automatische ondertitels die niet zijn nagekeken, zijn meestal niet genoeg. Kies niet van toepassing voor audio zonder video.",
+          "item": "Heeft deze video juiste ondertitels?"
+        },
+        "alternative": {
+          "title": "Hebben items met alleen audio of alleen video een tekstalternatief?",
+          "do": "Zoek naar podcasts en opnames zonder beeld, en naar video's zonder geluid.",
+          "expect": "Alleen audio heeft een transcript. Video zonder geluid heeft een transcript of een audiospoor dat beschrijft wat er te zien is. Niet van toepassing, als er geen zulk item is."
+        },
+        "description": {
+          "title": "Wordt beschreven wat er in de video's gebeurt?",
+          "do": "Speel elke video af met je ogen dicht, of luister alleen. Noteer wat je mist.",
+          "expect": "Informatie die alleen in beeld wordt getoond (tekst op het scherm, handelingen, mensen), wordt beschreven in een audiodescriptie of in een volledig tekstalternatief van de video. Ook ja als de geluidsband al het belangrijke al zegt."
+        },
+        "audioDescription": {
+          "title": "Hebben de video's audiodescriptie?",
+          "do": "Zoek in elke speler naar een spoor met audiodescriptie of een versie van de video met audiodescriptie.",
+          "expect": "Informatie die alleen in beeld wordt getoond, wordt uitgesproken in een audiodescriptie; een tekstalternatief alleen is hier niet genoeg. Ook ja als de geluidsband al het belangrijke al zegt."
+        },
+        "live": {
+          "title": "Hebben livevideo's live-ondertitels?",
+          "do": "Als de pagina een livestream of uitzending toont, speel die af en zet de ondertitels aan.",
+          "expect": "Live spraak wordt live ondertiteld. Niet van toepassing, als er geen livevideo met geluid is."
+        },
+        "controls": {
+          "title": "Zijn de spelers bruikbaar met het toetsenbord en een schermlezer?",
+          "do": "Ga met Tab naar elke speler en gebruik afspelen, pauzeren, volume, ondertitels en volledig scherm met het toetsenbord. Luister zo mogelijk met een schermlezer naar de namen van de knoppen.",
+          "expect": "Elk bedieningselement van de speler is bereikbaar en bruikbaar met het toetsenbord en heeft een naam die zegt wat het doet, zoals ‘Afspelen’ of ‘Ondertitels’."
+        }
+      }
+    }
+  }
+}

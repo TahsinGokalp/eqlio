@@ -1,0 +1,72 @@
+{
+  "title": "Resultaten per criterium",
+  "documentTitle": "Resultaten per criterium: {name}",
+  "backToAudit": "Terug naar de audit",
+  "open": "Resultaten per criterium tonen",
+  "auditIntro": "Bekijk elk succescriterium met wat de scan heeft gevonden, het resultaat dat een persoon heeft gegeven, de status en het bewijs, en download ze of een rapport.",
+  "notice": "Dit zijn de resultaten van deze audit, op de steekproef van pagina's. Het is geen verklaring van conformiteit van de hele site.",
+  "loadFailed": "De resultaten konden niet worden geladen.",
+  "summary": {
+    "heading": "Samenvatting",
+    "counts": "Succescriteria per status",
+    "total": "Totaal",
+    "met": "In deze audit is {percent} % van de succescriteria geslaagd of niet van toepassing.",
+    "metNotShown": "Er wordt geen aandeel behaalde criteria gegeven zolang één succescriterium niet is beoordeeld. | Er wordt geen aandeel behaalde criteria gegeven zolang {count} succescriteria niet zijn beoordeeld."
+  },
+  "status": {
+    "passed": "Geslaagd",
+    "failed": "Gefaald",
+    "notApplicable": "Niet van toepassing",
+    "notEvaluated": "Niet beoordeeld"
+  },
+  "automated": {
+    "violations": "Eén fout gevonden | {count} fouten gevonden",
+    "clean": "Geen fouten gevonden door de regels die het controleren",
+    "notCovered": "Niet gedekt: geen regel controleert het",
+    "noScan": "Geen scan om mee te vergelijken",
+    "needsReview": "Eén resultaat te beoordelen | {count} resultaten te beoordelen"
+  },
+  "rules": {
+    "heading": "Hoe de status wordt bepaald",
+    "intro": "De status komt alleen uit de resultaten van een persoon; de bevinding van de scan staat ernaast.",
+    "items": [
+      "Een fout voor het hele criterium of op een willekeurige steekproefpagina laat het falen.",
+      "Anders telt het resultaat dat voor het hele criterium is gegeven.",
+      "Anders is het, zodra elke steekproefpagina een resultaat heeft, geslaagd als het op een pagina is geslaagd, en niet van toepassing als het op geen enkele pagina van toepassing was.",
+      "Tot dan is het niet beoordeeld, ook als de scan geen fout heeft gevonden.",
+      "Het aandeel behaalde criteria wordt pas gegeven als elk criterium is beoordeeld."
+    ]
+  },
+  "table": {
+    "heading": "Succescriteria",
+    "caption": "Succescriteria met automatisch resultaat, handmatig resultaat, status en bewijs",
+    "region": "Tabel met succescriteria",
+    "filter": "Tonen",
+    "all": "Alle criteria",
+    "shown": "{shown} van {total} criteria getoond",
+    "criterion": "Succescriterium",
+    "automated": "Automatisch resultaat",
+    "manual": "Handmatig resultaat",
+    "status": "Status",
+    "evidence": "Bewijs",
+    "level": "Niveau {level}",
+    "pages": "Gecontroleerde pagina's: {checked} van {total}; gefaald op {failed}",
+    "noEvidence": "Geen",
+    "screenshot": "Schermafbeelding: {name}",
+    "address": "Adres",
+    "selector": "Element",
+    "onPage": "op {page}"
+  },
+  "export": {
+    "heading": "Downloaden",
+    "intro": "De tabel als bestand, met de namen van de criteria in de taal van de interface.",
+    "csv": "CSV downloaden",
+    "json": "JSON downloaden"
+  },
+  "reports": {
+    "heading": "Auditrapport",
+    "intro": "Download de resultaten van de audit als toegankelijk HTML-bestand of als getagde pdf, in elke rapporttaal. Het rapport toont de audit zoals die is op het moment dat het rapport wordt gemaakt; er staat in dat het het resultaat van deze audit is en geen verklaring van conformiteit.",
+    "listLabel": "Rapporten van deze audit",
+    "deleteBody": "Het rapport in het {language} van {date} wordt met zijn HTML- en pdf-bestanden verwijderd. De audit en zijn resultaten blijven bestaan. Dit kan niet ongedaan worden gemaakt."
+  }
+}

@@ -1,0 +1,187 @@
+{
+  "title": "Toegankelijkheidsverklaringen",
+  "documentTitle": "Toegankelijkheidsverklaringen: {name}",
+  "intro": "Stel op basis van deze audit een concept van een toegankelijkheidsverklaring op, in de opmaak van het EU-model, Duitsland of het Verenigd Koninkrijk. De audit vult de datums, de methode en de gefaalde criteria in; je organisatie vult de rest aan en controleert elke zin.",
+  "responsibility": "De juridische verantwoordelijkheid voor een toegankelijkheidsverklaring ligt bij de organisatie die haar publiceert. Eqlio maakt een concept op basis van de audit; het toetst de verklaring niet aan de wet en doet geen uitspraak over conformiteit.",
+  "auditIntro": "Stel op basis van deze voltooide audit een concept van een toegankelijkheidsverklaring op: EU-model, Duitsland of Verenigd Koninkrijk.",
+  "auditIntroUnlocked": "Zodra de audit is voltooid en vergrendeld, kan er een concept van een toegankelijkheidsverklaring van worden opgesteld.",
+  "open": "Toegankelijkheidsverklaringen",
+  "backToAudit": "Terug naar de audit",
+  "notFound": "Deze audit is niet gevonden.",
+  "loadFailed": "De verklaringen konden niet worden geladen. Probeer het later opnieuw.",
+  "listHeading": "Verklaringen van deze audit",
+  "empty": "Er is nog geen verklaring op basis van deze audit opgesteld.",
+  "noStatus": "Geen nalevingsstatus gekozen",
+  "missingCount": "Eén verplicht onderdeel ontbreekt | {count} verplichte onderdelen ontbreken",
+  "complete": "Verplichte inhoud volledig",
+  "updated": "Laatst gewijzigd op {date}",
+  "notCompleted": "Een verklaring wordt opgesteld op basis van een voltooide audit. Rond de audit eerst af en vergrendel hem in de checklist.",
+  "openChecklist": "Checklist openen",
+  "newHeading": "Verklaring opstellen",
+  "templateLegend": "Sjabloon",
+  "templateHint": {
+    "eu": "De modelverklaring van Uitvoeringsbesluit (EU) 2018/1523 van de Commissie, in het Engels, Turks, Duits of Spaans. Er is geen officiële Turkse tekst; de Turkse tekst is een vertaling van Eqlio.",
+    "germany": "In het Duits. Overheidsinstanties van de federatie: de verklaring volgens § 12b BGG en § 7 BITV 2.0. Dienstverleners: de informatie volgens § 14 en bijlage 3 van de BFSG.",
+    "unitedKingdom": "In het Engels, volgens de voorbeeldverklaring van de Britse overheid en de formuleringen die zij als wettelijk verplicht aanmerkt."
+  },
+  "template": {
+    "eu": "EU-modelverklaring",
+    "germany": "Duitsland",
+    "unitedKingdom": "Verenigd Koninkrijk"
+  },
+  "basisLegend": "Wie publiceert haar",
+  "basis": {
+    "bitv": "Duitsland: overheidsinstantie (BGG, BITV 2.0)",
+    "bfsg": "Duitsland: dienstverlener (BFSG)"
+  },
+  "language": "Taal",
+  "onlyLanguage": "Dit sjabloon is in het {language} geschreven.",
+  "create": "Verklaring opstellen",
+  "creating": "Bezig met opstellen…",
+  "createFailed": "De verklaring kon niet worden opgesteld. Probeer het opnieuw.",
+  "status": {
+    "full": "Voldoet volledig",
+    "partial": "Voldoet gedeeltelijk",
+    "notCompliant": "Voldoet niet"
+  },
+  "method": {
+    "selfAssessment": "Zelfbeoordeling door de organisatie",
+    "thirdParty": "Beoordeling door een derde partij"
+  },
+  "files": {
+    "heading": "HTML en PDF",
+    "intro": "De verklaring als toegankelijke HTML-pagina om op de site te plaatsen, en hetzelfde document als pdf. De bestanden tonen de verklaring zoals die is opgeslagen op het moment dat ze worden gemaakt.",
+    "language": "De bestanden zijn in het {language} geschreven, de taal van de verklaring.",
+    "create": "Bestanden maken",
+    "incomplete": "De verklaring mist nog verplichte inhoud. Vul de onderdelen in die hierboven staan."
+  },
+  "editor": {
+    "title": "Toegankelijkheidsverklaring",
+    "documentTitle": "Toegankelijkheidsverklaring: {kind}",
+    "back": "Alle verklaringen van deze audit",
+    "notFound": "Deze verklaring is niet gevonden.",
+    "save": "Verklaring opslaan",
+    "saving": "Bezig met opslaan…",
+    "saved": "De verklaring is opgeslagen.",
+    "saveFailed": "De verklaring kon niet worden opgeslagen. Probeer het opnieuw.",
+    "fromAudit": {
+      "heading": "Uit de audit",
+      "counts": "{total} criteria: {passed} geslaagd, {failed} gefaald, {notApplicable} niet van toepassing, {notEvaluated} niet beoordeeld.",
+      "suggested": "De resultaten van de audit wijzen op: {status}.",
+      "noSuggestion": "De resultaten van de audit wijzen niet op een nalevingsstatus: geen enkel criterium heeft gefaald, maar niet elk criterium is beoordeeld.",
+      "fullChosenByPerson": "Eqlio kiest niet voor je dat de verklaring volledig voldoet; kies dat zelf als het klopt.",
+      "items": "Geen gefaald criterium om als niet toegankelijk te vermelden. | Eén gefaald criterium staat hieronder als niet toegankelijk vermeld. | {count} gefaalde criteria staan hieronder als niet toegankelijk vermeld."
+    },
+    "missing": {
+      "heading": "Ontbreekt nog",
+      "intro": "De bestanden kunnen worden gemaakt zodra deze verplichte inhoud is ingevuld en opgeslagen:",
+      "fields": {
+        "organisation": "De organisatie",
+        "scope": "Waarop de verklaring van toepassing is",
+        "siteName": "De naam van de website of applicatie",
+        "legislation": "De wetgeving",
+        "standard": "De norm",
+        "status": "De nalevingsstatus",
+        "nonAccessibleContent": "De inhoud die niet toegankelijk is",
+        "preparedOn": "De datum waarop de verklaring is opgesteld",
+        "feedback": "Een manier om feedback te geven: een adres, e-mail of telefoon",
+        "serviceDescription": "Een algemene beschrijving van de dienst",
+        "serviceDelivery": "Hoe de dienst wordt uitgevoerd",
+        "enforcementBody": "De instantie waartoe men zich kan wenden",
+        "enforcementUrl": "Het adres van de instantie waartoe men zich kan wenden"
+      }
+    },
+    "sections": {
+      "organisation": "Organisatie en toepassingsgebied",
+      "status": "Nalevingsstatus",
+      "nonAccessible": "Niet-toegankelijke inhoud",
+      "barriers": "Bekende drempels",
+      "preparation": "Opstelling van de verklaring",
+      "feedback": "Feedback en contact",
+      "enforcement": "Handhavingsprocedure",
+      "conciliation": "Bemiddelingsprocedure",
+      "market": "Markttoezichtautoriteit",
+      "optional": "Optionele inhoud"
+    },
+    "fields": {
+      "organisation": "Organisatie",
+      "siteName": "Naam van de website of applicatie",
+      "scope": "Waarop de verklaring van toepassing is",
+      "legislation": "Wetgeving",
+      "standard": "Norm of technische specificatie",
+      "serviceDescription": "Algemene beschrijving van de dienst",
+      "serviceDelivery": "Hoe de dienst wordt uitgevoerd",
+      "status": "Nalevingsstatus",
+      "disproportionateBurden": "Onevenredige last",
+      "outOfScope": "Inhoud die buiten het toepassingsgebied van de wetgeving valt",
+      "alternatives": "Toegankelijke alternatieven",
+      "preparedOn": "Opgesteld op",
+      "lastReviewedOn": "Laatst herzien op (optioneel)",
+      "method": "Methode",
+      "methodNote": "Meer over hoe er is beoordeeld (optioneel)",
+      "reportUrl": "Adres van het evaluatierapport (optioneel)",
+      "feedbackUrl": "Adres van het feedbackformulier of de feedbackpagina",
+      "contactEmail": "E-mail",
+      "contactPhone": "Telefoon",
+      "contactDetails": "Wie feedback behandelt, en andere manieren om contact op te nemen",
+      "northernIreland": "De organisatie is gevestigd in Noord-Ierland (klachten gaan naar de Equality Commission for Northern Ireland)",
+      "enforcementBody": "Naam",
+      "enforcementUrl": "Adres",
+      "enforcementContact": "Contactgegevens",
+      "improvements": "Wat er wordt gedaan om de toegankelijkheid te verbeteren"
+    },
+    "hints": {
+      "scope": "Bijvoorbeeld het adres van de site en de subdomeinen ervan. Geef voor een mobiele applicatie de versie en de datum.",
+      "legislation": "Zoals het luidt na \"overeenkomstig\", bijvoorbeeld de nationale wet die Richtlijn (EU) 2016/2102 omzet.",
+      "standard": "Zoals het luidt na \"voldoet aan\". Overgenomen uit de audit; wijzig het als je naar een geharmoniseerde norm verwijst.",
+      "status": "Voldoet volledig alleen als aan elke eis zonder uitzonderingen is voldaan; voldoet gedeeltelijk als aan de meeste is voldaan; voldoet niet als aan de meeste niet is voldaan.",
+      "disproportionateBurden": "Inhoud waarvoor een onevenredige last wordt ingeroepen, en waarom. Daarvoor is eerst een beoordeling nodig.",
+      "preparation": "De verklaring vermeldt dat ze is gebaseerd op deze audit: {pages} pagina's van een steekproef, gedateerd {date}, en de methode die hieronder is gekozen.",
+      "feedback": "Minstens één manier om drempels te melden en om inhoud te vragen die niet toegankelijk is.",
+      "feedbackOptional": "Optioneel voor de informatie volgens de BFSG.",
+      "ukEnforcement": "De tekst over handhaving ligt vast in de voorbeeldverklaring van de Britse overheid en kan niet worden gewijzigd.",
+      "enforcement": "De instantie waartoe men zich kan wenden als het antwoord op een melding of verzoek niet bevredigend is.",
+      "conciliation": "§ 12b BGG vraagt om een vermelding van de bemiddelingsprocedure van § 16 BGG en een link naar de Schlichtungsstelle; wijzig dit als een deelstaatwet een andere instantie noemt.",
+      "market": "Bijlage 3 van de BFSG vraagt om de bevoegde markttoezichtautoriteit."
+    },
+    "confirm": {
+      "warning": "De audit toont niet dat volledig wordt voldaan: {failed} criteria zijn gefaald en {notEvaluated} zijn niet beoordeeld.",
+      "explain": "Voldoet volledig betekent dat aan elke eis zonder uitzonderingen is voldaan. Kies dit alleen als je organisatie dat buiten de audit om heeft vastgesteld; zij is verantwoordelijk voor de verklaring.",
+      "label": "Ik bevestig dat de verklaring mag vermelden dat volledig wordt voldaan, en dat mijn organisatie daarvoor de verantwoordelijkheid neemt.",
+      "done": "Volledige naleving is uitdrukkelijk bevestigd."
+    },
+    "items": {
+      "heading": "Inhoud die niet aan de eisen voldoet",
+      "intro": "Opgesteld op basis van de gefaalde criteria van de audit. Beschrijf in eenvoudige woorden wat niet toegankelijk is en, als je kunt, wanneer het wordt opgelost.",
+      "empty": "Niets vermeld.",
+      "item": "Onderdeel {number}",
+      "text": "Beschrijving",
+      "textHint": "Bijvoorbeeld: het inlogformulier kan niet met een toetsenbord worden gebruikt.",
+      "criterion": "Succescriterium (optioneel)",
+      "criterionHint": "Het nummer ervan, bijvoorbeeld 2.1.1.",
+      "remove": "Verwijderen",
+      "removeLabel": "onderdeel {number}",
+      "removed": "Onderdeel {number} verwijderd.",
+      "add": "Onderdeel toevoegen"
+    },
+    "errors": {
+      "url": "Voer een adres in dat begint met https:// of http://.",
+      "email": "Voer een e-mailadres in.",
+      "itemText": "Beschrijf elk onderdeel, of verwijder de lege.",
+      "items": "Controleer de onderdelen: elk heeft een beschrijving van maximaal 1000 tekens nodig en, indien opgegeven, een succescriterium van de audit.",
+      "confirmFull": "Bevestig dat volledig wordt voldaan, of kies een andere status.",
+      "length": "Deze tekst is te lang."
+    },
+    "delete": {
+      "heading": "Verklaring verwijderen",
+      "intro": "Verwijdert de verklaring en de bestanden ervan. De audit blijft zoals hij is.",
+      "button": "Verklaring verwijderen",
+      "title": "Deze verklaring verwijderen?",
+      "body": "De verklaring en de HTML- en pdf-bestanden ervan worden verwijderd. Dit kan niet ongedaan worden gemaakt.",
+      "confirm": "Verwijderen",
+      "deleting": "Bezig met verwijderen…",
+      "done": "De verklaring is verwijderd.",
+      "failed": "De verklaring kon niet worden verwijderd. Probeer het opnieuw."
+    }
+  }
+}

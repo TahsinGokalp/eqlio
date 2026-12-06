@@ -1,0 +1,8 @@
+{
+  "standardName": "BITV 2.0-teststappen (EN 301 549 V{version})",
+  "step": "Teststap",
+  "issueCheck": "{check} {name} (BITV 2.0)",
+  "form": {
+    "note": "De teststappen zijn van Eqlio zelf: de clausules van de gekozen versie van EN 301 549, met 9.1.1.1 en 9.1.3.1 in delen gesplitst, en de controles die BITV 2.0 toevoegt voor websites van overheidsinstanties (Duitse Gebarentaal en Eenvoudige Taal op de startpagina, de verklaring en het feedbackmechanisme bereikbaar vanaf elke pagina). Ze zijn geen officiële testprocedure, en de audit en het rapport zijn geen keurmerk of certificaat."
+  }
+}

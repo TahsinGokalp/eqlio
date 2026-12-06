@@ -1,0 +1,73 @@
+{
+  "title": "Weergave",
+  "intro": "Kies de kleur van het paneel voor iedereen die deze installatie gebruikt, en of deze browser het licht of donker toont.",
+  "colour": {
+    "heading": "Themakleur",
+    "hint": "Geldt voor elke gebruiker van deze installatie. Elke kant-en-klare kleur is gecontroleerd op contrast in het lichte en het donkere thema. De kleuren van statussen en ernst blijven hetzelfde, en ze worden altijd ook in tekst genoemd.",
+    "legend": "Kleur",
+    "palette": {
+      "indigo": "Indigo (standaard)",
+      "blue": "Blauw",
+      "teal": "Blauwgroen",
+      "green": "Groen",
+      "violet": "Violet",
+      "magenta": "Magenta",
+      "orange": "Oranje",
+      "graphite": "Grafiet",
+      "custom": "Je eigen kleur"
+    },
+    "custom": "Je kleur",
+    "customHint": "Voer een kleur in als #rrggbb, bijvoorbeeld de kleur van je organisatie. Ze heeft een contrast van minstens {min}:1 nodig met de achtergronden van het lichte thema. De tint voor het donkere thema en de tinten voor aanwijzen en indrukken worden ervan afgeleid.",
+    "picker": "Kleur kiezen",
+    "contrast": "Laagste contrast met de achtergronden van het lichte thema: {ratio}:1. Voldoende.",
+    "invalid": "Voer een kleur in als #rrggbb, bijvoorbeeld #3b3fd8.",
+    "lowContrast": "Deze kleur is te licht: het contrast is {ratio}:1, er is minstens {min}:1 nodig.",
+    "suggestion": "De dichtstbijzijnde tint die donker genoeg is, is {colour}.",
+    "useSuggestion": "{colour} gebruiken",
+    "save": "Kleur opslaan",
+    "saved": "De themakleur is opgeslagen.",
+    "saveFailed": "De themakleur kon niet worden opgeslagen."
+  },
+  "mode": {
+    "heading": "Licht of donker",
+    "legend": "Thema",
+    "hint": "Alleen in deze browser opgeslagen, zodat iedereen zelf kiest. Het geldt meteen."
+  },
+  "report": {
+    "heading": "Rapporten",
+    "hint": "Scanrapporten, auditrapporten en toegankelijkheidsverklaringen tonen bovenaan de naam en het logo van de organisatie en gebruiken de themakleur voor koppen. Een kleur met minder dan 4,5:1 contrast op wit wordt vervangen door de standaardkleur. De vermelding dat een rapport met Eqlio is gemaakt, blijft onderaan staan.",
+    "name": "Naam van de organisatie",
+    "nameHint": "Bovenaan elk rapport getoond. Laat het leeg om geen naam te tonen.",
+    "nameTooLong": "Voer maximaal {max} tekens in.",
+    "saveName": "Naam opslaan",
+    "nameSaved": "De naam van de organisatie is opgeslagen.",
+    "nameSaveFailed": "De naam van de organisatie kon niet worden opgeslagen.",
+    "loadFailed": "De rapportinstellingen konden niet worden geladen.",
+    "colour": "Kleur in rapporten: {colour}.",
+    "logoHeading": "Logo",
+    "logoHint": "Een project kan een eigen logo hebben, in te stellen op de instellingenpagina van het project; de rapporten ervan tonen dan dat logo."
+  },
+  "logo": {
+    "current": "Huidig logo",
+    "none": "Er is geen logo ingesteld.",
+    "file": "Logobestand",
+    "replace": "Door ander bestand vervangen",
+    "fileHint": "PNG of SVG, maximaal {size} KiB. Scripts, links naar andere bestanden en alles wat geen tekening is, worden uit een SVG verwijderd.",
+    "wrongType": "Kies een PNG- of SVG-bestand.",
+    "tooLarge": "Het bestand is te groot: het mag maximaal {size} KiB zijn.",
+    "unreadable": "Het bestand kon niet worden gelezen.",
+    "fileRequired": "Kies een logobestand.",
+    "rejected": "Dit bestand kan niet als logo worden gebruikt. Kies een PNG- of SVG-afbeelding.",
+    "alt": "Tekstalternatief",
+    "altHint": "Wordt voorgelezen in plaats van het logo, in de HTML en de pdf, bijvoorbeeld de naam van de organisatie.",
+    "altRequired": "Voer een tekstalternatief voor het logo in.",
+    "altTooLong": "Voer maximaal {max} tekens in.",
+    "save": "Logo opslaan",
+    "saved": "Het logo is opgeslagen.",
+    "saveFailed": "Het logo kon niet worden opgeslagen.",
+    "remove": "Logo verwijderen",
+    "removed": "Het logo is verwijderd.",
+    "removeFailed": "Het logo kon niet worden verwijderd.",
+    "loadFailed": "Het logo kon niet worden geladen."
+  }
+}

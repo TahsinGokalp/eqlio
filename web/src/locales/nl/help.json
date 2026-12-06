@@ -1,0 +1,16 @@
+{
+  "title": "Hulp bij regels",
+  "back": "Terug",
+  "rule": "Regel",
+  "notFound": "Er is geen hulppagina voor de regel {rule}.",
+  "loadFailed": "De hulppagina kon niet worden geladen.",
+  "untranslated": "Deze pagina is nog niet in het {language} vertaald en wordt daarom in het Engels getoond.",
+  "criterionNumber": "WCAG {number}",
+  "understanding": "Understanding-document",
+  "understandingOf": "(WCAG {number})",
+  "notice": "Automatische controles vinden maar een deel van de fouten op deze succescriteria. De rest moet nog door een persoon worden gecontroleerd.",
+  "example": {
+    "incorrect": "Onjuist voorbeeld",
+    "correct": "Juist voorbeeld"
+  }
+}

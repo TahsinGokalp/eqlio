@@ -1,0 +1,172 @@
+{
+  "title": "Checklist",
+  "documentTitle": "Checklist: {name}",
+  "auditIntro": "Leg voor elk succescriterium van de norm van de audit een resultaat vast: voor het hele criterium of per pagina, met opmerkingen en bewijs.",
+  "open": "Checklist openen",
+  "backToAudit": "Terug naar de audit",
+  "backToChecklist": "Terug naar de checklist",
+  "pages": "geen steekproefpagina's | 1 steekproefpagina | {count} steekproefpagina's",
+  "loadFailed": "De checklist kon niet worden geladen.",
+  "scan": "De bevindingen van de regelengine komen uit de scan van {date}.",
+  "openScan": "Scan openen",
+  "noScan": "Dit project heeft geen voltooide scan, dus er worden geen bevindingen van de regelengine getoond.",
+  "noSample": "De audit heeft nog geen steekproefpagina's. Resultaten kunnen voor hele criteria worden gegeven; voeg pagina's aan de steekproef toe om ze per pagina te geven.",
+  "unknownUser": "een verwijderd account",
+  "outcome": {
+    "notChecked": "Niet gecontroleerd",
+    "pass": "Geslaagd",
+    "fail": "Gefaald",
+    "notApplicable": "Niet van toepassing"
+  },
+  "automation": {
+    "automated": "Grotendeels gecontroleerd door de regelengine",
+    "partial": "Deels gecontroleerd door de regelengine",
+    "manual": "Alleen door een persoon gecontroleerd"
+  },
+  "progress": {
+    "heading": "Voortgang",
+    "text": "{checked} van {total} criteria gecontroleerd"
+  },
+  "lock": {
+    "heading": "Audit afronden",
+    "intro": "Als elk criterium is gecontroleerd, vergrendel je de audit als voltooid. Een vergrendelde audit kan niet meer worden gewijzigd: niet de gegevens, de steekproef, de resultaten of het bewijs. Uit de fouten kunnen nog wel problemen worden vastgelegd.",
+    "openCriteria": "Elk criterium is gecontroleerd. | 1 criterium is nog niet gecontroleerd. | {count} criteria zijn nog niet gecontroleerd.",
+    "button": "Als voltooid vergrendelen",
+    "confirmTitle": "Audit vergrendelen?",
+    "confirmBody": "De audit wordt op voltooid gezet en kan niet meer worden gewijzigd. Dit kan niet ongedaan worden gemaakt.",
+    "apply": "Audit vergrendelen",
+    "locking": "Bezig met vergrendelen…",
+    "done": "De audit is als voltooid vergrendeld.",
+    "failed": "De audit kon niet worden vergrendeld.",
+    "locked": "Op {date} door {user} als voltooid vergrendeld. Kan niet meer worden gewijzigd.",
+    "lockedNoUser": "Op {date} als voltooid vergrendeld. Kan niet meer worden gewijzigd."
+  },
+  "list": {
+    "heading": "Succescriteria",
+    "filter": "Tonen",
+    "filters": {
+      "all": "Alle criteria",
+      "notChecked": "Niet gecontroleerd",
+      "pass": "Geslaagd",
+      "fail": "Gefaald",
+      "notApplicable": "Niet van toepassing",
+      "suggested": "Fout voorgesteld door de scan"
+    },
+    "shown": "{shown} van {total} criteria getoond"
+  },
+  "item": {
+    "level": "Niveau {level}",
+    "noFindings": "De scan heeft voor dit criterium niets gevonden.",
+    "findings": "De scan heeft {failures} en {review} gevonden.",
+    "failures": "geen fouten | 1 fout | {count} fouten",
+    "toReview": "geen resultaten te beoordelen | 1 resultaat te beoordelen | {count} resultaten te beoordelen",
+    "pages": "Gecontroleerde pagina's: {checked} van {total}",
+    "evidence": "geen bewijs | 1 bewijsstuk | {count} bewijsstukken",
+    "updated": "{date}, {user}",
+    "suggested": "Voorgesteld: {outcome}"
+  },
+  "criterion": {
+    "title": "Succescriterium",
+    "overall": "Algemeen resultaat",
+    "notFound": "Dit criterium hoort niet bij de norm van de audit, of de audit bestaat niet.",
+    "loadFailed": "Het criterium kon niet worden geladen.",
+    "locked": "De audit is als voltooid vergrendeld. De resultaten en het bewijs kunnen niet worden gewijzigd.",
+    "lockedNow": "De audit is intussen vergrendeld, dus de wijziging is niet opgeslagen.",
+    "guideHeading": "Hoe je controleert",
+    "noGuide": "Er is nog geen korte handleiding voor dit criterium. Lees de uitleg van W3C.",
+    "understanding": "Understanding {number} (W3C, in het Engels)",
+    "automatedHeading": "Bevindingen van de regelengine",
+    "automatedScan": "De scan van {date}:",
+    "suggestedFail": "De scan heeft fouten voor dit criterium gevonden, dus er wordt een fout voorgesteld. De beslissing is aan jou: controleer de bevindingen en geef hieronder het resultaat.",
+    "failure": "fout",
+    "toReview": "te beoordelen",
+    "onPages": "op geen pagina | op 1 pagina | op {count} pagina's",
+    "manualOnly": "Geen regel controleert dit criterium; alleen een persoon kan dat.",
+    "ownHeading": "Resultaat voor het hele criterium",
+    "ownHint": "Gebruik dit als het criterium niet van één pagina afhangt, of als samenvatting. Een fout op een willekeurige pagina laat het criterium falen, wat dit resultaat ook is.",
+    "result": "Resultaat",
+    "note": "Opmerking",
+    "save": "Opslaan",
+    "saving": "Bezig met opslaan…",
+    "saved": "Het resultaat is opgeslagen.",
+    "saveFailed": "Het resultaat kon niet worden opgeslagen.",
+    "pageSaved": "Het resultaat voor {page} is opgeslagen.",
+    "pagesHeading": "Resultaten per pagina",
+    "pagesHint": "Als elke pagina is gecontroleerd en geen enkele heeft gefaald, slaagt het criterium; als het op geen enkele pagina van toepassing is, is het niet van toepassing.",
+    "noPages": "De steekproef heeft nog geen pagina's.",
+    "toSample": "Steekproef bewerken",
+    "pageForm": "Resultaat voor {page}",
+    "wholeCriterion": "Hele criterium",
+    "errors": {
+      "note": "Gebruik maximaal 4000 tekens."
+    }
+  },
+  "evidence": {
+    "heading": "Bewijs",
+    "empty": "Nog geen bewijs.",
+    "kindLegend": "Soort bewijs",
+    "kind": {
+      "screenshot": "Schermafbeelding",
+      "url": "Adres",
+      "selector": "Elementselector"
+    },
+    "imageAlt": "Schermafbeelding {name}",
+    "imageAltNote": "Schermafbeelding {name}: {note}",
+    "open": "{name} openen",
+    "remove": "Verwijderen",
+    "removed": "{evidence} is verwijderd.",
+    "removeFailed": "Het bewijs kon niet worden verwijderd.",
+    "addHeading": "Bewijs toevoegen",
+    "page": "Voor",
+    "file": "Afbeelding",
+    "fileHint": "PNG, JPEG of WebP, tot 10 MB.",
+    "url": "Adres",
+    "urlHint": "Een volledig adres dat begint met http:// of https://, bijvoorbeeld van een pagina of een opname.",
+    "selector": "Selector",
+    "selectorHint": "De CSS-selector van het element, bijvoorbeeld #main > form button.",
+    "note": "Opmerking",
+    "add": "Bewijs toevoegen",
+    "adding": "Bezig met toevoegen…",
+    "added": "Het bewijs is toegevoegd.",
+    "addFailed": "Het bewijs kon niet worden toegevoegd.",
+    "errors": {
+      "file": "Kies een afbeeldingsbestand.",
+      "type": "Kies een PNG-, JPEG- of WebP-afbeelding.",
+      "size": "Kies een afbeelding van maximaal 10 MB.",
+      "url": "Voer een volledig adres in dat begint met http:// of https://.",
+      "selector": "Voer een selector van maximaal 2000 tekens in.",
+      "note": "Gebruik maximaal 1000 tekens.",
+      "tooMany": "Een resultaat kan maximaal 50 bewijsstukken hebben."
+    }
+  },
+  "issues": {
+    "heading": "Problemen",
+    "empty": "Nog geen probleem vastgelegd vanuit dit criterium.",
+    "onlyFailed": "Een probleem kan worden vastgelegd zodra het criterium heeft gefaald.",
+    "addHeading": "Probleem vastleggen",
+    "addHint": "Het probleem wordt toegevoegd aan de problemenlijst van het project, gemarkeerd als handmatig gevonden, en de status ervan wordt daar gevolgd.",
+    "title": "Beschrijving",
+    "page": "Pagina",
+    "noPage": "Geen afzonderlijke pagina",
+    "impact": "Ernst",
+    "selector": "Elementselector",
+    "selectorHint": "Optioneel.",
+    "note": "Opmerking",
+    "create": "Probleem vastleggen",
+    "creating": "Bezig met vastleggen…",
+    "created": "Het probleem ‘{title}’ is vastgelegd.",
+    "createFailed": "Het probleem kon niet worden vastgelegd.",
+    "errors": {
+      "title": "Voer een beschrijving van maximaal 300 tekens in.",
+      "selector": "Gebruik maximaal 2000 tekens.",
+      "note": "Gebruik maximaal 2000 tekens.",
+      "notFailed": "Het criterium heeft op deze pagina niet gefaald. Kies een andere pagina of geen."
+    }
+  },
+  "history": {
+    "heading": "Overzicht van wijzigingen",
+    "empty": "Er is nog geen resultaat gegeven.",
+    "line": "{page}: {outcome}",
+    "lineNote": "{page}: {outcome}, opmerking gewijzigd"
+  }
+}

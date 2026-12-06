@@ -1,0 +1,38 @@
+{
+  "title": "Scans",
+  "intro": "De meest recente scans van elk project. Scans start je vanuit een project.",
+  "toProjects": "Naar projecten",
+  "form": {
+    "submit": "Scan starten",
+    "submitting": "Starten…",
+    "failedToStart": "De scan kon niet worden gestart. Probeer het opnieuw.",
+    "started": "De scan is gestart."
+  },
+  "list": {
+    "heading": "Recente scans",
+    "empty": "Nog geen scans.",
+    "loadFailed": "De scans konden niet worden geladen.",
+    "page": "Pagina",
+    "status": "Status",
+    "issues": "Problemen",
+    "started": "Gestart",
+    "view": "Resultaten voor {url} bekijken",
+    "project": "Project",
+    "pages": "Pagina's",
+    "pagesProgress": "{done} van {total}",
+    "pagesInline": "Pagina's: {value}",
+    "issuesInline": "Problemen: {value}"
+  },
+  "status": {
+    "pending": "Wachtend",
+    "running": "Bezig met scannen",
+    "completed": "Klaar",
+    "failed": "Mislukt",
+    "cancelled": "Gestopt",
+    "interrupted": "Onderbroken"
+  },
+  "trigger": {
+    "manual": "Handmatig gestart",
+    "scheduled": "Gepland"
+  }
+}
