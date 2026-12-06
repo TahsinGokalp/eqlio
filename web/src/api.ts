@@ -328,6 +328,10 @@ export interface ScanDetail {
   flowSteps?: FlowStepResult[] | null
   /** Documents found linked from the scan's pages (site scans only). */
   documentCount?: number
+  /** Links found on the scan's pages for the broken-link check (site scans only). */
+  linkCount?: number
+  /** Those of them found broken. */
+  brokenLinkCount?: number
   /** Video, audio and embedded players found on the scan's pages. */
   mediaCount?: number
 }
@@ -422,6 +426,58 @@ export interface ScanDocumentList {
   /** Some documents are still waiting to be checked. */
   pending: boolean
   documents: ScanDocument[]
+}
+
+export type LinkStatus = 'pending' | 'ok' | 'warning' | 'broken' | 'unverified' | 'skipped'
+/** The filters of the link list, most important first. */
+export const linkStatuses: readonly LinkStatus[] = ['broken', 'unverified', 'warning', 'ok', 'skipped', 'pending']
+export type LinkProblem =
+  | 'httpError'
+  | 'timeout'
+  | 'dnsError'
+  | 'unreachable'
+  | 'missingAnchor'
+  | 'tooManyRedirects'
+  | 'redirectChain'
+  | 'botBlocked'
+  | 'robots'
+  | 'blocked'
+  | 'externalOff'
+export type LinkScope = 'internal' | 'external'
+
+export interface ScanLinkOccurrence {
+  pageId: number
+  pageUrl: string
+  pageTitle: string | null
+  /** The text a reader hears for the link; null when it has none. */
+  text: string | null
+  /** One of the page's first links, pointing at a place on the same page. */
+  skipLink: boolean
+}
+
+export interface ScanLink {
+  id: number
+  /** The address with its fragment, if any. */
+  url: string
+  external: boolean
+  status: LinkStatus
+  problem: LinkProblem | null
+  httpStatus: number | null
+  /** Where the redirects ended; null without redirects. */
+  finalUrl: string | null
+  redirects: number
+  /** `2.4.1` for a broken skip link; null otherwise. */
+  criterion: string | null
+  occurrences: ScanLinkOccurrence[]
+}
+
+export interface ScanLinkList {
+  counts: Record<LinkStatus, number>
+  /** Some links are still waiting to be checked. */
+  pending: boolean
+  /** Links matching the filters; at most 1000 are in `links`. */
+  total: number
+  links: ScanLink[]
 }
 
 export type FlowKind = 'signIn' | 'journey'
@@ -886,6 +942,10 @@ export interface ScanSettings {
   keyboardChecks: boolean
   /** Check every page in the first screen size at 320 px, at 200 % zoom and with wider text spacing, and measure its controls. */
   layoutChecks: boolean
+  /** In a site scan, check the links on every page for broken addresses. Missing in settings stored before it: on. */
+  checkLinks?: boolean
+  /** With `checkLinks`, also check links to other sites. */
+  checkExternalLinks?: boolean
 }
 
 /** The body of create and update. */
@@ -2625,6 +2685,11 @@ export const api = {
   /** Download address of the scan's documents as CSV; the browser sends the session cookie with it. */
   scanDocumentsExportUrl: (scanId: string, language: string, type?: DocumentType) =>
     `/api/scans/${encodeURIComponent(scanId)}/documents/export?` + queryString({ type, lang: language }),
+  getScanLinks: (scanId: string, status?: LinkStatus, scope?: LinkScope) =>
+    request<ScanLinkList>(`/api/scans/${encodeURIComponent(scanId)}/links?` + queryString({ status, scope })),
+  /** Download address of the scan's links as CSV; the browser sends the session cookie with it. */
+  scanLinksExportUrl: (scanId: string, language: string, status?: LinkStatus, scope?: LinkScope) =>
+    `/api/scans/${encodeURIComponent(scanId)}/links/export?` + queryString({ status, scope, lang: language }),
   getAltText: (scanId: string) => request<AltTextList>(`/api/scans/${encodeURIComponent(scanId)}/alt-text`),
   requestAltText: (
     scanId: string,

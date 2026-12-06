@@ -135,6 +135,8 @@ describe('project form', () => {
           fullPageScreenshots: true,
           keyboardChecks: true,
           layoutChecks: true,
+          checkLinks: true,
+          checkExternalLinks: true,
           wcagVersion: '2.1',
           wcagLevel: 'A',
           includePatterns: ['/guide/*', '/api/*'],

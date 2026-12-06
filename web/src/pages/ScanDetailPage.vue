@@ -482,6 +482,13 @@ async function cancel() {
             data-testid="scan-documents"
           >{{ t('documents.link', scan?.documentCount ?? 0) }}</RouterLink>
         </p>
+        <p v-if="(scan?.linkCount ?? 0) > 0">
+          <RouterLink
+            :to="{ name: 'scan-links', params: { id: summary.id } }"
+            class="text-primary inline-flex min-h-6 items-center underline underline-offset-4"
+            data-testid="scan-links"
+          >{{ t('links.link', { count: scan?.linkCount ?? 0, broken: scan?.brokenLinkCount ?? 0 }, scan?.brokenLinkCount ?? 0) }}</RouterLink>
+        </p>
         <p v-if="(scan?.mediaCount ?? 0) > 0">
           <RouterLink
             :to="{ name: 'scan-media', params: { id: summary.id } }"

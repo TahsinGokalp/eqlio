@@ -57,6 +57,10 @@ const robotsOptions = computed(() => [{ value: 'respect', label: t('projects.for
 const screenshotOptions = computed(() => [{ value: 'fullPage', label: t('projects.form.screenshotsFullPage') }])
 const keyboardOptions = computed(() => [{ value: 'keyboard', label: t('projects.form.keyboardChecks') }])
 const layoutOptions = computed(() => [{ value: 'layout', label: t('projects.form.layoutChecks') }])
+const linkOptions = computed(() => [
+  { value: 'check', label: t('projects.form.linksCheck') },
+  { value: 'external', label: t('projects.form.linksExternal') },
+])
 const versionOptions = [
   { value: '2.2', label: 'WCAG 2.2' },
   { value: '2.1', label: 'WCAG 2.1' },
@@ -312,6 +316,14 @@ const backLink = computed(() =>
                 :legend="t('projects.form.layout')"
                 :hint="t('projects.form.layoutHint')"
                 :options="layoutOptions"
+              />
+              <ChoiceGroup
+                id="project-links"
+                v-model="form.links"
+                type="checkbox"
+                :legend="t('projects.form.links')"
+                :hint="t('projects.form.linksHint')"
+                :options="linkOptions"
               />
               <ChoiceGroup
                 id="project-wcagVersion"
