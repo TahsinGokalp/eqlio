@@ -643,6 +643,7 @@ public sealed class BrowserSlot : IAsyncDisposable
                 var html = Truncate(node.Html);
                 var (fingerprint, signature) = IssueFingerprint.Compute(
                     item.Id, node.Ancestry?.ToString() ?? node.Target?.ToString(), html);
+                var (foreground, background) = ScanIssue.ContrastRules.Contains(item.Id) ? ContrastColors.Read(node) : (null, null);
                 issues.Add(new ScanIssue
                 {
                     Fingerprint = fingerprint,
@@ -656,6 +657,8 @@ public sealed class BrowserSlot : IAsyncDisposable
                     Viewports = [viewport.Name],
                     Selector = node.Target?.ToString(),
                     Html = html,
+                    ForegroundColor = foreground,
+                    BackgroundColor = background,
                 });
             }
         }

@@ -977,6 +977,12 @@ internal sealed partial class SiteCrawl : IAsyncDisposable
                 {
                     match.Impact = issue.Impact;
                 }
+
+                if (match.ForegroundColor is null && issue.ForegroundColor is not null)
+                {
+                    match.ForegroundColor = issue.ForegroundColor;
+                    match.BackgroundColor = issue.BackgroundColor;
+                }
             }
             else
             {

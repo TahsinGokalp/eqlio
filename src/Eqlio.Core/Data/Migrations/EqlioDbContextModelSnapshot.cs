@@ -17,7 +17,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206132701_ScanLinks";
+    public override string LastMigrationId => "20261206140156_ContrastColors";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2446,6 +2446,10 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
+                b.Property<string>("BackgroundColor")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
                 b.Property<string>("BeforeScreenshotPath")
                     .HasMaxLength(256)
                     .HasColumnType("character varying(256)");
@@ -2459,6 +2463,10 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Fingerprint")
                     .HasMaxLength(64)
                     .HasColumnType("character varying(64)");
+
+                b.Property<string>("ForegroundColor")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
 
                 b.Property<string>("Help")
                     .IsRequired()

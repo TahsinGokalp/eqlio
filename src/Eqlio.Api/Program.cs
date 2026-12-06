@@ -138,6 +138,7 @@ api.MapScanEndpoints();
 api.MapDocumentEndpoints();
 api.MapLinkEndpoints();
 api.MapMediaEndpoints();
+api.MapContrastColorEndpoints();
 api.MapIssueEndpoints();
 api.MapRuleEndpoints();
 api.MapAiEndpoints();
