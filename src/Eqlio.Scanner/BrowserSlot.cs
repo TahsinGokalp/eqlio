@@ -23,6 +23,8 @@ public sealed class BrowserSlot : IAsyncDisposable
     private const int LoadTimeoutMs = 45_000;
     private const int LinkLimit = 5000;
     private const int DocumentLinkLimit = 500;
+    private const int CheckedLinkLimit = 1000;
+    private const int AnchorLimit = 10_000;
 
     private const string HasPasswordField = "() => document.querySelector('input[type=password]') !== null";
 
@@ -53,6 +55,45 @@ public sealed class BrowserSlot : IAsyncDisposable
             if (found.length >= limit) break;
           }
           return found;
+        }
+        """;
+
+    /// <summary>
+    /// The http and https links of a page for the broken-link check, with the text a reader hears for each and whether
+    /// it is a skip link (one of the first three links, pointing at a place on the same page), and the ids and anchor
+    /// names a fragment can point at.
+    /// </summary>
+    private const string CollectPageLinks = """
+        ([limit, anchorLimit]) => {
+          const clean = text => (text || '').replace(/\s+/g, ' ').trim();
+          const label = a => {
+            const ids = (a.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean);
+            const labelled = clean(ids.map(id => document.getElementById(id)?.textContent || '').join(' '));
+            return labelled || clean(a.getAttribute('aria-label')) || clean(a.innerText ?? a.textContent) ||
+              clean(Array.from(a.querySelectorAll('img[alt]'), img => img.alt).join(' ')) ||
+              clean(a.getAttribute('alt')) || clean(a.getAttribute('title'));
+          };
+          const links = [];
+          const all = Array.from(document.querySelectorAll('a[href], area[href]'));
+          all.forEach((a, index) => {
+            if (links.length >= limit) return;
+            let url;
+            try { url = new URL(a.href); } catch { return; }
+            if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+            const raw = (a.getAttribute('href') || '').trim();
+            const skip = index < 3 && raw.length > 1 && raw.startsWith('#');
+            links.push({ href: a.href, text: label(a).slice(0, 300), skip });
+          });
+          const anchors = new Set();
+          for (const element of document.querySelectorAll('[id]')) {
+            if (anchors.size >= anchorLimit) break;
+            anchors.add(element.id);
+          }
+          for (const element of document.querySelectorAll('a[name]')) {
+            if (anchors.size >= anchorLimit) break;
+            anchors.add(element.getAttribute('name'));
+          }
+          return { links, anchors: Array.from(anchors) };
         }
         """;
 
@@ -373,6 +414,7 @@ public sealed class BrowserSlot : IAsyncDisposable
         var title = await page.TitleAsync();
         var links = await page.EvaluateAsync<string[]>(CollectLinks, LinkLimit) ?? [];
         var documents = inventory ? await ReadDocumentLinksAsync(page) : null;
+        var pageLinks = inventory ? await ReadPageLinksAsync(page) : null;
 
         var result = await page.RunAxe(new AxeRunOptions
         {
@@ -428,12 +470,54 @@ public sealed class BrowserSlot : IAsyncDisposable
             Issues: issues,
             Links: links,
             DocumentLinks: documents,
+            PageLinks: pageLinks,
             Screenshots: screenshots,
             FullPageScreenshot: wholePage,
             Inventory: contents,
             Keyboard: walk?.Walk,
             KeyboardScreenshot: walk?.Screenshot,
             BeforeScreenshots: before);
+    }
+
+    private static async Task<PageLinks> ReadPageLinksAsync(IPage page)
+    {
+        var found = await page.EvaluateAsync<System.Text.Json.JsonElement>(CollectPageLinks, new[] { CheckedLinkLimit, AnchorLimit });
+        var links = new List<PageLink>();
+        var anchors = new HashSet<string>(StringComparer.Ordinal);
+        if (found.ValueKind != System.Text.Json.JsonValueKind.Object)
+        {
+            return new PageLinks(links, anchors);
+        }
+
+        if (found.TryGetProperty("links", out var list) && list.ValueKind == System.Text.Json.JsonValueKind.Array)
+        {
+            foreach (var link in list.EnumerateArray())
+            {
+                var href = link.TryGetProperty("href", out var h) ? h.GetString() ?? string.Empty : string.Empty;
+                if (href.Length == 0)
+                {
+                    continue;
+                }
+
+                links.Add(new PageLink(
+                    href,
+                    link.TryGetProperty("text", out var text) ? text.GetString() ?? string.Empty : string.Empty,
+                    link.TryGetProperty("skip", out var skip) && skip.ValueKind == System.Text.Json.JsonValueKind.True));
+            }
+        }
+
+        if (found.TryGetProperty("anchors", out var ids) && ids.ValueKind == System.Text.Json.JsonValueKind.Array)
+        {
+            foreach (var id in ids.EnumerateArray())
+            {
+                if (id.GetString() is { Length: > 0 } value)
+                {
+                    anchors.Add(value);
+                }
+            }
+        }
+
+        return new PageLinks(links, anchors);
     }
 
     private static async Task<IReadOnlyList<DocumentLink>> ReadDocumentLinksAsync(IPage page)

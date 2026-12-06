@@ -43,6 +43,7 @@ import type {
   TrendPoint,
   ScanDetail,
   ScanDocumentList,
+  ScanLinkList,
   ScanMediaList,
   ScanIssue,
   ScanPage,
@@ -181,6 +182,8 @@ export interface FakeApi {
   altText?: Record<string, AltTextList>
   /** Documents linked from a scan's pages, by scan id. */
   documents?: Record<string, ScanDocumentList>
+  /** Links of a scan's pages with the broken-link check's result, by scan id. */
+  links?: Record<string, ScanLinkList>
   /** Media found on a scan's pages, by scan id. */
   media?: Record<string, ScanMediaList>
   /** Stored AI summaries by scan; a summary request answers `summaryAnswer` (text, or an error code). */
@@ -229,6 +232,8 @@ export const project: ProjectDetail = {
     fullPageScreenshots: false,
     keyboardChecks: true,
     layoutChecks: true,
+    checkLinks: true,
+    checkExternalLinks: true,
   },
   toolbar: {
     position: 'right',
@@ -928,6 +933,41 @@ export function mediaList(overrides: Partial<ScanMediaList> = {}): ScanMediaList
         verdict: 'review',
         findings: [{ code: 'embed', failure: false, criteria: ['1.2.1', '1.2.2', '1.2.3', '1.2.5'] }],
         pages: [{ ...page, selector: 'iframe' }],
+      },
+    ],
+    ...overrides,
+  }
+}
+
+/** Links of the completed scan: a broken skip link, a missing page on two pages, a rate-limited link elsewhere, a redirect chain and a working link. */
+export function linkList(overrides: Partial<ScanLinkList> = {}): ScanLinkList {
+  const home = { pageId: 1, pageUrl: 'https://example.com/', pageTitle: 'Example Domain' }
+  const about = { pageId: 2, pageUrl: 'https://example.com/about', pageTitle: 'About' }
+  return {
+    counts: { pending: 0, ok: 1, warning: 1, broken: 2, unverified: 1, skipped: 0 },
+    pending: false,
+    total: 5,
+    links: [
+      {
+        id: 1, url: 'https://example.com/#content', external: false, status: 'broken', problem: 'missingAnchor', httpStatus: 200,
+        finalUrl: null, redirects: 0, criterion: '2.4.1', occurrences: [{ ...home, text: 'Skip to content', skipLink: true }],
+      },
+      {
+        id: 2, url: 'https://example.com/old-page', external: false, status: 'broken', problem: 'httpError', httpStatus: 404,
+        finalUrl: null, redirects: 0, criterion: null,
+        occurrences: [{ ...home, text: 'Old page', skipLink: false }, { ...about, text: null, skipLink: false }],
+      },
+      {
+        id: 3, url: 'https://other.example/news', external: true, status: 'unverified', problem: 'botBlocked', httpStatus: 429,
+        finalUrl: null, redirects: 0, criterion: null, occurrences: [{ ...about, text: 'News', skipLink: false }],
+      },
+      {
+        id: 4, url: 'https://example.com/moved', external: false, status: 'warning', problem: 'redirectChain', httpStatus: 200,
+        finalUrl: 'https://example.com/new', redirects: 2, criterion: null, occurrences: [{ ...home, text: 'Moved', skipLink: false }],
+      },
+      {
+        id: 5, url: 'https://example.com/about', external: false, status: 'ok', problem: null, httpStatus: 200,
+        finalUrl: null, redirects: 0, criterion: null, occurrences: [{ ...home, text: 'About', skipLink: false }],
       },
     ],
     ...overrides,
@@ -1883,6 +1923,18 @@ export function installFakeApi(state: FakeApi) {
       const summary: ScanAiSummary = { language: lang, text: answer, model, attempts: 1, createdAt: '2026-12-05T09:00:00Z' }
       stored.splice(0, stored.length, ...stored.filter((item) => item.language !== lang), summary)
       return respond(200, summary)
+    }
+
+    const scanLinks = /^\/api\/scans\/([^/]+)\/links$/.exec(path)
+    if (scanLinks && method === 'GET') {
+      const list = state.links?.[scanLinks[1]!]
+      if (!list) return respond(404)
+      const status = address.searchParams.get('status')
+      const scope = address.searchParams.get('scope')
+      const links = list.links.filter(
+        (l) => (!status || l.status === status) && (!scope || l.external === (scope === 'external')),
+      )
+      return respond(200, { ...list, total: links.length, links })
     }
 
     const documents = /^\/api\/scans\/([^/]+)\/documents$/.exec(path)
@@ -3436,6 +3488,8 @@ export function installFakeApi(state: FakeApi) {
         checkedPageCount: pages.filter((p) => p.status === 'completed').length,
         comparison: comparison ?? null,
         documentCount: state.documents?.[detail[1]!]?.documents.length ?? 0,
+        linkCount: state.links?.[detail[1]!]?.links.length ?? 0,
+        brokenLinkCount: state.links?.[detail[1]!]?.links.filter((l) => l.status === 'broken').length ?? 0,
         mediaCount: state.media?.[detail[1]!]?.media.reduce((sum, m) => sum + m.pages.length, 0) ?? 0,
       })
     }

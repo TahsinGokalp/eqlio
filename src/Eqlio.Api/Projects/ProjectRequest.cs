@@ -61,7 +61,9 @@ public record ScanSettingsRequest(
     bool? FullPageScreenshots = null,
     bool? KeyboardChecks = null,
     bool? LayoutChecks = null,
-    List<string?>? ImportantPatterns = null)
+    List<string?>? ImportantPatterns = null,
+    bool? CheckLinks = null,
+    bool? CheckExternalLinks = null)
 {
     public ScanSettings Validate(Dictionary<string, string[]> errors)
     {
@@ -77,6 +79,8 @@ public record ScanSettingsRequest(
             FullPageScreenshots = FullPageScreenshots ?? false,
             KeyboardChecks = KeyboardChecks ?? true,
             LayoutChecks = LayoutChecks ?? true,
+            CheckLinks = CheckLinks ?? true,
+            CheckExternalLinks = CheckExternalLinks ?? true,
             WcagVersion = WcagVersion?.Trim() ?? ProjectRules.DefaultWcagVersion,
             WcagLevel = WcagLevel?.Trim().ToUpperInvariant() ?? ProjectRules.DefaultWcagLevel,
             IncludePatterns = CleanPatterns(IncludePatterns, "settings.includePatterns", errors),

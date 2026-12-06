@@ -23,7 +23,7 @@ public sealed class CrawlFixture : IAsyncLifetime
     /// <summary>Allows the loopback address the test site listens on, and nothing else that is internal.</summary>
     public PageScanner Scanner { get; } = new(
         new ScanTargetPolicy(["127.0.0.1"]),
-        new ScannerOptions(),
+        new ScannerOptions { LinkTimeoutSeconds = 2, ExternalLinkDelayMs = 50 },
         NullLogger<PageScanner>.Instance);
 
     /// <summary>Screenshots of the crawl tests, in a directory removed afterwards.</summary>
@@ -58,10 +58,12 @@ public sealed class CrawlFixture : IAsyncLifetime
         EqlioDbContext db, string url, Action<ScanSettings>? configure = null, ScanMode mode = ScanMode.Site)
     {
         // Desktop only unless a test asks for more, so each page is loaded once; keyboard and layout checks only
-        // where a test asks for them, so the other tests' findings stay those of the rule engine.
+        // where a test asks for them, so the other tests' findings stay those of the rule engine; the link check
+        // likewise, so their requests stay those of the crawl.
         var settings = new ScanSettings
         {
             RequestDelayMs = 0, MaxPages = 50, Viewports = [ProjectRules.Desktop], KeyboardChecks = false, LayoutChecks = false,
+            CheckLinks = false,
         };
         configure?.Invoke(settings);
 

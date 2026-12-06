@@ -61,6 +61,10 @@
     "layout": "Layout",
     "layoutChecks": "Zoom, schmale Bildschirme, Textabstand und Zielgröße prüfen",
     "layoutHint": "In der ersten Bildschirmgröße verschmälert der Scan jede Seite auf 320 Pixel, ordnet sie wie bei 200 % Zoom an, vergrößert die Textabstände und misst kleine Bedienelemente; er findet Inhalte, die seitlich scrollen, abgeschnitten werden oder sich überlagern. Das kostet einige Sekunden pro Seite.",
+    "links": "Links",
+    "linksCheck": "Links auf defekte Adressen prüfen",
+    "linksExternal": "Auch Links zu anderen Websites prüfen",
+    "linksHint": "In Website-Scans wird jeder Link auf den geprüften Seiten einmal pro Adresse geprüft: fehlende Seiten, Zeitüberschreitungen, unbekannte Hosts, fehlende Stellen auf einer Seite und Weiterleitungsketten. Links zu anderen Websites werden zurückhaltend angefragt, je Website nur wenige auf einmal. Defekte Links fließen nicht in die Bewertung ein.",
     "reportLogo": {
       "heading": "Berichtslogo",
       "hint": "Die Berichte dieses Projekts zeigen sein eigenes Logo statt des Logos der Installation. Ohne eigenes Logo zeigen sie das Logo der Installation, das unter Darstellung festgelegt wird."

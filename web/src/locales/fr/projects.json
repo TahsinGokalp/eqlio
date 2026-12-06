@@ -61,6 +61,10 @@
     "layout": "Mise en page",
     "layoutChecks": "Vérifier le zoom, les écrans étroits, l'espacement du texte et la taille des cibles",
     "layoutHint": "Dans la première taille d'écran, l'analyse réduit chaque page à 320 pixels de large, la met en page comme avec un zoom de 200 %, élargit l'espacement du texte et mesure les petits composants d'interface, puis repère le contenu qui défile horizontalement, est tronqué ou se chevauche. Cela ajoute quelques secondes par page.",
+    "links": "Liens",
+    "linksCheck": "Vérifier les liens cassés",
+    "linksExternal": "Vérifier aussi les liens vers d'autres sites",
+    "linksHint": "Dans les analyses de site, chaque lien des pages vérifiées est vérifié une fois par adresse : pages manquantes, délais dépassés, hôtes inconnus, emplacements absents d'une page et chaînes de redirections. Les liens vers d'autres sites sont demandés avec retenue, peu à la fois par site. Les liens cassés ne comptent pas dans le score.",
     "reportLogo": {
       "heading": "Logo des rapports",
       "hint": "Les rapports de ce projet affichent son propre logo à la place de celui de l'installation. Sans logo, ils affichent celui de l'installation, défini sous Apparence."

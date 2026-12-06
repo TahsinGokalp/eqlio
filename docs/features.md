@@ -56,7 +56,7 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 | SC-12 | Dark mode, reduced motion and forced-colours scans | Later 0.6 |
 | SC-13 | Results from a second rule engine merged with the first, duplicates removed | Later 0.8 |
 | SC-14 | Scan local HTML files or a build directory without a public URL: the command-line tool serves it on the loopback interface, with a fallback for single-page apps and a base path; not on a server ([cli.md](cli.md#a-build-directory)) | Done 0.4 |
-| SC-15 | Broken-link check during the crawl | Later 0.6 |
+| SC-15 | Broken-link check during a site scan: every link on the checked pages, each address once (`HEAD`, then `GET`), for error statuses, timeouts, unknown hosts, missing places on a page and redirect chains; links to other sites asked politely per host, kept for an hour and switched off per project; rate limits and bot blocks not verified rather than broken; listed with pages and link texts and as CSV, not scored, a broken skip link tied to 2.4.1 ([broken-links.md](broken-links.md)) | Done 0.6 |
 
 ## 2. Issue management
 

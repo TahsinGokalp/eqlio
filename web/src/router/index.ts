@@ -27,6 +27,7 @@ import IssuesPage from '@/pages/IssuesPage.vue'
 import ScanDetailPage from '@/pages/ScanDetailPage.vue'
 import ScanAltTextPage from '@/pages/ScanAltTextPage.vue'
 import ScanDocumentsPage from '@/pages/ScanDocumentsPage.vue'
+import ScanLinksPage from '@/pages/ScanLinksPage.vue'
 import ScanMediaPage from '@/pages/ScanMediaPage.vue'
 import ScanKeyboardPage from '@/pages/ScanKeyboardPage.vue'
 import FlowEditorPage from '@/pages/FlowEditorPage.vue'
@@ -239,6 +240,12 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'scan-documents',
             component: ScanDocumentsPage,
             meta: { title: 'documents.title', section: 'scans' },
+          },
+          {
+            path: 'scans/:id/links',
+            name: 'scan-links',
+            component: ScanLinksPage,
+            meta: { title: 'links.title', section: 'scans' },
           },
           {
             path: 'scans/:id/media',

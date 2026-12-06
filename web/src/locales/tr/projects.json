@@ -61,6 +61,10 @@
     "layout": "Yerleşim",
     "layoutChecks": "Yakınlaştırmayı, dar ekranı, metin aralığını ve hedef boyutunu denetle",
     "layoutHint": "Tarama ilk ekran boyutunda her sayfayı 320 piksele daraltır, %200 yakınlaştırılmış gibi dizer, metin aralığını artırır ve küçük kontrol öğelerini ölçer; yana kayan, kesilen ya da üst üste binen içeriği bulur. Bu, sayfa başına birkaç saniye ekler.",
+    "links": "Bağlantılar",
+    "linksCheck": "Bağlantıları kırık adreslere karşı denetle",
+    "linksExternal": "Başka sitelere giden bağlantıları da denetle",
+    "linksHint": "Site taramalarında, denetlenen sayfalardaki her bağlantı adres başına bir kez denetlenir: olmayan sayfalar, zaman aşımları, bilinmeyen ana makineler, sayfada olmayan yerler ve yönlendirme zincirleri. Başka sitelere giden bağlantılar her siteye az sayıda ve aralıklı istekle sorulur. Kırık bağlantılar puana girmez.",
     "reportLogo": {
       "heading": "Rapor logosu",
       "hint": "Bu projenin raporları kurulumun logosu yerine projenin kendi logosunu gösterir. Proje logosu yoksa Görünüm ayarlarındaki kurulum logosu gösterilir."

@@ -28,6 +28,8 @@ export const defaultSettings = (): ScanSettings => ({
   fullPageScreenshots: false,
   keyboardChecks: true,
   layoutChecks: true,
+  checkLinks: true,
+  checkExternalLinks: true,
 })
 
 /** The form keeps numbers and pattern lists as the text the user typed. */
@@ -50,6 +52,8 @@ export interface ProjectForm {
   keyboard: string[]
   /** `layout` when ticked. */
   layout: string[]
+  /** `check` and `external`, as ticked. */
+  links: string[]
   wcagVersion: string
   wcagLevel: string
   includePatterns: string
@@ -114,6 +118,8 @@ export function toForm(project?: ProjectInput): ProjectForm {
     keyboard: settings.keyboardChecks === false ? [] : ['keyboard'],
     // Likewise for layout checks.
     layout: settings.layoutChecks === false ? [] : ['layout'],
+    // Settings stored before the link check have none; the API treats that as on.
+    links: [...(settings.checkLinks === false ? [] : ['check']), ...(settings.checkExternalLinks === false ? [] : ['external'])],
     wcagVersion: settings.wcagVersion,
     wcagLevel: settings.wcagLevel,
     includePatterns: settings.includePatterns.join('\n'),
@@ -144,6 +150,8 @@ export function toInput(form: ProjectForm): ProjectInput {
       fullPageScreenshots: form.screenshots.includes('fullPage'),
       keyboardChecks: form.keyboard.includes('keyboard'),
       layoutChecks: form.layout.includes('layout'),
+      checkLinks: form.links.includes('check'),
+      checkExternalLinks: form.links.includes('external'),
       wcagVersion: form.wcagVersion as ScanSettings['wcagVersion'],
       wcagLevel: form.wcagLevel as ScanSettings['wcagLevel'],
       includePatterns: patternLines(form.includePatterns),

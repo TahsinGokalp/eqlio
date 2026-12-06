@@ -50,6 +50,12 @@ public class ScanSettings
     /// </summary>
     public bool LayoutChecks { get; set; } = true;
 
+    /// <summary>In a site scan, check the links on every checked page for broken links (<c>docs/broken-links.md</c>).</summary>
+    public bool CheckLinks { get; set; } = true;
+
+    /// <summary>With <see cref="CheckLinks"/>, also check the links to other sites.</summary>
+    public bool CheckExternalLinks { get; set; } = true;
+
     /// <summary><c>2.1</c> or <c>2.2</c>.</summary>
     public string WcagVersion { get; set; } = ProjectRules.DefaultWcagVersion;
 
@@ -74,6 +80,8 @@ public class ScanSettings
         FullPageScreenshots = FullPageScreenshots,
         KeyboardChecks = KeyboardChecks,
         LayoutChecks = LayoutChecks,
+        CheckLinks = CheckLinks,
+        CheckExternalLinks = CheckExternalLinks,
         WcagVersion = WcagVersion,
         WcagLevel = WcagLevel,
         Concurrency = Concurrency,

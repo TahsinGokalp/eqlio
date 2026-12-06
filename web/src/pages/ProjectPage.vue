@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeftIcon, ClipboardCheckIcon, ExternalLinkIcon, EyeIcon, FileTextIcon, ListFilterIcon, PencilIcon, PlayIcon, Trash2Icon } from '@lucide/vue'
+import { ArrowLeftIcon, ClipboardCheckIcon, ExternalLinkIcon, EyeIcon, FileTextIcon, Link2OffIcon, ListFilterIcon, PencilIcon, PlayIcon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -382,6 +382,18 @@ async function deleted() {
           </RouterLink>
         </Button>
         <p v-else class="text-muted-foreground text-sm">{{ t('documents.projectNone') }}</p>
+      </section>
+
+      <section aria-labelledby="links-heading" class="grid gap-3" data-testid="project-links">
+        <h2 id="links-heading" class="text-lg font-semibold">{{ t('links.title') }}</h2>
+        <p class="max-w-3xl text-sm">{{ t('links.projectIntro') }}</p>
+        <Button v-if="documentScan" as-child variant="outline" class="h-auto min-h-9 w-fit max-w-full py-1.5 text-left whitespace-normal">
+          <RouterLink :to="{ name: 'scan-links', params: { id: documentScan.id } }" data-testid="project-links-link">
+            <Link2OffIcon aria-hidden="true" />
+            {{ t('links.projectLink', { date: d(new Date(documentScan.finishedAt ?? documentScan.createdAt), { dateStyle: 'medium' }) }) }}
+          </RouterLink>
+        </Button>
+        <p v-else class="text-muted-foreground text-sm">{{ t('links.projectNone') }}</p>
       </section>
 
       <section aria-labelledby="media-heading" class="grid gap-3" data-testid="project-media">

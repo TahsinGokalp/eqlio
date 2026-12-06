@@ -120,6 +120,8 @@ The shared page itself (`/shared/<secret>`) needs no session and opens only its 
 | `GET` | `/api/scans/{scanId:guid}/alt-text/export` | Viewer |
 | `GET` | `/api/scans/{scanId:guid}/documents` | Viewer |
 | `GET` | `/api/scans/{scanId:guid}/documents/export` | Viewer |
+| `GET` | `/api/scans/{scanId:guid}/links` | Viewer |
+| `GET` | `/api/scans/{scanId:guid}/links/export` | Viewer |
 | `GET` | `/api/scans/{scanId:guid}/media` | Viewer |
 | `PUT` | `/api/alt-text/{id:guid}/review` | Member |
 | `GET` | `/api/alt-text/{id:guid}/image` | Viewer |

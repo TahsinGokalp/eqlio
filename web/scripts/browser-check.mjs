@@ -742,6 +742,32 @@ function guidedOf(state, testId) {
     inventory: { scanId: 'a1', scanCreatedAt: '2026-12-03T10:00:00Z', url: auditPages[1].url, data: guidedInventory },
   }
 }
+function linksOf() {
+  const home = { pageId: 1, pageUrl: 'https://www.example.com/', pageTitle: 'Ana sayfa' }
+  const long = { pageId: 2, pageUrl: 'https://www.example.com/hakkimizda/kurumsal-yayinlar/faaliyet-raporlari', pageTitle: 'Faaliyet raporları' }
+  const link = (id, url, status, problem, httpStatus, occurrences, extra) => ({
+    id, url, external: false, status, problem, httpStatus, finalUrl: null, redirects: 0, criterion: null, occurrences, ...extra,
+  })
+  return {
+    counts: { pending: 0, ok: 1, warning: 1, broken: 3, unverified: 1, skipped: 1 },
+    pending: false,
+    total: 7,
+    links: [
+      link(1, 'https://www.example.com/#icerik', 'broken', 'missingAnchor', 200, [{ ...home, text: 'İçeriğe geç', skipLink: true }], { criterion: '2.4.1' }),
+      link(2, 'https://www.example.com/dosyalar/2026-yili-faaliyet-raporu-tam-metin-ve-ekleri-erisilebilir-surum', 'broken', 'httpError', 404, [
+        { ...home, text: 'Faaliyet raporu', skipLink: false },
+        { ...long, text: null, skipLink: false },
+      ]),
+      link(3, 'https://yavas.example.org/duyurular', 'broken', 'timeout', null, [{ ...long, text: 'Duyurular', skipLink: false }], { external: true }),
+      link(4, 'https://haber.example.org/son-dakika', 'unverified', 'botBlocked', 429, [{ ...home, text: 'Haberler', skipLink: false }], { external: true }),
+      link(5, 'https://www.example.com/eski-adres', 'warning', 'redirectChain', 200, [{ ...home, text: 'Eski adres', skipLink: false }], {
+        redirects: 3, finalUrl: 'https://www.example.com/yeni/adres/ve/cok/uzun/bir/yol/ile/sona/eren/sayfa',
+      }),
+      link(6, 'https://www.example.com/iletisim', 'ok', null, 200, [{ ...home, text: 'İletişim', skipLink: false }]),
+      link(7, 'https://www.example.com/private/', 'skipped', 'robots', null, [{ ...home, text: 'Özel', skipLink: false }]),
+    ],
+  }
+}
 function documentsOf() {
   const link = (pageId, pageUrl, pageTitle, text, namesType, namesSize) => ({ pageId, pageUrl, pageTitle, text, namesType, namesSize })
   const home = 'https://www.example.com/'
@@ -1019,6 +1045,13 @@ async function fakeApi(route, state) {
     const kind = url.searchParams.get('kind')
     return json(200, { ...list, media: list.media.filter((m) => !kind || m.kind === kind) })
   }
+  if (url.pathname === '/api/scans/a1/links') {
+    const list = linksOf()
+    const status = url.searchParams.get('status')
+    const scope = url.searchParams.get('scope')
+    const links = list.links.filter((l) => (!status || l.status === status) && (!scope || l.external === (scope === 'external')))
+    return json(200, { ...list, total: links.length, links })
+  }
   if (url.pathname === '/api/scans/a1/documents') {
     const list = documentsOf()
     const type = url.searchParams.get('type')
@@ -1114,6 +1147,7 @@ async function fakeApi(route, state) {
       viewports,
       checkedPageCount: scanPages.filter((p) => p.status === 'completed').length,
       flowSteps: details[id].flowSteps ?? null,
+      ...(id === 'a1' ? { linkCount: 7, brokenLinkCount: 3 } : {}),
       comparison: id === 'a1' ? comparison : summary.status === 'completed' ? { ...comparison, scanId: id, earlierScanId: null, earlierCreatedAt: null, laterScanId: null, laterCreatedAt: null } : null,
     })
   }
@@ -1342,6 +1376,21 @@ const pages = [
   { name: 'documents-tr', path: '/scans/a1/documents', state: signedIn, locale: 'tr', ready: '[data-testid="documents-list"]' },
   { name: 'documents-de', path: '/scans/a1/documents', state: signedIn, locale: 'de', ready: '[data-testid="documents-list"]' },
   { name: 'documents-fr', path: '/scans/a1/documents', state: signedIn, locale: 'fr', ready: '[data-testid="documents-list"]' },
+  { name: 'links', path: '/scans/a1/links', state: signedIn, ready: '[data-testid="links-list"]' },
+  { name: 'links-tr', path: '/scans/a1/links', state: signedIn, locale: 'tr', ready: '[data-testid="links-list"]' },
+  { name: 'links-de', path: '/scans/a1/links', state: signedIn, locale: 'de', ready: '[data-testid="links-list"]' },
+  { name: 'links-fr', path: '/scans/a1/links', state: signedIn, locale: 'fr', ready: '[data-testid="links-list"]' },
+  { name: 'links-es', path: '/scans/a1/links', state: signedIn, locale: 'es', ready: '[data-testid="links-list"]' },
+  {
+    name: 'links-all',
+    path: '/scans/a1/links',
+    state: signedIn,
+    ready: '[data-testid="links-list"]',
+    act: async (page) => {
+      await page.getByTestId('links-status').selectOption('')
+      await page.getByText('https://www.example.com/iletisim').waitFor()
+    },
+  },
   { name: 'media', path: '/scans/a1/media', state: signedIn, ready: '[data-testid="media-list"]' },
   { name: 'media-tr', path: '/scans/a1/media', state: signedIn, locale: 'tr', ready: '[data-testid="media-list"]' },
   { name: 'media-de', path: '/scans/a1/media', state: signedIn, locale: 'de', ready: '[data-testid="media-list"]' },

@@ -61,6 +61,10 @@
     "layout": "Diseño",
     "layoutChecks": "Comprobar zoom, pantallas estrechas, espaciado del texto y tamaño del objetivo",
     "layoutHint": "En el primer tamaño de pantalla, el análisis estrecha cada página a 320 píxeles, la dispone como con un zoom del 200 %, amplía el espaciado del texto y mide los controles pequeños, y encuentra contenido que se desplaza en horizontal, se corta o se superpone. Esto añade unos segundos por página.",
+    "links": "Enlaces",
+    "linksCheck": "Comprobar si hay enlaces rotos",
+    "linksExternal": "Comprobar también los enlaces a otros sitios",
+    "linksHint": "En los análisis de sitio, cada enlace de las páginas comprobadas se comprueba una vez por dirección: páginas que faltan, tiempos de espera agotados, hosts desconocidos, lugares que faltan en una página y cadenas de redirecciones. Los enlaces a otros sitios se solicitan con moderación, pocos a la vez por sitio. Los enlaces rotos no cuentan en la puntuación.",
     "reportLogo": {
       "heading": "Logotipo de los informes",
       "hint": "Los informes de este proyecto muestran su propio logotipo en lugar del de la instalación. Si no tiene, muestran el logotipo de la instalación, definido en Apariencia."
