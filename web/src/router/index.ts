@@ -298,6 +298,19 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             meta: { title: 'help.title' },
           },
           {
+            path: 'guides',
+            name: 'guides',
+            component: () => import('@/pages/GuidesPage.vue'),
+            meta: { title: 'guides.title', section: 'guides' },
+          },
+          {
+            path: 'guides/:guide',
+            name: 'guide',
+            // Loaded on demand, like the rule help pages.
+            component: () => import('@/pages/GuidePage.vue'),
+            meta: { title: 'guides.title', section: 'guides' },
+          },
+          {
             path: 'settings/mail',
             name: 'mail-settings',
             component: MailSettingsPage,

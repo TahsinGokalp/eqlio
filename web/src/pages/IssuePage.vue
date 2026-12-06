@@ -13,6 +13,7 @@ import IssueStatusPanel from '@/components/issues/IssueStatusPanel.vue'
 import IssueActivityPanel from '@/components/issues/IssueActivityPanel.vue'
 import IssueAssigneePanel from '@/components/issues/IssueAssigneePanel.vue'
 import IssuePriorityPanel from '@/components/issues/IssuePriorityPanel.vue'
+import GuideHint from '@/components/help/GuideHint.vue'
 import RuleHelpLink from '@/components/help/RuleHelpLink.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -239,6 +240,7 @@ function criterionText(criterion: WcagCriterion): string {
           </ul>
         </template>
         <p v-else-if="issue.bestPractice" class="text-sm">{{ t('results.bestPractice') }}</p>
+        <GuideHint :rule-id="issue.ruleId" />
       </section>
 
       <IssuePriorityPanel v-if="issue.priority" :priority="issue.priority" />

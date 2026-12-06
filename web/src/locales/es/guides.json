@@ -1,0 +1,23 @@
+{
+  "title": "Guías",
+  "intro": "Guías breves por rol, cada una para leer de una sola vez. Cada sección tiene ejemplos breves incorrectos y correctos, y enlaces a las páginas de ayuda de las reglas y a los criterios de conformidad relacionados.",
+  "back": "Todas las guías",
+  "notFound": "No hay ninguna guía llamada {guide}.",
+  "loadFailed": "No se pudo cargar la guía.",
+  "untranslated": "Esta guía aún no está disponible en {language}, por eso se muestra en inglés.",
+  "relatedRules": "Reglas que lo comprueban",
+  "relatedCriteria": "Criterios de conformidad",
+  "notice": "Las comprobaciones automáticas solo encuentran una parte de estos problemas. Después de un análisis, recorra la página con el teclado y, si puede, con un lector de pantalla.",
+  "name": {
+    "developer": "Guía para desarrolladores",
+    "designer": "Guía para diseñadores",
+    "contentEditor": "Guía para editores de contenido"
+  },
+  "hint": {
+    "heading": "¿De quién es este trabajo?",
+    "developer": "Normalmente se corrige en el código, a cargo de un desarrollador.",
+    "designer": "Normalmente se decide en el diseño: colores, tamaños, el estado del foco o el movimiento.",
+    "contentEditor": "Normalmente se corrige en el contenido, a cargo de quien escribe o edita la página.",
+    "read": "Más información:"
+  }
+}

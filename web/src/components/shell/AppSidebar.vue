@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ContrastIcon, FolderKanbanIcon, HardDriveIcon, KeyRoundIcon, LogInIcon, MailIcon, PaletteIcon, ScanSearchIcon, SparklesIcon, UsersIcon } from '@lucide/vue'
+import { BookOpenIcon, ContrastIcon, FolderKanbanIcon, HardDriveIcon, KeyRoundIcon, LogInIcon, MailIcon, PaletteIcon, ScanSearchIcon, SparklesIcon, UsersIcon } from '@lucide/vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -26,6 +26,7 @@ const allItems: { name: string; label: string; icon: typeof UsersIcon; section: 
   { name: 'projects', label: 'shell.nav.projects', icon: FolderKanbanIcon, section: 'projects' },
   { name: 'scans', label: 'shell.nav.scans', icon: ScanSearchIcon, section: 'scans' },
   { name: 'color-tool', label: 'shell.nav.colors', icon: ContrastIcon, section: 'colors' },
+  { name: 'guides', label: 'shell.nav.guides', icon: BookOpenIcon, section: 'guides' },
   { name: 'ai-settings', label: 'shell.nav.ai', icon: SparklesIcon, section: 'ai', role: 'admin' },
   { name: 'api-access', label: 'shell.nav.api', icon: KeyRoundIcon, section: 'api' },
   { name: 'mail-settings', label: 'shell.nav.mail', icon: MailIcon, section: 'mail', role: 'admin' },

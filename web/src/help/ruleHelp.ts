@@ -80,3 +80,11 @@ export async function loadRuleHelp(ruleId: string, language: string, labels: Rec
   const source = parseRuleHelp(text)
   return { ...source, ruleId, language: chosen, html: renderRuleHelp(source.body, labels) }
 }
+
+/** The title of a rule's help page in the language, or the English title when it has not been translated. */
+export async function loadRuleHelpTitle(ruleId: string, language: string): Promise<{ title: string; language: string } | null> {
+  const languages = index.get(ruleId)
+  const chosen = languages?.has(language) ? language : 'en'
+  const load = languages?.get(chosen)
+  return load ? { title: parseRuleHelp(await load()).title, language: chosen } : null
+}

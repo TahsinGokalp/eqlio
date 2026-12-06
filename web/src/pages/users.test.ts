@@ -33,7 +33,7 @@ describe('Roles in the interface', () => {
   it('shows a viewer neither settings nor actions that change something', async () => {
     const { wrapper } = await mountApp(`/projects/${project.id}`, asRole('viewer'))
 
-    expect(menu(wrapper)).toEqual(['Projects', 'Scans', 'Colour contrast', 'API access'])
+    expect(menu(wrapper)).toEqual(['Projects', 'Scans', 'Colour contrast', 'Guides', 'API access'])
     expect(wrapper.find('[data-testid="scan-site"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="delete-project"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="flow-add"]').exists()).toBe(false)
@@ -44,7 +44,7 @@ describe('Roles in the interface', () => {
   it('lets a member scan but keeps project settings for administrators', async () => {
     const { wrapper } = await mountApp(`/projects/${project.id}`, asRole('member'))
 
-    expect(menu(wrapper)).toEqual(['Projects', 'Scans', 'Colour contrast', 'API access'])
+    expect(menu(wrapper)).toEqual(['Projects', 'Scans', 'Colour contrast', 'Guides', 'API access'])
     expect(wrapper.find('[data-testid="scan-site"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="delete-project"]').exists()).toBe(false)
   })
@@ -52,7 +52,7 @@ describe('Roles in the interface', () => {
   it('shows administrators the settings and the users page', async () => {
     const { wrapper } = await mountApp(`/projects/${project.id}`, asRole('admin'))
 
-    expect(menu(wrapper)).toEqual(['Projects', 'Scans', 'Colour contrast', 'AI assistance', 'API access', 'E-mail', 'Appearance', 'Storage', 'Users'])
+    expect(menu(wrapper)).toEqual(['Projects', 'Scans', 'Colour contrast', 'Guides', 'AI assistance', 'API access', 'E-mail', 'Appearance', 'Storage', 'Users'])
     expect(wrapper.find('[data-testid="delete-project"]').exists()).toBe(true)
   })
 

@@ -217,4 +217,21 @@
   .rule-help .code-example-label {
     @apply text-sm font-medium;
   }
+
+  /* Guides by role: the rules and success criteria at the end of each section. */
+  .rule-help .guide-related {
+    @apply grid gap-1 rounded-md border p-3 text-sm;
+  }
+
+  .rule-help .guide-related-label {
+    @apply font-medium;
+  }
+
+  .rule-help .guide-related ul + .guide-related-label {
+    @apply mt-2;
+  }
+
+  .rule-help .guide-related a {
+    @apply text-primary inline-flex min-h-6 items-center underline underline-offset-4;
+  }
 }

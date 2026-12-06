@@ -1,0 +1,23 @@
+{
+  "title": "Guides",
+  "intro": "De courts guides par rôle, chacun à lire d'une traite. Chaque section propose de courts exemples incorrects et corrects, et des liens vers les pages d'aide des règles et les critères de succès concernés.",
+  "back": "Tous les guides",
+  "notFound": "Il n'existe aucun guide nommé {guide}.",
+  "loadFailed": "Le guide n'a pas pu être chargé.",
+  "untranslated": "Ce guide n'a pas encore été traduit en {language}, il est donc affiché en anglais.",
+  "relatedRules": "Règles qui vérifient ce point",
+  "relatedCriteria": "Critères de succès",
+  "notice": "Les vérifications automatiques ne trouvent qu'une partie de ces problèmes. Après une analyse, parcourez la page au clavier et, si possible, avec un lecteur d'écran.",
+  "name": {
+    "developer": "Guide pour les développeurs",
+    "designer": "Guide pour les designers",
+    "contentEditor": "Guide pour les rédacteurs de contenu"
+  },
+  "hint": {
+    "heading": "À qui revient cette correction ?",
+    "developer": "Cela se corrige en général dans le code, par un développeur.",
+    "designer": "Cela se décide en général dans le design : couleurs, tailles, état du focus ou animations.",
+    "contentEditor": "Cela se corrige en général dans le contenu, par la personne qui rédige ou modifie la page.",
+    "read": "Pour aller plus loin :"
+  }
+}

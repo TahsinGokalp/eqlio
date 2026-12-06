@@ -84,6 +84,7 @@ A failing step marks the pull request as failed.
 | `router` | Routes and the guard: first-run setup while no account exists, otherwise sign-in for every page but the sign-in page |
 | `locales/<language>/<area>.json` | Messages, one file per area (`common`, `ui`, `shell`, `auth`, `projects`, `scans`, `results`, `issues`, `help` …); the file name is the key prefix |
 | `help/rules/<language>/<rule id>.md` | Rule help pages, one Markdown file per rule and language, bundled into the interface ([rule-help.md](rule-help.md)) |
+| `help/guides/<language>/<guide>.md` | Guides by role for developers, designers and content editors, bundled into the interface ([guides.md](guides.md)) |
 | `guided/tests.json` | The guided tests' steps and the criteria each checks, also built into the server; their wording is in `locales/<language>/guided.json` ([guided-tests.md](guided-tests.md#content-as-plain-files)) |
 | `rules` | Rule names and descriptions in the interface language: Eqlio's Turkish translation of the rule engine (`locales/tr.json`), the engine's German texts (`locales/engine/de.json`) and Eqlio's corrections to them (`locales/de.json`); the reports read the same files ([rule-help.md](rule-help.md#rule-names-and-descriptions)) |
 | `style.css` | Tailwind CSS and the light and dark theme colours |

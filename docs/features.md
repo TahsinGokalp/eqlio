@@ -195,7 +195,7 @@ A toolbar that lets a visitor adjust how a site is shown. It is a comfort featur
 |---|---|---|
 | KB-01 | A help page for every rule: what it means, who it affects, how to fix it, code examples | Done 0.1 |
 | KB-02 | Help pages translated into every interface language | Done 0.1 |
-| KB-03 | Short guides by role: developer, designer, content editor | Later 0.6 |
+| KB-03 | Short guides by role: developer, designer, content editor, linked to the rule help pages and success criteria, and a "whose job is this" hint on each issue ([guides.md](guides.md)) | Done 0.6 |
 
 ## 15. Administration
 

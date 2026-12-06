@@ -1542,6 +1542,8 @@ const pages = [
   },
   { name: 'menu-drawer', path: '/', state: signedIn, narrowOnly: true, act: (page) => page.locator('[data-sidebar="trigger"]').click() },
   { name: 'rule-help-missing', path: '/rules/no-such-rule/help', state: signedIn, ready: '[role="alert"]' },
+  { name: 'guide-missing', path: '/guides/no-such-guide', state: signedIn, ready: '[role="alert"]' },
+  ...['en', 'tr', 'de', 'fr', 'es'].map((language) => ({ name: `guides-${language}`, path: '/guides', state: signedIn, locale: language, ready: '[data-testid="guide-list"]' })),
   // scan results with the rule names and descriptions in the other interface languages
   { name: 'results-tr', path: '/scans/a1', state: signedIn, locale: 'tr' },
   { name: 'flow-journey-tr', path: '/projects/p1/flows/fl2', state: signedIn, locale: 'tr' },
@@ -1567,6 +1569,20 @@ const pages = [
       },
     })),
   ),
+  // every guide in every language, as shipped
+  ...readdirSync(join(root, 'src/help/guides'))
+    .flatMap((language) =>
+      readdirSync(join(root, 'src/help/guides', language))
+        .filter((file) => file.endsWith('.md'))
+        .map((file) => ({ language, guide: file.slice(0, -3) })),
+    )
+    .map(({ language, guide }) => ({
+      name: `guide-${language}-${guide}`,
+      path: `/guides/${guide}`,
+      state: signedIn,
+      locale: language,
+      ready: `[data-testid="guide"][lang="${language}"] .guide-related`,
+    })),
   // every rule help page in every language, as shipped
   ...readdirSync(join(root, 'src/help/rules'))
     .flatMap((language) =>
