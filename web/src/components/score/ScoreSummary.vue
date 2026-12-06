@@ -34,6 +34,7 @@ const hasValue = computed(() => props.score.value !== null)
           <dd class="text-right tabular-nums">{{ score.issues[severity] }}</dd>
         </template>
       </dl>
+      <p v-if="score.aaaIssues" class="text-sm" data-testid="score-aaa">{{ t('score.aaaIssues', { count: score.aaaIssues }) }}</p>
       <p class="text-muted-foreground max-w-3xl text-sm">{{ t('score.how', { version: score.version }) }}</p>
     </template>
   </section>

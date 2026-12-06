@@ -138,6 +138,12 @@ public sealed partial class TestSite : IAsyncDisposable
             <p><button style="width:10px;height:10px;padding:0;border:0;margin:0">x</button><button style="width:10px;height:10px;padding:0;border:0;margin:0">y</button></p>
             <p style="background-image:linear-gradient(#fff,#333);color:#777">Text on a gradient</p>
             """));
+        // Grey text that meets the AA contrast ratio (4.5:1) but not AAA (7:1), and a named button of 30 × 30 pixels:
+        // large enough for 2.5.8 (24 pixels), too small for 2.5.5 (44 pixels).
+        _app.MapGet("/aaa", () => Page("Level AAA", """
+            <p style="color:#767676;background:#fff">Grey text on white</p>
+            <p><button type="button" aria-label="Close" style="width:30px;height:30px;padding:0;border:1px solid #000;margin:20px">x</button></p>
+            """));
         // An image without a text alternative everywhere, an unnamed button only on narrow screens and an empty link
         // only on wide ones.
         _app.MapGet("/responsive", () => Page("Responsive", """

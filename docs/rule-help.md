@@ -1,6 +1,6 @@
 # Rule help pages
 
-Every rule a WCAG A or AA project can run has a help page inside Eqlio: what the rule found, who it affects, how to fix it, an incorrect and a correct code example, and the success criteria it checks. "How to fix this" in the scan results and on an issue opens this page, not a page on the internet, so it works in an installation without internet access. The page links to the W3C Understanding document of each criterion as further reading.
+Every rule a WCAG A, AA or AAA project can run has a help page inside Eqlio: what the rule found, who it affects, how to fix it, an incorrect and a correct code example, and the success criteria it checks. "How to fix this" in the scan results and on an issue opens this page, not a page on the internet, so it works in an installation without internet access. The page links to the W3C Understanding document of each criterion as further reading.
 
 The texts are Eqlio's own, written for this project. They are not copied from the rule engine's documentation or from W3C.
 
@@ -14,7 +14,7 @@ One file per rule and language, for example `web/src/help/rules/en/image-alt.md`
 
 Every page exists in English, Turkish, German, French and Spanish. When a page has no file in the interface language, the English page is shown with a note that it has not been translated yet, and the text is marked `lang="en"` so screen readers read it with an English voice.
 
-Rules that are not WCAG A or AA (best practices, AAA-only rules) may have no page yet; for those, "How to fix this" opens the rule engine's own page in a new tab, as before.
+Best practices may have no page yet; for those, "How to fix this" opens the rule engine's own page in a new tab, as before.
 
 Scan reports link the same pages, under the installation's address ([reports.md](reports.md#help-links)). The list of rules with a page is taken from the English files when Eqlio is built.
 
@@ -66,15 +66,15 @@ Translations can be added one page at a time; untranslated pages fall back to En
 
 ## Checks
 
-- `web/src/help/ruleHelp.test.ts` reads the rule engine's rules (the `axe-core` package of the web tests) and fails when a WCAG A or AA rule that is neither experimental nor deprecated has no English page, when a page's `criteria` differ from the rule's tags, or when a page does not follow the format above. It also fails when the web package's engine version (major and minor) differs from the scanner's, so both are upgraded together.
-- `RuleCatalogScanTests` (in the .NET crawl tests) reads the engine the scanner bundles and fails when a rule that a WCAG 2.0, 2.1 or 2.2 AA project runs, other than a best practice, has no English page.
+- `web/src/help/ruleHelp.test.ts` reads the rule engine's rules (the `axe-core` package of the web tests) and fails when a WCAG A, AA or AAA rule that is neither experimental nor deprecated has no English page, when a page's `criteria` differ from the rule's tags, or when a page does not follow the format above. It also fails when the web package's engine version (major and minor) differs from the scanner's, so both are upgraded together.
+- `RuleCatalogScanTests` (in the .NET crawl tests) reads the engine the scanner bundles and fails when a rule that a WCAG 2.0, 2.1 or 2.2 AAA project runs, other than a best practice, has no English page.
 - `web/src/pages/ruleHelp.test.ts` runs axe-core on every help page, and `npm run check:browser` checks every page in a real browser (contrast, reflow at 320 px and 200 % zoom, visible focus) and fails when the interface requests anything from another origin.
 
 After an engine upgrade, write the pages for new rules until both tests pass.
 
 ## Eqlio's own rules
 
-The six `keyboard-…` rules ([keyboard-checks.md](keyboard-checks.md)), the four `layout-…` rules ([layout-checks.md](layout-checks.md)) and the rules of the extra modes, `reduced-motion` and `forced-colors-visibility` ([display-modes.md](display-modes.md)), are Eqlio's own, run by the scanner rather than the rule engine. Their severity, tags and names and descriptions in every interface language are in one file per kind, `web/src/rules/locales/keyboard.json`, `layout.json` and `modes.json`, which the scanner reads too (`web/src/rules/ownRules.ts`, `OwnRules` in the core). They have help pages like the engine's rules, and the tests above treat them as rules of the engine.
+The six `keyboard-…` rules ([keyboard-checks.md](keyboard-checks.md)), the five `layout-…` rules ([layout-checks.md](layout-checks.md)) and the rules of the extra modes, `reduced-motion` and `forced-colors-visibility` ([display-modes.md](display-modes.md)), are Eqlio's own, run by the scanner rather than the rule engine. Their severity, tags and names and descriptions in every interface language are in one file per kind, `web/src/rules/locales/keyboard.json`, `layout.json` and `modes.json`, which the scanner reads too (`web/src/rules/ownRules.ts`, `OwnRules` in the core). They have help pages like the engine's rules, and the tests above treat them as rules of the engine.
 
 ## Rule names and descriptions
 

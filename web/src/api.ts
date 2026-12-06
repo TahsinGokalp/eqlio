@@ -21,6 +21,8 @@ export interface Score {
   /** The version of the formula; scores of different versions do not compare. */
   version: number
   issues: SeverityCounts
+  /** Failures of rules that check only level AAA criteria, counted apart: they do not change the score. */
+  aaaIssues?: number
 }
 
 /** What changed in a completed scan since the completed scan before it. */

@@ -6,8 +6,9 @@
   "column": "Score",
   "inline": "Score : {value}",
   "note": "Le score ne reflète que les vérifications automatiques. Ce n'est pas une déclaration de conformité : les vérifications automatiques ne couvrent qu'une partie des WCAG, et une personne doit vérifier le reste.",
-  "how": "Il est calculé à partir de la gravité de chaque non-conformité et de la part des pages vérifiées qu'elle touche. Les bonnes pratiques, les résultats que les vérifications n'ont pas pu trancher, les problèmes ignorés et les faux positifs ne sont pas comptés. Version de la formule : {version}.",
+  "how": "Il est calculé à partir de la gravité de chaque non-conformité et de la part des pages vérifiées qu'elle touche. Les bonnes pratiques, les non-conformités des règles qui ne vérifient que des critères de niveau AAA, les résultats que les vérifications n'ont pas pu trancher, les problèmes ignorés et les faux positifs ne sont pas comptés. Version de la formule : {version}.",
   "issuesHeading": "Problèmes comptés par gravité",
+  "aaaIssues": "Non-conformités des règles de niveau AAA, hors score : {count}",
   "fromScan": "D'après la dernière analyse terminée, lancée le {date}.",
   "openScan": "Ouvrir cette analyse"
 }

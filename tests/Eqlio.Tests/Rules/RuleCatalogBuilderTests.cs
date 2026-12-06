@@ -60,6 +60,8 @@ public class RuleCatalogBuilderTests
     }
 
     [Theory]
+    [InlineData("2.2", "AAA", new[] { "color-contrast", "color-contrast-enhanced", "image-alt", "region", "target-size" })]
+    [InlineData("2.0", "AAA", new[] { "color-contrast", "color-contrast-enhanced", "image-alt", "region" })]
     [InlineData("2.2", "AA", new[] { "color-contrast", "image-alt", "region", "target-size" })]
     [InlineData("2.1", "AA", new[] { "color-contrast", "image-alt", "region" })]
     [InlineData("2.2", "A", new[] { "image-alt", "region" })]

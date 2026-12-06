@@ -92,7 +92,7 @@ public static class WcagCatalog
         C("2.5.2", "A", "2.1", WcagAutomation.Manual, "Pointer Cancellation", "İşaretçi İptali", "Zeigeraufhebung", "Annulation de l'action du pointeur", "Cancelación del puntero"),
         C("2.5.3", "A", "2.1", WcagAutomation.Partial, "Label in Name", "Addaki Etiket", "Beschriftung im Namen", "Étiquette dans le nom", "Etiqueta en el nombre"),
         C("2.5.4", "A", "2.1", WcagAutomation.Manual, "Motion Actuation", "Hareketle Çalıştırma", "Auslösung durch Bewegung", "Activation par le mouvement", "Activación por movimiento"),
-        C("2.5.5", "AAA", "2.1", WcagAutomation.Manual, "Target Size (Enhanced)", "Hedef Boyutu (Geliştirilmiş)", "Zielgröße (erweitert)", "Taille de la cible (améliorée)", "Tamaño del objetivo (mejorado)"),
+        C("2.5.5", "AAA", "2.1", WcagAutomation.Partial, "Target Size (Enhanced)", "Hedef Boyutu (Geliştirilmiş)", "Zielgröße (erweitert)", "Taille de la cible (améliorée)", "Tamaño del objetivo (mejorado)"),
         C("2.5.6", "AAA", "2.1", WcagAutomation.Manual, "Concurrent Input Mechanisms", "Eş Zamanlı Girdi Yöntemleri", "Gleichzeitige Eingabemechanismen", "Modalités d'entrées concurrentes", "Mecanismos de entrada simultáneos"),
         C("2.5.7", "AA", "2.2", WcagAutomation.Manual, "Dragging Movements", "Sürükleme Hareketleri", "Ziehbewegungen", "Mouvements de glissement", "Movimientos de arrastre"),
         C("2.5.8", "AA", "2.2", WcagAutomation.Partial, "Target Size (Minimum)", "Hedef Boyutu (En Az)", "Zielgröße (Minimum)", "Taille de la cible (minimum)", "Tamaño del objetivo (mínimo)"),

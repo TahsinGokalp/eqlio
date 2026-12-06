@@ -85,10 +85,10 @@ public sealed class AccessibilityScoreTests
     }
 
     [Fact]
-    public void The_documented_formula_is_version_1()
+    public void The_documented_formula_is_version_2()
     {
         // docs/score.md describes this version and these numbers; change them together and raise the version.
-        Assert.Equal(1, AccessibilityScore.Version);
+        Assert.Equal(2, AccessibilityScore.Version);
         Assert.Equal(6, AccessibilityScore.HalfScoreLoad);
         Assert.Equal([10d, 6, 3, 1], new[] { "critical", "serious", "moderate", "minor" }.Select(AccessibilityScore.Weight));
         Assert.Equal(50, AccessibilityScore.Compute(1, [new ScoredIssue("serious", 1)]));

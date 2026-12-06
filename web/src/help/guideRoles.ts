@@ -14,6 +14,7 @@ const roles: Record<string, GuideId[]> = {
   'link-in-text-block': ['designer', 'developer'],
   'target-size': ['designer', 'developer'],
   'layout-target-size': ['designer', 'developer'],
+  'layout-target-size-enhanced': ['designer', 'developer'],
   'keyboard-focus-visible': ['designer', 'developer'],
   'keyboard-focus-obscured': ['developer', 'designer'],
   'layout-reflow': ['designer', 'developer'],

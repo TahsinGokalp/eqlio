@@ -8,7 +8,7 @@ namespace Eqlio.Core.Scoring;
 public static class AccessibilityScore
 {
     /// <summary>The formula's version. Raise it whenever the formula or its weights change.</summary>
-    public const int Version = 1;
+    public const int Version = 2;
 
     /// <summary>How much a load of issues lowers the score: a load of this size halves it.</summary>
     public const double HalfScoreLoad = 6;

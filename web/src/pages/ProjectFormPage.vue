@@ -348,6 +348,7 @@ const backLink = computed(() =>
                 v-model="form.wcagLevel"
                 type="radio"
                 :legend="t('projects.form.wcagLevel')"
+                :hint="t('projects.form.wcagLevelHint')"
                 :options="levelOptions"
                 :error="error('wcagLevel')"
               />

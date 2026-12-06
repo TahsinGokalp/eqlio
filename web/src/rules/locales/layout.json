@@ -71,6 +71,24 @@
         "fr": "Mesure les éléments cliquables que le moteur de règles ne juge pas, comme les éléments avec un gestionnaire de clic, et vérifie leur taille et l'espace qui les entoure",
         "es": "Mide los elementos clicables que el motor de reglas no evalúa, como los elementos con un controlador de clic, y comprueba su tamaño y el espacio a su alrededor"
       }
+    },
+    "layout-target-size-enhanced": {
+      "impact": "moderate",
+      "tags": ["cat.sensory-and-visual-cues", "wcag21aaa", "wcag255"],
+      "help": {
+        "en": "Controls should be at least 44 by 44 CSS pixels",
+        "tr": "Kontrol öğeleri en az 44×44 CSS piksel olmalı",
+        "de": "Bedienelemente sollten mindestens 44 × 44 CSS-Pixel groß sein",
+        "fr": "Les composants d'interface devraient mesurer au moins 44 × 44 pixels CSS",
+        "es": "Los controles deberían medir al menos 44 × 44 píxeles CSS"
+      },
+      "description": {
+        "en": "Measures the clickable elements, including those the rule engine judges, and checks that they are at least 44 by 44 CSS pixels (level AAA)",
+        "tr": "Kural motorunun değerlendirdikleri de dahil tıklanabilir öğeleri ölçer ve en az 44×44 CSS piksel olduklarını denetler (AAA düzeyi)",
+        "de": "Misst die anklickbaren Elemente, auch die von der Regel-Engine beurteilten, und prüft, ob sie mindestens 44 × 44 CSS-Pixel groß sind (Stufe AAA)",
+        "fr": "Mesure les éléments cliquables, y compris ceux que le moteur de règles juge, et vérifie qu'ils mesurent au moins 44 × 44 pixels CSS (niveau AAA)",
+        "es": "Mide los elementos clicables, también los que evalúa el motor de reglas, y comprueba que midan al menos 44 × 44 píxeles CSS (nivel AAA)"
+      }
     }
   }
 }

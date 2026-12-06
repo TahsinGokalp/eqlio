@@ -283,9 +283,10 @@ internal static class LayoutScript
               return { width, scrollWidth, exempted, found };
             },
 
-            // Clickable elements smaller than 24 by 24 CSS pixels without the space around them that the criterion
-            // asks for. Elements the rule engine judged (given by selector) are left to it but count as neighbours.
-            targets(judgedSelectors, limit) {
+            // Clickable elements smaller than minSize by minSize CSS pixels: 24 without the space around them that
+            // 2.5.8 asks for (spacing true), or 44 for 2.5.5, which has no spacing exception. Elements the rule engine
+            // judged (given by selector) are left to it but count as neighbours.
+            targets(judgedSelectors, limit, minSize, spacing) {
               window.scrollTo(0, 0);
               const width = document.documentElement.clientWidth || window.innerWidth;
               const controls = 'a[href], area[href], button, input:not([type=hidden]), select, textarea, summary, ' +
@@ -313,7 +314,7 @@ internal static class LayoutScript
                 targets.push({ el, r, control, judged: judged.has(el) });
               }
 
-              const small = (t) => t.r.width < 23.95 || t.r.height < 23.95;
+              const small = (t) => t.r.width < minSize - 0.05 || t.r.height < minSize - 0.05;
               const centre = (t) => [(t.r.left + t.r.right) / 2, (t.r.top + t.r.bottom) / 2];
               // The spacing exception: a circle of 24 CSS pixels on the target's centre meets no other target and no
               // other small target's circle.
@@ -344,7 +345,7 @@ internal static class LayoutScript
               const found = [];
               for (const t of targets) {
                 if (found.length >= limit) break;
-                if (t.judged || !small(t) || inline(t.el) || spaced(t)) continue;
+                if (t.judged || !small(t) || inline(t.el) || (spacing && spaced(t))) continue;
                 // A form control drawn by the browser (the user agent exception), or an element known as clickable
                 // only by its cursor, is for a person to judge.
                 // A field with a label can be used by clicking the label too (the equivalent exception).

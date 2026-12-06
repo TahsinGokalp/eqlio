@@ -36,7 +36,7 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 | Section 508 and VPAT 2.5 | Accessibility Conformance Report export | Later 0.7 |
 | PDF/UA | Document validation | Later 0.8 |
 | France: RGAA | Criterion mapping and statement | Later 0.7 |
-| WCAG level AAA | Optional rule set | Later 0.6 |
+| WCAG level AAA | Optional rule set: AAA rules run only at level AAA, with Eqlio's own 2.5.5 check; AAA failures are counted apart from the score ([score.md](score.md)) | Done 0.6 |
 
 ## 1. Scanning and crawling
 

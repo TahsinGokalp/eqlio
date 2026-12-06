@@ -65,14 +65,14 @@ public sealed class ProjectTrendApiTests(PostgresFixture postgres) : IAsyncLifet
         await site.ScanAsync([]);
 
         var trend = await admin.Http.GetFromJsonAsync<Trend>($"/api/projects/{site.Id}/trend");
-        Assert.Equal(1, trend!.ScoreVersion);
+        Assert.Equal(2, trend!.ScoreVersion);
         Assert.Equal(5, trend.Total);
         Assert.Equal([first, second, third, fourth, fifth], trend.Points.Select(p => p.ScanId));
         Assert.DoesNotContain(failed, trend.Points.Select(p => p.ScanId));
 
         // load 10 × 1/2 + 1 = 6 → 50; 1 + 6 × 1/2 = 4 → 60; 1 → 85; 5 + 3 = 8 → 42; 0 → 100
         Assert.Equal(new int?[] { 50, 60, 85, 42, 100 }, trend.Points.Select(p => p.Score.Value));
-        Assert.All(trend.Points, p => Assert.Equal(1, p.Score.Version));
+        Assert.All(trend.Points, p => Assert.Equal(2, p.Score.Version));
         Assert.Equal(new Counts(1, 0, 0, 1), trend.Points[0].Score.Issues);
         Assert.Equal(new Counts(0, 1, 0, 1), trend.Points[1].Score.Issues);
         Assert.Equal(new Counts(1, 1, 0, 0), trend.Points[3].Score.Issues);
