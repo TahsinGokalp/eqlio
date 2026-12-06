@@ -154,6 +154,10 @@ const pages = [
   { name: 'heavy', path: '/heavy.html', lang: 'de', sel: { text: 'main p', link: 'main a[href]', anim: '.ticker span' }, foreign: { lang: 'en', text: 'Slow travel, warm welcome.' } },
   { name: 'french', path: '/french.html', lang: 'fr', sel: { text: 'main p', link: 'main a[href]', anim: '.badge' }, foreign: { lang: 'en', text: 'sourdough bread' } },
   { name: 'spanish', path: '/spanish.html', lang: 'es', sel: { text: 'main p', link: 'main a[href]', anim: '.badge' }, foreign: { lang: 'en', text: 'sourdough bread' } },
+  { name: 'italian', path: '/italian.html', lang: 'it', sel: { text: 'main p', link: 'main a[href]', anim: '.badge' }, foreign: { lang: 'en', text: 'sourdough bread' } },
+  { name: 'dutch', path: '/dutch.html', lang: 'nl', sel: { text: 'main p', link: 'main a[href]', anim: '.badge' }, foreign: { lang: 'en', text: 'sourdough bread' } },
+  { name: 'portuguese', path: '/portuguese.html', lang: 'pt', sel: { text: 'main p', link: 'main a[href]', anim: '.badge' }, foreign: { lang: 'en', text: 'sourdough bread' } },
+  { name: 'polish', path: '/polish.html', lang: 'pl', sel: { text: 'main p', link: 'main a[href]', anim: '.badge' }, foreign: { lang: 'en', text: 'sourdough bread' } },
 ]
 
 /**
@@ -163,7 +167,7 @@ const pages = [
 function fakeSpeech() {
   const log = []
   let current = null
-  const voices = ['en-US', 'tr-TR', 'de-DE', 'fr-FR', 'es-ES'].map((lang) => ({ lang, name: `Test ${lang}`, localService: true, default: false, voiceURI: lang }))
+  const voices = ['en-US', 'tr-TR', 'de-DE', 'fr-FR', 'es-ES', 'it-IT', 'nl-NL', 'pt-PT', 'pl-PL'].map((lang) => ({ lang, name: `Test ${lang}`, localService: true, default: false, voiceURI: lang }))
   class Utterance {
     constructor(text) {
       Object.assign(this, { text, lang: '', voice: null, rate: 1, onend: null, onerror: null })
@@ -428,7 +432,7 @@ try {
 
     check((await focus(page)) === 'tb:s-lang', `${def.name}: Tab reaches the language (${await focus(page)})`)
     const langBefore = await control(page, 's-lang')
-    await page.keyboard.press(langBefore === 'es' ? 'ArrowUp' : 'ArrowDown')
+    await page.keyboard.press(langBefore === 'pl' ? 'ArrowUp' : 'ArrowDown')
     const langAfter = await control(page, 's-lang')
     check(langAfter !== langBefore, `${def.name}: an arrow key changes the toolbar language`)
     check((await page.evaluate(() => document.getElementById('eqlio-toolbar').lang)) === langAfter, `${def.name}: the toolbar is shown in ${langAfter}`)
