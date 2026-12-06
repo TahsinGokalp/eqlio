@@ -72,8 +72,8 @@
     "done": "{email} has been deleted."
   },
   "events": {
-    "title": "Security log",
-    "hint": "The latest changes to users, roles and stored secrets. Secrets themselves are never recorded.",
+    "title": "Recent activity",
+    "hint": "The latest sign-ins and changes. Secrets themselves are never recorded.",
     "label": "Latest changes",
     "at": "When",
     "actor": "By",
@@ -108,8 +108,28 @@
       "localSignInEnabledFromCommandLine": "Turned password sign-in back on from the command line",
       "passwordResetFromCommandLine": "Set a new password for {target} from the command line",
       "reportShareCreated": "Shared a report by link: {detail}",
-      "reportShareRevoked": "Revoked a shared report link: {detail}"
-    }
+      "reportShareRevoked": "Revoked a shared report link: {detail}",
+      "signedIn": "Signed in ({detail})",
+      "signInFailed": "Failed sign-in as {target} ({detail})",
+      "passwordChanged": "Changed their password",
+      "apiTokenCreated": "Created the API token {detail}",
+      "apiTokenRevoked": "Revoked the API token {detail}",
+      "projectCreated": "Created the project {detail}",
+      "projectChanged": "Changed the project {detail}",
+      "projectDeleted": "Deleted the project {detail}",
+      "flowCreated": "Added the user flow {detail}",
+      "flowChanged": "Changed the user flow {detail}",
+      "flowDeleted": "Deleted the user flow {detail}",
+      "auditLocked": "Locked the audit {detail}",
+      "auditDeleted": "Deleted the audit {detail}",
+      "scanDeleted": "Deleted a scan",
+      "projectScansDeleted": "Deleted all scan data of {detail}",
+      "reportDeleted": "Deleted a report",
+      "retentionChanged": "Changed how long scan results are kept",
+      "scanDataCleanedUp": "Applied the retention rules now",
+      "auditLogSettingsChanged": "Changed the audit log settings"
+    },
+    "openLog": "Open the whole audit log"
   },
   "accept": {
     "title": "Set up your account",

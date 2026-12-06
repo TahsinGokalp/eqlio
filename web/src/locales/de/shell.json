@@ -12,7 +12,8 @@
     "appearance": "Darstellung",
     "storage": "Speicher",
     "users": "Benutzer",
-    "sso": "Single Sign-on"
+    "sso": "Single Sign-on",
+    "auditLog": "Änderungsprotokoll"
   },
   "userMenu": "Kontomenü für {email}",
   "signedInAs": "Angemeldet als",

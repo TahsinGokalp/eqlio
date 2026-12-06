@@ -33,7 +33,7 @@ Role mapping is optional. Name the claim that carries the user's groups or roles
 - With at least one mapping, the provider decides the role **at every sign-in**: the highest role any of the user's values maps to, and viewer when none matches. A user taken out of a group loses the role at the next sign-in.
 - Owners are never changed by the provider, and no value maps to owner: that role is given in Eqlio only (see [roles.md](roles.md)).
 - When the ID token does not carry the claim (or the e-mail address), Eqlio reads them from the provider's user info endpoint.
-- Role changes made this way, accounts created and accounts linked are written to the security log.
+- Role changes made this way, accounts created and accounts linked are written to the audit log ([audit-log.md](audit-log.md)).
 
 Only owners can see and change the single sign-on settings, because role mapping can make administrators and password sign-in can be turned off.
 
@@ -57,7 +57,7 @@ An owner whose account was made through the provider has no password. Give it on
 docker compose exec api dotnet Eqlio.Api.dll reset-password owner@example.org
 ```
 
-The command prints a new random password once; sign in with it and change it in the account menu. It also ends that user's other sessions. Both commands are written to the security log. When the API container is not running, use `docker compose run --rm api enable-local-sign-in` instead. In a development checkout, run `dotnet run --project src/Eqlio.Api -- enable-local-sign-in`.
+The command prints a new random password once; sign in with it and change it in the account menu. It also ends that user's other sessions. Both commands are written to the audit log ([audit-log.md](audit-log.md)). When the API container is not running, use `docker compose run --rm api enable-local-sign-in` instead. In a development checkout, run `dotnet run --project src/Eqlio.Api -- enable-local-sign-in`.
 
 Whoever can run commands in the API container can read the database anyway, so the commands ask for nothing more.
 

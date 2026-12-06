@@ -1,5 +1,6 @@
 using Eqlio.Api.Accounts;
 using Eqlio.Core.Accounts;
+using Eqlio.Core.AuditLog;
 using Eqlio.Core.Data;
 using Eqlio.Core.Flows;
 using Eqlio.Core.Projects;
@@ -105,6 +106,8 @@ public static class FlowEndpoints
 
         flow.UpdatedAt = now;
         db.UserFlows.Add(flow);
+        db.Record(context, SecurityEventKind.FlowCreated, flow.Name, projectId: id, recordType: "flow", recordId: flow.Id.ToString(),
+            changes: (null, AuditChanges.Snapshot(AuditFields(flow))));
         if (flow.SecretsCipher is not null)
         {
             db.Record(context, SecurityEventKind.FlowSecretsChanged, flow.Name, projectId: id);
@@ -127,6 +130,7 @@ public static class FlowEndpoints
         // Stored values are only kept for the site they were entered for, as the sign-in details are.
         var origin = ScanUrl.Origin(project.BaseUrl);
         var stored = flow.SecretsCipher is { } cipher && flow.SecretsOrigin == origin ? secrets.TryUnprotectFlow(cipher) : null;
+        var before = System.Text.Json.JsonSerializer.SerializeToNode(AuditFields(flow), System.Text.Json.JsonSerializerOptions.Web);
         var errors = await ApplyAsync(request, flow, project, stored, db, secrets, cancellationToken);
         if (errors.Count > 0)
         {
@@ -134,6 +138,12 @@ public static class FlowEndpoints
         }
 
         flow.UpdatedAt = time.GetUtcNow();
+        var changes = AuditChanges.Compare(before, AuditFields(flow));
+        if (changes.After is not null || changes.Before is not null)
+        {
+            db.Record(context, SecurityEventKind.FlowChanged, flow.Name, projectId: id, recordType: "flow", recordId: flow.Id.ToString(), changes: changes);
+        }
+
         if (db.Entry(flow).Property(f => f.SecretsCipher).IsModified)
         {
             db.Record(context, SecurityEventKind.FlowSecretsChanged, flow.Name, projectId: id);
@@ -144,11 +154,24 @@ public static class FlowEndpoints
         return Results.Ok(FlowDto.From(flow, project, secrets, runs.GetValueOrDefault(flow.Id)));
     }
 
-    private static async Task<IResult> Delete(Guid id, Guid flowId, EqlioDbContext db, CancellationToken cancellationToken)
+    private static async Task<IResult> Delete(Guid id, Guid flowId, HttpContext context, EqlioDbContext db, CancellationToken cancellationToken)
     {
-        var deleted = await db.UserFlows.Where(flow => flow.Id == flowId && flow.ProjectId == id).ExecuteDeleteAsync(cancellationToken);
-        return deleted == 0 ? Results.NotFound() : Results.NoContent();
+        var flow = await db.UserFlows.FirstOrDefaultAsync(flow => flow.Id == flowId && flow.ProjectId == id, cancellationToken);
+        if (flow is null)
+        {
+            return Results.NotFound();
+        }
+
+        db.UserFlows.Remove(flow);
+        db.Record(context, SecurityEventKind.FlowDeleted, flow.Name, projectId: id, recordType: "flow", recordId: flow.Id.ToString(),
+            changes: (AuditChanges.Snapshot(AuditFields(flow)), null));
+        await db.SaveChangesAsync(cancellationToken);
+        return Results.NoContent();
     }
+
+    /// <summary>The fields of a flow the audit log compares; the secrets themselves are never part of them.</summary>
+    private static object AuditFields(UserFlow flow) =>
+        new { flow.Name, Kind = flow.Kind.ToString(), flow.Steps, SecretNames = flow.SecretNames.ToList() };
 
     private static async Task<IResult> Run(Guid id, Guid flowId, EqlioDbContext db, IBackgroundJobClient jobs, CancellationToken cancellationToken)
     {

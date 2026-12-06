@@ -72,8 +72,8 @@
     "done": "{email} wurde gelöscht."
   },
   "events": {
-    "title": "Sicherheitsprotokoll",
-    "hint": "Die letzten Änderungen an Benutzern, Rollen und gespeicherten Geheimnissen. Die Geheimnisse selbst werden nie gespeichert.",
+    "title": "Letzte Aktivitäten",
+    "hint": "Die letzten Anmeldungen und Änderungen. Die Geheimnisse selbst werden nie gespeichert.",
     "label": "Letzte Änderungen",
     "at": "Wann",
     "actor": "Von",
@@ -108,8 +108,28 @@
       "localSignInEnabledFromCommandLine": "Anmeldung mit Passwort über die Befehlszeile wieder eingeschaltet",
       "passwordResetFromCommandLine": "Neues Passwort für {target} über die Befehlszeile gesetzt",
       "reportShareCreated": "Einen Bericht per Link geteilt: {detail}",
-      "reportShareRevoked": "Einen geteilten Berichtslink widerrufen: {detail}"
-    }
+      "reportShareRevoked": "Einen geteilten Berichtslink widerrufen: {detail}",
+      "signedIn": "Angemeldet ({detail})",
+      "signInFailed": "Fehlgeschlagene Anmeldung als {target} ({detail})",
+      "passwordChanged": "Hat das eigene Passwort geändert",
+      "apiTokenCreated": "Hat das API-Token {detail} erstellt",
+      "apiTokenRevoked": "Hat das API-Token {detail} widerrufen",
+      "projectCreated": "Hat das Projekt {detail} angelegt",
+      "projectChanged": "Hat das Projekt {detail} geändert",
+      "projectDeleted": "Hat das Projekt {detail} gelöscht",
+      "flowCreated": "Hat den Benutzerablauf {detail} hinzugefügt",
+      "flowChanged": "Hat den Benutzerablauf {detail} geändert",
+      "flowDeleted": "Hat den Benutzerablauf {detail} gelöscht",
+      "auditLocked": "Hat das Audit {detail} gesperrt",
+      "auditDeleted": "Hat das Audit {detail} gelöscht",
+      "scanDeleted": "Hat einen Scan gelöscht",
+      "projectScansDeleted": "Hat alle Scandaten von {detail} gelöscht",
+      "reportDeleted": "Hat einen Bericht gelöscht",
+      "retentionChanged": "Hat geändert, wie lange Scanergebnisse aufbewahrt werden",
+      "scanDataCleanedUp": "Hat die Aufbewahrungsregeln sofort angewendet",
+      "auditLogSettingsChanged": "Hat die Einstellungen des Änderungsprotokolls geändert"
+    },
+    "openLog": "Ganzes Änderungsprotokoll öffnen"
   },
   "accept": {
     "title": "Konto einrichten",

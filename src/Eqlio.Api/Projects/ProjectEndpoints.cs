@@ -1,5 +1,6 @@
 using Eqlio.Api.Accounts;
 using Eqlio.Core.Accounts;
+using Eqlio.Core.AuditLog;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
 using Eqlio.Core.Projects;
@@ -123,7 +124,7 @@ public static class ProjectEndpoints
                 : ProjectScore.From(row.ScoredScan.Id, row.ScoredScan.CreatedAt, scores[row.ScoredScan.Id]))));
     }
 
-    private static async Task<IResult> Create(ProjectRequest request, EqlioDbContext db, CancellationToken cancellationToken)
+    private static async Task<IResult> Create(ProjectRequest request, HttpContext context, EqlioDbContext db, CancellationToken cancellationToken)
     {
         if (!request.TryValidate(out var valid, out var errors))
         {
@@ -148,6 +149,8 @@ public static class ProjectEndpoints
         };
 
         db.Projects.Add(project);
+        db.Record(context, SecurityEventKind.ProjectCreated, project.Name, projectId: project.Id, recordType: "project", recordId: project.Id.ToString(),
+            changes: (null, AuditChanges.Snapshot(AuditFields(project))));
         if (!await TrySaveNameAsync(db, cancellationToken))
         {
             return NameTaken();
@@ -202,7 +205,7 @@ public static class ProjectEndpoints
         return Results.Ok(ProjectDetail.From(row.Project, row.ScanCount, score));
     }
 
-    private static async Task<IResult> Update(Guid id, ProjectRequest request, EqlioDbContext db, CancellationToken cancellationToken)
+    private static async Task<IResult> Update(Guid id, ProjectRequest request, HttpContext context, EqlioDbContext db, CancellationToken cancellationToken)
     {
         var project = await db.Projects.FirstOrDefaultAsync(project => project.Id == id, cancellationToken);
         if (project is null)
@@ -220,11 +223,13 @@ public static class ProjectEndpoints
             return NameTaken();
         }
 
+        var before = AuditFields(project);
         project.Name = valid.Name;
         project.BaseUrl = valid.BaseUrl;
         project.DefaultLanguage = valid.DefaultLanguage;
         project.Settings = valid.Settings;
         project.UpdatedAt = DateTimeOffset.UtcNow;
+        RecordChange(context, db, project, "settings", before, AuditFields(project));
         if (!await TrySaveNameAsync(db, cancellationToken))
         {
             return NameTaken();
@@ -234,7 +239,7 @@ public static class ProjectEndpoints
         return Results.Ok(ProjectDetail.From(project, scanCount));
     }
 
-    private static async Task<IResult> UpdateToolbar(Guid id, ToolbarRequest request, EqlioDbContext db, CancellationToken cancellationToken)
+    private static async Task<IResult> UpdateToolbar(Guid id, ToolbarRequest request, HttpContext context, EqlioDbContext db, CancellationToken cancellationToken)
     {
         var project = await db.Projects.FirstOrDefaultAsync(project => project.Id == id, cancellationToken);
         if (project is null)
@@ -247,6 +252,7 @@ public static class ProjectEndpoints
             return Results.ValidationProblem(errors);
         }
 
+        RecordChange(context, db, project, "toolbar", new { project.Toolbar }, new { Toolbar = toolbar });
         project.Toolbar = toolbar;
         project.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
@@ -255,7 +261,7 @@ public static class ProjectEndpoints
 
     /// <summary>Stores the schedule and changes the project's recurring job to match; the next run is counted from now.</summary>
     private static async Task<IResult> UpdateSchedule(
-        Guid id, ScheduleRequest request, EqlioDbContext db, IRecurringJobManager recurring, CancellationToken cancellationToken)
+        Guid id, ScheduleRequest request, HttpContext context, EqlioDbContext db, IRecurringJobManager recurring, CancellationToken cancellationToken)
     {
         var project = await db.Projects.FirstOrDefaultAsync(project => project.Id == id, cancellationToken);
         if (project is null)
@@ -268,6 +274,7 @@ public static class ProjectEndpoints
             return Results.ValidationProblem(errors);
         }
 
+        RecordChange(context, db, project, "schedule", new { project.Schedule }, new { Schedule = schedule });
         project.Schedule = schedule;
         project.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
@@ -277,16 +284,28 @@ public static class ProjectEndpoints
 
     /// <summary>Deletes the project with all of its scans and their results.</summary>
     private static async Task<IResult> Delete(
-        Guid id, EqlioDbContext db, EvidenceStore evidence, IRecurringJobManager recurring, CancellationToken cancellationToken)
+        Guid id, HttpContext context, EqlioDbContext db, EvidenceStore evidence, IRecurringJobManager recurring, CancellationToken cancellationToken)
     {
+        var project = await db.Projects.AsNoTracking().FirstOrDefaultAsync(project => project.Id == id, cancellationToken);
+        if (project is null)
+        {
+            return Results.NotFound();
+        }
+
         var scans = await db.Scans.Where(scan => scan.ProjectId == id).Select(scan => scan.Id).ToListAsync(cancellationToken);
 
         // Scans and their issues go with the project through the database's cascading delete.
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var deleted = await db.Projects.Where(project => project.Id == id).ExecuteDeleteAsync(cancellationToken);
         if (deleted == 0)
         {
             return Results.NotFound();
         }
+
+        db.Record(context, SecurityEventKind.ProjectDeleted, project.Name, projectId: id, recordType: "project", recordId: id.ToString(),
+            changes: (AuditChanges.Snapshot(new { project.Name, project.BaseUrl, project.DefaultLanguage, project.Settings, Scans = scans.Count }), null));
+        await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         ScheduledScans.Remove(recurring, id);
 
@@ -297,6 +316,23 @@ public static class ProjectEndpoints
         }
 
         return Results.NoContent();
+    }
+
+    /// <summary>The fields of a project the audit log compares.</summary>
+    private static object AuditFields(Project project) =>
+        new { project.Name, project.BaseUrl, project.DefaultLanguage, project.Settings };
+
+    /// <summary>Records a change of a project's settings, when anything changed.</summary>
+    internal static void RecordChange(HttpContext context, EqlioDbContext db, Project project, string part, object? before, object? after)
+    {
+        var changes = AuditChanges.Compare(before, after);
+        if (changes.Before is null && changes.After is null)
+        {
+            return;
+        }
+
+        db.Record(context, SecurityEventKind.ProjectChanged, $"{project.Name}: {part}", projectId: project.Id, recordType: "project",
+            recordId: project.Id.ToString(), changes: changes);
     }
 
     private static async Task<IResult> ListScans(Guid id, EqlioDbContext db, CancellationToken cancellationToken)

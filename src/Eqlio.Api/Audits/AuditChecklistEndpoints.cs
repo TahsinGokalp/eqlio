@@ -1,3 +1,4 @@
+using Eqlio.Api.Accounts;
 using Eqlio.Core.Accounts;
 using Eqlio.Core.Audits;
 using Eqlio.Core.Audits.Turkey;
@@ -528,6 +529,7 @@ public static class AuditChecklistEndpoints
         if (!audit.Locked)
         {
             LockNow(audit, UserId(context, users), time.GetUtcNow());
+            db.Record(context, SecurityEventKind.AuditLocked, audit.Name, projectId: id, recordType: "audit", recordId: audit.Id.ToString());
             await db.SaveChangesAsync(cancellationToken);
         }
 

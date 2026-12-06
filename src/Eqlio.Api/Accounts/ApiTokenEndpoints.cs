@@ -1,4 +1,5 @@
 using Eqlio.Core.Accounts;
+using Eqlio.Core.AuditLog;
 using Eqlio.Core.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -124,6 +125,14 @@ public static class ApiTokenEndpoints
             Scope = scope,
         };
         db.ApiTokens.Add(token);
+        // The secret, its hash and its hint never reach the log.
+        db.Record(
+            context,
+            SecurityEventKind.ApiTokenCreated,
+            token.Name,
+            recordType: "apiToken",
+            recordId: token.Id.ToString(),
+            changes: (null, AuditChanges.Snapshot(new { token.Name, Scope = token.Scope.ToString().ToLowerInvariant(), token.ExpiresAt })));
         await db.SaveChangesAsync(cancellationToken);
 
         return Results.Created($"/api/tokens/{token.Id}", new CreatedApiTokenDto(ApiTokenDto.From(token), secret));
@@ -144,7 +153,12 @@ public static class ApiTokenEndpoints
             return Results.NotFound();
         }
 
-        token.RevokedAt ??= time.GetUtcNow();
+        if (token.RevokedAt is null)
+        {
+            token.RevokedAt = time.GetUtcNow();
+            db.Record(context, SecurityEventKind.ApiTokenRevoked, token.Name, recordType: "apiToken", recordId: token.Id.ToString());
+        }
+
         await db.SaveChangesAsync(cancellationToken);
         return Results.NoContent();
     }

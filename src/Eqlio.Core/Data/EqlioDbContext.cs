@@ -21,6 +21,38 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 {
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
+    /// <summary>Drops the IP addresses of new audit log entries when the audit log is set not to keep them.</summary>
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        var withAddress = ChangeTracker.Entries<SecurityEvent>()
+            .Where(entry => entry.State == EntityState.Added && entry.Entity.IpAddress != null)
+            .ToList();
+        if (withAddress.Count > 0)
+        {
+            var settings = await OrganizationSettings.AsNoTracking().FirstOrDefaultAsync(cancellationToken);
+            if (settings is { AuditLog.StoreIpAddresses: false })
+            {
+                withAddress.ForEach(entry => entry.Entity.IpAddress = null);
+            }
+        }
+
+        return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    /// <inheritdoc cref="SaveChangesAsync(bool, CancellationToken)"/>
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        var withAddress = ChangeTracker.Entries<SecurityEvent>()
+            .Where(entry => entry.State == EntityState.Added && entry.Entity.IpAddress != null)
+            .ToList();
+        if (withAddress.Count > 0 && OrganizationSettings.AsNoTracking().FirstOrDefault() is { AuditLog.StoreIpAddresses: false })
+        {
+            withAddress.ForEach(entry => entry.Entity.IpAddress = null);
+        }
+
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
     public DbSet<Project> Projects => Set<Project>();
 
     public DbSet<Scan> Scans => Set<Scan>();
@@ -132,7 +164,14 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             entry.Property(e => e.ActorEmail).HasMaxLength(SecurityEvent.EmailMaxLength);
             entry.Property(e => e.TargetEmail).HasMaxLength(SecurityEvent.EmailMaxLength);
             entry.Property(e => e.Detail).HasMaxLength(SecurityEvent.DetailMaxLength);
+            entry.Property(e => e.ActorTokenName).HasMaxLength(SecurityEvent.TokenNameMaxLength);
+            entry.Property(e => e.IpAddress).HasMaxLength(SecurityEvent.IpAddressMaxLength);
+            entry.Property(e => e.RecordType).HasMaxLength(SecurityEvent.RecordTypeMaxLength);
+            entry.Property(e => e.RecordId).HasMaxLength(SecurityEvent.RecordIdMaxLength);
+            entry.Property(e => e.Before).HasMaxLength(SecurityEvent.ChangeMaxLength);
+            entry.Property(e => e.After).HasMaxLength(SecurityEvent.ChangeMaxLength);
             entry.HasIndex(e => e.At);
+            entry.HasIndex(e => e.Kind);
         });
 
         modelBuilder.Entity<Project>(project =>
@@ -415,6 +454,7 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             settings.OwnsOne(s => s.Appearance, appearance => appearance.ToJson());
             settings.OwnsOne(s => s.Retention, retention => retention.ToJson());
             settings.OwnsOne(s => s.Digest, digest => digest.ToJson());
+            settings.OwnsOne(s => s.AuditLog, auditLog => auditLog.ToJson());
             settings.Property(s => s.ReportOrganisationName).HasMaxLength(ReportLogoRules.MaxOrganisationNameLength);
         });
 

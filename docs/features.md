@@ -207,7 +207,7 @@ A toolbar that lets a visitor adjust how a site is shown. It is a comfort featur
 | AD-04 | Single sign-on with OpenID Connect (authorization code flow with PKCE): accounts linked only by a verified e-mail address, created at the first sign-in when allowed (all or listed domains), roles mapped from a group or role claim, password sign-in that can be turned off with a command-line way back in for owners, set-up examples for Keycloak, Microsoft Entra ID and Google ([single-sign-on.md](single-sign-on.md)); SAML and LDAP | Partly: OIDC Done 0.3; SAML and LDAP Later 0.7 |
 | AD-05 | Teams inside the organisation, for many sites and departments | Later 0.7 |
 | AD-12 | Several organisations in one installation (multi-tenancy) | No |
-| AD-06 | Audit log of who changed what | Later 0.6 |
+| AD-06 | Audit log of who changed what: sign-ins and failed sign-ins, users and roles, API tokens, projects and their settings, stored secrets (without their values), locked audits, deleted data and shared links, each with time, user or token, record, before and after and IP address; only added, kept for a set time (a year by default), filtered and downloaded as CSV by administrators and owners; IP addresses can be turned off ([audit-log.md](audit-log.md)) | Done 0.6 |
 | AD-07 | Docker Compose install, backups, upgrade path, health endpoint | Done 0.1 |
 | AD-08 | Works offline and behind a proxy; no outbound calls unless configured | Done 0.1 |
 | AD-09 | Kubernetes Helm chart | Later 0.6 |

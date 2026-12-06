@@ -195,6 +195,8 @@ public static class AccountEndpoints
         await transaction.CommitAsync(cancellationToken);
 
         await SignInAsync(context, signIn, user);
+        db.Record(context, SecurityEventKind.SignedIn, "first-run setup", target: user, actor: user);
+        await db.SaveChangesAsync(cancellationToken);
         return Results.Created("/api/session", AccountUser.From(user));
     }
 
@@ -215,7 +217,8 @@ public static class AccountEndpoints
 
         var email = request.Email?.Trim();
         var password = request.Password ?? string.Empty;
-        var user = string.IsNullOrEmpty(email) ? null : await users.FindByEmailAsync(email);
+        var account = string.IsNullOrEmpty(email) ? null : await users.FindByEmailAsync(email);
+        var user = account;
         if (user is { DisabledAt: not null } or { PasswordHash: null })
         {
             // Disabled accounts and invitations not yet accepted cannot sign in; they get the same answer as a wrong password.
@@ -229,6 +232,14 @@ public static class AccountEndpoints
         {
             // Spend about as long as a real check, so response time does not reveal which addresses exist.
             hasher.VerifyHashedPassword(new EqlioUser(), DummyHash.Get(hasher), password);
+            var reason = account switch
+            {
+                null => "unknown account",
+                { DisabledAt: not null } => "account disabled",
+                { PasswordHash: null } => "invitation not accepted",
+                _ => "too many attempts",
+            };
+            await RecordFailedSignInAsync(context, db, account, email, reason);
             return SignInFailedResult();
         }
 
@@ -236,12 +247,30 @@ public static class AccountEndpoints
         if (!result.Succeeded)
         {
             attempts.RecordFailure(attemptKey!, limits.MaxFailedAttempts, limits.LockoutDuration, limits.LockoutDuration);
+            await RecordFailedSignInAsync(context, db, user, email, result.IsLockedOut ? "account locked" : "wrong password");
             return SignInFailedResult();
         }
 
         attempts.Reset(attemptKey!);
         await SignInAsync(context, signIn, user);
+        db.Record(context, SecurityEventKind.SignedIn, "password", target: user, actor: user);
+        await db.SaveChangesAsync(context.RequestAborted);
         return Results.Ok(AccountUser.From(user));
+    }
+
+    /// <summary>
+    /// Records a failed sign-in. The address typed is kept only when it is an e-mail address, so a password typed into
+    /// the wrong field never reaches the log; the password itself never does.
+    /// </summary>
+    private static async Task RecordFailedSignInAsync(HttpContext context, EqlioDbContext db, EqlioUser? account, string? email, string reason)
+    {
+        var entry = db.Record(context, SecurityEventKind.SignInFailed, reason, target: account);
+        if (account is null)
+        {
+            entry.TargetEmail = IsEmail(email) ? email : null;
+        }
+
+        await db.SaveChangesAsync(context.RequestAborted);
     }
 
     private static async Task<IResult> Logout(HttpContext context, UserManager<EqlioUser> users, SignInManager<EqlioUser> signIn)
@@ -285,6 +314,8 @@ public static class AccountEndpoints
 
         // The security stamp changed; renew this session so it stays valid while other sessions end.
         await signIn.RefreshSignInAsync(user);
+        db.Record(context, SecurityEventKind.PasswordChanged, target: user);
+        await db.SaveChangesAsync(context.RequestAborted);
         return Results.NoContent();
     }
 

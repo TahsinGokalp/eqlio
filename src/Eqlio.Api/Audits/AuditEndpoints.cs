@@ -181,6 +181,7 @@ public static class AuditEndpoints
         {
             // Completed is final: the audit is locked.
             AuditChecklistEndpoints.LockNow(audit, UserId(context, users), now);
+            db.Record(context, SecurityEventKind.AuditLocked, audit.Name, projectId: id, recordType: "audit", recordId: audit.Id.ToString());
         }
 
         await db.SaveChangesAsync(cancellationToken);
@@ -188,13 +189,19 @@ public static class AuditEndpoints
     }
 
     private static async Task<IResult> DeleteAudit(
-        Guid id, Guid auditId, EqlioDbContext db, EvidenceStore store, CancellationToken cancellationToken)
+        Guid id, Guid auditId, HttpContext context, EqlioDbContext db, EvidenceStore store, CancellationToken cancellationToken)
     {
+        var name = await db.Audits.Where(a => a.Id == auditId && a.ProjectId == id).Select(a => a.Name).FirstOrDefaultAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var deleted = await db.Audits.Where(a => a.Id == auditId && a.ProjectId == id).ExecuteDeleteAsync(cancellationToken);
         if (deleted == 0)
         {
             return Results.NotFound();
         }
+
+        db.Record(context, SecurityEventKind.AuditDeleted, name, projectId: id, recordType: "audit", recordId: auditId.ToString());
+        await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         store.DeleteAudit(auditId);
         return Results.NoContent();

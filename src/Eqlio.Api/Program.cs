@@ -131,6 +131,7 @@ api.MapAccountEndpoints();
 api.MapSingleSignOnEndpoints();
 api.MapApiTokenEndpoints();
 api.MapUserEndpoints();
+api.MapAuditLogEndpoints();
 api.MapProjectEndpoints();
 api.MapAuthenticationEndpoints();
 api.MapFlowEndpoints();

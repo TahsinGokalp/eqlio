@@ -72,8 +72,8 @@
     "done": "{email} silindi."
   },
   "events": {
-    "title": "Güvenlik kaydı",
-    "hint": "Kullanıcılarda, rollerde ve saklanan gizli bilgilerde yapılan son değişiklikler. Gizli bilgilerin kendisi hiçbir zaman kaydedilmez.",
+    "title": "Son işlemler",
+    "hint": "Son oturum açmalar ve değişiklikler. Gizli bilgilerin kendisi hiçbir zaman kaydedilmez.",
     "label": "Son değişiklikler",
     "at": "Ne zaman",
     "actor": "Kim",
@@ -108,8 +108,28 @@
       "localSignInEnabledFromCommandLine": "Parolayla girişi komut satırından yeniden açtı",
       "passwordResetFromCommandLine": "{target} için komut satırından yeni parola belirledi",
       "reportShareCreated": "Bir raporu bağlantıyla paylaştı: {detail}",
-      "reportShareRevoked": "Paylaşılan bir rapor bağlantısını iptal etti: {detail}"
-    }
+      "reportShareRevoked": "Paylaşılan bir rapor bağlantısını iptal etti: {detail}",
+      "signedIn": "Oturum açtı ({detail})",
+      "signInFailed": "{target} olarak başarısız oturum açma ({detail})",
+      "passwordChanged": "Parolasını değiştirdi",
+      "apiTokenCreated": "{detail} API jetonunu oluşturdu",
+      "apiTokenRevoked": "{detail} API jetonunu iptal etti",
+      "projectCreated": "{detail} projesini oluşturdu",
+      "projectChanged": "{detail} projesini değiştirdi",
+      "projectDeleted": "{detail} projesini sildi",
+      "flowCreated": "{detail} kullanıcı akışını ekledi",
+      "flowChanged": "{detail} kullanıcı akışını değiştirdi",
+      "flowDeleted": "{detail} kullanıcı akışını sildi",
+      "auditLocked": "{detail} denetimini kilitledi",
+      "auditDeleted": "{detail} denetimini sildi",
+      "scanDeleted": "Bir taramayı sildi",
+      "projectScansDeleted": "{detail} projesinin bütün tarama verilerini sildi",
+      "reportDeleted": "Bir raporu sildi",
+      "retentionChanged": "Tarama sonuçlarının saklanma süresini değiştirdi",
+      "scanDataCleanedUp": "Saklama kurallarını hemen uyguladı",
+      "auditLogSettingsChanged": "İşlem kaydı ayarlarını değiştirdi"
+    },
+    "openLog": "İşlem kaydının tamamını aç"
   },
   "accept": {
     "title": "Hesabınızı kurun",

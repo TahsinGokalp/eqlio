@@ -68,6 +68,7 @@ import type { FlowStep, FlowRun, FlowKind, KeyboardStop, ScanPageKeyboard } from
 import type { SingleSignOnSettings } from '@/api'
 import type { AltTextList, AltTextReview, ScanAiSummary } from '@/api'
 import type { ContrastColorList } from '@/api'
+import type { AuditLogEntry, AuditLogSettings } from '@/api'
 import type { ReportLogo, ReportShare, ReportSharing } from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
@@ -88,6 +89,9 @@ export interface FakeApi {
   /** Open invitations by their secret. */
   invitations?: Record<string, { email: string; role: UserRole }>
   securityEvents?: SecurityEvent[]
+  /** The audit log's entries, newest first; the fake filters them by actor and kind and pages them by 2. */
+  auditLog?: AuditLogEntry[]
+  auditLogSettings?: AuditLogSettings
   /** The invitation is sent by e-mail instead of returning a link. */
   mailConfigured?: boolean
   projects: ProjectDetail[]
@@ -1766,6 +1770,34 @@ export function installFakeApi(state: FakeApi) {
 
     if (path === '/api/security-events' && method === 'GET') {
       return respond(200, state.securityEvents ?? [])
+    }
+
+    if (path.startsWith('/api/audit-log')) {
+      if (state.user && state.user.role !== 'admin' && state.user.role !== 'owner') {
+        return respond(403, { title: 'Your role does not allow this.', code: 'role' })
+      }
+      const entries = state.auditLog ?? []
+      if (path === '/api/audit-log' && method === 'GET') {
+        const actor = address.searchParams.get('actor')
+        const kinds = address.searchParams.get('kind')?.split(',')
+        const filtered = entries.filter((e) => (!actor || e.actorEmail === actor) && (!kinds || kinds.includes(e.kind)))
+        const page = Number(address.searchParams.get('page') ?? 1)
+        return respond(200, { items: filtered.slice((page - 1) * 2, page * 2), total: filtered.length, page, pageSize: 2 })
+      }
+      if (path === '/api/audit-log/actors') {
+        return respond(200, [...new Set(entries.map((e) => e.actorEmail).filter(Boolean))].sort())
+      }
+      if (path === '/api/audit-log/settings' && method === 'GET') {
+        return respond(200, state.auditLogSettings ?? { keepDays: 365, storeIpAddresses: true })
+      }
+      if (path === '/api/audit-log/settings' && method === 'PUT') {
+        const next = body as AuditLogSettings
+        if (next.keepDays < 30 || next.keepDays > 3650) {
+          return respond(400, { errors: { keepDays: ['Enter a whole number from 30 to 3650.'] } })
+        }
+        state.auditLogSettings = next
+        return respond(200, next)
+      }
     }
 
     if (path.startsWith('/api/storage') || /^\/api\/projects\/[\w-]+\/(retention|scans)$/.test(path)) {

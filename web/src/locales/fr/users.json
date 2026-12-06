@@ -72,8 +72,8 @@
     "done": "{email} a été supprimé."
   },
   "events": {
-    "title": "Journal de sécurité",
-    "hint": "Les dernières modifications des utilisateurs, des rôles et des secrets stockés. Les secrets eux-mêmes ne sont jamais consignés.",
+    "title": "Activité récente",
+    "hint": "Les dernières connexions et modifications. Les secrets eux-mêmes ne sont jamais consignés.",
     "label": "Dernières modifications",
     "at": "Date",
     "actor": "Par",
@@ -108,8 +108,28 @@
       "localSignInEnabledFromCommandLine": "A réactivé la connexion par mot de passe depuis la ligne de commande",
       "passwordResetFromCommandLine": "A défini un nouveau mot de passe pour {target} depuis la ligne de commande",
       "reportShareCreated": "A partagé un rapport par lien : {detail}",
-      "reportShareRevoked": "A révoqué un lien de rapport partagé : {detail}"
-    }
+      "reportShareRevoked": "A révoqué un lien de rapport partagé : {detail}",
+      "signedIn": "S'est connecté ({detail})",
+      "signInFailed": "Échec de connexion en tant que {target} ({detail})",
+      "passwordChanged": "A changé son mot de passe",
+      "apiTokenCreated": "A créé le jeton d'API {detail}",
+      "apiTokenRevoked": "A révoqué le jeton d'API {detail}",
+      "projectCreated": "A créé le projet {detail}",
+      "projectChanged": "A modifié le projet {detail}",
+      "projectDeleted": "A supprimé le projet {detail}",
+      "flowCreated": "A ajouté le parcours utilisateur {detail}",
+      "flowChanged": "A modifié le parcours utilisateur {detail}",
+      "flowDeleted": "A supprimé le parcours utilisateur {detail}",
+      "auditLocked": "A verrouillé l'audit {detail}",
+      "auditDeleted": "A supprimé l'audit {detail}",
+      "scanDeleted": "A supprimé une analyse",
+      "projectScansDeleted": "A supprimé toutes les données d'analyse de {detail}",
+      "reportDeleted": "A supprimé un rapport",
+      "retentionChanged": "A modifié la durée de conservation des résultats d'analyse",
+      "scanDataCleanedUp": "A appliqué les règles de conservation immédiatement",
+      "auditLogSettingsChanged": "A modifié les paramètres du journal d'activité"
+    },
+    "openLog": "Ouvrir tout le journal d'activité"
   },
   "accept": {
     "title": "Configurer votre compte",

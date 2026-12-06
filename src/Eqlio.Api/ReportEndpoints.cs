@@ -1,3 +1,5 @@
+using Eqlio.Api.Accounts;
+using Eqlio.Core.Accounts;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
 using Eqlio.Core.Projects;
@@ -205,7 +207,7 @@ public static class ReportEndpoints
         return new ReportFile(Results.File(file, pdf ? "application/pdf" : "text/html; charset=utf-8", name));
     }
 
-    private static async Task<IResult> Delete(Guid id, EqlioDbContext db, EvidenceStore evidence, CancellationToken cancellationToken)
+    private static async Task<IResult> Delete(Guid id, HttpContext context, EqlioDbContext db, EvidenceStore evidence, CancellationToken cancellationToken)
     {
         var report = await db.ScanReports.AsNoTracking().FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
         if (report is null)
@@ -213,7 +215,11 @@ public static class ReportEndpoints
             return Results.NotFound();
         }
 
+        var projectId = await db.Scans.Where(scan => scan.Id == report.ScanId).Select(scan => (Guid?)scan.ProjectId).FirstOrDefaultAsync(cancellationToken);
         await db.ScanReports.Where(r => r.Id == id).ExecuteDeleteAsync(cancellationToken);
+        db.Record(context, SecurityEventKind.ReportDeleted, projectId: projectId, recordType: "report", recordId: id.ToString(),
+            changes: (Eqlio.Core.AuditLog.AuditChanges.Snapshot(new { report.ScanId }), null));
+        await db.SaveChangesAsync(cancellationToken);
         evidence.Delete(report.HtmlPath);
         evidence.Delete(report.PdfPath);
         return Results.NoContent();

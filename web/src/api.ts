@@ -1282,6 +1282,71 @@ export type SecurityEventKind =
   | 'passwordResetFromCommandLine'
   | 'reportShareCreated'
   | 'reportShareRevoked'
+  | 'signedIn'
+  | 'signInFailed'
+  | 'passwordChanged'
+  | 'apiTokenCreated'
+  | 'apiTokenRevoked'
+  | 'projectCreated'
+  | 'projectChanged'
+  | 'projectDeleted'
+  | 'flowCreated'
+  | 'flowChanged'
+  | 'flowDeleted'
+  | 'auditLocked'
+  | 'auditDeleted'
+  | 'scanDeleted'
+  | 'projectScansDeleted'
+  | 'reportDeleted'
+  | 'retentionChanged'
+  | 'scanDataCleanedUp'
+  | 'auditLogSettingsChanged'
+
+/** The event kinds of the audit log by area, in the order its filter lists them. */
+export const auditLogKindGroups: { area: string; kinds: SecurityEventKind[] }[] = [
+  { area: 'signIn', kinds: ['signedIn', 'signInFailed', 'passwordChanged'] },
+  {
+    area: 'users',
+    kinds: [
+      'userInvited',
+      'invitationRenewed',
+      'invitationAccepted',
+      'roleChanged',
+      'userDisabled',
+      'userEnabled',
+      'userDeleted',
+      'singleSignOnUserCreated',
+      'singleSignOnLinked',
+      'singleSignOnRoleChanged',
+      'localSignInEnabledFromCommandLine',
+      'passwordResetFromCommandLine',
+    ],
+  },
+  { area: 'tokens', kinds: ['apiTokenCreated', 'apiTokenRevoked'] },
+  { area: 'projects', kinds: ['projectCreated', 'projectChanged', 'projectDeleted', 'flowCreated', 'flowChanged', 'flowDeleted'] },
+  {
+    area: 'secrets',
+    kinds: [
+      'aiProviderCreated',
+      'aiProviderChanged',
+      'aiProviderDeleted',
+      'mailSettingsChanged',
+      'mailSettingsDeleted',
+      'singleSignOnChanged',
+      'singleSignOnDeleted',
+      'siteAuthenticationChanged',
+      'siteAuthenticationDeleted',
+      'flowSecretsChanged',
+      'webhookCreated',
+      'webhookChanged',
+      'webhookDeleted',
+    ],
+  },
+  { area: 'audits', kinds: ['auditLocked', 'auditDeleted'] },
+  { area: 'data', kinds: ['scanDeleted', 'reportDeleted', 'projectScansDeleted', 'retentionChanged', 'scanDataCleanedUp'] },
+  { area: 'sharing', kinds: ['reportShareCreated', 'reportShareRevoked'] },
+  { area: 'log', kinds: ['auditLogSettingsChanged'] },
+]
 
 export interface SecurityEvent {
   id: number
@@ -1292,6 +1357,44 @@ export interface SecurityEvent {
   projectId: string | null
   /** What changed, in English; never a secret. */
   detail: string | null
+}
+
+/** An entry of the audit log: who did what, when, to which record. */
+export interface AuditLogEntry extends SecurityEvent {
+  /** The API token the change came through; null for a session. */
+  actorTokenName: string | null
+  /** The client's address; null when the log keeps no addresses. */
+  ipAddress: string | null
+  /** The project's current name; null once it is deleted. */
+  projectName: string | null
+  /** project, scan, audit, report, flow, apiToken, user or settings. */
+  recordType: string | null
+  recordId: string | null
+  /** The changed fields as they were, as a JSON object; secret values are masked. */
+  before: string | null
+  /** The changed fields as they are now, as a JSON object; secret values are masked. */
+  after: string | null
+}
+
+export interface AuditLogPage {
+  items: AuditLogEntry[]
+  total: number
+  page: number
+  pageSize: number
+}
+
+export interface AuditLogFilter {
+  actor?: string
+  kind?: string
+  /** ISO 8601. */
+  from?: string
+  /** ISO 8601, exclusive. */
+  to?: string
+}
+
+export interface AuditLogSettings {
+  keepDays: number
+  storeIpAddresses: boolean
 }
 
 /** A model's explanation of an issue, written in the language it was asked for. */
@@ -2647,6 +2750,17 @@ export const api = {
   enableUser: (id: string) => request<UserSummary>(`/api/users/${encodeURIComponent(id)}/enable`, { method: 'POST' }),
   deleteUser: (id: string) => request<void>(`/api/users/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   listSecurityEvents: () => request<SecurityEvent[]>('/api/security-events'),
+  getAuditLog: (filter: AuditLogFilter, page: number) =>
+    request<AuditLogPage>('/api/audit-log?' + queryString({ ...filter, page })),
+  /** Download address of the filtered audit log as CSV; the browser sends the session cookie with it. */
+  auditLogCsvUrl: (filter: AuditLogFilter) => {
+    const query = queryString({ ...filter })
+    return '/api/audit-log/csv' + (query ? `?${query}` : '')
+  },
+  getAuditLogActors: () => request<string[]>('/api/audit-log/actors'),
+  getAuditLogSettings: () => request<AuditLogSettings>('/api/audit-log/settings'),
+  updateAuditLogSettings: (settings: AuditLogSettings) =>
+    request<AuditLogSettings>('/api/audit-log/settings', { method: 'PUT', body: json(settings) }),
   lookupInvitation: (token: string) =>
     request<{ email: string; role: UserRole }>('/api/invitations/lookup', {
       method: 'POST',

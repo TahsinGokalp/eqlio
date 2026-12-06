@@ -123,6 +123,10 @@ public static class ScanEndpoints
         }
 
         await DataCleanup.RecordAsync(db, CleanupKind.Scan, projectId, context.User.UserId(), time.GetUtcNow(), counts, cancellationToken);
+        db.ChangeTracker.Clear();
+        db.Record(context, SecurityEventKind.ScanDeleted, projectId: projectId, recordType: "scan", recordId: id.ToString(),
+            changes: (Eqlio.Core.AuditLog.AuditChanges.Snapshot(new { counts.Pages, counts.Findings, counts.Reports, counts.Files }), null));
+        await db.SaveChangesAsync(cancellationToken);
         return Results.NoContent();
     }
 

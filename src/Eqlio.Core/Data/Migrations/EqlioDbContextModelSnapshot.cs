@@ -17,7 +17,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206140156_ContrastColors";
+    public override string LastMigrationId => "20261206165645_AuditLog";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -227,12 +227,31 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("ActorId")
                     .HasColumnType("uuid");
 
+                b.Property<Guid?>("ActorTokenId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("ActorTokenName")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("After")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
                 b.Property<DateTimeOffset>("At")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Before")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
 
                 b.Property<string>("Detail")
                     .HasMaxLength(500)
                     .HasColumnType("character varying(500)");
+
+                b.Property<string>("IpAddress")
+                    .HasMaxLength(45)
+                    .HasColumnType("character varying(45)");
 
                 b.Property<string>("Kind")
                     .IsRequired()
@@ -241,6 +260,14 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<Guid?>("ProjectId")
                     .HasColumnType("uuid");
+
+                b.Property<string>("RecordId")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<string>("RecordType")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
 
                 b.Property<string>("TargetEmail")
                     .HasMaxLength(256)
@@ -252,6 +279,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("At");
+
+                b.HasIndex("Kind");
 
                 b.ToTable("SecurityEvents");
             });
@@ -3220,6 +3249,26 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                             .HasForeignKey("OrganizationSettingsId");
                     });
 
+                b.OwnsOne("Eqlio.Core.AuditLog.AuditLogSettings", "AuditLog", b1 =>
+                    {
+                        b1.Property<int>("OrganizationSettingsId");
+
+                        b1.Property<int>("KeepDays");
+
+                        b1.Property<bool>("StoreIpAddresses");
+
+                        b1.HasKey("OrganizationSettingsId");
+
+                        b1.ToTable("OrganizationSettings");
+
+                        b1
+                            .ToJson("AuditLog")
+                            .HasColumnType("jsonb");
+
+                        b1.WithOwner()
+                            .HasForeignKey("OrganizationSettingsId");
+                    });
+
                 b.OwnsOne("Eqlio.Core.Organization.AppearanceSettings", "Appearance", b1 =>
                     {
                         b1.Property<int>("OrganizationSettingsId");
@@ -3262,6 +3311,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     });
 
                 b.Navigation("Appearance")
+                    .IsRequired();
+
+                b.Navigation("AuditLog")
                     .IsRequired();
 
                 b.Navigation("Digest")

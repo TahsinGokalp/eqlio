@@ -19,6 +19,9 @@ public static class ApiTokenDefaults
     /// <summary>The claim carrying the id of the token a request was signed with.</summary>
     public const string TokenIdClaim = "eqlio:token";
 
+    /// <summary>The claim carrying the name of the token a request was signed with, for the audit log.</summary>
+    public const string TokenNameClaim = "eqlio:token-name";
+
     /// <summary>The claim carrying the token's scope, <see cref="ApiTokenScope"/>.</summary>
     public const string ScopeClaim = "eqlio:token-scope";
 
@@ -114,6 +117,7 @@ public class ApiTokenHandler(
         var identity = new ClaimsIdentity(principal.Claims, ApiTokenDefaults.Scheme);
         identity.AddClaim(new Claim(ApiTokenDefaults.TokenIdClaim, token.Id.ToString()));
         identity.AddClaim(new Claim(ApiTokenDefaults.ScopeClaim, token.Scope.ToString()));
+        identity.AddClaim(new Claim(ApiTokenDefaults.TokenNameClaim, token.Name));
         return AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), ApiTokenDefaults.Scheme));
     }
 

@@ -12,7 +12,8 @@
     "appearance": "Appearance",
     "storage": "Storage",
     "users": "Users",
-    "sso": "Single sign-on"
+    "sso": "Single sign-on",
+    "auditLog": "Audit log"
   },
   "userMenu": "Account menu for {email}",
   "signedInAs": "Signed in as",

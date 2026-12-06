@@ -16,6 +16,7 @@ import AuditStatementPage from '@/pages/AuditStatementPage.vue'
 import AuditStatementsPage from '@/pages/AuditStatementsPage.vue'
 import AuditPage from '@/pages/AuditPage.vue'
 import AuditsPage from '@/pages/AuditsPage.vue'
+import AuditLogPage from '@/pages/AuditLogPage.vue'
 import ColorToolPage from '@/pages/ColorToolPage.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import LoginPage from '@/pages/LoginPage.vue'
@@ -333,6 +334,12 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'users',
             component: UsersPage,
             meta: { role: 'admin', title: 'users.title', section: 'users' },
+          },
+          {
+            path: 'settings/audit-log',
+            name: 'audit-log',
+            component: AuditLogPage,
+            meta: { role: 'admin', title: 'auditLog.title', section: 'audit-log' },
           },
           {
             path: 'settings/sso',
