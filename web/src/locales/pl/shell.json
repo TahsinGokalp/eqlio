@@ -1,0 +1,63 @@
+{
+  "skipToContent": "Przejdź do treści",
+  "mainNavigation": "Główna",
+  "nav": {
+    "projects": "Projekty",
+    "scans": "Skanowania",
+    "colors": "Kontrast kolorów",
+    "guides": "Przewodniki",
+    "ai": "Pomoc AI",
+    "api": "Dostęp do API",
+    "mail": "E-mail",
+    "appearance": "Wygląd",
+    "storage": "Przechowywanie",
+    "users": "Użytkownicy",
+    "sso": "Logowanie jednokrotne",
+    "auditLog": "Dziennik zdarzeń"
+  },
+  "userMenu": "Menu konta {email}",
+  "signedInAs": "Zalogowano jako",
+  "changePassword": "Zmień hasło",
+  "signOut": "Wyloguj",
+  "signedOut": "Wylogowano.",
+  "notFound": {
+    "title": "Nie znaleziono strony",
+    "body": "Pod tym adresem nie ma strony.",
+    "back": "Przejdź do projektów"
+  },
+  "notifications": "Powiadomienia",
+  "notificationSettings": {
+    "title": "Powiadomienia",
+    "intro": "Wiadomości e-mail są wysyłane tylko wtedy, gdy instalacja ma serwer poczty.",
+    "issues": "Wysyłaj mi e-mail, gdy zostanie mi przypisany problem lub ktoś wspomni o mnie w komentarzu",
+    "language": "Język tych wiadomości e-mail",
+    "save": "Zapisz",
+    "saved": "Zapisano ustawienia powiadomień.",
+    "failed": "Nie udało się zapisać ustawień powiadomień.",
+    "loadFailed": "Nie udało się wczytać ustawień powiadomień.",
+    "digestHeading": "Podsumowanie tygodniowe",
+    "digest": "Wysyłaj mi e-mailem tygodniowe podsumowanie moich projektów",
+    "digestSchedule": "Wysyłane w dniu: {day}, o {time} ({zone}).",
+    "digestHint": "Zawiera zmiany wyniku, nowe i poprawione problemy, najważniejsze nowe problemy, nieudane skanowania oraz otwarte problemy przypisane do Ciebie. Każde podsumowanie zawiera łącze do rezygnacji.",
+    "digestQuietLegend": "Tygodnie bez zmian",
+    "digestWhenQuiet": "Wysyłaj także wtedy, gdy nic się nie zmieniło",
+    "digestProjects": "Projekty w podsumowaniu",
+    "digestAll": "Wszystkie projekty",
+    "digestChosen": "Tylko wybrane projekty",
+    "digestProjectList": "Projekty",
+    "digestProjectsRequired": "Wybierz co najmniej jeden projekt lub uwzględnij wszystkie projekty.",
+    "digestNoProjects": "Nie ma jeszcze projektów."
+  },
+  "unsubscribe": {
+    "title": "Wyłącz podsumowanie tygodniowe",
+    "intro": "Wiadomość e-mail z podsumowaniem tygodniowym przestanie przychodzić. Inne wiadomości e-mail się nie zmienią.",
+    "submit": "Wyłącz podsumowanie tygodniowe",
+    "sending": "Wyłączanie…",
+    "done": "Podsumowanie tygodniowe jest wyłączone. Można je ponownie włączyć w ustawieniach powiadomień konta.",
+    "invalid": "To łącze jest nieprawidłowe. Wyłącz podsumowanie tygodniowe w ustawieniach powiadomień konta.",
+    "failed": "Nie udało się wyłączyć podsumowania tygodniowego. Spróbuj ponownie.",
+    "settings": "Ustawienia powiadomień znajdują się w menu konta po zalogowaniu.",
+    "toLogin": "Przejdź do logowania",
+    "toProjects": "Przejdź do projektów"
+  }
+}

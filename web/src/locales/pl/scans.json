@@ -1,0 +1,38 @@
+{
+  "title": "Skanowania",
+  "intro": "Najnowsze skanowania każdego projektu. Skanowanie uruchamia się z poziomu projektu.",
+  "toProjects": "Przejdź do projektów",
+  "form": {
+    "submit": "Uruchom skanowanie",
+    "submitting": "Uruchamianie…",
+    "failedToStart": "Nie udało się uruchomić skanowania. Spróbuj ponownie.",
+    "started": "Skanowanie zostało uruchomione."
+  },
+  "list": {
+    "heading": "Ostatnie skanowania",
+    "empty": "Brak skanowań.",
+    "loadFailed": "Nie udało się wczytać skanowań.",
+    "page": "Strona",
+    "status": "Stan",
+    "issues": "Problemy",
+    "started": "Rozpoczęto",
+    "view": "Pokaż wyniki dla {url}",
+    "project": "Projekt",
+    "pages": "Strony",
+    "pagesProgress": "{done} z {total}",
+    "pagesInline": "Strony: {value}",
+    "issuesInline": "Problemy: {value}"
+  },
+  "status": {
+    "pending": "Oczekuje",
+    "running": "Skanowanie",
+    "completed": "Gotowe",
+    "failed": "Błąd",
+    "cancelled": "Zatrzymano",
+    "interrupted": "Przerwano"
+  },
+  "trigger": {
+    "manual": "Uruchomione ręcznie",
+    "scheduled": "Zaplanowane"
+  }
+}

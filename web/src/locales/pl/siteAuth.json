@@ -1,0 +1,77 @@
+{
+  "heading": "Logowanie do witryny",
+  "intro": "Dla stron wyświetlanych dopiero po zalogowaniu. Dane są wysyłane tylko do witryny projektu, nigdy do innych witryn, z których jej strony wczytują zasoby, i są przechowywane w postaci zaszyfrowanej. Nigdy więcej nie są wyświetlane. Aby logować się formularzem witryny, dodaj przepływ logowania w sekcji „Przepływy użytkownika”.",
+  "loadFailed": "Nie udało się wczytać danych logowania.",
+  "none": "Brak danych logowania: witryna jest skanowana bez zalogowania.",
+  "set": "Dane logowania są ustawione dla {origin}.",
+  "summary": {
+    "basic": "uwierzytelnianie podstawowe",
+    "headers": "nagłówki: {names}",
+    "cookies": "pliki cookie: {names}"
+  },
+  "unreadable": "Zapisanych danych logowania nie można już odczytać, na przykład z powodu utraty zestawu kluczy. Skanowania tego projektu kończą się niepowodzeniem, dopóki dane nie zostaną wprowadzone ponownie.",
+  "moved": "Dane wprowadzono dla {origin}, a adres strony głównej projektu znajduje się teraz w innej witrynie, więc nie są wysyłane. Należy wprowadzić je ponownie.",
+  "suggestion": "Skanowanie, które otworzy łącze wylogowania, kończy własną sesję i się zatrzymuje. Tych ścieżek łączy wylogowania nie ma jeszcze w „Nigdy nie skanuj tych ścieżek”:",
+  "addSuggestion": "Dodaj je do „Nigdy nie skanuj tych ścieżek”",
+  "excludesAdded": "Ścieżki dodano do „Nigdy nie skanuj tych ścieżek”.",
+  "excludesFailed": "Nie udało się dodać ścieżek.",
+  "basic": {
+    "legend": "Uwierzytelnianie podstawowe HTTP",
+    "hint": "Własne okno logowania przeglądarki, jak w witrynach, które proszą o nazwę użytkownika i hasło przed wyświetleniem jakiejkolwiek strony.",
+    "label": "Użyj uwierzytelniania podstawowego",
+    "userName": "Nazwa użytkownika",
+    "password": "Hasło",
+    "keepHint": "Zapisano. Pozostaw oba pola puste, aby je zachować."
+  },
+  "headers": {
+    "legend": "Nagłówki żądania",
+    "hint": "Wysyłane z każdym żądaniem do witryny, na przykład Authorization: Bearer … lub X-Api-Key.",
+    "item": "Nagłówek {number}",
+    "name": "Nazwa nagłówka",
+    "value": "Wartość",
+    "valueHint": "Na przykład Bearer i token.",
+    "remove": "Usuń nagłówek",
+    "add": "Dodaj nagłówek"
+  },
+  "cookies": {
+    "legend": "Pliki cookie",
+    "hint": "Na przykład plik cookie sesji skopiowany z przeglądarki, w której jest się zalogowanym. Jest wysyłany tylko do hosta witryny.",
+    "item": "Plik cookie {number}",
+    "name": "Nazwa pliku cookie",
+    "value": "Wartość",
+    "remove": "Usuń plik cookie",
+    "add": "Dodaj plik cookie"
+  },
+  "keepHint": "Zapisano. Pozostaw puste, aby zachować.",
+  "signInPattern": "Strona logowania (opcjonalnie)",
+  "signInPatternHint": "Ścieżka, na przykład /login*. Strona, która tam kończy, oznacza koniec sesji, a strona logowania nigdy nie jest w wyniku tego skanowana. Liczy się też strona przekierowana gdzie indziej, która prosi o hasło.",
+  "formNote": "Jeśli strona odpowie kodem 401 lub 403 albo skończy na stronie logowania, strona startowa jest sprawdzana ponownie. Jeśli również ona jest wylogowana, skanowanie się zatrzymuje i podaje przyczynę; w przeciwnym razie oznaczana jest tylko ta strona.",
+  "save": "Zapisz dane logowania",
+  "saving": "Zapisywanie…",
+  "saved": "Dane logowania zostały zapisane.",
+  "saveFailed": "Nie udało się zapisać danych logowania.",
+  "remove": "Usuń dane logowania",
+  "removeTitle": "Usunąć dane logowania?",
+  "removeBody": "Skanowania tego projektu będą wtedy otwierać witrynę bez zalogowania. Aby znów ich użyć, trzeba je wprowadzić ponownie.",
+  "removed": "Dane logowania zostały usunięte.",
+  "removeFailed": "Nie udało się usunąć danych logowania.",
+  "cancel": "Anuluj",
+  "errors": {
+    "none": "Wprowadź uwierzytelnianie podstawowe, nagłówek lub plik cookie. Aby skanować witrynę bez zalogowania, usuń dane logowania.",
+    "userName": "Wpisz nazwę użytkownika bez dwukropka, o długości do 200 znaków.",
+    "password": "Wpisz hasło należące do nazwy użytkownika, o długości do 500 znaków.",
+    "enterAgain": "Wpisz wartość ponownie: zapisane wartości są przechowywane tylko dla witryny, dla której je wprowadzono.",
+    "signInPattern": "Wpisz ścieżkę zaczynającą się od / i bez spacji, na przykład /login*.",
+    "tooMany": "Dozwolone maksimum: {max}.",
+    "headers": {
+      "name": "Wpisz nazwę nagłówka, na przykład Authorization lub X-Api-Key, każdą nazwę tylko raz. Nie można używać nagłówków Host, Cookie, User-Agent, Origin i innych ustawianych przez samą przeglądarkę; pliki cookie należy wpisać w sekcji Pliki cookie.",
+      "value": "Wpisz wartość o długości do 4000 znaków w jednym wierszu.",
+      "valueMissing": "Wpisz wartość nagłówka."
+    },
+    "cookies": {
+      "name": "Wpisz nazwę pliku cookie bez spacji, = i ;, każdą nazwę tylko raz.",
+      "value": "Wpisz wartość o długości do 4000 znaków bez spacji, cudzysłowów, przecinków, średników i ukośników odwrotnych.",
+      "valueMissing": "Wpisz wartość pliku cookie."
+    }
+  }
+}

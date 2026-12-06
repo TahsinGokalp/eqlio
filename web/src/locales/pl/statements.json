@@ -1,0 +1,187 @@
+{
+  "title": "Deklaracje dostępności",
+  "documentTitle": "Deklaracje dostępności: {name}",
+  "intro": "Przygotuj projekt deklaracji dostępności na podstawie tego audytu, w układzie wzoru UE, Niemiec lub Wielkiej Brytanii. Audyt uzupełnia daty, metodę i niespełnione kryteria; resztę dodaje organizacja, która sprawdza też każde zdanie.",
+  "responsibility": "Odpowiedzialność prawna za deklarację dostępności spoczywa na organizacji, która ją publikuje. Eqlio przygotowuje projekt na podstawie audytu; nie sprawdza deklaracji pod kątem przepisów i nie składa oświadczenia o zgodności.",
+  "auditIntro": "Przygotuj projekt deklaracji dostępności na podstawie tego zakończonego audytu: wzór UE, Niemcy lub Wielka Brytania.",
+  "auditIntroUnlocked": "Gdy audyt zostanie zakończony i zablokowany, można na jego podstawie przygotować projekt deklaracji dostępności.",
+  "open": "Deklaracje dostępności",
+  "backToAudit": "Wróć do audytu",
+  "notFound": "Nie znaleziono tego audytu.",
+  "loadFailed": "Nie udało się wczytać deklaracji. Spróbuj ponownie później.",
+  "listHeading": "Deklaracje tego audytu",
+  "empty": "Na podstawie tego audytu nie przygotowano jeszcze żadnej deklaracji.",
+  "noStatus": "Nie wybrano statusu zgodności",
+  "missingCount": "Brakuje {count} obowiązkowej pozycji | Brakuje {count} obowiązkowych pozycji | Brakuje {count} obowiązkowych pozycji",
+  "complete": "Obowiązkowa treść jest kompletna",
+  "updated": "Ostatnia zmiana: {date}",
+  "notCompleted": "Deklarację przygotowuje się na podstawie zakończonego audytu. Najpierw zakończ audyt i zablokuj go na liście kontrolnej.",
+  "openChecklist": "Otwórz listę kontrolną",
+  "newHeading": "Przygotuj deklarację",
+  "templateLegend": "Szablon",
+  "templateHint": {
+    "eu": "Wzór deklaracji z decyzji wykonawczej Komisji (UE) 2018/1523, po angielsku, turecku, niemiecku lub hiszpańsku. Nie ma oficjalnego tekstu tureckiego; tureckie brzmienie jest tłumaczeniem Eqlio.",
+    "germany": "Po niemiecku. Federalne podmioty publiczne: deklaracja zgodnie z § 12b BGG i § 7 BITV 2.0. Usługodawcy: informacje zgodnie z § 14 i załącznikiem 3 do BFSG.",
+    "unitedKingdom": "Po angielsku, zgodnie z przykładową deklaracją rządu Wielkiej Brytanii i brzmieniem, które oznacza on jako wymagane prawnie."
+  },
+  "template": {
+    "eu": "Wzór deklaracji UE",
+    "germany": "Niemcy",
+    "unitedKingdom": "Wielka Brytania"
+  },
+  "basisLegend": "Kto ją publikuje",
+  "basis": {
+    "bitv": "Niemcy: podmiot publiczny (BGG, BITV 2.0)",
+    "bfsg": "Niemcy: usługodawca (BFSG)"
+  },
+  "language": "Język",
+  "onlyLanguage": "Ten szablon jest napisany w języku: {language}.",
+  "create": "Przygotuj deklarację",
+  "creating": "Przygotowywanie…",
+  "createFailed": "Nie udało się przygotować deklaracji. Spróbuj ponownie.",
+  "status": {
+    "full": "W pełni zgodna",
+    "partial": "Częściowo zgodna",
+    "notCompliant": "Niezgodna"
+  },
+  "method": {
+    "selfAssessment": "Samoocena przeprowadzona przez organizację",
+    "thirdParty": "Ocena przeprowadzona przez stronę trzecią"
+  },
+  "files": {
+    "heading": "HTML i PDF",
+    "intro": "Deklaracja jako dostępna strona HTML do umieszczenia w witrynie oraz ten sam dokument jako PDF. Pliki przedstawiają deklarację w postaci zapisanej w chwili ich utworzenia.",
+    "language": "Pliki są napisane w języku deklaracji: {language}.",
+    "create": "Utwórz pliki",
+    "incomplete": "W deklaracji nadal brakuje obowiązkowej treści. Uzupełnij pozycje wymienione powyżej."
+  },
+  "editor": {
+    "title": "Deklaracja dostępności",
+    "documentTitle": "Deklaracja dostępności: {kind}",
+    "back": "Wszystkie deklaracje tego audytu",
+    "notFound": "Nie znaleziono tej deklaracji.",
+    "save": "Zapisz deklarację",
+    "saving": "Zapisywanie…",
+    "saved": "Deklaracja została zapisana.",
+    "saveFailed": "Nie udało się zapisać deklaracji. Spróbuj ponownie.",
+    "fromAudit": {
+      "heading": "Z audytu",
+      "counts": "Kryteria: {total}; spełnione: {passed}, niespełnione: {failed}, nie dotyczy: {notApplicable}, nieocenione: {notEvaluated}.",
+      "suggested": "Wyniki audytu wskazują na: {status}.",
+      "noSuggestion": "Wyniki audytu nie wskazują na żaden status zgodności: żadne kryterium nie jest niespełnione, ale nie wszystkie kryteria zostały ocenione.",
+      "fullChosenByPerson": "Eqlio nie wybiera pełnej zgodności za użytkownika; należy wybrać ją samodzielnie, jeśli odpowiada prawdzie.",
+      "items": "Brak niespełnionych kryteriów do wymienienia jako niedostępne. | Poniżej wymieniono {count} niespełnione kryterium jako niedostępne. | Poniżej wymieniono {count} niespełnione kryteria jako niedostępne. | Poniżej wymieniono {count} niespełnionych kryteriów jako niedostępne."
+    },
+    "missing": {
+      "heading": "Nadal brakuje",
+      "intro": "Pliki można utworzyć, gdy ta obowiązkowa treść zostanie uzupełniona i zapisana:",
+      "fields": {
+        "organisation": "Organizacja",
+        "scope": "Czego dotyczy deklaracja",
+        "siteName": "Nazwa strony internetowej lub aplikacji",
+        "legislation": "Przepisy",
+        "standard": "Norma",
+        "status": "Status zgodności",
+        "nonAccessibleContent": "Treść niedostępna",
+        "preparedOn": "Data sporządzenia deklaracji",
+        "feedback": "Sposób przekazania uwag: adres, e-mail lub telefon",
+        "serviceDescription": "Ogólny opis usługi",
+        "serviceDelivery": "Sposób świadczenia usługi",
+        "enforcementBody": "Organ, do którego można się zwrócić",
+        "enforcementUrl": "Adres organu, do którego można się zwrócić"
+      }
+    },
+    "sections": {
+      "organisation": "Organizacja i zakres",
+      "status": "Status zgodności",
+      "nonAccessible": "Treść niedostępna",
+      "barriers": "Znane bariery",
+      "preparation": "Sporządzenie deklaracji",
+      "feedback": "Informacje zwrotne i dane kontaktowe",
+      "enforcement": "Procedura egzekwowania prawa",
+      "conciliation": "Postępowanie pojednawcze",
+      "market": "Organ nadzoru rynku",
+      "optional": "Treść opcjonalna"
+    },
+    "fields": {
+      "organisation": "Organizacja",
+      "siteName": "Nazwa strony internetowej lub aplikacji",
+      "scope": "Czego dotyczy deklaracja",
+      "legislation": "Przepisy",
+      "standard": "Norma lub specyfikacja techniczna",
+      "serviceDescription": "Ogólny opis usługi",
+      "serviceDelivery": "Sposób świadczenia usługi",
+      "status": "Status zgodności",
+      "disproportionateBurden": "Nieproporcjonalne obciążenie",
+      "outOfScope": "Treść nieobjęta zakresem przepisów",
+      "alternatives": "Dostępne alternatywy",
+      "preparedOn": "Data sporządzenia",
+      "lastReviewedOn": "Data ostatniego przeglądu (opcjonalnie)",
+      "method": "Metoda",
+      "methodNote": "Więcej o sposobie oceny (opcjonalnie)",
+      "reportUrl": "Adres raportu z oceny (opcjonalnie)",
+      "feedbackUrl": "Adres formularza lub strony do przekazywania uwag",
+      "contactEmail": "E-mail",
+      "contactPhone": "Telefon",
+      "contactDetails": "Kto rozpatruje uwagi i inne sposoby kontaktu",
+      "northernIreland": "Organizacja ma siedzibę w Irlandii Północnej (skargi kieruje się do Equality Commission for Northern Ireland)",
+      "enforcementBody": "Nazwa",
+      "enforcementUrl": "Adres",
+      "enforcementContact": "Dane kontaktowe",
+      "improvements": "Działania podejmowane w celu poprawy dostępności"
+    },
+    "hints": {
+      "scope": "Na przykład adres witryny i jej subdomeny. W przypadku aplikacji mobilnej podaj jej wersję i datę.",
+      "legislation": "W brzmieniu następującym po słowach „zgodnie z”, na przykład krajowa ustawa transponująca dyrektywę (UE) 2016/2102.",
+      "standard": "W brzmieniu następującym po słowach „zgodna z”. Pobrane z audytu; zmień je, jeśli powołujesz się na normę zharmonizowaną.",
+      "status": "W pełni zgodna tylko wtedy, gdy wszystkie wymagania są spełnione bez wyjątków; częściowo zgodna, jeśli większość z nich jest spełniona; niezgodna, jeśli większość nie jest spełniona.",
+      "disproportionateBurden": "Treść, w przypadku której powołano się na nieproporcjonalne obciążenie, i uzasadnienie. Przed powołaniem się na nie wymagana jest ocena.",
+      "preparation": "Deklaracja stwierdza, że opiera się na tym audycie: próba stron (liczba stron: {pages}) z dnia {date} oraz metoda wybrana poniżej.",
+      "feedback": "Co najmniej jeden sposób zgłaszania barier i proszenia o treść, która nie jest dostępna.",
+      "feedbackOptional": "Opcjonalne w przypadku informacji zgodnie z BFSG.",
+      "ukEnforcement": "Brzmienie dotyczące egzekwowania prawa jest ustalone w przykładowej deklaracji rządu Wielkiej Brytanii i nie można go zmienić.",
+      "enforcement": "Organ, do którego można się zwrócić, gdy odpowiedź na powiadomienie lub wniosek nie jest zadowalająca.",
+      "conciliation": "§ 12b BGG wymaga informacji o postępowaniu pojednawczym na podstawie § 16 BGG i łącza do Schlichtungsstelle; zmień to, jeśli ustawa krajowa landu wskazuje inny organ.",
+      "market": "Załącznik 3 do BFSG wymaga wskazania właściwego organu nadzoru rynku."
+    },
+    "confirm": {
+      "warning": "Audyt nie wykazuje pełnej zgodności: niespełnione kryteria: {failed}, nieocenione: {notEvaluated}.",
+      "explain": "Pełna zgodność oznacza, że wszystkie wymagania są spełnione bez wyjątków. Należy ją wybrać tylko wtedy, gdy organizacja ustaliła to niezależnie od audytu; to ona odpowiada za deklarację.",
+      "label": "Potwierdzam, że deklaracja może stwierdzać pełną zgodność i że moja organizacja bierze za to odpowiedzialność.",
+      "done": "Pełna zgodność została wyraźnie potwierdzona."
+    },
+    "items": {
+      "heading": "Treść niespełniająca wymagań",
+      "intro": "Przygotowane na podstawie niespełnionych kryteriów audytu. Opisz prostymi słowami, co nie jest dostępne, oraz, jeśli to możliwe, kiedy zostanie to poprawione.",
+      "empty": "Brak pozycji.",
+      "item": "Pozycja {number}",
+      "text": "Opis",
+      "textHint": "Na przykład: z formularza logowania nie można korzystać za pomocą klawiatury.",
+      "criterion": "Kryterium sukcesu (opcjonalnie)",
+      "criterionHint": "Jego numer, na przykład 2.1.1.",
+      "remove": "Usuń",
+      "removeLabel": "pozycja {number}",
+      "removed": "Usunięto pozycję {number}.",
+      "add": "Dodaj pozycję"
+    },
+    "errors": {
+      "url": "Wpisz adres zaczynający się od https:// lub http://.",
+      "email": "Wpisz adres e-mail.",
+      "itemText": "Opisz każdą pozycję albo usuń puste.",
+      "items": "Sprawdź pozycje: każda wymaga opisu o długości najwyżej 1000 znaków oraz, jeśli podano, kryterium sukcesu z audytu.",
+      "confirmFull": "Potwierdź pełną zgodność albo wybierz inny status.",
+      "length": "Ten tekst jest za długi."
+    },
+    "delete": {
+      "heading": "Usuń deklarację",
+      "intro": "Usuwa deklarację i jej pliki. Audyt pozostaje bez zmian.",
+      "button": "Usuń deklarację",
+      "title": "Usunąć tę deklarację?",
+      "body": "Deklaracja oraz jej pliki HTML i PDF zostaną usunięte. Tej operacji nie można cofnąć.",
+      "confirm": "Usuń",
+      "deleting": "Usuwanie…",
+      "done": "Deklaracja została usunięta.",
+      "failed": "Nie udało się usunąć deklaracji. Spróbuj ponownie."
+    }
+  }
+}

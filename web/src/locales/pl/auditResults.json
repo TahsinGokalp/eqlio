@@ -1,0 +1,72 @@
+{
+  "title": "Wyniki według kryteriów",
+  "documentTitle": "Wyniki według kryteriów: {name}",
+  "backToAudit": "Wróć do audytu",
+  "open": "Pokaż wyniki według kryteriów",
+  "auditIntro": "Każde kryterium sukcesu z tym, co wykryło skanowanie, wynikiem podanym przez osobę, statusem i dowodami. Można je pobrać lub pobrać raport.",
+  "notice": "To wyniki tego audytu dla jego próby stron. Nie są deklaracją zgodności całej witryny.",
+  "loadFailed": "Nie udało się wczytać wyników.",
+  "summary": {
+    "heading": "Podsumowanie",
+    "counts": "Kryteria sukcesu według statusu",
+    "total": "Razem",
+    "met": "W tym audycie {percent} % kryteriów sukcesu zostało spełnionych lub nie ma zastosowania.",
+    "metNotShown": "Udział spełnionych kryteriów nie jest podawany, dopóki jedno kryterium sukcesu nie jest ocenione. | Udział spełnionych kryteriów nie jest podawany, dopóki {count} kryteria sukcesu nie są ocenione. | Udział spełnionych kryteriów nie jest podawany, dopóki {count} kryteriów sukcesu nie jest ocenionych."
+  },
+  "status": {
+    "passed": "Spełnione",
+    "failed": "Niespełnione",
+    "notApplicable": "Nie dotyczy",
+    "notEvaluated": "Nieocenione"
+  },
+  "automated": {
+    "violations": "Znaleziono 1 błąd | Znaleziono {count} błędy | Znaleziono {count} błędów",
+    "clean": "Reguły, które je sprawdzają, nie znalazły błędów",
+    "notCovered": "Nieobjęte: żadna reguła go nie sprawdza",
+    "noScan": "Brak skanowania do porównania",
+    "needsReview": "1 wynik do przejrzenia | {count} wyniki do przejrzenia | {count} wyników do przejrzenia"
+  },
+  "rules": {
+    "heading": "Jak ustalany jest status",
+    "intro": "Status wynika wyłącznie z wyników podanych przez osobę; obok pokazano ustalenie skanowania.",
+    "items": [
+      "Błąd dla całego kryterium lub na dowolnej stronie z próby oznacza, że kryterium nie jest spełnione.",
+      "W przeciwnym razie liczy się wynik podany dla całego kryterium.",
+      "W przeciwnym razie, gdy każda strona z próby ma wynik, kryterium jest spełnione, jeśli zostało spełnione na jakiejś stronie, i nie ma zastosowania, jeśli nie miało zastosowania na żadnej stronie.",
+      "Do tego czasu jest nieocenione, nawet gdy skanowanie nie znalazło błędu.",
+      "Udział spełnionych kryteriów jest podawany dopiero wtedy, gdy każde kryterium jest ocenione."
+    ]
+  },
+  "table": {
+    "heading": "Kryteria sukcesu",
+    "caption": "Kryteria sukcesu z wynikiem automatycznym, wynikiem ręcznym, statusem i dowodami",
+    "region": "Tabela kryteriów sukcesu",
+    "filter": "Pokaż",
+    "all": "Wszystkie kryteria",
+    "shown": "Pokazano kryteria: {shown} z {total}",
+    "criterion": "Kryterium sukcesu",
+    "automated": "Wynik automatyczny",
+    "manual": "Wynik ręczny",
+    "status": "Status",
+    "evidence": "Dowody",
+    "level": "Poziom {level}",
+    "pages": "Sprawdzone strony: {checked} z {total}; niespełnione na: {failed}",
+    "noEvidence": "Brak",
+    "screenshot": "Zrzut ekranu: {name}",
+    "address": "Adres",
+    "selector": "Element",
+    "onPage": "na stronie {page}"
+  },
+  "export": {
+    "heading": "Pobieranie",
+    "intro": "Tabela jako plik, z nazwami kryteriów w języku interfejsu.",
+    "csv": "Pobierz CSV",
+    "json": "Pobierz JSON"
+  },
+  "reports": {
+    "heading": "Raport z audytu",
+    "intro": "Pobierz wyniki audytu jako dostępny plik HTML lub otagowany PDF, w dowolnym języku raportu. Raport przedstawia audyt w stanie z chwili utworzenia raportu; informuje, że jest wynikiem tego audytu i nie jest deklaracją zgodności.",
+    "listLabel": "Raporty z tego audytu",
+    "deleteBody": "Raport ({language}) z {date} zostanie usunięty wraz z plikami HTML i PDF. Audyt i jego wyniki pozostaną. Tej operacji nie można cofnąć."
+  }
+}

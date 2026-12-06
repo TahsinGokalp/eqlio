@@ -1,0 +1,28 @@
+{
+  "heading": "Podsumowanie AI",
+  "badge": "Wygenerowane przez AI",
+  "intro": "Krótkie podsumowanie tego skanowania dla kadry kierowniczej, napisane przez model AI wyłącznie na podstawie liczb, nazw reguł i porównania ze skanowania. Treść stron nie jest wysyłana.",
+  "note": "Napisane przez {model} dnia {date}. Każdą liczbę porównano z wynikami skanowania, ale sformułowania nadal mogą być błędne. Nie jest to deklaracja zgodności.",
+  "create": "Podsumuj",
+  "again": "Podsumuj ponownie",
+  "creating": "Pisanie podsumowania…",
+  "done": "Podsumowanie jest gotowe.",
+  "empty": "Brak podsumowania w tym języku.",
+  "loadFailed": "Nie udało się wczytać podsumowania.",
+  "failed": "Dostawca AI nie odpowiedział. Spróbuj ponownie później.",
+  "unverified": "Odpowiedzi modelu zawierały liczby, których nie ma w wynikach skanowania, lub oceniały zgodność, dlatego żadna nie jest wyświetlana. Spróbuj ponownie albo wybierz większy model w ustawieniach AI.",
+  "notConfigured": "Nie ustawiono modelu AI do podsumowań.",
+  "scanNotFinished": "Podsumowanie można napisać po zakończeniu skanowania.",
+  "headings": {
+    "important": "Najważniejsze problemy",
+    "groups": "Kogo to dotyczy najbardziej",
+    "fixes": "Trzy poprawki, które dają najwięcej",
+    "changes": "Zmiany od ostatniego skanowania"
+  },
+  "report": {
+    "include": "Rozpocznij raport od podsumowania AI",
+    "includeHint": "Podsumowanie w języku raportu jest dodawane przed wynikami i oznaczane jako wygenerowane przez AI.",
+    "missing": "Aby dodać podsumowanie AI, najpierw napisz je w tym języku: przełącz interfejs na ten język i wybierz Podsumuj.",
+    "noSummary": "Brak podsumowania AI w tym języku. Najpierw je napisz."
+  }
+}

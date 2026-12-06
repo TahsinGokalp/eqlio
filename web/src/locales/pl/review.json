@@ -1,0 +1,211 @@
+{
+  "title": "Lista kontrolna poziomu A (Turcja)",
+  "documentTitle": "Lista kontrolna poziomu A: {name}",
+  "backToAudit": "Wróć do audytu",
+  "backToReview": "Wróć do listy kontrolnej",
+  "open": "Otwórz listę kontrolną poziomu A",
+  "auditIntro": "Odpowiedz na pytania ministerialnej listy kontrolnej poziomu A dla witryn internetowych i aplikacji mobilnych, zarejestruj komisję przeglądową i testy trzech etapów oraz przygotuj raport z przeglądu po turecku.",
+  "notice": "To jest własny przegląd instytucji. Nie jest to ocena ministerstwa ani deklaracja zgodności.",
+  "source": "Wersja {version}, dokument z dnia {date}.",
+  "sourceLink": "Oficjalny tekst listy kontrolnej (dokument ministerstwa)",
+  "sourceNote": "Lista kontrolna istnieje tylko po turecku. Jej pytania są wyświetlane jako krótkie streszczenia Eqlio; oficjalne brzmienie zawiera dokument ministerstwa.",
+  "loadFailed": "Nie udało się wczytać listy kontrolnej.",
+  "notFound": "Ten audyt nie korzysta z listy kontrolnej poziomu A lub nie istnieje.",
+  "locked": "Audyt jest zablokowany jako zakończony; jego odpowiedzi, komisja i testy nie mogą się już zmienić.",
+  "summary": {
+    "heading": "Podsumowanie",
+    "counts": "Kryteria listy kontrolnej według stanu",
+    "total": "Razem",
+    "questions": "Niespełnione pytania: {notMet} z {total}; oczekujące na odpowiedź: {unanswered}."
+  },
+  "status": {
+    "met": "Spełnione",
+    "notMet": "Niespełnione",
+    "notApplicable": "Nie dotyczy",
+    "open": "Otwarte"
+  },
+  "result": {
+    "unanswered": "Brak odpowiedzi",
+    "answered": "Udzielono odpowiedzi",
+    "met": "Spełnione",
+    "notMet": "Niespełnione",
+    "notApplicable": "Nie dotyczy",
+    "skipped": "Nie dotyczy (pominięte)"
+  },
+  "kind": {
+    "precondition": "Warunek wstępny",
+    "required": "★ Warunek, który musi być spełniony",
+    "unwanted": "★★ Sytuacja, która nie może wystąpić"
+  },
+  "kindHint": "★: tak oznacza, że warunek jest spełniony. ★★: tak oznacza, że sytuacja występuje, czyli kryterium nie jest spełnione. Warunek wstępny decyduje tylko o tym, które pytania następują dalej.",
+  "automated": {
+    "violations": "Skanowanie wykryło {count} błąd | Skanowanie wykryło {count} błędy | Skanowanie wykryło {count} błędów",
+    "clean": "Reguły, które to sprawdzają, nie wykryły błędów; nie oznacza to spełnienia",
+    "notCovered": "Żadna reguła tego nie sprawdza",
+    "noScan": "Brak skanowania do porównania",
+    "needsReview": "{count} wynik do przeglądu | {count} wyniki do przeglądu | {count} wyników do przeglądu"
+  },
+  "criteria": {
+    "heading": "Kryteria listy kontrolnej",
+    "caption": "31 kryteriów listy kontrolnej i ich stan",
+    "criterion": "Kryterium",
+    "status": "Stan",
+    "open": "Otwarte pytania",
+    "automated": "Skanowanie",
+    "label": "Kryterium {number}"
+  },
+  "criterion": {
+    "title": "Kryterium listy kontrolnej",
+    "heading": "Kryterium {number}: {wcag} {name}",
+    "nav": "Inne kryteria",
+    "previous": "Poprzednie kryterium",
+    "next": "Następne kryterium",
+    "understanding": "Objaśnienie {wcag} (W3C)",
+    "automatedHeading": "Co wykryło skanowanie",
+    "automatedNote": "Ustalenia skanowania nigdy nie zmieniają odpowiedzi; decyduje człowiek.",
+    "questionsHeading": "Pytania",
+    "question": "Pytanie {number}"
+  },
+  "answer": {
+    "legend": "Odpowiedź",
+    "yes": "Tak",
+    "no": "Nie",
+    "notApplicable": "Nie dotyczy",
+    "none": "Brak odpowiedzi",
+    "note": "Wyjaśnienie",
+    "noteHint": "Wymagane przy odpowiedzi „Nie dotyczy”.",
+    "evidence": "Dowody",
+    "evidenceHint": "Adresy, selektory elementów, nazwy ekranów lub plików.",
+    "save": "Zapisz odpowiedź",
+    "saving": "Zapisywanie…",
+    "saved": "Odpowiedź na pytanie {number} została zapisana.",
+    "saveFailed": "Nie udało się zapisać odpowiedzi.",
+    "skipped": "Wcześniejsza odpowiedź pomija to pytanie. Udzielona tu odpowiedź jest zachowywana, ale nie jest liczona.",
+    "branchNo": "Nie: przejście do pytania {to}.",
+    "branchYes": "Tak: przejście do pytania {to}.",
+    "branchNoEnd": "Nie: koniec listy kontrolnej.",
+    "exception": "Jeśli ma zastosowanie jeden z wyjątków wymienionych na oficjalnej liście, odpowiedz „Nie dotyczy” i podaj powód: kolejne pytania zostaną pominięte jak przy odpowiedzi „Nie”.",
+    "errors": {
+      "note": "Wyjaśnij, dlaczego pytanie nie ma zastosowania, w najwyżej 4000 znakach.",
+      "evidence": "Użyj najwyżej 4000 znaków."
+    }
+  },
+  "team": {
+    "title": "Komisja i testy",
+    "open": "Komisja i testy",
+    "intro": "Dyrektywa wymaga komisji przeglądowej i przeglądu w trzech etapach: testu automatycznego, testu ręcznego i testu z udziałem użytkowników z niepełnosprawnościami.",
+    "commission": {
+      "heading": "Komisja przeglądowa",
+      "intro": "Co najmniej trzech członków, w tym co najmniej jeden z jednostki odpowiedzialnej za witryny internetowe i aplikacje mobilne.",
+      "member": "Członek {number}",
+      "name": "Imię i nazwisko",
+      "memberTitle": "Stanowisko",
+      "unit": "Jednostka",
+      "webMobileUnit": "Pracuje w jednostce odpowiedzialnej za witryny internetowe i aplikacje mobilne",
+      "add": "Dodaj członka",
+      "remove": "Usuń",
+      "removeLabel": "Usuń członka {number}",
+      "removed": "Usunięto członka {number}.",
+      "save": "Zapisz komisję",
+      "saving": "Zapisywanie…",
+      "saved": "Komisja została zapisana.",
+      "saveFailed": "Nie udało się zapisać komisji.",
+      "empty": "Brak członków.",
+      "errors": {
+        "name": "Wpisz imię i nazwisko o długości najwyżej 200 znaków.",
+        "length": "Użyj najwyżej 200 znaków."
+      }
+    },
+    "warnings": {
+      "heading": "Czego wymaga dyrektywa, a czego brakuje",
+      "tooFewMembers": "Zarejestrowano mniej niż trzech członków komisji.",
+      "noWebMobileUnit": "Żaden członek komisji nie pochodzi z jednostki odpowiedzialnej za witryny internetowe i aplikacje mobilne.",
+      "missingStage": "Nie zarejestrowano etapu: {stage}.",
+      "missingGroups": "Nie zarejestrowano testu z udziałem użytkowników z tych wymaganych grup: {groups}."
+    },
+    "tests": {
+      "heading": "Testy",
+      "intro": "Zarejestruj każdy test z datą i osobą, która go przeprowadziła. Test z udziałem użytkownika podaje grupę niepełnosprawności uczestnika i użytą technologię wspomagającą.",
+      "empty": "Brak testów.",
+      "listLabel": "Zarejestrowane testy",
+      "stage": "Etap",
+      "date": "Data",
+      "performedBy": "Kto przeprowadził",
+      "performedByHint": "W teście z udziałem użytkownika: uczestnik, oznaczony w sposób wybrany przez instytucję, na przykład „Uczestnik 1”.",
+      "disabilityGroup": "Grupa niepełnosprawności",
+      "assistiveTechnology": "Technologia wspomagająca",
+      "tools": "Narzędzia, przeglądarki lub urządzenia",
+      "result": "Wynik",
+      "add": "Zarejestruj test",
+      "adding": "Rejestrowanie…",
+      "added": "Test został zarejestrowany.",
+      "addFailed": "Nie udało się zarejestrować testu.",
+      "delete": "Usuń",
+      "deleteLabel": "Usuń etap „{stage}” z dnia {date}",
+      "deleted": "Test został usunięty.",
+      "deleteFailed": "Nie udało się usunąć testu.",
+      "newHeading": "Nowy test",
+      "errors": {
+        "date": "Wpisz dzień testu.",
+        "performedBy": "Wpisz, kto przeprowadził test, w najwyżej 200 znakach.",
+        "disabilityGroup": "Wybierz grupę niepełnosprawności uczestnika.",
+        "length": "Użyj najwyżej 200 znaków.",
+        "result": "Użyj najwyżej 4000 znaków."
+      }
+    },
+    "stage": {
+      "automated": "test automatyczny",
+      "manual": "test ręczny",
+      "user": "test z udziałem użytkownika"
+    },
+    "stageTitle": {
+      "automated": "Test automatyczny",
+      "manual": "Test ręczny",
+      "user": "Test z udziałem użytkownika z niepełnosprawnością"
+    },
+    "group": {
+      "visual": "Wzrokowa (wymagana)",
+      "hearing": "Słuchowa (wymagana)",
+      "physical": "Ruchowa (wymagana)",
+      "cognitive": "Poznawcza (zalecana)",
+      "autism": "Spektrum autyzmu (zalecana)",
+      "specificLearning": "Specyficzne trudności w uczeniu się (zalecana)",
+      "colourBlindness": "Daltonizm (zalecana)"
+    },
+    "groupName": {
+      "visual": "wzrokowa",
+      "hearing": "słuchowa",
+      "physical": "ruchowa",
+      "cognitive": "poznawcza",
+      "autism": "spektrum autyzmu",
+      "specificLearning": "specyficzne trudności w uczeniu się",
+      "colourBlindness": "daltonizm"
+    }
+  },
+  "report": {
+    "heading": "Raport z przeglądu",
+    "intro": "Raport z przeglądu jest pisany po turecku, jako plik HTML i PDF ze znacznikami. Podaje, że jest to własny przegląd instytucji. Ministerstwo nie opublikowało jeszcze układu raportu; ten układ zostanie zaktualizowany, gdy to nastąpi.",
+    "language": "Język: turecki"
+  },
+  "form": {
+    "standard": "Standard",
+    "standardHint": "Wybierany przy rozpoczęciu audytu; nie można go później zmienić.",
+    "wcag": "Kryteria sukcesu WCAG",
+    "turkeyLevelA": "Lista kontrolna poziomu A (Turcja, okólnik prezydenta 2025/10)",
+    "en301549": "EN 301 549 (europejska norma dotycząca dostępności produktów i usług ICT, punkty dotyczące treści internetowych)",
+    "bitv": "Kroki testowe BITV 2.0 (Niemcy, na podstawie EN 301 549)",
+    "fixedLevel": "Odpowiedzi na listę kontrolną udziela się względem WCAG 2.2, poziom A.",
+    "platform": "Przedmiot audytu",
+    "web": "Witryna internetowa",
+    "mobile": "Aplikacja mobilna",
+    "institution": "Instytucja",
+    "institutionHint": "Instytucja, dla której jest raport z przeglądu. Opcjonalnie.",
+    "errors": {
+      "institution": "Użyj najwyżej 300 znaków."
+    }
+  },
+  "standardName": {
+    "wcag": "WCAG {version} {level}",
+    "turkeyLevelA": "Lista kontrolna poziomu A {version}"
+  }
+}
