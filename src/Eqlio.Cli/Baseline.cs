@@ -47,6 +47,26 @@ internal sealed record BaselineFile
     private static string? PathOf(string? url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.PathAndQuery : url;
 
+    /// <summary>
+    /// A page path compared without <c>.html</c> and <c>index.html</c>: a served directory answers <c>/about</c> and
+    /// <c>/about.html</c> with the same file, and a crawl and a scan of every file name it differently.
+    /// </summary>
+    private static string SamePage(string path)
+    {
+        var query = path.IndexOf('?', StringComparison.Ordinal);
+        var (route, rest) = query < 0 ? (path, string.Empty) : (path[..query], path[query..]);
+        if (route.EndsWith("/index.html", StringComparison.Ordinal))
+        {
+            route = route[..^"index.html".Length];
+        }
+        else if (route.EndsWith(".html", StringComparison.Ordinal))
+        {
+            route = route[..^".html".Length];
+        }
+
+        return route + rest;
+    }
+
     public string Serialize() => JsonSerializer.Serialize(this, CliReport.JsonOptions);
 
     /// <summary>
@@ -117,9 +137,10 @@ internal sealed record BaselineFile
             .Where(page => page.Status == ScanPageStatus.Completed)
             .SelectMany(page => new[] { PathOf(page.Url), PathOf(page.FinalUrl) })
             .OfType<string>()
+            .Select(SamePage)
             .ToHashSet(StringComparer.Ordinal);
         var fixedEntries = notFound
-            .Where(entry => report.Source == "server" || entry.Page is null || checkedPages.Contains(entry.Page))
+            .Where(entry => report.Source == "server" || entry.Page is null || checkedPages.Contains(SamePage(entry.Page)))
             .OrderBy(entry => StandaloneScan.ImpactRank(entry.Impact))
             .ThenBy(entry => entry.RuleId, StringComparer.Ordinal)
             .ThenBy(entry => entry.Page, StringComparer.Ordinal)

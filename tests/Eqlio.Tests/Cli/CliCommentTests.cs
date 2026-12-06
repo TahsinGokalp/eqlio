@@ -82,6 +82,12 @@ public sealed class CliCommentTests : IDisposable
         Assert.Contains("| Kritik | 0 | 1 | 0 |", text, StringComparison.Ordinal);
         Assert.Contains("### Düzelen hatalar", text, StringComparison.Ordinal);
         Assert.Contains("(`image-alt`), `/about.html`, `img`", text, StringComparison.Ordinal);
+
+        // The baseline names the page /about, as a crawl does; a scan of every file checks it as /about.html.
+        var crawled = await File.ReadAllTextAsync(baseline);
+        await File.WriteAllTextAsync(baseline, crawled.Replace("\"/about.html\"", "\"/about\"", StringComparison.Ordinal));
+        var renamed = await CliRun.RunAsync(["scan", site, "--wcag", "2.1", "--baseline", baseline, "--comment", "-", "-q"]);
+        Assert.Contains("0 new, 1 fixed, 0 still there", renamed.Out, StringComparison.Ordinal);
         Assert.Contains("Tam rapor işin yapıtlarında.", text, StringComparison.Ordinal);
 
         // A scan of another page does not call the image fixed: its page was not checked.

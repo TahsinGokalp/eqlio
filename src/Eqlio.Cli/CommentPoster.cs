@@ -162,7 +162,7 @@ internal static class CommentPoster
             if (existing is { } id)
             {
                 using var update = await http.SendAsync(
-                    new HttpRequestMessage(gitHub ? HttpMethod.Patch : HttpMethod.Put, Item(id)) { Content = JsonContent.Create(new { body }) },
+                    new HttpRequestMessage(gitHub ? HttpMethod.Patch : HttpMethod.Put, Item(id)) { Content = BodyContent(body) },
                     cancellationToken);
                 if (update.IsSuccessStatusCode)
                 {
@@ -177,7 +177,7 @@ internal static class CommentPoster
                 }
             }
 
-            using var create = await http.PostAsJsonAsync(list, new { body }, cancellationToken);
+            using var create = await http.PostAsync(list, BodyContent(body), cancellationToken);
             if (create.IsSuccessStatusCode)
             {
                 env.Out.WriteLine($"Posted the comment {await LinkAsync(create, gitHub, cancellationToken) ?? string.Empty}".TrimEnd() + ".");
@@ -196,6 +196,10 @@ internal static class CommentPoster
             return CliApp.Error;
         }
     }
+
+    /// <summary>The comment as JSON with a known length: some proxies refuse chunked request bodies.</summary>
+    private static StringContent BodyContent(string body) =>
+        new(JsonSerializer.Serialize(new { body }), System.Text.Encoding.UTF8, "application/json");
 
     private static int Failed(CliApp.CliEnvironment env, string what, HttpResponseMessage response)
     {

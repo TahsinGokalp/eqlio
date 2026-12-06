@@ -159,7 +159,7 @@ internal sealed class CliTexts
             ["fixedFailures"] = "Düzelen hatalar",
             ["fixedNote"] = "Taban çizgisinde var, bulunduğu sayfada yeniden bulunmadı.",
             ["notCheckedNote"] = "Taban çizgisindeki {0} hata bu taramanın denetlemediği sayfalarda; düzelmiş sayılmadı.",
-            ["element"] = "Öğe",
+            ["element"] = "Örnek öğe",
             ["fullReport"] = "Tam rapor",
             ["reportInArtifacts"] = "Tam rapor işin yapıtlarında.",
             ["commentNoBaseline"] = "Taban çizgisi verilmediği için bütün hatalar listelendi; taban çizgisiyle yorum yeni ve düzelen hataları gösterir.",
