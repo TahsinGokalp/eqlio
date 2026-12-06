@@ -12,6 +12,8 @@ The accessibility terms Eqlio uses in English, Turkish, German, French, Spanish,
 - **Polish.** Terms follow the W3C authorised Polish translation of WCAG 2.1; the names of the success criteria new in WCAG 2.2 are Eqlio's own. Buttons and instructions use the imperative, as in most Polish software ("Zapisz", "Anuluj", "Uruchom skanowanie"). Other sentences are impersonal ("Nie znaleziono problemów", "Można…", "Należy…"); the reader is never addressed as "Pan" or "Pani". Counts take the three Polish plural forms, one, few and many ("1 problem", "2 problemy", "5 problemów", also "22 problemy" but "12 problemów"), so a Polish plural message has one form more than the English one.
 - Only the English text of WCAG is normative.
 
+The [W3C WCAG translation catalogue](https://www.w3.org/WAI/standards-guidelines/wcag/translations/) lists the authorised versions used here.
+
 ## Terms
 
 | English | Türkçe | Deutsch | Français | Español | Italiano | Nederlands | Português | Polski | Note |

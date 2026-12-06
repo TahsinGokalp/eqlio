@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import type { IssueGroup, ScanChangeGroup, ScanComparison } from '@/api'
 import { Badge } from '@/components/ui/badge'
 import { useRuleText } from '@/rules/ruleText'
@@ -13,7 +13,7 @@ const props = defineProps<{
   comparison: ScanComparison
 }>()
 
-const { t, d } = useI18n()
+const { t, d } = useLocaleFormats()
 const { ruleHelp } = useRuleText()
 const id = useId()
 

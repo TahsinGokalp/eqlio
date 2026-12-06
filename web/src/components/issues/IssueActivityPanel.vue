@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { api, ValidationError, type IssueActivity, type IssueComment } from '@/api'
 import FormField from '@/components/form/FormField.vue'
 import Textarea from '@/components/form/Textarea.vue'
@@ -16,7 +16,7 @@ import { commonErrorMessage } from '@/lib/errors'
  */
 const props = defineProps<{ issueId: number; version: number }>()
 
-const { t, d } = useI18n()
+const { t, d } = useLocaleFormats()
 const maxLength = 5000
 
 const activity = ref<IssueActivity | null>(null)

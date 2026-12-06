@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeftIcon, LockIcon } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { api, auditOutcomes, NotFoundError, UnauthorizedError, type Audit, type AuditChecklist, type AuditOutcome, type ChecklistItem } from '@/api'
@@ -16,7 +16,7 @@ import { useDocumentTitle } from '@/lib/documentTitle'
 import { commonErrorMessage } from '@/lib/errors'
 
 /** The checklist of an audit: every success criterion of its standard with its result, and locking it once done. */
-const { t, d, locale } = useI18n()
+const { t, d, locale } = useLocaleFormats()
 const route = useRoute()
 
 const projectId = computed(() => String(route.params.id))

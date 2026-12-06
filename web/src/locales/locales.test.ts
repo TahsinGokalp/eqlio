@@ -1,8 +1,11 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
+import { defineComponent, h } from 'vue'
 import { createI18n } from 'vue-i18n'
 import { collectMessages, locales, polishPlural } from '@/i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 
 const messages = collectMessages()
 
@@ -131,4 +134,22 @@ describe('plural forms', () => {
     expect(t('issues', 5)).toBe('5 problemów')
     expect(t('issues', 22)).toBe('22 problemy')
   })
+})
+
+it('formats numbers and dates in European Portuguese for the pt language', () => {
+  const value = 12345.67
+  const date = new Date('2026-12-05T00:00:00Z')
+  const dateOptions = { dateStyle: 'long', timeZone: 'UTC' } as const
+  const appI18n = createI18n({ legacy: false, locale: 'pt' })
+  const wrapper = mount(defineComponent({
+    setup() {
+      const { d, n } = useLocaleFormats()
+      return () => h('p', [n(value), ' · ', d(date, dateOptions)])
+    },
+  }), { global: { plugins: [appI18n] } })
+
+  const number = new Intl.NumberFormat('pt-PT').format(value)
+  const day = new Intl.DateTimeFormat('pt-PT', dateOptions).format(date)
+  expect(wrapper.text()).toBe(`${number} · ${day}`)
+  wrapper.unmount()
 })

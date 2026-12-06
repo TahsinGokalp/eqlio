@@ -108,7 +108,7 @@ The tool calls `POST /api/projects/{id}/scans`, asks `GET /api/scans/{id}` for t
 | `--report-url <address>` | Link the comment to the full report, such as the CI run's page |
 | `--baseline <file>` | Failures listed in the file are known; only new failures count for `--fail-on` ([below](#baseline-fail-only-on-new-issues)) |
 | `--update-baseline` | Write the scan's failures to the `--baseline` file |
-| `--lang <language>` | Language of the summary, the report, rule names and success criteria: `en` (default), `tr` or `de` |
+| `--lang <language>` | Language of the summary, the report, rule names and success criteria: `en` (default), `tr`, `de`, `fr`, `es`, `it`, `nl`, `pt` (European Portuguese) or `pl` |
 | `--fail-on <severity>` | The least severe failure that makes the exit code 1: `critical`, `serious`, `moderate`, `minor` (default) or `none` |
 | `--quiet`, `-q` | No progress lines while pages are checked |
 | `--no-color` | No colours |

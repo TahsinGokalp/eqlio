@@ -11,7 +11,7 @@
 | `src/Eqlio.Cli` | The `eqlio` command-line tool: scans without a database (`Eqlio.Scanner/Standalone`) or through a server's API ([cli.md](cli.md)) |
 | `ci` | The GitHub Action and the GitLab CI template that run the command-line tool in other projects' pipelines ([ci.md](ci.md)); `tests/action` holds the site and baseline CI checks the action against |
 | `toolbar` | Visitor toolbar: one dependency-free script a site adds for its visitors, built and tested on its own ([toolbar.md](toolbar.md)) |
-| `web` | Web interface: Vue, TypeScript, Vite, vue-router, vue-i18n (English, Turkish, German, French, Spanish; [languages.md](languages.md)), shadcn-vue components on Tailwind CSS |
+| `web` | Web interface: Vue, TypeScript, Vite, vue-router, vue-i18n (English, Turkish, German, French, Spanish, Italian, Dutch, European Portuguese, Polish; [languages.md](languages.md)), shadcn-vue components on Tailwind CSS |
 | `tests/Eqlio.Tests` | Unit tests, and API integration tests that start a PostgreSQL container (Docker required) |
 | `docker`, `compose.yml`, `compose.build.yml` | Container images and the production Compose stack, which pulls the published images; `compose.build.yml` builds them from source instead ([install.md](install.md)) |
 | `compose.dev.yml` | A Compose stack for development, with a fixed database password and no limits |

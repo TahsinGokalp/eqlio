@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeftIcon, FilePlusIcon, LockIcon } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { useRoute, useRouter } from 'vue-router'
 import {
   api,
@@ -32,7 +32,7 @@ import { commonErrorMessage } from '@/lib/errors'
  * The accessibility statements of an audit, and a new one drafted from it once the audit is completed and locked:
  * the EU model, Germany's statement or service information, or the United Kingdom's statement.
  */
-const { t, d } = useI18n()
+const { t, d } = useLocaleFormats()
 const route = useRoute()
 const router = useRouter()
 

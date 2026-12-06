@@ -12,7 +12,7 @@ web/src/help/rules/<language>/<rule id>.md
 
 One file per rule and language, for example `web/src/help/rules/en/image-alt.md`. The rule id is the rule engine's id, the same one shown next to each issue. The files are bundled into the web interface when it is built; each page is loaded only when it is opened. The page is at `/rules/<rule id>/help`.
 
-Every page exists in English, Turkish, German, French and Spanish. When a page has no file in the interface language, the English page is shown with a note that it has not been translated yet, and the text is marked `lang="en"` so screen readers read it with an English voice.
+Every page exists in English, Turkish, German, French, Spanish, Italian, Dutch, European Portuguese and Polish. When a page has no file in the interface language, the English page is shown with a note that it has not been translated yet, and the text is marked `lang="en"` so screen readers read it with an English voice.
 
 Best practices may have no page yet; for those, "How to fix this" opens the rule engine's own page in a new tab, as before.
 

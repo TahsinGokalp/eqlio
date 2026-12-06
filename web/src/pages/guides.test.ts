@@ -61,7 +61,7 @@ describe('guides by role', () => {
   it('shows the English guide with a note when there is no translation yet', async () => {
     const { wrapper } = await mountApp('/guides/developer')
     // Every guide is translated into the interface languages, so a language without guides stands in for a gap.
-    i18n.global.locale.value = 'pt' as never
+    i18n.global.locale.value = 'ja' as never
     await vi.waitFor(() => expect(wrapper.find('[data-testid="guide-untranslated"]').exists()).toBe(true))
     expect(wrapper.find('[data-testid="guide"]').attributes('lang')).toBe('en')
     expect(wrapper.find('h1 [lang="en"]').exists()).toBe(true)

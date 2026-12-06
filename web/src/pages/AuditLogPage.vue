@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon } from '@lucide/vue'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { toast } from 'vue-sonner'
 import {
   api,
@@ -22,7 +22,7 @@ import { Input } from '@/components/ui/input'
 import { auditLogText, changedFields } from '@/lib/auditLog'
 import { commonErrorMessage } from '@/lib/errors'
 
-const { t, d, n } = useI18n()
+const { t, d, n } = useLocaleFormats()
 
 const MIN_DAYS = 30
 const MAX_DAYS = 3650

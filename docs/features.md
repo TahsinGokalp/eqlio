@@ -226,10 +226,10 @@ Interface, rule help and reports are all translated; a language counts as suppor
 | German | BITV 2.0, BFSG; also Austria and Switzerland | Done 0.1 |
 | French | RGAA has its own method and statement; also Belgium, Switzerland, Canada | Done 0.5 |
 | Spanish | Public-sector reporting in Spain; Latin America | Done 0.5 |
-| Italian | Yearly statement duty for public bodies | Later 0.6 |
-| Dutch | Mandatory statement register | Later 0.6 |
-| Portuguese | Portugal and Brazil | Later 0.6 |
-| Polish | Largest central-European market under the EU act | Later 0.6 |
+| Italian | Yearly statement duty for public bodies | Done 0.6 |
+| Dutch | Mandatory statement register | Done 0.6 |
+| Portuguese | European Portuguese (Portugal) | Done 0.6 |
+| Polish | Largest central-European market under the EU act | Done 0.6 |
 | Arabic | Right-to-left support; rule help has to be written from scratch | Later 0.7 |
 
 Translations live in plain files so the community can add a language without touching code.

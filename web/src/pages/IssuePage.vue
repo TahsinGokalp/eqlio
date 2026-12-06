@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeftIcon, ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import ElementScreenshot from '@/components/scans/ElementScreenshot.vue'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import { api, NotFoundError, UnauthorizedError, type IssueDetail, type IssueState, type WcagCriterion } from '@/api'
@@ -25,7 +25,7 @@ import { useDocumentTitle } from '@/lib/documentTitle'
 import { isBitvCheck } from '@/lib/en301549'
 import { hasRole } from '@/session'
 
-const { t, d, locale } = useI18n()
+const { t, d, locale } = useLocaleFormats()
 const { ruleHelp, ruleDescription } = useRuleText()
 const route = useRoute()
 const router = useRouter()

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeftIcon, ExternalLinkIcon, LockIcon, PlusIcon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
 import {
@@ -31,7 +31,7 @@ import { useDocumentTitle } from '@/lib/documentTitle'
 import { commonErrorMessage } from '@/lib/errors'
 
 /** One criterion of an audit: how to check it, what the scan found, the results, evidence, issues and history. */
-const { t, te, d, locale } = useI18n()
+const { t, te, d, locale } = useLocaleFormats()
 const route = useRoute()
 
 const projectId = computed(() => String(route.params.id))

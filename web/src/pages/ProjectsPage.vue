@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { PlusIcon } from '@lucide/vue'
 import { computed, ref, useId } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { api, UnauthorizedError, type ProjectSummary } from '@/api'
 import PageHeading from '@/components/PageHeading.vue'
 import StatusBadge from '@/components/scans/StatusBadge.vue'
@@ -12,7 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { usePolling } from '@/composables/usePolling'
 import { hasRole } from '@/session'
 
-const { t, d } = useI18n()
+const { t, d } = useLocaleFormats()
 
 const projects = ref<ProjectSummary[] | null>(null)
 const loadFailed = ref(false)

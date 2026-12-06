@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeftIcon, ExternalLinkIcon } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { RouterLink, useRoute } from 'vue-router'
 import { api, ApiError, mediaKinds, type MediaFinding, type MediaKind, type ScanMedia, type ScanMediaList } from '@/api'
 import PageHeading from '@/components/PageHeading.vue'
@@ -9,7 +9,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { useDocumentTitle } from '@/lib/documentTitle'
 
-const { t, n } = useI18n()
+const { t, n } = useLocaleFormats()
 const route = useRoute()
 
 const scanId = computed(() => String(route.params.id))

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowDownIcon, ArrowLeftIcon, ArrowUpDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import {
   api,
@@ -47,7 +47,7 @@ import {
 import { useRuleText } from '@/rules/ruleText'
 import { hasRole } from '@/session'
 
-const { t, d, locale } = useI18n()
+const { t, d, locale } = useLocaleFormats()
 const { ruleHelp } = useRuleText()
 const { assignees, load: loadAssignees } = useAssignees()
 void loadAssignees()

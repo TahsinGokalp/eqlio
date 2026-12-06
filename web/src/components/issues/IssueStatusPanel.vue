@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { api, ValidationError, type IssueState, type IssueStatus } from '@/api'
 import ChoiceGroup from '@/components/form/ChoiceGroup.vue'
 import FormField from '@/components/form/FormField.vue'
@@ -15,7 +15,7 @@ import { commonErrorMessage } from '@/lib/errors'
 const props = defineProps<{ issueId: number; state: IssueState }>()
 const emit = defineEmits<{ updated: [state: IssueState] }>()
 
-const { t, d } = useI18n()
+const { t, d } = useLocaleFormats()
 
 const status = ref<string>(props.state.status)
 const note = ref(props.state.note ?? '')

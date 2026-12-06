@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { PencilIcon, PlugZapIcon, PlusIcon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, onMounted, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { toast } from 'vue-sonner'
 import {
   aiTasks,
@@ -25,7 +25,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { refreshAiStatus } from '@/composables/useAiStatus'
 import { commonErrorMessage } from '@/lib/errors'
 
-const { t, n } = useI18n()
+const { t, n } = useLocaleFormats()
 
 const modelMaxLength = 200
 

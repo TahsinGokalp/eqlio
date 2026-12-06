@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { createReusableTemplate } from '@vueuse/core'
 import { computed, nextTick, onMounted, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { toast } from 'vue-sonner'
 import {
   api,
@@ -24,7 +24,7 @@ import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { commonErrorMessage } from '@/lib/errors'
 
-const { t, d, n } = useI18n()
+const { t, d, n } = useLocaleFormats()
 
 /** The actions of a project row: in their own column on wide screens, under the name on narrow ones. */
 const [DefineActions, ReuseActions] = createReusableTemplate<{ project: ProjectStorage }>()

@@ -1,3 +1,5 @@
+import { formatLocale } from './localeFormats'
+
 /** Helpers shared by the audit pages. */
 
 export const selectClass =
@@ -13,7 +15,7 @@ export function today(): string {
 /** A yyyy-mm-dd date in the interface language, without moving it to another day in any time zone. */
 export function formatAuditDate(date: string, locale: string): string {
   const [year, month, day] = date.split('-').map(Number)
-  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(
+  return new Intl.DateTimeFormat(formatLocale(locale), { dateStyle: 'medium', timeZone: 'UTC' }).format(
     new Date(Date.UTC(year ?? 1970, (month ?? 1) - 1, day ?? 1)),
   )
 }
