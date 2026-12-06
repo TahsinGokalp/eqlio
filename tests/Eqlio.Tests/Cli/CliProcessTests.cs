@@ -24,7 +24,7 @@ public class CliProcessTests
         var (exitCode, output) = await RunAsync("scan", "--help");
 
         Assert.Equal(0, exitCode);
-        Assert.Contains("en (default), tr, de, fr or es", output);
+        Assert.Contains("en (default), tr, de, fr, es, it, nl, pt or pl", output);
     }
 
     private static async Task<(int ExitCode, string Output)> RunAsync(params string[] args)
