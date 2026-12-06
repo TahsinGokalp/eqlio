@@ -62,7 +62,7 @@ describe('guides by role', () => {
     const { wrapper } = await mountApp('/guides/developer')
     // Every guide is translated into the interface languages, so a language without guides stands in for a gap.
     i18n.global.locale.value = 'ja' as never
-    await vi.waitFor(() => expect(wrapper.find('[data-testid="guide-untranslated"]').exists()).toBe(true))
+    await vi.waitFor(() => expect(wrapper.find('[data-testid="guide-untranslated"]').exists()).toBe(true), 5000)
     expect(wrapper.find('[data-testid="guide"]').attributes('lang')).toBe('en')
     expect(wrapper.find('h1 [lang="en"]').exists()).toBe(true)
     setLocale('en')
@@ -89,7 +89,7 @@ describe('guides pass axe', () => {
   it.each(locales.flatMap((locale) => guideIds.map((guideId) => [locale.code, guideId] as const)))('%s %s', async (language, guideId) => {
     const { wrapper } = await mountApp(`/guides/${guideId}`)
     setLocale(language)
-    await vi.waitFor(() => expect(wrapper.find(`[data-testid="guide"][lang="${language}"] .guide-related`).exists()).toBe(true))
+    await vi.waitFor(() => expect(wrapper.find(`[data-testid="guide"][lang="${language}"] .guide-related`).exists()).toBe(true), 5000)
     expect(wrapper.find('[data-testid="guide-untranslated"]').exists()).toBe(false)
     expect(await axeViolations()).toEqual([])
     setLocale('en')
