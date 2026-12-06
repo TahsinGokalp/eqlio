@@ -1,0 +1,23 @@
+{
+  "title": "Rehberler",
+  "intro": "Role göre kısa rehberler; her biri bir oturuşta okunur. Her bölümde kısa yanlış ve doğru örnekler, ilgili kural yardım sayfalarına ve başarı ölçütlerine bağlantılar var.",
+  "back": "Tüm rehberler",
+  "notFound": "{guide} adında bir rehber yok.",
+  "loadFailed": "Rehber yüklenemedi.",
+  "untranslated": "Bu rehber henüz {language} diline çevrilmedi, bu yüzden İngilizce gösteriliyor.",
+  "relatedRules": "Bunu denetleyen kurallar",
+  "relatedCriteria": "Başarı ölçütleri",
+  "notice": "Otomatik denetimler bu sorunların yalnızca bir kısmını bulur. Taramadan sonra sayfayı klavyeyle ve yapabiliyorsanız bir ekran okuyucuyla gezin.",
+  "name": {
+    "developer": "Geliştiriciler için rehber",
+    "designer": "Tasarımcılar için rehber",
+    "contentEditor": "İçerik editörleri için rehber"
+  },
+  "hint": {
+    "heading": "Bu kimin işi?",
+    "developer": "Bu genellikle kodda, bir geliştirici tarafından düzeltilir.",
+    "designer": "Bu genellikle tasarımda belirlenir: renkler, boyutlar, odak görünümü ya da hareket.",
+    "contentEditor": "Bu genellikle içerikte, sayfayı yazan ya da düzenleyen kişi tarafından düzeltilir.",
+    "read": "Daha fazlası:"
+  }
+}

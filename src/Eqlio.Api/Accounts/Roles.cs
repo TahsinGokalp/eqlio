@@ -102,29 +102,63 @@ public class RoleMiddleware(RequestDelegate next)
         extensions: new Dictionary<string, object?> { ["code"] = "role" });
 }
 
-/// <summary>Writes <see cref="SecurityEvent"/>s for the signed-in user.</summary>
+/// <summary>Writes audit log entries (<see cref="SecurityEvent"/>s) for the signed-in user or API token.</summary>
 public static class SecurityLog
 {
-    /// <summary>Adds an event to <paramref name="db"/>; it is saved with the change it records.</summary>
-    public static void Record(
+    /// <summary>
+    /// Adds an entry to <paramref name="db"/>; it is saved with the change it records. The actor is the signed-in
+    /// user (and the token the request was signed with), or <paramref name="actor"/> for a sign-in. The client's
+    /// address is kept unless the audit log is set not to keep addresses (see <c>EqlioDbContext.SaveChangesAsync</c>).
+    /// </summary>
+    public static SecurityEvent Record(
         this EqlioDbContext db,
         HttpContext context,
         SecurityEventKind kind,
         string? detail = null,
         EqlioUser? target = null,
-        Guid? projectId = null)
+        Guid? projectId = null,
+        string? recordType = null,
+        string? recordId = null,
+        (string? Before, string? After) changes = default,
+        EqlioUser? actor = null)
     {
-        var actor = context.Items[typeof(CurrentUser)] as CurrentUser;
-        db.SecurityEvents.Add(new SecurityEvent
+        var current = context.Items[typeof(CurrentUser)] as CurrentUser;
+        var tokenId = context.User.TokenId();
+        var tokenName = tokenId is null ? null : context.User.FindFirstValue(ApiTokenDefaults.TokenNameClaim);
+        var entry = new SecurityEvent
         {
             At = context.RequestServices.GetRequiredService<TimeProvider>().GetUtcNow(),
             Kind = kind,
-            ActorId = actor?.Id,
-            ActorEmail = actor?.Email,
+            ActorId = actor?.Id ?? current?.Id,
+            ActorEmail = Limit(actor?.Email ?? current?.Email, SecurityEvent.EmailMaxLength),
+            ActorTokenId = tokenId,
+            ActorTokenName = Limit(tokenName, SecurityEvent.TokenNameMaxLength),
+            IpAddress = Address(context),
             TargetUserId = target?.Id,
-            TargetEmail = target?.Email,
+            TargetEmail = Limit(target?.Email, SecurityEvent.EmailMaxLength),
             ProjectId = projectId,
-            Detail = detail is { Length: > SecurityEvent.DetailMaxLength } ? detail[..SecurityEvent.DetailMaxLength] : detail,
-        });
+            RecordType = recordType ?? (target is null ? null : "user"),
+            RecordId = Limit(recordId ?? target?.Id.ToString(), SecurityEvent.RecordIdMaxLength),
+            Before = changes.Before,
+            After = changes.After,
+            Detail = Limit(detail, SecurityEvent.DetailMaxLength),
+        };
+        db.SecurityEvents.Add(entry);
+        return entry;
     }
+
+    /// <summary>The client's address as the forwarded headers give it; IPv4 addresses in IPv6 form are written as IPv4.</summary>
+    public static string? Address(HttpContext context)
+    {
+        var address = context.Connection.RemoteIpAddress;
+        if (address is null)
+        {
+            return null;
+        }
+
+        return (address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address).ToString();
+    }
+
+    private static string? Limit(string? value, int length) =>
+        value is { Length: var l } && l > length ? value[..length] : value;
 }

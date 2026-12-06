@@ -13,6 +13,7 @@ import IssueStatusPanel from '@/components/issues/IssueStatusPanel.vue'
 import IssueActivityPanel from '@/components/issues/IssueActivityPanel.vue'
 import IssueAssigneePanel from '@/components/issues/IssueAssigneePanel.vue'
 import IssuePriorityPanel from '@/components/issues/IssuePriorityPanel.vue'
+import GuideHint from '@/components/help/GuideHint.vue'
 import RuleHelpLink from '@/components/help/RuleHelpLink.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -113,6 +114,15 @@ function dateTime(value: string): string {
 
 function viewportNames(viewports: string[]): string {
   return viewports.map((viewport) => t(`projects.viewport.${viewport}`)).join(', ')
+}
+
+/** Modes are named only when an extra mode is among them; findings of the default mode alone say nothing new. */
+function hasExtraMode(modes: string[] | null | undefined): modes is string[] {
+  return !!modes && modes.some((mode) => mode !== 'default')
+}
+
+function modeNames(modes: string[]): string {
+  return modes.map((mode) => t(`projects.mode.${mode}`)).join(', ')
 }
 
 
@@ -239,6 +249,7 @@ function criterionText(criterion: WcagCriterion): string {
           </ul>
         </template>
         <p v-else-if="issue.bestPractice" class="text-sm">{{ t('results.bestPractice') }}</p>
+        <GuideHint :rule-id="issue.ruleId" />
       </section>
 
       <IssuePriorityPanel v-if="issue.priority" :priority="issue.priority" />
@@ -262,6 +273,10 @@ function criterionText(criterion: WcagCriterion): string {
         <dd class="tabular-nums">{{ issue.occurrenceCount }}</dd>
         <dt class="text-muted-foreground">{{ t('issues.detail.viewports') }}</dt>
         <dd>{{ viewportNames(issue.viewports) }}</dd>
+        <template v-if="hasExtraMode(issue.modes)">
+          <dt class="text-muted-foreground">{{ t('issues.detail.modes') }}</dt>
+          <dd data-testid="issue-modes">{{ modeNames(issue.modes) }}</dd>
+        </template>
         <dt class="text-muted-foreground">{{ t('issues.detail.firstSeen') }}</dt>
         <dd>{{ dateTime(issue.firstSeenAt) }}</dd>
         <dt class="text-muted-foreground">{{ t('issues.detail.lastSeen') }}</dt>
@@ -316,6 +331,9 @@ function criterionText(criterion: WcagCriterion): string {
               <li v-for="element in affected.elements" :key="element.id" class="grid gap-1">
                 <span class="text-muted-foreground text-xs">
                   {{ t('results.foundAt', { viewports: viewportNames(element.viewports) }) }}
+                  <template v-if="hasExtraMode(element.modes)">
+                    · {{ t('results.foundIn', { modes: modeNames(element.modes) }) }}
+                  </template>
                 </span>
                 <code class="text-xs break-all">{{ element.selector }}</code>
                 <pre

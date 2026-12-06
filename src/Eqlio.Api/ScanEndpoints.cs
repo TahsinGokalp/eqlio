@@ -123,6 +123,10 @@ public static class ScanEndpoints
         }
 
         await DataCleanup.RecordAsync(db, CleanupKind.Scan, projectId, context.User.UserId(), time.GetUtcNow(), counts, cancellationToken);
+        db.ChangeTracker.Clear();
+        db.Record(context, SecurityEventKind.ScanDeleted, projectId: projectId, recordType: "scan", recordId: id.ToString(),
+            changes: (Eqlio.Core.AuditLog.AuditChanges.Snapshot(new { counts.Pages, counts.Findings, counts.Reports, counts.Files }), null));
+        await db.SaveChangesAsync(cancellationToken);
         return Results.NoContent();
     }
 
@@ -257,7 +261,27 @@ public static class ScanEndpoints
             await db.ScanDocuments.CountAsync(document => document.ScanId == id, cancellationToken),
             await MediaEndpoints.CountAsync(db, id, cancellationToken),
             await db.ScanLinks.CountAsync(link => link.ScanId == id, cancellationToken),
-            await db.ScanLinks.CountAsync(link => link.ScanId == id && link.Status == Eqlio.Core.Links.LinkStatus.Broken, cancellationToken)));
+            await db.ScanLinks.CountAsync(link => link.ScanId == id && link.Status == Eqlio.Core.Links.LinkStatus.Broken, cancellationToken),
+            await ModesAsync(db, id, row.Scan, cancellationToken)));
+    }
+
+    /// <summary>The scan's extra modes with the pages skipped in each; null for none, or for a flow scan, which checks none.</summary>
+    private static async Task<IReadOnlyList<ScanModeDto>?> ModesAsync(EqlioDbContext db, Guid id, Scan scan, CancellationToken cancellationToken)
+    {
+        var modes = ProjectRules.OrderModes(scan.Settings.Modes).Where(m => m != ProjectRules.DefaultMode).ToList();
+        if (modes.Count == 0 || scan.Mode == ScanMode.Flow)
+        {
+            return null;
+        }
+
+        var list = new List<ScanModeDto>();
+        foreach (var mode in modes)
+        {
+            list.Add(new ScanModeDto(mode, await db.ScanPages.CountAsync(
+                page => page.ScanId == id && page.SkippedModes != null && page.SkippedModes.Contains(mode), cancellationToken)));
+        }
+
+        return list;
     }
 
     /// <summary>One page of the scan's pages, in the order they were visited.</summary>
@@ -329,23 +353,25 @@ public static class ScanEndpoints
         p.Issues.Count(issue => issue.Kind == ScanIssueKind.Violation && (viewport == null || issue.Viewports.Contains(viewport))),
         p.ScreenshotPath != null,
         p.State,
-        p.Keyboard != null);
+        p.Keyboard != null,
+        p.SkippedModes);
 
     /// <summary>One page of the scan's findings, in the order they were found.</summary>
     /// <param name="rule">A rule id: only the elements that failed it.</param>
     /// <param name="pageId">A page of the scan (see <c>GET /api/scans/{id}/pages</c>): only the elements on it.</param>
     /// <param name="viewport">A screen size: only the elements found at it.</param>
     /// <param name="kind"><c>violation</c> or <c>needsReview</c>; both when left out.</param>
+    /// <param name="mode">A mode (<c>default</c>, <c>dark</c>, <c>reduced-motion</c>, <c>forced-colors</c>): only the elements found in it.</param>
     /// <param name="page">Page number of the list, from 1.</param>
     /// <param name="pageSize">Findings per list page, from 1 to 200 (default 50).</param>
     /// <param name="lang">The language of the success criterion names: <c>en</c> (default), <c>tr</c>, <c>de</c> or <c>fr</c>.</param>
     private static async Task<IResult> Findings(
         Guid id, string? rule, long? pageId, string? viewport, string? kind, int? page, int? pageSize, string? lang,
-        EqlioDbContext db, CancellationToken cancellationToken)
+        EqlioDbContext db, CancellationToken cancellationToken, string? mode = null)
     {
         var errors = new Dictionary<string, string[]>();
         var (number, size) = Paging(page, pageSize, errors);
-        if (!TryFilter(db, id, rule, pageId, viewport, kind, errors, out var scope))
+        if (!TryFilter(db, id, rule, pageId, viewport, kind, errors, out var scope, mode))
         {
             return Results.ValidationProblem(errors);
         }
@@ -365,12 +391,15 @@ public static class ScanEndpoints
     /// <param name="pageId">A page of the scan: only the elements on it are counted.</param>
     /// <param name="viewport">A screen size: only the elements found at it are counted.</param>
     /// <param name="kind"><c>violation</c> or <c>needsReview</c>; both when left out.</param>
+    /// <param name="mode">A mode: only the elements found in it are counted.</param>
     /// <param name="lang">The language of the success criterion names: <c>en</c> (default), <c>tr</c>, <c>de</c> or <c>fr</c>.</param>
     private static async Task<IResult> RuleGroups(
-        Guid id, long? pageId, string? viewport, string? kind, string? lang, EqlioDbContext db, CancellationToken cancellationToken)
+        Guid id, long? pageId, string? viewport, string? kind, string? lang, EqlioDbContext db, CancellationToken cancellationToken,
+        string? mode = null)
     {
         var errors = new Dictionary<string, string[]>();
-        if (!TryFilter(db, id, null, pageId, null, kind, errors, out var unsized) || !CheckViewport(viewport, errors))
+        if (!TryFilter(db, id, null, pageId, null, kind, errors, out var unsized, mode) || !CheckViewport(viewport, errors) ||
+            !TryFilter(db, id, null, pageId, viewport, kind, errors, out var unmoded))
         {
             return Results.ValidationProblem(errors);
         }
@@ -393,6 +422,16 @@ public static class ScanEndpoints
                 .ToListAsync(cancellationToken);
             viewports.Add(new ScanViewportCountDto(size, counts.Sum(c => c.Count)));
             rulesAt[size] = [.. counts.Select(c => c.Rule)];
+        }
+
+        // Likewise for the modes, when the scan checked any besides the default.
+        var modes = new List<ScanModeCountDto>();
+        if (settings.Modes.Count > 0)
+        {
+            foreach (var each in ProjectRules.OrderModes([ProjectRules.DefaultMode, .. settings.Modes]))
+            {
+                modes.Add(new ScanModeCountDto(each, await unmoded.CountAsync(issue => issue.Modes.Contains(each), cancellationToken)));
+            }
         }
 
         var anyViewport = await unsized.CountAsync(cancellationToken);
@@ -436,7 +475,8 @@ public static class ScanEndpoints
             .Select(g => g.Group)
             .ToList();
 
-        return Results.Ok(new ScanRuleGroupListDto(items, items.Sum(g => g.ElementCount), anyViewport, viewports));
+        return Results.Ok(new ScanRuleGroupListDto(
+            items, items.Sum(g => g.ElementCount), anyViewport, viewports, modes.Count > 0 ? modes : null, await unmoded.CountAsync(cancellationToken)));
     }
 
     private static int ImpactRank(string impact)
@@ -462,6 +502,17 @@ public static class ScanEndpoints
         return (number, size);
     }
 
+    private static bool CheckMode(string? mode, Dictionary<string, string[]> errors)
+    {
+        if (mode is not null && !ProjectRules.Modes.Contains(mode))
+        {
+            errors["mode"] = [$"Use {string.Join(", ", ProjectRules.Modes)}."];
+            return false;
+        }
+
+        return true;
+    }
+
     private static bool CheckViewport(string? viewport, Dictionary<string, string[]> errors)
     {
         if (viewport is not null && !ProjectRules.Viewports.Contains(viewport))
@@ -476,10 +527,11 @@ public static class ScanEndpoints
     /// <summary>The scan's findings the filters ask for; false with <paramref name="errors"/> when a filter is not valid.</summary>
     private static bool TryFilter(
         EqlioDbContext db, Guid id, string? rule, long? pageId, string? viewport, string? kind, Dictionary<string, string[]> errors,
-        out IQueryable<ScanIssue> scope)
+        out IQueryable<ScanIssue> scope, string? mode = null)
     {
         scope = db.ScanIssues.AsNoTracking().Where(issue => issue.ScanId == id);
         CheckViewport(viewport, errors);
+        CheckMode(mode, errors);
 
         ScanIssueKind? kindValue = null;
         if (kind is "violation" or "needsReview")
@@ -516,6 +568,11 @@ public static class ScanEndpoints
             scope = scope.Where(issue => issue.Viewports.Contains(viewport));
         }
 
+        if (mode is not null)
+        {
+            scope = scope.Where(issue => issue.Modes.Contains(mode));
+        }
+
         if (kindValue is { } k)
         {
             scope = scope.Where(issue => issue.Kind == k);
@@ -542,6 +599,7 @@ public static class ScanEndpoints
             issue.HelpUrl,
             issue.Tags,
             issue.Viewports,
+            issue.Modes,
             issue.Selector,
             issue.Html,
             issue.ScreenshotPath != null,
@@ -563,6 +621,7 @@ public static class ScanEndpoints
         string? HelpUrl,
         string[] Tags,
         string[] Viewports,
+        string[] Modes,
         string? Selector,
         string? Html,
         bool HasScreenshot,
@@ -593,7 +652,8 @@ public static class ScanEndpoints
                 Html,
                 HasScreenshot,
                 ScreenshotSkip,
-                HasBeforeScreenshot);
+                HasBeforeScreenshot,
+                ProjectRules.OrderModes(Modes));
         }
     }
 
@@ -728,6 +788,7 @@ public record ScanSummary(
 /// <param name="DocumentCount">Documents found linked from the scan's pages, listed by <c>GET /api/scans/{id}/documents</c>.</param>
 /// <param name="LinkCount">Links found on the scan's pages for the broken-link check, listed by <c>GET /api/scans/{id}/links</c>.</param>
 /// <param name="BrokenLinkCount">Those of them found broken.</param>
+/// <param name="Modes">The extra modes each page is also checked in, with the pages skipped in each; empty for none.</param>
 /// <param name="MediaCount">Video, audio and embedded players found on the scan's pages, listed by <c>GET /api/scans/{id}/media</c>.</param>
 /// <param name="Comparison">
 /// What changed since the project's completed scan before this one, with the counts and up to ten issues of each
@@ -743,7 +804,12 @@ public record ScanDetail(
     int DocumentCount = 0,
     int MediaCount = 0,
     int LinkCount = 0,
-    int BrokenLinkCount = 0);
+    int BrokenLinkCount = 0,
+    IReadOnlyList<ScanModeDto>? Modes = null);
+
+/// <summary>An extra mode the scan checks each page in (<c>docs/display-modes.md</c>).</summary>
+/// <param name="SkippedPageCount">Checked pages not checked in the mode because they looked the same in it.</param>
+public record ScanModeDto(string Mode, int SkippedPageCount);
 
 /// <summary>How one step of the flows a scan ran went.</summary>
 /// <param name="Position">The step's place in the scan's list; its screenshot, if any, is at <c>/api/scans/{id}/flow-steps/{position}/screenshot</c>.</param>
@@ -780,10 +846,20 @@ public record ScanFindingListDto(IReadOnlyList<ScanIssueDto> Items, int Total, i
 /// <param name="Total">Findings that match the filters.</param>
 /// <param name="AnyViewportTotal">Findings that match the filters other than the screen size.</param>
 /// <param name="Viewports">For each of the scan's screen sizes, the findings at it that match the other filters.</param>
+/// <param name="Modes">For a scan with extra modes, the findings in each mode (the default included) that match the other filters.</param>
+/// <param name="AnyModeTotal">Findings that match the filters other than the mode.</param>
 public record ScanRuleGroupListDto(
-    IReadOnlyList<ScanRuleGroupDto> Items, int Total, int AnyViewportTotal, IReadOnlyList<ScanViewportCountDto> Viewports);
+    IReadOnlyList<ScanRuleGroupDto> Items,
+    int Total,
+    int AnyViewportTotal,
+    IReadOnlyList<ScanViewportCountDto> Viewports,
+    IReadOnlyList<ScanModeCountDto>? Modes = null,
+    int AnyModeTotal = 0);
 
 public record ScanViewportCountDto(string Viewport, int Count);
+
+/// <summary>The findings in one mode that match the other filters.</summary>
+public record ScanModeCountDto(string Mode, int Count);
 
 /// <summary>The findings of one rule.</summary>
 /// <param name="Impact">The severity of the rule's first finding.</param>
@@ -824,7 +900,8 @@ public record ScanPageDto(
     int IssueCount,
     bool HasScreenshot,
     string? State = null,
-    bool HasKeyboard = false);
+    bool HasKeyboard = false,
+    IReadOnlyList<string>? SkippedModes = null);
 
 /// <summary>The keyboard walk of one page (<c>docs/keyboard-checks.md</c>).</summary>
 /// <param name="Viewport">The screen size the walk was made in: the scan's first.</param>
@@ -863,4 +940,5 @@ public record ScanIssueDto(
     string? Html,
     bool HasScreenshot,
     ScreenshotSkip? ScreenshotSkip,
-    bool HasBeforeScreenshot = false);
+    bool HasBeforeScreenshot = false,
+    IReadOnlyList<string>? Modes = null);

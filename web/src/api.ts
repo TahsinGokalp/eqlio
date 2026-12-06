@@ -193,6 +193,8 @@ export interface ScanPage {
   state?: string | null
   /** The scan pressed Tab through the page; see `api.getPageKeyboard`. */
   hasKeyboard?: boolean
+  /** Extra modes not checked on the page because it looked the same in them (no dark colour scheme); null for none. */
+  skippedModes?: ExtraMode[] | null
 }
 
 /** Why a keyboard walk ended. */
@@ -313,6 +315,8 @@ export interface ScanIssue {
    * `api.issueBeforeScreenshotUrl`, and the screenshot above shows it after the change.
    */
   hasBeforeScreenshot?: boolean
+  /** The modes the element failed the rule in (`default` unless the project checks extra modes). */
+  modes?: DisplayMode[] | null
 }
 
 export interface ScanDetail {
@@ -334,6 +338,8 @@ export interface ScanDetail {
   brokenLinkCount?: number
   /** Video, audio and embedded players found on the scan's pages. */
   mediaCount?: number
+  /** The extra modes every page is also checked in, with the pages skipped in each; null for none. */
+  modes?: { mode: ExtraMode; skippedPageCount: number }[] | null
 }
 
 export type MediaKind = 'video' | 'audio' | 'embed'
@@ -377,6 +383,22 @@ export interface ScanMedia {
   verdict: MediaVerdict
   findings: MediaFinding[]
   pages: ScanMediaPage[]
+}
+
+/** A text and background colour that failed the contrast check together in a scan. */
+export interface ContrastColorPair {
+  foreground: string
+  background: string
+  /** Elements with this pair. */
+  occurrences: number
+}
+
+/** The colours of the contrast failures in a project's latest finished scan, for the palette tool. */
+export interface ContrastColorList {
+  /** Null when the project has no finished scan. */
+  scanId: string | null
+  scanCreatedAt: string | null
+  pairs: ContrastColorPair[]
 }
 
 export interface ScanMediaList {
@@ -616,16 +638,27 @@ export interface ScanRuleGroupList {
   anyViewportTotal: number
   /** For each screen size of the scan, the findings at it that match the other filters. */
   viewports: { viewport: Viewport; count: number }[]
+  /** For a scan with extra modes, the findings in each mode (the default included) that match the other filters. */
+  modes?: { mode: DisplayMode; count: number }[] | null
+  /** Findings that match the filters other than the mode. */
+  anyModeTotal?: number
 }
 
 /** Filters of a scan's findings; `kind` defaults to both kinds. */
 export interface ScanFindingFilter {
   pageId?: number | null
   viewport?: Viewport | null
+  mode?: DisplayMode | null
   kind?: FindingKind
 }
 
 export type Viewport = 'desktop' | 'mobile'
+
+/** An extra mode a project can have its pages checked in (docs/display-modes.md). */
+export type ExtraMode = 'dark' | 'reduced-motion' | 'forced-colors'
+
+/** A mode a finding was found in: the default, or one of the extra modes. */
+export type DisplayMode = 'default' | ExtraMode
 
 export type Impact = ScanIssue['impact']
 export type FindingKind = ScanIssue['kind']
@@ -668,6 +701,8 @@ export interface IssueGroup {
   assignee?: IssueUser | null
   /** How soon the issue is worth fixing, and why. */
   priority?: IssuePriority | null
+  /** The modes it was found in on any page. */
+  modes?: DisplayMode[] | null
 }
 
 /** A user group an issue mostly affects (Eqlio's own estimate from its success criteria). */
@@ -828,6 +863,8 @@ export interface IssueQuery {
   /** Part of a page address. */
   url?: string
   viewport?: Viewport
+  /** Only occurrences found in this mode. */
+  mode?: DisplayMode
   kind?: FindingKind
   status?: IssueStatus
   review?: IssueReviewFilter
@@ -857,6 +894,8 @@ export interface IssueElement {
   screenshotSkip: ScreenshotSkip | null
   /** For findings of the layout checks: a screenshot before the page was changed; see `api.issueBeforeScreenshotUrl`. */
   hasBeforeScreenshot?: boolean
+  /** The modes the element failed the rule in. */
+  modes?: DisplayMode[] | null
 }
 
 export interface IssueDetail {
@@ -897,6 +936,8 @@ export interface IssueDetail {
   auditName: string | null
   /** How soon the issue is worth fixing, and why. */
   priority?: IssuePriority | null
+  /** The modes it was found in on any page. */
+  modes?: DisplayMode[] | null
 }
 
 function auditPath(projectId: string, id: string): string {
@@ -946,6 +987,8 @@ export interface ScanSettings {
   checkLinks?: boolean
   /** With `checkLinks`, also check links to other sites. */
   checkExternalLinks?: boolean
+  /** Extra modes every page is also checked in, in the first screen size. Missing in settings stored before them: none. */
+  modes?: ExtraMode[]
 }
 
 /** The body of create and update. */
@@ -1266,6 +1309,71 @@ export type SecurityEventKind =
   | 'passwordResetFromCommandLine'
   | 'reportShareCreated'
   | 'reportShareRevoked'
+  | 'signedIn'
+  | 'signInFailed'
+  | 'passwordChanged'
+  | 'apiTokenCreated'
+  | 'apiTokenRevoked'
+  | 'projectCreated'
+  | 'projectChanged'
+  | 'projectDeleted'
+  | 'flowCreated'
+  | 'flowChanged'
+  | 'flowDeleted'
+  | 'auditLocked'
+  | 'auditDeleted'
+  | 'scanDeleted'
+  | 'projectScansDeleted'
+  | 'reportDeleted'
+  | 'retentionChanged'
+  | 'scanDataCleanedUp'
+  | 'auditLogSettingsChanged'
+
+/** The event kinds of the audit log by area, in the order its filter lists them. */
+export const auditLogKindGroups: { area: string; kinds: SecurityEventKind[] }[] = [
+  { area: 'signIn', kinds: ['signedIn', 'signInFailed', 'passwordChanged'] },
+  {
+    area: 'users',
+    kinds: [
+      'userInvited',
+      'invitationRenewed',
+      'invitationAccepted',
+      'roleChanged',
+      'userDisabled',
+      'userEnabled',
+      'userDeleted',
+      'singleSignOnUserCreated',
+      'singleSignOnLinked',
+      'singleSignOnRoleChanged',
+      'localSignInEnabledFromCommandLine',
+      'passwordResetFromCommandLine',
+    ],
+  },
+  { area: 'tokens', kinds: ['apiTokenCreated', 'apiTokenRevoked'] },
+  { area: 'projects', kinds: ['projectCreated', 'projectChanged', 'projectDeleted', 'flowCreated', 'flowChanged', 'flowDeleted'] },
+  {
+    area: 'secrets',
+    kinds: [
+      'aiProviderCreated',
+      'aiProviderChanged',
+      'aiProviderDeleted',
+      'mailSettingsChanged',
+      'mailSettingsDeleted',
+      'singleSignOnChanged',
+      'singleSignOnDeleted',
+      'siteAuthenticationChanged',
+      'siteAuthenticationDeleted',
+      'flowSecretsChanged',
+      'webhookCreated',
+      'webhookChanged',
+      'webhookDeleted',
+    ],
+  },
+  { area: 'audits', kinds: ['auditLocked', 'auditDeleted'] },
+  { area: 'data', kinds: ['scanDeleted', 'reportDeleted', 'projectScansDeleted', 'retentionChanged', 'scanDataCleanedUp'] },
+  { area: 'sharing', kinds: ['reportShareCreated', 'reportShareRevoked'] },
+  { area: 'log', kinds: ['auditLogSettingsChanged'] },
+]
 
 export interface SecurityEvent {
   id: number
@@ -1276,6 +1384,44 @@ export interface SecurityEvent {
   projectId: string | null
   /** What changed, in English; never a secret. */
   detail: string | null
+}
+
+/** An entry of the audit log: who did what, when, to which record. */
+export interface AuditLogEntry extends SecurityEvent {
+  /** The API token the change came through; null for a session. */
+  actorTokenName: string | null
+  /** The client's address; null when the log keeps no addresses. */
+  ipAddress: string | null
+  /** The project's current name; null once it is deleted. */
+  projectName: string | null
+  /** project, scan, audit, report, flow, apiToken, user or settings. */
+  recordType: string | null
+  recordId: string | null
+  /** The changed fields as they were, as a JSON object; secret values are masked. */
+  before: string | null
+  /** The changed fields as they are now, as a JSON object; secret values are masked. */
+  after: string | null
+}
+
+export interface AuditLogPage {
+  items: AuditLogEntry[]
+  total: number
+  page: number
+  pageSize: number
+}
+
+export interface AuditLogFilter {
+  actor?: string
+  kind?: string
+  /** ISO 8601. */
+  from?: string
+  /** ISO 8601, exclusive. */
+  to?: string
+}
+
+export interface AuditLogSettings {
+  keepDays: number
+  storeIpAddresses: boolean
 }
 
 /** A model's explanation of an issue, written in the language it was asked for. */
@@ -2631,6 +2777,17 @@ export const api = {
   enableUser: (id: string) => request<UserSummary>(`/api/users/${encodeURIComponent(id)}/enable`, { method: 'POST' }),
   deleteUser: (id: string) => request<void>(`/api/users/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   listSecurityEvents: () => request<SecurityEvent[]>('/api/security-events'),
+  getAuditLog: (filter: AuditLogFilter, page: number) =>
+    request<AuditLogPage>('/api/audit-log?' + queryString({ ...filter, page })),
+  /** Download address of the filtered audit log as CSV; the browser sends the session cookie with it. */
+  auditLogCsvUrl: (filter: AuditLogFilter) => {
+    const query = queryString({ ...filter })
+    return '/api/audit-log/csv' + (query ? `?${query}` : '')
+  },
+  getAuditLogActors: () => request<string[]>('/api/audit-log/actors'),
+  getAuditLogSettings: () => request<AuditLogSettings>('/api/audit-log/settings'),
+  updateAuditLogSettings: (settings: AuditLogSettings) =>
+    request<AuditLogSettings>('/api/audit-log/settings', { method: 'PUT', body: json(settings) }),
   lookupInvitation: (token: string) =>
     request<{ email: string; role: UserRole }>('/api/invitations/lookup', {
       method: 'POST',
@@ -2678,6 +2835,8 @@ export const api = {
   /** The keyboard walk of a page: the elements Tab reached, in order. */
   getPageKeyboard: (scanId: string, pageId: number) =>
     request<ScanPageKeyboard>(`/api/scans/${encodeURIComponent(scanId)}/pages/${pageId}/keyboard`),
+  getContrastColors: (projectId: string) =>
+    request<ContrastColorList>(`/api/projects/${encodeURIComponent(projectId)}/contrast-colors`),
   getScanMedia: (scanId: string, kind?: MediaKind) =>
     request<ScanMediaList>(`/api/scans/${encodeURIComponent(scanId)}/media?` + queryString({ kind })),
   getScanDocuments: (scanId: string, type?: DocumentType) =>

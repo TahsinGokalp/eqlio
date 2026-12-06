@@ -6,7 +6,7 @@ Every user of an installation has one of four roles. Each role may do everything
 |---|---|
 | Viewer | Reads projects, scans, pages, the documents they link to and the media they show, issues with their comments, reports, audits, statements and rules. Changes nothing except their own password, notification settings (including the weekly digest) and API tokens; cannot comment and is not given issues. Does not see the installation's settings or any stored secret. |
 | Member | Starts and cancels scans, runs user flows, changes the status of issues, assigns issues, comments on them and changes or deletes their own comments, asks the AI for explanations, fixes, alternative-text suggestions and scan summaries and reviews the alternative-text suggestions, builds, deletes and shares reports by link and revokes shared links, and works on audits: samples, checklist results, evidence, guided tests, the Turkish review, statements and locking. |
-| Admin | Changes and deletes anyone's comments; creates, changes and deletes projects with their toolbar, schedule, sign-in details, user flows, alerts and webhooks; deletes scans and audits; changes the AI providers, the mail server, the panel colour and the reports' name and logo; invites users with any role but owner; reads the security log. |
+| Admin | Changes and deletes anyone's comments; creates, changes and deletes projects with their toolbar, schedule, sign-in details, user flows, alerts and webhooks; deletes scans and audits; changes the AI providers, the mail server, the panel colour and the reports' name and logo; invites users with any role but owner; reads the audit log and sets how long it is kept. |
 | Owner | Changes roles, disables, enables and deletes users, invites owners, and sets up single sign-on. |
 
 The first user, created by first-run setup, is an owner. Accounts that existed before roles were added became owners when the installation was upgraded, so nobody lost a right they had.
@@ -27,11 +27,9 @@ Administrators and owners find the users under **Users** in the settings.
 - **Change role, disable, delete.** Owners only. A disabled user cannot sign in, and their sessions and tokens are refused at once; enabling them again restores both. Issues assigned to a user who is disabled or deleted become unassigned, and each issue's activity records it; enabling the user again does not give them back. Deleting a user deletes their tokens; what they recorded (issue changes, comments, audit results) stays without their name.
 - **The last owner.** The installation always keeps at least one owner who can sign in: the last such owner cannot be given another role, disabled or deleted. Make another user an owner first. An invited owner who has not chosen a password does not count.
 
-## Security log
+## Audit log
 
-Important changes are recorded with who made them and when: invitations and accepted invitations, role changes, disabling, enabling and deleting users, and changes to stored secrets (AI providers, the mail server, a project's sign-in details, the secrets of user flows, webhooks), changes to single sign-on, accounts it created or linked and roles it changed, and the emergency commands run on the server. The log says what changed (for example `member → admin`, a provider's name or a webhook's host) and never holds a secret. Administrators and owners read it on the users page and at `GET /api/security-events`. Entries keep the e-mail addresses when a user is deleted.
-
-The log is not yet a full record of who changed what across the product; that is planned separately.
+Sign-ins and important changes are recorded in the audit log with who made them, when and from which address: invitations and accepted invitations, role changes, disabling, enabling and deleting users, changes to stored secrets, API tokens, projects and their settings, locked audits and deleted data. The log never holds a secret. Administrators and owners read the latest entries on the users page and the whole log, with filters and a CSV download, under **Audit log** ([audit-log.md](audit-log.md)).
 
 ## Permission table
 
@@ -49,6 +47,7 @@ Every endpoint that needs a signed-in user, with the lowest role that may use it
 | `DELETE` | `/api/projects/{id:guid}/authentication` | Admin |
 | `GET` | `/api/projects/{id:guid}/authentication` | Admin |
 | `PUT` | `/api/projects/{id:guid}/authentication` | Admin |
+| `GET` | `/api/projects/{id:guid}/contrast-colors` | Viewer |
 | `DELETE` | `/api/projects/{id:guid}/report-logo` | Admin |
 | `GET` | `/api/projects/{id:guid}/report-logo` | Viewer |
 | `PUT` | `/api/projects/{id:guid}/report-logo` | Admin |
@@ -229,6 +228,16 @@ The shared page itself (`/shared/<secret>`) needs no session and opens only its 
 | `GET` | `/api/storage` | Admin |
 | `POST` | `/api/storage/clean-up` | Admin |
 | `PUT` | `/api/storage/retention` | Admin |
+
+### Audit log
+
+| Method | Endpoint | Lowest role |
+|---|---|---|
+| `GET` | `/api/audit-log` | Admin |
+| `GET` | `/api/audit-log/actors` | Admin |
+| `GET` | `/api/audit-log/csv` | Admin |
+| `GET` | `/api/audit-log/settings` | Admin |
+| `PUT` | `/api/audit-log/settings` | Admin |
 
 ### Users
 

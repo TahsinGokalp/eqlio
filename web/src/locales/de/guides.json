@@ -1,0 +1,23 @@
+{
+  "title": "Leitfäden",
+  "intro": "Kurze Leitfäden nach Rolle, jeder in einem Zug zu lesen. Jeder Abschnitt hat kurze falsche und richtige Beispiele und Links zu den Regelhilfeseiten und Erfolgskriterien dahinter.",
+  "back": "Alle Leitfäden",
+  "notFound": "Es gibt keinen Leitfaden namens {guide}.",
+  "loadFailed": "Der Leitfaden konnte nicht geladen werden.",
+  "untranslated": "Dieser Leitfaden ist noch nicht auf {language} übersetzt und wird daher auf Englisch angezeigt.",
+  "relatedRules": "Regeln, die das prüfen",
+  "relatedCriteria": "Erfolgskriterien",
+  "notice": "Automatische Prüfungen finden nur einen Teil dieser Probleme. Gehen Sie nach einer Prüfung mit der Tastatur und, wenn möglich, mit einem Screenreader durch die Seite.",
+  "name": {
+    "developer": "Leitfaden für die Entwicklung",
+    "designer": "Leitfaden für das Design",
+    "contentEditor": "Leitfaden für die Redaktion"
+  },
+  "hint": {
+    "heading": "Wessen Aufgabe ist das?",
+    "developer": "Das wird meist im Code behoben, von der Entwicklung.",
+    "designer": "Das wird meist im Design entschieden: Farben, Größen, der Fokuszustand oder Bewegung.",
+    "contentEditor": "Das wird meist im Inhalt behoben, von der Person, die die Seite schreibt oder bearbeitet.",
+    "read": "Mehr dazu:"
+  }
+}

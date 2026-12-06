@@ -58,6 +58,12 @@ public class ScanIssue
     /// </summary>
     public string[] Viewports { get; set; } = [];
 
+    /// <summary>
+    /// The modes (<c>default</c>, <c>dark</c>, <c>reduced-motion</c>, <c>forced-colors</c>) the element failed the rule
+    /// in. Like <see cref="Viewports"/>, the same element failing the same rule in several modes is stored once.
+    /// </summary>
+    public string[] Modes { get; set; } = [Projects.ProjectRules.DefaultMode];
+
     public string? Selector { get; set; }
 
     public string? Html { get; set; }
@@ -73,4 +79,19 @@ public class ScanIssue
 
     /// <summary>Why there is no screenshot; empty when there is one, or for issues stored before screenshots.</summary>
     public ScreenshotSkip? ScreenshotSkip { get; set; }
+
+    /// <summary>
+    /// For contrast findings, the text colour the engine measured as <c>#rrggbb</c>; empty for other rules, when the
+    /// engine could not tell, or for findings stored before colours were kept.
+    /// </summary>
+    public string? ForegroundColor { get; set; }
+
+    /// <summary>For contrast findings, the background colour the engine measured as <c>#rrggbb</c>.</summary>
+    public string? BackgroundColor { get; set; }
+
+    /// <summary>Longest stored colour value.</summary>
+    public const int ColorMaxLength = 16;
+
+    /// <summary>The rules whose findings carry the measured colours.</summary>
+    public static readonly IReadOnlyList<string> ContrastRules = ["color-contrast", "color-contrast-enhanced"];
 }

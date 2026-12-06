@@ -46,6 +46,12 @@ public class ScanPage
     /// <summary>The viewports after the first that a checked page could not be checked in, and why.</summary>
     public List<ViewportProblem>? ViewportProblems { get; set; }
 
+    /// <summary>
+    /// The scan's extra modes that were not checked on this page because it looked the same in them (a site without a
+    /// dark colour scheme); null when none was skipped.
+    /// </summary>
+    public string[]? SkippedModes { get; set; }
+
     /// <summary>A screenshot of the whole page in the first viewport, when the project asks for one.</summary>
     public string? ScreenshotPath { get; set; }
 

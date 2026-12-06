@@ -1,4 +1,4 @@
-import type { ProjectInput, ScanSettings } from '@/api'
+import type { ExtraMode, ProjectInput, ScanSettings } from '@/api'
 
 /** Limits the API enforces; checked here first so errors appear without a round trip. */
 export const projectLimits = {
@@ -30,7 +30,11 @@ export const defaultSettings = (): ScanSettings => ({
   layoutChecks: true,
   checkLinks: true,
   checkExternalLinks: true,
+  modes: [],
 })
+
+/** The extra modes in check order. */
+export const extraModes: ExtraMode[] = ['dark', 'reduced-motion', 'forced-colors']
 
 /** The form keeps numbers and pattern lists as the text the user typed. */
 export interface ProjectForm {
@@ -54,6 +58,8 @@ export interface ProjectForm {
   layout: string[]
   /** `check` and `external`, as ticked. */
   links: string[]
+  /** The extra modes ticked. */
+  modes: string[]
   wcagVersion: string
   wcagLevel: string
   includePatterns: string
@@ -120,6 +126,8 @@ export function toForm(project?: ProjectInput): ProjectForm {
     layout: settings.layoutChecks === false ? [] : ['layout'],
     // Settings stored before the link check have none; the API treats that as on.
     links: [...(settings.checkLinks === false ? [] : ['check']), ...(settings.checkExternalLinks === false ? [] : ['external'])],
+    // Settings stored before the extra modes have none.
+    modes: [...(settings.modes ?? [])],
     wcagVersion: settings.wcagVersion,
     wcagLevel: settings.wcagLevel,
     includePatterns: settings.includePatterns.join('\n'),
@@ -152,6 +160,7 @@ export function toInput(form: ProjectForm): ProjectInput {
       layoutChecks: form.layout.includes('layout'),
       checkLinks: form.links.includes('check'),
       checkExternalLinks: form.links.includes('external'),
+      modes: extraModes.filter((mode) => form.modes.includes(mode)),
       wcagVersion: form.wcagVersion as ScanSettings['wcagVersion'],
       wcagLevel: form.wcagLevel as ScanSettings['wcagLevel'],
       includePatterns: patternLines(form.includePatterns),

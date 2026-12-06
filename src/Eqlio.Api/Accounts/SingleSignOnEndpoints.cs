@@ -136,6 +136,7 @@ public static class SingleSignOnEndpoints
         if (query["error"].ToString() is { Length: > 0 } error)
         {
             logger.LogInformation("The provider ended the sign-in with {Error}: {Description}", error, query["error_description"].ToString());
+            await RecordFailureAsync(context, db, error == "access_denied" ? "cancelled" : "provider", cancellationToken);
             return Failed(error == "access_denied" ? "cancelled" : "provider", flow.ReturnUrl);
         }
 
@@ -162,6 +163,7 @@ public static class SingleSignOnEndpoints
         catch (OidcException exception)
         {
             logger.LogWarning("Single sign-on failed: {Error}", exception.Message);
+            await RecordFailureAsync(context, db, "provider", cancellationToken);
             return Failed("provider", flow.ReturnUrl);
         }
 
@@ -169,12 +171,23 @@ public static class SingleSignOnEndpoints
         if (user is null)
         {
             logger.LogInformation("Single sign-on of {Subject} at {Issuer} was refused: {Refusal}", identity.Subject, identity.Issuer, refusal);
+            db.ChangeTracker.Clear();
+            var refused = db.Record(context, SecurityEventKind.SignInFailed, $"single sign-on: {Code(refusal!.Value)}");
+            refused.TargetEmail = identity.Email is { Length: <= SecurityEvent.EmailMaxLength } address ? address : null;
+            await db.SaveChangesAsync(cancellationToken);
             return Failed(Code(refusal!.Value), flow.ReturnUrl);
         }
 
+        db.Record(context, SecurityEventKind.SignedIn, "single sign-on", target: user, actor: user);
         await db.SaveChangesAsync(cancellationToken);
         await signIn.SignInAsync(user, isPersistent: false, authenticationMethod: "oidc");
         return Results.Redirect(flow.ReturnUrl);
+    }
+
+    private static async Task RecordFailureAsync(HttpContext context, EqlioDbContext db, string code, CancellationToken cancellationToken)
+    {
+        db.Record(context, SecurityEventKind.SignInFailed, $"single sign-on: {code}");
+        await db.SaveChangesAsync(cancellationToken);
     }
 
     private static Flow? ReadFlow(HttpContext context, IDataProtectionProvider protection)

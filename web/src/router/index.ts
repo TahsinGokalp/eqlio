@@ -16,6 +16,8 @@ import AuditStatementPage from '@/pages/AuditStatementPage.vue'
 import AuditStatementsPage from '@/pages/AuditStatementsPage.vue'
 import AuditPage from '@/pages/AuditPage.vue'
 import AuditsPage from '@/pages/AuditsPage.vue'
+import AuditLogPage from '@/pages/AuditLogPage.vue'
+import ColorToolPage from '@/pages/ColorToolPage.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import LoginPage from '@/pages/LoginPage.vue'
 import MailSettingsPage from '@/pages/MailSettingsPage.vue'
@@ -260,6 +262,12 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             meta: { title: 'keyboard.title', section: 'scans' },
           },
           {
+            path: 'tools/colors',
+            name: 'color-tool',
+            component: ColorToolPage,
+            meta: { title: 'colors.title', section: 'colors' },
+          },
+          {
             path: 'settings/appearance',
             name: 'appearance',
             component: AppearancePage,
@@ -291,6 +299,19 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             meta: { title: 'help.title' },
           },
           {
+            path: 'guides',
+            name: 'guides',
+            component: () => import('@/pages/GuidesPage.vue'),
+            meta: { title: 'guides.title', section: 'guides' },
+          },
+          {
+            path: 'guides/:guide',
+            name: 'guide',
+            // Loaded on demand, like the rule help pages.
+            component: () => import('@/pages/GuidePage.vue'),
+            meta: { title: 'guides.title', section: 'guides' },
+          },
+          {
             path: 'settings/mail',
             name: 'mail-settings',
             component: MailSettingsPage,
@@ -313,6 +334,12 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'users',
             component: UsersPage,
             meta: { role: 'admin', title: 'users.title', section: 'users' },
+          },
+          {
+            path: 'settings/audit-log',
+            name: 'audit-log',
+            component: AuditLogPage,
+            meta: { role: 'admin', title: 'auditLog.title', section: 'audit-log' },
           },
           {
             path: 'settings/sso',

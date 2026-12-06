@@ -4,20 +4,21 @@ namespace Eqlio.Core.Rules;
 
 /// <summary>
 /// Eqlio's own rules: checks the scanner makes itself, which the rule engine cannot make, by pressing Tab through a
-/// page (<see cref="KeyboardRules"/>) or by changing its layout (<see cref="LayoutRules"/>). They are added to every
+/// page (<see cref="KeyboardRules"/>), by changing its layout (<see cref="LayoutRules"/>) or by emulating a
+/// preference such as reduced motion (<see cref="ModeRules"/>). They are added to every
 /// rule catalog next to the engine's rules, so their findings are issues like any other.
 /// </summary>
 public static class OwnRules
 {
     /// <summary>The rules as a rule engine would describe them, with their English texts.</summary>
-    public static IReadOnlyList<EngineRuleInfo> Rules { get; } = [.. KeyboardRules.Rules, .. LayoutRules.Rules];
+    public static IReadOnlyList<EngineRuleInfo> Rules { get; } = [.. KeyboardRules.Rules, .. LayoutRules.Rules, .. ModeRules.Rules];
 
     /// <summary>Whether the rule is one of Eqlio's own, which the scanner runs itself rather than the rule engine.</summary>
-    public static bool IsOwnRule(string ruleId) => KeyboardRules.IsKeyboardRule(ruleId) || LayoutRules.IsLayoutRule(ruleId);
+    public static bool IsOwnRule(string ruleId) => KeyboardRules.IsKeyboardRule(ruleId) || LayoutRules.IsLayoutRule(ruleId) || ModeRules.IsModeRule(ruleId);
 
     /// <summary>The rules' names and descriptions in <paramref name="language"/>, in the shape of the engine's locale files.</summary>
     internal static Dictionary<string, (string? Help, string? Description)> Texts(string language) =>
-        KeyboardRules.Texts(language).Concat(LayoutRules.Texts(language)).ToDictionary(StringComparer.Ordinal);
+        KeyboardRules.Texts(language).Concat(LayoutRules.Texts(language)).Concat(ModeRules.Texts(language)).ToDictionary(StringComparer.Ordinal);
 }
 
 /// <summary>

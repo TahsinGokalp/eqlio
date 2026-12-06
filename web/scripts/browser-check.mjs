@@ -120,6 +120,13 @@ const securityEvents = [
   { id: 2, at: '2026-12-03T10:00:00Z', kind: 'roleChanged', actorEmail: 'admin@example.com', targetEmail: 'accessibility-lead-with-a-long-address@example.org', projectId: null, detail: 'member → admin' },
   { id: 1, at: '2026-12-02T10:00:00Z', kind: 'mailSettingsChanged', actorEmail: 'admin@example.com', targetEmail: null, projectId: null, detail: 'mail.example.org (password changed)' },
 ]
+/** Audit log entries with long addresses, a token, a failed sign-in without an address and a before and after summary. */
+const auditLogEntries = [
+  { id: 6, at: '2026-12-05T10:00:00Z', kind: 'projectChanged', actorEmail: 'accessibility-lead-with-a-long-address@example.org', actorTokenName: 'Deploy pipeline of the main web shop', ipAddress: '2001:db8:85a3:0000:0000:8a2e:0370:7334', targetEmail: null, projectId: 'p1', projectName: 'Example shop', recordType: 'project', recordId: '0193b0e0-0000-7000-8000-000000000001', detail: 'Example shop: settings', before: '{"baseUrl":"https://example.com/","settings.maxPages":100}', after: '{"baseUrl":"https://www.example.com/a/very/long/path/that/has/to/wrap/on/small/screens","settings.maxPages":500}' },
+  { id: 5, at: '2026-12-05T09:00:00Z', kind: 'signInFailed', actorEmail: null, actorTokenName: null, ipAddress: '203.0.113.7', targetEmail: null, projectId: null, projectName: null, recordType: null, recordId: null, detail: 'unknown account', before: null, after: null },
+  { id: 4, at: '2026-12-05T08:00:00Z', kind: 'signedIn', actorEmail: 'admin@example.com', actorTokenName: null, ipAddress: null, targetEmail: 'admin@example.com', projectId: null, projectName: null, recordType: 'user', recordId: '1', detail: 'password', before: null, after: null },
+  { id: 3, at: '2026-12-04T10:00:00Z', kind: 'scanDeleted', actorEmail: 'admin@example.com', actorTokenName: null, ipAddress: '198.51.100.4', targetEmail: null, projectId: 'gone', projectName: null, recordType: 'scan', recordId: '0193b0e0-0000-7000-8000-000000000009', detail: null, before: '{"pages":12,"findings":40,"reports":1,"files":13}', after: null },
+]
 const project = {
   id: 'p1',
   name: 'Example site with a fairly long name for narrow screens',
@@ -916,6 +923,13 @@ async function fakeApi(route, state) {
     return json(201, { user: invited, mailed: false, link: `${origin}/invite#Zm9vYmFyLXNlY3JldC1saW5rLXRoYXQtaXMtbG9uZw`, mailError: null })
   }
   if (url.pathname === '/api/security-events') return json(200, securityEvents)
+  if (url.pathname === '/api/audit-log') {
+    const items = state.emptyAuditLog ? [] : auditLogEntries
+    return json(200, { items, total: state.emptyAuditLog ? 0 : 120, page: Number(url.searchParams.get('page') ?? 1), pageSize: 50 })
+  }
+  if (url.pathname === '/api/audit-log/actors') return json(200, ['admin@example.com', 'accessibility-lead-with-a-long-address@example.org'])
+  if (url.pathname === '/api/audit-log/settings' && route.request().method() === 'GET') return json(200, { keepDays: 365, storeIpAddresses: true })
+  if (url.pathname === '/api/audit-log/settings') return json(400, { errors: { keepDays: ['Enter a whole number from 30 to 3650.'] } })
   if (url.pathname === '/api/report-branding') {
     return json(200, {
       organisationName: 'Örnek Kurum',
@@ -936,6 +950,9 @@ async function fakeApi(route, state) {
   }
   if (url.pathname === '/api/projects/p1') return json(200, project)
   if (url.pathname === '/api/projects/p1/trend') return json(200, trend(state.trend))
+  if (url.pathname === '/api/projects/p1/contrast-colors') {
+    return json(200, { scanId: 'a1', scanCreatedAt: '2026-12-01T09:00:00Z', pairs: [{ foreground: '#999999', background: '#ffffff', occurrences: 4 }, { foreground: '#ffffff', background: '#f59e0b', occurrences: 1 }] })
+  }
   if (url.pathname === '/api/projects/p1/schedule') return json(400, { errors: { timeZone: ['Choose a time zone by its IANA name.'] } })
   if (url.pathname === '/api/projects/p1/toolbar') return json(400, { errors: { color: ['Choose a darker colour.'] } })
   if (url.pathname === '/api/settings/sso' && route.request().method() === 'GET') {
@@ -1391,6 +1408,20 @@ const pages = [
       await page.getByText('https://www.example.com/iletisim').waitFor()
     },
   },
+  { name: 'colors', path: '/tools/colors?c=--text:777777&c=--background:ffffff&c=--brand:2563eb&c=--error:d32f2f&c=--success:388e3c&c=--muted:9ca3af', state: signedIn, ready: '[data-testid="colors-matrix"]' },
+  { name: 'colors-tr', path: '/tools/colors?c=--text:777777&c=--background:ffffff&c=--brand:2563eb&c=--error:d32f2f&c=--success:388e3c&c=--muted:9ca3af', state: signedIn, locale: 'tr', ready: '[data-testid="colors-matrix"]' },
+  { name: 'colors-de', path: '/tools/colors?c=--text:777777&c=--background:ffffff&c=--brand:2563eb&c=--error:d32f2f&c=--success:388e3c&c=--muted:9ca3af', state: signedIn, locale: 'de', ready: '[data-testid="colors-matrix"]' },
+  { name: 'colors-fr', path: '/tools/colors?c=--text:777777&c=--background:ffffff&c=--brand:2563eb&c=--error:d32f2f&c=--success:388e3c&c=--muted:9ca3af', state: signedIn, locale: 'fr', ready: '[data-testid="colors-matrix"]' },
+  { name: 'colors-es', path: '/tools/colors?c=--text:777777&c=--background:ffffff&c=--brand:2563eb&c=--error:d32f2f&c=--success:388e3c&c=--muted:9ca3af', state: signedIn, locale: 'es', ready: '[data-testid="colors-matrix"]' },
+  {
+    name: 'colors-import',
+    path: '/tools/colors?project=p1',
+    state: signedIn,
+    ready: '[data-testid="colors-matrix"]',
+    act: async (page) => {
+      await page.getByTestId('colors-import-message').getByText(/Added/).waitFor()
+    },
+  },
   { name: 'media', path: '/scans/a1/media', state: signedIn, ready: '[data-testid="media-list"]' },
   { name: 'media-tr', path: '/scans/a1/media', state: signedIn, locale: 'tr', ready: '[data-testid="media-list"]' },
   { name: 'media-de', path: '/scans/a1/media', state: signedIn, locale: 'de', ready: '[data-testid="media-list"]' },
@@ -1422,6 +1453,25 @@ const pages = [
   { name: 'users-invited', path: '/settings/users', state: signedIn, act: async (page) => { await page.locator('#invite-email').fill('new-colleague@example.org'); await page.getByTestId('invite-submit').click(); await page.getByTestId('invitation-link').waitFor() } },
   { name: 'users-invite-errors', path: '/settings/users', state: signedIn, act: (page) => page.getByTestId('invite-submit').click() },
   { name: 'forbidden', path: '/settings/users', state: { ...signedIn, role: 'viewer' } },
+  { name: 'audit-log', path: '/settings/audit-log', state: signedIn },
+  { name: 'audit-log-empty', path: '/settings/audit-log', state: { ...signedIn, role: 'admin', emptyAuditLog: true } },
+  {
+    name: 'audit-log-changes',
+    path: '/settings/audit-log',
+    state: signedIn,
+    act: async (page) => {
+      await page.getByTestId('audit-log-changes').first().locator('summary').click()
+    },
+  },
+  {
+    name: 'audit-log-settings-error',
+    path: '/settings/audit-log',
+    state: signedIn,
+    act: async (page) => {
+      await page.locator('#audit-log-keep-days').fill('5')
+      await page.getByTestId('audit-log-save').click()
+    },
+  },
   { name: 'project-viewer', path: '/projects/p1', state: { ...signedIn, role: 'viewer' } },
   { name: 'sso', path: '/settings/sso', state: signedIn },
   { name: 'sso-none-errors', path: '/settings/sso', state: { ...signedIn, noSso: true }, act: (page) => page.getByTestId('sso-save').click() },
@@ -1525,6 +1575,8 @@ const pages = [
   },
   { name: 'menu-drawer', path: '/', state: signedIn, narrowOnly: true, act: (page) => page.locator('[data-sidebar="trigger"]').click() },
   { name: 'rule-help-missing', path: '/rules/no-such-rule/help', state: signedIn, ready: '[role="alert"]' },
+  { name: 'guide-missing', path: '/guides/no-such-guide', state: signedIn, ready: '[role="alert"]' },
+  ...['en', 'tr', 'de', 'fr', 'es'].map((language) => ({ name: `guides-${language}`, path: '/guides', state: signedIn, locale: language, ready: '[data-testid="guide-list"]' })),
   // scan results with the rule names and descriptions in the other interface languages
   { name: 'results-tr', path: '/scans/a1', state: signedIn, locale: 'tr' },
   { name: 'flow-journey-tr', path: '/projects/p1/flows/fl2', state: signedIn, locale: 'tr' },
@@ -1550,6 +1602,20 @@ const pages = [
       },
     })),
   ),
+  // every guide in every language, as shipped
+  ...readdirSync(join(root, 'src/help/guides'))
+    .flatMap((language) =>
+      readdirSync(join(root, 'src/help/guides', language))
+        .filter((file) => file.endsWith('.md'))
+        .map((file) => ({ language, guide: file.slice(0, -3) })),
+    )
+    .map(({ language, guide }) => ({
+      name: `guide-${language}-${guide}`,
+      path: `/guides/${guide}`,
+      state: signedIn,
+      locale: language,
+      ready: `[data-testid="guide"][lang="${language}"] .guide-related`,
+    })),
   // every rule help page in every language, as shipped
   ...readdirSync(join(root, 'src/help/rules'))
     .flatMap((language) =>

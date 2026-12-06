@@ -20,7 +20,8 @@ namespace Eqlio.Core.Wcag;
 /// </para>
 /// <para>
 /// <see cref="WcagCriterion.Automation"/> says how much of a criterion the scans cover, with the rule engine's rules and
-/// Eqlio's own keyboard and layout rules. The rule catalog test checks it against those rules, so a new engine version that adds or drops a rule for a criterion fails the
+/// Eqlio's own keyboard, layout and mode rules (the mode rules only run in a project that checks the
+/// extra modes). The rule catalog test checks it against those rules, so a new engine version that adds or drops a rule for a criterion fails the
 /// tests until the status here is updated.
 /// </para>
 /// </remarks>
@@ -58,7 +59,7 @@ public static class WcagCatalog
         C("1.4.8", "AAA", "2.0", WcagAutomation.Manual, "Visual Presentation", "Görsel Sunum", "Visuelle Darstellung", "Présentation visuelle", "Presentación visual"),
         C("1.4.9", "AAA", "2.0", WcagAutomation.Manual, "Images of Text (No Exception)", "Metin Görselleri (İstisnasız)", "Bilder von Text (ohne Ausnahme)", "Texte sous forme d'image (sans exception)", "Imágenes de texto (sin excepciones)"),
         C("1.4.10", "AA", "2.1", WcagAutomation.Partial, "Reflow", "Yeniden Akış", "Umfluss (Reflow)", "Redistribution", "Reajuste del contenido"),
-        C("1.4.11", "AA", "2.1", WcagAutomation.Manual, "Non-text Contrast", "Metin Dışı Kontrast", "Nicht-Text-Kontrast", "Contraste du contenu non textuel", "Contraste no textual"),
+        C("1.4.11", "AA", "2.1", WcagAutomation.Partial, "Non-text Contrast", "Metin Dışı Kontrast", "Nicht-Text-Kontrast", "Contraste du contenu non textuel", "Contraste no textual"),
         C("1.4.12", "AA", "2.1", WcagAutomation.Partial, "Text Spacing", "Metin Aralığı", "Textabstand", "Espacement du texte", "Espaciado del texto"),
         C("1.4.13", "AA", "2.1", WcagAutomation.Manual, "Content on Hover or Focus", "Üzerine Gelince veya Odaklanınca Görünen İçerik", "Inhalt bei Hover oder Fokus", "Contenu au survol ou au focus", "Contenido al pasar el puntero o al recibir el foco"),
         C("2.1.1", "A", "2.0", WcagAutomation.Partial, "Keyboard", "Klavye", "Tastatur", "Clavier", "Teclado"),
@@ -73,7 +74,7 @@ public static class WcagCatalog
         C("2.2.6", "AAA", "2.1", WcagAutomation.Manual, "Timeouts", "Zaman Aşımları", "Zeitüberschreitungen", "Délais d'expiration", "Tiempos de espera"),
         C("2.3.1", "A", "2.0", WcagAutomation.Manual, "Three Flashes or Below Threshold", "Üç Yanıp Sönme veya Eşiğin Altında", "Dreimaliges Blitzen oder unter dem Grenzwert", "Pas plus de trois flashs ou sous le seuil critique", "Umbral de tres destellos o menos"),
         C("2.3.2", "AAA", "2.0", WcagAutomation.Manual, "Three Flashes", "Üç Yanıp Sönme", "Dreimaliges Blitzen", "Trois flashs", "Tres destellos"),
-        C("2.3.3", "AAA", "2.1", WcagAutomation.Manual, "Animation from Interactions", "Etkileşimden Kaynaklanan Animasyon", "Animation durch Interaktionen", "Animation résultant d'interactions", "Animación por interacciones"),
+        C("2.3.3", "AAA", "2.1", WcagAutomation.Partial, "Animation from Interactions", "Etkileşimden Kaynaklanan Animasyon", "Animation durch Interaktionen", "Animation résultant d'interactions", "Animación por interacciones"),
         C("2.4.1", "A", "2.0", WcagAutomation.Partial, "Bypass Blocks", "Blokları Atlama", "Blöcke umgehen", "Contourner des blocs", "Evitar bloques"),
         C("2.4.2", "A", "2.0", WcagAutomation.Partial, "Page Titled", "Sayfa Başlığı", "Seitentitel", "Titre de page", "Titulado de páginas"),
         C("2.4.3", "A", "2.0", WcagAutomation.Partial, "Focus Order", "Odak Sırası", "Fokusreihenfolge", "Parcours du focus", "Orden del foco"),

@@ -1,0 +1,95 @@
+{
+  "title": "Colour contrast",
+  "intro": "Check a palette before it reaches a page: the contrast of every pair of colours against WCAG 2.2 level AA, and how the colours look with colour-vision deficiencies. Everything is worked out in your browser; the colours are not sent to the server.",
+  "named": "{name} ({hex})",
+  "input": {
+    "heading": "Palette",
+    "label": "Colours",
+    "hint": "One or more per line: #rgb, #rrggbb, rgb() or hsl(). CSS custom properties pasted from a style sheet keep their names, for example --brand: #1d4ed8;. Up to {max} colours.",
+    "count": "No colours read | 1 colour read | {count} colours read",
+    "invalid": "Not read as a colour: {entries}",
+    "alpha": "Transparency is left out: each colour is checked as if it were opaque.",
+    "dropped": "Only the first {max} colours are checked; {count} more were left out."
+  },
+  "import": {
+    "heading": "Colours from a scan",
+    "intro": "Take in the text and background colours of the contrast failures found in a project's latest scan. Only this asks the server for anything.",
+    "show": "Choose a project",
+    "project": "Project",
+    "run": "Take in the colours",
+    "noProjects": "There are no projects yet.",
+    "projectsFailed": "The projects could not be loaded. Try again.",
+    "noScan": "This project has no finished scan yet.",
+    "none": "The scan of {date} has no contrast failures with measured colours. Scans made before colours were kept have none.",
+    "done": "The scan of {date} had {pairs} failing colour pairs; no new colours were added. | Added 1 colour from the {pairs} failing colour pairs of the scan of {date}. | Added {count} colours from the {pairs} failing colour pairs of the scan of {date}.",
+    "full": "The palette is full ({max} colours); the others were left out.",
+    "notFound": "This project does not exist.",
+    "failed": "The colours could not be loaded. Try again."
+  },
+  "share": {
+    "heading": "Share and download",
+    "intro": "The address of this page holds the palette, so you can share it as a link. The files are made in your browser.",
+    "copy": "Copy link",
+    "copied": "The link is copied.",
+    "copyFailed": "The link could not be copied. Copy it from the address bar.",
+    "json": "Download as JSON",
+    "css": "Download as CSS"
+  },
+  "contrast": {
+    "heading": "Contrast of every pair",
+    "intro": "Rows are text colours, columns are background colours. Normal text needs 4.5:1, large text (24 px, or 18.66 px bold) 3:1 (criterion 1.4.3), interface components and graphics 3:1 (criterion 1.4.11). A pair that fails for normal text gets the nearest tone of its text colour that passes.",
+    "tooFew": "Enter at least two colours to compare them.",
+    "summary": "{passing} of {total} pairs pass for normal text.",
+    "region": "Contrast of every pair of colours",
+    "caption": "Contrast ratio and WCAG AA result of each text colour (rows) on each background colour (columns)",
+    "corner": "Text colour on background",
+    "same": "Same colour",
+    "ratio": "{ratio}:1",
+    "use": {
+      "normalText": "Normal text",
+      "largeText": "Large text",
+      "ui": "Interface"
+    },
+    "pass": "passes",
+    "fail": "fails",
+    "suggestion": "Nearest tone that passes: {hex} ({ratio}:1)",
+    "useSuggestion": "Use this tone",
+    "useSuggestionLabel": "Use this tone: {hex} instead of {color}"
+  },
+  "vision": {
+    "heading": "Colour vision",
+    "intro": "The palette and an example interface built from it, as they look with each deficiency. Pairs that are hard to tell apart need something besides colour, such as text, a pattern or an icon (criterion 1.4.1).",
+    "paletteLabel": "The palette as seen with {view}",
+    "sampleLabel": "An example interface in the palette's colours as seen with {view}: the lightest colour as the page, the darkest as text, the others as a link, a button and markers",
+    "noConfusion": "No pair of colours is hard to tell apart.",
+    "confusion": "No pairs are hard to tell apart | 1 pair is hard to tell apart: | {count} pairs are hard to tell apart:",
+    "pair": "{first} and {second}",
+    "note": "The simulations are models of full dichromacy and of seeing no colour at all; real colour vision varies from person to person. Use them to find problems, not to prove there are none.",
+    "views": {
+      "normal": {
+        "name": "Typical colour vision",
+        "description": "The colours as entered."
+      },
+      "protanopia": {
+        "name": "Protanopia",
+        "description": "No red-sensitive cones: reds look darker and are confused with greens and browns."
+      },
+      "deuteranopia": {
+        "name": "Deuteranopia",
+        "description": "No green-sensitive cones, the most common form: reds and greens are confused."
+      },
+      "tritanopia": {
+        "name": "Tritanopia",
+        "description": "No blue-sensitive cones, rare: blues and greens, and yellows and pinks, are confused."
+      },
+      "achromatopsia": {
+        "name": "No colour vision",
+        "description": "Achromatopsia: only lightness is seen, as shades of grey."
+      }
+    }
+  },
+  "project": {
+    "intro": "Take the text and background colours of the contrast failures in the latest scan into the colour contrast tool, to find tones that pass.",
+    "link": "Check the contrast colours"
+  }
+}

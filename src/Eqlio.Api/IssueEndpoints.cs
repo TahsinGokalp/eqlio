@@ -4,6 +4,7 @@ using Eqlio.Core.Alerts;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
 using Eqlio.Core.Issues;
+using Eqlio.Core.Projects;
 using Eqlio.Core.Scans;
 using Eqlio.Core.Wcag;
 using Eqlio.Core.Accounts;
@@ -319,6 +320,7 @@ public static partial class IssueEndpoints
         if (project is not { } projectId ||
             !query.Kinds.Contains(ScanIssueKind.Violation) ||
             query.Viewports.Count > 0 ||
+            query.Modes is { Count: > 0 } ||
             query.Changes.Count > 0 ||
             query.Shared == true)
         {
@@ -691,7 +693,7 @@ public static partial class IssueEndpoints
         var inScan = db.ScanIssues.AsNoTracking().Where(o => o.IssueId == issueId && o.ScanId == scanId);
 
         // The counts cover every page; only the elements of one page of pages are read in full.
-        var light = await inScan.Select(o => new { o.PageId, o.Impact, o.Viewports }).ToListAsync(cancellationToken);
+        var light = await inScan.Select(o => new { o.PageId, o.Impact, o.Viewports, o.Modes }).ToListAsync(cancellationToken);
         if (light.Count == 0)
         {
             return Results.NotFound();
@@ -731,6 +733,7 @@ public static partial class IssueEndpoints
                 PageId = o.PageId!.Value,
                 o.Impact,
                 o.Viewports,
+                o.Modes,
                 o.Selector,
                 o.Html,
                 HasScreenshot = o.ScreenshotPath != null,
@@ -783,13 +786,15 @@ public static partial class IssueEndpoints
                         p.Title,
                         [
                             .. elements.Where(e => e.PageId == p.Id).Select(e => new IssueElementDto(
-                                e.Id, e.Impact, e.Viewports, e.Selector, e.Html, e.HasScreenshot, e.ScreenshotSkip, e.HasBeforeScreenshot)),
+                                e.Id, e.Impact, e.Viewports, e.Selector, e.Html, e.HasScreenshot, e.ScreenshotSkip, e.HasBeforeScreenshot,
+                                ProjectRules.OrderModes(e.Modes))),
                         ])),
                 ],
                 pageCount,
                 pageNumber,
                 size),
-            Priority: IssuePriorityDto.From(priority)));
+            Priority: IssuePriorityDto.From(priority),
+            Modes: ProjectRules.OrderModes(light.SelectMany(o => o.Modes))));
     }
 
     /// <summary>The project's important page patterns.</summary>
@@ -872,6 +877,7 @@ public static partial class IssueEndpoints
             o.EngineRule == null ? null : o.EngineRule.Criteria,
             o.EngineRule == null ? null : o.EngineRule.BestPractice,
             o.Viewports,
+            o.Modes,
             o.PageId,
             page == null ? null : page.Url,
             o.Issue!.FirstSeenAt,
@@ -911,7 +917,8 @@ public static partial class IssueEndpoints
                     first.LastSeenAt,
                     first.Status,
                     first.ReopenedAt,
-                    first.Review);
+                    first.Review,
+                    Modes: ProjectRules.OrderModes(group.SelectMany(o => o.Modes)));
             });
 
     private static int ImpactRank(string impact) => impact switch
@@ -962,6 +969,7 @@ public static partial class IssueEndpoints
         string[]? Criteria,
         bool? BestPractice,
         string[] Viewports,
+        string[] Modes,
         long? PageId,
         string? PageUrl,
         DateTimeOffset FirstSeenAt,
@@ -986,6 +994,7 @@ public record IssueListDto(
 /// <param name="ScanId">The scan the counts and pages come from.</param>
 /// <param name="Impact">The most severe impact among its occurrences.</param>
 /// <param name="Viewports">The viewports it was found in on any page.</param>
+/// <param name="Modes">The modes it was found in on any page: <c>default</c>, <c>dark</c>, <c>reduced-motion</c>, <c>forced-colors</c>.</param>
 /// <param name="OccurrenceCount">Elements found, one per page and element (several on a page that repeats it).</param>
 /// <param name="PageCount">Pages it was found on.</param>
 /// <param name="SamplePages">Up to five of those pages, by address.</param>
@@ -1025,7 +1034,8 @@ public record IssueGroupDto(
     string? Selector = null,
     Guid? AuditId = null,
     IssueUserDto? Assignee = null,
-    IssuePriorityDto? Priority = null);
+    IssuePriorityDto? Priority = null,
+    IReadOnlyList<string>? Modes = null);
 
 /// <summary>How soon an issue is worth fixing, and why (see <c>docs/issue-priority.md</c>).</summary>
 /// <param name="Value">The priority as a whole number; higher is sooner.</param>
@@ -1101,7 +1111,8 @@ public record IssueDetailDto(
     string? Selector = null,
     Guid? AuditId = null,
     string? AuditName = null,
-    IssuePriorityDto? Priority = null);
+    IssuePriorityDto? Priority = null,
+    IReadOnlyList<string>? Modes = null);
 
 /// <summary>Where an issue stands, and how it got there.</summary>
 /// <param name="StatusChangedAt">When the status or note last changed; empty while neither ever has.</param>
@@ -1217,6 +1228,7 @@ public record IssueDetailPageDto(long Id, string Url, string? Title, IReadOnlyLi
 /// <param name="HasBeforeScreenshot">
 /// For findings of the layout checks: the element before the page was changed is at <c>…/screenshot/before</c>.
 /// </param>
+/// <param name="Modes">The modes the element failed the rule in (<c>docs/display-modes.md</c>).</param>
 public record IssueElementDto(
     long Id,
     string Impact,
@@ -1225,4 +1237,5 @@ public record IssueElementDto(
     string? Html,
     bool HasScreenshot,
     ScreenshotSkip? ScreenshotSkip,
-    bool HasBeforeScreenshot = false);
+    bool HasBeforeScreenshot = false,
+    IReadOnlyList<string>? Modes = null);

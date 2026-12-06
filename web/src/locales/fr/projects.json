@@ -61,6 +61,13 @@
     "layout": "Mise en page",
     "layoutChecks": "Vérifier le zoom, les écrans étroits, l'espacement du texte et la taille des cibles",
     "layoutHint": "Dans la première taille d'écran, l'analyse réduit chaque page à 320 pixels de large, la met en page comme avec un zoom de 200 %, élargit l'espacement du texte et mesure les petits composants d'interface, puis repère le contenu qui défile horizontalement, est tronqué ou se chevauche. Cela ajoute quelques secondes par page.",
+    "modes": "Modes supplémentaires",
+    "modesHint": "Dans la première taille d'écran, chaque page est aussi vérifiée avec un jeu de couleurs sombre (contraste vérifié de nouveau), avec la demande de mouvement réduit (animations et contenus en mouvement qui continuent) et avec les couleurs forcées, comme avec un thème à contraste élevé (bords des composants d'interface, icônes et focus qui disparaissent). Une page sans jeu de couleurs sombre n'y est pas vérifiée de nouveau. Chaque mode allonge la durée de l'analyse.",
+    "modeOption": {
+      "dark": "Vérifier avec un jeu de couleurs sombre",
+      "reduced-motion": "Vérifier avec le mouvement réduit",
+      "forced-colors": "Vérifier avec les couleurs forcées"
+    },
     "links": "Liens",
     "linksCheck": "Vérifier les liens cassés",
     "linksExternal": "Vérifier aussi les liens vers d'autres sites",
@@ -73,6 +80,12 @@
   "viewport": {
     "desktop": "Bureau",
     "mobile": "Mobile"
+  },
+  "mode": {
+    "default": "Par défaut",
+    "dark": "Jeu de couleurs sombre",
+    "reduced-motion": "Mouvement réduit",
+    "forced-colors": "Couleurs forcées"
   },
   "errors": {
     "nameRequired": "Saisissez un nom de projet.",

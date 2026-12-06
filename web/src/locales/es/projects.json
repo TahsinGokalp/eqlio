@@ -61,6 +61,13 @@
     "layout": "Diseño",
     "layoutChecks": "Comprobar zoom, pantallas estrechas, espaciado del texto y tamaño del objetivo",
     "layoutHint": "En el primer tamaño de pantalla, el análisis estrecha cada página a 320 píxeles, la dispone como con un zoom del 200 %, amplía el espaciado del texto y mide los controles pequeños, y encuentra contenido que se desplaza en horizontal, se corta o se superpone. Esto añade unos segundos por página.",
+    "modes": "Modos adicionales",
+    "modesHint": "En el primer tamaño de pantalla, cada página se comprueba también con un esquema de colores oscuro (se vuelve a comprobar el contraste), pidiendo movimiento reducido (animaciones y contenido en movimiento que siguen) y con colores forzados, como con un tema de alto contraste (bordes de controles, iconos y foco que desaparecen). Una página sin esquema de colores oscuro no se vuelve a comprobar en él. Cada modo alarga el análisis.",
+    "modeOption": {
+      "dark": "Comprobar con un esquema de colores oscuro",
+      "reduced-motion": "Comprobar con movimiento reducido",
+      "forced-colors": "Comprobar con colores forzados"
+    },
     "links": "Enlaces",
     "linksCheck": "Comprobar si hay enlaces rotos",
     "linksExternal": "Comprobar también los enlaces a otros sitios",
@@ -73,6 +80,12 @@
   "viewport": {
     "desktop": "Escritorio",
     "mobile": "Móvil"
+  },
+  "mode": {
+    "default": "Predeterminado",
+    "dark": "Esquema de colores oscuro",
+    "reduced-motion": "Movimiento reducido",
+    "forced-colors": "Colores forzados"
   },
   "errors": {
     "nameRequired": "Escriba un nombre de proyecto.",

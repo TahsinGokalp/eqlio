@@ -18,6 +18,7 @@ namespace Eqlio.Scanner;
 /// it after the change.
 /// </param>
 /// <param name="KeyboardScreenshot">A WebP screenshot of the page the walk's stops refer to, not yet stored.</param>
+/// <param name="SkippedModes">The extra modes not checked because the page looked the same in them; checked in the first viewport.</param>
 public sealed record PageVisit(
     ScanPageStatus Status,
     ScanPageReason? Reason = null,
@@ -37,7 +38,8 @@ public sealed record PageVisit(
     PageInventory? Inventory = null,
     KeyboardWalk? Keyboard = null,
     byte[]? KeyboardScreenshot = null,
-    IReadOnlyDictionary<ScanIssue, byte[]>? BeforeScreenshots = null)
+    IReadOnlyDictionary<ScanIssue, byte[]>? BeforeScreenshots = null,
+    IReadOnlyList<string>? SkippedModes = null)
 {
     /// <summary>The problem in English, or for a checked page the viewports it missed.</summary>
     public string? Error => Problem?.Message ??

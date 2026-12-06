@@ -53,7 +53,7 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 | SC-09 | Scans behind a login: basic auth, headers, cookies, sent only to the project's site, with the scan stopping and saying why when the session ends ([site-authentication.md](site-authentication.md)) | Done 0.2 |
 | SC-10 | Scripted user journeys (log in, fill a form, open a dialog, then scan each step): declarative steps found by role, label or CSS selector, a sign-in flow run before each scan, journeys whose scan steps are page states of their own, encrypted secrets masked in screenshots ([user-flows.md](user-flows.md)) | Done 0.3 |
 | SC-11 | Extra checks beyond the main engine: reflow at 320 px (data tables, code, maps and other two-dimensional content excepted), text spacing, zoom to 200 % and target size for the controls the engine does not judge; text the change cut off or overlapped, compared with the page as it loaded, each finding with a screenshot before and after ([layout-checks.md](layout-checks.md)) | Done 0.3 |
-| SC-12 | Dark mode, reduced motion and forced-colours scans | Later 0.6 |
+| SC-12 | Dark mode, reduced motion and forced-colours scans: each chosen mode emulated on every page at the first screen size; contrast checked again in the dark scheme (skipped, at almost no cost, on a page without one), animations and moving content that ignore reduced motion, and control edges, icons and focus that forced colours take away left for review with a screenshot; one finding per element with the modes it was found in, filtered by mode ([display-modes.md](display-modes.md)) | Done 0.6 |
 | SC-13 | Results from a second rule engine merged with the first, duplicates removed | Later 0.8 |
 | SC-14 | Scan local HTML files or a build directory without a public URL: the command-line tool serves it on the loopback interface, with a fallback for single-page apps and a base path; not on a server ([cli.md](cli.md#a-build-directory)) | Done 0.4 |
 | SC-15 | Broken-link check during a site scan: every link on the checked pages, each address once (`HEAD`, then `GET`), for error statuses, timeouts, unknown hosts, missing places on a page and redirect chains; links to other sites asked politely per host, kept for an hour and switched off per project; rate limits and bot blocks not verified rather than broken; listed with pages and link texts and as CSV, not scored, a broken skip link tied to 2.4.1 ([broken-links.md](broken-links.md)) | Done 0.6 |
@@ -186,7 +186,7 @@ A toolbar that lets a visitor adjust how a site is shown. It is a comfort featur
 
 | ID | Feature | Phase |
 |---|---|---|
-| DS-01 | Contrast checker and colour-blindness simulation for a palette | Later 0.6 |
+| DS-01 | Contrast checker and colour-blindness simulation for a palette: every pair against level AA for normal text, large text and interface components in a readable table, the nearest tone that passes, protanopia, deuteranopia, tritanopia and no colour vision with pairs that are hard to tell apart, the colours of a project's latest contrast failures in one click, shared by link and downloaded as JSON or CSS, worked out in the browser ([color-tool.md](color-tool.md)) | Done 0.6 |
 | DS-02 | Design-file plugin (contrast, focus order, annotations) | Open |
 
 ## 14. Knowledge base
@@ -195,7 +195,7 @@ A toolbar that lets a visitor adjust how a site is shown. It is a comfort featur
 |---|---|---|
 | KB-01 | A help page for every rule: what it means, who it affects, how to fix it, code examples | Done 0.1 |
 | KB-02 | Help pages translated into every interface language | Done 0.1 |
-| KB-03 | Short guides by role: developer, designer, content editor | Later 0.6 |
+| KB-03 | Short guides by role: developer, designer, content editor, linked to the rule help pages and success criteria, and a "whose job is this" hint on each issue ([guides.md](guides.md)) | Done 0.6 |
 
 ## 15. Administration
 
@@ -207,7 +207,7 @@ A toolbar that lets a visitor adjust how a site is shown. It is a comfort featur
 | AD-04 | Single sign-on with OpenID Connect (authorization code flow with PKCE): accounts linked only by a verified e-mail address, created at the first sign-in when allowed (all or listed domains), roles mapped from a group or role claim, password sign-in that can be turned off with a command-line way back in for owners, set-up examples for Keycloak, Microsoft Entra ID and Google ([single-sign-on.md](single-sign-on.md)); SAML and LDAP | Partly: OIDC Done 0.3; SAML and LDAP Later 0.7 |
 | AD-05 | Teams inside the organisation, for many sites and departments | Later 0.7 |
 | AD-12 | Several organisations in one installation (multi-tenancy) | No |
-| AD-06 | Audit log of who changed what | Later 0.6 |
+| AD-06 | Audit log of who changed what: sign-ins and failed sign-ins, users and roles, API tokens, projects and their settings, stored secrets (without their values), locked audits, deleted data and shared links, each with time, user or token, record, before and after and IP address; only added, kept for a set time (a year by default), filtered and downloaded as CSV by administrators and owners; IP addresses can be turned off ([audit-log.md](audit-log.md)) | Done 0.6 |
 | AD-07 | Docker Compose install, backups, upgrade path, health endpoint | Done 0.1 |
 | AD-08 | Works offline and behind a proxy; no outbound calls unless configured | Done 0.1 |
 | AD-09 | Kubernetes Helm chart | Later 0.6 |

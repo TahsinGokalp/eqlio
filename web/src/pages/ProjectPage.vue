@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeftIcon, ClipboardCheckIcon, ExternalLinkIcon, EyeIcon, FileTextIcon, Link2OffIcon, ListFilterIcon, PencilIcon, PlayIcon, Trash2Icon } from '@lucide/vue'
+import { ArrowLeftIcon, ClipboardCheckIcon, ContrastIcon, ExternalLinkIcon, EyeIcon, FileTextIcon, Link2OffIcon, ListFilterIcon, PencilIcon, PlayIcon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -327,6 +327,10 @@ async function deleted() {
           <dd>WCAG {{ project.settings.wcagVersion }} {{ project.settings.wcagLevel }}</dd>
           <dt class="text-muted-foreground">{{ t('projects.form.viewports') }}</dt>
           <dd>{{ project.settings.viewports.map((v) => t(`projects.viewport.${v}`)).join(', ') }}</dd>
+          <template v-if="project.settings.modes?.length">
+            <dt class="text-muted-foreground">{{ t('projects.form.modes') }}</dt>
+            <dd>{{ project.settings.modes.map((m) => t(`projects.mode.${m}`)).join(', ') }}</dd>
+          </template>
           <dt class="text-muted-foreground">{{ t('projects.form.discovery') }}</dt>
           <dd>{{ discoveryText }}</dd>
           <dt class="text-muted-foreground">{{ t('projects.form.maxPages') }}</dt>
@@ -394,6 +398,17 @@ async function deleted() {
           </RouterLink>
         </Button>
         <p v-else class="text-muted-foreground text-sm">{{ t('links.projectNone') }}</p>
+      </section>
+
+      <section aria-labelledby="colors-heading" class="grid gap-3" data-testid="project-colors">
+        <h2 id="colors-heading" class="text-lg font-semibold">{{ t('colors.title') }}</h2>
+        <p class="max-w-3xl text-sm">{{ t('colors.project.intro') }}</p>
+        <Button as-child variant="outline" class="h-auto min-h-9 w-fit max-w-full py-1.5 text-left whitespace-normal">
+          <RouterLink :to="{ name: 'color-tool', query: { project: project.id } }" data-testid="project-colors-link">
+            <ContrastIcon aria-hidden="true" />
+            {{ t('colors.project.link') }}
+          </RouterLink>
+        </Button>
       </section>
 
       <section aria-labelledby="media-heading" class="grid gap-3" data-testid="project-media">

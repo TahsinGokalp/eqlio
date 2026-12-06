@@ -73,6 +73,7 @@ const pages = [
     path: `/projects/${project.id}/audits/${audit().id}/criteria/1.1.1`,
     api: () => fakeApi({ audits: { [project.id]: [audit({ sample: { ...audit().sample, pages: [{ url: 'https://example.com/', title: 'Home', pageType: 'home', reason: 'suggested', note: null }] } })] } }),
   },
+  { name: 'colour contrast tool', path: '/tools/colors?c=777777&c=ffffff&c=d32f2f&c=388e3c', api: () => fakeApi() },
   { name: 'page not found', path: '/no/such/page', api: () => fakeApi() },
 ]
 

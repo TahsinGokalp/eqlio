@@ -1,0 +1,95 @@
+{
+  "title": "Renk kontrastı",
+  "intro": "Bir paleti sayfaya girmeden denetleyin: her renk çiftinin WCAG 2.2 AA düzeyine göre kontrastı ve renklerin renk görme eksikliklerinde nasıl göründüğü. Her şey tarayıcınızda hesaplanır; renkler sunucuya gönderilmez.",
+  "named": "{name} ({hex})",
+  "input": {
+    "heading": "Palet",
+    "label": "Renkler",
+    "hint": "Her satıra bir ya da daha fazla renk: #rgb, #rrggbb, rgb() ya da hsl(). Stil dosyasından yapıştırılan CSS değişkenleri adlarını korur, örneğin --brand: #1d4ed8;. En çok {max} renk.",
+    "count": "Renk okunmadı | 1 renk okundu | {count} renk okundu",
+    "invalid": "Renk olarak okunamadı: {entries}",
+    "alpha": "Saydamlık dikkate alınmaz: her renk opakmış gibi denetlenir.",
+    "dropped": "Yalnız ilk {max} renk denetlenir; {count} renk dışarıda kaldı."
+  },
+  "import": {
+    "heading": "Taramadaki renkler",
+    "intro": "Bir projenin son taramasında bulunan kontrast ihlallerinin metin ve arka plan renklerini araca alın. Sunucuya yalnız bu adımda istek gider.",
+    "show": "Proje seçin",
+    "project": "Proje",
+    "run": "Renkleri al",
+    "noProjects": "Henüz proje yok.",
+    "projectsFailed": "Projeler yüklenemedi. Yeniden deneyin.",
+    "noScan": "Bu projenin henüz bitmiş bir taraması yok.",
+    "none": "{date} tarihli taramada renkleri ölçülmüş kontrast ihlali yok. Renkler saklanmaya başlamadan önceki taramalarda renk bulunmaz.",
+    "done": "{date} tarihli taramada {pairs} yetersiz renk çifti vardı; yeni renk eklenmedi. | {date} tarihli taramadaki {pairs} yetersiz renk çiftinden 1 renk eklendi. | {date} tarihli taramadaki {pairs} yetersiz renk çiftinden {count} renk eklendi.",
+    "full": "Palet dolu ({max} renk); diğerleri eklenmedi.",
+    "notFound": "Bu proje yok.",
+    "failed": "Renkler yüklenemedi. Yeniden deneyin."
+  },
+  "share": {
+    "heading": "Paylaşın ve indirin",
+    "intro": "Bu sayfanın adresi paleti taşır; bağlantı olarak paylaşabilirsiniz. Dosyalar tarayıcınızda oluşturulur.",
+    "copy": "Bağlantıyı kopyala",
+    "copied": "Bağlantı kopyalandı.",
+    "copyFailed": "Bağlantı kopyalanamadı. Adres çubuğundan kopyalayın.",
+    "json": "JSON olarak indir",
+    "css": "CSS olarak indir"
+  },
+  "contrast": {
+    "heading": "Her çiftin kontrastı",
+    "intro": "Satırlar metin rengi, sütunlar arka plan rengidir. Normal metin 4,5:1, büyük metin (24 px ya da kalın 18,66 px) 3:1 (ölçüt 1.4.3), arayüz bileşenleri ve grafikler 3:1 (ölçüt 1.4.11) ister. Normal metinde yetersiz kalan çift için metin renginin yeterli olan en yakın tonu önerilir.",
+    "tooFew": "Karşılaştırmak için en az iki renk girin.",
+    "summary": "{total} çiftin {passing} tanesi normal metin için yeterli.",
+    "region": "Her renk çiftinin kontrastı",
+    "caption": "Her metin renginin (satırlar) her arka plan rengi (sütunlar) üzerindeki kontrast oranı ve WCAG AA sonucu",
+    "corner": "Arka plan üzerinde metin rengi",
+    "same": "Aynı renk",
+    "ratio": "{ratio}:1",
+    "use": {
+      "normalText": "Normal metin",
+      "largeText": "Büyük metin",
+      "ui": "Arayüz"
+    },
+    "pass": "yeterli",
+    "fail": "yetersiz",
+    "suggestion": "Yeterli olan en yakın ton: {hex} ({ratio}:1)",
+    "useSuggestion": "Bu tonu kullan",
+    "useSuggestionLabel": "Bu tonu kullan: {color} yerine {hex}"
+  },
+  "vision": {
+    "heading": "Renk görme",
+    "intro": "Palet ve ondan kurulan örnek bir arayüz, her eksiklikte nasıl görünüyorsa öyle. Ayırt edilmesi zor çiftler için renkten başka bir şey gerekir: metin, desen ya da simge (ölçüt 1.4.1).",
+    "paletteLabel": "Palet, {view} ile görüldüğü gibi",
+    "sampleLabel": "Paletin renkleriyle örnek bir arayüz, {view} ile görüldüğü gibi: en açık renk sayfa, en koyu renk metin, diğerleri bağlantı, düğme ve işaretler",
+    "noConfusion": "Ayırt edilmesi zor renk çifti yok.",
+    "confusion": "Ayırt edilmesi zor çift yok | 1 çiftin ayırt edilmesi zor: | {count} çiftin ayırt edilmesi zor:",
+    "pair": "{first} ve {second}",
+    "note": "Benzetimler tam dikromasi ve hiç renk görmeme modelleridir; gerçek renk görme kişiden kişiye değişir. Sorun bulmak için kullanın, sorun olmadığını kanıtlamak için değil.",
+    "views": {
+      "normal": {
+        "name": "Tipik renk görme",
+        "description": "Renkler girildiği gibi."
+      },
+      "protanopia": {
+        "name": "Protanopi",
+        "description": "Kırmızıya duyarlı koni yok: kırmızılar daha koyu görünür, yeşil ve kahverengilerle karışır."
+      },
+      "deuteranopia": {
+        "name": "Döteranopi",
+        "description": "Yeşile duyarlı koni yok, en yaygın türü: kırmızı ve yeşiller karışır."
+      },
+      "tritanopia": {
+        "name": "Tritanopi",
+        "description": "Maviye duyarlı koni yok, seyrek görülür: mavi ile yeşil, sarı ile pembe karışır."
+      },
+      "achromatopsia": {
+        "name": "Renksiz görme",
+        "description": "Akromatopsi: yalnız açıklık görülür, gri tonları olarak."
+      }
+    }
+  },
+  "project": {
+    "intro": "Son taramadaki kontrast ihlallerinin metin ve arka plan renklerini renk kontrastı aracına alın, yeterli tonları bulun.",
+    "link": "Kontrast renklerini denetle"
+  }
+}

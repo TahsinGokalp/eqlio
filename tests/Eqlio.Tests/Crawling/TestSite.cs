@@ -89,6 +89,7 @@ public sealed partial class TestSite : IAsyncDisposable
     {
         MapKeyboardPages();
         MapLayoutPages();
+        MapModePages();
         MapDocumentPages();
         MapMediaPages();
         MapLinkPages();

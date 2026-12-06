@@ -4,13 +4,16 @@
   "nav": {
     "projects": "Proyectos",
     "scans": "Análisis",
+    "colors": "Contraste de color",
+    "guides": "Guías",
     "ai": "Asistencia de IA",
     "api": "Acceso a la API",
     "mail": "Correo electrónico",
     "appearance": "Apariencia",
     "storage": "Almacenamiento",
     "users": "Usuarios",
-    "sso": "Inicio de sesión único"
+    "sso": "Inicio de sesión único",
+    "auditLog": "Registro de actividad"
   },
   "userMenu": "Menú de la cuenta de {email}",
   "signedInAs": "Sesión iniciada como",

@@ -153,6 +153,8 @@ public sealed class IssueGroupingScanTests(CrawlFixture fixture, ITestOutputHelp
         var failing = await NoteAsync(db, second.Id);
         Assert.Equal(ScanIssueKind.Violation, failing.Kind);
         Assert.Equal(issue.Id, failing.IssueId);
+        // The colours the engine measured are kept for the palette tool.
+        Assert.Equal(("#aaaaaa", "#ffffff"), (failing.ForegroundColor, failing.BackgroundColor));
         var changed = await db.Issues.AsNoTracking().SingleAsync(i => i.Id == issue.Id);
         Assert.Equal(ScanIssueKind.Violation, changed.Kind);
         Assert.Equal(IssueStatus.Open, changed.Status);

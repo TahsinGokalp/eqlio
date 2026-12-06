@@ -17,7 +17,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206132701_ScanLinks";
+    public override string LastMigrationId => "20261206175044_DisplayModes";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -227,12 +227,31 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("ActorId")
                     .HasColumnType("uuid");
 
+                b.Property<Guid?>("ActorTokenId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("ActorTokenName")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("After")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
                 b.Property<DateTimeOffset>("At")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Before")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
 
                 b.Property<string>("Detail")
                     .HasMaxLength(500)
                     .HasColumnType("character varying(500)");
+
+                b.Property<string>("IpAddress")
+                    .HasMaxLength(45)
+                    .HasColumnType("character varying(45)");
 
                 b.Property<string>("Kind")
                     .IsRequired()
@@ -241,6 +260,14 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<Guid?>("ProjectId")
                     .HasColumnType("uuid");
+
+                b.Property<string>("RecordId")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<string>("RecordType")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
 
                 b.Property<string>("TargetEmail")
                     .HasMaxLength(256)
@@ -252,6 +279,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("At");
+
+                b.HasIndex("Kind");
 
                 b.ToTable("SecurityEvents");
             });
@@ -2446,6 +2475,10 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
+                b.Property<string>("BackgroundColor")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
                 b.Property<string>("BeforeScreenshotPath")
                     .HasMaxLength(256)
                     .HasColumnType("character varying(256)");
@@ -2459,6 +2492,10 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Fingerprint")
                     .HasMaxLength(64)
                     .HasColumnType("character varying(64)");
+
+                b.Property<string>("ForegroundColor")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
 
                 b.Property<string>("Help")
                     .IsRequired()
@@ -2482,6 +2519,10 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(16)
                     .HasColumnType("character varying(16)");
+
+                b.PrimitiveCollection<string[]>("Modes")
+                    .IsRequired()
+                    .HasColumnType("text[]");
 
                 b.Property<long?>("PageId")
                     .HasColumnType("bigint");
@@ -2567,6 +2608,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int>("Sequence")
                     .HasColumnType("integer");
+
+                b.PrimitiveCollection<string[]>("SkippedModes")
+                    .HasColumnType("text[]");
 
                 b.Property<string>("State")
                     .HasMaxLength(100)
@@ -3212,6 +3256,26 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                             .HasForeignKey("OrganizationSettingsId");
                     });
 
+                b.OwnsOne("Eqlio.Core.AuditLog.AuditLogSettings", "AuditLog", b1 =>
+                    {
+                        b1.Property<int>("OrganizationSettingsId");
+
+                        b1.Property<int>("KeepDays");
+
+                        b1.Property<bool>("StoreIpAddresses");
+
+                        b1.HasKey("OrganizationSettingsId");
+
+                        b1.ToTable("OrganizationSettings");
+
+                        b1
+                            .ToJson("AuditLog")
+                            .HasColumnType("jsonb");
+
+                        b1.WithOwner()
+                            .HasForeignKey("OrganizationSettingsId");
+                    });
+
                 b.OwnsOne("Eqlio.Core.Organization.AppearanceSettings", "Appearance", b1 =>
                     {
                         b1.Property<int>("OrganizationSettingsId");
@@ -3254,6 +3318,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     });
 
                 b.Navigation("Appearance")
+                    .IsRequired();
+
+                b.Navigation("AuditLog")
                     .IsRequired();
 
                 b.Navigation("Digest")
@@ -3348,6 +3415,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                         b1.Property<int>("MaxDepth");
 
                         b1.Property<int>("MaxPages");
+
+                        b1.PrimitiveCollection<string>("Modes")
+                            .IsRequired();
 
                         b1.Property<int>("RequestDelayMs");
 
@@ -3599,6 +3669,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                         b1.Property<int>("MaxDepth");
 
                         b1.Property<int>("MaxPages");
+
+                        b1.PrimitiveCollection<string>("Modes")
+                            .IsRequired();
 
                         b1.Property<int>("RequestDelayMs");
 

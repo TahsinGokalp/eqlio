@@ -30,6 +30,7 @@
     <EmbeddedResource Include="../../web/src/rules/locales/es.json" LogicalName="Eqlio.RuleTexts.es.json" Link="Rules/Texts/es.json" />
     <EmbeddedResource Include="../../web/src/rules/locales/keyboard.json" LogicalName="Eqlio.RuleTexts.keyboard.json" Link="Rules/Texts/keyboard.json" />
     <EmbeddedResource Include="../../web/src/rules/locales/layout.json" LogicalName="Eqlio.RuleTexts.layout.json" Link="Rules/Texts/layout.json" />
+    <EmbeddedResource Include="../../web/src/rules/locales/modes.json" LogicalName="Eqlio.RuleTexts.modes.json" Link="Rules/Texts/modes.json" />
     <EmbeddedResource Include="../../web/src/rules/locales/engine/de.json" LogicalName="Eqlio.RuleTexts.engine.de.json" Link="Rules/Texts/engine/de.json" />
     <EmbeddedResource Include="../../web/src/rules/locales/engine/fr.json" LogicalName="Eqlio.RuleTexts.engine.fr.json" Link="Rules/Texts/engine/fr.json" />
     <EmbeddedResource Include="../../web/src/rules/locales/engine/es.json" LogicalName="Eqlio.RuleTexts.engine.es.json" Link="Rules/Texts/engine/es.json" />

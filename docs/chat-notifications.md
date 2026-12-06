@@ -20,7 +20,7 @@ Anyone who knows a channel's address can post to it, so Eqlio treats it as a sec
 
 - it is stored encrypted with the installation's secrets key ring ([install.md](install.md#encrypting-the-key-rings));
 - the API and the interface show only its scheme and host (`https://hooks.slack.com/…`), never the rest;
-- the security log records only the host, and the API does not write the address to its logs;
+- the audit log records only the host, and the API does not write the address to its logs;
 - to change it, paste a new one; leaving the field empty keeps the stored one.
 
 If the key ring is lost, the channel is shown as needing its address again and its messages fail until one is entered.

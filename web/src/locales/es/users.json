@@ -72,8 +72,8 @@
     "done": "Se ha eliminado {email}."
   },
   "events": {
-    "title": "Registro de seguridad",
-    "hint": "Los últimos cambios en usuarios, roles y secretos guardados. Los secretos en sí no se registran nunca.",
+    "title": "Actividad reciente",
+    "hint": "Los últimos inicios de sesión y cambios. Los secretos en sí no se registran nunca.",
     "label": "Últimos cambios",
     "at": "Cuándo",
     "actor": "Por",
@@ -108,8 +108,28 @@
       "localSignInEnabledFromCommandLine": "Volvió a activar el inicio de sesión con contraseña desde la línea de comandos",
       "passwordResetFromCommandLine": "Estableció una nueva contraseña para {target} desde la línea de comandos",
       "reportShareCreated": "Compartió un informe mediante enlace: {detail}",
-      "reportShareRevoked": "Revocó un enlace de informe compartido: {detail}"
-    }
+      "reportShareRevoked": "Revocó un enlace de informe compartido: {detail}",
+      "signedIn": "Inició sesión ({detail})",
+      "signInFailed": "Inicio de sesión fallido como {target} ({detail})",
+      "passwordChanged": "Cambió su contraseña",
+      "apiTokenCreated": "Creó el token de API {detail}",
+      "apiTokenRevoked": "Revocó el token de API {detail}",
+      "projectCreated": "Creó el proyecto {detail}",
+      "projectChanged": "Cambió el proyecto {detail}",
+      "projectDeleted": "Eliminó el proyecto {detail}",
+      "flowCreated": "Añadió el flujo de usuario {detail}",
+      "flowChanged": "Cambió el flujo de usuario {detail}",
+      "flowDeleted": "Eliminó el flujo de usuario {detail}",
+      "auditLocked": "Bloqueó la auditoría {detail}",
+      "auditDeleted": "Eliminó la auditoría {detail}",
+      "scanDeleted": "Eliminó un análisis",
+      "projectScansDeleted": "Eliminó todos los datos de análisis de {detail}",
+      "reportDeleted": "Eliminó un informe",
+      "retentionChanged": "Cambió cuánto tiempo se guardan los resultados de análisis",
+      "scanDataCleanedUp": "Aplicó ahora las reglas de conservación",
+      "auditLogSettingsChanged": "Cambió los ajustes del registro de actividad"
+    },
+    "openLog": "Abrir todo el registro de actividad"
   },
   "accept": {
     "title": "Configure su cuenta",

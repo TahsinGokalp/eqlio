@@ -44,7 +44,11 @@
   "onPage": "Página: {page}",
   "viewportFilter": "Mostrar los problemas encontrados en",
   "allViewports": "Todos los tamaños de pantalla",
+  "modeFilter": "Mostrar los problemas encontrados en el modo",
+  "allModes": "Todos los modos",
+  "darkSkipped": "Esquema de colores oscuro: {count} de {total} páginas comprobadas se ve igual en él y no se volvió a comprobar. | Esquema de colores oscuro: {count} de {total} páginas comprobadas se ven igual en él y no se volvieron a comprobar.",
   "foundAt": "Encontrado en: {viewports}",
+  "foundIn": "Encontrado en el modo: {modes}",
   "pages": {
     "heading": "Páginas | Página | Páginas ({count})",
     "label": "Páginas de este análisis",

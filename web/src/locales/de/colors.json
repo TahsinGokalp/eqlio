@@ -1,0 +1,95 @@
+{
+  "title": "Farbkontrast",
+  "intro": "Prüfen Sie eine Palette, bevor sie auf eine Seite kommt: den Kontrast jedes Farbpaars nach WCAG 2.2 Stufe AA und wie die Farben bei Farbsehschwächen aussehen. Alles wird in Ihrem Browser berechnet; die Farben werden nicht an den Server gesendet.",
+  "named": "{name} ({hex})",
+  "input": {
+    "heading": "Palette",
+    "label": "Farben",
+    "hint": "Eine oder mehrere pro Zeile: #rgb, #rrggbb, rgb() oder hsl(). Aus einem Stylesheet eingefügte CSS-Variablen behalten ihre Namen, zum Beispiel --brand: #1d4ed8;. Bis zu {max} Farben.",
+    "count": "Keine Farbe gelesen | 1 Farbe gelesen | {count} Farben gelesen",
+    "invalid": "Nicht als Farbe gelesen: {entries}",
+    "alpha": "Transparenz wird nicht berücksichtigt: Jede Farbe wird geprüft, als wäre sie deckend.",
+    "dropped": "Nur die ersten {max} Farben werden geprüft; {count} weitere wurden weggelassen."
+  },
+  "import": {
+    "heading": "Farben aus einem Scan",
+    "intro": "Übernehmen Sie die Text- und Hintergrundfarben der Kontrastfehler aus dem letzten Scan eines Projekts. Nur dieser Schritt fragt beim Server an.",
+    "show": "Projekt wählen",
+    "project": "Projekt",
+    "run": "Farben übernehmen",
+    "noProjects": "Es gibt noch keine Projekte.",
+    "projectsFailed": "Die Projekte konnten nicht geladen werden. Versuchen Sie es erneut.",
+    "noScan": "Dieses Projekt hat noch keinen abgeschlossenen Scan.",
+    "none": "Der Scan vom {date} hat keine Kontrastfehler mit gemessenen Farben. Scans aus der Zeit, bevor Farben gespeichert wurden, haben keine.",
+    "done": "Der Scan vom {date} hatte {pairs} unzureichende Farbpaare; es kamen keine neuen Farben hinzu. | 1 Farbe aus den {pairs} unzureichenden Farbpaaren des Scans vom {date} hinzugefügt. | {count} Farben aus den {pairs} unzureichenden Farbpaaren des Scans vom {date} hinzugefügt.",
+    "full": "Die Palette ist voll ({max} Farben); die übrigen wurden weggelassen.",
+    "notFound": "Dieses Projekt gibt es nicht.",
+    "failed": "Die Farben konnten nicht geladen werden. Versuchen Sie es erneut."
+  },
+  "share": {
+    "heading": "Teilen und herunterladen",
+    "intro": "Die Adresse dieser Seite enthält die Palette, Sie können sie also als Link teilen. Die Dateien entstehen in Ihrem Browser.",
+    "copy": "Link kopieren",
+    "copied": "Der Link ist kopiert.",
+    "copyFailed": "Der Link konnte nicht kopiert werden. Kopieren Sie ihn aus der Adressleiste.",
+    "json": "Als JSON herunterladen",
+    "css": "Als CSS herunterladen"
+  },
+  "contrast": {
+    "heading": "Kontrast jedes Paars",
+    "intro": "Zeilen sind Textfarben, Spalten Hintergrundfarben. Normaler Text braucht 4,5:1, großer Text (24 px oder 18,66 px fett) 3:1 (Kriterium 1.4.3), Bedienelemente und Grafiken 3:1 (Kriterium 1.4.11). Für ein Paar, das bei normalem Text nicht reicht, wird der nächste ausreichende Ton der Textfarbe vorgeschlagen.",
+    "tooFew": "Geben Sie mindestens zwei Farben ein, um sie zu vergleichen.",
+    "summary": "{passing} von {total} Paaren reichen für normalen Text.",
+    "region": "Kontrast jedes Farbpaars",
+    "caption": "Kontrastverhältnis und WCAG-AA-Ergebnis jeder Textfarbe (Zeilen) auf jeder Hintergrundfarbe (Spalten)",
+    "corner": "Textfarbe auf Hintergrund",
+    "same": "Gleiche Farbe",
+    "ratio": "{ratio}:1",
+    "use": {
+      "normalText": "Normaler Text",
+      "largeText": "Großer Text",
+      "ui": "Bedienelemente"
+    },
+    "pass": "ausreichend",
+    "fail": "nicht ausreichend",
+    "suggestion": "Nächster ausreichender Ton: {hex} ({ratio}:1)",
+    "useSuggestion": "Diesen Ton verwenden",
+    "useSuggestionLabel": "Diesen Ton verwenden: {hex} statt {color}"
+  },
+  "vision": {
+    "heading": "Farbsehen",
+    "intro": "Die Palette und eine daraus gebaute Beispieloberfläche, wie sie bei jeder Farbsehschwäche aussehen. Schwer unterscheidbare Paare brauchen mehr als Farbe, etwa Text, ein Muster oder ein Symbol (Kriterium 1.4.1).",
+    "paletteLabel": "Die Palette – {view}",
+    "sampleLabel": "Eine Beispieloberfläche in den Farben der Palette – {view}: die hellste Farbe als Seite, die dunkelste als Text, die übrigen als Link, Schaltfläche und Markierungen",
+    "noConfusion": "Kein Farbpaar ist schwer zu unterscheiden.",
+    "confusion": "Keine Paare sind schwer zu unterscheiden | 1 Paar ist schwer zu unterscheiden: | {count} Paare sind schwer zu unterscheiden:",
+    "pair": "{first} und {second}",
+    "note": "Die Simulationen sind Modelle vollständiger Dichromasie und völlig fehlenden Farbsehens; echtes Farbsehen ist von Mensch zu Mensch verschieden. Nutzen Sie sie, um Probleme zu finden, nicht um zu belegen, dass es keine gibt.",
+    "views": {
+      "normal": {
+        "name": "Typisches Farbsehen",
+        "description": "Die Farben wie eingegeben."
+      },
+      "protanopia": {
+        "name": "Protanopie",
+        "description": "Keine rotempfindlichen Zapfen: Rot wirkt dunkler und wird mit Grün und Braun verwechselt."
+      },
+      "deuteranopia": {
+        "name": "Deuteranopie",
+        "description": "Keine grünempfindlichen Zapfen, die häufigste Form: Rot und Grün werden verwechselt."
+      },
+      "tritanopia": {
+        "name": "Tritanopie",
+        "description": "Keine blauempfindlichen Zapfen, selten: Blau und Grün sowie Gelb und Rosa werden verwechselt."
+      },
+      "achromatopsia": {
+        "name": "Kein Farbsehen",
+        "description": "Achromatopsie: Nur Helligkeit wird gesehen, als Grautöne."
+      }
+    }
+  },
+  "project": {
+    "intro": "Übernehmen Sie die Text- und Hintergrundfarben der Kontrastfehler aus dem letzten Scan in das Farbkontrast-Werkzeug, um ausreichende Töne zu finden.",
+    "link": "Kontrastfarben prüfen"
+  }
+}

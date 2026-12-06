@@ -6,6 +6,7 @@ using Eqlio.Core.Scans;
 using Eqlio.Core.Network;
 using Eqlio.Scanner.Keyboard;
 using Eqlio.Scanner.Layout;
+using Eqlio.Scanner.Modes;
 using Eqlio.Scanner.Audiovisual;
 using Eqlio.Scanner.Network;
 using Microsoft.Extensions.Logging;
@@ -144,6 +145,9 @@ public sealed class BrowserSlot : IAsyncDisposable
     /// Also narrow, zoom and re-space the page and measure its controls with these layout rules
     /// (<see cref="LayoutRules"/>); null or empty for none. Like the keyboard rules, never given to the rule engine.
     /// </param>
+    /// <param name="modes">
+    /// Also check the page again in these extra modes (<see cref="ModeChecker"/>); null or empty for none.
+    /// </param>
     public Task<PageVisit> VisitAsync(
         Uri url,
         ScanViewport viewport,
@@ -153,8 +157,9 @@ public sealed class BrowserSlot : IAsyncDisposable
         CancellationToken cancellationToken,
         bool inventory = false,
         IReadOnlySet<string>? keyboard = null,
-        IReadOnlySet<string>? layout = null) =>
-        OpenAsync(url, viewport, ruleIds, checkFinalUrl, fullPage, probe: false, cancellationToken, inventory, keyboard, layout);
+        IReadOnlySet<string>? layout = null,
+        ModePlan? modes = null) =>
+        OpenAsync(url, viewport, ruleIds, checkFinalUrl, fullPage, probe: false, cancellationToken, inventory, keyboard, layout, modes);
 
     /// <summary>How many connections the slot's proxy refused so far; a user flow compares it before and after each step.</summary>
     internal int BlockedCount => _proxy.Blocked.Count;
@@ -247,7 +252,7 @@ public sealed class BrowserSlot : IAsyncDisposable
     /// </summary>
     public async Task<SignOutSign?> ProbeSignedOutAsync(Uri url, ScanViewport viewport, CancellationToken cancellationToken)
     {
-        var visit = await OpenAsync(url, viewport, [], _ => null, fullPage: false, probe: true, cancellationToken, inventory: false, keyboard: null, layout: null);
+        var visit = await OpenAsync(url, viewport, [], _ => null, fullPage: false, probe: true, cancellationToken, inventory: false, keyboard: null, layout: null, modes: null);
         return visit.SignedOut;
     }
 
@@ -261,7 +266,8 @@ public sealed class BrowserSlot : IAsyncDisposable
         CancellationToken cancellationToken,
         bool inventory,
         IReadOnlySet<string>? keyboard,
-        IReadOnlySet<string>? layout)
+        IReadOnlySet<string>? layout,
+        ModePlan? modes)
     {
         // Checked here first for a clear message; the proxy repeats the check on every connection.
         var decision = await _policy.CheckUrlAsync(url.AbsoluteUri, cancellationToken);
@@ -281,7 +287,7 @@ public sealed class BrowserSlot : IAsyncDisposable
             }
 
             await using var cancel = cancellationToken.Register(() => _ = page.CloseAsync());
-            return await VisitAsync(page, url, viewport, ruleIds, checkFinalUrl, fullPage, probe, inventory, keyboard, layout, cancellationToken);
+            return await VisitAsync(page, url, viewport, ruleIds, checkFinalUrl, fullPage, probe, inventory, keyboard, layout, modes, cancellationToken);
         }
         catch (Exception) when (cancellationToken.IsCancellationRequested)
         {
@@ -311,6 +317,7 @@ public sealed class BrowserSlot : IAsyncDisposable
         bool inventory,
         IReadOnlySet<string>? keyboard,
         IReadOnlySet<string>? layout,
+        ModePlan? modes,
         CancellationToken cancellationToken)
     {
         var blockedBefore = _proxy.Blocked.Count;
@@ -457,9 +464,26 @@ public sealed class BrowserSlot : IAsyncDisposable
             _logger.LogDebug("Layout checks of {Url}: {Count} findings in {Ms} ms", url, checkedLayout?.Issues.Count, checkedLayout?.DurationMs);
         }
 
+        // Last, as each mode changes how the page looks; the page is back in the default mode afterwards. Findings
+        // made only in a mode were screenshotted in it.
+        ModeResult? checkedModes = null;
+        if (modes is { IsEmpty: false })
+        {
+            checkedModes = await new ModeChecker(page, viewport, _options, modes, _logger).CheckAsync(issues, cancellationToken);
+            _logger.LogDebug("Mode checks of {Url}: {Count} findings, {Durations}", url, checkedModes.Issues.Count, checkedModes.DurationsMs);
+        }
+
         var camera = new EvidenceCamera(page, viewport, _options, _logger);
         var (screenshots, wholePage) = await camera.CaptureAsync(issues, fullPage, cancellationToken);
         var before = BeforeAndAfter(screenshots, checkedLayout);
+        if (checkedModes is not null)
+        {
+            issues.AddRange(checkedModes.Issues);
+            foreach (var (issue, image) in checkedModes.Screenshots)
+            {
+                screenshots[issue] = image;
+            }
+        }
 
         return new PageVisit(
             ScanPageStatus.Completed,
@@ -476,7 +500,8 @@ public sealed class BrowserSlot : IAsyncDisposable
             Inventory: contents,
             Keyboard: walk?.Walk,
             KeyboardScreenshot: walk?.Screenshot,
-            BeforeScreenshots: before);
+            BeforeScreenshots: before,
+            SkippedModes: checkedModes is { Skipped.Count: > 0 } ? checkedModes.Skipped : null);
     }
 
     private static async Task<PageLinks> ReadPageLinksAsync(IPage page)
@@ -634,7 +659,7 @@ public sealed class BrowserSlot : IAsyncDisposable
     private static List<string> EngineRules(IReadOnlyList<string> ruleIds) =>
         [.. ruleIds.Where(id => !OwnRules.IsOwnRule(id))];
 
-    private static void AddIssues(List<ScanIssue> issues, AxeResultItem[]? items, ScanIssueKind kind, ScanViewport viewport)
+    internal static void AddIssues(List<ScanIssue> issues, AxeResultItem[]? items, ScanIssueKind kind, ScanViewport viewport)
     {
         foreach (var item in items ?? [])
         {
@@ -643,6 +668,7 @@ public sealed class BrowserSlot : IAsyncDisposable
                 var html = Truncate(node.Html);
                 var (fingerprint, signature) = IssueFingerprint.Compute(
                     item.Id, node.Ancestry?.ToString() ?? node.Target?.ToString(), html);
+                var (foreground, background) = ScanIssue.ContrastRules.Contains(item.Id) ? ContrastColors.Read(node) : (null, null);
                 issues.Add(new ScanIssue
                 {
                     Fingerprint = fingerprint,
@@ -656,6 +682,8 @@ public sealed class BrowserSlot : IAsyncDisposable
                     Viewports = [viewport.Name],
                     Selector = node.Target?.ToString(),
                     Html = html,
+                    ForegroundColor = foreground,
+                    BackgroundColor = background,
                 });
             }
         }

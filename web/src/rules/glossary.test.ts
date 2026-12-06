@@ -8,7 +8,7 @@ import turkish from './locales/tr.json'
 
 /**
  * The translations follow docs/glossary.md: its "Words to avoid" table lists, per language, terms that must not
- * appear in the rule texts and the rule help pages (outside code).
+ * appear in the rule texts, the rule help pages and the guides (outside code).
  */
 const glossary = readFileSync(resolve(process.cwd(), '../docs/glossary.md'), 'utf8')
 const avoidSection = glossary.split(/^## Words to avoid$/m)[1]!.split(/^## /m)[0]!
@@ -18,7 +18,7 @@ const avoid = [...avoidSection.matchAll(/^\| (\w+) \| `([^`]+)` \| ([^|]+) \|$/g
   use: match[3]!.trim(),
 }))
 
-const helpPages = import.meta.glob<string>('../help/rules/*/*.md', { query: '?raw', import: 'default', eager: true })
+const helpPages = import.meta.glob<string>(['../help/rules/*/*.md', '../help/guides/*/*.md'], { query: '?raw', import: 'default', eager: true })
 
 /** The text of a help page without its code: fenced blocks and code spans are not checked. */
 function prose(markdown: string): string {
@@ -51,7 +51,7 @@ const sources: Record<string, { name: string; text: string }[]> = {
   ),
 }
 for (const [path, markdown] of Object.entries(helpPages)) {
-  const language = /\/rules\/([\w-]+)\//.exec(path)![1]!
+  const language = /\/(?:rules|guides)\/([\w-]+)\//.exec(path)![1]!
   ;(sources[language] ??= []).push({ name: path, text: prose(markdown) })
 }
 

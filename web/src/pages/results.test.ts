@@ -195,6 +195,46 @@ describe('scan results', () => {
     expect((wrapper.find('#viewport-filter').element as HTMLSelectElement).value).toBe('')
   })
 
+  it('shows issues by mode, names the modes and says how many pages have no dark colour scheme', async () => {
+    const detail: ScanFixture = structuredClone(completedDetail)
+    detail.modes = [
+      { mode: 'dark', skippedPageCount: 1 },
+      { mode: 'reduced-motion', skippedPageCount: 0 },
+    ]
+    detail.issues[0]!.modes = ['default', 'dark']
+    detail.issues[1]!.modes = ['dark']
+    const api = fakeApi({ details: { [completedScan.id]: detail } })
+    const { wrapper, router } = await mountApp(`/scans/${completedScan.id}`, api)
+
+    expect(wrapper.find('[data-testid="dark-skipped"]').text()).toBe(
+      'Dark colour scheme: 1 of 2 checked pages looks the same in it and was not checked again in it.',
+    )
+    const filter = wrapper.find('#mode-filter')
+    expect(filter.findAll('option').map((option) => option.text())).toEqual([
+      'All modes (2)',
+      'Default (1)',
+      'Dark colour scheme (2)',
+      'Reduced motion (0)',
+    ])
+    await openElementLists(wrapper)
+    expect(wrapper.findAll('[data-testid="element-modes"]').map((el) => el.text())).toEqual([
+      'Found in: Default, Dark colour scheme',
+      'Found in: Dark colour scheme',
+    ])
+
+    await filter.setValue('default')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ mode: 'default' })
+    expect(wrapper.find('#issues-heading').text()).toBe('1 issue')
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('offers no mode filter for a scan without extra modes', async () => {
+    const { wrapper } = await mountApp(`/scans/${completedScan.id}`)
+    expect(wrapper.find('#mode-filter').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="dark-skipped"]').exists()).toBe(false)
+  })
+
   it('shows issues by screen size and names the sizes each was found at', async () => {
     const { wrapper } = await mountApp(`/scans/${completedScan.id}`)
 

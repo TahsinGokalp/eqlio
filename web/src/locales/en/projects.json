@@ -61,6 +61,13 @@
     "layout": "Layout",
     "layoutChecks": "Check zoom, narrow screens, text spacing and target size",
     "layoutHint": "In the first screen size, the scan narrows each page to 320 pixels, lays it out as at 200 % zoom, widens its text spacing and measures small controls, and finds content that scrolls sideways, is cut off or overlaps. This adds a few seconds per page.",
+    "modes": "Extra modes",
+    "modesHint": "In the first screen size, each page is also checked with a dark colour scheme (contrast checked again), with reduced motion asked for (animations and moving content that keep going) and with forced colours, as with a high contrast theme (control edges, icons and focus that disappear). A page without a dark colour scheme is not checked again in it. Each mode adds to the time a scan takes.",
+    "modeOption": {
+      "dark": "Check with a dark colour scheme",
+      "reduced-motion": "Check with reduced motion",
+      "forced-colors": "Check with forced colours"
+    },
     "links": "Links",
     "linksCheck": "Check links for broken addresses",
     "linksExternal": "Also check links to other sites",
@@ -73,6 +80,12 @@
   "viewport": {
     "desktop": "Desktop",
     "mobile": "Mobile"
+  },
+  "mode": {
+    "default": "Default",
+    "dark": "Dark colour scheme",
+    "reduced-motion": "Reduced motion",
+    "forced-colors": "Forced colours"
   },
   "errors": {
     "nameRequired": "Enter a project name.",

@@ -1,5 +1,6 @@
 using Eqlio.Api.Accounts;
 using Eqlio.Core.Accounts;
+using Eqlio.Core.AuditLog;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
 using Eqlio.Core.Organization;
@@ -96,7 +97,7 @@ public static class StorageEndpoints
     }
 
     private static async Task<IResult> UpdateRetention(
-        RetentionRequest request, EqlioDbContext db, TimeProvider time, CancellationToken cancellationToken)
+        RetentionRequest request, HttpContext context, EqlioDbContext db, TimeProvider time, CancellationToken cancellationToken)
     {
         var errors = new Dictionary<string, string[]>();
         if (RetentionRules.Validate(request.KeepScans, request.KeepDays, errors) is not { } rule)
@@ -109,6 +110,12 @@ public static class StorageEndpoints
         {
             settings = new OrganizationSettings();
             db.OrganizationSettings.Add(settings);
+        }
+
+        var changes = AuditChanges.Compare(new { settings.Retention }, new { Retention = rule });
+        if (changes.After is not null)
+        {
+            db.Record(context, SecurityEventKind.RetentionChanged, "installation", recordType: "settings", recordId: "retention", changes: changes);
         }
 
         settings.Retention = rule;
@@ -124,6 +131,7 @@ public static class StorageEndpoints
             var existing = await db.OrganizationSettings.FirstAsync(cancellationToken);
             existing.Retention = rule;
             existing.UpdatedAt = time.GetUtcNow();
+            db.Record(context, SecurityEventKind.RetentionChanged, "installation", recordType: "settings", recordId: "retention", changes: changes);
             await db.SaveChangesAsync(cancellationToken);
         }
 
@@ -131,7 +139,7 @@ public static class StorageEndpoints
     }
 
     private static async Task<IResult> UpdateProjectRetention(
-        Guid id, ProjectRetentionRequest request, EqlioDbContext db, CancellationToken cancellationToken)
+        Guid id, ProjectRetentionRequest request, HttpContext context, EqlioDbContext db, CancellationToken cancellationToken)
     {
         var errors = new Dictionary<string, string[]>();
         var rule = request.FollowInstallation ? null : RetentionRules.Validate(request.KeepScans, request.KeepDays, errors);
@@ -146,6 +154,7 @@ public static class StorageEndpoints
             return Results.NotFound();
         }
 
+        Projects.ProjectEndpoints.RecordChange(context, db, project, "retention", new { project.Retention }, new { Retention = rule });
         project.Retention = rule;
         project.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
@@ -153,9 +162,12 @@ public static class StorageEndpoints
     }
 
     private static async Task<IResult> CleanUp(
-        EqlioDbContext db, EvidenceStore evidence, TimeProvider time, CancellationToken cancellationToken)
+        HttpContext context, EqlioDbContext db, EvidenceStore evidence, TimeProvider time, CancellationToken cancellationToken)
     {
         var counts = await DataCleanup.ApplyRetentionAsync(db, evidence, time.GetUtcNow(), cancellationToken);
+        db.ChangeTracker.Clear();
+        db.Record(context, SecurityEventKind.ScanDataCleanedUp, recordType: "settings", recordId: "retention", changes: (CountsSnapshot(counts), null));
+        await db.SaveChangesAsync(cancellationToken);
         return Results.Ok(CleanupCountsDto.From(counts));
     }
 
@@ -173,8 +185,17 @@ public static class StorageEndpoints
             await DataCleanup.RecordAsync(db, CleanupKind.Project, id, context.User.UserId(), time.GetUtcNow(), counts, cancellationToken);
         }
 
+        db.ChangeTracker.Clear();
+        var name = await db.Projects.Where(project => project.Id == id).Select(project => project.Name).FirstOrDefaultAsync(cancellationToken);
+        db.Record(context, SecurityEventKind.ProjectScansDeleted, name, projectId: id, recordType: "project", recordId: id.ToString(), changes: (CountsSnapshot(counts), null));
+        await db.SaveChangesAsync(cancellationToken);
+
         return Results.Ok(CleanupCountsDto.From(counts));
     }
+
+    /// <summary>What a removal took, as the "before" of its audit log entry.</summary>
+    private static string? CountsSnapshot(CleanupCounts counts) =>
+        AuditChanges.Snapshot(new { counts.Scans, counts.Pages, counts.Findings, counts.Reports, counts.Files });
 
     /// <summary>
     /// The size of each project's rows: its scans with their pages, findings, page contents, keyboard walks, reports and

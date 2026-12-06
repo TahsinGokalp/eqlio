@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Eqlio.Core.Retention;
 
-/// <summary>The nightly clean-up that applies the retention rules. Run by a recurring job on the worker.</summary>
+/// <summary>The nightly clean-up that applies the retention rules and the audit log's retention period. Run by a recurring job on the worker.</summary>
 public interface IRetentionJob
 {
     /// <summary>Not retried: what is left is removed the next night.</summary>
@@ -24,6 +24,9 @@ public sealed class RetentionJob(
         logger.LogInformation(
             "Retention clean-up removed the results of {Scans} scans: {Pages} pages, {Findings} findings, {Reports} reports, {Files} files ({Bytes} bytes)",
             counts.Scans, counts.Pages, counts.Findings, counts.Reports, counts.Files, counts.Bytes);
+
+        var entries = await AuditLog.AuditLogRetention.PruneAsync(db, time.GetUtcNow(), cancellationToken);
+        logger.LogInformation("Audit log clean-up removed {Entries} entries past the retention period", entries);
     }
 }
 

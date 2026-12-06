@@ -4,13 +4,16 @@
   "nav": {
     "projects": "Projects",
     "scans": "Scans",
+    "colors": "Colour contrast",
+    "guides": "Guides",
     "ai": "AI assistance",
     "api": "API access",
     "mail": "E-mail",
     "appearance": "Appearance",
     "storage": "Storage",
     "users": "Users",
-    "sso": "Single sign-on"
+    "sso": "Single sign-on",
+    "auditLog": "Audit log"
   },
   "userMenu": "Account menu for {email}",
   "signedInAs": "Signed in as",

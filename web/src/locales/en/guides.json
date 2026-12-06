@@ -1,0 +1,23 @@
+{
+  "title": "Guides",
+  "intro": "Short guides by role, each one to read in one sitting. Every section has short incorrect and correct examples and links to the rule help pages and success criteria behind it.",
+  "back": "All guides",
+  "notFound": "There is no guide called {guide}.",
+  "loadFailed": "The guide could not be loaded.",
+  "untranslated": "This guide has not been translated into {language} yet, so it is shown in English.",
+  "relatedRules": "Rules that check this",
+  "relatedCriteria": "Success criteria",
+  "notice": "Automated checks find only part of these problems. After a scan, go through the page with the keyboard and, if you can, a screen reader.",
+  "name": {
+    "developer": "Guide for developers",
+    "designer": "Guide for designers",
+    "contentEditor": "Guide for content editors"
+  },
+  "hint": {
+    "heading": "Whose job is this?",
+    "developer": "This is usually fixed in the code, by a developer.",
+    "designer": "This is usually decided in the design: colours, sizes, the focus state or motion.",
+    "contentEditor": "This is usually fixed in the content, by whoever writes or edits the page.",
+    "read": "Read more:"
+  }
+}

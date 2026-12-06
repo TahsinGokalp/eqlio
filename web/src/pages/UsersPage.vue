@@ -3,6 +3,7 @@ import { CopyIcon } from '@lucide/vue'
 import { createReusableTemplate } from '@vueuse/core'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
 import { toast } from 'vue-sonner'
 import {
   api,
@@ -23,6 +24,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { auditLogText } from '@/lib/auditLog'
 import { commonErrorMessage, isEmail } from '@/lib/errors'
 import { hasRole, loadSession } from '@/session'
 
@@ -208,16 +210,7 @@ function statusText(user: UserSummary): string {
 }
 
 function eventText(event: SecurityEvent): string {
-  let detail = event.detail ?? ''
-  if (event.kind === 'userInvited' && (userRoles as readonly string[]).includes(detail)) {
-    detail = t(`users.roles.${detail}`)
-  } else if (event.kind === 'roleChanged') {
-    detail = detail
-      .split(' → ')
-      .map((part) => ((userRoles as readonly string[]).includes(part) ? t(`users.roles.${part}`) : part))
-      .join(' → ')
-  }
-  return t(`users.events.kinds.${event.kind}`, { target: event.targetEmail ?? t('users.events.unknown'), detail })
+  return auditLogText(event, t)
 }
 </script>
 
@@ -432,7 +425,12 @@ function eventText(event: SecurityEvent): string {
       <Card>
         <CardHeader>
           <CardTitle id="events-heading" as="h2" class="text-lg font-semibold">{{ t('users.events.title') }}</CardTitle>
-          <CardDescription>{{ t('users.events.hint') }}</CardDescription>
+          <CardDescription>
+            {{ t('users.events.hint') }}
+            <RouterLink :to="{ name: 'audit-log' }" class="text-primary underline underline-offset-4" data-testid="users-audit-log-link">
+              {{ t('users.events.openLog') }}
+            </RouterLink>
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <p v-if="eventsState === 'loading'" class="text-muted-foreground">{{ t('common.loading') }}</p>

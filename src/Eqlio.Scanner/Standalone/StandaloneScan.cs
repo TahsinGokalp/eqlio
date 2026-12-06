@@ -106,6 +106,8 @@ public sealed class StandaloneScan(PageScanner scanner, ILogger logger)
         var ruleIds = RuleSelection.Select(build.Catalog.Rules, options.WcagVersion, options.WcagLevel)
             .Where(id => options.KeyboardChecks || !KeyboardRules.IsKeyboardRule(id))
             .Where(id => options.LayoutChecks || !LayoutRules.IsLayoutRule(id))
+            // The command-line tool does not check the extra modes (docs/display-modes.md).
+            .Where(id => !ModeRules.IsModeRule(id))
             .ToArray();
         var keyboard = ruleIds.Where(KeyboardRules.IsKeyboardRule).ToHashSet(StringComparer.Ordinal);
         var layout = ruleIds.Where(LayoutRules.IsLayoutRule).ToHashSet(StringComparer.Ordinal);

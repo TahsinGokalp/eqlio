@@ -44,7 +44,11 @@
   "onPage": "Sayfa: {page}",
   "viewportFilter": "Şu ekran boyutunda bulunan sorunlar",
   "allViewports": "Tüm ekran boyutları",
+  "modeFilter": "Şu kipte bulunan sorunlar",
+  "allModes": "Tüm kipler",
+  "darkSkipped": "Koyu renk şeması: denetlenen {total} sayfadan {count} tanesi bu şemada aynı göründüğü için yeniden denetlenmedi.",
   "foundAt": "Bulunduğu boyut: {viewports}",
+  "foundIn": "Bulunduğu kip: {modes}",
   "pages": {
     "heading": "Sayfalar | Sayfa | Sayfalar ({count})",
     "label": "Bu taramanın sayfaları",

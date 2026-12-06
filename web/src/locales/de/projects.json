@@ -61,6 +61,13 @@
     "layout": "Layout",
     "layoutChecks": "Zoom, schmale Bildschirme, Textabstand und Zielgröße prüfen",
     "layoutHint": "In der ersten Bildschirmgröße verschmälert der Scan jede Seite auf 320 Pixel, ordnet sie wie bei 200 % Zoom an, vergrößert die Textabstände und misst kleine Bedienelemente; er findet Inhalte, die seitlich scrollen, abgeschnitten werden oder sich überlagern. Das kostet einige Sekunden pro Seite.",
+    "modes": "Zusätzliche Modi",
+    "modesHint": "In der ersten Bildschirmgröße wird jede Seite zusätzlich mit dunklem Farbschema (Kontrast erneut geprüft), mit gewünschter reduzierter Bewegung (weiterlaufende Animationen und bewegte Inhalte) und mit erzwungenen Farben wie bei einem Kontrastdesign (verschwindende Ränder von Bedienelementen, Symbole und Fokus) geprüft. Eine Seite ohne dunkles Farbschema wird darin nicht erneut geprüft. Jeder Modus verlängert den Scan.",
+    "modeOption": {
+      "dark": "Mit dunklem Farbschema prüfen",
+      "reduced-motion": "Mit reduzierter Bewegung prüfen",
+      "forced-colors": "Mit erzwungenen Farben prüfen"
+    },
     "links": "Links",
     "linksCheck": "Links auf defekte Adressen prüfen",
     "linksExternal": "Auch Links zu anderen Websites prüfen",
@@ -73,6 +80,12 @@
   "viewport": {
     "desktop": "Desktop",
     "mobile": "Mobil"
+  },
+  "mode": {
+    "default": "Standard",
+    "dark": "Dunkles Farbschema",
+    "reduced-motion": "Reduzierte Bewegung",
+    "forced-colors": "Erzwungene Farben"
   },
   "errors": {
     "nameRequired": "Geben Sie einen Projektnamen ein.",

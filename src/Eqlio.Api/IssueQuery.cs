@@ -65,6 +65,10 @@ public enum IssueSort
 /// EN 301 549 clauses (<c>clause</c>), for example <c>9.1.4.3</c>: a clause of chapter 9 matches the WCAG criterion it
 /// requires; a clause checked by hand matches the issues recorded from it in an audit.
 /// </param>
+/// <param name="Modes">
+/// Modes (<c>mode</c>): <c>default</c>, <c>dark</c>, <c>reduced-motion</c>, <c>forced-colors</c>; only occurrences found
+/// in them are counted (<c>docs/display-modes.md</c>).
+/// </param>
 public sealed record IssueQuery(
     IReadOnlyList<string> Impacts,
     IReadOnlyList<string> Criteria,
@@ -84,7 +88,8 @@ public sealed record IssueQuery(
     string Language,
     Guid? AssigneeId = null,
     bool Unassigned = false,
-    IReadOnlyList<string>? Clauses = null)
+    IReadOnlyList<string>? Clauses = null,
+    IReadOnlyList<string>? Modes = null)
 {
     public const int DefaultPageSize = 50;
     public const int MaxPageSize = 200;
@@ -173,6 +178,9 @@ public sealed record IssueQuery(
         var viewports = Values(query, "viewport");
         Check(errors, "viewport", viewports, ProjectRules.Viewports);
 
+        var modes = Values(query, "mode");
+        Check(errors, "mode", modes, ProjectRules.Modes);
+
         var kindNames = Values(query, "kind");
         Check(errors, "kind", kindNames, ["violation", "needsReview"]);
         // Without a finding type the list holds failures, as the interface's issue list does; results to review are asked for.
@@ -247,7 +255,7 @@ public sealed record IssueQuery(
         return new IssueQuery(
             impacts, criteria, levels, url.Length > 0 ? url : null, viewports, kinds, statuses, reviews, shared,
             element.Length > 0 ? element : null, changes, sort, descending, page, pageSize,
-            CriterionDto.Language(query["lang"].ToString()), assigneeId, unassigned, clauses);
+            CriterionDto.Language(query["lang"].ToString()), assigneeId, unassigned, clauses, modes);
     }
 
     /// <summary>
@@ -324,6 +332,12 @@ public sealed record IssueQuery(
         {
             var viewports = Viewports.ToArray();
             occurrences = occurrences.Where(o => o.Viewports.Any(v => viewports.Contains(v)));
+        }
+
+        if (Modes is { Count: > 0 })
+        {
+            var modes = Modes.ToArray();
+            occurrences = occurrences.Where(o => o.Modes.Any(m => modes.Contains(m)));
         }
 
         if (Url is not null)

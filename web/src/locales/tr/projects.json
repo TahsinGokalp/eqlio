@@ -61,6 +61,13 @@
     "layout": "Yerleşim",
     "layoutChecks": "Yakınlaştırmayı, dar ekranı, metin aralığını ve hedef boyutunu denetle",
     "layoutHint": "Tarama ilk ekran boyutunda her sayfayı 320 piksele daraltır, %200 yakınlaştırılmış gibi dizer, metin aralığını artırır ve küçük kontrol öğelerini ölçer; yana kayan, kesilen ya da üst üste binen içeriği bulur. Bu, sayfa başına birkaç saniye ekler.",
+    "modes": "Ek kipler",
+    "modesHint": "İlk ekran boyutunda her sayfa ayrıca koyu renk şemasıyla (kontrast yeniden denetlenir), azaltılmış hareket istenerek (sürmeye devam eden animasyonlar ve hareketli içerik) ve yüksek kontrast temasındaki gibi zorunlu renklerle (kaybolan kontrol öğesi kenarları, simgeler ve odak) denetlenir. Koyu renk şeması olmayan bir sayfa bu kipte yeniden denetlenmez. Her kip taramanın süresini uzatır.",
+    "modeOption": {
+      "dark": "Koyu renk şemasıyla denetle",
+      "reduced-motion": "Azaltılmış hareketle denetle",
+      "forced-colors": "Zorunlu renklerle denetle"
+    },
     "links": "Bağlantılar",
     "linksCheck": "Bağlantıları kırık adreslere karşı denetle",
     "linksExternal": "Başka sitelere giden bağlantıları da denetle",
@@ -73,6 +80,12 @@
   "viewport": {
     "desktop": "Masaüstü",
     "mobile": "Mobil"
+  },
+  "mode": {
+    "default": "Varsayılan",
+    "dark": "Koyu renk şeması",
+    "reduced-motion": "Azaltılmış hareket",
+    "forced-colors": "Zorunlu renkler"
   },
   "errors": {
     "nameRequired": "Bir proje adı girin.",

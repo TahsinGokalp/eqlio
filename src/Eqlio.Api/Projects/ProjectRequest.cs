@@ -63,7 +63,8 @@ public record ScanSettingsRequest(
     bool? LayoutChecks = null,
     List<string?>? ImportantPatterns = null,
     bool? CheckLinks = null,
-    bool? CheckExternalLinks = null)
+    bool? CheckExternalLinks = null,
+    List<string?>? Modes = null)
 {
     public ScanSettings Validate(Dictionary<string, string[]> errors)
     {
@@ -89,6 +90,7 @@ public record ScanSettingsRequest(
             Viewports = Viewports is null
                 ? [.. ProjectRules.Viewports]
                 : [.. Viewports.Select(v => v?.Trim().ToLowerInvariant() ?? string.Empty).Distinct()],
+            Modes = [.. (Modes ?? []).Select(m => m?.Trim().ToLowerInvariant() ?? string.Empty).Distinct()],
         };
 
         if (settings.MaxPages is < 1 or > ProjectRules.MaxPagesLimit)
@@ -114,6 +116,15 @@ public record ScanSettingsRequest(
         if (settings.Viewports.Count == 0 || settings.Viewports.Any(v => !ProjectRules.Viewports.Contains(v)))
         {
             errors["settings.viewports"] = [$"Choose at least one of: {string.Join(", ", ProjectRules.Viewports)}."];
+        }
+
+        if (settings.Modes.Any(m => !ProjectRules.ExtraModes.Contains(m)))
+        {
+            errors["settings.modes"] = [$"Choose from: {string.Join(", ", ProjectRules.ExtraModes)}."];
+        }
+        else
+        {
+            settings.Modes = [.. ProjectRules.OrderModes(settings.Modes)];
         }
 
         if (!ProjectRules.WcagVersions.Contains(settings.WcagVersion))

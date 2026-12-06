@@ -25,6 +25,9 @@ public class OrganizationSettings
     /// <summary>The scheduled time the last weekly digest was sent for; empty until one was.</summary>
     public DateTimeOffset? DigestSentFor { get; set; }
 
+    /// <summary>How long the audit log keeps its entries and whether they keep IP addresses.</summary>
+    public AuditLog.AuditLogSettings AuditLog { get; set; } = new();
+
     public DateTimeOffset UpdatedAt { get; set; }
 }
 
