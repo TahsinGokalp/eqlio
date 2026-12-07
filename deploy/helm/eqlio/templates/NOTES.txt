@@ -1,0 +1,31 @@
+Eqlio {{ .Chart.AppVersion }} is installed as "{{ .Release.Name }}".
+
+{{- if .Values.migrations.job }}
+
+The job {{ include "eqlio.fullname" . }}-migrate-{{ .Release.Revision }} applies the database migrations; the API and the
+worker start once it has finished:
+  kubectl -n {{ .Release.Namespace }} logs job/{{ include "eqlio.fullname" . }}-migrate-{{ .Release.Revision }}
+{{- end }}
+
+{{- if .Values.ingress.enabled }}
+
+Open:
+{{- range .Values.ingress.hosts }}
+  http{{ if $.Values.ingress.tls }}s{{ end }}://{{ .host }}/
+{{- end }}
+{{- else }}
+
+Open it through a port forward:
+  kubectl -n {{ .Release.Namespace }} port-forward service/{{ include "eqlio.fullname" . }} 8080:{{ .Values.service.port }}
+  http://127.0.0.1:8080/
+{{- end }}
+
+The first visit asks for the owner account.
+{{- if .Values.postgresql.enabled }}
+
+postgresql.enabled is for trying Eqlio out: the database has no replication and no backups.
+{{- end }}
+{{- if not .Values.publicUrl }}
+
+Set publicUrl to the address people use, so that links in e-mails and shared reports work.
+{{- end }}

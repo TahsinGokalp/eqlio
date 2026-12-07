@@ -1,6 +1,6 @@
 # Installing Eqlio
 
-Eqlio runs on your own server with Docker Compose: a PostgreSQL database, the API (which also serves the web interface) and a scan worker with a headless browser. One installation serves one organisation. The API and worker images of every release are published to the GitHub Container Registry (`ghcr.io/tahsingokalp/eqlio-api`, `ghcr.io/tahsingokalp/eqlio-worker`), so an installation does not need to build anything.
+Eqlio runs on your own server with Docker Compose, or on Kubernetes with the Helm chart ([below](#kubernetes)): a PostgreSQL database, the API (which also serves the web interface) and a scan worker with a headless browser. One installation serves one organisation. The API and worker images of every release are published to the GitHub Container Registry (`ghcr.io/tahsingokalp/eqlio-api`, `ghcr.io/tahsingokalp/eqlio-worker`), so an installation does not need to build anything.
 
 - [Requirements](#requirements)
 - [Install](#install)
@@ -15,6 +15,7 @@ Eqlio runs on your own server with Docker Compose: a PostgreSQL database, the AP
 - [Upgrading](#upgrading)
 - [Checking an installation](#checking-an-installation)
 - [Removing Eqlio](#removing-eqlio)
+- [Kubernetes](#kubernetes)
 
 ## Requirements
 
@@ -373,3 +374,155 @@ tests/install/backup-check.sh    # backs up one installation and restores it int
 docker compose down          # stops and removes the containers; the data stays in the volumes
 docker compose down -v       # also deletes the database, screenshots, reports and the key rings
 ```
+
+## Kubernetes
+
+The Helm chart in `deploy/helm/eqlio` runs Eqlio on Kubernetes 1.25 or newer: the API (with the web interface) and the scan worker as separate Deployments, a Service, an optional Ingress, the volumes and a job that applies the database migrations. Everything said above about the containers holds here too; this section covers what is different.
+
+- [Install with Helm](#install-with-helm)
+- [Database](#database)
+- [Volumes](#volumes)
+- [Several API copies](#several-api-copies)
+- [Migrations and upgrades](#migrations-and-upgrades)
+- [Security context and network policy](#security-context-and-network-policy)
+- [Values](#values)
+- [Checking the chart](#checking-the-chart)
+
+### Install with Helm
+
+The chart is installed from a copy of the repository at the version's tag. The database password goes into a Secret first; the chart has no default password and refuses to render without one.
+
+```sh
+git clone --depth 1 --branch v0.1.0 https://github.com/TahsinGokalp/eqlio.git && cd eqlio
+kubectl create namespace eqlio
+kubectl -n eqlio create secret generic eqlio-database --from-literal=password='<database password>'
+helm install eqlio deploy/helm/eqlio --namespace eqlio \
+  --set database.host=postgres.example.org \
+  --set database.existingSecret=eqlio-database \
+  --set publicUrl=https://eqlio.example.org
+```
+
+Keep larger settings in a values file (`-f eqlio-values.yaml`) rather than `--set`. The notes printed after the install say how to open Eqlio; the first visit asks for the owner account. Behind an ingress controller, set `ingress.enabled=true`, the host names and TLS, and `trustedProxies` to the pod network of the ingress controller (for example `10.42.0.0/16`), so that the client's address and HTTPS are seen ([Behind a reverse proxy](#behind-a-reverse-proxy)).
+
+The chart uses the images of its `appVersion`; `image.api.tag` and `image.worker.tag` choose another version.
+
+### Database
+
+An external PostgreSQL 15 or newer is the default: `database.host`, `database.port`, `database.name`, `database.username`, `database.sslMode` and the password from `database.existingSecret` (or `database.password`, which the chart puts into a Secret). The password is given to the pods as `PGPASSWORD`, so it needs no escaping. For settings these fields do not cover, `database.connectionStringSecret` names a Secret with a whole Npgsql connection string.
+
+To try Eqlio out, `postgresql.enabled=true` starts a single PostgreSQL in the cluster with its own volume. It has no replication and no backups; do not keep data in it that you need.
+
+### Volumes
+
+The chart makes three PersistentVolumeClaims, or uses existing ones (`persistence.*.existingClaim`). They are kept when the release is uninstalled (`helm.sh/resource-policy: keep`).
+
+| Claim | Holds | Mounted by |
+|---|---|---|
+| `<release>-storage` | Screenshots and reports | API, worker |
+| `<release>-keys` | The key ring of stored secrets (AI keys, the mail password, webhook secrets) | API, migrate job |
+| `<release>-site-keys` | The key ring of the sign-in details of scanned sites | API, worker, migrate job |
+
+The session keys are in the database. With `ReadWriteOnce` volumes (the default) every pod must run on one node: the worker is scheduled on the API's node, and the migrate job may have to wait for the volumes to be released on storage that attaches a volume to one node at a time. For pods on several nodes use a storage class that offers `ReadWriteMany`, such as NFS or CephFS, and set `persistence.accessMode=ReadWriteMany`.
+
+The [key ring certificate](#encrypting-the-key-rings) comes from a Secret holding the PKCS #12 file and its password: `keyRingCertificate.existingSecret`, with `keyRingCertificate.previousSecret` for the previous certificate while it is replaced.
+
+```sh
+kubectl -n eqlio create secret generic eqlio-key-ring --from-file=key-ring.pfx --from-literal=password='<password>'
+```
+
+Back up the database as in [Backups](#backups) (`pg_dump` of the external database) and the three volumes with the cluster's own volume backup; restore them together.
+
+### Several API copies
+
+More API copies (`api.replicaCount`) serve more people at once and keep the interface up while a node is drained. They need:
+
+- **Shared volumes.** Every copy must see the same storage and key ring directories, or screenshots and reports go missing and secrets saved through one copy cannot be read by another. Use `ReadWriteMany` volumes; `persistence.shared=true` says that existing claims are shared although `persistence.accessMode` says otherwise. The chart refuses more than one copy without either.
+- **The migrate job** (`migrations.job=true`, the default), so that the copies neither migrate the database at once nor each make a key of their own in an empty key ring. The job makes the first key of every key ring.
+
+Sessions, request tokens and the encrypted secrets then work on every copy, since the session keys are in the database and the key rings on the shared volumes. The limits on failed sign-ins are counted per copy, so with two copies an address gets up to twice as many attempts.
+
+Each API copy checks this when it starts and writes a warning to its log when more copies are configured (`Deployment__ApiReplicas`) but the volumes are not marked shared, when it migrates the database itself, or when a key ring directory is still empty. Installations without the chart can use the same settings and the `migrate` command (`dotnet Eqlio.Api.dll migrate`).
+
+More worker copies (`worker.replicaCount`) run more scans at once; each runs `worker.concurrency` scans and needs its own memory for the browser.
+
+### Migrations and upgrades
+
+Every install and upgrade runs the job `<release>-migrate-<revision>`, which applies the database migrations and makes the key rings, then stops. The API copies and the worker wait until the database is up to date (`migrations.waitSeconds`, 10 minutes by default) and then start; until then they are not ready and receive no requests. The finished job is removed after a day (`migrations.ttlSecondsAfterFinished`).
+
+To upgrade, make a backup, read the [changelog and migration notes](#upgrading), check out the new version's tag and run:
+
+```sh
+helm upgrade eqlio deploy/helm/eqlio --namespace eqlio -f eqlio-values.yaml
+kubectl -n eqlio logs job/eqlio-migrate-<revision>    # the revision helm upgrade printed
+```
+
+During the rolling update the old API copies keep serving until the new ones are ready, against the already migrated database. Migrations are only applied forwards; going back means restoring the backup made before the upgrade.
+
+With `migrations.job=false` the API applies the migrations when it starts, as with Compose. That only works with one API copy, and is needed for images from before the `migrate` command.
+
+### Security context and network policy
+
+Every pod runs as a non-root user (1654; the embedded database as 70) with a read-only root file system, no Linux capabilities, privilege escalation turned off and the runtime's default seccomp profile. The writable places are the volumes and a temporary directory; the worker's browser gets `/dev/shm` in memory (`worker.shmSize`, counted in its memory limit) and `/tmp` for its profile (`worker.tmpSize`). The pods get no service account token, since Eqlio does not use the Kubernetes API.
+
+`networkPolicy.enabled=true` adds network policies; the cluster's network plugin must enforce them:
+
+- **Worker:** no incoming connections. Outgoing only to DNS, the database (the embedded one, or `networkPolicy.databaseCidrs`) and public addresses. The private networks in `networkPolicy.privateCidrs`, which include the cluster's pod and service networks, are closed, so a scanned page cannot reach the API, the database or other services from the worker. Internal sites to scan are opened in `networkPolicy.worker.allowedCidrs` and, as in Compose, in `allowedPrivateTargets`.
+- **API:** incoming only on its port, from `networkPolicy.apiIngressFrom` when set (for example the ingress controller's namespace).
+- **Embedded database:** incoming only from the API, the worker and the migrate job.
+
+### Values
+
+| Value | Meaning | Default |
+|---|---|---|
+| `image.api.repository`, `image.worker.repository` | The images | `ghcr.io/tahsingokalp/eqlio-api`, `…/eqlio-worker` |
+| `image.api.tag`, `image.worker.tag` | Their version | the chart's `appVersion` |
+| `image.pullPolicy`, `imagePullSecrets` | Pulling the images | `IfNotPresent`, none |
+| `publicUrl` | The address people use (`EQLIO_PUBLIC_URL`) | none |
+| `trustedProxies` | Reverse proxies whose forwarded headers are trusted (`EQLIO_TRUSTED_PROXIES`) | none |
+| `reportSharing` | Read-only report links (`EQLIO_REPORT_SHARING`) | `true` |
+| `allowedPrivateTargets` | Internal sites scans and webhooks may reach (`EQLIO_ALLOWED_PRIVATE_TARGETS`) | none |
+| `outboundProxy.http`, `.https`, `.noProxy` | [Outgoing proxy](#outgoing-proxy) | none |
+| `extraEnv` | More settings for the API, the worker and the job, as environment variables (for example `Accounts__SessionLifetime`) | none |
+| `database.host`, `.port`, `.name`, `.username` | The external database | none, `5432`, `eqlio`, `eqlio` |
+| `database.sslMode` | Npgsql's `SSL Mode`, for example `Require` | Npgsql's default |
+| `database.existingSecret`, `.existingSecretPasswordKey` | A Secret with the database password, and its key | none, `password` |
+| `database.password` | The password, put into a Secret by the chart | none |
+| `database.connectionStringSecret.name`, `.key` | A Secret with a whole connection string instead | none, `connectionString` |
+| `postgresql.enabled` | The embedded database for trials | `false` |
+| `postgresql.image`, `.persistence.size`, `.persistence.storageClass`, `.resources`, `.shmSize` | Its image, volume, limits and shared memory | `postgres:17-alpine`, `8Gi`, default class, 2 CPU / 1 Gi, `256Mi` |
+| `keyRingCertificate.existingSecret`, `.certificateKey`, `.passwordKey` | The key ring certificate's Secret and its keys | none, `key-ring.pfx`, `password` |
+| `keyRingCertificate.previousSecret` | The previous certificate's Secret, with the same keys | none |
+| `persistence.accessMode` | Access mode of the claims | `ReadWriteOnce` |
+| `persistence.storageClass` | Their storage class | the cluster's default |
+| `persistence.shared` | The claims are shared between nodes whatever their access mode says | `false` |
+| `persistence.storage.size`, `.keys.size`, `.siteKeys.size` | Sizes of the claims | `20Gi`, `1Gi`, `1Gi` |
+| `persistence.storage.existingClaim`, `.keys.existingClaim`, `.siteKeys.existingClaim` | Existing claims to use instead | none |
+| `migrations.job` | Run the migrations in a job; otherwise the API applies them when it starts | `true` |
+| `migrations.waitSeconds` | How long the API and the worker wait for them | `600` |
+| `migrations.backoffLimit`, `.ttlSecondsAfterFinished`, `.resources` | The job's retries, clean-up and limits | `3`, `86400`, 1 CPU / 512 Mi |
+| `api.replicaCount` | API copies; more than one needs shared volumes | `1` |
+| `api.resources` | API limits and requests | limits 2 CPU / 1 Gi, requests 250m / 384 Mi |
+| `api.podAnnotations`, `.podLabels`, `.nodeSelector`, `.tolerations`, `.affinity`, `.extraEnv` | Scheduling and extra settings of the API pods. Without an affinity, several copies prefer different nodes | none |
+| `worker.replicaCount` | Worker copies | `1` |
+| `worker.concurrency` | Scans one worker copy runs at once (`EQLIO_SCAN_CONCURRENCY`) | `2` |
+| `worker.resources` | Worker limits and requests | limits 2 CPU / 3 Gi, requests 500m / 1 Gi |
+| `worker.shmSize`, `worker.tmpSize` | The browser's `/dev/shm` and `/tmp` | `1Gi`, `1Gi` |
+| `worker.podAnnotations`, `.podLabels`, `.nodeSelector`, `.tolerations`, `.affinity`, `.extraEnv` | Scheduling and extra settings of the worker pods. Without an affinity and shared volumes, the worker goes to the API's node | none |
+| `service.type`, `.port`, `.annotations` | The API's Service | `ClusterIP`, `80`, none |
+| `ingress.enabled`, `.className`, `.annotations`, `.hosts`, `.tls` | An Ingress for the API | `false` |
+| `networkPolicy.enabled` | Add the network policies | `false` |
+| `networkPolicy.privateCidrs` | Networks the worker may not reach | the private, shared, link-local and loopback ranges of IPv4 and IPv6 |
+| `networkPolicy.worker.allowedCidrs` | Internal networks the worker may reach anyway | none |
+| `networkPolicy.databaseCidrs` | The external database's network | none |
+| `networkPolicy.apiIngressFrom` | Who may reach the API (NetworkPolicy peers) | anyone |
+| `serviceAccount.create`, `.name`, `.annotations` | The pods' service account | `true` |
+| `podSecurityContext`, `securityContext` | The security context of the Eqlio pods and containers | user 1654, read-only root, no capabilities |
+
+### Checking the chart
+
+```sh
+tests/install/helm-lint.sh    # lint and render with the values in deploy/helm/eqlio/ci; runs in CI
+tests/install/helm-check.sh   # install, scan, upgrade and two API copies in a local kind or k3d cluster
+```
+
+`helm-check.sh` needs the images in the cluster and their names in `EQLIO_API_REPOSITORY`, `EQLIO_WORKER_REPOSITORY` and `EQLIO_TAG`; with `EQLIO_PREVIOUS_TAG` it installs that version first and upgrades from it. It starts a test site in the cluster, installs the chart with the embedded database and the network policies, scans the site, checks that the worker cannot reach the API pod, upgrades to two API copies and checks that a session, the encrypted secrets and the screenshots work across both. Everything is made in its own namespace, which is deleted at the end.

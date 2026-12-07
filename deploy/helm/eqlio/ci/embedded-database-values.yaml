@@ -1,0 +1,22 @@
+# A trial: the embedded database, an ingress and the network policies.
+postgresql:
+  enabled: true
+database:
+  password: not-a-real-password
+ingress:
+  enabled: true
+  className: nginx
+  hosts:
+    - host: eqlio.example.org
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: eqlio-tls
+      hosts:
+        - eqlio.example.org
+networkPolicy:
+  enabled: true
+  worker:
+    allowedCidrs:
+      - 10.20.0.0/16

@@ -1,0 +1,113 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "eqlio.fullname" . }}-worker
+  labels:
+    {{- include "eqlio.labels" . | nindent 4 }}
+    app.kubernetes.io/component: worker
+spec:
+  replicas: {{ .Values.worker.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "eqlio.componentLabels" (dict "root" . "component" "worker") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "eqlio.labels" . | nindent 8 }}
+        app.kubernetes.io/component: worker
+        {{- with .Values.worker.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      annotations:
+        checksum/database: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+        {{- with .Values.worker.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      serviceAccountName: {{ include "eqlio.serviceAccountName" . }}
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: worker
+          image: {{ include "eqlio.workerImage" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          env:
+            {{- include "eqlio.commonEnv" . | nindent 12 }}
+            - name: Scanner__Concurrency
+              value: {{ .Values.worker.concurrency | quote }}
+            - name: Database__WaitForMigrations
+              value: {{ .Values.migrations.job | quote }}
+            # The browser keeps its profile and caches here; the rest of the file system is read-only.
+            - name: HOME
+              value: /tmp
+            {{- with .Values.worker.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          volumeMounts:
+            - name: storage
+              mountPath: /app/storage
+            # The sign-in details of scanned sites; the worker never gets the key ring of the other secrets.
+            - name: site-keys
+              mountPath: /app/site-keys
+            - name: tmp
+              mountPath: /tmp
+            - name: shm
+              mountPath: /dev/shm
+            {{- include "eqlio.certificateMounts" . | nindent 12 }}
+          # The worker touches this file every 30 seconds while it can reach the database.
+          startupProbe:
+            exec:
+              command: ["sh", "-c", "test -f /tmp/eqlio-worker-healthy"]
+            periodSeconds: 10
+            failureThreshold: {{ add (div (int .Values.migrations.waitSeconds) 10) 12 }}
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "find /tmp/eqlio-worker-healthy -mmin -2 | grep -q ."]
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            {{- toYaml .Values.worker.resources | nindent 12 }}
+      volumes:
+        - name: storage
+          persistentVolumeClaim:
+            claimName: {{ include "eqlio.claimName" (dict "root" . "key" "storage" "name" "storage") }}
+        - name: site-keys
+          persistentVolumeClaim:
+            claimName: {{ include "eqlio.claimName" (dict "root" . "key" "siteKeys" "name" "site-keys") }}
+        - name: tmp
+          emptyDir:
+            sizeLimit: {{ .Values.worker.tmpSize }}
+        - name: shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: {{ .Values.worker.shmSize }}
+        {{- include "eqlio.certificateVolumes" . | nindent 8 }}
+      {{- with .Values.worker.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.worker.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if .Values.worker.affinity }}
+      affinity:
+        {{- toYaml .Values.worker.affinity | nindent 8 }}
+      {{- else if ne (include "eqlio.sharedVolumes" .) "true" }}
+      # ReadWriteOnce volumes can only be mounted on one node, so the worker goes where the API is.
+      affinity:
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  {{- include "eqlio.componentLabels" (dict "root" . "component" "api") | nindent 18 }}
+      {{- end }}

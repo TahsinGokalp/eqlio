@@ -157,6 +157,19 @@ jobs:
       - name: Load the toolbar from the installation on another origin
         run: tests/install/embed-check.sh
 
+  helm:
+    name: Helm chart
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/setup-helm@v4
+      - name: Install kubeconform
+        run: |
+          curl -fsSL https://github.com/yannh/kubeconform/releases/download/v0.7.0/kubeconform-linux-amd64.tar.gz \
+            | tar -xz -C /usr/local/bin kubeconform
+      - name: Lint, render and check the manifests
+        run: tests/install/helm-lint.sh
+
   action:
     name: GitHub Action
     needs: images

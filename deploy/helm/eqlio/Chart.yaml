@@ -1,0 +1,12 @@
+apiVersion: v2
+name: eqlio
+description: Self-hosted web accessibility testing - the API with the web interface, and the scan worker.
+type: application
+# The chart's own version; raised with every change to the chart.
+version: 0.1.0
+# The Eqlio release whose images are used when image.tag is not set.
+appVersion: "0.1.0"
+home: https://github.com/TahsinGokalp/eqlio
+sources:
+  - https://github.com/TahsinGokalp/eqlio
+kubeVersion: ">=1.25.0-0"

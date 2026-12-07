@@ -1,0 +1,18 @@
+# Several API and worker copies on shared volumes, with the key ring certificate and a connection string Secret.
+api:
+  replicaCount: 3
+worker:
+  replicaCount: 2
+persistence:
+  accessMode: ReadWriteMany
+  storageClass: nfs
+keyRingCertificate:
+  existingSecret: eqlio-key-ring
+  previousSecret: eqlio-previous-key-ring
+database:
+  connectionStringSecret:
+    name: eqlio-connection
+networkPolicy:
+  enabled: true
+  databaseCidrs:
+    - 10.30.0.5/32

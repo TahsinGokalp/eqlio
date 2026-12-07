@@ -6,15 +6,24 @@
     probe.py verify   signs in and checks that the scan, its issues, a screenshot, the AI key and the sign-in
                       details are readable
     probe.py scan     setup and one scan of the test site (the offline check)
+    probe.py copies   with two API copies (EQLIO_URL and EQLIO_URL_2, see helm-check.sh): signs in on the first
+                      and checks that the session, the seeded data and the encrypted secrets work on the second;
+                      saves a new AI key and scans through the second and reads both through the first
+
+EQLIO_URL, EQLIO_SITE and EQLIO_STATE change the API's address, the test site's address (as the worker sees it)
+and the state file.
 """
 import http.cookiejar
 import json
+import os
 import sys
 import time
 import urllib.error
 import urllib.request
 
-BASE = "http://api:8080"
+BASE = os.environ.get("EQLIO_URL", "http://api:8080")
+SITE = os.environ.get("EQLIO_SITE", "http://site/")
+STATE = os.environ.get("EQLIO_STATE", "/state/seed.json")
 EMAIL = "admin@example.org"
 PASSWORD = "correct horse battery"
 
@@ -71,10 +80,10 @@ def findings(scan_id):
         page += 1
 
 
-def scan_site(sign_in_details=False):
+def scan_site(sign_in_details=False, name="Offline test site"):
     _, project = call("POST", "/api/projects", {
-        "name": "Offline test site",
-        "baseUrl": "http://site/",
+        "name": name,
+        "baseUrl": SITE,
         "settings": {"maxPages": 5, "requestDelayMs": 0, "viewports": ["desktop"]},
     })
     if sign_in_details:
@@ -127,27 +136,64 @@ def main(mode):
         issue_id, size = screenshot_of(scan["id"], issues)
         state = {"project": project["id"], "scan": scan["id"], "issues": len(issues),
                  "screenshotIssue": issue_id, "screenshotBytes": size, "provider": provider["id"]}
-        with open("/state/seed.json", "w") as file:
+        with open(STATE, "w") as file:
             json.dump(state, file)
         print("seeded", state)
     elif mode == "verify":
-        with open("/state/seed.json") as file:
+        with open(STATE) as file:
             state = json.load(file)
         sign_in(setup=False)
-        _, detail = call("GET", f"/api/scans/{state['scan']}")
-        assert detail["summary"]["status"] == "completed", detail["summary"]
-        issues = findings(state["scan"])
-        assert len(issues) == state["issues"], (len(issues), state["issues"])
-        _, shot = call("GET", f"/api/scans/{state['scan']}/issues/{state['screenshotIssue']}/screenshot")
-        assert len(shot) == state["screenshotBytes"], "the screenshot differs"
-        _, ai = call("GET", "/api/ai")
-        provider = next(p for p in ai["providers"] if p["id"] == state["provider"])
-        assert provider["hasApiKey"] and not provider.get("apiKeyUnreadable"), provider
-        _, auth = call("GET", f"/api/projects/{state['project']}/authentication")
-        assert auth["configured"] and not auth["unreadable"] and auth["cookieNames"] == ["session"], auth
-        print("verified: scan, issues, screenshot, the encrypted AI key and the sign-in details are readable")
+        verify(state)
+    elif mode == "copies":
+        copies()
     else:
         raise SystemExit(__doc__)
+
+
+def verify(state):
+    _, detail = call("GET", f"/api/scans/{state['scan']}")
+    assert detail["summary"]["status"] == "completed", detail["summary"]
+    issues = findings(state["scan"])
+    assert len(issues) == state["issues"], (len(issues), state["issues"])
+    _, shot = call("GET", f"/api/scans/{state['scan']}/issues/{state['screenshotIssue']}/screenshot")
+    assert len(shot) == state["screenshotBytes"], "the screenshot differs"
+    ai_key_readable(state["provider"])
+    _, auth = call("GET", f"/api/projects/{state['project']}/authentication")
+    assert auth["configured"] and not auth["unreadable"] and auth["cookieNames"] == ["session"], auth
+    print("verified: scan, issues, screenshot, the encrypted AI key and the sign-in details are readable")
+
+
+def ai_key_readable(provider_id):
+    _, ai = call("GET", "/api/ai")
+    provider = next(p for p in ai["providers"] if p["id"] == provider_id)
+    assert provider["hasApiKey"] and not provider.get("apiKeyUnreadable"), provider
+
+
+def copies():
+    global BASE
+    first, second = BASE, os.environ["EQLIO_URL_2"]
+    with open(STATE) as file:
+        state = json.load(file)
+    sign_in(setup=False)
+    BASE = second
+    wait_healthy()
+    # The session cookie and request token the first copy issued are accepted by the second.
+    verify(state)
+    _, provider = call("POST", "/api/ai/providers", {
+        "name": "Second copy",
+        "kind": "openAiCompatible",
+        "baseUrl": "http://models.internal:11434/v1",
+        "apiKey": "sk-second-copy-0123456789",
+    })
+    project, scan, issues = scan_site(sign_in_details=True, name="Scanned through the second copy")
+    issue_id, size = screenshot_of(scan["id"], issues)
+    BASE = first
+    ai_key_readable(provider["id"])
+    _, auth = call("GET", f"/api/projects/{project['id']}/authentication")
+    assert auth["configured"] and not auth["unreadable"], auth
+    _, shot = call("GET", f"/api/scans/{scan['id']}/issues/{issue_id}/screenshot")
+    assert len(shot) == size, "the screenshot differs between the copies"
+    print("verified: both copies share the session, the key rings and the storage")
 
 
 if __name__ == "__main__":
