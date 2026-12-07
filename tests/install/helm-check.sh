@@ -37,7 +37,7 @@ trap cleanup EXIT
 
 free_port() { python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])'; }
 
-# Forwards a free local port to a pod or service ($2) and sets the variable named $1 to the address.
+# Forwards a free local port to port 8080 of a pod ($2) and sets the variable named $1 to the address.
 forward() {
   local port
   port=$(free_port)
@@ -119,7 +119,7 @@ done
 kubectl -n "$namespace" exec "$worker_pod" -- df -h /dev/shm | tail -1
 
 echo "== Seed: setup, an AI key, a project with sign-in details and a scan"
-forward url "service/$release"
+forward url "pod/$api_pod"
 EQLIO_URL=$url probe seed
 stop_forwards
 
