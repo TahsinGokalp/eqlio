@@ -69,6 +69,8 @@
     "webhookCreated": "Webhook añadido",
     "webhookChanged": "Webhook cambiado",
     "webhookDeleted": "Webhook eliminado",
+    "issueTrackerChanged": "Conexión con el gestor de incidencias cambiada",
+    "issueTrackerDeleted": "Conexión con el gestor de incidencias eliminada",
     "auditLocked": "Auditoría bloqueada",
     "auditDeleted": "Auditoría eliminada",
     "scanDeleted": "Análisis eliminado",

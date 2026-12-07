@@ -901,6 +901,22 @@ const keyboardWalk = {
 
 const evidencePng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
 
+const trackerConnection = {
+  kind: 'jiraCloud', baseUrl: 'https://example-with-a-long-site-name.atlassian.net', target: 'WEB', userName: 'ada@example.org', issueType: null,
+  labels: ['accessibility'], severityLabels: true, assignees: [], onFixed: 'close', autoOpenCritical: true, enabled: true,
+  tokenUnreadable: false, supportsAttachments: true, createdAt: '2026-12-07T09:00:00Z', updatedAt: '2026-12-07T09:00:00Z',
+}
+function trackerLinkOf(state) {
+  const base = { issueId: 101, kind: 'jiraCloud', includeScreenshot: false, automatic: false, createdAt: '2026-12-07T09:00:00Z', fixedSentAt: null, nextAttemptAt: null }
+  if (state.trackerLink === 'open') {
+    return { ...base, status: 'open', fixStatus: 'done', externalId: 'WEB-1234', url: 'https://example-with-a-long-site-name.atlassian.net/browse/WEB-1234', externalClosed: false, stateCheckedAt: '2026-12-07T10:00:00Z', attempts: 0, error: null, fixedSentAt: '2026-12-07T11:00:00Z', automatic: true }
+  }
+  if (state.trackerLink === 'failed') {
+    return { ...base, status: 'failed', fixStatus: 'none', externalId: null, url: null, externalClosed: null, stateCheckedAt: null, attempts: 6, error: 'Failed opening the issue: the token may not do this (403). You do not have permission to create issues in this project.' }
+  }
+  return null
+}
+
 async function fakeApi(route, state) {
   const url = new URL(route.request().url())
   const json = (status, body) =>
@@ -987,6 +1003,11 @@ async function fakeApi(route, state) {
     return json(200, { mailConfigured: !state.noMail, saved: true, recipients: ['web-team@example.org', 'accessibility-lead-with-a-long-address@example.org'], newIssues: 'critical', scanFailed: true, scoreDrop: 5 })
   }
   if (url.pathname === '/api/projects/p1/alerts') return json(400, { errors: { recipients: ['Not an address.'] } })
+  if (url.pathname === '/api/projects/p1/issue-tracker/summary') return state.tracker ? json(200, { kind: 'jiraCloud', enabled: true, supportsAttachments: true }) : json(204)
+  if (url.pathname === '/api/projects/p1/issue-tracker/test') return json(200, { succeeded: true, name: 'Website (WEB)', error: null })
+  if (url.pathname === '/api/projects/p1/issue-tracker' && route.request().method() === 'GET') return state.tracker ? json(200, trackerConnection) : json(204)
+  if (url.pathname === '/api/projects/p1/issue-tracker') return json(400, { errors: { baseUrl: ['10.0.0.5 is on the internal network. A self-hosted tracker there is reached only when it is listed in Scanner:AllowedPrivateTargets.'], token: ['Enter the access token.'] } })
+  if (/^\/api\/issues\/\d+\/tracker$/.test(url.pathname)) return json(200, { tracker: state.tracker ? { kind: 'jiraCloud', enabled: true, supportsAttachments: true } : null, link: trackerLinkOf(state) })
   if (url.pathname === '/api/projects/p1/webhooks' && route.request().method() === 'GET') return json(200, state.noWebhooks ? [] : webhooks)
   if (url.pathname === '/api/projects/p1/webhooks' && route.request().postDataJSON()?.kind === 'teams') return json(400, { errors: { url: ['example.org is not an address of Microsoft Teams. Use the address the service gives.'] } })
   if (url.pathname === '/api/projects/p1/webhooks') return json(400, { errors: { url: ['10.0.0.5 is on the internal network. Webhooks are sent there only when it is listed in Scanner:AllowedPrivateTargets.'] } })
@@ -1356,6 +1377,12 @@ const pages = [
     },
   },
   { name: 'scan-issues', path: '/scans/a1/issues', state: signedIn },
+  { name: 'project-tracker', path: '/projects/p1', state: { ...signedIn, tracker: true }, ready: '[data-testid="tracker-summary"]' },
+  { name: 'project-tracker-form-errors', path: '/projects/p1', state: { ...signedIn, noWebhooks: true }, act: async (page) => { await page.getByTestId('tracker-connect').click(); await page.locator('#tracker-kind-2').check(); await page.locator('#tracker-baseUrl').fill('https://10.0.0.5'); await page.locator('#tracker-target').fill('WEB'); await page.locator('#tracker-userName').fill('ada@example.org'); await page.locator('#tracker-token').fill('token-value'); await page.getByTestId('tracker-save').click(); await page.locator('#tracker-baseUrl-error').waitFor() } },
+  { name: 'issue-tracker-open', path: '/issues/101', state: { ...signedIn, tracker: true }, ready: '[data-testid="tracker-open-form"]' },
+  { name: 'issue-tracker-opened', path: '/issues/101', state: { ...signedIn, tracker: true, trackerLink: 'open' }, ready: '[data-testid="tracker-opened"]' },
+  { name: 'issue-tracker-failed', path: '/issues/101', state: { ...signedIn, tracker: true, trackerLink: 'failed' }, ready: '[data-testid="tracker-failed"]' },
+  { name: 'issues-tracker', path: '/projects/p1/issues', state: { ...signedIn, tracker: true }, ready: '[data-testid="bulk-tracker-form"]' },
   { name: 'issue', path: '/issues/101', state: signedIn },
   { name: 'issue-viewer', path: '/issues/101', state: { ...signedIn, role: 'viewer' } },
   { name: 'issue-comment-edit', path: '/issues/101', state: signedIn, act: async (page) => { await page.getByTestId('comment-edit').first().click(); await page.locator('#comment-edit-1').waitFor() } },

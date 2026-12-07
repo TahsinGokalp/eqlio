@@ -100,6 +100,8 @@
       "webhookCreated": "Heeft een webhook naar {detail} toegevoegd",
       "webhookChanged": "Heeft een webhook naar {detail} gewijzigd",
       "webhookDeleted": "Heeft een webhook naar {detail} verwijderd",
+      "issueTrackerChanged": "Heeft de koppeling met de issuetracker gewijzigd: {detail}",
+      "issueTrackerDeleted": "Heeft de koppeling met de issuetracker verwijderd: {detail}",
       "singleSignOnChanged": "Heeft single sign-on {detail} gewijzigd",
       "singleSignOnDeleted": "Heeft single sign-on verwijderd",
       "singleSignOnUserCreated": "Single sign-on heeft het account {target} aangemaakt als {detail}",

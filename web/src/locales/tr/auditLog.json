@@ -69,6 +69,8 @@
     "webhookCreated": "Webhook eklendi",
     "webhookChanged": "Webhook değiştirildi",
     "webhookDeleted": "Webhook silindi",
+    "issueTrackerChanged": "Sorun takip bağlantısı değiştirildi",
+    "issueTrackerDeleted": "Sorun takip bağlantısı kaldırıldı",
     "auditLocked": "Denetim kilitlendi",
     "auditDeleted": "Denetim silindi",
     "scanDeleted": "Tarama silindi",

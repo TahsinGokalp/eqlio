@@ -100,6 +100,8 @@
       "webhookCreated": "{detail} adresine webhook ekledi",
       "webhookChanged": "{detail} adresine giden webhook'u değiştirdi",
       "webhookDeleted": "{detail} adresine giden webhook'u sildi",
+      "issueTrackerChanged": "Sorun takip bağlantısını değiştirdi: {detail}",
+      "issueTrackerDeleted": "Sorun takip bağlantısını kaldırdı: {detail}",
       "singleSignOnChanged": "Tek oturum açmayı değiştirdi: {detail}",
       "singleSignOnDeleted": "Tek oturum açmayı kaldırdı",
       "singleSignOnUserCreated": "Tek oturum açma {target} hesabını {detail} olarak oluşturdu",

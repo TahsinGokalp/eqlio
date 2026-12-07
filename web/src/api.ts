@@ -1302,6 +1302,8 @@ export type SecurityEventKind =
   | 'webhookCreated'
   | 'webhookChanged'
   | 'webhookDeleted'
+  | 'issueTrackerChanged'
+  | 'issueTrackerDeleted'
   | 'singleSignOnChanged'
   | 'singleSignOnDeleted'
   | 'singleSignOnUserCreated'
@@ -1369,6 +1371,8 @@ export const auditLogKindGroups: { area: string; kinds: SecurityEventKind[] }[] 
       'webhookCreated',
       'webhookChanged',
       'webhookDeleted',
+      'issueTrackerChanged',
+      'issueTrackerDeleted',
     ],
   },
   { area: 'audits', kinds: ['auditLocked', 'auditDeleted'] },
@@ -1629,6 +1633,100 @@ export interface WebhookInput {
   secret?: string
   events: WebhookEvent[]
   enabled: boolean
+}
+
+export const issueTrackerKinds = ['gitHub', 'gitLab', 'jiraCloud', 'jiraDataCenter', 'azureDevOps'] as const
+export type IssueTrackerKind = (typeof issueTrackerKinds)[number]
+export const issueTrackerOnFixed = ['close', 'comment', 'nothing'] as const
+export type IssueTrackerOnFixed = (typeof issueTrackerOnFixed)[number]
+
+export interface IssueTrackerAssignee {
+  userId: string
+  /** The person in the tracker: GitHub login, GitLab user name, Jira account id or user name, Azure DevOps e-mail. */
+  external: string
+}
+
+/** A project's connection to its issue tracker; the token is never sent back. */
+export interface IssueTracker {
+  kind: IssueTrackerKind
+  /** Empty for github.com, gitlab.com and dev.azure.com. */
+  baseUrl: string | null
+  target: string
+  userName: string | null
+  issueType: string | null
+  labels: string[]
+  severityLabels: boolean
+  assignees: IssueTrackerAssignee[]
+  onFixed: IssueTrackerOnFixed
+  autoOpenCritical: boolean
+  enabled: boolean
+  /** The stored token cannot be decrypted (the key ring was lost); it must be entered again. */
+  tokenUnreadable: boolean
+  /** Whether a screenshot can be attached (not on GitHub). */
+  supportsAttachments: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface IssueTrackerInput {
+  kind: IssueTrackerKind
+  baseUrl: string | null
+  target: string
+  userName: string | null
+  /** Needed to connect, and again when the kind or address changes; left out keeps the stored one. */
+  token?: string
+  issueType: string | null
+  labels: string[]
+  severityLabels: boolean
+  assignees: IssueTrackerAssignee[]
+  onFixed: IssueTrackerOnFixed
+  autoOpenCritical: boolean
+  enabled: boolean
+}
+
+export interface IssueTrackerTest {
+  succeeded: boolean
+  name: string | null
+  error: string | null
+}
+
+/** The issue in the project's tracker that an Eqlio issue was opened as. */
+export interface IssueTrackerLink {
+  issueId: number
+  kind: IssueTrackerKind
+  status: 'pending' | 'open' | 'failed'
+  fixStatus: 'none' | 'pending' | 'done' | 'failed'
+  externalId: string | null
+  url: string | null
+  /** Whether it was closed in the tracker when last asked; Eqlio's status does not follow it. */
+  externalClosed: boolean | null
+  stateCheckedAt: string | null
+  includeScreenshot: boolean
+  automatic: boolean
+  attempts: number
+  /** Why the last attempt failed, in English. */
+  error: string | null
+  nextAttemptAt: string | null
+  fixedSentAt: string | null
+  createdAt: string
+}
+
+/** Which tracker a project is connected to, as everyone who sees its issues may know. */
+export interface IssueTrackerSummary {
+  kind: IssueTrackerKind
+  enabled: boolean
+  supportsAttachments: boolean
+}
+
+/** What an issue's page knows of the project's tracker and the issue there. */
+export interface IssueTrackerStatus {
+  tracker: IssueTrackerSummary | null
+  link: IssueTrackerLink | null
+}
+
+export interface IssueTrackerBulkResult {
+  queued: number
+  skipped: number
 }
 
 /** How users may sign in: with a password, through the organisation's identity provider, or both. */
@@ -3118,6 +3216,26 @@ export const api = {
     request<WebhookDelivery[]>(
       `/api/projects/${encodeURIComponent(projectId)}/webhooks/${encodeURIComponent(id)}/deliveries`,
     ),
+  getIssueTracker: async (projectId: string) =>
+    (await request<IssueTracker | undefined>(`/api/projects/${encodeURIComponent(projectId)}/issue-tracker`)) ?? null,
+  saveIssueTracker: (projectId: string, tracker: IssueTrackerInput) =>
+    request<IssueTracker>(`/api/projects/${encodeURIComponent(projectId)}/issue-tracker`, { method: 'PUT', body: json(tracker) }),
+  getIssueTrackerSummary: async (projectId: string) =>
+    (await request<IssueTrackerSummary | undefined>(`/api/projects/${encodeURIComponent(projectId)}/issue-tracker/summary`)) ?? null,
+  deleteIssueTracker: (projectId: string) =>
+    request<void>(`/api/projects/${encodeURIComponent(projectId)}/issue-tracker`, { method: 'DELETE' }),
+  testIssueTracker: (projectId: string, tracker: IssueTrackerInput) =>
+    request<IssueTrackerTest>(`/api/projects/${encodeURIComponent(projectId)}/issue-tracker/test`, { method: 'POST', body: json(tracker) }),
+  getIssueTrackerStatus: (issueId: number) => request<IssueTrackerStatus>(`/api/issues/${issueId}/tracker`),
+  openInIssueTracker: (issueId: number, includeScreenshot: boolean) =>
+    request<IssueTrackerLink>(`/api/issues/${issueId}/tracker`, { method: 'POST', body: json({ includeScreenshot }) }),
+  openManyInIssueTracker: (projectId: string, ids: number[], includeScreenshot: boolean) =>
+    request<IssueTrackerBulkResult>(`/api/projects/${encodeURIComponent(projectId)}/issue-tracker/issues`, {
+      method: 'POST',
+      body: json({ ids, includeScreenshot }),
+    }),
+  retryIssueTrackerLink: (issueId: number) => request<IssueTrackerLink>(`/api/issues/${issueId}/tracker/retry`, { method: 'POST' }),
+  refreshIssueTrackerLink: (issueId: number) => request<IssueTrackerLink>(`/api/issues/${issueId}/tracker/refresh`, { method: 'POST' }),
   getAuditTable: (projectId: string, id: string, language: string) =>
     request<AuditTable>(`${auditPath(projectId, id)}/table?` + queryString({ lang: language })),
   /** Download address of the audit's results by criterion; the browser sends the session cookie with it. */

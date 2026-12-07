@@ -69,6 +69,8 @@
     "webhookCreated": "Webhook adicionado",
     "webhookChanged": "Webhook alterado",
     "webhookDeleted": "Webhook eliminado",
+    "issueTrackerChanged": "Ligação ao sistema de registo de problemas alterada",
+    "issueTrackerDeleted": "Ligação ao sistema de registo de problemas removida",
     "auditLocked": "Auditoria bloqueada",
     "auditDeleted": "Auditoria eliminada",
     "scanDeleted": "Análise eliminada",

@@ -69,6 +69,8 @@
     "webhookCreated": "Webhook aggiunto",
     "webhookChanged": "Webhook modificato",
     "webhookDeleted": "Webhook eliminato",
+    "issueTrackerChanged": "Collegamento al sistema di tracciamento modificato",
+    "issueTrackerDeleted": "Collegamento al sistema di tracciamento rimosso",
     "auditLocked": "Audit bloccato",
     "auditDeleted": "Audit eliminato",
     "scanDeleted": "Scansione eliminata",

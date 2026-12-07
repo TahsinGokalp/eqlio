@@ -20,6 +20,7 @@ import FlowsSection from '@/components/projects/FlowsSection.vue'
 import DeleteProjectDialog from '@/components/projects/DeleteProjectDialog.vue'
 import AlertSection from '@/components/alerts/AlertSection.vue'
 import WebhookSection from '@/components/alerts/WebhookSection.vue'
+import IssueTrackerSection from '@/components/trackers/IssueTrackerSection.vue'
 import ScheduleSection from '@/components/projects/ScheduleSection.vue'
 import ReportSharesSection from '@/components/projects/ReportSharesSection.vue'
 import ToolbarSection from '@/components/projects/ToolbarSection.vue'
@@ -317,6 +318,7 @@ async function deleted() {
 
       <AlertSection v-if="hasRole('admin')" :key="`alerts-${project.id}`" :project-id="project.id" />
       <WebhookSection v-if="hasRole('admin')" :key="`webhooks-${project.id}`" :project-id="project.id" />
+      <IssueTrackerSection v-if="hasRole('admin')" :key="`tracker-${project.id}`" :project-id="project.id" />
 
       <section aria-labelledby="settings-heading" class="grid gap-3">
         <h2 id="settings-heading" class="text-lg font-semibold">{{ t('projects.form.settings') }}</h2>

@@ -100,6 +100,8 @@
       "webhookCreated": "A ajouté un webhook vers {detail}",
       "webhookChanged": "A modifié un webhook vers {detail}",
       "webhookDeleted": "A supprimé un webhook vers {detail}",
+      "issueTrackerChanged": "A modifié la connexion au gestionnaire de tickets : {detail}",
+      "issueTrackerDeleted": "A supprimé la connexion au gestionnaire de tickets : {detail}",
       "singleSignOnChanged": "A modifié l'authentification unique {detail}",
       "singleSignOnDeleted": "A supprimé l'authentification unique",
       "singleSignOnUserCreated": "L'authentification unique a créé le compte {target} en tant que {detail}",

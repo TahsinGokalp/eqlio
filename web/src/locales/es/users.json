@@ -100,6 +100,8 @@
       "webhookCreated": "Añadió un webhook a {detail}",
       "webhookChanged": "Cambió un webhook a {detail}",
       "webhookDeleted": "Eliminó un webhook a {detail}",
+      "issueTrackerChanged": "Cambió la conexión con el gestor de incidencias: {detail}",
+      "issueTrackerDeleted": "Eliminó la conexión con el gestor de incidencias: {detail}",
       "singleSignOnChanged": "Cambió el inicio de sesión único {detail}",
       "singleSignOnDeleted": "Quitó el inicio de sesión único",
       "singleSignOnUserCreated": "El inicio de sesión único creó la cuenta {target} como {detail}",

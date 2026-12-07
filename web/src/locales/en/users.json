@@ -100,6 +100,8 @@
       "webhookCreated": "Added a webhook to {detail}",
       "webhookChanged": "Changed a webhook to {detail}",
       "webhookDeleted": "Deleted a webhook to {detail}",
+      "issueTrackerChanged": "Changed the issue tracker connection: {detail}",
+      "issueTrackerDeleted": "Removed the issue tracker connection: {detail}",
       "singleSignOnChanged": "Changed single sign-on {detail}",
       "singleSignOnDeleted": "Removed single sign-on",
       "singleSignOnUserCreated": "Single sign-on created the account {target} as {detail}",

@@ -100,6 +100,8 @@
       "webhookCreated": "Dodanie webhooka do {detail}",
       "webhookChanged": "Zmiana webhooka do {detail}",
       "webhookDeleted": "Usunięcie webhooka do {detail}",
+      "issueTrackerChanged": "Zmiana połączenia z systemem zgłoszeń: {detail}",
+      "issueTrackerDeleted": "Usunięcie połączenia z systemem zgłoszeń: {detail}",
       "singleSignOnChanged": "Zmiana logowania jednokrotnego {detail}",
       "singleSignOnDeleted": "Usunięcie logowania jednokrotnego",
       "singleSignOnUserCreated": "Logowanie jednokrotne utworzyło konto {target} z rolą {detail}",

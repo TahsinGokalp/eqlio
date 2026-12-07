@@ -69,6 +69,8 @@
     "webhookCreated": "Webhook ajouté",
     "webhookChanged": "Webhook modifié",
     "webhookDeleted": "Webhook supprimé",
+    "issueTrackerChanged": "Connexion au gestionnaire de tickets modifiée",
+    "issueTrackerDeleted": "Connexion au gestionnaire de tickets supprimée",
     "auditLocked": "Audit verrouillé",
     "auditDeleted": "Audit supprimé",
     "scanDeleted": "Analyse supprimée",

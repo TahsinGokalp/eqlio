@@ -69,6 +69,8 @@
     "webhookCreated": "Webhook toegevoegd",
     "webhookChanged": "Webhook gewijzigd",
     "webhookDeleted": "Webhook verwijderd",
+    "issueTrackerChanged": "Koppeling met issuetracker gewijzigd",
+    "issueTrackerDeleted": "Koppeling met issuetracker verwijderd",
     "auditLocked": "Audit vergrendeld",
     "auditDeleted": "Audit verwijderd",
     "scanDeleted": "Scan verwijderd",
