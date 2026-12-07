@@ -1,0 +1,354 @@
+{
+  "rules": {
+    "accesskeys": {
+      "description": "Verifica che ogni valore dell'attributo accesskey sia univoco"
+    },
+    "area-alt": {
+      "description": "Verifica che gli elementi <area> delle mappe immagine abbiano un testo alternativo"
+    },
+    "aria-allowed-attr": {
+      "description": "Verifica che il ruolo di un elemento supporti i suoi attributi ARIA"
+    },
+    "aria-allowed-role": {
+      "description": "Verifica che il valore dell'attributo role sia appropriato per l'elemento"
+    },
+    "aria-braille-equivalent": {
+      "description": "Verifica che aria-braillelabel e aria-brailleroledescription abbiano un equivalente non braille"
+    },
+    "aria-command-name": {
+      "description": "Verifica che ogni button, link e menuitem ARIA abbia un nome accessibile",
+      "help": "I comandi ARIA devono avere un nome accessibile"
+    },
+    "aria-conditional-attr": {
+      "description": "Verifica che gli attributi ARIA vengano utilizzati come descritto nella specifica del ruolo dell'elemento"
+    },
+    "aria-deprecated-role": {
+      "description": "Verifica che gli elementi non utilizzino ruoli obsoleti"
+    },
+    "aria-dialog-name": {
+      "description": "Verifica che ogni nodo dialog e alertdialog ARIA abbia un nome accessibile"
+    },
+    "aria-hidden-body": {
+      "description": "Verifica che aria-hidden=\"true\" non sia presente sull'elemento body del documento"
+    },
+    "aria-hidden-focus": {
+      "description": "Verifica che gli elementi nascosti con aria-hidden non possano ricevere il focus né contengano elementi che possono riceverlo",
+      "help": "Un elemento nascosto con aria-hidden non deve poter ricevere il focus né contenere elementi che possono riceverlo"
+    },
+    "aria-input-field-name": {
+      "description": "Verifica che ogni campo di input ARIA abbia un nome accessibile",
+      "help": "I campi di input ARIA devono avere un nome accessibile"
+    },
+    "aria-meter-name": {
+      "description": "Verifica che ogni nodo meter ARIA abbia un nome accessibile"
+    },
+    "aria-progressbar-name": {
+      "description": "Verifica che ogni nodo progressbar ARIA abbia un nome accessibile"
+    },
+    "aria-prohibited-attr": {
+      "description": "Verifica che gli attributi ARIA non siano proibiti per il ruolo di un elemento"
+    },
+    "aria-required-attr": {
+      "description": "Verifica che gli elementi con ruoli ARIA abbiano tutti gli attributi ARIA obbligatori"
+    },
+    "aria-required-children": {
+      "description": "Verifica che gli elementi con un ruolo ARIA che richiede ruoli figlio contengano questi ultimi"
+    },
+    "aria-required-parent": {
+      "description": "Verifica che gli elementi con un ruolo ARIA che richiede ruoli genitore siano contenuti da questi ultimi"
+    },
+    "aria-roledescription": {
+      "description": "Verifica che aria-roledescription venga utilizzato solo su elementi con un ruolo implicito o esplicito"
+    },
+    "aria-roles": {
+      "description": "Verifica che tutti gli elementi con un attributo role utilizzino un valore valido"
+    },
+    "aria-tab-name": {
+      "description": "Verifica che ogni nodo tab ARIA abbia un nome accessibile",
+      "help": "I nodi tab ARIA devono avere un nome accessibile"
+    },
+    "aria-text": {
+      "description": "Verifica che role=\"text\" venga utilizzato su elementi senza discendenti che possono ricevere il focus",
+      "help": "\"role=text\" non deve avere discendenti che possono ricevere il focus"
+    },
+    "aria-toggle-field-name": {
+      "description": "Verifica che ogni campo di commutazione ARIA abbia un nome accessibile",
+      "help": "I campi di commutazione ARIA devono avere un nome accessibile"
+    },
+    "aria-tooltip-name": {
+      "description": "Verifica che ogni nodo tooltip ARIA abbia un nome accessibile"
+    },
+    "aria-treeitem-name": {
+      "description": "Verifica che ogni nodo treeitem ARIA abbia un nome accessibile"
+    },
+    "aria-valid-attr": {
+      "description": "Verifica che gli attributi che iniziano con aria- siano attributi ARIA validi"
+    },
+    "aria-valid-attr-value": {
+      "description": "Verifica che tutti gli attributi ARIA abbiano valori validi"
+    },
+    "audio-caption": {
+      "description": "Verifica che gli elementi <audio> abbiano sottotitoli",
+      "help": "Gli elementi <audio> devono avere una traccia di sottotitoli"
+    },
+    "autocomplete-valid": {
+      "description": "Verifica che l'attributo autocomplete sia corretto e adatto al campo del modulo"
+    },
+    "avoid-inline-spacing": {
+      "description": "Verifica che la spaziatura del testo impostata tramite attributi style possa essere regolata con fogli di stile personalizzati",
+      "help": "La spaziatura del testo in linea deve poter essere regolata con fogli di stile personalizzati"
+    },
+    "blink": {
+      "description": "Verifica che non vengano utilizzati elementi <blink>",
+      "help": "Gli elementi <blink> sono obsoleti e non devono essere utilizzati"
+    },
+    "button-name": {
+      "description": "Verifica che i pulsanti abbiano un testo distinguibile"
+    },
+    "bypass": {
+      "description": "Verifica che ogni pagina abbia almeno un meccanismo che consenta all'utente di saltare la navigazione e passare direttamente al contenuto"
+    },
+    "color-contrast": {
+      "description": "Verifica che il contrasto tra i colori in primo piano e di sfondo soddisfi le soglie minime del rapporto di contrasto WCAG 2 AA"
+    },
+    "color-contrast-enhanced": {
+      "description": "Verifica che il contrasto tra i colori in primo piano e di sfondo soddisfi le soglie di rapporto di contrasto avanzato WCAG 2 AAA"
+    },
+    "css-orientation-lock": {
+      "description": "Verifica che il contenuto non sia bloccato in un orientamento di visualizzazione specifico e che sia utilizzabile in tutti gli orientamenti",
+      "help": "Le media query CSS non devono bloccare l'orientamento di visualizzazione"
+    },
+    "definition-list": {
+      "description": "Verifica che gli elementi <dl> siano strutturati correttamente"
+    },
+    "dlitem": {
+      "description": "Verifica che gli elementi <dt> e <dd> siano contenuti in un <dl>"
+    },
+    "document-title": {
+      "description": "Verifica che ogni documento HTML contenga un elemento <title> non vuoto"
+    },
+    "duplicate-id": {
+      "description": "Verifica che ogni valore dell'attributo id sia univoco"
+    },
+    "duplicate-id-active": {
+      "description": "Verifica che ogni valore dell'attributo id degli elementi attivi sia univoco"
+    },
+    "duplicate-id-aria": {
+      "description": "Verifica che ogni valore dell'attributo id utilizzato in ARIA e nelle etichette sia univoco"
+    },
+    "empty-heading": {
+      "description": "Verifica che le intestazioni abbiano un testo distinguibile"
+    },
+    "empty-table-header": {
+      "description": "Verifica che le intestazioni di tabella abbiano un testo distinguibile"
+    },
+    "focus-order-semantics": {
+      "description": "Verifica che gli elementi presenti nell'ordine del focus abbiano un ruolo appropriato per il contenuto interattivo"
+    },
+    "form-field-multiple-labels": {
+      "description": "Verifica che il campo del modulo non abbia più elementi label",
+      "help": "Il campo del modulo non deve avere più elementi label"
+    },
+    "frame-focusable-content": {
+      "description": "Verifica che gli elementi <frame> e <iframe> con contenuto che può ricevere il focus non abbiano tabindex=-1",
+      "help": "I frame con contenuto che può ricevere il focus non devono avere tabindex=-1"
+    },
+    "frame-tested": {
+      "description": "Verifica che gli elementi <iframe> e <frame> contengano lo script axe-core",
+      "help": "I frame devono essere testati con axe-core"
+    },
+    "frame-title": {
+      "description": "Verifica che gli elementi <iframe> e <frame> abbiano un nome accessibile",
+      "help": "I frame devono avere un nome accessibile"
+    },
+    "frame-title-unique": {
+      "description": "Verifica che gli elementi <iframe> e <frame> contengano un attributo title univoco",
+      "help": "I frame devono avere un attributo title univoco"
+    },
+    "heading-order": {
+      "description": "Verifica che l'ordine delle intestazioni sia semanticamente corretto"
+    },
+    "hidden-content": {
+      "description": "Informa gli utenti sul contenuto nascosto."
+    },
+    "html-has-lang": {
+      "description": "Verifica che ogni documento HTML abbia un attributo lang"
+    },
+    "html-lang-valid": {
+      "description": "Verifica che l'attributo lang dell'elemento <html> abbia un valore valido"
+    },
+    "html-xml-lang-mismatch": {
+      "description": "Verifica che gli elementi HTML con attributi lang e xml:lang validi indichino la stessa lingua di base della pagina"
+    },
+    "identical-links-same-purpose": {
+      "description": "Verifica che i link con lo stesso nome accessibile abbiano uno scopo simile",
+      "help": "I link con lo stesso nome devono avere uno scopo simile"
+    },
+    "image-alt": {
+      "description": "Verifica che gli elementi <img> abbiano un testo alternativo o un ruolo none o presentation"
+    },
+    "image-redundant-alt": {
+      "description": "Verifica che l'alternativa testuale delle immagini non venga ripetuta come testo"
+    },
+    "input-button-name": {
+      "description": "Verifica che i pulsanti di input abbiano un testo distinguibile"
+    },
+    "input-image-alt": {
+      "description": "Verifica che gli elementi <input type=\"image\"> abbiano un testo alternativo"
+    },
+    "label": {
+      "description": "Verifica che ogni elemento del modulo abbia un'etichetta"
+    },
+    "label-content-name-mismatch": {
+      "description": "Verifica che gli elementi etichettati tramite il loro contenuto abbiano il testo visibile come parte del nome accessibile",
+      "help": "Gli elementi devono avere il testo visibile come parte del nome accessibile"
+    },
+    "label-title-only": {
+      "description": "Verifica che ogni elemento del modulo abbia un'etichetta visibile e non sia etichettato solo con etichette nascoste o con gli attributi title o aria-describedby"
+    },
+    "landmark-banner-is-top-level": {
+      "description": "Verifica che il landmark banner sia al livello superiore"
+    },
+    "landmark-complementary-is-top-level": {
+      "description": "Verifica che il landmark complementary o l'elemento aside sia al livello superiore"
+    },
+    "landmark-contentinfo-is-top-level": {
+      "description": "Verifica che il landmark contentinfo sia al livello superiore"
+    },
+    "landmark-main-is-top-level": {
+      "description": "Verifica che il landmark main sia al livello superiore"
+    },
+    "landmark-no-duplicate-banner": {
+      "description": "Verifica che il documento abbia al massimo un landmark banner"
+    },
+    "landmark-no-duplicate-contentinfo": {
+      "description": "Verifica che il documento abbia al massimo un landmark contentinfo"
+    },
+    "landmark-no-duplicate-main": {
+      "description": "Verifica che il documento abbia al massimo un landmark main"
+    },
+    "landmark-one-main": {
+      "description": "Verifica che il documento abbia un landmark main"
+    },
+    "landmark-unique": {
+      "description": "Verifica che i landmark siano univoci",
+      "help": "I landmark devono avere un ruolo univoco o una combinazione univoca di ruolo, etichetta e titolo (cioè di nome accessibile)"
+    },
+    "link-in-text-block": {
+      "description": "Verifica che i link si distinguano dal testo circostante in un modo che non dipende dal colore",
+      "help": "I link devono essere distinguibili senza fare affidamento sul colore"
+    },
+    "link-name": {
+      "description": "Verifica che i link abbiano un testo distinguibile",
+      "help": "I link devono avere un testo distinguibile"
+    },
+    "list": {
+      "description": "Verifica che gli elenchi siano strutturati correttamente"
+    },
+    "listitem": {
+      "description": "Verifica che gli elementi <li> siano utilizzati in modo semantico"
+    },
+    "marquee": {
+      "description": "Verifica che non vengano utilizzati elementi <marquee>",
+      "help": "Gli elementi <marquee> sono obsoleti e non devono essere utilizzati"
+    },
+    "meta-refresh": {
+      "description": "Verifica che <meta http-equiv=\"refresh\"> non venga utilizzato per un aggiornamento ritardato",
+      "help": "L'aggiornamento ritardato al di sotto delle 20 ore non deve essere utilizzato"
+    },
+    "meta-refresh-no-exceptions": {
+      "description": "Verifica che <meta http-equiv=\"refresh\"> non venga utilizzato per un aggiornamento ritardato",
+      "help": "L'aggiornamento ritardato non deve essere utilizzato"
+    },
+    "meta-viewport": {
+      "description": "Verifica che <meta name=\"viewport\"> non disabiliti il ridimensionamento e lo zoom del testo"
+    },
+    "meta-viewport-large": {
+      "description": "Verifica che <meta name=\"viewport\"> consenta un ingrandimento significativo"
+    },
+    "nested-interactive": {
+      "description": "Verifica che i controlli interattivi non siano annidati, poiché non sempre vengono annunciati dagli screen reader o possono causare problemi di focus alle tecnologie assistive"
+    },
+    "no-autoplay-audio": {
+      "description": "Verifica che gli elementi <video> o <audio> non riproducano automaticamente l'audio per più di 3 secondi senza un meccanismo per fermarlo o disattivarlo"
+    },
+    "object-alt": {
+      "description": "Verifica che gli elementi <object> abbiano un testo alternativo"
+    },
+    "p-as-heading": {
+      "description": "Verifica che grassetto, corsivo e dimensione del carattere non vengano utilizzati per far sembrare un elemento <p> un'intestazione",
+      "help": "Gli elementi <p> formattati non devono essere utilizzati come intestazioni"
+    },
+    "page-has-heading-one": {
+      "description": "Verifica che la pagina, o almeno uno dei suoi frame, contenga un'intestazione di livello uno"
+    },
+    "presentation-role-conflict": {
+      "description": "Verifica che gli elementi contrassegnati come presentazionali non abbiano attributi ARIA globali o tabindex, in modo che tutti gli screen reader li ignorino",
+      "help": "Gli elementi contrassegnati come presentazionali devono essere ignorati in modo coerente"
+    },
+    "region": {
+      "description": "Verifica che tutti i contenuti della pagina siano contenuti nei landmark"
+    },
+    "role-img-alt": {
+      "description": "Verifica che gli elementi [role=\"img\"] e [role=\"image\"] abbiano un testo alternativo",
+      "help": "Gli elementi [role=\"img\"] e [role=\"image\"] devono avere un testo alternativo"
+    },
+    "scope-attr-valid": {
+      "description": "Verifica che l'attributo scope venga utilizzato correttamente nelle tabelle"
+    },
+    "scrollable-region-focusable": {
+      "description": "Verifica che gli elementi con contenuto scorrevole siano accessibili da tastiera in Safari",
+      "help": "Una regione scorrevole deve essere accessibile da tastiera"
+    },
+    "select-name": {
+      "description": "Verifica che l'elemento select abbia un nome accessibile"
+    },
+    "server-side-image-map": {
+      "description": "Verifica che non vengano utilizzate mappe immagine lato server",
+      "help": "Le mappe immagine lato server non devono essere utilizzate"
+    },
+    "skip-link": {
+      "description": "Verifica che tutti i link per saltare al contenuto puntino a un elemento che può ricevere il focus",
+      "help": "La destinazione del link per saltare al contenuto deve esistere e poter ricevere il focus"
+    },
+    "summary-name": {
+      "description": "Verifica che gli elementi summary abbiano un testo distinguibile",
+      "help": "Gli elementi summary devono avere un testo distinguibile"
+    },
+    "svg-img-alt": {
+      "description": "Verifica che gli elementi <svg> con un ruolo img, image, graphics-document o graphics-symbol abbiano un testo accessibile",
+      "help": "Gli elementi <svg> con un ruolo img o image devono avere un testo alternativo"
+    },
+    "tabindex": {
+      "description": "Verifica che i valori degli attributi tabindex non siano maggiori di 0"
+    },
+    "table-duplicate-name": {
+      "description": "Verifica che l'elemento <caption> non contenga lo stesso testo dell'attributo summary"
+    },
+    "table-fake-caption": {
+      "description": "Verifica che le tabelle con una didascalia utilizzino l'elemento <caption>."
+    },
+    "target-size": {
+      "description": "Verifica che gli obiettivi tattili abbiano dimensioni e spaziatura sufficienti",
+      "help": "Tutti gli obiettivi tattili devono essere grandi 24px o lasciare spazio sufficiente"
+    },
+    "td-has-header": {
+      "description": "Verifica che ogni cella di dati non vuota in una <table> più grande di 3x3 abbia una o più intestazioni di tabella",
+      "help": "Gli elementi <td> non vuoti in una <table> più grande devono avere un'intestazione di tabella associata"
+    },
+    "td-headers-attr": {
+      "description": "Verifica che ogni cella di una tabella che utilizza l'attributo headers si riferisca solo ad altri elementi <th> della stessa tabella",
+      "help": "L'attributo headers delle celle di tabella deve riferirsi ad altri elementi <th> della stessa tabella"
+    },
+    "th-has-data-cells": {
+      "description": "Verifica che gli elementi <th> e gli elementi con role=columnheader/rowheader abbiano celle di dati da descrivere"
+    },
+    "valid-lang": {
+      "description": "Verifica che gli attributi lang abbiano valori validi"
+    },
+    "video-caption": {
+      "description": "Verifica che gli elementi <video> abbiano sottotitoli",
+      "help": "Gli elementi <video> devono avere sottotitoli"
+    }
+  }
+}

@@ -6,8 +6,9 @@
   "column": "Puntuación",
   "inline": "Puntuación: {value}",
   "note": "La puntuación refleja solo las comprobaciones automáticas. No es una declaración de conformidad: las comprobaciones automáticas cubren solo una parte de WCAG, y una persona debe comprobar el resto.",
-  "how": "Se calcula a partir de la gravedad de cada fallo y de la proporción de páginas comprobadas a las que afecta. Se excluyen las buenas prácticas, los resultados que las comprobaciones no pudieron decidir, los problemas ignorados y los falsos positivos. Versión de la fórmula {version}.",
+  "how": "Se calcula a partir de la gravedad de cada fallo y de la proporción de páginas comprobadas a las que afecta. Se excluyen las buenas prácticas, los fallos de reglas que solo comprueban criterios de nivel AAA, los resultados que las comprobaciones no pudieron decidir, los problemas ignorados y los falsos positivos. Versión de la fórmula {version}.",
   "issuesHeading": "Problemas contados por gravedad",
+  "aaaIssues": "Fallos de reglas de nivel AAA, fuera de la puntuación: {count}",
   "fromScan": "Del último análisis terminado, iniciado el {date}.",
   "openScan": "Abrir ese análisis"
 }

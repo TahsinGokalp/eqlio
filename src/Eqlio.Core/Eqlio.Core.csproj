@@ -28,12 +28,20 @@
     <EmbeddedResource Include="../../web/src/rules/locales/de.json" LogicalName="Eqlio.RuleTexts.de.json" Link="Rules/Texts/de.json" />
     <EmbeddedResource Include="../../web/src/rules/locales/fr.json" LogicalName="Eqlio.RuleTexts.fr.json" Link="Rules/Texts/fr.json" />
     <EmbeddedResource Include="../../web/src/rules/locales/es.json" LogicalName="Eqlio.RuleTexts.es.json" Link="Rules/Texts/es.json" />
+    <EmbeddedResource Include="../../web/src/rules/locales/it.json" LogicalName="Eqlio.RuleTexts.it.json" Link="Rules/Texts/it.json" />
+    <EmbeddedResource Include="../../web/src/rules/locales/nl.json" LogicalName="Eqlio.RuleTexts.nl.json" Link="Rules/Texts/nl.json" />
+    <EmbeddedResource Include="../../web/src/rules/locales/pt.json" LogicalName="Eqlio.RuleTexts.pt.json" Link="Rules/Texts/pt.json" />
+    <EmbeddedResource Include="../../web/src/rules/locales/pl.json" LogicalName="Eqlio.RuleTexts.pl.json" Link="Rules/Texts/pl.json" />
     <EmbeddedResource Include="../../web/src/rules/locales/keyboard.json" LogicalName="Eqlio.RuleTexts.keyboard.json" Link="Rules/Texts/keyboard.json" />
     <EmbeddedResource Include="../../web/src/rules/locales/layout.json" LogicalName="Eqlio.RuleTexts.layout.json" Link="Rules/Texts/layout.json" />
     <EmbeddedResource Include="../../web/src/rules/locales/modes.json" LogicalName="Eqlio.RuleTexts.modes.json" Link="Rules/Texts/modes.json" />
     <EmbeddedResource Include="../../web/src/rules/locales/engine/de.json" LogicalName="Eqlio.RuleTexts.engine.de.json" Link="Rules/Texts/engine/de.json" />
     <EmbeddedResource Include="../../web/src/rules/locales/engine/fr.json" LogicalName="Eqlio.RuleTexts.engine.fr.json" Link="Rules/Texts/engine/fr.json" />
     <EmbeddedResource Include="../../web/src/rules/locales/engine/es.json" LogicalName="Eqlio.RuleTexts.engine.es.json" Link="Rules/Texts/engine/es.json" />
+    <EmbeddedResource Include="../../web/src/rules/locales/engine/it.json" LogicalName="Eqlio.RuleTexts.engine.it.json" Link="Rules/Texts/engine/it.json" />
+    <EmbeddedResource Include="../../web/src/rules/locales/engine/nl.json" LogicalName="Eqlio.RuleTexts.engine.nl.json" Link="Rules/Texts/engine/nl.json" />
+    <EmbeddedResource Include="../../web/src/rules/locales/engine/pt.json" LogicalName="Eqlio.RuleTexts.engine.pt.json" Link="Rules/Texts/engine/pt.json" />
+    <EmbeddedResource Include="../../web/src/rules/locales/engine/pl.json" LogicalName="Eqlio.RuleTexts.engine.pl.json" Link="Rules/Texts/engine/pl.json" />
     <EmbeddedResource Include="../../web/src/help/rules/en/*.md" LogicalName="Eqlio.RuleHelp.%(Filename)" Link="Rules/Help/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../web/src/guided/tests.json" LogicalName="Eqlio.GuidedTests.json" Link="Audits/GuidedTests.json" />
   </ItemGroup>

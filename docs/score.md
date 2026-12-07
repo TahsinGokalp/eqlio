@@ -4,12 +4,13 @@ Eqlio gives every scan, and every project, a score from 0 to 100. It summarises 
 
 > The score reflects only the automated checks. It is not a statement of conformance: automated checks cover only part of WCAG, and a person needs to check the rest. The interface says so wherever it shows a score.
 
-## Formula, version 1
+## Formula, version 2
 
 **What counts.** A scan's score is computed from its *counted issues*: the issues (see [Issue grouping](issue-grouping.md)) the scan found as failures (`violation`) of a rule that checks at least one WCAG success criterion, on pages the scan checked (`completed`). Left out are:
 
 - results the engine could not decide on (`needsReview`), unless a person decided they are a `problem`, which makes them failures (see [Needs review](development.md#needs-review)); `notProblem` and `later` never count;
 - best practices: rules that no success criterion requires;
+- failures of rules that check only level AAA criteria, such as `color-contrast-enhanced` (1.4.6) or `layout-target-size-enhanced` (2.5.5), which run only in a level AAA project. They are counted apart, the same way, as `aaaIssues`, and shown next to the score. A rule that checks a level A or AA criterion as well, such as `reduced-motion` (2.2.2 and 2.3.3), counts as before. WCAG does not recommend AAA as a general policy for entire sites, and keeping these failures out keeps the scores of AA and AAA projects comparable;
 - issues whose status is `ignored` or `falsePositive` (open and fixed issues count, so a past scan keeps counting what it found when the issue was fixed later);
 - occurrences on pages that failed, were skipped or were not reached.
 
@@ -52,17 +53,18 @@ Every score carries the version of the formula it was computed with (`version`).
 | Version | Changes |
 |---|---|
 | 1 | First formula |
+| 2 | Failures of rules that check only level AAA criteria no longer count; they are given apart as `aaaIssues` |
 
 ## API
 
 `score` is part of each scan summary (`GET /api/scans`, `GET /api/scans/{id}`, `GET /api/projects/{id}/scans` and each project's `lastScan` in `GET /api/projects`):
 
 ```json
-"score": { "value": 37, "version": 1, "issues": { "critical": 1, "serious": 0, "moderate": 0, "minor": 0 } }
+"score": { "value": 37, "version": 2, "issues": { "critical": 1, "serious": 0, "moderate": 0, "minor": 0 }, "aaaIssues": 0 }
 ```
 
 `GET /api/projects/{id}`, and each project in `GET /api/projects`, carries the project's score with the scan it comes from, or `null` while no scan has checked a page:
 
 ```json
-"score": { "scanId": "…", "scannedAt": "2026-12-01T10:00:00+00:00", "value": 37, "version": 1, "issues": { … } }
+"score": { "scanId": "…", "scannedAt": "2026-12-01T10:00:00+00:00", "value": 37, "version": 2, "issues": { … }, "aaaIssues": 0 }
 ```

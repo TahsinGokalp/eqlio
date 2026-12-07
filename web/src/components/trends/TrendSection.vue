@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { api, UnauthorizedError, type ProjectTrend, type TrendPoint } from '@/api'
 import ScoreNote from '@/components/score/ScoreNote.vue'
 import TrendChart, { type ChartSeries } from '@/components/trends/TrendChart.vue'
@@ -14,7 +14,7 @@ const props = defineProps<{
   refreshKey?: string | null
 }>()
 
-const { t, d } = useI18n()
+const { t, d } = useLocaleFormats()
 
 const range = ref<TrendRange>('all')
 const trend = ref<ProjectTrend | null>(null)

@@ -140,7 +140,7 @@ public static class MailSettingsEndpoints
     }
 }
 
-/// <param name="Language">The language of the test message: en, tr, de, fr or es; English when left out.</param>
+/// <param name="Language">The language of the test message: en, tr, de, fr, es, it, nl, pt or pl; English when left out.</param>
 public record MailTestRequest(string? To, string? Language);
 
 /// <param name="Error">Why the message could not be sent, in English; empty when it was.</param>

@@ -3,7 +3,7 @@
 
 import type { Feature } from './config'
 
-export const LANGS = ['en', 'tr', 'de', 'fr', 'es'] as const
+export const LANGS = ['en', 'tr', 'de', 'fr', 'es', 'it', 'nl', 'pt', 'pl'] as const
 export type Lang = (typeof LANGS)[number]
 
 export const COLOR_MODES = ['default', 'contrast', 'dark', 'grayscale'] as const

@@ -1,0 +1,21 @@
+{
+  "appName": "Eqlio",
+  "tagline": "Toegankelijkheid zonder drempels",
+  "language": "Taal",
+  "theme": {
+    "label": "Thema",
+    "light": "Licht",
+    "dark": "Donker",
+    "system": "Zoals het apparaat"
+  },
+  "pageTitle": "{page} – Eqlio",
+  "loading": "Laden…",
+  "cancel": "Annuleren",
+  "errors": {
+    "generic": "Er ging iets mis. Probeer het opnieuw.",
+    "tooManyAttempts": "Te veel pogingen. Wacht een minuut en probeer het opnieuw.",
+    "requestToken": "Je sessietoken is verlopen. Laad de pagina opnieuw en probeer het nog eens.",
+    "sessionEnded": "Je sessie is beëindigd. Log opnieuw in.",
+    "forbidden": "Je rol staat dit niet toe."
+  }
+}

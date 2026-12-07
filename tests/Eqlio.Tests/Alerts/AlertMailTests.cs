@@ -31,6 +31,10 @@ public sealed class AlertMailTests
     [InlineData("de", "Example <shop>: neue kritische Probleme (2)", "Neue Probleme (2)", "Abbildungen müssen einen Alternativtext besitzen", "Kritisch", "Prüfung in Eqlio öffnen")]
     [InlineData("fr", "Example <shop>\u00a0: nouveaux problèmes critiques (2)", "Nouveaux problèmes (2)", "Les images doivent avoir une alternative textuelle", "Critique", "Ouvrir l'analyse dans Eqlio")]
     [InlineData("es", "Example <shop>: nuevos problemas críticos (2)", "Nuevos problemas (2)", "Las imágenes deben tener texto alternativo", "Crítico", "Abrir el análisis en Eqlio")]
+    [InlineData("it", "Example <shop>: nuovi problemi critici (2)", "Nuovi problemi (2)", "Le immagini devono avere un testo alternativo", "Critico", "Apri la scansione in Eqlio")]
+    [InlineData("pl", "Example <shop>: nowe problemy krytyczne (2)", "Nowe problemy (2)", "Obrazy muszą mieć tekst alternatywny", "Krytyczny", "Otwórz skanowanie w Eqlio")]
+    [InlineData("pt", "Example <shop>: novos problemas críticos (2)", "Problemas novos (2)", "As imagens devem ter texto alternativo", "Crítico", "Abrir a análise no Eqlio")]
+    [InlineData("nl", "Example <shop>: nieuwe kritieke problemen (2)", "Nieuwe problemen (2)", "Afbeeldingen moeten een tekstalternatief hebben", "Kritiek", "Open de scan in Eqlio")]
     public void An_alert_is_written_in_the_projects_language_as_text_and_accessible_html(
         string language, string subject, string heading, string rule, string severity, string link)
     {
@@ -94,7 +98,11 @@ public sealed class AlertMailTests
     [InlineData("de", "Eqlio: Testnachricht")]
     [InlineData("fr", "Eqlio\u00a0: message de test")]
     [InlineData("es", "Eqlio: mensaje de prueba")]
-    [InlineData("pt", "Eqlio: test message")]
+    [InlineData("it", "Eqlio: messaggio di prova")]
+    [InlineData("pl", "Eqlio: wiadomość testowa")]
+    [InlineData("nl", "Eqlio: testbericht")]
+    [InlineData("pt", "Eqlio: mensagem de teste")]
+    [InlineData("ja", "Eqlio: test message")]
     public void The_test_message_is_in_the_chosen_language(string language, string subject)
     {
         var mail = AlertMail.Test("me@example.org", language);

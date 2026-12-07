@@ -8,14 +8,22 @@
         "tr": "Hareketin azaltılması istendiğinde animasyonlar ve hareket eden içerik durmalı",
         "de": "Animationen und bewegte Inhalte sollten anhalten, wenn weniger Bewegung gewünscht wird",
         "fr": "Les animations et les contenus en mouvement devraient s'arrêter quand on demande moins de mouvement",
-        "es": "Las animaciones y el contenido en movimiento deberían detenerse cuando se pide reducir el movimiento"
+        "es": "Las animaciones y el contenido en movimiento deberían detenerse cuando se pide reducir el movimiento",
+        "it": "Le animazioni e i contenuti in movimento dovrebbero fermarsi quando si chiede di ridurre il movimento",
+        "nl": "Animaties en bewegende content zouden moeten stoppen als mensen om minder beweging vragen",
+        "pt": "As animações e o conteúdo em movimento devem parar quando se pede menos movimento",
+        "pl": "Animacje i ruchoma treść powinny się zatrzymać, gdy użytkownik prosi o ograniczenie ruchu"
       },
       "description": {
         "en": "Turns on the reduced motion preference and finds animations that still run for more than five seconds and content that still moves or fades by itself",
         "tr": "Hareketi azaltma tercihini açar; beş saniyeden uzun süren animasyonları ve kendiliğinden hareket etmeyi ya da solup belirmeyi sürdüren içeriği bulur",
         "de": "Schaltet die Einstellung für weniger Bewegung ein und findet Animationen, die noch länger als fünf Sekunden laufen, und Inhalte, die sich weiter von selbst bewegen oder ein- und ausblenden",
         "fr": "Active la préférence de mouvement réduit et trouve les animations qui durent encore plus de cinq secondes et les contenus qui bougent ou apparaissent et disparaissent encore d'eux-mêmes",
-        "es": "Activa la preferencia de movimiento reducido y encuentra las animaciones que siguen durando más de cinco segundos y el contenido que sigue moviéndose o apareciendo y desapareciendo por sí solo"
+        "es": "Activa la preferencia de movimiento reducido y encuentra las animaciones que siguen durando más de cinco segundos y el contenido que sigue moviéndose o apareciendo y desapareciendo por sí solo",
+        "it": "Attiva la preferenza di movimento ridotto e trova le animazioni che durano ancora più di cinque secondi e i contenuti che si muovono o compaiono e scompaiono ancora da soli",
+        "nl": "Zet de voorkeur voor minder beweging aan en vindt animaties die nog langer dan vijf seconden lopen en content die nog vanzelf beweegt of vervaagt",
+        "pt": "Ativa a preferência de movimento reduzido e encontra as animações que continuam a durar mais de cinco segundos e o conteúdo que continua a mover-se ou a aparecer e desaparecer sozinho",
+        "pl": "Włącza preferencję ograniczonego ruchu i znajduje animacje, które nadal trwają dłużej niż pięć sekund, oraz treść, która nadal sama się porusza lub pojawia i znika"
       }
     },
     "forced-colors-visibility": {
@@ -26,14 +34,22 @@
         "tr": "Zorunlu renklerde kontrol öğelerinin kenarları ve simgeler görünür kalmalı",
         "de": "Ränder von Bedienelementen und Symbole sollten mit erzwungenen Farben sichtbar bleiben",
         "fr": "Les bords des commandes et les icônes devraient rester visibles avec les couleurs forcées",
-        "es": "Los bordes de los controles y los iconos deberían seguir siendo visibles con colores forzados"
+        "es": "Los bordes de los controles y los iconos deberían seguir siendo visibles con colores forzados",
+        "it": "I bordi dei controlli e le icone dovrebbero restare visibili con i colori forzati",
+        "nl": "Randen van bedieningselementen en pictogrammen zouden zichtbaar moeten blijven met geforceerde kleuren",
+        "pt": "Os contornos dos controlos e os ícones devem continuar visíveis com cores forçadas",
+        "pl": "Krawędzie kontrolek i ikony powinny pozostać widoczne przy wymuszonych kolorach"
       },
       "description": {
         "en": "Turns on forced colours, as with a high contrast theme, and finds controls whose edge was drawn only with a background or a shadow and small pictures that become one flat colour",
         "tr": "Yüksek kontrast temasındaki gibi zorunlu renkleri açar; kenarı yalnız arka plan ya da gölgeyle çizilmiş kontrol öğelerini ve tek düz renge dönüşen küçük resimleri bulur",
         "de": "Schaltet erzwungene Farben ein, wie bei einem Kontrastdesign, und findet Bedienelemente, deren Rand nur durch einen Hintergrund oder Schatten gezeichnet war, und kleine Bilder, die zu einer einzigen Farbfläche werden",
         "fr": "Active les couleurs forcées, comme avec un thème à contraste élevé, et trouve les commandes dont le bord n'était dessiné que par un arrière-plan ou une ombre et les petites images qui deviennent une seule couleur unie",
-        "es": "Activa los colores forzados, como con un tema de alto contraste, y encuentra los controles cuyo borde solo se dibujaba con un fondo o una sombra y las imágenes pequeñas que se convierten en un solo color plano"
+        "es": "Activa los colores forzados, como con un tema de alto contraste, y encuentra los controles cuyo borde solo se dibujaba con un fondo o una sombra y las imágenes pequeñas que se convierten en un solo color plano",
+        "it": "Attiva i colori forzati, come con un tema ad alto contrasto, e trova i controlli il cui bordo era disegnato solo con uno sfondo o un'ombra e le piccole immagini che diventano un unico colore uniforme",
+        "nl": "Zet geforceerde kleuren aan, zoals bij een thema met hoog contrast, en vindt bedieningselementen waarvan de rand alleen met een achtergrond of schaduw is getekend en kleine afbeeldingen die één egale kleur worden",
+        "pt": "Ativa as cores forçadas, como com um tema de alto contraste, e encontra os controlos cujo contorno era desenhado apenas com um fundo ou uma sombra e as imagens pequenas que ficam com uma só cor uniforme",
+        "pl": "Włącza wymuszone kolory, jak przy motywie o wysokim kontraście, i znajduje kontrolki, których krawędź była narysowana tylko tłem lub cieniem, oraz małe obrazy, które stają się jednolitą plamą koloru"
       }
     }
   }

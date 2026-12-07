@@ -57,6 +57,12 @@ public sealed class SiteCredentialProtector
         }
     }
 
+    /// <summary>
+    /// Makes the key ring's first key now, if it has none yet, so that several processes sharing the directory start
+    /// with the same key instead of each making its own.
+    /// </summary>
+    public void EnsureKey() => protector.Protect("key ring check");
+
     /// <summary>Encrypts the secret values of a user flow (such as the password its sign-in form needs).</summary>
     public string Protect(FlowSecrets secrets) => flowProtector.Protect(secrets.ToJson());
 

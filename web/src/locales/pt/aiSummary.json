@@ -1,0 +1,28 @@
+{
+  "heading": "Resumo por IA",
+  "badge": "Gerado por IA",
+  "intro": "Um resumo curto desta análise para gestores, escrito por um modelo de IA apenas a partir das contagens, dos nomes das regras e da comparação da análise. Não é enviado nenhum conteúdo das páginas.",
+  "note": "Escrito por {model} em {date}. Cada número foi verificado com os resultados da análise, mas a redação pode ainda estar errada. Não é uma declaração de conformidade.",
+  "create": "Resumir",
+  "again": "Resumir novamente",
+  "creating": "A escrever o resumo…",
+  "done": "O resumo está pronto.",
+  "empty": "Ainda não há resumo neste idioma.",
+  "loadFailed": "Não foi possível carregar o resumo.",
+  "failed": "O fornecedor de IA não respondeu. Tente novamente mais tarde.",
+  "unverified": "As respostas do modelo usaram números que não constam dos resultados da análise ou avaliaram a conformidade, por isso nenhuma é apresentada. Tente novamente ou escolha um modelo maior nas definições de IA.",
+  "notConfigured": "Não está definido nenhum modelo de IA para resumos.",
+  "scanNotFinished": "Só é possível escrever um resumo depois de a análise terminar.",
+  "headings": {
+    "important": "Problemas mais importantes",
+    "groups": "Quem é mais afetado",
+    "fixes": "Três correções com maior ganho",
+    "changes": "Alterações desde a última análise"
+  },
+  "report": {
+    "include": "Começar o relatório com o resumo por IA",
+    "includeHint": "O resumo no idioma do relatório é acrescentado antes dos resultados e marcado como gerado por IA.",
+    "missing": "Para acrescentar o resumo por IA, escreva primeiro um neste idioma: mude a interface para esse idioma e escolha Resumir.",
+    "noSummary": "Não há resumo por IA neste idioma. Escreva um primeiro."
+  }
+}

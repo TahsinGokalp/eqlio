@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useElementSize } from '@vueuse/core'
 import { computed, nextTick, ref, useId, useTemplateRef } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { niceMax, shapePath, ticks, type Marker, type Pattern } from '@/lib/charts'
 
@@ -46,7 +46,7 @@ const props = defineProps<{
   extraColumns?: { name: string; values: string[] }[]
 }>()
 
-const { t, n } = useI18n()
+const { t, n } = useLocaleFormats()
 const id = useId()
 const box = useTemplateRef<HTMLElement>('box')
 const { width: measured } = useElementSize(box)

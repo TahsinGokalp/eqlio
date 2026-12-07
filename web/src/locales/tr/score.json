@@ -6,8 +6,9 @@
   "column": "Puan",
   "inline": "Puan: {value}",
   "note": "Puan yalnızca otomatik denetimleri yansıtır. Bir uyum beyanı değildir: otomatik denetimler WCAG'nin yalnızca bir bölümünü kapsar, gerisini bir kişinin denetlemesi gerekir.",
-  "how": "Her hatanın önem derecesinden ve denetlenen sayfaların ne kadarını etkilediğinden hesaplanır. İyi uygulamalar, denetimlerin karar veremediği sonuçlar, yok sayılan sorunlar ve yanlış alarmlar hesaba girmez. Formül sürümü {version}.",
+  "how": "Her hatanın önem derecesinden ve denetlenen sayfaların ne kadarını etkilediğinden hesaplanır. İyi uygulamalar, yalnızca AAA düzeyi ölçütleri denetleyen kuralların hataları, denetimlerin karar veremediği sonuçlar, yok sayılan sorunlar ve yanlış alarmlar hesaba girmez. Formül sürümü {version}.",
   "issuesHeading": "Önem derecesine göre sayılan sorunlar",
+  "aaaIssues": "Puana girmeyen AAA düzeyi kural hataları: {count}",
   "fromScan": "{date} tarihinde başlayan son bitmiş taramadan.",
   "openScan": "O taramayı aç"
 }

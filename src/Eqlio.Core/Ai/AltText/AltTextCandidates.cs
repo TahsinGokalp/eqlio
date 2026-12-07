@@ -20,6 +20,15 @@ public static partial class AltTextCandidates
         "sans titre", "description de l image", "texte alternatif",
         "imagen", "fotografía", "fotografia", "gráfico", "grafico", "icono", "ícono", "sin título", "sin titulo",
         "descripción de la imagen", "descripcion de la imagen", "texto alternativo", "miniatura",
+        "obraz", "obrazek", "zdjęcie", "zdjecie", "grafika", "ikona", "ikonka", "baner", "miniaturka", "bez tytułu",
+        "bez tytulu", "opis", "opis obrazu", "opis obrazka", "opis zdjęcia", "tekst alternatywny", "alternatywa tekstowa",
+        "ilustracja", "rysunek", "symbol zastępczy",
+        "immagine", "fotografia", "grafica", "icona", "senza titolo", "descrizione", "descrizione dell immagine",
+        "testo alternativo", "alternativa testuale", "anteprima", "illustrazione", "segnaposto",
+        "imagem", "ícone", "sem título", "sem titulo", "descrição", "descricao", "descrição da imagem",
+        "descricao da imagem", "alternativa textual", "figura", "ilustração", "ilustracao",
+        "afbeelding", "plaatje", "beeld", "fotografie", "pictogram", "icoon", "illustratie", "zonder titel", "naamloos",
+        "beschrijving", "afbeeldingsbeschrijving", "alternatieve tekst", "alt tekst", "tekstalternatief", "miniatuur",
     };
 
     /// <summary>Why the image is offered for a suggestion; null when its alternative looks fine or it is hidden.</summary>

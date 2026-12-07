@@ -1,0 +1,59 @@
+{
+  "title": "Documenten",
+  "back": "Terug naar de scan",
+  "link": "Geen documenten gelinkt vanaf de pagina's | 1 document gelinkt vanaf de pagina's | {count} documenten gelinkt vanaf de pagina's",
+  "intro": "PDF-, Word-, Excel- en PowerPoint-bestanden waarnaar de pagina's van deze scan linken. Alleen hun headers zijn opgevraagd; de bestanden zijn niet gedownload. Van een PDF zijn de eerste bytes gelezen voor een eerste blik.",
+  "noticeTitle": "Documenten worden apart gecontroleerd",
+  "notice": "Documenten tellen niet mee in de score. Een eerste blik is geen controle: open elk document en controleer het afzonderlijk.",
+  "notFound": "Deze scan bestaat niet.",
+  "loadFailed": "De documenten konden niet worden geladen. Probeer het opnieuw.",
+  "pending": "Sommige documenten worden nog bekeken. De lijst wordt vanzelf bijgewerkt.",
+  "filter": "Type",
+  "allTypes": "Alle typen ({count})",
+  "typeCount": "{type} ({count})",
+  "export": "Downloaden als CSV",
+  "empty": "Er zijn geen PDF-, Word-, Excel- of PowerPoint-bestanden gevonden waarnaar de pagina's van deze scan linken. Documenten worden alleen bij sitescans gezocht.",
+  "count": "{shown} van {total} documenten getoond",
+  "type": {
+    "pdf": "PDF",
+    "word": "Word",
+    "excel": "Excel",
+    "powerPoint": "PowerPoint"
+  },
+  "address": "Adres",
+  "size": "Grootte",
+  "bytes": "0 bytes | 1 byte | {count} bytes",
+  "statusLabel": "Verzoek",
+  "status": {
+    "pending": "Wacht om bekeken te worden",
+    "checked": "De server heeft geantwoord",
+    "failed": "Mislukt",
+    "skipped": "Niet aangevraagd"
+  },
+  "problem": {
+    "offSite": "Niet aangevraagd: het document staat op een andere site",
+    "robots": "Niet aangevraagd: de robots.txt van de site staat het niet toe",
+    "blocked": "Niet aangevraagd: het adres is niet toegestaan voor scans",
+    "httpError": "De server antwoordde met status {status}",
+    "unreachable": "De server was niet bereikbaar"
+  },
+  "tagged": "Getagd",
+  "hasTitle": "Titel ingesteld",
+  "language": "Taal",
+  "yes": "Ja",
+  "no": "Nee",
+  "unknown": "Onbekend",
+  "firstLook": "Alleen op basis van de eerste bytes van het bestand. \"Onbekend\" betekent dat die het niet vermeldden; het document heeft nog steeds een eigen controle nodig.",
+  "linkedFromLabel": "Pagina's die naar {name} linken",
+  "linkedFrom": "Vanaf geen enkele pagina gelinkt | Vanaf 1 pagina gelinkt | Vanaf {count} pagina's gelinkt",
+  "linkText": "Linktekst: {text}",
+  "noLinkText": "De link heeft geen tekst.",
+  "suggestion": {
+    "both": "Suggestie: vermeld het bestandstype en de grootte in de linktekst, bijvoorbeeld \"Jaarverslag ({type}, 1,2 MB)\".",
+    "type": "Suggestie: vermeld het bestandstype in de linktekst, bijvoorbeeld \"({type})\".",
+    "size": "Suggestie: vermeld de bestandsgrootte in de linktekst, bijvoorbeeld \"(1,2 MB)\"."
+  },
+  "projectIntro": "PDF- en kantoorbestanden waarnaar de pagina's van de laatste voltooide sitescan linken. Ze worden vermeld, niet gescoord, en moeten afzonderlijk worden gecontroleerd.",
+  "projectLink": "Documenten van de sitescan van {date}",
+  "projectNone": "Er is nog geen sitescan voltooid."
+}

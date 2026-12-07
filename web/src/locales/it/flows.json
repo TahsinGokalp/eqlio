@@ -1,0 +1,159 @@
+{
+  "heading": "Flussi utente",
+  "intro": "Passaggi compiuti da un visitatore, come accedere, compilare un modulo o aprire una finestra di dialogo, scritti come elenco di passi. Un flusso di accesso viene eseguito all'inizio di ogni scansione di questo progetto, e le pagine vengono scansionate con la sessione che lascia. Un percorso viene eseguito quando lo avvii e verifica la pagina a ogni passo di scansione come uno stato della pagina a sé.",
+  "loadFailed": "Non è stato possibile caricare i flussi utente.",
+  "none": "Ancora nessun flusso utente.",
+  "add": "Aggiungi un flusso",
+  "kind": {
+    "signIn": "Flusso di accesso",
+    "journey": "Percorso"
+  },
+  "list": {
+    "label": "Flussi utente",
+    "name": "Flusso",
+    "kind": "Tipo",
+    "lastRun": "Ultima esecuzione",
+    "never": "Non ancora eseguito",
+    "steps": "{count} passo | {count} passi",
+    "edit": "Modifica",
+    "editOf": "Modifica {name}"
+  },
+  "sideEffects": "I flussi agiscono sul sito reale: un passo che invia un modulo, effettua un ordine o modifica un account lo fa ogni volta che il flusso viene eseguito. Usa un account di prova e, se possibile, un sito di staging.",
+  "editor": {
+    "createTitle": "Aggiungi un flusso utente",
+    "editTitle": "Modifica flusso utente",
+    "back": "Torna a {name}",
+    "name": "Nome",
+    "kindLegend": "Tipo",
+    "kindHint": {
+      "signIn": "Accede tramite il modulo del sito prima di ogni scansione del progetto. Non ha passi di scansione; un progetto ne ha al massimo uno.",
+      "journey": "Viene eseguito quando lo avvii, preceduto dal flusso di accesso se presente, e verifica la pagina a ogni passo di scansione."
+    },
+    "notFound": "Questo flusso utente non esiste o è stato eliminato.",
+    "loadFailed": "Non è stato possibile caricare il flusso utente."
+  },
+  "steps": {
+    "heading": "Passi",
+    "hint": "Il flusso inizia aprendo un indirizzo. Ogni passo attende fino a 15 secondi il proprio elemento. I passi si limitano ad aprire, fare clic, digitare, scegliere, attendere e scansionare; nessuno script viene eseguito.",
+    "item": "Passo {number}: {action}",
+    "action": "Azione",
+    "add": "Aggiungi un passo",
+    "remove": "Rimuovi",
+    "up": "Sposta su",
+    "down": "Sposta giù",
+    "of": "passo {number}",
+    "moved": "Passo spostato in posizione {number}.",
+    "removed": "Passo rimosso.",
+    "url": "Indirizzo",
+    "urlHint": "Un indirizzo completo, o un percorso sul sito che inizia con /.",
+    "targetLegend": "Trova l'elemento tramite",
+    "target": {
+      "role": "Ruolo e nome",
+      "label": "Etichetta del campo",
+      "css": "Selettore CSS"
+    },
+    "role": "Ruolo",
+    "roleHint": "Un ruolo ARIA, come button, link, textbox o checkbox.",
+    "name": "Nome accessibile",
+    "nameHint": "Facoltativo. Basta una parte del nome; maiuscole e minuscole non contano.",
+    "label": "Testo dell'etichetta",
+    "css": "Selettore CSS",
+    "valueLegend": "Cosa digitare",
+    "value": {
+      "text": "Un testo",
+      "secret": "Un valore segreto"
+    },
+    "text": "Testo",
+    "textHint": "Salvato e mostrato così com'è. Usa un valore segreto per password e altri dati riservati.",
+    "secret": "Valore segreto",
+    "secretNone": "Aggiungi prima un valore segreto qui sotto.",
+    "option": "Opzione",
+    "optionHint": "L'etichetta o il valore dell'opzione.",
+    "waitLegend": "Attendi",
+    "wait": {
+      "element": "La comparsa di un elemento",
+      "time": "Un intervallo di tempo"
+    },
+    "milliseconds": "Millisecondi",
+    "millisecondsHint": "Da 1 a 30.000.",
+    "state": "Nome dello stato della pagina",
+    "stateHint": "Ad esempio “Carrello — errore mostrato”. Ogni passo di scansione ha un nome proprio."
+  },
+  "action": {
+    "goto": "Apri un indirizzo",
+    "click": "Fai clic",
+    "fill": "Digita in un campo",
+    "select": "Scegli un'opzione",
+    "wait": "Attendi",
+    "scan": "Scansiona la pagina",
+    "verify": "Verifica la sessione"
+  },
+  "secrets": {
+    "legend": "Valori segreti",
+    "hint": "Valori come una password, digitati da un passo senza essere mostrati. Vengono salvati cifrati e non sono più mostrati, digitati solo nelle pagine del sito del progetto ed esclusi dai risultati dei passi, dai log e dalle richieste all'AI. Gli screenshot coprono i campi password e i campi che contengono un valore segreto.",
+    "item": "Valore segreto {number}",
+    "name": "Nome",
+    "nameHint": "Una lettera, poi lettere, cifre, _ e -.",
+    "value": "Valore",
+    "keepHint": "Salvato. Lascia vuoto per mantenerlo.",
+    "add": "Aggiungi un valore segreto",
+    "remove": "Rimuovi",
+    "unreadable": "I valori segreti salvati non possono più essere letti, ad esempio perché il portachiavi è andato perso. Inseriscili di nuovo.",
+    "moved": "I valori segreti sono stati inseriti per {origin}, ma l'indirizzo principale del progetto ora è su un altro sito, quindi non vengono digitati lì. Inseriscili di nuovo."
+  },
+  "save": "Salva flusso",
+  "saving": "Salvataggio…",
+  "saved": "Il flusso è stato salvato.",
+  "saveFailed": "Non è stato possibile salvare il flusso.",
+  "delete": "Elimina flusso",
+  "deleteTitle": "Eliminare questo flusso?",
+  "deleteBody": "Il flusso viene eliminato; le scansioni che ha eseguito restano.",
+  "deleted": "Il flusso è stato eliminato.",
+  "deleteFailed": "Non è stato possibile eliminare il flusso.",
+  "cancel": "Annulla",
+  "run": {
+    "button": "Prova il flusso",
+    "running": "Esecuzione…",
+    "hint": "Esegue subito il flusso salvato come scansione a sé. Un flusso di accesso apre poi l'indirizzo principale per vedere se il sito ha accettato la sessione.",
+    "saveFirst": "Salva prima le modifiche; il flusso viene provato così come è salvato.",
+    "failed": "Non è stato possibile avviare il flusso."
+  },
+  "results": {
+    "heading": "Ultima esecuzione",
+    "none": "Il flusso non è ancora stato eseguito.",
+    "inProgress": "Il flusso è in esecuzione.",
+    "openScan": "Apri la scansione",
+    "label": "Passi dell'esecuzione",
+    "step": "Passo {number}",
+    "signInStep": "Flusso di accesso, passo {number}",
+    "status": {
+      "passed": "Completato",
+      "failed": "Non riuscito",
+      "notRun": "Non eseguito"
+    },
+    "seconds": "{value} s",
+    "screenshot": "La pagina quando il passo non è riuscito",
+    "screenshotAlt": "La pagina quando il passo {number} non è riuscito. I campi password e i campi che contengono un valore segreto sono coperti."
+  },
+  "errors": {
+    "name": "Inserisci un nome di al massimo 100 caratteri.",
+    "kind": "Scegli il tipo di flusso.",
+    "signInTaken": "Il progetto ha già un flusso di accesso.",
+    "steps": "Aggiungi dei passi: il primo apre un indirizzo, e un percorso richiede almeno un passo di scansione.",
+    "stepsMax": "Usa al massimo 50 passi.",
+    "action": "Scegli un'azione. Il primo passo apre un indirizzo; un flusso di accesso non ha passi di scansione.",
+    "target": "Trova l'elemento tramite uno solo tra: un ruolo, un'etichetta o un selettore CSS.",
+    "role": "Inserisci un ruolo ARIA, come button, link o textbox.",
+    "targetValue": "Usa al massimo 300 caratteri.",
+    "url": "Inserisci un indirizzo http o https completo, o un percorso sul sito che inizia con /.",
+    "text": "Inserisci il testo da digitare o scegli un valore segreto.",
+    "secret": "Scegli uno dei valori segreti del flusso.",
+    "option": "Inserisci l'etichetta o il valore dell'opzione.",
+    "milliseconds": "Inserisci da 1 a 30.000 millisecondi.",
+    "state": "Dai un nome allo stato della pagina; ogni passo di scansione ha un nome proprio.",
+    "secretName": "Inizia con una lettera e usa lettere, cifre, _ e -; ogni nome una sola volta.",
+    "secretValue": "Inserisci il valore.",
+    "secretsMax": "Usa al massimo 10 valori segreti.",
+    "flowsMax": "Un progetto può avere al massimo 20 flussi."
+  }
+}

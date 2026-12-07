@@ -8,14 +8,22 @@
         "tr": "İçerik 320 CSS piksel genişliğindeki bir ekrana yana kaydırmadan sığmalı",
         "de": "Inhalte müssen ohne seitliches Scrollen auf einen 320 CSS-Pixel breiten Bildschirm passen",
         "fr": "Le contenu doit tenir dans un écran de 320 pixels CSS de large sans défilement horizontal",
-        "es": "El contenido debe caber en una pantalla de 320 píxeles CSS de ancho sin desplazamiento horizontal"
+        "es": "El contenido debe caber en una pantalla de 320 píxeles CSS de ancho sin desplazamiento horizontal",
+        "it": "Il contenuto deve stare in uno schermo largo 320 pixel CSS senza scorrimento orizzontale",
+        "nl": "Content moet zonder zijwaarts scrollen passen op een scherm van 320 CSS-pixels breed",
+        "pt": "O conteúdo deve caber num ecrã com 320 píxeis CSS de largura sem deslocamento horizontal",
+        "pl": "Treść musi mieścić się na ekranie o szerokości 320 pikseli CSS bez przewijania w poziomie"
       },
       "description": {
         "en": "Narrows the page to 320 CSS pixels and checks that nothing but data tables, code, maps and similar content makes it scroll sideways or is cut off",
         "tr": "Sayfayı 320 CSS piksele daraltır ve veri tablosu, kod, harita gibi içerikler dışında hiçbir şeyin sayfayı yana kaydırmadığını ya da kesilmediğini denetler",
         "de": "Verschmälert die Seite auf 320 CSS-Pixel und prüft, dass außer Datentabellen, Code, Karten und ähnlichen Inhalten nichts seitliches Scrollen auslöst oder abgeschnitten wird",
         "fr": "Réduit la page à 320 pixels CSS de large et vérifie que seuls les tableaux de données, le code, les cartes et les contenus semblables la font défiler horizontalement ou sont coupés",
-        "es": "Estrecha la página a 320 píxeles CSS y comprueba que solo las tablas de datos, el código, los mapas y contenido similar la hacen desplazarse horizontalmente o quedan cortados"
+        "es": "Estrecha la página a 320 píxeles CSS y comprueba que solo las tablas de datos, el código, los mapas y contenido similar la hacen desplazarse horizontalmente o quedan cortados",
+        "it": "Restringe la pagina a 320 pixel CSS e verifica che solo tabelle di dati, codice, mappe e contenuti simili la facciano scorrere orizzontalmente o vengano tagliati",
+        "nl": "Maakt de pagina 320 CSS-pixels smal en controleert of alleen datatabellen, code, kaarten en vergelijkbare content zijwaarts scrollen veroorzaken of worden afgesneden",
+        "pt": "Estreita a página para 320 píxeis CSS e verifica se apenas as tabelas de dados, o código, os mapas e conteúdo semelhante a fazem deslocar na horizontal ou ficam cortados",
+        "pl": "Zwęża stronę do 320 pikseli CSS i sprawdza, czy tylko tabele danych, kod, mapy i podobna treść powodują przewijanie w poziomie lub są obcięte"
       }
     },
     "layout-text-spacing": {
@@ -26,14 +34,22 @@
         "tr": "Satır, paragraf, harf ve sözcük aralığı artırıldığında metin okunur kalmalı",
         "de": "Text muss lesbar bleiben, wenn Zeilen-, Absatz-, Buchstaben- und Wortabstand vergrößert werden",
         "fr": "Le texte doit rester lisible quand on augmente l'espacement des lignes, des paragraphes, des lettres et des mots",
-        "es": "El texto debe seguir siendo legible cuando se aumenta el espaciado entre líneas, párrafos, letras y palabras"
+        "es": "El texto debe seguir siendo legible cuando se aumenta el espaciado entre líneas, párrafos, letras y palabras",
+        "it": "Il testo deve restare leggibile quando si aumenta la spaziatura tra righe, paragrafi, lettere e parole",
+        "nl": "Tekst moet leesbaar blijven als mensen de regel-, alinea-, letter- en woordafstand vergroten",
+        "pt": "O texto deve continuar legível quando se aumenta o espaçamento entre linhas, parágrafos, letras e palavras",
+        "pl": "Tekst musi pozostać czytelny po zwiększeniu odstępów między wierszami, akapitami, literami i słowami"
       },
       "description": {
         "en": "Applies the text spacing of the success criterion to the page and checks that no text is cut off or runs over other text",
         "tr": "Başarı ölçütündeki metin aralıklarını sayfaya uygular ve hiçbir metnin kesilmediğini ya da başka metnin üstüne binmediğini denetler",
         "de": "Wendet die Textabstände des Erfolgskriteriums auf die Seite an und prüft, dass kein Text abgeschnitten wird oder über anderen Text läuft",
         "fr": "Applique à la page l'espacement du texte du critère de succès et vérifie qu'aucun texte n'est coupé ni ne chevauche un autre texte",
-        "es": "Aplica a la página el espaciado de texto del criterio de conformidad y comprueba que ningún texto queda cortado ni se superpone a otro texto"
+        "es": "Aplica a la página el espaciado de texto del criterio de conformidad y comprueba que ningún texto queda cortado ni se superpone a otro texto",
+        "it": "Applica alla pagina la spaziatura del testo del criterio di successo e verifica che nessun testo venga tagliato o si sovrapponga ad altro testo",
+        "nl": "Past de tekstafstand van het succescriterium toe op de pagina en controleert of geen tekst wordt afgesneden of over andere tekst heen loopt",
+        "pt": "Aplica à página o espaçamento do texto do critério de sucesso e verifica se nenhum texto fica cortado nem se sobrepõe a outro texto",
+        "pl": "Stosuje na stronie odstępy w tekście z kryterium sukcesu i sprawdza, czy żaden tekst nie jest obcięty ani nie nachodzi na inny tekst"
       }
     },
     "layout-resize-text": {
@@ -44,14 +60,22 @@
         "tr": "Sayfa %200 yakınlaştırıldığında metin kesilmemeli ya da üst üste binmemeli",
         "de": "Text darf beim Zoomen der Seite auf 200 % nicht abgeschnitten werden oder sich überlagern",
         "fr": "Le texte ne doit pas être coupé ni se chevaucher quand la page est agrandie à 200 %",
-        "es": "El texto no debe quedar cortado ni superponerse cuando la página se amplía al 200 %"
+        "es": "El texto no debe quedar cortado ni superponerse cuando la página se amplía al 200 %",
+        "it": "Il testo non deve essere tagliato né sovrapporsi quando la pagina è ingrandita al 200 %",
+        "nl": "Tekst mag niet worden afgesneden of overlappen als de pagina tot 200 % wordt ingezoomd",
+        "pt": "O texto não deve ficar cortado nem sobrepor-se quando a página é ampliada para 200 %",
+        "pl": "Tekst nie może być obcięty ani nachodzić na siebie po powiększeniu strony do 200 %"
       },
       "description": {
         "en": "Zooms the page to 200 % as a browser does and checks that no text is cut off or runs over other text",
         "tr": "Sayfayı bir tarayıcının yaptığı gibi %200 yakınlaştırır ve hiçbir metnin kesilmediğini ya da başka metnin üstüne binmediğini denetler",
         "de": "Zoomt die Seite wie ein Browser auf 200 % und prüft, dass kein Text abgeschnitten wird oder über anderen Text läuft",
         "fr": "Agrandit la page à 200 % comme le fait un navigateur et vérifie qu'aucun texte n'est coupé ni ne chevauche un autre texte",
-        "es": "Amplía la página al 200 % como lo hace un navegador y comprueba que ningún texto queda cortado ni se superpone a otro texto"
+        "es": "Amplía la página al 200 % como lo hace un navegador y comprueba que ningún texto queda cortado ni se superpone a otro texto",
+        "it": "Ingrandisce la pagina al 200 % come fa un browser e verifica che nessun testo venga tagliato o si sovrapponga ad altro testo",
+        "nl": "Zoomt de pagina zoals een browser in tot 200 % en controleert of geen tekst wordt afgesneden of over andere tekst heen loopt",
+        "pt": "Amplia a página para 200 % como faz um navegador e verifica se nenhum texto fica cortado nem se sobrepõe a outro texto",
+        "pl": "Powiększa stronę do 200 % tak jak przeglądarka i sprawdza, czy żaden tekst nie jest obcięty ani nie nachodzi na inny tekst"
       }
     },
     "layout-target-size": {
@@ -62,14 +86,48 @@
         "tr": "Kontrol öğeleri en az 24×24 CSS piksel olmalı ya da çevrelerinde yeterli boşluk bulunmalı",
         "de": "Bedienelemente müssen mindestens 24 × 24 CSS-Pixel groß sein oder genug Abstand haben",
         "fr": "Les composants d'interface doivent mesurer au moins 24 × 24 pixels CSS ou avoir assez d'espace autour d'eux",
-        "es": "Los controles deben medir al menos 24 × 24 píxeles CSS o tener espacio suficiente a su alrededor"
+        "es": "Los controles deben medir al menos 24 × 24 píxeles CSS o tener espacio suficiente a su alrededor",
+        "it": "I controlli devono misurare almeno 24 × 24 pixel CSS o avere abbastanza spazio intorno",
+        "nl": "Bedieningselementen moeten minstens 24 bij 24 CSS-pixels zijn of genoeg ruimte om zich heen hebben",
+        "pt": "Os controlos devem ter pelo menos 24 × 24 píxeis CSS ou ter espaço suficiente à sua volta",
+        "pl": "Kontrolki muszą mieć co najmniej 24 na 24 piksele CSS lub wystarczająco dużo miejsca wokół"
       },
       "description": {
         "en": "Measures the clickable elements the rule engine does not judge, such as elements with a click handler, and checks their size and the space around them",
         "tr": "Kural motorunun değerlendirmediği tıklanabilir öğeleri (ör. tıklama işleyicisi olan öğeler) ölçer, boyutlarını ve çevrelerindeki boşluğu denetler",
         "de": "Misst die anklickbaren Elemente, die die Regel-Engine nicht beurteilt, etwa Elemente mit einem Klick-Handler, und prüft ihre Größe und den Abstand um sie herum",
         "fr": "Mesure les éléments cliquables que le moteur de règles ne juge pas, comme les éléments avec un gestionnaire de clic, et vérifie leur taille et l'espace qui les entoure",
-        "es": "Mide los elementos clicables que el motor de reglas no evalúa, como los elementos con un controlador de clic, y comprueba su tamaño y el espacio a su alrededor"
+        "es": "Mide los elementos clicables que el motor de reglas no evalúa, como los elementos con un controlador de clic, y comprueba su tamaño y el espacio a su alrededor",
+        "it": "Misura gli elementi cliccabili che il motore delle regole non valuta, come gli elementi con un gestore di clic, e ne verifica le dimensioni e lo spazio intorno",
+        "nl": "Meet de klikbare elementen die de regelengine niet beoordeelt, zoals elementen met een klikhandler, en controleert hun grootte en de ruimte eromheen",
+        "pt": "Mede os elementos clicáveis que o motor de regras não avalia, como os elementos com um processador de cliques, e verifica o seu tamanho e o espaço à sua volta",
+        "pl": "Mierzy klikalne elementy, których silnik reguł nie ocenia, takie jak elementy z obsługą kliknięcia, i sprawdza ich rozmiar oraz miejsce wokół nich"
+      }
+    },
+    "layout-target-size-enhanced": {
+      "impact": "moderate",
+      "tags": ["cat.sensory-and-visual-cues", "wcag21aaa", "wcag255"],
+      "help": {
+        "en": "Controls should be at least 44 by 44 CSS pixels",
+        "tr": "Kontrol öğeleri en az 44×44 CSS piksel olmalı",
+        "de": "Bedienelemente sollten mindestens 44 × 44 CSS-Pixel groß sein",
+        "fr": "Les composants d'interface devraient mesurer au moins 44 × 44 pixels CSS",
+        "es": "Los controles deberían medir al menos 44 × 44 píxeles CSS",
+        "it": "I controlli dovrebbero misurare almeno 44 × 44 pixel CSS",
+        "nl": "Bedieningselementen zouden minstens 44 bij 44 CSS-pixels moeten zijn",
+        "pt": "Os controlos devem ter pelo menos 44 × 44 píxeis CSS",
+        "pl": "Kontrolki powinny mieć co najmniej 44 na 44 piksele CSS"
+      },
+      "description": {
+        "en": "Measures the clickable elements, including those the rule engine judges, and checks that they are at least 44 by 44 CSS pixels (level AAA)",
+        "tr": "Kural motorunun değerlendirdikleri de dahil tıklanabilir öğeleri ölçer ve en az 44×44 CSS piksel olduklarını denetler (AAA düzeyi)",
+        "de": "Misst die anklickbaren Elemente, auch die von der Regel-Engine beurteilten, und prüft, ob sie mindestens 44 × 44 CSS-Pixel groß sind (Stufe AAA)",
+        "fr": "Mesure les éléments cliquables, y compris ceux que le moteur de règles juge, et vérifie qu'ils mesurent au moins 44 × 44 pixels CSS (niveau AAA)",
+        "es": "Mide los elementos clicables, también los que evalúa el motor de reglas, y comprueba que midan al menos 44 × 44 píxeles CSS (nivel AAA)",
+        "it": "Misura gli elementi cliccabili, anche quelli che valuta il motore delle regole, e verifica che misurino almeno 44 × 44 pixel CSS (livello AAA)",
+        "nl": "Meet de klikbare elementen, ook die welke de regelengine beoordeelt, en controleert of ze minstens 44 bij 44 CSS-pixels zijn (niveau AAA)",
+        "pt": "Mede os elementos clicáveis, incluindo os que o motor de regras avalia, e verifica se têm pelo menos 44 × 44 píxeis CSS (nível AAA)",
+        "pl": "Mierzy klikalne elementy, także te oceniane przez silnik reguł, i sprawdza, czy mają co najmniej 44 na 44 piksele CSS (poziom AAA)"
       }
     }
   }

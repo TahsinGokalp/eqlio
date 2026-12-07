@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeftIcon, ClipboardCheckIcon, ClipboardListIcon, ExternalLinkIcon, FileBadgeIcon, ListChecksIcon, LockIcon, PlusIcon, TableIcon, Trash2Icon, UsersIcon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
 import {
@@ -32,7 +32,7 @@ import { useDocumentTitle } from '@/lib/documentTitle'
 import { commonErrorMessage } from '@/lib/errors'
 
 /** An audit: its details, the sample of pages it checks, and the changes made to the sample once frozen. */
-const { t, d, locale } = useI18n()
+const { t, d, locale } = useLocaleFormats()
 const route = useRoute()
 
 const projectId = computed(() => String(route.params.id))

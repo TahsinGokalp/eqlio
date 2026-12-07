@@ -1,0 +1,84 @@
+{
+  "title": "Dostęp do API",
+  "intro": "Za pomocą interfejsu REST API można uruchamiać skanowania i odczytywać wyniki ze skryptów i potoków kompilacji. Żądania należy podpisywać osobistym tokenem API w nagłówku Authorization.",
+  "security": "Token działa w imieniu Twojego konta, dlatego należy chronić go jak hasło. Nadaj mu tylko potrzebny dostęp i datę wygaśnięcia. Token nie może tworzyć tokenów ani zmieniać hasła. Unieważnij token, gdy tylko przestanie być potrzebny.",
+  "copyFailed": "Nie udało się skopiować. Zaznacz tekst i skopiuj go ręcznie.",
+  "tokens": {
+    "title": "Osobiste tokeny API",
+    "hint": "Token jest wyświetlany tylko raz, zaraz po utworzeniu. Eqlio przechowuje wyłącznie jego odcisk.",
+    "name": "Nazwa",
+    "nameHint": "Do czego służy token, na przykład „Potok CI”.",
+    "create": "Utwórz token",
+    "creating": "Tworzenie…",
+    "createFailed": "Nie udało się utworzyć tokenu. Spróbuj ponownie.",
+    "createdTitle": "Utworzono token „{name}”",
+    "createdBody": "Skopiuj go teraz. Później nie będzie można go ponownie wyświetlić.",
+    "secret": "Token",
+    "copy": "Kopiuj token",
+    "copied": "Skopiowano token.",
+    "loadFailed": "Nie udało się wczytać tokenów.",
+    "empty": "Nie ma jeszcze tokenów.",
+    "listLabel": "Tokeny API",
+    "start": "Początek",
+    "createdAt": "Utworzono",
+    "lastUsedAt": "Ostatnie użycie",
+    "never": "Nigdy",
+    "actions": "Działania",
+    "revoke": "Unieważnij {name}",
+    "revoked": "Unieważniony",
+    "revokedAt": "Unieważniono {date}",
+    "scope": "Dostęp",
+    "scopeHint": "Token tylko do odczytu może odczytywać projekty, skanowania i wyniki, ale próba zmiany czegokolwiek zostaje odrzucona.",
+    "scopes": {
+      "readWrite": "Odczyt i zapis",
+      "read": "Tylko odczyt"
+    },
+    "lifetime": "Wygasa po",
+    "lifetimeHint": "Po tym czasie żądania z tym tokenem są odrzucane. Wybierz najkrótszy wystarczający czas.",
+    "lifetimes": {
+      "7": "7 dniach",
+      "30": "30 dniach",
+      "90": "90 dniach",
+      "365": "1 roku",
+      "never": "Nigdy"
+    },
+    "expiresAt": "Wygasa",
+    "noExpiry": "Nigdy",
+    "expired": "Wygasł",
+    "expiredAt": "Wygasł {date}",
+    "expiresOn": "Wygasa {date}",
+    "neverExpires": "Nie wygasa",
+    "errors": {
+      "nameRequired": "Wpisz nazwę.",
+      "nameTooLong": "Użyj najwyżej {max} znaków.",
+      "rejected": "Nie utworzono tokenu. Sprawdź nazwę lub unieważnij nieużywany token."
+    }
+  },
+  "revoke": {
+    "title": "Unieważnić token „{name}”?",
+    "body": "Od teraz żądania podpisane tym tokenem będą odrzucane. Tej operacji nie można cofnąć.",
+    "confirm": "Unieważnij token",
+    "revoking": "Unieważnianie…",
+    "revoked": "Unieważniono token.",
+    "failed": "Nie udało się unieważnić tokenu. Spróbuj ponownie."
+  },
+  "usage": {
+    "title": "Przykład",
+    "hint": "Uruchom skanowanie całej witryny projektu, a następnie odczytaj skanowanie z wynikami. Żądania z tokenem nie wymagają innego nagłówka.",
+    "exampleLabel": "Przykładowe polecenia",
+    "copy": "Kopiuj przykład",
+    "copied": "Skopiowano przykład.",
+    "readOnly": "Ten token służy tylko do odczytu, więc przykład jedynie odczytuje skanowanie."
+  },
+  "reference": {
+    "title": "Dokumentacja API",
+    "hint": "Wszystkie punkty końcowe z opisu OpenAPI. Błędy są zwracane jako szczegóły problemu (problem details).",
+    "open": "Opis OpenAPI (JSON)",
+    "newTab": "(otwiera się w nowej karcie)",
+    "loadFailed": "Nie udało się wczytać opisu API.",
+    "method": "Metoda",
+    "path": "Ścieżka",
+    "summary": "Przeznaczenie",
+    "tableLabel": "Punkty końcowe: {tag}"
+  }
+}

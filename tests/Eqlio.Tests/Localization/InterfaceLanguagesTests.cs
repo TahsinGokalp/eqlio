@@ -39,10 +39,10 @@ public partial class InterfaceLanguagesTests
             Assert.True(InterfaceLanguages.IsSupported(language));
             Assert.Equal(language, InterfaceLanguages.Culture(language).TwoLetterISOLanguageName);
         });
-        Assert.False(InterfaceLanguages.IsSupported("pt"));
+        Assert.False(InterfaceLanguages.IsSupported("ja"));
         Assert.False(InterfaceLanguages.IsSupported(null));
-        Assert.Equal("en", InterfaceLanguages.OrDefault("pt"));
-        Assert.Equal("en-GB", InterfaceLanguages.Culture("pt").Name);
+        Assert.Equal("en", InterfaceLanguages.OrDefault("ja"));
+        Assert.Equal("en-GB", InterfaceLanguages.Culture("ja").Name);
     }
 
     [GeneratedRegex(@"\{\s*code:\s*'([\w-]+)'")]

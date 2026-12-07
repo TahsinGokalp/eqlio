@@ -1,0 +1,389 @@
+{
+  "title": "Testes guiados",
+  "documentTitle": "Testes guiados: {name}",
+  "testDocumentTitle": "{test}: {name}",
+  "open": "Abrir os testes guiados",
+  "openHint": "Verificações passo a passo do teclado, formulários, imagens, cabeçalhos e multimédia, registadas como resultados da lista de verificação.",
+  "backToAudit": "Voltar à auditoria",
+  "backToTests": "Voltar aos testes guiados",
+  "loadFailed": "Não foi possível carregar os testes guiados.",
+  "notFound": "Este teste guiado não existe.",
+  "intro": "Cada teste orienta-o por algumas verificações que pode fazer manualmente, sem ser especialista em acessibilidade. Escolha uma página da amostra e depois um teste. Cada resposta é guardada à medida que avança, por isso pode sair de um teste e retomá-lo mais tarde.",
+  "locked": "A auditoria está bloqueada como concluída: as respostas podem ser lidas, mas já não podem ser alteradas.",
+  "page": {
+    "label": "Página",
+    "whole": "Site inteiro, nenhuma página específica",
+    "hint": "Os testes são feitos numa página de cada vez. Os resultados são registados para essa página na lista de verificação; para o site inteiro, para o critério inteiro.",
+    "noSample": "A auditoria ainda não tem uma amostra de páginas, por isso só é possível fazer testes para o site inteiro."
+  },
+  "list": {
+    "heading": "Testes",
+    "steps": "{count} passo | {count} passos",
+    "criteria": "Critérios: {list}",
+    "progress": "{answered} de {total} passos respondidos",
+    "notStarted": "Não iniciado",
+    "complete": "Concluído",
+    "failed": "{count} critério não cumprido | {count} critérios não cumpridos",
+    "start": "Iniciar {test}",
+    "resume": "Retomar {test}",
+    "review": "Rever {test}"
+  },
+  "step": {
+    "of": "Passo {current} de {total}",
+    "navigation": "Passos",
+    "whatToDo": "O que fazer",
+    "whatToExpect": "O que esperar",
+    "criteria": "Verifica: {list}",
+    "partly": "{number} (em parte)",
+    "note": "Nota (opcional)",
+    "noteHint": "O que encontrou, onde e como poderia ser corrigido.",
+    "save": "Guardar e continuar",
+    "saveItems": "Continuar",
+    "saving": "A guardar…",
+    "saved": "Resposta guardada.",
+    "saveFailed": "Não foi possível guardar a resposta.",
+    "clear": "Limpar a resposta",
+    "previous": "Passo anterior",
+    "next": "Passo seguinte",
+    "summary": "Resultados",
+    "skipped": "Ignorado: a página não tem nenhum do conteúdo de que este passo trata.",
+    "chooseAnswer": "Escolha uma resposta.",
+    "stepAnswer": "Resposta para o passo inteiro",
+    "stepAnswerHint": "Avalie cada item abaixo ou responda para o passo inteiro, por exemplo quando a lista está incompleta."
+  },
+  "answer": {
+    "yes": "Sim",
+    "no": "Não",
+    "notApplicable": "Não aplicável"
+  },
+  "status": {
+    "open": "Sem resposta",
+    "yes": "Sim",
+    "no": "Não",
+    "notApplicable": "Não aplicável",
+    "skipped": "Ignorado"
+  },
+  "scan": {
+    "from": "Listado a partir da análise de {date}.",
+    "openScan": "Abrir a análise",
+    "none": "Ainda nenhuma análise desta página lista o seu conteúdo. Verifique a página diretamente ou analise o site novamente para ver aqui o seu conteúdo listado.",
+    "whole": "Para o site inteiro não existe lista de conteúdo; verifique as páginas diretamente.",
+    "empty": "A análise não encontrou nenhum nesta página.",
+    "truncated": "Só são listados os primeiros {count}.",
+    "itemsHeading": "Encontrado na página"
+  },
+  "image": {
+    "alt": "Texto alternativo",
+    "noAlt": "nenhum: a imagem não tem atributo alt",
+    "emptyAlt": "vazio: marcada como decorativa",
+    "name": "Lida como",
+    "noName": "nada",
+    "inLink": "Dentro de uma ligação ou botão: “{text}”",
+    "hidden": "Oculta dos leitores de ecrã",
+    "source": "Ficheiro",
+    "kind": {
+      "img": "Imagem",
+      "svg": "Gráfico SVG",
+      "input": "Botão de imagem",
+      "area": "Área de mapa de imagem",
+      "role": "Elemento apresentado como imagem"
+    }
+  },
+  "heading": {
+    "level": "Nível {level}",
+    "empty": "(cabeçalho vazio)"
+  },
+  "field": {
+    "label": "Nome lido",
+    "noLabel": "nenhum",
+    "source": "Obtido de",
+    "required": "Marcado como obrigatório",
+    "autocomplete": "autocomplete: {value}",
+    "labelSource": {
+      "label": "um elemento label",
+      "aria-labelledby": "aria-labelledby",
+      "aria-label": "aria-label",
+      "title": "o atributo title",
+      "placeholder": "apenas o placeholder",
+      "none": "nada"
+    }
+  },
+  "media": {
+    "kind": {
+      "video": "Vídeo",
+      "audio": "Áudio",
+      "embed": "Leitor incorporado"
+    },
+    "captions": "Tem uma faixa de legendas",
+    "noCaptions": "Nenhuma faixa de legendas na página; as legendas podem ainda assim fazer parte do leitor ou do vídeo",
+    "autoplay": "Começa automaticamente",
+    "muted": "Sem som",
+    "controls": "Mostra controlos",
+    "noControls": "Não mostra controlos"
+  },
+  "landmark": {
+    "heading": "Marcos (landmarks)",
+    "none": "A análise não encontrou nenhum marco.",
+    "role": {
+      "banner": "Cabeçalho (banner)",
+      "navigation": "Navegação",
+      "main": "Conteúdo principal",
+      "complementary": "Complementar",
+      "contentinfo": "Rodapé (contentinfo)",
+      "search": "Pesquisa",
+      "form": "Formulário",
+      "region": "Região"
+    }
+  },
+  "skipLink": {
+    "heading": "Ligações para um local da página entre os primeiros elementos focáveis",
+    "none": "A análise não encontrou nenhuma ligação deste tipo.",
+    "missing": "o local para onde aponta não foi encontrado",
+    "target": "para #{target}"
+  },
+  "pageInfo": {
+    "title": "Título da página",
+    "language": "Idioma da página",
+    "none": "nenhum"
+  },
+  "summary": {
+    "heading": "Resultados",
+    "intro": "O resultado das respostas para cada critério nesta página. Um “não” faz com que o critério não seja cumprido; é cumprido quando todos os passos que o verificam estão respondidos e um deles é “sim”.",
+    "partly": "Alguns critérios só são verificados em parte por um teste: um “não” faz com que não sejam cumpridos, mas um “sim” deixa a decisão para a lista de verificação.",
+    "caption": "Resultados por critério",
+    "criterion": "Critério",
+    "thisTest": "Este teste",
+    "allTests": "Todos os testes guiados nesta página",
+    "checklist": "Agora na lista de verificação",
+    "notInAudit": "não faz parte da norma desta auditoria; não registado",
+    "apply": "Registar na lista de verificação",
+    "applying": "A registar…",
+    "applyHint": "O registo define o resultado desta página na lista de verificação para cada critério que tem aqui um resultado; os critérios ainda em aberto não são alterados e as notas mantêm-se. Os resultados continuam a ser os da amostra desta auditoria, não os do site inteiro.",
+    "applyHintWhole": "O registo define o resultado do critério inteiro para cada critério que tem aqui um resultado; os critérios ainda em aberto não são alterados e as notas mantêm-se.",
+    "applied": "{count} resultado registado na lista de verificação. | {count} resultados registados na lista de verificação.",
+    "nothing": "A lista de verificação já tem estes resultados.",
+    "applyFailed": "Não foi possível registar os resultados.",
+    "openChecklist": "Abrir a lista de verificação"
+  },
+  "tests": {
+    "keyboard": {
+      "name": "Teclado",
+      "summary": "Use a página apenas com o teclado: a ordem do foco, se o foco é visível, os bloqueios do teclado e a ligação para saltar para o conteúdo.",
+      "steps": {
+        "skipLink": {
+          "title": "É possível saltar o conteúdo repetido no topo?",
+          "do": "Abra a página, clique na barra de endereço e prima Tab uma ou duas vezes. Veja se aparece uma ligação como “Saltar para o conteúdo” e prima Enter sobre ela.",
+          "expect": "Sim, quando aparece uma ligação para saltar para o conteúdo principal que move o foco para lá, ou quando a página tem cabeçalhos ou marcos para passar os menus. Não, quando o teclado tem de percorrer todas as ligações do menu em todas as páginas."
+        },
+        "reach": {
+          "title": "Todos os controlos podem ser alcançados e usados com o teclado?",
+          "do": "Percorra a página inteira com Tab e Shift+Tab. Abra menus, botões, separadores, controlos deslizantes e janelas pop-up com Enter, Espaço e as teclas de seta; feche-os com Escape.",
+          "expect": "Todas as ligações, botões, campos e controlos podem ser alcançados e funcionam apenas com o teclado, sem rato e sem limite de tempo para cada tecla premida."
+        },
+        "trap": {
+          "title": "O foco consegue sempre avançar?",
+          "do": "Enquanto avança com Tab, entre em cada leitor incorporado, mapa, editor, caixa de diálogo e janela pop-up e tente sair com Tab, Shift+Tab ou Escape.",
+          "expect": "O foco nunca fica preso: pode sempre ser afastado de qualquer parte da página, ou a página indica que tecla usar."
+        },
+        "order": {
+          "title": "O foco move-se numa ordem lógica?",
+          "do": "Prima Tab do topo ao fundo da página e acompanhe para onde vai o foco. Abra também uma caixa de diálogo ou um menu e veja para onde vai o foco e para onde regressa quando fecha.",
+          "expect": "O foco segue a ordem pela qual leria a página: não salta para trás e para a frente, não vai para conteúdo oculto e regressa ao controlo que abriu uma caixa de diálogo quando esta fecha."
+        },
+        "visible": {
+          "title": "É sempre possível ver onde está o foco?",
+          "do": "Prima Tab lentamente ao longo da página e observe cada elemento quando recebe o foco, nos temas claro e escuro se o site tiver ambos.",
+          "expect": "Cada elemento com foco mostra um contorno, sublinhado ou mudança de cor claramente visível, para que saiba sempre onde está."
+        },
+        "obscured": {
+          "title": "O elemento com foco está visível no ecrã?",
+          "do": "Prima Tab ao longo da página com cabeçalhos e rodapés fixos, faixas de cookies e botões de chat visíveis e desloque a página se necessário.",
+          "expect": "Nenhum elemento com foco fica totalmente oculto por um cabeçalho fixo, rodapé, faixa ou outro conteúdo colocado por cima."
+        },
+        "onFocus": {
+          "title": "Apenas o foco deixa a página como está?",
+          "do": "Prima Tab por todos os controlos sem premir Enter nem Espaço.",
+          "expect": "Mover apenas o foco não abre uma nova janela, não envia um formulário, não muda de página nem move o foco para outro sítio."
+        },
+        "shortcuts": {
+          "title": "Os atalhos de uma só tecla podem ser desativados ou alterados?",
+          "do": "Verifique se a página reage a letras, números ou sinais de pontuação premidos isoladamente (fora de um campo), por exemplo num leitor, editor ou aplicação web. Consulte a ajuda ou as definições.",
+          "expect": "Sim, quando esses atalhos podem ser desativados, configurados para usar Ctrl, Alt ou semelhante, ou só funcionam enquanto o seu controlo tem o foco. Não aplicável, quando a página não tem atalhos de uma só tecla."
+        }
+      }
+    },
+    "forms": {
+      "name": "Formulários",
+      "summary": "Etiquetas dos campos, campos obrigatórios, mensagens de erro e o que acontece ao preencher um formulário.",
+      "steps": {
+        "hasForm": {
+          "title": "A página tem um formulário ou campos para preencher?",
+          "do": "Procure campos, listas pendentes, caixas de verificação, botões de opção e caixas de pesquisa. Os campos que a análise encontrou estão listados abaixo.",
+          "expect": "Responda sim se existir pelo menos um. Se responder não, os outros passos são ignorados e os seus critérios não são aplicáveis nesta página."
+        },
+        "labels": {
+          "title": "Cada campo tem uma etiqueta que indica o que introduzir?",
+          "do": "Para cada campo abaixo, encontre-o na página. Compare a sua etiqueta visível com o nome que um leitor de ecrã lê, mostrado aqui.",
+          "expect": "Cada campo tem uma etiqueta ou instrução visível que indica o que introduzir, e o nome lido contém as palavras dessa etiqueta visível. Um placeholder que desaparece durante a escrita não basta por si só.",
+          "item": "Este campo está bem etiquetado?"
+        },
+        "required": {
+          "title": "Os campos obrigatórios estão assinalados por texto?",
+          "do": "Observe como os campos obrigatórios estão assinalados antes de preencher qualquer coisa.",
+          "expect": "Os campos obrigatórios são indicados por texto ou por um símbolo explicado na página, como “* obrigatório”; não apenas pela cor."
+        },
+        "errors": {
+          "title": "Os erros são descritos por texto?",
+          "do": "Envie o formulário vazio e depois com um valor errado num campo como um endereço de e-mail ou uma data.",
+          "expect": "Cada erro é descrito por texto e indica o campo a que se refere; não é mostrado apenas por um contorno vermelho ou um ícone."
+        },
+        "suggestion": {
+          "title": "As mensagens de erro indicam como corrigir o erro?",
+          "do": "Leia as mensagens de erro do passo anterior.",
+          "expect": "Quando a correção é conhecida, a mensagem indica-a, por exemplo o formato esperado de uma data (“dd/mm/aaaa”) ou o intervalo de um número. Não aplicável, quando o formulário não mostrou erros."
+        },
+        "onInput": {
+          "title": "Preencher um campo deixa a página como está?",
+          "do": "Altere o valor de cada campo, lista e caixa de verificação sem premir um botão de envio.",
+          "expect": "Alterar apenas um valor não envia o formulário, não abre uma nova janela nem muda de página, a menos que a página o tenha indicado antes."
+        },
+        "autocomplete": {
+          "title": "O navegador pode preencher campos sobre o utilizador?",
+          "do": "Encontre os campos que pedem os dados do próprio utilizador: nome, e-mail, telefone, morada, data de nascimento. O atributo autocomplete de cada campo é mostrado abaixo.",
+          "expect": "Cada um destes campos tem um atributo autocomplete que indica a sua finalidade, como name, email, tel ou street-address. Não aplicável, quando nenhum campo pede os dados do próprio utilizador."
+        },
+        "redundant": {
+          "title": "A informação já fornecida é preenchida novamente?",
+          "do": "Se o formulário tiver vários passos, percorra-os e veja se lhe é pedido novamente algo que já introduziu.",
+          "expect": "A informação introduzida antes no mesmo processo é preenchida ou pode ser selecionada, a menos que voltar a introduzi-la seja essencial, por exemplo por segurança. Não aplicável, para um formulário de um só passo."
+        }
+      }
+    },
+    "images": {
+      "name": "Imagens",
+      "summary": "Se a alternativa textual de cada imagem diz o que esta transmite, imagens em ligações, imagens complexas e imagens de texto.",
+      "steps": {
+        "hasImages": {
+          "title": "A página tem imagens?",
+          "do": "Procure fotografias, ícones, logótipos, gráficos, botões de imagem e elementos gráficos. As imagens que a análise encontrou estão listadas abaixo.",
+          "expect": "Responda sim se existir pelo menos uma. Se responder não, os outros passos são ignorados."
+        },
+        "alt": {
+          "title": "Cada imagem tem a alternativa textual correta?",
+          "do": "Para cada imagem abaixo, encontre-a na página e leia o seu texto alternativo. Pergunte-se o que a imagem transmite a um visitante que vê.",
+          "expect": "Uma imagem com significado tem uma alternativa textual que diz o mesmo de forma breve (não “imagem” nem um nome de ficheiro). Uma imagem decorativa tem uma alternativa textual vazia, para que os leitores de ecrã a ignorem. Um ícone usado como botão tem o nome do que faz.",
+          "item": "Esta alternativa textual é a correta para esta imagem?"
+        },
+        "linked": {
+          "title": "As imagens em ligações indicam para onde a ligação vai?",
+          "do": "Observe as imagens dentro de ligações e botões, assinaladas na lista. Leia o texto da ligação juntamente com a alternativa textual da imagem.",
+          "expect": "Quando uma imagem é o único conteúdo de uma ligação ou botão, a sua alternativa textual indica para onde a ligação vai ou o que o botão faz, como “Início” para um logótipo. Não aplicável, quando nenhuma imagem está dentro de uma ligação."
+        },
+        "complex": {
+          "title": "Os gráficos e diagramas são descritos na íntegra?",
+          "do": "Procure gráficos, mapas, infografias e diagramas.",
+          "expect": "A informação que mostram também é fornecida por texto na página ou através de uma ligação próxima, como uma tabela com os valores do gráfico. Não aplicável, quando não existem."
+        },
+        "textImages": {
+          "title": "O texto é apresentado como texto e não como imagem?",
+          "do": "Procure texto que faz parte de uma imagem: faixas, botões, citações, títulos. Amplie; o texto numa imagem fica desfocado.",
+          "expect": "O texto é texto real, formatado com CSS, exceto em logótipos ou quando o aspeto específico é essencial. Não aplicável, quando nenhuma imagem contém texto."
+        }
+      }
+    },
+    "headings": {
+      "name": "Cabeçalhos e estrutura da página",
+      "summary": "O título da página, o seu idioma, a estrutura de cabeçalhos, os marcos e a ordem de leitura.",
+      "steps": {
+        "title": {
+          "title": "O título da página diz o que é a página?",
+          "do": "Leia o título mostrado no separador do navegador, também mostrado abaixo.",
+          "expect": "O título indica o tema ou a finalidade da página e distingue-a das outras páginas do site, por exemplo “Contactos – Biblioteca Municipal”."
+        },
+        "language": {
+          "title": "O idioma da página está definido corretamente?",
+          "do": "Compare o código de idioma mostrado abaixo com o idioma em que a página está escrita.",
+          "expect": "O código é o idioma principal da página, como pt para português, en para inglês ou de para alemão."
+        },
+        "describe": {
+          "title": "Cada cabeçalho descreve a sua secção?",
+          "do": "Para cada cabeçalho abaixo, leia o conteúdo que se lhe segue na página.",
+          "expect": "O cabeçalho diz de que trata a secção; não está vazio, não é vago (“Mais”) nem se repete em secções diferentes.",
+          "item": "Este cabeçalho descreve a secção que se lhe segue?"
+        },
+        "structure": {
+          "title": "Os níveis dos cabeçalhos correspondem à estrutura da página?",
+          "do": "Observe a estrutura de cabeçalhos abaixo e compare-a com a página. Procure texto que parece um cabeçalho (maior, a negrito, numa linha própria) mas que não está na lista.",
+          "expect": "A página tem um cabeçalho principal, normalmente um único cabeçalho de nível 1, e as secções e subsecções usam níveis inferiores por ordem. O texto que parece um cabeçalho está marcado como cabeçalho, e o texto que não é cabeçalho não está marcado como tal."
+        },
+        "landmarks": {
+          "title": "As áreas principais da página estão marcadas?",
+          "do": "Observe os marcos que a análise encontrou, abaixo, e compare-os com o cabeçalho, os menus, o conteúdo principal e o rodapé da página.",
+          "expect": "O conteúdo principal, os menus, o cabeçalho e o rodapé estão cada um marcados como marco (landmark), e várias áreas do mesmo tipo têm nomes que as distinguem."
+        },
+        "readingOrder": {
+          "title": "A página faz sentido na sua ordem de leitura?",
+          "do": "Leia a página pela ordem do seu código: com um leitor de ecrã, desativando os estilos (no Firefox: Ver → Estilo da página → Sem estilo) ou selecionando todo o texto e colando-o num editor de texto.",
+          "expect": "O conteúdo continua a ler-se numa ordem que mantém o seu significado: as instruções vêm antes dos campos a que se referem, e colunas ou caixas não misturam frases."
+        }
+      }
+    },
+    "media": {
+      "name": "Multimédia",
+      "summary": "Som que se reproduz automaticamente, conteúdo em movimento e intermitente, legendas, transcrições e audiodescrição.",
+      "steps": {
+        "autoplay": {
+          "title": "O som que começa automaticamente pode ser parado?",
+          "do": "Carregue a página com o som ligado e escute durante alguns segundos. Os leitores que a análise encontrou estão listados abaixo.",
+          "expect": "Nenhum som se reproduz automaticamente durante mais de 3 segundos, ou um controlo no início da página pausa-o ou para-o, ou ajusta o volume. Não aplicável, quando nada se reproduz automaticamente."
+        },
+        "moving": {
+          "title": "O conteúdo em movimento pode ser pausado?",
+          "do": "Procure carrosséis, controlos deslizantes, notícias em deslocamento, animações e vídeos que começam automaticamente e duram mais de 5 segundos.",
+          "expect": "Cada um pode ser pausado, parado ou ocultado pelo utilizador. Não aplicável, quando nada se move, pisca ou desloca automaticamente durante mais de 5 segundos."
+        },
+        "flashing": {
+          "title": "A página está livre de intermitências rápidas?",
+          "do": "Observe a página e os seus vídeos e animações à procura de clarões: mudanças rápidas entre claro e escuro, ou vermelho vivo.",
+          "expect": "Nada pisca mais de três vezes em qualquer período de um segundo."
+        },
+        "hasMedia": {
+          "title": "A página tem vídeo ou áudio?",
+          "do": "Procure vídeos, leitores de áudio, podcasts e leitores incorporados, listados abaixo tal como a análise os encontrou.",
+          "expect": "Responda sim se existir pelo menos um vídeo ou áudio pré-gravado ou em direto. Se responder não, os outros passos são ignorados e os seus critérios não são aplicáveis nesta página."
+        },
+        "captions": {
+          "title": "Cada vídeo com som tem legendas?",
+          "do": "Para cada vídeo abaixo, reproduza-o e ative as legendas no leitor.",
+          "expect": "As legendas estão disponíveis, sincronizadas com a fala, e incluem toda a fala, quem fala e os sons importantes. As legendas automáticas não verificadas normalmente não bastam. Para áudio sem vídeo, escolha não aplicável.",
+          "item": "Este vídeo tem legendas corretas?"
+        },
+        "alternative": {
+          "title": "Os conteúdos só de áudio e só de vídeo têm uma alternativa textual?",
+          "do": "Procure podcasts e gravações sem imagem, e vídeos sem som.",
+          "expect": "O áudio tem uma transcrição. O vídeo sem som tem uma transcrição ou uma faixa de áudio que descreve o que é mostrado. Não aplicável, quando não existe nenhum conteúdo deste tipo."
+        },
+        "description": {
+          "title": "O que acontece nos vídeos é descrito?",
+          "do": "Reproduza cada vídeo de olhos fechados ou apenas a ouvir. Anote o que lhe escapa.",
+          "expect": "A informação mostrada apenas na imagem (texto no ecrã, ações, pessoas) é descrita numa audiodescrição ou numa alternativa textual completa do vídeo. Também sim quando a banda sonora já diz tudo o que é importante."
+        },
+        "audioDescription": {
+          "title": "Os vídeos têm audiodescrição?",
+          "do": "Procure em cada leitor uma faixa de audiodescrição ou uma versão do vídeo com audiodescrição.",
+          "expect": "A informação mostrada apenas na imagem é dita numa audiodescrição; aqui, uma alternativa textual por si só não basta. Também sim quando a banda sonora já diz tudo o que é importante."
+        },
+        "live": {
+          "title": "Os vídeos em direto têm legendas em direto?",
+          "do": "Se a página mostrar uma transmissão em direto, reproduza-a e ative as legendas.",
+          "expect": "A fala em direto é legendada em direto. Não aplicável, quando não existe vídeo em direto com som."
+        },
+        "controls": {
+          "title": "Os leitores podem ser usados com o teclado e um leitor de ecrã?",
+          "do": "Vá até cada leitor com Tab e use reproduzir, pausar, volume, legendas e ecrã inteiro com o teclado. Se possível, ouça com um leitor de ecrã os nomes dos botões.",
+          "expect": "Cada controlo do leitor pode ser alcançado e usado com o teclado e tem um nome que diz o que faz, como “Reproduzir” ou “Legendas”."
+        }
+      }
+    }
+  }
+}

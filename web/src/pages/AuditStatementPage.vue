@@ -368,7 +368,7 @@ function languageName(code: string) {
       {{ t('statements.editor.back') }}
     </RouterLink>
 
-    <div class="grid min-w-0 gap-1">
+    <div class="grid min-w-0 grid-cols-1 gap-1 wrap-anywhere">
       <PageHeading>{{ t('statements.editor.title') }}<template v-if="statement">: {{ kindName }}</template></PageHeading>
       <p v-if="statement" class="text-sm">
         <span :lang="statement.language">{{ languageName(statement.language) }}</span>

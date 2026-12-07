@@ -55,6 +55,10 @@ public class ScanProblemTests
     [InlineData("de")]
     [InlineData("fr")]
     [InlineData("es")]
+    [InlineData("pl")]
+    [InlineData("it")]
+    [InlineData("pt")]
+    [InlineData("nl")]
     public void Every_code_is_translated_in_the_web_interface(string language)
     {
         var path = Path.Combine(RepositoryRoot(), "web", "src", "locales", language, "results.json");
@@ -72,6 +76,10 @@ public class ScanProblemTests
     [InlineData("de")]
     [InlineData("fr")]
     [InlineData("es")]
+    [InlineData("pl")]
+    [InlineData("it")]
+    [InlineData("pt")]
+    [InlineData("nl")]
     public void Reports_say_each_code_as_the_web_interface_does(string language)
     {
         var path = Path.Combine(RepositoryRoot(), "web", "src", "locales", language, "results.json");

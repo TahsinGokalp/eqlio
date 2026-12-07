@@ -1,0 +1,49 @@
+{
+  "heading": "Trendy",
+  "intro": "Zakończone skanowania projektu, które sprawdziły co najmniej jedną stronę (liczba: {count}), od najstarszego.",
+  "truncated": " Pokazano tylko ostatnie skanowania: {shown} z {total}. Aby zobaczyć pozostałe, wybierz krótszy okres.",
+  "loadFailed": "Nie udało się wczytać trendów. Spróbuj ponownie później.",
+  "range": {
+    "label": "Okres",
+    "30d": "Ostatnie 30 dni",
+    "90d": "Ostatnie 90 dni",
+    "12m": "Ostatnie 12 miesięcy",
+    "all": "Wszystkie skanowania"
+  },
+  "empty": {
+    "none": "Brak trendów: wykresy pojawią się, gdy dwa skanowania sprawdzą strony witryny.",
+    "noneInRange": "Brak zakończonego skanowania w tym okresie. Wybierz dłuższy okres.",
+    "one": "Dotychczas tylko jedno skanowanie. Wykresy pojawią się po następnym skanowaniu, gdy będzie z czym porównać.",
+    "oneInRange": "Tylko jedno skanowanie w tym okresie. Wybierz dłuższy okres, aby zobaczyć trend."
+  },
+  "legend": "Legenda: {chart}",
+  "keys": "Klawisze strzałek przenoszą między skanowaniami; każde jest odczytywane wraz z wartościami.",
+  "showTable": "Pokaż dane wykresu „{chart}” jako tabelę",
+  "noValue": "brak wartości",
+  "version": "Wzór {version}",
+  "versionsDiffer": "Te wyniki obliczono różnymi wersjami wzoru ({versions}); wyników z różnych wersji nie można porównywać. Linia przerywana oznacza miejsce zmiany wersji.",
+  "score": {
+    "title": "Wynik w czasie",
+    "series": "Wynik"
+  },
+  "severity": {
+    "title": "Liczone problemy według wagi",
+    "note": "Problemy, które każde skanowanie uwzględnia w wyniku, według ich najpoważniejszego wpływu. Zignorowane problemy i fałszywe alarmy są pomijane."
+  },
+  "changes": {
+    "title": "Nowe i poprawione problemy w skanowaniu",
+    "new": "Nowe",
+    "reopened": "Ponownie",
+    "fixed": "Poprawione",
+    "notCompared": "nie porównano",
+    "note": "Każde ukończone skanowanie porównano z poprzednim ukończonym skanowaniem na stronach sprawdzonych przez oba. Zatrzymane skanowania i pierwsze skanowanie nie są porównywane."
+  },
+  "table": {
+    "date": "Rozpoczęcie skanowania",
+    "scan": "Skanowanie",
+    "version": "Wersja wzoru",
+    "site": "Cała witryna",
+    "page": "Jedna strona",
+    "pages": "nie sprawdzono stron | sprawdzono 1 stronę | sprawdzono {count} strony | sprawdzono {count} stron"
+  }
+}

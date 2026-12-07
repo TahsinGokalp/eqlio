@@ -1,0 +1,5 @@
+# The default: an external database whose password is in an existing Secret.
+database:
+  host: postgres.example.org
+  sslMode: Require
+  existingSecret: eqlio-database

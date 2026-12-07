@@ -1,0 +1,73 @@
+{
+  "title": "Wygląd",
+  "intro": "Wybierz kolor panelu dla wszystkich użytkowników tej instalacji oraz to, czy ta przeglądarka wyświetla go w trybie jasnym, czy ciemnym.",
+  "colour": {
+    "heading": "Kolor motywu",
+    "hint": "Dotyczy wszystkich użytkowników tej instalacji. Każdy gotowy kolor sprawdzono pod kątem kontrastu w motywie jasnym i ciemnym. Kolory statusów i ważności się nie zmieniają i zawsze są też nazwane tekstem.",
+    "legend": "Kolor",
+    "palette": {
+      "indigo": "Indygo (domyślny)",
+      "blue": "Niebieski",
+      "teal": "Morski",
+      "green": "Zielony",
+      "violet": "Fioletowy",
+      "magenta": "Purpurowy",
+      "orange": "Pomarańczowy",
+      "graphite": "Grafitowy",
+      "custom": "Własny kolor"
+    },
+    "custom": "Własny kolor",
+    "customHint": "Wpisz kolor w formacie #rrggbb, na przykład kolor organizacji. Wymaga kontrastu co najmniej {min}:1 z tłami motywu jasnego. Odcień motywu ciemnego oraz odcienie po najechaniu i naciśnięciu są z niego obliczane.",
+    "picker": "Wybierz kolor",
+    "contrast": "Najniższy kontrast z tłami motywu jasnego: {ratio}:1. Wystarczający.",
+    "invalid": "Wpisz kolor w formacie #rrggbb, na przykład #3b3fd8.",
+    "lowContrast": "Ten kolor jest zbyt jasny: jego kontrast wynosi {ratio}:1, a wymagane jest co najmniej {min}:1.",
+    "suggestion": "Najbliższy wystarczająco ciemny odcień tego koloru to {colour}.",
+    "useSuggestion": "Użyj {colour}",
+    "save": "Zapisz kolor",
+    "saved": "Kolor motywu został zapisany.",
+    "saveFailed": "Nie udało się zapisać koloru motywu."
+  },
+  "mode": {
+    "heading": "Jasny czy ciemny",
+    "legend": "Motyw",
+    "hint": "Zapisywany tylko w tej przeglądarce, więc każda osoba wybiera własny. Zmiana działa od razu."
+  },
+  "report": {
+    "heading": "Raporty",
+    "hint": "Raporty ze skanowania, raporty z audytu i deklaracje dostępności pokazują u góry nazwę i logo organizacji, a w nagłówkach używają koloru motywu. Kolor o kontraście z bielą niższym niż 4,5:1 jest zastępowany kolorem domyślnym. Informacja, że raport utworzono w Eqlio, pozostaje na dole.",
+    "name": "Nazwa organizacji",
+    "nameHint": "Wyświetlana u góry każdego raportu. Pozostaw puste, aby nie wyświetlać nazwy.",
+    "nameTooLong": "Wpisz najwyżej {max} znaków.",
+    "saveName": "Zapisz nazwę",
+    "nameSaved": "Nazwa organizacji została zapisana.",
+    "nameSaveFailed": "Nie udało się zapisać nazwy organizacji.",
+    "loadFailed": "Nie udało się wczytać ustawień raportów.",
+    "colour": "Kolor używany w raportach: {colour}.",
+    "logoHeading": "Logo",
+    "logoHint": "Projekt może mieć własne logo, ustawiane na stronie jego ustawień; jego raporty pokazują wtedy to logo."
+  },
+  "logo": {
+    "current": "Bieżące logo",
+    "none": "Nie ustawiono logo.",
+    "file": "Plik logo",
+    "replace": "Zastąp innym plikiem",
+    "fileHint": "PNG lub SVG, najwyżej {size} KiB. Skrypty, odwołania do innych plików i wszystko inne, co nie jest rysunkiem, jest usuwane z pliku SVG.",
+    "wrongType": "Wybierz plik PNG lub SVG.",
+    "tooLarge": "Plik jest za duży: może mieć najwyżej {size} KiB.",
+    "unreadable": "Nie udało się odczytać pliku.",
+    "fileRequired": "Wybierz plik logo.",
+    "rejected": "Tego pliku nie można użyć jako logo. Wybierz obraz PNG lub SVG.",
+    "alt": "Alternatywa tekstowa",
+    "altHint": "Odczytywana zamiast logo w HTML i PDF, na przykład nazwa organizacji.",
+    "altRequired": "Wpisz alternatywę tekstową dla logo.",
+    "altTooLong": "Wpisz najwyżej {max} znaków.",
+    "save": "Zapisz logo",
+    "saved": "Logo zostało zapisane.",
+    "saveFailed": "Nie udało się zapisać logo.",
+    "remove": "Usuń logo",
+    "removed": "Logo zostało usunięte.",
+    "removeFailed": "Nie udało się usunąć logo.",
+    "loadFailed": "Nie udało się wczytać logo."
+  }
+}

@@ -24,6 +24,13 @@ if (EmergencyCommands.IsCommand(args))
     return;
 }
 
+// Applying the migrations once, before the API copies start (docs/install.md#kubernetes).
+if (MigrateCommand.IsCommand(args))
+{
+    Environment.ExitCode = await MigrateCommand.RunAsync(builder.Configuration, builder.Environment.ContentRootPath);
+    return;
+}
+
 // The host's request lines carry the path, which for a shared report holds the link's secret (see SharedReportEndpoints).
 builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.Warning);
 builder.Services.AddEqlioData(connectionString);
@@ -84,7 +91,24 @@ app.UseRouting();
 
 await using (var scope = app.Services.CreateAsyncScope())
 {
-    await scope.ServiceProvider.GetRequiredService<EqlioDbContext>().Database.MigrateAsync();
+    var db = scope.ServiceProvider.GetRequiredService<EqlioDbContext>();
+    var startup = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Eqlio.Api.Startup");
+    if (app.Configuration.GetValue("Database:MigrateOnStart", true))
+    {
+        await db.Database.MigrateAsync();
+    }
+    else
+    {
+        // Another process applies them: the migrate command, which the Helm chart runs as a job.
+        await DatabaseMigrations.WaitAsync(
+            db, startup, DatabaseMigrations.WaitTimeout(app.Configuration), TimeSpan.FromSeconds(5));
+    }
+
+    foreach (var warning in DeploymentChecks.Warnings(app.Configuration, app.Environment.ContentRootPath))
+    {
+        startup.LogWarning("{Warning}", warning);
+    }
+
     if (app.Configuration.GetValue("Alerts:RunJobs", true))
     {
         Eqlio.Core.Alerts.WeeklyDigests.Register(scope.ServiceProvider.GetRequiredService<IRecurringJobManager>());

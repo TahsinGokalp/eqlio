@@ -1,0 +1,17 @@
+{
+  "standardName": "EN 301 549 V{version}",
+  "clause": "Bepaling van EN 301 549",
+  "manualClause": "Alleen handmatig gecontroleerd, geen WCAG-tegenhanger",
+  "manualGuide": "Deze bepaling van EN 301 549 heeft geen WCAG-tegenhanger en geen enkele regel controleert haar. Ze geldt alleen als de site heeft waar de bepaling over gaat, zoals video, documentatie of ondersteuningsdiensten. Lees de bepaling in de norm, controleer de steekproefpagina's en leg 'niet van toepassing' vast waar ze niet geldt.",
+  "fixedLevel": "EN 301 549 V{version} wordt geaudit tegen WCAG {wcag} niveau AA, de versie waarnaar hoofdstuk 9 verwijst.",
+  "form": {
+    "versionLegend": "Versie van EN 301 549",
+    "versionHint": "Wordt gekozen bij het starten van de audit; de versie bepaalt de WCAG-versie van hoofdstuk 9.",
+    "version": "V{version} (WCAG {wcag})",
+    "cited": "vermeld in het Publicatieblad van de EU",
+    "notCited": "nog niet vermeld in het Publicatieblad van de EU",
+    "fixedLevel": "De WCAG-versie en het niveau volgen uit de gekozen versie van EN 301 549 (niveau AA)."
+  },
+  "issueCriterion": "{text} (EN 301 549-bepaling {clause})",
+  "issueClause": "EN 301 549-bepaling {clause} {name}"
+}

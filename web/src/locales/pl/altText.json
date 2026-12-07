@@ -1,0 +1,112 @@
+{
+  "title": "Sugestie tekstu alternatywnego",
+  "back": "Wróć do wyników skanowania",
+  "intro": "Obrazy na stronach tego skanowania, których alternatywy tekstowej brakuje lub wygląda ona na błędną: nazwa pliku, słowo takie jak „obraz” albo bardzo długi tekst. Model AI proponuje alternatywę na podstawie obrazu i jego otoczenia. Każda sugestia jest wersją roboczą, którą człowiek zatwierdza, zmienia lub odrzuca. Nic nie jest zapisywane w Twojej witrynie.",
+  "link": "Zaproponuj alternatywy tekstowe dla obrazów",
+  "notFound": "To skanowanie nie istnieje.",
+  "loadFailed": "Nie udało się wczytać obrazów. Spróbuj ponownie.",
+  "disabled": "Sugestie tekstu alternatywnego są wyłączone: w ustawieniach AI nie ustawiono modelu dla tego zadania.",
+  "draftTitle": "Wersje robocze wymagające zatwierdzenia przez człowieka",
+  "privacy": "Obraz trafia do {provider} ({model}) tylko wtedy, gdy poprosisz o sugestię dla niego, razem z jego otoczeniem na stronie (pobliski tekst, łącze, podpis, nagłówek). Sugestie mogą być błędne; porównaj każdą z obrazem i stroną.",
+  "signInTitle": "Ten projekt loguje się do swojej witryny",
+  "signIn": "Strony mogą pokazywać treści przeznaczone tylko dla zalogowanych osób. Przed wysłaniem ich obrazów pojawi się osobna prośba o potwierdzenie.",
+  "suggestAll": "Zaproponuj dla obrazu bez sugestii | Zaproponuj dla obrazu bez sugestii | Zaproponuj dla wszystkich {count} obrazów bez sugestii | Zaproponuj dla wszystkich {count} obrazów bez sugestii",
+  "export": "Pobierz zatwierdzone (CSV) | Pobierz zatwierdzone (CSV) | Pobierz {count} zatwierdzone (CSV) | Pobierz {count} zatwierdzonych (CSV)",
+  "filter": {
+    "label": "Pokaż",
+    "all": "Wszystkie obrazy",
+    "none": "Bez sugestii",
+    "draft": "Wersje robocze",
+    "approved": "Zatwierdzone",
+    "rejected": "Odrzucone",
+    "failed": "Nieudane"
+  },
+  "empty": "Żaden obraz na stronach tego skanowania nie ma brakującej ani wątpliwej alternatywy tekstowej.",
+  "count": "Wyświetlane obrazy: {shown} z {total}.",
+  "working": "Żadna sugestia nie jest teraz pisana. | Pisana jest {count} sugestia. | Pisane są {count} sugestie. | Pisanych jest {count} sugestii.",
+  "done": "Sugestie są gotowe.",
+  "queued": "Nie zażądano niczego nowego. | Wysłano {count} obraz po sugestię. | Wysłano {count} obrazy po sugestie. | Wysłano {count} obrazów po sugestie.",
+  "copied": "Skopiowano.",
+  "copyFailed": "Nie udało się skopiować. Zaznacz tekst i skopiuj go samodzielnie.",
+  "reviewed": {
+    "approved": "Zatwierdzono.",
+    "rejected": "Odrzucono.",
+    "draft": "Przywrócono wersję roboczą."
+  },
+  "reason": {
+    "missing": "Nie ma alternatywy tekstowej.",
+    "fileName": "Alternatywa tekstowa wygląda jak nazwa pliku.",
+    "generic": "Alternatywa tekstowa nic o nim nie mówi.",
+    "tooLong": "Alternatywa tekstowa jest bardzo długa."
+  },
+  "role": {
+    "informative": "Informacyjny",
+    "functional": "Funkcjonalny (łącze lub przycisk)",
+    "decorative": "Dekoracyjny",
+    "complex": "Złożony (wykres lub diagram)",
+    "text": "Obraz tekstu"
+  },
+  "review": {
+    "draft": "Wersja robocza, wymaga zatwierdzenia",
+    "approved": "Zatwierdzona",
+    "rejected": "Odrzucona",
+    "failed": "Nie udało się zapisać decyzji. Spróbuj ponownie."
+  },
+  "state": {
+    "queued": "Oczekiwanie na pobranie obrazu ze strony…",
+    "suggesting": "Model pisze sugestię…"
+  },
+  "errors": {
+    "notFound": "Obrazu nie ma już na stronie.",
+    "hidden": "Obraz nie jest widoczny na stronie, więc nie można było go pobrać.",
+    "tooSmall": "Obraz jest za mały, aby go opisać (element dystansowy lub piksel śledzący?).",
+    "pageFailed": "Nie udało się otworzyć strony.",
+    "signInFailed": "Logowanie do witryny nie powiodło się, więc nie udało się otworzyć strony.",
+    "notConfigured": "Nie ustawiono modelu dla tego zadania.",
+    "requestFailed": "Nie udało się połączyć z modelem lub odpowiedział on błędem. Przyczynę podaje lista użycia AI.",
+    "unreadable": "Nie udało się wykorzystać odpowiedzi modelu. Spróbuj ponownie lub użyj modelu, który rozpoznaje obrazy.",
+    "other": "Sugestia nie powiodła się."
+  },
+  "item": {
+    "heading": "Obraz {number}: {name}",
+    "page": "Strona",
+    "selector": "Selektor",
+    "current": "Obecna alternatywa",
+    "none": "Brak",
+    "empty": "Pusta (alt=\"\")",
+    "reason": "Powód umieszczenia na liście",
+    "inLink": "Wewnątrz łącza lub przycisku z tekstem",
+    "noLinkText": "Brak innego tekstu",
+    "suggest": "Zaproponuj",
+    "retry": "Spróbuj ponownie",
+    "again": "Zaproponuj ponownie",
+    "suggestionFor": "Sugestia dla {name}",
+    "language": "Język: {language}",
+    "imageAlt": "Obraz {name} w postaci pobranej ze strony",
+    "decorative": "Model uważa, że obraz jest dekoracyjny, i proponuje pustą alternatywę tekstową (alt=\"\").",
+    "alt": "Alternatywa tekstowa",
+    "altHint": "W razie potrzeby zmień ją przed zatwierdzeniem. Pisz krótko i opisz, co obraz oznacza w tym miejscu.",
+    "suggested": "Sugestia: ",
+    "longDescription": "Ten obraz wymaga dłuższego opisu w innym miejscu strony. Wersja robocza:",
+    "note": "Uwaga modelu: {note}",
+    "writtenBy": "Napisane przez model AI {model}. Sprawdź przed użyciem.",
+    "approve": "Zatwierdź",
+    "reject": "Odrzuć",
+    "undo": "Przywróć wersję roboczą",
+    "copy": "Kopiuj"
+  },
+  "ask": {
+    "title": "Wysłać obraz po sugestię? | Wysłać obraz po sugestię? | Wysłać {count} obrazy po sugestie? | Wysłać {count} obrazów po sugestie?",
+    "body": "Każdy obraz i jego otoczenie na stronie są wysyłane do {provider} ({model}), jedno żądanie na obraz.",
+    "requests": "Żądania",
+    "tokens": "Tokeny wejściowe (szacunkowo)",
+    "tokensValue": "około {tokens}",
+    "costHint": "Dostawca liczy tokeny i może za nie pobierać opłaty; model lokalny nie kosztuje nic za żądanie. Rzeczywista liczba zależy od rozmiarów obrazów.",
+    "confirmSignIn": "Zgadzam się na wysłanie do {provider} obrazów ze stron dostępnych po zalogowaniu do witryny.",
+    "confirmRequired": "Potwierdź, że można wysłać obrazy ze stron dostępnych po zalogowaniu.",
+    "notConfigured": "Dla tego zadania nie jest już ustawiony model.",
+    "failed": "Nie udało się wysłać obrazów. Spróbuj ponownie.",
+    "confirm": "Wyślij",
+    "sending": "Wysyłanie…"
+  }
+}

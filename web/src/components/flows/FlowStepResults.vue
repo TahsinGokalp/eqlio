@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { api, type FlowStepResult } from '@/api'
 import { scanProblemText } from '@/lib/scanProblem'
 
@@ -9,7 +9,7 @@ import { scanProblemText } from '@/lib/scanProblem'
  */
 defineProps<{ scanId: string; steps: FlowStepResult[] }>()
 
-const { t, te, n } = useI18n()
+const { t, te, n } = useLocaleFormats()
 
 function stepLabel(step: FlowStepResult) {
   return step.flow === 'signIn' && step.action !== 'verify'

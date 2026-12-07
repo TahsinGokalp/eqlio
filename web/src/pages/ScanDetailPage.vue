@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeftIcon, ExternalLinkIcon, ListFilterIcon, SquareIcon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import ElementScreenshot from '@/components/scans/ElementScreenshot.vue'
 import { useRoute, useRouter, type LocationQuery, type LocationQueryRaw } from 'vue-router'
 import { toast } from 'vue-sonner'
@@ -46,7 +46,7 @@ import { hasRole } from '@/session'
 const ai = useAiStatus()
 /** The languages the scan's AI summary is stored in, for the report option. */
 const summaryLanguages = ref<ProjectLanguage[]>([])
-const { t, te, d, locale } = useI18n()
+const { t, te, d, locale } = useLocaleFormats()
 const { ruleHelp, ruleDescription } = useRuleText()
 const route = useRoute()
 const router = useRouter()

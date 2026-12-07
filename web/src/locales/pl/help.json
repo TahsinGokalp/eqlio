@@ -1,0 +1,16 @@
+{
+  "title": "Pomoc do reguły",
+  "back": "Wstecz",
+  "rule": "Reguła",
+  "notFound": "Nie ma strony pomocy dla reguły {rule}.",
+  "loadFailed": "Nie udało się wczytać strony pomocy.",
+  "untranslated": "Ta strona nie została jeszcze przetłumaczona na język: {language}, dlatego jest wyświetlana po angielsku.",
+  "criterionNumber": "WCAG {number}",
+  "understanding": "Dokument „Understanding”",
+  "understandingOf": "(WCAG {number})",
+  "notice": "Kontrole automatyczne wykrywają tylko część błędów tych kryteriów sukcesu. Resztę musi sprawdzić człowiek.",
+  "example": {
+    "incorrect": "Przykład niepoprawny",
+    "correct": "Przykład poprawny"
+  }
+}

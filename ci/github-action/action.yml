@@ -83,6 +83,25 @@ inputs:
     description: Directory, relative to the workspace, the report, results and summary are written to.
     required: false
     default: 'eqlio-report'
+  comment:
+    description: >
+      On a pull request, write one comment with the new, fixed and remaining failures (against the baseline) and update
+      it on later runs. The job needs "pull-requests: write"; a pull request from a fork gets a read-only token, so
+      there the comment is skipped and the job summary still has the results.
+    required: false
+    default: 'false'
+  comment-lang:
+    description: 'Language of the comment: en, tr, de, fr or es; empty for the language of "lang".'
+    required: false
+    default: ''
+  comment-max-issues:
+    description: Most new and fixed failures the comment lists in detail (1 to 50).
+    required: false
+    default: '10'
+  github-token:
+    description: The token the comment is written with.
+    required: false
+    default: ${{ github.token }}
   job-summary:
     description: Add the summary to the job summary.
     required: false
@@ -112,6 +131,9 @@ outputs:
   report-json:
     description: Path of the JSON results.
     value: ${{ steps.scan.outputs.report-json }}
+  comment-file:
+    description: With "comment", path of the comment's Markdown.
+    value: ${{ steps.scan.outputs.comment-file }}
 
 runs:
   using: composite
@@ -137,6 +159,9 @@ runs:
         IN_PROJECT: ${{ inputs.project }}
         IN_REPORT_DIR: ${{ inputs.report-dir }}
         IN_JOB_SUMMARY: ${{ inputs.job-summary }}
+        IN_COMMENT: ${{ inputs.comment }}
+        IN_COMMENT_LANG: ${{ inputs.comment-lang }}
+        IN_COMMENT_MAX: ${{ inputs.comment-max-issues }}
         IN_IMAGE: ${{ inputs.image }}
         EQLIO_TOKEN: ${{ inputs.token }}
       run: |
@@ -158,6 +183,12 @@ runs:
         [ "$IN_UPDATE_BASELINE" = "true" ] && args+=(--update-baseline)
         args+=(--fail-on "$IN_FAIL_ON" --lang "$IN_LANG" --no-color
                --json "$report/accessibility.json" --html "$report/accessibility.html" --markdown "$report/summary.md")
+        if [ "$IN_COMMENT" = "true" ]; then
+          # The run's page lists the report artifact.
+          args+=(--comment "$report/comment.md" --comment-max "$IN_COMMENT_MAX"
+                 --report-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
+          [ -n "$IN_COMMENT_LANG" ] && args+=(--comment-lang "$IN_COMMENT_LANG")
+        fi
         if [ -n "$IN_ARGS" ]; then
           read -r -a extra <<< "$IN_ARGS"
           args+=("${extra[@]}")
@@ -175,6 +206,7 @@ runs:
           echo "exit-code=$code"
           echo "report-html=$report/accessibility.html"
           echo "report-json=$report/accessibility.json"
+          [ -f "$report/comment.md" ] && echo "comment-file=$report/comment.md"
           if [ -f "$report/accessibility.json" ]; then
             echo "failures=$(jq -r '.summary.failures' "$report/accessibility.json")"
             echo "new-failures=$(jq -r '.baseline.newFailures // empty' "$report/accessibility.json")"
@@ -184,6 +216,34 @@ runs:
         if [ "$IN_JOB_SUMMARY" = "true" ] && [ -f "$report/summary.md" ]; then
           cat "$report/summary.md" >> "$GITHUB_STEP_SUMMARY"
         fi
+
+    - name: Comment on the pull request
+      if: inputs.comment == 'true' && github.event.pull_request.number
+      shell: bash
+      env:
+        IN_IMAGE: ${{ inputs.image }}
+        COMMENT_FILE: ${{ steps.scan.outputs.comment-file }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        EVENT_NAME: ${{ github.event_name }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: |
+        set -uo pipefail
+        if [ -z "$COMMENT_FILE" ]; then
+          echo "::notice title=Accessibility::The scan could not be run, so there is no comment to post."
+          exit 0
+        fi
+        # On "pull_request" a fork's pull request gets a read-only token: skip instead of failing.
+        if [ "$EVENT_NAME" = "pull_request" ] && [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+          echo "::notice title=Accessibility::The pull request comes from a fork, whose token cannot write comments; the comment was skipped. The job summary has the results."
+          exit 0
+        fi
+        # Only the comment file is passed in; the token goes in the environment, never on the command line.
+        docker run --rm \
+          -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE:ro" -w "$PWD" \
+          --user "$(id -u):$(id -g)" -e HOME=/tmp -e GITHUB_TOKEN -e GITHUB_REPOSITORY -e GITHUB_API_URL \
+          "$IN_IMAGE" comment "$COMMENT_FILE" --github --pr "$PR_NUMBER" \
+          || echo "::warning title=Accessibility::The pull request comment could not be posted; see this step's output."
 
     - name: Upload the report
       if: inputs.artifact-name != '' && hashFiles(format('{0}/*', inputs.report-dir)) != ''

@@ -69,7 +69,7 @@ describe('scan reports', () => {
     const select = wrapper.find<HTMLSelectElement>('[data-testid="report-language"]')
     // The project's report language is suggested.
     expect(select.element.value).toBe('en')
-    expect(select.findAll('option').map((option) => option.attributes('lang'))).toEqual(['en', 'tr', 'de', 'fr', 'es'])
+    expect(select.findAll('option').map((option) => option.attributes('lang'))).toEqual(['en', 'tr', 'de', 'fr', 'es', 'it', 'nl', 'pt', 'pl'])
     await select.setValue('de')
 
     await wrapper.find('[data-testid="reports"] form').trigger('submit')

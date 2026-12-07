@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { CopyIcon, DownloadIcon, ImportIcon } from '@lucide/vue'
 import { computed, onMounted, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { useRoute, useRouter } from 'vue-router'
 import { api, ApiError, type ProjectSummary } from '@/api'
 import PageHeading from '@/components/PageHeading.vue'
@@ -30,7 +30,7 @@ import { useDocumentTitle } from '@/lib/documentTitle'
 import { rgbToOklch } from '@/lib/palette'
 import { parseHex } from '@/lib/contrast'
 
-const { t, n, d } = useI18n()
+const { t, n, d } = useLocaleFormats()
 const route = useRoute()
 const router = useRouter()
 

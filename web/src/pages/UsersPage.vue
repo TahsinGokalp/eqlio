@@ -2,7 +2,7 @@
 import { CopyIcon } from '@lucide/vue'
 import { createReusableTemplate } from '@vueuse/core'
 import { computed, nextTick, onMounted, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { RouterLink } from 'vue-router'
 import { toast } from 'vue-sonner'
 import {
@@ -28,7 +28,7 @@ import { auditLogText } from '@/lib/auditLog'
 import { commonErrorMessage, isEmail } from '@/lib/errors'
 import { hasRole, loadSession } from '@/session'
 
-const { t, d, locale } = useI18n()
+const { t, d, locale } = useLocaleFormats()
 
 /** The actions of a row: in their own column on wide screens, under the address on narrow ones. */
 const [DefineActions, ReuseActions] = createReusableTemplate<{ user: UserSummary }>()

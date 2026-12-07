@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeftIcon, CopyIcon, DownloadIcon, SparklesIcon } from '@lucide/vue'
 import { computed, reactive, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { RouterLink, useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
 import {
@@ -26,7 +26,7 @@ import { useDocumentTitle } from '@/lib/documentTitle'
 import { commonErrorMessage } from '@/lib/errors'
 import { hasRole } from '@/session'
 
-const { t, n, locale } = useI18n()
+const { t, n, locale } = useLocaleFormats()
 const route = useRoute()
 
 const scanId = computed(() => String(route.params.id))

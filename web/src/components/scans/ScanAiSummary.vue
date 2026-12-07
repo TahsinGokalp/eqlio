@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { SparklesIcon } from '@lucide/vue'
 import { computed, ref, useId, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { api, ConflictError, ProviderError, UnauthorizedError, type ProjectLanguage, type ScanAiSummaryState } from '@/api'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -16,7 +16,7 @@ import { hasRole } from '@/session'
 const props = defineProps<{ scanId: string }>()
 const emit = defineEmits<{ languages: [ProjectLanguage[]] }>()
 
-const { t, d, locale } = useI18n()
+const { t, d, locale } = useLocaleFormats()
 const id = useId()
 
 const state = ref<ScanAiSummaryState | null>(null)

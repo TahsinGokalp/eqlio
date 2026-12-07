@@ -1,0 +1,95 @@
+{
+  "title": "Kontrast kolorów",
+  "intro": "Paletę można sprawdzić, zanim trafi na stronę: kontrast każdej pary kolorów według poziomu AA WCAG 2.2 oraz wygląd kolorów przy zaburzeniach widzenia barw. Wszystko jest obliczane w przeglądarce; kolory nie są wysyłane na serwer.",
+  "named": "{name} ({hex})",
+  "input": {
+    "heading": "Paleta",
+    "label": "Kolory",
+    "hint": "Jeden lub więcej w wierszu: #rgb, #rrggbb, rgb() lub hsl(). Właściwości niestandardowe CSS wklejone z arkusza stylów zachowują nazwy, na przykład --brand: #1d4ed8;. Limit kolorów: {max}.",
+    "count": "Nie odczytano żadnego koloru | Odczytano 1 kolor | Odczytano {count} kolory | Odczytano {count} kolorów",
+    "invalid": "Nie odczytano jako koloru: {entries}",
+    "alpha": "Przezroczystość jest pomijana: każdy kolor jest sprawdzany tak, jakby był nieprzezroczysty.",
+    "dropped": "Sprawdzane są tylko pierwsze kolory (limit: {max}); pominięte kolory: {count}."
+  },
+  "import": {
+    "heading": "Kolory ze skanowania",
+    "intro": "Pobierz kolory tekstu i tła z błędów kontrastu znalezionych w ostatnim skanowaniu projektu. Tylko ta funkcja wysyła zapytanie do serwera.",
+    "show": "Wybierz projekt",
+    "project": "Projekt",
+    "run": "Pobierz kolory",
+    "noProjects": "Nie ma jeszcze projektów.",
+    "projectsFailed": "Nie udało się wczytać projektów. Spróbuj ponownie.",
+    "noScan": "Ten projekt nie ma jeszcze ukończonego skanowania.",
+    "none": "Skanowanie z {date} nie zawiera błędów kontrastu ze zmierzonymi kolorami. Skanowania wykonane, zanim kolory zaczęto zapisywać, ich nie zawierają.",
+    "done": "Skanowanie z {date} zawierało pary kolorów z błędem kontrastu ({pairs}); nie dodano nowych kolorów. | Dodano 1 kolor z par kolorów z błędem kontrastu ({pairs}) ze skanowania z {date}. | Dodano {count} kolory z par kolorów z błędem kontrastu ({pairs}) ze skanowania z {date}. | Dodano {count} kolorów z par kolorów z błędem kontrastu ({pairs}) ze skanowania z {date}.",
+    "full": "Paleta jest pełna (limit kolorów: {max}); pozostałe pominięto.",
+    "notFound": "Ten projekt nie istnieje.",
+    "failed": "Nie udało się wczytać kolorów. Spróbuj ponownie."
+  },
+  "share": {
+    "heading": "Udostępnianie i pobieranie",
+    "intro": "Adres tej strony zawiera paletę, więc można ją udostępnić jako łącze. Pliki są tworzone w przeglądarce.",
+    "copy": "Kopiuj łącze",
+    "copied": "Łącze zostało skopiowane.",
+    "copyFailed": "Nie udało się skopiować łącza. Skopiuj je z paska adresu.",
+    "json": "Pobierz jako JSON",
+    "css": "Pobierz jako CSS"
+  },
+  "contrast": {
+    "heading": "Kontrast każdej pary",
+    "intro": "Wiersze to kolory tekstu, kolumny to kolory tła. Zwykły tekst wymaga 4,5:1, duży tekst (24 px lub 18,66 px pogrubiony) 3:1 (kryterium sukcesu 1.4.3), komponenty interfejsu i grafika 3:1 (kryterium sukcesu 1.4.11). Para, która nie spełnia wymagań dla zwykłego tekstu, otrzymuje najbliższy odcień koloru tekstu, który je spełnia.",
+    "tooFew": "Wpisz co najmniej dwa kolory, aby je porównać.",
+    "summary": "Pary spełniające wymagania dla zwykłego tekstu: {passing} z {total}.",
+    "region": "Kontrast każdej pary kolorów",
+    "caption": "Współczynnik kontrastu i wynik WCAG AA każdego koloru tekstu (wiersze) na każdym kolorze tła (kolumny)",
+    "corner": "Kolor tekstu na tle",
+    "same": "Ten sam kolor",
+    "ratio": "{ratio}:1",
+    "use": {
+      "normalText": "Zwykły tekst",
+      "largeText": "Duży tekst",
+      "ui": "Interfejs"
+    },
+    "pass": "spełnia",
+    "fail": "nie spełnia",
+    "suggestion": "Najbliższy odcień spełniający wymagania: {hex} ({ratio}:1)",
+    "useSuggestion": "Użyj tego odcienia",
+    "useSuggestionLabel": "Użyj tego odcienia: {hex} zamiast {color}"
+  },
+  "vision": {
+    "heading": "Widzenie barw",
+    "intro": "Paleta i przykładowy interfejs z niej zbudowany, tak jak wyglądają przy każdym zaburzeniu. Pary trudne do odróżnienia wymagają czegoś poza kolorem, na przykład tekstu, wzoru lub ikony (kryterium sukcesu 1.4.1).",
+    "paletteLabel": "Paleta widziana przy: {view}",
+    "sampleLabel": "Przykładowy interfejs w kolorach palety widziany przy: {view}; najjaśniejszy kolor jako strona, najciemniejszy jako tekst, pozostałe jako łącze, przycisk i znaczniki",
+    "noConfusion": "Żadna para kolorów nie jest trudna do odróżnienia.",
+    "confusion": "Żadna para nie jest trudna do odróżnienia | 1 para jest trudna do odróżnienia: | {count} pary są trudne do odróżnienia: | {count} par jest trudnych do odróżnienia:",
+    "pair": "{first} i {second}",
+    "note": "Symulacje są modelami pełnego dichromatyzmu i całkowitego braku widzenia barw; rzeczywiste widzenie barw różni się u poszczególnych osób. Służą do znajdowania problemów, a nie do dowodzenia, że ich nie ma.",
+    "views": {
+      "normal": {
+        "name": "Typowe widzenie barw",
+        "description": "Kolory w postaci, w jakiej je wpisano."
+      },
+      "protanopia": {
+        "name": "Protanopia",
+        "description": "Brak czopków wrażliwych na czerwień: czerwienie wyglądają ciemniej i mylą się z zieleniami i brązami."
+      },
+      "deuteranopia": {
+        "name": "Deuteranopia",
+        "description": "Brak czopków wrażliwych na zieleń, najczęstsza postać: czerwienie i zielenie mylą się ze sobą."
+      },
+      "tritanopia": {
+        "name": "Tritanopia",
+        "description": "Brak czopków wrażliwych na błękit, rzadka: mylą się błękity z zieleniami oraz żółcie z różami."
+      },
+      "achromatopsia": {
+        "name": "Brak widzenia barw",
+        "description": "Achromatopsja: widoczna jest tylko jasność, jako odcienie szarości."
+      }
+    }
+  },
+  "project": {
+    "intro": "Przenieś kolory tekstu i tła z błędów kontrastu w ostatnim skanowaniu do narzędzia kontrastu kolorów, aby znaleźć odcienie spełniające wymagania.",
+    "link": "Sprawdź kolory kontrastu"
+  }
+}

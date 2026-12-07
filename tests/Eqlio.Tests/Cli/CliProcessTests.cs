@@ -11,10 +11,10 @@ public class CliProcessTests
     [Fact]
     public async Task The_tool_starts_with_invariant_globalization_and_checks_the_language()
     {
-        var (exitCode, output) = await RunAsync("scan", "http://127.0.0.1:9/", "--lang", "pt");
+        var (exitCode, output) = await RunAsync("scan", "http://127.0.0.1:9/", "--lang", "ja");
 
         Assert.Equal(2, exitCode);
-        Assert.Contains("--lang takes en, tr, de, fr, es.", output);
+        Assert.Contains("--lang takes en, tr, de, fr, es, it, nl, pt, pl.", output);
         Assert.DoesNotContain("Exception", output);
     }
 
@@ -24,7 +24,7 @@ public class CliProcessTests
         var (exitCode, output) = await RunAsync("scan", "--help");
 
         Assert.Equal(0, exitCode);
-        Assert.Contains("en (default), tr, de, fr or es", output);
+        Assert.Contains("en (default), tr, de, fr, es, it, nl, pt or pl", output);
     }
 
     private static async Task<(int ExitCode, string Output)> RunAsync(params string[] args)

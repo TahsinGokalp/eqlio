@@ -1,0 +1,63 @@
+{
+  "skipToContent": "Naar de inhoud",
+  "mainNavigation": "Hoofdmenu",
+  "nav": {
+    "projects": "Projecten",
+    "scans": "Scans",
+    "colors": "Kleurcontrast",
+    "guides": "Handleidingen",
+    "ai": "AI-hulp",
+    "api": "API-toegang",
+    "mail": "E-mail",
+    "appearance": "Weergave",
+    "storage": "Opslag",
+    "users": "Gebruikers",
+    "sso": "Single sign-on",
+    "auditLog": "Auditlog"
+  },
+  "userMenu": "Accountmenu voor {email}",
+  "signedInAs": "Ingelogd als",
+  "changePassword": "Wachtwoord wijzigen",
+  "signOut": "Uitloggen",
+  "signedOut": "Je bent uitgelogd.",
+  "notFound": {
+    "title": "Pagina niet gevonden",
+    "body": "Er is geen pagina op dit adres.",
+    "back": "Naar projecten"
+  },
+  "notifications": "Meldingen",
+  "notificationSettings": {
+    "title": "Meldingen",
+    "intro": "E-mails worden alleen verstuurd als de installatie een mailserver heeft.",
+    "issues": "Mij e-mailen als een probleem aan mij wordt toegewezen of een opmerking mij noemt",
+    "language": "Taal van deze e-mails",
+    "save": "Opslaan",
+    "saved": "Meldingsinstellingen opgeslagen.",
+    "failed": "De meldingsinstellingen konden niet worden opgeslagen.",
+    "loadFailed": "De meldingsinstellingen konden niet worden geladen.",
+    "digestHeading": "Wekelijks overzicht",
+    "digest": "Mij wekelijks een overzicht van mijn projecten e-mailen",
+    "digestSchedule": "Verstuurd op {day} om {time} ({zone}).",
+    "digestHint": "Het bevat scorewijzigingen, nieuwe en opgeloste problemen, de belangrijkste nieuwe problemen, mislukte scans en de openstaande problemen die aan jou zijn toegewezen. Elk overzicht heeft een link om het te stoppen.",
+    "digestQuietLegend": "Weken zonder wijzigingen",
+    "digestWhenQuiet": "Ook versturen als er niets is veranderd",
+    "digestProjects": "Projecten in het overzicht",
+    "digestAll": "Alle projecten",
+    "digestChosen": "Alleen de projecten die ik kies",
+    "digestProjectList": "Projecten",
+    "digestProjectsRequired": "Kies minstens één project of neem alle projecten op.",
+    "digestNoProjects": "Er zijn nog geen projecten."
+  },
+  "unsubscribe": {
+    "title": "Wekelijks overzicht stoppen",
+    "intro": "Je ontvangt de e-mail met het wekelijkse overzicht niet meer. Andere e-mails veranderen niet.",
+    "submit": "Wekelijks overzicht stoppen",
+    "sending": "Bezig met stoppen…",
+    "done": "Het wekelijkse overzicht staat uit. Je kunt het weer aanzetten in de meldingsinstellingen van je account.",
+    "invalid": "Deze link is niet geldig. Zet het wekelijkse overzicht in plaats daarvan uit in de meldingsinstellingen van je account.",
+    "failed": "Het wekelijkse overzicht kon niet worden gestopt. Probeer het opnieuw.",
+    "settings": "De meldingsinstellingen staan na het inloggen in het accountmenu.",
+    "toLogin": "Naar inloggen",
+    "toProjects": "Naar projecten"
+  }
+}

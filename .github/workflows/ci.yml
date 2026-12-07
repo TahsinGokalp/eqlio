@@ -157,6 +157,19 @@ jobs:
       - name: Load the toolbar from the installation on another origin
         run: tests/install/embed-check.sh
 
+  helm:
+    name: Helm chart
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/setup-helm@v4
+      - name: Install kubeconform
+        run: |
+          curl -fsSL https://github.com/yannh/kubeconform/releases/download/v0.7.0/kubeconform-linux-amd64.tar.gz \
+            | tar -xz -C /usr/local/bin kubeconform
+      - name: Lint, render and check the manifests
+        run: tests/install/helm-lint.sh
+
   action:
     name: GitHub Action
     needs: images
@@ -193,6 +206,10 @@ jobs:
           image: eqlio-cli:ci
           artifact-name: action-new
           report-dir: eqlio-report-new
+          # The comment is written but not posted: without a token the comment step skips it.
+          comment: 'true'
+          comment-lang: de
+          github-token: ''
       - name: Start a site on localhost
         run: |
           python3 -m http.server 8000 --bind 127.0.0.1 --directory tests/action/site > /dev/null 2>&1 &
@@ -223,6 +240,9 @@ jobs:
           test "$LOCALHOST" = 0
           grep -q '^## Accessibility scan' eqlio-report-known/summary.md
           grep -q 'button-name' eqlio-report-new/summary.md
+          head -1 eqlio-report-new/comment.md | grep -qx '<!-- eqlio-pr-comment -->'
+          grep -q '^## Barrierefreiheitsprüfung: 1 neu, 0 behoben, 0 weiterhin vorhanden' eqlio-report-new/comment.md
+          grep -q '^   ```html$' eqlio-report-new/comment.md
           grep -q '^## Erişilebilirlik taraması' eqlio-report-localhost/summary.md
           test -s eqlio-report-known/accessibility.html
 

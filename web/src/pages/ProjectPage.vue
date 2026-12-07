@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeftIcon, ClipboardCheckIcon, ContrastIcon, ExternalLinkIcon, EyeIcon, FileTextIcon, Link2OffIcon, ListFilterIcon, PencilIcon, PlayIcon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import {
@@ -37,7 +37,7 @@ import { commonErrorMessage } from '@/lib/errors'
 import { useDocumentTitle } from '@/lib/documentTitle'
 import { hasRole } from '@/session'
 
-const { t, d, locale } = useI18n()
+const { t, d, locale } = useLocaleFormats()
 const route = useRoute()
 const router = useRouter()
 

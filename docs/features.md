@@ -36,7 +36,7 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 | Section 508 and VPAT 2.5 | Accessibility Conformance Report export | Later 0.7 |
 | PDF/UA | Document validation | Later 0.8 |
 | France: RGAA | Criterion mapping and statement | Later 0.7 |
-| WCAG level AAA | Optional rule set | Later 0.6 |
+| WCAG level AAA | Optional rule set: AAA rules run only at level AAA, with Eqlio's own 2.5.5 check; AAA failures are counted apart from the score ([score.md](score.md)) | Done 0.6 |
 
 ## 1. Scanning and crawling
 
@@ -127,7 +127,7 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 | DV-01 | REST API with tokens and an OpenAPI description | Done 0.1 |
 | DV-02 | Command-line tool: `eqlio scan <url>` with exit codes for CI, on its own or starting a scan on a server, as a .NET tool and a container image ([cli.md](cli.md)) | Done 0.4 |
 | DV-03 | GitHub Action and GitLab CI template with a baseline, failing only on new issues; a build directory, a site the job starts or a preview address; job summary and report artifacts ([ci.md](ci.md)) | Done 0.4 |
-| DV-04 | Comment on the pull request with new and fixed issues | Later 0.6 |
+| DV-04 | Comment on the pull or merge request with new, fixed and remaining failures against the baseline: a table by severity, the first new failures with rule, criteria and element (HTML in code blocks), a link to the full report; one comment updated on every run, skipped for forks without write access, in a chosen language ([ci.md](ci.md#pull-request-comments)) | Done 0.6 |
 | DV-05 | Static source-code scan for web frameworks (JSX, Vue, Angular, Svelte templates) | Later 0.8 |
 | DV-06 | Browser extension that sends the current page, including logged-in pages, to Eqlio | Later 0.8 |
 | DV-07 | Outgoing webhooks for scan and issue events: signed, retried, recorded, and refused for internal addresses unless allowed ([webhooks.md](webhooks.md)) | Done 0.2 |
@@ -210,7 +210,7 @@ A toolbar that lets a visitor adjust how a site is shown. It is a comfort featur
 | AD-06 | Audit log of who changed what: sign-ins and failed sign-ins, users and roles, API tokens, projects and their settings, stored secrets (without their values), locked audits, deleted data and shared links, each with time, user or token, record, before and after and IP address; only added, kept for a set time (a year by default), filtered and downloaded as CSV by administrators and owners; IP addresses can be turned off ([audit-log.md](audit-log.md)) | Done 0.6 |
 | AD-07 | Docker Compose install, backups, upgrade path, health endpoint | Done 0.1 |
 | AD-08 | Works offline and behind a proxy; no outbound calls unless configured | Done 0.1 |
-| AD-09 | Kubernetes Helm chart | Later 0.6 |
+| AD-09 | Kubernetes Helm chart: the API and the worker as separate Deployments, a Service and optional Ingress, an external database by default or an embedded one for trials, shared volumes and a migrate job for several API copies, a restricted security context and network policies that keep the worker off internal networks ([install.md](install.md#kubernetes)) | Done 0.6 |
 | AD-10 | CMS plugins (WordPress, Drupal) that show issues next to the content | Later 0.8 |
 | AD-11 | Data retention: keep the latest scans or the scans of the last days, for the installation or per project, applied every night; scan lists, scores, trends and issues kept; scans of an audit's sample left alone; storage use per project; deleting a scan or all scan data of a project ([retention.md](retention.md)) | Done 0.3 |
 | AD-13 | Panel theme colour for the installation: ready palettes checked for contrast in both themes, or the organisation's own colour if it has enough contrast; light or dark chosen per browser | Done 0.1 |
@@ -226,10 +226,10 @@ Interface, rule help and reports are all translated; a language counts as suppor
 | German | BITV 2.0, BFSG; also Austria and Switzerland | Done 0.1 |
 | French | RGAA has its own method and statement; also Belgium, Switzerland, Canada | Done 0.5 |
 | Spanish | Public-sector reporting in Spain; Latin America | Done 0.5 |
-| Italian | Yearly statement duty for public bodies | Later 0.6 |
-| Dutch | Mandatory statement register | Later 0.6 |
-| Portuguese | Portugal and Brazil | Later 0.6 |
-| Polish | Largest central-European market under the EU act | Later 0.6 |
+| Italian | Yearly statement duty for public bodies | Done 0.6 |
+| Dutch | Mandatory statement register | Done 0.6 |
+| Portuguese | European Portuguese (Portugal) | Done 0.6 |
+| Polish | Largest central-European market under the EU act | Done 0.6 |
 | Arabic | Right-to-left support; rule help has to be written from scratch | Later 0.7 |
 
 Translations live in plain files so the community can add a language without touching code.

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { toast } from 'vue-sonner'
 import { UnauthorizedError, ValidationError, type ReportLogo } from '@/api'
 import FormField from '@/components/form/FormField.vue'
@@ -25,7 +25,7 @@ const maxBytes = 256 * 1024
 const maxAltText = 200
 const accepted = ['image/png', 'image/svg+xml']
 
-const { t, n } = useI18n()
+const { t, n } = useLocaleFormats()
 
 const state = ref<'loading' | 'ready' | 'loadFailed'>('loading')
 const logo = ref<ReportLogo | null>(null)

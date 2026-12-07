@@ -1,0 +1,159 @@
+{
+  "heading": "Gebruikersflows",
+  "intro": "Stappen die een bezoeker zet, zoals inloggen, een formulier invullen of een dialoogvenster openen, geschreven als een lijst met stappen. Een inlogflow wordt aan het begin van elke scan van dit project uitgevoerd, en de pagina's worden gescand met de sessie die hij achterlaat. Een gebruikerspad wordt uitgevoerd als je het start en controleert de pagina bij elke scanstap als een eigen paginatoestand.",
+  "loadFailed": "De gebruikersflows konden niet worden geladen.",
+  "none": "Nog geen gebruikersflows.",
+  "add": "Flow toevoegen",
+  "kind": {
+    "signIn": "Inlogflow",
+    "journey": "Gebruikerspad"
+  },
+  "list": {
+    "label": "Gebruikersflows",
+    "name": "Flow",
+    "kind": "Soort",
+    "lastRun": "Laatste uitvoering",
+    "never": "Nog niet uitgevoerd",
+    "steps": "{count} stap | {count} stappen",
+    "edit": "Bewerken",
+    "editOf": "{name} bewerken"
+  },
+  "sideEffects": "Flows handelen op de echte site: een stap die een formulier verstuurt, een bestelling plaatst of een account wijzigt, doet dat elke keer dat de flow wordt uitgevoerd. Gebruik een testaccount, en waar mogelijk een testomgeving.",
+  "editor": {
+    "createTitle": "Gebruikersflow toevoegen",
+    "editTitle": "Gebruikersflow bewerken",
+    "back": "Terug naar {name}",
+    "name": "Naam",
+    "kindLegend": "Soort",
+    "kindHint": {
+      "signIn": "Logt vóór elke scan van het project in via het formulier van de site. Hij heeft geen scanstappen; een project heeft er hoogstens één.",
+      "journey": "Wordt uitgevoerd als je het start, eerst met de inlogflow als die er is, en controleert de pagina bij elke scanstap."
+    },
+    "notFound": "Deze gebruikersflow bestaat niet of is verwijderd.",
+    "loadFailed": "De gebruikersflow kon niet worden geladen."
+  },
+  "steps": {
+    "heading": "Stappen",
+    "hint": "De flow begint met het openen van een adres. Elke stap wacht maximaal 15 seconden op zijn element. Stappen openen, klikken, typen, kiezen, wachten en scannen alleen; er wordt geen script uitgevoerd.",
+    "item": "Stap {number}: {action}",
+    "action": "Actie",
+    "add": "Stap toevoegen",
+    "remove": "Verwijderen",
+    "up": "Omhoog",
+    "down": "Omlaag",
+    "of": "stap {number}",
+    "moved": "Stap verplaatst naar positie {number}.",
+    "removed": "Stap verwijderd.",
+    "url": "Adres",
+    "urlHint": "Een volledig adres, of een pad op de site dat begint met /.",
+    "targetLegend": "Element zoeken op",
+    "target": {
+      "role": "Rol en naam",
+      "label": "Label van het veld",
+      "css": "CSS-selector"
+    },
+    "role": "Rol",
+    "roleHint": "Een ARIA-rol, zoals button, link, textbox of checkbox.",
+    "name": "Toegankelijke naam",
+    "nameHint": "Optioneel. Een deel van de naam is genoeg; hoofdletters maken niet uit.",
+    "label": "Labeltekst",
+    "css": "CSS-selector",
+    "valueLegend": "Wat typen",
+    "value": {
+      "text": "Een tekst",
+      "secret": "Een geheime waarde"
+    },
+    "text": "Tekst",
+    "textHint": "Wordt opgeslagen en getoond zoals het is. Gebruik een geheime waarde voor wachtwoorden en andere privéwaarden.",
+    "secret": "Geheime waarde",
+    "secretNone": "Voeg hieronder eerst een geheime waarde toe.",
+    "option": "Optie",
+    "optionHint": "Het label of de waarde van de optie.",
+    "waitLegend": "Wachten op",
+    "wait": {
+      "element": "Een element dat verschijnt",
+      "time": "Een tijd"
+    },
+    "milliseconds": "Milliseconden",
+    "millisecondsHint": "1 tot 30.000.",
+    "state": "Naam van de paginatoestand",
+    "stateHint": "Bijvoorbeeld ‘Winkelwagen — fout getoond’. Elke scanstap heeft een eigen naam."
+  },
+  "action": {
+    "goto": "Adres openen",
+    "click": "Klikken",
+    "fill": "In een veld typen",
+    "select": "Optie kiezen",
+    "wait": "Wachten",
+    "scan": "Pagina scannen",
+    "verify": "Sessie controleren"
+  },
+  "secrets": {
+    "legend": "Geheime waarden",
+    "hint": "Waarden zoals een wachtwoord, die een stap typt zonder ze te tonen. Ze worden versleuteld opgeslagen en nooit meer getoond, alleen getypt in pagina's van de site van het project, en weggelaten uit stapresultaten, logs en AI-verzoeken. Schermafbeeldingen bedekken wachtwoordvelden en velden met een geheime waarde.",
+    "item": "Geheime waarde {number}",
+    "name": "Naam",
+    "nameHint": "Een letter, daarna letters, cijfers, _ en -.",
+    "value": "Waarde",
+    "keepHint": "Opgeslagen. Laat leeg om te behouden.",
+    "add": "Geheime waarde toevoegen",
+    "remove": "Verwijderen",
+    "unreadable": "De opgeslagen geheime waarden kunnen niet meer worden gelezen, bijvoorbeeld omdat de sleutelring verloren is gegaan. Voer ze opnieuw in.",
+    "moved": "De geheime waarden zijn ingevoerd voor {origin}, en het startadres van het project staat nu op een andere site, dus ze worden daar niet getypt. Voer ze opnieuw in."
+  },
+  "save": "Flow opslaan",
+  "saving": "Bezig met opslaan…",
+  "saved": "De flow is opgeslagen.",
+  "saveFailed": "De flow kon niet worden opgeslagen.",
+  "delete": "Flow verwijderen",
+  "deleteTitle": "Deze flow verwijderen?",
+  "deleteBody": "De flow wordt verwijderd; de scans die hij heeft uitgevoerd, blijven bestaan.",
+  "deleted": "De flow is verwijderd.",
+  "deleteFailed": "De flow kon niet worden verwijderd.",
+  "cancel": "Annuleren",
+  "run": {
+    "button": "Flow proberen",
+    "running": "Bezig…",
+    "hint": "Voert de opgeslagen flow nu uit als een eigen scan. Een inlogflow opent daarna het startadres om te zien of de site de sessie heeft aangenomen.",
+    "saveFirst": "Sla eerst de wijzigingen op; de flow wordt geprobeerd zoals hij is opgeslagen.",
+    "failed": "De flow kon niet worden gestart."
+  },
+  "results": {
+    "heading": "Laatste uitvoering",
+    "none": "De flow is nog niet uitgevoerd.",
+    "inProgress": "De flow wordt uitgevoerd.",
+    "openScan": "Scan openen",
+    "label": "Stappen van de uitvoering",
+    "step": "Stap {number}",
+    "signInStep": "Inlogflow, stap {number}",
+    "status": {
+      "passed": "Klaar",
+      "failed": "Mislukt",
+      "notRun": "Niet uitgevoerd"
+    },
+    "seconds": "{value} s",
+    "screenshot": "De pagina toen de stap mislukte",
+    "screenshotAlt": "De pagina toen stap {number} mislukte. Wachtwoordvelden en velden met een geheime waarde zijn bedekt."
+  },
+  "errors": {
+    "name": "Voer een naam van maximaal 100 tekens in.",
+    "kind": "Kies de soort flow.",
+    "signInTaken": "Het project heeft al een inlogflow.",
+    "steps": "Voeg stappen toe: de eerste opent een adres, en een gebruikerspad heeft minstens één scanstap nodig.",
+    "stepsMax": "Gebruik maximaal 50 stappen.",
+    "action": "Kies een actie. De eerste stap opent een adres; een inlogflow heeft geen scanstappen.",
+    "target": "Zoek het element op precies één van: een rol, een label of een CSS-selector.",
+    "role": "Voer een ARIA-rol in, zoals button, link of textbox.",
+    "targetValue": "Gebruik maximaal 300 tekens.",
+    "url": "Voer een volledig http- of https-adres in, of een pad op de site dat begint met /.",
+    "text": "Voer de tekst in die getypt moet worden, of kies een geheime waarde.",
+    "secret": "Kies een van de geheime waarden van de flow.",
+    "option": "Voer het label of de waarde van de optie in.",
+    "milliseconds": "Voer 1 tot 30.000 milliseconden in.",
+    "state": "Geef de paginatoestand een naam; elke scanstap heeft een eigen naam.",
+    "secretName": "Begin met een letter en gebruik letters, cijfers, _ en -; elke naam één keer.",
+    "secretValue": "Voer de waarde in.",
+    "secretsMax": "Gebruik maximaal 10 geheime waarden.",
+    "flowsMax": "Een project heeft maximaal 20 flows."
+  }
+}

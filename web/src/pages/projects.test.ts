@@ -200,12 +200,21 @@ describe('project page', () => {
       'Minor 0',
     ])
     expect(score.text()).toContain('Formula version 1.')
+    expect(score.find('[data-testid="score-aaa"]').exists()).toBe(false)
     expect(score.find('[data-testid="score-scan"]').attributes('href')).toBe(`/scans/${project.score!.scanId}`)
 
     // The trend and the scan table show scores too, with the same note.
     expect(wrapper.findAll('[data-testid="score-note"]')).toHaveLength(3)
     expect(wrapper.findAll('[data-testid="scan-score"]').map((cell) => cell.text())).toContain('62')
     expect(await axeViolations()).toEqual([])
+  })
+
+  it('shows failures of level AAA rules apart from the score', async () => {
+    const { wrapper } = await mountApp(`/projects/${project.id}`, fakeApi({ projects: [{ ...project, score: { ...project.score!, aaaIssues: 3 } }] }))
+
+    const score = wrapper.find('[data-testid="score"]')
+    expect(score.find('[data-testid="score-aaa"]').text()).toBe('Failures of level AAA rules, not in the score: 3')
+    expect(score.find('[data-testid="score-value"]').text()).toBe('62 out of 100')
   })
 
   it('shows no project score before a page has been checked', async () => {

@@ -1,0 +1,63 @@
+{
+  "skipToContent": "Vai al contenuto",
+  "mainNavigation": "Principale",
+  "nav": {
+    "projects": "Progetti",
+    "scans": "Scansioni",
+    "colors": "Contrasto dei colori",
+    "guides": "Guide",
+    "ai": "Assistenza IA",
+    "api": "Accesso API",
+    "mail": "E-mail",
+    "appearance": "Aspetto",
+    "storage": "Archiviazione",
+    "users": "Utenti",
+    "sso": "Single sign-on",
+    "auditLog": "Registro attività"
+  },
+  "userMenu": "Menu dell'account per {email}",
+  "signedInAs": "Accesso eseguito come",
+  "changePassword": "Cambia password",
+  "signOut": "Esci",
+  "signedOut": "Disconnessione eseguita.",
+  "notFound": {
+    "title": "Pagina non trovata",
+    "body": "Non esiste alcuna pagina a questo indirizzo.",
+    "back": "Vai ai progetti"
+  },
+  "notifications": "Notifiche",
+  "notificationSettings": {
+    "title": "Notifiche",
+    "intro": "Le e-mail vengono inviate solo se l'installazione dispone di un server di posta.",
+    "issues": "Inviami un'e-mail quando mi viene assegnato un problema o un commento mi menziona",
+    "language": "Lingua di queste e-mail",
+    "save": "Salva",
+    "saved": "Impostazioni delle notifiche salvate.",
+    "failed": "Non è stato possibile salvare le impostazioni delle notifiche.",
+    "loadFailed": "Non è stato possibile caricare le impostazioni delle notifiche.",
+    "digestHeading": "Riepilogo settimanale",
+    "digest": "Inviami ogni settimana un riepilogo dei miei progetti",
+    "digestSchedule": "Inviato di {day} alle {time} ({zone}).",
+    "digestHint": "Elenca le variazioni del punteggio, i problemi nuovi e risolti, i nuovi problemi più importanti, le scansioni non riuscite e i problemi aperti assegnati all'utente. Ogni riepilogo contiene un link per disattivarlo.",
+    "digestQuietLegend": "Settimane senza variazioni",
+    "digestWhenQuiet": "Invia anche se non è cambiato nulla",
+    "digestProjects": "Progetti nel riepilogo",
+    "digestAll": "Tutti i progetti",
+    "digestChosen": "Solo i progetti scelti",
+    "digestProjectList": "Progetti",
+    "digestProjectsRequired": "Scegli almeno un progetto oppure includi tutti i progetti.",
+    "digestNoProjects": "Non ci sono ancora progetti."
+  },
+  "unsubscribe": {
+    "title": "Disattiva il riepilogo settimanale",
+    "intro": "L'e-mail di riepilogo settimanale non verrà più inviata. Le altre e-mail non cambiano.",
+    "submit": "Disattiva il riepilogo settimanale",
+    "sending": "Disattivazione…",
+    "done": "Il riepilogo settimanale è disattivato. Può essere riattivato nelle impostazioni delle notifiche dell'account.",
+    "invalid": "Questo link non è valido. Disattiva il riepilogo settimanale nelle impostazioni delle notifiche dell'account.",
+    "failed": "Non è stato possibile disattivare il riepilogo settimanale. Riprova.",
+    "settings": "Le impostazioni delle notifiche si trovano nel menu dell'account, dopo l'accesso.",
+    "toLogin": "Vai all'accesso",
+    "toProjects": "Vai ai progetti"
+  }
+}

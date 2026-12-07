@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeftIcon, DownloadIcon } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { useRoute } from 'vue-router'
 import {
   api,
@@ -26,7 +26,7 @@ import { useDocumentTitle } from '@/lib/documentTitle'
  * An audit's results by success criterion: what the scan found and the result a person gave side by side, the status
  * that follows from the person's result only, the evidence, a summary, downloads and audit reports.
  */
-const { t, tm, rt, d, locale } = useI18n()
+const { t, tm, rt, d, locale } = useLocaleFormats()
 const route = useRoute()
 
 const projectId = computed(() => String(route.params.id))

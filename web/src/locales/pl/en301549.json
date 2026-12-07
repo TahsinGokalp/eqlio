@@ -1,0 +1,17 @@
+{
+  "standardName": "EN 301 549 V{version}",
+  "clause": "Punkt EN 301 549",
+  "manualClause": "Sprawdzany tylko ręcznie, bez odpowiednika w WCAG",
+  "manualGuide": "Ten punkt EN 301 549 nie ma odpowiednika w WCAG i nie sprawdza go żadna reguła. Ma zastosowanie tylko wtedy, gdy witryna zawiera to, czego dotyczy punkt, na przykład wideo, dokumentację lub usługi wsparcia. Należy przeczytać punkt w normie, sprawdzić strony z próby i zapisać „nie dotyczy”, jeśli punkt nie ma zastosowania.",
+  "fixedLevel": "EN 301 549 V{version} jest audytowana według WCAG {wcag} na poziomie AA, czyli wersji, do której odwołuje się jej rozdział 9.",
+  "form": {
+    "versionLegend": "Wersja EN 301 549",
+    "versionHint": "Wybierana przy rozpoczęciu audytu; wersja określa wersję WCAG w rozdziale 9.",
+    "version": "V{version} (WCAG {wcag})",
+    "cited": "opublikowana w Dzienniku Urzędowym UE",
+    "notCited": "jeszcze nieopublikowana w Dzienniku Urzędowym UE",
+    "fixedLevel": "Wersja i poziom WCAG wynikają z wybranej wersji EN 301 549 (poziom AA)."
+  },
+  "issueCriterion": "{text} (punkt EN 301 549 {clause})",
+  "issueClause": "Punkt EN 301 549 {clause} {name}"
+}

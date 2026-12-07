@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { PlusIcon } from '@lucide/vue'
 import { onMounted, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { api, UnauthorizedError, type UserFlow } from '@/api'
 import StatusBadge from '@/components/scans/StatusBadge.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -12,7 +12,7 @@ import { hasRole } from '@/session'
 /** The project's user flows: the sign-in flow first, then the journeys, each with how its latest run went. */
 const props = defineProps<{ projectId: string }>()
 
-const { t, d } = useI18n()
+const { t, d } = useLocaleFormats()
 
 const flows = ref<UserFlow[] | null>(null)
 const loadFailed = ref(false)

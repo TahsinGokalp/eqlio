@@ -1,0 +1,59 @@
+{
+  "title": "Dokumenty",
+  "back": "Wróć do skanowania",
+  "link": "Brak dokumentów, do których prowadzą łącza ze stron | {count} dokument, do którego prowadzą łącza ze stron | {count} dokumenty, do których prowadzą łącza ze stron | {count} dokumentów, do których prowadzą łącza ze stron",
+  "intro": "Pliki PDF, Word, Excel i PowerPoint, do których prowadzą łącza ze stron tego skanowania. Pobrano tylko ich nagłówki; same pliki nie zostały pobrane. W przypadku pliku PDF odczytano jego pierwsze bajty, aby wstępnie go obejrzeć.",
+  "noticeTitle": "Dokumenty sprawdza się osobno",
+  "notice": "Dokumenty nie wliczają się do wyniku. Wstępny podgląd nie jest kontrolą: otwórz każdy dokument i sprawdź go osobno.",
+  "notFound": "To skanowanie nie istnieje.",
+  "loadFailed": "Nie udało się wczytać dokumentów. Spróbuj ponownie.",
+  "pending": "Niektóre dokumenty są jeszcze sprawdzane. Lista aktualizuje się sama.",
+  "filter": "Typ",
+  "allTypes": "Wszystkie typy ({count})",
+  "typeCount": "{type} ({count})",
+  "export": "Pobierz jako CSV",
+  "empty": "Nie znaleziono plików PDF, Word, Excel ani PowerPoint, do których prowadzą łącza ze stron tego skanowania. Dokumentów szuka się tylko w skanowaniach witryn.",
+  "count": "Wyświetlane: {shown} z {total} dokumentów",
+  "type": {
+    "pdf": "PDF",
+    "word": "Word",
+    "excel": "Excel",
+    "powerPoint": "PowerPoint"
+  },
+  "address": "Adres",
+  "size": "Rozmiar",
+  "bytes": "0 bajtów | {count} bajt | {count} bajty | {count} bajtów",
+  "statusLabel": "Żądanie",
+  "status": {
+    "pending": "Oczekuje na sprawdzenie",
+    "checked": "Serwer odpowiedział",
+    "failed": "Błąd",
+    "skipped": "Nie wysłano żądania"
+  },
+  "problem": {
+    "offSite": "Nie wysłano żądania: dokument jest w innej witrynie",
+    "robots": "Nie wysłano żądania: plik robots.txt witryny na to nie pozwala",
+    "blocked": "Nie wysłano żądania: adres nie jest dozwolony w skanowaniach",
+    "httpError": "Serwer odpowiedział kodem stanu {status}",
+    "unreachable": "Nie można połączyć się z serwerem"
+  },
+  "tagged": "Ze znacznikami",
+  "hasTitle": "Ustawiony tytuł",
+  "language": "Język",
+  "yes": "Tak",
+  "no": "Nie",
+  "unknown": "Nieznane",
+  "firstLook": "Tylko na podstawie pierwszych bajtów pliku. „Nieznane” oznacza, że nie dało się tego z nich odczytać; dokument nadal wymaga osobnej kontroli.",
+  "linkedFromLabel": "Strony z łączem do {name}",
+  "linkedFrom": "Brak stron z łączem | Łącze na {count} stronie | Łącze na {count} stronach | Łącze na {count} stronach",
+  "linkText": "Tekst łącza: {text}",
+  "noLinkText": "Łącze nie ma tekstu.",
+  "suggestion": {
+    "both": "Sugestia: podaj typ i rozmiar pliku w tekście łącza, na przykład „Raport roczny ({type}, 1,2 MB)”.",
+    "type": "Sugestia: podaj typ pliku w tekście łącza, na przykład „({type})”.",
+    "size": "Sugestia: podaj rozmiar pliku w tekście łącza, na przykład „(1,2 MB)”."
+  },
+  "projectIntro": "Pliki PDF i pakietu biurowego, do których prowadzą łącza ze stron ostatniego zakończonego skanowania witryny. Są tylko wymienione, nie oceniane, i wymagają osobnego sprawdzenia.",
+  "projectLink": "Dokumenty ze skanowania witryny z dnia {date}",
+  "projectNone": "Żadne skanowanie witryny nie zostało jeszcze zakończone."
+}

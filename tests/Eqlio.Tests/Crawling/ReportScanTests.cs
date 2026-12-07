@@ -27,6 +27,10 @@ public sealed class ReportScanTests(CrawlFixture fixture, ITestOutputHelper outp
         { "de", "Probleme nach Erfolgskriterium", "Nicht-Text-Inhalt" },
         { "fr", "Problèmes par critère de succès", "Contenu non textuel" },
         { "es", "Problemas por criterio de conformidad", "Contenido no textual" },
+        { "it", "Problemi per criterio di successo", "Contenuti non testuali" },
+        { "pl", "Problemy według kryteriów sukcesu", "Treść nietekstowa" },
+        { "pt", "Problemas por critério de sucesso", "Conteúdo não textual" },
+        { "nl", "Problemen per succescriterium", "Niet-tekstuele content" },
     };
 
     [Theory]
@@ -88,7 +92,7 @@ public sealed class ReportScanTests(CrawlFixture fixture, ITestOutputHelper outp
             Assert.DoesNotContain("<img", html, StringComparison.Ordinal);
         }
 
-        await CheckHtmlAsync(html);
+        await CheckHtmlAsync(html, language);
 
         var pdfPath = fixture.Evidence.Resolve(report.PdfPath)!;
         using (var pdf = PdfDocument.Open(pdfPath))
@@ -191,7 +195,7 @@ public sealed class ReportScanTests(CrawlFixture fixture, ITestOutputHelper outp
     }
 
     /// <summary>Opens the report as a browser would offline, then checks it with axe-core and at 320 CSS pixels.</summary>
-    private async Task CheckHtmlAsync(string html)
+    private async Task CheckHtmlAsync(string html, string? language = null)
     {
         await using var context = await fixture.Scanner.OpenFixCheckContextAsync();
         var page = await context.NewPageAsync();
@@ -216,6 +220,12 @@ public sealed class ReportScanTests(CrawlFixture fixture, ITestOutputHelper outp
         Assert.Empty(requests);
 
         await page.SetViewportSizeAsync(320, 640);
+        if (language is not null && Environment.GetEnvironmentVariable("EQLIO_REPORT_SCREENSHOTS") is { Length: > 0 } screenshotDirectory)
+        {
+            Directory.CreateDirectory(screenshotDirectory);
+            await page.ScreenshotAsync(new() { Path = Path.Combine(screenshotDirectory, $"report-{language}-320.png"), FullPage = true });
+        }
+
         var overflow = await page.EvaluateAsync<int>("() => document.documentElement.scrollWidth - document.documentElement.clientWidth");
         Assert.True(overflow <= 0, $"The report scrolls sideways by {overflow} px at 320 px.");
     }

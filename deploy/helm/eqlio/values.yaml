@@ -1,0 +1,221 @@
+# Values for the Eqlio chart. docs/install.md#kubernetes describes each of them; the comments here are short.
+
+image:
+  api:
+    repository: ghcr.io/tahsingokalp/eqlio-api
+    # Defaults to the chart's appVersion.
+    tag: ""
+  worker:
+    repository: ghcr.io/tahsingokalp/eqlio-worker
+    tag: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+nameOverride: ""
+fullnameOverride: ""
+
+# The address people open Eqlio at, for links in e-mails, webhooks and shared reports (https://eqlio.example.org).
+publicUrl: ""
+# Addresses or networks (CIDR) of the reverse proxies whose X-Forwarded-* headers are trusted. Behind an ingress
+# controller this is usually the pod network, for example 10.42.0.0/16; "*" trusts every sender.
+trustedProxies: ""
+# Read-only links to reports for people without an account.
+reportSharing: true
+# Hosts or networks on an internal network that scans and webhooks may reach (comma-separated), for example
+# intranet.example.org,10.20.0.0/16. Everything else on a private network is refused by the application.
+allowedPrivateTargets: ""
+# An organisation's proxy for outgoing requests (AI providers, scanned sites).
+outboundProxy:
+  http: ""
+  https: ""
+  noProxy: ""
+# Extra environment variables for the API, the worker and the migrate job (name/value or valueFrom).
+extraEnv: []
+
+database:
+  # An external PostgreSQL 15 or newer is the default. Ignored when postgresql.enabled is true.
+  host: ""
+  port: 5432
+  name: eqlio
+  username: eqlio
+  # Npgsql's SSL Mode, for example Require or VerifyFull; empty leaves Npgsql's default.
+  sslMode: ""
+  # The password, put into a Secret the chart makes. Prefer existingSecret.
+  password: ""
+  # A Secret that already holds the password (the chart does not make one then).
+  existingSecret: ""
+  existingSecretPasswordKey: password
+  # Or a whole connection string from a Secret, for settings the fields above do not cover. Overrides host,
+  # port, name, username, sslMode and the password.
+  connectionStringSecret:
+    name: ""
+    key: connectionString
+
+# A single PostgreSQL in the cluster, for trying Eqlio out. Not for production: no replication and no backups.
+postgresql:
+  enabled: false
+  image: postgres:17-alpine
+  # The database password comes from database.password or database.existingSecret.
+  persistence:
+    size: 8Gi
+    storageClass: ""
+  resources:
+    limits:
+      cpu: "2"
+      memory: 1Gi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+  shmSize: 256Mi
+
+# The certificate that encrypts the key rings (docs/install.md#encrypting-the-key-rings), from a Secret holding the
+# PKCS #12 file and its password.
+keyRingCertificate:
+  existingSecret: ""
+  certificateKey: key-ring.pfx
+  passwordKey: password
+  # A previous certificate, kept while keys it encrypted are still in use.
+  previousSecret: ""
+
+persistence:
+  # ReadWriteMany is needed for more than one API copy and for pods on different nodes. With ReadWriteOnce, the
+  # worker is scheduled on the API's node.
+  accessMode: ReadWriteOnce
+  storageClass: ""
+  # Set to true when the claims below are shared between nodes although accessMode says otherwise, for example
+  # existing ReadWriteMany claims.
+  shared: false
+  # Screenshots and reports, shared by the API and the worker.
+  storage:
+    size: 20Gi
+    existingClaim: ""
+  # The key ring of stored secrets (AI keys, mail password, webhook secrets); the API only.
+  keys:
+    size: 1Gi
+    existingClaim: ""
+  # The key ring of the sign-in details of scanned sites; the API and the worker.
+  siteKeys:
+    size: 1Gi
+    existingClaim: ""
+
+migrations:
+  # Applies the database migrations and makes the key rings once per install and upgrade, in a job; the API copies
+  # and the worker wait for it. When false, the API migrates when it starts (one API copy only).
+  job: true
+  # How long the API and the worker wait for the migrations before they give up and restart.
+  waitSeconds: 600
+  backoffLimit: 3
+  # Finished jobs are removed after this many seconds.
+  ttlSecondsAfterFinished: 86400
+  resources:
+    limits:
+      cpu: "1"
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+api:
+  replicaCount: 1
+  resources:
+    limits:
+      cpu: "2"
+      memory: 1Gi
+    requests:
+      cpu: 250m
+      memory: 384Mi
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  extraEnv: []
+
+worker:
+  # Each worker copy runs its own browser; scans are shared between them through the database.
+  replicaCount: 1
+  # Scans one worker copy runs at once.
+  concurrency: 2
+  resources:
+    limits:
+      cpu: "2"
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+  # The browser's shared memory (/dev/shm); counts against the memory limit.
+  shmSize: 1Gi
+  # The browser's profile and caches.
+  tmpSize: 1Gi
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  extraEnv: []
+
+service:
+  type: ClusterIP
+  port: 80
+  annotations: {}
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: eqlio.example.org
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+  #  - secretName: eqlio-tls
+  #    hosts:
+  #      - eqlio.example.org
+
+networkPolicy:
+  # Needs a network plugin that enforces NetworkPolicy.
+  enabled: false
+  # Networks the worker may not reach. Scanned sites on them must be listed in worker.allowedCidrs as well as in
+  # allowedPrivateTargets.
+  privateCidrs:
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+    - 100.64.0.0/10
+    - 169.254.0.0/16
+    - 127.0.0.0/8
+    - fc00::/7
+    - fe80::/10
+  worker:
+    # Internal networks the worker may reach anyway (sites to scan, the outbound proxy).
+    allowedCidrs: []
+  # The external database's network, which the API, the worker and the migrate job may reach (for example
+  # 10.20.30.40/32). Not needed with postgresql.enabled.
+  databaseCidrs: []
+  # Where the API may be reached from; empty allows every source.
+  apiIngressFrom: []
+  #  - namespaceSelector:
+  #      matchLabels:
+  #        kubernetes.io/metadata.name: ingress-nginx
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1654
+  runAsGroup: 1654
+  fsGroup: 1654
+  fsGroupChangePolicy: OnRootMismatch
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL

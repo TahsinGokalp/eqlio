@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { ArrowLeftIcon } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { RouterLink, useRoute } from 'vue-router'
 import { api, ApiError, type KeyboardStop, type ScanPageKeyboard } from '@/api'
 import PageHeading from '@/components/PageHeading.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { useDocumentTitle } from '@/lib/documentTitle'
 
-const { t, n } = useI18n()
+const { t, n } = useLocaleFormats()
 const route = useRoute()
 
 const scanId = computed(() => String(route.params.id))

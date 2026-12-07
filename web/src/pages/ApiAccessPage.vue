@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { CopyIcon, ExternalLinkIcon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, onMounted, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { toast } from 'vue-sonner'
 import {
   api,
@@ -25,7 +25,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { commonErrorMessage } from '@/lib/errors'
 import { hasRole } from '@/session'
 
-const { t, d } = useI18n()
+const { t, d } = useLocaleFormats()
 
 const nameMaxLength = 100
 const methods = ['get', 'post', 'put', 'patch', 'delete'] as const

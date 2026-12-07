@@ -1,0 +1,77 @@
+{
+  "heading": "Accesso al sito",
+  "intro": "Per le pagine visibili solo dopo l'accesso. I dati vengono inviati solo al sito del progetto, mai ad altri siti da cui le sue pagine caricano contenuti, e sono salvati in forma cifrata. Non vengono mai più mostrati. Per accedere tramite il modulo del sito, aggiungi un flusso di accesso in “Flussi utente”.",
+  "loadFailed": "Impossibile caricare i dati di accesso.",
+  "none": "Nessun dato di accesso: il sito viene scansionato senza accesso.",
+  "set": "Dati di accesso impostati per {origin}.",
+  "summary": {
+    "basic": "autenticazione di base",
+    "headers": "intestazioni: {names}",
+    "cookies": "cookie: {names}"
+  },
+  "unreadable": "I dati di accesso salvati non sono più leggibili, ad esempio perché il portachiavi è andato perso. Le scansioni di questo progetto non riescono finché non li inserisci di nuovo.",
+  "moved": "I dati sono stati inseriti per {origin}, ma l'indirizzo principale del progetto ora è su un altro sito, quindi non vengono inviati. Inseriscili di nuovo.",
+  "suggestion": "Una scansione che apre un link di uscita chiude la propria sessione e si interrompe. Questi percorsi di link di uscita non sono ancora in “Non scansionare mai questi percorsi”:",
+  "addSuggestion": "Aggiungili a “Non scansionare mai questi percorsi”",
+  "excludesAdded": "I percorsi sono stati aggiunti a “Non scansionare mai questi percorsi”.",
+  "excludesFailed": "Impossibile aggiungere i percorsi.",
+  "basic": {
+    "legend": "Autenticazione HTTP di base",
+    "hint": "La finestra di accesso del browser stesso, come sui siti che chiedono nome utente e password prima di qualsiasi pagina.",
+    "label": "Usa l'autenticazione di base",
+    "userName": "Nome utente",
+    "password": "Password",
+    "keepHint": "Salvati. Lascia vuoti entrambi i campi per mantenerli."
+  },
+  "headers": {
+    "legend": "Intestazioni della richiesta",
+    "hint": "Inviate con ogni richiesta al sito, ad esempio Authorization: Bearer … o X-Api-Key.",
+    "item": "Intestazione {number}",
+    "name": "Nome dell'intestazione",
+    "value": "Valore",
+    "valueHint": "Ad esempio Bearer e il token.",
+    "remove": "Rimuovi intestazione",
+    "add": "Aggiungi un'intestazione"
+  },
+  "cookies": {
+    "legend": "Cookie",
+    "hint": "Ad esempio un cookie di sessione copiato da un browser in cui si è effettuato l'accesso. Viene inviato solo all'host del sito.",
+    "item": "Cookie {number}",
+    "name": "Nome del cookie",
+    "value": "Valore",
+    "remove": "Rimuovi cookie",
+    "add": "Aggiungi un cookie"
+  },
+  "keepHint": "Salvato. Lascia vuoto per mantenerlo.",
+  "signInPattern": "Pagina di accesso (facoltativa)",
+  "signInPatternHint": "Un percorso come /login*. Una pagina che finisce lì indica che la sessione è terminata, e la pagina di accesso non viene mai scansionata come risultato. Conta anche una pagina reindirizzata altrove che chiede una password.",
+  "formNote": "Se una pagina risponde con 401 o 403 o finisce sulla pagina di accesso, la pagina iniziale viene verificata di nuovo. Se anche lì l'accesso è perso, la scansione si interrompe e ne indica il motivo; altrimenti viene segnalata solo quella pagina.",
+  "save": "Salva dati di accesso",
+  "saving": "Salvataggio…",
+  "saved": "I dati di accesso sono stati salvati.",
+  "saveFailed": "Impossibile salvare i dati di accesso.",
+  "remove": "Rimuovi dati di accesso",
+  "removeTitle": "Rimuovere i dati di accesso?",
+  "removeBody": "Le scansioni di questo progetto apriranno il sito senza accesso. Per usarli di nuovo, andranno inseriti di nuovo.",
+  "removed": "I dati di accesso sono stati rimossi.",
+  "removeFailed": "Impossibile rimuovere i dati di accesso.",
+  "cancel": "Annulla",
+  "errors": {
+    "none": "Inserisci l'autenticazione di base, un'intestazione o un cookie. Per scansionare il sito senza accesso, rimuovi i dati di accesso.",
+    "userName": "Inserisci un nome utente senza due punti, di al massimo 200 caratteri.",
+    "password": "Inserisci la password del nome utente, di al massimo 500 caratteri.",
+    "enterAgain": "Inserisci di nuovo il valore: i valori salvati valgono solo per il sito per cui sono stati inseriti.",
+    "signInPattern": "Inserisci un percorso che inizia con / e non contiene spazi, ad esempio /login*.",
+    "tooMany": "Usane al massimo {max}.",
+    "headers": {
+      "name": "Inserisci un nome di intestazione come Authorization o X-Api-Key, ogni nome una sola volta. Host, Cookie, User-Agent, Origin e le altre intestazioni impostate dal browser non possono essere usate; inserisci i cookie in Cookie.",
+      "value": "Inserisci un valore di al massimo 4.000 caratteri su una riga.",
+      "valueMissing": "Inserisci il valore dell'intestazione."
+    },
+    "cookies": {
+      "name": "Inserisci il nome del cookie senza spazi, = o ;, ogni nome una sola volta.",
+      "value": "Inserisci un valore di al massimo 4.000 caratteri senza spazi, virgolette, virgole, punti e virgola o barre rovesciate.",
+      "valueMissing": "Inserisci il valore del cookie."
+    }
+  }
+}

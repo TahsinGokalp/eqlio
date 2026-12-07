@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import {
@@ -33,7 +33,7 @@ import { findGuidedTest, type GuidedStepDefinition } from '@/lib/guided'
  * One guided test on one sample page, a step at a time: what to do, what to expect, the scanned page's items to
  * judge, and an answer saved at once. The results step records what the answers add up to in the checklist.
  */
-const { t, d, locale } = useI18n()
+const { t, d, locale } = useLocaleFormats()
 const route = useRoute()
 const router = useRouter()
 

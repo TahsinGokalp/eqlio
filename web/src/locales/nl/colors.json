@@ -1,0 +1,95 @@
+{
+  "title": "Kleurcontrast",
+  "intro": "Controleer een palet voordat het op een pagina komt: het contrast van elk kleurenpaar volgens WCAG 2.2 niveau AA, en hoe de kleuren eruitzien bij kleurenzienstoornissen. Alles wordt in je browser berekend; de kleuren worden niet naar de server gestuurd.",
+  "named": "{name} ({hex})",
+  "input": {
+    "heading": "Palet",
+    "label": "Kleuren",
+    "hint": "Eén of meer per regel: #rgb, #rrggbb, rgb() of hsl(). CSS custom properties die uit een stylesheet zijn geplakt, houden hun naam, bijvoorbeeld --brand: #1d4ed8;. Maximaal {max} kleuren.",
+    "count": "Geen kleuren gelezen | 1 kleur gelezen | {count} kleuren gelezen",
+    "invalid": "Niet als kleur gelezen: {entries}",
+    "alpha": "Transparantie wordt genegeerd: elke kleur wordt gecontroleerd alsof ze ondoorzichtig is.",
+    "dropped": "Alleen de eerste {max} kleuren worden gecontroleerd; {count} andere zijn weggelaten."
+  },
+  "import": {
+    "heading": "Kleuren uit een scan",
+    "intro": "Neem de tekst- en achtergrondkleuren over van de contrastfouten die in de laatste scan van een project zijn gevonden. Alleen hiervoor wordt iets aan de server gevraagd.",
+    "show": "Project kiezen",
+    "project": "Project",
+    "run": "Kleuren overnemen",
+    "noProjects": "Er zijn nog geen projecten.",
+    "projectsFailed": "De projecten konden niet worden geladen. Probeer het opnieuw.",
+    "noScan": "Dit project heeft nog geen voltooide scan.",
+    "none": "De scan van {date} heeft geen contrastfouten met gemeten kleuren. Scans van voordat kleuren werden bewaard, hebben er geen.",
+    "done": "De scan van {date} had {pairs} falende kleurenparen; er zijn geen nieuwe kleuren toegevoegd. | 1 kleur toegevoegd uit de {pairs} falende kleurenparen van de scan van {date}. | {count} kleuren toegevoegd uit de {pairs} falende kleurenparen van de scan van {date}.",
+    "full": "Het palet is vol ({max} kleuren); de andere zijn weggelaten.",
+    "notFound": "Dit project bestaat niet.",
+    "failed": "De kleuren konden niet worden geladen. Probeer het opnieuw."
+  },
+  "share": {
+    "heading": "Delen en downloaden",
+    "intro": "Het adres van deze pagina bevat het palet, zodat je het als link kunt delen. De bestanden worden in je browser gemaakt.",
+    "copy": "Link kopiëren",
+    "copied": "De link is gekopieerd.",
+    "copyFailed": "De link kon niet worden gekopieerd. Kopieer hem uit de adresbalk.",
+    "json": "Als JSON downloaden",
+    "css": "Als CSS downloaden"
+  },
+  "contrast": {
+    "heading": "Contrast van elk paar",
+    "intro": "Rijen zijn tekstkleuren, kolommen zijn achtergrondkleuren. Normale tekst heeft 4,5:1 nodig, grote tekst (24 px, of 18,66 px vet) 3:1 (criterium 1.4.3), componenten van de gebruikersinterface en grafische objecten 3:1 (criterium 1.4.11). Bij een paar dat faalt voor normale tekst wordt de dichtstbijzijnde tint van de tekstkleur voorgesteld die slaagt.",
+    "tooFew": "Voer minstens twee kleuren in om ze te vergelijken.",
+    "summary": "{passing} van {total} paren slagen voor normale tekst.",
+    "region": "Contrast van elk kleurenpaar",
+    "caption": "Contrastverhouding en WCAG AA-resultaat van elke tekstkleur (rijen) op elke achtergrondkleur (kolommen)",
+    "corner": "Tekstkleur op achtergrond",
+    "same": "Dezelfde kleur",
+    "ratio": "{ratio}:1",
+    "use": {
+      "normalText": "Normale tekst",
+      "largeText": "Grote tekst",
+      "ui": "Interface"
+    },
+    "pass": "slaagt",
+    "fail": "faalt",
+    "suggestion": "Dichtstbijzijnde tint die slaagt: {hex} ({ratio}:1)",
+    "useSuggestion": "Deze tint gebruiken",
+    "useSuggestionLabel": "Deze tint gebruiken: {hex} in plaats van {color}"
+  },
+  "vision": {
+    "heading": "Kleurenzien",
+    "intro": "Het palet en een voorbeeldinterface die ermee is gebouwd, zoals ze eruitzien bij elke stoornis. Paren die moeilijk te onderscheiden zijn, hebben naast kleur nog iets anders nodig, zoals tekst, een patroon of een pictogram (criterium 1.4.1).",
+    "paletteLabel": "Het palet zoals gezien bij {view}",
+    "sampleLabel": "Een voorbeeldinterface in de kleuren van het palet zoals gezien bij {view}: de lichtste kleur als pagina, de donkerste als tekst, de andere als link, knop en markeringen",
+    "noConfusion": "Geen enkel kleurenpaar is moeilijk te onderscheiden.",
+    "confusion": "Geen paren zijn moeilijk te onderscheiden | 1 paar is moeilijk te onderscheiden: | {count} paren zijn moeilijk te onderscheiden:",
+    "pair": "{first} en {second}",
+    "note": "De simulaties zijn modellen van volledige dichromasie en van helemaal geen kleur zien; echt kleurenzien verschilt van persoon tot persoon. Gebruik ze om problemen te vinden, niet om te bewijzen dat er geen zijn.",
+    "views": {
+      "normal": {
+        "name": "Gewoon kleurenzien",
+        "description": "De kleuren zoals ingevoerd."
+      },
+      "protanopia": {
+        "name": "Protanopie",
+        "description": "Geen roodgevoelige kegeltjes: rood lijkt donkerder en wordt verward met groen en bruin."
+      },
+      "deuteranopia": {
+        "name": "Deuteranopie",
+        "description": "Geen groengevoelige kegeltjes, de meest voorkomende vorm: rood en groen worden verward."
+      },
+      "tritanopia": {
+        "name": "Tritanopie",
+        "description": "Geen blauwgevoelige kegeltjes, zeldzaam: blauw en groen, en geel en roze worden verward."
+      },
+      "achromatopsia": {
+        "name": "Geen kleurenzien",
+        "description": "Achromatopsie: alleen helderheid wordt gezien, als grijstinten."
+      }
+    }
+  },
+  "project": {
+    "intro": "Neem de tekst- en achtergrondkleuren van de contrastfouten in de laatste scan over in de tool voor kleurcontrast, om tinten te vinden die slagen.",
+    "link": "Contrastkleuren controleren"
+  }
+}

@@ -67,6 +67,10 @@ public static class StatementHtml
             "de" => $"Für den Inhalt dieser Erklärung und ihre Richtigkeit ist {organisation} verantwortlich.",
             "tr" => $"Bu beyanın içeriğinden ve doğruluğundan {organisation} sorumludur.",
             "es" => $"{organisation} es responsable de esta declaración y de la exactitud de su contenido.",
+            "it" => $"{organisation} è responsabile di questa dichiarazione e dell'esattezza del suo contenuto.",
+            "pl" => $"Za treść tego oświadczenia i jej prawidłowość odpowiada {organisation}.",
+            "pt" => $"{organisation} é responsável por esta declaração e pela exatidão do seu conteúdo.",
+            "nl" => $"{organisation} is verantwoordelijk voor deze verklaring en de juistheid van de inhoud.",
             _ => $"{organisation} is responsible for this statement and the accuracy of what it says.",
         };
     }
@@ -116,11 +120,15 @@ public static class StatementHtml
             "de" => German,
             "tr" => Turkish,
             "es" => Spanish,
+            "it" => Italian,
+            "pl" => Polish,
+            "pt" => Portuguese,
+            "nl" => Dutch,
             _ => English,
         };
 
         public string Day(DateOnly date) => date.ToString(
-            Language switch { "de" => "d. MMMM yyyy", "es" => "d 'de' MMMM 'de' yyyy", _ => "d MMMM yyyy" },
+            Language switch { "de" => "d. MMMM yyyy", "es" or "pt" => "d 'de' MMMM 'de' yyyy", _ => "d MMMM yyyy" },
             Culture);
 
         private static readonly Eu English = new(
@@ -283,6 +291,190 @@ public static class StatementHtml
             "Procedimiento de aplicación",
             "Si la respuesta a su comunicación o solicitud no es satisfactoria, puede dirigirse al organismo encargado de la aplicación:",
             "Mejora de la accesibilidad");
+
+        // The Italian text of Decision (EU) 2018/1523. The article, demonstrative and participle follow the subject: a
+        // website is masculine, a mobile application feminine. A date takes "l'" before 8 and 11 ("l'8 marzo").
+        private static bool ItalianFeminine(string subject) => subject.StartsWith("applicazione", StringComparison.Ordinal);
+
+        private static string ItalianOn(string date) => date.StartsWith("8 ", StringComparison.Ordinal) || date.StartsWith("11 ", StringComparison.Ordinal) ? $"l'{date}" : $"il {date}";
+
+        private static readonly Eu Italian = new(
+            "it",
+            CultureInfo.GetCultureInfo("it-IT"),
+            "Dichiarazione di accessibilità",
+            "sito web",
+            "applicazione mobile",
+            "pagine",
+            "schermate",
+            (organisation, subject, legislation) => $"{organisation} si impegna a rendere {(ItalianFeminine(subject) ? "la sua" : "il suo")} {subject} accessibile, in conformità con {legislation}.",
+            scope => $"La presente dichiarazione di accessibilità si applica a {scope}.",
+            "Stato di conformità",
+            (subject, standard) => $"{(ItalianFeminine(subject) ? "Questa" : "Questo")} {subject} è pienamente conforme {standard}.",
+            (subject, standard, reasons) => $"{(ItalianFeminine(subject) ? "Questa" : "Questo")} {subject} è parzialmente conforme {standard}, in ragione {reasons}.",
+            (subject, standard, reasons) => $"{(ItalianFeminine(subject) ? "Questa" : "Questo")} {subject} non è conforme {standard}. {reasons} di seguito.",
+            ("dei casi di non conformità elencati di seguito", "delle deroghe elencate di seguito", "dei casi di non conformità e delle deroghe elencati di seguito"),
+            ("I casi di non conformità sono elencati", "Le deroghe sono elencate", "I casi di non conformità e le deroghe sono elencati"),
+            "Contenuti non accessibili",
+            "I contenuti di seguito elencati non sono accessibili per i seguenti motivi:",
+            legislation => $"Mancata conformità con {legislation}",
+            "Onere sproporzionato",
+            "Il contenuto non rientra nell'ambito della legislazione applicabile",
+            "Alternative accessibili",
+            number => $"criterio di successo {number}",
+            "Redazione della dichiarazione di accessibilità",
+            date => $"La presente dichiarazione è stata redatta {ItalianOn(date)}.",
+            organisation => $"La dichiarazione si basa su un'autovalutazione effettuata da {organisation}.",
+            "La dichiarazione si basa su una valutazione effettuata da terzi.",
+            (subject, standard, count, pages, date) => ItalianFeminine(subject)
+                ? $"L'{subject} è stata valutata rispetto {standard} su un campione di {count} {pages}; la valutazione è stata effettuata {ItalianOn(date)}."
+                : $"Il {subject} è stato valutato rispetto {standard} su un campione di {count} {pages}; la valutazione è stata effettuata {ItalianOn(date)}.",
+            date => $"La dichiarazione è stata riesaminata da ultimo {ItalianOn(date)}.",
+            "Relazione di valutazione",
+            "Feedback e recapiti",
+            "Per segnalare contenuti non accessibili, o per richiedere informazioni e contenuti esclusi dall'ambito di applicazione della legislazione:",
+            "Segnala un problema di accessibilità",
+            "E-mail",
+            "Telefono",
+            "Procedura di attuazione",
+            "In caso di risposta insoddisfacente a una segnalazione o a una richiesta, è possibile rivolgersi all'organismo di attuazione:",
+            "Miglioramento dell'accessibilità");
+
+        // The Polish text of Decision (EU) 2018/1523. A website ("strona internetowa") and a mobile application
+        // ("aplikacja mobilna") are both feminine; the commitment needs the genitive, and the number of pages or screens
+        // its plural form (1 stronę, 2 strony, 5 stron).
+        private static string PolishGenitive(string subject) => subject == "aplikacja mobilna" ? "aplikacji mobilnej" : "strony internetowej";
+
+        private static string PolishCount(int count, string many)
+        {
+            var (one, few) = many == "ekranów" ? ("ekran", "ekrany") : ("stronę", "strony");
+            var form = count == 1 ? one : count % 10 is >= 2 and <= 4 && count % 100 is < 12 or > 14 ? few : many;
+            return $"{count} {form}";
+        }
+
+        private static readonly Eu Polish = new(
+            "pl",
+            CultureInfo.GetCultureInfo("pl-PL"),
+            "Oświadczenie w sprawie dostępności",
+            "strona internetowa",
+            "aplikacja mobilna",
+            "stron",
+            "ekranów",
+            (organisation, subject, legislation) => $"{organisation} zobowiązuje się zapewnić dostępność swojej {PolishGenitive(subject)} zgodnie z {legislation}.",
+            scope => $"Niniejsze oświadczenie w sprawie dostępności ma zastosowanie do {scope}.",
+            "Status pod względem zgodności",
+            (subject, standard) => $"Niniejsza {subject} jest w pełni zgodna z {standard}.",
+            (subject, standard, reasons) => $"Niniejsza {subject} jest częściowo zgodna z {standard}, z powodu {reasons} wymienionych poniżej.",
+            (subject, standard, reasons) => $"Niniejsza {subject} jest niezgodna z {standard}. {reasons} wymieniono poniżej.",
+            ("niezgodności", "wyłączeń", "niezgodności i wyłączeń"),
+            ("Niezgodności", "Wyłączenia", "Niezgodności i wyłączenia"),
+            "Treści niedostępne",
+            "Treści wymienione poniżej są niedostępne z następujących powodów:",
+            legislation => $"Niezgodność z {legislation}",
+            "Nieproporcjonalne obciążenie",
+            "Treść nie wchodzi w zakres mających zastosowanie przepisów",
+            "Dostępne rozwiązania alternatywne",
+            number => $"kryterium sukcesu {number}",
+            "Przygotowanie oświadczenia w sprawie dostępności",
+            date => $"Niniejsze oświadczenie sporządzono dnia {date} r.",
+            organisation => $"Oświadczenie sporządzono na podstawie samooceny dokonanej przez {organisation}.",
+            "Oświadczenie sporządzono na podstawie oceny przeprowadzonej przez stronę trzecią.",
+            (subject, standard, count, pages, date) => $"{char.ToUpperInvariant(subject[0])}{subject[1..]} została oceniona pod względem zgodności z {standard} na próbie obejmującej {PolishCount(count, pages)}; ocenę przeprowadzono dnia {date} r.",
+            date => $"Oświadczenie zostało ostatnio poddane przeglądowi w dniu {date} r.",
+            "Sprawozdanie z oceny",
+            "Informacje zwrotne i dane kontaktowe",
+            "Prosimy zgłaszać nam treści, które nie są dostępne, oraz występować o informacje i treści wyłączone z zakresu przepisów:",
+            "Zgłoś problem z dostępnością",
+            "E-mail",
+            "Telefon",
+            "Postępowanie odwoławcze",
+            "W przypadku niezadowalającej odpowiedzi na powiadomienie lub wniosek można zwrócić się do organu odpowiedzialnego za postępowanie odwoławcze:",
+            "Poprawa dostępności");
+
+        // The Portuguese text of Decision (EU) 2018/1523. Words before the subject follow its gender: a website
+        // ("sítio Web") is masculine, a mobile application ("aplicação móvel") feminine.
+        private static bool PortugueseFeminine(string subject) => subject.StartsWith("aplicação", StringComparison.Ordinal);
+
+        private static string PortugueseThis(string subject) => PortugueseFeminine(subject) ? "Esta" : "Este";
+
+        private static readonly Eu Portuguese = new(
+            "pt",
+            CultureInfo.GetCultureInfo("pt-PT"),
+            "Declaração de acessibilidade",
+            "sítio Web",
+            "aplicação móvel",
+            "páginas",
+            "ecrãs",
+            (organisation, subject, legislation) => $"{organisation} compromete-se a disponibilizar {(PortugueseFeminine(subject) ? "a sua" : "o seu")} {subject}, em conformidade com {legislation}.",
+            scope => $"A presente declaração de acessibilidade aplica-se a {scope}.",
+            "Estado de conformidade",
+            (subject, standard) => $"{PortugueseThis(subject)} {subject} é plenamente conforme com {standard}.",
+            (subject, standard, reasons) => $"{PortugueseThis(subject)} {subject} é parcialmente conforme com {standard}, em resultado {reasons} indicadas infra.",
+            (subject, standard, reasons) => $"{PortugueseThis(subject)} {subject} não é conforme com {standard}. {reasons} são indicadas abaixo.",
+            ("das não conformidades", "das isenções", "das não conformidades e das isenções"),
+            ("As não conformidades", "As isenções", "As não conformidades e as isenções"),
+            "Conteúdo não acessível",
+            "O conteúdo abaixo enumerado não se encontra acessível pelas seguintes razões:",
+            legislation => $"Não conformidade com {legislation}",
+            "Encargo desproporcionado",
+            "O conteúdo não se encontra abrangido pelo âmbito de aplicação da legislação",
+            "Alternativas acessíveis",
+            number => $"critério de sucesso {number}",
+            "Elaboração da presente declaração de acessibilidade",
+            date => $"Esta declaração foi elaborada em {date}.",
+            organisation => $"A declaração baseia-se numa autoavaliação realizada por {organisation}.",
+            "A declaração baseia-se numa avaliação realizada por terceiros.",
+            (subject, standard, count, pages, date) => $"{PortugueseThis(subject)} {subject} foi {(PortugueseFeminine(subject) ? "avaliada" : "avaliado")} tendo como referência {standard}, numa amostra de {count} {pages}; a avaliação é de {date}.",
+            date => $"A declaração foi revista em {date}.",
+            "Relatório de avaliação",
+            "Recolha de informações (retroação) e dados de contacto",
+            "Comunique-nos os conteúdos que não sejam acessíveis, ou peça informações e conteúdos excluídos do âmbito de aplicação da legislação:",
+            "Comunicar um problema de acessibilidade",
+            "E-mail",
+            "Telefone",
+            "Procedimento de execução",
+            "Se a resposta à sua notificação ou pedido não for satisfatória, pode recorrer ao organismo de execução:",
+            "Melhoria da acessibilidade");
+
+        // The Dutch text of Decision (EU) 2018/1523. The model's "[zijn]/[haar]" is written as "de", which fits any
+        // organisation.
+        private static readonly Eu Dutch = new(
+            "nl",
+            CultureInfo.GetCultureInfo("nl-NL"),
+            "Toegankelijkheidsverklaring",
+            "website",
+            "mobiele applicatie",
+            "pagina's",
+            "schermen",
+            (organisation, subject, legislation) => $"{organisation} streeft ernaar de {subject} toegankelijk te maken, overeenkomstig {legislation}.",
+            scope => $"Deze toegankelijkheidsverklaring is van toepassing op {scope}.",
+            "Nalevingsstatus",
+            (subject, standard) => $"Deze {subject} voldoet volledig aan {standard}.",
+            (subject, standard, reasons) => $"Deze {subject} voldoet gedeeltelijk aan {standard}, {reasons}.",
+            (subject, standard, reasons) => $"Deze {subject} voldoet niet aan {standard}. {reasons} worden hieronder genoemd.",
+            ("omdat niet aan de onderstaande eisen is voldaan", "omdat de volgende vrijstellingen gelden", "omdat niet aan de onderstaande eisen is voldaan en omdat de volgende vrijstellingen gelden"),
+            ("De eisen waaraan niet is voldaan", "De vrijstellingen", "De eisen waaraan niet is voldaan en de vrijstellingen"),
+            "Niet-toegankelijke inhoud",
+            "De onderstaande inhoud is niet-toegankelijk om de volgende redenen:",
+            legislation => $"Niet-naleving van {legislation}",
+            "Onevenredige last",
+            "De inhoud valt buiten de werkingssfeer van de toepasselijke wetgeving",
+            "Toegankelijke alternatieven",
+            number => $"succescriterium {number}",
+            "Opstelling van deze toegankelijkheidsverklaring",
+            date => $"Deze toegankelijkheidsverklaring is opgesteld op {date}.",
+            organisation => $"De verklaring is gebaseerd op een zelfbeoordeling door {organisation}.",
+            "De verklaring is gebaseerd op een beoordeling door een derde partij.",
+            (subject, standard, count, pages, date) => $"De {subject} is beoordeeld aan de hand van {standard} op een steekproef van {count} {pages}; de beoordeling is van {date}.",
+            date => $"De toegankelijkheidsverklaring is voor het laatst herzien op {date}.",
+            "Evaluatieverslag",
+            "Feedback en contactgegevens",
+            "Meld ons inhoud die niet toegankelijk is, of vraag informatie en inhoud op die buiten de werkingssfeer van de wetgeving valt:",
+            "Een toegankelijkheidsprobleem melden",
+            "E-mail",
+            "Telefoon",
+            "Handhavingsprocedure",
+            "Als het antwoord op je melding of verzoek niet bevredigend is, kun je je wenden tot de handhavingsinstantie:",
+            "Toegankelijkheid verbeteren");
     }
 
     /// <summary>The EU model, and the German statement of § 12b BGG and § 7 BITV 2.0, which builds on it.</summary>

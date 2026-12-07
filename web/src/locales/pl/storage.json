@@ -1,0 +1,95 @@
+{
+  "title": "Pamięć",
+  "intro": "Ile miejsca zajmują skanowania każdego projektu i jak długo przechowywane są ich wyniki. Usuwanie wyników nigdy nie usuwa problemów, ich historii ani komentarzy.",
+  "loadFailed": "Nie udało się wczytać informacji o pamięci. Spróbuj ponownie.",
+  "kilobytes": "{size} KB",
+  "megabytes": "{size} MB",
+  "gigabytes": "{size} GB",
+  "counts": {
+    "scans": "brak skanowań | {count} skanowanie | {count} skanowania | {count} skanowań",
+    "findings": "brak ustaleń | {count} ustalenie | {count} ustalenia | {count} ustaleń",
+    "files": "brak plików | {count} plik | {count} pliki | {count} plików"
+  },
+  "removed": "Usunięto: {scans}, {findings} i {files} ({size})",
+  "rule": {
+    "title": "Reguła przechowywania",
+    "hint": "Dotyczy każdego projektu, który nie ma własnej reguły.",
+    "removed": "Po przekroczeniu reguły strony, ustalenia, zrzuty ekranu i raporty skanowania są usuwane.",
+    "kept": "Skanowanie pozostaje na listach z liczbami i wynikiem, więc trendy się nie zmieniają. Problemy, historia ich stanów i komentarze są zachowywane, razem z najnowszym ustaleniem każdego problemu.",
+    "exempt": "Skanowania, z których wybrano próbę audytu, skanowania nadal trwające i ostatnie zakończone skanowanie każdego projektu nigdy nie są usuwane.",
+    "nightly": "Reguła jest stosowana co noc; można ją też zastosować teraz.",
+    "keepScans": "Zachowuj ostatnie skanowania",
+    "keepDays": "Zachowuj skanowania z ostatnich dni",
+    "emptyHint": "Pozostaw puste, aby nie było limitu.",
+    "keepScansInvalid": "Wpisz liczbę całkowitą od 1 do {max} lub pozostaw puste.",
+    "keepDaysInvalid": "Wpisz liczbę całkowitą od 1 do {max} lub pozostaw puste.",
+    "unlimited": "wyniki są przechowywane bezterminowo",
+    "latestScans": "ostatnie skanowanie | ostatnie skanowanie | ostatnie {count} skanowania | ostatnie {count} skanowań",
+    "lastDays": "skanowania z ostatniego dnia | skanowania z ostatniego dnia | skanowania z ostatnich {count} dni | skanowania z ostatnich {count} dni",
+    "and": " i ",
+    "current": "Obecnie: {rule}.",
+    "save": "Zapisz regułę",
+    "saving": "Zapisywanie…",
+    "saved": "Reguła przechowywania została zapisana.",
+    "saveFailed": "Nie udało się zapisać reguły przechowywania. Spróbuj ponownie."
+  },
+  "cleanUp": {
+    "button": "Zastosuj reguły teraz",
+    "running": "Stosowanie…",
+    "done": "Czyszczenie zakończone. {removed}.",
+    "nothing": "Czyszczenie zakończone: nic nie przekroczyło reguł.",
+    "failed": "Nie udało się przeprowadzić czyszczenia. Spróbuj ponownie."
+  },
+  "usage": {
+    "title": "Użycie pamięci według projektu",
+    "hint": "Rozmiar bazy danych jest szacunkiem wierszy każdego projektu, bez indeksów. Pliki to zrzuty ekranu, pliki raportów i dowody z audytów.",
+    "database": "Baza danych",
+    "files": "Pliki",
+    "empty": "Nie ma jeszcze projektów.",
+    "label": "Projekty i ich użycie pamięci",
+    "project": "Projekt",
+    "rule": "Przechowywanie",
+    "scans": "Skanowania",
+    "databaseColumn": "Baza danych",
+    "filesColumn": "Pliki",
+    "actions": "Działania",
+    "followsInstallation": "Zgodnie z regułą instalacji",
+    "scanCount": "{scans}, w tym z usuniętymi wynikami: {pruned}",
+    "narrowSizes": "Baza danych {database}, pliki {files}"
+  },
+  "project": {
+    "edit": "Zmień regułę",
+    "editOf": "Zmień regułę dla {name}",
+    "title": "Reguła przechowywania dla {name}",
+    "hint": "Reguła instalacji: {rule}.",
+    "legend": "Reguła",
+    "followInstallation": "Stosuj regułę instalacji",
+    "own": "Użyj własnej reguły",
+    "saved": "Reguła przechowywania dla {name} została zapisana."
+  },
+  "delete": {
+    "button": "Usuń dane skanowań",
+    "buttonOf": "Usuń dane skanowań projektu {name}",
+    "title": "Usunąć wszystkie dane skanowań projektu {name}?",
+    "body": "Wszystkie skanowania projektu (liczba: {count}) zostaną usunięte razem ze stronami, ustaleniami, zrzutami ekranu i raportami, a trendy zaczną się od nowa. Projekt, jego problemy, ich historia i komentarze pozostaną. Skanowania zakończonego audytu i skanowania nadal trwające są zachowywane. Tej operacji nie można cofnąć.",
+    "confirm": "Usuń dane skanowań",
+    "deleting": "Usuwanie…",
+    "done": "Usunięto dane skanowań projektu {name}. {removed}.",
+    "nothing": "Projekt {name} nie miał danych skanowań, które można usunąć.",
+    "failed": "Nie udało się usunąć danych skanowań. Spróbuj ponownie."
+  },
+  "cleanups": {
+    "title": "Ostatnie usunięcia",
+    "hint": "Każde usunięcie danych skanowań, przez nocne czyszczenie lub przez osobę.",
+    "empty": "Nie usunięto jeszcze żadnych danych skanowań.",
+    "label": "Ostatnie usunięcia danych skanowań",
+    "at": "Kiedy",
+    "what": "Co usunięto",
+    "deletedProject": "usunięty projekt",
+    "kinds": {
+      "retention": "Zastosowano regułę przechowywania do projektu {project}",
+      "scan": "Usunięto skanowanie projektu {project}",
+      "project": "Usunięto wszystkie dane skanowań projektu {project}"
+    }
+  }
+}

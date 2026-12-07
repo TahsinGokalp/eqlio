@@ -1,0 +1,28 @@
+{
+  "heading": "AI-samenvatting",
+  "badge": "Door AI gemaakt",
+  "intro": "Een korte samenvatting van deze scan voor managers, geschreven door een AI-model op basis van alleen de aantallen, regelnamen en vergelijking van de scan. Er wordt geen paginacontent verstuurd.",
+  "note": "Geschreven door {model} op {date}. Elk getal erin is gecontroleerd aan de hand van de resultaten van de scan, maar de formulering kan toch onjuist zijn. Het is geen verklaring van conformiteit.",
+  "create": "Samenvatten",
+  "again": "Opnieuw samenvatten",
+  "creating": "Samenvatting schrijven…",
+  "done": "De samenvatting is klaar.",
+  "empty": "Nog geen samenvatting in deze taal.",
+  "loadFailed": "De samenvatting kon niet worden geladen.",
+  "failed": "De AI-aanbieder gaf geen antwoord. Probeer het later opnieuw.",
+  "unverified": "De antwoorden van het model gebruikten getallen die niet in de resultaten van de scan staan of deden een uitspraak over conformiteit, dus er wordt geen samenvatting getoond. Probeer het opnieuw of kies een groter model in de AI-instellingen.",
+  "notConfigured": "Er is geen AI-model ingesteld voor samenvattingen.",
+  "scanNotFinished": "Een samenvatting kan worden geschreven zodra de scan klaar is.",
+  "headings": {
+    "important": "Belangrijkste problemen",
+    "groups": "Wie het meest wordt getroffen",
+    "fixes": "Drie oplossingen die het meest opleveren",
+    "changes": "Verandering sinds de vorige scan"
+  },
+  "report": {
+    "include": "Het rapport beginnen met de AI-samenvatting",
+    "includeHint": "De samenvatting in de taal van het rapport wordt vóór de resultaten toegevoegd en gemarkeerd als door AI gemaakt.",
+    "missing": "Schrijf eerst een samenvatting in deze taal om de AI-samenvatting toe te voegen: schakel de interface over naar die taal en kies Samenvatten.",
+    "noSummary": "Er is geen AI-samenvatting in deze taal. Schrijf er eerst een."
+  }
+}

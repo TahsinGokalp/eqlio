@@ -30,6 +30,7 @@
     "viewportsHint": "Each page is checked at every size you choose: desktop is 1280 × 800 pixels, mobile is a 390 × 844 pixel touch screen.",
     "wcagVersion": "WCAG version",
     "wcagLevel": "Conformance level to test",
+    "wcagLevelHint": "Levels build on each other: AA includes level A, and AAA includes A and AA. WCAG does not recommend AAA as a general policy for entire sites, because some content cannot meet every AAA criterion. Failures of rules that check only AAA criteria are listed but do not change the score.",
     "include": "Only scan these paths",
     "includeHint": "One path per line, starting with /. Use * for any characters, for example /blog/*. Leave empty to scan every page.",
     "exclude": "Never scan these paths",

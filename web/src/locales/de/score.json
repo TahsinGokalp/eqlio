@@ -6,8 +6,9 @@
   "column": "Wert",
   "inline": "Wert: {value}",
   "note": "Der Wert gibt nur die automatischen Prüfungen wieder. Er ist keine Konformitätserklärung: Automatische Prüfungen decken nur einen Teil der WCAG ab, den Rest muss eine Person prüfen.",
-  "how": "Er ergibt sich aus dem Schweregrad jedes Fehlers und dem Anteil der geprüften Seiten, die er betrifft. Bewährte Praktiken, Ergebnisse, bei denen die Prüfungen nicht entscheiden konnten, ignorierte Probleme und Fehlalarme zählen nicht. Formelversion {version}.",
+  "how": "Er ergibt sich aus dem Schweregrad jedes Fehlers und dem Anteil der geprüften Seiten, die er betrifft. Bewährte Praktiken, Fehler von Regeln, die nur Erfolgskriterien der Stufe AAA prüfen, Ergebnisse, bei denen die Prüfungen nicht entscheiden konnten, ignorierte Probleme und Fehlalarme zählen nicht. Formelversion {version}.",
   "issuesHeading": "Gezählte Probleme nach Schweregrad",
+  "aaaIssues": "Fehler von Regeln der Stufe AAA, nicht in der Bewertung: {count}",
   "fromScan": "Aus der letzten abgeschlossenen Prüfung, gestartet am {date}.",
   "openScan": "Diese Prüfung öffnen"
 }

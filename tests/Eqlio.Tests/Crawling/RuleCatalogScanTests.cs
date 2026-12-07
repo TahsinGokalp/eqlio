@@ -40,6 +40,13 @@ public sealed class RuleCatalogScanTests(CrawlFixture fixture, ITestOutputHelper
         Assert.Contains("color-contrast", wcag21);
         Assert.DoesNotContain("color-contrast", RuleSelection.Select(build.Catalog.Rules, "2.2", "A"));
         Assert.DoesNotContain("color-contrast-enhanced", wcag22);
+
+        // Level AAA adds the rules for AAA criteria, Eqlio's own 2.5.5 check among them; AA runs none of them.
+        var aaa = RuleSelection.Select(build.Catalog.Rules, "2.2", "AAA");
+        string[] aaaOnly = ["color-contrast-enhanced", "identical-links-same-purpose", "meta-refresh-no-exceptions", "layout-target-size-enhanced"];
+        Assert.All(aaaOnly, id => Assert.Contains(id, aaa));
+        Assert.All(aaaOnly, id => Assert.DoesNotContain(id, wcag22));
+        Assert.Superset(wcag22.ToHashSet(), aaa.ToHashSet());
     }
 
     /// <summary>
@@ -59,7 +66,7 @@ public sealed class RuleCatalogScanTests(CrawlFixture fixture, ITestOutputHelper
     }
 
     /// <summary>
-    /// Fails after an engine upgrade until every rule a WCAG A or AA project can run has an English help page in
+    /// Fails after an engine upgrade until every rule a WCAG A, AA or AAA project can run has an English help page in
     /// <c>web/src/help/rules/en</c> (the web tests check the same against the web copy of the engine).
     /// </summary>
     [Fact]
@@ -69,7 +76,7 @@ public sealed class RuleCatalogScanTests(CrawlFixture fixture, ITestOutputHelper
         var help = Path.Combine(RepositoryRoot(), "web", "src", "help", "rules", "en");
 
         var missing = new[] { "2.0", "2.1", "2.2" }
-            .SelectMany(version => RuleSelection.Select(build.Catalog.Rules, version, "AA"))
+            .SelectMany(version => RuleSelection.Select(build.Catalog.Rules, version, "AAA"))
             .Distinct()
             .Where(id => !build.Catalog.Rules.Single(r => r.RuleId == id).BestPractice)
             .Where(id => !File.Exists(Path.Combine(help, $"{id}.md")))
@@ -130,6 +137,37 @@ public sealed class RuleCatalogScanTests(CrawlFixture fixture, ITestOutputHelper
         var issues = await db.ScanIssues.AsNoTracking().Where(i => i.ScanId == scan.Id).ToListAsync();
         Assert.Contains(issues, i => i.RuleId == "image-alt");
         Assert.DoesNotContain(issues, i => i.RuleId == "target-size");
+    }
+
+    [Fact]
+    public async Task Level_aaa_scans_run_the_aaa_rules_whose_findings_leave_the_score()
+    {
+        await using var db = await fixture.NewDatabaseAsync();
+        var aa = await CrawlFixture.QueueScanAsync(db, Site.Url("/aaa"), settings => settings.LayoutChecks = true, ScanMode.Page);
+        var aaa = await CrawlFixture.QueueScanAsync(db, Site.Url("/aaa"), settings =>
+        {
+            settings.LayoutChecks = true;
+            settings.WcagLevel = "AAA";
+        }, ScanMode.Page);
+
+        await fixture.Runner(db, output).RunAsync(aa.Id, CancellationToken.None);
+        await fixture.Runner(db, output).RunAsync(aaa.Id, CancellationToken.None);
+
+        var aaIssues = await db.ScanIssues.AsNoTracking().Where(i => i.ScanId == aa.Id).ToListAsync();
+        Assert.DoesNotContain(aaIssues, i => i.RuleId is "color-contrast-enhanced" or "layout-target-size-enhanced");
+        Assert.DoesNotContain(aaIssues, i => i.Kind == ScanIssueKind.Violation && i.RuleId is "color-contrast" or "target-size" or "layout-target-size");
+
+        var aaaIssues = await db.ScanIssues.AsNoTracking().Where(i => i.ScanId == aaa.Id).ToListAsync();
+        Assert.Contains(aaaIssues, i => i.RuleId == "color-contrast-enhanced" && i.Kind == ScanIssueKind.Violation);
+        var target = Assert.Single(aaaIssues, i => i.RuleId == "layout-target-size-enhanced");
+        Assert.Equal(ScanIssueKind.Violation, target.Kind);
+        Assert.Contains("button", target.Selector);
+
+        var scores = await Eqlio.Core.Scoring.ScoreQuery.ForScansAsync(db, [aa.Id, aaa.Id], CancellationToken.None);
+        Assert.Equal(scores[aa.Id].Value, scores[aaa.Id].Value);
+        Assert.Equal(scores[aa.Id].Issues, scores[aaa.Id].Issues);
+        Assert.Equal(0, scores[aa.Id].AaaIssues);
+        Assert.Equal(2, scores[aaa.Id].AaaIssues);
     }
 
     [Fact]

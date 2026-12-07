@@ -1,0 +1,72 @@
+{
+  "title": "Risultati per criterio",
+  "documentTitle": "Risultati per criterio: {name}",
+  "backToAudit": "Torna all'audit",
+  "open": "Mostra risultati per criterio",
+  "auditIntro": "Visualizza ogni criterio di successo con ciò che ha trovato la scansione, il risultato dato da una persona, lo stato e le prove, e scaricali o scarica un report.",
+  "notice": "Questi sono i risultati di questo audit, sul suo campione di pagine. Non sono una dichiarazione di conformità dell'intero sito.",
+  "loadFailed": "Impossibile caricare i risultati.",
+  "summary": {
+    "heading": "Riepilogo",
+    "counts": "Criteri di successo per stato",
+    "total": "Totale",
+    "met": "In questo audit il {percent} % dei criteri di successo è superato o non applicabile.",
+    "metNotShown": "La quota di criteri soddisfatti non viene indicata finché un criterio di successo non è valutato. | La quota di criteri soddisfatti non viene indicata finché {count} criteri di successo non sono valutati."
+  },
+  "status": {
+    "passed": "Superato",
+    "failed": "Non superato",
+    "notApplicable": "Non applicabile",
+    "notEvaluated": "Non valutato"
+  },
+  "automated": {
+    "violations": "Un errore trovato | {count} errori trovati",
+    "clean": "Nessun errore trovato dalle regole che lo verificano",
+    "notCovered": "Non coperto: nessuna regola lo verifica",
+    "noScan": "Nessuna scansione da confrontare",
+    "needsReview": "Un risultato da verificare | {count} risultati da verificare"
+  },
+  "rules": {
+    "heading": "Come si determina lo stato",
+    "intro": "Lo stato deriva solo dai risultati di una persona; il risultato della scansione è mostrato accanto.",
+    "items": [
+      "Un errore per l'intero criterio o su una qualsiasi pagina del campione lo rende non superato.",
+      "Altrimenti conta il risultato dato per l'intero criterio.",
+      "Altrimenti, quando ogni pagina del campione ha un risultato, è superato se è superato su una pagina, e non applicabile se non era applicabile su nessuna pagina.",
+      "Fino ad allora non è valutato, anche se la scansione non ha trovato errori.",
+      "La quota di criteri soddisfatti viene indicata solo quando ogni criterio è valutato."
+    ]
+  },
+  "table": {
+    "heading": "Criteri di successo",
+    "caption": "Criteri di successo con risultato automatico, risultato manuale, stato e prove",
+    "region": "Tabella dei criteri di successo",
+    "filter": "Mostra",
+    "all": "Tutti i criteri",
+    "shown": "{shown} di {total} criteri mostrati",
+    "criterion": "Criterio di successo",
+    "automated": "Risultato automatico",
+    "manual": "Risultato manuale",
+    "status": "Stato",
+    "evidence": "Prove",
+    "level": "Livello {level}",
+    "pages": "Pagine verificate: {checked} di {total}; non superato su {failed}",
+    "noEvidence": "Nessuna",
+    "screenshot": "Screenshot: {name}",
+    "address": "Indirizzo",
+    "selector": "Elemento",
+    "onPage": "su {page}"
+  },
+  "export": {
+    "heading": "Download",
+    "intro": "La tabella come file, con i nomi dei criteri nella lingua dell'interfaccia.",
+    "csv": "Scarica CSV",
+    "json": "Scarica JSON"
+  },
+  "reports": {
+    "heading": "Report di audit",
+    "intro": "Scarica i risultati dell'audit come file HTML accessibile o come PDF con tag, in qualsiasi lingua del report. Il report mostra l'audit com'è al momento della creazione; indica che è il risultato di questo audit e non una dichiarazione di conformità.",
+    "listLabel": "Report di questo audit",
+    "deleteBody": "Il report in {language} del {date} viene eliminato insieme ai file HTML e PDF. L'audit e i suoi risultati restano. L'operazione non può essere annullata."
+  }
+}

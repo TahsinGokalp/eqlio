@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { toast } from 'vue-sonner'
 import { api, UnauthorizedError, ValidationError, type Appearance } from '@/api'
 import { appearance, applyAppearance, loadAppearance } from '@/appearance'
@@ -26,7 +26,7 @@ import {
 } from '@/lib/palette'
 import { setTheme, theme, themes, type ThemeChoice } from '@/theme'
 
-const { t, n } = useI18n()
+const { t, n } = useLocaleFormats()
 
 const palette = ref<Appearance['palette']>(appearance.value.palette)
 const customColor = ref(appearance.value.customColor ?? '')

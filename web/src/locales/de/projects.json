@@ -30,6 +30,7 @@
     "viewportsHint": "Jede Seite wird in jeder gewählten Größe geprüft: Desktop mit 1280 × 800 Pixeln, Mobil als Touchscreen mit 390 × 844 Pixeln.",
     "wcagVersion": "WCAG-Version",
     "wcagLevel": "Zu prüfende Konformitätsstufe",
+    "wcagLevelHint": "Die Stufen bauen aufeinander auf: AA enthält Stufe A, AAA enthält A und AA. WCAG empfiehlt nicht, AAA als allgemeine Vorgabe für ganze Websites zu verlangen, weil manche Inhalte nicht jedes AAA-Kriterium erfüllen können. Fehler von Regeln, die nur AAA-Kriterien prüfen, werden aufgeführt, ändern die Bewertung aber nicht.",
     "include": "Nur diese Pfade prüfen",
     "includeHint": "Ein Pfad pro Zeile, beginnend mit /. Verwenden Sie * für beliebige Zeichen, zum Beispiel /blog/*. Leer lassen, um alle Seiten zu prüfen.",
     "exclude": "Diese Pfade nie prüfen",

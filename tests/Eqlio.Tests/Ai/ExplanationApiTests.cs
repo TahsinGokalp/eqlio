@@ -46,7 +46,7 @@ public sealed class ExplanationApiTests(PostgresFixture postgres) : IAsyncLifeti
         Assert.Empty(fake.Requests);
 
         Assert.Equal(HttpStatusCode.NotFound, (await admin.PostAsync("/api/issues/999999/explanation", new { lang = "en" })).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync($"/api/issues/{issueId}/explanation", new { lang = "pt" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync($"/api/issues/{issueId}/explanation", new { lang = "ja" })).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync($"/api/issues/{issueId}/explanation", new { lang = "en" }, withToken: false)).StatusCode);
     }
 

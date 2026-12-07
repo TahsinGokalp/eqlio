@@ -58,30 +58,32 @@ public static class BitvSteps
     /// <summary>The prefix of the numbers of the checks BITV 2.0 adds.</summary>
     public const string LawPrefix = "BITV-";
 
-    /// <summary>The parts of the clauses Eqlio splits, in order, with their names (en, tr, de, fr, es).</summary>
-    private static readonly (string Clause, char Part, string En, string Tr, string De, string Fr, string Es)[] Parts =
+    /// <summary>The parts of the clauses Eqlio splits, in order, with their names (en, tr, de, fr, es, it, nl, pt, pl).</summary>
+    private static readonly
+        (string Clause, char Part, string En, string Tr, string De, string Fr, string Es, string It, string Nl, string Pt, string Pl)[] Parts =
     [
-        ("9.1.1.1", 'a', "Image controls have a text alternative", "Görsel denetimlerin metin alternatifi var", "Grafische Bedienelemente haben eine Textalternative", "Les commandes graphiques ont une alternative textuelle", "Los controles gráficos tienen una alternativa textual"),
-        ("9.1.1.1", 'b', "Informative images and objects have a text alternative", "Bilgi veren görsel ve nesnelerin metin alternatifi var", "Informative Grafiken und Objekte haben eine Textalternative", "Les images et objets informatifs ont une alternative textuelle", "Las imágenes y objetos informativos tienen una alternativa textual"),
-        ("9.1.1.1", 'c', "Decorative images are hidden from assistive technology", "Süs görselleri yardımcı teknolojilerden gizli", "Schmuckgrafiken sind für Hilfsmittel ausgeblendet", "Les images décoratives sont ignorées par les technologies d'assistance", "Las imágenes decorativas están ocultas para la tecnología de apoyo"),
-        ("9.1.1.1", 'd', "CAPTCHAs are described and have an alternative", "CAPTCHA'lar tanımlı ve bir alternatifi var", "CAPTCHAs sind beschrieben und haben eine Alternative", "Les CAPTCHA sont décrits et ont une alternative", "Los CAPTCHA están descritos y tienen una alternativa"),
-        ("9.1.3.1", 'a', "Headings are marked up as headings", "Başlıklar başlık olarak işaretli", "Überschriften sind als Überschriften ausgezeichnet", "Les titres sont balisés comme titres", "Los encabezados están marcados como encabezados"),
-        ("9.1.3.1", 'b', "Lists are marked up as lists", "Listeler liste olarak işaretli", "Listen sind als Listen ausgezeichnet", "Les listes sont balisées comme listes", "Las listas están marcadas como listas"),
-        ("9.1.3.1", 'c', "Quotations are marked up as quotations", "Alıntılar alıntı olarak işaretli", "Zitate sind als Zitate ausgezeichnet", "Les citations sont balisées comme citations", "Las citas están marcadas como citas"),
-        ("9.1.3.1", 'd', "Page regions and groups can be told apart", "Sayfa bölgeleri ve gruplar ayırt edilebiliyor", "Seitenbereiche und Gruppen sind unterscheidbar ausgezeichnet", "Les régions et groupes de la page sont distinguables", "Las regiones y grupos de la página se pueden distinguir"),
-        ("9.1.3.1", 'e', "Data tables have header cells", "Veri tablolarının başlık hücreleri var", "Datentabellen haben Kopfzellen", "Les tableaux de données ont des cellules d'en-tête", "Las tablas de datos tienen celdas de encabezado"),
-        ("9.1.3.1", 'f', "Data cells are tied to their header cells", "Veri hücreleri başlık hücrelerine bağlı", "Datenzellen sind ihren Kopfzellen zugeordnet", "Les cellules de données sont reliées à leurs en-têtes", "Las celdas de datos están asociadas a sus celdas de encabezado"),
-        ("9.1.3.1", 'g', "Layout tables carry no table semantics", "Düzen tablolarında tablo anlamı yok", "Layouttabellen tragen keine Tabellensemantik", "Les tableaux de mise en forme n'ont pas de sémantique de tableau", "Las tablas de maquetación no tienen semántica de tabla"),
-        ("9.1.3.1", 'h', "Form fields have programmatically associated labels", "Form alanlarının programla bağlı etiketleri var", "Formularfelder haben programmatisch verknüpfte Beschriftungen", "Les champs de formulaire ont des étiquettes associées par programme", "Los campos de formulario tienen etiquetas asociadas mediante software"),
+        ("9.1.1.1", 'a', "Image controls have a text alternative", "Görsel denetimlerin metin alternatifi var", "Grafische Bedienelemente haben eine Textalternative", "Les commandes graphiques ont une alternative textuelle", "Los controles gráficos tienen una alternativa textual", "I controlli grafici hanno un'alternativa testuale", "Grafische bedieningselementen hebben een tekstalternatief", "Os controlos gráficos têm uma alternativa textual", "Graficzne elementy sterujące mają alternatywę tekstową"),
+        ("9.1.1.1", 'b', "Informative images and objects have a text alternative", "Bilgi veren görsel ve nesnelerin metin alternatifi var", "Informative Grafiken und Objekte haben eine Textalternative", "Les images et objets informatifs ont une alternative textuelle", "Las imágenes y objetos informativos tienen una alternativa textual", "Le immagini e gli oggetti informativi hanno un'alternativa testuale", "Informatieve afbeeldingen en objecten hebben een tekstalternatief", "As imagens e os objetos informativos têm uma alternativa textual", "Obrazy i obiekty informacyjne mają alternatywę tekstową"),
+        ("9.1.1.1", 'c', "Decorative images are hidden from assistive technology", "Süs görselleri yardımcı teknolojilerden gizli", "Schmuckgrafiken sind für Hilfsmittel ausgeblendet", "Les images décoratives sont ignorées par les technologies d'assistance", "Las imágenes decorativas están ocultas para la tecnología de apoyo", "Le immagini decorative sono nascoste alle tecnologie assistive", "Decoratieve afbeeldingen zijn verborgen voor hulptechnologie", "As imagens decorativas estão ocultas para as tecnologias de apoio", "Obrazy dekoracyjne są ukryte przed technologiami wspomagającymi"),
+        ("9.1.1.1", 'd', "CAPTCHAs are described and have an alternative", "CAPTCHA'lar tanımlı ve bir alternatifi var", "CAPTCHAs sind beschrieben und haben eine Alternative", "Les CAPTCHA sont décrits et ont une alternative", "Los CAPTCHA están descritos y tienen una alternativa", "I CAPTCHA sono descritti e hanno un'alternativa", "CAPTCHA's zijn beschreven en hebben een alternatief", "Os CAPTCHA estão descritos e têm uma alternativa", "CAPTCHA są opisane i mają alternatywę"),
+        ("9.1.3.1", 'a', "Headings are marked up as headings", "Başlıklar başlık olarak işaretli", "Überschriften sind als Überschriften ausgezeichnet", "Les titres sont balisés comme titres", "Los encabezados están marcados como encabezados", "Le intestazioni sono marcate come intestazioni", "Koppen zijn als koppen gemarkeerd", "Os cabeçalhos estão marcados como cabeçalhos", "Nagłówki są oznaczone jako nagłówki"),
+        ("9.1.3.1", 'b', "Lists are marked up as lists", "Listeler liste olarak işaretli", "Listen sind als Listen ausgezeichnet", "Les listes sont balisées comme listes", "Las listas están marcadas como listas", "Le liste sono marcate come liste", "Lijsten zijn als lijsten gemarkeerd", "As listas estão marcadas como listas", "Listy są oznaczone jako listy"),
+        ("9.1.3.1", 'c', "Quotations are marked up as quotations", "Alıntılar alıntı olarak işaretli", "Zitate sind als Zitate ausgezeichnet", "Les citations sont balisées comme citations", "Las citas están marcadas como citas", "Le citazioni sono marcate come citazioni", "Citaten zijn als citaten gemarkeerd", "As citações estão marcadas como citações", "Cytaty są oznaczone jako cytaty"),
+        ("9.1.3.1", 'd', "Page regions and groups can be told apart", "Sayfa bölgeleri ve gruplar ayırt edilebiliyor", "Seitenbereiche und Gruppen sind unterscheidbar ausgezeichnet", "Les régions et groupes de la page sont distinguables", "Las regiones y grupos de la página se pueden distinguir", "Le aree e i gruppi della pagina sono distinguibili", "Paginagebieden en groepen zijn te onderscheiden", "As regiões e os grupos da página são distinguíveis", "Obszary i grupy strony są rozróżnialne"),
+        ("9.1.3.1", 'e', "Data tables have header cells", "Veri tablolarının başlık hücreleri var", "Datentabellen haben Kopfzellen", "Les tableaux de données ont des cellules d'en-tête", "Las tablas de datos tienen celdas de encabezado", "Le tabelle di dati hanno celle di intestazione", "Datatabellen hebben kopcellen", "As tabelas de dados têm células de cabeçalho", "Tabele danych mają komórki nagłówkowe"),
+        ("9.1.3.1", 'f', "Data cells are tied to their header cells", "Veri hücreleri başlık hücrelerine bağlı", "Datenzellen sind ihren Kopfzellen zugeordnet", "Les cellules de données sont reliées à leurs en-têtes", "Las celdas de datos están asociadas a sus celdas de encabezado", "Le celle di dati sono associate alle relative celle di intestazione", "Datacellen zijn gekoppeld aan hun kopcellen", "As células de dados estão associadas às suas células de cabeçalho", "Komórki danych są powiązane ze swoimi komórkami nagłówkowymi"),
+        ("9.1.3.1", 'g', "Layout tables carry no table semantics", "Düzen tablolarında tablo anlamı yok", "Layouttabellen tragen keine Tabellensemantik", "Les tableaux de mise en forme n'ont pas de sémantique de tableau", "Las tablas de maquetación no tienen semántica de tabla", "Le tabelle di layout non hanno semantica di tabella", "Opmaaktabellen hebben geen tabelsemantiek", "As tabelas de apresentação não têm semântica de tabela", "Tabele układu nie mają semantyki tabeli"),
+        ("9.1.3.1", 'h', "Form fields have programmatically associated labels", "Form alanlarının programla bağlı etiketleri var", "Formularfelder haben programmatisch verknüpfte Beschriftungen", "Les champs de formulaire ont des étiquettes associées par programme", "Los campos de formulario tienen etiquetas asociadas mediante software", "I campi dei moduli hanno etichette associate in modo programmatico", "Formuliervelden hebben programmatisch gekoppelde labels", "Os campos de formulário têm etiquetas associadas de forma programática", "Pola formularza mają programowo powiązane etykiety"),
     ];
 
-    /// <summary>The checks BITV 2.0 adds for websites of public bodies, with their names (en, tr, de, fr, es).</summary>
-    private static readonly (string Number, string Law, string En, string Tr, string De, string Fr, string Es)[] LawChecks =
+    /// <summary>The checks BITV 2.0 adds for websites of public bodies, with their names (en, tr, de, fr, es, it, nl, pt, pl).</summary>
+    private static readonly
+        (string Number, string Law, string En, string Tr, string De, string Fr, string Es, string It, string Nl, string Pt, string Pl)[] LawChecks =
     [
-        ("BITV-4.1", "§ 4 BITV 2.0, Anlage 2 Teil 1", "Explanations in German Sign Language on the home page", "Ana sayfada Alman İşaret Dili ile açıklamalar", "Erläuterungen in Deutscher Gebärdensprache auf der Startseite", "Explications en langue des signes allemande sur la page d'accueil", "Explicaciones en lengua de señas alemana en la página de inicio"),
-        ("BITV-4.2", "§ 4 BITV 2.0, Anlage 2 Teil 2", "Explanations in Easy Language on the home page", "Ana sayfada Kolay Dil ile açıklamalar", "Erläuterungen in Leichter Sprache auf der Startseite", "Explications en langage facile (Leichte Sprache) sur la page d'accueil", "Explicaciones en lectura fácil (Leichte Sprache) en la página de inicio"),
-        ("BITV-7.1", "§ 7 Abs. 1 BITV 2.0", "Accessibility statement reachable from every page", "Erişilebilirlik beyanına her sayfadan ulaşılabiliyor", "Erklärung zur Barrierefreiheit von jeder Seite erreichbar", "Déclaration d'accessibilité accessible depuis chaque page", "Declaración de accesibilidad alcanzable desde cada página"),
-        ("BITV-7.2", "§ 7 Abs. 2 BITV 2.0, § 12b Abs. 2 Nr. 2 BGG", "Feedback mechanism directly reachable from every page", "Geri bildirim yoluna her sayfadan doğrudan ulaşılabiliyor", "Feedback-Mechanismus von jeder Seite unmittelbar zugänglich", "Mécanisme de retour d'information directement accessible depuis chaque page", "Mecanismo de comentarios alcanzable directamente desde cada página"),
+        ("BITV-4.1", "§ 4 BITV 2.0, Anlage 2 Teil 1", "Explanations in German Sign Language on the home page", "Ana sayfada Alman İşaret Dili ile açıklamalar", "Erläuterungen in Deutscher Gebärdensprache auf der Startseite", "Explications en langue des signes allemande sur la page d'accueil", "Explicaciones en lengua de señas alemana en la página de inicio", "Spiegazioni nella lingua dei segni tedesca nella pagina iniziale", "Uitleg in Duitse Gebarentaal op de startpagina", "Explicações em língua gestual alemã na página inicial", "Objaśnienia w niemieckim języku migowym na stronie głównej"),
+        ("BITV-4.2", "§ 4 BITV 2.0, Anlage 2 Teil 2", "Explanations in Easy Language on the home page", "Ana sayfada Kolay Dil ile açıklamalar", "Erläuterungen in Leichter Sprache auf der Startseite", "Explications en langage facile (Leichte Sprache) sur la page d'accueil", "Explicaciones en lectura fácil (Leichte Sprache) en la página de inicio", "Spiegazioni in linguaggio facile da leggere (Leichte Sprache) nella pagina iniziale", "Uitleg in eenvoudige taal (Leichte Sprache) op de startpagina", "Explicações em leitura fácil (Leichte Sprache) na página inicial", "Objaśnienia w tekście łatwym do czytania (Leichte Sprache) na stronie głównej"),
+        ("BITV-7.1", "§ 7 Abs. 1 BITV 2.0", "Accessibility statement reachable from every page", "Erişilebilirlik beyanına her sayfadan ulaşılabiliyor", "Erklärung zur Barrierefreiheit von jeder Seite erreichbar", "Déclaration d'accessibilité accessible depuis chaque page", "Declaración de accesibilidad alcanzable desde cada página", "Dichiarazione di accessibilità raggiungibile da ogni pagina", "Toegankelijkheidsverklaring bereikbaar vanaf elke pagina", "Declaração de acessibilidade disponível a partir de cada página", "Deklaracja dostępności osiągalna z każdej strony"),
+        ("BITV-7.2", "§ 7 Abs. 2 BITV 2.0, § 12b Abs. 2 Nr. 2 BGG", "Feedback mechanism directly reachable from every page", "Geri bildirim yoluna her sayfadan doğrudan ulaşılabiliyor", "Feedback-Mechanismus von jeder Seite unmittelbar zugänglich", "Mécanisme de retour d'information directement accessible depuis chaque page", "Mecanismo de comentarios alcanzable directamente desde cada página", "Meccanismo di feedback raggiungibile direttamente da ogni pagina", "Feedbackmechanisme direct bereikbaar vanaf elke pagina", "Mecanismo de feedback disponível diretamente a partir de cada página", "Mechanizm informacji zwrotnej dostępny bezpośrednio z każdej strony"),
     ];
 
     private static readonly FrozenDictionary<string, IReadOnlyList<BitvStep>> ByVersion =
@@ -122,7 +124,11 @@ public static class BitvSteps
             if (parts.Count > 0)
             {
                 steps.AddRange(parts.Select(p => new BitvStep(
-                    $"{p.Clause}{p.Part}", $"{p.Clause}{p.Part}", clause.Number, clause.Wcag, Names(p.En, p.Tr, p.De, p.Fr, p.Es))));
+                    $"{p.Clause}{p.Part}",
+                    $"{p.Clause}{p.Part}",
+                    clause.Number,
+                    clause.Wcag,
+                    Names(p.En, p.Tr, p.De, p.Fr, p.Es, p.It, p.Nl, p.Pt, p.Pl))));
             }
             else
             {
@@ -130,7 +136,8 @@ public static class BitvSteps
             }
         }
 
-        steps.AddRange(LawChecks.Select(c => new BitvStep(c.Number, c.Number, null, null, Names(c.En, c.Tr, c.De, c.Fr, c.Es), c.Law)));
+        steps.AddRange(LawChecks.Select(c => new BitvStep(
+            c.Number, c.Number, null, null, Names(c.En, c.Tr, c.De, c.Fr, c.Es, c.It, c.Nl, c.Pt, c.Pl), c.Law)));
         return steps;
     }
 
@@ -147,6 +154,7 @@ public static class BitvSteps
         return new WcagCriterion(step.Number, string.Empty, version.Version, WcagAutomation.Manual, step.Names!);
     }
 
-    private static Dictionary<string, string> Names(string en, string tr, string de, string fr, string es) =>
-        new() { ["en"] = en, ["tr"] = tr, ["de"] = de, ["fr"] = fr, ["es"] = es };
+    private static Dictionary<string, string> Names(
+        string en, string tr, string de, string fr, string es, string it, string nl, string pt, string pl) =>
+        new() { ["en"] = en, ["tr"] = tr, ["de"] = de, ["fr"] = fr, ["es"] = es, ["it"] = it, ["nl"] = nl, ["pt"] = pt, ["pl"] = pl };
 }

@@ -1,0 +1,95 @@
+{
+  "title": "Contraste de cores",
+  "intro": "Verifique uma paleta antes de chegar a uma página: o contraste de cada par de cores face às WCAG 2.2 nível AA e o aspeto das cores com deficiências da visão das cores. Tudo é calculado no seu navegador; as cores não são enviadas para o servidor.",
+  "named": "{name} ({hex})",
+  "input": {
+    "heading": "Paleta",
+    "label": "Cores",
+    "hint": "Uma ou mais por linha: #rgb, #rrggbb, rgb() ou hsl(). As propriedades personalizadas de CSS coladas de uma folha de estilos mantêm os seus nomes, por exemplo --brand: #1d4ed8;. Até {max} cores.",
+    "count": "Nenhuma cor lida | 1 cor lida | {count} cores lidas",
+    "invalid": "Não lido como cor: {entries}",
+    "alpha": "A transparência é ignorada: cada cor é verificada como se fosse opaca.",
+    "dropped": "Só são verificadas as primeiras {max} cores; outras {count} ficaram de fora."
+  },
+  "import": {
+    "heading": "Cores de uma análise",
+    "intro": "Importe as cores de texto e de fundo das falhas de contraste encontradas na última análise de um projeto. Só isto faz um pedido ao servidor.",
+    "show": "Escolher um projeto",
+    "project": "Projeto",
+    "run": "Importar as cores",
+    "noProjects": "Ainda não existem projetos.",
+    "projectsFailed": "Não foi possível carregar os projetos. Tente novamente.",
+    "noScan": "Este projeto ainda não tem nenhuma análise concluída.",
+    "none": "A análise de {date} não tem falhas de contraste com cores medidas. As análises feitas antes de as cores serem guardadas não têm nenhuma.",
+    "done": "A análise de {date} tinha {pairs} pares de cores com falhas; não foi adicionada nenhuma cor nova. | Foi adicionada 1 cor dos {pairs} pares de cores com falhas da análise de {date}. | Foram adicionadas {count} cores dos {pairs} pares de cores com falhas da análise de {date}.",
+    "full": "A paleta está cheia ({max} cores); as outras ficaram de fora.",
+    "notFound": "Este projeto não existe.",
+    "failed": "Não foi possível carregar as cores. Tente novamente."
+  },
+  "share": {
+    "heading": "Partilhar e transferir",
+    "intro": "O endereço desta página contém a paleta, por isso pode partilhá-la como ligação. Os ficheiros são criados no seu navegador.",
+    "copy": "Copiar ligação",
+    "copied": "A ligação foi copiada.",
+    "copyFailed": "Não foi possível copiar a ligação. Copie-a da barra de endereço.",
+    "json": "Transferir como JSON",
+    "css": "Transferir como CSS"
+  },
+  "contrast": {
+    "heading": "Contraste de cada par",
+    "intro": "As linhas são cores de texto e as colunas são cores de fundo. O texto normal precisa de 4,5:1, o texto grande (24 px, ou 18,66 px em negrito) de 3:1 (critério 1.4.3), e os componentes de interface e os gráficos de 3:1 (critério 1.4.11). Um par que falha para texto normal recebe o tom mais próximo da sua cor de texto que passa.",
+    "tooFew": "Introduza pelo menos duas cores para as comparar.",
+    "summary": "{passing} de {total} pares passam para texto normal.",
+    "region": "Contraste de cada par de cores",
+    "caption": "Relação de contraste e resultado WCAG AA de cada cor de texto (linhas) sobre cada cor de fundo (colunas)",
+    "corner": "Cor de texto sobre fundo",
+    "same": "Mesma cor",
+    "ratio": "{ratio}:1",
+    "use": {
+      "normalText": "Texto normal",
+      "largeText": "Texto grande",
+      "ui": "Interface"
+    },
+    "pass": "passa",
+    "fail": "falha",
+    "suggestion": "Tom mais próximo que passa: {hex} ({ratio}:1)",
+    "useSuggestion": "Usar este tom",
+    "useSuggestionLabel": "Usar este tom: {hex} em vez de {color}"
+  },
+  "vision": {
+    "heading": "Visão das cores",
+    "intro": "A paleta e uma interface de exemplo construída com ela, tal como são vistas com cada deficiência. Os pares difíceis de distinguir precisam de algo além da cor, como texto, um padrão ou um ícone (critério 1.4.1).",
+    "paletteLabel": "A paleta vista com {view}",
+    "sampleLabel": "Uma interface de exemplo nas cores da paleta vista com {view}: a cor mais clara como página, a mais escura como texto, as outras como ligação, botão e marcadores",
+    "noConfusion": "Nenhum par de cores é difícil de distinguir.",
+    "confusion": "Nenhum par é difícil de distinguir | 1 par é difícil de distinguir: | {count} pares são difíceis de distinguir:",
+    "pair": "{first} e {second}",
+    "note": "As simulações são modelos de dicromacia total e de ausência total de visão das cores; a visão real das cores varia de pessoa para pessoa. Use-as para encontrar problemas, não para provar que não existem.",
+    "views": {
+      "normal": {
+        "name": "Visão típica das cores",
+        "description": "As cores tal como foram introduzidas."
+      },
+      "protanopia": {
+        "name": "Protanopia",
+        "description": "Sem cones sensíveis ao vermelho: os vermelhos parecem mais escuros e confundem-se com verdes e castanhos."
+      },
+      "deuteranopia": {
+        "name": "Deuteranopia",
+        "description": "Sem cones sensíveis ao verde, a forma mais comum: confundem-se vermelhos e verdes."
+      },
+      "tritanopia": {
+        "name": "Tritanopia",
+        "description": "Sem cones sensíveis ao azul, rara: confundem-se azuis e verdes, e amarelos e rosas."
+      },
+      "achromatopsia": {
+        "name": "Sem visão das cores",
+        "description": "Acromatopsia: só se vê a luminosidade, em tons de cinzento."
+      }
+    }
+  },
+  "project": {
+    "intro": "Leve as cores de texto e de fundo das falhas de contraste da última análise para a ferramenta de contraste de cores, para encontrar tons que passam.",
+    "link": "Verificar as cores de contraste"
+  }
+}

@@ -187,12 +187,16 @@ public sealed record SummaryFacts
             .ToList();
 
         // The score each fix would leave, the other issues staying as they are.
-        var scored = data.Issues.Select(issue => new ScoredIssue(issue.Impact.ToString().ToLowerInvariant(), issue.PageUrls.Count)).ToList();
+        // Issues of rules that check only level AAA criteria do not count in the score.
+        var scored = data.Issues.Select(issue => ScoreQuery.IsAaaOnly([.. issue.Criteria])
+            ? (ScoredIssue?)null
+            : new ScoredIssue(issue.Impact.ToString().ToLowerInvariant(), issue.PageUrls.Count)).ToList();
         var fixes = data.Score.Value is { } score
             ? data.Issues
                 .Select((issue, index) =>
                 {
-                    var after = AccessibilityScore.Compute(checkedPages, scored.Where((_, i) => i != index)) ?? score;
+                    var after = AccessibilityScore.Compute(
+                        checkedPages, scored.Where((s, i) => i != index && s is not null).Select(s => s!.Value)) ?? score;
                     return new SummaryFix(
                         Name(issue, language),
                         SummaryPrompt.SeverityName(issue.Impact, language),

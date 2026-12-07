@@ -1,0 +1,67 @@
+{{- if .Values.migrations.job }}
+# Applies the database migrations and makes the key rings, once per install and upgrade. Its name carries the release
+# revision, so every upgrade runs a new job; the API copies and the worker wait until the database is up to date.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "eqlio.fullname" . }}-migrate-{{ .Release.Revision }}
+  labels:
+    {{- include "eqlio.labels" . | nindent 4 }}
+    app.kubernetes.io/component: migrate
+spec:
+  backoffLimit: {{ .Values.migrations.backoffLimit }}
+  ttlSecondsAfterFinished: {{ .Values.migrations.ttlSecondsAfterFinished }}
+  template:
+    metadata:
+      labels:
+        {{- include "eqlio.labels" . | nindent 8 }}
+        app.kubernetes.io/component: migrate
+    spec:
+      restartPolicy: OnFailure
+      serviceAccountName: {{ include "eqlio.serviceAccountName" . }}
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: migrate
+          image: {{ include "eqlio.apiImage" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["migrate"]
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          env:
+            {{- include "eqlio.commonEnv" . | nindent 12 }}
+          volumeMounts:
+            - name: keys
+              mountPath: /app/keys
+            - name: site-keys
+              mountPath: /app/site-keys
+            - name: tmp
+              mountPath: /tmp
+            {{- include "eqlio.certificateMounts" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.migrations.resources | nindent 12 }}
+      volumes:
+        - name: keys
+          persistentVolumeClaim:
+            claimName: {{ include "eqlio.claimName" (dict "root" . "key" "keys" "name" "keys") }}
+        - name: site-keys
+          persistentVolumeClaim:
+            claimName: {{ include "eqlio.claimName" (dict "root" . "key" "siteKeys" "name" "site-keys") }}
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+        {{- include "eqlio.certificateVolumes" . | nindent 8 }}
+      {{- with .Values.api.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.api.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}

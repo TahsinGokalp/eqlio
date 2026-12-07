@@ -1,0 +1,211 @@
+{
+  "title": "Checklist niveau A (Türkiye)",
+  "documentTitle": "Checklist niveau A: {name}",
+  "backToAudit": "Terug naar de audit",
+  "backToReview": "Terug naar de checklist",
+  "open": "De checklist niveau A openen",
+  "auditIntro": "Beantwoord de vragen van de checklist niveau A van het ministerie voor websites en mobiele applicaties, leg de beoordelingscommissie en de tests van de drie fasen vast, en stel het beoordelingsrapport in het Turks op.",
+  "notice": "Dit is de eigen beoordeling van de instelling. Het is niet de beoordeling van het ministerie en geen verklaring van conformiteit.",
+  "source": "Versie {version}, document van {date}.",
+  "sourceLink": "Officiële tekst van de checklist (document van het ministerie)",
+  "sourceNote": "De checklist bestaat alleen in het Turks. De vragen worden getoond als korte samenvattingen van Eqlio; zie voor de officiële formulering het document van het ministerie.",
+  "loadFailed": "De checklist kon niet worden geladen.",
+  "notFound": "Deze audit gebruikt de checklist niveau A niet, of bestaat niet.",
+  "locked": "De audit is vergrendeld als voltooid; de antwoorden, de commissie en de tests kunnen niet meer veranderen.",
+  "summary": {
+    "heading": "Samenvatting",
+    "counts": "Criteria van de checklist per status",
+    "total": "Totaal",
+    "questions": "{notMet} van {total} vragen niet voldaan, {unanswered} wachten op een antwoord."
+  },
+  "status": {
+    "met": "Voldaan",
+    "notMet": "Niet voldaan",
+    "notApplicable": "Niet van toepassing",
+    "open": "Open"
+  },
+  "result": {
+    "unanswered": "Nog geen antwoord",
+    "answered": "Beantwoord",
+    "met": "Voldaan",
+    "notMet": "Niet voldaan",
+    "notApplicable": "Niet van toepassing",
+    "skipped": "Niet van toepassing (overgeslagen)"
+  },
+  "kind": {
+    "precondition": "Voorwaarde vooraf",
+    "required": "★ Voorwaarde waaraan moet worden voldaan",
+    "unwanted": "★★ Situatie die niet mag voorkomen"
+  },
+  "kindHint": "★: ja betekent dat aan de voorwaarde is voldaan. ★★: ja betekent dat de situatie voorkomt, dus niet voldaan. Een voorwaarde vooraf bepaalt alleen welke vragen volgen.",
+  "automated": {
+    "violations": "De scan vond één fout | De scan vond {count} fouten",
+    "clean": "De regels die dit controleren vonden geen fouten; dit is geen voldoende",
+    "notCovered": "Geen regel controleert dit",
+    "noScan": "Geen scan om mee te vergelijken",
+    "needsReview": "Eén resultaat om te beoordelen | {count} resultaten om te beoordelen"
+  },
+  "criteria": {
+    "heading": "Criteria van de checklist",
+    "caption": "De 31 criteria van de checklist met hun status",
+    "criterion": "Criterium",
+    "status": "Status",
+    "open": "Open vragen",
+    "automated": "Scan",
+    "label": "Criterium {number}"
+  },
+  "criterion": {
+    "title": "Criterium van de checklist",
+    "heading": "Criterium {number}: {wcag} {name}",
+    "nav": "Andere criteria",
+    "previous": "Vorig criterium",
+    "next": "Volgend criterium",
+    "understanding": "Understanding {wcag} (W3C)",
+    "automatedHeading": "Wat de scan vond",
+    "automatedNote": "De bevindingen van de scan veranderen nooit een antwoord; een persoon beslist.",
+    "questionsHeading": "Vragen",
+    "question": "Vraag {number}"
+  },
+  "answer": {
+    "legend": "Antwoord",
+    "yes": "Ja",
+    "no": "Nee",
+    "notApplicable": "Niet van toepassing",
+    "none": "Geen antwoord",
+    "note": "Toelichting",
+    "noteHint": "Verplicht bij niet van toepassing.",
+    "evidence": "Bewijs",
+    "evidenceHint": "Adressen, selectors van elementen, scherm- of bestandsnamen.",
+    "save": "Antwoord opslaan",
+    "saving": "Opslaan…",
+    "saved": "Het antwoord op vraag {number} is opgeslagen.",
+    "saveFailed": "Het antwoord kon niet worden opgeslagen.",
+    "skipped": "Door een eerder antwoord wordt deze vraag overgeslagen. Een antwoord dat hier wordt gegeven, blijft bewaard maar telt niet mee.",
+    "branchNo": "Nee gaat naar vraag {to}.",
+    "branchYes": "Ja gaat naar vraag {to}.",
+    "branchNoEnd": "Nee beëindigt de checklist.",
+    "exception": "Als een van de uitzonderingen uit de officiële lijst van toepassing is, antwoord dan niet van toepassing en geef de reden: de volgende vragen worden overgeslagen zoals bij nee.",
+    "errors": {
+      "note": "Leg in hoogstens 4000 tekens uit waarom de vraag niet van toepassing is.",
+      "evidence": "Gebruik hoogstens 4000 tekens."
+    }
+  },
+  "team": {
+    "title": "Commissie en tests",
+    "open": "Commissie en tests",
+    "intro": "De richtlijn vraagt om een beoordelingscommissie en een beoordeling in drie fasen: een geautomatiseerde test, een handmatige test en een test met gebruikers met een beperking.",
+    "commission": {
+      "heading": "Beoordelingscommissie",
+      "intro": "Minstens drie leden, van wie minstens één van de afdeling die verantwoordelijk is voor de websites en mobiele applicaties.",
+      "member": "Lid {number}",
+      "name": "Naam",
+      "memberTitle": "Functie",
+      "unit": "Afdeling",
+      "webMobileUnit": "Werkt op de afdeling die verantwoordelijk is voor de websites en mobiele applicaties",
+      "add": "Lid toevoegen",
+      "remove": "Verwijderen",
+      "removeLabel": "Lid {number} verwijderen",
+      "removed": "Lid {number} is verwijderd.",
+      "save": "Commissie opslaan",
+      "saving": "Opslaan…",
+      "saved": "De commissie is opgeslagen.",
+      "saveFailed": "De commissie kon niet worden opgeslagen.",
+      "empty": "Nog geen leden.",
+      "errors": {
+        "name": "Voer een naam in van hoogstens 200 tekens.",
+        "length": "Gebruik hoogstens 200 tekens."
+      }
+    },
+    "warnings": {
+      "heading": "Wat de richtlijn vraagt en ontbreekt",
+      "tooFewMembers": "Er zijn minder dan drie commissieleden vastgelegd.",
+      "noWebMobileUnit": "Geen commissielid van de afdeling die verantwoordelijk is voor de websites en mobiele applicaties.",
+      "missingStage": "Geen {stage} vastgelegd.",
+      "missingGroups": "Geen gebruikerstest vastgelegd met deze verplichte groepen: {groups}."
+    },
+    "tests": {
+      "heading": "Tests",
+      "intro": "Leg elke test vast met de datum en wie hem heeft uitgevoerd. Bij een gebruikerstest worden de beperkingsgroep van de deelnemer en de gebruikte hulptechnologie vermeld.",
+      "empty": "Nog geen test.",
+      "listLabel": "Vastgelegde tests",
+      "stage": "Fase",
+      "date": "Datum",
+      "performedBy": "Uitgevoerd door",
+      "performedByHint": "Bij een gebruikerstest de deelnemer, aangeduid zoals de instelling kiest, bijvoorbeeld \"Deelnemer 1\".",
+      "disabilityGroup": "Beperkingsgroep",
+      "assistiveTechnology": "Hulptechnologie",
+      "tools": "Tools, browsers of apparaten",
+      "result": "Resultaat",
+      "add": "Test vastleggen",
+      "adding": "Vastleggen…",
+      "added": "De test is vastgelegd.",
+      "addFailed": "De test kon niet worden vastgelegd.",
+      "delete": "Verwijderen",
+      "deleteLabel": "De {stage} van {date} verwijderen",
+      "deleted": "De test is verwijderd.",
+      "deleteFailed": "De test kon niet worden verwijderd.",
+      "newHeading": "Nieuwe test",
+      "errors": {
+        "date": "Voer de dag van de test in.",
+        "performedBy": "Voer in hoogstens 200 tekens in wie de test heeft uitgevoerd.",
+        "disabilityGroup": "Kies de beperkingsgroep van de deelnemer.",
+        "length": "Gebruik hoogstens 200 tekens.",
+        "result": "Gebruik hoogstens 4000 tekens."
+      }
+    },
+    "stage": {
+      "automated": "geautomatiseerde test",
+      "manual": "handmatige test",
+      "user": "gebruikerstest"
+    },
+    "stageTitle": {
+      "automated": "Geautomatiseerde test",
+      "manual": "Handmatige test",
+      "user": "Test met een gebruiker met een beperking"
+    },
+    "group": {
+      "visual": "Visueel (verplicht)",
+      "hearing": "Auditief (verplicht)",
+      "physical": "Motorisch (verplicht)",
+      "cognitive": "Cognitief (aanbevolen)",
+      "autism": "Autismespectrum (aanbevolen)",
+      "specificLearning": "Specifieke leerstoornis (aanbevolen)",
+      "colourBlindness": "Kleurenblindheid (aanbevolen)"
+    },
+    "groupName": {
+      "visual": "visueel",
+      "hearing": "auditief",
+      "physical": "motorisch",
+      "cognitive": "cognitief",
+      "autism": "autismespectrum",
+      "specificLearning": "specifieke leerstoornis",
+      "colourBlindness": "kleurenblindheid"
+    }
+  },
+  "report": {
+    "heading": "Beoordelingsrapport",
+    "intro": "Het beoordelingsrapport wordt in het Turks geschreven, als HTML-bestand en als getagde PDF. Er staat in dat het de eigen beoordeling van de instelling is. Het ministerie heeft de opmaak van het rapport nog niet gepubliceerd; deze opmaak wordt bijgewerkt zodra dat gebeurt.",
+    "language": "Taal: Turks"
+  },
+  "form": {
+    "standard": "Standaard",
+    "standardHint": "Gekozen bij het starten van de audit; kan later niet worden gewijzigd.",
+    "wcag": "WCAG-succescriteria",
+    "turkeyLevelA": "Checklist niveau A (Türkiye, presidentiële circulaire 2025/10)",
+    "en301549": "EN 301 549 (Europese norm voor toegankelijke ICT, clausules voor webcontent)",
+    "bitv": "BITV 2.0-teststappen (Duitsland, naar EN 301 549)",
+    "fixedLevel": "De checklist wordt beantwoord aan de hand van WCAG 2.2, niveau A.",
+    "platform": "Geaudit",
+    "web": "Website",
+    "mobile": "Mobiele applicatie",
+    "institution": "Instelling",
+    "institutionHint": "De instelling waarvoor het beoordelingsrapport is. Optioneel.",
+    "errors": {
+      "institution": "Gebruik hoogstens 300 tekens."
+    }
+  },
+  "standardName": {
+    "wcag": "WCAG {version} {level}",
+    "turkeyLevelA": "Checklist niveau A {version}"
+  }
+}

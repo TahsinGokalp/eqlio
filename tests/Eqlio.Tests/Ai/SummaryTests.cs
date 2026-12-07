@@ -75,6 +75,8 @@ public sealed class SummaryTests
         // French writes thousands with a (narrow) no-break space.
         Assert.True(SummaryCheck.Check("1\u00a0234 et 1\u202f234 problèmes, 7\u00a0%", allowed).Passed);
         Assert.False(SummaryCheck.Check("1\u00a0235", allowed).Passed);
+        // Polish writes thousands with a no-break space and decimals with a comma.
+        Assert.True(SummaryCheck.Check("1\u00a0234 problemy, WCAG 2,2, 7%", allowed).Passed);
         Assert.True(SummaryCheck.Check(" ", allowed).Empty);
     }
 
@@ -101,6 +103,28 @@ public sealed class SummaryTests
     [InlineData("El sitio satisface todos los requisitos.")]
     [InlineData("Hay un incumplimiento de la norma.")]
     [InlineData("El sitio ya es totalmente accesible.")]
+    [InlineData("Il sito è conforme alle WCAG.")]
+    [InlineData("Questi problemi impediscono la conformità.")]
+    [InlineData("Il sito rispetta le WCAG 2.2.")]
+    [InlineData("Il sito soddisfa tutti i requisiti.")]
+    [InlineData("Si tratta di una mancata ottemperanza alla legge.")]
+    [InlineData("Il sito è ora pienamente accessibile.")]
+    [InlineData("Witryna jest zgodna z WCAG.")]
+    [InlineData("Te problemy oznaczają niezgodność z normą.")]
+    [InlineData("Witryna spełnia WCAG 2.2.")]
+    [InlineData("Witryna nie spełnia jeszcze wszystkich wymagań.")]
+    [InlineData("Witryna jest teraz w pełni dostępna.")]
+    [InlineData("De site voldoet aan WCAG 2.2.")]
+    [InlineData("De site voldoet nog niet aan alle eisen.")]
+    [InlineData("Dit is in strijd met de naleving van de wet.")]
+    [InlineData("De site is conform de norm.")]
+    [InlineData("De site is nu volledig toegankelijk.")]
+    [InlineData("O sítio é conforme com as WCAG.")]
+    [InlineData("Estes problemas impedem a conformidade.")]
+    [InlineData("O sítio cumpre as WCAG 2.2.")]
+    [InlineData("O sítio satisfaz todos os requisitos.")]
+    [InlineData("Há um incumprimento da norma.")]
+    [InlineData("O sítio já é totalmente acessível.")]
     public void Claims_of_conformance_are_rejected(string sentence)
     {
         var result = SummaryCheck.Check(sentence, new HashSet<string> { "2.2" });
@@ -114,6 +138,10 @@ public sealed class SummaryTests
     [InlineData("Barrierefreiheitsprobleme betreffen Menschen mit Sehbehinderung.")]
     [InlineData("Les problèmes d'accessibilité concernent les utilisateurs de lecteurs d'écran.")]
     [InlineData("Los problemas de accesibilidad afectan a los usuarios de lectores de pantalla.")]
+    [InlineData("I problemi di accessibilità colpiscono chi usa uno screen reader.")]
+    [InlineData("Problemy z dostępnością dotyczą użytkowników czytników ekranu, zgodnie z wynikami skanowania.")]
+    [InlineData("De toegankelijkheidsproblemen treffen gebruikers van schermlezers.")]
+    [InlineData("Os problemas de acessibilidade afetam os utilizadores de leitores de ecrã.")]
     public void Plain_descriptions_pass(string sentence) =>
         Assert.True(SummaryCheck.Check(sentence, new HashSet<string>()).Passed);
 

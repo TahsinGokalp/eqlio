@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { DownloadIcon, FileTextIcon, Share2Icon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, onMounted, ref, useId, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { toast } from 'vue-sonner'
 import { api, ConflictError, UnauthorizedError, type ReportSharing, type ProjectLanguage, type ReportDetail, type ScanReport } from '@/api'
 import DeleteReportDialog from '@/components/scans/DeleteReportDialog.vue'
@@ -18,7 +18,7 @@ import { hasRole } from '@/session'
  */
 const props = withDefaults(defineProps<{ scanId: string; summaryLanguages?: ProjectLanguage[] }>(), { summaryLanguages: () => [] })
 
-const { t, d, n } = useI18n()
+const { t, d, n } = useLocaleFormats()
 const id = useId()
 
 const reports = ref<ScanReport[]>([])

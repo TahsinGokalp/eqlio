@@ -31,7 +31,7 @@ public sealed class ScoreApiTests(PostgresFixture postgres) : IAsyncLifetime
 
         var score = (await ScanAsync(scanId)).Summary.Score!;
         Assert.Equal(100, score.Value);
-        Assert.Equal(1, score.Version);
+        Assert.Equal(2, score.Version);
         Assert.Equal(new Counts(0, 0, 0, 0), score.Issues);
     }
 
@@ -61,7 +61,29 @@ public sealed class ScoreApiTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal(scan.Score, (await admin.Http.GetFromJsonAsync<List<ProjectRow>>("/api/projects"))!.Single().LastScan!.Score);
 
         var project = (await admin.Http.GetFromJsonAsync<Project>($"/api/projects/{projectId}"))!;
-        Assert.Equal((scanId, 37, 1), (project.Score!.ScanId, project.Score.Value, project.Score.Version));
+        Assert.Equal((scanId, 37, 2), (project.Score!.ScanId, project.Score.Value, project.Score.Version));
+    }
+
+    [Fact]
+    public async Task Failures_of_rules_that_check_only_level_aaa_criteria_are_counted_apart_and_leave_the_score()
+    {
+        var projectId = await CreateProjectAsync();
+        var scanId = await StoreScanAsync(projectId, checkedPages: 1,
+        [
+            new("image-alt", "logo", "critical", Pages: [0]),
+            new("color-contrast-enhanced", "hero", "serious", Pages: [0], Criteria: ["1.4.6"]),
+            new("meta-refresh-no-exceptions", "head", "minor", Pages: [0], Criteria: ["2.2.4", "3.2.5"]),
+            // A rule for a level A criterion and a level AAA one counts like any other.
+            new("reduced-motion", "banner", "moderate", Pages: [0], Criteria: ["2.2.2", "2.3.3"]),
+        ]);
+
+        var score = (await ScanAsync(scanId)).Summary.Score!;
+        var withoutAaa = Eqlio.Core.Scoring.AccessibilityScore.Compute(1,
+            [new Eqlio.Core.Scoring.ScoredIssue("critical", 1), new Eqlio.Core.Scoring.ScoredIssue("moderate", 1)]);
+        Assert.Equal((withoutAaa, new Counts(1, 0, 1, 0), 2), (score.Value, score.Issues, score.AaaIssues));
+
+        var project = (await admin.Http.GetFromJsonAsync<Project>($"/api/projects/{projectId}"))!;
+        Assert.Equal((withoutAaa, 2), (project.Score!.Value, project.Score.AaaIssues));
     }
 
     [Fact]
@@ -156,7 +178,7 @@ public sealed class ScoreApiTests(PostgresFixture postgres) : IAsyncLifetime
                 Impact = finding.Impact,
                 Help = finding.Rule,
                 BestPractice = finding.BestPractice,
-                Criteria = finding.BestPractice ? [] : ["1.1.1"],
+                Criteria = finding.BestPractice ? [] : finding.Criteria ?? ["1.1.1"],
             };
             var fingerprint = IssueFingerprint.Compute(finding.Rule, finding.Element, null);
             var issue = new Issue
@@ -202,15 +224,16 @@ public sealed class ScoreApiTests(PostgresFixture postgres) : IAsyncLifetime
         int[] Pages,
         ScanIssueKind Kind = ScanIssueKind.Violation,
         IssueStatus Status = IssueStatus.Open,
-        bool BestPractice = false);
+        bool BestPractice = false,
+        string[]? Criteria = null);
 
     private sealed record IdOnly(Guid Id);
 
     private sealed record Counts(int Critical, int Serious, int Moderate, int Minor);
 
-    private sealed record Score(int? Value, int Version, Counts Issues);
+    private sealed record Score(int? Value, int Version, Counts Issues, int AaaIssues);
 
-    private sealed record ProjectScore(Guid ScanId, int? Value, int Version, Counts Issues);
+    private sealed record ProjectScore(Guid ScanId, int? Value, int Version, Counts Issues, int AaaIssues);
 
     private sealed record Summary(Guid Id, Score? Score);
 

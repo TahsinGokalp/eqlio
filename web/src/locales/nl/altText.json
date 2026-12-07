@@ -1,0 +1,112 @@
+{
+  "title": "Suggesties voor tekstalternatieven",
+  "back": "Terug naar de scanresultaten",
+  "intro": "Afbeeldingen op de pagina's van deze scan waarvan het tekstalternatief ontbreekt of fout lijkt: een bestandsnaam, een woord als \"afbeelding\", of een heel lange tekst. Een AI-model stelt er een voor op basis van de afbeelding en wat eromheen staat. Elke suggestie is een concept dat een persoon goedkeurt, wijzigt of afwijst. Er wordt niets naar je site geschreven.",
+  "link": "Tekstalternatieven voor afbeeldingen voorstellen",
+  "notFound": "Deze scan bestaat niet.",
+  "loadFailed": "De afbeeldingen konden niet worden geladen. Probeer het opnieuw.",
+  "disabled": "Suggesties voor tekstalternatieven zijn uitgeschakeld: er is in de AI-instellingen geen model ingesteld voor deze taak.",
+  "draftTitle": "Concepten die goedkeuring van een persoon nodig hebben",
+  "privacy": "Een afbeelding gaat alleen naar {provider} ({model}) als je om een suggestie vraagt, samen met wat eromheen staat op de pagina (tekst in de buurt, link, bijschrift, kop). Suggesties kunnen fout zijn; controleer elke suggestie aan de hand van de afbeelding en de pagina.",
+  "signInTitle": "Dit project logt in op zijn site",
+  "signIn": "De pagina's kunnen tonen wat alleen ingelogde mensen mogen zien. Je wordt apart om bevestiging gevraagd voordat hun afbeeldingen worden verstuurd.",
+  "suggestAll": "Voorstellen voor de afbeelding zonder suggestie | Voorstellen voor de afbeelding zonder suggestie | Voorstellen voor alle {count} afbeeldingen zonder suggestie",
+  "export": "Goedgekeurde downloaden (CSV) | Goedgekeurde downloaden (CSV) | {count} goedgekeurde downloaden (CSV)",
+  "filter": {
+    "label": "Tonen",
+    "all": "Alle afbeeldingen",
+    "none": "Zonder suggestie",
+    "draft": "Concepten",
+    "approved": "Goedgekeurd",
+    "rejected": "Afgewezen",
+    "failed": "Mislukt"
+  },
+  "empty": "Geen enkele afbeelding op de pagina's van deze scan heeft een ontbrekend of twijfelachtig tekstalternatief.",
+  "count": "{shown} van {total} afbeeldingen getoond.",
+  "working": "Er wordt geen suggestie geschreven. | Er wordt 1 suggestie geschreven. | Er worden {count} suggesties geschreven.",
+  "done": "De suggesties zijn klaar.",
+  "queued": "Er is niets nieuws gevraagd. | 1 afbeelding is verstuurd voor een suggestie. | {count} afbeeldingen zijn verstuurd voor suggesties.",
+  "copied": "Gekopieerd.",
+  "copyFailed": "Kopiëren is niet gelukt. Selecteer de tekst en kopieer hem zelf.",
+  "reviewed": {
+    "approved": "Goedgekeurd.",
+    "rejected": "Afgewezen.",
+    "draft": "Terug naar concept."
+  },
+  "reason": {
+    "missing": "Het heeft geen tekstalternatief.",
+    "fileName": "Het tekstalternatief lijkt op een bestandsnaam.",
+    "generic": "Het tekstalternatief zegt er niets over.",
+    "tooLong": "Het tekstalternatief is heel lang."
+  },
+  "role": {
+    "informative": "Informatief",
+    "functional": "Functioneel (link of knop)",
+    "decorative": "Decoratief",
+    "complex": "Complex (grafiek of diagram)",
+    "text": "Afbeelding van tekst"
+  },
+  "review": {
+    "draft": "Concept, goedkeuring nodig",
+    "approved": "Goedgekeurd",
+    "rejected": "Afgewezen",
+    "failed": "Het besluit kon niet worden opgeslagen. Probeer het opnieuw."
+  },
+  "state": {
+    "queued": "Wacht om de afbeelding van de pagina te nemen…",
+    "suggesting": "Het model schrijft een suggestie…"
+  },
+  "errors": {
+    "notFound": "De afbeelding staat niet meer op de pagina.",
+    "hidden": "De afbeelding is niet zichtbaar op de pagina en kon dus niet worden genomen.",
+    "tooSmall": "De afbeelding is te klein om te beschrijven (een spacer of trackingpixel?).",
+    "pageFailed": "De pagina kon niet worden geopend.",
+    "signInFailed": "Inloggen op de site is mislukt, dus de pagina kon niet worden geopend.",
+    "notConfigured": "Er is geen model ingesteld voor deze taak.",
+    "requestFailed": "Het model was niet bereikbaar of antwoordde met een fout. De lijst met AI-gebruik vermeldt waarom.",
+    "unreadable": "Het antwoord van het model was niet bruikbaar. Probeer het opnieuw, of gebruik een model dat afbeeldingen kan zien.",
+    "other": "De suggestie is mislukt."
+  },
+  "item": {
+    "heading": "Afbeelding {number}: {name}",
+    "page": "Pagina",
+    "selector": "Selector",
+    "current": "Huidig alternatief",
+    "none": "Geen",
+    "empty": "Leeg (alt=\"\")",
+    "reason": "Waarom vermeld",
+    "inLink": "In een link of knop met de tekst",
+    "noLinkText": "Geen andere tekst",
+    "suggest": "Voorstellen",
+    "retry": "Opnieuw proberen",
+    "again": "Opnieuw voorstellen",
+    "suggestionFor": "Suggestie voor {name}",
+    "language": "Geschreven in het {language}",
+    "imageAlt": "De afbeelding {name} zoals die van de pagina is genomen",
+    "decorative": "Het model denkt dat de afbeelding decoratief is en stelt een leeg tekstalternatief voor (alt=\"\").",
+    "alt": "Tekstalternatief",
+    "altHint": "Wijzig het zo nodig vóór het goedkeuren. Houd het kort en zeg wat de afbeelding hier betekent.",
+    "suggested": "Suggestie: ",
+    "longDescription": "Deze afbeelding heeft elders op de pagina een langere beschrijving nodig. Een concept:",
+    "note": "Opmerking van het model: {note}",
+    "writtenBy": "Geschreven door het AI-model {model}. Controleer het voordat je het gebruikt.",
+    "approve": "Goedkeuren",
+    "reject": "Afwijzen",
+    "undo": "Terug naar concept",
+    "copy": "Kopiëren"
+  },
+  "ask": {
+    "title": "De afbeelding versturen voor een suggestie? | De afbeelding versturen voor een suggestie? | {count} afbeeldingen versturen voor suggesties?",
+    "body": "Elke afbeelding en wat eromheen staat op de pagina worden naar {provider} ({model}) gestuurd, één verzoek per afbeelding.",
+    "requests": "Verzoeken",
+    "tokens": "Invoertokens (schatting)",
+    "tokensValue": "ongeveer {tokens}",
+    "costHint": "De aanbieder telt de tokens en kan er kosten voor rekenen; een lokaal model kost niets per verzoek. Het werkelijke aantal hangt af van de afmetingen van de afbeeldingen.",
+    "confirmSignIn": "Ik ga ermee akkoord dat afbeeldingen van pagina's achter de inlog van de site naar {provider} worden gestuurd.",
+    "confirmRequired": "Bevestig dat afbeeldingen van pagina's achter de inlog mogen worden verstuurd.",
+    "notConfigured": "Er is geen model meer ingesteld voor deze taak.",
+    "failed": "De afbeeldingen konden niet worden verstuurd. Probeer het opnieuw.",
+    "confirm": "Versturen",
+    "sending": "Versturen…"
+  }
+}

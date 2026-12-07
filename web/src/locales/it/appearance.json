@@ -1,0 +1,73 @@
+{
+  "title": "Aspetto",
+  "intro": "Scegli il colore del pannello per tutti gli utenti di questa installazione e se questo browser lo mostra chiaro o scuro.",
+  "colour": {
+    "heading": "Colore del tema",
+    "hint": "Vale per tutti gli utenti di questa installazione. Il contrasto di ogni colore predefinito è stato verificato nel tema chiaro e in quello scuro. I colori di stati e gravità restano invariati e sono sempre indicati anche nel testo.",
+    "legend": "Colore",
+    "palette": {
+      "indigo": "Indaco (predefinito)",
+      "blue": "Blu",
+      "teal": "Verde acqua",
+      "green": "Verde",
+      "violet": "Viola",
+      "magenta": "Magenta",
+      "orange": "Arancione",
+      "graphite": "Grafite",
+      "custom": "Colore personalizzato"
+    },
+    "custom": "Il tuo colore",
+    "customHint": "Inserisci un colore nel formato #rrggbb, ad esempio il colore della tua organizzazione. Deve avere un contrasto di almeno {min}:1 con gli sfondi del tema chiaro. Il tono del tema scuro e i toni al passaggio del mouse e alla pressione vengono ricavati da esso.",
+    "picker": "Scegli un colore",
+    "contrast": "Contrasto minimo con gli sfondi del tema chiaro: {ratio}:1. Sufficiente.",
+    "invalid": "Inserisci un colore nel formato #rrggbb, ad esempio #3b3fd8.",
+    "lowContrast": "Questo colore è troppo chiaro: il suo contrasto è {ratio}:1, serve almeno {min}:1.",
+    "suggestion": "La tonalità più vicina abbastanza scura è {colour}.",
+    "useSuggestion": "Usa {colour}",
+    "save": "Salva colore",
+    "saved": "Il colore del tema è stato salvato.",
+    "saveFailed": "Impossibile salvare il colore del tema."
+  },
+  "mode": {
+    "heading": "Chiaro o scuro",
+    "legend": "Tema",
+    "hint": "Salvato solo in questo browser, così ognuno sceglie il proprio. Si applica subito."
+  },
+  "report": {
+    "heading": "Report",
+    "hint": "I report di scansione, i report di audit e le dichiarazioni di accessibilità mostrano in alto il nome e il logo dell'organizzazione e usano il colore del tema per le intestazioni. Un colore con contrasto inferiore a 4,5:1 sul bianco viene sostituito dal colore predefinito. La nota che indica che il report è stato creato con Eqlio resta in fondo.",
+    "name": "Nome dell'organizzazione",
+    "nameHint": "Mostrato in alto in ogni report. Lascia vuoto per non mostrare alcun nome.",
+    "nameTooLong": "Inserisci al massimo {max} caratteri.",
+    "saveName": "Salva nome",
+    "nameSaved": "Il nome dell'organizzazione è stato salvato.",
+    "nameSaveFailed": "Impossibile salvare il nome dell'organizzazione.",
+    "loadFailed": "Impossibile caricare le impostazioni dei report.",
+    "colour": "Colore usato nei report: {colour}.",
+    "logoHeading": "Logo",
+    "logoHint": "Un progetto può avere un proprio logo, impostato nella pagina delle sue impostazioni; i suoi report mostrano allora quel logo."
+  },
+  "logo": {
+    "current": "Logo attuale",
+    "none": "Nessun logo impostato.",
+    "file": "File del logo",
+    "replace": "Sostituisci con un altro file",
+    "fileHint": "PNG o SVG, al massimo {size} KiB. Script, link ad altri file e tutto ciò che non è disegno vengono rimossi da un SVG.",
+    "wrongType": "Scegli un file PNG o SVG.",
+    "tooLarge": "Il file è troppo grande: può essere al massimo di {size} KiB.",
+    "unreadable": "Impossibile leggere il file.",
+    "fileRequired": "Scegli un file per il logo.",
+    "rejected": "Questo file non può essere usato come logo. Scegli un'immagine PNG o SVG.",
+    "alt": "Alternativa testuale",
+    "altHint": "Letta al posto del logo, nell'HTML e nel PDF, ad esempio il nome dell'organizzazione.",
+    "altRequired": "Inserisci un'alternativa testuale per il logo.",
+    "altTooLong": "Inserisci al massimo {max} caratteri.",
+    "save": "Salva logo",
+    "saved": "Il logo è stato salvato.",
+    "saveFailed": "Impossibile salvare il logo.",
+    "remove": "Rimuovi logo",
+    "removed": "Il logo è stato rimosso.",
+    "removeFailed": "Impossibile rimuovere il logo.",
+    "loadFailed": "Impossibile caricare il logo."
+  }
+}

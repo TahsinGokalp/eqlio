@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { LinkIcon } from '@lucide/vue'
 import { nextTick, onMounted, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { api, NotFoundError, UnauthorizedError, type ReportShare } from '@/api'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -14,7 +14,7 @@ import { hasRole } from '@/session'
 /** The project's read-only links to reports that still work: who made them, when, and how often they were opened. */
 const props = defineProps<{ projectId: string }>()
 
-const { t, d } = useI18n()
+const { t, d } = useLocaleFormats()
 
 const shares = ref<ReportShare[] | null>(null)
 const enabled = ref(true)

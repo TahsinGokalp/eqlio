@@ -1,0 +1,84 @@
+{
+  "title": "API-toegang",
+  "intro": "Gebruik de REST API om scans te starten en resultaten te lezen vanuit scripts en build-pipelines. Onderteken verzoeken met een persoonlijk API-token in de header Authorization.",
+  "security": "Een token handelt namens je account, dus houd het even geheim als een wachtwoord. Geef het alleen de toegang die het nodig heeft en een vervaldatum. Het kan geen tokens maken en je wachtwoord niet wijzigen. Trek een token in zodra je het niet meer nodig hebt.",
+  "copyFailed": "Kopiëren is mislukt. Selecteer de tekst en kopieer hem zelf.",
+  "tokens": {
+    "title": "Persoonlijke API-tokens",
+    "hint": "Het token wordt één keer getoond, direct nadat je het hebt gemaakt. Eqlio bewaart er alleen een vingerafdruk van.",
+    "name": "Naam",
+    "nameHint": "Waarvoor het token dient, bijvoorbeeld \"CI-pipeline\".",
+    "create": "Token maken",
+    "creating": "Bezig met maken…",
+    "createFailed": "Het token kon niet worden gemaakt. Probeer het opnieuw.",
+    "createdTitle": "Token \"{name}\" gemaakt",
+    "createdBody": "Kopieer het nu. Je kunt het later niet meer zien.",
+    "secret": "Token",
+    "copy": "Token kopiëren",
+    "copied": "Token gekopieerd.",
+    "loadFailed": "De tokens konden niet worden geladen.",
+    "empty": "Nog geen tokens.",
+    "listLabel": "API-tokens",
+    "start": "Begint met",
+    "createdAt": "Gemaakt",
+    "lastUsedAt": "Laatst gebruikt",
+    "never": "Nooit",
+    "actions": "Acties",
+    "revoke": "{name} intrekken",
+    "revoked": "Ingetrokken",
+    "revokedAt": "Ingetrokken op {date}",
+    "scope": "Toegang",
+    "scopeHint": "Een token met alleen leesrechten kan projecten, scans en resultaten lezen, maar wordt geweigerd als het iets probeert te wijzigen.",
+    "scopes": {
+      "readWrite": "Lezen en schrijven",
+      "read": "Alleen lezen"
+    },
+    "lifetime": "Verloopt na",
+    "lifetimeHint": "Daarna worden verzoeken met het token geweigerd. Kies de kortste tijd die volstaat.",
+    "lifetimes": {
+      "7": "7 dagen",
+      "30": "30 dagen",
+      "90": "90 dagen",
+      "365": "1 jaar",
+      "never": "Nooit"
+    },
+    "expiresAt": "Verloopt",
+    "noExpiry": "Nooit",
+    "expired": "Verlopen",
+    "expiredAt": "Verlopen op {date}",
+    "expiresOn": "Verloopt op {date}",
+    "neverExpires": "Verloopt nooit",
+    "errors": {
+      "nameRequired": "Voer een naam in.",
+      "nameTooLong": "Gebruik maximaal {max} tekens.",
+      "rejected": "Het token is niet gemaakt. Controleer de naam of trek een token in dat je niet meer gebruikt."
+    }
+  },
+  "revoke": {
+    "title": "\"{name}\" intrekken?",
+    "body": "Verzoeken die met dit token zijn ondertekend, worden vanaf nu geweigerd. Dit kan niet ongedaan worden gemaakt.",
+    "confirm": "Token intrekken",
+    "revoking": "Bezig met intrekken…",
+    "revoked": "Token ingetrokken.",
+    "failed": "Het token kon niet worden ingetrokken. Probeer het opnieuw."
+  },
+  "usage": {
+    "title": "Voorbeeld",
+    "hint": "Start een scan van de hele site van een project en lees daarna de scan met zijn resultaten. Verzoeken met een token hebben geen andere header nodig.",
+    "exampleLabel": "Voorbeeldopdrachten",
+    "copy": "Voorbeeld kopiëren",
+    "copied": "Voorbeeld gekopieerd.",
+    "readOnly": "Dit token heeft alleen leesrechten, dus het voorbeeld leest alleen een scan."
+  },
+  "reference": {
+    "title": "API-naslag",
+    "hint": "Elk endpoint, uit de OpenAPI-beschrijving. Fouten worden beantwoord als problem details.",
+    "open": "OpenAPI-beschrijving (JSON)",
+    "newTab": "(opent in een nieuw tabblad)",
+    "loadFailed": "De API-beschrijving kon niet worden geladen.",
+    "method": "Methode",
+    "path": "Pad",
+    "summary": "Doel",
+    "tableLabel": "Endpoints: {tag}"
+  }
+}

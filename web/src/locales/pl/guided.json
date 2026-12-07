@@ -1,0 +1,389 @@
+{
+  "title": "Testy z przewodnikiem",
+  "documentTitle": "Testy z przewodnikiem: {name}",
+  "testDocumentTitle": "{test}: {name}",
+  "open": "Otwórz testy z przewodnikiem",
+  "openHint": "Kontrole klawiatury, formularzy, obrazów, nagłówków i multimediów krok po kroku, zapisywane jako wyniki listy kontrolnej.",
+  "backToAudit": "Wróć do audytu",
+  "backToTests": "Wróć do testów z przewodnikiem",
+  "loadFailed": "Nie udało się wczytać testów z przewodnikiem.",
+  "notFound": "Ten test z przewodnikiem nie istnieje.",
+  "intro": "Każdy test prowadzi przez kilka kontroli, które można wykonać ręcznie, bez bycia specjalistą od dostępności. Wybierz stronę z próby, a następnie test. Każda odpowiedź jest zapisywana na bieżąco, więc można przerwać test i wznowić go później.",
+  "locked": "Audyt jest zablokowany jako zakończony: odpowiedzi można czytać, ale nie można ich już zmieniać.",
+  "page": {
+    "label": "Strona",
+    "whole": "Cała witryna, bez konkretnej strony",
+    "hint": "Testy wykonuje się na jednej stronie naraz. Ich wyniki są zapisywane na liście kontrolnej dla tej strony; dla całej witryny – dla całego kryterium.",
+    "noSample": "Audyt nie ma jeszcze próby stron, więc testy można wykonać tylko dla całej witryny."
+  },
+  "list": {
+    "heading": "Testy",
+    "steps": "{count} krok | {count} kroki | {count} kroków",
+    "criteria": "Kryteria: {list}",
+    "progress": "Odpowiedzi: {answered} z {total} kroków",
+    "notStarted": "Nie rozpoczęto",
+    "complete": "Gotowe",
+    "failed": "{count} kryterium niespełnione | {count} kryteria niespełnione | {count} kryteriów niespełnionych",
+    "start": "Rozpocznij: {test}",
+    "resume": "Wznów: {test}",
+    "review": "Przejrzyj: {test}"
+  },
+  "step": {
+    "of": "Krok {current} z {total}",
+    "navigation": "Kroki",
+    "whatToDo": "Co zrobić",
+    "whatToExpect": "Czego oczekiwać",
+    "criteria": "Sprawdza: {list}",
+    "partly": "{number} (częściowo)",
+    "note": "Uwaga (opcjonalnie)",
+    "noteHint": "Co znaleziono, gdzie i jak można to poprawić.",
+    "save": "Zapisz i dalej",
+    "saveItems": "Dalej",
+    "saving": "Zapisywanie…",
+    "saved": "Odpowiedź zapisana.",
+    "saveFailed": "Nie udało się zapisać odpowiedzi.",
+    "clear": "Wyczyść odpowiedź",
+    "previous": "Poprzedni krok",
+    "next": "Następny krok",
+    "summary": "Wyniki",
+    "skipped": "Pominięto: strona nie zawiera treści, której dotyczy ten krok.",
+    "chooseAnswer": "Wybierz odpowiedź.",
+    "stepAnswer": "Odpowiedź dla całego kroku",
+    "stepAnswerHint": "Oceń każdą pozycję poniżej albo odpowiedz dla całego kroku, na przykład gdy lista jest niepełna."
+  },
+  "answer": {
+    "yes": "Tak",
+    "no": "Nie",
+    "notApplicable": "Nie dotyczy"
+  },
+  "status": {
+    "open": "Bez odpowiedzi",
+    "yes": "Tak",
+    "no": "Nie",
+    "notApplicable": "Nie dotyczy",
+    "skipped": "Pominięto"
+  },
+  "scan": {
+    "from": "Lista ze skanowania z {date}.",
+    "openScan": "Otwórz skanowanie",
+    "none": "Żadne skanowanie tej strony nie zawiera jeszcze listy jej zawartości. Sprawdź stronę bezpośrednio albo zeskanuj witrynę ponownie, aby zobaczyć tutaj listę jej zawartości.",
+    "whole": "Dla całej witryny nie ma listy zawartości; sprawdź strony bezpośrednio.",
+    "empty": "Skanowanie nie znalazło na tej stronie żadnych takich elementów.",
+    "truncated": "Wyświetlono tylko pierwsze pozycje ({count}).",
+    "itemsHeading": "Znalezione na stronie"
+  },
+  "image": {
+    "alt": "Tekst alternatywny",
+    "noAlt": "brak: obraz nie ma atrybutu alt",
+    "emptyAlt": "pusty: oznaczony jako dekoracyjny",
+    "name": "Odczytywany jako",
+    "noName": "nic",
+    "inLink": "Wewnątrz łącza lub przycisku: „{text}”",
+    "hidden": "Ukryty przed czytnikami ekranu",
+    "source": "Plik",
+    "kind": {
+      "img": "Obraz",
+      "svg": "Grafika SVG",
+      "input": "Przycisk graficzny",
+      "area": "Obszar mapy odnośników",
+      "role": "Element przedstawiony jako obraz"
+    }
+  },
+  "heading": {
+    "level": "Poziom {level}",
+    "empty": "(pusty nagłówek)"
+  },
+  "field": {
+    "label": "Odczytywana nazwa",
+    "noLabel": "brak",
+    "source": "Pochodzi z",
+    "required": "Oznaczone jako wymagane",
+    "autocomplete": "autocomplete: {value}",
+    "labelSource": {
+      "label": "elementu label",
+      "aria-labelledby": "aria-labelledby",
+      "aria-label": "aria-label",
+      "title": "atrybutu title",
+      "placeholder": "tylko atrybutu placeholder",
+      "none": "nic"
+    }
+  },
+  "media": {
+    "kind": {
+      "video": "Wideo",
+      "audio": "Audio",
+      "embed": "Osadzony odtwarzacz"
+    },
+    "captions": "Ma ścieżkę napisów rozszerzonych",
+    "noCaptions": "Brak ścieżki napisów rozszerzonych na stronie; napisy mogą jednak być częścią odtwarzacza lub wideo",
+    "autoplay": "Uruchamia się samoczynnie",
+    "muted": "Wyciszone",
+    "controls": "Wyświetla elementy sterujące",
+    "noControls": "Nie wyświetla elementów sterujących"
+  },
+  "landmark": {
+    "heading": "Punkty orientacyjne",
+    "none": "Skanowanie nie znalazło punktów orientacyjnych.",
+    "role": {
+      "banner": "Nagłówek (banner)",
+      "navigation": "Nawigacja",
+      "main": "Główna treść",
+      "complementary": "Treść uzupełniająca",
+      "contentinfo": "Stopka (contentinfo)",
+      "search": "Wyszukiwanie",
+      "form": "Formularz",
+      "region": "Region"
+    }
+  },
+  "skipLink": {
+    "heading": "Łącza do miejsca na stronie wśród pierwszych elementów przyjmujących fokus",
+    "none": "Skanowanie nie znalazło takiego łącza.",
+    "missing": "nie znaleziono miejsca, do którego prowadzi",
+    "target": "do #{target}"
+  },
+  "pageInfo": {
+    "title": "Tytuł strony",
+    "language": "Język strony",
+    "none": "brak"
+  },
+  "summary": {
+    "heading": "Wyniki",
+    "intro": "Co wynika z odpowiedzi dla każdego kryterium na tej stronie. Odpowiedź „nie” oznacza, że kryterium nie jest spełnione; jest spełnione, gdy udzielono odpowiedzi na każdy sprawdzający je krok i co najmniej jedna brzmi „tak”.",
+    "partly": "Niektóre kryteria test sprawdza tylko częściowo: odpowiedź „nie” oznacza, że nie są spełnione, ale przy odpowiedzi „tak” decyzja zapada na liście kontrolnej.",
+    "caption": "Wyniki według kryteriów",
+    "criterion": "Kryterium",
+    "thisTest": "Ten test",
+    "allTests": "Wszystkie testy z przewodnikiem na tej stronie",
+    "checklist": "Obecnie na liście kontrolnej",
+    "notInAudit": "nie należy do standardu tego audytu; nie zapisano",
+    "apply": "Zapisz na liście kontrolnej",
+    "applying": "Zapisywanie…",
+    "applyHint": "Zapis ustawia wynik tej strony na liście kontrolnej dla każdego kryterium, które ma tutaj wynik; kryteria nadal otwarte pozostają bez zmian, a uwagi są zachowywane. Wyniki dotyczą próby tego audytu, a nie całej witryny.",
+    "applyHintWhole": "Zapis ustawia wynik całego kryterium dla każdego kryterium, które ma tutaj wynik; kryteria nadal otwarte pozostają bez zmian, a uwagi są zachowywane.",
+    "applied": "Zapisano {count} wynik na liście kontrolnej. | Zapisano {count} wyniki na liście kontrolnej. | Zapisano {count} wyników na liście kontrolnej.",
+    "nothing": "Lista kontrolna zawiera już te wyniki.",
+    "applyFailed": "Nie udało się zapisać wyników.",
+    "openChecklist": "Otwórz listę kontrolną"
+  },
+  "tests": {
+    "keyboard": {
+      "name": "Klawiatura",
+      "summary": "Korzystanie ze strony tylko za pomocą klawiatury: kolejność fokusu, widoczność fokusu, pułapki na klawiaturę i łącze do pominięcia bloków.",
+      "steps": {
+        "skipLink": {
+          "title": "Czy powtarzające się treści u góry można pominąć?",
+          "do": "Otwórz stronę, kliknij pasek adresu i naciśnij Tab raz lub dwa razy. Sprawdź, czy pojawia się łącze takie jak „Przejdź do treści”, i naciśnij na nim Enter.",
+          "expect": "Tak, gdy pojawia się łącze do głównej treści i przenosi tam fokus albo gdy strona ma nagłówki lub punkty orientacyjne pozwalające ominąć menu. Nie, gdy na każdej stronie trzeba przejść klawiaturą przez wszystkie łącza menu."
+        },
+        "reach": {
+          "title": "Czy do każdej kontrolki można dotrzeć i użyć jej za pomocą klawiatury?",
+          "do": "Przejdź przez całą stronę klawiszami Tab i Shift+Tab. Otwieraj menu, przyciski, karty, suwaki i wyskakujące okna klawiszami Enter, Spacja i strzałkami; zamykaj je klawiszem Escape.",
+          "expect": "Do każdego łącza, przycisku, pola i kontrolki można dotrzeć i każde działa przy użyciu samej klawiatury, bez myszy i bez limitu czasu na naciśnięcie klawisza."
+        },
+        "trap": {
+          "title": "Czy fokus zawsze może przejść dalej?",
+          "do": "Przechodząc klawiszem Tab, wejdź do każdego osadzonego odtwarzacza, mapy, edytora, okna dialogowego i wyskakującego okna, a następnie spróbuj je opuścić klawiszem Tab, Shift+Tab lub Escape.",
+          "expect": "Fokus nigdy się nie blokuje: zawsze można go przenieść z każdej części strony albo strona informuje, którego klawisza użyć."
+        },
+        "order": {
+          "title": "Czy fokus przechodzi w sensownej kolejności?",
+          "do": "Naciskaj Tab od góry do dołu strony i obserwuj, dokąd przechodzi fokus. Otwórz też okno dialogowe lub menu i sprawdź, dokąd przechodzi fokus i dokąd wraca po zamknięciu.",
+          "expect": "Fokus podąża w kolejności czytania strony: nie skacze tam i z powrotem, nie trafia do ukrytych treści, a po zamknięciu okna dialogowego wraca do kontrolki, która je otworzyła."
+        },
+        "visible": {
+          "title": "Czy zawsze widać, gdzie jest fokus?",
+          "do": "Powoli naciskaj Tab na stronie i obserwuj każdy element, który otrzymuje fokus, w motywie jasnym i ciemnym, jeśli witryna ma oba.",
+          "expect": "Każdy element z fokusem ma wyraźnie widoczny obrys, podkreślenie lub zmianę koloru, więc zawsze wiadomo, gdzie się jest."
+        },
+        "obscured": {
+          "title": "Czy element z fokusem jest widoczny na ekranie?",
+          "do": "Naciskaj Tab na stronie, gdy widoczne są przyklejone nagłówki, stopki, banery plików cookie i przyciski czatu, i w razie potrzeby przewiń stronę.",
+          "expect": "Żaden element z fokusem nie jest całkowicie zasłonięty przez przyklejony nagłówek, stopkę, baner ani inną treść nałożoną na niego."
+        },
+        "onFocus": {
+          "title": "Czy samo przeniesienie fokusu nie zmienia strony?",
+          "do": "Przejdź klawiszem Tab przez każdą kontrolkę, nie naciskając Enter ani Spacji.",
+          "expect": "Samo przeniesienie fokusu nie otwiera nowego okna, nie wysyła formularza, nie przechodzi na inną stronę ani nie przenosi fokusu w inne miejsce."
+        },
+        "shortcuts": {
+          "title": "Czy skróty jednoklawiszowe można wyłączyć lub zmienić?",
+          "do": "Sprawdź, czy strona reaguje na pojedyncze litery, cyfry lub znaki interpunkcyjne naciskane osobno (poza polem), na przykład w odtwarzaczu, edytorze lub aplikacji internetowej. Zajrzyj do jej pomocy lub ustawień.",
+          "expect": "Tak, gdy takie skróty można wyłączyć, przypisać do nich Ctrl, Alt lub podobny klawisz albo działają tylko wtedy, gdy ich kontrolka ma fokus. Nie dotyczy, gdy strona nie ma skrótów jednoklawiszowych."
+        }
+      }
+    },
+    "forms": {
+      "name": "Formularze",
+      "summary": "Etykiety pól, pola wymagane, komunikaty o błędach i to, co dzieje się podczas wypełniania formularza.",
+      "steps": {
+        "hasForm": {
+          "title": "Czy strona ma formularz lub pola do wypełnienia?",
+          "do": "Poszukaj pól, list rozwijanych, pól wyboru, przycisków opcji i pól wyszukiwania. Pola znalezione podczas skanowania są wymienione poniżej.",
+          "expect": "Odpowiedz „tak”, jeśli jest co najmniej jedno. Przy odpowiedzi „nie” pozostałe kroki są pomijane, a ich kryteria nie dotyczą tej strony."
+        },
+        "labels": {
+          "title": "Czy każde pole ma etykietę mówiącą, co należy wpisać?",
+          "do": "Znajdź na stronie każde z pól poniżej. Porównaj jego widoczną etykietę z nazwą odczytywaną przez czytnik ekranu, pokazaną tutaj.",
+          "expect": "Każde pole ma widoczną etykietę lub instrukcję mówiącą, co należy wpisać, a odczytywana nazwa zawiera słowa tej widocznej etykiety. Sam placeholder, który znika podczas pisania, nie wystarcza.",
+          "item": "Czy to pole ma dobrą etykietę?"
+        },
+        "required": {
+          "title": "Czy pola wymagane są oznaczone tekstem?",
+          "do": "Przed wypełnieniem formularza sprawdź, jak oznaczono pola wymagane.",
+          "expect": "Pola wymagane są wskazane tekstem lub symbolem objaśnionym na stronie, na przykład „* wymagane”, a nie samym kolorem."
+        },
+        "errors": {
+          "title": "Czy błędy są opisane tekstem?",
+          "do": "Wyślij pusty formularz, a potem formularz z błędną wartością w polu takim jak adres e-mail lub data.",
+          "expect": "Każdy błąd jest opisany tekstem i wskazuje pole, którego dotyczy; nie jest sygnalizowany tylko czerwoną ramką lub ikoną."
+        },
+        "suggestion": {
+          "title": "Czy komunikaty o błędach mówią, jak je poprawić?",
+          "do": "Przeczytaj komunikaty o błędach z poprzedniego kroku.",
+          "expect": "Gdy poprawka jest znana, komunikat ją podaje, na przykład oczekiwany format daty („dd.mm.rrrr”) lub zakres liczby. Nie dotyczy, gdy formularz nie pokazał błędów."
+        },
+        "onInput": {
+          "title": "Czy wypełnienie pola nie zmienia strony?",
+          "do": "Zmień wartość każdego pola, listy i pola wyboru, nie naciskając przycisku wysyłania.",
+          "expect": "Sama zmiana wartości nie wysyła formularza, nie otwiera nowego okna ani nie przechodzi na inną stronę, chyba że strona wcześniej o tym poinformowała."
+        },
+        "autocomplete": {
+          "title": "Czy przeglądarka może wypełnić pola dotyczące użytkownika?",
+          "do": "Znajdź pola, które proszą o dane samego użytkownika: imię i nazwisko, e-mail, telefon, adres, datę urodzenia. Atrybut autocomplete każdego pola jest pokazany poniżej.",
+          "expect": "Każde z tych pól ma atrybut autocomplete określający jego cel, na przykład name, email, tel lub street-address. Nie dotyczy, gdy żadne pole nie prosi o dane samego użytkownika."
+        },
+        "redundant": {
+          "title": "Czy podane już informacje są uzupełniane ponownie?",
+          "do": "Jeśli formularz ma kilka kroków, przejdź przez nie i sprawdź, czy prośba o coś, co już wpisano, się powtarza.",
+          "expect": "Informacje wpisane wcześniej w tym samym procesie są uzupełnione lub można je wybrać, chyba że ponowne wpisanie jest niezbędne, na przykład ze względów bezpieczeństwa. Nie dotyczy formularza jednokrokowego."
+        }
+      }
+    },
+    "images": {
+      "name": "Obrazy",
+      "summary": "Czy alternatywa tekstowa każdego obrazu mówi, co obraz przekazuje; obrazy w łączach, obrazy złożone i obrazy tekstu.",
+      "steps": {
+        "hasImages": {
+          "title": "Czy strona ma obrazy?",
+          "do": "Poszukaj zdjęć, ikon, logo, wykresów, przycisków graficznych i grafik. Obrazy znalezione podczas skanowania są wymienione poniżej.",
+          "expect": "Odpowiedz „tak”, jeśli jest co najmniej jeden. Przy odpowiedzi „nie” pozostałe kroki są pomijane."
+        },
+        "alt": {
+          "title": "Czy każdy obraz ma właściwą alternatywę tekstową?",
+          "do": "Znajdź na stronie każdy z obrazów poniżej i przeczytaj jego alternatywę tekstową. Zastanów się, co obraz przekazuje osobie widzącej.",
+          "expect": "Obraz niosący znaczenie ma alternatywę tekstową, która zwięźle mówi to samo (nie „obraz” ani nazwa pliku). Obraz dekoracyjny ma pustą alternatywę tekstową, aby czytniki ekranu go pomijały. Ikona użyta jako przycisk jest nazwana zgodnie z tym, co robi.",
+          "item": "Czy ta alternatywa tekstowa jest właściwa dla tego obrazu?"
+        },
+        "linked": {
+          "title": "Czy obrazy w łączach mówią, dokąd prowadzi łącze?",
+          "do": "Przyjrzyj się obrazom wewnątrz łączy i przycisków, oznaczonym na liście. Przeczytaj tekst łącza razem z alternatywą tekstową obrazu.",
+          "expect": "Gdy obraz jest jedyną treścią łącza lub przycisku, jego alternatywa tekstowa mówi, dokąd prowadzi łącze lub co robi przycisk, na przykład „Strona główna” dla logo. Nie dotyczy, gdy żaden obraz nie znajduje się w łączu."
+        },
+        "complex": {
+          "title": "Czy wykresy i diagramy są w pełni opisane?",
+          "do": "Poszukaj wykresów, map, infografik i diagramów.",
+          "expect": "Przedstawiane przez nie informacje są również podane tekstem na stronie lub pod łączem obok nich, na przykład jako tabela wartości wykresu. Nie dotyczy, gdy ich nie ma."
+        },
+        "textImages": {
+          "title": "Czy tekst jest pokazany jako tekst, a nie jako obraz?",
+          "do": "Poszukaj tekstu będącego częścią obrazu: banerów, przycisków, cytatów, nagłówków. Powiększ stronę; tekst w obrazie staje się rozmyty.",
+          "expect": "Tekst jest prawdziwym tekstem ze stylami CSS, z wyjątkiem logo lub sytuacji, w których konkretny wygląd jest niezbędny. Nie dotyczy, gdy żaden obraz nie zawiera tekstu."
+        }
+      }
+    },
+    "headings": {
+      "name": "Nagłówki i struktura strony",
+      "summary": "Tytuł strony, jej język, układ nagłówków, punkty orientacyjne i kolejność czytania.",
+      "steps": {
+        "title": {
+          "title": "Czy tytuł strony mówi, czym jest strona?",
+          "do": "Przeczytaj tytuł wyświetlany na karcie przeglądarki, pokazany także poniżej.",
+          "expect": "Tytuł określa temat lub cel strony i odróżnia ją od innych stron witryny, na przykład „Kontakt – Biblioteka Miejska”."
+        },
+        "language": {
+          "title": "Czy język strony jest ustawiony poprawnie?",
+          "do": "Porównaj kod języka pokazany poniżej z językiem, w którym napisano stronę.",
+          "expect": "Kod oznacza główny język strony, na przykład pl dla polskiego, en dla angielskiego lub de dla niemieckiego."
+        },
+        "describe": {
+          "title": "Czy każdy nagłówek opisuje swoją sekcję?",
+          "do": "Dla każdego nagłówka poniżej przeczytaj treść, która następuje po nim na stronie.",
+          "expect": "Nagłówek mówi, czego dotyczy sekcja; nie jest pusty, ogólnikowy („Więcej”) ani powtórzony dla różnych sekcji.",
+          "item": "Czy ten nagłówek opisuje sekcję, która po nim następuje?"
+        },
+        "structure": {
+          "title": "Czy poziomy nagłówków odpowiadają strukturze strony?",
+          "do": "Przejrzyj układ nagłówków poniżej i porównaj go ze stroną. Poszukaj tekstu, który wygląda jak nagłówek (większy, pogrubiony, w osobnym wierszu), ale nie ma go na liście.",
+          "expect": "Strona ma nagłówek główny, zwykle jeden nagłówek poziomu 1, a sekcje i podsekcje używają kolejnych niższych poziomów. Tekst, który wygląda jak nagłówek, jest oznaczony jako nagłówek, a tekst, który nim nie jest, nie jest tak oznaczony."
+        },
+        "landmarks": {
+          "title": "Czy główne obszary strony są oznaczone?",
+          "do": "Przejrzyj punkty orientacyjne znalezione podczas skanowania (poniżej) i porównaj je z nagłówkiem, menu, główną treścią i stopką strony.",
+          "expect": "Główna treść, menu, nagłówek i stopka są oznaczone jako punkty orientacyjne, a kilka obszarów tego samego rodzaju ma nazwy, które je rozróżniają."
+        },
+        "readingOrder": {
+          "title": "Czy strona ma sens w kolejności czytania?",
+          "do": "Przeczytaj stronę w kolejności jej kodu: czytnikiem ekranu, wyłączając style (w Firefoksie: Widok → Styl strony → Bez stylu) albo zaznaczając cały tekst i wklejając go do edytora tekstu.",
+          "expect": "Treść nadal czyta się w kolejności, która zachowuje jej znaczenie: instrukcje występują przed polami, których dotyczą, a kolumny i ramki nie mieszają zdań."
+        }
+      }
+    },
+    "media": {
+      "name": "Multimedia",
+      "summary": "Dźwięk odtwarzany samoczynnie, treści ruchome i migające, napisy rozszerzone, transkrypcje i audiodeskrypcja.",
+      "steps": {
+        "autoplay": {
+          "title": "Czy dźwięk uruchamiany samoczynnie można zatrzymać?",
+          "do": "Wczytaj stronę z włączonym dźwiękiem i słuchaj przez kilka sekund. Odtwarzacze znalezione podczas skanowania są wymienione poniżej.",
+          "expect": "Żaden dźwięk nie jest odtwarzany samoczynnie dłużej niż 3 sekundy albo kontrolka na początku strony pozwala go wstrzymać, zatrzymać lub ustawić jego głośność. Nie dotyczy, gdy nic nie jest odtwarzane samoczynnie."
+        },
+        "moving": {
+          "title": "Czy treści ruchome można wstrzymać?",
+          "do": "Poszukaj karuzel, suwaków, przewijanych wiadomości, animacji i filmów, które uruchamiają się samoczynnie i trwają dłużej niż 5 sekund.",
+          "expect": "Użytkownik może wstrzymać, zatrzymać lub ukryć każdą z nich. Nie dotyczy, gdy nic nie porusza się, nie miga ani nie przewija się samoczynnie dłużej niż 5 sekund."
+        },
+        "flashing": {
+          "title": "Czy strona jest wolna od szybkich błysków?",
+          "do": "Obserwuj stronę oraz jej filmy i animacje pod kątem błysków: szybkich zmian między jasnym a ciemnym lub jaskrawej czerwieni.",
+          "expect": "Nic nie błyska więcej niż trzy razy w ciągu jednej sekundy."
+        },
+        "hasMedia": {
+          "title": "Czy strona zawiera wideo lub audio?",
+          "do": "Poszukaj filmów, odtwarzaczy audio, podcastów i osadzonych odtwarzaczy, wymienionych poniżej tak, jak znalazło je skanowanie.",
+          "expect": "Odpowiedz „tak”, jeśli jest co najmniej jeden nagrany lub transmitowany na żywo materiał wideo lub audio. Przy odpowiedzi „nie” pozostałe kroki są pomijane, a ich kryteria nie dotyczą tej strony."
+        },
+        "captions": {
+          "title": "Czy każdy film z dźwiękiem ma napisy rozszerzone?",
+          "do": "Odtwórz każdy film poniżej i włącz napisy w odtwarzaczu.",
+          "expect": "Napisy rozszerzone są dostępne, zsynchronizowane z mową i obejmują całą mowę, informację, kto mówi, oraz ważne dźwięki. Niesprawdzone napisy automatyczne zwykle nie wystarczają. Dla audio bez obrazu wybierz „Nie dotyczy”.",
+          "item": "Czy ten film ma poprawne napisy rozszerzone?"
+        },
+        "alternative": {
+          "title": "Czy materiały tylko audio i tylko wideo mają alternatywę tekstową?",
+          "do": "Poszukaj podcastów i nagrań bez obrazu oraz filmów bez dźwięku.",
+          "expect": "Materiał tylko audio ma transkrypcję. Film bez dźwięku ma transkrypcję lub ścieżkę dźwiękową opisującą to, co widać. Nie dotyczy, gdy nie ma takich materiałów."
+        },
+        "description": {
+          "title": "Czy to, co dzieje się w filmach, jest opisane?",
+          "do": "Odtwórz każdy film z zamkniętymi oczami lub tylko go słuchaj. Zanotuj, co umyka.",
+          "expect": "Informacje pokazane tylko w obrazie (tekst na ekranie, działania, osoby) są opisane w audiodeskrypcji lub w pełnej alternatywie tekstowej filmu. Również „tak”, gdy ścieżka dźwiękowa już przekazuje wszystko, co ważne."
+        },
+        "audioDescription": {
+          "title": "Czy filmy mają audiodeskrypcję?",
+          "do": "Poszukaj w każdym odtwarzaczu ścieżki audiodeskrypcji lub wersji filmu z audiodeskrypcją.",
+          "expect": "Informacje pokazane tylko w obrazie są przekazane w audiodeskrypcji; sama alternatywa tekstowa tutaj nie wystarcza. Również „tak”, gdy ścieżka dźwiękowa już przekazuje wszystko, co ważne."
+        },
+        "live": {
+          "title": "Czy transmisje na żywo mają napisy rozszerzone na żywo?",
+          "do": "Jeśli strona pokazuje transmisję na żywo, odtwórz ją i włącz napisy.",
+          "expect": "Mowa na żywo ma napisy rozszerzone tworzone na żywo. Nie dotyczy, gdy nie ma wideo na żywo z dźwiękiem."
+        },
+        "controls": {
+          "title": "Czy z odtwarzaczy można korzystać za pomocą klawiatury i czytnika ekranu?",
+          "do": "Przejdź do każdego odtwarzacza klawiszem Tab i użyj klawiatury do odtwarzania, wstrzymywania, głośności, napisów i pełnego ekranu. Jeśli to możliwe, posłuchaj czytnikiem ekranu nazw przycisków.",
+          "expect": "Do każdej kontrolki odtwarzacza można dotrzeć i użyć jej za pomocą klawiatury, a każda ma nazwę mówiącą, co robi, na przykład „Odtwórz” lub „Napisy”."
+        }
+      }
+    }
+  }
+}

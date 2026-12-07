@@ -30,6 +30,7 @@
     "viewportsHint": "Chaque page est vérifiée dans chaque taille choisie : le bureau fait 1280 × 800 pixels, le mobile est un écran tactile de 390 × 844 pixels.",
     "wcagVersion": "Version des WCAG",
     "wcagLevel": "Niveau de conformité à tester",
+    "wcagLevelHint": "Les niveaux se cumulent : AA comprend le niveau A, et AAA comprend A et AA. Les WCAG ne recommandent pas d'exiger le niveau AAA comme politique générale pour des sites entiers, car certains contenus ne peuvent pas satisfaire tous les critères AAA. Les non-conformités des règles qui ne vérifient que des critères AAA sont listées mais ne modifient pas le score.",
     "include": "Analyser uniquement ces chemins",
     "includeHint": "Un chemin par ligne, commençant par /. Utilisez * pour n'importe quels caractères, par exemple /blog/*. Laissez vide pour analyser toutes les pages.",
     "exclude": "Ne jamais analyser ces chemins",

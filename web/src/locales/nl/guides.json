@@ -1,0 +1,23 @@
+{
+  "title": "Handleidingen",
+  "intro": "Korte handleidingen per rol, elk in één keer te lezen. Elk onderdeel heeft korte foute en goede voorbeelden en links naar de helppagina's van de regels en de succescriteria erachter.",
+  "back": "Alle handleidingen",
+  "notFound": "Er is geen handleiding met de naam {guide}.",
+  "loadFailed": "De handleiding kon niet worden geladen.",
+  "untranslated": "Deze handleiding is nog niet vertaald in het {language} en wordt daarom in het Engels getoond.",
+  "relatedRules": "Regels die dit controleren",
+  "relatedCriteria": "Succescriteria",
+  "notice": "Automatische controles vinden maar een deel van deze problemen. Loop na een scan de pagina door met het toetsenbord en, als het kan, een schermlezer.",
+  "name": {
+    "developer": "Handleiding voor ontwikkelaars",
+    "designer": "Handleiding voor ontwerpers",
+    "contentEditor": "Handleiding voor redacteuren"
+  },
+  "hint": {
+    "heading": "Wiens taak is dit?",
+    "developer": "Dit wordt meestal in de code opgelost, door een ontwikkelaar.",
+    "designer": "Dit wordt meestal in het ontwerp bepaald: kleuren, afmetingen, de focustoestand of beweging.",
+    "contentEditor": "Dit wordt meestal in de content opgelost, door wie de pagina schrijft of bewerkt.",
+    "read": "Meer lezen:"
+  }
+}

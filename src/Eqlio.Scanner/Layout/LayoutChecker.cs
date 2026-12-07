@@ -84,8 +84,15 @@ internal sealed class LayoutChecker
 
             if (_rules.Contains(LayoutRules.TargetSize))
             {
-                var targets = await CallAsync<Found[]>("targets", judgedTargets.ToArray(), FindingsPerRule);
+                var targets = await CallAsync<Found[]>("targets", judgedTargets.ToArray(), FindingsPerRule, 24, true);
                 Add(LayoutRules.TargetSize, targets);
+            }
+
+            // The rule engine has no rule for 2.5.5, so every target is measured.
+            if (_rules.Contains(LayoutRules.TargetSizeEnhanced))
+            {
+                var targets = await CallAsync<Found[]>("targets", Array.Empty<string>(), FindingsPerRule, 44, false);
+                Add(LayoutRules.TargetSizeEnhanced, targets);
             }
 
             if (_rules.Contains(LayoutRules.TextSpacing))

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { SparklesIcon } from '@lucide/vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { api, ConflictError, ProviderError, type Explanation } from '@/api'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -13,7 +13,7 @@ import { commonErrorMessage } from '@/lib/errors'
  */
 const props = defineProps<{ issueId: number; scanId: string }>()
 
-const { t, d, locale } = useI18n()
+const { t, d, locale } = useLocaleFormats()
 
 const busy = ref(false)
 const text = ref('')

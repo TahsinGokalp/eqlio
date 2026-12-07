@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useId } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import type { ScanSummary } from '@/api'
 import StatusBadge from '@/components/scans/StatusBadge.vue'
 import ScoreNote from '@/components/score/ScoreNote.vue'
@@ -13,7 +13,7 @@ defineProps<{
   showProject?: boolean
 }>()
 
-const { t, d } = useI18n()
+const { t, d } = useLocaleFormats()
 const noteId = useId()
 
 /** Results exist once a page has been checked, also for a scan that stopped early. */

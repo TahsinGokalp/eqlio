@@ -1,0 +1,17 @@
+{
+  "standardName": "EN 301 549 V{version}",
+  "clause": "Cláusula da EN 301 549",
+  "manualClause": "Verificada apenas manualmente, sem equivalente nas WCAG",
+  "manualGuide": "Esta cláusula da EN 301 549 não tem equivalente nas WCAG e nenhuma regra a verifica. Aplica-se apenas quando o site tem aquilo de que a cláusula trata, como vídeo, documentação ou serviços de apoio; leia a cláusula na norma, verifique as páginas da amostra e registe “não aplicável” quando não se aplicar.",
+  "fixedLevel": "A EN 301 549 V{version} é auditada face às WCAG {wcag} nível AA, a versão a que o seu capítulo 9 se refere.",
+  "form": {
+    "versionLegend": "Versão da EN 301 549",
+    "versionHint": "Escolhida ao iniciar a auditoria; a versão determina a versão das WCAG do capítulo 9.",
+    "version": "V{version} (WCAG {wcag})",
+    "cited": "citada no Jornal Oficial da UE",
+    "notCited": "ainda não citada no Jornal Oficial da UE",
+    "fixedLevel": "A versão e o nível das WCAG seguem a versão escolhida da EN 301 549 (nível AA)."
+  },
+  "issueCriterion": "{text} (cláusula {clause} da EN 301 549)",
+  "issueClause": "EN 301 549, cláusula {clause} {name}"
+}

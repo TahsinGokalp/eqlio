@@ -1,0 +1,389 @@
+{
+  "title": "Test guidati",
+  "documentTitle": "Test guidati: {name}",
+  "testDocumentTitle": "{test}: {name}",
+  "open": "Apri i test guidati",
+  "openHint": "Verifiche passo passo di tastiera, moduli, immagini, intestazioni e contenuti multimediali, registrate come risultati della checklist.",
+  "backToAudit": "Torna alla valutazione",
+  "backToTests": "Torna ai test guidati",
+  "loadFailed": "Non è stato possibile caricare i test guidati.",
+  "notFound": "Questo test guidato non esiste.",
+  "intro": "Ogni test guida attraverso alcune verifiche manuali, che non richiedono di essere specialisti di accessibilità. Scegli una pagina del campione, poi un test. Ogni risposta viene salvata subito: un test può essere interrotto e ripreso in seguito.",
+  "locked": "La valutazione è bloccata come completata: le risposte si possono leggere ma non più modificare.",
+  "page": {
+    "label": "Pagina",
+    "whole": "Intero sito, nessuna pagina specifica",
+    "hint": "I test si svolgono su una pagina alla volta. I risultati vengono registrati nella checklist per quella pagina; per l'intero sito, per l'intero criterio.",
+    "noSample": "La valutazione non ha ancora un campione di pagine, quindi i test si possono svolgere solo per l'intero sito."
+  },
+  "list": {
+    "heading": "Test",
+    "steps": "{count} passo | {count} passi",
+    "criteria": "Criteri: {list}",
+    "progress": "{answered} di {total} passi con risposta",
+    "notStarted": "Non iniziato",
+    "complete": "Completato",
+    "failed": "{count} criterio non superato | {count} criteri non superati",
+    "start": "Avvia {test}",
+    "resume": "Riprendi {test}",
+    "review": "Rivedi {test}"
+  },
+  "step": {
+    "of": "Passo {current} di {total}",
+    "navigation": "Passi",
+    "whatToDo": "Cosa fare",
+    "whatToExpect": "Cosa aspettarsi",
+    "criteria": "Verifica: {list}",
+    "partly": "{number} (in parte)",
+    "note": "Nota (facoltativa)",
+    "noteHint": "Cosa è stato trovato, dove e come si potrebbe correggere.",
+    "save": "Salva e continua",
+    "saveItems": "Continua",
+    "saving": "Salvataggio…",
+    "saved": "Risposta salvata.",
+    "saveFailed": "Non è stato possibile salvare la risposta.",
+    "clear": "Cancella la risposta",
+    "previous": "Passo precedente",
+    "next": "Passo successivo",
+    "summary": "Risultati",
+    "skipped": "Saltato: la pagina non contiene nulla di ciò che riguarda questo passo.",
+    "chooseAnswer": "Scegli una risposta.",
+    "stepAnswer": "Risposta per l'intero passo",
+    "stepAnswerHint": "Valuta ogni elemento qui sotto oppure rispondi per l'intero passo, ad esempio quando l'elenco è incompleto."
+  },
+  "answer": {
+    "yes": "Sì",
+    "no": "No",
+    "notApplicable": "Non applicabile"
+  },
+  "status": {
+    "open": "Senza risposta",
+    "yes": "Sì",
+    "no": "No",
+    "notApplicable": "Non applicabile",
+    "skipped": "Saltato"
+  },
+  "scan": {
+    "from": "Elenco dalla scansione del {date}.",
+    "openScan": "Apri la scansione",
+    "none": "Nessuna scansione di questa pagina ne elenca ancora i contenuti. Verifica direttamente la pagina oppure esegui di nuovo la scansione del sito per vederne qui i contenuti.",
+    "whole": "Per l'intero sito non c'è un elenco dei contenuti; verifica direttamente le pagine.",
+    "empty": "La scansione non ne ha trovati in questa pagina.",
+    "truncated": "Sono elencati solo i primi {count}.",
+    "itemsHeading": "Trovati nella pagina"
+  },
+  "image": {
+    "alt": "Testo alternativo",
+    "noAlt": "nessuno: l'immagine non ha l'attributo alt",
+    "emptyAlt": "vuoto: indicata come decorativa",
+    "name": "Letta come",
+    "noName": "niente",
+    "inLink": "Dentro un link o un pulsante: “{text}”",
+    "hidden": "Nascosta agli screen reader",
+    "source": "File",
+    "kind": {
+      "img": "Immagine",
+      "svg": "Grafica SVG",
+      "input": "Pulsante immagine",
+      "area": "Area di una mappa immagine",
+      "role": "Elemento presentato come immagine"
+    }
+  },
+  "heading": {
+    "level": "Livello {level}",
+    "empty": "(intestazione vuota)"
+  },
+  "field": {
+    "label": "Nome letto",
+    "noLabel": "nessuno",
+    "source": "Preso da",
+    "required": "Indicato come obbligatorio",
+    "autocomplete": "autocomplete: {value}",
+    "labelSource": {
+      "label": "un elemento label",
+      "aria-labelledby": "aria-labelledby",
+      "aria-label": "aria-label",
+      "title": "l'attributo title",
+      "placeholder": "solo il placeholder",
+      "none": "niente"
+    }
+  },
+  "media": {
+    "kind": {
+      "video": "Video",
+      "audio": "Audio",
+      "embed": "Player incorporato"
+    },
+    "captions": "Ha una traccia di sottotitoli",
+    "noCaptions": "Nessuna traccia di sottotitoli nella pagina; i sottotitoli potrebbero comunque far parte del player o del video",
+    "autoplay": "Parte da solo",
+    "muted": "Senza audio",
+    "controls": "Mostra i controlli",
+    "noControls": "Nessun controllo mostrato"
+  },
+  "landmark": {
+    "heading": "Landmark",
+    "none": "La scansione non ha trovato landmark.",
+    "role": {
+      "banner": "Intestazione (banner)",
+      "navigation": "Navigazione",
+      "main": "Contenuto principale",
+      "complementary": "Complementare",
+      "contentinfo": "Piè di pagina (contentinfo)",
+      "search": "Ricerca",
+      "form": "Modulo",
+      "region": "Regione"
+    }
+  },
+  "skipLink": {
+    "heading": "Link a un punto della pagina tra i primi elementi che possono ricevere il focus",
+    "none": "La scansione non ha trovato link di questo tipo.",
+    "missing": "il punto a cui rimanda non è stato trovato",
+    "target": "verso #{target}"
+  },
+  "pageInfo": {
+    "title": "Titolo della pagina",
+    "language": "Lingua della pagina",
+    "none": "nessuna"
+  },
+  "summary": {
+    "heading": "Risultati",
+    "intro": "Il risultato delle risposte per ogni criterio in questa pagina. Un “no” fa fallire il criterio; il criterio è superato quando ogni passo che lo verifica ha una risposta e almeno una è “sì”.",
+    "partly": "Alcuni criteri sono verificati solo in parte da un test: un “no” li fa fallire, ma con un “sì” la decisione resta alla checklist.",
+    "caption": "Risultati per criterio",
+    "criterion": "Criterio",
+    "thisTest": "Questo test",
+    "allTests": "Tutti i test guidati di questa pagina",
+    "checklist": "Ora nella checklist",
+    "notInAudit": "non fa parte dello standard di questa valutazione; non registrato",
+    "apply": "Registra nella checklist",
+    "applying": "Registrazione…",
+    "applyHint": "La registrazione imposta il risultato di questa pagina nella checklist per ogni criterio che ha un risultato qui; i criteri ancora aperti non vengono toccati e le note restano. I risultati valgono per il campione di questa valutazione, non per l'intero sito.",
+    "applyHintWhole": "La registrazione imposta il risultato dell'intero criterio per ogni criterio che ha un risultato qui; i criteri ancora aperti non vengono toccati e le note restano.",
+    "applied": "{count} risultato registrato nella checklist. | {count} risultati registrati nella checklist.",
+    "nothing": "La checklist contiene già questi risultati.",
+    "applyFailed": "Non è stato possibile registrare i risultati.",
+    "openChecklist": "Apri la checklist"
+  },
+  "tests": {
+    "keyboard": {
+      "name": "Tastiera",
+      "summary": "Usa la pagina solo con la tastiera: ordine del focus, visibilità del focus, trappole da tastiera e link per saltare al contenuto.",
+      "steps": {
+        "skipLink": {
+          "title": "Si può saltare il contenuto ripetuto in alto?",
+          "do": "Apri la pagina, fai clic nella barra degli indirizzi e premi Tab una o due volte. Verifica se compare un link come “Vai al contenuto” e premi Invio su di esso.",
+          "expect": "Sì, se compare un link che porta il focus al contenuto principale, oppure se la pagina ha intestazioni o landmark per superare i menu. No, se con la tastiera bisogna attraversare tutti i link dei menu su ogni pagina."
+        },
+        "reach": {
+          "title": "Ogni controllo è raggiungibile e utilizzabile con la tastiera?",
+          "do": "Percorri l'intera pagina con Tab e Maiusc+Tab. Apri menu, pulsanti, schede, cursori e finestre a comparsa con Invio, Spazio e i tasti freccia; chiudili con Esc.",
+          "expect": "Ogni link, pulsante, campo e controllo è raggiungibile e funziona con la sola tastiera, senza mouse e senza limiti di tempo per la pressione dei tasti."
+        },
+        "trap": {
+          "title": "Il focus può sempre spostarsi oltre?",
+          "do": "Spostandoti con Tab, entra in ogni player, mappa, editor, finestra di dialogo e finestra a comparsa incorporati, poi prova a uscirne con Tab, Maiusc+Tab o Esc.",
+          "expect": "Il focus non resta mai bloccato: può sempre lasciare ogni parte della pagina, oppure la pagina indica quale tasto usare."
+        },
+        "order": {
+          "title": "Il focus si sposta in un ordine sensato?",
+          "do": "Premi Tab dall'inizio alla fine della pagina e segui dove va il focus. Apri anche una finestra di dialogo o un menu e osserva dove va il focus e dove torna alla chiusura.",
+          "expect": "Il focus segue l'ordine di lettura della pagina: non salta avanti e indietro, non va su contenuti nascosti e, alla chiusura di una finestra di dialogo, torna al controllo che l'ha aperta."
+        },
+        "visible": {
+          "title": "Si vede sempre dove si trova il focus?",
+          "do": "Premi Tab lentamente attraverso la pagina e osserva ogni elemento quando riceve il focus, con il tema chiaro e scuro se il sito li ha entrambi.",
+          "expect": "Ogni elemento con il focus mostra un contorno, una sottolineatura o un cambio di colore ben visibile, così è sempre chiaro dove ci si trova."
+        },
+        "obscured": {
+          "title": "L'elemento con il focus è visibile sullo schermo?",
+          "do": "Premi Tab attraverso la pagina con intestazioni e piè di pagina fissi, banner dei cookie e pulsanti della chat visibili, e scorri se necessario.",
+          "expect": "Nessun elemento con il focus è completamente nascosto da un'intestazione fissa, un piè di pagina, un banner o altro contenuto sovrapposto."
+        },
+        "onFocus": {
+          "title": "Il solo focus lascia la pagina invariata?",
+          "do": "Premi Tab su ogni controllo senza premere Invio o Spazio.",
+          "expect": "Il solo spostamento del focus non apre una nuova finestra, non invia un modulo, non passa a un'altra pagina e non sposta il focus altrove."
+        },
+        "shortcuts": {
+          "title": "Le scorciatoie a tasto singolo si possono disattivare o modificare?",
+          "do": "Verifica se la pagina reagisce a singole lettere, numeri o segni di punteggiatura premuti da soli (fuori da un campo), ad esempio in un player, un editor o un'applicazione web. Controlla la guida o le impostazioni.",
+          "expect": "Sì, se tali scorciatoie si possono disattivare, impostare con Ctrl, Alt o simili, oppure funzionano solo quando il loro controllo ha il focus. Non applicabile, se la pagina non ha scorciatoie a tasto singolo."
+        }
+      }
+    },
+    "forms": {
+      "name": "Moduli",
+      "summary": "Etichette dei campi, campi obbligatori, messaggi di errore e cosa succede durante la compilazione di un modulo.",
+      "steps": {
+        "hasForm": {
+          "title": "La pagina ha un modulo o campi da compilare?",
+          "do": "Cerca campi, elenchi a discesa, caselle di controllo, pulsanti di opzione e caselle di ricerca. I campi trovati dalla scansione sono elencati qui sotto.",
+          "expect": "Rispondi sì se ce n'è almeno uno. Con un no, gli altri passi vengono saltati e i loro criteri non sono applicabili in questa pagina."
+        },
+        "labels": {
+          "title": "Ogni campo ha un'etichetta che indica cosa inserire?",
+          "do": "Trova nella pagina ogni campo elencato qui sotto. Confronta la sua etichetta visibile con il nome letto da uno screen reader, mostrato qui.",
+          "expect": "Ogni campo ha un'etichetta o un'istruzione visibile che indica cosa inserire, e il nome letto contiene le parole di quell'etichetta visibile. Un placeholder che scompare durante la digitazione da solo non basta.",
+          "item": "Questo campo è etichettato bene?"
+        },
+        "required": {
+          "title": "I campi obbligatori sono indicati nel testo?",
+          "do": "Osserva come sono indicati i campi obbligatori prima di compilare qualsiasi cosa.",
+          "expect": "I campi obbligatori sono indicati nel testo o con un simbolo spiegato nella pagina, come “* obbligatorio”; non solo con il colore."
+        },
+        "errors": {
+          "title": "Gli errori sono descritti nel testo?",
+          "do": "Invia il modulo vuoto, poi con un valore errato in un campo come un indirizzo e-mail o una data.",
+          "expect": "Ogni errore è descritto nel testo e indica il campo a cui si riferisce; non è segnalato solo da un bordo rosso o da un'icona."
+        },
+        "suggestion": {
+          "title": "I messaggi di errore indicano come correggere l'errore?",
+          "do": "Leggi i messaggi di errore del passo precedente.",
+          "expect": "Quando una correzione è nota, il messaggio la indica, ad esempio il formato previsto di una data (“gg.mm.aaaa”) o l'intervallo di un numero. Non applicabile, se il modulo non ha mostrato errori."
+        },
+        "onInput": {
+          "title": "La compilazione di un campo lascia la pagina invariata?",
+          "do": "Cambia il valore di ogni campo, elenco e casella di controllo senza premere un pulsante di invio.",
+          "expect": "Il solo cambio di un valore non invia il modulo, non apre una nuova finestra e non passa a un'altra pagina, a meno che la pagina non lo abbia indicato prima."
+        },
+        "autocomplete": {
+          "title": "Il browser può compilare i campi sui dati dell'utente?",
+          "do": "Trova i campi che chiedono i dati personali dell'utente: nome, e-mail, telefono, indirizzo, data di nascita. L'attributo autocomplete di ogni campo è mostrato qui sotto.",
+          "expect": "Ognuno di questi campi ha un attributo autocomplete che ne indica lo scopo, come name, email, tel o street-address. Non applicabile, se nessun campo chiede i dati personali dell'utente."
+        },
+        "redundant": {
+          "title": "Le informazioni già fornite vengono compilate di nuovo?",
+          "do": "Se il modulo ha più passaggi, percorrili e verifica se viene richiesto di nuovo qualcosa già inserito.",
+          "expect": "Le informazioni inserite prima nello stesso processo sono già compilate o selezionabili, a meno che reinserirle sia essenziale, ad esempio per la sicurezza. Non applicabile, per un modulo di un solo passaggio."
+        }
+      }
+    },
+    "images": {
+      "name": "Immagini",
+      "summary": "Se l'alternativa testuale di ogni immagine dice ciò che l'immagine comunica, immagini nei link, immagini complesse e immagini di testo.",
+      "steps": {
+        "hasImages": {
+          "title": "La pagina ha immagini?",
+          "do": "Cerca foto, icone, loghi, grafici, pulsanti immagine e grafica. Le immagini trovate dalla scansione sono elencate qui sotto.",
+          "expect": "Rispondi sì se ce n'è almeno una. Con un no, gli altri passi vengono saltati."
+        },
+        "alt": {
+          "title": "Ogni immagine ha l'alternativa testuale giusta?",
+          "do": "Trova nella pagina ogni immagine elencata qui sotto e leggi la sua alternativa testuale. Chiediti cosa comunica l'immagine a chi la vede.",
+          "expect": "Un'immagine che ha un significato ha un'alternativa testuale che dice brevemente la stessa cosa (non “immagine” o il nome di un file). Un'immagine decorativa ha un'alternativa testuale vuota, così gli screen reader la ignorano. Un'icona usata come pulsante ha il nome dell'azione che svolge.",
+          "item": "Questa alternativa testuale è giusta per l'immagine?"
+        },
+        "linked": {
+          "title": "Le immagini nei link dicono dove porta il link?",
+          "do": "Osserva le immagini dentro link e pulsanti, indicate nell'elenco. Leggi il testo del link insieme all'alternativa testuale dell'immagine.",
+          "expect": "Quando un'immagine è l'unico contenuto di un link o di un pulsante, la sua alternativa testuale dice dove porta il link o cosa fa il pulsante, ad esempio “Home” per un logo. Non applicabile, se nessuna immagine è dentro un link."
+        },
+        "complex": {
+          "title": "Grafici e diagrammi sono descritti per intero?",
+          "do": "Cerca grafici, mappe, infografiche e diagrammi.",
+          "expect": "Le informazioni che mostrano sono fornite anche come testo nella pagina o tramite un link vicino, ad esempio una tabella con i valori del grafico. Non applicabile, se non ce ne sono."
+        },
+        "textImages": {
+          "title": "Il testo è mostrato come testo e non come immagine?",
+          "do": "Cerca testo che fa parte di un'immagine: banner, pulsanti, citazioni, intestazioni. Ingrandisci: il testo in un'immagine diventa sfocato.",
+          "expect": "Il testo è testo reale, formattato con CSS, tranne nei loghi o dove un aspetto particolare è essenziale. Non applicabile, se nessuna immagine contiene testo."
+        }
+      }
+    },
+    "headings": {
+      "name": "Intestazioni e struttura",
+      "summary": "Titolo della pagina, lingua, struttura delle intestazioni, landmark e ordine di lettura.",
+      "steps": {
+        "title": {
+          "title": "Il titolo della pagina dice cos'è la pagina?",
+          "do": "Leggi il titolo mostrato nella scheda del browser, riportato anche qui sotto.",
+          "expect": "Il titolo indica l'argomento o lo scopo della pagina e la distingue dalle altre pagine del sito, ad esempio “Contatti – Biblioteca civica”."
+        },
+        "language": {
+          "title": "La lingua della pagina è impostata correttamente?",
+          "do": "Confronta il codice della lingua mostrato qui sotto con la lingua in cui è scritta la pagina.",
+          "expect": "Il codice corrisponde alla lingua principale della pagina, ad esempio it per l'italiano, en per l'inglese o de per il tedesco."
+        },
+        "describe": {
+          "title": "Ogni intestazione descrive la sua sezione?",
+          "do": "Per ogni intestazione qui sotto, leggi il contenuto che la segue nella pagina.",
+          "expect": "L'intestazione dice di cosa tratta la sezione; non è vuota, vaga (“Altro”) o ripetuta per sezioni diverse.",
+          "item": "Questa intestazione descrive la sezione che segue?"
+        },
+        "structure": {
+          "title": "I livelli delle intestazioni rispecchiano la struttura della pagina?",
+          "do": "Osserva la struttura delle intestazioni qui sotto e confrontala con la pagina. Cerca testo che sembra un'intestazione (più grande, in grassetto, su una riga a sé) ma non è nell'elenco.",
+          "expect": "La pagina ha un'intestazione principale, di solito una sola di livello 1, e sezioni e sottosezioni usano i livelli inferiori in ordine. Il testo che sembra un'intestazione è marcato come intestazione e il testo che non lo è non è marcato come tale."
+        },
+        "landmarks": {
+          "title": "Le aree principali della pagina sono marcate?",
+          "do": "Osserva i landmark trovati dalla scansione, qui sotto, e confrontali con intestazione, menu, contenuto principale e piè di pagina della pagina.",
+          "expect": "Contenuto principale, menu, intestazione e piè di pagina sono marcati ciascuno come landmark, e più aree dello stesso tipo hanno nomi che le distinguono."
+        },
+        "readingOrder": {
+          "title": "La pagina ha senso nel suo ordine di lettura?",
+          "do": "Leggi la pagina nell'ordine del codice: con uno screen reader, disattivando gli stili (in Firefox: Visualizza → Stile pagina → Nessuno stile) oppure selezionando tutto il testo e incollandolo in un editor di testo.",
+          "expect": "Il contenuto si legge ancora in un ordine che ne conserva il significato: le istruzioni precedono i campi a cui si riferiscono e colonne o riquadri non mescolano le frasi."
+        }
+      }
+    },
+    "media": {
+      "name": "Contenuti multimediali",
+      "summary": "Audio che parte da solo, contenuti in movimento e lampeggianti, sottotitoli, trascrizioni e audiodescrizione.",
+      "steps": {
+        "autoplay": {
+          "title": "L'audio che parte da solo si può fermare?",
+          "do": "Carica la pagina con l'audio attivo e ascolta per qualche secondo. I player trovati dalla scansione sono elencati qui sotto.",
+          "expect": "Nessun audio parte da solo per più di 3 secondi, oppure un controllo all'inizio della pagina lo mette in pausa, lo ferma o ne regola il volume. Non applicabile, se nulla parte da solo."
+        },
+        "moving": {
+          "title": "I contenuti in movimento si possono mettere in pausa?",
+          "do": "Cerca caroselli, slider, notizie che scorrono, animazioni e video che partono da soli e durano più di 5 secondi.",
+          "expect": "Ognuno può essere messo in pausa, fermato o nascosto dall'utente. Non applicabile, se nulla si muove, lampeggia o scorre da solo per più di 5 secondi."
+        },
+        "flashing": {
+          "title": "La pagina è priva di lampeggiamenti rapidi?",
+          "do": "Osserva la pagina, i video e le animazioni alla ricerca di lampi: rapidi passaggi tra chiaro e scuro o rosso acceso.",
+          "expect": "Nulla lampeggia più di tre volte in un secondo."
+        },
+        "hasMedia": {
+          "title": "La pagina ha video o audio?",
+          "do": "Cerca video, player audio, podcast e player incorporati, elencati qui sotto come li ha trovati la scansione.",
+          "expect": "Rispondi sì se c'è almeno un video o un audio preregistrato o in diretta. Con un no, gli altri passi vengono saltati e i loro criteri non sono applicabili in questa pagina."
+        },
+        "captions": {
+          "title": "Ogni video con audio ha i sottotitoli?",
+          "do": "Riproduci ogni video qui sotto e attiva i sottotitoli nel player.",
+          "expect": "I sottotitoli sono disponibili, sincronizzati con il parlato e includono tutto il parlato, chi parla e i suoni importanti. I sottotitoli automatici non verificati di solito non bastano. Per un audio senza video, scegli non applicabile.",
+          "item": "Questo video ha sottotitoli corretti?"
+        },
+        "alternative": {
+          "title": "I contenuti solo audio e solo video hanno un'alternativa testuale?",
+          "do": "Cerca podcast e registrazioni senza immagini e video senza audio.",
+          "expect": "Un contenuto solo audio ha una trascrizione. Un video senza audio ha una trascrizione o una traccia audio che descrive ciò che si vede. Non applicabile, se non ci sono contenuti di questo tipo."
+        },
+        "description": {
+          "title": "Ciò che accade nei video è descritto?",
+          "do": "Riproduci ogni video a occhi chiusi o solo ascoltando. Annota ciò che sfugge.",
+          "expect": "Le informazioni mostrate solo nelle immagini (testo sullo schermo, azioni, persone) sono descritte in un'audiodescrizione o in un'alternativa testuale completa del video. Sì anche quando la traccia audio dice già tutto ciò che è importante."
+        },
+        "audioDescription": {
+          "title": "I video hanno l'audiodescrizione?",
+          "do": "Cerca in ogni player una traccia di audiodescrizione o una versione audiodescritta del video.",
+          "expect": "Le informazioni mostrate solo nelle immagini sono pronunciate in un'audiodescrizione; qui un'alternativa testuale da sola non basta. Sì anche quando la traccia audio dice già tutto ciò che è importante."
+        },
+        "live": {
+          "title": "I video in diretta hanno sottotitoli in diretta?",
+          "do": "Se la pagina mostra uno streaming o una trasmissione in diretta, riproducilo e attiva i sottotitoli.",
+          "expect": "Il parlato in diretta è sottotitolato in diretta. Non applicabile, se non c'è un video in diretta con audio."
+        },
+        "controls": {
+          "title": "I player si possono usare con la tastiera e uno screen reader?",
+          "do": "Raggiungi ogni player con Tab e usa riproduzione, pausa, volume, sottotitoli e schermo intero con la tastiera. Se possibile, ascolta con uno screen reader i nomi dei pulsanti.",
+          "expect": "Ogni controllo del player è raggiungibile e utilizzabile con la tastiera e ha un nome che dice cosa fa, come “Riproduci” o “Sottotitoli”."
+        }
+      }
+    }
+  }
+}

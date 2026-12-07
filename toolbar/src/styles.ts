@@ -10,7 +10,7 @@ export const TOOLBAR_CSS = `
 .left .launch{right:auto;left:16px}
 .launch:hover{background:var(--ch)}
 .launch svg{width:28px;height:28px}
-.panel{position:fixed;z-index:2147483647;bottom:76px;right:16px;width:min(352px,calc(100vw - 16px));max-height:calc(100vh - 92px);overflow:auto;background:#fff;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:12px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.panel{position:fixed;z-index:2147483647;bottom:76px;right:16px;width:min(352px,calc(100vw - 16px));max-height:calc(100vh - 92px);overflow:auto;overflow-wrap:anywhere;background:#fff;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:12px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .left .panel{right:auto;left:16px}
 @media (max-width:400px){.panel,.left .panel{right:8px;left:8px;width:auto}}
 @media (max-height:420px){.panel{bottom:8px;max-height:calc(100vh - 16px)}}

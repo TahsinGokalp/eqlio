@@ -1,0 +1,424 @@
+{
+  "rules": {
+    "accesskeys": {
+      "description": "Sprawdza, czy każda wartość atrybutu accesskey jest unikalna",
+      "help": "Wartość atrybutu accesskey powinna być unikalna"
+    },
+    "area-alt": {
+      "description": "Sprawdza, czy elementy <area> w mapach odnośników mają tekst alternatywny",
+      "help": "Aktywne elementy <area> muszą mieć tekst alternatywny"
+    },
+    "aria-allowed-attr": {
+      "description": "Sprawdza, czy rola elementu obsługuje jego atrybuty ARIA",
+      "help": "Elementy mogą używać tylko obsługiwanych atrybutów ARIA"
+    },
+    "aria-allowed-role": {
+      "description": "Sprawdza, czy atrybut role ma wartość odpowiednią dla elementu",
+      "help": "Rola ARIA powinna być odpowiednia dla elementu"
+    },
+    "aria-braille-equivalent": {
+      "description": "Sprawdza, czy aria-braillelabel i aria-brailleroledescription mają odpowiednik niebrajlowski",
+      "help": "Atrybuty aria-braille muszą mieć odpowiednik niebrajlowski"
+    },
+    "aria-command-name": {
+      "description": "Sprawdza, czy każdy element ARIA button, link i menuitem ma dostępną nazwę",
+      "help": "Polecenia ARIA muszą mieć dostępną nazwę"
+    },
+    "aria-conditional-attr": {
+      "description": "Sprawdza, czy atrybuty ARIA są używane zgodnie ze specyfikacją roli elementu",
+      "help": "Atrybuty ARIA muszą być używane zgodnie ze specyfikacją roli elementu"
+    },
+    "aria-deprecated-role": {
+      "description": "Sprawdza, czy elementy nie używają przestarzałych ról",
+      "help": "Nie wolno używać przestarzałych ról ARIA"
+    },
+    "aria-dialog-name": {
+      "description": "Sprawdza, czy każdy element ARIA dialog i alertdialog ma dostępną nazwę",
+      "help": "Elementy ARIA dialog i alertdialog powinny mieć dostępną nazwę"
+    },
+    "aria-hidden-body": {
+      "description": "Sprawdza, czy element body dokumentu nie ma atrybutu aria-hidden=\"true\"",
+      "help": "Element body dokumentu nie może mieć atrybutu aria-hidden=\"true\""
+    },
+    "aria-hidden-focus": {
+      "description": "Sprawdza, czy elementy z aria-hidden nie przyjmują fokusu i nie zawierają elementów przyjmujących fokus",
+      "help": "Element ukryty przez ARIA nie może przyjmować fokusu ani zawierać elementów przyjmujących fokus"
+    },
+    "aria-input-field-name": {
+      "description": "Sprawdza, czy każde pole wprowadzania ARIA ma dostępną nazwę",
+      "help": "Pola wprowadzania ARIA muszą mieć dostępną nazwę"
+    },
+    "aria-meter-name": {
+      "description": "Sprawdza, czy każdy element ARIA meter ma dostępną nazwę",
+      "help": "Elementy ARIA meter (liczniki) muszą mieć dostępną nazwę"
+    },
+    "aria-progressbar-name": {
+      "description": "Sprawdza, czy każdy element ARIA progressbar ma dostępną nazwę",
+      "help": "Elementy ARIA progressbar (paski postępu) muszą mieć dostępną nazwę"
+    },
+    "aria-prohibited-attr": {
+      "description": "Sprawdza, czy atrybuty ARIA nie są zabronione dla roli elementu",
+      "help": "Elementy mogą używać tylko dozwolonych atrybutów ARIA"
+    },
+    "aria-required-attr": {
+      "description": "Sprawdza, czy elementy z rolami ARIA mają wszystkie wymagane atrybuty ARIA",
+      "help": "Wymagane atrybuty ARIA muszą być podane"
+    },
+    "aria-required-children": {
+      "description": "Sprawdza, czy elementy z rolą ARIA, która wymaga określonych ról elementów podrzędnych, zawierają takie elementy",
+      "help": "Niektóre role ARIA muszą zawierać określone elementy podrzędne"
+    },
+    "aria-required-parent": {
+      "description": "Sprawdza, czy elementy z rolą ARIA, która wymaga określonych ról elementu nadrzędnego, znajdują się w takim elemencie",
+      "help": "Niektóre role ARIA muszą znajdować się w określonym elemencie nadrzędnym"
+    },
+    "aria-roledescription": {
+      "description": "Sprawdza, czy aria-roledescription jest używany tylko w elementach z rolą niejawną lub jawną",
+      "help": "aria-roledescription musi być w elementach z rolą semantyczną"
+    },
+    "aria-roles": {
+      "description": "Sprawdza, czy wszystkie elementy z atrybutem role mają poprawną wartość",
+      "help": "Użyte role ARIA muszą mieć poprawne wartości"
+    },
+    "aria-tab-name": {
+      "description": "Sprawdza, czy każdy element ARIA tab ma dostępną nazwę",
+      "help": "Elementy ARIA tab (karty) muszą mieć dostępną nazwę"
+    },
+    "aria-text": {
+      "description": "Sprawdza, czy role=\"text\" jest używany w elementach bez potomków przyjmujących fokus",
+      "help": "Element z role=\"text\" nie powinien mieć potomków przyjmujących fokus"
+    },
+    "aria-toggle-field-name": {
+      "description": "Sprawdza, czy każdy przełącznik ARIA ma dostępną nazwę",
+      "help": "Przełączniki ARIA muszą mieć dostępną nazwę"
+    },
+    "aria-tooltip-name": {
+      "description": "Sprawdza, czy każdy element ARIA tooltip ma dostępną nazwę",
+      "help": "Elementy ARIA tooltip (podpowiedzi) muszą mieć dostępną nazwę"
+    },
+    "aria-treeitem-name": {
+      "description": "Sprawdza, czy każdy element ARIA treeitem ma dostępną nazwę",
+      "help": "Elementy ARIA treeitem (węzły drzewa) powinny mieć dostępną nazwę"
+    },
+    "aria-valid-attr-value": {
+      "description": "Sprawdza, czy wszystkie atrybuty ARIA mają poprawne wartości",
+      "help": "Atrybuty ARIA muszą mieć poprawne wartości"
+    },
+    "aria-valid-attr": {
+      "description": "Sprawdza, czy atrybuty zaczynające się od aria- są poprawnymi atrybutami ARIA",
+      "help": "Atrybuty ARIA muszą mieć poprawne nazwy"
+    },
+    "audio-caption": {
+      "description": "Sprawdza, czy elementy <audio> mają napisy rozszerzone",
+      "help": "Elementy <audio> muszą mieć ścieżkę napisów rozszerzonych"
+    },
+    "autocomplete-valid": {
+      "description": "Sprawdza, czy atrybut autocomplete jest poprawny i odpowiedni dla pola formularza",
+      "help": "Atrybut autocomplete musi być używany poprawnie"
+    },
+    "avoid-inline-spacing": {
+      "description": "Sprawdza, czy odstępy w tekście ustawione atrybutem style można zmienić własnymi arkuszami stylów",
+      "help": "Odstępy w tekście ustawione w atrybucie style muszą dać się zmienić własnymi arkuszami stylów"
+    },
+    "blink": {
+      "description": "Sprawdza, czy elementy <blink> nie są używane",
+      "help": "Elementy <blink> są przestarzałe i nie wolno ich używać"
+    },
+    "button-name": {
+      "description": "Sprawdza, czy przyciski mają rozpoznawalny tekst",
+      "help": "Przyciski muszą mieć rozpoznawalny tekst"
+    },
+    "bypass": {
+      "description": "Sprawdza, czy każda strona ma co najmniej jeden mechanizm, który pozwala pominąć nawigację i przejść od razu do treści",
+      "help": "Strona musi umożliwiać pominięcie powtarzających się bloków"
+    },
+    "color-contrast-enhanced": {
+      "description": "Sprawdza, czy kontrast między kolorem pierwszego planu i tła spełnia podwyższone progi współczynnika kontrastu WCAG 2 AAA",
+      "help": "Elementy muszą spełniać podwyższone progi współczynnika kontrastu kolorów"
+    },
+    "color-contrast": {
+      "description": "Sprawdza, czy kontrast między kolorem pierwszego planu i tła spełnia minimalne progi współczynnika kontrastu WCAG 2 AA",
+      "help": "Elementy muszą spełniać minimalne progi współczynnika kontrastu kolorów"
+    },
+    "css-orientation-lock": {
+      "description": "Sprawdza, czy treść nie jest zablokowana w jednej orientacji ekranu i czy można ją obsługiwać we wszystkich orientacjach",
+      "help": "Zapytania o media CSS nie mogą blokować orientacji ekranu"
+    },
+    "definition-list": {
+      "description": "Sprawdza, czy elementy <dl> mają poprawną strukturę",
+      "help": "Elementy <dl> mogą bezpośrednio zawierać tylko poprawnie uporządkowane grupy <dt> i <dd> oraz elementy <script>, <template> lub <div>"
+    },
+    "dlitem": {
+      "description": "Sprawdza, czy elementy <dt> i <dd> znajdują się w elemencie <dl>",
+      "help": "Elementy <dt> i <dd> muszą znajdować się w elemencie <dl>"
+    },
+    "document-title": {
+      "description": "Sprawdza, czy każdy dokument HTML zawiera niepusty element <title>",
+      "help": "Dokumenty muszą mieć element <title>, który ułatwia nawigację"
+    },
+    "duplicate-id-active": {
+      "description": "Sprawdza, czy każda wartość atrybutu id aktywnych elementów jest unikalna",
+      "help": "Wartości id aktywnych elementów muszą być unikalne"
+    },
+    "duplicate-id-aria": {
+      "description": "Sprawdza, czy każda wartość atrybutu id używana w ARIA i w etykietach jest unikalna",
+      "help": "Wartości id używane w ARIA i w etykietach muszą być unikalne"
+    },
+    "duplicate-id": {
+      "description": "Sprawdza, czy każda wartość atrybutu id jest unikalna",
+      "help": "Wartość atrybutu id musi być unikalna"
+    },
+    "empty-heading": {
+      "description": "Sprawdza, czy nagłówki mają rozpoznawalny tekst",
+      "help": "Nagłówki nie powinny być puste"
+    },
+    "empty-table-header": {
+      "description": "Sprawdza, czy nagłówki tabeli mają rozpoznawalny tekst",
+      "help": "Tekst nagłówka tabeli nie powinien być pusty"
+    },
+    "focus-order-semantics": {
+      "description": "Sprawdza, czy elementy w kolejności fokusu mają rolę odpowiednią dla treści interaktywnej",
+      "help": "Elementy w kolejności fokusu powinny mieć odpowiednią rolę"
+    },
+    "form-field-multiple-labels": {
+      "description": "Sprawdza, czy pole formularza nie ma kilku elementów label",
+      "help": "Pole formularza nie może mieć kilku elementów label"
+    },
+    "frame-focusable-content": {
+      "description": "Sprawdza, czy elementy <frame> i <iframe> z treścią przyjmującą fokus nie mają tabindex=-1",
+      "help": "Ramki z treścią przyjmującą fokus nie mogą mieć tabindex=-1"
+    },
+    "frame-tested": {
+      "description": "Sprawdza, czy elementy <iframe> i <frame> zawierają skrypt axe-core",
+      "help": "Ramki powinny być testowane za pomocą axe-core"
+    },
+    "frame-title-unique": {
+      "description": "Sprawdza, czy elementy <iframe> i <frame> mają unikalny atrybut title",
+      "help": "Ramki muszą mieć unikalny atrybut title"
+    },
+    "frame-title": {
+      "description": "Sprawdza, czy elementy <iframe> i <frame> mają dostępną nazwę",
+      "help": "Ramki muszą mieć dostępną nazwę"
+    },
+    "heading-order": {
+      "description": "Sprawdza, czy kolejność nagłówków jest semantycznie poprawna",
+      "help": "Poziomy nagłówków powinny rosnąć tylko o jeden"
+    },
+    "hidden-content": {
+      "description": "Informuje o ukrytej treści",
+      "help": "Ukrytą treść na stronie należy przeanalizować"
+    },
+    "html-has-lang": {
+      "description": "Sprawdza, czy każdy dokument HTML ma atrybut lang",
+      "help": "Element <html> musi mieć atrybut lang"
+    },
+    "html-lang-valid": {
+      "description": "Sprawdza, czy atrybut lang elementu <html> ma poprawną wartość",
+      "help": "Element <html> musi mieć poprawną wartość atrybutu lang"
+    },
+    "html-xml-lang-mismatch": {
+      "description": "Sprawdza, czy elementy HTML z poprawnymi atrybutami lang i xml:lang podają ten sam język podstawowy strony",
+      "help": "Elementy HTML z lang i xml:lang muszą mieć ten sam język podstawowy"
+    },
+    "identical-links-same-purpose": {
+      "description": "Sprawdza, czy łącza o tej samej dostępnej nazwie mają podobny cel",
+      "help": "Łącza o tej samej nazwie muszą mieć podobny cel"
+    },
+    "image-alt": {
+      "description": "Sprawdza, czy elementy <img> mają tekst alternatywny albo rolę none lub presentation",
+      "help": "Obrazy muszą mieć tekst alternatywny"
+    },
+    "image-redundant-alt": {
+      "description": "Sprawdza, czy tekst alternatywny obrazu nie jest powtórzony jako tekst",
+      "help": "Tekst alternatywny obrazów nie powinien być powtarzany jako tekst"
+    },
+    "input-button-name": {
+      "description": "Sprawdza, czy przyciski input mają rozpoznawalny tekst",
+      "help": "Przyciski input muszą mieć rozpoznawalny tekst"
+    },
+    "input-image-alt": {
+      "description": "Sprawdza, czy elementy <input type=\"image\"> mają tekst alternatywny",
+      "help": "Przyciski graficzne muszą mieć tekst alternatywny"
+    },
+    "label-content-name-mismatch": {
+      "description": "Sprawdza, czy elementy nazwane przez swoją treść mają widoczny tekst jako część dostępnej nazwy",
+      "help": "Widoczny tekst elementów musi być częścią ich dostępnej nazwy"
+    },
+    "label-title-only": {
+      "description": "Sprawdza, czy każdy element formularza ma widoczną etykietę i nie jest opisany tylko ukrytymi etykietami albo atrybutem title lub aria-describedby",
+      "help": "Elementy formularza powinny mieć widoczną etykietę"
+    },
+    "label": {
+      "description": "Sprawdza, czy każdy element formularza ma etykietę",
+      "help": "Elementy formularza muszą mieć etykiety"
+    },
+    "landmark-banner-is-top-level": {
+      "description": "Sprawdza, czy punkt orientacyjny banner jest na najwyższym poziomie",
+      "help": "Punkt orientacyjny banner nie powinien znajdować się w innym punkcie orientacyjnym"
+    },
+    "landmark-complementary-is-top-level": {
+      "description": "Sprawdza, czy punkt orientacyjny complementary lub element aside jest na najwyższym poziomie",
+      "help": "Element aside nie powinien znajdować się w innym punkcie orientacyjnym"
+    },
+    "landmark-contentinfo-is-top-level": {
+      "description": "Sprawdza, czy punkt orientacyjny contentinfo jest na najwyższym poziomie",
+      "help": "Punkt orientacyjny contentinfo nie powinien znajdować się w innym punkcie orientacyjnym"
+    },
+    "landmark-main-is-top-level": {
+      "description": "Sprawdza, czy punkt orientacyjny main jest na najwyższym poziomie",
+      "help": "Punkt orientacyjny main nie powinien znajdować się w innym punkcie orientacyjnym"
+    },
+    "landmark-no-duplicate-banner": {
+      "description": "Sprawdza, czy dokument ma co najwyżej jeden punkt orientacyjny banner",
+      "help": "Dokument nie powinien mieć więcej niż jednego punktu orientacyjnego banner"
+    },
+    "landmark-no-duplicate-contentinfo": {
+      "description": "Sprawdza, czy dokument ma co najwyżej jeden punkt orientacyjny contentinfo",
+      "help": "Dokument nie powinien mieć więcej niż jednego punktu orientacyjnego contentinfo"
+    },
+    "landmark-no-duplicate-main": {
+      "description": "Sprawdza, czy dokument ma co najwyżej jeden punkt orientacyjny main",
+      "help": "Dokument nie powinien mieć więcej niż jednego punktu orientacyjnego main"
+    },
+    "landmark-one-main": {
+      "description": "Sprawdza, czy dokument ma punkt orientacyjny main",
+      "help": "Dokument powinien mieć jeden punkt orientacyjny main"
+    },
+    "landmark-unique": {
+      "description": "Sprawdza, czy punkty orientacyjne są unikalne",
+      "help": "Punkty orientacyjne powinny mieć unikalną rolę lub unikalne połączenie roli, etykiety i tytułu (czyli dostępnej nazwy)"
+    },
+    "link-in-text-block": {
+      "description": "Sprawdza, czy łącza odróżniają się od otaczającego tekstu w sposób, który nie opiera się na kolorze",
+      "help": "Łącza muszą być rozróżnialne bez opierania się na kolorze"
+    },
+    "link-name": {
+      "description": "Sprawdza, czy łącza mają rozpoznawalny tekst",
+      "help": "Łącza muszą mieć rozpoznawalny tekst"
+    },
+    "list": {
+      "description": "Sprawdza, czy listy mają poprawną strukturę",
+      "help": "Elementy <ul> i <ol> mogą bezpośrednio zawierać tylko elementy <li>, <script> lub <template>"
+    },
+    "listitem": {
+      "description": "Sprawdza, czy elementy <li> są używane zgodnie z ich znaczeniem",
+      "help": "Elementy <li> muszą znajdować się w elemencie <ul> lub <ol>"
+    },
+    "marquee": {
+      "description": "Sprawdza, czy elementy <marquee> nie są używane",
+      "help": "Elementy <marquee> są przestarzałe i nie wolno ich używać"
+    },
+    "meta-refresh-no-exceptions": {
+      "description": "Sprawdza, czy <meta http-equiv=\"refresh\"> nie jest używany do opóźnionego odświeżania",
+      "help": "Nie wolno używać opóźnionego odświeżania"
+    },
+    "meta-refresh": {
+      "description": "Sprawdza, czy <meta http-equiv=\"refresh\"> nie jest używany do opóźnionego odświeżania",
+      "help": "Nie wolno używać opóźnionego odświeżania krótszego niż 20 godzin"
+    },
+    "meta-viewport-large": {
+      "description": "Sprawdza, czy <meta name=\"viewport\"> pozwala na znaczne powiększenie",
+      "help": "Użytkownicy powinni móc powiększyć i skalować tekst do 500%"
+    },
+    "meta-viewport": {
+      "description": "Sprawdza, czy <meta name=\"viewport\"> nie wyłącza skalowania i powiększania tekstu",
+      "help": "Powiększanie i skalowanie nie mogą być wyłączone"
+    },
+    "nested-interactive": {
+      "description": "Sprawdza, czy kontrolki interaktywne nie są zagnieżdżone, bo czytniki ekranu nie zawsze je odczytują, a technologie wspomagające mogą mieć z nimi problemy z fokusem",
+      "help": "Kontrolki interaktywne nie mogą być zagnieżdżone"
+    },
+    "no-autoplay-audio": {
+      "description": "Sprawdza, czy elementy <video> lub <audio> nie odtwarzają automatycznie dźwięku dłużej niż 3 sekundy bez mechanizmu, który go zatrzymuje lub wycisza",
+      "help": "Elementy <video> lub <audio> nie mogą odtwarzać się automatycznie"
+    },
+    "object-alt": {
+      "description": "Sprawdza, czy elementy <object> mają tekst alternatywny",
+      "help": "Elementy <object> muszą mieć tekst alternatywny"
+    },
+    "p-as-heading": {
+      "description": "Sprawdza, czy pogrubienie, kursywa i rozmiar czcionki nie są używane do nadania elementom <p> wyglądu nagłówka",
+      "help": "Elementy <p> ze stylami nie mogą być używane jako nagłówki"
+    },
+    "page-has-heading-one": {
+      "description": "Sprawdza, czy strona lub co najmniej jedna z jej ramek zawiera nagłówek pierwszego poziomu",
+      "help": "Strona powinna zawierać nagłówek pierwszego poziomu"
+    },
+    "presentation-role-conflict": {
+      "description": "Sprawdza, czy elementy oznaczone jako prezentacyjne nie mają globalnych atrybutów ARIA ani tabindex, aby wszystkie czytniki ekranu je pomijały",
+      "help": "Elementy oznaczone jako prezentacyjne powinny być konsekwentnie pomijane"
+    },
+    "region": {
+      "description": "Sprawdza, czy cała treść strony znajduje się w punktach orientacyjnych",
+      "help": "Cała treść strony powinna znajdować się w punktach orientacyjnych"
+    },
+    "role-img-alt": {
+      "description": "Sprawdza, czy elementy [role=\"img\"] i [role=\"image\"] mają tekst alternatywny",
+      "help": "Elementy [role=\"img\"] i [role=\"image\"] muszą mieć tekst alternatywny"
+    },
+    "scope-attr-valid": {
+      "description": "Sprawdza, czy atrybut scope jest poprawnie używany w tabelach",
+      "help": "Atrybut scope powinien być używany poprawnie"
+    },
+    "scrollable-region-focusable": {
+      "description": "Sprawdza, czy elementy z przewijaną treścią są dostępne z klawiatury w przeglądarce Safari",
+      "help": "Przewijany obszar musi być dostępny z klawiatury"
+    },
+    "select-name": {
+      "description": "Sprawdza, czy element select ma dostępną nazwę",
+      "help": "Element select musi mieć dostępną nazwę"
+    },
+    "server-side-image-map": {
+      "description": "Sprawdza, czy nie są używane mapy odnośników po stronie serwera",
+      "help": "Nie wolno używać map odnośników po stronie serwera"
+    },
+    "skip-link": {
+      "description": "Sprawdza, czy wszystkie łącza pomijające mają cel przyjmujący fokus",
+      "help": "Cel łącza pomijającego powinien istnieć i przyjmować fokus"
+    },
+    "summary-name": {
+      "description": "Sprawdza, czy elementy summary mają rozpoznawalny tekst",
+      "help": "Elementy summary muszą mieć rozpoznawalny tekst"
+    },
+    "svg-img-alt": {
+      "description": "Sprawdza, czy elementy <svg> z rolą img, image, graphics-document lub graphics-symbol mają dostępny tekst",
+      "help": "Elementy <svg> z rolą img lub image muszą mieć tekst alternatywny"
+    },
+    "tabindex": {
+      "description": "Sprawdza, czy wartości atrybutu tabindex nie są większe niż 0",
+      "help": "Elementy nie powinny mieć tabindex większego niż zero"
+    },
+    "table-duplicate-name": {
+      "description": "Sprawdza, czy element <caption> nie zawiera tego samego tekstu co atrybut summary",
+      "help": "Tabele nie powinny mieć takiego samego atrybutu summary i podpisu"
+    },
+    "table-fake-caption": {
+      "description": "Sprawdza, czy tabele z podpisem używają elementu <caption>",
+      "help": "Komórki danych ani komórki nagłówka nie mogą służyć jako podpis tabeli danych"
+    },
+    "target-size": {
+      "description": "Sprawdza, czy cele dotykowe mają wystarczający rozmiar i odstęp",
+      "help": "Wszystkie cele dotykowe muszą mieć 24px albo wystarczający odstęp wokół"
+    },
+    "td-has-header": {
+      "description": "Sprawdza, czy każda niepusta komórka danych w tabeli <table> większej niż 3 na 3 ma co najmniej jeden nagłówek tabeli",
+      "help": "Niepuste elementy <td> w większej tabeli <table> muszą mieć powiązany nagłówek tabeli"
+    },
+    "td-headers-attr": {
+      "description": "Sprawdza, czy każda komórka tabeli z atrybutem headers odwołuje się tylko do innych elementów <th> w tej tabeli",
+      "help": "Atrybuty headers komórek tabeli muszą odwoływać się do innych elementów <th> w tej samej tabeli"
+    },
+    "th-has-data-cells": {
+      "description": "Sprawdza, czy elementy <th> i elementy z role=columnheader/rowheader mają komórki danych, które opisują",
+      "help": "Nagłówki tabeli w tabeli danych muszą odwoływać się do komórek danych"
+    },
+    "valid-lang": {
+      "description": "Sprawdza, czy atrybuty lang mają poprawne wartości",
+      "help": "Atrybut lang musi mieć poprawną wartość"
+    },
+    "video-caption": {
+      "description": "Sprawdza, czy elementy <video> mają napisy rozszerzone",
+      "help": "Elementy <video> muszą mieć napisy rozszerzone"
+    }
+  }
+}

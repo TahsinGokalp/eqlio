@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { CopyIcon } from '@lucide/vue'
 import { computed, nextTick, ref, useId, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { toast } from 'vue-sonner'
 import { api, ConflictError, ValidationError, type CreatedReportShare } from '@/api'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -31,7 +31,7 @@ const props = defineProps<{
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ created: [share: CreatedReportShare] }>()
 
-const { t, d } = useI18n()
+const { t, d } = useLocaleFormats()
 const id = useId()
 
 const days = ref(props.defaultDays)

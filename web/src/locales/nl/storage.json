@@ -1,0 +1,95 @@
+{
+  "title": "Opslag",
+  "intro": "Hoeveel ruimte de scans van elk project innemen en hoe lang hun resultaten worden bewaard. Het verwijderen van resultaten verwijdert nooit problemen, hun geschiedenis of opmerkingen.",
+  "loadFailed": "De opslaggegevens konden niet worden geladen. Probeer het opnieuw.",
+  "kilobytes": "{size} kB",
+  "megabytes": "{size} MB",
+  "gigabytes": "{size} GB",
+  "counts": {
+    "scans": "geen scans | 1 scan | {count} scans",
+    "findings": "geen bevindingen | 1 bevinding | {count} bevindingen",
+    "files": "geen bestanden | 1 bestand | {count} bestanden"
+  },
+  "removed": "{scans}, {findings} en {files} ({size}) verwijderd",
+  "rule": {
+    "title": "Bewaarregel",
+    "hint": "Geldt voor elk project dat geen eigen regel heeft.",
+    "removed": "Buiten de regel worden de pagina's, bevindingen, schermafbeeldingen en rapporten van een scan verwijderd.",
+    "kept": "De scan blijft in de lijsten staan met zijn aantallen en score, zodat trends niet veranderen. Problemen, hun statusgeschiedenis en opmerkingen blijven bewaard, met de laatste bevinding van elk probleem.",
+    "exempt": "Scans waaruit de steekproef van een audit is getrokken, scans die nog lopen en de laatste voltooide scan van elk project worden nooit verwijderd.",
+    "nightly": "De regel wordt elke nacht toegepast; je kunt hem ook nu toepassen.",
+    "keepScans": "De laatste scans bewaren",
+    "keepDays": "Scans van de laatste dagen bewaren",
+    "emptyHint": "Laat leeg voor geen limiet.",
+    "keepScansInvalid": "Voer een geheel getal in van 1 tot {max}, of laat het leeg.",
+    "keepDaysInvalid": "Voer een geheel getal in van 1 tot {max}, of laat het leeg.",
+    "unlimited": "resultaten worden voorgoed bewaard",
+    "latestScans": "de laatste scan | de laatste scan | de laatste {count} scans",
+    "lastDays": "scans van de laatste dag | scans van de laatste dag | scans van de laatste {count} dagen",
+    "and": " en ",
+    "current": "Nu: {rule}.",
+    "save": "Regel opslaan",
+    "saving": "Opslaan…",
+    "saved": "De bewaarregel is opgeslagen.",
+    "saveFailed": "De bewaarregel kon niet worden opgeslagen. Probeer het opnieuw."
+  },
+  "cleanUp": {
+    "button": "Regels nu toepassen",
+    "running": "Toepassen…",
+    "done": "Opschonen voltooid: {removed}.",
+    "nothing": "Opschonen voltooid: niets viel buiten de regels.",
+    "failed": "Het opschonen kon niet worden uitgevoerd. Probeer het opnieuw."
+  },
+  "usage": {
+    "title": "Opslaggebruik per project",
+    "hint": "De databasegrootte is een schatting van de rijen van elk project, zonder indexen. Bestanden zijn schermafbeeldingen, rapportbestanden en auditbewijs.",
+    "database": "Database",
+    "files": "Bestanden",
+    "empty": "Er zijn nog geen projecten.",
+    "label": "Projecten en hun opslaggebruik",
+    "project": "Project",
+    "rule": "Bewaren",
+    "scans": "Scans",
+    "databaseColumn": "Database",
+    "filesColumn": "Bestanden",
+    "actions": "Acties",
+    "followsInstallation": "Volgt de regel van de installatie",
+    "scanCount": "{scans}, resultaten verwijderd uit {pruned}",
+    "narrowSizes": "Database {database}, bestanden {files}"
+  },
+  "project": {
+    "edit": "Regel wijzigen",
+    "editOf": "Regel wijzigen voor {name}",
+    "title": "Bewaarregel van {name}",
+    "hint": "De regel van de installatie: {rule}.",
+    "legend": "Regel",
+    "followInstallation": "De regel van de installatie volgen",
+    "own": "Een eigen regel gebruiken",
+    "saved": "De bewaarregel van {name} is opgeslagen."
+  },
+  "delete": {
+    "button": "Scangegevens verwijderen",
+    "buttonOf": "Scangegevens van {name} verwijderen",
+    "title": "Alle scangegevens van {name} verwijderen?",
+    "body": "De {count} scans van het project worden verwijderd met hun pagina's, bevindingen, schermafbeeldingen en rapporten, en de trends beginnen opnieuw. Het project, zijn problemen, hun geschiedenis en opmerkingen blijven. Scans van een voltooide audit en scans die nog lopen worden bewaard. Dit kan niet ongedaan worden gemaakt.",
+    "confirm": "Scangegevens verwijderen",
+    "deleting": "Verwijderen…",
+    "done": "Scangegevens van {name} verwijderd: {removed}.",
+    "nothing": "{name} had geen scangegevens die konden worden verwijderd.",
+    "failed": "De scangegevens konden niet worden verwijderd. Probeer het opnieuw."
+  },
+  "cleanups": {
+    "title": "Laatste verwijderingen",
+    "hint": "Elke verwijdering van scangegevens, door het nachtelijke opschonen of door een persoon.",
+    "empty": "Er zijn nog geen scangegevens verwijderd.",
+    "label": "Laatste verwijderingen van scangegevens",
+    "at": "Wanneer",
+    "what": "Wat is verwijderd",
+    "deletedProject": "een verwijderd project",
+    "kinds": {
+      "retention": "Bewaarregel toegepast op {project}",
+      "scan": "Een scan van {project} verwijderd",
+      "project": "Alle scangegevens van {project} verwijderd"
+    }
+  }
+}

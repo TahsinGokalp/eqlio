@@ -368,7 +368,7 @@ public record LoginRequest(string? Email, string? Password);
 public record ChangePasswordRequest(string? CurrentPassword, string? NewPassword);
 
 /// <param name="Issues">E-mails when an issue is assigned to the user or a comment mentions them; sent only when a mail server is set up.</param>
-/// <param name="Language">The language of the user's e-mails: en, tr, de, fr or es.</param>
+/// <param name="Language">The language of the user's e-mails: en, tr, de, fr, es, it, nl, pt or pl.</param>
 /// <param name="Digest">Whether the user gets the weekly digest.</param>
 /// <param name="DigestWhenQuiet">Whether the digest is sent even in a week in which nothing changed.</param>
 /// <param name="DigestProjects">The projects the digest covers; empty for every project.</param>
@@ -403,7 +403,7 @@ public record DigestScheduleDto(string Day, string Time, string TimeZone)
 }
 
 /// <param name="Issues">Turn the e-mails about issues on (true) or off (false).</param>
-/// <param name="Language">en, tr, de, fr or es; leave out to keep it.</param>
+/// <param name="Language">en, tr, de, fr, es, it, nl, pt or pl; leave out to keep it.</param>
 /// <param name="Digest">Turn the weekly digest on or off; leave out to keep it.</param>
 /// <param name="DigestWhenQuiet">Send the digest even in a week without changes; leave out to keep it.</param>
 /// <param name="DigestProjects">The projects the digest covers, empty for all; leave out to keep them.</param>

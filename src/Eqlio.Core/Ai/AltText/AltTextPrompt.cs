@@ -61,7 +61,8 @@ public static partial class AltTextPrompt
     public static AiPrompt Build(AltTextInput input, string language, string noteLanguage)
     {
         var name = LanguageName(language);
-        var noteName = LanguageName(noteLanguage);
+        // The note follows the interface language; Eqlio writes Portuguese as in Portugal.
+        var noteName = noteLanguage == "pt" ? "European Portuguese (as written in Portugal)" : LanguageName(noteLanguage);
         var system = $"""
             You suggest text alternatives (the alt attribute) for images on web pages, for people who cannot see
             them, such as screen reader users. A person reviews every suggestion before anyone uses it.

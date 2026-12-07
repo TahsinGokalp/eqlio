@@ -73,6 +73,54 @@ public static class SharedReportPages
             ["tooManyTitle"] = "Demasiados intentos",
             ["tooMany"] = "Se han hecho demasiados intentos. Vuelva a intentarlo en unos minutos.",
         },
+        ["pl"] = new()
+        {
+            ["passwordTitle"] = "Udostępniony raport dostępności",
+            ["passwordIntro"] = "Ten raport jest chroniony hasłem. Aby go otworzyć, wpisz otrzymane hasło.",
+            ["password"] = "Hasło",
+            ["open"] = "Otwórz raport",
+            ["wrongPassword"] = "Hasło jest nieprawidłowe.",
+            ["notFoundTitle"] = "Łącze niedostępne",
+            ["notFound"] = "To łącze nie istnieje, wygasło lub zostało unieważnione. Poproś osobę, która je wysłała, o nowe.",
+            ["tooManyTitle"] = "Zbyt wiele prób",
+            ["tooMany"] = "Wykonano zbyt wiele prób. Spróbuj ponownie za kilka minut.",
+        },
+        ["it"] = new()
+        {
+            ["passwordTitle"] = "Report di accessibilità condiviso",
+            ["passwordIntro"] = "Questo report è protetto da una password. Inserisci la password che ti è stata data per aprirlo.",
+            ["password"] = "Password",
+            ["open"] = "Apri il report",
+            ["wrongPassword"] = "La password non è corretta.",
+            ["notFoundTitle"] = "Link non disponibile",
+            ["notFound"] = "Questo link non esiste, è scaduto o è stato revocato. Chiedine uno nuovo alla persona che te lo ha inviato.",
+            ["tooManyTitle"] = "Troppi tentativi",
+            ["tooMany"] = "Sono stati fatti troppi tentativi. Riprova tra qualche minuto.",
+        },
+        ["nl"] = new()
+        {
+            ["passwordTitle"] = "Gedeeld toegankelijkheidsrapport",
+            ["passwordIntro"] = "Dit rapport is beveiligd met een wachtwoord. Voer het wachtwoord in dat je hebt gekregen om het te openen.",
+            ["password"] = "Wachtwoord",
+            ["open"] = "Rapport openen",
+            ["wrongPassword"] = "Het wachtwoord is niet juist.",
+            ["notFoundTitle"] = "Link niet beschikbaar",
+            ["notFound"] = "Deze link bestaat niet, is verlopen of is ingetrokken. Vraag een nieuwe aan de persoon die hem je heeft gestuurd.",
+            ["tooManyTitle"] = "Te veel pogingen",
+            ["tooMany"] = "Er zijn te veel pogingen gedaan. Probeer het over een paar minuten opnieuw.",
+        },
+        ["pt"] = new()
+        {
+            ["passwordTitle"] = "Relatório de acessibilidade partilhado",
+            ["passwordIntro"] = "Este relatório está protegido por uma palavra-passe. Introduza a palavra-passe que lhe foi dada para o abrir.",
+            ["password"] = "Palavra-passe",
+            ["open"] = "Abrir o relatório",
+            ["wrongPassword"] = "A palavra-passe não está correta.",
+            ["notFoundTitle"] = "Ligação indisponível",
+            ["notFound"] = "Esta ligação não existe, expirou ou foi revogada. Peça uma nova à pessoa que a enviou.",
+            ["tooManyTitle"] = "Demasiadas tentativas",
+            ["tooMany"] = "Foram feitas demasiadas tentativas. Tente novamente dentro de alguns minutos.",
+        },
     };
 
     // Colours with at least 4.5:1 for text and 3:1 for the field's border and the focus ring, light and dark.

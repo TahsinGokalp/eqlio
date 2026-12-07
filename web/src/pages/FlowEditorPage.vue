@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, PlayIcon, PlusIcon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import {
@@ -35,7 +35,7 @@ import { hasRole } from '@/session'
  * Adds or edits a user flow: its kind, its steps (each a fixed action on an element found by role, label or CSS
  * selector) and its secrets, whose values are never shown again. A saved flow can be tried as a scan of its own.
  */
-const { t, d } = useI18n()
+const { t, d } = useLocaleFormats()
 const route = useRoute()
 const router = useRouter()
 

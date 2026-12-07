@@ -1,0 +1,8 @@
+{
+  "standardName": "Kroki testowe BITV 2.0 (EN 301 549 V{version})",
+  "step": "Krok testowy",
+  "issueCheck": "{check} {name} (BITV 2.0)",
+  "form": {
+    "note": "Kroki testowe są opracowaniem Eqlio: punkty wybranej wersji EN 301 549, z punktami 9.1.1.1 i 9.1.3.1 podzielonymi na części, oraz kontrole, które BITV 2.0 dodaje dla witryn podmiotów publicznych (niemiecki język migowy i tekst w języku łatwym na stronie głównej, deklaracja i mechanizm zgłaszania uwag dostępne z każdej strony). Nie są one oficjalną procedurą testową, a audyt i jego raport nie są znakiem testu ani certyfikatem."
+  }
+}

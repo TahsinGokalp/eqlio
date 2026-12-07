@@ -23,6 +23,9 @@ public static class LayoutRules
     /// <summary>2.5.8 Target Size (Minimum), for the elements the rule engine's <c>target-size</c> rule does not judge.</summary>
     public const string TargetSize = "layout-target-size";
 
+    /// <summary>2.5.5 Target Size (Enhanced), level AAA: controls smaller than 44 by 44 CSS pixels.</summary>
+    public const string TargetSizeEnhanced = "layout-target-size-enhanced";
+
     /// <summary>The rule engine's rule for the same criterion as <see cref="TargetSize"/>.</summary>
     public const string EngineTargetSize = "target-size";
 

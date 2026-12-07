@@ -86,6 +86,62 @@ public static class SummaryPrompt
                 ["seizures"] = "las personas con riesgo de convulsiones",
             },
             ["crítico", "grave", "moderado", "leve"]),
+        ["pl"] = new(
+            "Polish",
+            ["Najważniejsze problemy", "Kogo najbardziej dotyczą", "Trzy poprawki o największym efekcie", "Zmiany od ostatniego skanowania"],
+            new()
+            {
+                ["blind"] = "osoby niewidome i użytkownicy czytników ekranu",
+                ["lowVision"] = "osoby słabowidzące",
+                ["colour"] = "osoby z zaburzeniami widzenia barw",
+                ["deaf"] = "osoby głuche i słabosłyszące",
+                ["motor"] = "osoby, które zamiast myszy używają klawiatury lub innego sposobu wprowadzania",
+                ["cognitive"] = "osoby z niepełnosprawnością poznawczą lub trudnościami w uczeniu się",
+                ["seizures"] = "osoby podatne na napady padaczkowe",
+            },
+            ["krytyczny", "poważny", "umiarkowany", "drobny"]),
+        ["it"] = new(
+            "Italian",
+            ["Problemi più importanti", "Chi è più colpito", "Tre correzioni con il maggior effetto", "Modifiche dall'ultima scansione"],
+            new()
+            {
+                ["blind"] = "le persone cieche e chi usa uno screen reader",
+                ["lowVision"] = "le persone ipovedenti",
+                ["colour"] = "le persone daltoniche",
+                ["deaf"] = "le persone sorde e con disabilità uditiva",
+                ["motor"] = "le persone che usano la tastiera o un altro dispositivo di input al posto del mouse",
+                ["cognitive"] = "le persone con disabilità cognitive o disturbi dell'apprendimento",
+                ["seizures"] = "le persone a rischio di crisi epilettiche",
+            },
+            ["critico", "grave", "moderato", "lieve"]),
+        ["pt"] = new(
+            "European Portuguese (as written in Portugal)",
+            ["Problemas mais importantes", "Quem é mais afetado", "Três correções com maior ganho", "Alterações desde a última análise"],
+            new()
+            {
+                ["blind"] = "as pessoas cegas e os utilizadores de leitores de ecrã",
+                ["lowVision"] = "as pessoas com baixa visão",
+                ["colour"] = "as pessoas com daltonismo",
+                ["deaf"] = "as pessoas surdas e com deficiência auditiva",
+                ["motor"] = "as pessoas que usam o teclado ou outro meio de entrada em vez do rato",
+                ["cognitive"] = "as pessoas com deficiência cognitiva ou dificuldades de aprendizagem",
+                ["seizures"] = "as pessoas com risco de convulsões",
+            },
+            ["crítico", "grave", "moderado", "menor"]),
+        ["nl"] = new(
+            "Dutch",
+            ["Belangrijkste problemen", "Wie het meest wordt getroffen", "Drie oplossingen die het meest opleveren", "Verandering sinds de vorige scan"],
+            new()
+            {
+                ["blind"] = "blinde gebruikers en gebruikers van schermlezers",
+                ["lowVision"] = "slechtziende mensen",
+                ["colour"] = "mensen met een kleurenzienstoornis",
+                ["deaf"] = "dove en slechthorende mensen",
+                ["motor"] = "mensen die een toetsenbord of een ander invoermiddel gebruiken in plaats van een muis",
+                ["cognitive"] = "mensen met een cognitieve beperking of leerstoornis",
+                ["seizures"] = "mensen die vatbaar zijn voor aanvallen",
+            },
+            ["kritiek", "ernstig", "matig", "gering"]),
     };
 
     private sealed record Words(string Name, string[] Headings, Dictionary<string, string> Groups, string[] Severities);

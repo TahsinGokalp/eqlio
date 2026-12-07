@@ -1,0 +1,84 @@
+{
+  "title": "Accesso API",
+  "intro": "Usa la REST API per avviare scansioni e leggere i risultati da script e pipeline di build. Firma le richieste con un token API personale nell'intestazione Authorization.",
+  "security": "Un token agisce con il tuo account: tienilo segreto come una password. Concedigli solo l'accesso necessario e una data di scadenza. Non può creare token né cambiare la tua password. Revoca un token appena non serve più.",
+  "copyFailed": "Impossibile copiare. Seleziona il testo e copialo manualmente.",
+  "tokens": {
+    "title": "Token API personali",
+    "hint": "Il token viene mostrato una sola volta, subito dopo la creazione. Eqlio ne conserva solo un'impronta.",
+    "name": "Nome",
+    "nameHint": "A cosa serve il token, ad esempio \"Pipeline CI\".",
+    "create": "Crea token",
+    "creating": "Creazione…",
+    "createFailed": "Impossibile creare il token. Riprova.",
+    "createdTitle": "Token \"{name}\" creato",
+    "createdBody": "Copialo ora. Non sarà più possibile vederlo.",
+    "secret": "Token",
+    "copy": "Copia token",
+    "copied": "Token copiato.",
+    "loadFailed": "Impossibile caricare i token.",
+    "empty": "Ancora nessun token.",
+    "listLabel": "Token API",
+    "start": "Inizia con",
+    "createdAt": "Creato",
+    "lastUsedAt": "Ultimo utilizzo",
+    "never": "Mai",
+    "actions": "Azioni",
+    "revoke": "Revoca {name}",
+    "revoked": "Revocato",
+    "revokedAt": "Revocato il {date}",
+    "scope": "Accesso",
+    "scopeHint": "Un token di sola lettura può leggere progetti, scansioni e risultati, ma viene rifiutato quando tenta di modificare qualcosa.",
+    "scopes": {
+      "readWrite": "Lettura e scrittura",
+      "read": "Sola lettura"
+    },
+    "lifetime": "Scade dopo",
+    "lifetimeHint": "Dopo questo periodo le richieste con il token vengono rifiutate. Scegli la durata più breve possibile.",
+    "lifetimes": {
+      "7": "7 giorni",
+      "30": "30 giorni",
+      "90": "90 giorni",
+      "365": "1 anno",
+      "never": "Mai"
+    },
+    "expiresAt": "Scadenza",
+    "noExpiry": "Mai",
+    "expired": "Scaduto",
+    "expiredAt": "Scaduto il {date}",
+    "expiresOn": "Scade il {date}",
+    "neverExpires": "Non scade mai",
+    "errors": {
+      "nameRequired": "Inserisci un nome.",
+      "nameTooLong": "Usa al massimo {max} caratteri.",
+      "rejected": "Il token non è stato creato. Controlla il nome o revoca un token che non usi più."
+    }
+  },
+  "revoke": {
+    "title": "Revocare \"{name}\"?",
+    "body": "Da ora le richieste firmate con questo token verranno rifiutate. L'operazione non può essere annullata.",
+    "confirm": "Revoca token",
+    "revoking": "Revoca in corso…",
+    "revoked": "Token revocato.",
+    "failed": "Impossibile revocare il token. Riprova."
+  },
+  "usage": {
+    "title": "Esempio",
+    "hint": "Avvia una scansione dell'intero sito di un progetto, poi leggi la scansione con i suoi risultati. Le richieste con un token non richiedono altre intestazioni.",
+    "exampleLabel": "Comandi di esempio",
+    "copy": "Copia esempio",
+    "copied": "Esempio copiato.",
+    "readOnly": "Questo token è di sola lettura, quindi l'esempio legge soltanto una scansione."
+  },
+  "reference": {
+    "title": "Riferimento API",
+    "hint": "Tutti gli endpoint, dalla descrizione OpenAPI. Gli errori vengono restituiti come problem details.",
+    "open": "Descrizione OpenAPI (JSON)",
+    "newTab": "(si apre in una nuova scheda)",
+    "loadFailed": "Impossibile caricare la descrizione dell'API.",
+    "method": "Metodo",
+    "path": "Percorso",
+    "summary": "Scopo",
+    "tableLabel": "Endpoint: {tag}"
+  }
+}

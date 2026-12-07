@@ -1,0 +1,14 @@
+{
+  "heading": "Wynik dostępności",
+  "projectHeading": "Wynik projektu",
+  "value": "{value} na 100",
+  "none": "Brak wyniku: nie sprawdzono jeszcze żadnej strony.",
+  "column": "Wynik",
+  "inline": "Wynik: {value}",
+  "note": "Wynik odzwierciedla tylko kontrole automatyczne. Nie jest deklaracją zgodności: kontrole automatyczne obejmują tylko część WCAG, a resztę musi sprawdzić człowiek.",
+  "how": "Jest obliczany na podstawie wagi każdego błędu i udziału sprawdzonych stron, których dotyczy. Pomijane są dobre praktyki, błędy reguł sprawdzających tylko kryteria poziomu AAA, wyniki, których kontrole nie mogły rozstrzygnąć, zignorowane problemy i fałszywe alarmy. Wersja wzoru: {version}.",
+  "issuesHeading": "Liczone problemy według wagi",
+  "aaaIssues": "Błędy reguł poziomu AAA, nieuwzględnione w wyniku: {count}",
+  "fromScan": "Z ostatniego zakończonego skanowania, rozpoczętego {date}.",
+  "openScan": "Otwórz to skanowanie"
+}

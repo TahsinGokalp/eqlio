@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeftIcon, DownloadIcon, ExternalLinkIcon } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { RouterLink, useRoute } from 'vue-router'
 import { api, ApiError, linkStatuses, type LinkScope, type LinkStatus, type ScanLink, type ScanLinkList } from '@/api'
 import PageHeading from '@/components/PageHeading.vue'
@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { usePolling } from '@/composables/usePolling'
 import { useDocumentTitle } from '@/lib/documentTitle'
 
-const { t, n, locale } = useI18n()
+const { t, n, locale } = useLocaleFormats()
 const route = useRoute()
 
 const scanId = computed(() => String(route.params.id))

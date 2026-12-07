@@ -1,0 +1,49 @@
+{
+  "heading": "Tendenze",
+  "intro": "Le {count} scansioni concluse del progetto che hanno verificato almeno una pagina, dalla meno recente.",
+  "truncated": " Sono mostrate solo le ultime {shown} di {total} scansioni; scegli un periodo più breve per vedere le altre.",
+  "loadFailed": "Impossibile caricare le tendenze. Riprova più tardi.",
+  "range": {
+    "label": "Periodo",
+    "30d": "Ultimi 30 giorni",
+    "90d": "Ultimi 90 giorni",
+    "12m": "Ultimi 12 mesi",
+    "all": "Tutte le scansioni"
+  },
+  "empty": {
+    "none": "Ancora nessuna tendenza: i grafici compaiono quando due scansioni hanno verificato pagine del sito.",
+    "noneInRange": "Nessuna scansione conclusa in questo periodo. Scegli un periodo più lungo.",
+    "one": "Finora c'è una sola scansione. I grafici compaiono dopo la prossima, così ci sarà un confronto.",
+    "oneInRange": "Una sola scansione in questo periodo. Scegli un periodo più lungo per vedere una tendenza."
+  },
+  "legend": "Legenda: {chart}",
+  "keys": "Usa i tasti freccia per spostarti tra le scansioni; ognuna viene letta con i suoi valori.",
+  "showTable": "Mostra i dati di “{chart}” come tabella",
+  "noValue": "nessun valore",
+  "version": "Formula {version}",
+  "versionsDiffer": "Questi punteggi sono stati calcolati con versioni diverse della formula ({versions}); i punteggi di versioni diverse non sono confrontabili. La linea tratteggiata indica dove cambia la versione.",
+  "score": {
+    "title": "Punteggio nel tempo",
+    "series": "Punteggio"
+  },
+  "severity": {
+    "title": "Problemi conteggiati per gravità",
+    "note": "I problemi che ogni scansione conta nel punteggio, secondo il loro impatto più grave. I problemi ignorati e i falsi positivi sono esclusi."
+  },
+  "changes": {
+    "title": "Problemi nuovi e risolti per scansione",
+    "new": "Nuovi",
+    "reopened": "Ricomparsi",
+    "fixed": "Risolti",
+    "notCompared": "non confrontata",
+    "note": "Ogni scansione completata è confrontata con quella completata precedente, sulle pagine verificate da entrambe. Le scansioni interrotte e la prima scansione non vengono confrontate."
+  },
+  "table": {
+    "date": "Inizio scansione",
+    "scan": "Scansione",
+    "version": "Versione formula",
+    "site": "Intero sito",
+    "page": "Una pagina",
+    "pages": "nessuna pagina verificata | 1 pagina verificata | {count} pagine verificate"
+  }
+}

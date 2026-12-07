@@ -1,0 +1,23 @@
+{
+  "title": "Poradniki",
+  "intro": "Krótkie poradniki według ról, każdy do przeczytania za jednym razem. Każda sekcja ma krótkie przykłady błędne i poprawne oraz łącza do stron pomocy reguł i kryteriów sukcesu, na których się opiera.",
+  "back": "Wszystkie poradniki",
+  "notFound": "Nie ma poradnika o nazwie {guide}.",
+  "loadFailed": "Nie udało się wczytać poradnika.",
+  "untranslated": "Ten poradnik nie został jeszcze przetłumaczony na język: {language}, więc jest wyświetlany po angielsku.",
+  "relatedRules": "Reguły, które to sprawdzają",
+  "relatedCriteria": "Kryteria sukcesu",
+  "notice": "Automatyczne kontrole wykrywają tylko część tych problemów. Po skanowaniu przejdź przez stronę za pomocą klawiatury i, jeśli to możliwe, czytnika ekranu.",
+  "name": {
+    "developer": "Poradnik dla programistów",
+    "designer": "Poradnik dla projektantów",
+    "contentEditor": "Poradnik dla redaktorów treści"
+  },
+  "hint": {
+    "heading": "Kto się tym zajmuje?",
+    "developer": "Zwykle poprawia to programista w kodzie.",
+    "designer": "Zwykle decyduje się o tym w projekcie graficznym: kolory, rozmiary, stan fokusu lub animacje.",
+    "contentEditor": "Zwykle poprawia się to w treści; robi to osoba, która pisze lub redaguje stronę.",
+    "read": "Więcej informacji:"
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "title": "Lista kontrolna",
+  "documentTitle": "Lista kontrolna: {name}",
+  "auditIntro": "Zapisz wynik dla każdego kryterium sukcesu standardu audytu: dla całego kryterium lub dla poszczególnych stron, z notatkami i dowodami.",
+  "open": "Otwórz listę kontrolną",
+  "backToAudit": "Wróć do audytu",
+  "backToChecklist": "Wróć do listy kontrolnej",
+  "pages": "brak stron w próbie | 1 strona w próbie | {count} strony w próbie | {count} stron w próbie",
+  "loadFailed": "Nie udało się wczytać listy kontrolnej.",
+  "scan": "Wyniki silnika reguł pochodzą ze skanowania z {date}.",
+  "openScan": "Otwórz skanowanie",
+  "noScan": "Ten projekt nie ma zakończonego skanowania, więc wyniki silnika reguł nie są pokazywane.",
+  "noSample": "Audyt nie ma jeszcze stron w próbie. Można podać wyniki dla całych kryteriów; aby podawać je dla poszczególnych stron, dodaj strony do próby.",
+  "unknownUser": "usunięte konto",
+  "outcome": {
+    "notChecked": "Niesprawdzone",
+    "pass": "Spełnione",
+    "fail": "Niespełnione",
+    "notApplicable": "Nie dotyczy"
+  },
+  "automation": {
+    "automated": "Sprawdzane głównie przez silnik reguł",
+    "partial": "Sprawdzane częściowo przez silnik reguł",
+    "manual": "Sprawdzane tylko przez człowieka"
+  },
+  "progress": {
+    "heading": "Postęp",
+    "text": "Sprawdzone kryteria: {checked} z {total}"
+  },
+  "lock": {
+    "heading": "Zakończ audyt",
+    "intro": "Gdy każde kryterium jest sprawdzone, zablokuj audyt jako zakończony. Zablokowanego audytu nie można zmienić: ani jego danych, ani próby, wyników czy dowodów. Nadal można zapisywać problemy na podstawie jego błędów.",
+    "openCriteria": "Każde kryterium jest sprawdzone. | 1 kryterium nie jest jeszcze sprawdzone. | {count} kryteria nie są jeszcze sprawdzone. | {count} kryteriów nie jest jeszcze sprawdzonych.",
+    "button": "Zablokuj jako zakończony",
+    "confirmTitle": "Zablokować audyt?",
+    "confirmBody": "Audyt otrzyma status zakończonego i nie będzie można go już zmienić. Tej operacji nie można cofnąć.",
+    "apply": "Zablokuj audyt",
+    "locking": "Blokowanie…",
+    "done": "Audyt został zablokowany jako zakończony.",
+    "failed": "Nie udało się zablokować audytu.",
+    "locked": "Zablokowany jako zakończony {date}, przez: {user}. Nie można go zmienić.",
+    "lockedNoUser": "Zablokowany jako zakończony {date}. Nie można go zmienić."
+  },
+  "list": {
+    "heading": "Kryteria sukcesu",
+    "filter": "Pokaż",
+    "filters": {
+      "all": "Wszystkie kryteria",
+      "notChecked": "Niesprawdzone",
+      "pass": "Spełnione",
+      "fail": "Niespełnione",
+      "notApplicable": "Nie dotyczy",
+      "suggested": "Błąd sugerowany przez skanowanie"
+    },
+    "shown": "Pokazane kryteria: {shown} z {total}"
+  },
+  "item": {
+    "level": "Poziom {level}",
+    "noFindings": "Skanowanie nic nie znalazło dla tego kryterium.",
+    "findings": "Skanowanie znalazło: {failures} i {review}.",
+    "failures": "brak błędów | 1 błąd | {count} błędy | {count} błędów",
+    "toReview": "brak wyników do przejrzenia | 1 wynik do przejrzenia | {count} wyniki do przejrzenia | {count} wyników do przejrzenia",
+    "pages": "Sprawdzone strony: {checked} z {total}",
+    "evidence": "brak dowodów | 1 dowód | {count} dowody | {count} dowodów",
+    "updated": "{date}, {user}",
+    "suggested": "Sugerowane: {outcome}"
+  },
+  "criterion": {
+    "title": "Kryterium sukcesu",
+    "overall": "Wynik ogólny",
+    "notFound": "To kryterium nie należy do standardu audytu albo audyt nie istnieje.",
+    "loadFailed": "Nie udało się wczytać kryterium.",
+    "locked": "Audyt jest zablokowany jako zakończony. Jego wyników i dowodów nie można zmienić.",
+    "lockedNow": "W międzyczasie audyt został zablokowany, więc zmiana nie została zapisana.",
+    "guideHeading": "Jak sprawdzić",
+    "noGuide": "Dla tego kryterium nie ma jeszcze krótkiego przewodnika. Przeczytaj objaśnienie W3C.",
+    "understanding": "Objaśnienie {number} (W3C, po angielsku)",
+    "automatedHeading": "Wyniki silnika reguł",
+    "automatedScan": "Skanowanie z {date}:",
+    "suggestedFail": "Skanowanie znalazło błędy dla tego kryterium, więc sugerowany jest wynik negatywny. Decyzja należy do audytora: sprawdź wyniki i podaj wynik poniżej.",
+    "failure": "błąd",
+    "toReview": "do przejrzenia",
+    "onPages": "na żadnej stronie | na 1 stronie | na {count} stronach | na {count} stronach",
+    "manualOnly": "Żadna reguła nie sprawdza tego kryterium; może to zrobić tylko człowiek.",
+    "ownHeading": "Wynik dla całego kryterium",
+    "ownHint": "Przydatny, gdy kryterium nie zależy od pojedynczej strony, lub jako podsumowanie. Błąd na dowolnej stronie oznacza niespełnienie kryterium niezależnie od tego wyniku.",
+    "result": "Wynik",
+    "note": "Notatka",
+    "save": "Zapisz",
+    "saving": "Zapisywanie…",
+    "saved": "Wynik został zapisany.",
+    "saveFailed": "Nie udało się zapisać wyniku.",
+    "pageSaved": "Wynik dla {page} został zapisany.",
+    "pagesHeading": "Wyniki według stron",
+    "pagesHint": "Gdy każda strona jest sprawdzona i żadna nie ma błędu, kryterium jest spełnione; gdy nie dotyczy żadnej strony, otrzymuje wynik „Nie dotyczy”.",
+    "noPages": "Próba nie zawiera jeszcze stron.",
+    "toSample": "Edytuj próbę",
+    "pageForm": "Wynik dla {page}",
+    "wholeCriterion": "Całe kryterium",
+    "errors": {
+      "note": "Użyj najwyżej 4000 znaków."
+    }
+  },
+  "evidence": {
+    "heading": "Dowody",
+    "empty": "Brak dowodów.",
+    "kindLegend": "Rodzaj dowodu",
+    "kind": {
+      "screenshot": "Zrzut ekranu",
+      "url": "Adres",
+      "selector": "Selektor elementu"
+    },
+    "imageAlt": "Zrzut ekranu {name}",
+    "imageAltNote": "Zrzut ekranu {name}: {note}",
+    "open": "Otwórz {name}",
+    "remove": "Usuń",
+    "removed": "Usunięto: {evidence}.",
+    "removeFailed": "Nie udało się usunąć dowodu.",
+    "addHeading": "Dodaj dowód",
+    "page": "Dotyczy",
+    "file": "Obraz",
+    "fileHint": "PNG, JPEG lub WebP, do 10 MB.",
+    "url": "Adres",
+    "urlHint": "Pełny adres zaczynający się od http:// lub https://, na przykład strony lub nagrania.",
+    "selector": "Selektor",
+    "selectorHint": "Selektor CSS elementu, na przykład #main > form button.",
+    "note": "Notatka",
+    "add": "Dodaj dowód",
+    "adding": "Dodawanie…",
+    "added": "Dowód został dodany.",
+    "addFailed": "Nie udało się dodać dowodu.",
+    "errors": {
+      "file": "Wybierz plik obrazu.",
+      "type": "Wybierz obraz PNG, JPEG lub WebP.",
+      "size": "Wybierz obraz o rozmiarze najwyżej 10 MB.",
+      "url": "Wpisz pełny adres zaczynający się od http:// lub https://.",
+      "selector": "Wpisz selektor o długości najwyżej 2000 znaków.",
+      "note": "Użyj najwyżej 1000 znaków.",
+      "tooMany": "Wynik może mieć najwyżej 50 dowodów."
+    }
+  },
+  "issues": {
+    "heading": "Problemy",
+    "empty": "Dla tego kryterium nie zapisano jeszcze żadnego problemu.",
+    "onlyFailed": "Problem można zapisać dopiero wtedy, gdy kryterium jest niespełnione.",
+    "addHeading": "Zapisz problem",
+    "addHint": "Problem zostanie dodany do listy problemów projektu, oznaczony jako znaleziony ręcznie, a jego status będzie tam śledzony.",
+    "title": "Opis",
+    "page": "Strona",
+    "noPage": "Brak pojedynczej strony",
+    "impact": "Waga",
+    "selector": "Selektor elementu",
+    "selectorHint": "Opcjonalnie.",
+    "note": "Notatka",
+    "create": "Zapisz problem",
+    "creating": "Zapisywanie…",
+    "created": "Problem „{title}” został zapisany.",
+    "createFailed": "Nie udało się zapisać problemu.",
+    "errors": {
+      "title": "Wpisz opis o długości najwyżej 300 znaków.",
+      "selector": "Użyj najwyżej 2000 znaków.",
+      "note": "Użyj najwyżej 2000 znaków.",
+      "notFailed": "Kryterium nie jest niespełnione na tej stronie. Wybierz inną stronę lub brak strony."
+    }
+  },
+  "history": {
+    "heading": "Historia zmian",
+    "empty": "Nie podano jeszcze żadnego wyniku.",
+    "line": "{page}: {outcome}",
+    "lineNote": "{page}: {outcome}, zmieniona notatka"
+  }
+}

@@ -1,0 +1,24 @@
+{{- range $key, $name := dict "storage" "storage" "keys" "keys" "siteKeys" "site-keys" }}
+{{- $volume := index $.Values.persistence $key }}
+{{- if not $volume.existingClaim }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "eqlio.fullname" $ }}-{{ $name }}
+  labels:
+    {{- include "eqlio.labels" $ | nindent 4 }}
+  annotations:
+    # Kept when the release is uninstalled: it holds the screenshots, reports or a key ring.
+    helm.sh/resource-policy: keep
+spec:
+  accessModes:
+    - {{ $.Values.persistence.accessMode }}
+  {{- with $.Values.persistence.storageClass }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ $volume.size }}
+{{- end }}
+{{- end }}

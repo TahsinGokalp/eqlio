@@ -1,0 +1,49 @@
+{
+  "heading": "Trends",
+  "intro": "De {count} voltooide scans van het project die minstens één pagina hebben gecontroleerd, oudste eerst.",
+  "truncated": " Alleen de laatste {shown} van {total} scans worden getoond; kies een kortere periode om de andere te zien.",
+  "loadFailed": "De trends konden niet worden geladen. Probeer het later opnieuw.",
+  "range": {
+    "label": "Periode",
+    "30d": "Laatste 30 dagen",
+    "90d": "Laatste 90 dagen",
+    "12m": "Laatste 12 maanden",
+    "all": "Alle scans"
+  },
+  "empty": {
+    "none": "Nog geen trends: de grafieken verschijnen zodra twee scans pagina's van de site hebben gecontroleerd.",
+    "noneInRange": "Geen voltooide scan in deze periode. Kies een langere periode.",
+    "one": "Tot nu toe maar één scan. De grafieken verschijnen na de volgende scan, zodat er iets te vergelijken is.",
+    "oneInRange": "Maar één scan in deze periode. Kies een langere periode om een trend te zien."
+  },
+  "legend": "Legenda: {chart}",
+  "keys": "Gebruik de pijltoetsen om tussen de scans te bewegen; elke scan wordt met zijn waarden voorgelezen.",
+  "showTable": "De gegevens van ‘{chart}’ als tabel tonen",
+  "noValue": "geen waarde",
+  "version": "Formule {version}",
+  "versionsDiffer": "Deze scores zijn met verschillende formuleversies berekend ({versions}); scores van verschillende versies zijn niet vergelijkbaar. De gestippelde lijn geeft aan waar de versie wisselt.",
+  "score": {
+    "title": "Score in de tijd",
+    "series": "Score"
+  },
+  "severity": {
+    "title": "Getelde problemen per ernst",
+    "note": "De problemen die elke scan in zijn score meetelt, naar hun ernstigste impact. Genegeerde problemen en fout-positieven tellen niet mee."
+  },
+  "changes": {
+    "title": "Nieuwe en opgeloste problemen per scan",
+    "new": "Nieuw",
+    "reopened": "Teruggekeerd",
+    "fixed": "Opgelost",
+    "notCompared": "niet vergeleken",
+    "note": "Elke voltooide scan vergeleken met de voltooide scan ervoor, op de pagina's die beide hebben gecontroleerd. Gestopte scans en de eerste scan worden niet vergeleken."
+  },
+  "table": {
+    "date": "Scan gestart",
+    "scan": "Scan",
+    "version": "Formuleversie",
+    "site": "Hele site",
+    "page": "Eén pagina",
+    "pages": "geen pagina's gecontroleerd | 1 pagina gecontroleerd | {count} pagina's gecontroleerd"
+  }
+}

@@ -25,6 +25,10 @@ public sealed class StatementReportScanTests(CrawlFixture fixture, ITestOutputHe
         { "eu", "en", null, false, false },
         { "eu", "tr", null, false, false },
         { "eu", "es", null, false, false },
+        { "eu", "pl", null, false, false },
+        { "eu", "it", null, false, false },
+        { "eu", "pt", null, true, false },
+        { "eu", "nl", null, false, false },
         { "eu", "de", null, true, false },
         { "germany", "de", "bitv", false, false },
         { "germany", "de", "bfsg", false, false },
@@ -129,6 +133,59 @@ public sealed class StatementReportScanTests(CrawlFixture fixture, ITestOutputHe
                 yield return "sobre una muestra de 2 páginas";
                 yield return "<h2>Procedimiento de aplicación</h2>";
                 yield return "es responsable de esta declaración y de la exactitud de su contenido.";
+                break;
+            case ("eu", "pl", _):
+                yield return "<h1>Oświadczenie w sprawie dostępności</h1>";
+                yield return "zobowiązuje się zapewnić dostępność swojej strony internetowej zgodnie z";
+                yield return "<h2>Status pod względem zgodności</h2>";
+                yield return "Niniejsza strona internetowa jest częściowo zgodna z Wytycznymi dotyczącymi dostępności treści internetowych (WCAG) 2.2 na poziomie AA, z powodu niezgodności i wyłączeń wymienionych poniżej.";
+                yield return "<h2>Treści niedostępne</h2>";
+                yield return "(kryterium sukcesu 1.1.1)";
+                yield return "<h3>Nieproporcjonalne obciążenie</h3>";
+                yield return "Niniejsze oświadczenie sporządzono dnia 4 grudnia 2026 r.";
+                yield return "na próbie obejmującej 2 strony";
+                yield return "<h2>Postępowanie odwoławcze</h2>";
+                yield return "Za treść tego oświadczenia i jej prawidłowość odpowiada Beispiel &lt;b&gt;Amt&lt;/b&gt; — ığüşöçİ.";
+                break;
+            case ("eu", "it", _):
+                yield return "<h1>Dichiarazione di accessibilità</h1>";
+                yield return "si impegna a rendere il suo sito web accessibile, in conformità con";
+                yield return "<h2>Stato di conformità</h2>";
+                yield return "Questo sito web è parzialmente conforme alle Linee guida per l'accessibilità dei contenuti Web (WCAG) 2.2, livello AA, in ragione dei casi di non conformità e delle deroghe elencati di seguito.";
+                yield return "<h2>Contenuti non accessibili</h2>";
+                yield return "(criterio di successo 1.1.1)";
+                yield return "<h3>Onere sproporzionato</h3>";
+                yield return "La presente dichiarazione è stata redatta il 4 dicembre 2026.";
+                yield return "su un campione di 2 pagine";
+                yield return "<h2>Procedura di attuazione</h2>";
+                yield return "è responsabile di questa dichiarazione e dell'esattezza del suo contenuto.";
+                break;
+            case ("eu", "nl", _):
+                yield return "<h1>Toegankelijkheidsverklaring</h1>";
+                yield return "streeft ernaar de website toegankelijk te maken, overeenkomstig";
+                yield return "<h2>Nalevingsstatus</h2>";
+                yield return "Deze website voldoet gedeeltelijk aan de Richtlijnen voor Toegankelijkheid van Webcontent (WCAG) 2.2, niveau AA, omdat niet aan de onderstaande eisen is voldaan en omdat de volgende vrijstellingen gelden.";
+                yield return "<h2>Niet-toegankelijke inhoud</h2>";
+                yield return "(succescriterium 1.1.1)";
+                yield return "<h3>Onevenredige last</h3>";
+                yield return "Deze toegankelijkheidsverklaring is opgesteld op 4 december 2026.";
+                yield return "op een steekproef van 2 pagina's";
+                yield return "<h2>Handhavingsprocedure</h2>";
+                yield return "is verantwoordelijk voor deze verklaring en de juistheid van de inhoud.";
+                break;
+            case ("eu", "pt", _):
+                yield return "<h1>Declaração de acessibilidade</h1>";
+                yield return "compromete-se a disponibilizar a sua aplicação móvel, em conformidade com";
+                yield return "<h2>Estado de conformidade</h2>";
+                yield return "Esta aplicação móvel é parcialmente conforme com as Diretrizes de Acessibilidade para Conteúdo Web (WCAG) 2.2, nível AA, em resultado das não conformidades e das isenções indicadas infra.";
+                yield return "<h2>Conteúdo não acessível</h2>";
+                yield return "(critério de sucesso 1.1.1)";
+                yield return "<h3>Encargo desproporcionado</h3>";
+                yield return "Esta declaração foi elaborada em 4 de dezembro de 2026.";
+                yield return "Esta aplicação móvel foi avaliada tendo como referência";
+                yield return "numa amostra de 2 ecrãs";
+                yield return "<h2>Procedimento de execução</h2>";
+                yield return "é responsável por esta declaração e pela exatidão do seu conteúdo.";
                 break;
             case ("eu", "de", _):
                 yield return "<h1>Erklärung zur Barrierefreiheit</h1>";

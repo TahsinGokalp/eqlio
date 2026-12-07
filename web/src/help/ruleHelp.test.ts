@@ -16,10 +16,10 @@ function source(language: string, ruleId: string): string | undefined {
 
 const languages = [...new Set(Object.keys(sources).map((path) => /\/rules\/([\w-]+)\//.exec(path)![1]!))]
 
-/** WCAG A and AA level tags of the rule engine (`wcag2a`, `wcag21aa`, `wcag22aa` …). */
-const levelTag = /^wcag2[12]?a{1,2}$/
+/** WCAG level tags of the rule engine (`wcag2a`, `wcag21aa`, `wcag2aaa` …). */
+const levelTag = /^wcag2[12]?a{1,3}$/
 
-/** The rules a scan can run for a WCAG A or AA project: not experimental, not deprecated; with Eqlio's own rules. */
+/** The rules a scan can run for a WCAG A, AA or AAA project: not experimental, not deprecated; with Eqlio's own rules. */
 const wcagRules = [
   ...axe.getRules(),
   ...ownRuleIds.map((ruleId) => ({ ruleId, tags: ownRuleTags(ruleId) })),

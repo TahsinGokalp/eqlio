@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { CopyIcon, DownloadIcon } from '@lucide/vue'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { toast } from 'vue-sonner'
 import {
   api,
@@ -26,7 +26,7 @@ import { contrastWithWhite, hostedEmbed, normalizeColor, selfHostedEmbed, toolba
 const props = defineProps<{ project: ProjectDetail }>()
 const emit = defineEmits<{ saved: [toolbar: ToolbarSettings] }>()
 
-const { t, n } = useI18n()
+const { t, n } = useLocaleFormats()
 
 /** A plain copy; the project is reactive, which structuredClone refuses. */
 const copyOf = (toolbar: ToolbarSettings): ToolbarSettings => ({ ...toolbar, features: [...toolbar.features] })

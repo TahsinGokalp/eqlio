@@ -42,6 +42,10 @@ public static partial class ExplanationPrompt
         ["de"] = ("German", "Was ist falsch", "Wer ist betroffen", "Warum es wichtig ist"),
         ["fr"] = ("French", "Ce qui ne va pas", "Qui est concerné", "Pourquoi c'est important"),
         ["es"] = ("Spanish", "Qué falla", "A quién afecta", "Por qué es importante"),
+        ["pl"] = ("Polish", "Na czym polega problem", "Kogo dotyczy", "Dlaczego to ważne"),
+        ["it"] = ("Italian", "Che cosa non va", "Chi ne è colpito", "Perché è importante"),
+        ["pt"] = ("European Portuguese (as written in Portugal)", "O que está errado", "Quem é afetado", "Porque é importante"),
+        ["nl"] = ("Dutch", "Wat er mis is", "Wie er last van heeft", "Waarom het belangrijk is"),
     };
 
     public static IReadOnlyCollection<string> SupportedLanguages => Languages.Keys;

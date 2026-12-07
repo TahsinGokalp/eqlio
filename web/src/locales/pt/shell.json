@@ -1,0 +1,63 @@
+{
+  "skipToContent": "Saltar para o conteúdo",
+  "mainNavigation": "Principal",
+  "nav": {
+    "projects": "Projetos",
+    "scans": "Análises",
+    "colors": "Contraste de cores",
+    "guides": "Guias",
+    "ai": "Assistência de IA",
+    "api": "Acesso à API",
+    "mail": "E-mail",
+    "appearance": "Aparência",
+    "storage": "Armazenamento",
+    "users": "Utilizadores",
+    "sso": "Início de sessão único",
+    "auditLog": "Registo de auditoria"
+  },
+  "userMenu": "Menu da conta de {email}",
+  "signedInAs": "Sessão iniciada como",
+  "changePassword": "Alterar palavra-passe",
+  "signOut": "Terminar sessão",
+  "signedOut": "Terminou a sessão.",
+  "notFound": {
+    "title": "Página não encontrada",
+    "body": "Não existe nenhuma página neste endereço.",
+    "back": "Ir para os projetos"
+  },
+  "notifications": "Notificações",
+  "notificationSettings": {
+    "title": "Notificações",
+    "intro": "Os e-mails só são enviados quando a instalação tem um servidor de correio.",
+    "issues": "Enviar-me um e-mail quando me for atribuído um problema ou um comentário me mencionar",
+    "language": "Idioma destes e-mails",
+    "save": "Guardar",
+    "saved": "Definições de notificação guardadas.",
+    "failed": "Não foi possível guardar as definições de notificação.",
+    "loadFailed": "Não foi possível carregar as definições de notificação.",
+    "digestHeading": "Resumo semanal",
+    "digest": "Enviar-me por e-mail um resumo semanal dos meus projetos",
+    "digestSchedule": "Enviado: {day}, às {time} ({zone}).",
+    "digestHint": "Lista as alterações de pontuação, os problemas novos e corrigidos, os novos problemas mais importantes, as análises falhadas e os problemas abertos que lhe estão atribuídos. Cada resumo tem uma ligação para o desativar.",
+    "digestQuietLegend": "Semanas sem alterações",
+    "digestWhenQuiet": "Enviar mesmo quando nada mudou",
+    "digestProjects": "Projetos no resumo",
+    "digestAll": "Todos os projetos",
+    "digestChosen": "Apenas os projetos que eu escolher",
+    "digestProjectList": "Projetos",
+    "digestProjectsRequired": "Escolha pelo menos um projeto ou inclua todos os projetos.",
+    "digestNoProjects": "Ainda não existem projetos."
+  },
+  "unsubscribe": {
+    "title": "Desativar o resumo semanal",
+    "intro": "Deixará de receber o e-mail do resumo semanal. Os outros e-mails não mudam.",
+    "submit": "Desativar o resumo semanal",
+    "sending": "A desativar…",
+    "done": "O resumo semanal está desativado. Pode voltar a ativá-lo nas definições de notificação da sua conta.",
+    "invalid": "Esta ligação não é válida. Desative o resumo semanal nas definições de notificação da sua conta.",
+    "failed": "Não foi possível desativar o resumo semanal. Tente novamente.",
+    "settings": "As definições de notificação estão no menu da conta, depois de iniciar sessão.",
+    "toLogin": "Ir para o início de sessão",
+    "toProjects": "Ir para os projetos"
+  }
+}

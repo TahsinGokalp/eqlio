@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeftIcon, DownloadIcon, ExternalLinkIcon } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { formatLocale, useLocaleFormats } from '@/lib/localeFormats'
 import { RouterLink, useRoute } from 'vue-router'
 import { api, ApiError, documentTypes, type DocumentType, type ScanDocument, type ScanDocumentList } from '@/api'
 import PageHeading from '@/components/PageHeading.vue'
@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { usePolling } from '@/composables/usePolling'
 import { useDocumentTitle } from '@/lib/documentTitle'
 
-const { t, n, locale } = useI18n()
+const { t, n, locale } = useLocaleFormats()
 const route = useRoute()
 
 const scanId = computed(() => String(route.params.id))
@@ -67,7 +67,7 @@ function size(bytes: number | null): string {
   ] as const
   for (const [unit, factor] of units) {
     if (bytes >= factor) {
-      return new Intl.NumberFormat(locale.value, { style: 'unit', unit, maximumFractionDigits: 1 }).format(bytes / factor)
+      return new Intl.NumberFormat(formatLocale(locale.value), { style: 'unit', unit, maximumFractionDigits: 1 }).format(bytes / factor)
     }
   }
   return t('documents.bytes', { count: n(bytes) }, bytes)

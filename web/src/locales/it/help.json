@@ -1,0 +1,16 @@
+{
+  "title": "Guida alla regola",
+  "back": "Indietro",
+  "rule": "Regola",
+  "notFound": "Non esiste una pagina di guida per la regola {rule}.",
+  "loadFailed": "Non è stato possibile caricare la pagina di guida.",
+  "untranslated": "Questa pagina non è ancora stata tradotta in {language}, quindi è mostrata in inglese.",
+  "criterionNumber": "WCAG {number}",
+  "understanding": "Documento Understanding",
+  "understandingOf": "(WCAG {number})",
+  "notice": "Le verifiche automatiche trovano solo alcuni errori relativi a questi criteri di successo. Il resto deve comunque essere verificato da una persona.",
+  "example": {
+    "incorrect": "Esempio errato",
+    "correct": "Esempio corretto"
+  }
+}

@@ -102,9 +102,13 @@ The tool calls `POST /api/projects/{id}/scans`, asks `GET /api/scans/{id}` for t
 | `--json <file>` | The results as JSON (below); `-` writes them to standard output, and the summary then goes to standard error |
 | `--html <file>` | A report in one HTML file |
 | `--markdown <file>` | A summary in Markdown, for a CI job summary or a merge request comment; `-` writes it to standard output |
+| `--comment <file>` | A pull or merge request comment in Markdown: new, fixed and remaining failures against the baseline; `-` writes it to standard output ([below](#pull-request-comments)) |
+| `--comment-lang <language>` | Language of the comment; by default that of `--lang` |
+| `--comment-max <n>` | Most new and fixed failures the comment lists in detail: 1 to 50, 10 by default |
+| `--report-url <address>` | Link the comment to the full report, such as the CI run's page |
 | `--baseline <file>` | Failures listed in the file are known; only new failures count for `--fail-on` ([below](#baseline-fail-only-on-new-issues)) |
 | `--update-baseline` | Write the scan's failures to the `--baseline` file |
-| `--lang <language>` | Language of the summary, the report, rule names and success criteria: `en` (default), `tr` or `de` |
+| `--lang <language>` | Language of the summary, the report, rule names and success criteria: `en` (default), `tr`, `de`, `fr`, `es`, `it`, `nl`, `pt` (European Portuguese) or `pl` |
 | `--fail-on <severity>` | The least severe failure that makes the exit code 1: `critical`, `serious`, `moderate`, `minor` (default) or `none` |
 | `--quiet`, `-q` | No progress lines while pages are checked |
 | `--no-color` | No colours |
@@ -166,7 +170,7 @@ Results that need review never change the exit code.
 }
 ```
 
-Each issue also has its `fingerprint`, and with `--baseline` a `new` field; the report then has a `baseline` object with `file`, `known` (failures the baseline lists), `newFailures`, `knownFailures`, `notFound` and `updated`, and `failed` counts only new failures.
+Each issue also has its `fingerprint`, and with `--baseline` a `new` field; the report then has a `baseline` object with `file`, `known` (failures the baseline lists), `newFailures`, `knownFailures`, `notFound`, `updated` and `fixed` (the baseline's entries not found again on a page the scan checked), and `failed` counts only new failures.
 
 An issue is one element failing one rule, grouped across pages as on a server ([issue-grouping.md](issue-grouping.md)): `occurrenceCount` elements on the `pages` listed. `kind` is `violation` or `needsReview`; `impact` is the most severe occurrence. A page's `status` is `completed`, `skipped` or `failed`, with `reason` and `problem` saying why. For a server scan, `source` is `server`, `server`, `projectId`, `scanId` and `scanStatus` are set, and `pages` is empty: the server lists the pages. Fields without a value are left out.
 
@@ -215,3 +219,25 @@ Failures are matched by their fingerprint, the same one a server uses to tell wh
 ```
 
 Only `fingerprint` is compared; the rule, severity, page path and selector are there for people reading the file or a diff. Entries are sorted by fingerprint, so the file only changes when the failures do. Instead of a baseline file, `--baseline` also takes the JSON results of an earlier scan (`--json`); its failures are the baseline. Results that need review are never part of a baseline, as they never change the exit code.
+
+## Pull request comments
+
+```sh
+eqlio scan ./dist --baseline accessibility-baseline.json --comment comment.md --report-url "$RUN_URL"
+eqlio comment comment.md --github --pr 42        # or --gitlab in a merge request pipeline
+```
+
+`--comment` writes a comment for a pull or merge request. Its heading counts the new, fixed and remaining failures; a table gives them by severity; the first new failures follow with their rule (linked to its description), success criteria, number of elements and pages, and the element with its HTML; then the fixed ones, and a link to `--report-url` (without one, the comment says the report is in the job's artifacts). A failure counts as fixed when the baseline lists it and the scan checked its page without finding it (`/about`, `/about.html` and `/about/index.html` count as one page); one on a page the scan did not check is only counted, as not checked. Without a baseline the comment lists every failure.
+
+A page's HTML is shown only inside a fenced code block, longer than any run of backticks in it, without control characters and cut to 400 characters and 8 lines, so markup from a page is never rendered; rule names and other text have Markdown and HTML characters escaped. The comment stays under 60,000 characters (GitHub takes up to 65,536): when it would be longer, it lists fewer failures and says so.
+
+The comment's first line is a hidden marker, `<!-- eqlio-pr-comment -->`. `eqlio comment <file>` looks for an earlier comment that starts with it and updates that one, or posts a new comment, so a request keeps one comment however often its pipeline runs:
+
+| | `--github` | `--gitlab` |
+|---|---|---|
+| Token | `GITHUB_TOKEN` | `EQLIO_GITLAB_TOKEN` (a project access token with the `api` scope) |
+| Repository or project | `GITHUB_REPOSITORY`, or `--repo owner/name` | `CI_PROJECT_ID`, or `--project` |
+| Request | `--pr`, or the event file of GitHub Actions | `CI_MERGE_REQUEST_IID`, or `--merge-request` |
+| API | `GITHUB_API_URL`, or `https://api.github.com` | `CI_API_V4_URL` |
+
+`--api-url` and `--token-env` override the API address and the token's variable. Without a request number or a token, or when the API refuses the token (401 or 403, as for a pull request from a fork), nothing is posted and the exit code is 0; the exit code is 2 when the file cannot be read, is not a comment written by `--comment`, or the API fails otherwise. The token is read from the environment only, never from the command line. See [ci.md](ci.md#pull-request-comments) for the GitHub Action and the GitLab template, and for permissions.

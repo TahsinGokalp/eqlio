@@ -1,6 +1,6 @@
 # Layout checks
 
-The rule engine reads a page at the size it was loaded. Some barriers only show when someone zooms, narrows the window or widens the spacing of the text: content that has to be scrolled sideways, text cut off by a box that is too small, text that runs over other text. During a scan the worker changes each page in the real browser in these ways, at the scan's first screen size, compares what it sees with the page as it loaded, and measures the page's small controls. The findings are stored as issues of four rules of Eqlio's own, next to the rule engine's and the [keyboard checks](keyboard-checks.md), so they are listed, grouped, filtered, reported and counted in the [score](score.md) like any other issue.
+The rule engine reads a page at the size it was loaded. Some barriers only show when someone zooms, narrows the window or widens the spacing of the text: content that has to be scrolled sideways, text cut off by a box that is too small, text that runs over other text. During a scan the worker changes each page in the real browser in these ways, at the scan's first screen size, compares what it sees with the page as it loaded, and measures the page's small controls. The findings are stored as issues of five rules of Eqlio's own, next to the rule engine's and the [keyboard checks](keyboard-checks.md), so they are listed, grouped, filtered, reported and counted in the [score](score.md) like any other issue.
 
 The checks find what a browser can measure. They do not replace zooming and narrowing the page yourself, or trying it with a text spacing tool.
 
@@ -14,6 +14,7 @@ Every finding is either a **failure**, when the check shows the problem for cert
 | `layout-text-spacing` | 1.4.12 Text Spacing (AA) | The criterion's spacing applied to every element: line height 1.5, letter spacing 0.12 em, word spacing 0.16 em, 2 em after paragraphs | Text newly cut off by a box | Text shortened with an ellipsis or a line clamp; text newly running over other text |
 | `layout-resize-text` | 1.4.4 Resize Text (AA) | Laid out as at 200 % zoom: viewport half as wide and half as high in CSS pixels | Text newly cut off by a box | As for text spacing |
 | `layout-target-size` | 2.5.8 Target Size (Minimum) (AA, WCAG 2.2 only) | Not changed | A clickable element with a role, a click handler or a tab index, smaller than 24 × 24 CSS pixels and without the space around it the criterion asks for | A form field drawn by the browser; a field with a label; an element known as clickable only by its pointer cursor |
+| `layout-target-size-enhanced` | 2.5.5 Target Size (Enhanced) (AAA, WCAG 2.1 and 2.2; level AAA projects only) | Not changed | A clickable element, as for `layout-target-size`, smaller than 44 × 44 CSS pixels | As for `layout-target-size` |
 
 How each check works, and what it cannot tell:
 
@@ -22,6 +23,7 @@ How each check works, and what it cannot tell:
 - **200 % zoom.** A browser zooming to 200 % lays the page out in a viewport half as wide in CSS pixels; that is what the check does. When the first screen size is narrower than 640 pixels, half of it would be narrower than the 320 pixels of the reflow check, and the zoom check does not run. Zooming only the text, which some browsers offer, is not checked.
 - **Text spacing.** The spacing is applied with `!important` to every element, as the usual text spacing tools do; the page's own spacing is overridden even where it is wider.
 - **Target size.** The rule engine's `target-size` rule already measures focusable controls. Every element it judged on the page, failed, passed or undecided, is left to it and only counted as a neighbour, so no control is counted twice. This check measures the other clickable elements: links, buttons, form fields and elements with a control role, a click handler or a tab index, and elements that set a pointer cursor their parent does not set. An element inside another clickable element is part of it. A link in a sentence, whose size the line of text sets, is not reported (the inline exception), nor is a small element with enough space around it: a circle of 24 pixels on its centre touches no other target and no other small target's circle (the spacing exception). The other exceptions, another control on the page that does the same and is large enough, and a size that is essential, are for a person to judge.
+- **Target size (enhanced).** Level AAA asks for 44 × 44 CSS pixels and has no spacing exception. The rule engine has no rule for 2.5.5, so this check measures every clickable element in the same way, including those the engine's `target-size` rule judged; a small control can so have a finding of both rules, one for each criterion. The inline, browser-drawn and labelled-field cases are treated as above. Its findings do not count in the score, as for every rule that checks only level AAA criteria ([score.md](score.md)).
 
 A rule reports at most 50 elements per page. The page is checked as it loads: menus, dialogs, tooltips and other states are not opened.
 
@@ -33,7 +35,7 @@ Each finding of the reflow, text spacing and zoom checks has two framed screensh
 
 ## Settings and limits
 
-Layout checks are on for new projects. They can be switched off on the project's form (**Layout**: "Check zoom, narrow screens, text spacing and target size") or with `settings.layoutChecks: false`. When they are off, or for the scan of a [user flow](user-flows.md), the layout rules do not run and do not mark earlier layout issues as fixed. A WCAG 2.1 project does not run the target size check, and a level A project runs none of them, as all four criteria are level AA.
+Layout checks are on for new projects. They can be switched off on the project's form (**Layout**: "Check zoom, narrow screens, text spacing and target size") or with `settings.layoutChecks: false`. When they are off, or for the scan of a [user flow](user-flows.md), the layout rules do not run and do not mark earlier layout issues as fixed. A WCAG 2.1 project does not run the 2.5.8 target size check, a level A project runs none of them, as the first four criteria are level AA, and only a level AAA project runs the 2.5.5 check.
 
 The checks run after the rule engine and the keyboard walk, at the scan's first screen size only, and undo each change before the next. At most 8,000 elements and 5,000 pieces of text are looked at per page.
 

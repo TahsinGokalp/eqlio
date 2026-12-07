@@ -23,6 +23,10 @@ const loaders: Record<string, () => Promise<RuleTexts>> = {
   de: () => import('./texts/de').then((module) => module.default),
   es: () => import('./texts/es').then((module) => module.default),
   fr: () => import('./texts/fr').then((module) => module.default),
+  it: () => import('./texts/it').then((module) => module.default),
+  nl: () => import('./texts/nl').then((module) => module.default),
+  pl: () => import('./texts/pl').then((module) => module.default),
+  pt: () => import('./texts/pt').then((module) => module.default),
   tr: () => import('./texts/tr').then((module) => module.default),
 }
 

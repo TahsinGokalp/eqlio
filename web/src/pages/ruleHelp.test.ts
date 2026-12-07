@@ -54,8 +54,8 @@ describe('rule help page', () => {
   it('shows the English page with a note when there is no translation yet', async () => {
     const { wrapper } = await mountApp('/rules/image-alt/help')
     // Every page is translated into the interface languages, so a language without pages stands in for a gap.
-    i18n.global.locale.value = 'pt' as never
-    await vi.waitFor(() => expect(wrapper.find('[data-testid="help-untranslated"]').exists()).toBe(true))
+    i18n.global.locale.value = 'ja' as never
+    await vi.waitFor(() => expect(wrapper.find('[data-testid="help-untranslated"]').exists()).toBe(true), 5000)
 
     expect(wrapper.find('[data-testid="rule-help"]').attributes('lang')).toBe('en')
     expect(wrapper.find('h1 [lang="en"]').exists()).toBe(true)

@@ -1,0 +1,112 @@
+{
+  "title": "Suggerimenti di testo alternativo",
+  "back": "Torna ai risultati della scansione",
+  "intro": "Immagini nelle pagine di questa scansione la cui alternativa testuale manca o sembra errata: un nome di file, una parola come \"immagine\" o un testo molto lungo. Un modello di IA ne suggerisce una a partire dall'immagine e da ciò che la circonda. Ogni suggerimento è una bozza che una persona approva, modifica o rifiuta. Nulla viene scritto nel sito.",
+  "link": "Suggerisci alternative testuali per le immagini",
+  "notFound": "Questa scansione non esiste.",
+  "loadFailed": "Impossibile caricare le immagini. Riprova.",
+  "disabled": "I suggerimenti di testo alternativo sono disattivati: nelle impostazioni IA non è impostato alcun modello per questa attività.",
+  "draftTitle": "Bozze da far approvare a una persona",
+  "privacy": "Un'immagine viene inviata a {provider} ({model}) solo quando ne chiedi il suggerimento, insieme a ciò che la circonda nella pagina (testo vicino, link, didascalia, intestazione). I suggerimenti possono essere errati; confronta ciascuno con l'immagine e con la pagina.",
+  "signInTitle": "Questo progetto accede al proprio sito",
+  "signIn": "Le sue pagine possono mostrare ciò che solo le persone autenticate dovrebbero vedere. Ti verrà chiesta una conferma separata prima dell'invio delle loro immagini.",
+  "suggestAll": "Suggerisci per l'immagine senza suggerimento | Suggerisci per l'immagine senza suggerimento | Suggerisci per tutte le {count} immagini senza suggerimento",
+  "export": "Scarica le approvate (CSV) | Scarica l'approvata (CSV) | Scarica le {count} approvate (CSV)",
+  "filter": {
+    "label": "Mostra",
+    "all": "Tutte le immagini",
+    "none": "Senza suggerimento",
+    "draft": "Bozze",
+    "approved": "Approvate",
+    "rejected": "Rifiutate",
+    "failed": "Non riuscite"
+  },
+  "empty": "Nessuna immagine nelle pagine di questa scansione ha un'alternativa testuale mancante o dubbia.",
+  "count": "Sono mostrate {shown} immagini su {total}.",
+  "working": "Nessun suggerimento in scrittura. | 1 suggerimento in scrittura. | {count} suggerimenti in scrittura.",
+  "done": "I suggerimenti sono pronti.",
+  "queued": "Nessuna nuova richiesta. | 1 immagine è stata inviata per un suggerimento. | {count} immagini sono state inviate per i suggerimenti.",
+  "copied": "Copiato.",
+  "copyFailed": "Impossibile copiare. Seleziona il testo e copialo manualmente.",
+  "reviewed": {
+    "approved": "Approvato.",
+    "rejected": "Rifiutato.",
+    "draft": "Riportato a bozza."
+  },
+  "reason": {
+    "missing": "Non ha un'alternativa testuale.",
+    "fileName": "La sua alternativa testuale sembra un nome di file.",
+    "generic": "La sua alternativa testuale non dice nulla dell'immagine.",
+    "tooLong": "La sua alternativa testuale è molto lunga."
+  },
+  "role": {
+    "informative": "Informativa",
+    "functional": "Funzionale (link o pulsante)",
+    "decorative": "Decorativa",
+    "complex": "Complessa (grafico o diagramma)",
+    "text": "Immagine di testo"
+  },
+  "review": {
+    "draft": "Bozza, da approvare",
+    "approved": "Approvato",
+    "rejected": "Rifiutato",
+    "failed": "Impossibile salvare la decisione. Riprova."
+  },
+  "state": {
+    "queued": "In attesa di prelevare l'immagine dalla pagina…",
+    "suggesting": "Il modello sta scrivendo un suggerimento…"
+  },
+  "errors": {
+    "notFound": "L'immagine non è più nella pagina.",
+    "hidden": "L'immagine non è visibile nella pagina, quindi non è stato possibile prelevarla.",
+    "tooSmall": "L'immagine è troppo piccola per essere descritta (uno spaziatore o un pixel di tracciamento?).",
+    "pageFailed": "Impossibile aprire la pagina.",
+    "signInFailed": "L'accesso al sito non è riuscito, quindi non è stato possibile aprire la pagina.",
+    "notConfigured": "Nessun modello impostato per questa attività.",
+    "requestFailed": "Il modello non è raggiungibile o ha risposto con un errore. L'elenco di utilizzo dell'IA ne indica il motivo.",
+    "unreadable": "La risposta del modello non è utilizzabile. Riprova o usa un modello in grado di vedere le immagini.",
+    "other": "Il suggerimento non è riuscito."
+  },
+  "item": {
+    "heading": "Immagine {number}: {name}",
+    "page": "Pagina",
+    "selector": "Selettore",
+    "current": "Alternativa attuale",
+    "none": "Nessuna",
+    "empty": "Vuota (alt=\"\")",
+    "reason": "Perché è elencata",
+    "inLink": "Dentro un link o un pulsante con il testo",
+    "noLinkText": "Nessun altro testo",
+    "suggest": "Suggerisci",
+    "retry": "Riprova",
+    "again": "Suggerisci di nuovo",
+    "suggestionFor": "Suggerimento per {name}",
+    "language": "Scritto in {language}",
+    "imageAlt": "L'immagine {name} come è stata prelevata dalla pagina",
+    "decorative": "Il modello ritiene l'immagine decorativa e suggerisce un'alternativa testuale vuota (alt=\"\").",
+    "alt": "Testo alternativo",
+    "altHint": "Modificalo prima di approvarlo, se serve. Tienilo breve e indica cosa significa l'immagine in questo punto.",
+    "suggested": "Suggerimento: ",
+    "longDescription": "Questa immagine richiede una descrizione più lunga altrove nella pagina. Una bozza:",
+    "note": "Nota del modello: {note}",
+    "writtenBy": "Scritto dal modello di IA {model}. Controllalo prima di usarlo.",
+    "approve": "Approva",
+    "reject": "Rifiuta",
+    "undo": "Riporta a bozza",
+    "copy": "Copia"
+  },
+  "ask": {
+    "title": "Inviare l'immagine per un suggerimento? | Inviare l'immagine per un suggerimento? | Inviare {count} immagini per i suggerimenti?",
+    "body": "Ogni immagine e ciò che la circonda nella pagina vengono inviati a {provider} ({model}), una richiesta per immagine.",
+    "requests": "Richieste",
+    "tokens": "Token in ingresso (stima)",
+    "tokensValue": "circa {tokens}",
+    "costHint": "Il fornitore conta i token e può addebitarli; un modello locale non costa nulla per richiesta. Il numero reale dipende dalle dimensioni delle immagini.",
+    "confirmSignIn": "Accetto che le immagini delle pagine protette dall'accesso al sito vengano inviate a {provider}.",
+    "confirmRequired": "Conferma che le immagini delle pagine protette dall'accesso possono essere inviate.",
+    "notConfigured": "Non è più impostato alcun modello per questa attività.",
+    "failed": "Impossibile inviare le immagini. Riprova.",
+    "confirm": "Invia",
+    "sending": "Invio…"
+  }
+}

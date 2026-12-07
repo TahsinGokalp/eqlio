@@ -1,0 +1,28 @@
+{
+  "heading": "Riepilogo IA",
+  "badge": "Generato dall'IA",
+  "intro": "Un breve riepilogo di questa scansione per i responsabili, scritto da un modello di IA solo a partire dai conteggi, dai nomi delle regole e dal confronto della scansione. Il contenuto delle pagine non viene inviato.",
+  "note": "Scritto da {model} il {date}. Ogni numero è stato confrontato con i risultati della scansione, ma la formulazione può comunque essere errata. Non è una dichiarazione di conformità.",
+  "create": "Riepiloga",
+  "again": "Riepiloga di nuovo",
+  "creating": "Scrittura del riepilogo…",
+  "done": "Il riepilogo è pronto.",
+  "empty": "Ancora nessun riepilogo in questa lingua.",
+  "loadFailed": "Impossibile caricare il riepilogo.",
+  "failed": "Il fornitore di IA non ha risposto. Riprova più tardi.",
+  "unverified": "Le risposte del modello contenevano numeri assenti dai risultati della scansione o giudizi di conformità, quindi non ne viene mostrata nessuna. Riprova o scegli un modello più grande nelle impostazioni IA.",
+  "notConfigured": "Nessun modello di IA impostato per i riepiloghi.",
+  "scanNotFinished": "Il riepilogo può essere scritto al termine della scansione.",
+  "headings": {
+    "important": "Problemi più importanti",
+    "groups": "Chi è più colpito",
+    "fixes": "Tre correzioni con il maggiore beneficio",
+    "changes": "Cambiamenti dall'ultima scansione"
+  },
+  "report": {
+    "include": "Apri il report con il riepilogo IA",
+    "includeHint": "Il riepilogo nella lingua del report viene aggiunto prima dei risultati e contrassegnato come generato dall'IA.",
+    "missing": "Per aggiungere il riepilogo IA, scrivine prima uno in questa lingua: passa l'interfaccia a questa lingua e scegli Riepiloga.",
+    "noSummary": "Non esiste un riepilogo IA in questa lingua. Scrivine prima uno."
+  }
+}

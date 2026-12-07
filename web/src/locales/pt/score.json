@@ -1,0 +1,14 @@
+{
+  "heading": "Pontuação de acessibilidade",
+  "projectHeading": "Pontuação do projeto",
+  "value": "{value} em 100",
+  "none": "Ainda sem pontuação: nenhuma página foi verificada.",
+  "column": "Pontuação",
+  "inline": "Pontuação: {value}",
+  "note": "A pontuação reflete apenas as verificações automáticas. Não é uma declaração de conformidade: as verificações automáticas abrangem apenas parte das WCAG e uma pessoa tem de verificar o resto.",
+  "how": "É calculada a partir da gravidade de cada falha e da proporção de páginas verificadas que afeta. Ficam de fora as boas práticas, as falhas de regras que verificam apenas critérios de nível AAA, os resultados que as verificações não conseguiram decidir, os problemas ignorados e os falsos positivos. Versão da fórmula {version}.",
+  "issuesHeading": "Problemas contabilizados por gravidade",
+  "aaaIssues": "Falhas de regras de nível AAA, fora da pontuação: {count}",
+  "fromScan": "Da última análise concluída, iniciada em {date}.",
+  "openScan": "Abrir essa análise"
+}

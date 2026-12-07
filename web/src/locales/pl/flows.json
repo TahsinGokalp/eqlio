@@ -1,0 +1,159 @@
+{
+  "heading": "Przepływy użytkownika",
+  "intro": "Kroki, które wykonuje odwiedzający, takie jak logowanie, wypełnienie formularza czy otwarcie okna dialogowego, zapisane jako lista kroków. Przepływ logowania jest uruchamiany na początku każdego skanowania tego projektu, a strony są skanowane w sesji, którą pozostawia. Ścieżka użytkownika jest uruchamiana na żądanie i na każdym kroku skanowania sprawdza stronę jako osobny stan strony.",
+  "loadFailed": "Nie udało się wczytać przepływów użytkownika.",
+  "none": "Nie ma jeszcze przepływów użytkownika.",
+  "add": "Dodaj przepływ",
+  "kind": {
+    "signIn": "Przepływ logowania",
+    "journey": "Ścieżka użytkownika"
+  },
+  "list": {
+    "label": "Przepływy użytkownika",
+    "name": "Przepływ",
+    "kind": "Rodzaj",
+    "lastRun": "Ostatnie uruchomienie",
+    "never": "Jeszcze nie uruchomiono",
+    "steps": "{count} krok | {count} kroki | {count} kroków",
+    "edit": "Edytuj",
+    "editOf": "Edytuj {name}"
+  },
+  "sideEffects": "Przepływy działają na prawdziwej witrynie: krok, który wysyła formularz, składa zamówienie lub zmienia konto, robi to przy każdym uruchomieniu przepływu. Należy używać konta testowego i, jeśli to możliwe, witryny testowej.",
+  "editor": {
+    "createTitle": "Dodaj przepływ użytkownika",
+    "editTitle": "Edytuj przepływ użytkownika",
+    "back": "Wróć do {name}",
+    "name": "Nazwa",
+    "kindLegend": "Rodzaj",
+    "kindHint": {
+      "signIn": "Loguje się formularzem witryny przed każdym skanowaniem projektu. Nie ma kroków skanowania; projekt ma najwyżej jeden taki przepływ.",
+      "journey": "Jest uruchamiana na żądanie, po przepływie logowania, jeśli istnieje, i sprawdza stronę na każdym kroku skanowania."
+    },
+    "notFound": "Ten przepływ użytkownika nie istnieje lub został usunięty.",
+    "loadFailed": "Nie udało się wczytać przepływu użytkownika."
+  },
+  "steps": {
+    "heading": "Kroki",
+    "hint": "Przepływ zaczyna się od otwarcia adresu. Każdy krok czeka na swój element do 15 sekund. Kroki tylko otwierają, klikają, wpisują, wybierają, czekają i skanują; żaden skrypt nie jest uruchamiany.",
+    "item": "Krok {number}: {action}",
+    "action": "Działanie",
+    "add": "Dodaj krok",
+    "remove": "Usuń",
+    "up": "Przenieś w górę",
+    "down": "Przenieś w dół",
+    "of": "krok {number}",
+    "moved": "Krok przeniesiono na pozycję {number}.",
+    "removed": "Krok usunięto.",
+    "url": "Adres",
+    "urlHint": "Pełny adres lub ścieżka w witrynie zaczynająca się od /.",
+    "targetLegend": "Znajdź element według",
+    "target": {
+      "role": "Rola i nazwa",
+      "label": "Etykieta pola",
+      "css": "Selektor CSS"
+    },
+    "role": "Rola",
+    "roleHint": "Rola ARIA, na przykład button, link, textbox lub checkbox.",
+    "name": "Dostępna nazwa",
+    "nameHint": "Opcjonalnie. Wystarczy część nazwy; wielkość liter nie ma znaczenia.",
+    "label": "Tekst etykiety",
+    "css": "Selektor CSS",
+    "valueLegend": "Co wpisać",
+    "value": {
+      "text": "Tekst",
+      "secret": "Wartość poufna"
+    },
+    "text": "Tekst",
+    "textHint": "Zapisywany i wyświetlany bez zmian. Do haseł i innych prywatnych wartości należy użyć wartości poufnej.",
+    "secret": "Wartość poufna",
+    "secretNone": "Najpierw dodaj wartość poufną poniżej.",
+    "option": "Opcja",
+    "optionHint": "Etykieta lub wartość opcji.",
+    "waitLegend": "Czekaj na",
+    "wait": {
+      "element": "Pojawienie się elementu",
+      "time": "Upływ czasu"
+    },
+    "milliseconds": "Milisekundy",
+    "millisecondsHint": "Od 1 do 30 000.",
+    "state": "Nazwa stanu strony",
+    "stateHint": "Na przykład „Koszyk — wyświetlony błąd”. Każdy krok skanowania ma własną nazwę."
+  },
+  "action": {
+    "goto": "Otwórz adres",
+    "click": "Kliknij",
+    "fill": "Wpisz w pole",
+    "select": "Wybierz opcję",
+    "wait": "Czekaj",
+    "scan": "Skanuj stronę",
+    "verify": "Sprawdź sesję"
+  },
+  "secrets": {
+    "legend": "Wartości poufne",
+    "hint": "Wartości takie jak hasło, wpisywane przez krok bez wyświetlania. Są przechowywane w postaci zaszyfrowanej i nigdy więcej nie są wyświetlane, wpisuje się je tylko na stronach witryny projektu i pomija w wynikach kroków, dziennikach i zapytaniach do AI. Zrzuty ekranu zakrywają pola haseł i pola zawierające wartość poufną.",
+    "item": "Wartość poufna {number}",
+    "name": "Nazwa",
+    "nameHint": "Litera, a potem litery, cyfry, _ i -.",
+    "value": "Wartość",
+    "keepHint": "Zapisano. Pozostaw puste, aby zachować.",
+    "add": "Dodaj wartość poufną",
+    "remove": "Usuń",
+    "unreadable": "Zapisanych wartości poufnych nie można już odczytać, na przykład z powodu utraty zestawu kluczy. Należy wprowadzić je ponownie.",
+    "moved": "Wartości poufne wprowadzono dla {origin}, a adres strony głównej projektu znajduje się teraz w innej witrynie, więc nie są tam wpisywane. Należy wprowadzić je ponownie."
+  },
+  "save": "Zapisz przepływ",
+  "saving": "Zapisywanie…",
+  "saved": "Przepływ został zapisany.",
+  "saveFailed": "Nie udało się zapisać przepływu.",
+  "delete": "Usuń przepływ",
+  "deleteTitle": "Usunąć ten przepływ?",
+  "deleteBody": "Przepływ zostanie usunięty; uruchomione przez niego skanowania pozostaną.",
+  "deleted": "Przepływ został usunięty.",
+  "deleteFailed": "Nie udało się usunąć przepływu.",
+  "cancel": "Anuluj",
+  "run": {
+    "button": "Wypróbuj przepływ",
+    "running": "Uruchamianie…",
+    "hint": "Uruchamia teraz zapisany przepływ jako osobne skanowanie. Przepływ logowania otwiera następnie adres strony głównej, aby sprawdzić, czy witryna przyjęła sesję.",
+    "saveFirst": "Najpierw zapisz zmiany; wypróbowywany jest przepływ w zapisanej postaci.",
+    "failed": "Nie udało się uruchomić przepływu."
+  },
+  "results": {
+    "heading": "Ostatnie uruchomienie",
+    "none": "Przepływ nie był jeszcze uruchamiany.",
+    "inProgress": "Przepływ jest uruchomiony.",
+    "openScan": "Otwórz skanowanie",
+    "label": "Kroki uruchomienia",
+    "step": "Krok {number}",
+    "signInStep": "Przepływ logowania, krok {number}",
+    "status": {
+      "passed": "Wykonano",
+      "failed": "Niepowodzenie",
+      "notRun": "Nie uruchomiono"
+    },
+    "seconds": "{value} s",
+    "screenshot": "Strona w chwili niepowodzenia kroku",
+    "screenshotAlt": "Strona w chwili niepowodzenia kroku {number}. Pola haseł i pola zawierające wartość poufną są zakryte."
+  },
+  "errors": {
+    "name": "Wpisz nazwę o długości najwyżej 100 znaków.",
+    "kind": "Wybierz rodzaj przepływu.",
+    "signInTaken": "Projekt ma już przepływ logowania.",
+    "steps": "Dodaj kroki: pierwszy otwiera adres, a ścieżka użytkownika wymaga co najmniej jednego kroku skanowania.",
+    "stepsMax": "Użyj najwyżej 50 kroków.",
+    "action": "Wybierz działanie. Pierwszy krok otwiera adres; przepływ logowania nie ma kroków skanowania.",
+    "target": "Znajdź element według dokładnie jednego z kryteriów: roli, etykiety lub selektora CSS.",
+    "role": "Wpisz rolę ARIA, na przykład button, link lub textbox.",
+    "targetValue": "Użyj najwyżej 300 znaków.",
+    "url": "Wpisz pełny adres http lub https albo ścieżkę w witrynie zaczynającą się od /.",
+    "text": "Wpisz tekst do wpisania lub wybierz wartość poufną.",
+    "secret": "Wybierz jedną z wartości poufnych przepływu.",
+    "option": "Wpisz etykietę lub wartość opcji.",
+    "milliseconds": "Wpisz od 1 do 30 000 milisekund.",
+    "state": "Nazwij stan strony; każdy krok skanowania ma własną nazwę.",
+    "secretName": "Zacznij od litery i używaj liter, cyfr, _ oraz -; każda nazwa tylko raz.",
+    "secretValue": "Wpisz wartość.",
+    "secretsMax": "Użyj najwyżej 10 wartości poufnych.",
+    "flowsMax": "Projekt może mieć najwyżej 20 przepływów."
+  }
+}

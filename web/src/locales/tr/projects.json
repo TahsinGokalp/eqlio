@@ -30,6 +30,7 @@
     "viewportsHint": "Her sayfa seçtiğiniz her boyutta denetlenir: masaüstü 1280 × 800 piksel, mobil 390 × 844 piksel dokunmatik ekrandır.",
     "wcagVersion": "WCAG sürümü",
     "wcagLevel": "Denetlenecek uyum düzeyi",
+    "wcagLevelHint": "Düzeyler birbirini kapsar: AA, A düzeyini; AAA ise A ve AA düzeylerini içerir. WCAG, bazı içerikler her AAA ölçütünü karşılayamadığı için AAA'nın bütün siteler için genel bir hedef olarak şart koşulmasını önermez. Yalnızca AAA ölçütlerini denetleyen kuralların hataları listelenir ama puanı değiştirmez.",
     "include": "Yalnızca bu yolları tara",
     "includeHint": "Her satıra / ile başlayan bir yol. Herhangi bir karakter dizisi için * kullanın, örneğin /blog/*. Bütün sayfalar için boş bırakın.",
     "exclude": "Bu yolları hiç tarama",
