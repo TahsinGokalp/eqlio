@@ -46,6 +46,9 @@ public class Project
     /// <summary>The project's own retention rule; empty to follow the installation's.</summary>
     public Retention.RetentionSettings? Retention { get; set; }
 
+    /// <summary>The team the project belongs to; null for a general project, which everyone sees.</summary>
+    public Guid? TeamId { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }

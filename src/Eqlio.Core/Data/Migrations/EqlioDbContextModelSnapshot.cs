@@ -17,7 +17,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261207143853_IssueTrackers";
+    public override string LastMigrationId => "20261207162702_Teams";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1994,12 +1994,17 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("ScheduleLastScanId")
                     .HasColumnType("uuid");
 
+                b.Property<Guid?>("TeamId")
+                    .HasColumnType("uuid");
+
                 b.Property<DateTimeOffset>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
 
                 b.HasKey("Id");
 
                 b.HasIndex("Name");
+
+                b.HasIndex("TeamId");
 
                 b.ToTable("Projects");
             });
@@ -2726,6 +2731,60 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("AuditId", "CreatedAt");
 
                 b.ToTable("AccessibilityStatements");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Teams.Team", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("SingleSignOnGroup")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<string>("SingleSignOnRole")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.HasKey("Id");
+
+                b.ToTable("Teams");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Teams.TeamMember", b =>
+            {
+                b.Property<Guid>("TeamId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("AddedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("FromSingleSignOn")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Role")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.HasKey("TeamId", "UserId");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("TeamMembers");
             });
 
         modelBuilder.Entity("Eqlio.Core.Trackers.IssueTracker", b =>
@@ -3502,6 +3561,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Eqlio.Core.Projects.Project", b =>
             {
+                b.HasOne("Eqlio.Core.Teams.Team", null)
+                    .WithMany()
+                    .HasForeignKey("TeamId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 b.OwnsOne("Eqlio.Core.Alerts.ProjectAlerts", "Alerts", b1 =>
                     {
                         b1.Property<Guid>("ProjectId");
@@ -3957,6 +4021,21 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.SetNull);
             });
 
+        modelBuilder.Entity("Eqlio.Core.Teams.TeamMember", b =>
+            {
+                b.HasOne("Eqlio.Core.Teams.Team", null)
+                    .WithMany("Members")
+                    .HasForeignKey("TeamId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Eqlio.Core.Trackers.IssueTracker", b =>
             {
                 b.HasOne("Eqlio.Core.Projects.Project", null)
@@ -4088,6 +4167,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Issues");
 
                 b.Navigation("Keyboard");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Teams.Team", b =>
+            {
+                b.Navigation("Members");
             });
 #pragma warning restore 612, 618
     }

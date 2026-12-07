@@ -100,6 +100,11 @@ public static partial class IssueEndpoints
                 extensions: new Dictionary<string, object?> { ["matched"] = ids.Count });
         }
 
+        if (!await AssigneeMayWorkOnAsync(db, assignee, ids, cancellationToken))
+        {
+            return AssigneeMayNotWorkOn();
+        }
+
         if (body.Review is not null &&
             await db.Issues.AnyAsync(issue => ids.Contains(issue.Id) && issue.Kind != ScanIssueKind.NeedsReview, cancellationToken))
         {

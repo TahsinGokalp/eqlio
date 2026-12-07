@@ -314,6 +314,50 @@ public static class IssueAssignments
         EqlioDbContext db, Guid userId, IssueStatusCause cause, Guid? actorId, DateTimeOffset now, CancellationToken cancellationToken = default)
     {
         var issues = await db.Issues.Where(issue => issue.AssigneeId == userId).ToListAsync(cancellationToken);
+        return await ReleaseAsync(db, issues, cause, actorId, now, cancellationToken);
+    }
+
+    /// <summary>
+    /// Leaves unassigned the issues whose assignee can no longer work on them because of teams: those of
+    /// <paramref name="userId"/>, or every assignee's in <paramref name="projectId"/>. Each issue records it. With
+    /// <paramref name="teamProjectsOnly"/>, general projects are left alone (a changed installation role keeps its
+    /// assignments there, as before teams).
+    /// </summary>
+    public static async Task<int> ReleaseWithoutAccessAsync(
+        EqlioDbContext db, Guid? userId, Guid? projectId, Guid? actorId, DateTimeOffset now, CancellationToken cancellationToken = default,
+        bool teamProjectsOnly = false)
+    {
+        var candidates = await (from issue in db.Issues
+                                join project in db.Projects on issue.ProjectId equals project.Id
+                                join user in db.Users on issue.AssigneeId equals user.Id
+                                where issue.AssigneeId != null
+                                      && (userId == null || issue.AssigneeId == userId)
+                                      && (projectId == null || issue.ProjectId == projectId)
+                                      && (!teamProjectsOnly || project.TeamId != null)
+                                select new { Issue = issue, project.TeamId, user.Role })
+            .ToListAsync(cancellationToken);
+        var released = new List<Issue>();
+        var access = new Dictionary<Guid, Teams.ProjectAccess>();
+        foreach (var candidate in candidates)
+        {
+            var assignee = candidate.Issue.AssigneeId!.Value;
+            if (!access.TryGetValue(assignee, out var theirs))
+            {
+                access[assignee] = theirs = await Teams.ProjectAccess.ForAsync(db, assignee, candidate.Role, cancellationToken);
+            }
+
+            if (!(theirs.RoleIn(candidate.TeamId) >= Accounts.UserRole.Member))
+            {
+                released.Add(candidate.Issue);
+            }
+        }
+
+        return await ReleaseAsync(db, released, IssueStatusCause.AccessRemoved, actorId, now, cancellationToken);
+    }
+
+    private static async Task<int> ReleaseAsync(
+        EqlioDbContext db, List<Issue> issues, IssueStatusCause cause, Guid? actorId, DateTimeOffset now, CancellationToken cancellationToken)
+    {
         foreach (var issue in issues)
         {
             db.Add(new IssueStatusChange
@@ -322,7 +366,7 @@ public static class IssueAssignments
                 FromStatus = issue.Status,
                 ToStatus = issue.Status,
                 AssignmentChanged = true,
-                FromAssigneeId = userId,
+                FromAssigneeId = issue.AssigneeId,
                 Cause = cause,
                 UserId = actorId,
                 ChangedAt = now,

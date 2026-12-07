@@ -110,4 +110,8 @@ public enum SecurityEventKind
     AuditLogSettingsChanged,
     IssueTrackerChanged,
     IssueTrackerDeleted,
+    TeamCreated,
+    TeamChanged,
+    TeamDeleted,
+    TeamMembershipChanged,
 }

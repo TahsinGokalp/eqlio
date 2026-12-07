@@ -1,8 +1,11 @@
 using Eqlio.Api.Accounts;
+using Eqlio.Api.Teams;
+using Eqlio.Core.Teams;
 using Eqlio.Core.Accounts;
 using Eqlio.Core.AuditLog;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
+using Eqlio.Core.Issues;
 using Eqlio.Core.Projects;
 using Eqlio.Core.Scans;
 using Eqlio.Core.Scoring;
@@ -72,9 +75,11 @@ public static class ProjectEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound);
     }
 
-    private static async Task<IResult> List(EqlioDbContext db, CancellationToken cancellationToken)
+    private static async Task<IResult> List(HttpContext context, EqlioDbContext db, CancellationToken cancellationToken)
     {
-        var rows = await db.Projects
+        var access = await context.ProjectAccessAsync();
+        var teams = await TeamNamesAsync(db, cancellationToken);
+        var rows = await access.Filter(db.Projects)
             .AsNoTracking()
             .OrderBy(project => project.Name)
             .Select(project => new
@@ -121,7 +126,47 @@ public static class ProjectEndpoints
                 : ScanSummary.From(row.LastScan.Scan, row.Project, row.LastScan.IssueCount, row.LastScan.NeedsReviewCount, row.LastScan.PageCount, row.LastScan.PagesDone, scores[row.LastScan.Scan.Id]),
             row.ScoredScan is null
                 ? null
-                : ProjectScore.From(row.ScoredScan.Id, row.ScoredScan.CreatedAt, scores[row.ScoredScan.Id]))));
+                : ProjectScore.From(row.ScoredScan.Id, row.ScoredScan.CreatedAt, scores[row.ScoredScan.Id]),
+            ProjectTeam.Of(row.Project.TeamId, teams),
+            access.RoleIn(row.Project.TeamId)!.Value)));
+    }
+
+    /// <summary>The names of the teams by id.</summary>
+    internal static Task<Dictionary<Guid, string>> TeamNamesAsync(EqlioDbContext db, CancellationToken cancellationToken) =>
+        db.Teams.AsNoTracking().ToDictionaryAsync(team => team.Id, team => team.Name, cancellationToken);
+
+    /// <summary>
+    /// The team a create or update asks for, checked: <c>none</c> for a general project, a team's id, or nothing
+    /// to keep the project's team. Only owners and administrators move projects between teams.
+    /// </summary>
+    private static async Task<(bool Keep, Guid? Team, IResult? Error)> TeamChoiceAsync(
+        string? team, Guid? current, HttpContext context, EqlioDbContext db, CancellationToken cancellationToken)
+    {
+        if (team is null)
+        {
+            return (true, current, null);
+        }
+
+        Guid? chosen = null;
+        if (team != ProjectRequest.NoTeam)
+        {
+            if (!Guid.TryParse(team, out var id) || !await db.Teams.AnyAsync(t => t.Id == id, cancellationToken))
+            {
+                return (false, null, Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    ["team"] = ["Choose a team, or none for a general project."],
+                }));
+            }
+
+            chosen = id;
+        }
+
+        if (chosen != current && !ProjectAccess.SeesEverything(context.CurrentUser().InstallationRole))
+        {
+            return (false, null, RoleMiddleware.Forbidden());
+        }
+
+        return (false, chosen, null);
     }
 
     private static async Task<IResult> Create(ProjectRequest request, HttpContext context, EqlioDbContext db, CancellationToken cancellationToken)
@@ -136,6 +181,12 @@ public static class ProjectEndpoints
             return NameTaken();
         }
 
+        var (_, team, teamError) = await TeamChoiceAsync(request.Team, null, context, db, cancellationToken);
+        if (teamError is not null)
+        {
+            return teamError;
+        }
+
         var now = DateTimeOffset.UtcNow;
         var project = new Project
         {
@@ -144,6 +195,7 @@ public static class ProjectEndpoints
             BaseUrl = valid.BaseUrl,
             DefaultLanguage = valid.DefaultLanguage,
             Settings = valid.Settings,
+            TeamId = team,
             CreatedAt = now,
             UpdatedAt = now,
         };
@@ -156,7 +208,8 @@ public static class ProjectEndpoints
             return NameTaken();
         }
 
-        return Results.Created($"/api/projects/{project.Id}", ProjectDetail.From(project, scanCount: 0));
+        return Results.Created($"/api/projects/{project.Id}", ProjectDetail.From(
+            project, scanCount: 0, team: await TeamOfAsync(db, project.TeamId, cancellationToken), role: context.CurrentUser().Role));
     }
 
     /// <summary>Whether another project already has this name; case does not count, so "Shop" and "shop" clash.</summary>
@@ -188,7 +241,7 @@ public static class ProjectEndpoints
 
     private static IResult NameTaken() => Results.Conflict(new ErrorCodeDto("projectNameTaken"));
 
-    private static async Task<IResult> Show(Guid id, EqlioDbContext db, CancellationToken cancellationToken)
+    private static async Task<IResult> Show(Guid id, HttpContext context, EqlioDbContext db, CancellationToken cancellationToken)
     {
         var row = await db.Projects
             .AsNoTracking()
@@ -202,7 +255,8 @@ public static class ProjectEndpoints
         }
 
         var score = await ScoreQuery.ForProjectAsync(db, id, cancellationToken);
-        return Results.Ok(ProjectDetail.From(row.Project, row.ScanCount, score));
+        return Results.Ok(ProjectDetail.From(
+            row.Project, row.ScanCount, score, await TeamOfAsync(db, row.Project.TeamId, cancellationToken), context.CurrentUser().Role));
     }
 
     private static async Task<IResult> Update(Guid id, ProjectRequest request, HttpContext context, EqlioDbContext db, CancellationToken cancellationToken)
@@ -223,7 +277,15 @@ public static class ProjectEndpoints
             return NameTaken();
         }
 
+        var (_, team, teamError) = await TeamChoiceAsync(request.Team, project.TeamId, context, db, cancellationToken);
+        if (teamError is not null)
+        {
+            return teamError;
+        }
+
         var before = AuditFields(project);
+        var teamChanged = project.TeamId != team;
+        project.TeamId = team;
         project.Name = valid.Name;
         project.BaseUrl = valid.BaseUrl;
         project.DefaultLanguage = valid.DefaultLanguage;
@@ -235,8 +297,15 @@ public static class ProjectEndpoints
             return NameTaken();
         }
 
+        if (teamChanged)
+        {
+            // People who cannot work on the project in its new team are no longer given its issues.
+            await IssueAssignments.ReleaseWithoutAccessAsync(db, null, id, context.CurrentUser().Id, DateTimeOffset.UtcNow, cancellationToken);
+        }
+
         var scanCount = await db.Scans.CountAsync(scan => scan.ProjectId == id, cancellationToken);
-        return Results.Ok(ProjectDetail.From(project, scanCount));
+        return Results.Ok(ProjectDetail.From(
+            project, scanCount, team: await TeamOfAsync(db, project.TeamId, cancellationToken), role: context.CurrentUser().Role));
     }
 
     private static async Task<IResult> UpdateToolbar(Guid id, ToolbarRequest request, HttpContext context, EqlioDbContext db, CancellationToken cancellationToken)
@@ -320,7 +389,12 @@ public static class ProjectEndpoints
 
     /// <summary>The fields of a project the audit log compares.</summary>
     private static object AuditFields(Project project) =>
-        new { project.Name, project.BaseUrl, project.DefaultLanguage, project.Settings };
+        new { project.Name, project.BaseUrl, project.DefaultLanguage, project.Settings, project.TeamId };
+
+    private static async Task<ProjectTeam?> TeamOfAsync(EqlioDbContext db, Guid? teamId, CancellationToken cancellationToken) =>
+        teamId is null
+            ? null
+            : await db.Teams.AsNoTracking().Where(t => t.Id == teamId).Select(t => new ProjectTeam(t.Id, t.Name)).FirstOrDefaultAsync(cancellationToken);
 
     /// <summary>Records a change of a project's settings, when anything changed.</summary>
     internal static void RecordChange(HttpContext context, EqlioDbContext db, Project project, string part, object? before, object? after)
@@ -431,7 +505,18 @@ public static class ProjectEndpoints
 public record StartScanRequest(string? Url, string? Mode = null);
 
 /// <param name="Score">The project's score: that of its latest finished scan that checked at least one page.</param>
-public record ProjectSummary(Guid Id, string Name, string BaseUrl, int ScanCount, ScanSummary? LastScan, ProjectScore? Score = null);
+/// <param name="Team">The team the project belongs to; empty for a general project.</param>
+/// <param name="Role">What the signed-in user may do in this project: their team role's equivalent in a team's project, otherwise their own role.</param>
+public record ProjectSummary(
+    Guid Id, string Name, string BaseUrl, int ScanCount, ScanSummary? LastScan, ProjectScore? Score = null, ProjectTeam? Team = null,
+    UserRole Role = UserRole.Viewer);
+
+/// <summary>The team a project belongs to.</summary>
+public record ProjectTeam(Guid Id, string Name)
+{
+    public static ProjectTeam? Of(Guid? id, IReadOnlyDictionary<Guid, string> names) =>
+        id is { } team && names.TryGetValue(team, out var name) ? new ProjectTeam(team, name) : null;
+}
 
 public record ProjectDetail(
     Guid Id,
@@ -444,9 +529,11 @@ public record ProjectDetail(
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt,
     ProjectScore? Score = null,
-    ProjectScheduleDto? Schedule = null)
+    ProjectScheduleDto? Schedule = null,
+    ProjectTeam? Team = null,
+    UserRole Role = UserRole.Viewer)
 {
-    public static ProjectDetail From(Project project, int scanCount, ProjectScore? score = null) =>
+    public static ProjectDetail From(Project project, int scanCount, ProjectScore? score = null, ProjectTeam? team = null, UserRole role = UserRole.Viewer) =>
         new(
             project.Id,
             project.Name,
@@ -458,7 +545,9 @@ public record ProjectDetail(
             project.CreatedAt,
             project.UpdatedAt,
             score,
-            ProjectScheduleDto.From(project, DateTimeOffset.UtcNow));
+            ProjectScheduleDto.From(project, DateTimeOffset.UtcNow),
+            team,
+            role);
 }
 
 /// <param name="Schedule">When the site is scanned on its own; empty when it is not.</param>

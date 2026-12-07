@@ -210,6 +210,9 @@ public static class UserEndpoints
         user.Role = role;
         db.Record(context, SecurityEventKind.RoleChanged, detail, user);
         await db.SaveChangesAsync(cancellationToken);
+        // An administrator who becomes a member or viewer no longer works on the projects of teams they are not in.
+        await IssueAssignments.ReleaseWithoutAccessAsync(
+            db, user.Id, null, context.CurrentUser().Id, time.GetUtcNow(), cancellationToken, teamProjectsOnly: true);
         await transaction.CommitAsync(cancellationToken);
         return Results.Ok(UserDto.From(user, context.CurrentUser().Id, time.GetUtcNow()));
     }

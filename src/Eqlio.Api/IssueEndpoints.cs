@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using Eqlio.Api.Accounts;
+using Eqlio.Api.Teams;
 using Eqlio.Core.Alerts;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
@@ -53,7 +54,7 @@ public static partial class IssueEndpoints
             .Produces<IssueStateDto>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
-        issues.MapPost("/issues/status", UpdateMany)
+        issues.MapPost("/issues/status", UpdateMany).ChecksProjectRolesItself()
             .WithSummary("Change the status, note, review decision or assignee of several issues")
             .Produces<IssueBulkResultDto>()
             .ProducesValidationProblem();
@@ -94,6 +95,11 @@ public static partial class IssueEndpoints
             return Results.NotFound();
         }
 
+        if (!await AssigneeMayWorkOnAsync(db, assignee, [issueId], cancellationToken))
+        {
+            return AssigneeMayNotWorkOn();
+        }
+
         if (request.Review is not null &&
             !await db.Issues.AnyAsync(issue => issue.Id == issueId && issue.Kind == ScanIssueKind.NeedsReview, cancellationToken))
         {
@@ -125,16 +131,31 @@ public static partial class IssueEndpoints
             return Results.ValidationProblem(errors);
         }
 
-        var known = await db.Issues
-            .Where(issue => ids.Contains(issue.Id))
-            .Select(issue => new { issue.Id, issue.Kind })
-            .ToListAsync(cancellationToken);
+        // Issues of projects the user cannot see are unknown to them; in each project they see, their role there decides.
+        var access = await context.ProjectAccessAsync();
+        var known = (await (from issue in db.Issues
+                            join project in db.Projects on issue.ProjectId equals project.Id
+                            where ids.Contains(issue.Id)
+                            select new { issue.Id, issue.Kind, project.TeamId })
+                .ToListAsync(cancellationToken))
+            .Where(issue => access.CanSee(issue.TeamId))
+            .ToList();
+        if (known.Count == ids.Length && known.Any(issue => access.RoleIn(issue.TeamId) < UserRole.Member))
+        {
+            return RoleMiddleware.Forbidden();
+        }
+
         if (known.Count != ids.Length)
         {
             return Results.ValidationProblem(new Dictionary<string, string[]>
             {
                 ["ids"] = [$"Unknown issues: {string.Join(", ", ids.Except(known.Select(issue => issue.Id)))}."],
             });
+        }
+
+        if (!await AssigneeMayWorkOnAsync(db, assignee, ids, cancellationToken))
+        {
+            return AssigneeMayNotWorkOn();
         }
 
         if (request.Review is not null && known.Any(issue => issue.Kind != ScanIssueKind.NeedsReview))

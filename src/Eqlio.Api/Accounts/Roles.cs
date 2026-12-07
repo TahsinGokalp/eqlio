@@ -1,5 +1,7 @@
 using System.Security.Claims;
+using Eqlio.Api.Teams;
 using Eqlio.Core.Accounts;
+using Eqlio.Core.Teams;
 using Eqlio.Core.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -10,8 +12,15 @@ namespace Eqlio.Api.Accounts;
 /// <summary>The lowest role an endpoint is open to. An endpoint's own value wins over its group's.</summary>
 public sealed record RequiredRole(UserRole Minimum);
 
-/// <summary>The signed-in user as the database has them now, read once per request by <see cref="RoleMiddleware"/>.</summary>
-public sealed record CurrentUser(Guid Id, string Email, UserRole Role);
+/// <summary>
+/// The signed-in user as the database has them now, read once per request by <see cref="RoleMiddleware"/>.
+/// <see cref="Role"/> is what they may do in this request: inside a team's project it is the role their team role
+/// stands for. <see cref="InstallationRole"/> is their role in the installation.
+/// </summary>
+public sealed record CurrentUser(Guid Id, string Email, UserRole Role)
+{
+    public UserRole InstallationRole { get; init; } = Role;
+}
 
 public static class Roles
 {
@@ -86,13 +95,36 @@ public class RoleMiddleware(RequestDelegate next)
             return;
         }
 
-        if (user.Role < Roles.Minimum(endpoint, context.Request.Method))
+        var current = new CurrentUser(userId, user.Email ?? string.Empty, user.Role);
+        context.Items[typeof(CurrentUser)] = current;
+
+        // Inside a team's project the team role decides; a project of another team is answered as if it did not exist.
+        var role = user.Role;
+        if (!ProjectAccess.SeesEverything(user.Role)
+            && ProjectScope.Of(endpoint) is { } scope
+            && await ProjectScope.TeamOfAsync(db, scope.Kind, context.GetRouteValue(scope.Parameter)?.ToString(), context.RequestAborted) is (true, var teamId))
+        {
+            if ((await context.ProjectAccessAsync()).RoleIn(teamId) is not { } projectRole)
+            {
+                await ProjectScope.Hidden().ExecuteAsync(context);
+                return;
+            }
+
+            role = projectRole;
+        }
+        else if (!ProjectAccess.SeesEverything(user.Role) && endpoint.Metadata.GetMetadata<ChecksProjectRoles>() is not null)
+        {
+            var teams = (await context.ProjectAccessAsync()).Teams.Values;
+            role = teams.Select(ProjectAccess.ToUserRole).Append(user.Role).Max();
+        }
+
+        if (role < Roles.Minimum(endpoint, context.Request.Method))
         {
             await Forbidden().ExecuteAsync(context);
             return;
         }
 
-        context.Items[typeof(CurrentUser)] = new CurrentUser(userId, user.Email ?? string.Empty, user.Role);
+        context.Items[typeof(CurrentUser)] = current with { Role = role };
         await next(context);
     }
 

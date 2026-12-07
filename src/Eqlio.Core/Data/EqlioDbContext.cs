@@ -55,6 +55,10 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<Project> Projects => Set<Project>();
 
+    public DbSet<Teams.Team> Teams => Set<Teams.Team>();
+
+    public DbSet<Teams.TeamMember> TeamMembers => Set<Teams.TeamMember>();
+
     public DbSet<Scan> Scans => Set<Scan>();
 
     public DbSet<Flows.UserFlow> UserFlows => Set<Flows.UserFlow>();
@@ -192,6 +196,24 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             project.Property(p => p.ScheduleLastOutcome).HasConversion<string>().HasMaxLength(16);
             project.HasIndex(p => p.Name);
             project.HasMany(p => p.Scans).WithOne(s => s.Project).HasForeignKey(s => s.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            // A team with projects cannot be deleted: its projects would become general and visible to everyone.
+            project.HasOne<Teams.Team>().WithMany().HasForeignKey(p => p.TeamId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Teams.Team>(team =>
+        {
+            team.Property(t => t.Name).HasMaxLength(Eqlio.Core.Teams.Team.NameMaxLength);
+            team.Property(t => t.SingleSignOnGroup).HasMaxLength(Eqlio.Core.Teams.Team.GroupMaxLength);
+            team.Property(t => t.SingleSignOnRole).HasConversion<string>().HasMaxLength(16);
+            team.HasMany(t => t.Members).WithOne().HasForeignKey(m => m.TeamId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Teams.TeamMember>(member =>
+        {
+            member.HasKey(m => new { m.TeamId, m.UserId });
+            member.Property(m => m.Role).HasConversion<string>().HasMaxLength(16);
+            member.HasIndex(m => m.UserId);
+            member.HasOne<EqlioUser>().WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<Scan>(scan =>

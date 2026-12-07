@@ -363,21 +363,23 @@ public sealed class WeeklyDigests(
     {
         var people = await db.Users.AsNoTracking()
             .Where(u => u.WeeklyDigest && u.DisabledAt == null && u.Email != null && u.InvitationHash == null)
-            .Select(u => new { u.Id, Email = u.Email!, u.MailLanguage, u.DigestWhenQuiet, u.DigestProjects })
+            .Select(u => new { u.Id, Email = u.Email!, u.MailLanguage, u.DigestWhenQuiet, u.DigestProjects, u.Role })
             .ToListAsync(cancellationToken);
         if (people.Count == 0)
         {
             return 0;
         }
 
-        // Every role sees every project, so each person gets every project, or the ones they chose that still exist.
-        var all = await db.Projects.AsNoTracking().Select(p => p.Id).ToListAsync(cancellationToken);
-        var facts = (await DigestFacts.LoadAsync(db, all, from, to, cancellationToken)).ToDictionary(p => p.Id);
+        // Each person gets the projects they can see (general ones and their teams'), or the ones of those they chose.
+        var all = await db.Projects.AsNoTracking().Select(p => new { p.Id, p.TeamId }).ToListAsync(cancellationToken);
+        var facts = (await DigestFacts.LoadAsync(db, [.. all.Select(p => p.Id)], from, to, cancellationToken)).ToDictionary(p => p.Id);
 
         var sent = 0;
         foreach (var person in people)
         {
-            var chosen = person.DigestProjects.Count == 0 ? all : person.DigestProjects.Where(facts.ContainsKey).ToList();
+            var access = await Teams.ProjectAccess.ForAsync(db, person.Id, person.Role, cancellationToken);
+            var visible = all.Where(p => access.CanSee(p.TeamId)).Select(p => p.Id).ToList();
+            var chosen = person.DigestProjects.Count == 0 ? visible : person.DigestProjects.Where(id => facts.ContainsKey(id) && visible.Contains(id)).ToList();
             var projects = facts.Values.Where(p => chosen.Contains(p.Id)).ToList();
             var (assigned, total) = await DigestFacts.AssignedAsync(db, person.Id, chosen, WeeklyDigestContent.MaxAssigned, cancellationToken);
             var content = WeeklyDigestContent.For(from, to, projects, assigned, total);

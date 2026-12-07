@@ -1,4 +1,7 @@
+using Eqlio.Api.Teams;
 using Eqlio.Core.Accounts;
+using Eqlio.Core.Issues;
+using Eqlio.Core.Teams;
 using Eqlio.Core.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -59,6 +62,7 @@ public static class SingleSignOnAccounts
 
             Act(context, user);
             await ApplyRoleAsync(context, db, users, settings, identity, user);
+            await ApplyTeamsAsync(context, db, settings, identity, user, now);
             return (user, null);
         }
 
@@ -104,6 +108,7 @@ public static class SingleSignOnAccounts
             Check(await users.AddLoginAsync(user, new UserLoginInfo(loginProvider, identity.Subject, identity.Issuer)));
             db.Record(context, SecurityEventKind.SingleSignOnLinked, identity.Issuer, user);
             await ApplyRoleAsync(context, db, users, settings, identity, user);
+            await ApplyTeamsAsync(context, db, settings, identity, user, now);
             return (user, null);
         }
 
@@ -136,6 +141,7 @@ public static class SingleSignOnAccounts
         Check(await users.AddLoginAsync(user, new UserLoginInfo(loginProvider, identity.Subject, identity.Issuer)));
         Act(context, user);
         db.Record(context, SecurityEventKind.SingleSignOnUserCreated, user.Role.Name(), user);
+        await ApplyTeamsAsync(context, db, settings, identity, user, now);
         return (user, null);
     }
 
@@ -172,6 +178,64 @@ public static class SingleSignOnAccounts
         user.Role = role;
         Check(await users.UpdateAsync(user));
         db.Record(context, SecurityEventKind.SingleSignOnRoleChanged, detail, user);
+    }
+
+    /// <summary>
+    /// Makes the user a member of every team whose single sign-on group they hold, with the role the team gives that
+    /// group, and takes them out of the teams they joined that way but whose group they no longer hold. Memberships
+    /// set by hand in Eqlio are left as they are. Nothing changes while roles are not read from the provider.
+    /// </summary>
+    private static async Task ApplyTeamsAsync(
+        HttpContext context, EqlioDbContext db, SingleSignOnSettings settings, ProviderIdentity identity, EqlioUser user, DateTimeOffset now)
+    {
+        if (settings.RoleClaim is null)
+        {
+            return;
+        }
+
+        var teams = await db.Teams.Where(t => t.SingleSignOnGroup != null).ToListAsync(context.RequestAborted);
+        if (teams.Count == 0)
+        {
+            return;
+        }
+
+        var memberships = await db.TeamMembers.Where(m => m.UserId == user.Id).ToDictionaryAsync(m => m.TeamId, context.RequestAborted);
+        var removed = false;
+        foreach (var team in teams)
+        {
+            var holds = identity.RoleValues.Contains(team.SingleSignOnGroup!, StringComparer.Ordinal);
+            memberships.TryGetValue(team.Id, out var member);
+            if (holds && member is null)
+            {
+                db.TeamMembers.Add(new TeamMember
+                {
+                    TeamId = team.Id, UserId = user.Id, Role = team.SingleSignOnRole, FromSingleSignOn = true, AddedAt = now,
+                });
+                db.Record(context, SecurityEventKind.TeamMembershipChanged,
+                    $"{team.Name}: — → {TeamEndpoints.RoleName(team.SingleSignOnRole)}", user, recordType: "team", recordId: team.Id.ToString());
+            }
+            else if (holds && member is { FromSingleSignOn: true } && member.Role != team.SingleSignOnRole)
+            {
+                db.Record(context, SecurityEventKind.TeamMembershipChanged,
+                    $"{team.Name}: {TeamEndpoints.RoleName(member.Role)} → {TeamEndpoints.RoleName(team.SingleSignOnRole)}", user,
+                    recordType: "team", recordId: team.Id.ToString());
+                member.Role = team.SingleSignOnRole;
+                removed = true;
+            }
+            else if (!holds && member is { FromSingleSignOn: true })
+            {
+                db.TeamMembers.Remove(member);
+                db.Record(context, SecurityEventKind.TeamMembershipChanged,
+                    $"{team.Name}: {TeamEndpoints.RoleName(member.Role)} → —", user, recordType: "team", recordId: team.Id.ToString());
+                removed = true;
+            }
+        }
+
+        await db.SaveChangesAsync(context.RequestAborted);
+        if (removed)
+        {
+            await IssueAssignments.ReleaseWithoutAccessAsync(db, user.Id, null, user.Id, now, context.RequestAborted);
+        }
     }
 
     /// <summary>Whether a password may be used to sign in now.</summary>

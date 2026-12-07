@@ -17,6 +17,12 @@ public enum IssueStatusCause
 
     /// <summary>The assignee's account was deleted, so the issue became unassigned.</summary>
     AccountDeleted,
+
+    /// <summary>
+    /// The assignee can no longer work on the project (they left its team, or it moved to a team they are not in),
+    /// so the issue became unassigned.
+    /// </summary>
+    AccessRemoved,
 }
 
 /// <summary>One change of an issue's status, note, review decision or assignee: who or which scan made it, and when.</summary>

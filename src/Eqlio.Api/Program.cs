@@ -155,6 +155,7 @@ api.MapAccountEndpoints();
 api.MapSingleSignOnEndpoints();
 api.MapApiTokenEndpoints();
 api.MapUserEndpoints();
+Eqlio.Api.Teams.TeamEndpoints.MapTeamEndpoints(api);
 api.MapAuditLogEndpoints();
 api.MapProjectEndpoints();
 api.MapAuthenticationEndpoints();
