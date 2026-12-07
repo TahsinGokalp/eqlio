@@ -222,6 +222,48 @@ public sealed partial class AlertApiTests
         FinishedAt = at,
     };
 
+    [Fact]
+    public async Task The_weekly_digest_leaves_out_the_projects_of_teams_the_user_is_not_in()
+    {
+        await using var app = new EqlioApp(postgres.NewDatabase());
+        var admin = await app.AdminClientAsync();
+        await SetMailAsync(admin);
+        Assert.Equal(HttpStatusCode.OK, (await admin.PutAsync("/api/settings/digest", new { day = "monday", time = "09:00", timeZone = "UTC" })).StatusCode);
+        var due = new DigestSchedule { Day = "monday", Time = "09:00", TimeZone = "UTC" }.LastDueAt(DateTimeOffset.UtcNow.AddDays(7))!.Value;
+
+        var hidden = await ProjectAsync(app, admin, "en");
+        var hiddenScan = await hidden.ScanAtAsync(due.AddDays(-2), "/");
+        hidden.Find(hiddenScan, "/", "secret", "image-alt", "critical");
+        await hidden.SaveAsync();
+        var general = await ProjectAsync(app, admin, "en");
+        var generalScan = await general.ScanAtAsync(due.AddDays(-2), "/");
+        general.Find(generalScan, "/", "logo", "image-alt", "critical");
+        await general.SaveAsync();
+
+        var team = await (await admin.PostAsync("/api/teams", new { name = "Law" })).Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+        var moved = await admin.PutAsync($"/api/projects/{hidden.Id}", new { name = hidden.Name, baseUrl = "https://example.com/", team = team.GetProperty("id").GetString() });
+        Assert.Equal(HttpStatusCode.OK, moved.StatusCode);
+
+        await using (var scope = app.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<EqlioDbContext>();
+            // One asks for every project, the other chose the hidden one by its id before it moved into the team.
+            db.Users.AddRange(
+                User("everything@example.org", UserRole.Member, digest: true, whenQuiet: true),
+                User("chosen@example.org", UserRole.Member, digest: true, projects: [hidden.Id, general.Id], whenQuiet: true));
+            await db.SaveChangesAsync();
+        }
+
+        Assert.Equal(2, await RunDigestAsync(app, due.AddMinutes(2)));
+        var messages = await smtp.WaitForAsync(2, TimeSpan.FromSeconds(10));
+        foreach (var message in messages)
+        {
+            Assert.Contains(general.Name, message.TextBody);
+            Assert.DoesNotContain(hidden.Name, message.TextBody);
+            Assert.DoesNotContain(hidden.Name, message.HtmlBody);
+        }
+    }
+
     private static EqlioUser User(
         string email, UserRole role, bool digest, List<Guid>? projects = null, bool whenQuiet = false, string? language = null, bool disabled = false) => new()
     {
