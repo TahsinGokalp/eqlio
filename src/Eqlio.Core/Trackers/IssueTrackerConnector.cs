@@ -15,7 +15,11 @@ public sealed record TrackerConnection(
 /// <summary>An issue as it was opened in the tracker.</summary>
 /// <param name="Id">What the tracker's API calls it by (<see cref="IssueTrackerLink.ExternalId"/>).</param>
 /// <param name="Url">Its page in the tracker.</param>
-public sealed record ExternalTicket(string Id, string Url);
+/// <param name="Warning">
+/// What went wrong after the issue was opened (the screenshot could not be attached), in English; the issue is not
+/// opened again for it.
+/// </param>
+public sealed record ExternalTicket(string Id, string Url, string? Warning = null);
 
 /// <summary>A file attached to an issue: the element's screenshot.</summary>
 public sealed record TrackerAttachment(string FileName, string ContentType, byte[] Content);
