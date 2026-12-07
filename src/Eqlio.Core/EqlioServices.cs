@@ -69,6 +69,7 @@ public static class EqlioServices
         services.AddScoped<WeeklyDigests>();
         services.AddSingleton<Trackers.TrackerHttp>();
         services.AddSingleton<Trackers.IIssueTrackerConnector, Trackers.GitHubConnector>();
+        services.AddSingleton<Trackers.IIssueTrackerConnector, Trackers.GitLabConnector>();
         services.AddSingleton<Trackers.IssueTrackerConnectors>();
         return services;
     }
