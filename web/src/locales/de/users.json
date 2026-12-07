@@ -129,7 +129,11 @@
       "reportDeleted": "Hat einen Bericht gelöscht",
       "retentionChanged": "Hat geändert, wie lange Scanergebnisse aufbewahrt werden",
       "scanDataCleanedUp": "Hat die Aufbewahrungsregeln sofort angewendet",
-      "auditLogSettingsChanged": "Hat die Einstellungen des Änderungsprotokolls geändert"
+      "auditLogSettingsChanged": "Hat die Einstellungen des Änderungsprotokolls geändert",
+      "teamCreated": "Hat das Team {detail} angelegt",
+      "teamChanged": "Hat das Team {detail} geändert",
+      "teamDeleted": "Hat das Team {detail} gelöscht",
+      "teamMembershipChanged": "Hat die Teammitgliedschaft von {target} geändert: {detail}"
     },
     "openLog": "Ganzes Änderungsprotokoll öffnen"
   },

@@ -129,7 +129,11 @@
       "reportDeleted": "Deleted a report",
       "retentionChanged": "Changed how long scan results are kept",
       "scanDataCleanedUp": "Applied the retention rules now",
-      "auditLogSettingsChanged": "Changed the audit log settings"
+      "auditLogSettingsChanged": "Changed the audit log settings",
+      "teamCreated": "Created the team {detail}",
+      "teamChanged": "Changed the team {detail}",
+      "teamDeleted": "Deleted the team {detail}",
+      "teamMembershipChanged": "Changed the team membership of {target}: {detail}"
     },
     "openLog": "Open the whole audit log"
   },

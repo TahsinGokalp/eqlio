@@ -129,7 +129,11 @@
       "reportDeleted": "Eliminou um relatório",
       "retentionChanged": "Alterou durante quanto tempo os resultados de análise são mantidos",
       "scanDataCleanedUp": "Aplicou agora as regras de retenção",
-      "auditLogSettingsChanged": "Alterou as definições do registo de auditoria"
+      "auditLogSettingsChanged": "Alterou as definições do registo de auditoria",
+      "teamCreated": "Criou a equipa {detail}",
+      "teamChanged": "Alterou a equipa {detail}",
+      "teamDeleted": "Eliminou a equipa {detail}",
+      "teamMembershipChanged": "Alterou a participação de {target} numa equipa: {detail}"
     },
     "openLog": "Abrir todo o registo de auditoria"
   },

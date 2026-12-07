@@ -17,6 +17,9 @@ export function describeChange(change: IssueStatusChange, t: Translate): string[
   if (change.cause === 'accountDeleted') {
     return [t('issues.activity.accountDeleted')]
   }
+  if (change.cause === 'accessRemoved') {
+    return [t('issues.activity.accessRemoved', { from: change.fromAssignee ?? gone })]
+  }
 
   const lines: string[] = []
   if (change.fromStatus !== change.toStatus) {

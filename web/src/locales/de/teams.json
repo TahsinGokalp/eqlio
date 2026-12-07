@@ -1,0 +1,86 @@
+{
+  "title": "Teams",
+  "intro": "Teams teilen die Projekte der Organisation auf ihre Bereiche auf. Personen sehen die allgemeinen Projekte und die ihrer eigenen Teams, von anderen Teams nichts. Inhaber und Administratoren sehen alle Projekte.",
+  "loadFailed": "Die Teams konnten nicht geladen werden.",
+  "rolesTitle": "Rollen im Team",
+  "roles": {
+    "manager": "Teamleitung",
+    "member": "Mitglied",
+    "viewer": "Betrachter"
+  },
+  "roleDescriptions": {
+    "manager": "Alles, was ein Mitglied tut, und ändert außerdem die Einstellungen der Projekte des Teams und löscht deren Scans und Prüfungen.",
+    "member": "Startet Scans, arbeitet an Problemen und Prüfungen und erstellt Berichte in den Projekten des Teams.",
+    "viewer": "Liest die Projekte des Teams und ändert nichts."
+  },
+  "overview": {
+    "title": "Übersicht nach Team",
+    "hint": "Bewertungen und offene Probleme der Projekte jedes Teams und der allgemeinen Projekte.",
+    "team": "Team",
+    "projects": "Projekte",
+    "average": "Durchschnittliche Bewertung",
+    "lowest": "Niedrigste Bewertung",
+    "open": "Offene Probleme",
+    "bySeverity": "{critical} kritisch, {serious} schwerwiegend",
+    "general": "Allgemeine Projekte",
+    "tableLabel": "Bewertungen und offene Probleme nach Team"
+  },
+  "create": {
+    "title": "Neues Team",
+    "hint": "Das Team eines Projekts wird auf der Einstellungsseite des Projekts gewählt.",
+    "submit": "Team anlegen",
+    "submitting": "Wird angelegt …",
+    "done": "Das Team {name} wurde angelegt.",
+    "failed": "Das Team konnte nicht angelegt werden."
+  },
+  "form": {
+    "name": "Name",
+    "nameRequired": "Geben Sie einen Namen ein.",
+    "nameInvalid": "Verwenden Sie höchstens 100 Zeichen.",
+    "nameTaken": "Ein anderes Team hat bereits diesen Namen.",
+    "group": "Single-Sign-on-Gruppe (optional)",
+    "groupHint": "Personen, deren Gruppen- oder Rollen-Claim diesen Wert enthält, treten dem Team bei jeder Anmeldung bei und verlassen es, wenn sie ihn nicht mehr haben.",
+    "groupRole": "Rolle, die die Gruppe gibt"
+  },
+  "list": {
+    "empty": "Es gibt noch keine Teams, daher sind alle Projekte allgemein.",
+    "projects": "keine Projekte | 1 Projekt | {count} Projekte",
+    "group": "Single-Sign-on-Gruppe {group} als {role}",
+    "edit": "Ändern",
+    "editOf": "Team {name} ändern",
+    "save": "Speichern",
+    "saved": "Das Team {name} wurde gespeichert.",
+    "delete": "Löschen",
+    "deleteOf": "Team {name} löschen",
+    "actionFailed": "Die Änderung konnte nicht gespeichert werden."
+  },
+  "members": {
+    "title": "Mitglieder",
+    "empty": "Das Team hat noch keine Mitglieder.",
+    "label": "Mitglieder von {name}",
+    "email": "E-Mail-Adresse",
+    "role": "Rolle",
+    "actions": "Aktionen",
+    "fromSso": "Über Single Sign-on",
+    "disabled": "Konto deaktiviert",
+    "roleOf": "Rolle von {email}",
+    "roleChanged": "Die Rolle von {email} wurde geändert.",
+    "remove": "Entfernen",
+    "removeOf": "{email} aus {team} entfernen",
+    "removed": "{email} wurde aus dem Team entfernt.",
+    "addTo": "Mitglied zu {name} hinzufügen",
+    "user": "Benutzer",
+    "userHint": "Inhaber und Administratoren sehen alle Projekte und stehen daher nicht in der Liste.",
+    "chooseUser": "Benutzer wählen",
+    "add": "Hinzufügen",
+    "added": "{email} wurde {team} als {role} hinzugefügt."
+  },
+  "delete": {
+    "title": "Team {name} löschen?",
+    "body": "Nur ein Team ohne Projekte kann gelöscht werden. Seine Mitglieder behalten ihre Konten.",
+    "confirm": "Team löschen",
+    "deleting": "Wird gelöscht …",
+    "done": "Das Team {name} wurde gelöscht.",
+    "hasProjects": "Das Team hat noch Projekte. Verschieben Sie sie zuerst in ein anderes Team oder machen Sie sie allgemein."
+  }
+}

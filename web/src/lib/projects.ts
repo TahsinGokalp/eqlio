@@ -106,7 +106,7 @@ export const projectFields: ProjectField[] = [
 /** For each invalid field, the key of its message under `projects.errors`. */
 export type ProjectErrors = Partial<Record<ProjectField, string>>
 
-export function toForm(project?: ProjectInput): ProjectForm {
+export function toForm(project?: Omit<ProjectInput, 'team'>): ProjectForm {
   const settings = project?.settings ?? defaultSettings()
   return {
     name: project?.name ?? '',

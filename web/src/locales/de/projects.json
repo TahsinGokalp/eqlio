@@ -10,7 +10,8 @@
     "scans": "Prüfungen",
     "never": "Noch nicht geprüft",
     "empty": "Noch keine Projekte. Legen Sie Ihre erste Website mit „Neues Projekt“ an.",
-    "loadFailed": "Die Projekte konnten nicht geladen werden."
+    "loadFailed": "Die Projekte konnten nicht geladen werden.",
+    "team": "Team: {team}"
   },
   "form": {
     "createTitle": "Neues Projekt",
@@ -76,7 +77,10 @@
     "reportLogo": {
       "heading": "Berichtslogo",
       "hint": "Die Berichte dieses Projekts zeigen sein eigenes Logo statt des Logos der Installation. Ohne eigenes Logo zeigen sie das Logo der Installation, das unter Darstellung festgelegt wird."
-    }
+    },
+    "team": "Team",
+    "teamHint": "Personen außerhalb des Teams sehen seine Projekte nicht. Ein allgemeines Projekt sehen alle.",
+    "teamNone": "Keins (allgemeines Projekt)"
   },
   "viewport": {
     "desktop": "Desktop",
@@ -125,7 +129,8 @@
       "understanding": "{number} verstehen"
     },
     "reviewIntro": "Ergebnisse, bei denen die automatischen Prüfungen nicht entscheiden konnten, zum Beispiel Text auf einem Hintergrundbild. Sie zählen erst, wenn eine Person sie als Problem einstuft.",
-    "reviewLink": "Liste der zu prüfenden Ergebnisse öffnen"
+    "reviewLink": "Liste der zu prüfenden Ergebnisse öffnen",
+    "team": "Team: {team}"
   },
   "scan": {
     "heading": "Prüfung starten",

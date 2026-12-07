@@ -13,7 +13,8 @@
     "storage": "Almacenamiento",
     "users": "Usuarios",
     "sso": "Inicio de sesión único",
-    "auditLog": "Registro de actividad"
+    "auditLog": "Registro de actividad",
+    "teams": "Equipos"
   },
   "userMenu": "Menú de la cuenta de {email}",
   "signedInAs": "Sesión iniciada como",

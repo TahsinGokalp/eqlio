@@ -13,7 +13,8 @@
     "storage": "Opslag",
     "users": "Gebruikers",
     "sso": "Single sign-on",
-    "auditLog": "Auditlog"
+    "auditLog": "Auditlog",
+    "teams": "Teams"
   },
   "userMenu": "Accountmenu voor {email}",
   "signedInAs": "Ingelogd als",

@@ -10,7 +10,8 @@
     "scans": "Analyses",
     "never": "Pas encore analysé",
     "empty": "Aucun projet pour l'instant. Ajoutez votre premier site web avec « Nouveau projet ».",
-    "loadFailed": "Les projets n'ont pas pu être chargés."
+    "loadFailed": "Les projets n'ont pas pu être chargés.",
+    "team": "Équipe : {team}"
   },
   "form": {
     "createTitle": "Nouveau projet",
@@ -76,7 +77,10 @@
     "reportLogo": {
       "heading": "Logo des rapports",
       "hint": "Les rapports de ce projet affichent son propre logo à la place de celui de l'installation. Sans logo, ils affichent celui de l'installation, défini sous Apparence."
-    }
+    },
+    "team": "Équipe",
+    "teamHint": "Les personnes hors de l'équipe ne voient pas ses projets. Tout le monde voit un projet général.",
+    "teamNone": "Aucune (projet général)"
   },
   "viewport": {
     "desktop": "Bureau",
@@ -125,7 +129,8 @@
       "understanding": "Comprendre {number}"
     },
     "reviewIntro": "Résultats que les vérifications automatiques n'ont pas pu trancher, par exemple du texte sur une image de fond. Ils ne sont pas comptés tant qu'une personne ne les considère pas comme un problème.",
-    "reviewLink": "Ouvrir la liste à examiner"
+    "reviewLink": "Ouvrir la liste à examiner",
+    "team": "Équipe : {team}"
   },
   "scan": {
     "heading": "Lancer une analyse",

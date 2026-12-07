@@ -4,7 +4,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
-import { api, ConflictError, NotFoundError, UnauthorizedError, ValidationError } from '@/api'
+import { api, ConflictError, NotFoundError, UnauthorizedError, ValidationError, type Team } from '@/api'
 import ChoiceGroup from '@/components/form/ChoiceGroup.vue'
 import FormField from '@/components/form/FormField.vue'
 import Textarea from '@/components/form/Textarea.vue'
@@ -18,6 +18,7 @@ import { Input } from '@/components/ui/input'
 import { locales } from '@/i18n'
 import { commonErrorMessage } from '@/lib/errors'
 import { useDocumentTitle } from '@/lib/documentTitle'
+import { hasInstallationRole } from '@/session'
 import {
   extraModes,
   projectFields,
@@ -43,6 +44,10 @@ const formError = ref('')
 const saving = ref(false)
 const loadState = ref<'loading' | 'ready' | 'notFound' | 'loadFailed'>(editing.value ? 'loading' : 'ready')
 const projectName = ref('')
+/** The project's team: a team's id, or `none` for a general project. Only owners and administrators choose it. */
+const team = ref('none')
+const teams = ref<Team[]>([])
+const choosesTeam = computed(() => hasInstallationRole('admin') && teams.value.length > 0)
 useDocumentTitle(() => (editing.value ? projectName.value : ''))
 
 const languageOptions = locales.map((locale) => ({ value: locale.code, label: locale.name, lang: locale.code }))
@@ -95,9 +100,24 @@ function limitFor(field: ProjectField): number {
   }
 }
 
+async function loadTeams() {
+  if (!hasInstallationRole('admin')) {
+    return
+  }
+
+  try {
+    teams.value = await api.listTeams()
+  } catch {
+    // Without the list the project keeps its team; the field is left out.
+    teams.value = []
+  }
+}
+
 async function load() {
+  void loadTeams()
   if (!projectId.value) {
     form.value = toForm()
+    team.value = 'none'
     loadState.value = 'ready'
     return
   }
@@ -106,6 +126,7 @@ async function load() {
   try {
     const project = await api.getProject(projectId.value)
     form.value = toForm(project)
+    team.value = project.team?.id ?? 'none'
     projectName.value = project.name
     loadState.value = 'ready'
   } catch (failure) {
@@ -137,7 +158,7 @@ async function submit() {
 
   saving.value = true
   try {
-    const input = toInput(form.value)
+    const input = { ...toInput(form.value), team: choosesTeam.value ? team.value : undefined }
     const saved = projectId.value ? await api.updateProject(projectId.value, input) : await api.createProject(input)
     toast.success(t(projectId.value ? 'projects.form.saved' : 'projects.form.created'))
     await router.push({ name: 'project', params: { id: saved.id } })
@@ -216,6 +237,17 @@ const backLink = computed(() =>
                 :options="languageOptions"
                 :error="error('defaultLanguage')"
               />
+              <FormField v-if="choosesTeam" id="project-team" v-slot="field" :label="t('projects.form.team')" :hint="t('projects.form.teamHint')">
+                <select
+                  v-bind="field"
+                  v-model="team"
+                  class="border-input bg-background focus-visible:ring-ring h-9 w-full max-w-md rounded-md border px-3 text-sm outline-hidden focus-visible:ring-2"
+                  data-testid="project-team"
+                >
+                  <option value="none">{{ t('projects.form.teamNone') }}</option>
+                  <option v-for="option in teams" :key="option.id" :value="option.id">{{ option.name }}</option>
+                </select>
+              </FormField>
             </FieldGroup>
           </CardContent>
         </Card>

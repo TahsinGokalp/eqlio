@@ -322,7 +322,8 @@
     "reassigned": "Toegewezen aan {to} in plaats van {from}",
     "unassigned": "Niet meer toegewezen aan {from}",
     "accountDisabled": "Toewijzing opgeheven: het account van {from} is uitgeschakeld",
-    "accountDeleted": "Toewijzing opgeheven: het account van de toegewezen persoon is verwijderd"
+    "accountDeleted": "Toewijzing opgeheven: het account van de toegewezen persoon is verwijderd",
+    "accessRemoved": "Toewijzing opgeheven: {from} kan niet meer aan dit project werken"
   },
   "comments": {
     "label": "Een opmerking toevoegen",

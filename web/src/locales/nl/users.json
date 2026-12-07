@@ -129,7 +129,11 @@
       "reportDeleted": "Heeft een rapport verwijderd",
       "retentionChanged": "Heeft gewijzigd hoe lang scanresultaten worden bewaard",
       "scanDataCleanedUp": "Heeft de bewaarregels nu toegepast",
-      "auditLogSettingsChanged": "Heeft de instellingen van het auditlog gewijzigd"
+      "auditLogSettingsChanged": "Heeft de instellingen van het auditlog gewijzigd",
+      "teamCreated": "Heeft het team {detail} aangemaakt",
+      "teamChanged": "Heeft het team {detail} gewijzigd",
+      "teamDeleted": "Heeft het team {detail} verwijderd",
+      "teamMembershipChanged": "Heeft het teamlidmaatschap van {target} gewijzigd: {detail}"
     },
     "openLog": "Het volledige auditlog openen"
   },

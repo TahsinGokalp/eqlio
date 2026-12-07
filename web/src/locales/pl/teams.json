@@ -1,0 +1,86 @@
+{
+  "title": "Zespoły",
+  "intro": "Zespoły dzielą projekty organizacji między jej działy. Każdy widzi projekty ogólne i projekty swoich zespołów, a nic z innych zespołów. Właściciele i administratorzy widzą wszystkie projekty.",
+  "loadFailed": "Nie udało się wczytać zespołów.",
+  "rolesTitle": "Role w zespole",
+  "roles": {
+    "manager": "Kierownik",
+    "member": "Członek",
+    "viewer": "Czytelnik"
+  },
+  "roleDescriptions": {
+    "manager": "Wszystko, co robi członek, a także zmienia ustawienia projektów zespołu i usuwa ich skany i audyty.",
+    "member": "Uruchamia skany, pracuje nad problemami i audytami oraz tworzy raporty w projektach zespołu.",
+    "viewer": "Przegląda projekty zespołu i niczego nie zmienia."
+  },
+  "overview": {
+    "title": "Przegląd według zespołów",
+    "hint": "Wyniki i otwarte problemy projektów każdego zespołu oraz projektów ogólnych.",
+    "team": "Zespół",
+    "projects": "Projekty",
+    "average": "Średni wynik",
+    "lowest": "Najniższy wynik",
+    "open": "Otwarte problemy",
+    "bySeverity": "krytyczne: {critical}, poważne: {serious}",
+    "general": "Projekty ogólne",
+    "tableLabel": "Wyniki i otwarte problemy według zespołów"
+  },
+  "create": {
+    "title": "Nowy zespół",
+    "hint": "Zespół projektu wybiera się na stronie ustawień projektu.",
+    "submit": "Utwórz zespół",
+    "submitting": "Tworzenie…",
+    "done": "Utworzono zespół {name}.",
+    "failed": "Nie udało się utworzyć zespołu."
+  },
+  "form": {
+    "name": "Nazwa",
+    "nameRequired": "Wpisz nazwę.",
+    "nameInvalid": "Użyj najwyżej 100 znaków.",
+    "nameTaken": "Inny zespół ma już tę nazwę.",
+    "group": "Grupa jednokrotnego logowania (opcjonalnie)",
+    "groupHint": "Osoby, których deklaracja grupy lub roli zawiera tę wartość, dołączają do zespołu przy każdym logowaniu i opuszczają go, gdy już jej nie mają.",
+    "groupRole": "Rola nadawana przez grupę"
+  },
+  "list": {
+    "empty": "Nie ma jeszcze zespołów, więc wszystkie projekty są ogólne.",
+    "projects": "brak projektów | 1 projekt | {count} projekty | {count} projektów",
+    "group": "grupa jednokrotnego logowania {group} jako {role}",
+    "edit": "Zmień",
+    "editOf": "Zmień zespół {name}",
+    "save": "Zapisz",
+    "saved": "Zapisano zespół {name}.",
+    "delete": "Usuń",
+    "deleteOf": "Usuń zespół {name}",
+    "actionFailed": "Nie udało się zapisać zmiany."
+  },
+  "members": {
+    "title": "Członkowie",
+    "empty": "Zespół nie ma jeszcze członków.",
+    "label": "Członkowie zespołu {name}",
+    "email": "Adres e-mail",
+    "role": "Rola",
+    "actions": "Działania",
+    "fromSso": "Z jednokrotnego logowania",
+    "disabled": "Konto wyłączone",
+    "roleOf": "Rola {email}",
+    "roleChanged": "Zmieniono rolę {email}.",
+    "remove": "Usuń",
+    "removeOf": "Usuń {email} z zespołu {team}",
+    "removed": "Usunięto {email} z zespołu.",
+    "addTo": "Dodaj członka do zespołu {name}",
+    "user": "Użytkownik",
+    "userHint": "Właściciele i administratorzy widzą wszystkie projekty, więc nie ma ich na liście.",
+    "chooseUser": "Wybierz użytkownika",
+    "add": "Dodaj",
+    "added": "Dodano {email} do zespołu {team} jako: {role}."
+  },
+  "delete": {
+    "title": "Usunąć zespół {name}?",
+    "body": "Usunąć można tylko zespół bez projektów. Jego członkowie zachowują konta.",
+    "confirm": "Usuń zespół",
+    "deleting": "Usuwanie…",
+    "done": "Usunięto zespół {name}.",
+    "hasProjects": "Zespół ma jeszcze projekty. Najpierw przenieś je do innego zespołu albo zmień je na ogólne."
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "title": "Teams",
+  "intro": "Teams verdelen de projecten van de organisatie over haar afdelingen. Iedereen ziet de algemene projecten en die van de eigen teams, en niets van andere teams. Eigenaren en beheerders zien alle projecten.",
+  "loadFailed": "De teams konden niet worden geladen.",
+  "rolesTitle": "Rollen in een team",
+  "roles": {
+    "manager": "Teamleider",
+    "member": "Lid",
+    "viewer": "Lezer"
+  },
+  "roleDescriptions": {
+    "manager": "Alles wat een lid doet, en wijzigt ook de instellingen van de projecten van het team en verwijdert hun scans en audits.",
+    "member": "Start scans, werkt aan problemen en audits en maakt rapporten in de projecten van het team.",
+    "viewer": "Leest de projecten van het team en wijzigt niets."
+  },
+  "overview": {
+    "title": "Overzicht per team",
+    "hint": "De scores en open problemen van de projecten van elk team en van de algemene projecten.",
+    "team": "Team",
+    "projects": "Projecten",
+    "average": "Gemiddelde score",
+    "lowest": "Laagste score",
+    "open": "Open problemen",
+    "bySeverity": "{critical} kritiek, {serious} ernstig",
+    "general": "Algemene projecten",
+    "tableLabel": "Scores en open problemen per team"
+  },
+  "create": {
+    "title": "Nieuw team",
+    "hint": "Het team van een project kies je op de instellingenpagina van het project.",
+    "submit": "Team aanmaken",
+    "submitting": "Bezig met aanmaken…",
+    "done": "Het team {name} is aangemaakt.",
+    "failed": "Het team kon niet worden aangemaakt."
+  },
+  "form": {
+    "name": "Naam",
+    "nameRequired": "Vul een naam in.",
+    "nameInvalid": "Gebruik hoogstens 100 tekens.",
+    "nameTaken": "Een ander team heeft deze naam al.",
+    "group": "Single sign-on-groep (optioneel)",
+    "groupHint": "Mensen bij wie de groeps- of rolclaim deze waarde bevat, worden bij elke aanmelding lid van het team en verlaten het als ze de waarde niet meer hebben.",
+    "groupRole": "Rol die de groep geeft"
+  },
+  "list": {
+    "empty": "Er zijn nog geen teams, dus alle projecten zijn algemeen.",
+    "projects": "geen projecten | 1 project | {count} projecten",
+    "group": "single sign-on-groep {group} als {role}",
+    "edit": "Wijzigen",
+    "editOf": "Team {name} wijzigen",
+    "save": "Opslaan",
+    "saved": "Het team {name} is opgeslagen.",
+    "delete": "Verwijderen",
+    "deleteOf": "Team {name} verwijderen",
+    "actionFailed": "De wijziging kon niet worden opgeslagen."
+  },
+  "members": {
+    "title": "Leden",
+    "empty": "Het team heeft nog geen leden.",
+    "label": "Leden van {name}",
+    "email": "E-mailadres",
+    "role": "Rol",
+    "actions": "Acties",
+    "fromSso": "Via single sign-on",
+    "disabled": "Account uitgeschakeld",
+    "roleOf": "Rol van {email}",
+    "roleChanged": "De rol van {email} is gewijzigd.",
+    "remove": "Verwijderen",
+    "removeOf": "{email} uit {team} verwijderen",
+    "removed": "{email} is uit het team verwijderd.",
+    "addTo": "Lid toevoegen aan {name}",
+    "user": "Gebruiker",
+    "userHint": "Eigenaren en beheerders zien alle projecten en staan daarom niet in de lijst.",
+    "chooseUser": "Kies een gebruiker",
+    "add": "Toevoegen",
+    "added": "{email} is als {role} aan {team} toegevoegd."
+  },
+  "delete": {
+    "title": "Team {name} verwijderen?",
+    "body": "Alleen een team zonder projecten kan worden verwijderd. De leden houden hun account.",
+    "confirm": "Team verwijderen",
+    "deleting": "Bezig met verwijderen…",
+    "done": "Het team {name} is verwijderd.",
+    "hasProjects": "Het team heeft nog projecten. Verplaats ze eerst naar een ander team of maak ze algemeen."
+  }
+}

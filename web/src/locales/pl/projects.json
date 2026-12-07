@@ -10,7 +10,8 @@
     "scans": "Skanowania",
     "never": "Jeszcze nie skanowano",
     "empty": "Brak projektów. Dodaj pierwszą witrynę przyciskiem „Nowy projekt”.",
-    "loadFailed": "Nie udało się wczytać projektów."
+    "loadFailed": "Nie udało się wczytać projektów.",
+    "team": "Zespół: {team}"
   },
   "form": {
     "createTitle": "Nowy projekt",
@@ -76,7 +77,10 @@
     "reportLogo": {
       "heading": "Logo w raportach",
       "hint": "Raporty tego projektu pokazują jego własne logo zamiast logo instalacji. Bez niego pokazują logo instalacji ustawione w sekcji Wygląd."
-    }
+    },
+    "team": "Zespół",
+    "teamHint": "Osoby spoza zespołu nie widzą jego projektów. Projekt ogólny widzą wszyscy.",
+    "teamNone": "Brak (projekt ogólny)"
   },
   "viewport": {
     "desktop": "Komputer",
@@ -125,7 +129,8 @@
       "understanding": "Objaśnienie {number}"
     },
     "reviewIntro": "Wyniki, których kontrole automatyczne nie mogły rozstrzygnąć, na przykład tekst na obrazie tła. Nie są liczone, dopóki człowiek nie uzna ich za problem.",
-    "reviewLink": "Otwórz listę do przejrzenia"
+    "reviewLink": "Otwórz listę do przejrzenia",
+    "team": "Zespół: {team}"
   },
   "scan": {
     "heading": "Uruchom skanowanie",

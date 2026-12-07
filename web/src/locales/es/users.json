@@ -129,7 +129,11 @@
       "reportDeleted": "Eliminó un informe",
       "retentionChanged": "Cambió cuánto tiempo se guardan los resultados de análisis",
       "scanDataCleanedUp": "Aplicó ahora las reglas de conservación",
-      "auditLogSettingsChanged": "Cambió los ajustes del registro de actividad"
+      "auditLogSettingsChanged": "Cambió los ajustes del registro de actividad",
+      "teamCreated": "Creó el equipo {detail}",
+      "teamChanged": "Cambió el equipo {detail}",
+      "teamDeleted": "Eliminó el equipo {detail}",
+      "teamMembershipChanged": "Cambió la pertenencia de {target} a un equipo: {detail}"
     },
     "openLog": "Abrir todo el registro de actividad"
   },

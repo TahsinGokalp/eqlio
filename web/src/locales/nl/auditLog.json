@@ -80,7 +80,11 @@
     "scanDataCleanedUp": "Bewaarregels handmatig toegepast",
     "reportShareCreated": "Rapportlink gemaakt",
     "reportShareRevoked": "Rapportlink ingetrokken",
-    "auditLogSettingsChanged": "Instellingen van auditlog gewijzigd"
+    "auditLogSettingsChanged": "Instellingen van auditlog gewijzigd",
+    "teamCreated": "Team aangemaakt",
+    "teamChanged": "Team gewijzigd",
+    "teamDeleted": "Team verwijderd",
+    "teamMembershipChanged": "Teamlidmaatschap gewijzigd"
   },
   "signIn": {
     "wrongPassword": "onjuist wachtwoord",

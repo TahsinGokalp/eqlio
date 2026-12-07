@@ -1,0 +1,86 @@
+{
+  "title": "Team",
+  "intro": "I team suddividono i progetti dell'organizzazione tra i suoi reparti. Ognuno vede i progetti generali e quelli dei propri team, e nulla degli altri team. Proprietari e amministratori vedono tutti i progetti.",
+  "loadFailed": "Impossibile caricare i team.",
+  "rolesTitle": "Ruoli in un team",
+  "roles": {
+    "manager": "Responsabile",
+    "member": "Membro",
+    "viewer": "Lettore"
+  },
+  "roleDescriptions": {
+    "manager": "Tutto ciò che fa un membro e inoltre modifica le impostazioni dei progetti del team ed elimina le loro scansioni e verifiche.",
+    "member": "Avvia scansioni, lavora su problemi e verifiche e crea report nei progetti del team.",
+    "viewer": "Consulta i progetti del team senza modificare nulla."
+  },
+  "overview": {
+    "title": "Panoramica per team",
+    "hint": "Punteggi e problemi aperti dei progetti di ogni team e dei progetti generali.",
+    "team": "Team",
+    "projects": "Progetti",
+    "average": "Punteggio medio",
+    "lowest": "Punteggio più basso",
+    "open": "Problemi aperti",
+    "bySeverity": "{critical} critici, {serious} gravi",
+    "general": "Progetti generali",
+    "tableLabel": "Punteggi e problemi aperti per team"
+  },
+  "create": {
+    "title": "Nuovo team",
+    "hint": "Il team di un progetto si sceglie nella pagina delle impostazioni del progetto.",
+    "submit": "Crea team",
+    "submitting": "Creazione…",
+    "done": "Il team {name} è stato creato.",
+    "failed": "Impossibile creare il team."
+  },
+  "form": {
+    "name": "Nome",
+    "nameRequired": "Inserisci un nome.",
+    "nameInvalid": "Usa al massimo 100 caratteri.",
+    "nameTaken": "Un altro team ha già questo nome.",
+    "group": "Gruppo di accesso unico (facoltativo)",
+    "groupHint": "Le persone il cui claim di gruppo o ruolo contiene questo valore entrano nel team a ogni accesso e ne escono quando non lo hanno più.",
+    "groupRole": "Ruolo dato dal gruppo"
+  },
+  "list": {
+    "empty": "Non ci sono ancora team, quindi tutti i progetti sono generali.",
+    "projects": "nessun progetto | 1 progetto | {count} progetti",
+    "group": "gruppo di accesso unico {group} come {role}",
+    "edit": "Modifica",
+    "editOf": "Modifica il team {name}",
+    "save": "Salva",
+    "saved": "Il team {name} è stato salvato.",
+    "delete": "Elimina",
+    "deleteOf": "Elimina il team {name}",
+    "actionFailed": "Impossibile salvare la modifica."
+  },
+  "members": {
+    "title": "Membri",
+    "empty": "Il team non ha ancora membri.",
+    "label": "Membri di {name}",
+    "email": "Indirizzo e-mail",
+    "role": "Ruolo",
+    "actions": "Azioni",
+    "fromSso": "Tramite accesso unico",
+    "disabled": "Account disattivato",
+    "roleOf": "Ruolo di {email}",
+    "roleChanged": "Il ruolo di {email} è stato modificato.",
+    "remove": "Rimuovi",
+    "removeOf": "Rimuovi {email} da {team}",
+    "removed": "{email} è stato rimosso dal team.",
+    "addTo": "Aggiungi un membro a {name}",
+    "user": "Utente",
+    "userHint": "Proprietari e amministratori vedono tutti i progetti, quindi non sono elencati.",
+    "chooseUser": "Scegli un utente",
+    "add": "Aggiungi",
+    "added": "{email} è stato aggiunto a {team} come {role}."
+  },
+  "delete": {
+    "title": "Eliminare il team {name}?",
+    "body": "Si può eliminare solo un team senza progetti. I suoi membri mantengono i loro account.",
+    "confirm": "Elimina team",
+    "deleting": "Eliminazione…",
+    "done": "Il team {name} è stato eliminato.",
+    "hasProjects": "Il team ha ancora progetti. Spostali prima in un altro team o rendili generali."
+  }
+}

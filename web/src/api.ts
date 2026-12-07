@@ -761,7 +761,7 @@ export interface IssueStatusChange {
    * `manual`; a scan's `foundAgain` or `notFound`; or `accountDisabled` / `accountDeleted` when the assignee's account
    * was disabled or deleted and the issue became unassigned.
    */
-  cause: 'manual' | 'foundAgain' | 'notFound' | 'accountDisabled' | 'accountDeleted'
+  cause: 'manual' | 'foundAgain' | 'notFound' | 'accountDisabled' | 'accountDeleted' | 'accessRemoved'
   /** The e-mail address of the person who made the change. */
   changedBy: string | null
   /** The scan that made an automatic change. */
@@ -999,6 +999,8 @@ export interface ProjectInput {
   baseUrl: string
   defaultLanguage: ProjectLanguage
   settings: ScanSettings
+  /** A team's id, or `none` for a general project; left out to keep the project's team. Owners and administrators only. */
+  team?: string
 }
 
 export const toolbarFeatures = ['text', 'spacing', 'font', 'colors', 'links', 'motion', 'guide', 'read'] as const
@@ -1068,8 +1070,18 @@ export interface ProjectSchedule {
   lastScanId: string | null
 }
 
-export interface ProjectDetail extends ProjectInput {
+/** The team a project belongs to. */
+export interface ProjectTeam {
   id: string
+  name: string
+}
+
+export interface ProjectDetail extends Omit<ProjectInput, 'team'> {
+  id: string
+  /** Null for a general project; left out by older servers. */
+  team?: ProjectTeam | null
+  /** What the signed-in user may do in this project: in a team's project, what their team role stands for. */
+  role?: UserRole
   toolbar: ToolbarSettings
   /** Left out by older servers. */
   schedule?: ProjectSchedule
@@ -1088,6 +1100,57 @@ export interface ProjectSummary {
   lastScan: ScanSummary | null
   /** The project's score, from its latest finished scan that checked a page. */
   score?: ProjectScore | null
+  /** Null for a general project; left out by older servers. */
+  team?: ProjectTeam | null
+  role?: UserRole
+}
+
+export type TeamRole = 'manager' | 'member' | 'viewer'
+
+export const teamRoles: readonly TeamRole[] = ['manager', 'member', 'viewer']
+
+export interface TeamMember {
+  userId: string
+  email: string
+  role: TeamRole
+  /** The membership came from the single sign-on group and goes when the user leaves it. */
+  fromSingleSignOn: boolean
+  disabled: boolean
+}
+
+export interface Team {
+  id: string
+  name: string
+  /** A value of the single sign-on role claim whose holders join the team at sign-in. */
+  singleSignOnGroup: string | null
+  singleSignOnRole: TeamRole
+  /** How many projects belong to the team. */
+  projects: number
+  members: TeamMember[]
+  createdAt: string
+}
+
+export interface TeamInput {
+  name: string
+  singleSignOnGroup?: string | null
+  singleSignOnRole?: TeamRole
+}
+
+export interface TeamOverviewRow {
+  /** Null for the general projects. */
+  teamId: string | null
+  name: string | null
+  projects: number
+  scoredProjects: number
+  averageScore: number | null
+  lowestScore: number | null
+  openIssues: { critical: number; serious: number; moderate: number; minor: number }
+  openTotal: number
+}
+
+export interface TeamOverview {
+  teams: TeamOverviewRow[]
+  general: TeamOverviewRow
 }
 
 export type AiProviderKind = 'openAiCompatible' | 'anthropic'
@@ -1332,6 +1395,10 @@ export type SecurityEventKind =
   | 'retentionChanged'
   | 'scanDataCleanedUp'
   | 'auditLogSettingsChanged'
+  | 'teamCreated'
+  | 'teamChanged'
+  | 'teamDeleted'
+  | 'teamMembershipChanged'
 
 /** The event kinds of the audit log by area, in the order its filter lists them. */
 export const auditLogKindGroups: { area: string; kinds: SecurityEventKind[] }[] = [
@@ -1351,6 +1418,10 @@ export const auditLogKindGroups: { area: string; kinds: SecurityEventKind[] }[] 
       'singleSignOnRoleChanged',
       'localSignInEnabledFromCommandLine',
       'passwordResetFromCommandLine',
+      'teamCreated',
+      'teamChanged',
+      'teamDeleted',
+      'teamMembershipChanged',
     ],
   },
   { area: 'tokens', kinds: ['apiTokenCreated', 'apiTokenRevoked'] },
@@ -3037,8 +3108,9 @@ export const api = {
   /** Assigns several issues to a person (a user's id), or leaves them unassigned (`none`); answers how many changed. */
   assignIssues: (ids: number[], assignee: string) =>
     request<{ changed: number }>('/api/issues/status', { method: 'POST', body: json({ ids, assignee }) }),
-  /** The people issues can be assigned to. */
-  listAssignees: () => request<IssueUser[]>('/api/issues/assignees'),
+  /** The people issues can be assigned to; with `projectId`, only those who may work on that project's issues. */
+  listAssignees: (projectId?: string) =>
+    request<IssueUser[]>('/api/issues/assignees' + (projectId ? `?${queryString({ project: projectId })}` : '')),
   /** An issue's changes and comments, oldest first. */
   getIssueActivity: (id: number) => request<IssueActivity>(`/api/issues/${id}/activity`),
   addIssueComment: (id: number, body: string) =>
@@ -3140,6 +3212,19 @@ export const api = {
    */
   explainIssue,
   suggestFix,
+  listTeams: () => request<Team[]>('/api/teams'),
+  createTeam: (team: TeamInput) => request<Team>('/api/teams', { method: 'POST', body: json(team) }),
+  updateTeam: (id: string, team: TeamInput) =>
+    request<Team>(`/api/teams/${encodeURIComponent(id)}`, { method: 'PUT', body: json(team) }),
+  deleteTeam: (id: string) => request<void>(`/api/teams/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  setTeamMember: (teamId: string, userId: string, role: TeamRole) =>
+    request<Team>(`/api/teams/${encodeURIComponent(teamId)}/members/${encodeURIComponent(userId)}`, {
+      method: 'PUT',
+      body: json({ role }),
+    }),
+  removeTeamMember: (teamId: string, userId: string) =>
+    request<Team>(`/api/teams/${encodeURIComponent(teamId)}/members/${encodeURIComponent(userId)}`, { method: 'DELETE' }),
+  getTeamOverview: () => request<TeamOverview>('/api/teams/overview'),
   listProjects: () => request<ProjectSummary[]>('/api/projects'),
   getProject: (id: string) => request<ProjectDetail>(`/api/projects/${encodeURIComponent(id)}`),
   createProject: (project: ProjectInput) =>

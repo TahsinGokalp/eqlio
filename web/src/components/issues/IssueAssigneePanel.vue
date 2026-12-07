@@ -8,11 +8,11 @@ import { useAssignees } from '@/composables/useAssignees'
 import { commonErrorMessage } from '@/lib/errors'
 
 /** The person an issue is assigned to, and a form to change it. */
-const props = defineProps<{ issueId: number; state: IssueState }>()
+const props = defineProps<{ issueId: number; state: IssueState; projectId?: string }>()
 const emit = defineEmits<{ updated: [state: IssueState] }>()
 
 const { t } = useI18n()
-const { assignees, failed: loadFailed, load } = useAssignees()
+const { assignees, failed: loadFailed, load } = useAssignees(() => props.projectId)
 onMounted(load)
 
 const none = 'none'

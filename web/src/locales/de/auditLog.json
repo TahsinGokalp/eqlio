@@ -80,7 +80,11 @@
     "scanDataCleanedUp": "Aufbewahrungsregeln von Hand angewendet",
     "reportShareCreated": "Berichtslink erstellt",
     "reportShareRevoked": "Berichtslink widerrufen",
-    "auditLogSettingsChanged": "Einstellungen des Änderungsprotokolls geändert"
+    "auditLogSettingsChanged": "Einstellungen des Änderungsprotokolls geändert",
+    "teamCreated": "Team angelegt",
+    "teamChanged": "Team geändert",
+    "teamDeleted": "Team gelöscht",
+    "teamMembershipChanged": "Teammitgliedschaft geändert"
   },
   "signIn": {
     "wrongPassword": "falsches Passwort",

@@ -80,7 +80,11 @@
     "scanDataCleanedUp": "Saklama kuralları elle uygulandı",
     "reportShareCreated": "Rapor bağlantısı oluşturuldu",
     "reportShareRevoked": "Rapor bağlantısı iptal edildi",
-    "auditLogSettingsChanged": "İşlem kaydı ayarları değiştirildi"
+    "auditLogSettingsChanged": "İşlem kaydı ayarları değiştirildi",
+    "teamCreated": "Ekip oluşturuldu",
+    "teamChanged": "Ekip değiştirildi",
+    "teamDeleted": "Ekip silindi",
+    "teamMembershipChanged": "Ekip üyeliği değiştirildi"
   },
   "signIn": {
     "wrongPassword": "yanlış parola",

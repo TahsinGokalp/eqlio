@@ -37,7 +37,7 @@ const maxAutomatic = 50
 
 const tracker = ref<IssueTracker | null>(null)
 const loadState = ref<'loading' | 'ready' | 'loadFailed'>('loading')
-const { assignees: people, failed: peopleFailed, load: loadPeople } = useAssignees()
+const { assignees: people, failed: peopleFailed, load: loadPeople } = useAssignees(() => props.projectId)
 
 onMounted(load)
 

@@ -322,7 +322,8 @@
     "reassigned": "Zugewiesen an {to} statt {from}",
     "unassigned": "Nicht mehr {from} zugewiesen",
     "accountDisabled": "Zuweisung aufgehoben: Das Konto von {from} wurde deaktiviert",
-    "accountDeleted": "Zuweisung aufgehoben: Das Konto der zuständigen Person wurde gelöscht"
+    "accountDeleted": "Zuweisung aufgehoben: Das Konto der zuständigen Person wurde gelöscht",
+    "accessRemoved": "Zuweisung aufgehoben: {from} kann nicht mehr an diesem Projekt arbeiten"
   },
   "comments": {
     "label": "Kommentar hinzufügen",

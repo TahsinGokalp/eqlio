@@ -72,6 +72,7 @@ import type { ContrastColorList } from '@/api'
 import type { AuditLogEntry, AuditLogSettings } from '@/api'
 import type { ReportLogo, ReportShare, ReportSharing } from '@/api'
 import type { IssueTracker, IssueTrackerLink } from '@/api'
+import type { Team, TeamOverview, TeamRole } from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
 import { buildRouter } from '@/router'
@@ -88,6 +89,9 @@ export interface FakeApi {
   password: string
   /** Every user of the installation, for the users page. */
   users?: UserSummary[]
+  /** The installation's teams, for the teams page and the project form. */
+  teams?: Team[]
+  teamOverview?: TeamOverview
   /** Open invitations by their secret. */
   invitations?: Record<string, { email: string; role: UserRole }>
   securityEvents?: SecurityEvent[]
@@ -1649,6 +1653,11 @@ function assigneesOf(state: FakeApi): IssueUser[] {
 /** Replaces `fetch` with an in-memory version of the API. */
 export function installFakeApi(state: FakeApi) {
   /** Project names are unique whatever the case, as in the API. */
+  /** The team a project request names: a team's id, or `none` (or nothing) for a general project. */
+  const teamOf = (id: unknown) => {
+    const team = (state.teams ?? []).find((candidate) => candidate.id === id)
+    return team ? { id: team.id, name: team.name } : null
+  }
   const nameTaken = (name: unknown, except?: string) =>
     typeof name === 'string' &&
     state.projects.some((p) => p.id !== except && p.name.trim().toLowerCase() === name.trim().toLowerCase())
@@ -1721,6 +1730,77 @@ export function installFakeApi(state: FakeApi) {
 
     if (!state.user) {
       return respond(401)
+    }
+
+    if (path === '/api/teams/overview' && method === 'GET') {
+      return respond(200, state.teamOverview ?? {
+        teams: (state.teams ?? []).map((team) => ({
+          teamId: team.id, name: team.name, projects: team.projects, scoredProjects: 0, averageScore: null, lowestScore: null,
+          openIssues: { critical: 0, serious: 0, moderate: 0, minor: 0 }, openTotal: 0,
+        })),
+        general: {
+          teamId: null, name: null, projects: state.projects.length, scoredProjects: 0, averageScore: null, lowestScore: null,
+          openIssues: { critical: 0, serious: 0, moderate: 0, minor: 0 }, openTotal: 0,
+        },
+      })
+    }
+
+    if (path === '/api/teams' && method === 'GET') {
+      return respond(200, state.teams ?? [])
+    }
+
+    if (path === '/api/teams' && method === 'POST') {
+      const name = String(body.name ?? '').trim()
+      if (!name) {
+        return respond(400, { errors: { name: ['Enter a name.'] } })
+      }
+      if ((state.teams ?? []).some((team) => team.name.toLowerCase() === name.toLowerCase())) {
+        return respond(409, { code: 'teamNameTaken' })
+      }
+      const created: Team = {
+        id: `0193b0e0-0000-7000-8000-0000000007${String((state.teams?.length ?? 0) + 10).padStart(2, '0')}`,
+        name,
+        singleSignOnGroup: body.singleSignOnGroup ?? null,
+        singleSignOnRole: body.singleSignOnRole ?? 'member',
+        projects: 0,
+        members: [],
+        createdAt: '2026-12-07T10:00:00Z',
+      }
+      state.teams = [...(state.teams ?? []), created]
+      return respond(201, created)
+    }
+
+    const teamMember = /^\/api\/teams\/([^/]+)\/members\/([^/]+)$/.exec(path)
+    if (teamMember) {
+      const team = (state.teams ?? []).find((candidate) => candidate.id === teamMember[1])
+      const member = (state.users ?? []).find((candidate) => candidate.id === teamMember[2])
+      if (!team || !member) {
+        return respond(404)
+      }
+      team.members = team.members.filter((existing) => existing.userId !== member.id)
+      if (method === 'PUT') {
+        team.members.push({ userId: member.id, email: member.email, role: body.role as TeamRole, fromSingleSignOn: false, disabled: false })
+      }
+      return respond(200, team)
+    }
+
+    const teamAction = /^\/api\/teams\/([^/]+)$/.exec(path)
+    if (teamAction) {
+      const team = (state.teams ?? []).find((candidate) => candidate.id === teamAction[1])
+      if (!team) {
+        return respond(404)
+      }
+      if (method === 'DELETE') {
+        if (team.projects > 0) {
+          return respond(409, { code: 'teamHasProjects' })
+        }
+        state.teams = state.teams!.filter((candidate) => candidate.id !== team.id)
+        return respond(204)
+      }
+      team.name = String(body.name ?? team.name)
+      team.singleSignOnGroup = body.singleSignOnGroup ?? null
+      team.singleSignOnRole = body.singleSignOnRole ?? 'member'
+      return respond(200, team)
     }
 
     if (path === '/api/users' && method === 'GET') {
@@ -2211,8 +2291,10 @@ export function installFakeApi(state: FakeApi) {
       if (nameTaken(body.name)) {
         return respond(409, { code: 'projectNameTaken' })
       }
+      const { team: chosenTeam, ...fields } = body
       const created: ProjectDetail = {
-        ...body,
+        ...fields,
+        team: teamOf(chosenTeam),
         id: `0193b0e0-0000-7000-8000-0000000000c${state.projects.length + 2}`,
         toolbar: structuredClone(project.toolbar),
         scanCount: 0,
@@ -3538,7 +3620,11 @@ export function installFakeApi(state: FakeApi) {
         if (nameTaken(body.name, found.id)) {
           return respond(409, { code: 'projectNameTaken' })
         }
-        Object.assign(found, body)
+        const { team: chosenTeam, ...fields } = body
+        Object.assign(found, fields)
+        if (chosenTeam !== undefined) {
+          found.team = teamOf(chosenTeam)
+        }
         return respond(200, found)
       }
 

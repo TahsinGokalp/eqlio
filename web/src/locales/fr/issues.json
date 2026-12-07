@@ -322,7 +322,8 @@
     "reassigned": "Attribué à {to} au lieu de {from}",
     "unassigned": "N'est plus attribué à {from}",
     "accountDisabled": "Attribution retirée : le compte de {from} a été désactivé",
-    "accountDeleted": "Attribution retirée : le compte du responsable a été supprimé"
+    "accountDeleted": "Attribution retirée : le compte du responsable a été supprimé",
+    "accessRemoved": "Désassigné : {from} ne peut plus travailler sur ce projet"
   },
   "comments": {
     "label": "Ajouter un commentaire",

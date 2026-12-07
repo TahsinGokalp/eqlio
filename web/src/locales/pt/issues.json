@@ -322,7 +322,8 @@
     "reassigned": "Atribuído a {to} em vez de {from}",
     "unassigned": "Já não está atribuído a {from}",
     "accountDisabled": "Atribuição removida: a conta de {from} foi desativada",
-    "accountDeleted": "Atribuição removida: a conta do responsável foi eliminada"
+    "accountDeleted": "Atribuição removida: a conta do responsável foi eliminada",
+    "accessRemoved": "Atribuição removida: {from} já não pode trabalhar neste projeto"
   },
   "comments": {
     "label": "Adicionar um comentário",

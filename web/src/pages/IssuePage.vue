@@ -226,9 +226,9 @@ function criterionText(criterion: WcagCriterion): string {
 
       <IssuePriorityPanel v-if="issue.priority" :priority="issue.priority" />
 
-      <IssueStatusPanel v-if="hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="updated" />
+      <IssueStatusPanel v-if="hasRole('member')" :issue-id="issue.id" :project-id="issue.projectId" :state="issue.state" @updated="updated" />
 
-      <IssueAssigneePanel v-if="hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="updated" />
+      <IssueAssigneePanel v-if="hasRole('member')" :issue-id="issue.id" :project-id="issue.projectId" :state="issue.state" @updated="updated" />
 
       <IssueTrackerPanel :key="`tracker-${issue.id}`" :issue-id="issue.id" />
 
@@ -263,9 +263,9 @@ function criterionText(criterion: WcagCriterion): string {
 
       <IssueReviewPanel v-if="reviewable && hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="reviewed" />
 
-      <IssueStatusPanel v-if="hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="updated" />
+      <IssueStatusPanel v-if="hasRole('member')" :issue-id="issue.id" :project-id="issue.projectId" :state="issue.state" @updated="updated" />
 
-      <IssueAssigneePanel v-if="hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="updated" />
+      <IssueAssigneePanel v-if="hasRole('member')" :issue-id="issue.id" :project-id="issue.projectId" :state="issue.state" @updated="updated" />
 
       <IssueTrackerPanel :key="`tracker-${issue.id}`" :issue-id="issue.id" />
 

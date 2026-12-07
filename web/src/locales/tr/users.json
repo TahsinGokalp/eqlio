@@ -129,7 +129,11 @@
       "reportDeleted": "Bir raporu sildi",
       "retentionChanged": "Tarama sonuçlarının saklanma süresini değiştirdi",
       "scanDataCleanedUp": "Saklama kurallarını hemen uyguladı",
-      "auditLogSettingsChanged": "İşlem kaydı ayarlarını değiştirdi"
+      "auditLogSettingsChanged": "İşlem kaydı ayarlarını değiştirdi",
+      "teamCreated": "{detail} ekibini oluşturdu",
+      "teamChanged": "{detail} ekibini değiştirdi",
+      "teamDeleted": "{detail} ekibini sildi",
+      "teamMembershipChanged": "{target} kişisinin ekip üyeliğini değiştirdi: {detail}"
     },
     "openLog": "İşlem kaydının tamamını aç"
   },

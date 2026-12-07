@@ -80,7 +80,11 @@
     "scanDataCleanedUp": "Règles de conservation appliquées à la main",
     "reportShareCreated": "Lien de rapport créé",
     "reportShareRevoked": "Lien de rapport révoqué",
-    "auditLogSettingsChanged": "Paramètres du journal d'activité modifiés"
+    "auditLogSettingsChanged": "Paramètres du journal d'activité modifiés",
+    "teamCreated": "Équipe créée",
+    "teamChanged": "Équipe modifiée",
+    "teamDeleted": "Équipe supprimée",
+    "teamMembershipChanged": "Appartenance à une équipe modifiée"
   },
   "signIn": {
     "wrongPassword": "mot de passe incorrect",

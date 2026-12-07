@@ -1,0 +1,86 @@
+{
+  "title": "Ekipler",
+  "intro": "Ekipler kurumun projelerini birimlerine ayırır. Kişiler genel projeleri ve kendi ekiplerinin projelerini görür, diğer ekiplerin hiçbir şeyini görmez. Sahipler ve yöneticiler bütün projeleri görür.",
+  "loadFailed": "Ekipler yüklenemedi.",
+  "rolesTitle": "Ekip içi roller",
+  "roles": {
+    "manager": "Ekip yöneticisi",
+    "member": "Üye",
+    "viewer": "İzleyici"
+  },
+  "roleDescriptions": {
+    "manager": "Üyenin yaptığı her şeyi yapar; ayrıca ekibin projelerinin ayarlarını değiştirir, taramalarını ve denetimlerini siler.",
+    "member": "Ekibin projelerinde tarama başlatır, sorunlar ve denetimler üzerinde çalışır, rapor oluşturur.",
+    "viewer": "Ekibin projelerini okur, hiçbir şeyi değiştirmez."
+  },
+  "overview": {
+    "title": "Ekiplere göre özet",
+    "hint": "Her ekibin projelerinin ve genel projelerin puanları ve açık sorunları.",
+    "team": "Ekip",
+    "projects": "Proje",
+    "average": "Ortalama puan",
+    "lowest": "En düşük puan",
+    "open": "Açık sorun",
+    "bySeverity": "{critical} kritik, {serious} ciddi",
+    "general": "Genel projeler",
+    "tableLabel": "Ekiplere göre puanlar ve açık sorunlar"
+  },
+  "create": {
+    "title": "Yeni ekip",
+    "hint": "Projenin ekibi, projenin ayarlar sayfasında seçilir.",
+    "submit": "Ekip oluştur",
+    "submitting": "Oluşturuluyor…",
+    "done": "{name} ekibi oluşturuldu.",
+    "failed": "Ekip oluşturulamadı."
+  },
+  "form": {
+    "name": "Ad",
+    "nameRequired": "Bir ad girin.",
+    "nameInvalid": "En çok 100 karakter kullanın.",
+    "nameTaken": "Bu ad başka bir ekipte kullanılıyor.",
+    "group": "Tek oturum açma grubu (isteğe bağlı)",
+    "groupHint": "Grup ya da rol talebinde bu değer bulunan kişiler her girişte ekibe katılır, değer kalmayınca ekipten çıkar.",
+    "groupRole": "Grubun verdiği rol"
+  },
+  "list": {
+    "empty": "Henüz ekip yok; bütün projeler genel.",
+    "projects": "proje yok | 1 proje | {count} proje",
+    "group": "tek oturum açma grubu {group}, rolü {role}",
+    "edit": "Değiştir",
+    "editOf": "{name} ekibini değiştir",
+    "save": "Kaydet",
+    "saved": "{name} ekibi kaydedildi.",
+    "delete": "Sil",
+    "deleteOf": "{name} ekibini sil",
+    "actionFailed": "Değişiklik kaydedilemedi."
+  },
+  "members": {
+    "title": "Üyeler",
+    "empty": "Ekipte henüz üye yok.",
+    "label": "{name} üyeleri",
+    "email": "E-posta adresi",
+    "role": "Rol",
+    "actions": "İşlemler",
+    "fromSso": "Tek oturum açmadan",
+    "disabled": "Hesap devre dışı",
+    "roleOf": "{email} kişisinin rolü",
+    "roleChanged": "{email} kişisinin rolü değiştirildi.",
+    "remove": "Çıkar",
+    "removeOf": "{email} kişisini {team} ekibinden çıkar",
+    "removed": "{email} ekipten çıkarıldı.",
+    "addTo": "{name} ekibine üye ekle",
+    "user": "Kullanıcı",
+    "userHint": "Sahipler ve yöneticiler bütün projeleri gördüğü için listede yok.",
+    "chooseUser": "Bir kullanıcı seçin",
+    "add": "Ekle",
+    "added": "{email}, {team} ekibine {role} olarak eklendi."
+  },
+  "delete": {
+    "title": "{name} ekibi silinsin mi?",
+    "body": "Yalnız projesi olmayan bir ekip silinebilir. Üyelerin hesapları kalır.",
+    "confirm": "Ekibi sil",
+    "deleting": "Siliniyor…",
+    "done": "{name} ekibi silindi.",
+    "hasProjects": "Ekibin hâlâ projesi var. Önce projeleri başka bir ekibe taşıyın ya da genel yapın."
+  }
+}

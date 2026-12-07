@@ -1,0 +1,86 @@
+{
+  "title": "Teams",
+  "intro": "Teams split the organisation's projects between its departments. People see the general projects and their own teams' projects, and nothing of other teams. Owners and administrators see every project.",
+  "loadFailed": "The teams could not be loaded.",
+  "rolesTitle": "Roles in a team",
+  "roles": {
+    "manager": "Manager",
+    "member": "Member",
+    "viewer": "Viewer"
+  },
+  "roleDescriptions": {
+    "manager": "Everything a member does, and changes the settings of the team's projects and deletes their scans and audits.",
+    "member": "Scans, works on issues and audits and builds reports in the team's projects.",
+    "viewer": "Reads the team's projects and changes nothing."
+  },
+  "overview": {
+    "title": "Overview by team",
+    "hint": "The scores and open issues of each team's projects and of the general projects.",
+    "team": "Team",
+    "projects": "Projects",
+    "average": "Average score",
+    "lowest": "Lowest score",
+    "open": "Open issues",
+    "bySeverity": "{critical} critical, {serious} serious",
+    "general": "General projects",
+    "tableLabel": "Scores and open issues by team"
+  },
+  "create": {
+    "title": "New team",
+    "hint": "A project's team is chosen on the project's settings page.",
+    "submit": "Create team",
+    "submitting": "Creating…",
+    "done": "The team {name} was created.",
+    "failed": "The team could not be created."
+  },
+  "form": {
+    "name": "Name",
+    "nameRequired": "Enter a name.",
+    "nameInvalid": "Use at most 100 characters.",
+    "nameTaken": "Another team already has this name.",
+    "group": "Single sign-on group (optional)",
+    "groupHint": "People whose group or role claim holds this value join the team at every sign-in and leave it when they no longer hold it.",
+    "groupRole": "Role the group gives"
+  },
+  "list": {
+    "empty": "There are no teams yet, so every project is general.",
+    "projects": "no projects | 1 project | {count} projects",
+    "group": "single sign-on group {group} as {role}",
+    "edit": "Change",
+    "editOf": "Change the team {name}",
+    "save": "Save",
+    "saved": "The team {name} was saved.",
+    "delete": "Delete",
+    "deleteOf": "Delete the team {name}",
+    "actionFailed": "The change could not be saved."
+  },
+  "members": {
+    "title": "Members",
+    "empty": "The team has no members yet.",
+    "label": "Members of {name}",
+    "email": "E-mail address",
+    "role": "Role",
+    "actions": "Actions",
+    "fromSso": "From single sign-on",
+    "disabled": "Account disabled",
+    "roleOf": "Role of {email}",
+    "roleChanged": "The role of {email} was changed.",
+    "remove": "Remove",
+    "removeOf": "Remove {email} from {team}",
+    "removed": "{email} was removed from the team.",
+    "addTo": "Add a member to {name}",
+    "user": "User",
+    "userHint": "Owners and administrators see every project, so they are not listed.",
+    "chooseUser": "Choose a user",
+    "add": "Add",
+    "added": "{email} was added to {team} as {role}."
+  },
+  "delete": {
+    "title": "Delete the team {name}?",
+    "body": "Only a team without projects can be deleted. Its members keep their accounts.",
+    "confirm": "Delete team",
+    "deleting": "Deleting…",
+    "done": "The team {name} was deleted.",
+    "hasProjects": "The team still has projects. Move them to another team or make them general first."
+  }
+}

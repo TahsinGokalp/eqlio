@@ -50,8 +50,6 @@ import { hasRole } from '@/session'
 
 const { t, d, locale } = useLocaleFormats()
 const { ruleHelp } = useRuleText()
-const { assignees, load: loadAssignees } = useAssignees()
-void loadAssignees()
 
 /** A manual issue is named by what was entered; a scan issue by its rule's text in the interface language. */
 function issueText(item: IssueGroup) {
@@ -59,6 +57,10 @@ function issueText(item: IssueGroup) {
 }
 const route = useRoute()
 const router = useRouter()
+const { assignees, load: loadAssignees } = useAssignees(() =>
+  route.name === 'project-issues' || route.name === 'project-review' ? String(route.params.id) : undefined,
+)
+void loadAssignees()
 
 const list = ref<IssueList | null>(null)
 const project = ref<ProjectDetail | null>(null)

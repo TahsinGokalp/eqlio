@@ -10,7 +10,8 @@
     "scans": "Tarama",
     "never": "Henüz taranmadı",
     "empty": "Henüz proje yok. İlk web sitenizi “Yeni proje” ile ekleyin.",
-    "loadFailed": "Projeler yüklenemedi."
+    "loadFailed": "Projeler yüklenemedi.",
+    "team": "Ekip: {team}"
   },
   "form": {
     "createTitle": "Yeni proje",
@@ -76,7 +77,10 @@
     "reportLogo": {
       "heading": "Rapor logosu",
       "hint": "Bu projenin raporları kurulumun logosu yerine projenin kendi logosunu gösterir. Proje logosu yoksa Görünüm ayarlarındaki kurulum logosu gösterilir."
-    }
+    },
+    "team": "Ekip",
+    "teamHint": "Ekip dışındakiler ekibin projelerini görmez. Genel projeyi herkes görür.",
+    "teamNone": "Yok (genel proje)"
   },
   "viewport": {
     "desktop": "Masaüstü",
@@ -125,7 +129,8 @@
       "understanding": "{number} açıklaması"
     },
     "reviewIntro": "Otomatik denetimlerin karar veremediği sonuçlar; örneğin arka plan görseli üzerindeki metin. Bir kişi “sorun” diyene kadar sayılmazlar.",
-    "reviewLink": "İnceleme listesini aç"
+    "reviewLink": "İnceleme listesini aç",
+    "team": "Ekip: {team}"
   },
   "scan": {
     "heading": "Tarama başlat",

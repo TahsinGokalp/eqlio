@@ -13,7 +13,8 @@
     "storage": "Przechowywanie",
     "users": "Użytkownicy",
     "sso": "Logowanie jednokrotne",
-    "auditLog": "Dziennik zdarzeń"
+    "auditLog": "Dziennik zdarzeń",
+    "teams": "Zespoły"
   },
   "userMenu": "Menu konta {email}",
   "signedInAs": "Zalogowano jako",

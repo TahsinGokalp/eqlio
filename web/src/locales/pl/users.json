@@ -129,7 +129,11 @@
       "reportDeleted": "Usunięcie raportu",
       "retentionChanged": "Zmiana czasu przechowywania wyników skanowania",
       "scanDataCleanedUp": "Natychmiastowe zastosowanie zasad przechowywania",
-      "auditLogSettingsChanged": "Zmiana ustawień dziennika audytu"
+      "auditLogSettingsChanged": "Zmiana ustawień dziennika audytu",
+      "teamCreated": "Utworzenie zespołu {detail}",
+      "teamChanged": "Zmiana zespołu {detail}",
+      "teamDeleted": "Usunięcie zespołu {detail}",
+      "teamMembershipChanged": "Zmiana członkostwa {target} w zespole: {detail}"
     },
     "openLog": "Otwórz cały dziennik audytu"
   },

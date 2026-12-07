@@ -217,6 +217,9 @@ async function deleted() {
           <span class="sr-only">{{ t('projects.detail.title') }}: </span>{{ project?.name ?? t('projects.detail.title') }}
         </PageHeading>
         <p v-if="project" class="text-muted-foreground text-sm break-all">{{ project.baseUrl }}</p>
+        <p v-if="project?.team" class="text-muted-foreground text-sm" data-testid="project-team">
+          {{ t('projects.detail.team', { team: project.team.name }) }}
+        </p>
       </div>
       <div v-if="project" class="flex flex-wrap gap-2">
         <Button as-child variant="outline">

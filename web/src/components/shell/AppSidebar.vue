@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BookOpenIcon, ScrollTextIcon, ContrastIcon, FolderKanbanIcon, HardDriveIcon, KeyRoundIcon, LogInIcon, MailIcon, PaletteIcon, ScanSearchIcon, SparklesIcon, UsersIcon } from '@lucide/vue'
+import { BookOpenIcon, ScrollTextIcon, ContrastIcon, FolderKanbanIcon, HardDriveIcon, KeyRoundIcon, LogInIcon, MailIcon, PaletteIcon, ScanSearchIcon, SparklesIcon, UsersIcon, UsersRoundIcon } from '@lucide/vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -16,7 +16,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import type { UserRole } from '@/api'
-import { hasRole } from '@/session'
+import { hasInstallationRole } from '@/session'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -33,12 +33,13 @@ const allItems: { name: string; label: string; icon: typeof UsersIcon; section: 
   { name: 'appearance', label: 'shell.nav.appearance', icon: PaletteIcon, section: 'appearance', role: 'admin' },
   { name: 'storage', label: 'shell.nav.storage', icon: HardDriveIcon, section: 'storage', role: 'admin' },
   { name: 'users', label: 'shell.nav.users', icon: UsersIcon, section: 'users', role: 'admin' },
+  { name: 'teams', label: 'shell.nav.teams', icon: UsersRoundIcon, section: 'teams', role: 'admin' },
   { name: 'audit-log', label: 'shell.nav.auditLog', icon: ScrollTextIcon, section: 'audit-log', role: 'admin' },
   { name: 'sso-settings', label: 'shell.nav.sso', icon: LogInIcon, section: 'sso', role: 'owner' },
 ]
 
 /** Settings the user's role cannot change are left out of the menu. */
-const items = computed(() => allItems.filter((item) => !item.role || hasRole(item.role)))
+const items = computed(() => allItems.filter((item) => !item.role || hasInstallationRole(item.role)))
 
 function isCurrent(section: string) {
   return route.meta.section === section

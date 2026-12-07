@@ -322,7 +322,8 @@
     "reassigned": "{from} yerine {to} kişisine atandı",
     "unassigned": "Artık {from} kişisine atanmış değil",
     "accountDisabled": "Atama kaldırıldı: {from} hesabı devre dışı bırakıldı",
-    "accountDeleted": "Atama kaldırıldı: atanan kişinin hesabı silindi"
+    "accountDeleted": "Atama kaldırıldı: atanan kişinin hesabı silindi",
+    "accessRemoved": "Atama kaldırıldı: {from} artık bu projede çalışamıyor"
   },
   "comments": {
     "label": "Yorum ekleyin",
