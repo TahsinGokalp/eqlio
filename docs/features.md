@@ -67,7 +67,7 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 | IS-03 | Automatic comparison between scans: new, fixed, recurring and reopened issues, on the pages both scans checked; on the scan page, in a scan's issue list and in reports ([scan-comparison.md](scan-comparison.md)) | Done 0.2 |
 | IS-04 | Assign issues to a person, add comments | Done 0.3 |
 | IS-05 | "Needs a human" list for results a tool cannot decide | Done 0.1 |
-| IS-06 | Send issues to GitHub, GitLab, Jira or Azure DevOps and close them when fixed | Later 0.7 |
+| IS-06 | Send issues to GitHub, GitLab, Jira or Azure DevOps, by hand, in bulk or on their own for new critical issues, once per issue; comment on or close them when fixed ([issue-trackers.md](issue-trackers.md)) | Done 0.7 |
 | IS-07 | Priority by estimated user impact and number of pages affected: a versioned formula without AI or visitor data, the default order of issue lists, the five fixes that help most on the project page, and important pages that raise it ([issue-priority.md](issue-priority.md)) | Done 0.3 |
 
 ## 3. AI assistance

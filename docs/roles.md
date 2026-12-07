@@ -5,8 +5,8 @@ Every user of an installation has one of four roles. Each role may do everything
 | Role | What it adds |
 |---|---|
 | Viewer | Reads projects, scans, pages, the documents they link to and the media they show, issues with their comments, reports, audits, statements and rules. Changes nothing except their own password, notification settings (including the weekly digest) and API tokens; cannot comment and is not given issues. Does not see the installation's settings or any stored secret. |
-| Member | Starts and cancels scans, runs user flows, changes the status of issues, assigns issues, comments on them and changes or deletes their own comments, asks the AI for explanations, fixes, alternative-text suggestions and scan summaries and reviews the alternative-text suggestions, builds, deletes and shares reports by link and revokes shared links, and works on audits: samples, checklist results, evidence, guided tests, the Turkish review, statements and locking. |
-| Admin | Changes and deletes anyone's comments; creates, changes and deletes projects with their toolbar, schedule, sign-in details, user flows, alerts and webhooks; deletes scans and audits; changes the AI providers, the mail server, the panel colour and the reports' name and logo; invites users with any role but owner; reads the audit log and sets how long it is kept. |
+| Member | Starts and cancels scans, runs user flows, changes the status of issues, assigns issues, opens them in the project's issue tracker, comments on them and changes or deletes their own comments, asks the AI for explanations, fixes, alternative-text suggestions and scan summaries and reviews the alternative-text suggestions, builds, deletes and shares reports by link and revokes shared links, and works on audits: samples, checklist results, evidence, guided tests, the Turkish review, statements and locking. |
+| Admin | Changes and deletes anyone's comments; creates, changes and deletes projects with their toolbar, schedule, sign-in details, user flows, alerts, webhooks and issue tracker connection; deletes scans and audits; changes the AI providers, the mail server, the panel colour and the reports' name and logo; invites users with any role but owner; reads the audit log and sets how long it is kept. |
 | Owner | Changes roles, disables, enables and deletes users, invites owners, and sets up single sign-on. |
 
 The first user, created by first-run setup, is an owner. Accounts that existed before roles were added became owners when the installation was upgraded, so nobody lost a right they had.
@@ -192,6 +192,21 @@ The shared page itself (`/shared/<secret>`) needs no session and opens only its 
 | `PUT` | `/api/projects/{id:guid}/webhooks/{webhookId:guid}` | Admin |
 | `GET` | `/api/projects/{id:guid}/webhooks/{webhookId:guid}/deliveries` | Admin |
 | `POST` | `/api/projects/{id:guid}/webhooks/{webhookId:guid}/test` | Admin |
+
+### Issue trackers
+
+| Method | Endpoint | Lowest role |
+|---|---|---|
+| `GET` | `/api/projects/{id:guid}/issue-tracker` | Admin |
+| `PUT` | `/api/projects/{id:guid}/issue-tracker` | Admin |
+| `DELETE` | `/api/projects/{id:guid}/issue-tracker` | Admin |
+| `GET` | `/api/projects/{id:guid}/issue-tracker/summary` | Viewer |
+| `POST` | `/api/projects/{id:guid}/issue-tracker/test` | Admin |
+| `POST` | `/api/projects/{id:guid}/issue-tracker/issues` | Member |
+| `GET` | `/api/issues/{issueId:long}/tracker` | Viewer |
+| `POST` | `/api/issues/{issueId:long}/tracker` | Member |
+| `POST` | `/api/issues/{issueId:long}/tracker/refresh` | Member |
+| `POST` | `/api/issues/{issueId:long}/tracker/retry` | Member |
 
 ### AI
 
