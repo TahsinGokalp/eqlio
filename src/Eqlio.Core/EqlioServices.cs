@@ -72,6 +72,7 @@ public static class EqlioServices
         services.AddSingleton<Trackers.IIssueTrackerConnector, Trackers.GitLabConnector>();
         services.AddSingleton<Trackers.IIssueTrackerConnector>(sp => new Trackers.JiraConnector(sp.GetRequiredService<Trackers.TrackerHttp>(), cloud: true));
         services.AddSingleton<Trackers.IIssueTrackerConnector>(sp => new Trackers.JiraConnector(sp.GetRequiredService<Trackers.TrackerHttp>(), cloud: false));
+        services.AddSingleton<Trackers.IIssueTrackerConnector, Trackers.AzureDevOpsConnector>();
         services.AddSingleton<Trackers.IssueTrackerConnectors>();
         return services;
     }
