@@ -1155,8 +1155,9 @@ public record IssueStateDto(
 /// <param name="Note">The new note when <paramref name="NoteChanged"/>; empty when the note was removed.</param>
 /// <param name="Review">The new review decision when <paramref name="ReviewChanged"/>; empty when it was removed.</param>
 /// <param name="Cause">
-/// <c>manual</c>; a scan's <c>foundAgain</c> or <c>notFound</c>; or <c>accountDisabled</c> or <c>accountDeleted</c>
-/// when the assignee's account was disabled or deleted and the issue became unassigned.
+/// <c>manual</c>; a scan's <c>foundAgain</c> or <c>notFound</c>; <c>accountDisabled</c> or <c>accountDeleted</c>
+/// when the assignee's account was disabled or deleted and the issue became unassigned; or <c>accessRemoved</c> when
+/// the assignee can no longer work on the project because of its team.
 /// </param>
 /// <param name="ChangedBy">The e-mail address of the person who made the change, while the account exists.</param>
 /// <param name="ScanId">The scan that made an automatic change, while it exists.</param>
