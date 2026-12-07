@@ -6,6 +6,7 @@ using Eqlio.Core.Evidence;
 using Eqlio.Core.Issues;
 using Eqlio.Core.Projects;
 using Eqlio.Core.Scans;
+using Eqlio.Core.Trackers;
 using Eqlio.Core.Wcag;
 using Eqlio.Core.Accounts;
 using Microsoft.AspNetCore.Identity;
@@ -79,7 +80,7 @@ public static partial class IssueEndpoints
     /// <summary>Changes one issue's status, its note, or both; records who changed it and when.</summary>
     private static async Task<IResult> Update(
         long issueId, IssueStatusRequest request, HttpContext context, UserManager<EqlioUser> users, EqlioDbContext db,
-        IIssueNotificationQueue notifications, CancellationToken cancellationToken)
+        IIssueNotificationQueue notifications, IIssueTrackerQueue trackers, CancellationToken cancellationToken)
     {
         var errors = request.Validate(requireStatus: false);
         var assignee = await AssigneeAsync(db, request.Assignee, errors, cancellationToken);
@@ -102,14 +103,14 @@ public static partial class IssueEndpoints
             });
         }
 
-        await SetAndNotifyAsync(db, [issueId], request.ToChange(assignee), UserId(context, users), notifications, cancellationToken);
+        await SetAndNotifyAsync(db, [issueId], request.ToChange(assignee), UserId(context, users), notifications, trackers, cancellationToken);
         return Results.Ok(await StateAsync(db, issueId, cancellationToken));
     }
 
     /// <summary>Sets the status (and optionally the note) of several issues at once.</summary>
     private static async Task<IResult> UpdateMany(
         IssueStatusRequest request, HttpContext context, UserManager<EqlioUser> users, EqlioDbContext db,
-        IIssueNotificationQueue notifications, CancellationToken cancellationToken)
+        IIssueNotificationQueue notifications, IIssueTrackerQueue trackers, CancellationToken cancellationToken)
     {
         var errors = request.Validate(requireStatus: true);
         var assignee = await AssigneeAsync(db, request.Assignee, errors, cancellationToken);
@@ -144,7 +145,7 @@ public static partial class IssueEndpoints
             });
         }
 
-        var changed = await SetAndNotifyAsync(db, ids, request.ToChange(assignee), UserId(context, users), notifications, cancellationToken);
+        var changed = await SetAndNotifyAsync(db, ids, request.ToChange(assignee), UserId(context, users), notifications, trackers, cancellationToken);
         return Results.Ok(new IssueBulkResultDto(changed.Count));
     }
 

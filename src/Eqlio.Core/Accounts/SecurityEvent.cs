@@ -108,4 +108,6 @@ public enum SecurityEventKind
     RetentionChanged,
     ScanDataCleanedUp,
     AuditLogSettingsChanged,
+    IssueTrackerChanged,
+    IssueTrackerDeleted,
 }

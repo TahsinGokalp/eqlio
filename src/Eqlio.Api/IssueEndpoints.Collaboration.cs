@@ -4,6 +4,7 @@ using Eqlio.Core.Accounts;
 using Eqlio.Core.Alerts;
 using Eqlio.Core.Data;
 using Eqlio.Core.Issues;
+using Eqlio.Core.Trackers;
 using Microsoft.EntityFrameworkCore;
 
 namespace Eqlio.Api;
@@ -85,12 +86,22 @@ public static partial class IssueEndpoints
     /// <summary>Applies the change and queues an e-mail to the new assignee of the issues that got one.</summary>
     private static async Task<IReadOnlyList<long>> SetAndNotifyAsync(
         EqlioDbContext db, IReadOnlyCollection<long> ids, IssueChange change, Guid? userId, IIssueNotificationQueue notifications,
-        CancellationToken cancellationToken)
+        IIssueTrackerQueue trackers, CancellationToken cancellationToken)
     {
         var assigned = new List<long>();
         var changed = await IssueStatusRules.SetAsync(db, ids, change, userId, cancellationToken, assigned);
         Notify(notifications, assigned, change, userId);
+        TellTrackers(trackers, changed, change);
         return changed;
+    }
+
+    /// <summary>Issues a person marked as fixed are told to the trackers they were opened in.</summary>
+    private static void TellTrackers(IIssueTrackerQueue trackers, IReadOnlyCollection<long> changed, IssueChange change)
+    {
+        if (change.Status == IssueStatus.Fixed && changed.Count > 0)
+        {
+            trackers.IssuesFixed(changed);
+        }
     }
 
     /// <summary>Nobody gets an e-mail for an issue they assigned to themselves.</summary>

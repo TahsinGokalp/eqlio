@@ -179,6 +179,7 @@ api.MapStorageEndpoints();
 api.MapMailSettingsEndpoints();
 api.MapDigestSettingsEndpoints();
 api.MapAlertEndpoints();
+Eqlio.Api.Trackers.IssueTrackerEndpoints.MapIssueTrackerEndpoints(api);
 api.MapAuditEndpoints();
 api.MapAuditChecklistEndpoints();
 api.MapGuidedTestEndpoints();
