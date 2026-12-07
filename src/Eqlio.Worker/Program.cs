@@ -87,6 +87,18 @@ builder.Services.AddHangfireServer(options =>
 
 var host = builder.Build();
 
+// Where the API copies do not migrate the database when they start (the Helm chart), the worker waits for the
+// migrate job too, so that its jobs never run against an older schema.
+if (builder.Configuration.GetValue("Database:WaitForMigrations", false))
+{
+    await using var scope = host.Services.CreateAsyncScope();
+    await Eqlio.Core.Data.DatabaseMigrations.WaitAsync(
+        scope.ServiceProvider.GetRequiredService<Eqlio.Core.Data.EqlioDbContext>(),
+        host.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Eqlio.Worker.Startup"),
+        Eqlio.Core.Data.DatabaseMigrations.WaitTimeout(builder.Configuration),
+        TimeSpan.FromSeconds(5));
+}
+
 // The nightly clean-up under the retention rules runs on the queue of the recurring jobs.
 Eqlio.Core.Retention.RetentionSchedule.Register(host.Services.GetRequiredService<IRecurringJobManager>(), builder.Configuration);
 
