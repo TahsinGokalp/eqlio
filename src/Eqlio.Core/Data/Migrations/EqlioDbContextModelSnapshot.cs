@@ -17,7 +17,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261209182543_ConformanceReports";
+    public override string LastMigrationId => "20261209221409_Assistant";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -780,11 +780,16 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(32)
                     .HasColumnType("character varying(32)");
 
+                b.Property<Guid?>("UserId")
+                    .HasColumnType("uuid");
+
                 b.HasKey("Id");
 
                 b.HasIndex("ProviderId");
 
                 b.HasIndex("StartedAt");
+
+                b.HasIndex("UserId", "Task", "StartedAt");
 
                 b.ToTable("AiUsages");
             });
@@ -911,6 +916,91 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("AltTextSuggestions");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Ai.Assistant.AssistantConversation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("ProjectId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(120)
+                    .HasColumnType("character varying(120)");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UpdatedAt");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("ProjectId", "UserId", "UpdatedAt");
+
+                b.ToTable("AssistantConversations");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Ai.Assistant.AssistantMessage", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.PrimitiveCollection<string[]>("ConformanceClaims")
+                    .IsRequired()
+                    .HasColumnType("text[]");
+
+                b.Property<Guid>("ConversationId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.PrimitiveCollection<string[]>("Links")
+                    .IsRequired()
+                    .HasColumnType("text[]");
+
+                b.Property<string>("Model")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<string>("Role")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Text")
+                    .IsRequired()
+                    .HasMaxLength(20000)
+                    .HasColumnType("character varying(20000)");
+
+                b.PrimitiveCollection<string[]>("Tools")
+                    .IsRequired()
+                    .HasColumnType("text[]");
+
+                b.PrimitiveCollection<string[]>("UnverifiedNumbers")
+                    .IsRequired()
+                    .HasColumnType("text[]");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ConversationId", "Id");
+
+                b.ToTable("AssistantMessages");
             });
 
         modelBuilder.Entity("Eqlio.Core.Ai.Summary.ScanSummary", b =>
@@ -3795,6 +3885,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .WithMany()
                     .HasForeignKey("ProviderId")
                     .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.SetNull);
             });
 
         modelBuilder.Entity("Eqlio.Core.Ai.AltText.AltTextSuggestion", b =>
@@ -3823,6 +3918,30 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Eqlio.Core.Scans.Scan", null)
                     .WithMany()
                     .HasForeignKey("ScanId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Ai.Assistant.AssistantConversation", b =>
+            {
+                b.HasOne("Eqlio.Core.Projects.Project", null)
+                    .WithMany()
+                    .HasForeignKey("ProjectId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Ai.Assistant.AssistantMessage", b =>
+            {
+                b.HasOne("Eqlio.Core.Ai.Assistant.AssistantConversation", null)
+                    .WithMany("Messages")
+                    .HasForeignKey("ConversationId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
@@ -4271,6 +4390,26 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Eqlio.Core.Organization.OrganizationSettings", b =>
             {
+                b.OwnsOne("Eqlio.Core.Ai.Assistant.AssistantSettings", "Assistant", b1 =>
+                    {
+                        b1.Property<int>("OrganizationSettingsId");
+
+                        b1.Property<int?>("DailyRequestsPerUser");
+
+                        b1.Property<int>("KeepDays");
+
+                        b1.HasKey("OrganizationSettingsId");
+
+                        b1.ToTable("OrganizationSettings");
+
+                        b1
+                            .ToJson("Assistant")
+                            .HasColumnType("jsonb");
+
+                        b1.WithOwner()
+                            .HasForeignKey("OrganizationSettingsId");
+                    });
+
                 b.OwnsOne("Eqlio.Core.Alerts.DigestSchedule", "Digest", b1 =>
                     {
                         b1.Property<int>("OrganizationSettingsId");
@@ -4358,6 +4497,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     });
 
                 b.Navigation("Appearance")
+                    .IsRequired();
+
+                b.Navigation("Assistant")
                     .IsRequired();
 
                 b.Navigation("AuditLog")
@@ -4943,6 +5085,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Ai.Assistant.AssistantConversation", b =>
+            {
+                b.Navigation("Messages");
             });
 
         modelBuilder.Entity("Eqlio.Core.Audits.Audit", b =>

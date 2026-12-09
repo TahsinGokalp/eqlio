@@ -12,6 +12,9 @@ public class AiUsage
 
     public required string ProviderName { get; set; }
 
+    /// <summary>The person the request was made for, when a task records it (the assistant); null once they are deleted.</summary>
+    public Guid? UserId { get; set; }
+
     /// <summary>The task the request was for; null for a connection test.</summary>
     public AiTask? Task { get; set; }
 

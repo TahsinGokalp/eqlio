@@ -253,7 +253,7 @@ public static partial class IssueEndpoints
     }
 
     /// <param name="manualProject">The project whose manual issues the list includes; empty for a scan's list.</param>
-    private static async Task<IssueListDto> ListAsync(
+    internal static async Task<IssueListDto> ListAsync(
         EqlioDbContext db, IQueryable<ScanIssue> scope, IssueQuery query, CancellationToken cancellationToken, Guid? manualProject = null)
     {
         var filtered = query.FilterOccurrences(db, scope);
@@ -672,7 +672,7 @@ public static partial class IssueEndpoints
     /// One issue with the rule, the success criteria and, page by page, the elements a scan found it on: by default
     /// the latest scan that found it, or <c>?scan=</c>.
     /// </summary>
-    private static async Task<IResult> Show(
+    internal static async Task<IResult> Show(
         long issueId, Guid? scan, string? lang, int? page, int? pageSize, EqlioDbContext db, CancellationToken cancellationToken)
     {
         var pageNumber = page ?? 1;

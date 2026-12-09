@@ -14,6 +14,12 @@ public enum AiTask
 
     /// <summary>Summarise a scan for managers from its counts and comparison; no page content is sent.</summary>
     Summary,
+
+    /// <summary>
+    /// Answer questions about a project's results in a chat, reading them with read-only tools; needs a model that can
+    /// call tools.
+    /// </summary>
+    Assistant,
 }
 
 /// <summary>The model a task uses. A task without one is switched off.</summary>

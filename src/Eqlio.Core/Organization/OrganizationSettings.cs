@@ -28,6 +28,9 @@ public class OrganizationSettings
     /// <summary>How long the audit log keeps its entries and whether they keep IP addresses.</summary>
     public AuditLog.AuditLogSettings AuditLog { get; set; } = new();
 
+    /// <summary>How long assistant conversations are kept and how many requests each person may make per day.</summary>
+    public Ai.Assistant.AssistantSettings Assistant { get; set; } = new();
+
     public DateTimeOffset UpdatedAt { get; set; }
 }
 

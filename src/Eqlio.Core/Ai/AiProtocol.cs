@@ -10,24 +10,46 @@ namespace Eqlio.Core.Ai;
 /// <param name="MediaType"><c>image/jpeg</c>, <c>image/png</c>, <c>image/gif</c> or <c>image/webp</c>.</param>
 public record AiImage(string MediaType, byte[] Data);
 
+/// <summary>A function the model may ask Eqlio to run; <see cref="Parameters"/> is a JSON schema of its arguments.</summary>
+public record AiTool(string Name, string Description, JsonObject Parameters);
+
+/// <summary>A model's request to run one of the tools it was given.</summary>
+/// <param name="Id">The provider's id of the call, sent back with its result.</param>
+public record AiToolCall(string Id, string Name, JsonObject Arguments);
+
+/// <summary>The result of a tool call, as text.</summary>
+public record AiToolResult(string CallId, string Content);
+
 /// <summary>
 /// A message of a conversation; <see cref="Role"/> is <c>user</c> or <c>assistant</c>. A user message may carry
-/// images, which are sent before its text.
+/// images, which are sent before its text. An assistant message may carry the tool calls it made, and the user message
+/// after it their results.
 /// </summary>
-public record AiMessage(string Role, string Content, IReadOnlyList<AiImage>? Images = null)
+public record AiMessage(
+    string Role,
+    string Content,
+    IReadOnlyList<AiImage>? Images = null,
+    IReadOnlyList<AiToolCall>? ToolCalls = null,
+    IReadOnlyList<AiToolResult>? ToolResults = null)
 {
     public static AiMessage User(string content) => new("user", content);
 
     public static AiMessage User(string content, IReadOnlyList<AiImage> images) => new("user", content, images);
 
     public static AiMessage Assistant(string content) => new("assistant", content);
+
+    /// <summary>The model's turn that asked for tools, with any text it wrote before asking.</summary>
+    public static AiMessage AssistantCalls(string content, IReadOnlyList<AiToolCall> calls) => new("assistant", content, ToolCalls: calls);
+
+    /// <summary>The results of the tools the model asked for, in the order it asked.</summary>
+    public static AiMessage Results(IReadOnlyList<AiToolResult> results) => new("user", string.Empty, ToolResults: results);
 }
 
-/// <summary>What to ask: the instructions, the conversation and the longest answer wanted.</summary>
-public record AiPrompt(string? System, IReadOnlyList<AiMessage> Messages, int MaxTokens = 1024);
+/// <summary>What to ask: the instructions, the conversation, the longest answer wanted and the tools offered.</summary>
+public record AiPrompt(string? System, IReadOnlyList<AiMessage> Messages, int MaxTokens = 1024, IReadOnlyList<AiTool>? Tools = null);
 
-/// <summary>A model's answer and the tokens the provider counted, when it says.</summary>
-public record AiCompletion(string Text, int? InputTokens, int? OutputTokens);
+/// <summary>A model's answer, the tools it asked for, and the tokens the provider counted, when it says.</summary>
+public record AiCompletion(string Text, int? InputTokens, int? OutputTokens, IReadOnlyList<AiToolCall>? ToolCalls = null);
 
 /// <summary>Where to send a request and the key to send with it.</summary>
 public record AiEndpoint(string BaseUrl, string? ApiKey);
@@ -219,6 +241,52 @@ public abstract class AiProtocol
     protected static int? Int(JsonNode? node) =>
         node is JsonValue value && value.TryGetValue<int>(out var number) ? number : null;
 
+    /// <summary>A tool call's arguments from the JSON text a model wrote; an empty object when it wrote none or no object.</summary>
+    protected static JsonObject Arguments(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return [];
+        }
+
+        try
+        {
+            return JsonNode.Parse(json) as JsonObject ?? [];
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
+    }
+
+    /// <summary>Collects the pieces of tool calls a stream hands out, by their position in the answer.</summary>
+    protected sealed class ToolCallBuilder
+    {
+        private readonly SortedDictionary<int, (string? Id, string? Name, System.Text.StringBuilder Arguments)> calls = [];
+
+        public bool Any => calls.Count > 0;
+
+        public void Add(int index, string? id, string? name, string? arguments)
+        {
+            if (!calls.TryGetValue(index, out var call))
+            {
+                call = (null, null, new System.Text.StringBuilder());
+            }
+
+            call = (id is { Length: > 0 } ? id : call.Id, name is { Length: > 0 } ? name : call.Name, call.Arguments);
+            call.Arguments.Append(arguments);
+            calls[index] = call;
+        }
+
+        public IReadOnlyList<AiToolCall>? Build() =>
+            calls.Count == 0
+                ? null
+                : [.. calls
+                    .Where(call => call.Value.Name is not null)
+                    .Select(call => new AiToolCall(
+                        call.Value.Id ?? $"call_{call.Key}", call.Value.Name!, Arguments(call.Value.Arguments.ToString())))];
+    }
+
     private sealed class OpenAiCompatible : AiProtocol
     {
         public static readonly OpenAiCompatible Instance = new();
@@ -290,6 +358,7 @@ public abstract class AiProtocol
             request.Content = JsonContent.Create(Body(model, prompt, stream: true, limit));
 
             var text = new System.Text.StringBuilder();
+            var tools = new ToolCallBuilder();
             int? input = null, output = null;
             AiCompletion? whole = null;
             await StreamEventsAsync(
@@ -318,17 +387,36 @@ public abstract class AiProtocol
                         await onText(piece);
                     }
 
+                    if (chunk["choices"] is JsonArray { Count: > 0 } withCalls
+                        && withCalls[0]?["delta"]?["tool_calls"] is JsonArray calls)
+                    {
+                        foreach (var call in calls.OfType<JsonObject>())
+                        {
+                            tools.Add(
+                                Int(call["index"]) ?? 0,
+                                Text(call["id"]),
+                                Text(call["function"]?["name"]),
+                                Text(call["function"]?["arguments"]));
+                        }
+                    }
+
                     return true;
                 },
                 async json =>
                 {
                     whole = Read(json);
-                    await onText(whole.Text);
+                    if (whole.Text.Length > 0)
+                    {
+                        await onText(whole.Text);
+                    }
                 },
                 cancellationToken);
 
-            return whole ?? new AiCompletion(text.ToString(), input, output);
+            return whole ?? new AiCompletion(text.ToString(), input, output, tools.Build());
         }
+
+        private static string? Text(JsonNode? node) =>
+            node is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
 
         private static JsonObject Body(string model, AiPrompt prompt, bool stream, string limit)
         {
@@ -340,7 +428,33 @@ public abstract class AiProtocol
 
             foreach (var message in prompt.Messages)
             {
-                messages.Add(new JsonObject { ["role"] = message.Role, ["content"] = Content(message) });
+                if (message.ToolResults is { Count: > 0 } results)
+                {
+                    foreach (var result in results)
+                    {
+                        messages.Add(new JsonObject { ["role"] = "tool", ["tool_call_id"] = result.CallId, ["content"] = result.Content });
+                    }
+
+                    continue;
+                }
+
+                var item = new JsonObject { ["role"] = message.Role, ["content"] = Content(message) };
+                if (message.ToolCalls is { Count: > 0 } calls)
+                {
+                    if (string.IsNullOrEmpty(message.Content))
+                    {
+                        item["content"] = null;
+                    }
+
+                    item["tool_calls"] = new JsonArray([.. calls.Select(call => (JsonNode)new JsonObject
+                    {
+                        ["id"] = call.Id,
+                        ["type"] = "function",
+                        ["function"] = new JsonObject { ["name"] = call.Name, ["arguments"] = call.Arguments.ToJsonString() },
+                    })]);
+                }
+
+                messages.Add(item);
             }
 
             var body = new JsonObject
@@ -350,6 +464,19 @@ public abstract class AiProtocol
                 [limit] = prompt.MaxTokens,
                 ["stream"] = stream,
             };
+            if (prompt.Tools is { Count: > 0 } tools)
+            {
+                body["tools"] = new JsonArray([.. tools.Select(tool => (JsonNode)new JsonObject
+                {
+                    ["type"] = "function",
+                    ["function"] = new JsonObject
+                    {
+                        ["name"] = tool.Name,
+                        ["description"] = tool.Description,
+                        ["parameters"] = tool.Parameters.DeepClone(),
+                    },
+                })]);
+            }
             if (stream)
             {
                 // Asks for the token counts in the last chunk; servers that do not know it ignore it.
@@ -383,10 +510,25 @@ public abstract class AiProtocol
 
         private static AiCompletion Read(JsonNode answer)
         {
-            var text = answer["choices"]?[0]?["message"]?["content"]?.GetValue<string>()
+            var message = answer["choices"]?[0]?["message"]
                 ?? throw new AiProviderException("The answer had no message.", transient: false);
+            var calls = message["tool_calls"] is JsonArray list && list.Count > 0
+                ? list.OfType<JsonObject>()
+                    .Select((call, index) => new AiToolCall(
+                        Text(call["id"]) ?? $"call_{index}",
+                        Text(call["function"]?["name"]) ?? string.Empty,
+                        Arguments(Text(call["function"]?["arguments"]))))
+                    .Where(call => call.Name.Length > 0)
+                    .ToList()
+                : null;
+            var text = Text(message["content"]);
+            if (text is null && calls is null)
+            {
+                throw new AiProviderException("The answer had no message.", transient: false);
+            }
+
             var usage = answer["usage"];
-            return new AiCompletion(text, Int(usage?["prompt_tokens"]), Int(usage?["completion_tokens"]));
+            return new AiCompletion(text ?? string.Empty, Int(usage?["prompt_tokens"]), Int(usage?["completion_tokens"]), calls);
         }
 
         public override async Task<IReadOnlyList<string>> ListModelsAsync(
@@ -435,6 +577,7 @@ public abstract class AiProtocol
             request.Content = JsonContent.Create(Body(model, prompt, stream: true));
 
             var text = new System.Text.StringBuilder();
+            var tools = new ToolCallBuilder();
             int? input = null, output = null;
             AiCompletion? whole = null;
             await StreamEventsAsync(
@@ -442,8 +585,20 @@ public abstract class AiProtocol
                 request,
                 async message =>
                 {
+                    var blockType = message["content_block"]?["type"]?.GetValue<string>();
+                    var deltaType = message["delta"]?["type"]?.GetValue<string>();
                     switch (message["type"]?.GetValue<string>())
                     {
+                        case "content_block_start" when blockType == "tool_use":
+                            tools.Add(
+                                Int(message["index"]) ?? 0,
+                                message["content_block"]?["id"]?.GetValue<string>(),
+                                message["content_block"]?["name"]?.GetValue<string>(),
+                                null);
+                            break;
+                        case "content_block_delta" when deltaType == "input_json_delta":
+                            tools.Add(Int(message["index"]) ?? 0, null, null, message["delta"]?["partial_json"]?.GetValue<string>());
+                            break;
                         case "message_start":
                             input = Int(message["message"]?["usage"]?["input_tokens"]) ?? input;
                             output = Int(message["message"]?["usage"]?["output_tokens"]) ?? output;
@@ -476,11 +631,14 @@ public abstract class AiProtocol
                 async json =>
                 {
                     whole = Read(json);
-                    await onText(whole.Text);
+                    if (whole.Text.Length > 0)
+                    {
+                        await onText(whole.Text);
+                    }
                 },
                 cancellationToken);
 
-            return whole ?? new AiCompletion(text.ToString(), input, output);
+            return whole ?? new AiCompletion(text.ToString(), input, output, tools.Build());
         }
 
         private static JsonObject Body(string model, AiPrompt prompt, bool stream)
@@ -490,6 +648,7 @@ public abstract class AiProtocol
             {
                 messages.Add(new JsonObject { ["role"] = message.Role, ["content"] = Content(message) });
             }
+
 
             var body = new JsonObject
             {
@@ -507,12 +666,57 @@ public abstract class AiProtocol
                 body["stream"] = true;
             }
 
+            if (prompt.Tools is { Count: > 0 } offered)
+            {
+                body["tools"] = new JsonArray([.. offered.Select(tool => (JsonNode)new JsonObject
+                {
+                    ["name"] = tool.Name,
+                    ["description"] = tool.Description,
+                    ["input_schema"] = tool.Parameters.DeepClone(),
+                })]);
+            }
+
             return body;
         }
 
-        /// <summary>The text alone, or with images a list of blocks with each image as base64 data.</summary>
+        /// <summary>
+        /// The text alone; with images a list of blocks with each image as base64 data; with tool calls or results a
+        /// list of <c>tool_use</c> or <c>tool_result</c> blocks.
+        /// </summary>
         private static JsonNode Content(AiMessage message)
         {
+            if (message.ToolResults is { Count: > 0 } results)
+            {
+                return new JsonArray([.. results.Select(result => (JsonNode)new JsonObject
+                {
+                    ["type"] = "tool_result",
+                    ["tool_use_id"] = result.CallId,
+                    ["content"] = result.Content,
+                })]);
+            }
+
+            if (message.ToolCalls is { Count: > 0 } calls)
+            {
+                var parts = new JsonArray();
+                if (!string.IsNullOrWhiteSpace(message.Content))
+                {
+                    parts.Add(new JsonObject { ["type"] = "text", ["text"] = message.Content });
+                }
+
+                foreach (var call in calls)
+                {
+                    parts.Add(new JsonObject
+                    {
+                        ["type"] = "tool_use",
+                        ["id"] = call.Id,
+                        ["name"] = call.Name,
+                        ["input"] = call.Arguments.DeepClone(),
+                    });
+                }
+
+                return parts;
+            }
+
             if (message.Images is not { Count: > 0 } images)
             {
                 return JsonValue.Create(message.Content);
@@ -547,8 +751,17 @@ public abstract class AiProtocol
             var text = string.Concat(blocks
                 .Where(block => block?["type"]?.GetValue<string>() == "text")
                 .Select(block => block!["text"]?.GetValue<string>()));
+            var calls = blocks
+                .OfType<JsonObject>()
+                .Where(block => block["type"]?.GetValue<string>() == "tool_use")
+                .Select(block => new AiToolCall(
+                    block["id"]?.GetValue<string>() ?? string.Empty,
+                    block["name"]?.GetValue<string>() ?? string.Empty,
+                    block["input"] as JsonObject is { } input ? (JsonObject)input.DeepClone() : []))
+                .Where(call => call.Name.Length > 0)
+                .ToList();
             var usage = answer["usage"];
-            return new AiCompletion(text, Int(usage?["input_tokens"]), Int(usage?["output_tokens"]));
+            return new AiCompletion(text, Int(usage?["input_tokens"]), Int(usage?["output_tokens"]), calls.Count > 0 ? calls : null);
         }
 
         public override async Task<IReadOnlyList<string>> ListModelsAsync(

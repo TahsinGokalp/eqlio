@@ -90,6 +90,10 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<AiFix> AiFixes => Set<AiFix>();
 
+    public DbSet<Ai.Assistant.AssistantConversation> AssistantConversations => Set<Ai.Assistant.AssistantConversation>();
+
+    public DbSet<Ai.Assistant.AssistantMessage> AssistantMessages => Set<Ai.Assistant.AssistantMessage>();
+
     public DbSet<Ai.AltText.AltTextSuggestion> AltTextSuggestions => Set<Ai.AltText.AltTextSuggestion>();
 
     public DbSet<Documents.ScanDocument> ScanDocuments => Set<Documents.ScanDocument>();
@@ -465,6 +469,26 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             usage.Property(u => u.Error).HasMaxLength(AiUsage.ErrorMaxLength);
             usage.HasIndex(u => u.StartedAt);
             usage.HasOne<AiProvider>().WithMany().HasForeignKey(u => u.ProviderId).OnDelete(DeleteBehavior.SetNull);
+            usage.HasOne<EqlioUser>().WithMany().HasForeignKey(u => u.UserId).OnDelete(DeleteBehavior.SetNull);
+            usage.HasIndex(u => new { u.UserId, u.Task, u.StartedAt });
+        });
+
+        modelBuilder.Entity<Ai.Assistant.AssistantConversation>(conversation =>
+        {
+            conversation.Property(c => c.Title).HasMaxLength(Ai.Assistant.AssistantConversation.TitleMaxLength);
+            conversation.HasIndex(c => new { c.ProjectId, c.UserId, c.UpdatedAt });
+            conversation.HasIndex(c => c.UpdatedAt);
+            conversation.HasOne<Project>().WithMany().HasForeignKey(c => c.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            conversation.HasOne<EqlioUser>().WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
+            conversation.HasMany(c => c.Messages).WithOne().HasForeignKey(m => m.ConversationId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Ai.Assistant.AssistantMessage>(message =>
+        {
+            message.Property(m => m.Role).HasMaxLength(16);
+            message.Property(m => m.Text).HasMaxLength(Ai.Assistant.AssistantMessage.TextMaxLength);
+            message.Property(m => m.Model).HasMaxLength(AiTaskModel.ModelMaxLength);
+            message.HasIndex(m => new { m.ConversationId, m.Id });
         });
 
         modelBuilder.Entity<AiExplanation>(explanation =>
@@ -505,6 +529,7 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             settings.OwnsOne(s => s.Retention, retention => retention.ToJson());
             settings.OwnsOne(s => s.Digest, digest => digest.ToJson());
             settings.OwnsOne(s => s.AuditLog, auditLog => auditLog.ToJson());
+            settings.OwnsOne(s => s.Assistant, assistant => assistant.ToJson());
             settings.Property(s => s.ReportOrganisationName).HasMaxLength(ReportLogoRules.MaxOrganisationNameLength);
         });
 

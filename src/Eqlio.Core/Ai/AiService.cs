@@ -35,8 +35,9 @@ public sealed class AiNotConfiguredException(AiTask task)
 /// <summary>The provider could not be reached or answered with an error, after every attempt.</summary>
 public sealed class AiRequestFailedException(string message) : Exception(message);
 
-/// <summary>A model's answer to a task, and where it came from.</summary>
-public record AiResult(string Text, Guid ProviderId, string Model, int? InputTokens, int? OutputTokens);
+/// <summary>A model's answer to a task, the tools it asked for, and where it came from.</summary>
+public record AiResult(
+    string Text, Guid ProviderId, string Model, int? InputTokens, int? OutputTokens, IReadOnlyList<AiToolCall>? ToolCalls = null);
 
 /// <summary>The outcome of a connection test.</summary>
 /// <param name="Models">The models the provider lists; null when listing failed.</param>
@@ -113,8 +114,9 @@ public sealed class AiService(
     /// </summary>
     /// <exception cref="AiNotConfiguredException">No model is set for the task.</exception>
     /// <exception cref="AiRequestFailedException">Every attempt failed, or the stream broke off.</exception>
+    /// <param name="userId">The person the request is made for, recorded with its usage.</param>
     public async Task<AiResult> StreamAsync(
-        AiTask task, AiPrompt prompt, Func<string, Task> onText, CancellationToken cancellationToken)
+        AiTask task, AiPrompt prompt, Func<string, Task> onText, CancellationToken cancellationToken, Guid? userId = null)
     {
         var (setting, provider) = await ModelAsync(task, cancellationToken);
         var endpoint = Endpoint(provider);
@@ -158,10 +160,11 @@ public sealed class AiService(
             provider, endpoint, task, setting.Model,
             Attempt,
             completion => (completion.InputTokens, completion.OutputTokens),
-            cancellationToken);
+            cancellationToken,
+            userId);
 
         return outcome.Value is { } answer
-            ? new AiResult(answer.Text, provider.Id, setting.Model, answer.InputTokens, answer.OutputTokens)
+            ? new AiResult(answer.Text, provider.Id, setting.Model, answer.InputTokens, answer.OutputTokens, answer.ToolCalls)
             : throw new AiRequestFailedException(outcome.Error!);
     }
 
@@ -229,7 +232,8 @@ public sealed class AiService(
         string? model,
         Func<CancellationToken, Task<T>> call,
         Func<T, (int? Input, int? Output)> tokens,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        Guid? userId = null)
         where T : class
     {
         var startedAt = time.GetUtcNow();
@@ -301,6 +305,7 @@ public sealed class AiService(
         {
             ProviderId = provider.Id,
             ProviderName = provider.Name,
+            UserId = userId,
             Task = task,
             Model = model,
             StartedAt = startedAt,

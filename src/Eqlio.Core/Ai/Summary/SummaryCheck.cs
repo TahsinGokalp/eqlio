@@ -41,6 +41,31 @@ public static partial class SummaryCheck
         return new SummaryCheckResult(unknown, claims, false);
     }
 
+    /// <summary>
+    /// Every number in <paramref name="text"/> in the forms <see cref="Check(string, IReadOnlySet{string})"/> accepts:
+    /// as written, with a decimal comma as a point, without leading zeros and without thousands separators.
+    /// </summary>
+    public static HashSet<string> NumbersIn(string text)
+    {
+        var numbers = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var value in Number().Matches(text).Select(m => m.Value))
+        {
+            numbers.Add(value);
+            numbers.Add(value.Replace(',', '.'));
+            var digits = new string([.. value.Where(char.IsAsciiDigit)]);
+            if (value.All(char.IsAsciiDigit) || Thousands().IsMatch(value))
+            {
+                numbers.Add(digits.TrimStart('0') is { Length: > 0 } trimmed ? trimmed : "0");
+            }
+        }
+
+        return numbers;
+    }
+
+    /// <summary>The phrases in <paramref name="text"/> that state or deny conformance, as written.</summary>
+    public static IReadOnlyList<string> ConformanceClaims(string text) =>
+        [.. Conformance().Matches(text).Select(m => m.Value.Trim()).Distinct(StringComparer.OrdinalIgnoreCase)];
+
     private static bool Allowed(string value, IReadOnlySet<string> allowed)
     {
         if (allowed.Contains(value) || allowed.Contains(value.Replace(',', '.')))
