@@ -14,7 +14,9 @@
     "altText": "Suggerisci un testo alternativo",
     "altTextHint": "Suggerisce alternative testuali per le immagini a partire dall'immagine e dal suo contesto. Richiede un modello in grado di vedere le immagini; l'immagine stessa viene inviata al fornitore.",
     "summary": "Riepiloga una scansione",
-    "summaryHint": "Riepiloga una scansione completata per i responsabili: i problemi più importanti, chi è più colpito, le tre correzioni con il maggiore beneficio e i cambiamenti dall'ultima scansione. Vengono inviati solo conteggi, nomi di regole e criteri e il confronto; nessun contenuto delle pagine."
+    "summaryHint": "Riepiloga una scansione completata per i responsabili: i problemi più importanti, chi è più colpito, le tre correzioni con il maggiore beneficio e i cambiamenti dall'ultima scansione. Vengono inviati solo conteggi, nomi di regole e criteri e il confronto; nessun contenuto delle pagine.",
+    "assistant": "Rispondere a domande su un progetto",
+    "assistantHint": "Risponde in una chat nella pagina del progetto alle domande sui suoi risultati, leggendo problemi, scansioni, confronti, guide delle regole e criteri WCAG con strumenti di sola lettura. Richiede un modello in grado di chiamare strumenti. Il markup, gli indirizzi delle pagine e i commenti del progetto vengono inviati al fornitore."
   },
   "providers": {
     "title": "Fornitori",
@@ -126,5 +128,19 @@
     "deleting": "Eliminazione…",
     "deleted": "Fornitore eliminato.",
     "failed": "Impossibile eliminare il fornitore. Riprova."
+  },
+  "assistant": {
+    "title": "Conversazioni con l'assistente",
+    "hint": "Le conversazioni appartengono a chi ha fatto la domanda; nessun altro può leggerle. Vengono eliminate dopo i giorni indicati sotto senza nuove domande.",
+    "keepDays": "Conserva le conversazioni (giorni)",
+    "keepDaysHint": "Dall'ultima domanda, da {min} a {max} giorni.",
+    "keepDaysError": "Inserisci un numero intero da {min} a {max}.",
+    "daily": "Richieste per persona al giorno",
+    "dailyHint": "Richieste al modello in 24 ore; una domanda ne usa una, più una ogni volta che il modello legge dati. Lascia vuoto per nessun limite.",
+    "dailyError": "Inserisci un numero intero da 1 a {max}, oppure lascia vuoto.",
+    "save": "Salva le impostazioni dell'assistente",
+    "saved": "Impostazioni dell'assistente salvate.",
+    "failed": "Non è stato possibile salvare le impostazioni dell'assistente. Riprova.",
+    "loadFailed": "Non è stato possibile caricare le impostazioni dell'assistente."
   }
 }

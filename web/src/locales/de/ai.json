@@ -14,7 +14,9 @@
     "altText": "Alternativtext vorschlagen",
     "altTextHint": "Schlägt Alternativtexte für Bilder vor, anhand des Bildes und seiner Umgebung. Braucht ein Modell, das Bilder versteht; das Bild selbst wird an den Anbieter gesendet.",
     "summary": "Scan zusammenfassen",
-    "summaryHint": "Fasst einen abgeschlossenen Scan für Führungskräfte zusammen: die wichtigsten Probleme, wer am stärksten betroffen ist, die drei Korrekturen mit der größten Wirkung und die Veränderung seit dem letzten Scan. Gesendet werden nur Zahlen, Regel- und Kriteriennamen und der Vergleich, keine Seiteninhalte."
+    "summaryHint": "Fasst einen abgeschlossenen Scan für Führungskräfte zusammen: die wichtigsten Probleme, wer am stärksten betroffen ist, die drei Korrekturen mit der größten Wirkung und die Veränderung seit dem letzten Scan. Gesendet werden nur Zahlen, Regel- und Kriteriennamen und der Vergleich, keine Seiteninhalte.",
+    "assistant": "Fragen zu einem Projekt beantworten",
+    "assistantHint": "Beantwortet im Chat auf der Projektseite Fragen zu den Ergebnissen eines Projekts und liest dafür Probleme, Scans, Vergleiche, Regelhilfen und WCAG-Kriterien mit Werkzeugen, die nur lesen. Braucht ein Modell, das Werkzeuge aufrufen kann. Markup, Seitenadressen und Kommentare des Projekts werden an den Anbieter gesendet."
   },
   "providers": {
     "title": "Anbieter",
@@ -126,5 +128,19 @@
     "deleting": "Wird gelöscht …",
     "deleted": "Anbieter gelöscht.",
     "failed": "Der Anbieter konnte nicht gelöscht werden. Versuchen Sie es erneut."
+  },
+  "assistant": {
+    "title": "Unterhaltungen mit dem Assistenten",
+    "hint": "Unterhaltungen gehören der Person, die gefragt hat; niemand sonst kann sie lesen. Sie werden nach den unten angegebenen Tagen ohne neue Frage gelöscht.",
+    "keepDays": "Unterhaltungen behalten (Tage)",
+    "keepDaysHint": "Ab der letzten Frage, {min} bis {max} Tage.",
+    "keepDaysError": "Geben Sie eine ganze Zahl von {min} bis {max} ein.",
+    "daily": "Anfragen pro Person und Tag",
+    "dailyHint": "Anfragen an das Modell in 24 Stunden; eine Frage braucht eine und für jedes Lesen von Daten eine weitere. Leer lassen für keine Grenze.",
+    "dailyError": "Geben Sie eine ganze Zahl von 1 bis {max} ein oder lassen Sie das Feld leer.",
+    "save": "Einstellungen des Assistenten speichern",
+    "saved": "Einstellungen des Assistenten gespeichert.",
+    "failed": "Die Einstellungen des Assistenten konnten nicht gespeichert werden. Versuchen Sie es erneut.",
+    "loadFailed": "Die Einstellungen des Assistenten konnten nicht geladen werden."
   }
 }

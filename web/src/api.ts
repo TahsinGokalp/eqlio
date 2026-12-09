@@ -1166,9 +1166,48 @@ export interface TeamOverview {
 export type AiProviderKind = 'openAiCompatible' | 'anthropic'
 
 /** The kinds of work a model is chosen for. */
-export type AiTaskName = 'explain' | 'fix' | 'altText' | 'summary'
+export type AiTaskName = 'explain' | 'fix' | 'altText' | 'summary' | 'assistant'
 
-export const aiTasks: readonly AiTaskName[] = ['explain', 'fix', 'altText', 'summary']
+export const aiTasks: readonly AiTaskName[] = ['explain', 'fix', 'altText', 'summary', 'assistant']
+
+/** How long assistant conversations are kept and how many model requests each person may make per day. */
+export interface AssistantSettings {
+  keepDays: number
+  /** Empty for no limit. */
+  dailyRequestsPerUser: number | null
+}
+
+export interface AssistantConversation {
+  id: string
+  title: string
+  createdAt: string
+  updatedAt: string
+}
+
+/** A question or an answer. Only the links in `links` may be shown as links; they came from the tools' data. */
+export interface AssistantMessage {
+  id: number
+  role: 'user' | 'assistant'
+  text: string
+  model: string | null
+  tools: string[]
+  links: string[]
+  /** Numbers in the answer that are not in the data the tools read or in the conversation. */
+  unverifiedNumbers: string[]
+  /** Phrases in the answer that state or deny conformance. */
+  conformanceClaims: string[]
+  createdAt: string
+}
+
+export interface AssistantConversationDetail extends AssistantConversation {
+  messages: AssistantMessage[]
+}
+
+/** The answer to a question, with the conversation it is now part of. */
+export interface AssistantAnswer {
+  conversation: AssistantConversation
+  message: AssistantMessage
+}
 
 /** A scan's AI summary in one language; it passed the number and wording checks before it was stored. */
 export interface ScanAiSummary {
@@ -3509,6 +3548,53 @@ async function explainIssue(
   return result
 }
 
+/** One line of an assistant's answer. */
+type AssistantLine =
+  | { type: 'tool'; tools: string[] }
+  | { type: 'text'; text: string }
+  | ({ type: 'done' } & AssistantAnswer)
+  | { type: 'error'; code: string }
+
+/**
+ * Asks the assistant about a project's results. `onTool` hears when the model reads data, `onText` receives each
+ * piece of the answer as it is written. A daily limit reached throws `TooManyRequestsError`; no model, `ConflictError`.
+ */
+async function askAssistant(
+  projectId: string,
+  options: { question: string; language: string; conversationId?: string },
+  handlers: { onTool: (tools: string[]) => void; onText: (piece: string) => void },
+  signal?: AbortSignal,
+): Promise<AssistantAnswer> {
+  const response = await send(
+    `/api/projects/${encodeURIComponent(projectId)}/assistant/questions`,
+    {
+      method: 'POST',
+      body: json({ question: options.question, lang: options.language, conversation: options.conversationId }),
+      signal,
+    },
+    'application/x-ndjson',
+  )
+  if (!response.ok) {
+    throw failure(response, await readBody(response))
+  }
+
+  let result: AssistantAnswer | undefined
+  await readLines<AssistantLine>(response, (line) => {
+    if (line.type === 'tool') {
+      handlers.onTool(line.tools)
+    } else if (line.type === 'text') {
+      handlers.onText(line.text)
+    } else if (line.type === 'done') {
+      result = { conversation: line.conversation, message: line.message }
+    }
+  })
+
+  if (!result) {
+    throw new ProviderError(502)
+  }
+  return result
+}
+
 /** One line of a fix being suggested. */
 type FixLine =
   | ({ type: 'status' } & FixProgress)
@@ -3836,6 +3922,23 @@ export const api = {
    */
   explainIssue,
   suggestFix,
+  askAssistant,
+  /** Your conversations with the assistant about a project, newest first. */
+  getAssistantConversations: (projectId: string) =>
+    request<AssistantConversation[]>(`/api/projects/${encodeURIComponent(projectId)}/assistant/conversations`),
+  getAssistantConversation: (projectId: string, conversationId: string) =>
+    request<AssistantConversationDetail>(
+      `/api/projects/${encodeURIComponent(projectId)}/assistant/conversations/${encodeURIComponent(conversationId)}`,
+    ),
+  deleteAssistantConversation: (projectId: string, conversationId: string) =>
+    request<void>(`/api/projects/${encodeURIComponent(projectId)}/assistant/conversations/${encodeURIComponent(conversationId)}`, {
+      method: 'DELETE',
+    }),
+  deleteAssistantConversations: (projectId: string) =>
+    request<void>(`/api/projects/${encodeURIComponent(projectId)}/assistant/conversations`, { method: 'DELETE' }),
+  getAssistantSettings: () => request<AssistantSettings>('/api/ai/assistant'),
+  saveAssistantSettings: (settings: AssistantSettings) =>
+    request<AssistantSettings>('/api/ai/assistant', { method: 'PUT', body: json(settings) }),
   listTeams: () => request<Team[]>('/api/teams'),
   createTeam: (team: TeamInput) => request<Team>('/api/teams', { method: 'POST', body: json(team) }),
   updateTeam: (id: string, team: TeamInput) =>

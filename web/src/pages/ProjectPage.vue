@@ -28,6 +28,8 @@ import ScanTable from '@/components/scans/ScanTable.vue'
 import ScoreSummary from '@/components/score/ScoreSummary.vue'
 import TrendSection from '@/components/trends/TrendSection.vue'
 import TopFixesSection from '@/components/issues/TopFixesSection.vue'
+import AssistantPanel from '@/components/ai/AssistantPanel.vue'
+import { useAiStatus } from '@/composables/useAiStatus'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -39,6 +41,7 @@ import { useDocumentTitle } from '@/lib/documentTitle'
 import { hasRole } from '@/session'
 
 const { t, d, locale } = useLocaleFormats()
+const aiStatus = useAiStatus()
 const route = useRoute()
 const router = useRouter()
 
@@ -264,6 +267,8 @@ async function deleted() {
       <TrendSection :project-id="project.id" :refresh-key="project.score?.scanId ?? null" />
 
       <TopFixesSection :project-id="project.id" :refresh-key="project.score?.scanId ?? null" />
+
+      <AssistantPanel v-if="aiStatus.enabled('assistant')" :key="`assistant-${project.id}`" :project-id="project.id" />
 
       <section v-if="hasRole('member')" aria-labelledby="scan-form-heading">
         <Card>

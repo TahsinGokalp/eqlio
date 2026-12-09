@@ -70,6 +70,7 @@ import type { AuditFinding, AuditTemplate, StepResultValue, Workspace, Workspace
 import { stepCatalog } from '@/lib/workspace'
 import type { LdapSettings, SamlSettings, SingleSignOnSettings } from '@/api'
 import type { AltTextList, AltTextReview, ScanAiSummary } from '@/api'
+import type { AssistantConversation, AssistantConversationDetail, AssistantMessage, AssistantSettings } from '@/api'
 import type { ContrastColorList } from '@/api'
 import type { AuditLogEntry, AuditLogSettings } from '@/api'
 import type { ReportLogo, ReportShare, ReportSharing } from '@/api'
@@ -121,6 +122,11 @@ export interface FakeApi {
   explanation: { lines: unknown[] } | { status: number; body?: unknown }
   /** The answer to a fix request, in the same shapes. */
   fix: { lines: unknown[] } | { status: number; body?: unknown }
+  /** The answer to an assistant question, in the same shapes. */
+  assistant?: { lines: unknown[] } | { status: number; body?: unknown }
+  /** The signed-in user's assistant conversations, with their messages. */
+  assistantConversations?: AssistantConversationDetail[]
+  assistantSettings?: AssistantSettings
   /** The reports of each scan, newest first. */
   reports: Record<string, ScanReport[]>
   /** The user's API tokens, newest first. */
@@ -1158,6 +1164,7 @@ export function aiSettings(withProviders = true): AiSettings {
           { task: 'fix', providerId: null, model: null },
           { task: 'altText', providerId: null, model: null },
           { task: 'summary', providerId: null, model: null },
+          { task: 'assistant', providerId: null, model: null },
         ],
       }
     : {
@@ -1168,8 +1175,18 @@ export function aiSettings(withProviders = true): AiSettings {
           { task: 'fix', providerId: null, model: null },
           { task: 'altText', providerId: null, model: null },
           { task: 'summary', providerId: null, model: null },
+          { task: 'assistant', providerId: null, model: null },
         ],
       }
+}
+
+/** AI settings with a model for the assistant. */
+export function aiSettingsWithAssistant(): AiSettings {
+  const settings = aiSettings()
+  settings.tasks = settings.tasks.map((task) =>
+    task.task === 'assistant' ? { ...task, providerId: aiProvider.id, model: 'qwen3:8b' } : task,
+  )
+  return settings
 }
 
 export const aiUsage: AiUsage = {
@@ -2391,6 +2408,52 @@ export function installFakeApi(state: FakeApi) {
         }
       }
       return respond(404)
+    }
+
+    const assistantPath = /^\/api\/projects\/([^/]+)\/assistant\/(questions|conversations)(?:\/([^/]+))?$/.exec(path)
+    if (assistantPath) {
+      const [, , kind, conversationId] = assistantPath
+      const conversations = (state.assistantConversations ??= [])
+      if (kind === 'questions' && method === 'POST') {
+        const answer = state.assistant ?? { status: 409, body: { code: 'notConfigured' } }
+        if ('status' in answer) {
+          return respond(answer.status, answer.body)
+        }
+        const done = answer.lines.find((line) => (line as { type?: string }).type === 'done') as
+          | { conversation: AssistantConversation; message: AssistantMessage }
+          | undefined
+        if (done && !conversations.some((c) => c.id === done.conversation.id)) {
+          conversations.unshift({ ...done.conversation, messages: [] })
+        }
+        const text = answer.lines.map((line) => JSON.stringify(line) + '\n').join('')
+        return new Response(text, { status: 200, headers: { 'Content-Type': 'application/x-ndjson' } })
+      }
+      if (!conversationId && method === 'GET') {
+        return respond(200, conversations.map(({ messages: _messages, ...conversation }) => conversation))
+      }
+      if (!conversationId && method === 'DELETE') {
+        state.assistantConversations = []
+        return respond(204)
+      }
+      const found = conversations.find((c) => c.id === conversationId)
+      if (!found) {
+        return respond(404)
+      }
+      if (method === 'GET') {
+        return respond(200, found)
+      }
+      if (method === 'DELETE') {
+        state.assistantConversations = conversations.filter((c) => c.id !== conversationId)
+        return respond(204)
+      }
+    }
+
+    if (path === '/api/ai/assistant') {
+      state.assistantSettings ??= { keepDays: 90, dailyRequestsPerUser: null }
+      if (method === 'PUT') {
+        state.assistantSettings = body as AssistantSettings
+      }
+      return respond(200, state.assistantSettings)
     }
 
     if (/^\/api\/issues\/\d+\/(explanation|fix)$/.test(path) && method === 'POST') {

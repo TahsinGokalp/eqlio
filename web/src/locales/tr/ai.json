@@ -14,7 +14,9 @@
     "altText": "Alt metin öner",
     "altTextHint": "Görseller için görselin kendisinden ve çevresinden alt metin önerir. Görsel anlayabilen bir model gerekir; görselin kendisi sağlayıcıya gönderilir.",
     "summary": "Taramayı özetle",
-    "summaryHint": "Biten bir taramayı yöneticiler için özetler: en önemli sorunlar, en çok kimin etkilendiği, en çok kazandıran üç düzeltme ve son taramadan bu yana değişim. Yalnızca sayılar, kural ve ölçüt adları ve karşılaştırma gönderilir; sayfa içeriği gönderilmez."
+    "summaryHint": "Biten bir taramayı yöneticiler için özetler: en önemli sorunlar, en çok kimin etkilendiği, en çok kazandıran üç düzeltme ve son taramadan bu yana değişim. Yalnızca sayılar, kural ve ölçüt adları ve karşılaştırma gönderilir; sayfa içeriği gönderilmez.",
+    "assistant": "Proje hakkında soruları yanıtla",
+    "assistantHint": "Proje sayfasındaki sohbette projenin sonuçlarıyla ilgili soruları yanıtlar; sorunları, taramaları, karşılaştırmaları, kural yardımını ve WCAG ölçütlerini salt okunur araçlarla okur. Araç çağırabilen bir model gerekir. Projenin işaretlemesi, sayfa adresleri ve yorumları sağlayıcıya gönderilir."
   },
   "providers": {
     "title": "Sağlayıcılar",
@@ -126,5 +128,19 @@
     "deleting": "Siliniyor…",
     "deleted": "Sağlayıcı silindi.",
     "failed": "Sağlayıcı silinemedi. Yeniden deneyin."
+  },
+  "assistant": {
+    "title": "Asistan konuşmaları",
+    "hint": "Konuşmalar soranındır; başka kimse okuyamaz. Aşağıdaki gün sayısı boyunca yeni soru sorulmazsa silinir.",
+    "keepDays": "Konuşmaları sakla (gün)",
+    "keepDaysHint": "Son sorudan itibaren {min}-{max} gün.",
+    "keepDaysError": "{min} ile {max} arasında bir tam sayı girin.",
+    "daily": "Kişi başına günlük istek",
+    "dailyHint": "24 saatte modele yapılan istek; bir soru bir istek, model veri okudukça birer istek daha alır. Sınır yoksa boş bırakın.",
+    "dailyError": "1 ile {max} arasında bir tam sayı girin ya da boş bırakın.",
+    "save": "Asistan ayarlarını kaydet",
+    "saved": "Asistan ayarları kaydedildi.",
+    "failed": "Asistan ayarları kaydedilemedi. Yeniden deneyin.",
+    "loadFailed": "Asistan ayarları yüklenemedi."
   }
 }

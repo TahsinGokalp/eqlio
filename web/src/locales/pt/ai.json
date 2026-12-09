@@ -14,7 +14,9 @@
     "altText": "Sugerir texto alternativo",
     "altTextHint": "Sugere alternativas textuais para imagens a partir da imagem e do que a rodeia. Requer um modelo que consiga ver imagens; a própria imagem é enviada ao fornecedor.",
     "summary": "Resumir uma análise",
-    "summaryHint": "Resume uma análise concluída para gestores: os problemas mais importantes, quem é mais afetado, as três correções com maior ganho e as alterações desde a última análise. São enviados apenas contagens, nomes de regras e de critérios e a comparação; nenhum conteúdo das páginas."
+    "summaryHint": "Resume uma análise concluída para gestores: os problemas mais importantes, quem é mais afetado, as três correções com maior ganho e as alterações desde a última análise. São enviados apenas contagens, nomes de regras e de critérios e a comparação; nenhum conteúdo das páginas.",
+    "assistant": "Responder a perguntas sobre um projeto",
+    "assistantHint": "Responde, numa conversa na página do projeto, a perguntas sobre os seus resultados, lendo problemas, análises, comparações, ajuda das regras e critérios WCAG com ferramentas só de leitura. Precisa de um modelo capaz de chamar ferramentas. A marcação, os endereços das páginas e os comentários do projeto são enviados ao fornecedor."
   },
   "providers": {
     "title": "Fornecedores",
@@ -126,5 +128,19 @@
     "deleting": "A eliminar…",
     "deleted": "Fornecedor eliminado.",
     "failed": "Não foi possível eliminar o fornecedor. Tente novamente."
+  },
+  "assistant": {
+    "title": "Conversas com o assistente",
+    "hint": "As conversas pertencem a quem perguntou; mais ninguém as pode ler. São eliminadas após os dias abaixo sem uma nova pergunta.",
+    "keepDays": "Guardar conversas (dias)",
+    "keepDaysHint": "A partir da última pergunta, de {min} a {max} dias.",
+    "keepDaysError": "Introduza um número inteiro de {min} a {max}.",
+    "daily": "Pedidos por pessoa por dia",
+    "dailyHint": "Pedidos ao modelo em 24 horas; uma pergunta usa um, e mais um sempre que o modelo lê dados. Deixe vazio para não ter limite.",
+    "dailyError": "Introduza um número inteiro de 1 a {max}, ou deixe vazio.",
+    "save": "Guardar definições do assistente",
+    "saved": "Definições do assistente guardadas.",
+    "failed": "Não foi possível guardar as definições do assistente. Tente novamente.",
+    "loadFailed": "Não foi possível carregar as definições do assistente."
   }
 }

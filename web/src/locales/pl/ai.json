@@ -14,7 +14,9 @@
     "altText": "Zaproponuj tekst alternatywny",
     "altTextHint": "Proponuje alternatywy tekstowe dla obrazów na podstawie obrazu i jego otoczenia. Wymaga modelu, który rozpoznaje obrazy; sam obraz jest wysyłany do dostawcy.",
     "summary": "Podsumuj skanowanie",
-    "summaryHint": "Podsumowuje zakończone skanowanie dla kadry kierowniczej: najważniejsze problemy, kogo dotyczą najbardziej, trzy poprawki, które dają najwięcej, i zmiany od ostatniego skanowania. Wysyłane są tylko liczby, nazwy reguł i kryteriów oraz porównanie; bez treści stron."
+    "summaryHint": "Podsumowuje zakończone skanowanie dla kadry kierowniczej: najważniejsze problemy, kogo dotyczą najbardziej, trzy poprawki, które dają najwięcej, i zmiany od ostatniego skanowania. Wysyłane są tylko liczby, nazwy reguł i kryteriów oraz porównanie; bez treści stron.",
+    "assistant": "Odpowiadanie na pytania o projekt",
+    "assistantHint": "Odpowiada w rozmowie na stronie projektu na pytania o jego wyniki, czytając problemy, skany, porównania, pomoc do reguł i kryteria WCAG narzędziami tylko do odczytu. Wymaga modelu, który potrafi wywoływać narzędzia. Kod strony, adresy stron i komentarze projektu są wysyłane do dostawcy."
   },
   "providers": {
     "title": "Dostawcy",
@@ -126,5 +128,19 @@
     "deleting": "Usuwanie…",
     "deleted": "Dostawca został usunięty.",
     "failed": "Nie udało się usunąć dostawcy. Spróbuj ponownie."
+  },
+  "assistant": {
+    "title": "Rozmowy z asystentem",
+    "hint": "Rozmowy należą do osoby, która pytała; nikt inny nie może ich czytać. Są usuwane po podanej niżej liczbie dni bez nowego pytania.",
+    "keepDays": "Przechowuj rozmowy (dni)",
+    "keepDaysHint": "Od ostatniego pytania, od {min} do {max} dni.",
+    "keepDaysError": "Wpisz liczbę całkowitą od {min} do {max}.",
+    "daily": "Zapytania na osobę dziennie",
+    "dailyHint": "Zapytania do modelu w ciągu 24 godzin; pytanie zużywa jedno i po jednym za każdym razem, gdy model czyta dane. Zostaw puste, aby nie było limitu.",
+    "dailyError": "Wpisz liczbę całkowitą od 1 do {max} albo zostaw puste.",
+    "save": "Zapisz ustawienia asystenta",
+    "saved": "Zapisano ustawienia asystenta.",
+    "failed": "Nie udało się zapisać ustawień asystenta. Spróbuj ponownie.",
+    "loadFailed": "Nie udało się wczytać ustawień asystenta."
   }
 }

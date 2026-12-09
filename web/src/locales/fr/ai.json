@@ -14,7 +14,9 @@
     "altText": "Suggérer une alternative textuelle",
     "altTextHint": "Suggère des alternatives textuelles pour les images à partir de l'image et de son contexte. Nécessite un modèle capable de voir les images ; l'image elle-même est envoyée au fournisseur.",
     "summary": "Résumer une analyse",
-    "summaryHint": "Résume une analyse terminée pour les responsables : les problèmes les plus importants, les personnes les plus touchées, les trois corrections les plus rentables et l'évolution depuis la dernière analyse. Seuls les décomptes, les noms de règles et de critères et la comparaison sont envoyés ; aucun contenu de page."
+    "summaryHint": "Résume une analyse terminée pour les responsables : les problèmes les plus importants, les personnes les plus touchées, les trois corrections les plus rentables et l'évolution depuis la dernière analyse. Seuls les décomptes, les noms de règles et de critères et la comparaison sont envoyés ; aucun contenu de page.",
+    "assistant": "Répondre aux questions sur un projet",
+    "assistantHint": "Répond, dans une conversation sur la page du projet, aux questions sur ses résultats en lisant les problèmes, scans, comparaisons, aides des règles et critères WCAG avec des outils en lecture seule. Nécessite un modèle capable d'appeler des outils. Le balisage, les adresses des pages et les commentaires du projet sont envoyés au fournisseur."
   },
   "providers": {
     "title": "Fournisseurs",
@@ -126,5 +128,19 @@
     "deleting": "Suppression…",
     "deleted": "Fournisseur supprimé.",
     "failed": "Le fournisseur n'a pas pu être supprimé. Réessayez."
+  },
+  "assistant": {
+    "title": "Conversations avec l'assistant",
+    "hint": "Les conversations appartiennent à la personne qui a posé la question ; personne d'autre ne peut les lire. Elles sont supprimées après le nombre de jours ci-dessous sans nouvelle question.",
+    "keepDays": "Conserver les conversations (jours)",
+    "keepDaysHint": "À partir de la dernière question, de {min} à {max} jours.",
+    "keepDaysError": "Saisissez un nombre entier de {min} à {max}.",
+    "daily": "Requêtes par personne et par jour",
+    "dailyHint": "Requêtes au modèle en 24 heures ; une question en prend une, plus une chaque fois que le modèle lit des données. Laissez vide pour aucune limite.",
+    "dailyError": "Saisissez un nombre entier de 1 à {max}, ou laissez vide.",
+    "save": "Enregistrer les réglages de l'assistant",
+    "saved": "Réglages de l'assistant enregistrés.",
+    "failed": "Les réglages de l'assistant n'ont pas pu être enregistrés. Réessayez.",
+    "loadFailed": "Les réglages de l'assistant n'ont pas pu être chargés."
   }
 }

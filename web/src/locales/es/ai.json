@@ -14,7 +14,9 @@
     "altText": "Sugerir texto alternativo",
     "altTextHint": "Sugiere alternativas textuales para imágenes a partir de la imagen y su entorno. Necesita un modelo que pueda ver imágenes; la propia imagen se envía al proveedor.",
     "summary": "Resumir un análisis",
-    "summaryHint": "Resume un análisis terminado para responsables: los problemas más importantes, a quién afectan más, las tres correcciones que más aportan y el cambio desde el último análisis. Solo se envían recuentos, nombres de reglas y criterios y la comparación; ningún contenido de las páginas."
+    "summaryHint": "Resume un análisis terminado para responsables: los problemas más importantes, a quién afectan más, las tres correcciones que más aportan y el cambio desde el último análisis. Solo se envían recuentos, nombres de reglas y criterios y la comparación; ningún contenido de las páginas.",
+    "assistant": "Responder preguntas sobre un proyecto",
+    "assistantHint": "Responde en un chat de la página del proyecto a preguntas sobre sus resultados, leyendo problemas, análisis, comparaciones, ayuda de reglas y criterios WCAG con herramientas de solo lectura. Necesita un modelo que pueda llamar herramientas. El marcado, las direcciones de las páginas y los comentarios del proyecto se envían al proveedor."
   },
   "providers": {
     "title": "Proveedores",
@@ -126,5 +128,19 @@
     "deleting": "Eliminando…",
     "deleted": "Proveedor eliminado.",
     "failed": "No se ha podido eliminar el proveedor. Inténtelo de nuevo."
+  },
+  "assistant": {
+    "title": "Conversaciones con el asistente",
+    "hint": "Las conversaciones pertenecen a quien preguntó; nadie más puede leerlas. Se eliminan tras los días indicados abajo sin una pregunta nueva.",
+    "keepDays": "Conservar conversaciones (días)",
+    "keepDaysHint": "Desde la última pregunta, de {min} a {max} días.",
+    "keepDaysError": "Escriba un número entero de {min} a {max}.",
+    "daily": "Solicitudes por persona y día",
+    "dailyHint": "Solicitudes al modelo en 24 horas; una pregunta usa una, y una más cada vez que el modelo lee datos. Déjelo vacío para no tener límite.",
+    "dailyError": "Escriba un número entero de 1 a {max}, o déjelo vacío.",
+    "save": "Guardar ajustes del asistente",
+    "saved": "Ajustes del asistente guardados.",
+    "failed": "No se pudieron guardar los ajustes del asistente. Inténtelo de nuevo.",
+    "loadFailed": "No se pudieron cargar los ajustes del asistente."
   }
 }
