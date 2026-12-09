@@ -16,6 +16,7 @@ import AuditStatementPage from '@/pages/AuditStatementPage.vue'
 import AuditStatementsPage from '@/pages/AuditStatementsPage.vue'
 import AuditUserTestPage from '@/pages/AuditUserTestPage.vue'
 import AuditUserTestsPage from '@/pages/AuditUserTestsPage.vue'
+import AuditWorkspacePage from '@/pages/AuditWorkspacePage.vue'
 import AuditPage from '@/pages/AuditPage.vue'
 import AuditsPage from '@/pages/AuditsPage.vue'
 import AuditLogPage from '@/pages/AuditLogPage.vue'
@@ -155,6 +156,12 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'audit-checklist',
             component: AuditChecklistPage,
             meta: { title: 'checklist.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId/workspace',
+            name: 'audit-workspace',
+            component: AuditWorkspacePage,
+            meta: { title: 'workspace.titleLoading', section: 'projects' },
           },
           {
             path: 'projects/:id/audits/:auditId/guided',

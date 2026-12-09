@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeftIcon } from '@lucide/vue'
+import { ArrowLeftIcon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -18,6 +18,7 @@ import {
   type AuditPlatform,
   type AuditStandard,
   type AuditSummary,
+  type AuditTemplate,
   type ProjectDetail,
 } from '@/api'
 import ChoiceGroup from '@/components/form/ChoiceGroup.vue'
@@ -53,6 +54,7 @@ const form = ref({
   enVersion: defaultEn301549Version as string,
   platform: 'web' as AuditPlatform,
   institution: '',
+  requireSecondReview: false,
 })
 const errors = ref<Partial<Record<'name' | 'date' | 'auditor' | 'institution', string>>>({})
 const turkey = computed(() => form.value.standard === 'turkeyLevelA')
@@ -88,6 +90,88 @@ const fields = ['name', 'date', 'auditor', 'institution'] as const
 const formError = ref('')
 const creating = ref(false)
 
+// Templates
+
+const templates = ref<AuditTemplate[]>([])
+const templateId = ref('')
+const templateName = ref('')
+const templateError = ref('')
+const savingTemplate = ref(false)
+
+async function loadTemplates() {
+  try {
+    templates.value = await api.listAuditTemplates()
+  } catch {
+    templates.value = []
+  }
+}
+
+/** Fills the form with a template's standard and settings; the template's sample settings come with it on start. */
+function applyTemplate(value: string) {
+  templateId.value = value
+  const template = templates.value.find((item) => item.id === value)
+  if (!template) return
+  form.value.standard = template.standard
+  form.value.platform = template.platform
+  form.value.requireSecondReview = template.requireSecondReview
+  if (template.checklistVersion && en301549Versions.some((v) => v.version === template.checklistVersion)) {
+    form.value.enVersion = template.checklistVersion
+  }
+  if (template.standard === 'wcag') {
+    form.value.wcagVersion = template.wcagVersion
+    form.value.wcagLevel = template.wcagLevel
+  }
+}
+
+const templateModel = computed({ get: () => templateId.value, set: applyTemplate })
+
+async function saveTemplate() {
+  templateError.value = ''
+  const name = templateName.value.trim()
+  if (!name || name.length > 200) {
+    templateError.value = t('workspace.templates.errors.name')
+    await nextTick()
+    document.getElementById('audit-template-name')?.focus()
+    return
+  }
+  savingTemplate.value = true
+  try {
+    const fixed = en301549Versions.find((v) => v.version === form.value.enVersion) ?? en301549Versions[0]
+    const saved = await api.createAuditTemplate({
+      name,
+      standard: form.value.standard,
+      wcagVersion: form.value.standard === 'wcag' ? form.value.wcagVersion : undefined,
+      wcagLevel: form.value.standard === 'wcag' ? form.value.wcagLevel : undefined,
+      checklistVersion: en301549.value ? fixed.version : undefined,
+      platform: form.value.platform,
+      requireSecondReview: form.value.requireSecondReview,
+    })
+    templateName.value = ''
+    await loadTemplates()
+    templateId.value = saved.id
+    toast.success(t('workspace.templates.saved', { name: saved.name }))
+  } catch (failure) {
+    if (failure instanceof ValidationError) templateError.value = t('workspace.templates.errors.taken')
+    else if (!(failure instanceof UnauthorizedError)) templateError.value = commonErrorMessage(failure, t, 'workspace.saveFailed')
+  } finally {
+    savingTemplate.value = false
+  }
+}
+
+async function removeTemplate(template: AuditTemplate) {
+  if (!window.confirm(t('workspace.templates.confirmRemove', { name: template.name }))) return
+  try {
+    await api.deleteAuditTemplate(template.id)
+    if (templateId.value === template.id) templateId.value = ''
+    await loadTemplates()
+    toast.success(t('workspace.templates.removed', { name: template.name }))
+    await nextTick()
+    document.getElementById('audit-templates-heading')?.focus()
+  } catch (failure) {
+    if (!(failure instanceof UnauthorizedError)) toast.error(commonErrorMessage(failure, t, 'workspace.saveFailed'))
+  }
+}
+
 async function load() {
   try {
     const [loaded, list] = await Promise.all([api.getProject(id.value), api.listAudits(id.value)])
@@ -106,6 +190,7 @@ async function load() {
 }
 
 watch(id, load, { immediate: true })
+void loadTemplates()
 
 async function create() {
   formError.value = ''
@@ -129,7 +214,8 @@ async function create() {
 
   creating.value = true
   try {
-    const { standard: chosen, platform: audited, institution, enVersion: version, ...rest } = form.value
+    const { standard: chosen, platform: audited, institution, enVersion: version, requireSecondReview, ...base } = form.value
+    const rest = { ...base, requireSecondReview: chosen === 'turkeyLevelA' ? false : requireSecondReview, templateId: templateId.value || undefined }
     const fixed = en301549Versions.find((v) => v.version === version) ?? en301549Versions[0]
     const audit = await api.createAudit(
       id.value,
@@ -233,6 +319,12 @@ function summary(audit: AuditSummary) {
           </CardHeader>
           <CardContent>
             <form class="grid max-w-3xl gap-5" novalidate data-testid="audit-new-form" @submit.prevent="create">
+              <FormField v-if="templates.length > 0" id="audit-new-template" v-slot="field" :label="t('workspace.templates.choose')" :hint="t('workspace.templates.chooseHint')">
+                <select v-bind="field" v-model="templateModel" :class="selectClass" data-testid="audit-new-template">
+                  <option value="">{{ t('workspace.templates.none') }}</option>
+                  <option v-for="template in templates" :key="template.id" :value="template.id">{{ template.name }}</option>
+                </select>
+              </FormField>
               <FormField id="audit-new-name" v-slot="field" :label="t('audits.form.name')" :error="errors.name">
                 <Input v-bind="field" v-model="form.name" autocomplete="off" maxlength="200" class="h-9" />
               </FormField>
@@ -294,6 +386,13 @@ function summary(audit: AuditSummary) {
                   <Input v-bind="field" v-model="form.institution" autocomplete="organization" maxlength="300" class="h-9" />
                 </FormField>
               </template>
+              <label v-if="!turkey" class="flex min-h-6 items-start gap-2 text-sm">
+                <input v-model="form.requireSecondReview" type="checkbox" class="mt-0.5 size-4" data-testid="audit-new-second-review" />
+                <span class="grid gap-0.5">
+                  <span class="font-medium">{{ t('workspace.secondReview.label') }}</span>
+                  <span class="text-muted-foreground">{{ t('workspace.secondReview.hint') }}</span>
+                </span>
+              </label>
               <Alert v-if="formError" variant="destructive" role="alert">
                 <AlertDescription>{{ formError }}</AlertDescription>
               </Alert>
@@ -303,6 +402,35 @@ function summary(audit: AuditSummary) {
             </form>
           </CardContent>
         </Card>
+      </section>
+
+      <section v-if="hasRole('member')" aria-labelledby="audit-templates-heading" class="grid max-w-3xl gap-3" data-testid="audit-templates">
+        <h2 id="audit-templates-heading" class="text-lg font-semibold" tabindex="-1">{{ t('workspace.templates.heading') }}</h2>
+        <p class="text-sm">{{ t('workspace.templates.intro') }}</p>
+        <ul v-if="templates.length > 0" class="grid gap-2">
+          <li v-for="template in templates" :key="template.id" class="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm">
+            <span class="grid gap-0.5">
+              <span class="font-medium break-all">{{ template.name }}</span>
+              <span class="text-muted-foreground">
+                {{ t(`review.form.${template.standard}`) }} · WCAG {{ template.wcagVersion }} {{ template.wcagLevel }}
+                <template v-if="template.requireSecondReview"> · {{ t('workspace.secondReviewOn') }}</template>
+              </span>
+            </span>
+            <Button type="button" variant="outline" class="w-full sm:w-fit" @click="removeTemplate(template)">
+              <Trash2Icon aria-hidden="true" />
+              {{ t('workspace.templates.remove') }}<span class="sr-only">: {{ template.name }}</span>
+            </Button>
+          </li>
+        </ul>
+        <p v-else class="text-muted-foreground text-sm">{{ t('workspace.templates.empty') }}</p>
+        <form class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end" novalidate data-testid="audit-template-form" @submit.prevent="saveTemplate">
+          <FormField id="audit-template-name" v-slot="field" :label="t('workspace.templates.name')" :hint="t('workspace.templates.nameHint')" :error="templateError">
+            <Input v-bind="field" v-model="templateName" autocomplete="off" maxlength="200" class="h-9" />
+          </FormField>
+          <Button type="submit" variant="outline" class="w-full sm:w-fit" :disabled="savingTemplate" data-testid="audit-template-save">
+            {{ savingTemplate ? t('workspace.saving') : t('workspace.templates.save') }}
+          </Button>
+        </form>
       </section>
     </template>
   </div>

@@ -2097,6 +2097,9 @@ export interface AuditSummary {
   /** When the audit was locked as completed; from then on it cannot change. */
   lockedAt: string | null
   updatedAt: string
+  /** 1 for a first audit, one more for each retest round. */
+  round?: number
+  previousAuditId?: string | null
 }
 
 export interface Audit {
@@ -2118,6 +2121,14 @@ export interface Audit {
   lockedBy: string | null
   createdAt: string
   updatedAt: string
+  /** Whether a second person has to confirm each checked criterion before the audit can be locked. */
+  requireSecondReview?: boolean
+  /** 1 for a first audit, one more for each retest round. */
+  round?: number
+  /** For a retest round, the audit it checks again. */
+  previousAuditId?: string | null
+  /** The retest round that checks this audit again, once one is started. */
+  nextAuditId?: string | null
 }
 
 /** What a person found when checking a success criterion. */
@@ -2293,6 +2304,148 @@ export interface AuditResultValue {
   note: string | null
   updatedBy: string | null
   updatedAt: string | null
+  /** Rises with every change; sent back with the next change so that nobody overwrites another person's unseen. */
+  version?: number
+}
+
+// The audit workspace (docs/audit-workspace.md)
+
+export type FindingSeverity = 'critical' | 'serious' | 'moderate' | 'minor'
+export const findingSeverities: FindingSeverity[] = ['critical', 'serious', 'moderate', 'minor']
+export const findingUserGroups = ['blind', 'lowVision', 'colourVision', 'hearing', 'mobility', 'cognitive', 'speech', 'seizures'] as const
+export type FindingUserGroup = (typeof findingUserGroups)[number]
+export type FindingRetest = 'pending' | 'fixed' | 'persists'
+export const findingRetests: FindingRetest[] = ['pending', 'fixed', 'persists']
+
+export interface WorkspacePerson {
+  id: string
+  email: string
+}
+
+export interface WorkspaceItem {
+  number: string
+  name: string
+  level: WcagCriterion['level']
+  outcome: AuditOutcome
+  /** How many test steps it has; 0 for one without steps. */
+  steps: number
+  stepProgress: { pageUrl: string | null; answered: number }[]
+  pagesChecked: number
+  findings: number
+  assignee: WorkspacePerson | null
+  reviewedBy: string | null
+  clause: string | null
+  step: string | null
+}
+
+export interface Workspace {
+  auditId: string
+  name: string
+  status: AuditStatus
+  standard: AuditStandard
+  wcagVersion: string
+  wcagLevel: string
+  locked: boolean
+  requireSecondReview: boolean
+  round: number
+  previousAuditId: string | null
+  previousName: string | null
+  pages: { url: string; title: string | null; pageType: SamplePageType; assignee: WorkspacePerson | null }[]
+  criteria: WorkspaceItem[]
+  stepsVersion: number
+}
+
+export interface StepResultValue {
+  outcome: AuditOutcome
+  note: string | null
+  version: number
+  updatedBy: string | null
+  updatedAt: string | null
+}
+
+export interface AuditFinding {
+  id: number
+  criterion: string
+  title: string
+  severity: FindingSeverity
+  affectedUsers: FindingUserGroup[]
+  stepsToReproduce: string | null
+  recommendation: string | null
+  /** Sample pages it is on; empty for the whole site. */
+  pages: string[]
+  previousId: number | null
+  /** For a finding carried over from the previous round. */
+  retest: FindingRetest | null
+  version: number
+  createdBy: string | null
+  createdAt: string
+  updatedBy: string | null
+  updatedAt: string
+}
+
+export interface FindingInput {
+  title: string
+  severity: FindingSeverity
+  affectedUsers: FindingUserGroup[]
+  stepsToReproduce: string
+  recommendation: string
+  pages: string[]
+  version?: number
+}
+
+export interface WorkspaceReview {
+  required: boolean
+  reviewedBy: string | null
+  reviewedAt: string | null
+  canReview: boolean
+  reason: 'notChecked' | 'ownResults' | 'reviewed' | null
+}
+
+export interface WorkspaceCriterion {
+  number: string
+  name: string
+  level: WcagCriterion['level']
+  /** The WCAG success criterion whose steps it takes. */
+  wcag: string
+  understandingUrl: string | null
+  locked: boolean
+  pageUrl: string | null
+  steps: { id: string; tools: string[]; result: StepResultValue }[]
+  /** What the steps add up to. */
+  suggested: AuditOutcome
+  /** The result for the page, or for the whole criterion. */
+  result: StepResultValue
+  outcome: AuditOutcome
+  automated: CriterionResult['automated']
+  evidence: AuditEvidence[]
+  findings: AuditFinding[]
+  review: WorkspaceReview
+  assignee: WorkspacePerson | null
+  checkedBy: string[]
+}
+
+export interface AuditTemplate {
+  id: string
+  name: string
+  standard: AuditStandard
+  wcagVersion: string
+  wcagLevel: string
+  checklistVersion: string | null
+  platform: AuditPlatform
+  randomCount: number | null
+  requireSecondReview: boolean
+  createdAt: string
+}
+
+export interface AuditTemplateInput {
+  name: string
+  standard: AuditStandard
+  wcagVersion?: string
+  wcagLevel?: string
+  checklistVersion?: string
+  platform?: AuditPlatform
+  randomCount?: number | null
+  requireSecondReview: boolean
 }
 
 export type EvidenceKind = 'screenshot' | 'url' | 'selector'
@@ -2309,6 +2462,8 @@ export interface AuditEvidence {
   fileSize: number | null
   createdBy: string | null
   createdAt: string
+  /** The test step it belongs to; null for evidence of the result. */
+  step?: string | null
 }
 
 export interface ManualIssue {
@@ -2357,6 +2512,8 @@ export interface EvidenceInput {
   value?: string
   file?: File
   pageUrl?: string | null
+  /** A test step of the criterion. */
+  step?: string | null
   note?: string
 }
 
@@ -2739,6 +2896,8 @@ export interface AuditInput {
   checklistVersion?: string
   platform?: AuditPlatform
   institution?: string
+  requireSecondReview?: boolean
+  templateId?: string
 }
 
 // The Turkish Level A checklist (see docs/turkey-checklist.md)
@@ -3721,7 +3880,7 @@ export const api = {
     projectId: string,
     id: string,
     criterion: string,
-    result: { pageUrl: string | null; outcome: AuditOutcome; note: string },
+    result: { pageUrl: string | null; outcome: AuditOutcome; note: string; version?: number },
     language: string,
   ) =>
     request<CriterionResult>(`${auditPath(projectId, id)}/criteria/${encodeURIComponent(criterion)}/result?` + queryString({ lang: language }), {
@@ -3734,6 +3893,7 @@ export const api = {
     if (evidence.value) form.set('value', evidence.value)
     if (evidence.file) form.set('file', evidence.file)
     if (evidence.pageUrl) form.set('pageUrl', evidence.pageUrl)
+    if (evidence.step) form.set('step', evidence.step)
     if (evidence.note) form.set('note', evidence.note)
     return request<CriterionResult>(
       `${auditPath(projectId, id)}/criteria/${encodeURIComponent(criterion)}/evidence?` + queryString({ lang: language }),
@@ -3749,6 +3909,47 @@ export const api = {
       method: 'POST',
       body: json(issue),
     }),
+  getWorkspace: (projectId: string, id: string, language: string) =>
+    request<Workspace>(`${auditPath(projectId, id)}/workspace?` + queryString({ lang: language })),
+  getWorkspaceCriterion: (projectId: string, id: string, criterion: string, pageUrl: string | null, language: string) =>
+    request<WorkspaceCriterion>(
+      `${auditPath(projectId, id)}/workspace/criteria/${encodeURIComponent(criterion)}?` + queryString({ page: pageUrl || undefined, lang: language }),
+    ),
+  setStepResult: (
+    projectId: string,
+    id: string,
+    criterion: string,
+    step: string,
+    result: { pageUrl: string | null; outcome: AuditOutcome; note: string; version: number },
+  ) =>
+    request<StepResultValue>(`${auditPath(projectId, id)}/criteria/${encodeURIComponent(criterion)}/steps/${encodeURIComponent(step)}`, {
+      method: 'PUT',
+      body: json(result),
+    }),
+  listFindings: (projectId: string, id: string) => request<AuditFinding[]>(`${auditPath(projectId, id)}/findings`),
+  createFinding: (projectId: string, id: string, criterion: string, finding: FindingInput) =>
+    request<AuditFinding>(`${auditPath(projectId, id)}/criteria/${encodeURIComponent(criterion)}/findings`, { method: 'POST', body: json(finding) }),
+  updateFinding: (projectId: string, id: string, findingId: number, finding: FindingInput) =>
+    request<AuditFinding>(`${auditPath(projectId, id)}/findings/${findingId}`, { method: 'PUT', body: json(finding) }),
+  retestFinding: (projectId: string, id: string, findingId: number, retest: FindingRetest, version: number) =>
+    request<AuditFinding>(`${auditPath(projectId, id)}/findings/${findingId}/retest`, { method: 'PUT', body: json({ retest, version }) }),
+  deleteFinding: (projectId: string, id: string, findingId: number) =>
+    request<void>(`${auditPath(projectId, id)}/findings/${findingId}`, { method: 'DELETE' }),
+  assignInAudit: (projectId: string, id: string, assignment: { criterion?: string; pageUrl?: string; userId: string | null }) =>
+    request<{ criterion: string | null; pageUrl: string | null; assignee: WorkspacePerson | null }>(`${auditPath(projectId, id)}/assignments`, {
+      method: 'PUT',
+      body: json(assignment),
+    }),
+  reviewCriterion: (projectId: string, id: string, criterion: string) =>
+    request<WorkspaceReview>(`${auditPath(projectId, id)}/criteria/${encodeURIComponent(criterion)}/review`, { method: 'POST' }),
+  withdrawReview: (projectId: string, id: string, criterion: string) =>
+    request<WorkspaceReview>(`${auditPath(projectId, id)}/criteria/${encodeURIComponent(criterion)}/review`, { method: 'DELETE' }),
+  startRetest: (projectId: string, id: string) => request<Audit>(`${auditPath(projectId, id)}/retest`, { method: 'POST', body: json({}) }),
+  listAuditTemplates: () => request<AuditTemplate[]>('/api/audit-templates'),
+  createAuditTemplate: (template: AuditTemplateInput) =>
+    request<AuditTemplate>('/api/audit-templates', { method: 'POST', body: json(template) }),
+  deleteAuditTemplate: (templateId: string) =>
+    request<void>(`/api/audit-templates/${encodeURIComponent(templateId)}`, { method: 'DELETE' }),
   lockAudit: (projectId: string, id: string) => request<Audit>(`${auditPath(projectId, id)}/lock`, { method: 'POST' }),
   listAudits: (projectId: string) => request<AuditSummary[]>(`/api/projects/${encodeURIComponent(projectId)}/audits`),
   createAudit: (projectId: string, audit: AuditInput) =>

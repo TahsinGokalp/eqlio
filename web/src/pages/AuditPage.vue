@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ArrowLeftIcon, AccessibilityIcon, ClipboardCheckIcon, ClipboardListIcon, ExternalLinkIcon, FileBadgeIcon, ListChecksIcon, LockIcon, PlusIcon, TableIcon, Trash2Icon, UsersIcon } from '@lucide/vue'
+import { ArrowLeftIcon, AccessibilityIcon, LayoutPanelLeftIcon, RefreshCwIcon, ClipboardCheckIcon, ClipboardListIcon, ExternalLinkIcon, FileBadgeIcon, ListChecksIcon, LockIcon, PlusIcon, TableIcon, Trash2Icon, UsersIcon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useLocaleFormats } from '@/lib/localeFormats'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import {
   api,
@@ -52,6 +52,7 @@ interface DetailsForm {
   status: AuditStatus
   platform: AuditPlatform
   institution: string
+  requireSecondReview: boolean
 }
 
 const details = ref<DetailsForm>({
@@ -63,6 +64,7 @@ const details = ref<DetailsForm>({
   status: 'draft',
   platform: 'web',
   institution: '',
+  requireSecondReview: false,
 })
 const detailErrors = ref<Partial<Record<'name' | 'date' | 'auditor' | 'institution', string>>>({})
 const detailFields = ['name', 'date', 'auditor', 'institution'] as const
@@ -141,6 +143,7 @@ function show(loaded: Audit) {
     status: loaded.status,
     platform: loaded.platform ?? 'web',
     institution: loaded.institution ?? '',
+    requireSecondReview: loaded.requireSecondReview ?? false,
   }
   showSample(loaded)
 }
@@ -172,6 +175,26 @@ async function load() {
 }
 
 watch([projectId, auditId], load, { immediate: true })
+
+// Retest round
+
+const router = useRouter()
+const startingRetest = ref(false)
+const retestError = ref('')
+
+async function startRetest() {
+  retestError.value = ''
+  startingRetest.value = true
+  try {
+    const round = await api.startRetest(projectId.value, auditId.value)
+    toast.success(t('workspace.retest.started', { name: round.name }))
+    await router.push({ name: 'audit', params: { id: projectId.value, auditId: round.id } })
+  } catch (failure) {
+    if (!(failure instanceof UnauthorizedError)) retestError.value = commonErrorMessage(failure, t, 'workspace.retest.startFailed')
+  } finally {
+    startingRetest.value = false
+  }
+}
 
 async function saveDetails() {
   detailError.value = ''
@@ -418,6 +441,50 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
         </div>
       </section>
 
+      <section v-if="!turkey" aria-labelledby="audit-workspace-heading" class="grid max-w-3xl gap-3" data-testid="audit-workspace-link">
+        <h2 id="audit-workspace-heading" class="text-lg font-semibold">{{ t('workspace.linkHeading') }}</h2>
+        <p class="text-sm">{{ t('workspace.linkIntro') }}</p>
+        <p v-if="(audit.round ?? 1) > 1" class="text-sm" data-testid="audit-round">
+          {{ t('workspace.round', { round: audit.round }) }} ·
+          <RouterLink
+            v-if="audit.previousAuditId"
+            :to="{ name: 'audit', params: { id: projectId, auditId: audit.previousAuditId } }"
+            class="text-primary underline underline-offset-4"
+          >
+            {{ t('workspace.retest.previous') }}
+          </RouterLink>
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <Button as-child class="w-full sm:w-fit">
+            <RouterLink :to="{ name: 'audit-workspace', params: { id: projectId, auditId } }">
+              <LayoutPanelLeftIcon aria-hidden="true" />
+              {{ t('workspace.open') }}
+            </RouterLink>
+          </Button>
+          <Button v-if="audit.nextAuditId" as-child variant="outline" class="w-full sm:w-fit">
+            <RouterLink :to="{ name: 'audit', params: { id: projectId, auditId: audit.nextAuditId } }" data-testid="audit-next-round">
+              {{ t('workspace.retest.next') }}
+            </RouterLink>
+          </Button>
+          <Button
+            v-else-if="locked"
+            type="button"
+            variant="outline"
+            class="w-full sm:w-fit"
+            :disabled="startingRetest"
+            data-testid="audit-start-retest"
+            @click="startRetest"
+          >
+            <RefreshCwIcon aria-hidden="true" />
+            {{ startingRetest ? t('workspace.retest.starting') : t('workspace.retest.start') }}
+          </Button>
+        </div>
+        <p v-if="locked && !audit.nextAuditId" class="text-muted-foreground text-sm">{{ t('workspace.retest.hint') }}</p>
+        <Alert v-if="retestError" variant="destructive" role="alert">
+          <AlertDescription>{{ retestError }}</AlertDescription>
+        </Alert>
+      </section>
+
       <section aria-labelledby="audit-checklist-heading" class="grid max-w-3xl gap-3" data-testid="audit-checklist-link">
         <h2 id="audit-checklist-heading" class="text-lg font-semibold">{{ t('checklist.title') }}</h2>
         <p class="text-sm">{{ t('checklist.auditIntro') }}</p>
@@ -533,6 +600,13 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
                   <Input v-bind="field" v-model="details.institution" autocomplete="organization" maxlength="300" class="h-9" />
                 </FormField>
               </template>
+              <label v-if="!turkey" class="flex min-h-6 items-start gap-2 text-sm">
+                <input v-model="details.requireSecondReview" type="checkbox" class="mt-0.5 size-4" data-testid="audit-second-review" />
+                <span class="grid gap-0.5">
+                  <span class="font-medium">{{ t('workspace.secondReview.label') }}</span>
+                  <span class="text-muted-foreground">{{ t('workspace.secondReview.hint') }}</span>
+                </span>
+              </label>
               <ChoiceGroup
                 id="audit-status"
                 v-model="status"

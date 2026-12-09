@@ -664,6 +664,55 @@ function checklistOf(state) {
   }
 }
 const resultOf = (outcome, note, at) => ({ outcome, note, updatedBy: at ? 'accessibility-lead-with-a-long-address@example.org' : null, updatedAt: at })
+const stepCatalog = JSON.parse(readFileSync(new URL('../src/workspace/steps.json', import.meta.url), 'utf8'))
+const workspaceCriteria = [
+  { number: '1.1.1', name: 'Non-text Content', level: 'A', outcome: 'fail' },
+  { number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', outcome: 'pass' },
+  { number: '2.4.11', name: 'Focus Not Obscured (Minimum)', level: 'AA', outcome: 'notChecked' },
+]
+const longReviewer = 'accessibility-lead-with-a-long-address@example.org'
+
+function workspaceOf(state) {
+  return {
+    auditId: 'au1', name: auditBase.name, status: 'inProgress', standard: 'wcag', wcagVersion: '2.2', wcagLevel: 'AA', locked: !!state.auditLocked,
+    requireSecondReview: true, round: 2, previousAuditId: 'au0', previousName: 'Autumn audit',
+    pages: auditPages.map((page, index) => ({ url: page.url, title: page.title, pageType: page.pageType, assignee: index === 1 ? { id: '2', email: longReviewer } : null })),
+    criteria: workspaceCriteria.map((c, index) => ({
+      ...c, steps: stepCatalog.criteria[c.number].length, stepProgress: index === 0 ? [{ pageUrl: auditPages[1].url, answered: 2 }] : [],
+      pagesChecked: index === 0 ? 1 : 0, findings: index === 0 ? 2 : 0, assignee: index === 0 ? { id: '2', email: longReviewer } : null,
+      reviewedBy: index === 1 ? 'admin@example.com' : null, clause: null, step: null,
+    })),
+    stepsVersion: 1,
+  }
+}
+
+function workspaceCriterionOf(state) {
+  const step = (outcome, note) => ({ outcome, note, version: outcome === 'notChecked' ? 0 : 1, updatedBy: outcome === 'notChecked' ? null : longReviewer, updatedAt: outcome === 'notChecked' ? null : '2026-12-09T09:00:00Z' })
+  const finding = (id, title, retest) => ({
+    id, criterion: '1.1.1', title, severity: 'serious', affectedUsers: ['blind', 'lowVision'],
+    stepsToReproduce: 'Open the contact page with a screen reader and move to the logo in the header of the page.',
+    recommendation: 'Give the logo an alt text naming the organisation.', pages: [auditPages[0].url, auditPages[1].url],
+    previousId: retest ? 3 : null, retest, version: 1, createdBy: longReviewer, createdAt: '2026-12-09T09:00:00Z', updatedBy: longReviewer, updatedAt: '2026-12-09T09:00:00Z',
+  })
+  return {
+    number: '1.1.1', name: 'Non-text Content', level: 'A', wcag: '1.1.1', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/non-text-content',
+    locked: !!state.auditLocked, pageUrl: auditPages[1].url,
+    steps: stepCatalog.criteria['1.1.1'].map((s, index) => ({ id: s.id, tools: s.tools, result: index === 0 ? step('pass', 'Every image found') : index === 1 ? step('fail', 'The logo has no text alternative') : step('notChecked', null) })),
+    suggested: 'fail',
+    result: { outcome: 'notChecked', note: null, version: 0, updatedBy: null, updatedAt: null },
+    outcome: 'fail',
+    automated: { scanId: 'a1', scanCreatedAt: '2026-12-04T10:00:00Z', violations: 1, needsReview: 0, issues: [{ id: 3, ruleId: 'image-alt', help: 'Images must have alternative text', violation: true, pageCount: 2 }] },
+    evidence: [
+      { id: 1, kind: 'selector', pageUrl: auditPages[1].url, value: 'header > a.logo > img', note: 'The logo', contentType: null, fileSize: null, createdBy: longReviewer, createdAt: '2026-12-09T09:00:00Z', step: stepCatalog.criteria['1.1.1'][1].id },
+      { id: 2, kind: 'url', pageUrl: auditPages[1].url, value: 'https://www.example.com/recordings/screen-reader-run-on-the-contact-page.mp4', note: null, contentType: null, fileSize: null, createdBy: longReviewer, createdAt: '2026-12-09T09:00:00Z', step: null },
+    ],
+    findings: [finding(10, 'Logo has no text alternative', 'pending'), finding(11, 'The map of the branch offices has no text alternative describing where they are', null)],
+    review: { required: true, reviewedBy: null, reviewedAt: null, canReview: true, reason: null },
+    assignee: { id: '2', email: longReviewer },
+    checkedBy: [longReviewer, 'admin@example.com'],
+  }
+}
+
 function criterionOf(state) {
   return {
     number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0', automation: 'partial', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/non-text-content',
@@ -1149,6 +1198,16 @@ async function fakeApi(route, state) {
     const found = guidedOf(state, url.pathname.split('/')[7])
     return found ? json(200, found) : json(404)
   }
+  if (url.pathname === '/api/projects/p1/audits/au1/workspace') return json(200, workspaceOf(state))
+  if (url.pathname.startsWith('/api/projects/p1/audits/au1/workspace/criteria/')) return json(200, workspaceCriterionOf(state))
+  if (url.pathname.startsWith('/api/projects/p1/audits/au1/criteria/1.1.1/steps/')) {
+    return json(409, { code: 'conflict', current: { outcome: 'pass', note: 'Checked again with a screen reader on the contact page', version: 2, updatedBy: longReviewer, updatedAt: '2026-12-09T10:00:00Z' } })
+  }
+  if (url.pathname === '/api/audit-templates') {
+    return json(200, [
+      { id: 't1', name: 'EN 301 549 for public bodies with a second person confirming', standard: 'en301549', wcagVersion: '2.1', wcagLevel: 'AA', checklistVersion: '3.2.1', platform: 'web', randomCount: 8, requireSecondReview: true, createdAt: '2026-12-09T09:00:00Z' },
+    ])
+  }
   if (url.pathname === '/api/projects/p1/audits/au1/checklist') return json(200, checklistOf(state))
   if (url.pathname === '/api/projects/p1/audits/au1/criteria/1.1.1') return json(200, criterionOf(state))
   if (url.pathname === '/api/projects/p1/audits/au1/table') return json(200, auditTableOf(state))
@@ -1375,6 +1434,11 @@ const pages = [
   { name: 'audit-guided-summary', path: `/projects/p1/audits/au1/guided/media?page=${encodeURIComponent(auditPages[1].url)}&step=summary`, state: { ...signedIn, auditFrozen: true } },
   { name: 'audit-guided-locked', path: `/projects/p1/audits/au1/guided/forms?page=${encodeURIComponent(auditPages[1].url)}&step=labels`, state: { ...signedIn, auditFrozen: true, auditLocked: true } },
   { name: 'audit-results', path: '/projects/p1/audits/au1/results', state: { ...signedIn, auditFrozen: true } },
+  { name: 'audit-workspace', path: `/projects/p1/audits/au1/workspace?criterion=1.1.1&page=${encodeURIComponent(auditPages[1].url)}`, state: { ...signedIn, auditFrozen: true }, ready: '[data-testid="workspace-steps"]', act: (page) => page.getByTestId('workspace-shortcuts').locator('summary').click() },
+  { name: 'audit-workspace-finding', path: `/projects/p1/audits/au1/workspace?criterion=1.1.1&page=${encodeURIComponent(auditPages[1].url)}`, state: { ...signedIn, auditFrozen: true }, ready: '[data-testid="workspace-steps"]', act: async (page) => { await page.getByTestId('finding-new').click(); await page.getByTestId('finding-save').click(); await page.locator('#finding-new-title-error').waitFor() } },
+  { name: 'audit-workspace-conflict', path: `/projects/p1/audits/au1/workspace?criterion=1.1.1&page=${encodeURIComponent(auditPages[1].url)}`, state: { ...signedIn, auditFrozen: true }, ready: '[data-testid="workspace-steps"]', act: async (page) => { await page.locator('[data-testid="workspace-step"]').nth(2).locator('input[type="radio"]').nth(2).check(); await page.getByTestId('step-conflict').waitFor() } },
+  { name: 'audit-workspace-locked', path: `/projects/p1/audits/au1/workspace?criterion=1.1.1&page=${encodeURIComponent(auditPages[1].url)}`, state: { ...signedIn, auditFrozen: true, auditLocked: true }, ready: '[data-testid="workspace-steps"]' },
+  { name: 'audits-templates', path: '/projects/p1/audits', state: signedIn, ready: '[data-testid="audit-new-template"]' },
   { name: 'audit-criterion', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true }, act: (page) => page.getByTestId('evidence-image').evaluate((image) => image.complete || new Promise((resolve) => image.addEventListener('load', resolve))) },
   { name: 'audit-criterion-errors', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true }, act: async (page) => { await page.getByTestId('evidence-add').click(); await page.locator('#evidence-file-error').waitFor(); await page.getByTestId('issue-create').click(); await page.locator('#issue-title-error').waitFor() } },
   { name: 'audit-review-standard', path: '/projects/p1/audits', state: signedIn, act: (page) => page.locator('#audit-new-standard-1').check() },

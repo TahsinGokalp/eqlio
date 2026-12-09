@@ -48,7 +48,7 @@ Each criterion takes a result: **passed**, **failed**, **not applicable** or **n
 
 Only the pages now in the sample count; the results of a page removed from the sample are kept but no longer count. Every change of a result or note is recorded with who made it and when, and listed on the criterion's page.
 
-Each criterion's page has a short guide on how to check it, in the interface language, and a link to the W3C's explanation. For the keyboard, forms, images, headings and media, the [guided tests](guided-tests.md) go through the checks step by step and record their results here.
+Each criterion's page has a short guide on how to check it, in the interface language, and a link to the W3C's explanation. For the keyboard, forms, images, headings and media, the [guided tests](guided-tests.md) go through the checks step by step and record their results here. The [workspace](audit-workspace.md) gives every A and AA criterion written test steps, findings, assignments, a second person's confirmation and retest rounds, and records its results here too.
 
 ### What the scan found
 

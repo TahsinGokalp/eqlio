@@ -66,6 +66,8 @@ import type {
   Storage,
 } from '@/api'
 import type { FlowStep, FlowRun, FlowKind, KeyboardStop, ScanPageKeyboard } from '@/api'
+import type { AuditFinding, AuditTemplate, StepResultValue, Workspace, WorkspaceCriterion } from '@/api'
+import { stepCatalog } from '@/lib/workspace'
 import type { LdapSettings, SamlSettings, SingleSignOnSettings } from '@/api'
 import type { AltTextList, AltTextReview, ScanAiSummary } from '@/api'
 import type { ContrastColorList } from '@/api'
@@ -200,6 +202,12 @@ export interface FakeApi {
   manualIssues: Record<string, ManualIssue[]>
   /** The Turkish checklist reviews, by audit id. */
   reviews: Record<string, StoredReview>
+  /** The workspace's test step results, findings, assignments and confirmations, by audit id. */
+  stepResults?: Record<string, (StepResultValue & { criterion: string; pageUrl: string | null; step: string })[]>
+  findings?: Record<string, AuditFinding[]>
+  assignments?: Record<string, { criterion: string | null; pageUrl: string | null; userId: string; email: string }[]>
+  confirmations?: Record<string, { criterion: string; reviewedBy: string; reviewedAt: string }[]>
+  auditTemplates?: AuditTemplate[]
   /** Assistive technology and user test sessions, by audit id. */
   userTests: Record<string, TestSession[]>
   /** Accessibility statements, by audit id. */
@@ -1419,6 +1427,7 @@ export interface StoredResult {
   note: string | null
   updatedBy: string | null
   updatedAt: string
+  version?: number
   /** Every change, oldest first. */
   history?: { outcome: AuditOutcome; noteChanged: boolean; changedAt: string }[]
 }
@@ -3335,6 +3344,263 @@ export function installFakeApi(state: FakeApi) {
       return respond(405)
     }
 
+    if (path === '/api/audit-templates') {
+      const templates = (state.auditTemplates ??= [])
+      if (method === 'GET') return respond(200, templates)
+      if (method === 'POST') {
+        if (templates.some((t) => t.name === body.name)) return respond(400, { errors: { name: ['A template with this name exists already.'] } })
+        const created: AuditTemplate = {
+          id: `template-${templates.length + 1}`,
+          name: body.name,
+          standard: body.standard,
+          wcagVersion: body.wcagVersion ?? (body.standard === 'wcag' ? '2.2' : '2.1'),
+          wcagLevel: body.wcagLevel ?? 'AA',
+          checklistVersion: body.checklistVersion ?? null,
+          platform: body.platform ?? 'web',
+          randomCount: body.randomCount ?? null,
+          requireSecondReview: !!body.requireSecondReview,
+          createdAt: '2026-12-09T10:00:00Z',
+        }
+        templates.push(created)
+        return respond(201, created)
+      }
+    }
+    const templatePath = /^\/api\/audit-templates\/([\w-]+)$/.exec(path)
+    if (templatePath && method === 'DELETE') {
+      const templates = (state.auditTemplates ??= [])
+      const index = templates.findIndex((t) => t.id === templatePath[1])
+      if (index < 0) return respond(404)
+      templates.splice(index, 1)
+      return respond(204)
+    }
+
+    const workspacePath =
+      /^\/api\/projects\/([\w-]+)\/audits\/([\w-]+)\/(workspace(?:\/criteria\/([\w.-]+))?|criteria\/([\w.-]+)\/(steps\/(\w+)|findings|review)|findings(?:\/(\d+)(\/retest)?)?|assignments|retest)$/.exec(path)
+    if (workspacePath) {
+      const [, projectId, auditId, action, detailNumber, criterionNumber, criterionAction, stepId, findingId, retestAction] = workspacePath
+      const found = state.audits[projectId!]?.find((a) => a.id === auditId)
+      if (!found) return respond(404)
+      const items = auditItems(found.standard)
+      const results = (state.auditResults[auditId!] ??= [])
+      const steps = ((state.stepResults ??= {})[auditId!] ??= [])
+      const findings = ((state.findings ??= {})[auditId!] ??= [])
+      const assignments = ((state.assignments ??= {})[auditId!] ??= [])
+      const confirmations = ((state.confirmations ??= {})[auditId!] ??= [])
+      const locked = () => respond(409, { title: 'The audit is locked as completed and cannot be changed.', code: 'locked' })
+      const now = '2026-12-09T10:00:00Z'
+      const result = (criterion: string, pageUrl: string | null) => results.find((r) => r.criterion === criterion && r.pageUrl === pageUrl)
+      const overall = (criterion: string) =>
+        overallOutcome(result(criterion, null)?.outcome ?? 'notChecked', found.sample.pages.map((p) => result(criterion, p.url)?.outcome ?? 'notChecked'))
+      const wcagOf = (number: string) => (stepCatalog.criteria[number] ? number : number.replace(/^9\./, '').replace(/[a-z]$/, ''))
+      const stepValue = (criterion: string, pageUrl: string | null, step: string): StepResultValue => {
+        const stored = steps.find((s) => s.criterion === criterion && s.pageUrl === pageUrl && s.step === step)
+        return stored
+          ? { outcome: stored.outcome, note: stored.note, version: stored.version, updatedBy: stored.updatedBy, updatedAt: stored.updatedAt }
+          : { outcome: 'notChecked', note: null, version: 0, updatedBy: null, updatedAt: null }
+      }
+      const assignee = (criterion: string | null, pageUrl: string | null) => {
+        const a = assignments.find((x) => x.criterion === criterion && x.pageUrl === pageUrl)
+        return a ? { id: a.userId, email: a.email } : null
+      }
+
+      if (action === 'workspace' && method === 'GET') {
+        const workspace: Workspace = {
+          auditId: found.id,
+          name: found.name,
+          status: found.status,
+          standard: found.standard,
+          wcagVersion: found.wcagVersion,
+          wcagLevel: found.wcagLevel,
+          locked: !!found.lockedAt,
+          requireSecondReview: !!found.requireSecondReview,
+          round: found.round ?? 1,
+          previousAuditId: found.previousAuditId ?? null,
+          previousName: null,
+          pages: found.sample.pages.map((p) => ({ url: p.url, title: p.title, pageType: p.pageType, assignee: assignee(null, p.url) })),
+          criteria: items.map((c) => {
+            const answered = steps.filter((s) => s.criterion === c.number && s.outcome !== 'notChecked')
+            return {
+              number: c.number,
+              name: c.name,
+              level: c.level,
+              outcome: overall(c.number),
+              steps: stepCatalog.criteria[wcagOf(c.number)]?.length ?? 0,
+              stepProgress: [...new Set(answered.map((s) => s.pageUrl))].map((pageUrl) => ({ pageUrl, answered: answered.filter((s) => s.pageUrl === pageUrl).length })),
+              pagesChecked: found.sample.pages.filter((p) => (result(c.number, p.url)?.outcome ?? 'notChecked') !== 'notChecked').length,
+              findings: findings.filter((f) => f.criterion === c.number).length,
+              assignee: assignee(c.number, null),
+              reviewedBy: confirmations.find((r) => r.criterion === c.number)?.reviewedBy ?? null,
+              clause: c.clause,
+              step: c.step ?? null,
+            }
+          }),
+          stepsVersion: 1,
+        }
+        return respond(200, workspace)
+      }
+
+      const number = detailNumber ?? criterionNumber
+      const item = number ? items.find((c) => c.number === number) : undefined
+      if (number && !item) return respond(404)
+
+      if (detailNumber && method === 'GET') {
+        const pageUrl = address.searchParams.get('page') || null
+        const wcag = wcagOf(item!.number)
+        const stepList = (stepCatalog.criteria[wcag] ?? []).map((s) => ({ id: s.id, tools: s.tools, result: stepValue(item!.number, pageUrl, s.id) }))
+        const outcomes = stepList.map((s) => s.result.outcome)
+        const suggested: AuditOutcome = outcomes.includes('fail')
+          ? 'fail'
+          : outcomes.length === 0 || outcomes.includes('notChecked')
+            ? 'notChecked'
+            : outcomes.includes('pass')
+              ? 'pass'
+              : 'notApplicable'
+        const stored = result(item!.number, pageUrl)
+        const me = state.user?.email ?? ''
+        const recorded = steps.some((s) => s.criterion === item!.number && s.updatedBy === me) || results.some((r) => r.criterion === item!.number && r.updatedBy === me)
+        const confirmation = confirmations.find((r) => r.criterion === item!.number)
+        const outcome = overall(item!.number)
+        const detail: WorkspaceCriterion = {
+          number: item!.number,
+          name: item!.name,
+          level: item!.level,
+          wcag,
+          understandingUrl: item!.understandingUrl,
+          locked: !!found.lockedAt,
+          pageUrl,
+          steps: stepList,
+          suggested,
+          result: {
+            outcome: stored?.outcome ?? 'notChecked',
+            note: stored?.note ?? null,
+            version: stored?.version ?? 0,
+            updatedBy: stored?.updatedBy ?? null,
+            updatedAt: stored?.updatedAt ?? null,
+          },
+          outcome,
+          automated: {
+            scanId: completedScan.id,
+            scanCreatedAt: completedScan.createdAt,
+            violations: item!.automated.violations,
+            needsReview: item!.automated.needsReview,
+            issues: item!.automated.violations > 0 ? [{ id: 101, ruleId: 'image-alt', help: 'Images must have alternative text', violation: true, pageCount: 2 }] : [],
+          },
+          evidence: (state.auditEvidence[auditId!] ?? []).filter(
+            (e) => (e as AuditEvidence & { criterion?: string }).criterion === item!.number && e.pageUrl === pageUrl,
+          ),
+          findings: findings.filter((f) => f.criterion === item!.number),
+          review: {
+            required: !!found.requireSecondReview,
+            reviewedBy: confirmation?.reviewedBy ?? null,
+            reviewedAt: confirmation?.reviewedAt ?? null,
+            canReview: !confirmation && outcome !== 'notChecked' && !recorded,
+            reason: confirmation ? 'reviewed' : outcome === 'notChecked' ? 'notChecked' : recorded ? 'ownResults' : null,
+          },
+          assignee: assignee(item!.number, null),
+          checkedBy: [...new Set([...steps, ...results].filter((s) => s.criterion === item!.number && s.updatedBy).map((s) => s.updatedBy!))],
+        }
+        return respond(200, detail)
+      }
+
+      if (criterionAction?.startsWith('steps/') && method === 'PUT') {
+        if (found.lockedAt) return locked()
+        const pageUrl = body.pageUrl ?? null
+        let stored = steps.find((s) => s.criterion === item!.number && s.pageUrl === pageUrl && s.step === stepId)
+        if (body.version !== undefined && body.version !== (stored?.version ?? 0)) {
+          return respond(409, { code: 'conflict', current: stepValue(item!.number, pageUrl, stepId!) })
+        }
+        if (!stored) {
+          stored = { criterion: item!.number, pageUrl, step: stepId!, outcome: 'notChecked', note: null, version: 0, updatedBy: null, updatedAt: null }
+          steps.push(stored)
+        }
+        Object.assign(stored, { outcome: body.outcome, note: body.note?.trim() || null, version: stored.version + 1, updatedBy: state.user?.email ?? null, updatedAt: now })
+        return respond(200, stepValue(item!.number, pageUrl, stepId!))
+      }
+
+      if (criterionAction === 'findings' && method === 'POST') {
+        if (found.lockedAt) return locked()
+        const created: AuditFinding = {
+          id: 500 + findings.length,
+          criterion: item!.number,
+          title: body.title,
+          severity: body.severity ?? 'serious',
+          affectedUsers: body.affectedUsers ?? [],
+          stepsToReproduce: body.stepsToReproduce || null,
+          recommendation: body.recommendation || null,
+          pages: body.pages ?? [],
+          previousId: null,
+          retest: null,
+          version: 1,
+          createdBy: state.user?.email ?? null,
+          createdAt: now,
+          updatedBy: state.user?.email ?? null,
+          updatedAt: now,
+        }
+        findings.push(created)
+        return respond(201, created)
+      }
+
+      if (criterionAction === 'review') {
+        if (found.lockedAt) return locked()
+        if (method === 'POST') {
+          confirmations.push({ criterion: item!.number, reviewedBy: state.user?.email ?? '', reviewedAt: now })
+          return respond(200, { required: true, reviewedBy: state.user?.email, reviewedAt: now, canReview: false, reason: 'reviewed' })
+        }
+        confirmations.splice(0, Infinity, ...confirmations.filter((c) => c.criterion !== item!.number))
+        return respond(200, { required: true, reviewedBy: null, reviewedAt: null, canReview: true, reason: null })
+      }
+
+      if (action === 'findings' && method === 'GET') return respond(200, findings)
+      if (findingId) {
+        const finding = findings.find((f) => f.id === Number(findingId))
+        if (!finding) return respond(404)
+        if (found.lockedAt) return locked()
+        if (method === 'DELETE') {
+          findings.splice(findings.indexOf(finding), 1)
+          return respond(204)
+        }
+        if (body.version !== undefined && body.version !== finding.version) return respond(409, { code: 'conflict', current: finding })
+        if (retestAction) Object.assign(finding, { retest: body.retest })
+        else Object.assign(finding, { ...body, version: undefined })
+        finding.version += 1
+        return respond(200, finding)
+      }
+
+      if (action === 'assignments' && method === 'PUT') {
+        if (found.lockedAt) return locked()
+        const criterion = body.criterion ?? null
+        const pageUrl = body.pageUrl ?? null
+        assignments.splice(0, Infinity, ...assignments.filter((a) => !(a.criterion === criterion && a.pageUrl === pageUrl)))
+        if (body.userId) {
+          const person = assigneesOf(state).find((u) => u.id === body.userId)
+          assignments.push({ criterion, pageUrl, userId: body.userId, email: person?.email ?? 'someone@example.com' })
+        }
+        return respond(200, { criterion, pageUrl, assignee: assignee(criterion, pageUrl) })
+      }
+
+      if (action === 'retest' && method === 'POST') {
+        if (!found.lockedAt) return respond(409, { code: 'notLocked' })
+        const round: Audit = {
+          ...structuredClone(found),
+          id: `${found.id}-r${(found.round ?? 1) + 1}`,
+          name: `${found.name} – retest ${(found.round ?? 1) + 1}`,
+          status: 'draft',
+          lockedAt: null,
+          lockedBy: null,
+          round: (found.round ?? 1) + 1,
+          previousAuditId: found.id,
+          nextAuditId: null,
+        }
+        found.nextAuditId = round.id
+        state.audits[projectId!]!.unshift(round)
+        ;(state.findings ??= {})[round.id] = findings
+          .filter((f) => f.retest !== 'fixed')
+          .map((f, index) => ({ ...f, id: 700 + index, previousId: f.id, retest: 'pending', version: 1 }))
+        return respond(201, round)
+      }
+      return respond(405)
+    }
+
     const checklistPath = /^\/api\/projects\/([\w-]+)\/audits\/([\w-]+)\/(checklist|table|reports|lock|criteria\/([\w.-]+)(?:\/(result|evidence|issues))?|evidence\/(\d+)(\/file)?)$/.exec(path)
     if (checklistPath) {
       const [, projectId, auditId, action, number, criterionAction, evidenceId] = checklistPath
@@ -3542,13 +3808,17 @@ export function installFakeApi(state: FakeApi) {
         if (found.lockedAt) return locked()
         const now = `2026-12-05T10:${String(results.length).padStart(2, '0')}:00Z`
         let stored = result(criterion.number, body.pageUrl ?? null)
+        if (body.version !== undefined && body.version !== (stored?.version ?? 0)) {
+          return respond(409, { code: 'conflict', current: { ...value(stored), version: stored?.version ?? 0 } })
+        }
         if (!stored) {
           stored = { criterion: criterion.number, pageUrl: body.pageUrl ?? null, outcome: 'notChecked', note: null, updatedBy: null, updatedAt: now, history: [] }
           results.push(stored)
         }
         const note = body.note?.trim() || null
         stored.history!.push({ outcome: body.outcome, noteChanged: note !== stored.note, changedAt: now })
-        Object.assign(stored, { outcome: body.outcome, note, updatedBy: state.user?.email ?? null, updatedAt: now })
+        Object.assign(stored, { outcome: body.outcome, note, updatedBy: state.user?.email ?? null, updatedAt: now, version: (stored.version ?? 0) + 1 })
+        state.confirmations?.[auditId!]?.splice(0, Infinity, ...state.confirmations[auditId!]!.filter((c) => c.criterion !== criterion.number))
         return respond(200, detail(criterion))
       }
       if (criterionAction === 'evidence' && method === 'POST') {

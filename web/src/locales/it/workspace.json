@@ -1,0 +1,184 @@
+{
+  "title": "Area di lavoro: {name}",
+  "titleLoading": "Area di lavoro dell'audit",
+  "documentTitle": "Area di lavoro: {name}",
+  "backToAudit": "Torna all'audit",
+  "progress": "{checked} di {total} criteri hanno un risultato",
+  "round": "Ciclo di riverifica {round}",
+  "secondReviewOn": "una seconda persona conferma i risultati",
+  "notFound": "Questo audit non è stato trovato.",
+  "loadFailed": "Non è stato possibile caricare l'area di lavoro. Riprova.",
+  "locked": "Questo audit è bloccato come completato. Passaggi, risultati, rilievi e prove si possono leggere ma non modificare.",
+  "saving": "Salvataggio…",
+  "saveFailed": "Non è stato possibile salvare la modifica. Riprova.",
+  "linkHeading": "Area di lavoro",
+  "linkIntro": "Verifica ogni criterio passo per passo su ogni pagina del campione, con accanto ciò che ha trovato la scansione e le prove. Registra i rilievi, assegna criteri e pagine alle persone e conferma i risultati dei colleghi.",
+  "open": "Apri l'area di lavoro",
+  "navigator": "Pagine e criteri",
+  "page": "Pagina del campione",
+  "wholeCriterion": "L'intero criterio (tutte le pagine)",
+  "criteria": "Criteri",
+  "filter": {
+    "label": "Mostra",
+    "all": "Tutti i criteri",
+    "mine": "Assegnati a me",
+    "open": "Senza risultato",
+    "failed": "Non superati",
+    "none": "Nessun criterio corrisponde."
+  },
+  "stepsAnswered": "{answered} di {total} passaggi",
+  "findingCount": "nessun rilievo | 1 rilievo | {count} rilievi",
+  "checkedBy": "Verificato da: {people}",
+  "stepsHeading": "Passaggi del test",
+  "noSteps": "Questa voce non ha passaggi del test. Usa la guida nella checklist e registra il risultato qui sotto.",
+  "step": {
+    "heading": "Passaggio {number}",
+    "do": "Azione",
+    "expect": "Risultato atteso",
+    "tools": "Con",
+    "result": "Risultato del passaggio {number}",
+    "note": "Nota sul passaggio {number}"
+  },
+  "tool": {
+    "visual": "l'osservazione della pagina",
+    "keyboard": "la tastiera",
+    "screenReader": "uno screen reader",
+    "devTools": "gli strumenti per sviluppatori del browser",
+    "zoom": "lo zoom del browser",
+    "contrastTool": "uno strumento di verifica del contrasto",
+    "pointer": "un mouse o il tocco",
+    "textSpacing": "uno stile di spaziatura del testo",
+    "mediaPlayer": "il lettore multimediale",
+    "device": "un dispositivo mobile"
+  },
+  "result": {
+    "pageHeading": "Risultato su questa pagina",
+    "wholeHeading": "Risultato per l'intero criterio",
+    "suggested": "Dai passaggi risulta: {outcome}. Il risultato lo decidi tu.",
+    "useSuggested": "Usa il risultato dei passaggi",
+    "saved": "Risultato salvato."
+  },
+  "conflict": {
+    "text": "{user} ha modificato questo elemento dopo che lo hai aperto. Non è stato sovrascritto nulla. Confronta le due versioni e scegli.",
+    "theirs": "Versione salvata",
+    "mine": "La tua versione",
+    "keepMine": "Salva la mia versione",
+    "useTheirs": "Usa la versione salvata",
+    "announce": "Il passaggio {step} è stato modificato da un'altra persona. Confronta le due versioni."
+  },
+  "assign": {
+    "criterion": "Criterio verificato da",
+    "page": "Pagina verificata da",
+    "nobody": "Nessuno",
+    "saved": "Assegnazione salvata."
+  },
+  "review": {
+    "heading": "Conferma di una seconda persona",
+    "by": "Confermato da {user} il {date}.",
+    "confirm": "Conferma questi risultati",
+    "withdraw": "Ritira la conferma",
+    "confirmed": "Risultati confermati.",
+    "withdrawn": "Conferma ritirata.",
+    "notAllowed": "Non puoi confermare questi risultati.",
+    "reason": {
+      "notChecked": "Il criterio non ha ancora un risultato da confermare.",
+      "ownResults": "Hai registrato risultati di questo criterio. Deve confermarli un'altra persona.",
+      "reviewed": "I risultati sono confermati.",
+      "open": "I risultati attendono la conferma di una seconda persona."
+    }
+  },
+  "secondReview": {
+    "label": "Una seconda persona conferma i risultati",
+    "hint": "Prima di poter bloccare l'audit, ogni criterio con un risultato deve essere confermato da una persona che non ne ha registrato i risultati. Se i risultati cambiano, serve una nuova conferma."
+  },
+  "finding": {
+    "heading": "Rilievi",
+    "empty": "Nessun rilievo registrato per questo criterio.",
+    "new": "Registra un rilievo",
+    "add": "Registra il rilievo",
+    "save": "Salva il rilievo",
+    "edit": "Modifica",
+    "remove": "Rimuovi",
+    "confirmRemove": "Rimuovere il rilievo “{title}”?",
+    "saved": "Rilievo “{title}” salvato.",
+    "removed": "Rilievo “{title}” rimosso.",
+    "title": "Descrizione",
+    "severity": "Gravità",
+    "users": "Utenti interessati",
+    "pages": "Pagine",
+    "pagesHint": "Seleziona ogni pagina del campione in cui si presenta; se non ne selezioni nessuna, riguarda l'intero sito.",
+    "wholeSite": "L'intero sito",
+    "steps": "Passaggi per riprodurlo",
+    "recommendation": "Raccomandazione",
+    "errors": {
+      "title": "Inserisci una descrizione di al massimo 300 caratteri.",
+      "text": "Usa al massimo 4000 caratteri.",
+      "invalid": "Controlla i campi del rilievo."
+    }
+  },
+  "users": {
+    "blind": "Persone cieche",
+    "lowVision": "Persone ipovedenti",
+    "colourVision": "Persone con discromatopsia",
+    "hearing": "Persone sorde e ipoudenti",
+    "mobility": "Persone con disabilità motorie",
+    "cognitive": "Persone con disabilità cognitive o dell'apprendimento",
+    "speech": "Persone con disabilità del linguaggio",
+    "seizures": "Persone con epilessia fotosensibile"
+  },
+  "retest": {
+    "label": "Riverifica di “{title}”",
+    "pending": "Non ancora riverificato",
+    "fixed": "Risolto",
+    "persists": "Ancora presente",
+    "saved": "“{title}”: {state}.",
+    "conflict": "Un'altra persona ha modificato questo rilievo. È stato ricaricato; scegli di nuovo.",
+    "start": "Avvia un ciclo di riverifica",
+    "starting": "Avvio…",
+    "started": "Ciclo di riverifica “{name}” avviato.",
+    "startFailed": "Non è stato possibile avviare il ciclo di riverifica. Riprova.",
+    "hint": "Un ciclo di riverifica riprende lo standard e il campione di questo audit. I criteri superati mantengono i loro risultati; quelli non superati vengono verificati di nuovo, e ogni rilievo viene segnato come risolto o ancora presente. Il report confronta i due cicli.",
+    "previous": "Il ciclo precedente",
+    "next": "Apri il ciclo di riverifica"
+  },
+  "context": "Su questa pagina",
+  "automated": {
+    "heading": "Che cosa ha trovato la scansione",
+    "counts": "Fallimenti: {failures}. Da esaminare: {review}.",
+    "none": "Qui la scansione non ha trovato nulla per questo criterio."
+  },
+  "evidence": {
+    "step": "Riferita a",
+    "ofResult": "Il risultato",
+    "missing": "Scegli un file o inserisci un valore.",
+    "invalid": "Controlla la prova: un'immagine (PNG, JPEG o WebP, fino a 10 MB), un indirizzo completo o un selettore.",
+    "added": "Prova aggiunta.",
+    "removed": "Prova rimossa."
+  },
+  "shortcuts": {
+    "heading": "Scorciatoie da tastiera",
+    "toggle": "Usa le scorciatoie a tasto singolo",
+    "hint": "Disattivate per impostazione predefinita. Funzionano solo fuori dai campi di testo e qui si possono disattivare di nuovo.",
+    "criteria": "criterio successivo o precedente",
+    "pages": "pagina successiva o precedente"
+  },
+  "templates": {
+    "heading": "Modelli di audit",
+    "intro": "Salva come modello uno standard, il suo livello e la conferma di una seconda persona, e avvia da esso gli audit successivi.",
+    "choose": "Parti da un modello",
+    "chooseHint": "Compila lo standard e le impostazioni qui sotto; puoi comunque modificarli.",
+    "none": "Nessun modello",
+    "empty": "Non ci sono ancora modelli.",
+    "name": "Nome del modello",
+    "nameHint": "Salva lo standard e le impostazioni scelti nel modulo qui sopra.",
+    "save": "Salva come modello",
+    "saved": "Modello “{name}” salvato.",
+    "remove": "Rimuovi",
+    "removed": "Modello “{name}” rimosso.",
+    "confirmRemove": "Rimuovere il modello “{name}”? Gli audit avviati da esso mantengono le loro impostazioni.",
+    "errors": {
+      "name": "Inserisci un nome di al massimo 200 caratteri.",
+      "taken": "Controlla il nome: potrebbe esistere già un modello con questo nome."
+    }
+  }
+}
