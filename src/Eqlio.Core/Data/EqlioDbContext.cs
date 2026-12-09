@@ -121,6 +121,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
     public DbSet<MailSettings> MailSettings => Set<MailSettings>();
 
     public DbSet<SingleSignOnSettings> SingleSignOnSettings => Set<SingleSignOnSettings>();
+    public DbSet<SamlSettings> SamlSettings => Set<SamlSettings>();
+    public DbSet<SamlAssertionUse> SamlAssertionUses => Set<SamlAssertionUse>();
 
     public DbSet<Webhook> Webhooks => Set<Webhook>();
 
@@ -523,6 +525,27 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
                 .HasConversion(JsonColumn.Converter<List<string>>(), JsonColumn.Comparer<List<string>>());
             settings.Property(s => s.RoleMappings).HasColumnType("jsonb")
                 .HasConversion(JsonColumn.Converter<List<SingleSignOnRoleMapping>>(), JsonColumn.Comparer<List<SingleSignOnRoleMapping>>());
+        });
+
+        modelBuilder.Entity<SamlSettings>(settings =>
+        {
+            settings.Property(s => s.Id).ValueGeneratedNever();
+            settings.Property(s => s.MetadataUrl).HasMaxLength(Accounts.SamlSettings.UrlMaxLength);
+            settings.Property(s => s.IdpEntityId).HasMaxLength(Accounts.SamlSettings.EntityIdMaxLength);
+            settings.Property(s => s.EmailAttribute).HasMaxLength(Accounts.SamlSettings.AttributeMaxLength);
+            settings.Property(s => s.NameAttribute).HasMaxLength(Accounts.SamlSettings.AttributeMaxLength);
+            settings.Property(s => s.RoleAttribute).HasMaxLength(Accounts.SamlSettings.AttributeMaxLength);
+            settings.Property(s => s.SignUp).HasConversion<string>().HasMaxLength(16);
+            settings.Property(s => s.AllowedDomains).HasColumnType("jsonb")
+                .HasConversion(JsonColumn.Converter<List<string>>(), JsonColumn.Comparer<List<string>>());
+            settings.Property(s => s.RoleMappings).HasColumnType("jsonb")
+                .HasConversion(JsonColumn.Converter<List<SingleSignOnRoleMapping>>(), JsonColumn.Comparer<List<SingleSignOnRoleMapping>>());
+        });
+
+        modelBuilder.Entity<SamlAssertionUse>(use =>
+        {
+            use.Property(u => u.Id).HasMaxLength(SamlAssertionUse.IdMaxLength);
+            use.HasIndex(u => u.ExpiresAt);
         });
 
         modelBuilder.Entity<Webhook>(webhook =>

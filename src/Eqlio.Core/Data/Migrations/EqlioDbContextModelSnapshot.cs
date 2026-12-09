@@ -17,7 +17,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261207162702_Teams";
+    public override string LastMigrationId => "20261209084316_Saml";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -210,6 +210,86 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("UserNameIndex");
 
                 b.ToTable("AspNetUsers");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Accounts.SamlAssertionUse", b =>
+            {
+                b.Property<string>("Id")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<DateTimeOffset>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ExpiresAt");
+
+                b.ToTable("SamlAssertionUses");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Accounts.SamlSettings", b =>
+            {
+                b.Property<int>("Id")
+                    .HasColumnType("integer");
+
+                b.Property<string>("AllowedDomains")
+                    .IsRequired()
+                    .HasColumnType("jsonb");
+
+                b.Property<string>("EmailAttribute")
+                    .IsRequired()
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)");
+
+                b.Property<bool>("Enabled")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("IdpEntityId")
+                    .IsRequired()
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<bool>("LocalSignInDisabled")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTimeOffset>("MetadataReadAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("MetadataUrl")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<string>("MetadataXml")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("NameAttribute")
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)");
+
+                b.Property<string>("RoleAttribute")
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)");
+
+                b.Property<string>("RoleMappings")
+                    .IsRequired()
+                    .HasColumnType("jsonb");
+
+                b.Property<string>("SignUp")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<bool>("TrustEmail")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.ToTable("SamlSettings");
             });
 
         modelBuilder.Entity("Eqlio.Core.Accounts.SecurityEvent", b =>

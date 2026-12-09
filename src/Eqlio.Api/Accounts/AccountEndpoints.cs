@@ -136,6 +136,9 @@ public static class AccountEndpoints
         var sso = await db.SingleSignOnSettings.AsNoTracking()
             .Select(s => new { s.Enabled, s.LocalSignInDisabled })
             .FirstOrDefaultAsync(cancellationToken);
+        var saml = await db.SamlSettings.AsNoTracking()
+            .Select(s => new { s.Enabled, s.LocalSignInDisabled })
+            .FirstOrDefaultAsync(cancellationToken);
         var setupRequired = !await users.Users.AnyAsync(cancellationToken);
         var user = context.User.Identity?.IsAuthenticated == true ? await users.GetUserAsync(context.User) : null;
         if (user?.DisabledAt is not null)
@@ -147,7 +150,10 @@ public static class AccountEndpoints
         return Results.Ok(new SessionResponse(
             setupRequired,
             user is null ? null : AccountUser.From(user),
-            new SignInMethods(!(sso?.LocalSignInDisabled ?? false), sso?.Enabled ?? false)));
+            new SignInMethods(
+                !(sso?.LocalSignInDisabled ?? false) && !(saml?.LocalSignInDisabled ?? false),
+                sso?.Enabled ?? false,
+                saml?.Enabled ?? false)));
     }
 
     private static async Task<IResult> Setup(
@@ -419,7 +425,8 @@ public record AccountUser(Guid Id, string Email, UserRole Role, bool HasPassword
 }
 
 /// <param name="Local">Signing in with e-mail address and password is allowed.</param>
-/// <param name="SingleSignOn">The sign-in page offers the organisation's identity provider.</param>
-public record SignInMethods(bool Local, bool SingleSignOn);
+/// <param name="SingleSignOn">The sign-in page offers the organisation's OpenID Connect provider.</param>
+/// <param name="Saml">The sign-in page offers the organisation's SAML identity provider.</param>
+public record SignInMethods(bool Local, bool SingleSignOn, bool Saml);
 
 public record SessionResponse(bool SetupRequired, AccountUser? User, SignInMethods SignIn);

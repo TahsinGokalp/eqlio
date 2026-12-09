@@ -28,6 +28,9 @@ public sealed partial class KeycloakFixture : IAsyncLifetime
     /// <summary>The realm's issuer; Eqlio and the test's browser both reach Keycloak at this address.</summary>
     public string Issuer => $"http://{container.Hostname}:{container.GetMappedPublicPort(8080)}/realms/eqlio";
 
+    /// <summary>The realm's SAML 2.0 identity provider metadata.</summary>
+    public string SamlMetadataUrl => Issuer + "/protocol/saml/descriptor";
+
     public Task InitializeAsync() => container.StartAsync();
 
     public Task DisposeAsync() => container.DisposeAsync().AsTask();
@@ -71,6 +74,47 @@ public sealed partial class KeycloakFixture : IAsyncLifetime
     }
 
     /// <summary>
+    /// Signs in through SAML the way a browser would: starts at Eqlio, follows the HTTP-Redirect binding to Keycloak,
+    /// submits its sign-in form and posts the response from Keycloak's auto-submitting page to Eqlio's assertion
+    /// consumer service. Returns where Eqlio sent the browser in the end.
+    /// </summary>
+    public async Task<string> SamlSignInAsync(TestClient eqlio, string userName, string password, string startPath = "/api/auth/saml/start")
+    {
+        var start = await eqlio.Http.GetAsync(startPath);
+        Assert.Equal(HttpStatusCode.Redirect, start.StatusCode);
+        var authenticate = start.Headers.Location!;
+        if (!authenticate.IsAbsoluteUri)
+        {
+            return authenticate.OriginalString;
+        }
+
+        using var browser = new HttpClient(new CookieJar(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false }));
+        var form = await browser.GetAsync(authenticate);
+        var html = await form.Content.ReadAsStringAsync();
+        Assert.True(form.StatusCode == HttpStatusCode.OK, $"Keycloak answered {(int)form.StatusCode}: {html}");
+        var action = WebUtility.HtmlDecode(FormAction().Match(html).Groups["action"].Value);
+        Assert.False(string.IsNullOrEmpty(action), "Keycloak's sign-in form was not found: " + html);
+
+        var submitted = await browser.PostAsync(action, new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["username"] = userName,
+            ["password"] = password,
+            ["credentialId"] = string.Empty,
+        }));
+        var page = await submitted.Content.ReadAsStringAsync();
+        Assert.True(submitted.StatusCode == HttpStatusCode.OK, $"Keycloak answered {(int)submitted.StatusCode}: {page}");
+
+        // The HTTP-POST binding: a page whose form posts SAMLResponse (and RelayState) to the assertion consumer service.
+        var post = PostBindingAction().Match(page);
+        Assert.True(post.Success, "Keycloak's SAML response page was not found: " + page);
+        Assert.Equal("http://localhost/api/auth/saml/acs", WebUtility.HtmlDecode(post.Groups["action"].Value));
+        var fields = HiddenField().Matches(page).ToDictionary(m => m.Groups["name"].Value, m => WebUtility.HtmlDecode(m.Groups["value"].Value));
+        var back = await eqlio.Http.PostAsync("/api/auth/saml/acs", new FormUrlEncodedContent(fields));
+        Assert.Equal(HttpStatusCode.Redirect, back.StatusCode);
+        return back.Headers.Location!.OriginalString;
+    }
+
+    /// <summary>
     /// Keeps Keycloak's cookies for one sign-in. Keycloak marks them Secure even over plain HTTP, which a cookie
     /// container would then never send back; a browser treats localhost as a secure context and does.
     /// </summary>
@@ -100,6 +144,12 @@ public sealed partial class KeycloakFixture : IAsyncLifetime
 
     [GeneratedRegex("<form[^>]*id=\"kc-form-login\"[^>]*action=\"(?<action>[^\"]+)\"")]
     private static partial Regex FormAction();
+
+    [GeneratedRegex("<form[^>]*method=\"post\"[^>]*action=\"(?<action>[^\"]+)\"", RegexOptions.IgnoreCase)]
+    private static partial Regex PostBindingAction();
+
+    [GeneratedRegex("<input[^>]*type=\"hidden\"[^>]*name=\"(?<name>SAMLResponse|RelayState)\"[^>]*value=\"(?<value>[^\"]*)\"", RegexOptions.IgnoreCase)]
+    private static partial Regex HiddenField();
 }
 
 [CollectionDefinition(Name)]

@@ -144,6 +144,8 @@ app.MapOpenApi(ApiDocumentation.DocumentPath).ExcludeFromDescription();
 app.MapSharedReportEndpoints();
 // Turning the weekly digest off by the link in a digest; the link's signed token names the one user it is for.
 app.MapDigestUnsubscribe();
+// The SAML identity provider posts its response from its own site, so it cannot carry a request token.
+app.MapSamlAssertionConsumer();
 
 // Every API endpoint needs a signed-in user whose role allows it (see Roles and docs/roles.md) and, for changes, a request token
 // (or an API token that may write), unless it opts out explicitly (first-run setup, sign-in, session state).
@@ -153,6 +155,7 @@ var api = app.MapGroup("/api")
     .AddEndpointFilter<AntiforgeryFilter>();
 api.MapAccountEndpoints();
 api.MapSingleSignOnEndpoints();
+api.MapSamlEndpoints();
 api.MapApiTokenEndpoints();
 api.MapUserEndpoints();
 Eqlio.Api.Teams.TeamEndpoints.MapTeamEndpoints(api);

@@ -191,6 +191,17 @@
           "Npgsql": "6.0.11"
         }
       },
+      "ITfoxtec.Identity.Saml2": {
+        "type": "Transitive",
+        "resolved": "4.23.1",
+        "contentHash": "N8VJ6FTtKE+s2c/v3ghsGtDAdyPaWSo0CTXXs0eylZueDqoQSqnOhKNy2y6aYOZ7BOm9egD8Yp8joYIx0z3b9Q==",
+        "dependencies": {
+          "Microsoft.Extensions.Http": "11.0.0",
+          "Microsoft.IdentityModel.Tokens.Saml": "8.23.0",
+          "System.Security.Cryptography.Xml": "11.0.0",
+          "System.ServiceModel.Primitives": "10.1.0"
+        }
+      },
       "MailKit": {
         "type": "Transitive",
         "resolved": "5.0.0",
@@ -521,6 +532,11 @@
           "Microsoft.Extensions.Logging": "11.0.0"
         }
       },
+      "Microsoft.Extensions.ObjectPool": {
+        "type": "Transitive",
+        "resolved": "10.0.13",
+        "contentHash": "NX3bhcc0WitPKAVc9Zfi8jeEPClhfEmobUJM4a4bkWhJcBt5IWg6lCrItUoFy4whLjU+atXktURYCweQlR7wfg=="
+      },
       "Microsoft.Extensions.Options.ConfigurationExtensions": {
         "type": "Transitive",
         "resolved": "11.0.0",
@@ -574,6 +590,23 @@
         "dependencies": {
           "Microsoft.Bcl.Cryptography": "10.0.2",
           "Microsoft.IdentityModel.Logging": "8.25.0"
+        }
+      },
+      "Microsoft.IdentityModel.Tokens.Saml": {
+        "type": "Transitive",
+        "resolved": "8.25.0",
+        "contentHash": "oPlw53eEOsWteCRysUgniUPSrHLB1H01ccBpSXF1iFQA23zWAzZhzWogqN7GgVywrecY52hNdPa55QegIR7eNw==",
+        "dependencies": {
+          "Microsoft.IdentityModel.Tokens": "8.25.0",
+          "Microsoft.IdentityModel.Xml": "8.25.0"
+        }
+      },
+      "Microsoft.IdentityModel.Xml": {
+        "type": "Transitive",
+        "resolved": "8.25.0",
+        "contentHash": "cn7SEnP93534ISME5SokixK7bjnDS5iIgh+ndnSWyml5RZhKozBKlFRjYqXiIvrCegHUu+/BlP1L6i1gF1/MkQ==",
+        "dependencies": {
+          "Microsoft.IdentityModel.Tokens": "8.25.0"
         }
       },
       "Microsoft.Net.Http.Headers": {
@@ -678,6 +711,15 @@
           "System.Security.Cryptography.Pkcs": "11.0.0"
         }
       },
+      "System.ServiceModel.Primitives": {
+        "type": "Transitive",
+        "resolved": "10.1.0",
+        "contentHash": "aFwU1C7xHmHKGt06PMMmaPWIn3RIP/kmF7WuazlTgSMbwDYXW4wIymax+KZegm2VWWljerevIY6m8EW/F/s1rg==",
+        "dependencies": {
+          "Microsoft.Extensions.ObjectPool": "10.0.13",
+          "System.Security.Cryptography.Xml": "10.0.13"
+        }
+      },
       "Testcontainers": {
         "type": "Transitive",
         "resolved": "4.17.0",
@@ -734,8 +776,10 @@
         "dependencies": {
           "Eqlio.Core": "[1.0.0, )",
           "Hangfire.AspNetCore": "[1.8.25, )",
+          "ITfoxtec.Identity.Saml2": "[4.23.1, )",
           "Microsoft.AspNetCore.OpenApi": "[11.0.0, )",
-          "Microsoft.IdentityModel.Protocols.OpenIdConnect": "[8.25.0, )"
+          "Microsoft.IdentityModel.Protocols.OpenIdConnect": "[8.25.0, )",
+          "Microsoft.IdentityModel.Tokens.Saml": "[8.25.0, )"
         }
       },
       "eqlio.cli": {
