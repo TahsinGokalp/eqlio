@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using Eqlio.Api.Accounts;
 using Eqlio.Core.Accounts;
 using Eqlio.Core.Audits.Europe;
+using Eqlio.Core.Audits.France;
 using Eqlio.Core.Audits.Turkey;
 using Eqlio.Core.Audits;
 using Eqlio.Core.Data;
@@ -447,7 +448,10 @@ public static class AuditEndpoints
 /// draft, inProgress or completed; left out it stays as it is (a new audit is a draft). Completed locks the audit, as
 /// <c>POST …/lock</c> does.
 /// </param>
-/// <param name="Standard"><c>wcag</c> (the default) or <c>turkeyLevelA</c>, chosen when the audit is started; the Turkish checklist is audited against WCAG 2.2 Level A.</param>
+/// <param name="Standard">
+/// <c>wcag</c> (the default), <c>turkeyLevelA</c>, <c>en301549</c>, <c>bitv</c> or <c>rgaa</c>, chosen when the audit is
+/// started; the Turkish checklist is audited against WCAG 2.2 Level A, the RGAA against WCAG 2.1 Levels A and AA.
+/// </param>
 /// <param name="Platform"><c>web</c> (the default) or <c>mobile</c>: what the checklist's questions name; left out on a change, it stays.</param>
 /// <param name="Institution">The institution named in the review report.</param>
 public record AuditRequest(
@@ -578,9 +582,31 @@ public record AuditRequest(
             wcagVersion = en.WcagVersion;
             wcagLevel = en.WcagLevel;
         }
+        else if (standard == AuditStandard.Rgaa)
+        {
+            // Eqlio keeps one version of the RGAA; its criteria refer to WCAG 2.1 and cover Levels A and AA.
+            if (current is null)
+            {
+                checklistVersion = Rgaa.Version;
+            }
+
+            if (requestedVersion is not null && requestedVersion != (checklistVersion ?? Rgaa.Version))
+            {
+                errors["checklistVersion"] = [$"The RGAA is audited in version {Rgaa.Version}."];
+            }
+
+            if (!string.IsNullOrWhiteSpace(WcagVersion) && WcagVersion.Trim() != Rgaa.WcagVersion ||
+                !string.IsNullOrWhiteSpace(WcagLevel) && WcagLevel.Trim() != Rgaa.WcagLevel)
+            {
+                errors["wcagVersion"] = [$"The RGAA {Rgaa.Version} refers to WCAG {Rgaa.WcagVersion} Levels A and AA."];
+            }
+
+            wcagVersion = Rgaa.WcagVersion;
+            wcagLevel = Rgaa.WcagLevel;
+        }
         else if (requestedVersion is not null && requestedVersion != checklistVersion)
         {
-            errors["checklistVersion"] = ["Only an audit against EN 301 549 or under BITV 2.0 takes a version of EN 301 549."];
+            errors["checklistVersion"] = ["Only an audit against EN 301 549, under BITV 2.0 or under the RGAA takes a version of its standard."];
         }
 
         if (errors.Count > 0)

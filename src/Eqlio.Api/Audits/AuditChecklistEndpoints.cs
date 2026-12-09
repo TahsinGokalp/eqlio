@@ -131,7 +131,7 @@ public static class AuditChecklistEndpoints
             items.Count(i => i.Outcome != AuditOutcome.NotChecked),
             items,
             audit.Standard,
-            AuditCriteria.Version(audit)?.Version));
+            AuditCriteria.StandardVersion(audit)));
     }
 
     private static async Task<IResult> Criterion(

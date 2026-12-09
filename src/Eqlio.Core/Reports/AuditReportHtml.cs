@@ -19,6 +19,12 @@ public static class AuditReportHtml
     {
         brand ??= ReportBrand.None;
         userTests ??= UserTestSummary.Empty;
+        if (table.Standard == Audits.Turkey.AuditStandard.Rgaa)
+        {
+            // An audit under the RGAA is reported in the referential's order and in French only.
+            return RgaaReportHtml.Render(table, createdAt, installationUrl, brand);
+        }
+
         var text = ReportText.For(language);
         var writer = new ReportHtml.Writer();
         var title = text["audit.title", table.ProjectName];
@@ -288,7 +294,7 @@ public static class AuditReportHtml
         writer.Raw("</section>\n");
     }
 
-    private static void Evidence(ReportHtml.Writer writer, IReadOnlyList<AuditTableEvidence> evidence, ReportText text, string? installationUrl)
+    internal static void Evidence(ReportHtml.Writer writer, IReadOnlyList<AuditTableEvidence> evidence, ReportText text, string? installationUrl)
     {
         if (evidence.Count == 0)
         {
@@ -536,7 +542,7 @@ public static class AuditReportHtml
     /// Additions to the scan report's styles for the criteria table. The table stays a table on narrow screens, so its
     /// header cells keep naming each cell; long text wraps inside its cell.
     /// </summary>
-    private const string Style = """
+    internal const string Style = """
         .criteria-table th[scope="row"] { width: 28%; }
         .evidence { margin: 0; padding-left: 1.1rem; }
         .status { font-weight: bold; }

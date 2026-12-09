@@ -142,7 +142,7 @@ public static class AuditTableEndpoints
     {
         var language = await db.Audits.AsNoTracking()
             .Where(a => a.Id == auditId && a.ProjectId == id)
-            .Join(db.Projects, a => a.ProjectId, p => p.Id, (a, p) => p.DefaultLanguage)
+            .Join(db.Projects, a => a.ProjectId, p => p.Id, (a, p) => a.Standard == AuditStandard.Rgaa ? "fr" : p.DefaultLanguage)
             .FirstOrDefaultAsync(cancellationToken);
         if (language is null)
         {
@@ -260,9 +260,16 @@ public static class AuditTableEndpoints
             }
         }
 
+        if (kind == AuditReportKind.Results && audit.Standard == AuditStandard.Rgaa && request?.Lang is { } french && french != "fr")
+        {
+            // The report of an audit under the RGAA follows the referential's French audit report.
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["lang"] = ["The report of an audit under the RGAA is written in French only."] });
+        }
+
         var language = kind switch
         {
             AuditReportKind.Review => "tr",
+            AuditReportKind.Results when audit.Standard == AuditStandard.Rgaa => "fr",
             AuditReportKind.Statement => statement!.Language,
             AuditReportKind.Conformance => conformance!.Language,
             _ => request?.Lang ?? audit.DefaultLanguage,
@@ -371,7 +378,7 @@ public static class AuditTableCsv
     [
         "criterion", "name", "level", "version", "automation", "automated", "violations", "needs_review", "manual",
         "own_result", "pages_checked", "pages_failed", "sample_pages", "status", "note", "evidence_count", "evidence",
-        "en301549_clause", "bitv_step",
+        "en301549_clause", "bitv_step", "rgaa_criterion", "rgaa_wcag",
     ];
 
     public static IReadOnlyList<string> Cells(AuditTableRow row, int samplePages) =>
@@ -397,7 +404,9 @@ public static class AuditTableCsv
             (e.PageUrl is null ? string.Empty : $" ({e.PageUrl})") +
             (string.IsNullOrWhiteSpace(e.Note) ? string.Empty : $" – {e.Note}"))),
         row.Clause ?? string.Empty,
-        row.Step ?? string.Empty,
+        row.Wcag is null ? row.Step ?? string.Empty : string.Empty,
+        row.Wcag is null ? string.Empty : row.Step ?? string.Empty,
+        row.Wcag is null ? string.Empty : string.Join(" ", row.Wcag),
     ];
 }
 
@@ -410,7 +419,10 @@ public record AuditTableExport(string Format, int Version, DateTimeOffset Export
     public const int CurrentVersion = 1;
 }
 
-/// <param name="Lang"><c>en</c>, <c>tr</c>, <c>de</c> or <c>fr</c>; the project's report language when left out. A review report is in Turkish.</param>
+/// <param name="Lang">
+/// <c>en</c>, <c>tr</c>, <c>de</c> or <c>fr</c>; the project's report language when left out. A review report is in
+/// Turkish, the report of an audit under the RGAA in French.
+/// </param>
 /// <param name="Kind">
 /// <c>results</c> (the default), <c>review</c>, the review report of an audit against the Turkish checklist, or
 /// <c>statement</c>, the files of an accessibility statement.
@@ -424,7 +436,7 @@ public record AuditTableExport(string Format, int Version, DateTimeOffset Export
 public record CreateAuditReportRequest(
     string? Lang, AuditReportKind? Kind = null, Guid? StatementId = null, bool NameTesters = false, Guid? ConformanceReportId = null);
 
-/// <param name="DefaultLanguage">The project's report language, suggested for a new report.</param>
+/// <param name="DefaultLanguage">The project's report language, suggested for a new report; French for an audit under the RGAA.</param>
 public record AuditReportList(string DefaultLanguage, IReadOnlyList<AuditReportDto> Items);
 
 /// <param name="Status"><c>pending</c>, <c>running</c>, <c>ready</c> or <c>failed</c>.</param>

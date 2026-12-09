@@ -45,6 +45,7 @@
     <EmbeddedResource Include="../../web/src/help/rules/en/*.md" LogicalName="Eqlio.RuleHelp.%(Filename)" Link="Rules/Help/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../web/src/guided/tests.json" LogicalName="Eqlio.GuidedTests.json" Link="Audits/GuidedTests.json" />
     <EmbeddedResource Include="../../web/src/workspace/steps.json" LogicalName="Eqlio.AuditSteps.json" Link="Audits/AuditSteps.json" />
+    <EmbeddedResource Include="../../web/src/rgaa/criteria.json" LogicalName="Eqlio.Rgaa.json" Link="Audits/France/criteria.json" />
   </ItemGroup>
 
   <!-- The Turkish Level A checklist, one file per version (docs/turkey-checklist.md). -->

@@ -128,6 +128,8 @@ The CSV is written like the [issue export](export.md#csv): UTF-8 with a byte ord
 | `evidence_count`, `evidence` | The evidence, one per line: `kind: value (page) – note` |
 | `en301549_clause` | For an audit against EN 301 549 or under BITV 2.0, the clause the row stands for; empty otherwise |
 | `bitv_step` | For an audit under BITV 2.0, the test step the row stands for, such as `9.1.1.1a` or `BITV-4.1`; empty otherwise |
+| `rgaa_criterion` | For an audit under the RGAA, the criterion the row stands for, such as `1.1` ([rgaa.md](rgaa.md)); empty otherwise |
+| `rgaa_wcag` | For an audit under the RGAA, the WCAG success criteria the criterion maps to, separated by spaces; empty otherwise |
 
 The JSON holds the same table with the audit's details, the sample pages and the summary:
 

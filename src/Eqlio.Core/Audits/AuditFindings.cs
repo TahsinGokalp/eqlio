@@ -57,7 +57,7 @@ public sealed class AutomatedFindings
                 IssueId = o.IssueId!.Value,
                 Violation = o.Kind == ScanIssueKind.Violation || o.Issue!.Review == IssueReview.Problem,
                 Criteria = o.EngineRule == null ? null : o.EngineRule.Criteria,
-                o.Tags,
+                Tags = o.EngineRule == null ? o.Tags : o.EngineRule.Tags,
                 o.RuleId,
                 o.Help,
                 PageUrl = db.ScanPages.Where(p => p.Id == o.PageId).Select(p => p.FinalUrl ?? p.Url).FirstOrDefault(),
@@ -68,7 +68,8 @@ public sealed class AutomatedFindings
         foreach (var o in occurrences)
         {
             var numbers = o.Criteria ?? [.. o.Tags.Select(WcagCatalog.FromTag).OfType<WcagCriterion>().Select(c => c.Number)];
-            foreach (var number in numbers)
+            // RGAA criteria are counted under their key (RGAA-1.1), from the rule's tags naming their tests.
+            foreach (var number in numbers.Concat(Audits.France.Rgaa.FromEngineTags(o.Tags).Select(c => c.Key)))
             {
                 if (!findings._byCriterion.TryGetValue(number, out var counts))
                 {
