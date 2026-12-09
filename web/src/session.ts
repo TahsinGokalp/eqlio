@@ -15,7 +15,7 @@ const state = reactive<State>({
   loaded: false,
   setupRequired: false,
   user: null,
-  signIn: { local: true, singleSignOn: false, saml: false },
+  signIn: { local: true, singleSignOn: false, saml: false, ldap: false },
   projectRole: null,
 })
 
@@ -35,7 +35,7 @@ export function loadSession(force = false): Promise<void> {
     .then((result) => {
       state.setupRequired = result.setupRequired
       state.user = result.user
-      state.signIn = result.signIn ?? { local: true, singleSignOn: false, saml: false }
+      state.signIn = result.signIn ?? { local: true, singleSignOn: false, saml: false, ldap: false }
       state.loaded = true
     })
     .finally(() => {
@@ -47,6 +47,12 @@ export function loadSession(force = false): Promise<void> {
 
 export async function signIn(email: string, password: string) {
   state.user = await api.login(email, password)
+  state.setupRequired = false
+  state.loaded = true
+}
+
+export async function signInWithDirectory(userName: string, password: string) {
+  state.user = await api.loginWithDirectory(userName, password)
   state.setupRequired = false
   state.loaded = true
 }

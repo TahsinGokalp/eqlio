@@ -1807,6 +1807,8 @@ export interface SignInMethods {
   singleSignOn: boolean
   /** The SAML 2.0 identity provider. */
   saml: boolean
+  /** A directory (LDAP or Active Directory) account with its user name and password. */
+  ldap: boolean
 }
 
 export interface SessionState {
@@ -1912,6 +1914,92 @@ export interface SamlSettingsInput {
   allowedDomains: string[]
   roleMappings: SingleSignOnRoleMapping[]
   localSignInDisabled: boolean
+}
+
+export const ldapSecurityModes = ['ldaps', 'startTls', 'none'] as const
+export type LdapSecurity = (typeof ldapSecurityModes)[number]
+export const ldapGroupSources = ['none', 'attribute', 'search'] as const
+export type LdapGroupSource = (typeof ldapGroupSources)[number]
+
+/** The LDAP directory users may sign in with; the service account's password is never sent back. */
+export interface LdapSettings {
+  configured: boolean
+  enabled: boolean
+  host: string | null
+  port: number
+  security: LdapSecurity
+  verifyCertificate: boolean
+  /** A CA certificate (PEM) trusted for the directory, in addition to the system's. */
+  trustedCertificate: string | null
+  bindDn: string | null
+  hasBindPassword: boolean
+  /** A password is stored but cannot be decrypted any more; it must be entered again. */
+  bindPasswordUnreadable: boolean
+  searchBase: string | null
+  userFilter: string
+  emailAttribute: string
+  nameAttribute: string | null
+  trustEmail: boolean
+  groupSource: LdapGroupSource
+  groupAttribute: string
+  groupSearchBase: string | null
+  groupFilter: string
+  signUp: SingleSignOnSignUp
+  allowedDomains: string[]
+  roleMappings: SingleSignOnRoleMapping[]
+  localSignInDisabled: boolean
+  updatedAt: string | null
+}
+
+export interface LdapSettingsInput {
+  enabled: boolean
+  host: string
+  port: number
+  security: LdapSecurity
+  verifyCertificate: boolean
+  trustedCertificate: string
+  bindDn: string
+  /** Left out keeps the stored password. */
+  bindPassword?: string
+  searchBase: string
+  userFilter: string
+  emailAttribute: string
+  nameAttribute: string
+  trustEmail: boolean
+  groupSource: LdapGroupSource
+  groupAttribute: string
+  groupSearchBase: string
+  groupFilter: string
+  signUp: SingleSignOnSignUp
+  allowedDomains: string[]
+  roleMappings: SingleSignOnRoleMapping[]
+  localSignInDisabled: boolean
+}
+
+export interface LdapTestResult {
+  ok: boolean
+  /** Why the connection did not work, in English. */
+  error: string | null
+}
+
+export type LdapUserTestFailure = 'notFound' | 'wrongPassword' | 'disabled' | 'directory'
+
+/** A user looked up in the directory, and what they would get in Eqlio. */
+export interface LdapUserTestResult {
+  found: boolean
+  /** A password was given and the directory accepted it. */
+  passwordChecked: boolean
+  failure: LdapUserTestFailure | null
+  /** Why it did not work, in English. */
+  error: string | null
+  dn: string | null
+  email: string | null
+  name: string | null
+  /** Group DNs and their common names. */
+  groups: string[]
+  /** The role the groups map to; null when roles are not taken from the directory. */
+  role: Exclude<UserRole, 'owner'> | null
+  teams: string[]
 }
 
 export type AuditStatus = 'draft' | 'inProgress' | 'completed'
@@ -2674,8 +2762,15 @@ export class RequestTokenError extends ApiError {}
 
 export class UnauthorizedError extends ApiError {}
 
-/** The signed-in user's role does not allow the request (HTTP 403). */
-export class ForbiddenError extends ApiError {}
+/** The signed-in user's role does not allow the request (HTTP 403); `code` says why, when the API names it. */
+export class ForbiddenError extends ApiError {
+  readonly code: string | undefined
+
+  constructor(status: number, code?: string) {
+    super(status)
+    this.code = code
+  }
+}
 
 export class NotFoundError extends ApiError {}
 
@@ -2851,8 +2946,10 @@ function failure(response: Response, body: unknown, expectUnauthorized?: boolean
         onUnauthorized?.()
       }
       return new UnauthorizedError(401)
-    case 403:
-      return new ForbiddenError(403)
+    case 403: {
+      const code = (body as { code?: unknown } | undefined)?.code
+      return new ForbiddenError(403, typeof code === 'string' ? code : undefined)
+    }
     case 404:
       return new NotFoundError(404)
     case 409:
@@ -2985,6 +3082,9 @@ export const api = {
     request<AccountUser>('/api/setup', { method: 'POST', body: json({ email, password }), expectUnauthorized: true }),
   login: (email: string, password: string) =>
     request<AccountUser>('/api/auth/login', { method: 'POST', body: json({ email, password }), expectUnauthorized: true }),
+  /** Signs in with a directory account; the directory checks the password. */
+  loginWithDirectory: (userName: string, password: string) =>
+    request<AccountUser>('/api/auth/ldap/login', { method: 'POST', body: json({ userName, password }), expectUnauthorized: true }),
   logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
   changePassword: (currentPassword: string, newPassword: string) =>
     request<void>('/api/auth/password', { method: 'POST', body: json({ currentPassword, newPassword }) }),
@@ -3304,6 +3404,15 @@ export const api = {
   /** Where the browser goes to sign in through the SAML identity provider; it comes back to `redirect` afterwards. */
   samlUrl: (redirect?: string) =>
     redirect && redirect !== '/' ? `/api/auth/saml/start?redirect=${encodeURIComponent(redirect)}` : '/api/auth/saml/start',
+  getLdapSettings: () => request<LdapSettings>('/api/settings/ldap'),
+  updateLdapSettings: (settings: LdapSettingsInput) =>
+    request<LdapSettings>('/api/settings/ldap', { method: 'PUT', body: json(settings) }),
+  deleteLdapSettings: () => request<void>('/api/settings/ldap', { method: 'DELETE' }),
+  /** Connects to the stored directory with the service account. Throws `ConflictError` when none is set. */
+  testLdapConnection: () => request<LdapTestResult>('/api/settings/ldap/test', { method: 'POST' }),
+  /** Looks a user up in the stored directory; with a password, checks it too. */
+  testLdapUser: (userName: string, password?: string) =>
+    request<LdapUserTestResult>('/api/settings/ldap/test-user', { method: 'POST', body: json({ userName, password: password || undefined }) }),
   getMailSettings: () => request<MailSettings>('/api/settings/mail'),
   updateMailSettings: (settings: MailSettingsInput) =>
     request<MailSettings>('/api/settings/mail', { method: 'PUT', body: json(settings) }),

@@ -1,0 +1,126 @@
+{
+  "heading": "Annuaire LDAP",
+  "intro": "Les utilisateurs se connectent avec le nom d'utilisateur et le mot de passe d'un annuaire LDAP, comme Active Directory ou OpenLDAP. Eqlio recherche l'utilisateur avec un compte de service et fait vérifier le mot de passe par l'annuaire ; il ne le conserve pas.",
+  "notConfigured": "Aucun annuaire n'est configuré.",
+  "enabledState": "La page de connexion propose la connexion avec un compte de l'annuaire.",
+  "disabledState": "Un annuaire est enregistré mais désactivé ; la page de connexion ne le propose pas.",
+  "connection": {
+    "heading": "Connexion",
+    "host": "Serveur",
+    "hostHint": "Nom d'hôte ou adresse IP, sans ldap:// ni port ; par exemple dc1.example.org.",
+    "port": "Port"
+  },
+  "security": {
+    "legend": "Chiffrement",
+    "ldaps": "LDAPS (TLS dès le début, en général port 636)",
+    "startTls": "StartTLS (passe en TLS, en général port 389)",
+    "none": "Aucun (déconseillé)",
+    "noneWarning": "Sans chiffrement, les mots de passe des utilisateurs et du compte de service circulent en clair sur le réseau. N'utilisez cela que pour un annuaire sur le même hôte ou un segment de réseau de confiance."
+  },
+  "certificate": {
+    "legend": "Certificat du serveur",
+    "verify": "Vérifier le certificat du serveur",
+    "verifyOffWarning": "Sans vérification, quiconque peut détourner la connexion peut se faire passer pour l'annuaire et lire les mots de passe. Ne la désactivez que pour un essai.",
+    "trusted": "Certificat d'AC de confiance (facultatif)",
+    "trustedHint": "Pour un annuaire dont le certificat provient de l'AC propre à votre organisation : collez le certificat de l'AC au format PEM (-----BEGIN CERTIFICATE-----). Laissez vide pour ne faire confiance qu'aux AC du système."
+  },
+  "serviceAccount": {
+    "heading": "Compte de service",
+    "hint": "Eqlio se connecte avec ce compte pour trouver les utilisateurs et lire leurs groupes. La lecture seule suffit.",
+    "bindDn": "DN du compte de service",
+    "bindDnHint": "Par exemple cn=eqlio,ou=services,dc=example,dc=org ; dans Active Directory aussi eqlio{'@'}example.org.",
+    "bindPassword": "Mot de passe du compte de service"
+  },
+  "bindPasswordHint": "Conservé chiffré et jamais réaffiché.",
+  "bindPasswordHintStored": "Un mot de passe est enregistré. Laissez vide pour le garder.",
+  "bindPasswordHintUnreadable": "Le mot de passe enregistré ne peut plus être déchiffré (le trousseau de clés a été remplacé). Saisissez-le à nouveau.",
+  "users": {
+    "heading": "Utilisateurs",
+    "searchBase": "Base de recherche",
+    "searchBaseHint": "Où chercher les utilisateurs, avec tout ce qui se trouve en dessous ; par exemple ou=people,dc=example,dc=org.",
+    "filter": "Filtre des utilisateurs",
+    "filterHint": "Doit trouver exactement un utilisateur. {'{'}username{'}'} représente la saisie de l'utilisateur ; Eqlio l'échappe. Active Directory : (&(objectClass=user)(sAMAccountName={'{'}username{'}'})(!(userAccountControl:1.2.840.113556.1.4.803:=2))).",
+    "email": "Attribut de l'adresse e-mail",
+    "name": "Attribut du nom (facultatif)",
+    "nameHint": "Affiché lors du test d'un utilisateur, par exemple cn ou displayName."
+  },
+  "trustEmailLegend": "Adresses e-mail",
+  "trustEmailHint": "Désactivez cette option si les utilisateurs peuvent modifier eux-mêmes leur adresse e-mail dans l'annuaire. Une adresse ne lie alors aucun compte existant et n'en crée pas ; seuls les comptes déjà liés à l'annuaire se connectent.",
+  "trustEmail": "Les adresses e-mail de l'annuaire sont fiables",
+  "groups": {
+    "hint": "Si les groupes sont lus, le rôle et les appartenances aux équipes suivent l'annuaire à chaque connexion. Un groupe peut être saisi par son nom (cn) ou son DN complet ; les équipes utilisent les mêmes valeurs.",
+    "source": {
+      "legend": "Groupes",
+      "none": "Ne pas lire les groupes",
+      "attribute": "D'un attribut de l'utilisateur (memberOf)",
+      "search": "Rechercher les groupes qui contiennent l'utilisateur"
+    },
+    "attribute": "Attribut des groupes",
+    "attributeHint": "Un attribut de l'utilisateur contenant les DN de ses groupes, en général memberOf.",
+    "searchBase": "Base de recherche des groupes (facultatif)",
+    "searchBaseHint": "Vide : la base de recherche des utilisateurs.",
+    "filter": "Filtre des groupes",
+    "filterHint": "{'{'}dn{'}'} représente le DN de l'utilisateur et {'{'}username{'}'} son nom d'utilisateur, tous deux échappés. Par exemple (&(objectClass=groupOfNames)(member={'{'}dn{'}'})).",
+    "value": "Groupe {number}"
+  },
+  "enabled": "Proposer la connexion avec un compte de l'annuaire",
+  "localSignInHint": "Vous devez d'abord vous être connecté vous-même avec votre compte de l'annuaire. Si l'annuaire ne fonctionne plus, un propriétaire peut réactiver la connexion par mot de passe depuis la ligne de commande du serveur (voir le guide LDAP).",
+  "save": "Enregistrer l'annuaire",
+  "saved": "Les paramètres de l'annuaire sont enregistrés.",
+  "saveFailed": "Les paramètres de l'annuaire n'ont pas pu être enregistrés.",
+  "remove": "Supprimer l'annuaire",
+  "removed": "L'annuaire est supprimé ; les comptes liés restent liés.",
+  "removeFailed": "L'annuaire n'a pas pu être supprimé.",
+  "errors": {
+    "host": "Saisissez le nom d'hôte ou l'adresse IP du serveur, sans ldap:// ni port.",
+    "port": "Saisissez un port entre 1 et 65535.",
+    "security": "Choisissez comment la connexion est chiffrée.",
+    "trustedCertificate": "Collez un ou plusieurs certificats d'AC au format PEM.",
+    "bindDn": "Saisissez le DN du compte de service, 1000 caractères au plus.",
+    "bindPassword": "Saisissez le mot de passe du compte de service.",
+    "searchBase": "Saisissez le DN sous lequel chercher les utilisateurs, 1000 caractères au plus.",
+    "userFilter": "Saisissez un filtre entre parenthèses qui contient {'{'}username{'}'}.",
+    "emailAttribute": "Saisissez un nom d'attribut, comme mail.",
+    "nameAttribute": "Saisissez un nom d'attribut, comme cn.",
+    "groupSource": "Choisissez d'où lire les groupes.",
+    "groupSourceRequired": "Choisissez d'où lire les groupes avant de les associer à des rôles.",
+    "groupAttribute": "Saisissez un nom d'attribut, comme memberOf.",
+    "groupSearchBase": "Saisissez un DN de 1000 caractères au plus, ou laissez vide.",
+    "groupFilter": "Saisissez un filtre entre parenthèses qui contient {'{'}dn{'}'} ou {'{'}username{'}'}.",
+    "localSignIn": {
+      "linkFirst": "Connectez-vous une fois vous-même avec votre compte de l'annuaire avant de désactiver la connexion par mot de passe, pour ne pas vous bloquer.",
+      "notEnabled": "Proposez la connexion avec un compte de l'annuaire avant de désactiver la connexion par mot de passe."
+    }
+  },
+  "test": {
+    "heading": "Tester l'annuaire",
+    "intro": "Les tests utilisent les paramètres enregistrés ; enregistrez d'abord vos modifications.",
+    "connection": "Tester la connexion",
+    "running": "Test en cours…",
+    "connectionOk": "Connecté ; le compte de service s'est connecté et a lu la base de recherche.",
+    "connectionFailed": "Le test a échoué : {error}",
+    "notConfigured": "Enregistrez d'abord un annuaire.",
+    "error": "Le test n'a pas pu être lancé.",
+    "userName": "Nom d'utilisateur à tester",
+    "userNameRequired": "Saisissez un nom d'utilisateur.",
+    "password": "Son mot de passe (facultatif)",
+    "passwordHint": "Avec un mot de passe, l'annuaire le vérifie aussi ; il n'est pas conservé.",
+    "user": "Tester l'utilisateur",
+    "found": "L'utilisateur a été trouvé.",
+    "foundWithPassword": "L'utilisateur a été trouvé et le mot de passe est correct.",
+    "dn": "DN",
+    "email": "Adresse e-mail",
+    "name": "Nom",
+    "groups": "Groupes",
+    "role": "Rôle dans Eqlio",
+    "roleNotMapped": "Non repris de l'annuaire",
+    "teams": "Équipes",
+    "none": "Aucun",
+    "failure": {
+      "notFound": "Aucun utilisateur unique ne correspond au filtre : {error}",
+      "wrongPassword": "L'utilisateur a été trouvé, mais le mot de passe est incorrect.",
+      "disabled": "Le compte est désactivé ou verrouillé dans l'annuaire.",
+      "directory": "L'annuaire n'a pas pu être interrogé : {error}"
+    }
+  }
+}

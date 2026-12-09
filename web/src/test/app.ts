@@ -66,7 +66,7 @@ import type {
   Storage,
 } from '@/api'
 import type { FlowStep, FlowRun, FlowKind, KeyboardStop, ScanPageKeyboard } from '@/api'
-import type { SamlSettings, SingleSignOnSettings } from '@/api'
+import type { LdapSettings, SamlSettings, SingleSignOnSettings } from '@/api'
 import type { AltTextList, AltTextReview, ScanAiSummary } from '@/api'
 import type { ContrastColorList } from '@/api'
 import type { AuditLogEntry, AuditLogSettings } from '@/api'
@@ -152,6 +152,12 @@ export interface FakeApi {
   saml?: SamlSettings
   /** The owner has signed in through the SAML identity provider. */
   samlLinked?: boolean
+  /** The LDAP directory; not configured unless set. */
+  ldap?: LdapSettings
+  /** The owner has signed in with a directory account. */
+  ldapLinked?: boolean
+  /** Directory accounts the fake knows: user name → password. */
+  ldapUsers?: Record<string, string>
   /** The mail server; not configured unless set. */
   mail: MailSettings
   /** The mail password the fake stored; never sent back. */
@@ -1518,6 +1524,51 @@ export function configuredSaml(overrides: Partial<SamlSettings> = {}): SamlSetti
   }
 }
 
+export function noLdap(): LdapSettings {
+  return {
+    configured: false,
+    enabled: false,
+    host: null,
+    port: 636,
+    security: 'ldaps',
+    verifyCertificate: true,
+    trustedCertificate: null,
+    bindDn: null,
+    hasBindPassword: false,
+    bindPasswordUnreadable: false,
+    searchBase: null,
+    userFilter: '(&(objectClass=inetOrgPerson)(uid={username}))',
+    emailAttribute: 'mail',
+    nameAttribute: 'cn',
+    trustEmail: true,
+    groupSource: 'none',
+    groupAttribute: 'memberOf',
+    groupSearchBase: null,
+    groupFilter: '(&(objectClass=groupOfNames)(member={dn}))',
+    signUp: 'closed',
+    allowedDomains: [],
+    roleMappings: [],
+    localSignInDisabled: false,
+    updatedAt: null,
+  }
+}
+
+export function configuredLdap(overrides: Partial<LdapSettings> = {}): LdapSettings {
+  return {
+    ...noLdap(),
+    configured: true,
+    enabled: true,
+    host: 'dc1.example.org',
+    bindDn: 'cn=eqlio,ou=services,dc=example,dc=org',
+    hasBindPassword: true,
+    searchBase: 'ou=people,dc=example,dc=org',
+    groupSource: 'attribute',
+    roleMappings: [{ value: 'eqlio-admins', role: 'admin' }],
+    updatedAt: '2026-12-09T09:00:00Z',
+    ...overrides,
+  }
+}
+
 export function configuredSingleSignOn(overrides: Partial<SingleSignOnSettings> = {}): SingleSignOnSettings {
   return {
     ...noSingleSignOn(),
@@ -1719,13 +1770,15 @@ export function installFakeApi(state: FakeApi) {
     if (path === '/api/session') {
       const sso = state.sso ?? noSingleSignOn()
       const saml = state.saml ?? noSaml()
+      const ldap = state.ldap ?? noLdap()
       return respond(200, {
         setupRequired: state.setupRequired,
         user: state.user,
         signIn: {
-          local: !sso.localSignInDisabled && !saml.localSignInDisabled,
+          local: !sso.localSignInDisabled && !saml.localSignInDisabled && !ldap.localSignInDisabled,
           singleSignOn: sso.configured && sso.enabled,
           saml: saml.configured && saml.enabled,
+          ldap: ldap.configured && ldap.enabled,
         },
       })
     }
@@ -1740,7 +1793,7 @@ export function installFakeApi(state: FakeApi) {
     }
 
     if (path === '/api/auth/login' && method === 'POST') {
-      if (state.sso?.localSignInDisabled || state.saml?.localSignInDisabled) {
+      if (state.sso?.localSignInDisabled || state.saml?.localSignInDisabled || state.ldap?.localSignInDisabled) {
         return respond(409, { code: 'localSignInDisabled' })
       }
       if (body.email === user.email && body.password === state.password) {
@@ -1748,6 +1801,16 @@ export function installFakeApi(state: FakeApi) {
         return respond(200, user)
       }
       return respond(401, { title: 'Sign-in failed.' })
+    }
+
+    if (path === '/api/auth/ldap/login' && method === 'POST') {
+      if (!state.ldap?.configured || !state.ldap.enabled) return respond(409, { code: 'notConfigured' })
+      if (body.userName === 'down') return respond(503, { code: 'directoryUnavailable' })
+      if (!body.password || state.ldapUsers?.[body.userName] !== body.password) return respond(401, { title: 'Sign-in failed.' })
+      if (body.userName === 'stranger') return respond(403, { code: 'noAccount' })
+      if (body.userName === 'nomail') return respond(403, { code: 'emailMissing' })
+      state.user = user
+      return respond(200, user)
     }
 
     if (path === '/api/appearance' && method === 'GET') {
@@ -2691,6 +2754,73 @@ export function installFakeApi(state: FakeApi) {
       if (state.saml.metadataUrl.includes('unreachable')) return respond(409, { code: 'provider' })
       state.saml = { ...state.saml, metadataReadAt: '2026-12-09T11:00:00Z' }
       return respond(200, state.saml)
+    }
+
+    if (path === '/api/settings/ldap' && method === 'GET') {
+      return respond(200, state.ldap ?? noLdap())
+    }
+
+    if (path === '/api/settings/ldap' && method === 'PUT') {
+      const stored = state.ldap ?? noLdap()
+      const errors: Record<string, string[]> = {}
+      if (!body.host || /[\s/:]/.test(body.host)) errors.host = ['Enter the host name.']
+      if (!body.bindPassword && !stored.hasBindPassword) errors.bindPassword = ['Enter the password.']
+      if (body.trustedCertificate && !body.trustedCertificate.includes('BEGIN CERTIFICATE')) errors.trustedCertificate = ['Paste a certificate.']
+      if (Object.keys(errors).length > 0) {
+        return respond(400, { errors })
+      }
+      if (body.localSignInDisabled && !stored.localSignInDisabled) {
+        if (!body.enabled) return respond(409, { code: 'notEnabled' })
+        if (!state.ldapLinked) return respond(409, { code: 'linkFirst' })
+      }
+      state.ldap = {
+        ...stored,
+        ...body,
+        configured: true,
+        hasBindPassword: true,
+        bindPasswordUnreadable: false,
+        trustedCertificate: body.trustedCertificate || null,
+        nameAttribute: body.nameAttribute || null,
+        groupSearchBase: body.groupSearchBase || null,
+        updatedAt: '2026-12-09T10:00:00Z',
+      }
+      delete (state.ldap as unknown as Record<string, unknown>).bindPassword
+      return respond(200, state.ldap)
+    }
+
+    if (path === '/api/settings/ldap' && method === 'DELETE') {
+      state.ldap = noLdap()
+      return respond(204)
+    }
+
+    if (path === '/api/settings/ldap/test' && method === 'POST') {
+      if (!state.ldap?.configured) return respond(409, { code: 'notConfigured' })
+      return respond(200, state.ldap.host?.includes('unreachable')
+        ? { ok: false, error: 'The directory at unreachable.example.org:636 could not be reached: Connection refused' }
+        : { ok: true, error: null })
+    }
+
+    if (path === '/api/settings/ldap/test-user' && method === 'POST') {
+      if (!state.ldap?.configured) return respond(409, { code: 'notConfigured' })
+      const known = state.ldapUsers?.[body.userName]
+      if (known === undefined) {
+        return respond(200, { found: false, passwordChecked: false, failure: 'notFound', error: 'No user matches the user filter.', dn: null, email: null, name: null, groups: [], role: null, teams: [] })
+      }
+      if (body.password !== undefined && body.password !== known) {
+        return respond(200, { found: false, passwordChecked: false, failure: 'wrongPassword', error: 'The password is wrong.', dn: null, email: null, name: null, groups: [], role: null, teams: [] })
+      }
+      return respond(200, {
+        found: true,
+        passwordChecked: body.password !== undefined,
+        failure: null,
+        error: null,
+        dn: `uid=${body.userName},ou=people,dc=example,dc=org`,
+        email: `${body.userName}@example.org`,
+        name: 'Ada Lovelace',
+        groups: ['cn=eqlio-admins,ou=groups,dc=example,dc=org', 'eqlio-admins'],
+        role: 'admin',
+        teams: ['Web'],
+      })
     }
 
     if (path === '/api/settings/digest' && method === 'GET') {
