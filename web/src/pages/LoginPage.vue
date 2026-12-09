@@ -227,7 +227,14 @@ async function submit() {
           {{ submitting ? t('auth.login.submitting') : t('auth.login.submit') }}
         </Button>
       </form>
-      <Button v-if="showOtherForm" type="button" variant="link" class="justify-self-center" data-testid="login-switch" @click="switchForm">
+      <Button
+        v-if="showOtherForm"
+        type="button"
+        variant="link"
+        class="h-auto justify-self-center whitespace-normal text-center"
+        data-testid="login-switch"
+        @click="switchForm"
+      >
         {{ showDirectory ? t('auth.ldap.useLocal') : t('auth.ldap.useDirectory') }}
       </Button>
     </CardContent>

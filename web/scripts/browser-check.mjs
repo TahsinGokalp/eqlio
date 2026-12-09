@@ -83,6 +83,32 @@ const sso = {
   redirectUri: 'https://eqlio.example.org/api/auth/sso/callback',
   updatedAt: '2026-12-04T09:00:00Z',
 }
+const ldap = {
+  configured: true,
+  enabled: true,
+  host: 'domain-controller-01.corporate-directory.example.org',
+  port: 636,
+  security: 'ldaps',
+  verifyCertificate: true,
+  trustedCertificate: null,
+  bindDn: 'CN=Eqlio service account,OU=Service accounts,OU=Accessibility team,DC=corporate-directory,DC=example,DC=org',
+  hasBindPassword: true,
+  bindPasswordUnreadable: false,
+  searchBase: 'OU=People,DC=corporate-directory,DC=example,DC=org',
+  userFilter: '(&(objectClass=user)(sAMAccountName={username})(!(userAccountControl:1.2.840.113556.1.4.803:=2)))',
+  emailAttribute: 'mail',
+  nameAttribute: 'displayName',
+  trustEmail: true,
+  groupSource: 'search',
+  groupAttribute: 'memberOf',
+  groupSearchBase: 'OU=Groups,DC=corporate-directory,DC=example,DC=org',
+  groupFilter: '(&(objectClass=group)(member:1.2.840.113556.1.4.1941:={dn}))',
+  signUp: 'allowedDomains',
+  allowedDomains: ['example.org'],
+  roleMappings: [{ value: 'CN=Eqlio administrators of the accessibility team,OU=Groups,DC=corporate-directory,DC=example,DC=org', role: 'admin' }],
+  localSignInDisabled: false,
+  updatedAt: '2026-12-09T09:00:00Z',
+}
 const saml = {
   configured: true,
   enabled: true,
@@ -952,12 +978,13 @@ async function fakeApi(route, state) {
     return json(200, {
       setupRequired: state.setup,
       user: state.signedIn ? { ...user, role: state.role ?? 'owner' } : null,
-      signIn: { local: !state.passwordsOff, singleSignOn: !!state.sso, saml: !!state.saml },
+      signIn: { local: !state.passwordsOff, singleSignOn: !!state.sso, saml: !!state.saml, ldap: !!state.ldap },
     })
   }
   if (url.pathname === '/api/appearance' && route.request().method() === 'GET') return json(200, state.appearance ?? { palette: 'indigo', customColor: null })
   if (url.pathname === '/api/invitations/lookup') return state.badInvitation ? json(404) : json(200, { email: 'editor@example.org', role: 'member' })
   if (url.pathname === '/api/digest/unsubscribe') return state.badUnsubscribe ? json(400, { title: 'The link is not valid.' }) : route.fulfill({ status: 204 })
+  if (url.pathname === '/api/auth/ldap/login') return json(503, { code: 'directoryUnavailable' })
   if (!state.signedIn) return json(401)
   if (url.pathname === '/api/users' && route.request().method() === 'GET') return json(200, users)
   if (url.pathname === '/api/users' && route.request().method() === 'POST') {
@@ -1010,6 +1037,22 @@ async function fakeApi(route, state) {
       : saml)
   }
   if (url.pathname === '/api/settings/saml/refresh') return json(409, { code: 'provider' })
+  if (url.pathname === '/api/settings/ldap' && route.request().method() === 'GET') {
+    return json(200, state.noLdap
+      ? { ...ldap, configured: false, enabled: false, host: null, bindDn: null, hasBindPassword: false, searchBase: null, groupSource: 'none', groupSearchBase: null, signUp: 'closed', allowedDomains: [], roleMappings: [], updatedAt: null }
+      : ldap)
+  }
+  if (url.pathname === '/api/settings/ldap' && route.request().method() === 'PUT') return json(409, { code: 'linkFirst' })
+  if (url.pathname === '/api/settings/ldap/test') return json(200, { ok: false, error: 'The TLS connection failed; check the certificate and the trusted CA: The remote certificate was rejected by the provided RemoteCertificateValidationCallback.' })
+  if (url.pathname === '/api/settings/ldap/test-user') {
+    return json(200, {
+      found: true, passwordChecked: true, failure: null, error: null,
+      dn: 'CN=Ada Lovelace-Byron with a long name,OU=People,DC=corporate-directory,DC=example,DC=org',
+      email: 'ada.lovelace-byron@example.org', name: 'Ada Lovelace-Byron',
+      groups: ['CN=Eqlio administrators of the accessibility team,OU=Groups,DC=corporate-directory,DC=example,DC=org', 'Eqlio administrators of the accessibility team'],
+      role: 'admin', teams: ['Web', 'Mobile applications'],
+    })
+  }
   if (url.pathname === '/api/settings/saml' && route.request().method() === 'PUT') {
     return state.noSaml ? json(400, { errors: { metadataXml: ['The metadata describes no identity provider.'] } }) : json(409, { code: 'linkFirst' })
   }
@@ -1255,6 +1298,19 @@ const pages = [
   { name: 'login-sso-only', path: '/login?ssoError=emailNotVerified', state: { setup: false, signedIn: false, sso: true, passwordsOff: true } },
   { name: 'invite-sso', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false, sso: true, passwordsOff: true } },
   { name: 'login-saml', path: '/login', state: { setup: false, signedIn: false, sso: true, saml: true } },
+  {
+    name: 'login-ldap-unavailable',
+    path: '/login',
+    state: { setup: false, signedIn: false, saml: true, ldap: true },
+    act: async (page) => {
+      await page.locator('#login-userName').fill('ada')
+      await page.locator('#login-directoryPassword').fill('secret')
+      await page.getByTestId('ldap-submit').click()
+      await page.getByTestId('ldap-error').waitFor()
+    },
+  },
+  { name: 'login-ldap-errors', path: '/login', state: { setup: false, signedIn: false, ldap: true, passwordsOff: true }, act: (page) => page.getByTestId('ldap-submit').click() },
+  { name: 'invite-ldap', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false, ldap: true, passwordsOff: true } },
   { name: 'invite-saml', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false, saml: true, passwordsOff: true } },
   { name: 'invite-errors', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false }, act: (page) => page.getByTestId('invite-submit').click() },
   { name: 'invite-invalid', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false, badInvitation: true } },
@@ -1572,6 +1628,32 @@ const pages = [
       await page.locator('#saml-metadataXml').fill('<EntityDescriptor/>')
       await page.getByTestId('saml-save').click()
       await page.locator('#saml-metadataXml-error').waitFor()
+    },
+  },
+  {
+    name: 'ldap-tests',
+    path: '/settings/sso',
+    state: signedIn,
+    act: async (page) => {
+      await page.locator('#ldap-localSignInDisabled').check()
+      await page.getByTestId('ldap-save').click()
+      await page.locator('#ldap-localSignInDisabled-error').waitFor()
+      await page.getByTestId('ldap-test-connection').click()
+      await page.getByTestId('ldap-connection-result').locator('[data-slot="alert"]').waitFor()
+      await page.locator('#ldap-test-userName').fill('ada')
+      await page.getByTestId('ldap-test-user').click()
+      await page.getByTestId('ldap-user-result').locator('dl').waitFor()
+    },
+  },
+  {
+    name: 'ldap-none-errors',
+    path: '/settings/sso',
+    state: { ...signedIn, noLdap: true },
+    act: async (page) => {
+      await page.locator('#ldap-security-2').check()
+      await page.locator('#ldap-verifyCertificate').waitFor({ state: 'detached' })
+      await page.getByTestId('ldap-save').click()
+      await page.locator('#ldap-host-error').waitFor()
     },
   },
   { name: 'mail', path: '/settings/mail', state: signedIn },
