@@ -369,6 +369,13 @@ public static partial class IssueEndpoints
             issues = issues.Where(i => i.Criterion != null && criteria.Contains(i.Criterion));
         }
 
+        if (query.Rgaa is { Count: > 0 })
+        {
+            // Issues recorded from an RGAA criterion carry its key (RGAA-1.1).
+            var keys = query.RgaaKeys().ToArray();
+            issues = issues.Where(i => i.Criterion != null && keys.Contains(i.Criterion));
+        }
+
         var manual = issues.Select(i => new IssueRow
         {
             IssueId = i.Id,
@@ -419,7 +426,8 @@ public static partial class IssueEndpoints
                 i.PageUrl,
                 i.Selector,
                 i.AuditId,
-                TestSessionId: i.TestSessionId)),
+                TestSessionId: i.TestSessionId,
+                Rgaa: RgaaNumbers(null, i.Criterion))),
         ];
     }
 
@@ -732,6 +740,7 @@ public static partial class IssueEndpoints
                 o.Tags,
                 Criteria = o.EngineRule == null ? null : o.EngineRule.Criteria,
                 BestPractice = o.EngineRule == null ? (bool?)null : o.EngineRule.BestPractice,
+                RuleTags = o.EngineRule == null ? o.Tags : o.EngineRule.Tags,
             })
             .FirstAsync(cancellationToken);
         var createdAt = await db.Scans.Where(s => s.Id == scanId).Select(s => s.CreatedAt).FirstAsync(cancellationToken);
@@ -817,7 +826,8 @@ public static partial class IssueEndpoints
                 pageNumber,
                 size),
             Priority: IssuePriorityDto.From(priority),
-            Modes: ProjectRules.OrderModes(light.SelectMany(o => o.Modes))));
+            Modes: ProjectRules.OrderModes(light.SelectMany(o => o.Modes)),
+            Rgaa: RgaaNumbers(rule.RuleTags, null)));
     }
 
     /// <summary>The project's important page patterns.</summary>
@@ -882,7 +892,8 @@ public static partial class IssueEndpoints
                 0,
                 i.Criterion is null ? [] : [i.Criterion],
                 (await ImportantPagesAsync(db, i.ProjectId, cancellationToken)).IsMatch(i.PageUrl)))),
-            TestSessionId: i.TestSessionId);
+            TestSessionId: i.TestSessionId,
+            Rgaa: RgaaNumbers(null, i.Criterion));
     }
 
     private static IQueryable<OccurrenceRow> Occurrences(EqlioDbContext db, IQueryable<ScanIssue> query) =>
@@ -897,7 +908,8 @@ public static partial class IssueEndpoints
             o.Impact,
             o.Help,
             o.HelpUrl,
-            o.Tags,
+            // Newer findings keep their tags on the rule catalog entry; the RGAA tests are read from them.
+            o.EngineRule == null ? o.Tags : o.EngineRule.Tags,
             o.EngineRule == null ? null : o.EngineRule.Criteria,
             o.EngineRule == null ? null : o.EngineRule.BestPractice,
             o.Viewports,
@@ -942,8 +954,21 @@ public static partial class IssueEndpoints
                     first.Status,
                     first.ReopenedAt,
                     first.Review,
-                    Modes: ProjectRules.OrderModes(group.SelectMany(o => o.Modes)));
+                    Modes: ProjectRules.OrderModes(group.SelectMany(o => o.Modes)),
+                    Rgaa: RgaaNumbers(first.Tags, null));
             });
+
+    /// <summary>
+    /// The RGAA criteria an issue belongs to (<c>1.1</c>): from the tests its rule names, or for an issue recorded
+    /// from an audit under the RGAA, the criterion it was recorded from.
+    /// </summary>
+    internal static IReadOnlyList<string> RgaaNumbers(IEnumerable<string>? tags, string? criterion) =>
+    [
+        .. (criterion is not null && Core.Audits.France.Rgaa.Find(criterion) is { } recorded
+                ? [recorded]
+                : Core.Audits.France.Rgaa.FromEngineTags(tags ?? []))
+            .Select(c => c.Number),
+    ];
 
     private static int ImpactRank(string impact) => impact switch
     {
@@ -1019,6 +1044,10 @@ public record IssueListDto(
 /// <param name="Impact">The most severe impact among its occurrences.</param>
 /// <param name="Viewports">The viewports it was found in on any page.</param>
 /// <param name="Modes">The modes it was found in on any page: <c>default</c>, <c>dark</c>, <c>reduced-motion</c>, <c>forced-colors</c>.</param>
+/// <param name="Rgaa">
+/// The RGAA criteria it belongs to, such as <c>1.1</c>: from the RGAA tests its rule names, or the criterion it was
+/// recorded from in an audit under the RGAA (<c>docs/rgaa.md</c>).
+/// </param>
 /// <param name="OccurrenceCount">Elements found, one per page and element (several on a page that repeats it).</param>
 /// <param name="PageCount">Pages it was found on.</param>
 /// <param name="SamplePages">Up to five of those pages, by address.</param>
@@ -1063,7 +1092,8 @@ public record IssueGroupDto(
     IssueUserDto? Assignee = null,
     IssuePriorityDto? Priority = null,
     IReadOnlyList<string>? Modes = null,
-    long? TestSessionId = null);
+    long? TestSessionId = null,
+    IReadOnlyList<string>? Rgaa = null);
 
 /// <summary>How soon an issue is worth fixing, and why (see <c>docs/issue-priority.md</c>).</summary>
 /// <param name="Value">The priority as a whole number; higher is sooner.</param>
@@ -1142,7 +1172,8 @@ public record IssueDetailDto(
     string? AuditName = null,
     IssuePriorityDto? Priority = null,
     IReadOnlyList<string>? Modes = null,
-    long? TestSessionId = null);
+    long? TestSessionId = null,
+    IReadOnlyList<string>? Rgaa = null);
 
 /// <summary>Where an issue stands, and how it got there.</summary>
 /// <param name="StatusChangedAt">When the status or note last changed; empty while neither ever has.</param>

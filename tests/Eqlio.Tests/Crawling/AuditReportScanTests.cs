@@ -146,6 +146,67 @@ public sealed class AuditReportScanTests(CrawlFixture fixture, ITestOutputHelper
     }
 
     /// <summary>
+    /// An audit under the RGAA is reported in French in the referential's order, with its rates, as accessible HTML and
+    /// a PDF/UA document; a finding whose rule names an RGAA test counts for that criterion.
+    /// </summary>
+    [Fact]
+    public async Task An_RGAA_audit_report_is_French_accessible_html_and_a_tagged_pdf()
+    {
+        await using var db = await fixture.NewDatabaseAsync();
+        var auditId = await SeedAsync(db);
+        await db.Audits.Where(a => a.Id == auditId).ExecuteUpdateAsync(set => set
+            .SetProperty(a => a.Standard, Eqlio.Core.Audits.Turkey.AuditStandard.Rgaa)
+            .SetProperty(a => a.ChecklistVersion, "4.1.2")
+            .SetProperty(a => a.WcagVersion, "2.1"));
+        await db.ScanIssues.ExecuteUpdateAsync(set => set.SetProperty(o => o.Tags, ["wcag111", "RGAAv4", "RGAA-1.1.1"]));
+        var now = DateTimeOffset.UtcNow;
+        foreach (var criterion in Eqlio.Core.Audits.France.Rgaa.Criteria)
+        {
+            db.AuditResults.Add(new AuditResult
+            {
+                AuditId = auditId,
+                Criterion = criterion.Key,
+                Outcome = criterion.Number switch { "1.1" => AuditOutcome.Fail, "3.2" => AuditOutcome.Pass, _ => AuditOutcome.NotApplicable },
+                Note = criterion.Number == "1.1" ? "Le logo n'a pas d'alternative textuelle" : null,
+                UpdatedAt = now,
+            });
+        }
+
+        db.AuditEvidence.Add(new AuditEvidence { AuditId = auditId, Criterion = "RGAA-1.1", Kind = AuditEvidenceKind.Selector, Value = "header img", CreatedAt = now });
+        var report = new AuditReport { Id = Guid.CreateVersion7(), AuditId = auditId, Language = "fr", CreatedAt = now };
+        db.AuditReports.Add(report);
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        await new AuditReportBuilder(db, fixture.Scanner, fixture.Evidence, TimeProvider.System, new TestOutputLogger<AuditReportBuilder>(output))
+            .BuildAsync(report.Id, CancellationToken.None);
+        var built = await db.AuditReports.AsNoTracking().FirstAsync(r => r.Id == report.Id);
+        Assert.True(built.Error is null, built.Error);
+
+        var html = await File.ReadAllTextAsync(fixture.Evidence.Resolve(built.HtmlPath)!);
+        Assert.Contains("<html lang=\"fr\">", html, StringComparison.Ordinal);
+        Assert.Contains("Pourcentage de critères RGAA respectés : 50\u202f%", html, StringComparison.Ordinal);
+        Assert.Contains("Critère 1.1 : ", html, StringComparison.Ordinal);
+        Assert.Contains("Le logo n&#39;a pas d&#39;alternative textuelle".Replace("&#39;", "'", StringComparison.Ordinal), html, StringComparison.Ordinal);
+        Assert.Contains("1 problème(s) relevé(s) par les règles associées à ses tests", html, StringComparison.Ordinal);
+        Assert.Contains("Licence Ouverte 2.0", html, StringComparison.Ordinal);
+        await CheckHtmlAsync(html);
+
+        var pdfPath = fixture.Evidence.Resolve(built.PdfPath)!;
+        using (var pdf = PdfDocument.Open(pdfPath))
+        {
+            var pdfText = Squeeze(string.Join("\n", pdf.GetPages().Select(page => page.Text)).Normalize(System.Text.NormalizationForm.FormKC));
+            Assert.Contains(Squeeze("Accessibilité du site"), pdfText, StringComparison.Ordinal);
+        }
+
+        if (await VeraPdf.ValidateAsync(pdfPath) is { } validation)
+        {
+            output.WriteLine(validation.Output);
+            Assert.True(validation.Passed, validation.Output);
+        }
+    }
+
+    /// <summary>
     /// A project whose scan failed 1.1.1 on the home page, and an audit of two pages with a failure, a pass, a result
     /// not applicable, and evidence of each kind.
     /// </summary>

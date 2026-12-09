@@ -106,9 +106,9 @@ public sealed class BitvApiTests(PostgresFixture postgres) : IAsyncLifetime
 
         var csv = await admin.Http.GetAsync($"{url}/table/export?format=csv");
         var lines = Encoding.UTF8.GetString((await csv.Content.ReadAsByteArrayAsync())[3..]).Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
-        Assert.EndsWith(",en301549_clause,bitv_step", lines[0], StringComparison.Ordinal);
-        Assert.EndsWith(",9.1.4.3,9.1.4.3", lines.Single(l => l.StartsWith("1.4.3,", StringComparison.Ordinal)), StringComparison.Ordinal);
-        Assert.EndsWith(",,BITV-4.1", lines.Single(l => l.StartsWith("BITV-4.1,", StringComparison.Ordinal)), StringComparison.Ordinal);
+        Assert.EndsWith(",en301549_clause,bitv_step,rgaa_criterion,rgaa_wcag", lines[0], StringComparison.Ordinal);
+        Assert.EndsWith(",9.1.4.3,9.1.4.3,,", lines.Single(l => l.StartsWith("1.4.3,", StringComparison.Ordinal)), StringComparison.Ordinal);
+        Assert.EndsWith(",,BITV-4.1,,", lines.Single(l => l.StartsWith("BITV-4.1,", StringComparison.Ordinal)), StringComparison.Ordinal);
 
         Assert.Equal(HttpStatusCode.Accepted, (await admin.PostAsync($"{url}/reports", new { lang = "de" })).StatusCode);
     }
