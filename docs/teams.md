@@ -38,7 +38,7 @@ The role is read from the database on every request: taking someone out of a tea
 
 ## Single sign-on groups
 
-When single sign-on takes roles from a claim ([single-sign-on.md](single-sign-on.md#role-mapping)) or a SAML attribute ([saml.md](saml.md#role-mapping-and-teams)), a team can name one value of that claim and the team role it gives. At every sign-in the user joins each team whose value they hold, and leaves the teams they joined that way whose value they no longer hold. Memberships added by hand in Eqlio are kept as they are, and setting a membership by hand keeps it when the user leaves the group.
+When single sign-on takes roles from a claim ([single-sign-on.md](single-sign-on.md#role-mapping)) a SAML attribute ([saml.md](saml.md#role-mapping-and-teams)) or LDAP groups ([ldap.md](ldap.md#role-mapping-and-teams)), a team can name one value of that claim and the team role it gives. At every sign-in the user joins each team whose value they hold, and leaves the teams they joined that way whose value they no longer hold. Memberships added by hand in Eqlio are kept as they are, and setting a membership by hand keeps it when the user leaves the group.
 
 ## Overview
 

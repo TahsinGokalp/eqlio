@@ -236,6 +236,11 @@ The shared page itself (`/shared/<secret>`) needs no session and opens only its 
 | `PUT` | `/api/report-branding/logo` | Admin |
 | `GET` | `/api/settings/digest` | Admin |
 | `PUT` | `/api/settings/digest` | Admin |
+| `DELETE` | `/api/settings/ldap` | Owner |
+| `GET` | `/api/settings/ldap` | Owner |
+| `PUT` | `/api/settings/ldap` | Owner |
+| `POST` | `/api/settings/ldap/test` | Owner |
+| `POST` | `/api/settings/ldap/test-user` | Owner |
 | `DELETE` | `/api/settings/mail` | Admin |
 | `GET` | `/api/settings/mail` | Admin |
 | `PUT` | `/api/settings/mail` | Admin |

@@ -51,7 +51,7 @@ docker compose exec api dotnet Eqlio.Api.dll enable-local-sign-in
 docker compose exec api dotnet Eqlio.Api.dll reset-password owner@example.org
 ```
 
-`enable-local-sign-in` turns password sign-in back on for both providers.
+`enable-local-sign-in` turns password sign-in back on for every provider, including the LDAP directory ([ldap.md](ldap.md)).
 
 ## Certificate renewal
 
