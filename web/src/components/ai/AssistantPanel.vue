@@ -151,9 +151,13 @@ async function ask() {
       { question: text, language: locale.value, conversationId: current.value?.id },
       {
         onTool: () => {
-          if (controller === request && !writing) {
-            announcement.value = t('assistant.reading')
+          if (controller !== request) {
+            return
           }
+          // What the model wrote before reading data is not part of the answer.
+          streamed.value = ''
+          writing = false
+          announcement.value = t('assistant.reading')
         },
         onText: (piece) => {
           if (controller !== request) {

@@ -105,8 +105,10 @@ public static class AssistantEndpoints
         AiService ai,
         ScanSummarizer summarizer,
         TimeProvider time,
+        ILoggerFactory loggers,
         CancellationToken cancellationToken)
     {
+        var logger = loggers.CreateLogger(typeof(AssistantEndpoints));
         var language = request?.Lang ?? "en";
         var question = request?.Question?.Trim() ?? string.Empty;
         var errors = new Dictionary<string, string[]>();
@@ -223,24 +225,21 @@ public static class AssistantEndpoints
                     new AiPrompt(system, messages, AssistantPrompt.MaxTokens, offered, RequireTool: round == 0),
                     async piece =>
                     {
-                        // Text of an earlier round stays shown; the next round starts a new paragraph.
-                        if (roundText.Length == 0 && answer.Length > 0)
-                        {
-                            piece = "\n\n" + piece;
-                        }
-
                         roundText.Append(piece);
                         await WriteAsync(new { type = "text", text = piece });
                     },
                     cancellationToken,
                     userId);
                 model = result.Model;
-                answer.Append(roundText);
 
                 if (result.ToolCalls is not { Count: > 0 } calls || offered is null)
                 {
+                    answer.Append(roundText);
                     break;
                 }
+
+                // Text written before asking for tools ("let me look that up") is not part of the answer; the
+                // interface drops it when the tools are announced, and the answer is written after they ran.
 
                 await WriteAsync(new { type = "tool", tools = calls.Select(c => c.Name).Distinct().ToList() });
                 var results = new List<AiToolResult>();
@@ -256,6 +255,9 @@ public static class AssistantEndpoints
                     else
                     {
                         var outcome = await tools.RunAsync(call, cancellationToken);
+                        logger.LogDebug(
+                            "Assistant tool {Tool} with {Arguments}: {Outcome}",
+                            call.Name, call.Arguments.ToJsonString(), outcome.Failed ? "error" : "ok");
                         if (db.ChangeTracker.HasChanges())
                         {
                             // The tools only read; a tracked change would be saved with the next usage record.

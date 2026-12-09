@@ -37,6 +37,9 @@ public sealed class AssistantTools(EqlioDbContext db, ScanSummarizer summarizer,
     public const int MaxCommentLength = 500;
     public const int MaxHelpLength = 4000;
 
+    private static readonly HashSet<string> SearchParameters =
+        ["criterion", "impact", "status", "kind", "url", "rule", "shared", "sort", "scanId", "limit"];
+
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
@@ -247,7 +250,15 @@ public sealed class AssistantTools(EqlioDbContext db, ScanSummarizer summarizer,
         var listLink = scanId is { } scan ? $"/scans/{scan}/issues" : $"/projects/{projectId}/issues";
         return new JsonObject
         {
+            // The filters as given, so a model that finds nothing can see what it asked for and try wider ones.
+            // Only the tool's own parameters are echoed, so nothing the model writes can pose as a link of the data.
+            ["filters"] = new JsonObject([.. arguments
+                .Where(a => SearchParameters.Contains(a.Key) && a.Value is JsonValue)
+                .Select(a => KeyValuePair.Create(a.Key, a.Value!.DeepClone()))]),
             ["total"] = list.Total,
+            ["hint"] = list.Total == 0 && arguments.Count(a => a.Key is not ("limit" or "sort" or "status" or "kind")) > 1
+                ? "Nothing matched all these filters together. Try again with fewer filters, for example only the rule or only the criterion."
+                : null,
             ["shown"] = list.Items.Count,
             ["link"] = filterLink.Count > 0 ? $"{listLink}?{string.Join('&', filterLink)}" : listLink,
             ["issues"] = new JsonArray([.. list.Items.Select(item => (JsonNode)new JsonObject
