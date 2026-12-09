@@ -100,6 +100,8 @@
       "webhookCreated": "Hat einen Webhook an {detail} hinzugefügt",
       "webhookChanged": "Hat einen Webhook an {detail} geändert",
       "webhookDeleted": "Hat einen Webhook an {detail} gelöscht",
+      "issueTrackerChanged": "Hat die Verbindung zum Issue-Tracker geändert: {detail}",
+      "issueTrackerDeleted": "Hat die Verbindung zum Issue-Tracker entfernt: {detail}",
       "singleSignOnChanged": "Single Sign-on geändert: {detail}",
       "singleSignOnDeleted": "Single Sign-on entfernt",
       "singleSignOnUserCreated": "Single Sign-on hat das Konto {target} als {detail} angelegt",
@@ -127,7 +129,11 @@
       "reportDeleted": "Hat einen Bericht gelöscht",
       "retentionChanged": "Hat geändert, wie lange Scanergebnisse aufbewahrt werden",
       "scanDataCleanedUp": "Hat die Aufbewahrungsregeln sofort angewendet",
-      "auditLogSettingsChanged": "Hat die Einstellungen des Änderungsprotokolls geändert"
+      "auditLogSettingsChanged": "Hat die Einstellungen des Änderungsprotokolls geändert",
+      "teamCreated": "Hat das Team {detail} angelegt",
+      "teamChanged": "Hat das Team {detail} geändert",
+      "teamDeleted": "Hat das Team {detail} gelöscht",
+      "teamMembershipChanged": "Hat die Teammitgliedschaft von {target} geändert: {detail}"
     },
     "openLog": "Ganzes Änderungsprotokoll öffnen"
   },

@@ -61,8 +61,15 @@ public sealed class IssueNotifications(
 
     private async Task SendAsync(long issueId, Guid[] recipients, Guid? actorId, string? comment, CancellationToken cancellationToken)
     {
+        // Nobody hears about an issue of a project they cannot see, for example one of a team they are not in.
+        var team = await db.Issues.AsNoTracking()
+            .Where(issue => issue.Id == issueId)
+            .Select(issue => db.Projects.Where(p => p.Id == issue.ProjectId).Select(p => p.TeamId).FirstOrDefault())
+            .FirstOrDefaultAsync(cancellationToken);
+        var viewers = Teams.ProjectAccess.UsersWhoCan(db, team, Accounts.UserRole.Viewer).Select(u => u.Id);
         var people = await db.Users.AsNoTracking()
             .Where(u => recipients.Contains(u.Id) && u.Id != actorId && u.DisabledAt == null && u.IssueNotifications && u.Email != null)
+            .Where(u => viewers.Contains(u.Id))
             .Select(u => new { Email = u.Email!, u.MailLanguage })
             .ToListAsync(cancellationToken);
         if (people.Count == 0)

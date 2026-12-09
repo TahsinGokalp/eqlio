@@ -69,6 +69,8 @@
     "webhookCreated": "Webhook eklendi",
     "webhookChanged": "Webhook değiştirildi",
     "webhookDeleted": "Webhook silindi",
+    "issueTrackerChanged": "Sorun takip bağlantısı değiştirildi",
+    "issueTrackerDeleted": "Sorun takip bağlantısı kaldırıldı",
     "auditLocked": "Denetim kilitlendi",
     "auditDeleted": "Denetim silindi",
     "scanDeleted": "Tarama silindi",
@@ -78,7 +80,11 @@
     "scanDataCleanedUp": "Saklama kuralları elle uygulandı",
     "reportShareCreated": "Rapor bağlantısı oluşturuldu",
     "reportShareRevoked": "Rapor bağlantısı iptal edildi",
-    "auditLogSettingsChanged": "İşlem kaydı ayarları değiştirildi"
+    "auditLogSettingsChanged": "İşlem kaydı ayarları değiştirildi",
+    "teamCreated": "Ekip oluşturuldu",
+    "teamChanged": "Ekip değiştirildi",
+    "teamDeleted": "Ekip silindi",
+    "teamMembershipChanged": "Ekip üyeliği değiştirildi"
   },
   "signIn": {
     "wrongPassword": "yanlış parola",

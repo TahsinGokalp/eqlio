@@ -100,6 +100,8 @@
       "webhookCreated": "Ha aggiunto un webhook verso {detail}",
       "webhookChanged": "Ha modificato un webhook verso {detail}",
       "webhookDeleted": "Ha eliminato un webhook verso {detail}",
+      "issueTrackerChanged": "Ha modificato il collegamento al sistema di tracciamento: {detail}",
+      "issueTrackerDeleted": "Ha rimosso il collegamento al sistema di tracciamento: {detail}",
       "singleSignOnChanged": "Ha modificato il single sign-on {detail}",
       "singleSignOnDeleted": "Ha rimosso il single sign-on",
       "singleSignOnUserCreated": "Il single sign-on ha creato l'account {target} come {detail}",
@@ -127,7 +129,11 @@
       "reportDeleted": "Ha eliminato un report",
       "retentionChanged": "Ha modificato per quanto tempo vengono conservati i risultati delle scansioni",
       "scanDataCleanedUp": "Ha applicato subito le regole di conservazione",
-      "auditLogSettingsChanged": "Ha modificato le impostazioni del registro attività"
+      "auditLogSettingsChanged": "Ha modificato le impostazioni del registro attività",
+      "teamCreated": "Ha creato il team {detail}",
+      "teamChanged": "Ha modificato il team {detail}",
+      "teamDeleted": "Ha eliminato il team {detail}",
+      "teamMembershipChanged": "Ha modificato l'appartenenza di {target} a un team: {detail}"
     },
     "openLog": "Apri l'intero registro attività"
   },

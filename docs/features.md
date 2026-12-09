@@ -67,7 +67,7 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 | IS-03 | Automatic comparison between scans: new, fixed, recurring and reopened issues, on the pages both scans checked; on the scan page, in a scan's issue list and in reports ([scan-comparison.md](scan-comparison.md)) | Done 0.2 |
 | IS-04 | Assign issues to a person, add comments | Done 0.3 |
 | IS-05 | "Needs a human" list for results a tool cannot decide | Done 0.1 |
-| IS-06 | Send issues to GitHub, GitLab, Jira or Azure DevOps and close them when fixed | Later 0.7 |
+| IS-06 | Send issues to GitHub, GitLab, Jira or Azure DevOps, by hand, in bulk or on their own for new critical issues, once per issue; comment on or close them when fixed ([issue-trackers.md](issue-trackers.md)) | Done 0.7 |
 | IS-07 | Priority by estimated user impact and number of pages affected: a versioned formula without AI or visitor data, the default order of issue lists, the five fixes that help most on the project page, and important pages that raise it ([issue-priority.md](issue-priority.md)) | Done 0.3 |
 
 ## 3. AI assistance
@@ -205,7 +205,7 @@ A toolbar that lets a visitor adjust how a site is shown. It is a comfort featur
 | AD-02 | Local user accounts with a first-run setup | Done 0.1 |
 | AD-03 | Roles: owner, admin, member and viewer, checked by the server on every request; invitations by e-mail or one-time link, disabling users, the last owner kept, a security log of role and secret changes ([roles.md](roles.md)) | Done 0.3 |
 | AD-04 | Single sign-on with OpenID Connect (authorization code flow with PKCE): accounts linked only by a verified e-mail address, created at the first sign-in when allowed (all or listed domains), roles mapped from a group or role claim, password sign-in that can be turned off with a command-line way back in for owners, set-up examples for Keycloak, Microsoft Entra ID and Google ([single-sign-on.md](single-sign-on.md)); SAML and LDAP | Partly: OIDC Done 0.3; SAML and LDAP Later 0.7 |
-| AD-05 | Teams inside the organisation, for many sites and departments | Later 0.7 |
+| AD-05 | Teams inside the organisation, for many sites and departments: projects belong to a team or are general, members see only their teams' and the general projects on every endpoint, list and e-mail, team roles manager, member and viewer stand in for the installation role inside the team's projects, single sign-on groups join teams, an overview of scores and open issues by team for owners and administrators ([teams.md](teams.md)) | Done 0.7 |
 | AD-12 | Several organisations in one installation (multi-tenancy) | No |
 | AD-06 | Audit log of who changed what: sign-ins and failed sign-ins, users and roles, API tokens, projects and their settings, stored secrets (without their values), locked audits, deleted data and shared links, each with time, user or token, record, before and after and IP address; only added, kept for a set time (a year by default), filtered and downloaded as CSV by administrators and owners; IP addresses can be turned off ([audit-log.md](audit-log.md)) | Done 0.6 |
 | AD-07 | Docker Compose install, backups, upgrade path, health endpoint | Done 0.1 |

@@ -1,0 +1,86 @@
+{
+  "title": "Équipes",
+  "intro": "Les équipes répartissent les projets de l'organisation entre ses services. Chacun voit les projets généraux et ceux de ses équipes, et rien des autres équipes. Les propriétaires et les administrateurs voient tous les projets.",
+  "loadFailed": "Les équipes n'ont pas pu être chargées.",
+  "rolesTitle": "Rôles dans une équipe",
+  "roles": {
+    "manager": "Responsable",
+    "member": "Membre",
+    "viewer": "Lecteur"
+  },
+  "roleDescriptions": {
+    "manager": "Tout ce que fait un membre, et modifie aussi les paramètres des projets de l'équipe et supprime leurs analyses et audits.",
+    "member": "Lance des analyses, travaille sur les problèmes et les audits et crée des rapports dans les projets de l'équipe.",
+    "viewer": "Consulte les projets de l'équipe sans rien modifier."
+  },
+  "overview": {
+    "title": "Vue d'ensemble par équipe",
+    "hint": "Les scores et les problèmes ouverts des projets de chaque équipe et des projets généraux.",
+    "team": "Équipe",
+    "projects": "Projets",
+    "average": "Score moyen",
+    "lowest": "Score le plus bas",
+    "open": "Problèmes ouverts",
+    "bySeverity": "{critical} critiques, {serious} graves",
+    "general": "Projets généraux",
+    "tableLabel": "Scores et problèmes ouverts par équipe"
+  },
+  "create": {
+    "title": "Nouvelle équipe",
+    "hint": "L'équipe d'un projet se choisit sur la page des paramètres du projet.",
+    "submit": "Créer l'équipe",
+    "submitting": "Création…",
+    "done": "L'équipe {name} a été créée.",
+    "failed": "L'équipe n'a pas pu être créée."
+  },
+  "form": {
+    "name": "Nom",
+    "nameRequired": "Saisissez un nom.",
+    "nameInvalid": "Utilisez au plus 100 caractères.",
+    "nameTaken": "Une autre équipe porte déjà ce nom.",
+    "group": "Groupe d'authentification unique (facultatif)",
+    "groupHint": "Les personnes dont la revendication de groupe ou de rôle contient cette valeur rejoignent l'équipe à chaque connexion et la quittent lorsqu'elles ne l'ont plus.",
+    "groupRole": "Rôle donné par le groupe"
+  },
+  "list": {
+    "empty": "Il n'y a pas encore d'équipe : tous les projets sont généraux.",
+    "projects": "aucun projet | 1 projet | {count} projets",
+    "group": "groupe d'authentification unique {group} comme {role}",
+    "edit": "Modifier",
+    "editOf": "Modifier l'équipe {name}",
+    "save": "Enregistrer",
+    "saved": "L'équipe {name} a été enregistrée.",
+    "delete": "Supprimer",
+    "deleteOf": "Supprimer l'équipe {name}",
+    "actionFailed": "La modification n'a pas pu être enregistrée."
+  },
+  "members": {
+    "title": "Membres",
+    "empty": "L'équipe n'a pas encore de membres.",
+    "label": "Membres de {name}",
+    "email": "Adresse e-mail",
+    "role": "Rôle",
+    "actions": "Actions",
+    "fromSso": "Par l'authentification unique",
+    "disabled": "Compte désactivé",
+    "roleOf": "Rôle de {email}",
+    "roleChanged": "Le rôle de {email} a été modifié.",
+    "remove": "Retirer",
+    "removeOf": "Retirer {email} de {team}",
+    "removed": "{email} a été retiré de l'équipe.",
+    "addTo": "Ajouter un membre à {name}",
+    "user": "Utilisateur",
+    "userHint": "Les propriétaires et les administrateurs voient tous les projets et ne sont donc pas listés.",
+    "chooseUser": "Choisissez un utilisateur",
+    "add": "Ajouter",
+    "added": "{email} a été ajouté à {team} comme {role}."
+  },
+  "delete": {
+    "title": "Supprimer l'équipe {name} ?",
+    "body": "Seule une équipe sans projet peut être supprimée. Ses membres gardent leur compte.",
+    "confirm": "Supprimer l'équipe",
+    "deleting": "Suppression…",
+    "done": "L'équipe {name} a été supprimée.",
+    "hasProjects": "L'équipe a encore des projets. Déplacez-les d'abord dans une autre équipe ou rendez-les généraux."
+  }
+}

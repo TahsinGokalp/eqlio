@@ -13,7 +13,8 @@
     "storage": "Archiviazione",
     "users": "Utenti",
     "sso": "Single sign-on",
-    "auditLog": "Registro attività"
+    "auditLog": "Registro attività",
+    "teams": "Team"
   },
   "userMenu": "Menu dell'account per {email}",
   "signedInAs": "Accesso eseguito come",

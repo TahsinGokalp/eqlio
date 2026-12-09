@@ -13,7 +13,8 @@
     "storage": "Stockage",
     "users": "Utilisateurs",
     "sso": "Authentification unique",
-    "auditLog": "Journal d'activité"
+    "auditLog": "Journal d'activité",
+    "teams": "Équipes"
   },
   "userMenu": "Menu du compte {email}",
   "signedInAs": "Connecté en tant que",

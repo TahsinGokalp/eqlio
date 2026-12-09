@@ -154,9 +154,12 @@ public sealed class ScanAlerts(
     }
 }
 
-/// <summary>Queues a finished scan's alerts on the alerts queue, which the API's job server works on.</summary>
+/// <summary>Queues a finished scan's alerts and issue tracker work on the alerts queue, which the API's job server works on.</summary>
 public sealed class HangfireScanAlertQueue(IBackgroundJobClient jobs) : IScanAlertQueue
 {
-    public void ScanFinished(Guid scanId) =>
+    public void ScanFinished(Guid scanId)
+    {
         jobs.Enqueue<ScanAlerts>(ScanAlerts.Queue, alerts => alerts.SendAsync(scanId, CancellationToken.None));
+        jobs.Enqueue<Trackers.IssueTrackerSync>(ScanAlerts.Queue, sync => sync.ScanFinishedAsync(scanId, CancellationToken.None));
+    }
 }

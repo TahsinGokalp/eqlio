@@ -1,0 +1,86 @@
+{
+  "title": "Equipos",
+  "intro": "Los equipos reparten los proyectos de la organización entre sus departamentos. Cada persona ve los proyectos generales y los de sus equipos, y nada de los demás equipos. Los propietarios y administradores ven todos los proyectos.",
+  "loadFailed": "No se pudieron cargar los equipos.",
+  "rolesTitle": "Roles en un equipo",
+  "roles": {
+    "manager": "Responsable",
+    "member": "Miembro",
+    "viewer": "Lector"
+  },
+  "roleDescriptions": {
+    "manager": "Todo lo que hace un miembro y, además, cambia la configuración de los proyectos del equipo y elimina sus análisis y auditorías.",
+    "member": "Inicia análisis, trabaja en incidencias y auditorías y crea informes en los proyectos del equipo.",
+    "viewer": "Consulta los proyectos del equipo sin cambiar nada."
+  },
+  "overview": {
+    "title": "Resumen por equipo",
+    "hint": "Las puntuaciones y las incidencias abiertas de los proyectos de cada equipo y de los proyectos generales.",
+    "team": "Equipo",
+    "projects": "Proyectos",
+    "average": "Puntuación media",
+    "lowest": "Puntuación más baja",
+    "open": "Incidencias abiertas",
+    "bySeverity": "{critical} críticas, {serious} graves",
+    "general": "Proyectos generales",
+    "tableLabel": "Puntuaciones e incidencias abiertas por equipo"
+  },
+  "create": {
+    "title": "Nuevo equipo",
+    "hint": "El equipo de un proyecto se elige en la página de configuración del proyecto.",
+    "submit": "Crear equipo",
+    "submitting": "Creando…",
+    "done": "Se creó el equipo {name}.",
+    "failed": "No se pudo crear el equipo."
+  },
+  "form": {
+    "name": "Nombre",
+    "nameRequired": "Escriba un nombre.",
+    "nameInvalid": "Use como máximo 100 caracteres.",
+    "nameTaken": "Otro equipo ya tiene este nombre.",
+    "group": "Grupo de inicio de sesión único (opcional)",
+    "groupHint": "Las personas cuya reclamación de grupo o rol contiene este valor se unen al equipo en cada inicio de sesión y lo dejan cuando ya no lo tienen.",
+    "groupRole": "Rol que da el grupo"
+  },
+  "list": {
+    "empty": "Aún no hay equipos, así que todos los proyectos son generales.",
+    "projects": "ningún proyecto | 1 proyecto | {count} proyectos",
+    "group": "grupo de inicio de sesión único {group} como {role}",
+    "edit": "Cambiar",
+    "editOf": "Cambiar el equipo {name}",
+    "save": "Guardar",
+    "saved": "Se guardó el equipo {name}.",
+    "delete": "Eliminar",
+    "deleteOf": "Eliminar el equipo {name}",
+    "actionFailed": "No se pudo guardar el cambio."
+  },
+  "members": {
+    "title": "Miembros",
+    "empty": "El equipo aún no tiene miembros.",
+    "label": "Miembros de {name}",
+    "email": "Correo electrónico",
+    "role": "Rol",
+    "actions": "Acciones",
+    "fromSso": "Por inicio de sesión único",
+    "disabled": "Cuenta desactivada",
+    "roleOf": "Rol de {email}",
+    "roleChanged": "Se cambió el rol de {email}.",
+    "remove": "Quitar",
+    "removeOf": "Quitar a {email} de {team}",
+    "removed": "Se quitó a {email} del equipo.",
+    "addTo": "Añadir un miembro a {name}",
+    "user": "Usuario",
+    "userHint": "Los propietarios y administradores ven todos los proyectos, por eso no aparecen.",
+    "chooseUser": "Elija un usuario",
+    "add": "Añadir",
+    "added": "Se añadió a {email} a {team} como {role}."
+  },
+  "delete": {
+    "title": "¿Eliminar el equipo {name}?",
+    "body": "Solo se puede eliminar un equipo sin proyectos. Sus miembros conservan sus cuentas.",
+    "confirm": "Eliminar equipo",
+    "deleting": "Eliminando…",
+    "done": "Se eliminó el equipo {name}.",
+    "hasProjects": "El equipo aún tiene proyectos. Primero muévalos a otro equipo o hágalos generales."
+  }
+}

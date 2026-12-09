@@ -10,7 +10,8 @@
     "scans": "Scansioni",
     "never": "Non ancora scansionato",
     "empty": "Ancora nessun progetto. Aggiungi il primo sito web con “Nuovo progetto”.",
-    "loadFailed": "Impossibile caricare i progetti."
+    "loadFailed": "Impossibile caricare i progetti.",
+    "team": "Team: {team}"
   },
   "form": {
     "createTitle": "Nuovo progetto",
@@ -76,7 +77,10 @@
     "reportLogo": {
       "heading": "Logo dei report",
       "hint": "I report di questo progetto mostrano il suo logo invece di quello dell'installazione. Senza logo, mostrano quello dell'installazione, impostato in Aspetto."
-    }
+    },
+    "team": "Team",
+    "teamHint": "Chi non fa parte del team non ne vede i progetti. Un progetto generale lo vedono tutti.",
+    "teamNone": "Nessuno (progetto generale)"
   },
   "viewport": {
     "desktop": "Desktop",
@@ -125,7 +129,8 @@
       "understanding": "Comprendere {number}"
     },
     "reviewIntro": "Risultati su cui le verifiche automatiche non hanno potuto decidere, ad esempio testo su un'immagine di sfondo. Non vengono conteggiati finché una persona non li considera un problema.",
-    "reviewLink": "Apri l'elenco da rivedere"
+    "reviewLink": "Apri l'elenco da rivedere",
+    "team": "Team: {team}"
   },
   "scan": {
     "heading": "Avvia una scansione",

@@ -322,7 +322,8 @@
     "reassigned": "Asignado a {to} en lugar de a {from}",
     "unassigned": "Ya no está asignado a {from}",
     "accountDisabled": "Sin asignar: se desactivó la cuenta de {from}",
-    "accountDeleted": "Sin asignar: se eliminó la cuenta de la persona asignada"
+    "accountDeleted": "Sin asignar: se eliminó la cuenta de la persona asignada",
+    "accessRemoved": "Sin asignar: {from} ya no puede trabajar en este proyecto"
   },
   "comments": {
     "label": "Añadir un comentario",

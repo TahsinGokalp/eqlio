@@ -69,6 +69,8 @@
     "webhookCreated": "Webhook added",
     "webhookChanged": "Webhook changed",
     "webhookDeleted": "Webhook deleted",
+    "issueTrackerChanged": "Issue tracker connection changed",
+    "issueTrackerDeleted": "Issue tracker connection removed",
     "auditLocked": "Audit locked",
     "auditDeleted": "Audit deleted",
     "scanDeleted": "Scan deleted",
@@ -78,7 +80,11 @@
     "scanDataCleanedUp": "Retention rules applied by hand",
     "reportShareCreated": "Report link created",
     "reportShareRevoked": "Report link revoked",
-    "auditLogSettingsChanged": "Audit log settings changed"
+    "auditLogSettingsChanged": "Audit log settings changed",
+    "teamCreated": "Team created",
+    "teamChanged": "Team changed",
+    "teamDeleted": "Team deleted",
+    "teamMembershipChanged": "Team membership changed"
   },
   "signIn": {
     "wrongPassword": "wrong password",

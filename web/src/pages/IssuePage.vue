@@ -13,6 +13,7 @@ import IssueStatusPanel from '@/components/issues/IssueStatusPanel.vue'
 import IssueActivityPanel from '@/components/issues/IssueActivityPanel.vue'
 import IssueAssigneePanel from '@/components/issues/IssueAssigneePanel.vue'
 import IssuePriorityPanel from '@/components/issues/IssuePriorityPanel.vue'
+import IssueTrackerPanel from '@/components/issues/IssueTrackerPanel.vue'
 import GuideHint from '@/components/help/GuideHint.vue'
 import RuleHelpLink from '@/components/help/RuleHelpLink.vue'
 import PageHeading from '@/components/PageHeading.vue'
@@ -225,9 +226,11 @@ function criterionText(criterion: WcagCriterion): string {
 
       <IssuePriorityPanel v-if="issue.priority" :priority="issue.priority" />
 
-      <IssueStatusPanel v-if="hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="updated" />
+      <IssueStatusPanel v-if="hasRole('member')" :issue-id="issue.id" :project-id="issue.projectId" :state="issue.state" @updated="updated" />
 
-      <IssueAssigneePanel v-if="hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="updated" />
+      <IssueAssigneePanel v-if="hasRole('member')" :issue-id="issue.id" :project-id="issue.projectId" :state="issue.state" @updated="updated" />
+
+      <IssueTrackerPanel :key="`tracker-${issue.id}`" :issue-id="issue.id" />
 
       <IssueActivityPanel :issue-id="issue.id" :version="activityVersion" />
     </template>
@@ -260,9 +263,11 @@ function criterionText(criterion: WcagCriterion): string {
 
       <IssueReviewPanel v-if="reviewable && hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="reviewed" />
 
-      <IssueStatusPanel v-if="hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="updated" />
+      <IssueStatusPanel v-if="hasRole('member')" :issue-id="issue.id" :project-id="issue.projectId" :state="issue.state" @updated="updated" />
 
-      <IssueAssigneePanel v-if="hasRole('member')" :issue-id="issue.id" :state="issue.state" @updated="updated" />
+      <IssueAssigneePanel v-if="hasRole('member')" :issue-id="issue.id" :project-id="issue.projectId" :state="issue.state" @updated="updated" />
+
+      <IssueTrackerPanel :key="`tracker-${issue.id}`" :issue-id="issue.id" />
 
       <IssueActivityPanel :issue-id="issue.id" :version="activityVersion" />
 

@@ -55,6 +55,10 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<Project> Projects => Set<Project>();
 
+    public DbSet<Teams.Team> Teams => Set<Teams.Team>();
+
+    public DbSet<Teams.TeamMember> TeamMembers => Set<Teams.TeamMember>();
+
     public DbSet<Scan> Scans => Set<Scan>();
 
     public DbSet<Flows.UserFlow> UserFlows => Set<Flows.UserFlow>();
@@ -122,6 +126,10 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<WebhookDelivery> WebhookDeliveries => Set<WebhookDelivery>();
 
+    public DbSet<Trackers.IssueTracker> IssueTrackers => Set<Trackers.IssueTracker>();
+
+    public DbSet<Trackers.IssueTrackerLink> IssueTrackerLinks => Set<Trackers.IssueTrackerLink>();
+
     public DbSet<Audit> Audits => Set<Audit>();
 
     public DbSet<AuditSamplePage> AuditSamplePages => Set<AuditSamplePage>();
@@ -188,6 +196,24 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             project.Property(p => p.ScheduleLastOutcome).HasConversion<string>().HasMaxLength(16);
             project.HasIndex(p => p.Name);
             project.HasMany(p => p.Scans).WithOne(s => s.Project).HasForeignKey(s => s.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            // A team with projects cannot be deleted: its projects would become general and visible to everyone.
+            project.HasOne<Teams.Team>().WithMany().HasForeignKey(p => p.TeamId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Teams.Team>(team =>
+        {
+            team.Property(t => t.Name).HasMaxLength(Eqlio.Core.Teams.Team.NameMaxLength);
+            team.Property(t => t.SingleSignOnGroup).HasMaxLength(Eqlio.Core.Teams.Team.GroupMaxLength);
+            team.Property(t => t.SingleSignOnRole).HasConversion<string>().HasMaxLength(16);
+            team.HasMany(t => t.Members).WithOne().HasForeignKey(m => m.TeamId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Teams.TeamMember>(member =>
+        {
+            member.HasKey(m => new { m.TeamId, m.UserId });
+            member.Property(m => m.Role).HasConversion<string>().HasMaxLength(16);
+            member.HasIndex(m => m.UserId);
+            member.HasOne<EqlioUser>().WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<Scan>(scan =>
@@ -515,6 +541,40 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             delivery.HasIndex(d => new { d.WebhookId, d.CreatedAt });
             delivery.HasOne<Webhook>().WithMany().HasForeignKey(d => d.WebhookId).OnDelete(DeleteBehavior.Cascade);
             delivery.HasOne<Scan>().WithMany().HasForeignKey(d => d.ScanId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<Trackers.IssueTracker>(tracker =>
+        {
+            tracker.Property(t => t.Kind).HasConversion<string>().HasMaxLength(16);
+            tracker.Property(t => t.BaseUrl).HasMaxLength(Trackers.IssueTracker.UrlMaxLength);
+            tracker.Property(t => t.Target).HasMaxLength(Trackers.IssueTracker.TargetMaxLength);
+            tracker.Property(t => t.UserName).HasMaxLength(Trackers.IssueTracker.UserNameMaxLength);
+            tracker.Property(t => t.IssueType).HasMaxLength(Trackers.IssueTracker.IssueTypeMaxLength);
+            tracker.Property(t => t.OnFixed).HasConversion<string>().HasMaxLength(16);
+            tracker.Property(t => t.Labels).HasColumnType("jsonb")
+                .HasConversion(JsonColumn.Converter<List<string>>(), JsonColumn.Comparer<List<string>>());
+            tracker.Property(t => t.Assignees).HasColumnType("jsonb")
+                .HasConversion(JsonColumn.Converter<List<Trackers.IssueTrackerAssignee>>(), JsonColumn.Comparer<List<Trackers.IssueTrackerAssignee>>());
+            tracker.HasIndex(t => t.ProjectId).IsUnique();
+            tracker.HasOne<Project>().WithMany().HasForeignKey(t => t.ProjectId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Trackers.IssueTrackerLink>(link =>
+        {
+            link.Property(l => l.Kind).HasConversion<string>().HasMaxLength(16);
+            link.Property(l => l.Status).HasConversion<string>().HasMaxLength(16);
+            link.Property(l => l.FixStatus).HasConversion<string>().HasMaxLength(16);
+            link.Property(l => l.ExternalId).HasMaxLength(Trackers.IssueTrackerLink.ExternalIdMaxLength);
+            link.Property(l => l.Url).HasMaxLength(Trackers.IssueTracker.UrlMaxLength * 2);
+            link.Property(l => l.Error).HasMaxLength(Trackers.IssueTrackerLink.ErrorMaxLength);
+
+            // One link per issue: an issue is never opened twice in a tracker.
+            link.HasIndex(l => l.IssueId).IsUnique();
+            link.HasIndex(l => new { l.ProjectId, l.Status });
+            link.HasOne<Issue>().WithMany().HasForeignKey(l => l.IssueId).OnDelete(DeleteBehavior.Cascade);
+            link.HasOne<Project>().WithMany().HasForeignKey(l => l.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            link.HasOne<Trackers.IssueTracker>().WithMany().HasForeignKey(l => l.TrackerId).OnDelete(DeleteBehavior.SetNull);
+            link.HasOne<EqlioUser>().WithMany().HasForeignKey(l => l.CreatedById).OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<Audit>(audit =>

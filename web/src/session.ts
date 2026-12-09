@@ -7,9 +7,17 @@ interface State {
   setupRequired: boolean
   user: AccountUser | null
   signIn: SignInMethods
+  /** The user's role in the project the current page is about, when it differs by team; null elsewhere. */
+  projectRole: UserRole | null
 }
 
-const state = reactive<State>({ loaded: false, setupRequired: false, user: null, signIn: { local: true, singleSignOn: false } })
+const state = reactive<State>({
+  loaded: false,
+  setupRequired: false,
+  user: null,
+  signIn: { local: true, singleSignOn: false },
+  projectRole: null,
+})
 
 let loading: Promise<void> | undefined
 
@@ -52,12 +60,24 @@ export async function acceptInvitation(token: string, password: string) {
 const rank: Record<UserRole, number> = { viewer: 1, member: 2, admin: 3, owner: 4 }
 
 /**
- * Whether the signed-in user's role is `minimum` or above. This only decides what the interface shows; the server
+ * Whether the signed-in user's role is `minimum` or above: on a page about a project, their role in that project
+ * (in a team's project, what their team role stands for). This only decides what the interface shows; the server
  * checks every request itself.
  */
 export function hasRole(minimum: UserRole): boolean {
+  const role = state.projectRole ?? state.user?.role
+  return role !== undefined && role !== null && rank[role] >= rank[minimum]
+}
+
+/** Whether the signed-in user's role in the installation is `minimum` or above, whatever page is shown. */
+export function hasInstallationRole(minimum: UserRole): boolean {
   const role = state.user?.role
   return role !== undefined && rank[role] >= rank[minimum]
+}
+
+/** Sets the user's role in the project the page is about, or clears it with null. */
+export function setProjectRole(role: UserRole | null) {
+  state.projectRole = role
 }
 
 export async function completeSetup(email: string, password: string) {
@@ -71,6 +91,7 @@ export async function signOut() {
     await api.logout()
   } finally {
     state.user = null
+    state.projectRole = null
     resetAiStatus()
   }
 }

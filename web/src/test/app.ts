@@ -71,6 +71,8 @@ import type { AltTextList, AltTextReview, ScanAiSummary } from '@/api'
 import type { ContrastColorList } from '@/api'
 import type { AuditLogEntry, AuditLogSettings } from '@/api'
 import type { ReportLogo, ReportShare, ReportSharing } from '@/api'
+import type { IssueTracker, IssueTrackerLink } from '@/api'
+import type { Team, TeamOverview, TeamRole } from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
 import { buildRouter } from '@/router'
@@ -87,6 +89,9 @@ export interface FakeApi {
   password: string
   /** Every user of the installation, for the users page. */
   users?: UserSummary[]
+  /** The installation's teams, for the teams page and the project form. */
+  teams?: Team[]
+  teamOverview?: TeamOverview
   /** Open invitations by their secret. */
   invitations?: Record<string, { email: string; role: UserRole }>
   securityEvents?: SecurityEvent[]
@@ -151,6 +156,14 @@ export interface FakeApi {
   alerts: Record<string, Omit<ProjectAlerts, 'mailConfigured'>>
   /** Each project's webhooks by id. */
   webhooks: Record<string, Webhook[]>
+  /** Each project's issue tracker connection by id; its token is kept apart and never sent back. */
+  issueTrackers: Record<string, IssueTracker>
+  /** The tokens the fake stored, by project id. */
+  issueTrackerTokens: Record<string, string>
+  /** Each issue's link to the tracker, by issue id. */
+  trackerLinks: Record<number, IssueTrackerLink>
+  /** How a tracker test ends; it passes unless set. */
+  trackerTest?: { succeeded: boolean; name: string | null; error: string | null }
   /** Each project's sign-in details by id, with their values, which the fake never sends back. */
   siteAuth: Record<string, StoredSiteAuth>
   /** Each project's user flows by project id, with their secret values, which the fake never sends back. */
@@ -1237,6 +1250,9 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     digestSchedule: { day: 'monday', time: '08:00', timeZone: 'UTC' },
     alerts: {},
     webhooks: {},
+    issueTrackers: {},
+    issueTrackerTokens: {},
+    trackerLinks: {},
     siteAuth: {},
     flows: {},
     webhookSecrets: {},
@@ -1637,6 +1653,11 @@ function assigneesOf(state: FakeApi): IssueUser[] {
 /** Replaces `fetch` with an in-memory version of the API. */
 export function installFakeApi(state: FakeApi) {
   /** Project names are unique whatever the case, as in the API. */
+  /** The team a project request names: a team's id, or `none` (or nothing) for a general project. */
+  const teamOf = (id: unknown) => {
+    const team = (state.teams ?? []).find((candidate) => candidate.id === id)
+    return team ? { id: team.id, name: team.name } : null
+  }
   const nameTaken = (name: unknown, except?: string) =>
     typeof name === 'string' &&
     state.projects.some((p) => p.id !== except && p.name.trim().toLowerCase() === name.trim().toLowerCase())
@@ -1709,6 +1730,77 @@ export function installFakeApi(state: FakeApi) {
 
     if (!state.user) {
       return respond(401)
+    }
+
+    if (path === '/api/teams/overview' && method === 'GET') {
+      return respond(200, state.teamOverview ?? {
+        teams: (state.teams ?? []).map((team) => ({
+          teamId: team.id, name: team.name, projects: team.projects, scoredProjects: 0, averageScore: null, lowestScore: null,
+          openIssues: { critical: 0, serious: 0, moderate: 0, minor: 0 }, openTotal: 0,
+        })),
+        general: {
+          teamId: null, name: null, projects: state.projects.length, scoredProjects: 0, averageScore: null, lowestScore: null,
+          openIssues: { critical: 0, serious: 0, moderate: 0, minor: 0 }, openTotal: 0,
+        },
+      })
+    }
+
+    if (path === '/api/teams' && method === 'GET') {
+      return respond(200, state.teams ?? [])
+    }
+
+    if (path === '/api/teams' && method === 'POST') {
+      const name = String(body.name ?? '').trim()
+      if (!name) {
+        return respond(400, { errors: { name: ['Enter a name.'] } })
+      }
+      if ((state.teams ?? []).some((team) => team.name.toLowerCase() === name.toLowerCase())) {
+        return respond(409, { code: 'teamNameTaken' })
+      }
+      const created: Team = {
+        id: `0193b0e0-0000-7000-8000-0000000007${String((state.teams?.length ?? 0) + 10).padStart(2, '0')}`,
+        name,
+        singleSignOnGroup: body.singleSignOnGroup ?? null,
+        singleSignOnRole: body.singleSignOnRole ?? 'member',
+        projects: 0,
+        members: [],
+        createdAt: '2026-12-07T10:00:00Z',
+      }
+      state.teams = [...(state.teams ?? []), created]
+      return respond(201, created)
+    }
+
+    const teamMember = /^\/api\/teams\/([^/]+)\/members\/([^/]+)$/.exec(path)
+    if (teamMember) {
+      const team = (state.teams ?? []).find((candidate) => candidate.id === teamMember[1])
+      const member = (state.users ?? []).find((candidate) => candidate.id === teamMember[2])
+      if (!team || !member) {
+        return respond(404)
+      }
+      team.members = team.members.filter((existing) => existing.userId !== member.id)
+      if (method === 'PUT') {
+        team.members.push({ userId: member.id, email: member.email, role: body.role as TeamRole, fromSingleSignOn: false, disabled: false })
+      }
+      return respond(200, team)
+    }
+
+    const teamAction = /^\/api\/teams\/([^/]+)$/.exec(path)
+    if (teamAction) {
+      const team = (state.teams ?? []).find((candidate) => candidate.id === teamAction[1])
+      if (!team) {
+        return respond(404)
+      }
+      if (method === 'DELETE') {
+        if (team.projects > 0) {
+          return respond(409, { code: 'teamHasProjects' })
+        }
+        state.teams = state.teams!.filter((candidate) => candidate.id !== team.id)
+        return respond(204)
+      }
+      team.name = String(body.name ?? team.name)
+      team.singleSignOnGroup = body.singleSignOnGroup ?? null
+      team.singleSignOnRole = body.singleSignOnRole ?? 'member'
+      return respond(200, team)
     }
 
     if (path === '/api/users' && method === 'GET') {
@@ -2199,8 +2291,10 @@ export function installFakeApi(state: FakeApi) {
       if (nameTaken(body.name)) {
         return respond(409, { code: 'projectNameTaken' })
       }
+      const { team: chosenTeam, ...fields } = body
       const created: ProjectDetail = {
-        ...body,
+        ...fields,
+        team: teamOf(chosenTeam),
         id: `0193b0e0-0000-7000-8000-0000000000c${state.projects.length + 2}`,
         toolbar: structuredClone(project.toolbar),
         scanCount: 0,
@@ -3252,6 +3346,114 @@ export function installFakeApi(state: FakeApi) {
       return respond(200, found)
     }
 
+    const trackerPath = /^\/api\/projects\/([\w-]+)\/issue-tracker(?:\/(test|summary|issues))?$/.exec(path)
+    if (trackerPath) {
+      const [, projectId, action] = trackerPath
+      if (!state.projects.some((p) => p.id === projectId)) {
+        return respond(404)
+      }
+      const stored = state.issueTrackers[projectId!]
+      const summary = (t: IssueTracker) => ({ kind: t.kind, enabled: t.enabled, supportsAttachments: t.kind !== 'gitHub' })
+      if (action === 'summary') {
+        return stored ? respond(200, summary(stored)) : respond(204)
+      }
+      if (action === 'issues' && method === 'POST') {
+        if (!stored?.enabled) {
+          return respond(400, { errors: { tracker: ['The project is not connected to an issue tracker, or the connection is turned off.'] } })
+        }
+        let queued = 0
+        for (const id of body.ids as number[]) {
+          if (!state.trackerLinks[id]) {
+            state.trackerLinks[id] = trackerLink(id, stored.kind, { includeScreenshot: !!body.includeScreenshot })
+            queued++
+          }
+        }
+        return respond(202, { queued, skipped: (body.ids as number[]).length - queued })
+      }
+      if (!action && method === 'GET') {
+        return stored ? respond(200, stored) : respond(204)
+      }
+      if (!action && method === 'DELETE') {
+        if (!stored) return respond(404)
+        delete state.issueTrackers[projectId!]
+        delete state.issueTrackerTokens[projectId!]
+        return respond(204)
+      }
+      const errors: Record<string, string[]> = {}
+      if (!body.target) errors.target = ['Enter the repository as owner/repository.']
+      if (body.baseUrl && /\/\/(10\.|127\.|localhost|192\.168\.)/.test(body.baseUrl)) {
+        errors.baseUrl = [`${new URL(body.baseUrl).hostname} is on the internal network. A self-hosted tracker there is reached only when it is listed in Scanner:AllowedPrivateTargets.`]
+      }
+      const moved = !!stored && (stored.kind !== body.kind || (stored.baseUrl ?? '') !== (body.baseUrl ?? ''))
+      if (!body.token && (!stored || moved) && !(action === 'test' && stored && !moved)) {
+        errors.token = [stored ? 'Enter the access token again: the service or its address changed.' : 'Enter the access token.']
+      }
+      if (Object.keys(errors).length > 0) {
+        return respond(400, { errors })
+      }
+      if (action === 'test' && method === 'POST') {
+        return respond(200, state.trackerTest ?? { succeeded: true, name: body.target, error: null })
+      }
+      if (!action && method === 'PUT') {
+        const saved: IssueTracker = {
+          kind: body.kind,
+          baseUrl: body.baseUrl ?? null,
+          target: body.target,
+          userName: body.userName ?? null,
+          issueType: body.issueType ?? null,
+          labels: body.labels ?? [],
+          severityLabels: !!body.severityLabels,
+          assignees: body.assignees ?? [],
+          onFixed: body.onFixed ?? 'close',
+          autoOpenCritical: !!body.autoOpenCritical,
+          enabled: body.enabled ?? true,
+          tokenUnreadable: false,
+          supportsAttachments: body.kind !== 'gitHub',
+          createdAt: stored?.createdAt ?? '2026-12-07T10:00:00Z',
+          updatedAt: '2026-12-07T10:00:00Z',
+        }
+        state.issueTrackers[projectId!] = saved
+        if (body.token) state.issueTrackerTokens[projectId!] = body.token
+        return respond(200, saved)
+      }
+    }
+
+    const issueTrackerPath = /^\/api\/issues\/(\d+)\/tracker(?:\/(retry|refresh))?$/.exec(path)
+    if (issueTrackerPath) {
+      const issueId = Number(issueTrackerPath[1])
+      const action = issueTrackerPath[2]
+      const projectId = state.issueDetails?.[issueId]?.projectId ?? state.projects[0]?.id
+      const tracker = projectId ? state.issueTrackers[projectId] : undefined
+      const link = state.trackerLinks[issueId]
+      if (!action && method === 'GET') {
+        return respond(200, {
+          tracker: tracker ? { kind: tracker.kind, enabled: tracker.enabled, supportsAttachments: tracker.kind !== 'gitHub' } : null,
+          link: link ?? null,
+        })
+      }
+      if (!action && method === 'POST') {
+        if (!tracker?.enabled) {
+          return respond(400, { errors: { tracker: ['The project is not connected to an issue tracker, or the connection is turned off.'] } })
+        }
+        if (link) {
+          return respond(409, { title: 'The issue has already been opened in the tracker.' })
+        }
+        state.trackerLinks[issueId] = trackerLink(issueId, tracker.kind, { includeScreenshot: !!body?.includeScreenshot })
+        return respond(202, state.trackerLinks[issueId])
+      }
+      if (!link) {
+        return respond(404)
+      }
+      if (action === 'retry') {
+        Object.assign(link, link.status === 'failed' ? { status: 'pending' } : { fixStatus: 'pending' }, { attempts: 0, error: null, nextAttemptAt: null })
+        return respond(202, link)
+      }
+      if (action === 'refresh') {
+        Object.assign(link, { externalClosed: true, stateCheckedAt: '2026-12-07T12:00:00Z' })
+        return respond(200, link)
+      }
+    }
+
     const webhooksPath = /^\/api\/projects\/([\w-]+)\/webhooks(?:\/([\w-]+))?(?:\/(test|deliveries))?$/.exec(path)
     if (webhooksPath) {
       const [, projectId, hookId, action] = webhooksPath
@@ -3418,7 +3620,11 @@ export function installFakeApi(state: FakeApi) {
         if (nameTaken(body.name, found.id)) {
           return respond(409, { code: 'projectNameTaken' })
         }
-        Object.assign(found, body)
+        const { team: chosenTeam, ...fields } = body
+        Object.assign(found, fields)
+        if (chosenTeam !== undefined) {
+          found.team = teamOf(chosenTeam)
+        }
         return respond(200, found)
       }
 
@@ -3795,4 +4001,48 @@ function storageRoute(state: FakeApi, method: string, path: string, body: any): 
     return { status: 200, body: counts }
   }
   return null
+}
+
+/** A link to the tracker, opened unless the fields say otherwise. */
+export function trackerLink(issueId: number, kind: IssueTrackerLink['kind'], fields: Partial<IssueTrackerLink> = {}): IssueTrackerLink {
+  return {
+    issueId,
+    kind,
+    status: 'pending',
+    fixStatus: 'none',
+    externalId: null,
+    url: null,
+    externalClosed: null,
+    stateCheckedAt: null,
+    includeScreenshot: false,
+    automatic: false,
+    attempts: 0,
+    error: null,
+    nextAttemptAt: null,
+    fixedSentAt: null,
+    createdAt: '2026-12-07T10:00:00Z',
+    ...fields,
+  }
+}
+
+/** A connection to a tracker as the API answers it. */
+export function issueTracker(fields: Partial<IssueTracker> = {}): IssueTracker {
+  return {
+    kind: 'gitLab',
+    baseUrl: null,
+    target: 'acme/website',
+    userName: null,
+    issueType: null,
+    labels: ['accessibility'],
+    severityLabels: false,
+    assignees: [],
+    onFixed: 'close',
+    autoOpenCritical: false,
+    enabled: true,
+    tokenUnreadable: false,
+    supportsAttachments: true,
+    createdAt: '2026-12-07T10:00:00Z',
+    updatedAt: '2026-12-07T10:00:00Z',
+    ...fields,
+  }
 }

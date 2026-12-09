@@ -69,6 +69,8 @@
     "webhookCreated": "Dodano webhook",
     "webhookChanged": "Zmieniono webhook",
     "webhookDeleted": "Usunięto webhook",
+    "issueTrackerChanged": "Zmieniono połączenie z systemem zgłoszeń",
+    "issueTrackerDeleted": "Usunięto połączenie z systemem zgłoszeń",
     "auditLocked": "Zablokowano audyt",
     "auditDeleted": "Usunięto audyt",
     "scanDeleted": "Usunięto skanowanie",
@@ -78,7 +80,11 @@
     "scanDataCleanedUp": "Ręcznie zastosowano reguły przechowywania",
     "reportShareCreated": "Utworzono łącze do raportu",
     "reportShareRevoked": "Unieważniono łącze do raportu",
-    "auditLogSettingsChanged": "Zmieniono ustawienia dziennika zdarzeń"
+    "auditLogSettingsChanged": "Zmieniono ustawienia dziennika zdarzeń",
+    "teamCreated": "Utworzono zespół",
+    "teamChanged": "Zmieniono zespół",
+    "teamDeleted": "Usunięto zespół",
+    "teamMembershipChanged": "Zmieniono członkostwo w zespole"
   },
   "signIn": {
     "wrongPassword": "błędne hasło",

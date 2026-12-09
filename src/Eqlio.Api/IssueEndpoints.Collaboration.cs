@@ -1,9 +1,12 @@
 using System.Text.RegularExpressions;
 using Eqlio.Api.Accounts;
+using Eqlio.Api.Teams;
 using Eqlio.Core.Accounts;
 using Eqlio.Core.Alerts;
 using Eqlio.Core.Data;
 using Eqlio.Core.Issues;
+using Eqlio.Core.Teams;
+using Eqlio.Core.Trackers;
 using Microsoft.EntityFrameworkCore;
 
 namespace Eqlio.Api;
@@ -20,7 +23,8 @@ public static partial class IssueEndpoints
     private static void MapCollaborationEndpoints(RouteGroupBuilder issues)
     {
         issues.MapGet("/issues/assignees", Assignees)
-            .WithSummary("The people issues can be assigned to: active members, administrators and owners")
+            .WithSummary("The people issues can be assigned to: active members, administrators and owners, and team members and managers")
+            .WithQuery(("project", "Only the people who may work on this project's issues"))
             .Produces<IReadOnlyList<IssueUserDto>>();
         issues.MapGet("/issues/{issueId:long}/activity", Activity)
             .WithSummary("An issue's changes and comments, oldest first")
@@ -44,16 +48,79 @@ public static partial class IssueEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound);
     }
 
-    /// <summary>People who can be given issues: they can sign in and change issues.</summary>
+    /// <summary>
+    /// People who can be given issues: they can sign in and change issues, in general projects through their role or
+    /// in a team's projects as a member or manager of the team. Whether they may work on a given issue is checked by
+    /// <see cref="AssigneeMayWorkOnAsync"/>.
+    /// </summary>
     /// <remarks>The role is stored as text, so it is compared by name rather than by order.</remarks>
     private static IQueryable<EqlioUser> AssignableUsers(EqlioDbContext db) =>
-        db.Users.Where(u => u.DisabledAt == null && u.InvitationHash == null && u.Role != UserRole.Viewer && u.Email != null);
+        db.Users.Where(u => u.DisabledAt == null && u.InvitationHash == null && u.Email != null
+            && (u.Role != UserRole.Viewer
+                || db.TeamMembers.Any(m => m.UserId == u.Id && (m.Role == TeamRole.Member || m.Role == TeamRole.Manager))));
 
-    private static async Task<IResult> Assignees(EqlioDbContext db, CancellationToken cancellationToken) =>
-        Results.Ok(await AssignableUsers(db)
+    /// <summary>
+    /// The people who can be given issues. With <c>project</c>, only those who may work on that project's issues;
+    /// otherwise, for a user who does not see every project, those who may work on the projects they see.
+    /// </summary>
+    private static async Task<IResult> Assignees(Guid? project, HttpContext context, EqlioDbContext db, CancellationToken cancellationToken)
+    {
+        var access = await context.ProjectAccessAsync();
+        var people = AssignableUsers(db);
+        if (project is { } projectId)
+        {
+            var found = await access.Filter(db.Projects).Where(p => p.Id == projectId).Select(p => new { p.TeamId }).FirstOrDefaultAsync(cancellationToken);
+            if (found is null)
+            {
+                return Results.NotFound();
+            }
+
+            var allowed = ProjectAccess.UsersWhoCan(db, found.TeamId, UserRole.Member).Select(u => u.Id);
+            people = people.Where(u => allowed.Contains(u.Id));
+        }
+        else if (!access.SeesAll)
+        {
+            var teams = access.Teams.Keys.ToList();
+            people = people.Where(u => u.Role != UserRole.Viewer
+                || db.TeamMembers.Any(m => m.UserId == u.Id && teams.Contains(m.TeamId) && (m.Role == TeamRole.Member || m.Role == TeamRole.Manager)));
+        }
+
+        return Results.Ok(await people
             .OrderBy(u => u.Email)
             .Select(u => new IssueUserDto(u.Id, u.Email!))
             .ToListAsync(cancellationToken));
+    }
+
+    /// <summary>
+    /// Whether the chosen assignee may work on every one of these issues: for a general project's issue through their
+    /// role, for a team's through their place in the team. Nobody is given an issue of a project they cannot see.
+    /// </summary>
+    private static async Task<bool> AssigneeMayWorkOnAsync(
+        EqlioDbContext db, AssigneeChoice? assignee, IReadOnlyCollection<long> issueIds, CancellationToken cancellationToken)
+    {
+        if (assignee?.Value is not { } userId)
+        {
+            return true;
+        }
+
+        var role = await db.Users.Where(u => u.Id == userId).Select(u => u.Role).FirstAsync(cancellationToken);
+        if (ProjectAccess.SeesEverything(role))
+        {
+            return true;
+        }
+
+        var teams = await (from issue in db.Issues
+                           join project in db.Projects on issue.ProjectId equals project.Id
+                           where issueIds.Contains(issue.Id)
+                           select project.TeamId).Distinct().ToListAsync(cancellationToken);
+        var access = await ProjectAccess.ForAsync(db, userId, role, cancellationToken);
+        return teams.All(team => access.RoleIn(team) >= UserRole.Member);
+    }
+
+    private static IResult AssigneeMayNotWorkOn() => Results.ValidationProblem(new Dictionary<string, string[]>
+    {
+        ["assignee"] = ["This person cannot work on these issues: they are not a member of the project's team."],
+    });
 
     /// <summary>
     /// The assignee a request names, checked: a person who can be given issues, or none. Null when the request leaves
@@ -85,12 +152,22 @@ public static partial class IssueEndpoints
     /// <summary>Applies the change and queues an e-mail to the new assignee of the issues that got one.</summary>
     private static async Task<IReadOnlyList<long>> SetAndNotifyAsync(
         EqlioDbContext db, IReadOnlyCollection<long> ids, IssueChange change, Guid? userId, IIssueNotificationQueue notifications,
-        CancellationToken cancellationToken)
+        IIssueTrackerQueue trackers, CancellationToken cancellationToken)
     {
         var assigned = new List<long>();
         var changed = await IssueStatusRules.SetAsync(db, ids, change, userId, cancellationToken, assigned);
         Notify(notifications, assigned, change, userId);
+        TellTrackers(trackers, changed, change);
         return changed;
+    }
+
+    /// <summary>Issues a person marked as fixed are told to the trackers they were opened in.</summary>
+    private static void TellTrackers(IIssueTrackerQueue trackers, IReadOnlyCollection<long> changed, IssueChange change)
+    {
+        if (change.Status == IssueStatus.Fixed && changed.Count > 0)
+        {
+            trackers.IssuesFixed(changed);
+        }
     }
 
     /// <summary>Nobody gets an e-mail for an issue they assigned to themselves.</summary>

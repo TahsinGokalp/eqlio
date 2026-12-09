@@ -100,6 +100,8 @@
       "webhookCreated": "Adicionou um webhook para {detail}",
       "webhookChanged": "Alterou um webhook para {detail}",
       "webhookDeleted": "Eliminou um webhook para {detail}",
+      "issueTrackerChanged": "Alterou a ligação ao sistema de registo de problemas: {detail}",
+      "issueTrackerDeleted": "Removeu a ligação ao sistema de registo de problemas: {detail}",
       "singleSignOnChanged": "Alterou o início de sessão único {detail}",
       "singleSignOnDeleted": "Removeu o início de sessão único",
       "singleSignOnUserCreated": "O início de sessão único criou a conta {target} como {detail}",
@@ -127,7 +129,11 @@
       "reportDeleted": "Eliminou um relatório",
       "retentionChanged": "Alterou durante quanto tempo os resultados de análise são mantidos",
       "scanDataCleanedUp": "Aplicou agora as regras de retenção",
-      "auditLogSettingsChanged": "Alterou as definições do registo de auditoria"
+      "auditLogSettingsChanged": "Alterou as definições do registo de auditoria",
+      "teamCreated": "Criou a equipa {detail}",
+      "teamChanged": "Alterou a equipa {detail}",
+      "teamDeleted": "Eliminou a equipa {detail}",
+      "teamMembershipChanged": "Alterou a participação de {target} numa equipa: {detail}"
     },
     "openLog": "Abrir todo o registo de auditoria"
   },

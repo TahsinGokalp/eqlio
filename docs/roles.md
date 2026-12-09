@@ -5,9 +5,11 @@ Every user of an installation has one of four roles. Each role may do everything
 | Role | What it adds |
 |---|---|
 | Viewer | Reads projects, scans, pages, the documents they link to and the media they show, issues with their comments, reports, audits, statements and rules. Changes nothing except their own password, notification settings (including the weekly digest) and API tokens; cannot comment and is not given issues. Does not see the installation's settings or any stored secret. |
-| Member | Starts and cancels scans, runs user flows, changes the status of issues, assigns issues, comments on them and changes or deletes their own comments, asks the AI for explanations, fixes, alternative-text suggestions and scan summaries and reviews the alternative-text suggestions, builds, deletes and shares reports by link and revokes shared links, and works on audits: samples, checklist results, evidence, guided tests, the Turkish review, statements and locking. |
-| Admin | Changes and deletes anyone's comments; creates, changes and deletes projects with their toolbar, schedule, sign-in details, user flows, alerts and webhooks; deletes scans and audits; changes the AI providers, the mail server, the panel colour and the reports' name and logo; invites users with any role but owner; reads the audit log and sets how long it is kept. |
+| Member | Starts and cancels scans, runs user flows, changes the status of issues, assigns issues, opens them in the project's issue tracker, comments on them and changes or deletes their own comments, asks the AI for explanations, fixes, alternative-text suggestions and scan summaries and reviews the alternative-text suggestions, builds, deletes and shares reports by link and revokes shared links, and works on audits: samples, checklist results, evidence, guided tests, the Turkish review, statements and locking. |
+| Admin | Sees every project, whatever its team, and manages teams; changes and deletes anyone's comments; creates, changes and deletes projects with their toolbar, schedule, sign-in details, user flows, alerts, webhooks and issue tracker connection; deletes scans and audits; changes the AI providers, the mail server, the panel colour and the reports' name and logo; invites users with any role but owner; reads the audit log and sets how long it is kept. |
 | Owner | Changes roles, disables, enables and deletes users, invites owners, and sets up single sign-on. |
+
+Projects can also belong to teams. Owners and administrators see every project; everyone else sees the projects without a team and those of their own teams, and inside a team's project their role in the team takes the place of their role in the installation ([teams.md](teams.md)).
 
 The first user, created by first-run setup, is an owner. Accounts that existed before roles were added became owners when the installation was upgraded, so nobody lost a right they had.
 
@@ -16,7 +18,9 @@ The first user, created by first-run setup, is an owner. Accounts that existed b
 - The server checks the role on every request to the API, before it reads anything of the request; the interface only hides what a role cannot use. A request the role does not allow gets `403` with the problem code `role`.
 - The role is read from the database on each request. A changed role, a disabled account or a deleted user takes effect with the next request, in every session and for every API token.
 - An endpoint that does not name a role is open to viewers for reading (`GET`, `HEAD`) and to members for anything else. Endpoints for settings, secrets and users name a higher role. A test compares every endpoint of the API with the table below, and another sends a request as each role to every endpoint.
-- API tokens have no role of their own: a request signed with a token may do what the token's user may do at that moment, and a read-only token only reads. A viewer's tokens are read-only.
+- When the request names a project, or a scan, issue, report, audit report, shared link or alternative-text suggestion of one, the same check finds the project first. A project of a team the user is not in is answered with `404`, as if it did not exist; inside a team's project the user's team role is the role checked against the table ([teams.md](teams.md#team-roles)). A test sends a request to every such endpoint about another team's project and expects `404`, and another fails when a new endpoint names something the check does not know.
+- Endpoints that list or search across projects leave out the projects the user does not see. A bulk change of issues treats another team's issues as unknown and checks the user's role in each project it touches.
+- API tokens have no role of their own: a request signed with a token may do what the token's user may do at that moment, and a read-only token only reads. A viewer's tokens are read-only, unless the viewer is a member or manager of a team.
 - Signing out and changing the password work for every role. Tokens are managed from a session only, as before.
 
 ## Users
@@ -193,6 +197,21 @@ The shared page itself (`/shared/<secret>`) needs no session and opens only its 
 | `GET` | `/api/projects/{id:guid}/webhooks/{webhookId:guid}/deliveries` | Admin |
 | `POST` | `/api/projects/{id:guid}/webhooks/{webhookId:guid}/test` | Admin |
 
+### Issue trackers
+
+| Method | Endpoint | Lowest role |
+|---|---|---|
+| `GET` | `/api/projects/{id:guid}/issue-tracker` | Admin |
+| `PUT` | `/api/projects/{id:guid}/issue-tracker` | Admin |
+| `DELETE` | `/api/projects/{id:guid}/issue-tracker` | Admin |
+| `GET` | `/api/projects/{id:guid}/issue-tracker/summary` | Viewer |
+| `POST` | `/api/projects/{id:guid}/issue-tracker/test` | Admin |
+| `POST` | `/api/projects/{id:guid}/issue-tracker/issues` | Member |
+| `GET` | `/api/issues/{issueId:long}/tracker` | Viewer |
+| `POST` | `/api/issues/{issueId:long}/tracker` | Member |
+| `POST` | `/api/issues/{issueId:long}/tracker/refresh` | Member |
+| `POST` | `/api/issues/{issueId:long}/tracker/retry` | Member |
+
 ### AI
 
 | Method | Endpoint | Lowest role |
@@ -251,6 +270,18 @@ The shared page itself (`/shared/<secret>`) needs no session and opens only its 
 | `POST` | `/api/users/{id:guid}/enable` | Owner |
 | `POST` | `/api/users/{id:guid}/invitation` | Admin |
 | `PUT` | `/api/users/{id:guid}/role` | Owner |
+
+### Teams
+
+| Method | Endpoint | Lowest role |
+|---|---|---|
+| `GET` | `/api/teams` | Admin |
+| `POST` | `/api/teams` | Admin |
+| `GET` | `/api/teams/overview` | Admin |
+| `DELETE` | `/api/teams/{teamId:guid}` | Admin |
+| `PUT` | `/api/teams/{teamId:guid}` | Admin |
+| `DELETE` | `/api/teams/{teamId:guid}/members/{userId:guid}` | Admin |
+| `PUT` | `/api/teams/{teamId:guid}/members/{userId:guid}` | Admin |
 
 ### Own account and API tokens
 

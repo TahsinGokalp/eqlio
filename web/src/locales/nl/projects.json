@@ -10,7 +10,8 @@
     "scans": "Scans",
     "never": "Nog niet gescand",
     "empty": "Nog geen projecten. Voeg je eerste website toe met ‘Nieuw project’.",
-    "loadFailed": "De projecten konden niet worden geladen."
+    "loadFailed": "De projecten konden niet worden geladen.",
+    "team": "Team: {team}"
   },
   "form": {
     "createTitle": "Nieuw project",
@@ -76,7 +77,10 @@
     "reportLogo": {
       "heading": "Rapportlogo",
       "hint": "De rapporten van dit project tonen een eigen logo in plaats van dat van de installatie. Zonder eigen logo tonen ze het logo van de installatie, in te stellen onder Weergave."
-    }
+    },
+    "team": "Team",
+    "teamHint": "Mensen buiten het team zien de projecten ervan niet. Een algemeen project ziet iedereen.",
+    "teamNone": "Geen (algemeen project)"
   },
   "viewport": {
     "desktop": "Desktop",
@@ -125,7 +129,8 @@
       "understanding": "Understanding {number}"
     },
     "reviewIntro": "Resultaten waarover de automatische controles geen beslissing konden nemen, bijvoorbeeld tekst op een achtergrondafbeelding. Ze tellen pas mee als een persoon ze als probleem aanmerkt.",
-    "reviewLink": "Beoordelingslijst openen"
+    "reviewLink": "Beoordelingslijst openen",
+    "team": "Team: {team}"
   },
   "scan": {
     "heading": "Scan starten",

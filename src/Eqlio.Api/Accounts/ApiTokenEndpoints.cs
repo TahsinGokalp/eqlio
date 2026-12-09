@@ -1,3 +1,4 @@
+using Eqlio.Api.Teams;
 using Eqlio.Core.Accounts;
 using Eqlio.Core.AuditLog;
 using Eqlio.Core.Data;
@@ -90,8 +91,11 @@ public static class ApiTokenEndpoints
 
         // A token never does more than its user's role allows at the time of each request; a viewer's token can
         // only read, so it is created read-only rather than promising more.
-        var scope = request.Scope ?? (context.CurrentUser().Role == UserRole.Viewer ? ApiTokenScope.Read : ApiTokenScope.ReadWrite);
-        if (scope == ApiTokenScope.ReadWrite && context.CurrentUser().Role == UserRole.Viewer)
+        // A viewer who is a member or manager of a team may change that team's projects, so their tokens may write too.
+        var readOnly = context.CurrentUser().InstallationRole == UserRole.Viewer
+            && !(await context.ProjectAccessAsync()).Teams.Values.Any(role => role >= Eqlio.Core.Teams.TeamRole.Member);
+        var scope = request.Scope ?? (readOnly ? ApiTokenScope.Read : ApiTokenScope.ReadWrite);
+        if (scope == ApiTokenScope.ReadWrite && readOnly)
         {
             return Results.ValidationProblem(new Dictionary<string, string[]>
             {

@@ -322,7 +322,8 @@
     "reassigned": "Assegnato a {to} invece che a {from}",
     "unassigned": "Non più assegnato a {from}",
     "accountDisabled": "Assegnazione rimossa: l'account di {from} è stato disattivato",
-    "accountDeleted": "Assegnazione rimossa: l'account dell'assegnatario è stato eliminato"
+    "accountDeleted": "Assegnazione rimossa: l'account dell'assegnatario è stato eliminato",
+    "accessRemoved": "Assegnazione rimossa: {from} non può più lavorare su questo progetto"
   },
   "comments": {
     "label": "Aggiungi un commento",

@@ -69,6 +69,8 @@
     "webhookCreated": "Webhook añadido",
     "webhookChanged": "Webhook cambiado",
     "webhookDeleted": "Webhook eliminado",
+    "issueTrackerChanged": "Conexión con el gestor de incidencias cambiada",
+    "issueTrackerDeleted": "Conexión con el gestor de incidencias eliminada",
     "auditLocked": "Auditoría bloqueada",
     "auditDeleted": "Auditoría eliminada",
     "scanDeleted": "Análisis eliminado",
@@ -78,7 +80,11 @@
     "scanDataCleanedUp": "Reglas de conservación aplicadas a mano",
     "reportShareCreated": "Enlace de informe creado",
     "reportShareRevoked": "Enlace de informe revocado",
-    "auditLogSettingsChanged": "Ajustes del registro de actividad cambiados"
+    "auditLogSettingsChanged": "Ajustes del registro de actividad cambiados",
+    "teamCreated": "Equipo creado",
+    "teamChanged": "Equipo cambiado",
+    "teamDeleted": "Equipo eliminado",
+    "teamMembershipChanged": "Pertenencia a un equipo cambiada"
   },
   "signIn": {
     "wrongPassword": "contraseña incorrecta",

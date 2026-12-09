@@ -3,6 +3,7 @@ using Eqlio.Core.Accounts;
 using Eqlio.Core.Alerts;
 using Eqlio.Core.Data;
 using Eqlio.Core.Issues;
+using Eqlio.Core.Trackers;
 using Eqlio.Core.Scans;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -42,18 +43,18 @@ public static partial class IssueEndpoints
 
     private static Task<IResult> UpdateScanIssues(
         Guid id, IssueFilteredChangeRequest body, HttpRequest request, UserManager<EqlioUser> users, EqlioDbContext db,
-        IIssueNotificationQueue notifications, CancellationToken cancellationToken) =>
+        IIssueNotificationQueue notifications, IIssueTrackerQueue trackers, CancellationToken cancellationToken) =>
         UpdateFilteredAsync(
-            body, request, users, db, notifications,
+            body, request, users, db, notifications, trackers,
             () => db.Scans.AnyAsync(scan => scan.Id == id, cancellationToken),
             db.ScanIssues.Where(o => o.ScanId == id && o.IssueId != null),
             cancellationToken);
 
     private static Task<IResult> UpdateProjectIssues(
         Guid id, IssueFilteredChangeRequest body, HttpRequest request, UserManager<EqlioUser> users, EqlioDbContext db,
-        IIssueNotificationQueue notifications, CancellationToken cancellationToken) =>
+        IIssueNotificationQueue notifications, IIssueTrackerQueue trackers, CancellationToken cancellationToken) =>
         UpdateFilteredAsync(
-            body, request, users, db, notifications,
+            body, request, users, db, notifications, trackers,
             () => db.Projects.AnyAsync(project => project.Id == id, cancellationToken),
             db.ScanIssues.Where(o => o.Issue != null && o.Issue.ProjectId == id && o.ScanId == o.Issue.LastScanId),
             cancellationToken);
@@ -65,7 +66,7 @@ public static partial class IssueEndpoints
     /// </summary>
     private static async Task<IResult> UpdateFilteredAsync(
         IssueFilteredChangeRequest body, HttpRequest request, UserManager<EqlioUser> users, EqlioDbContext db,
-        IIssueNotificationQueue notifications, Func<Task<bool>> exists, IQueryable<ScanIssue> scope, CancellationToken cancellationToken)
+        IIssueNotificationQueue notifications, IIssueTrackerQueue trackers, Func<Task<bool>> exists, IQueryable<ScanIssue> scope, CancellationToken cancellationToken)
     {
         var query = IssueQuery.Parse(request.Query, out var errors, request.HttpContext.User.UserId());
         foreach (var (key, messages) in body.Validate())
@@ -99,6 +100,11 @@ public static partial class IssueEndpoints
                 extensions: new Dictionary<string, object?> { ["matched"] = ids.Count });
         }
 
+        if (!await AssigneeMayWorkOnAsync(db, assignee, ids, cancellationToken))
+        {
+            return AssigneeMayNotWorkOn();
+        }
+
         if (body.Review is not null &&
             await db.Issues.AnyAsync(issue => ids.Contains(issue.Id) && issue.Kind != ScanIssueKind.NeedsReview, cancellationToken))
         {
@@ -110,17 +116,18 @@ public static partial class IssueEndpoints
 
         var change = body.ToChange(assignee);
         var userId = UserId(request.HttpContext, users);
-        var changed = 0;
+        var changed = new List<long>();
         var assigned = new List<long>();
         foreach (var batch in ids.Chunk(IssueStatusRules.MaxBulkCount))
         {
-            changed += (await IssueStatusRules.SetAsync(db, batch, change, userId, cancellationToken, assigned)).Count;
+            changed.AddRange(await IssueStatusRules.SetAsync(db, batch, change, userId, cancellationToken, assigned));
             db.ChangeTracker.Clear();
         }
 
         await transaction.CommitAsync(cancellationToken);
         Notify(notifications, assigned, change, userId);
-        return Results.Ok(new IssueFilteredResultDto(ids.Count, changed));
+        TellTrackers(trackers, changed, change);
+        return Results.Ok(new IssueFilteredResultDto(ids.Count, changed.Count));
     }
 }
 

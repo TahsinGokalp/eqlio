@@ -80,6 +80,9 @@ usePolling(async () => {
                   {{ project.name }}
                 </RouterLink>
                 <span class="text-muted-foreground block text-xs break-all">{{ project.baseUrl }}</span>
+                <span v-if="project.team" class="text-muted-foreground block text-xs" data-testid="project-team">
+                  {{ t('projects.list.team', { team: project.team.name }) }}
+                </span>
                 <!-- At narrow widths the last scan follows here, so the table never scrolls sideways. -->
                 <span class="mt-1 block sm:hidden">
                   <template v-if="project.lastScan">

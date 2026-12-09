@@ -13,7 +13,8 @@
     "storage": "Speicher",
     "users": "Benutzer",
     "sso": "Single Sign-on",
-    "auditLog": "Änderungsprotokoll"
+    "auditLog": "Änderungsprotokoll",
+    "teams": "Teams"
   },
   "userMenu": "Kontomenü für {email}",
   "signedInAs": "Angemeldet als",

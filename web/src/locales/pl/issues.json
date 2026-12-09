@@ -322,7 +322,8 @@
     "reassigned": "Przypisano do: {to} zamiast {from}",
     "unassigned": "Nie jest już przypisane do: {from}",
     "accountDisabled": "Usunięto przypisanie: konto {from} zostało wyłączone",
-    "accountDeleted": "Usunięto przypisanie: konto przypisanej osoby zostało usunięte"
+    "accountDeleted": "Usunięto przypisanie: konto przypisanej osoby zostało usunięte",
+    "accessRemoved": "Cofnięto przypisanie: {from} nie może już pracować nad tym projektem"
   },
   "comments": {
     "label": "Dodaj komentarz",

@@ -13,7 +13,8 @@
     "storage": "Depolama",
     "users": "Kullanıcılar",
     "sso": "Tek oturum açma",
-    "auditLog": "İşlem kaydı"
+    "auditLog": "İşlem kaydı",
+    "teams": "Ekipler"
   },
   "userMenu": "{email} hesap menüsü",
   "signedInAs": "Giriş yapan",

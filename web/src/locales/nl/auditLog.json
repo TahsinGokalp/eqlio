@@ -69,6 +69,8 @@
     "webhookCreated": "Webhook toegevoegd",
     "webhookChanged": "Webhook gewijzigd",
     "webhookDeleted": "Webhook verwijderd",
+    "issueTrackerChanged": "Koppeling met issuetracker gewijzigd",
+    "issueTrackerDeleted": "Koppeling met issuetracker verwijderd",
     "auditLocked": "Audit vergrendeld",
     "auditDeleted": "Audit verwijderd",
     "scanDeleted": "Scan verwijderd",
@@ -78,7 +80,11 @@
     "scanDataCleanedUp": "Bewaarregels handmatig toegepast",
     "reportShareCreated": "Rapportlink gemaakt",
     "reportShareRevoked": "Rapportlink ingetrokken",
-    "auditLogSettingsChanged": "Instellingen van auditlog gewijzigd"
+    "auditLogSettingsChanged": "Instellingen van auditlog gewijzigd",
+    "teamCreated": "Team aangemaakt",
+    "teamChanged": "Team gewijzigd",
+    "teamDeleted": "Team verwijderd",
+    "teamMembershipChanged": "Teamlidmaatschap gewijzigd"
   },
   "signIn": {
     "wrongPassword": "onjuist wachtwoord",

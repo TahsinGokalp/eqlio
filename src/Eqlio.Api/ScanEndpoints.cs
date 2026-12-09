@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using Eqlio.Api.Accounts;
+using Eqlio.Api.Teams;
 using Eqlio.Core.Accounts;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
@@ -220,9 +221,17 @@ public static class ScanEndpoints
         }
     }
 
-    private static async Task<IResult> List(EqlioDbContext db, CancellationToken cancellationToken)
+    private static async Task<IResult> List(HttpContext context, EqlioDbContext db, CancellationToken cancellationToken)
     {
-        var rows = await db.Scans
+        var access = await context.ProjectAccessAsync();
+        var scans = db.Scans.AsQueryable();
+        if (!access.SeesAll)
+        {
+            var visible = access.ProjectIds(db);
+            scans = scans.Where(scan => visible.Contains(scan.ProjectId));
+        }
+
+        var rows = await scans
             .AsNoTracking()
             .OrderByDescending(scan => scan.CreatedAt)
             .Take(50)

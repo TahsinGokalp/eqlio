@@ -1,11 +1,13 @@
 using System.Linq.Expressions;
 using Eqlio.Api.Accounts;
+using Eqlio.Api.Teams;
 using Eqlio.Core.Alerts;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
 using Eqlio.Core.Issues;
 using Eqlio.Core.Projects;
 using Eqlio.Core.Scans;
+using Eqlio.Core.Trackers;
 using Eqlio.Core.Wcag;
 using Eqlio.Core.Accounts;
 using Microsoft.AspNetCore.Identity;
@@ -52,7 +54,7 @@ public static partial class IssueEndpoints
             .Produces<IssueStateDto>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
-        issues.MapPost("/issues/status", UpdateMany)
+        issues.MapPost("/issues/status", UpdateMany).ChecksProjectRolesItself()
             .WithSummary("Change the status, note, review decision or assignee of several issues")
             .Produces<IssueBulkResultDto>()
             .ProducesValidationProblem();
@@ -79,7 +81,7 @@ public static partial class IssueEndpoints
     /// <summary>Changes one issue's status, its note, or both; records who changed it and when.</summary>
     private static async Task<IResult> Update(
         long issueId, IssueStatusRequest request, HttpContext context, UserManager<EqlioUser> users, EqlioDbContext db,
-        IIssueNotificationQueue notifications, CancellationToken cancellationToken)
+        IIssueNotificationQueue notifications, IIssueTrackerQueue trackers, CancellationToken cancellationToken)
     {
         var errors = request.Validate(requireStatus: false);
         var assignee = await AssigneeAsync(db, request.Assignee, errors, cancellationToken);
@@ -93,6 +95,11 @@ public static partial class IssueEndpoints
             return Results.NotFound();
         }
 
+        if (!await AssigneeMayWorkOnAsync(db, assignee, [issueId], cancellationToken))
+        {
+            return AssigneeMayNotWorkOn();
+        }
+
         if (request.Review is not null &&
             !await db.Issues.AnyAsync(issue => issue.Id == issueId && issue.Kind == ScanIssueKind.NeedsReview, cancellationToken))
         {
@@ -102,14 +109,14 @@ public static partial class IssueEndpoints
             });
         }
 
-        await SetAndNotifyAsync(db, [issueId], request.ToChange(assignee), UserId(context, users), notifications, cancellationToken);
+        await SetAndNotifyAsync(db, [issueId], request.ToChange(assignee), UserId(context, users), notifications, trackers, cancellationToken);
         return Results.Ok(await StateAsync(db, issueId, cancellationToken));
     }
 
     /// <summary>Sets the status (and optionally the note) of several issues at once.</summary>
     private static async Task<IResult> UpdateMany(
         IssueStatusRequest request, HttpContext context, UserManager<EqlioUser> users, EqlioDbContext db,
-        IIssueNotificationQueue notifications, CancellationToken cancellationToken)
+        IIssueNotificationQueue notifications, IIssueTrackerQueue trackers, CancellationToken cancellationToken)
     {
         var errors = request.Validate(requireStatus: true);
         var assignee = await AssigneeAsync(db, request.Assignee, errors, cancellationToken);
@@ -124,16 +131,31 @@ public static partial class IssueEndpoints
             return Results.ValidationProblem(errors);
         }
 
-        var known = await db.Issues
-            .Where(issue => ids.Contains(issue.Id))
-            .Select(issue => new { issue.Id, issue.Kind })
-            .ToListAsync(cancellationToken);
+        // Issues of projects the user cannot see are unknown to them; in each project they see, their role there decides.
+        var access = await context.ProjectAccessAsync();
+        var known = (await (from issue in db.Issues
+                            join project in db.Projects on issue.ProjectId equals project.Id
+                            where ids.Contains(issue.Id)
+                            select new { issue.Id, issue.Kind, project.TeamId })
+                .ToListAsync(cancellationToken))
+            .Where(issue => access.CanSee(issue.TeamId))
+            .ToList();
+        if (known.Count == ids.Length && known.Any(issue => access.RoleIn(issue.TeamId) < UserRole.Member))
+        {
+            return RoleMiddleware.Forbidden();
+        }
+
         if (known.Count != ids.Length)
         {
             return Results.ValidationProblem(new Dictionary<string, string[]>
             {
                 ["ids"] = [$"Unknown issues: {string.Join(", ", ids.Except(known.Select(issue => issue.Id)))}."],
             });
+        }
+
+        if (!await AssigneeMayWorkOnAsync(db, assignee, ids, cancellationToken))
+        {
+            return AssigneeMayNotWorkOn();
         }
 
         if (request.Review is not null && known.Any(issue => issue.Kind != ScanIssueKind.NeedsReview))
@@ -144,7 +166,7 @@ public static partial class IssueEndpoints
             });
         }
 
-        var changed = await SetAndNotifyAsync(db, ids, request.ToChange(assignee), UserId(context, users), notifications, cancellationToken);
+        var changed = await SetAndNotifyAsync(db, ids, request.ToChange(assignee), UserId(context, users), notifications, trackers, cancellationToken);
         return Results.Ok(new IssueBulkResultDto(changed.Count));
     }
 
@@ -1133,8 +1155,9 @@ public record IssueStateDto(
 /// <param name="Note">The new note when <paramref name="NoteChanged"/>; empty when the note was removed.</param>
 /// <param name="Review">The new review decision when <paramref name="ReviewChanged"/>; empty when it was removed.</param>
 /// <param name="Cause">
-/// <c>manual</c>; a scan's <c>foundAgain</c> or <c>notFound</c>; or <c>accountDisabled</c> or <c>accountDeleted</c>
-/// when the assignee's account was disabled or deleted and the issue became unassigned.
+/// <c>manual</c>; a scan's <c>foundAgain</c> or <c>notFound</c>; <c>accountDisabled</c> or <c>accountDeleted</c>
+/// when the assignee's account was disabled or deleted and the issue became unassigned; or <c>accessRemoved</c> when
+/// the assignee can no longer work on the project because of its team.
 /// </param>
 /// <param name="ChangedBy">The e-mail address of the person who made the change, while the account exists.</param>
 /// <param name="ScanId">The scan that made an automatic change, while it exists.</param>

@@ -10,7 +10,8 @@
     "scans": "Scans",
     "never": "Not scanned yet",
     "empty": "No projects yet. Add your first website with “New project”.",
-    "loadFailed": "The projects could not be loaded."
+    "loadFailed": "The projects could not be loaded.",
+    "team": "Team: {team}"
   },
   "form": {
     "createTitle": "New project",
@@ -76,7 +77,10 @@
     "reportLogo": {
       "heading": "Report logo",
       "hint": "This project's reports show its own logo instead of the installation's. Without one, they show the installation's logo, set under Appearance."
-    }
+    },
+    "team": "Team",
+    "teamHint": "People outside the team do not see its projects. Everyone sees a general project.",
+    "teamNone": "None (general project)"
   },
   "viewport": {
     "desktop": "Desktop",
@@ -125,7 +129,8 @@
       "understanding": "Understanding {number}"
     },
     "reviewIntro": "Results the automated checks could not decide on, for example text on a background image. They are not counted until a person calls them a problem.",
-    "reviewLink": "Open the review list"
+    "reviewLink": "Open the review list",
+    "team": "Team: {team}"
   },
   "scan": {
     "heading": "Start a scan",

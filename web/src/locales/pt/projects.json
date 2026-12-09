@@ -10,7 +10,8 @@
     "scans": "Análises",
     "never": "Ainda não analisado",
     "empty": "Ainda não existem projetos. Adicione o seu primeiro site com “Novo projeto”.",
-    "loadFailed": "Não foi possível carregar os projetos."
+    "loadFailed": "Não foi possível carregar os projetos.",
+    "team": "Equipa: {team}"
   },
   "form": {
     "createTitle": "Novo projeto",
@@ -76,7 +77,10 @@
     "reportLogo": {
       "heading": "Logótipo dos relatórios",
       "hint": "Os relatórios deste projeto mostram o seu próprio logótipo em vez do da instalação. Sem logótipo próprio, mostram o logótipo da instalação, definido em Aparência."
-    }
+    },
+    "team": "Equipa",
+    "teamHint": "Quem não pertence à equipa não vê os seus projetos. Todos veem um projeto geral.",
+    "teamNone": "Nenhuma (projeto geral)"
   },
   "viewport": {
     "desktop": "Computador",
@@ -125,7 +129,8 @@
       "understanding": "Understanding {number}"
     },
     "reviewIntro": "Resultados que as verificações automáticas não conseguiram decidir, por exemplo texto sobre uma imagem de fundo. Não são contabilizados até uma pessoa os considerar um problema.",
-    "reviewLink": "Abrir a lista de revisão"
+    "reviewLink": "Abrir a lista de revisão",
+    "team": "Equipa: {team}"
   },
   "scan": {
     "heading": "Iniciar uma análise",

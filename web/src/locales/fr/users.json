@@ -100,6 +100,8 @@
       "webhookCreated": "A ajouté un webhook vers {detail}",
       "webhookChanged": "A modifié un webhook vers {detail}",
       "webhookDeleted": "A supprimé un webhook vers {detail}",
+      "issueTrackerChanged": "A modifié la connexion au gestionnaire de tickets : {detail}",
+      "issueTrackerDeleted": "A supprimé la connexion au gestionnaire de tickets : {detail}",
       "singleSignOnChanged": "A modifié l'authentification unique {detail}",
       "singleSignOnDeleted": "A supprimé l'authentification unique",
       "singleSignOnUserCreated": "L'authentification unique a créé le compte {target} en tant que {detail}",
@@ -127,7 +129,11 @@
       "reportDeleted": "A supprimé un rapport",
       "retentionChanged": "A modifié la durée de conservation des résultats d'analyse",
       "scanDataCleanedUp": "A appliqué les règles de conservation immédiatement",
-      "auditLogSettingsChanged": "A modifié les paramètres du journal d'activité"
+      "auditLogSettingsChanged": "A modifié les paramètres du journal d'activité",
+      "teamCreated": "A créé l'équipe {detail}",
+      "teamChanged": "A modifié l'équipe {detail}",
+      "teamDeleted": "A supprimé l'équipe {detail}",
+      "teamMembershipChanged": "A modifié l'appartenance de {target} à une équipe : {detail}"
     },
     "openLog": "Ouvrir tout le journal d'activité"
   },

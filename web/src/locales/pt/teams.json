@@ -1,0 +1,86 @@
+{
+  "title": "Equipas",
+  "intro": "As equipas dividem os projetos da organização pelos seus departamentos. Cada pessoa vê os projetos gerais e os das suas equipas, e nada das outras equipas. Os proprietários e administradores veem todos os projetos.",
+  "loadFailed": "Não foi possível carregar as equipas.",
+  "rolesTitle": "Funções numa equipa",
+  "roles": {
+    "manager": "Responsável",
+    "member": "Membro",
+    "viewer": "Leitor"
+  },
+  "roleDescriptions": {
+    "manager": "Tudo o que um membro faz e, além disso, altera as definições dos projetos da equipa e elimina as suas análises e auditorias.",
+    "member": "Inicia análises, trabalha em problemas e auditorias e cria relatórios nos projetos da equipa.",
+    "viewer": "Consulta os projetos da equipa sem alterar nada."
+  },
+  "overview": {
+    "title": "Resumo por equipa",
+    "hint": "As pontuações e os problemas em aberto dos projetos de cada equipa e dos projetos gerais.",
+    "team": "Equipa",
+    "projects": "Projetos",
+    "average": "Pontuação média",
+    "lowest": "Pontuação mais baixa",
+    "open": "Problemas em aberto",
+    "bySeverity": "{critical} críticos, {serious} graves",
+    "general": "Projetos gerais",
+    "tableLabel": "Pontuações e problemas em aberto por equipa"
+  },
+  "create": {
+    "title": "Nova equipa",
+    "hint": "A equipa de um projeto escolhe-se na página de definições do projeto.",
+    "submit": "Criar equipa",
+    "submitting": "A criar…",
+    "done": "A equipa {name} foi criada.",
+    "failed": "Não foi possível criar a equipa."
+  },
+  "form": {
+    "name": "Nome",
+    "nameRequired": "Introduza um nome.",
+    "nameInvalid": "Use no máximo 100 caracteres.",
+    "nameTaken": "Outra equipa já tem este nome.",
+    "group": "Grupo de início de sessão único (opcional)",
+    "groupHint": "As pessoas cuja declaração de grupo ou função contém este valor entram na equipa em cada início de sessão e saem quando deixam de o ter.",
+    "groupRole": "Função dada pelo grupo"
+  },
+  "list": {
+    "empty": "Ainda não há equipas, por isso todos os projetos são gerais.",
+    "projects": "nenhum projeto | 1 projeto | {count} projetos",
+    "group": "grupo de início de sessão único {group} como {role}",
+    "edit": "Alterar",
+    "editOf": "Alterar a equipa {name}",
+    "save": "Guardar",
+    "saved": "A equipa {name} foi guardada.",
+    "delete": "Eliminar",
+    "deleteOf": "Eliminar a equipa {name}",
+    "actionFailed": "Não foi possível guardar a alteração."
+  },
+  "members": {
+    "title": "Membros",
+    "empty": "A equipa ainda não tem membros.",
+    "label": "Membros de {name}",
+    "email": "Endereço de e-mail",
+    "role": "Função",
+    "actions": "Ações",
+    "fromSso": "Por início de sessão único",
+    "disabled": "Conta desativada",
+    "roleOf": "Função de {email}",
+    "roleChanged": "A função de {email} foi alterada.",
+    "remove": "Remover",
+    "removeOf": "Remover {email} de {team}",
+    "removed": "{email} foi removido da equipa.",
+    "addTo": "Adicionar um membro a {name}",
+    "user": "Utilizador",
+    "userHint": "Os proprietários e administradores veem todos os projetos, por isso não aparecem na lista.",
+    "chooseUser": "Escolha um utilizador",
+    "add": "Adicionar",
+    "added": "{email} foi adicionado a {team} como {role}."
+  },
+  "delete": {
+    "title": "Eliminar a equipa {name}?",
+    "body": "Só se pode eliminar uma equipa sem projetos. Os seus membros mantêm as contas.",
+    "confirm": "Eliminar equipa",
+    "deleting": "A eliminar…",
+    "done": "A equipa {name} foi eliminada.",
+    "hasProjects": "A equipa ainda tem projetos. Mova-os primeiro para outra equipa ou torne-os gerais."
+  }
+}

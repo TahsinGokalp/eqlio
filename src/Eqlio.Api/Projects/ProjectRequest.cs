@@ -4,8 +4,11 @@ using Eqlio.Core.Scans;
 namespace Eqlio.Api.Projects;
 
 /// <summary>The body of create and update. A missing setting takes its default value.</summary>
-public record ProjectRequest(string? Name, string? BaseUrl, string? DefaultLanguage, ScanSettingsRequest? Settings)
+/// <param name="Team">The team's id, or <c>none</c> for a general project; leave out to keep the project's team (none for a new project).</param>
+public record ProjectRequest(string? Name, string? BaseUrl, string? DefaultLanguage, ScanSettingsRequest? Settings, string? Team = null)
 {
+    public const string NoTeam = "none";
+
     /// <summary>Checks every field and returns the cleaned values, or the errors per field.</summary>
     public bool TryValidate(out ValidProject project, out Dictionary<string, string[]> errors)
     {

@@ -13,7 +13,8 @@
     "storage": "Storage",
     "users": "Users",
     "sso": "Single sign-on",
-    "auditLog": "Audit log"
+    "auditLog": "Audit log",
+    "teams": "Teams"
   },
   "userMenu": "Account menu for {email}",
   "signedInAs": "Signed in as",

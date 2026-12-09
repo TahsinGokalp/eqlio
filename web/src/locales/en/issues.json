@@ -322,7 +322,8 @@
     "reassigned": "Assigned to {to} instead of {from}",
     "unassigned": "No longer assigned to {from}",
     "accountDisabled": "Unassigned: the account of {from} was disabled",
-    "accountDeleted": "Unassigned: the assignee's account was deleted"
+    "accountDeleted": "Unassigned: the assignee's account was deleted",
+    "accessRemoved": "Unassigned: {from} can no longer work on this project"
   },
   "comments": {
     "label": "Add a comment",

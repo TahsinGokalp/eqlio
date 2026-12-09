@@ -17,7 +17,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206175044_DisplayModes";
+    public override string LastMigrationId => "20261207162702_Teams";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1994,12 +1994,17 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("ScheduleLastScanId")
                     .HasColumnType("uuid");
 
+                b.Property<Guid?>("TeamId")
+                    .HasColumnType("uuid");
+
                 b.Property<DateTimeOffset>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
 
                 b.HasKey("Id");
 
                 b.HasIndex("Name");
+
+                b.HasIndex("TeamId");
 
                 b.ToTable("Projects");
             });
@@ -2728,6 +2733,222 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AccessibilityStatements");
             });
 
+        modelBuilder.Entity("Eqlio.Core.Teams.Team", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("SingleSignOnGroup")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<string>("SingleSignOnRole")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.HasKey("Id");
+
+                b.ToTable("Teams");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Teams.TeamMember", b =>
+            {
+                b.Property<Guid>("TeamId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("AddedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("FromSingleSignOn")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Role")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.HasKey("TeamId", "UserId");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("TeamMembers");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Trackers.IssueTracker", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Assignees")
+                    .IsRequired()
+                    .HasColumnType("jsonb");
+
+                b.Property<bool>("AutoOpenCritical")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("BaseUrl")
+                    .HasMaxLength(512)
+                    .HasColumnType("character varying(512)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("Enabled")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("IssueType")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Labels")
+                    .IsRequired()
+                    .HasColumnType("jsonb");
+
+                b.Property<string>("OnFixed")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<Guid>("ProjectId")
+                    .HasColumnType("uuid");
+
+                b.Property<bool>("SeverityLabels")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Target")
+                    .IsRequired()
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)");
+
+                b.Property<string>("TokenCipher")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UserName")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ProjectId")
+                    .IsUnique();
+
+                b.ToTable("IssueTrackers");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Trackers.IssueTrackerLink", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int>("Attempts")
+                    .HasColumnType("integer");
+
+                b.Property<bool>("Automatic")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("CreatedById")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Error")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<bool?>("ExternalClosed")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("ExternalId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("FixStatus")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<DateTimeOffset?>("FixedSentAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("IncludeScreenshot")
+                    .HasColumnType("boolean");
+
+                b.Property<long>("IssueId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<DateTimeOffset?>("LockedUntil")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("NextAttemptAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("ProjectId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("StateCheckedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<Guid?>("TrackerId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Url")
+                    .HasMaxLength(1024)
+                    .HasColumnType("character varying(1024)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CreatedById");
+
+                b.HasIndex("IssueId")
+                    .IsUnique();
+
+                b.HasIndex("TrackerId");
+
+                b.HasIndex("ProjectId", "Status");
+
+                b.ToTable("IssueTrackerLinks");
+            });
+
         modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
             {
                 var id = b.Property<int>("Id")
@@ -3340,6 +3561,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Eqlio.Core.Projects.Project", b =>
             {
+                b.HasOne("Eqlio.Core.Teams.Team", null)
+                    .WithMany()
+                    .HasForeignKey("TeamId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 b.OwnsOne("Eqlio.Core.Alerts.ProjectAlerts", "Alerts", b1 =>
                     {
                         b1.Property<Guid>("ProjectId");
@@ -3795,6 +4021,55 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.SetNull);
             });
 
+        modelBuilder.Entity("Eqlio.Core.Teams.TeamMember", b =>
+            {
+                b.HasOne("Eqlio.Core.Teams.Team", null)
+                    .WithMany("Members")
+                    .HasForeignKey("TeamId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Trackers.IssueTracker", b =>
+            {
+                b.HasOne("Eqlio.Core.Projects.Project", null)
+                    .WithMany()
+                    .HasForeignKey("ProjectId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Trackers.IssueTrackerLink", b =>
+            {
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("CreatedById")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Eqlio.Core.Issues.Issue", null)
+                    .WithMany()
+                    .HasForeignKey("IssueId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Eqlio.Core.Projects.Project", null)
+                    .WithMany()
+                    .HasForeignKey("ProjectId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Eqlio.Core.Trackers.IssueTracker", null)
+                    .WithMany()
+                    .HasForeignKey("TrackerId")
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
             {
                 b.HasOne("Eqlio.Core.Accounts.EqlioRole", null)
@@ -3892,6 +4167,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Issues");
 
                 b.Navigation("Keyboard");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Teams.Team", b =>
+            {
+                b.Navigation("Members");
             });
 #pragma warning restore 612, 618
     }

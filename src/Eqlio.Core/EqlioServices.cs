@@ -67,6 +67,15 @@ public static class EqlioServices
         services.AddScoped<IssueNotifications>();
         services.AddSingleton<DigestUnsubscribe>();
         services.AddScoped<WeeklyDigests>();
+        services.AddSingleton<Trackers.TrackerHttp>();
+        services.AddSingleton<Trackers.IIssueTrackerConnector, Trackers.GitHubConnector>();
+        services.AddSingleton<Trackers.IIssueTrackerConnector, Trackers.GitLabConnector>();
+        services.AddSingleton<Trackers.IIssueTrackerConnector>(sp => new Trackers.JiraConnector(sp.GetRequiredService<Trackers.TrackerHttp>(), cloud: true));
+        services.AddSingleton<Trackers.IIssueTrackerConnector>(sp => new Trackers.JiraConnector(sp.GetRequiredService<Trackers.TrackerHttp>(), cloud: false));
+        services.AddSingleton<Trackers.IIssueTrackerConnector, Trackers.AzureDevOpsConnector>();
+        services.AddSingleton<Trackers.IssueTrackerConnectors>();
+        services.AddScoped<Trackers.IIssueTrackerQueue, Trackers.HangfireIssueTrackerQueue>();
+        services.AddScoped<Trackers.IssueTrackerSync>();
         return services;
     }
 }

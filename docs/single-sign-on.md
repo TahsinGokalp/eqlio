@@ -33,6 +33,7 @@ Role mapping is optional. Name the claim that carries the user's groups or roles
 - With at least one mapping, the provider decides the role **at every sign-in**: the highest role any of the user's values maps to, and viewer when none matches. A user taken out of a group loses the role at the next sign-in.
 - Owners are never changed by the provider, and no value maps to owner: that role is given in Eqlio only (see [roles.md](roles.md)).
 - When the ID token does not carry the claim (or the e-mail address), Eqlio reads them from the provider's user info endpoint.
+- A team can name one value of the same claim: holders join the team at every sign-in with the role the team gives, and leave it when they no longer hold the value ([teams.md](teams.md#single-sign-on-groups)).
 - Role changes made this way, accounts created and accounts linked are written to the audit log ([audit-log.md](audit-log.md)).
 
 Only owners can see and change the single sign-on settings, because role mapping can make administrators and password sign-in can be turned off.

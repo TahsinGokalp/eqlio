@@ -41,9 +41,11 @@ import SetupPage from '@/pages/SetupPage.vue'
 import SingleSignOnSettingsPage from '@/pages/SingleSignOnSettingsPage.vue'
 import StoragePage from '@/pages/StoragePage.vue'
 import UnsubscribePage from '@/pages/UnsubscribePage.vue'
+import TeamsPage from '@/pages/TeamsPage.vue'
 import UsersPage from '@/pages/UsersPage.vue'
 import type { UserRole } from '@/api'
-import { hasRole, loadSession, session } from '@/session'
+import { projectRoleFor } from '@/lib/projectRole'
+import { hasRole, loadSession, session, setProjectRole } from '@/session'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -336,6 +338,12 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             meta: { role: 'admin', title: 'users.title', section: 'users' },
           },
           {
+            path: 'settings/teams',
+            name: 'teams',
+            component: TeamsPage,
+            meta: { role: 'admin', title: 'teams.title', section: 'teams' },
+          },
+          {
             path: 'settings/audit-log',
             name: 'audit-log',
             component: AuditLogPage,
@@ -390,6 +398,9 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
     if (!session.user) {
       return to.fullPath === '/' ? { name: 'login' } : { name: 'login', query: { redirect: to.fullPath } }
     }
+
+    // On a page of a team's project, what the user may do there depends on their team role.
+    setProjectRole(await projectRoleFor(to))
 
     if (to.meta.role && !hasRole(to.meta.role)) {
       return { name: 'forbidden' }

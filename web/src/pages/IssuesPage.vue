@@ -14,6 +14,7 @@ import {
   type IssueReviewFilter,
   type IssueSort,
   type IssueStatus,
+  type IssueTrackerSummary,
   type ProjectDetail,
   type ScanSummary,
 } from '@/api'
@@ -49,8 +50,6 @@ import { hasRole } from '@/session'
 
 const { t, d, locale } = useLocaleFormats()
 const { ruleHelp } = useRuleText()
-const { assignees, load: loadAssignees } = useAssignees()
-void loadAssignees()
 
 /** A manual issue is named by what was entered; a scan issue by its rule's text in the interface language. */
 function issueText(item: IssueGroup) {
@@ -58,6 +57,10 @@ function issueText(item: IssueGroup) {
 }
 const route = useRoute()
 const router = useRouter()
+const { assignees, load: loadAssignees } = useAssignees(() =>
+  route.name === 'project-issues' || route.name === 'project-review' ? String(route.params.id) : undefined,
+)
+void loadAssignees()
 
 const list = ref<IssueList | null>(null)
 const project = ref<ProjectDetail | null>(null)
@@ -173,6 +176,57 @@ async function applyAssign() {
     bulkMessage.value = commonErrorMessage(failure, t, 'issues.bulk.assignFailed')
   } finally {
     assignSaving.value = false
+  }
+}
+
+/** Opening the ticked issues in the project's issue tracker, when it has one. */
+const trackerSummary = ref<IssueTrackerSummary | null>(null)
+const trackerProject = ref<string | null>(null)
+const trackerSaving = ref(false)
+const trackerScreenshot = ref(false)
+const maxTrackerBulk = 100
+
+async function loadTracker(projectId: string | null) {
+  if (projectId === trackerProject.value) {
+    return
+  }
+  trackerProject.value = projectId
+  trackerSummary.value = null
+  if (projectId && hasRole('member')) {
+    try {
+      trackerSummary.value = await api.getIssueTrackerSummary(projectId)
+    } catch {
+      // Without it the form is not shown; the rest of the page works.
+    }
+  }
+}
+
+async function applyTracker() {
+  const projectId = trackerProject.value
+  if (trackerSaving.value || selected.value.length === 0 || !projectId) {
+    return
+  }
+  bulkMessage.value = ''
+  bulkFailed.value = false
+  if (selected.value.length > maxTrackerBulk) {
+    bulkFailed.value = true
+    bulkMessage.value = t('trackers.bulk.tooMany', { max: maxTrackerBulk })
+    return
+  }
+  trackerSaving.value = true
+  try {
+    const { queued, skipped } = await api.openManyInIssueTracker(
+      projectId,
+      selected.value,
+      trackerScreenshot.value && !!trackerSummary.value?.supportsAttachments,
+    )
+    bulkMessage.value = t('trackers.bulk.done', { queued, skipped })
+    selected.value = []
+  } catch (failure) {
+    bulkFailed.value = true
+    bulkMessage.value = commonErrorMessage(failure, t, 'trackers.bulk.failed')
+  } finally {
+    trackerSaving.value = false
   }
 }
 
@@ -321,6 +375,7 @@ async function load() {
     project.value = projectId ? loadedProject : null
     scan.value = scanId ? loadedScan : null
     error.value = null
+    void loadTracker(projectId ?? null)
   } catch (failure) {
     if (current !== request) {
       return
@@ -610,6 +665,30 @@ const selectClass =
           </div>
           <Button type="submit" variant="outline" :disabled="assignSaving || selected.length === 0 || !bulkAssignee">
             {{ t('issues.bulk.assignApply') }}
+          </Button>
+        </form>
+        <form
+          v-if="list && list.items.length > 0 && trackerSummary?.enabled && hasRole('member') && !allMatching"
+          class="flex flex-wrap items-end gap-3"
+          :aria-label="t('trackers.bulk.label')"
+          data-testid="bulk-tracker-form"
+          @submit.prevent="applyTracker"
+        >
+          <div v-if="trackerSummary.supportsAttachments" class="flex min-h-9 items-center gap-2">
+            <input
+              id="bulk-tracker-screenshot"
+              v-model="trackerScreenshot"
+              type="checkbox"
+              class="accent-primary focus-visible:ring-ring size-4 rounded outline-hidden focus-visible:ring-2"
+              aria-describedby="bulk-tracker-screenshot-hint"
+            />
+            <label for="bulk-tracker-screenshot" class="text-sm">{{ t('trackers.issue.screenshot') }}</label>
+          </div>
+          <p v-if="trackerSummary.supportsAttachments" id="bulk-tracker-screenshot-hint" class="text-muted-foreground basis-full text-xs">
+            {{ t('trackers.issue.screenshotHint') }}
+          </p>
+          <Button type="submit" variant="outline" :disabled="trackerSaving || selected.length === 0" data-testid="bulk-tracker-open">
+            {{ t('trackers.bulk.open', { count: selected.length, tracker: t(`trackers.kinds.${trackerSummary.kind}`) }) }}
           </Button>
         </form>
         <p v-if="list && allSelected && morePages" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" data-testid="select-matching">
