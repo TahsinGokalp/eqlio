@@ -17,7 +17,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261209084316_Saml";
+    public override string LastMigrationId => "20261209105718_Ldap";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -210,6 +210,107 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("UserNameIndex");
 
                 b.ToTable("AspNetUsers");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Accounts.LdapSettings", b =>
+            {
+                b.Property<int>("Id")
+                    .HasColumnType("integer");
+
+                b.Property<string>("AllowedDomains")
+                    .IsRequired()
+                    .HasColumnType("jsonb");
+
+                b.Property<string>("BindDn")
+                    .IsRequired()
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<string>("BindPasswordCipher")
+                    .HasColumnType("text");
+
+                b.Property<string>("EmailAttribute")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<bool>("Enabled")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("GroupAttribute")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("GroupFilter")
+                    .IsRequired()
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<string>("GroupSearchBase")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<string>("GroupSource")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Host")
+                    .IsRequired()
+                    .HasMaxLength(253)
+                    .HasColumnType("character varying(253)");
+
+                b.Property<bool>("LocalSignInDisabled")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("NameAttribute")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<int>("Port")
+                    .HasColumnType("integer");
+
+                b.Property<string>("RoleMappings")
+                    .IsRequired()
+                    .HasColumnType("jsonb");
+
+                b.Property<string>("SearchBase")
+                    .IsRequired()
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<string>("Security")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("SignUp")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<bool>("TrustEmail")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("TrustedCertificate")
+                    .HasMaxLength(20000)
+                    .HasColumnType("character varying(20000)");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UserFilter")
+                    .IsRequired()
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<bool>("VerifyCertificate")
+                    .HasColumnType("boolean");
+
+                b.HasKey("Id");
+
+                b.ToTable("LdapSettings");
             });
 
         modelBuilder.Entity("Eqlio.Core.Accounts.SamlAssertionUse", b =>

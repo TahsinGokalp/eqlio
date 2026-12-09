@@ -123,6 +123,7 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
     public DbSet<SingleSignOnSettings> SingleSignOnSettings => Set<SingleSignOnSettings>();
     public DbSet<SamlSettings> SamlSettings => Set<SamlSettings>();
     public DbSet<SamlAssertionUse> SamlAssertionUses => Set<SamlAssertionUse>();
+    public DbSet<LdapSettings> LdapSettings => Set<LdapSettings>();
 
     public DbSet<Webhook> Webhooks => Set<Webhook>();
 
@@ -535,6 +536,28 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             settings.Property(s => s.EmailAttribute).HasMaxLength(Accounts.SamlSettings.AttributeMaxLength);
             settings.Property(s => s.NameAttribute).HasMaxLength(Accounts.SamlSettings.AttributeMaxLength);
             settings.Property(s => s.RoleAttribute).HasMaxLength(Accounts.SamlSettings.AttributeMaxLength);
+            settings.Property(s => s.SignUp).HasConversion<string>().HasMaxLength(16);
+            settings.Property(s => s.AllowedDomains).HasColumnType("jsonb")
+                .HasConversion(JsonColumn.Converter<List<string>>(), JsonColumn.Comparer<List<string>>());
+            settings.Property(s => s.RoleMappings).HasColumnType("jsonb")
+                .HasConversion(JsonColumn.Converter<List<SingleSignOnRoleMapping>>(), JsonColumn.Comparer<List<SingleSignOnRoleMapping>>());
+        });
+
+        modelBuilder.Entity<LdapSettings>(settings =>
+        {
+            settings.Property(s => s.Id).ValueGeneratedNever();
+            settings.Property(s => s.Host).HasMaxLength(Accounts.LdapSettings.HostMaxLength);
+            settings.Property(s => s.Security).HasConversion<string>().HasMaxLength(16);
+            settings.Property(s => s.TrustedCertificate).HasMaxLength(Accounts.LdapSettings.CertificateMaxLength);
+            settings.Property(s => s.BindDn).HasMaxLength(Accounts.LdapSettings.DnMaxLength);
+            settings.Property(s => s.SearchBase).HasMaxLength(Accounts.LdapSettings.DnMaxLength);
+            settings.Property(s => s.UserFilter).HasMaxLength(Accounts.LdapSettings.FilterMaxLength);
+            settings.Property(s => s.EmailAttribute).HasMaxLength(Accounts.LdapSettings.AttributeMaxLength);
+            settings.Property(s => s.NameAttribute).HasMaxLength(Accounts.LdapSettings.AttributeMaxLength);
+            settings.Property(s => s.GroupSource).HasConversion<string>().HasMaxLength(16);
+            settings.Property(s => s.GroupAttribute).HasMaxLength(Accounts.LdapSettings.AttributeMaxLength);
+            settings.Property(s => s.GroupSearchBase).HasMaxLength(Accounts.LdapSettings.DnMaxLength);
+            settings.Property(s => s.GroupFilter).HasMaxLength(Accounts.LdapSettings.FilterMaxLength);
             settings.Property(s => s.SignUp).HasConversion<string>().HasMaxLength(16);
             settings.Property(s => s.AllowedDomains).HasColumnType("jsonb")
                 .HasConversion(JsonColumn.Converter<List<string>>(), JsonColumn.Comparer<List<string>>());

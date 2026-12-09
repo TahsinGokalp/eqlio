@@ -156,6 +156,7 @@ var api = app.MapGroup("/api")
 api.MapAccountEndpoints();
 api.MapSingleSignOnEndpoints();
 api.MapSamlEndpoints();
+api.MapLdapEndpoints();
 api.MapApiTokenEndpoints();
 api.MapUserEndpoints();
 Eqlio.Api.Teams.TeamEndpoints.MapTeamEndpoints(api);

@@ -144,6 +144,7 @@ public static class AccountServices
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
         services.AddSingleton<OidcProvider>();
         services.AddSingleton<SamlProvider>();
+        services.AddSingleton<LdapDirectory>();
         return services;
     }
 

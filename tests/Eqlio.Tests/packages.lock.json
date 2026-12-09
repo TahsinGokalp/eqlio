@@ -290,8 +290,8 @@
       },
       "Microsoft.Bcl.AsyncInterfaces": {
         "type": "Transitive",
-        "resolved": "6.0.0",
-        "contentHash": "UcSjPsst+DfAdJGVDsu346FX0ci0ah+lw3WRtn18NUwEqRt70HaOQ7lI72vy3+1LxtqI3T5GWwV39rQSrCzAeg=="
+        "resolved": "10.0.15",
+        "contentHash": "FgW54xgaEM6RGqJQxJpxYJ9RzqXyCtZya77B1VdAJLIepgwuTLvbwdcJgyJNbD7gHiYEnbiI/u0P8x1xBTbU0A=="
       },
       "Microsoft.Bcl.Cryptography": {
         "type": "Transitive",
@@ -651,6 +651,15 @@
         "resolved": "13.0.4",
         "contentHash": "pdgNNMai3zv51W5aq268sujXUyx7SNdE2bj1wZcWjAQrKMFZV260lbqYop1d2GM67JI1huLRwxo9ZqnfF/lC6A=="
       },
+      "Novell.Directory.Ldap.NETStandard": {
+        "type": "Transitive",
+        "resolved": "4.1.0",
+        "contentHash": "TKYw9ErtpSpnNsD59zDWNyG+I7vNnrjx3MVtJfPC0fTJRX3ABfMUG7dEaEbzaIhvDWsoyCUMcoJiakew+96RsA==",
+        "dependencies": {
+          "Microsoft.Bcl.AsyncInterfaces": "10.0.15",
+          "Microsoft.Extensions.ObjectPool": "8.0.11"
+        }
+      },
       "Npgsql": {
         "type": "Transitive",
         "resolved": "11.0.0",
@@ -779,7 +788,8 @@
           "ITfoxtec.Identity.Saml2": "[4.23.1, )",
           "Microsoft.AspNetCore.OpenApi": "[11.0.0, )",
           "Microsoft.IdentityModel.Protocols.OpenIdConnect": "[8.25.0, )",
-          "Microsoft.IdentityModel.Tokens.Saml": "[8.25.0, )"
+          "Microsoft.IdentityModel.Tokens.Saml": "[8.25.0, )",
+          "Novell.Directory.Ldap.NETStandard": "[4.1.0, )"
         }
       },
       "eqlio.cli": {

@@ -52,6 +52,9 @@ public static class EmergencyCommands
         changed += await db.SamlSettings
             .Where(s => s.LocalSignInDisabled)
             .ExecuteUpdateAsync(set => set.SetProperty(s => s.LocalSignInDisabled, false));
+        changed += await db.LdapSettings
+            .Where(s => s.LocalSignInDisabled)
+            .ExecuteUpdateAsync(set => set.SetProperty(s => s.LocalSignInDisabled, false));
         if (changed == 0)
         {
             Console.WriteLine("Signing in with a password is already allowed.");

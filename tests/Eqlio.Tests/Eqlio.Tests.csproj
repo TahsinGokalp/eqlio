@@ -23,6 +23,8 @@
 
   <ItemGroup>
     <None Update="Accounts/Keycloak/eqlio-realm.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Accounts/Ldap/seed.ldif" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Accounts/Ldap/acl.ldif" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

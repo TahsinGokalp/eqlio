@@ -244,7 +244,8 @@ public static class SingleSignOnAccounts
     /// <summary>Whether a password may be used to sign in now.</summary>
     public static async Task<bool> LocalSignInAllowedAsync(EqlioDbContext db, CancellationToken cancellationToken) =>
         !await db.SingleSignOnSettings.AnyAsync(s => s.LocalSignInDisabled, cancellationToken)
-        && !await db.SamlSettings.AnyAsync(s => s.LocalSignInDisabled, cancellationToken);
+        && !await db.SamlSettings.AnyAsync(s => s.LocalSignInDisabled, cancellationToken)
+        && !await db.LdapSettings.AnyAsync(s => s.LocalSignInDisabled, cancellationToken);
 
     public static IResult LocalSignInDisabled() => Results.Problem(
         title: "Signing in with a password is turned off; sign in with your organisation account.",
