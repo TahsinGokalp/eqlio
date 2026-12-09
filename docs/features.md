@@ -80,7 +80,7 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 | AI-04 | Several AI providers and models configured side by side, including a local model, with a model chosen per task; the platform works with AI switched off | Done 0.1 |
 | AI-05 | Alternative-text suggestions for images, using the image and its page context, with the image's role, in the page's language, as drafts a person approves, changes or rejects ([development.md](development.md#alternative-text-suggestions)) | Done 0.4 |
 | AI-06 | Summary of a scan and of what changed since the last one, for managers, from counts only, with every number checked before it is shown, optionally at the start of a report ([development.md](development.md#scan-summaries)) | Done 0.4 |
-| AI-07 | Assistant chat about a project's results ("why does 1.4.3 fail on this page?") | Later 0.7 |
+| AI-07 | Assistant chat about a project's results ("why does 1.4.3 fail on this page?"), with read-only tools bound to the project, links to every issue, page and criterion it mentions, numbers checked against the data, and private conversations ([assistant.md](assistant.md)) | Done 0.7 |
 | AI-08 | Review of things rules cannot judge: alt text quality, link text, heading wording, plain language | Later 0.7 |
 | AI-09 | Open a pull request with the fix against a connected repository | Later 0.9 |
 | AI-10 | Server for coding agents (MCP) that exposes issues and fixes | Later 0.7 |

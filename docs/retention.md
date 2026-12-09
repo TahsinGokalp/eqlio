@@ -37,6 +37,10 @@ The worker applies the rules every night at 03:30 UTC. `Retention__Schedule` cha
 
 Each clean-up records, for each project something was removed from, how many scans, pages, findings, reports and files went and how many bytes the files took. The storage page lists the latest 20 removals, and the worker's log says the same.
 
+## Assistant conversations
+
+Conversations with the [assistant](assistant.md) are kept for a period of their own, set under **Settings → AI assistance** (90 days without a new question by default). The same nightly clean-up removes those past it.
+
 ## Deleting scan data by hand
 
 - **One scan:** the delete button on a scan's page deletes the scan with all its results and files. Its issues, their history and comments stay; issues the scan found last then point at the latest remaining scan that found them. The scan of a completed or locked audit's sample cannot be deleted (`409`).
