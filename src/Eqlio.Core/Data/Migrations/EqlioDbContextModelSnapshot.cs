@@ -17,7 +17,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261209143347_AuditWorkspace";
+    public override string LastMigrationId => "20261209182543_ConformanceReports";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2072,6 +2072,47 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AuditReviewTests");
             });
 
+        modelBuilder.Entity("Eqlio.Core.Conformance.ConformanceReport", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("AuditId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Content")
+                    .IsRequired()
+                    .HasColumnType("jsonb");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Edition")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Language")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UpdatedBy");
+
+                b.HasIndex("AuditId", "CreatedAt");
+
+                b.ToTable("ConformanceReports");
+            });
+
         modelBuilder.Entity("Eqlio.Core.Documents.ScanDocument", b =>
             {
                 var id = b.Property<long>("Id")
@@ -2647,6 +2688,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("AuditId")
                     .HasColumnType("uuid");
 
+                b.Property<Guid?>("ConformanceReportId")
+                    .HasColumnType("uuid");
+
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
 
@@ -2702,6 +2746,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(16)");
 
                 b.HasKey("Id");
+
+                b.HasIndex("ConformanceReportId");
 
                 b.HasIndex("StatementId");
 
@@ -4075,6 +4121,20 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("Eqlio.Core.Conformance.ConformanceReport", b =>
+            {
+                b.HasOne("Eqlio.Core.Audits.Audit", null)
+                    .WithMany()
+                    .HasForeignKey("AuditId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("UpdatedBy")
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
         modelBuilder.Entity("Eqlio.Core.Documents.ScanDocument", b =>
             {
                 b.HasOne("Eqlio.Core.Scans.Scan", null)
@@ -4544,6 +4604,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("AuditId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+
+                b.HasOne("Eqlio.Core.Conformance.ConformanceReport", null)
+                    .WithMany()
+                    .HasForeignKey("ConformanceReportId")
+                    .OnDelete(DeleteBehavior.Cascade);
 
                 b.HasOne("Eqlio.Core.Statements.AccessibilityStatement", null)
                     .WithMany()

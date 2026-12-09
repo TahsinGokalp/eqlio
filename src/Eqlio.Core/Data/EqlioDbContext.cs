@@ -3,6 +3,7 @@ using Eqlio.Core.Ai;
 using Eqlio.Core.Alerts;
 using Eqlio.Core.Audits;
 using Eqlio.Core.Audits.Turkey;
+using Eqlio.Core.Conformance;
 using Eqlio.Core.Issues;
 using Eqlio.Core.Organization;
 using Eqlio.Core.Projects;
@@ -109,6 +110,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
     public DbSet<ReportShare> ReportShares => Set<ReportShare>();
 
     public DbSet<AccessibilityStatement> AccessibilityStatements => Set<AccessibilityStatement>();
+
+    public DbSet<ConformanceReport> ConformanceReports => Set<ConformanceReport>();
 
     public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
 
@@ -936,6 +939,18 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             report.HasIndex(r => new { r.AuditId, r.CreatedAt });
             report.HasOne<Audit>().WithMany().HasForeignKey(r => r.AuditId).OnDelete(DeleteBehavior.Cascade);
             report.HasOne<AccessibilityStatement>().WithMany().HasForeignKey(r => r.StatementId).OnDelete(DeleteBehavior.Cascade);
+            report.HasOne<ConformanceReport>().WithMany().HasForeignKey(r => r.ConformanceReportId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ConformanceReport>(report =>
+        {
+            report.Property(r => r.Edition).HasConversion<string>().HasMaxLength(16);
+            report.Property(r => r.Language).HasMaxLength(16);
+            report.Property(r => r.Content).HasColumnType("jsonb")
+                .HasConversion(JsonColumn.Converter<ConformanceContent>(), JsonColumn.Comparer<ConformanceContent>());
+            report.HasIndex(r => new { r.AuditId, r.CreatedAt });
+            report.HasOne<Audit>().WithMany().HasForeignKey(r => r.AuditId).OnDelete(DeleteBehavior.Cascade);
+            report.HasOne<EqlioUser>().WithMany().HasForeignKey(r => r.UpdatedBy).OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<AccessibilityStatement>(statement =>

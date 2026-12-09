@@ -17,6 +17,9 @@ public class AuditReport
     /// <summary>For a statement's files, the statement; removed with it.</summary>
     public Guid? StatementId { get; set; }
 
+    /// <summary>For a conformance report's files, the conformance report; removed with it.</summary>
+    public Guid? ConformanceReportId { get; set; }
+
     /// <summary>The language the report is written in (<c>en</c>, <c>tr</c>, <c>de</c> or <c>fr</c>), whatever the interface language.</summary>
     public required string Language { get; set; }
 
@@ -62,4 +65,7 @@ public enum AuditReportKind
 
     /// <summary>An accessibility statement drafted from the audit, in the statement's language.</summary>
     Statement,
+
+    /// <summary>An accessibility conformance report drafted from the audit, in the report's language.</summary>
+    Conformance,
 }

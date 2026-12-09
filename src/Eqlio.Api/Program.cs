@@ -193,6 +193,7 @@ api.MapAuditTableEndpoints();
 api.MapTurkeyReviewEndpoints();
 api.MapUserTestEndpoints();
 api.MapStatementEndpoints();
+api.MapConformanceReportEndpoints();
 api.MapReportShareEndpoints();
 // A plain catch-all: the default fallback pattern skips paths that look like files
 // (/api/x.json), which would otherwise reach the interface's index.html.
