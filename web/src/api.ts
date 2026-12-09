@@ -1803,7 +1803,10 @@ export interface IssueTrackerBulkResult {
 /** How users may sign in: with a password, through the organisation's identity provider, or both. */
 export interface SignInMethods {
   local: boolean
+  /** The OpenID Connect provider. */
   singleSignOn: boolean
+  /** The SAML 2.0 identity provider. */
+  saml: boolean
 }
 
 export interface SessionState {
@@ -1860,6 +1863,55 @@ export interface SingleSignOnTestResult {
   issuer: string | null
   /** Why the provider's document could not be read, in English. */
   error: string | null
+}
+
+export interface SamlCertificate {
+  subject: string
+  thumbprint: string
+  notAfter: string
+}
+
+/** The SAML 2.0 identity provider users may sign in with, and the addresses to enter for Eqlio at the provider. */
+export interface SamlSettings {
+  configured: boolean
+  enabled: boolean
+  /** Where the metadata is read from; null when it was uploaded. */
+  metadataUrl: string | null
+  metadataReadAt: string | null
+  idpEntityId: string | null
+  singleSignOnUrl: string | null
+  certificates: SamlCertificate[]
+  wantsSignedRequests: boolean
+  /** Why the stored metadata cannot be used, in English. */
+  metadataError: string | null
+  emailAttribute: string
+  nameAttribute: string | null
+  roleAttribute: string | null
+  trustEmail: boolean
+  signUp: SingleSignOnSignUp
+  allowedDomains: string[]
+  roleMappings: SingleSignOnRoleMapping[]
+  localSignInDisabled: boolean
+  serviceProviderEntityId: string
+  acsUrl: string
+  serviceProviderMetadataUrl: string
+  updatedAt: string | null
+}
+
+export interface SamlSettingsInput {
+  enabled: boolean
+  /** Read the metadata from this address (when it changed). */
+  metadataUrl?: string
+  /** Uploaded metadata; takes the place of the address. */
+  metadataXml?: string
+  emailAttribute: string
+  nameAttribute: string
+  roleAttribute: string
+  trustEmail: boolean
+  signUp: SingleSignOnSignUp
+  allowedDomains: string[]
+  roleMappings: SingleSignOnRoleMapping[]
+  localSignInDisabled: boolean
 }
 
 export type AuditStatus = 'draft' | 'inProgress' | 'completed'
@@ -3244,6 +3296,14 @@ export const api = {
   /** Where the browser goes to sign in through the provider; it comes back to `redirect` afterwards. */
   singleSignOnUrl: (redirect?: string) =>
     redirect && redirect !== '/' ? `/api/auth/sso/start?redirect=${encodeURIComponent(redirect)}` : '/api/auth/sso/start',
+  getSamlSettings: () => request<SamlSettings>('/api/settings/saml'),
+  updateSamlSettings: (settings: SamlSettingsInput) =>
+    request<SamlSettings>('/api/settings/saml', { method: 'PUT', body: json(settings) }),
+  deleteSamlSettings: () => request<void>('/api/settings/saml', { method: 'DELETE' }),
+  refreshSamlMetadata: () => request<SamlSettings>('/api/settings/saml/refresh', { method: 'POST' }),
+  /** Where the browser goes to sign in through the SAML identity provider; it comes back to `redirect` afterwards. */
+  samlUrl: (redirect?: string) =>
+    redirect && redirect !== '/' ? `/api/auth/saml/start?redirect=${encodeURIComponent(redirect)}` : '/api/auth/saml/start',
   getMailSettings: () => request<MailSettings>('/api/settings/mail'),
   updateMailSettings: (settings: MailSettingsInput) =>
     request<MailSettings>('/api/settings/mail', { method: 'PUT', body: json(settings) }),

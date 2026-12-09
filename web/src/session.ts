@@ -15,7 +15,7 @@ const state = reactive<State>({
   loaded: false,
   setupRequired: false,
   user: null,
-  signIn: { local: true, singleSignOn: false },
+  signIn: { local: true, singleSignOn: false, saml: false },
   projectRole: null,
 })
 
@@ -35,7 +35,7 @@ export function loadSession(force = false): Promise<void> {
     .then((result) => {
       state.setupRequired = result.setupRequired
       state.user = result.user
-      state.signIn = result.signIn ?? { local: true, singleSignOn: false }
+      state.signIn = result.signIn ?? { local: true, singleSignOn: false, saml: false }
       state.loaded = true
     })
     .finally(() => {

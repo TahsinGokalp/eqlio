@@ -66,7 +66,7 @@ import type {
   Storage,
 } from '@/api'
 import type { FlowStep, FlowRun, FlowKind, KeyboardStop, ScanPageKeyboard } from '@/api'
-import type { SingleSignOnSettings } from '@/api'
+import type { SamlSettings, SingleSignOnSettings } from '@/api'
 import type { AltTextList, AltTextReview, ScanAiSummary } from '@/api'
 import type { ContrastColorList } from '@/api'
 import type { AuditLogEntry, AuditLogSettings } from '@/api'
@@ -148,6 +148,10 @@ export interface FakeApi {
   ssoSecret?: string
   /** The single sign-on owner has signed in through the provider, so password sign-in may be turned off. */
   ssoLinked?: boolean
+  /** The SAML identity provider; not configured unless set. */
+  saml?: SamlSettings
+  /** The owner has signed in through the SAML identity provider. */
+  samlLinked?: boolean
   /** The mail server; not configured unless set. */
   mail: MailSettings
   /** The mail password the fake stored; never sent back. */
@@ -1471,6 +1475,49 @@ export function noSingleSignOn(): SingleSignOnSettings {
   }
 }
 
+export function noSaml(): SamlSettings {
+  return {
+    configured: false,
+    enabled: false,
+    metadataUrl: null,
+    metadataReadAt: null,
+    idpEntityId: null,
+    singleSignOnUrl: null,
+    certificates: [],
+    wantsSignedRequests: false,
+    metadataError: null,
+    emailAttribute: 'email',
+    nameAttribute: null,
+    roleAttribute: null,
+    trustEmail: true,
+    signUp: 'closed',
+    allowedDomains: [],
+    roleMappings: [],
+    localSignInDisabled: false,
+    serviceProviderEntityId: 'http://localhost:3000/api/auth/saml/metadata',
+    acsUrl: 'http://localhost:3000/api/auth/saml/acs',
+    serviceProviderMetadataUrl: 'http://localhost:3000/api/auth/saml/metadata',
+    updatedAt: null,
+  }
+}
+
+export function configuredSaml(overrides: Partial<SamlSettings> = {}): SamlSettings {
+  return {
+    ...noSaml(),
+    configured: true,
+    enabled: true,
+    metadataUrl: 'https://idp.example.org/saml/metadata',
+    metadataReadAt: '2026-12-08T09:00:00Z',
+    idpEntityId: 'https://idp.example.org/saml',
+    singleSignOnUrl: 'https://idp.example.org/saml/sso',
+    certificates: [{ subject: 'CN=idp.example.org', thumbprint: 'AB12', notAfter: '2028-01-01T00:00:00Z' }],
+    roleAttribute: 'groups',
+    roleMappings: [{ value: 'eqlio-admins', role: 'admin' }],
+    updatedAt: '2026-12-08T09:00:00Z',
+    ...overrides,
+  }
+}
+
 export function configuredSingleSignOn(overrides: Partial<SingleSignOnSettings> = {}): SingleSignOnSettings {
   return {
     ...noSingleSignOn(),
@@ -1671,10 +1718,15 @@ export function installFakeApi(state: FakeApi) {
 
     if (path === '/api/session') {
       const sso = state.sso ?? noSingleSignOn()
+      const saml = state.saml ?? noSaml()
       return respond(200, {
         setupRequired: state.setupRequired,
         user: state.user,
-        signIn: { local: !sso.localSignInDisabled, singleSignOn: sso.configured && sso.enabled },
+        signIn: {
+          local: !sso.localSignInDisabled && !saml.localSignInDisabled,
+          singleSignOn: sso.configured && sso.enabled,
+          saml: saml.configured && saml.enabled,
+        },
       })
     }
 
@@ -1688,7 +1740,7 @@ export function installFakeApi(state: FakeApi) {
     }
 
     if (path === '/api/auth/login' && method === 'POST') {
-      if (state.sso?.localSignInDisabled) {
+      if (state.sso?.localSignInDisabled || state.saml?.localSignInDisabled) {
         return respond(409, { code: 'localSignInDisabled' })
       }
       if (body.email === user.email && body.password === state.password) {
@@ -2591,6 +2643,54 @@ export function installFakeApi(state: FakeApi) {
       return respond(200, state.sso.discoveryUrl?.includes('unreachable')
         ? { ok: false, issuer: null, error: 'The discovery document could not be read: Connection refused' }
         : { ok: true, issuer: state.sso.discoveryUrl?.replace('/.well-known/openid-configuration', ''), error: null })
+    }
+
+    if (path === '/api/settings/saml' && method === 'GET') {
+      return respond(200, state.saml ?? noSaml())
+    }
+
+    if (path === '/api/settings/saml' && method === 'PUT') {
+      const stored = state.saml ?? noSaml()
+      const errors: Record<string, string[]> = {}
+      if (body.metadataUrl !== undefined && !/^https?:\/\/\S+$/.test(body.metadataUrl)) errors.metadataUrl = ['Enter the metadata address.']
+      if (body.metadataXml !== undefined && !body.metadataXml.includes('IDPSSODescriptor')) errors.metadataXml = ['The metadata describes no identity provider.']
+      if (body.metadataUrl === undefined && body.metadataXml === undefined && !stored.configured) errors.metadataUrl = ['Enter the metadata address.']
+      if (Object.keys(errors).length > 0) {
+        return respond(400, { errors })
+      }
+      if (body.localSignInDisabled && !stored.localSignInDisabled) {
+        if (!body.enabled) return respond(409, { code: 'notEnabled' })
+        if (!state.samlLinked) return respond(409, { code: 'linkFirst' })
+      }
+      const base = stored.configured ? stored : configuredSaml()
+      state.saml = {
+        ...base,
+        enabled: body.enabled,
+        metadataUrl: body.metadataXml !== undefined ? null : (body.metadataUrl ?? stored.metadataUrl),
+        emailAttribute: body.emailAttribute || 'email',
+        nameAttribute: body.nameAttribute || null,
+        roleAttribute: body.roleAttribute || null,
+        trustEmail: body.trustEmail,
+        signUp: body.signUp,
+        allowedDomains: body.allowedDomains,
+        roleMappings: body.roleMappings,
+        localSignInDisabled: body.localSignInDisabled,
+        updatedAt: '2026-12-09T10:00:00Z',
+      }
+      return respond(200, state.saml)
+    }
+
+    if (path === '/api/settings/saml' && method === 'DELETE') {
+      state.saml = noSaml()
+      return respond(204)
+    }
+
+    if (path === '/api/settings/saml/refresh' && method === 'POST') {
+      if (!state.saml?.configured) return respond(409, { code: 'notConfigured' })
+      if (!state.saml.metadataUrl) return respond(409, { code: 'noAddress' })
+      if (state.saml.metadataUrl.includes('unreachable')) return respond(409, { code: 'provider' })
+      state.saml = { ...state.saml, metadataReadAt: '2026-12-09T11:00:00Z' }
+      return respond(200, state.saml)
     }
 
     if (path === '/api/settings/digest' && method === 'GET') {

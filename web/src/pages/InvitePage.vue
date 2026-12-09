@@ -107,7 +107,10 @@ async function submit() {
         <Button v-if="session.signIn.singleSignOn" as-child size="lg" class="w-full">
           <a :href="api.singleSignOnUrl()" data-testid="invite-sso">{{ t('auth.sso.button') }}</a>
         </Button>
-        <p v-else class="text-muted-foreground">{{ t('auth.sso.unavailable') }}</p>
+        <Button v-if="session.signIn.saml" as-child size="lg" class="w-full">
+          <a :href="api.samlUrl()" data-testid="invite-saml">{{ session.signIn.singleSignOn ? t('auth.sso.samlButton') : t('auth.sso.button') }}</a>
+        </Button>
+        <p v-if="!session.signIn.singleSignOn && !session.signIn.saml" class="text-muted-foreground">{{ t('auth.sso.unavailable') }}</p>
       </div>
       <form v-else class="grid gap-4" novalidate @submit.prevent="submit">
         <Alert v-if="errors.form" variant="destructive" role="alert">
@@ -126,10 +129,13 @@ async function submit() {
         <Button type="submit" size="lg" class="w-full" :disabled="submitting" data-testid="invite-submit">
           {{ submitting ? t('users.accept.submitting') : t('users.accept.submit') }}
         </Button>
-        <template v-if="session.signIn.singleSignOn">
+        <template v-if="session.signIn.singleSignOn || session.signIn.saml">
           <p class="text-muted-foreground text-center text-sm">{{ t('users.accept.ssoAlternative', { email: invited?.email }) }}</p>
-          <Button as-child size="lg" variant="outline" class="w-full">
+          <Button v-if="session.signIn.singleSignOn" as-child size="lg" variant="outline" class="w-full">
             <a :href="api.singleSignOnUrl()" data-testid="invite-sso">{{ t('auth.sso.button') }}</a>
+          </Button>
+          <Button v-if="session.signIn.saml" as-child size="lg" variant="outline" class="w-full">
+            <a :href="api.samlUrl()" data-testid="invite-saml">{{ session.signIn.singleSignOn ? t('auth.sso.samlButton') : t('auth.sso.button') }}</a>
           </Button>
         </template>
       </form>

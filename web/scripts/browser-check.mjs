@@ -83,6 +83,32 @@ const sso = {
   redirectUri: 'https://eqlio.example.org/api/auth/sso/callback',
   updatedAt: '2026-12-04T09:00:00Z',
 }
+const saml = {
+  configured: true,
+  enabled: true,
+  metadataUrl: 'https://login.identity-provider.example.org/realms/accessibility-team/protocol/saml/descriptor',
+  metadataReadAt: '2026-12-08T09:00:00Z',
+  idpEntityId: 'https://login.identity-provider.example.org/realms/accessibility-team',
+  singleSignOnUrl: 'https://login.identity-provider.example.org/realms/accessibility-team/protocol/saml',
+  certificates: [
+    { subject: 'CN=accessibility-team, OU=Identity and access management, O=Example Organisation', thumbprint: 'A1B2C3', notAfter: '2028-01-01T00:00:00Z' },
+    { subject: 'CN=accessibility-team-previous-key', thumbprint: 'D4E5F6', notAfter: '2026-01-01T00:00:00Z' },
+  ],
+  wantsSignedRequests: true,
+  metadataError: null,
+  emailAttribute: 'email',
+  nameAttribute: 'displayName',
+  roleAttribute: 'http://schemas.microsoft.com/ws/2008/06/identity/claims/groups',
+  trustEmail: true,
+  signUp: 'allowedDomains',
+  allowedDomains: ['example.org'],
+  roleMappings: [{ value: 'eqlio-administrators-of-the-accessibility-team', role: 'admin' }],
+  localSignInDisabled: false,
+  serviceProviderEntityId: 'https://eqlio.example.org/api/auth/saml/metadata',
+  acsUrl: 'https://eqlio.example.org/api/auth/saml/acs',
+  serviceProviderMetadataUrl: 'https://eqlio.example.org/api/auth/saml/metadata',
+  updatedAt: '2026-12-08T09:00:00Z',
+}
 const reportShares = [
   { id: 's1', projectId: 'p1', kind: 'scan', reportId: 'r1', scanId: 'a1', auditId: null, title: 'https://www.example.com/a/rather/long/start/address/for/narrow/screens', language: 'tr', reportCreatedAt: '2026-12-02T10:00:00Z', createdBy: 'accessibility-lead-with-a-long-address@example.org', createdAt: '2026-12-03T09:00:00Z', expiresAt: '2027-01-02T09:00:00Z', lastAccessedAt: '2026-12-04T12:30:00Z', accessCount: 4, hasPassword: true },
   { id: 's2', projectId: 'p1', kind: 'audit', reportId: 'ar1', scanId: null, auditId: 'au1', title: 'Accessibility audit of the customer portal before the spring release', language: 'en', reportCreatedAt: '2026-12-05T10:00:00Z', createdBy: null, createdAt: '2026-12-05T11:00:00Z', expiresAt: '2027-12-05T11:00:00Z', lastAccessedAt: null, accessCount: 0, hasPassword: false },
@@ -926,7 +952,7 @@ async function fakeApi(route, state) {
     return json(200, {
       setupRequired: state.setup,
       user: state.signedIn ? { ...user, role: state.role ?? 'owner' } : null,
-      signIn: { local: !state.passwordsOff, singleSignOn: !!state.sso },
+      signIn: { local: !state.passwordsOff, singleSignOn: !!state.sso, saml: !!state.saml },
     })
   }
   if (url.pathname === '/api/appearance' && route.request().method() === 'GET') return json(200, state.appearance ?? { palette: 'indigo', customColor: null })
@@ -978,6 +1004,15 @@ async function fakeApi(route, state) {
   }
   if (url.pathname === '/api/settings/sso/test') return json(200, { ok: false, issuer: null, error: 'The discovery document could not be read: Connection refused' })
   if (url.pathname === '/api/settings/sso' && route.request().method() === 'PUT') return json(409, { code: 'linkFirst' })
+  if (url.pathname === '/api/settings/saml' && route.request().method() === 'GET') {
+    return json(200, state.noSaml
+      ? { ...saml, configured: false, enabled: false, metadataUrl: null, metadataReadAt: null, idpEntityId: null, singleSignOnUrl: null, certificates: [], wantsSignedRequests: false, nameAttribute: null, roleAttribute: null, signUp: 'closed', allowedDomains: [], roleMappings: [], updatedAt: null }
+      : saml)
+  }
+  if (url.pathname === '/api/settings/saml/refresh') return json(409, { code: 'provider' })
+  if (url.pathname === '/api/settings/saml' && route.request().method() === 'PUT') {
+    return state.noSaml ? json(400, { errors: { metadataXml: ['The metadata describes no identity provider.'] } }) : json(409, { code: 'linkFirst' })
+  }
   if (url.pathname === '/api/settings/mail' && route.request().method() === 'GET') {
     return json(200, state.noMail
       ? { configured: false, host: null, port: null, security: null, userName: null, hasPassword: false, passwordUnreadable: false, fromAddress: null, fromName: null, updatedAt: null }
@@ -1219,6 +1254,8 @@ const pages = [
   { name: 'login-sso', path: '/login', state: { setup: false, signedIn: false, sso: true } },
   { name: 'login-sso-only', path: '/login?ssoError=emailNotVerified', state: { setup: false, signedIn: false, sso: true, passwordsOff: true } },
   { name: 'invite-sso', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false, sso: true, passwordsOff: true } },
+  { name: 'login-saml', path: '/login', state: { setup: false, signedIn: false, sso: true, saml: true } },
+  { name: 'invite-saml', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false, saml: true, passwordsOff: true } },
   { name: 'invite-errors', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false }, act: (page) => page.getByTestId('invite-submit').click() },
   { name: 'invite-invalid', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false, badInvitation: true } },
   { name: 'setup-errors', path: '/setup', state: { setup: true, signedIn: false }, act: (page) => page.getByRole('button', { name: 'Create account' }).click() },
@@ -1512,6 +1549,29 @@ const pages = [
       await page.locator('#sso-localSignInDisabled-error').waitFor()
       await page.getByTestId('sso-test').click()
       await page.getByTestId('sso-test-result').locator('[data-slot="alert"]').waitFor()
+    },
+  },
+  {
+    name: 'saml-link-first',
+    path: '/settings/sso',
+    state: signedIn,
+    act: async (page) => {
+      await page.locator('#saml-localSignInDisabled').check()
+      await page.getByTestId('saml-save').click()
+      await page.locator('#saml-localSignInDisabled-error').waitFor()
+      await page.getByTestId('saml-refresh').click()
+      await page.getByTestId('saml-refresh-result').locator('[data-slot="alert"]').waitFor()
+    },
+  },
+  {
+    name: 'saml-none-file-errors',
+    path: '/settings/sso',
+    state: { ...signedIn, noSaml: true },
+    act: async (page) => {
+      await page.locator('#saml-source-1').check()
+      await page.locator('#saml-metadataXml').fill('<EntityDescriptor/>')
+      await page.getByTestId('saml-save').click()
+      await page.locator('#saml-metadataXml-error').waitFor()
     },
   },
   { name: 'mail', path: '/settings/mail', state: signedIn },

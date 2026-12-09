@@ -51,6 +51,11 @@ const ssoHref = computed(() => {
   return api.singleSignOnUrl(typeof redirect === 'string' ? redirect : undefined)
 })
 
+const samlHref = computed(() => {
+  const redirect = safeRedirect(route.query.redirect)
+  return api.samlUrl(typeof redirect === 'string' ? redirect : undefined)
+})
+
 async function focusFirstError() {
   await nextTick()
   if (errors.value.email) {
@@ -107,9 +112,12 @@ async function submit() {
       <Alert v-if="errors.form && !session.signIn.local" variant="destructive" role="alert" data-testid="form-error">
         <AlertDescription>{{ errors.form }}</AlertDescription>
       </Alert>
-      <template v-if="session.signIn.singleSignOn">
-        <Button as-child size="lg" class="w-full" :variant="session.signIn.local ? 'outline' : 'default'">
+      <template v-if="session.signIn.singleSignOn || session.signIn.saml">
+        <Button v-if="session.signIn.singleSignOn" as-child size="lg" class="w-full" :variant="session.signIn.local ? 'outline' : 'default'">
           <a :href="ssoHref" data-testid="sso-sign-in">{{ t('auth.sso.button') }}</a>
+        </Button>
+        <Button v-if="session.signIn.saml" as-child size="lg" class="w-full" :variant="session.signIn.local ? 'outline' : 'default'">
+          <a :href="samlHref" data-testid="saml-sign-in">{{ session.signIn.singleSignOn ? t('auth.sso.samlButton') : t('auth.sso.button') }}</a>
         </Button>
         <p v-if="session.signIn.local" class="text-muted-foreground text-center text-sm">{{ t('auth.sso.or') }}</p>
       </template>
