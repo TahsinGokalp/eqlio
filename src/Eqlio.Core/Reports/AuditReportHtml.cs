@@ -13,9 +13,12 @@ public static class AuditReportHtml
 {
     /// <param name="installationUrl">The installation's address, for links to screenshots; without it they are named only.</param>
     /// <param name="brand">The organisation's name, logo and colour; none when not given.</param>
-    public static RenderedReport Render(AuditTable table, string language, DateTimeOffset createdAt, string? installationUrl, ReportBrand? brand = null)
+    /// <param name="userTests">The assistive technology and user test sessions; the section is left out when there are none.</param>
+    public static RenderedReport Render(
+        AuditTable table, string language, DateTimeOffset createdAt, string? installationUrl, ReportBrand? brand = null, UserTestSummary? userTests = null)
     {
         brand ??= ReportBrand.None;
+        userTests ??= UserTestSummary.Empty;
         var text = ReportText.For(language);
         var writer = new ReportHtml.Writer();
         var title = text["audit.title", table.ProjectName];
@@ -33,7 +36,14 @@ public static class AuditReportHtml
         writer.Raw("<p class=\"notice\">").Text(Notice(table, text)).Raw("</p>\n");
 
         writer.Raw("<nav aria-labelledby=\"contents\">\n<h2 id=\"contents\">").Text(text["contents"]).Raw("</h2>\n<ol>\n");
-        foreach (var (id, key) in new[] { ("summary", "summary"), ("results", "audit.results"), ("sample", "audit.sample"), ("rules", "audit.rules") })
+        var sections = new List<(string Id, string Key)> { ("summary", "summary"), ("results", "audit.results") };
+        if (userTests.Sessions.Count > 0)
+        {
+            sections.Add(("user-tests", "audit.userTests"));
+        }
+
+        sections.AddRange([("sample", "audit.sample"), ("rules", "audit.rules")]);
+        foreach (var (id, key) in sections)
         {
             writer.Raw("<li>").Link("#" + id, text[key]).Raw("</li>\n");
         }
@@ -42,6 +52,7 @@ public static class AuditReportHtml
 
         Summary(writer, table, text, createdAt);
         Results(writer, table, text, installationUrl);
+        UserTests(writer, userTests, text);
         Sample(writer, table, text);
         Rules(writer, table, text, installationUrl);
 
@@ -193,6 +204,103 @@ public static class AuditReportHtml
         }
 
         writer.Raw("</ul>\n");
+    }
+
+    /// <summary>
+    /// The coverage of assistive technology and browser combinations, then each session with its tasks. Testers are
+    /// numbered unless the report was asked to name them; a disability category is shown only with recorded consent.
+    /// </summary>
+    private static void UserTests(ReportHtml.Writer writer, UserTestSummary userTests, ReportText text)
+    {
+        if (userTests.Sessions.Count == 0)
+        {
+            return;
+        }
+
+        writer.Raw("<section aria-labelledby=\"user-tests\">\n<h2 id=\"user-tests\">").Text(text["audit.userTests"]).Raw("</h2>\n");
+        writer.Raw("<p>").Text(text["audit.userTestsIntro"]).Raw("</p>\n");
+        writer.Raw("<p>").Text(text["audit.userTestsPrivacy"]).Raw("</p>\n");
+
+        writer.Raw("<table class=\"coverage\">\n<caption>").Text(text["audit.coverageCaption"]).Raw("</caption>\n<thead>\n<tr>");
+        foreach (var key in new[]
+        {
+            "audit.ut.assistiveTechnology", "audit.ut.browser", "audit.ut.system", "audit.ut.sessions",
+            "audit.ut.outcome.Completed", "audit.ut.outcome.Struggled", "audit.ut.outcome.NotCompleted", "audit.ut.outcome.None",
+        })
+        {
+            writer.Raw("<th scope=\"col\">").Text(text[key]).Raw("</th>");
+        }
+
+        writer.Raw("</tr>\n</thead>\n<tbody>\n");
+        foreach (var row in userTests.Coverage)
+        {
+            writer.Raw("<tr><th scope=\"row\">").Text(Technology(row.AssistiveTechnology, row.AssistiveTechnologyName, null, text)).Raw("</th>");
+            writer.Raw("<td>").Text(row.Browser ?? text["audit.ut.notGiven"]).Raw("</td>");
+            writer.Raw("<td>").Text(row.OperatingSystem ?? text["audit.ut.notGiven"]).Raw("</td>");
+            foreach (var count in new[] { row.Sessions, row.Completed, row.Struggled, row.NotCompleted, row.NotTried })
+            {
+                writer.Raw("<td>").Text(text.Number(count)).Raw("</td>");
+            }
+
+            writer.Raw("</tr>\n");
+        }
+
+        writer.Raw("</tbody>\n</table>\n");
+
+        var position = 0;
+        foreach (var session in userTests.Sessions)
+        {
+            position++;
+            var tester = session.Tester ?? text["audit.ut.testerNumber", session.Number];
+            writer.Raw("<h3>").Text(text["audit.ut.sessionHeading", position, tester]).Raw("</h3>\n<dl class=\"facts\">\n");
+            Fact(writer, text["audit.date"], Day(session.Date, text));
+            Fact(writer, text["audit.ut.kind"], text[session.Participant ? "audit.ut.participant" : "audit.ut.expert"]);
+            if (session.DisabilityCategory is { } category)
+            {
+                Fact(writer, text["audit.ut.category"], text["audit.ut.category." + category]);
+            }
+
+            Fact(writer, text["audit.ut.assistiveTechnology"],
+                Technology(session.AssistiveTechnology, session.AssistiveTechnologyName, session.AssistiveTechnologyVersion, text));
+            Fact(writer, text["audit.ut.browser"], session.Browser ?? text["audit.ut.notGiven"]);
+            Fact(writer, text["audit.ut.system"], session.OperatingSystem ?? text["audit.ut.notGiven"]);
+            Fact(writer, text["audit.ut.device"], session.Device ?? text["audit.ut.notGiven"]);
+            if (!string.IsNullOrWhiteSpace(session.Observations))
+            {
+                Fact(writer, text["audit.ut.observations"], session.Observations);
+            }
+
+            writer.Raw("</dl>\n");
+            if (session.Tasks.Count == 0)
+            {
+                continue;
+            }
+
+            writer.Raw("<table class=\"tasks\">\n<caption>").Text(text["audit.ut.tasksCaption", position]).Raw("</caption>\n<thead>\n<tr>");
+            foreach (var key in new[] { "audit.ut.task", "audit.ut.result", "audit.ut.observation" })
+            {
+                writer.Raw("<th scope=\"col\">").Text(text[key]).Raw("</th>");
+            }
+
+            writer.Raw("</tr>\n</thead>\n<tbody>\n");
+            foreach (var task in session.Tasks)
+            {
+                writer.Raw("<tr><th scope=\"row\">").Text(task.Title).Raw("</th><td>")
+                    .Text(text["audit.ut.outcome." + (task.Outcome?.ToString() ?? "None")]).Raw("</td><td>")
+                    .Text(task.Observation ?? string.Empty).Raw("</td></tr>\n");
+            }
+
+            writer.Raw("</tbody>\n</table>\n");
+        }
+
+        writer.Raw("</section>\n");
+    }
+
+    private static string Technology(AssistiveTechnologyKind kind, string? name, string? version, ReportText text)
+    {
+        var label = text["audit.ut.at." + kind];
+        var product = string.Join(' ', new[] { name, version }.Where(v => !string.IsNullOrWhiteSpace(v)));
+        return product.Length == 0 ? label : $"{label}: {product}";
     }
 
     private static void Sample(ReportHtml.Writer writer, AuditTable table, ReportText text)

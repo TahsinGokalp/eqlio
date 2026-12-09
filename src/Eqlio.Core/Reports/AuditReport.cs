@@ -22,6 +22,12 @@ public class AuditReport
 
     public ScanReportStatus Status { get; set; } = ScanReportStatus.Pending;
 
+    /// <summary>
+    /// Whether the results report names the testers of the assistive technology and user test sessions as they were
+    /// entered. Off by default: the report then calls them "Tester 1", "Tester 2" and so on.
+    /// </summary>
+    public bool NameTesters { get; set; }
+
     /// <summary>The installation's address when the report was asked for, for links to screenshots; null when unknown.</summary>
     public string? InstallationUrl { get; set; }
 

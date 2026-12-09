@@ -418,7 +418,8 @@ public static partial class IssueEndpoints
                 i.Title,
                 i.PageUrl,
                 i.Selector,
-                i.AuditId)),
+                i.AuditId,
+                TestSessionId: i.TestSessionId)),
         ];
     }
 
@@ -880,7 +881,8 @@ public static partial class IssueEndpoints
                 i.PageUrl is null ? 0 : 1,
                 0,
                 i.Criterion is null ? [] : [i.Criterion],
-                (await ImportantPagesAsync(db, i.ProjectId, cancellationToken)).IsMatch(i.PageUrl)))));
+                (await ImportantPagesAsync(db, i.ProjectId, cancellationToken)).IsMatch(i.PageUrl)))),
+            TestSessionId: i.TestSessionId);
     }
 
     private static IQueryable<OccurrenceRow> Occurrences(EqlioDbContext db, IQueryable<ScanIssue> query) =>
@@ -1031,6 +1033,9 @@ public record IssueListDto(
 /// <param name="Selector">The element a manual issue names.</param>
 /// <param name="AuditId">The audit a manual issue was recorded in.</param>
 /// <param name="Assignee">The person the issue is assigned to; empty while it is unassigned.</param>
+/// <param name="TestSessionId">
+/// For a manual issue recorded from an assistive technology or user test session of its audit, that session.
+/// </param>
 public record IssueGroupDto(
     long Id,
     Guid? ScanId,
@@ -1057,7 +1062,8 @@ public record IssueGroupDto(
     Guid? AuditId = null,
     IssueUserDto? Assignee = null,
     IssuePriorityDto? Priority = null,
-    IReadOnlyList<string>? Modes = null);
+    IReadOnlyList<string>? Modes = null,
+    long? TestSessionId = null);
 
 /// <summary>How soon an issue is worth fixing, and why (see <c>docs/issue-priority.md</c>).</summary>
 /// <param name="Value">The priority as a whole number; higher is sooner.</param>
@@ -1105,6 +1111,7 @@ public record IssuePageDto(long Id, string Url);
 /// <param name="Scans">The most recent scans that found the issue, newest first.</param>
 /// <param name="Pages">One page of the affected pages, by address, each with its elements.</param>
 /// <param name="Source">scan, or manual for an issue recorded from an audit.</param>
+/// <param name="TestSessionId">For a manual issue recorded from a user test session of its audit, that session.</param>
 public record IssueDetailDto(
     long Id,
     Guid ProjectId,
@@ -1134,7 +1141,8 @@ public record IssueDetailDto(
     Guid? AuditId = null,
     string? AuditName = null,
     IssuePriorityDto? Priority = null,
-    IReadOnlyList<string>? Modes = null);
+    IReadOnlyList<string>? Modes = null,
+    long? TestSessionId = null);
 
 /// <summary>Where an issue stands, and how it got there.</summary>
 /// <param name="StatusChangedAt">When the status or note last changed; empty while neither ever has.</param>

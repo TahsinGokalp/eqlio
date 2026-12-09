@@ -190,6 +190,7 @@ api.MapAuditChecklistEndpoints();
 api.MapGuidedTestEndpoints();
 api.MapAuditTableEndpoints();
 api.MapTurkeyReviewEndpoints();
+api.MapUserTestEndpoints();
 api.MapStatementEndpoints();
 api.MapReportShareEndpoints();
 // A plain catch-all: the default fallback pattern skips paths that look like files

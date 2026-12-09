@@ -157,6 +157,12 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<AuditReviewTest> AuditReviewTests => Set<AuditReviewTest>();
 
+    public DbSet<AuditTestSession> AuditTestSessions => Set<AuditTestSession>();
+
+    public DbSet<AuditTestTask> AuditTestTasks => Set<AuditTestTask>();
+
+    public DbSet<AuditTestFile> AuditTestFiles => Set<AuditTestFile>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -369,6 +375,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             issue.HasOne<Audit>().WithMany().HasForeignKey(i => i.AuditId).OnDelete(DeleteBehavior.SetNull);
             issue.HasOne<EqlioUser>().WithMany().HasForeignKey(i => i.AssigneeId).OnDelete(DeleteBehavior.SetNull);
             issue.HasIndex(i => new { i.AssigneeId, i.Status });
+            issue.HasOne<AuditTestSession>().WithMany().HasForeignKey(i => i.TestSessionId).OnDelete(DeleteBehavior.SetNull);
+            issue.HasOne<AuditTestTask>().WithMany().HasForeignKey(i => i.TestTaskId).OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<IssueComment>(comment =>
@@ -801,6 +809,42 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             test.Property(t => t.Result).HasMaxLength(AuditReviewTest.ResultMaxLength);
             test.HasIndex(t => new { t.AuditId, t.Date });
             test.HasOne<Audit>().WithMany().HasForeignKey(t => t.AuditId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AuditTestSession>(session =>
+        {
+            session.Property(s => s.Tester).HasMaxLength(AuditTestSession.TesterMaxLength);
+            session.Property(s => s.DisabilityCategory).HasConversion<string>().HasMaxLength(16);
+            session.Property(s => s.AssistiveTechnology).HasConversion<string>().HasMaxLength(16);
+            session.Property(s => s.AssistiveTechnologyName).HasMaxLength(AuditTestSession.TextMaxLength);
+            session.Property(s => s.AssistiveTechnologyVersion).HasMaxLength(AuditTestSession.TextMaxLength);
+            session.Property(s => s.Browser).HasMaxLength(AuditTestSession.TextMaxLength);
+            session.Property(s => s.OperatingSystem).HasMaxLength(AuditTestSession.TextMaxLength);
+            session.Property(s => s.Device).HasMaxLength(AuditTestSession.TextMaxLength);
+            session.Property(s => s.Observations).HasMaxLength(AuditTestSession.ObservationsMaxLength);
+            // The category is health data: the database itself refuses it without consent.
+            session.ToTable(t => t.HasCheckConstraint("CK_AuditTestSessions_Consent", "\"DisabilityCategory\" IS NULL OR \"Consent\""));
+            session.HasIndex(s => new { s.AuditId, s.Date });
+            session.HasOne<Audit>().WithMany().HasForeignKey(s => s.AuditId).OnDelete(DeleteBehavior.Cascade);
+            session.HasOne<EqlioUser>().WithMany().HasForeignKey(s => s.CreatedBy).OnDelete(DeleteBehavior.SetNull);
+            session.HasMany(s => s.Tasks).WithOne().HasForeignKey(t => t.SessionId).OnDelete(DeleteBehavior.Cascade);
+            session.HasMany(s => s.Files).WithOne().HasForeignKey(f => f.SessionId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AuditTestTask>(task =>
+        {
+            task.Property(t => t.Title).HasMaxLength(AuditTestTask.TitleMaxLength);
+            task.Property(t => t.Outcome).HasConversion<string>().HasMaxLength(16);
+            task.Property(t => t.Observation).HasMaxLength(AuditTestTask.ObservationMaxLength);
+            task.HasIndex(t => new { t.SessionId, t.Position });
+        });
+
+        modelBuilder.Entity<AuditTestFile>(file =>
+        {
+            file.Property(f => f.Name).HasMaxLength(EvidenceFile.NameMaxLength);
+            file.Property(f => f.FilePath).HasMaxLength(256);
+            file.Property(f => f.ContentType).HasMaxLength(64);
+            file.HasIndex(f => f.SessionId);
         });
 
         modelBuilder.Entity<AuditReport>(report =>

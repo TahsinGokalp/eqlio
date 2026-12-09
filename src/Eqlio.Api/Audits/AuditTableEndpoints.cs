@@ -242,8 +242,10 @@ public static class AuditTableEndpoints
         }
 
         var statementKey = statement?.Id;
+        var nameTesters = kind == AuditReportKind.Results && request?.NameTesters == true;
         var waiting = await db.AuditReports.AsNoTracking()
             .Where(r => r.AuditId == auditId && r.Language == language && r.Kind == kind && r.StatementId == statementKey &&
+                        r.NameTesters == nameTesters &&
                         (r.Status == ScanReportStatus.Pending || r.Status == ScanReportStatus.Running))
             .OrderByDescending(r => r.CreatedAt)
             .FirstOrDefaultAsync(cancellationToken);
@@ -259,6 +261,7 @@ public static class AuditTableEndpoints
             Kind = kind,
             StatementId = statement?.Id,
             Language = language,
+            NameTesters = nameTesters,
             InstallationUrl = ReportEndpoints.InstallationUrl(publicAddress, http.Request),
             CreatedAt = time.GetUtcNow(),
         };
@@ -376,7 +379,11 @@ public record AuditTableExport(string Format, int Version, DateTimeOffset Export
 /// <c>statement</c>, the files of an accessibility statement.
 /// </param>
 /// <param name="StatementId">For <c>statement</c>: which statement of the audit.</param>
-public record CreateAuditReportRequest(string? Lang, AuditReportKind? Kind = null, Guid? StatementId = null);
+/// <param name="NameTesters">
+/// For <c>results</c>: name the testers of the assistive technology and user test sessions as entered. Left out or
+/// false, the report numbers them ("Tester 1") and leaves the names out.
+/// </param>
+public record CreateAuditReportRequest(string? Lang, AuditReportKind? Kind = null, Guid? StatementId = null, bool NameTesters = false);
 
 /// <param name="DefaultLanguage">The project's report language, suggested for a new report.</param>
 public record AuditReportList(string DefaultLanguage, IReadOnlyList<AuditReportDto> Items);
@@ -394,8 +401,9 @@ public record AuditReportDto(
     DateTimeOffset CreatedAt,
     DateTimeOffset? FinishedAt,
     long? HtmlBytes,
-    long? PdfBytes)
+    long? PdfBytes,
+    bool NameTesters = false)
 {
     public static AuditReportDto From(AuditReport report) => new(
-        report.Id, report.AuditId, report.Kind, report.StatementId, report.Language, report.Status, report.CreatedAt, report.FinishedAt, report.HtmlBytes, report.PdfBytes);
+        report.Id, report.AuditId, report.Kind, report.StatementId, report.Language, report.Status, report.CreatedAt, report.FinishedAt, report.HtmlBytes, report.PdfBytes, report.NameTesters);
 }

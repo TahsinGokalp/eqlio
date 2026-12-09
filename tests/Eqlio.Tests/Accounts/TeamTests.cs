@@ -42,7 +42,11 @@ public sealed partial class TeamTests(PostgresFixture postgres)
         "/api/rules/",
     ];
 
-    private static readonly HashSet<string> Multipart = ["POST /api/projects/{id:guid}/audits/{auditId:guid}/criteria/{criterion}/evidence"];
+    private static readonly HashSet<string> Multipart =
+    [
+        "POST /api/projects/{id:guid}/audits/{auditId:guid}/criteria/{criterion}/evidence",
+        "POST /api/projects/{id:guid}/audits/{auditId:guid}/user-tests/{sessionId:long}/files",
+    ];
 
     [Fact]
     public async Task Every_endpoint_about_a_project_has_its_project_found()

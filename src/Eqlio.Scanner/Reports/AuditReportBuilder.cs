@@ -52,7 +52,8 @@ public sealed class AuditReportBuilder(
             {
                 var table = await AuditTable.LoadAsync(db, report.AuditId, null, report.Language, cancellationToken)
                             ?? throw new InvalidOperationException("The audit no longer exists.");
-                rendered = AuditReportHtml.Render(table, report.Language, report.CreatedAt, report.InstallationUrl, brand);
+                var userTests = await UserTestSummary.LoadAsync(db, report.AuditId, report.NameTesters, cancellationToken);
+                rendered = AuditReportHtml.Render(table, report.Language, report.CreatedAt, report.InstallationUrl, brand, userTests);
             }
 
             var html = Encoding.UTF8.GetBytes(rendered.Html);

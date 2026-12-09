@@ -5,7 +5,7 @@ Every user of an installation has one of four roles. Each role may do everything
 | Role | What it adds |
 |---|---|
 | Viewer | Reads projects, scans, pages, the documents they link to and the media they show, issues with their comments, reports, audits, statements and rules. Changes nothing except their own password, notification settings (including the weekly digest) and API tokens; cannot comment and is not given issues. Does not see the installation's settings or any stored secret. |
-| Member | Starts and cancels scans, runs user flows, changes the status of issues, assigns issues, opens them in the project's issue tracker, comments on them and changes or deletes their own comments, asks the AI for explanations, fixes, alternative-text suggestions and scan summaries and reviews the alternative-text suggestions, builds, deletes and shares reports by link and revokes shared links, and works on audits: samples, checklist results, evidence, guided tests, the Turkish review, statements and locking. |
+| Member | Starts and cancels scans, runs user flows, changes the status of issues, assigns issues, opens them in the project's issue tracker, comments on them and changes or deletes their own comments, asks the AI for explanations, fixes, alternative-text suggestions and scan summaries and reviews the alternative-text suggestions, builds, deletes and shares reports by link and revokes shared links, and works on audits: samples, checklist results, evidence, guided tests, assistive technology and user test sessions, the Turkish review, statements and locking. |
 | Admin | Sees every project, whatever its team, and manages teams; changes and deletes anyone's comments; creates, changes and deletes projects with their toolbar, schedule, sign-in details, user flows, alerts, webhooks and issue tracker connection; deletes scans and audits; changes the AI providers, the mail server, the panel colour and the reports' name and logo; invites users with any role but owner; reads the audit log and sets how long it is kept. |
 | Owner | Changes roles, disables, enables and deletes users, invites owners, and sets up single sign-on. |
 
@@ -183,6 +183,15 @@ The shared page itself (`/shared/<secret>`) needs no session and opens only its 
 | `PUT` | `/api/projects/{id:guid}/audits/{auditId:guid}/statements/{statementId:guid}` | Member |
 | `GET` | `/api/projects/{id:guid}/audits/{auditId:guid}/table` | Viewer |
 | `GET` | `/api/projects/{id:guid}/audits/{auditId:guid}/table/export` | Viewer |
+| `GET` | `/api/projects/{id:guid}/audits/{auditId:guid}/user-tests` | Viewer |
+| `POST` | `/api/projects/{id:guid}/audits/{auditId:guid}/user-tests` | Member |
+| `DELETE` | `/api/projects/{id:guid}/audits/{auditId:guid}/user-tests/{sessionId:long}` | Member |
+| `GET` | `/api/projects/{id:guid}/audits/{auditId:guid}/user-tests/{sessionId:long}` | Viewer |
+| `PUT` | `/api/projects/{id:guid}/audits/{auditId:guid}/user-tests/{sessionId:long}` | Member |
+| `POST` | `/api/projects/{id:guid}/audits/{auditId:guid}/user-tests/{sessionId:long}/files` | Member |
+| `DELETE` | `/api/projects/{id:guid}/audits/{auditId:guid}/user-tests/{sessionId:long}/files/{fileId:long}` | Member |
+| `GET` | `/api/projects/{id:guid}/audits/{auditId:guid}/user-tests/{sessionId:long}/files/{fileId:long}` | Viewer |
+| `POST` | `/api/projects/{id:guid}/audits/{auditId:guid}/user-tests/{sessionId:long}/issues` | Member |
 
 ### Alerts and webhooks
 
