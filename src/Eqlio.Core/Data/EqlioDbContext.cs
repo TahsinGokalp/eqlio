@@ -145,6 +145,16 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<AuditEvidence> AuditEvidence => Set<AuditEvidence>();
 
+    public DbSet<AuditStepResult> AuditStepResults => Set<AuditStepResult>();
+
+    public DbSet<AuditFinding> AuditFindings => Set<AuditFinding>();
+
+    public DbSet<AuditAssignment> AuditAssignments => Set<AuditAssignment>();
+
+    public DbSet<AuditCriterionReview> AuditCriterionReviews => Set<AuditCriterionReview>();
+
+    public DbSet<AuditTemplate> AuditTemplates => Set<AuditTemplate>();
+
     public DbSet<AuditChecklistAnswer> AuditChecklistAnswers => Set<AuditChecklistAnswer>();
 
     public DbSet<AuditGuidedAnswer> AuditGuidedAnswers => Set<AuditGuidedAnswer>();
@@ -648,6 +658,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             audit.HasOne<Scan>().WithMany().HasForeignKey(a => a.SampleScanId).OnDelete(DeleteBehavior.SetNull);
             audit.HasOne<EqlioUser>().WithMany().HasForeignKey(a => a.SampleFrozenBy).OnDelete(DeleteBehavior.SetNull);
             audit.HasOne<EqlioUser>().WithMany().HasForeignKey(a => a.LockedBy).OnDelete(DeleteBehavior.SetNull);
+            audit.Property(a => a.Round).HasDefaultValue(1).HasSentinel(0);
+            audit.HasOne<Audit>().WithMany().HasForeignKey(a => a.PreviousAuditId).OnDelete(DeleteBehavior.SetNull);
             audit.Ignore(a => a.Locked);
             audit.HasMany(a => a.SamplePages).WithOne().HasForeignKey(p => p.AuditId).OnDelete(DeleteBehavior.Cascade);
             audit.HasMany(a => a.SampleChanges).WithOne().HasForeignKey(c => c.AuditId).OnDelete(DeleteBehavior.Cascade);
@@ -680,6 +692,7 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             result.Property(r => r.Outcome).HasConversion<string>().HasMaxLength(16);
             result.Property(r => r.Note).HasMaxLength(AuditResult.NoteMaxLength);
             result.HasIndex(r => new { r.AuditId, r.Criterion, r.PageUrl }).IsUnique().AreNullsDistinct(false);
+            result.Property(r => r.Version).IsConcurrencyToken();
             result.HasOne<Audit>().WithMany().HasForeignKey(r => r.AuditId).OnDelete(DeleteBehavior.Cascade);
             result.HasOne<EqlioUser>().WithMany().HasForeignKey(r => r.UpdatedBy).OnDelete(DeleteBehavior.SetNull);
         });
@@ -702,10 +715,74 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             evidence.Property(e => e.Value).HasMaxLength(Eqlio.Core.Audits.AuditEvidence.ValueMaxLength);
             evidence.Property(e => e.Note).HasMaxLength(Eqlio.Core.Audits.AuditEvidence.NoteMaxLength);
             evidence.Property(e => e.FilePath).HasMaxLength(256);
+            evidence.Property(e => e.Step).HasMaxLength(AuditStepResult.StepMaxLength);
             evidence.Property(e => e.ContentType).HasMaxLength(64);
             evidence.HasIndex(e => new { e.AuditId, e.Criterion });
             evidence.HasOne<Audit>().WithMany().HasForeignKey(e => e.AuditId).OnDelete(DeleteBehavior.Cascade);
             evidence.HasOne<EqlioUser>().WithMany().HasForeignKey(e => e.CreatedBy).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<AuditStepResult>(result =>
+        {
+            result.Property(r => r.Criterion).HasMaxLength(16);
+            result.Property(r => r.PageUrl).HasMaxLength(ScanUrl.MaxLength);
+            result.Property(r => r.Step).HasMaxLength(AuditStepResult.StepMaxLength);
+            result.Property(r => r.Outcome).HasConversion<string>().HasMaxLength(16);
+            result.Property(r => r.Note).HasMaxLength(AuditResult.NoteMaxLength);
+            result.Property(r => r.Version).IsConcurrencyToken();
+            result.HasIndex(r => new { r.AuditId, r.Criterion, r.PageUrl, r.Step }).IsUnique().AreNullsDistinct(false);
+            result.HasOne<Audit>().WithMany().HasForeignKey(r => r.AuditId).OnDelete(DeleteBehavior.Cascade);
+            result.HasOne<EqlioUser>().WithMany().HasForeignKey(r => r.UpdatedBy).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<AuditFinding>(finding =>
+        {
+            finding.Property(f => f.Criterion).HasMaxLength(16);
+            finding.Property(f => f.Title).HasMaxLength(AuditFinding.TitleMaxLength);
+            finding.Property(f => f.Severity).HasMaxLength(16);
+            finding.Property(f => f.AffectedUsers).HasColumnType("jsonb")
+                .HasConversion(JsonColumn.Converter<List<string>>(), JsonColumn.Comparer<List<string>>());
+            finding.Property(f => f.StepsToReproduce).HasMaxLength(AuditFinding.TextMaxLength);
+            finding.Property(f => f.Recommendation).HasMaxLength(AuditFinding.TextMaxLength);
+            finding.Property(f => f.Pages).HasColumnType("jsonb")
+                .HasConversion(JsonColumn.Converter<List<string>>(), JsonColumn.Comparer<List<string>>());
+            finding.Property(f => f.Retest).HasConversion<string>().HasMaxLength(16);
+            finding.Property(f => f.Version).IsConcurrencyToken();
+            finding.HasIndex(f => new { f.AuditId, f.Criterion });
+            finding.HasOne<Audit>().WithMany().HasForeignKey(f => f.AuditId).OnDelete(DeleteBehavior.Cascade);
+            finding.HasOne<AuditFinding>().WithMany().HasForeignKey(f => f.PreviousId).OnDelete(DeleteBehavior.SetNull);
+            finding.HasOne<EqlioUser>().WithMany().HasForeignKey(f => f.CreatedBy).OnDelete(DeleteBehavior.SetNull);
+            finding.HasOne<EqlioUser>().WithMany().HasForeignKey(f => f.UpdatedBy).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<AuditAssignment>(assignment =>
+        {
+            assignment.Property(a => a.Criterion).HasMaxLength(16);
+            assignment.Property(a => a.PageUrl).HasMaxLength(ScanUrl.MaxLength);
+            assignment.HasIndex(a => new { a.AuditId, a.Criterion, a.PageUrl }).IsUnique().AreNullsDistinct(false);
+            assignment.HasOne<Audit>().WithMany().HasForeignKey(a => a.AuditId).OnDelete(DeleteBehavior.Cascade);
+            assignment.HasOne<EqlioUser>().WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Cascade);
+            assignment.HasOne<EqlioUser>().WithMany().HasForeignKey(a => a.AssignedBy).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<AuditCriterionReview>(review =>
+        {
+            review.Property(r => r.Criterion).HasMaxLength(16);
+            review.HasIndex(r => new { r.AuditId, r.Criterion }).IsUnique();
+            review.HasOne<Audit>().WithMany().HasForeignKey(r => r.AuditId).OnDelete(DeleteBehavior.Cascade);
+            review.HasOne<EqlioUser>().WithMany().HasForeignKey(r => r.ReviewedBy).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<AuditTemplate>(template =>
+        {
+            template.Property(t => t.Name).HasMaxLength(AuditTemplate.NameMaxLength);
+            template.Property(t => t.Standard).HasConversion<string>().HasMaxLength(16);
+            template.Property(t => t.WcagVersion).HasMaxLength(8);
+            template.Property(t => t.WcagLevel).HasMaxLength(8);
+            template.Property(t => t.ChecklistVersion).HasMaxLength(32);
+            template.Property(t => t.Platform).HasConversion<string>().HasMaxLength(16);
+            template.HasIndex(t => t.Name).IsUnique();
+            template.HasOne<EqlioUser>().WithMany().HasForeignKey(t => t.CreatedBy).OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<AuditGuidedAnswer>(answer =>

@@ -36,7 +36,18 @@ public static class AuditReportHtml
         writer.Raw("<p class=\"notice\">").Text(Notice(table, text)).Raw("</p>\n");
 
         writer.Raw("<nav aria-labelledby=\"contents\">\n<h2 id=\"contents\">").Text(text["contents"]).Raw("</h2>\n<ol>\n");
-        var sections = new List<(string Id, string Key)> { ("summary", "summary"), ("results", "audit.results") };
+        var sections = new List<(string Id, string Key)> { ("summary", "summary") };
+        if (table.Comparison is not null)
+        {
+            sections.Add(("comparison", "audit.comparison"));
+        }
+
+        sections.Add(("results", "audit.results"));
+        if (table.Findings is { Count: > 0 })
+        {
+            sections.Add(("findings", "audit.findings"));
+        }
+
         if (userTests.Sessions.Count > 0)
         {
             sections.Add(("user-tests", "audit.userTests"));
@@ -51,7 +62,9 @@ public static class AuditReportHtml
         writer.Raw("</ol>\n</nav>\n");
 
         Summary(writer, table, text, createdAt);
+        Comparison(writer, table, text);
         Results(writer, table, text, installationUrl);
+        Findings(writer, table, text);
         UserTests(writer, userTests, text);
         Sample(writer, table, text);
         Rules(writer, table, text, installationUrl);
@@ -152,6 +165,16 @@ public static class AuditReportHtml
                 writer.Raw("<br><span class=\"label\">").Text(text["audit.note"]).Raw(":</span> ").Text(row.Note);
             }
 
+            if (row.CheckedBy is { Count: > 0 } checkedBy)
+            {
+                writer.Raw("<br>").Text(text["audit.checkedBy", string.Join(", ", checkedBy)]);
+            }
+
+            if (row.ReviewedBy is { } reviewedBy)
+            {
+                writer.Raw("<br>").Text(text["audit.reviewedBy", reviewedBy]);
+            }
+
             writer.Raw($"</td><td class=\"status status-{row.Status.ToString().ToLowerInvariant()}\">")
                 .Text(text["audit.status." + row.Status]).Raw("</td><td>");
             Evidence(writer, row.Evidence, text, installationUrl);
@@ -159,6 +182,110 @@ public static class AuditReportHtml
         }
 
         writer.Raw("</tbody>\n</table>\n</section>\n");
+    }
+
+    /// <summary>For a retest round: the criteria by status in both rounds, what changed and how the carried-over findings stand.</summary>
+    private static void Comparison(ReportHtml.Writer writer, AuditTable table, ReportText text)
+    {
+        if (table.Comparison is not { } comparison)
+        {
+            return;
+        }
+
+        writer.Raw("<section aria-labelledby=\"comparison\">\n<h2 id=\"comparison\">").Text(text["audit.comparison"]).Raw("</h2>\n");
+        writer.Raw("<p>").Text(text["audit.comparisonIntro",
+            text.Number(comparison.Round), comparison.PreviousName, Day(comparison.PreviousDate, text), text.Number(comparison.PreviousRound)]).Raw("</p>\n");
+        writer.Raw("<table class=\"counts\">\n<caption>").Text(text["audit.comparisonCaption"]).Raw("</caption>\n<thead>\n<tr>");
+        foreach (var key in new[] { "audit.status", "audit.comparisonBefore", "audit.comparisonAfter" })
+        {
+            writer.Raw("<th scope=\"col\">").Text(text[key]).Raw("</th>");
+        }
+
+        writer.Raw("</tr>\n</thead>\n<tbody>\n");
+        foreach (var (status, before, after) in new[]
+        {
+            (CriterionStatus.Passed, comparison.Before.Passed, comparison.After.Passed),
+            (CriterionStatus.Failed, comparison.Before.Failed, comparison.After.Failed),
+            (CriterionStatus.NotApplicable, comparison.Before.NotApplicable, comparison.After.NotApplicable),
+            (CriterionStatus.NotEvaluated, comparison.Before.NotEvaluated, comparison.After.NotEvaluated),
+        })
+        {
+            writer.Raw("<tr><th scope=\"row\">").Text(text["audit.status." + status]).Raw("</th><td>").Text(text.Number(before))
+                .Raw("</td><td>").Text(text.Number(after)).Raw("</td></tr>\n");
+        }
+
+        writer.Raw("</tbody>\n</table>\n<ul>\n");
+        writer.Raw("<li>").Text(text["audit.comparisonCriteria",
+            text.Number(comparison.CriteriaFixed), text.Number(comparison.CriteriaStillFailing), text.Number(comparison.CriteriaNewlyFailing)]).Raw("</li>\n");
+        writer.Raw("<li>").Text(text["audit.comparisonFindings",
+            text.Number(comparison.FindingsFixed), text.Number(comparison.FindingsPersisting), text.Number(comparison.FindingsPending)]).Raw("</li>\n");
+        writer.Raw("</ul>\n");
+
+        if (comparison.Changes.Count == 0)
+        {
+            writer.Raw("<p>").Text(text["audit.comparisonNoChanges"]).Raw("</p>\n</section>\n");
+            return;
+        }
+
+        var names = table.Criteria.ToDictionary(r => r.Number);
+        writer.Raw("<table>\n<caption>").Text(text["audit.comparisonChanges"]).Raw("</caption>\n<thead>\n<tr>");
+        foreach (var key in new[] { "audit.criterion", "audit.comparisonBefore", "audit.comparisonAfter" })
+        {
+            writer.Raw("<th scope=\"col\">").Text(text[key]).Raw("</th>");
+        }
+
+        writer.Raw("</tr>\n</thead>\n<tbody>\n");
+        foreach (var change in comparison.Changes)
+        {
+            writer.Raw("<tr><th scope=\"row\">").Text(names.TryGetValue(change.Number, out var row) ? Heading(table, row, text) : change.Number)
+                .Raw("</th><td>").Text(text["audit.status." + change.Before]).Raw("</td><td>").Text(text["audit.status." + change.After])
+                .Raw("</td></tr>\n");
+        }
+
+        writer.Raw("</tbody>\n</table>\n</section>\n");
+    }
+
+    /// <summary>The findings the auditors recorded, criterion by criterion, with how a carried-over one stands now.</summary>
+    private static void Findings(ReportHtml.Writer writer, AuditTable table, ReportText text)
+    {
+        if (table.Findings is not { Count: > 0 } findings)
+        {
+            return;
+        }
+
+        var names = table.Criteria.ToDictionary(r => r.Number);
+        writer.Raw("<section aria-labelledby=\"findings\">\n<h2 id=\"findings\">").Text(text["audit.findings"]).Raw("</h2>\n");
+        writer.Raw("<p>").Text(text["audit.findingsIntro"]).Raw("</p>\n");
+        var position = 0;
+        foreach (var finding in findings)
+        {
+            position++;
+            writer.Raw("<h3>").Text(text["audit.findingHeading", text.Number(position), finding.Title]).Raw("</h3>\n<dl class=\"facts\">\n");
+            Fact(writer, text["audit.criterion"], names.TryGetValue(finding.Criterion, out var row) ? Heading(table, row, text) : finding.Criterion);
+            Fact(writer, text["audit.findingSeverity"], text["audit.severity." + finding.Severity]);
+            Fact(writer, text["audit.findingUsers"], finding.AffectedUsers.Count == 0
+                ? text["audit.findingNotGiven"]
+                : string.Join(", ", finding.AffectedUsers.Select(u => text["audit.users." + u])));
+            Fact(writer, text["audit.findingPages"], finding.Pages.Count == 0 ? text["audit.findingWholeSite"] : string.Join(", ", finding.Pages));
+            if (!string.IsNullOrWhiteSpace(finding.StepsToReproduce))
+            {
+                Fact(writer, text["audit.findingSteps"], finding.StepsToReproduce);
+            }
+
+            if (!string.IsNullOrWhiteSpace(finding.Recommendation))
+            {
+                Fact(writer, text["audit.findingRecommendation"], finding.Recommendation);
+            }
+
+            if (finding.Retest is { } retest)
+            {
+                Fact(writer, text["audit.findingRetest"], text["audit.retest." + retest]);
+            }
+
+            writer.Raw("</dl>\n");
+        }
+
+        writer.Raw("</section>\n");
     }
 
     private static void Evidence(ReportHtml.Writer writer, IReadOnlyList<AuditTableEvidence> evidence, ReportText text, string? installationUrl)

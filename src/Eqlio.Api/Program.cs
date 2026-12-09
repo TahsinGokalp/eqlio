@@ -187,6 +187,7 @@ api.MapAlertEndpoints();
 Eqlio.Api.Trackers.IssueTrackerEndpoints.MapIssueTrackerEndpoints(api);
 api.MapAuditEndpoints();
 api.MapAuditChecklistEndpoints();
+api.MapAuditWorkspaceEndpoints();
 api.MapGuidedTestEndpoints();
 api.MapAuditTableEndpoints();
 api.MapTurkeyReviewEndpoints();

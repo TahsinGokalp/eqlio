@@ -83,7 +83,9 @@ public static class AuditEndpoints
                 a.SamplePages.Count,
                 a.SampleFrozenAt,
                 a.LockedAt,
-                a.UpdatedAt))
+                a.UpdatedAt,
+                a.Round,
+                a.PreviousAuditId))
             .ToListAsync(cancellationToken);
         return Results.Ok(audits);
     }
@@ -95,6 +97,27 @@ public static class AuditEndpoints
         if (project is null)
         {
             return Results.NotFound();
+        }
+
+        AuditTemplate? template = null;
+        if (request.TemplateId is { } templateId)
+        {
+            template = await db.AuditTemplates.AsNoTracking().FirstOrDefaultAsync(t => t.Id == templateId, cancellationToken);
+            if (template is null)
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["templateId"] = ["Choose an existing template."] });
+            }
+
+            // What the request names wins over the template.
+            request = request with
+            {
+                Standard = request.Standard ?? template.Standard,
+                WcagVersion = string.IsNullOrWhiteSpace(request.WcagVersion) ? template.WcagVersion : request.WcagVersion,
+                WcagLevel = string.IsNullOrWhiteSpace(request.WcagLevel) ? template.WcagLevel : request.WcagLevel,
+                ChecklistVersion = string.IsNullOrWhiteSpace(request.ChecklistVersion) ? template.ChecklistVersion : request.ChecklistVersion,
+                Platform = request.Platform ?? template.Platform,
+                RequireSecondReview = request.RequireSecondReview ?? template.RequireSecondReview,
+            };
         }
 
         var now = time.GetUtcNow();
@@ -117,6 +140,8 @@ public static class AuditEndpoints
             ChecklistVersion = valid.ChecklistVersion,
             Platform = valid.Platform ?? AuditPlatform.Web,
             Institution = valid.Institution,
+            SampleRandomCount = template?.RandomCount,
+            RequireSecondReview = request.RequireSecondReview ?? false,
             CreatedAt = now,
             UpdatedAt = now,
         };
@@ -170,6 +195,12 @@ public static class AuditEndpoints
         audit.Platform = valid.Platform ?? audit.Platform;
         audit.Institution = valid.Institution;
         audit.Status = valid.Status ?? audit.Status;
+        audit.RequireSecondReview = request.RequireSecondReview ?? audit.RequireSecondReview;
+        if (audit.Status == AuditStatus.Completed && await AuditWorkspaceEndpoints.PendingReviewsAsync(db, audit, cancellationToken) is > 0 and var pending)
+        {
+            return AuditWorkspaceEndpoints.ReviewPendingProblem(pending);
+        }
+
         if (audit.Status != AuditStatus.Draft && !audit.SampleFrozen)
         {
             audit.SampleFrozenAt = now;
@@ -429,7 +460,9 @@ public record AuditRequest(
     AuditStandard? Standard = null,
     AuditPlatform? Platform = null,
     string? Institution = null,
-    string? ChecklistVersion = null)
+    string? ChecklistVersion = null,
+    bool? RequireSecondReview = null,
+    Guid? TemplateId = null)
 {
     public sealed record Valid(
         string Name,
@@ -669,7 +702,9 @@ public record AuditSummaryDto(
     int PageCount,
     DateTimeOffset? SampleFrozenAt,
     DateTimeOffset? LockedAt,
-    DateTimeOffset UpdatedAt);
+    DateTimeOffset UpdatedAt,
+    int Round = 1,
+    Guid? PreviousAuditId = null);
 
 /// <param name="User">The e-mail address of who made the change; empty once the account is deleted.</param>
 public record SampleChangeDto(SampleChangeKind Kind, string Url, SamplePageType PageType, SamplePageReason Reason, string? User, DateTimeOffset ChangedAt);
@@ -708,7 +743,11 @@ public record AuditDto(
     DateTimeOffset? LockedAt,
     string? LockedBy,
     DateTimeOffset CreatedAt,
-    DateTimeOffset UpdatedAt)
+    DateTimeOffset UpdatedAt,
+    bool RequireSecondReview = false,
+    int Round = 1,
+    Guid? PreviousAuditId = null,
+    Guid? NextAuditId = null)
 {
     public static async Task<AuditDto> LoadAsync(EqlioDbContext db, Guid auditId, CancellationToken cancellationToken)
     {
@@ -749,6 +788,10 @@ public record AuditDto(
             audit.LockedAt,
             lockedBy,
             audit.CreatedAt,
-            audit.UpdatedAt);
+            audit.UpdatedAt,
+            audit.RequireSecondReview,
+            audit.Round,
+            audit.PreviousAuditId,
+            await db.Audits.Where(a => a.PreviousAuditId == audit.Id).OrderBy(a => a.CreatedAt).Select(a => (Guid?)a.Id).FirstOrDefaultAsync(cancellationToken));
     }
 }

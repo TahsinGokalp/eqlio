@@ -104,6 +104,13 @@ public sealed class AutomatedFindings
             .ThenBy(i => i.RuleId, StringComparer.Ordinal)
             .ThenBy(i => i.Id);
 
+        /// <summary>The issues found on one page, failures first.</summary>
+        public IEnumerable<AutomatedIssueDto> IssuesOn(string url)
+        {
+            var key = PageAddress.Key(url);
+            return Issues.Where(i => _issues[i.Id].Pages.Contains(key));
+        }
+
         public void Add(long issueId, bool violation, string ruleId, string help, string? pageKey)
         {
             (violation ? _violations : _toReview).Add(issueId);

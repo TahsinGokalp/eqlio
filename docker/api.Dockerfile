@@ -27,6 +27,7 @@ COPY src/Eqlio.Api/ src/Eqlio.Api/
 COPY web/src/rules/locales/ web/src/rules/locales/
 COPY web/src/help/rules/en/ web/src/help/rules/en/
 COPY web/src/guided/ web/src/guided/
+COPY web/src/workspace/ web/src/workspace/
 RUN dotnet publish src/Eqlio.Api/Eqlio.Api.csproj -c Release -o /app --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0
