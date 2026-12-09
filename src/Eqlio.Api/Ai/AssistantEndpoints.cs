@@ -194,6 +194,7 @@ public static class AssistantEndpoints
         var system = AssistantPrompt.System(language, project);
         var tools = new AssistantTools(db, summarizer, id, language);
         var newLinks = new List<string>();
+        var named = new List<(string Text, string Link)>();
         var toolsUsed = new List<string>();
         var answer = new StringBuilder();
         var started = false;
@@ -263,6 +264,7 @@ public static class AssistantEndpoints
 
                         var json = AssistantTools.Serialize(outcome.Result);
                         known.Append('\n').Append(json);
+                        named.AddRange(AssistantPrompt.NamedLinksIn(outcome.Result));
                         foreach (var link in AssistantPrompt.LinksIn(outcome.Result))
                         {
                             if (links.Add(link))
@@ -292,7 +294,7 @@ public static class AssistantEndpoints
             return started ? await FailAsync(context, cancellationToken) : Results.Json(new { code = "failed" }, statusCode: 502);
         }
 
-        var check = AssistantPrompt.Check(answer.ToString(), links, known.ToString());
+        var check = AssistantPrompt.Check(AssistantPrompt.AddLinks(answer.ToString(), named), links, known.ToString());
         if (check.Text.Length == 0)
         {
             return started ? await FailAsync(context, cancellationToken) : Results.Json(new { code = "failed" }, statusCode: 502);

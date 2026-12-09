@@ -333,6 +333,23 @@ public sealed class AssistantApiTests(PostgresFixture postgres) : IAsyncLifetime
 
         var unknown = AssistantPrompt.Check("About 40% of pages, 12 in all.", links, "{\"pages\":12}");
         Assert.Equal(["40"], unknown.UnverifiedNumbers);
+        // Names, page addresses and criterion numbers the tools offered are linked where the model wrote none.
+        var data = JsonNode.Parse("""
+            {"issues":[{"name":"Images must have alternative text","link":"/issues/3",
+              "criteria":[{"number":"1.1.1","link":"/projects/p/issues?criterion=1.1.1"}],
+              "samplePages":[{"url":"http://site/","link":"/scans/s/issues?url=http%3A%2F%2Fsite%2F"},
+                             {"url":"http://site/about.html","link":"/scans/s/issues?url=about"}]}]}
+            """);
+        var linked = AssistantPrompt.AddLinks(
+            "**Images must have alternative text** fails 1.1.1 (not 1.1.10) on http://site/ and http://site/about.html. "
+            + "[Already linked](/issues/3); Images must have alternative text again.",
+            AssistantPrompt.NamedLinksIn(data));
+        Assert.Equal(
+            "**[Images must have alternative text](/issues/3)** fails [1.1.1](/projects/p/issues?criterion=1.1.1) (not 1.1.10) on "
+            + "[http://site/](/scans/s/issues?url=http%3A%2F%2Fsite%2F) and [http://site/about.html](/scans/s/issues?url=about). "
+            + "[Already linked](/issues/3); Images must have alternative text again.",
+            linked);
+
         Assert.Equal("Why does 1.4.3 fail on the home page?", AssistantPrompt.Title("  Why does 1.4.3 fail\n on the home page?  "));
     }
 
