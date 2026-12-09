@@ -170,7 +170,8 @@ public sealed record ConformanceDocument(
                         r.Name,
                         r.NameLanguage,
                         r.Level is { } level ? text.Levels[level].Label : text.NotChosen,
-                        r.Remarks)),
+                        // An empty cell would be left out of the PDF's tags, and the row would have a column less.
+                        r.Remarks ?? text.NoRemarks)),
                 ]);
     }
 }

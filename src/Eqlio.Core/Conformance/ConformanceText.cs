@@ -44,7 +44,8 @@ public sealed record ConformanceText(
     Func<int, string> Incomplete,
     string LegalDisclaimer,
     Func<string, string> Responsibility,
-    string NotChosen)
+    string NotChosen,
+    string NoRemarks)
 {
     public static ConformanceText For(string language) => language switch
     {
@@ -131,7 +132,8 @@ public sealed record ConformanceText(
             : $"This report is not complete: {count} criteria were not evaluated.",
         "Legal disclaimer",
         vendor => $"{vendor} is responsible for this report and the accuracy of what it says.",
-        "No level chosen");
+        "No level chosen",
+        "No remarks");
 
     private static readonly ConformanceText Turkish = new(
         "tr",
@@ -203,7 +205,8 @@ public sealed record ConformanceText(
         count => $"Bu rapor tamamlanmamıştır: {count} ölçüt değerlendirilmedi.",
         "Yasal uyarı",
         vendor => $"Bu raporun içeriğinden ve doğruluğundan {vendor} sorumludur.",
-        "Düzey seçilmedi");
+        "Düzey seçilmedi",
+        "Açıklama yok");
 
     private static readonly ConformanceText German = new(
         "de",
@@ -277,5 +280,6 @@ public sealed record ConformanceText(
             : $"Dieser Bericht ist nicht vollständig: {count} Kriterien wurden nicht bewertet.",
         "Rechtlicher Hinweis",
         vendor => $"Für den Inhalt dieses Berichts und seine Richtigkeit ist {vendor} verantwortlich.",
-        "Keine Stufe gewählt");
+        "Keine Stufe gewählt",
+        "Keine Bemerkungen");
 }
