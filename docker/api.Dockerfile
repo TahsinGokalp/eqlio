@@ -28,6 +28,7 @@ COPY web/src/rules/locales/ web/src/rules/locales/
 COPY web/src/help/rules/en/ web/src/help/rules/en/
 COPY web/src/guided/ web/src/guided/
 COPY web/src/workspace/ web/src/workspace/
+COPY web/src/rgaa/ web/src/rgaa/
 RUN dotnet publish src/Eqlio.Api/Eqlio.Api.csproj -c Release -o /app --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0

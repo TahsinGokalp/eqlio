@@ -332,14 +332,14 @@ function when(date: string) {
               </div>
               <p
                 v-if="message.unverifiedNumbers.length > 0"
-                class="border-primary rounded-md border-s-4 ps-2 text-sm"
+                class="bg-muted rounded-md border px-3 py-2 text-sm"
                 data-testid="assistant-unverified"
               >
                 {{ t('assistant.unverified', { numbers: message.unverifiedNumbers.join(', ') }) }}
               </p>
               <p
                 v-if="message.conformanceClaims.length > 0"
-                class="border-primary rounded-md border-s-4 ps-2 text-sm"
+                class="bg-muted rounded-md border px-3 py-2 text-sm"
                 data-testid="assistant-conformance"
               >
                 {{ t('assistant.conformance') }}
