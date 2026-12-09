@@ -240,6 +240,10 @@ The shared page itself (`/shared/<secret>`) needs no session and opens only its 
 | `GET` | `/api/settings/mail` | Admin |
 | `PUT` | `/api/settings/mail` | Admin |
 | `POST` | `/api/settings/mail/test` | Admin |
+| `DELETE` | `/api/settings/saml` | Owner |
+| `GET` | `/api/settings/saml` | Owner |
+| `PUT` | `/api/settings/saml` | Owner |
+| `POST` | `/api/settings/saml/refresh` | Owner |
 | `DELETE` | `/api/settings/sso` | Owner |
 | `GET` | `/api/settings/sso` | Owner |
 | `PUT` | `/api/settings/sso` | Owner |

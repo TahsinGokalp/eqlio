@@ -258,6 +258,45 @@ public sealed class SamlTests(PostgresFixture postgres) : IDisposable
     }
 
     [Fact]
+    public async Task Group_values_make_users_team_members_and_take_them_out_again()
+    {
+        await using var app = NewApp();
+        var owner = await app.AdminClientAsync();
+        Assert.Equal(HttpStatusCode.OK, (await owner.PutAsync("/api/settings/saml", Settings(roleMappings: []))).StatusCode);
+        var web = await CreateTeamAsync(owner, new { name = "Web", singleSignOnGroup = "web-team", singleSignOnRole = "manager" });
+        var docs = await CreateTeamAsync(owner, new { name = "Docs" });
+
+        // Holding the group's value makes Gina a manager of the web team at sign-in.
+        var gina = app.NewClient();
+        Assert.Equal("/", await SignInAsync(gina, id => new ResponseOptions { InResponseTo = id, Subject = "gina", Email = "gina@example.org", Groups = ["web-team", "other"] }));
+        var ginaId = (await gina.StartSessionAsync()).User!.Id;
+        var member = Assert.Single((await TeamAsync(owner, web)).Members);
+        Assert.Equal(ginaId, member.UserId);
+        Assert.Equal(Eqlio.Core.Teams.TeamRole.Manager, member.Role);
+        Assert.True(member.FromSingleSignOn);
+
+        // A membership given by hand stays; the one from the group goes when the group is gone.
+        Assert.Equal(HttpStatusCode.OK, (await owner.PutAsync($"/api/teams/{docs}/members/{ginaId}", new { role = "viewer" })).StatusCode);
+        Assert.Equal("/", await SignInAsync(app.NewClient(), id => new ResponseOptions { InResponseTo = id, Subject = "gina", Email = "gina@example.org" }));
+        Assert.Empty((await TeamAsync(owner, web)).Members);
+        Assert.False(Assert.Single((await TeamAsync(owner, docs)).Members).FromSingleSignOn);
+
+        var events = await owner.Http.GetFromJsonAsync<List<SecurityEventDto>>("/api/security-events", TestClient.JsonOptions);
+        Assert.Contains(events!, e => e.Kind == SecurityEventKind.TeamMembershipChanged && e.TargetEmail == "gina@example.org" && e.Detail == "Web: — → manager");
+        Assert.Contains(events!, e => e.Kind == SecurityEventKind.TeamMembershipChanged && e.TargetEmail == "gina@example.org" && e.Detail == "Web: manager → —");
+    }
+
+    private static async Task<Guid> CreateTeamAsync(TestClient owner, object team)
+    {
+        var response = await owner.PostAsync("/api/teams", team);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<Eqlio.Api.Teams.TeamDto>(TestClient.JsonOptions))!.Id;
+    }
+
+    private static async Task<Eqlio.Api.Teams.TeamDto> TeamAsync(TestClient owner, Guid id) =>
+        (await owner.Http.GetFromJsonAsync<List<Eqlio.Api.Teams.TeamDto>>("/api/teams", TestClient.JsonOptions))!.Single(t => t.Id == id);
+
+    [Fact]
     public async Task Untrusted_addresses_do_not_link_and_password_sign_in_goes_off_only_for_a_linked_owner()
     {
         await using var app = NewApp();
