@@ -162,7 +162,7 @@ function criterionText(criterion: WcagCriterion): string {
         <Badge :variant="issue.impact === 'critical' || issue.impact === 'serious' ? 'destructive' : 'secondary'">
           {{ t(`results.impact.${issue.impact}`) }}
         </Badge>
-        <Badge variant="outline">{{ manual ? t('issues.source.manual') : t(`issues.kind.${issue.kind}`) }}</Badge>
+        <Badge variant="outline">{{ manual ? (issue.testSessionId ? t('issues.source.userTest') : t('issues.source.manual')) : t(`issues.kind.${issue.kind}`) }}</Badge>
         <IssueStatusBadge :status="issue.state.status" :reopened="issue.state.reopenedAt !== null" />
         <span class="text-sm" data-testid="issue-assignee">
           {{ t('issues.assign.current') }}: {{ issue.state.assignee?.email ?? t('issues.assign.nobody') }}
@@ -219,6 +219,18 @@ function criterionText(criterion: WcagCriterion): string {
             </RouterLink>
             <template v-else>{{ t('issues.manual.auditGone') }}</template>
           </dd>
+          <template v-if="issue.testSessionId && issue.auditId">
+            <dt class="text-muted-foreground">{{ t('issues.manual.userTest') }}</dt>
+            <dd>
+              <RouterLink
+                :to="{ name: 'audit-user-test', params: { id: issue.projectId, auditId: issue.auditId, sessionId: issue.testSessionId } }"
+                class="text-primary underline underline-offset-4"
+                data-testid="issue-user-test"
+              >
+                {{ t('issues.manual.userTestLink') }}
+              </RouterLink>
+            </dd>
+          </template>
           <dt class="text-muted-foreground">{{ t('issues.manual.recorded') }}</dt>
           <dd>{{ dateTime(issue.firstSeenAt) }}</dd>
         </dl>

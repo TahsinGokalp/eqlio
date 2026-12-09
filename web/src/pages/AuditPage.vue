@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeftIcon, ClipboardCheckIcon, ClipboardListIcon, ExternalLinkIcon, FileBadgeIcon, ListChecksIcon, LockIcon, PlusIcon, TableIcon, Trash2Icon, UsersIcon } from '@lucide/vue'
+import { ArrowLeftIcon, AccessibilityIcon, ClipboardCheckIcon, ClipboardListIcon, ExternalLinkIcon, FileBadgeIcon, ListChecksIcon, LockIcon, PlusIcon, TableIcon, Trash2Icon, UsersIcon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useLocaleFormats } from '@/lib/localeFormats'
 import { useRoute } from 'vue-router'
@@ -457,6 +457,17 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
           <RouterLink :to="{ name: 'audit-results', params: { id: projectId, auditId } }">
             <TableIcon aria-hidden="true" />
             {{ t('auditResults.open') }}
+          </RouterLink>
+        </Button>
+      </section>
+
+      <section aria-labelledby="audit-user-tests-link-heading" class="grid max-w-3xl gap-3" data-testid="audit-user-tests-link">
+        <h2 id="audit-user-tests-link-heading" class="text-lg font-semibold">{{ t('userTests.title') }}</h2>
+        <p class="text-sm">{{ t('userTests.auditIntro') }}</p>
+        <Button as-child variant="outline" class="w-full sm:w-fit">
+          <RouterLink :to="{ name: 'audit-user-tests', params: { id: projectId, auditId } }">
+            <AccessibilityIcon aria-hidden="true" />
+            {{ t('userTests.open') }}
           </RouterLink>
         </Button>
       </section>

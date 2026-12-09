@@ -284,7 +284,8 @@
     "context": "(süzgeçlere uyan {count} sorunun tümü) | (süzgeçlere uyan sorun) | (süzgeçlere uyan {count} sorunun tümü)"
   },
   "source": {
-    "manual": "Elle bulundu"
+    "manual": "Elle bulundu",
+    "userTest": "Kullanıcı testinden"
   },
   "manual": {
     "heading": "Elle denetimde bulundu",
@@ -293,7 +294,9 @@
     "selector": "Öğe",
     "audit": "Denetim",
     "auditGone": "Denetim silindi.",
-    "recorded": "Kaydedildi"
+    "recorded": "Kaydedildi",
+    "userTest": "Test oturumu",
+    "userTestLink": "Test oturumunu aç"
   },
   "assign": {
     "heading": "Atanan kişi",

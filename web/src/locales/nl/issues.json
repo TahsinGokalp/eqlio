@@ -284,7 +284,8 @@
     "context": "(alle {count} problemen die aan de filters voldoen) | (het probleem dat aan de filters voldoet) | (alle {count} problemen die aan de filters voldoen)"
   },
   "source": {
-    "manual": "Handmatig gevonden"
+    "manual": "Handmatig gevonden",
+    "userTest": "Uit een gebruikerstest"
   },
   "manual": {
     "heading": "Gevonden in een handmatige audit",
@@ -293,7 +294,9 @@
     "selector": "Element",
     "audit": "Audit",
     "auditGone": "De audit is verwijderd.",
-    "recorded": "Vastgelegd"
+    "recorded": "Vastgelegd",
+    "userTest": "Testsessie",
+    "userTestLink": "Testsessie openen"
   },
   "assign": {
     "heading": "Toegewezen persoon",

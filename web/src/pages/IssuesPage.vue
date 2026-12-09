@@ -783,7 +783,7 @@ const selectClass =
                     <span v-else :lang="ruleHelp(item).lang">{{ ruleHelp(item).text }}</span>
                   </RouterLink>
                   <span v-if="item.source === 'manual'" class="mt-1 block text-xs" data-testid="issue-source-manual">
-                    {{ t('issues.source.manual') }}
+                    {{ item.testSessionId ? t('issues.source.userTest') : t('issues.source.manual') }}
                   </span>
                   <code v-else class="text-muted-foreground mt-1 block text-xs">{{ item.ruleId }}</code>
                 </TableCell>

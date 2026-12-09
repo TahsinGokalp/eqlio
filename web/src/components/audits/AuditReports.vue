@@ -33,6 +33,8 @@ const id = useId()
 const reports = ref<AuditReport[]>([])
 const language = ref<ProjectLanguage>('en')
 const languageChosen = ref(false)
+/** Off by default: a results report numbers the testers of the user test sessions instead of naming them. */
+const nameTesters = ref(false)
 const creating = ref(false)
 const loadFailed = ref(false)
 /** Announced once when a report is queued and once when it is ready or failed, not on every poll. */
@@ -144,6 +146,7 @@ async function create() {
       fixedLanguage.value ?? language.value,
       props.kind,
       statement.value ? props.statementId : undefined,
+      props.kind === 'results' && nameTesters.value,
     )
     announcement.value = t('reports.announce.queued', { language: languageName(report.language) })
     await refreshNow()
@@ -188,6 +191,14 @@ async function create() {
           <option v-for="locale in locales" :key="locale.code" :value="locale.code" :lang="locale.code">{{ locale.name }}</option>
         </select>
       </div>
+      <label
+        v-if="kind === 'results'"
+        :for="`${id}-name-testers`"
+        class="flex min-h-9 w-full cursor-pointer items-center gap-2 text-sm"
+      >
+        <input :id="`${id}-name-testers`" v-model="nameTesters" type="checkbox" class="accent-primary size-4" data-testid="report-name-testers" />
+        {{ t('userTests.report.nameTesters') }}
+      </label>
       <Button type="submit" :disabled="creating" data-testid="create-report">
         <FileTextIcon aria-hidden="true" />
         {{ statement ? t('statements.files.create') : t('reports.create') }}
@@ -208,6 +219,7 @@ async function create() {
           <span class="font-medium" :lang="report.language">{{ languageName(report.language) }}</span>
           ·
           {{ created(report) }}
+          <template v-if="report.nameTesters"> · {{ t('userTests.report.named') }}</template>
         </p>
         <p v-if="report.status === 'pending' || report.status === 'running'" class="text-muted-foreground">
           {{ t('reports.preparing') }}

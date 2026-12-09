@@ -284,7 +284,8 @@
     "context": "(tutti i {count} problemi che corrispondono ai filtri) | (il problema che corrisponde ai filtri) | (tutti i {count} problemi che corrispondono ai filtri)"
   },
   "source": {
-    "manual": "Trovato a mano"
+    "manual": "Trovato a mano",
+    "userTest": "Da un test con utenti"
   },
   "manual": {
     "heading": "Trovato in un audit manuale",
@@ -293,7 +294,9 @@
     "selector": "Elemento",
     "audit": "Audit",
     "auditGone": "L'audit è stato rimosso.",
-    "recorded": "Registrato"
+    "recorded": "Registrato",
+    "userTest": "Sessione di test",
+    "userTestLink": "Apri la sessione di test"
   },
   "assign": {
     "heading": "Assegnatario",

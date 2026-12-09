@@ -284,7 +284,8 @@
     "context": "(los {count} problemas que coinciden con los filtros) | (el problema que coincide con los filtros) | (los {count} problemas que coinciden con los filtros)"
   },
   "source": {
-    "manual": "Encontrado a mano"
+    "manual": "Encontrado a mano",
+    "userTest": "De una prueba con usuarios"
   },
   "manual": {
     "heading": "Encontrado en una auditoría manual",
@@ -293,7 +294,9 @@
     "selector": "Elemento",
     "audit": "Auditoría",
     "auditGone": "La auditoría se eliminó.",
-    "recorded": "Registrado"
+    "recorded": "Registrado",
+    "userTest": "Sesión de prueba",
+    "userTestLink": "Abrir la sesión de prueba"
   },
   "assign": {
     "heading": "Persona asignada",

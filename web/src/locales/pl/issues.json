@@ -284,7 +284,8 @@
     "context": "(wszystkie {count} problemów pasujących do filtrów) | (problem pasujący do filtrów) | (wszystkie {count} problemy pasujące do filtrów) | (wszystkie {count} problemów pasujących do filtrów)"
   },
   "source": {
-    "manual": "Znaleziony ręcznie"
+    "manual": "Znaleziony ręcznie",
+    "userTest": "Z testu z użytkownikami"
   },
   "manual": {
     "heading": "Znaleziony w audycie ręcznym",
@@ -293,7 +294,9 @@
     "selector": "Element",
     "audit": "Audyt",
     "auditGone": "Audyt został usunięty.",
-    "recorded": "Zarejestrowano"
+    "recorded": "Zarejestrowano",
+    "userTest": "Sesja testowa",
+    "userTestLink": "Otwórz sesję testową"
   },
   "assign": {
     "heading": "Osoba przypisana",

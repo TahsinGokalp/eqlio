@@ -284,7 +284,8 @@
     "context": "(les {count} problèmes correspondant aux filtres) | (le problème correspondant aux filtres) | (les {count} problèmes correspondant aux filtres)"
   },
   "source": {
-    "manual": "Trouvé à la main"
+    "manual": "Trouvé à la main",
+    "userTest": "Issu d'un test utilisateur"
   },
   "manual": {
     "heading": "Trouvé lors d'un audit manuel",
@@ -293,7 +294,9 @@
     "selector": "Élément",
     "audit": "Audit",
     "auditGone": "L'audit a été supprimé.",
-    "recorded": "Enregistré"
+    "recorded": "Enregistré",
+    "userTest": "Session de test",
+    "userTestLink": "Ouvrir la session de test"
   },
   "assign": {
     "heading": "Responsable",

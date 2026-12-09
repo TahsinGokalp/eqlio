@@ -605,6 +605,45 @@ const auditSuggestion = {
   missing: ['signIn', 'search', 'sitemap', 'help', 'legal', 'accessibilityStatement', 'form', 'document'],
 }
 
+// Assistive technology and user test sessions of audit au1, with long values to check wrapping.
+const userTestSession = {
+  id: 1,
+  locked: false,
+  date: '2026-12-01',
+  tester: 'Tester A (screen reader user)',
+  participant: true,
+  disabilityCategory: 'vision',
+  consent: true,
+  assistiveTechnology: 'screenReader',
+  assistiveTechnologyName: 'NVDA',
+  assistiveTechnologyVersion: '2024.4.1',
+  browser: 'Firefox 133',
+  operatingSystem: 'Windows 11',
+  device: 'Laptop',
+  observations: 'Moved through the page with headings and landmarks; the search results were not announced.',
+  tasks: [
+    { id: 11, title: 'Sign in with an existing account', outcome: 'completed', observation: null },
+    { id: 12, title: 'Fill in and send a form, including correcting an error', outcome: 'notCompleted', observation: 'The error message after sending the contact form is not announced, so the participant did not know the form had failed.' },
+    { id: 13, title: 'Search for something and open a result', outcome: null, observation: null },
+  ],
+  files: [{ id: 21, name: 'nvda-speech-viewer-contact-form-error.png', contentType: 'image/png', fileSize: 48213, createdAt: '2026-12-01T10:00:00Z' }],
+  issues: [{ id: 31, taskId: 12, criterion: '4.1.3', title: 'Form errors are not announced to screen readers', impact: 'serious', status: 'open' }],
+  createdBy: 'auditor@example.org',
+  createdAt: '2026-12-01T10:00:00Z',
+  updatedAt: '2026-12-01T10:00:00Z',
+}
+const userTestList = {
+  locked: false,
+  sessions: [
+    { id: 1, date: '2026-12-01', tester: 'Tester A (screen reader user)', participant: true, assistiveTechnology: 'screenReader', assistiveTechnologyName: 'NVDA', assistiveTechnologyVersion: '2024.4.1', browser: 'Firefox 133', operatingSystem: 'Windows 11', device: 'Laptop', tasks: 3, completed: 1, struggled: 0, notCompleted: 1, files: 1, issues: 1 },
+    { id: 2, date: '2026-12-02', tester: 'Tester B', participant: false, assistiveTechnology: 'magnifier', assistiveTechnologyName: 'ZoomText', assistiveTechnologyVersion: null, browser: 'Chrome 131', operatingSystem: 'Windows 11', device: null, tasks: 0, completed: 0, struggled: 0, notCompleted: 0, files: 0, issues: 0 },
+  ],
+  coverage: [
+    { assistiveTechnology: 'screenReader', assistiveTechnologyName: 'NVDA', browser: 'Firefox 133', operatingSystem: 'Windows 11', sessions: 1, completed: 1, struggled: 0, notCompleted: 1, notTried: 1 },
+    { assistiveTechnology: 'magnifier', assistiveTechnologyName: 'ZoomText', browser: 'Chrome 131', operatingSystem: null, sessions: 1, completed: 0, struggled: 0, notCompleted: 0, notTried: 0 },
+  ],
+}
+
 const checklistCriteria = [
   { number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0', automation: 'partial', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/non-text-content', outcome: 'fail', own: 'notChecked', suggested: null, pagesChecked: 5, pagesFailed: 1, automated: { violations: 3, needsReview: 1 }, evidenceCount: 2, updatedBy: 'accessibility-lead-with-a-long-address@example.org', updatedAt: '2026-12-05T10:00:00Z' },
   { number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', version: '2.0', automation: 'automated', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum', outcome: 'notChecked', own: 'notChecked', suggested: 'fail', pagesChecked: 0, pagesFailed: 0, automated: { violations: 12, needsReview: 4 }, evidenceCount: 0, updatedBy: null, updatedAt: null },
@@ -1120,6 +1159,8 @@ async function fakeApi(route, state) {
     return json(409, { title: 'The statement still lacks mandatory content.', code: 'incomplete', missing: ['organisation'] })
   }
   if (url.pathname === '/api/projects/p1/audits/au1/reports') return json(200, { defaultLanguage: 'en', items: auditReports })
+  if (url.pathname === '/api/projects/p1/audits/au1/user-tests') return json(200, userTestList)
+  if (url.pathname.startsWith('/api/projects/p1/audits/au1/user-tests/')) return json(200, userTestSession)
   if (url.pathname === '/api/projects/p1/audits/au1/statements') return json(200, statementSummaries)
   if (url.pathname.startsWith('/api/projects/p1/audits/au1/statements/')) {
     const found = statementOf(url.pathname.split('/').pop())
@@ -1347,6 +1388,9 @@ const pages = [
   { name: 'audit-review-criterion-locked', path: '/projects/p1/audits/au3/review/criteria/1', state: { ...signedIn, auditLocked: true } },
   { name: 'audit-review-team', path: '/projects/p1/audits/au3/review/team', state: signedIn, act: (page) => page.locator('#test-stage-2').check() },
   { name: 'audit-criterion-locked', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true, auditLocked: true } },
+  { name: 'audit-user-tests', path: '/projects/p1/audits/au1/user-tests', state: signedIn, ready: '[data-testid="user-test-coverage"]' },
+  { name: 'audit-user-test', path: '/projects/p1/audits/au1/user-tests/1', state: signedIn, ready: '[data-testid="user-test-issues"]' },
+  { name: 'audit-user-test-new', path: '/projects/p1/audits/au1/user-tests/new', state: signedIn, ready: '[data-testid="user-test-form"]', act: (page) => page.locator('#session-kind-1').check() },
   { name: 'audit-statements-unlocked', path: '/projects/p1/audits/au1/statements', state: signedIn, ready: '[data-testid="statement-not-completed"]' },
   { name: 'audit-statements', path: '/projects/p1/audits/au1/statements', state: { ...signedIn, auditFrozen: true, auditCompleted: true }, act: (page) => page.locator('#statement-template-1').check() },
   { name: 'audit-statement-eu', path: '/projects/p1/audits/au1/statements/st1', state: { ...signedIn, auditFrozen: true, auditLocked: true }, ready: '[data-testid="statement-missing"]' },

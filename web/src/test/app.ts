@@ -73,6 +73,7 @@ import type { AuditLogEntry, AuditLogSettings } from '@/api'
 import type { ReportLogo, ReportShare, ReportSharing } from '@/api'
 import type { IssueTracker, IssueTrackerLink } from '@/api'
 import type { Team, TeamOverview, TeamRole } from '@/api'
+import type { TestCoverage, TestSession } from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
 import { buildRouter } from '@/router'
@@ -199,6 +200,8 @@ export interface FakeApi {
   manualIssues: Record<string, ManualIssue[]>
   /** The Turkish checklist reviews, by audit id. */
   reviews: Record<string, StoredReview>
+  /** Assistive technology and user test sessions, by audit id. */
+  userTests: Record<string, TestSession[]>
   /** Accessibility statements, by audit id. */
   statements: Record<string, Statement[]>
   /** Guided test answers, by audit id. */
@@ -1273,12 +1276,46 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     auditReports: {},
     manualIssues: {},
     reviews: {},
+    userTests: {},
     statements: {},
     guidedAnswers: {},
     inventories: { 'https://example.com/': structuredClone(exampleInventory) },
     keyboards: { [`${completedScan.id}/1`]: structuredClone(exampleKeyboard) },
     calls: [],
     ...overrides,
+  }
+}
+
+/** A stored test session from what the page sent; tasks without an id get one. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function fakeSession(id: number, locked: boolean, body: any): TestSession {
+  return {
+    id,
+    locked,
+    date: body.date,
+    tester: body.tester,
+    participant: !!body.participant,
+    disabilityCategory: body.consent ? (body.disabilityCategory ?? null) : null,
+    consent: !!body.consent,
+    assistiveTechnology: body.assistiveTechnology,
+    assistiveTechnologyName: body.assistiveTechnologyName || null,
+    assistiveTechnologyVersion: body.assistiveTechnologyVersion || null,
+    browser: body.browser || null,
+    operatingSystem: body.operatingSystem || null,
+    device: body.device || null,
+    observations: body.observations || null,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    tasks: (body.tasks ?? []).map((task: any, index: number) => ({
+      id: task.id ?? id * 100 + index,
+      title: task.title,
+      outcome: task.outcome ?? null,
+      observation: task.observation || null,
+    })),
+    files: [],
+    issues: [],
+    createdBy: 'admin@example.org',
+    createdAt: '2026-12-01T10:00:00Z',
+    updatedAt: '2026-12-01T10:00:00Z',
   }
 }
 
@@ -3052,6 +3089,106 @@ export function installFakeApi(state: FakeApi) {
       }
       const saved = state.alerts[id] ?? { saved: false, recipients: [], newIssues: 'critical', scanFailed: true, scoreDrop: null }
       return respond(200, { mailConfigured: state.mail.configured, ...saved })
+    }
+
+    const userTestPath = /^\/api\/projects\/([\w-]+)\/audits\/([\w-]+)\/user-tests(?:\/(\d+)(?:\/(files|issues)(?:\/(\d+))?)?)?$/.exec(path)
+    if (userTestPath) {
+      const [, projectId, auditId, sessionPart, part, partId] = userTestPath
+      const found = state.audits[projectId!]?.find((a) => a.id === auditId)
+      if (!found) {
+        return respond(404)
+      }
+      const sessions = (state.userTests[auditId!] ??= [])
+      if (method !== 'GET' && found.lockedAt) {
+        return respond(409, { title: 'The audit is locked as completed and cannot be changed.', code: 'locked' })
+      }
+      if (!sessionPart) {
+        if (method === 'POST') {
+          if (body.disabilityCategory && !(body.participant && body.consent)) {
+            return respond(400, { errors: { disabilityCategory: ['Record the participant\'s explicit consent before recording a disability category.'] } })
+          }
+          const created = fakeSession(sessions.length + 1, !!found.lockedAt, body)
+          sessions.push(created)
+          return respond(201, created)
+        }
+        const coverage = new Map<string, TestCoverage>()
+        for (const session of sessions) {
+          const key = `${session.assistiveTechnology}|${session.assistiveTechnologyName}|${session.browser}|${session.operatingSystem}`
+          const row = coverage.get(key) ?? {
+            assistiveTechnology: session.assistiveTechnology,
+            assistiveTechnologyName: session.assistiveTechnologyName,
+            browser: session.browser,
+            operatingSystem: session.operatingSystem,
+            sessions: 0,
+            completed: 0,
+            struggled: 0,
+            notCompleted: 0,
+            notTried: 0,
+          }
+          row.sessions++
+          for (const task of session.tasks) {
+            if (task.outcome === 'completed') row.completed++
+            else if (task.outcome === 'struggled') row.struggled++
+            else if (task.outcome === 'notCompleted') row.notCompleted++
+            else row.notTried++
+          }
+          coverage.set(key, row)
+        }
+        return respond(200, {
+          locked: !!found.lockedAt,
+          sessions: sessions.map((session) => ({
+            id: session.id,
+            date: session.date,
+            tester: session.tester,
+            participant: session.participant,
+            assistiveTechnology: session.assistiveTechnology,
+            assistiveTechnologyName: session.assistiveTechnologyName,
+            assistiveTechnologyVersion: session.assistiveTechnologyVersion,
+            browser: session.browser,
+            operatingSystem: session.operatingSystem,
+            device: session.device,
+            tasks: session.tasks.length,
+            completed: session.tasks.filter((t) => t.outcome === 'completed').length,
+            struggled: session.tasks.filter((t) => t.outcome === 'struggled').length,
+            notCompleted: session.tasks.filter((t) => t.outcome === 'notCompleted').length,
+            files: session.files.length,
+            issues: session.issues.length,
+          })),
+          coverage: [...coverage.values()],
+        })
+      }
+      const index = sessions.findIndex((session) => session.id === Number(sessionPart))
+      const session = sessions[index]
+      if (!session) {
+        return respond(404)
+      }
+      if (part === 'issues' && method === 'POST') {
+        if (!body.criterion) {
+          return respond(400, { errors: { criterion: ['Choose a success criterion of the audit.'] } })
+        }
+        session.issues.push({ id: 900 + session.issues.length, taskId: body.taskId ?? null, criterion: body.criterion, title: body.title, impact: body.impact, status: 'open' })
+        return respond(201, session)
+      }
+      if (part === 'files' && method === 'DELETE') {
+        session.files = session.files.filter((file) => file.id !== Number(partId))
+        return respond(200, session)
+      }
+      if (part === 'files' && method === 'POST') {
+        session.files.push({ id: 700 + session.files.length, name: 'shot.png', contentType: 'image/png', fileSize: 2048, createdAt: '2026-12-01T10:00:00Z' })
+        return respond(201, session)
+      }
+      if (method === 'PUT') {
+        if (body.disabilityCategory && !(body.participant && body.consent)) {
+          return respond(400, { errors: { disabilityCategory: ['Record the participant\'s explicit consent before recording a disability category.'] } })
+        }
+        sessions[index] = { ...fakeSession(session.id, !!found.lockedAt, body), files: session.files, issues: session.issues }
+        return respond(200, sessions[index])
+      }
+      if (method === 'DELETE') {
+        sessions.splice(index, 1)
+        return respond(204)
+      }
+      return respond(200, session)
     }
 
     const reviewPath = /^\/api\/projects\/([\w-]+)\/audits\/([\w-]+)\/review(?:\/(questions|commission|tests)(?:\/(\d+))?)?$/.exec(path)

@@ -172,7 +172,8 @@ public sealed class UserTestApiTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Conflict, (await admin.DeleteAsync(path)).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await admin.DeleteAsync($"{path}/files/{file.Id}")).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await UploadAsync(path, Png, "other.png")).StatusCode);
-        Assert.Equal(HttpStatusCode.Conflict, (await admin.PostAsync($"{path}/issues", new { criterion = "2.1.1", title = "x" })).StatusCode);
+        // Issues can still be recorded, as from failed criteria.
+        Assert.Equal(HttpStatusCode.Created, (await admin.PostAsync($"{path}/issues", new { criterion = "2.1.1", title = "x" })).StatusCode);
         Assert.True((await admin.Http.GetFromJsonAsync<SessionDto>(path))!.Locked);
     }
 

@@ -284,7 +284,8 @@
     "context": "(all {count} issues matching the filters) | (the issue matching the filters) | (all {count} issues matching the filters)"
   },
   "source": {
-    "manual": "Found by hand"
+    "manual": "Found by hand",
+    "userTest": "From a user test"
   },
   "manual": {
     "heading": "Found in a manual audit",
@@ -293,7 +294,9 @@
     "selector": "Element",
     "audit": "Audit",
     "auditGone": "The audit was removed.",
-    "recorded": "Recorded"
+    "recorded": "Recorded",
+    "userTest": "Test session",
+    "userTestLink": "Open the test session"
   },
   "assign": {
     "heading": "Assignee",

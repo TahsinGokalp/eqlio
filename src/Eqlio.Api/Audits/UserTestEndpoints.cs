@@ -61,11 +61,10 @@ public static class UserTestEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);
         tests.MapPost("/{sessionId:long}/issues", CreateIssue)
-            .WithSummary("Record an issue of the project from an observation of the session, against a success criterion of the audit")
+            .WithSummary("Record an issue of the project from an observation of the session, against a success criterion of the audit; also once the audit is locked")
             .Produces<TestSessionDto>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
-            .ProducesProblem(StatusCodes.Status404NotFound)
-            .ProducesProblem(StatusCodes.Status409Conflict);
+            .ProducesProblem(StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> List(Guid id, Guid auditId, EqlioDbContext db, CancellationToken cancellationToken)
@@ -360,10 +359,11 @@ public static class UserTestEndpoints
         TimeProvider time,
         CancellationToken cancellationToken)
     {
-        var (audit, problem) = await FindAsync(id, auditId, db, cancellationToken);
-        if (problem is not null)
+        // Like issues from failed criteria, issues can still be recorded once the audit is locked.
+        var audit = await db.Audits.AsNoTracking().FirstOrDefaultAsync(a => a.Id == auditId && a.ProjectId == id, cancellationToken);
+        if (audit is null)
         {
-            return problem;
+            return Results.NotFound();
         }
 
         var session = await db.AuditTestSessions.AsNoTracking().Include(s => s.Tasks)

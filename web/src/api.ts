@@ -699,6 +699,8 @@ export interface IssueGroup {
   pageUrl: string | null
   selector: string | null
   auditId: string | null
+  /** For a manual issue recorded from an assistive technology or user test session, that session. */
+  testSessionId?: number | null
   /** The person the issue is assigned to; null while it is unassigned. */
   assignee?: IssueUser | null
   /** How soon the issue is worth fixing, and why. */
@@ -936,6 +938,8 @@ export interface IssueDetail {
   selector: string | null
   auditId: string | null
   auditName: string | null
+  /** For a manual issue recorded from a user test session of its audit, that session. */
+  testSessionId?: number | null
   /** How soon the issue is worth fixing, and why. */
   priority?: IssuePriority | null
   /** The modes it was found in on any page. */
@@ -2356,6 +2360,136 @@ export interface EvidenceInput {
   note?: string
 }
 
+/** The kind of assistive technology a test session was done with. */
+export const assistiveTechnologyKinds = ['screenReader', 'magnifier', 'voiceControl', 'switchAccess', 'other', 'none'] as const
+export type AssistiveTechnologyKind = (typeof assistiveTechnologyKinds)[number]
+
+/** A participant's general disability category; health data, kept only with explicit consent. */
+export const disabilityCategories = ['vision', 'hearing', 'mobility', 'cognitive', 'speech', 'multiple'] as const
+export type DisabilityCategory = (typeof disabilityCategories)[number]
+
+export const testTaskOutcomes = ['completed', 'struggled', 'notCompleted'] as const
+export type TestTaskOutcome = (typeof testTaskOutcomes)[number]
+
+export interface TestTask {
+  id: number
+  title: string
+  /** null while the task has not been tried. */
+  outcome: TestTaskOutcome | null
+  observation: string | null
+}
+
+export interface TestFile {
+  id: number
+  name: string
+  contentType: string
+  fileSize: number
+  createdAt: string
+}
+
+export interface TestIssue {
+  id: number
+  /** The task the observation was made in. */
+  taskId: number | null
+  criterion: string
+  title: string
+  impact: Impact
+  status: IssueStatus
+}
+
+/** An assistive technology or user test session of an audit. */
+export interface TestSession {
+  id: number
+  /** The audit is locked, so the session cannot change. */
+  locked: boolean
+  date: string
+  /** A pseudonym or role, such as "Tester A". */
+  tester: string
+  /** A participant with a disability, rather than an expert using assistive technology. */
+  participant: boolean
+  /** Only when consent was recorded. */
+  disabilityCategory: DisabilityCategory | null
+  consent: boolean
+  assistiveTechnology: AssistiveTechnologyKind
+  assistiveTechnologyName: string | null
+  assistiveTechnologyVersion: string | null
+  browser: string | null
+  operatingSystem: string | null
+  device: string | null
+  observations: string | null
+  tasks: TestTask[]
+  files: TestFile[]
+  issues: TestIssue[]
+  createdBy: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface TestSessionInput {
+  date: string
+  tester: string
+  participant: boolean
+  disabilityCategory: DisabilityCategory | null
+  consent: boolean
+  assistiveTechnology: AssistiveTechnologyKind
+  assistiveTechnologyName: string
+  assistiveTechnologyVersion: string
+  browser: string
+  operatingSystem: string
+  device: string
+  observations: string
+  /** Replace the stored tasks; a task keeps its id (and the issues that name it) when sent with it. */
+  tasks: { id: number | null; title: string; outcome: TestTaskOutcome | null; observation: string }[]
+}
+
+export interface TestSessionSummary {
+  id: number
+  date: string
+  tester: string
+  participant: boolean
+  assistiveTechnology: AssistiveTechnologyKind
+  assistiveTechnologyName: string | null
+  assistiveTechnologyVersion: string | null
+  browser: string | null
+  operatingSystem: string | null
+  device: string | null
+  tasks: number
+  completed: number
+  struggled: number
+  notCompleted: number
+  files: number
+  issues: number
+}
+
+/** One combination of assistive technology, browser and operating system, with how its tasks went. */
+export interface TestCoverage {
+  assistiveTechnology: AssistiveTechnologyKind
+  assistiveTechnologyName: string | null
+  browser: string | null
+  operatingSystem: string | null
+  sessions: number
+  completed: number
+  struggled: number
+  notCompleted: number
+  notTried: number
+}
+
+export interface UserTestList {
+  locked: boolean
+  sessions: TestSessionSummary[]
+  coverage: TestCoverage[]
+}
+
+export interface TestIssueInput {
+  taskId: number | null
+  criterion: string
+  title: string
+  pageUrl: string
+  selector: string
+  impact: Impact
+  note: string
+}
+
 export interface ManualIssueInput {
   title: string
   pageUrl: string | null
@@ -2482,6 +2616,8 @@ export interface AuditReport {
   finishedAt: string | null
   htmlBytes: number | null
   pdfBytes: number | null
+  /** Whether a results report names the testers of the user test sessions; they are numbered otherwise. */
+  nameTesters?: boolean
 }
 
 export interface AuditReportList {
@@ -3498,11 +3634,40 @@ export const api = {
   listAuditReports: (projectId: string, id: string, statementId?: string) =>
     request<AuditReportList>(`${auditPath(projectId, id)}/reports` + (statementId ? `?${queryString({ statementId })}` : '')),
   /** Queues an audit report; a report in that language already being prepared is answered instead. */
-  createAuditReport: (projectId: string, id: string, language: ProjectLanguage, kind: AuditReportKind = 'results', statementId?: string) =>
+  createAuditReport: (
+    projectId: string,
+    id: string,
+    language: ProjectLanguage,
+    kind: AuditReportKind = 'results',
+    statementId?: string,
+    nameTesters = false,
+  ) =>
     request<AuditReport>(`${auditPath(projectId, id)}/reports`, {
       method: 'POST',
-      body: json(statementId ? { lang: language, kind, statementId } : { lang: language, kind }),
+      body: json(statementId ? { lang: language, kind, statementId } : nameTesters ? { lang: language, kind, nameTesters } : { lang: language, kind }),
     }),
+  listUserTests: (projectId: string, id: string) => request<UserTestList>(`${auditPath(projectId, id)}/user-tests`),
+  createUserTest: (projectId: string, id: string, session: TestSessionInput) =>
+    request<TestSession>(`${auditPath(projectId, id)}/user-tests`, { method: 'POST', body: json(session) }),
+  getUserTest: (projectId: string, id: string, sessionId: number) =>
+    request<TestSession>(`${auditPath(projectId, id)}/user-tests/${sessionId}`),
+  updateUserTest: (projectId: string, id: string, sessionId: number, session: TestSessionInput) =>
+    request<TestSession>(`${auditPath(projectId, id)}/user-tests/${sessionId}`, { method: 'PUT', body: json(session) }),
+  /** Deletes the session with its tasks, files and personal data; issues recorded from it stay. */
+  deleteUserTest: (projectId: string, id: string, sessionId: number) =>
+    request<void>(`${auditPath(projectId, id)}/user-tests/${sessionId}`, { method: 'DELETE' }),
+  addUserTestFile: (projectId: string, id: string, sessionId: number, file: File) => {
+    const form = new FormData()
+    form.set('file', file)
+    return request<TestSession>(`${auditPath(projectId, id)}/user-tests/${sessionId}/files`, { method: 'POST', body: form })
+  },
+  /** The address of an evidence file; it is served only to a signed-in user. */
+  userTestFileUrl: (projectId: string, id: string, sessionId: number, fileId: number) =>
+    `${auditPath(projectId, id)}/user-tests/${sessionId}/files/${fileId}`,
+  deleteUserTestFile: (projectId: string, id: string, sessionId: number, fileId: number) =>
+    request<TestSession>(`${auditPath(projectId, id)}/user-tests/${sessionId}/files/${fileId}`, { method: 'DELETE' }),
+  createUserTestIssue: (projectId: string, id: string, sessionId: number, issue: TestIssueInput) =>
+    request<TestSession>(`${auditPath(projectId, id)}/user-tests/${sessionId}/issues`, { method: 'POST', body: json(issue) }),
   listStatements: (projectId: string, id: string) => request<StatementSummary[]>(`${auditPath(projectId, id)}/statements`),
   createStatement: (projectId: string, id: string, input: { template: StatementTemplate; language: ProjectLanguage; basis: GermanBasis | null }) =>
     request<Statement>(`${auditPath(projectId, id)}/statements`, { method: 'POST', body: json(input) }),
