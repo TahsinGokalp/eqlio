@@ -35,7 +35,7 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 | Germany: BITV 2.0 and BFSG | Statement template ([statements.md](statements.md#germany)), audits in test steps after EN 301 549 with the checks of BITV 2.0 ([bitv.md](bitv.md)) | Done 0.2 (statement), Done 0.5 (test steps) |
 | Section 508 and conformance reports | Accessibility Conformance Report in WCAG, Section 508, EU and international editions, with OpenACR export ([conformance-reports.md](conformance-reports.md)) | Done 0.7 |
 | PDF/UA | Document validation | Later 0.8 |
-| France: RGAA | Criterion mapping and statement | Later 0.7 |
+| France: RGAA | RGAA 4.1.2 as data with its WCAG mapping, audits by its criteria with its conformance rates, a French audit report, RGAA criteria on issues and as a filter, and the French statement ([rgaa.md](rgaa.md), [statements.md](statements.md#france)) | Done 0.7 |
 | WCAG level AAA | Optional rule set: AAA rules run only at level AAA, with Eqlio's own 2.5.5 check; AAA failures are counted apart from the score ([score.md](score.md)) | Done 0.6 |
 
 ## 1. Scanning and crawling
