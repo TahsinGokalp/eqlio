@@ -74,7 +74,9 @@ const turkey = computed(() => audit.value?.standard === 'turkeyLevelA')
  * BITV 2.0 follow a version of EN 301 549 too.
  */
 const en301549 = computed(() => audit.value?.standard === 'en301549' || audit.value?.standard === 'bitv')
-const fixedLevel = computed(() => turkey.value || en301549.value)
+/** The RGAA is audited against WCAG 2.1, Levels A and AA. */
+const rgaa = computed(() => audit.value?.standard === 'rgaa')
+const fixedLevel = computed(() => turkey.value || en301549.value || rgaa.value)
 const platform = computed({
   get: () => details.value.platform as string,
   set: (value: string) => {
@@ -412,6 +414,7 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
         <template v-if="turkey">· {{ t('review.standardName.turkeyLevelA', { version: audit.checklistVersion ?? '' }) }}</template>
         <template v-if="audit.standard === 'en301549'">· {{ t('en301549.standardName', { version: audit.checklistVersion ?? '' }) }}</template>
         <template v-if="audit.standard === 'bitv'">· {{ t('bitv.standardName', { version: audit.checklistVersion ?? '' }) }}</template>
+        <template v-if="rgaa">· {{ t('rgaa.standardName', { version: audit.checklistVersion ?? '' }) }}</template>
       </p>
     </div>
 
@@ -583,6 +586,9 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
                 <p v-if="turkey" class="text-sm sm:col-span-2 sm:self-end">{{ t('review.form.fixedLevel') }}</p>
                 <p v-if="en301549" class="text-sm sm:col-span-2 sm:self-end" data-testid="audit-en-fixed-level">
                   {{ t('en301549.fixedLevel', { version: audit?.checklistVersion ?? '', wcag: audit?.wcagVersion ?? '' }) }}
+                </p>
+                <p v-if="rgaa" class="text-sm sm:col-span-2 sm:self-end" data-testid="audit-rgaa-fixed-level">
+                  {{ t('rgaa.form.fixedLevel', { version: audit?.checklistVersion ?? '' }) }}
                 </p>
                 <FormField v-if="!fixedLevel" id="audit-version" v-slot="field" :label="t('audits.form.wcagVersion')">
                   <select v-bind="field" v-model="details.wcagVersion" :class="selectClass">

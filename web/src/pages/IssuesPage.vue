@@ -28,6 +28,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { compareClauses, criterionLabel } from '@/lib/en301549'
+import { frenchLang, isRgaaKey, rgaaCriteria } from '@/lib/rgaa'
 import { commonErrorMessage } from '@/lib/errors'
 import { useDocumentTitle } from '@/lib/documentTitle'
 import {
@@ -145,6 +146,19 @@ const clauseOptions = computed(() => {
   const chosen = query.value.clause
   return chosen && !options.some((o) => o.value === chosen) ? [{ value: chosen, label: chosen }, ...options] : options
 })
+
+/** RGAA criteria to choose from: every criterion of the referential, and a list of several from a shared link. */
+const rgaaOptions = computed(() => {
+  const options = rgaaCriteria.map((c) => ({ value: c.number, label: `${c.number} ${c.title}` }))
+  const chosen = query.value.rgaa
+  return chosen && !options.some((o) => o.value === chosen) ? [{ value: chosen, label: chosen.replaceAll(',', ', ') }, ...options] : options
+})
+const fr = computed(() => frenchLang(locale.value))
+
+/** The RGAA criteria of an issue that its criteria do not already name (an issue recorded from one has it among them). */
+function rgaaExtra(item: IssueGroup): string[] {
+  return (item.rgaa ?? []).filter((number) => !item.criteria.some((c) => c.number === `RGAA-${number}`))
+}
 
 /** People to filter by: everyone issues can be assigned to, and one from a shared link even if they cannot any more. */
 const assigneeOptions = computed(() => {
@@ -511,6 +525,13 @@ const selectClass =
             </select>
           </div>
           <div class="grid gap-2">
+            <label for="filter-rgaa" class="text-sm font-medium">{{ t('rgaa.issues.filter') }}</label>
+            <select id="filter-rgaa" :class="selectClass" :value="query.rgaa ?? ''" data-testid="filter-rgaa" @change="setFilter('rgaa', $event)">
+              <option value="">{{ t('rgaa.issues.all') }}</option>
+              <option v-for="option in rgaaOptions" :key="option.value" :value="option.value" :lang="fr">{{ option.label }}</option>
+            </select>
+          </div>
+          <div class="grid gap-2">
             <label for="filter-level" class="text-sm font-medium">{{ t('issues.filters.level') }}</label>
             <select id="filter-level" :class="selectClass" :value="query.level ?? ''" @change="setFilter('level', $event)">
               <option value="">{{ t('issues.filters.allLevels') }}</option>
@@ -801,10 +822,14 @@ const selectClass =
                       v-for="(criterion, index) in item.criteria"
                       :key="criterion.number"
                       :title="criterion.name"
+                      :lang="isRgaaKey(criterion.number) ? fr : undefined"
                       class="no-underline"
                     >{{ criterionLabel(criterion) }}{{ index < item.criteria.length - 1 ? ', ' : '' }}</abbr>
                   </template>
                   <span v-else-if="item.bestPractice">{{ t('issues.table.bestPractice') }}</span>
+                  <span v-if="rgaaExtra(item).length > 0" class="block text-xs" data-testid="issue-row-rgaa">
+                    {{ rgaaExtra(item).map((number) => t('rgaa.issues.label', { number })).join(', ') }}
+                  </span>
                 </TableCell>
                 <TableCell class="whitespace-normal">
                   {{ item.viewports.map((v) => t(`projects.viewport.${v}`)).join(', ') }}

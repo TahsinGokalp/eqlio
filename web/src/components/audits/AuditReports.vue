@@ -17,18 +17,30 @@ import { hasRole } from '@/session'
  * HTML or PDF once the worker has built it. With `kind="review"`, the review report of the Turkish checklist, which is
  * written in Turkish only. With `kind="statement"`, the files of one accessibility statement, in its language; with
  * `kind="conformance"`, the files of one accessibility conformance report, in its language (`statementId` and
- * `statementLanguage` then name the conformance report).
+ * `statementLanguage` then name the conformance report). With `frenchOnly`, the results report of an audit under the
+ * RGAA, which follows the referential's French audit report and is written in French only.
  */
 const props = withDefaults(
-  defineProps<{ projectId: string; auditId: string; kind?: AuditReportKind; statementId?: string; statementLanguage?: ProjectLanguage }>(),
-  { kind: 'results', statementId: undefined, statementLanguage: undefined },
+  defineProps<{
+    projectId: string
+    auditId: string
+    kind?: AuditReportKind
+    statementId?: string
+    statementLanguage?: ProjectLanguage
+    frenchOnly?: boolean
+  }>(),
+  { kind: 'results', statementId: undefined, statementLanguage: undefined, frenchOnly: false },
 )
 const review = computed(() => props.kind === 'review')
 /** The files of one document drafted from the audit: a statement or a conformance report. */
 const statement = computed(() => props.kind === 'statement' || props.kind === 'conformance')
 const conformance = computed(() => props.kind === 'conformance')
 /** The one language the files can be in, when it is fixed. */
-const fixedLanguage = computed<ProjectLanguage | null>(() => (review.value ? 'tr' : statement.value ? (props.statementLanguage ?? 'en') : null))
+/** The results report of an audit under the RGAA is written in French only. */
+const french = computed(() => props.kind === 'results' && props.frenchOnly)
+const fixedLanguage = computed<ProjectLanguage | null>(() =>
+  review.value ? 'tr' : statement.value ? (props.statementLanguage ?? 'en') : french.value ? 'fr' : null,
+)
 const emit = defineEmits<{ incomplete: [] }>()
 
 const { t, d, n } = useLocaleFormats()
@@ -184,6 +196,7 @@ async function create() {
 
     <form v-if="hasRole('member')" class="flex flex-wrap items-end gap-3" @submit.prevent="create">
       <p v-if="review" class="text-sm">{{ t('review.report.language') }}</p>
+      <p v-else-if="french" class="w-full text-sm" data-testid="report-language-french">{{ t('rgaa.report.language') }}</p>
       <p v-else-if="statement" class="text-sm">
         {{ t(conformance ? 'conformance.files.language' : 'statements.files.language', { language: languageName(fixedLanguage ?? 'en') }) }}
       </p>

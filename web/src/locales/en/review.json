@@ -194,6 +194,7 @@
     "turkeyLevelA": "Level A checklist (Türkiye, Presidential Circular 2025/10)",
     "en301549": "EN 301 549 (European standard for accessible ICT, web content clauses)",
     "bitv": "BITV 2.0 test steps (Germany, after EN 301 549)",
+    "rgaa": "RGAA (France, general accessibility improvement framework)",
     "fixedLevel": "The checklist is answered against WCAG 2.2, Level A.",
     "platform": "Audited",
     "web": "Website",

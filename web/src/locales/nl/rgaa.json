@@ -1,0 +1,76 @@
+{
+  "standardName": "RGAA {version} (Frankrijk)",
+  "criterionColumn": "RGAA-criterium",
+  "wcag": "WCAG {criteria}",
+  "form": {
+    "note": "De 106 criteria van de RGAA en hun tests worden in het Frans getoond, zoals het referentiekader ze publiceert. Het rapport en de verklaring van de audit worden in het Frans geschreven. De audit omvat een steekproef van pagina's; het is geen certificering of keurmerk.",
+    "fixedLevel": "De RGAA {version} wordt getoetst aan WCAG 2.1, niveaus A en AA."
+  },
+  "criterion": {
+    "topic": "Thema {number}",
+    "testsHeading": "Tests van het criterium",
+    "testsIntro": "De tests van de RGAA voor dit criterium, in het Frans, zoals het referentiekader ze publiceert. Op een pagina is het criterium gehaald wanneer elke test die daar van toepassing is slaagt.",
+    "test": "Test {number}",
+    "wcagHeading": "WCAG-succescriteria",
+    "wcagIntro": "Het referentiekader koppelt dit criterium aan deze succescriteria van WCAG 2.1:",
+    "source": "Bron:",
+    "licence": "Licentie:"
+  },
+  "results": {
+    "heading": "RGAA-percentages",
+    "intro": "Berekend zoals de methode van de RGAA het doet: een criterium dat op een pagina van de steekproef niet gehaald wordt, is niet conform, en de percentages tellen alleen criteria die van toepassing zijn.",
+    "percentage": "Aandeel gehaalde RGAA-criteria: {value}",
+    "average": "Gemiddeld conformiteitspercentage: {value}",
+    "notAvailable": "De percentages zijn nog niet beschikbaar: {count} resultaat (criterium en pagina) staat nog open. Ze worden berekend zodra elk criterium een resultaat heeft op elke pagina van de steekproef. | De percentages zijn nog niet beschikbaar: {count} resultaten (criterium en pagina) staan nog open. Ze worden berekend zodra elk criterium een resultaat heeft op elke pagina van de steekproef.",
+    "noneApplicable": "Geen criterium is van toepassing, dus er is geen percentage.",
+    "countsLabel": "RGAA-criteria per status",
+    "pagesHeading": "Percentage per pagina",
+    "pageRate": "{rate}: {conforming} conform, {nonConforming} niet conform, {notApplicable} niet van toepassing, {notTested} niet getest",
+    "noPageRate": "geen percentage, geen criterium is van toepassing"
+  },
+  "status": {
+    "conforming": "Conform",
+    "nonConforming": "Niet conform",
+    "notApplicable": "Niet van toepassing",
+    "notTested": "Niet getest"
+  },
+  "report": {
+    "language": "Het rapport wordt in het Frans geschreven en volgt het modelauditrapport van de RGAA."
+  },
+  "issues": {
+    "filter": "RGAA-criterium",
+    "all": "Alle RGAA-criteria",
+    "label": "RGAA {number}"
+  },
+  "statement": {
+    "template": "Frankrijk (RGAA)",
+    "templateHint": "In het Frans, in het formaat dat de RGAA voor de toegankelijkheidsverklaring voorschrijft, met de percentages van de audit. Alleen voor een audit volgens de RGAA.",
+    "onlyFrance": "Een audit volgens de RGAA wordt verklaard met de Franse verklaring; de andere sjablonen worden er niet voor aangeboden.",
+    "suggestedRule": "De regel van de RGAA: volledig conform wanneer geen criterium niet conform is, gedeeltelijk conform wanneer ten minste 50 % van de criteria gehaald is, anders niet conform. Volledige conformiteit kiest altijd een persoon.",
+    "sections": {
+      "plans": "Toegankelijkheidsplannen",
+      "environment": "Hoe de verklaring is opgesteld",
+      "recourse": "Rechtsmiddelen"
+    },
+    "fields": {
+      "multiYearPlanUrl": "Adres van het meerjarig toegankelijkheidsplan",
+      "actionPlanUrl": "Adres van het actieplan van dit jaar",
+      "technologies": "Technologieën waarmee de site gebouwd is",
+      "testEnvironment": "Testomgeving",
+      "tools": "Hulpmiddelen gebruikt bij de evaluatie"
+    },
+    "hints": {
+      "plans": "Het formaat van de RGAA linkt naar het meerjarenplan, dat verplicht is, en naar het actieplan van het lopende jaar.",
+      "technologies": "Bijvoorbeeld: HTML, CSS, JavaScript.",
+      "testEnvironment": "De browsers en hulptechnologieën waarmee de audit is gedaan, bijvoorbeeld een schermlezer met de browser waarin hij gebruikt is.",
+      "tools": "Het concept noemt Eqlio; voeg de andere gebruikte hulpmiddelen toe.",
+      "recourse": "Het beroep bij de Défenseur des droits staat in de verklaring zoals het formaat van de RGAA het verwoordt; er hoeft niets ingevuld te worden.",
+      "pages": "De verklaring vermeldt de adressen van de steekproefpagina's van de audit: {count}."
+    },
+    "missing": {
+      "multiYearPlanUrl": "Het adres van het meerjarenplan",
+      "technologies": "De gebruikte technologieën",
+      "testEnvironment": "De testomgeving"
+    }
+  }
+}

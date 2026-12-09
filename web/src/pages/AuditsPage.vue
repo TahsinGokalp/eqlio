@@ -31,6 +31,7 @@ import { Input } from '@/components/ui/input'
 import { formatAuditDate, selectClass, today } from '@/lib/audits'
 import { useDocumentTitle } from '@/lib/documentTitle'
 import { commonErrorMessage } from '@/lib/errors'
+import { rgaa as rgaaData } from '@/lib/rgaa'
 import { hasRole } from '@/session'
 
 /** A project's manual audits, and a form to start one. */
@@ -60,6 +61,8 @@ const errors = ref<Partial<Record<'name' | 'date' | 'auditor' | 'institution', s
 const turkey = computed(() => form.value.standard === 'turkeyLevelA')
 /** EN 301 549 and BITV 2.0 both follow a version of EN 301 549, which fixes the WCAG version and level. */
 const en301549 = computed(() => form.value.standard === 'en301549' || form.value.standard === 'bitv')
+/** The RGAA fixes WCAG 2.1, Levels A and AA, and has one version. */
+const rgaa = computed(() => form.value.standard === 'rgaa')
 const enVersion = computed({
   get: () => form.value.enVersion,
   set: (value: string) => {
@@ -223,7 +226,9 @@ async function create() {
         ? { ...rest, name, auditor: rest.auditor.trim(), wcagVersion: '2.2', wcagLevel: 'A', standard: chosen, platform: audited, institution: institution.trim() }
         : chosen === 'en301549' || chosen === 'bitv'
           ? { ...rest, name, auditor: rest.auditor.trim(), wcagVersion: fixed.wcagVersion, wcagLevel: 'AA', standard: chosen, checklistVersion: fixed.version }
-          : { ...rest, name, auditor: rest.auditor.trim() },
+          : chosen === 'rgaa'
+            ? { ...rest, name, auditor: rest.auditor.trim(), wcagVersion: rgaaData.wcagVersion, wcagLevel: 'AA', standard: chosen }
+            : { ...rest, name, auditor: rest.auditor.trim() },
     )
     toast.success(t('audits.form.created'))
     await router.push({ name: 'audit', params: { id: id.value, auditId: audit.id } })
@@ -267,7 +272,9 @@ function summary(audit: AuditSummary) {
       ? `${text} · ${t('en301549.standardName', { version: audit.checklistVersion ?? '' })}`
       : audit.standard === 'bitv'
         ? `${text} · ${t('bitv.standardName', { version: audit.checklistVersion ?? '' })}`
-        : text
+        : audit.standard === 'rgaa'
+          ? `${text} · ${t('rgaa.standardName', { version: audit.checklistVersion ?? rgaaData.version })}`
+          : text
 }
 </script>
 
@@ -346,6 +353,7 @@ function summary(audit: AuditSummary) {
                 :options="enVersionOptions"
               />
               <p v-if="form.standard === 'bitv'" class="max-w-prose text-sm" data-testid="audit-new-bitv-note">{{ t('bitv.form.note') }}</p>
+              <p v-if="rgaa" class="max-w-prose text-sm" data-testid="audit-new-rgaa-note">{{ t('rgaa.form.note') }}</p>
               <div class="grid gap-5 sm:grid-cols-3">
                 <FormField id="audit-new-date" v-slot="field" :label="t('audits.form.date')" :error="errors.date">
                   <Input v-bind="field" v-model="form.date" type="date" class="h-9" />
@@ -354,12 +362,15 @@ function summary(audit: AuditSummary) {
                 <p v-if="en301549" class="text-sm sm:col-span-2 sm:self-end" data-testid="audit-new-en-fixed-level">
                   {{ t('en301549.form.fixedLevel') }}
                 </p>
-                <FormField v-if="!turkey && !en301549" id="audit-new-version" v-slot="field" :label="t('audits.form.wcagVersion')">
+                <p v-if="rgaa" class="text-sm sm:col-span-2 sm:self-end" data-testid="audit-new-rgaa-fixed-level">
+                  {{ t('rgaa.form.fixedLevel', { version: rgaaData.version }) }}
+                </p>
+                <FormField v-if="!turkey && !en301549 && !rgaa" id="audit-new-version" v-slot="field" :label="t('audits.form.wcagVersion')">
                   <select v-bind="field" v-model="form.wcagVersion" :class="selectClass">
                     <option v-for="version in wcagVersions" :key="version" :value="version">WCAG {{ version }}</option>
                   </select>
                 </FormField>
-                <FormField v-if="!turkey && !en301549" id="audit-new-level" v-slot="field" :label="t('audits.form.wcagLevel')">
+                <FormField v-if="!turkey && !en301549 && !rgaa" id="audit-new-level" v-slot="field" :label="t('audits.form.wcagLevel')">
                   <select v-bind="field" v-model="form.wcagLevel" :class="selectClass">
                     <option v-for="level in wcagLevels" :key="level" :value="level">{{ level }}</option>
                   </select>

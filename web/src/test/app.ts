@@ -77,6 +77,8 @@ import type { IssueTracker, IssueTrackerLink } from '@/api'
 import type { Team, TeamOverview, TeamRole } from '@/api'
 import type { TestCoverage, TestSession } from '@/api'
 import type { ConformanceChapter, ConformanceContent, ConformanceEdition, ConformanceReport, ConformanceReportSummary } from '@/api'
+import type { RgaaRates, RgaaStatus } from '@/api'
+import { findRgaa, rgaa as rgaaData } from '@/lib/rgaa'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
 import { buildRouter } from '@/router'
@@ -761,6 +763,7 @@ function matchingIssues(state: FakeApi, query: URLSearchParams): IssueGroup[] {
   return state.issues.filter((issue) => {
     const criterion = query.get('criterion')
     const clause = query.get('clause')
+    const rgaa = query.get('rgaa')?.split(',')
     const level = query.get('level')
     const url = query.get('url')?.toLowerCase()
     return (
@@ -772,6 +775,7 @@ function matchingIssues(state: FakeApi, query: URLSearchParams): IssueGroup[] {
       (!query.get('mode') || (issue.modes ?? ['default']).includes(query.get('mode') as never)) &&
       (!criterion || issue.criteria.some((c) => c.number === criterion)) &&
       (!clause || issue.criteria.some((c) => c.en301549 === clause)) &&
+      (!rgaa || rgaa.some((number) => (issue.rgaa ?? []).includes(number))) &&
       // Levels are cumulative: AA is A and AA.
       (!level || issue.criteria.some((c) => c.level.length <= level.length)) &&
       (!url || issue.samplePages.some((page) => page.url.toLowerCase().includes(url))) &&
@@ -1447,6 +1451,20 @@ export const checklistCriteria: (Omit<ChecklistItem, 'outcome' | 'own' | 'sugges
  * clause and one clause checked by hand after them, in clause order.
  */
 export function auditItems(standard: string): typeof checklistCriteria {
+  if (standard === 'rgaa') {
+    // Criteria of the RGAA, numbered as an audit addresses them, with their French question as the name.
+    return ['1.1', '3.2', '11.1'].map((number) => ({
+      number: `RGAA-${number}`,
+      name: findRgaa(number)!.title,
+      level: '' as const,
+      version: rgaaData.version,
+      automation: 'manual' as const,
+      understandingUrl: null,
+      automated: { violations: 0, needsReview: 0 },
+      clause: null,
+      step: number,
+    }))
+  }
   if (standard === 'bitv') {
     // Test steps under BITV 2.0: a part of 9.1.1.1, a whole clause of chapter 9, a clause outside it and a check of BITV 2.0.
     return [
@@ -1466,6 +1484,67 @@ export function auditItems(standard: string): typeof checklistCriteria {
 }
 
 /** The overall result of a criterion, as the API derives it. */
+/**
+ * The RGAA rates of an audit as the API computes them: each page's cell is its own result, or the whole criterion's;
+ * an audit without sample pages counts as one page.
+ */
+export function rgaaRates(
+  keys: string[],
+  own: (key: string) => AuditOutcome,
+  pages: string[],
+  pageResult: (key: string, url: string) => AuditOutcome,
+): RgaaRates {
+  const cell = (outcome: AuditOutcome): RgaaStatus =>
+    outcome === 'pass' ? 'conforming' : outcome === 'fail' ? 'nonConforming' : outcome === 'notApplicable' ? 'notApplicable' : 'notTested'
+  const grid = (pages.length === 0 ? [''] : pages).map((url) => ({
+    url,
+    cells: keys.map((key) => {
+      const result = url ? pageResult(key, url) : 'notChecked'
+      return cell(result !== 'notChecked' ? result : own(key))
+    }),
+  }))
+  const statuses = Object.fromEntries(
+    keys.map((key, index) => {
+      const cells = grid.map((page) => page.cells[index]!)
+      const status: RgaaStatus = cells.includes('nonConforming') ? 'nonConforming'
+        : cells.includes('conforming') ? 'conforming'
+        : cells.includes('notTested') ? 'notTested'
+        : 'notApplicable'
+      return [key, status]
+    }),
+  )
+  const count = (cells: RgaaStatus[], status: RgaaStatus) => cells.filter((c) => c === status).length
+  const pageRates = grid.map((page) => {
+    const met = count(page.cells, 'conforming')
+    const failed = count(page.cells, 'nonConforming')
+    return {
+      url: page.url,
+      conforming: met,
+      nonConforming: failed,
+      notApplicable: count(page.cells, 'notApplicable'),
+      notTested: count(page.cells, 'notTested'),
+      rate: met + failed === 0 ? null : met / (met + failed),
+    }
+  })
+  const values = Object.values(statuses)
+  const openCells = pageRates.reduce((sum, page) => sum + page.notTested, 0)
+  const met = count(values, 'conforming')
+  const failed = count(values, 'nonConforming')
+  const rated = pageRates.filter((page) => page.rate !== null).map((page) => page.rate!)
+  return {
+    statuses,
+    pages: pageRates,
+    openCells,
+    percentage: openCells > 0 || met + failed === 0 ? null : (met * 100) / (met + failed),
+    average: openCells > 0 || rated.length === 0 ? null : Math.round((rated.reduce((a, b) => a + b, 0) / rated.length) * 1000) / 10,
+    conforming: met,
+    nonConforming: failed,
+    notApplicable: count(values, 'notApplicable'),
+    notTested: count(values, 'notTested'),
+    complete: openCells === 0,
+  }
+}
+
 export function overallOutcome(own: AuditOutcome, pages: AuditOutcome[]): AuditOutcome {
   if (own === 'fail' || pages.includes('fail')) return 'fail'
   if (own !== 'notChecked') return own
@@ -3350,6 +3429,9 @@ export function installFakeApi(state: FakeApi) {
         if (!found.lockedAt) {
           return respond(409, { title: 'Complete and lock the audit before drafting a statement from it.', code: 'notCompleted' })
         }
+        if ((body.template === 'france') !== (found.standard === 'rgaa')) {
+          return respond(400, { errors: { template: ['An audit under the RGAA is declared with the French statement, and only it.'] } })
+        }
         const statement = draftStatement(found, list.length + 1, body)
         list.unshift(statement)
         return respond(201, statement)
@@ -3368,7 +3450,7 @@ export function installFakeApi(state: FakeApi) {
       if (method === 'PUT') {
         const content = body.content as StatementContent
         const errors: Record<string, string[]> = {}
-        for (const field of ['feedbackUrl', 'enforcementUrl', 'reportUrl'] as const) {
+        for (const field of ['feedbackUrl', 'enforcementUrl', 'reportUrl', 'multiYearPlanUrl', 'actionPlanUrl'] as const) {
           if (content[field] && !/^https?:\/\//.test(content[field])) {
             errors[field] = ['Enter an address that starts with https:// or http://.']
           }
@@ -3738,7 +3820,7 @@ export function installFakeApi(state: FakeApi) {
           checked: criteria.filter((c) => c.outcome !== 'notChecked').length,
           criteria,
           standard: found.standard,
-          standardVersion: found.standard === 'en301549' || found.standard === 'bitv' ? found.checklistVersion : null,
+          standardVersion: found.standard === 'en301549' || found.standard === 'bitv' || found.standard === 'rgaa' ? found.checklistVersion : null,
         }
         return respond(200, checklist)
       }
@@ -3772,6 +3854,8 @@ export function installFakeApi(state: FakeApi) {
             })),
             clause: c.clause,
             step: c.step ?? null,
+            wcag: found.standard === 'rgaa' ? (findRgaa(c.number)?.wcag ?? []) : null,
+            pageOutcomes: found.standard === 'rgaa' ? d.pages.map((p) => p.result.outcome) : null,
           }
         })
         const count = (status: string) => criteria.filter((c) => c.status === status).length
@@ -3796,7 +3880,16 @@ export function installFakeApi(state: FakeApi) {
           },
           criteria,
           standard: found.standard,
-          standardVersion: found.standard === 'en301549' || found.standard === 'bitv' ? found.checklistVersion : null,
+          standardVersion: found.standard === 'en301549' || found.standard === 'bitv' || found.standard === 'rgaa' ? found.checklistVersion : null,
+          rgaa:
+            found.standard === 'rgaa'
+              ? rgaaRates(
+                  items.map((c) => c.number),
+                  (key) => result(key, null)?.outcome ?? 'notChecked',
+                  found.sample.pages.map((p) => p.url),
+                  (key, url) => result(key, url)?.outcome ?? 'notChecked',
+                )
+              : null,
         }
         return respond(200, table)
       }
@@ -3808,7 +3901,11 @@ export function installFakeApi(state: FakeApi) {
           const items = list.filter(
             (report) => (report.statementId ?? null) === statementId && (report.conformanceReportId ?? null) === conformanceReportId,
           )
-          return respond(200, { defaultLanguage: state.projects[0]?.defaultLanguage ?? 'en', items })
+          // The report of an audit under the RGAA is written in French.
+          return respond(200, { defaultLanguage: found.standard === 'rgaa' ? 'fr' : (state.projects[0]?.defaultLanguage ?? 'en'), items })
+        }
+        if ((body?.kind ?? 'results') === 'results' && found.standard === 'rgaa' && body?.lang && body.lang !== 'fr') {
+          return respond(400, { errors: { lang: ['The report of an audit under the RGAA is written in French only.'] } })
         }
         if (body?.kind === 'statement') {
           const statement = state.statements[auditId!]?.find((item) => item.id === body.statementId)
@@ -3976,7 +4073,11 @@ export function installFakeApi(state: FakeApi) {
             wcagLevel: body.wcagLevel,
             auditor: body.auditor || null,
             standard: body.standard ?? 'wcag',
-            checklistVersion: body.standard === 'turkeyLevelA' ? 'V2.2.30.01' : body.standard === 'en301549' || body.standard === 'bitv' ? (body.checklistVersion ?? '3.2.1') : null,
+            checklistVersion:
+              body.standard === 'turkeyLevelA' ? 'V2.2.30.01'
+              : body.standard === 'en301549' || body.standard === 'bitv' ? (body.checklistVersion ?? '3.2.1')
+              : body.standard === 'rgaa' ? rgaaData.version
+              : null,
             platform: body.platform ?? 'web',
             institution: body.institution || null,
           })
@@ -4516,6 +4617,7 @@ export const scanComparison: ScanComparison = {
 /** The fake's statement of an audit with 55 criteria: one failed, 53 not evaluated, one passed. */
 export function draftStatement(found: Audit, index: number, input: { template: StatementTemplate; language: ProjectLanguage; basis: GermanBasis | null }): Statement {
   const basis = input.template === 'germany' ? (input.basis ?? 'bitv') : null
+  const france = input.template === 'france'
   const content: StatementContent = {
     basis,
     siteName: 'Example',
@@ -4544,6 +4646,20 @@ export function draftStatement(found: Audit, index: number, input: { template: S
     serviceDelivery: null,
     improvements: null,
     reportUrl: null,
+    multiYearPlanUrl: null,
+    actionPlanUrl: null,
+    technologies: null,
+    testEnvironment: null,
+    tools: null,
+  }
+  if (france) {
+    // France's draft: the law and the RGAA, the failed criterion with its number, and Eqlio among the tools.
+    Object.assign(content, {
+      legislation: "l'article 47 de la loi n° 2005-102 du 11 février 2005",
+      standard: `le référentiel général d'amélioration de l'accessibilité (RGAA), version ${rgaaData.version}`,
+      nonCompliances: [{ criterion: 'RGAA-1.1', text: `Critère 1.1 : ${findRgaa('1.1')!.title} Logo sans alternative textuelle.` }],
+      tools: "Eqlio (analyse automatique avec le moteur de règles axe-core, grille d'audit RGAA)",
+    })
   }
   return {
     id: `0193b0e0-0000-7000-a000-${String(index).padStart(12, '0')}`,
@@ -4567,6 +4683,23 @@ export function draftStatement(found: Audit, index: number, input: { template: S
       siteUrl: project.baseUrl,
       samplePages: found.sample.pages.length,
       summary: { total: 55, passed: 1, failed: 1, notApplicable: 0, notEvaluated: 53, metPercent: null },
+      pageUrls: found.sample.pages.map((p) => p.url),
+      standardVersion: france ? rgaaData.version : null,
+      // France's statement reports the audit's rates: 2 criteria met of 3 applicable, pages at 50 % and 100 %.
+      rgaa: france
+        ? {
+            statuses: { 'RGAA-1.1': 'nonConforming', 'RGAA-3.2': 'conforming', 'RGAA-11.1': 'conforming' },
+            pages: [],
+            openCells: 0,
+            percentage: 66.666666666666666,
+            average: 75,
+            conforming: 2,
+            nonConforming: 1,
+            notApplicable: 0,
+            notTested: 0,
+            complete: true,
+          }
+        : null,
     },
     suggested: basis === 'bfsg' ? null : 'partial',
     fullNeedsConfirmation: true,
@@ -4738,7 +4871,7 @@ export function statementMissing(template: StatementTemplate, content: Statement
   const empty = (value: string | null) => !value?.trim()
   if (empty(content.organisation)) missing.push('organisation')
   if (empty(content.scope)) missing.push('scope')
-  if (template === 'unitedKingdom' && empty(content.siteName)) missing.push('siteName')
+  if ((template === 'unitedKingdom' || template === 'france') && empty(content.siteName)) missing.push('siteName')
   if (template !== 'unitedKingdom' && !bfsg && empty(content.legislation)) missing.push('legislation')
   if (template !== 'unitedKingdom' && empty(content.standard)) missing.push('standard')
   if (!bfsg && !content.status) missing.push('status')
@@ -4755,6 +4888,13 @@ export function statementMissing(template: StatementTemplate, content: Statement
   if (!bfsg && empty(content.feedbackUrl) && empty(content.contactEmail) && empty(content.contactPhone)) missing.push('feedback')
   if (bfsg && empty(content.serviceDescription)) missing.push('serviceDescription')
   if (bfsg && empty(content.serviceDelivery)) missing.push('serviceDelivery')
+  if (template === 'france') {
+    // The RGAA's format links the multi-year plan and names the technologies and the test environment; the recourse is fixed.
+    if (empty(content.multiYearPlanUrl ?? null)) missing.push('multiYearPlanUrl')
+    if (empty(content.technologies ?? null)) missing.push('technologies')
+    if (empty(content.testEnvironment ?? null)) missing.push('testEnvironment')
+    return missing
+  }
   if (template !== 'unitedKingdom' && empty(content.enforcementBody)) missing.push('enforcementBody')
   if (template !== 'unitedKingdom' && !bfsg && empty(content.enforcementUrl)) missing.push('enforcementUrl')
   return missing

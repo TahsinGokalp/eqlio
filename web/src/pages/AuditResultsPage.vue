@@ -6,12 +6,14 @@ import { useRoute } from 'vue-router'
 import {
   api,
   criterionStatuses,
+  rgaaStatuses,
   NotFoundError,
   UnauthorizedError,
   type AuditTable,
   type AuditTableRow,
   type CriterionStatus,
 } from '@/api'
+import AuditItemTitle from '@/components/audits/AuditItemTitle.vue'
 import AuditOutcomeBadge from '@/components/audits/AuditOutcomeBadge.vue'
 import AuditReports from '@/components/audits/AuditReports.vue'
 import CriterionStatusBadge from '@/components/audits/CriterionStatusBadge.vue'
@@ -19,14 +21,15 @@ import PageHeading from '@/components/PageHeading.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Table } from '@/components/ui/table'
 import { selectClass } from '@/lib/audits'
-import { isManualClause, itemTitle } from '@/lib/en301549'
+import { isManualClause } from '@/lib/en301549'
+import { isRgaaKey } from '@/lib/rgaa'
 import { useDocumentTitle } from '@/lib/documentTitle'
 
 /**
  * An audit's results by success criterion: what the scan found and the result a person gave side by side, the status
  * that follows from the person's result only, the evidence, a summary, downloads and audit reports.
  */
-const { t, tm, rt, d, locale } = useLocaleFormats()
+const { t, tm, rt, d, n, locale } = useLocaleFormats()
 const route = useRoute()
 
 const projectId = computed(() => String(route.params.id))
@@ -72,6 +75,11 @@ function automated(row: AuditTableRow): string {
     : t(`auditResults.automated.${row.automated}`)
 }
 
+/** A rate of the RGAA, given from 0 to 100, as a percentage with up to two decimals. */
+function percent(value: number): string {
+  return n(value / 100, { style: 'percent', maximumFractionDigits: 2 })
+}
+
 function dateTime(value: string) {
   return d(new Date(value), { dateStyle: 'medium', timeStyle: 'short' })
 }
@@ -98,6 +106,9 @@ function dateTime(value: string) {
         <template v-else-if="table.standard === 'bitv'">
           {{ t('bitv.standardName', { version: table.standardVersion ?? '' }) }} · WCAG {{ table.wcagVersion }} {{ table.wcagLevel }}
         </template>
+        <template v-else-if="table.standard === 'rgaa'">
+          {{ t('rgaa.standardName', { version: table.standardVersion ?? '' }) }} · WCAG {{ table.wcagVersion }} {{ table.wcagLevel }}
+        </template>
         <template v-else>WCAG {{ table.wcagVersion }} {{ table.wcagLevel }}</template>
         <template v-if="table.scanCreatedAt"> · {{ t('checklist.scan', { date: dateTime(table.scanCreatedAt) }) }}</template>
         <template v-else> · {{ t('checklist.noScan') }}</template>
@@ -123,13 +134,58 @@ function dateTime(value: string) {
           <dt class="font-semibold">{{ t('auditResults.summary.total') }}</dt>
           <dd class="font-semibold">{{ table.summary.total }}</dd>
         </dl>
-        <p class="text-sm" data-testid="audit-results-met">
+        <p v-if="!table.rgaa" class="text-sm" data-testid="audit-results-met">
           {{
             table.summary.metPercent !== null
               ? t('auditResults.summary.met', { percent: table.summary.metPercent })
               : t('auditResults.summary.metNotShown', table.summary.notEvaluated)
           }}
         </p>
+      </section>
+
+      <section
+        v-if="table.rgaa"
+        aria-labelledby="audit-results-rgaa-heading"
+        class="grid max-w-3xl gap-3"
+        data-testid="audit-results-rgaa"
+      >
+        <h2 id="audit-results-rgaa-heading" class="text-lg font-semibold">{{ t('rgaa.results.heading') }}</h2>
+        <p class="text-sm">{{ t('rgaa.results.intro') }}</p>
+        <ul v-if="table.rgaa.complete" class="grid gap-1 text-sm font-medium" data-testid="audit-results-rgaa-rates">
+          <li data-testid="audit-results-rgaa-percentage">
+            {{ table.rgaa.percentage !== null ? t('rgaa.results.percentage', { value: percent(table.rgaa.percentage) }) : t('rgaa.results.noneApplicable') }}
+          </li>
+          <li v-if="table.rgaa.percentage !== null" data-testid="audit-results-rgaa-average">
+            {{ t('rgaa.results.average', { value: table.rgaa.average !== null ? percent(table.rgaa.average) : '–' }) }}
+          </li>
+        </ul>
+        <p v-else class="text-sm font-medium" data-testid="audit-results-rgaa-open">
+          {{ t('rgaa.results.notAvailable', { count: table.rgaa.openCells }, table.rgaa.openCells) }}
+        </p>
+        <h3 class="font-semibold">{{ t('rgaa.results.countsLabel') }}</h3>
+        <dl class="grid grid-cols-[max-content_auto] gap-x-6 gap-y-1 text-sm">
+          <template v-for="status in rgaaStatuses" :key="status">
+            <dt>{{ t(`rgaa.status.${status}`) }}</dt>
+            <dd :data-testid="`audit-results-rgaa-count-${status}`">{{ table.rgaa[status] }}</dd>
+          </template>
+        </dl>
+        <template v-if="table.rgaa.pages.length > 0 && table.pages.length > 0">
+          <h3 class="font-semibold">{{ t('rgaa.results.pagesHeading') }}</h3>
+          <ul class="grid gap-1 text-sm" data-testid="audit-results-rgaa-pages">
+            <li v-for="page in table.rgaa.pages" :key="page.url">
+              <span class="break-all">{{ page.url }}</span>:
+              {{
+                t('rgaa.results.pageRate', {
+                  rate: page.rate !== null ? percent(page.rate * 100) : t('rgaa.results.noPageRate'),
+                  conforming: page.conforming,
+                  nonConforming: page.nonConforming,
+                  notApplicable: page.notApplicable,
+                  notTested: page.notTested,
+                })
+              }}
+            </li>
+          </ul>
+        </template>
       </section>
 
       <section aria-labelledby="audit-results-rules-heading" class="grid max-w-3xl gap-2">
@@ -160,7 +216,9 @@ function dateTime(value: string) {
               <tr>
                 <th scope="col" class="p-2 text-left font-semibold">
                   {{
-                    table.standard === 'bitv'
+                    table.standard === 'rgaa'
+                      ? t('rgaa.criterionColumn')
+                      : table.standard === 'bitv'
                       ? t('bitv.step')
                       : table.standard === 'en301549'
                         ? t('en301549.clause')
@@ -180,10 +238,16 @@ function dateTime(value: string) {
                     :to="{ name: 'audit-criterion', params: { id: projectId, auditId, criterion: row.number } }"
                     class="text-primary font-medium underline underline-offset-4"
                   >
-                    {{ itemTitle(row) }}
+                    <AuditItemTitle :item="row" />
                   </RouterLink>
                   <span class="text-muted-foreground block text-xs">
-                    {{ isManualClause(row) ? t('en301549.manualClause') : t('auditResults.table.level', { level: row.level }) }}
+                    {{
+                      isRgaaKey(row.number)
+                        ? t('rgaa.wcag', { criteria: (row.wcag ?? []).join(', ') })
+                        : isManualClause(row)
+                          ? t('en301549.manualClause')
+                          : t('auditResults.table.level', { level: row.level })
+                    }}
                   </span>
                 </th>
                 <td class="p-2" data-testid="audit-results-automated">
@@ -251,7 +315,7 @@ function dateTime(value: string) {
         </p>
       </section>
 
-      <AuditReports :project-id="projectId" :audit-id="auditId" />
+      <AuditReports :project-id="projectId" :audit-id="auditId" :french-only="table.standard === 'rgaa'" />
     </template>
   </div>
 </template>

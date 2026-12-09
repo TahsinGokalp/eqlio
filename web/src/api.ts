@@ -707,6 +707,8 @@ export interface IssueGroup {
   priority?: IssuePriority | null
   /** The modes it was found in on any page. */
   modes?: DisplayMode[] | null
+  /** The RGAA criteria it belongs to, such as `1.1`: from the RGAA tests its rule names, or the criterion it was recorded from. */
+  rgaa?: string[] | null
 }
 
 /** A user group an issue mostly affects (Eqlio's own estimate from its success criteria). */
@@ -863,6 +865,8 @@ export interface IssueQuery {
   criterion?: string
   /** An EN 301 549 clause, for example `9.1.4.3`. */
   clause?: string
+  /** RGAA criteria, for example `1.1`; several are separated by commas. */
+  rgaa?: string
   level?: 'A' | 'AA' | 'AAA'
   /** Part of a page address. */
   url?: string
@@ -944,6 +948,8 @@ export interface IssueDetail {
   priority?: IssuePriority | null
   /** The modes it was found in on any page. */
   modes?: DisplayMode[] | null
+  /** The RGAA criteria it belongs to, such as `1.1`. */
+  rgaa?: string[] | null
 }
 
 function auditPath(projectId: string, id: string): string {
@@ -2008,11 +2014,12 @@ export interface LdapUserTestResult {
 
 export type AuditStatus = 'draft' | 'inProgress' | 'completed'
 /**
- * What an audit is checked against: WCAG criteria, the ministry's Level A checklist (Türkiye), EN 301 549, or the test
- * steps for Germany's BITV 2.0 (the clauses of an EN 301 549 version split into steps, with the checks BITV 2.0 adds).
+ * What an audit is checked against: WCAG criteria, the ministry's Level A checklist (Türkiye), EN 301 549, the test
+ * steps for Germany's BITV 2.0 (the clauses of an EN 301 549 version split into steps, with the checks BITV 2.0 adds),
+ * or France's RGAA (its criteria, numbered `RGAA-1.1`, against WCAG 2.1 Levels A and AA; see docs/rgaa.md).
  */
-export type AuditStandard = 'wcag' | 'turkeyLevelA' | 'en301549' | 'bitv'
-export const auditStandards: AuditStandard[] = ['wcag', 'turkeyLevelA', 'en301549', 'bitv']
+export type AuditStandard = 'wcag' | 'turkeyLevelA' | 'en301549' | 'bitv' | 'rgaa'
+export const auditStandards: AuditStandard[] = ['wcag', 'turkeyLevelA', 'en301549', 'bitv', 'rgaa']
 
 /**
  * The versions of EN 301 549 an audit can follow, as the API keeps them (see docs/en-301-549.md): the WCAG version of
@@ -2277,7 +2284,10 @@ export interface ChecklistItem {
   updatedAt: string | null
   /** For an audit against EN 301 549, the clause the item stands for; a clause checked by hand has it as its number. */
   clause: string | null
-  /** For an audit under BITV 2.0, the test step the item stands for, such as `9.1.1.1a` or `BITV-4.1`. */
+  /**
+   * For an audit under BITV 2.0, the test step the item stands for, such as `9.1.1.1a` or `BITV-4.1`; under the RGAA,
+   * the criterion's number (`1.1` for `RGAA-1.1`).
+   */
   step?: string | null
 }
 
@@ -2683,8 +2693,12 @@ export interface AuditTableRow {
   evidence: { id: number; kind: EvidenceKind; pageUrl: string | null; value: string; note: string | null; filePath: string | null }[]
   /** For an audit against EN 301 549, the clause the row stands for. */
   clause: string | null
-  /** For an audit under BITV 2.0, the test step the row stands for. */
+  /** For an audit under BITV 2.0, the test step the row stands for; under the RGAA, the criterion's number. */
   step?: string | null
+  /** For an audit under the RGAA, the WCAG success criteria the criterion maps to. */
+  wcag?: string[] | null
+  /** For an audit under the RGAA, the result on each page of the sample, in the sample's order. */
+  pageOutcomes?: AuditOutcome[] | null
 }
 
 export interface AuditTableSummary {
@@ -2711,8 +2725,33 @@ export interface AuditTable {
   summary: AuditTableSummary
   criteria: AuditTableRow[]
   standard: AuditStandard
-  /** For EN 301 549 and BITV 2.0, the version of EN 301 549. */
+  /** For EN 301 549 and BITV 2.0, the version of EN 301 549; for the RGAA, its version. */
   standardVersion: string | null
+  /** For an audit under the RGAA, the rates its method gives. */
+  rgaa?: RgaaRates | null
+}
+
+/** What an RGAA criterion adds up to over the sample: conforming, non-conforming, not applicable or not tested. */
+export type RgaaStatus = 'conforming' | 'nonConforming' | 'notApplicable' | 'notTested'
+export const rgaaStatuses: RgaaStatus[] = ['conforming', 'nonConforming', 'notApplicable', 'notTested']
+
+/** The rates of an audit under the RGAA (see docs/rgaa.md). */
+export interface RgaaRates {
+  /** Each criterion's status over the sample, by its key (`RGAA-1.1`). */
+  statuses: Record<string, RgaaStatus>
+  /** Each page's counts and rate (0 to 1; null when no criterion applies to it). */
+  pages: { url: string; conforming: number; nonConforming: number; notApplicable: number; notTested: number; rate: number | null }[]
+  /** Results (criterion and page) still open; the rates wait for every one. */
+  openCells: number
+  /** The share of criteria met, 0 to 100; null while a result is open or when no criterion applies. */
+  percentage: number | null
+  /** The average rate of the pages, 0 to 100 with one decimal; null while a result is open or no criterion applies. */
+  average: number | null
+  conforming: number
+  nonConforming: number
+  notApplicable: number
+  notTested: number
+  complete: boolean
 }
 
 /** Whether reports may be shared by link in this installation, and the links' lifetimes in days. */
@@ -2785,14 +2824,16 @@ export interface AuditReportList {
 }
 
 /** The model an accessibility statement follows (see docs/statements.md). */
-export type StatementTemplate = 'eu' | 'germany' | 'unitedKingdom'
-export const statementTemplates: StatementTemplate[] = ['eu', 'germany', 'unitedKingdom']
+export type StatementTemplate = 'eu' | 'germany' | 'unitedKingdom' | 'france'
+/** France's template is drafted only from an audit under the RGAA, and such an audit has no other. */
+export const statementTemplates: StatementTemplate[] = ['eu', 'germany', 'unitedKingdom', 'france']
 
 /** The languages each template is written in; the first is the default. */
 export const statementLanguages: Record<StatementTemplate, ProjectLanguage[]> = {
   eu: ['en', 'tr', 'de', 'es', 'it', 'nl', 'pt', 'pl'],
   germany: ['de'],
   unitedKingdom: ['en'],
+  france: ['fr'],
 }
 
 /** For the German template: public bodies (BGG and BITV 2.0) or service providers (BFSG). */
@@ -2839,6 +2880,16 @@ export interface StatementContent {
   serviceDelivery: string | null
   improvements: string | null
   reportUrl: string | null
+  /** For France: the multi-year accessibility plan (schéma pluriannuel). */
+  multiYearPlanUrl?: string | null
+  /** For France: the action plan of the current year. */
+  actionPlanUrl?: string | null
+  /** For France: the technologies the site is built with. */
+  technologies?: string | null
+  /** For France: the user agents and assistive technologies the audit was done with. */
+  testEnvironment?: string | null
+  /** For France: the tools used during the evaluation. */
+  tools?: string | null
 }
 
 export interface StatementSummary {
@@ -2876,6 +2927,12 @@ export interface Statement {
     siteUrl: string
     samplePages: number
     summary: AuditTableSummary
+    /** The addresses of the sample's pages, in order. */
+    pageUrls?: string[] | null
+    /** For an audit under the RGAA, its rates. */
+    rgaa?: RgaaRates | null
+    /** The version of the audit's standard (EN 301 549 or the RGAA). */
+    standardVersion?: string | null
   }
   /** The status the audit's results point to; a person still chooses. */
   suggested: ComplianceStatus | null

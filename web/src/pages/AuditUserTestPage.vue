@@ -32,6 +32,7 @@ import { Input } from '@/components/ui/input'
 import { selectClass, today } from '@/lib/audits'
 import { useDocumentTitle } from '@/lib/documentTitle'
 import { commonErrorMessage } from '@/lib/errors'
+import { frenchLang, isRgaaKey } from '@/lib/rgaa'
 import { taskTemplates, testCombinations, type TaskTemplate } from '@/lib/userTests'
 import { hasRole } from '@/session'
 
@@ -799,7 +800,14 @@ function dateTime(value: string) {
               <FormField id="issue-criterion" v-slot="field" :label="t('userTests.issues.criterion')" :error="issueErrors.criterion">
                 <select v-bind="field" v-model="issueForm.criterion" :class="selectClass" data-testid="user-test-issue-criterion">
                   <option value="" disabled>{{ t('userTests.issues.criterionChoose') }}</option>
-                  <option v-for="item in criteria" :key="item.number" :value="item.number">{{ criterionLabel(item) }}</option>
+                  <option
+                    v-for="item in criteria"
+                    :key="item.number"
+                    :value="item.number"
+                    :lang="isRgaaKey(item.number) ? frenchLang(locale) : undefined"
+                  >
+                    {{ criterionLabel(item) }}
+                  </option>
                 </select>
               </FormField>
             </div>

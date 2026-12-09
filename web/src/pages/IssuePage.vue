@@ -24,6 +24,7 @@ import { refreshAiStatus, useAiStatus } from '@/composables/useAiStatus'
 import { useRuleText } from '@/rules/ruleText'
 import { useDocumentTitle } from '@/lib/documentTitle'
 import { isBitvCheck } from '@/lib/en301549'
+import { findRgaa, frenchLang, isRgaaKey } from '@/lib/rgaa'
 import { hasRole } from '@/session'
 
 const { t, d, locale } = useLocaleFormats()
@@ -130,6 +131,18 @@ function modeNames(modes: string[]): string {
 const selectClass =
   'border-input bg-background focus-visible:ring-ring h-9 w-full max-w-sm rounded-md border px-3 text-sm outline-hidden focus-visible:ring-2'
 
+const fr = computed(() => frenchLang(locale.value))
+
+/**
+ * The RGAA criteria of the issue that its criteria do not already name, with their questions (an issue recorded from an
+ * RGAA criterion has it among its criteria).
+ */
+const rgaaCriteria = computed(() =>
+  (issue.value?.rgaa ?? [])
+    .filter((number) => !issue.value?.criteria.some((c) => c.number === `RGAA-${number}`))
+    .map((number) => ({ number, title: findRgaa(number)?.title ?? '' })),
+)
+
 /** A criterion of the issue with the EN 301 549 clause that requires it, or the clause checked by hand it was recorded from. */
 function criterionText(criterion: WcagCriterion): string {
   if (isBitvCheck(criterion.number)) {
@@ -185,7 +198,11 @@ function criterionText(criterion: WcagCriterion): string {
             <dt class="text-muted-foreground">{{ t('results.criteria') }}</dt>
             <dd>
               <template v-for="criterion in issue.criteria" :key="criterion.number">
-                {{ criterionText(criterion) }}
+                <template v-if="isRgaaKey(criterion.number)">
+                  {{ t('rgaa.issues.label', { number: criterion.number.slice('RGAA-'.length) }) }}
+                  <span :lang="fr" data-testid="issue-rgaa-name">{{ criterion.name }}</span>
+                </template>
+                <template v-else>{{ criterionText(criterion) }}</template>
               </template>
             </dd>
           </template>
@@ -264,6 +281,15 @@ function criterionText(criterion: WcagCriterion): string {
           </ul>
         </template>
         <p v-else-if="issue.bestPractice" class="text-sm">{{ t('results.bestPractice') }}</p>
+        <template v-if="rgaaCriteria.length > 0">
+          <h3 class="font-medium">{{ t('rgaa.issues.filter') }}</h3>
+          <ul class="grid gap-1 text-sm" data-testid="issue-rgaa">
+            <li v-for="criterion in rgaaCriteria" :key="criterion.number">
+              {{ t('rgaa.issues.label', { number: criterion.number }) }}
+              <span v-if="criterion.title" :lang="fr">{{ criterion.title }}</span>
+            </li>
+          </ul>
+        </template>
         <GuideHint :rule-id="issue.ruleId" />
       </section>
 
