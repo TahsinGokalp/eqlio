@@ -76,7 +76,8 @@
       "scan": "Raport ze skanowania",
       "audit": "Raport z audytu",
       "review": "Raport z przeglądu",
-      "statement": "Deklaracja dostępności"
+      "statement": "Deklaracja dostępności",
+      "conformance": "Raport zgodności w zakresie dostępności"
     },
     "createdBy": "Autor",
     "deletedUser": "usunięty użytkownik",

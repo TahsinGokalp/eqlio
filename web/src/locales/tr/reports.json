@@ -76,7 +76,8 @@
       "scan": "Tarama raporu",
       "audit": "Denetim raporu",
       "review": "İnceleme raporu",
-      "statement": "Erişilebilirlik beyanı"
+      "statement": "Erişilebilirlik beyanı",
+      "conformance": "Erişilebilirlik uygunluk raporu"
     },
     "createdBy": "Oluşturan",
     "deletedUser": "silinmiş bir kullanıcı",

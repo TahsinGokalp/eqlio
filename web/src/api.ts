@@ -2723,7 +2723,7 @@ export interface ReportSharing {
 }
 
 /** What a shared link shows: a scan report, an audit's results, the Turkish review report or a statement. */
-export type ReportShareKind = 'scan' | 'audit' | 'review' | 'statement'
+export type ReportShareKind = 'scan' | 'audit' | 'review' | 'statement' | 'conformance'
 
 /** A read-only link to one report; its secret is shown only when it is created. */
 export interface ReportShare {
@@ -2758,7 +2758,7 @@ export interface ReportShareList {
 }
 
 /** A report of one audit in one language; its files are at `api.auditReportFileUrl` once it is ready. */
-export type AuditReportKind = 'results' | 'review' | 'statement'
+export type AuditReportKind = 'results' | 'review' | 'statement' | 'conformance'
 
 export interface AuditReport {
   id: string
@@ -2767,6 +2767,8 @@ export interface AuditReport {
   kind: AuditReportKind
   /** For a statement's files, the statement. */
   statementId?: string | null
+  /** For a conformance report's files, the conformance report. */
+  conformanceReportId?: string | null
   language: ProjectLanguage
   status: ReportStatus
   createdAt: string
@@ -2882,6 +2884,124 @@ export interface Statement {
   failed: { number: string; name: string; note: string | null }[]
   /** Mandatory content still missing, by field name; files are built only when it is empty. */
   missing: string[]
+}
+
+/** Which standards an accessibility conformance report covers (see docs/conformance-reports.md). */
+export type ConformanceEdition = 'wcag' | 'section508' | 'eu' | 'international'
+export const conformanceEditions: ConformanceEdition[] = ['wcag', 'section508', 'eu', 'international']
+/** The languages a conformance report is written in; the first is the default. */
+export const conformanceLanguages: ProjectLanguage[] = ['en', 'tr', 'de']
+
+export type ConformanceLevel = 'supports' | 'partiallySupports' | 'doesNotSupport' | 'notApplicable' | 'notEvaluated'
+export const conformanceLevels: ConformanceLevel[] = ['supports', 'partiallySupports', 'doesNotSupport', 'notApplicable', 'notEvaluated']
+
+export type ConformanceStandard = 'wcag' | 'section508' | 'en301549'
+
+export interface ConformanceEntry {
+  chapter: string
+  number: string
+  level: ConformanceLevel | null
+  remarks: string | null
+}
+
+export interface ConformanceChapterEntry {
+  chapter: string
+  notApplicable: boolean
+  notes: string | null
+}
+
+/** What a conformance report says; dates are yyyy-mm-dd. */
+export interface ConformanceContent {
+  productName: string | null
+  productVersion: string | null
+  productDescription: string | null
+  reportDate: string | null
+  vendorName: string | null
+  contactName: string | null
+  contactEmail: string | null
+  contactPhone: string | null
+  contactUrl: string | null
+  authorName: string | null
+  authorCompany: string | null
+  authorEmail: string | null
+  notes: string | null
+  evaluationMethods: string | null
+  legalDisclaimer: string | null
+  chapters: ConformanceChapterEntry[]
+  entries: ConformanceEntry[]
+}
+
+export interface ConformanceRow {
+  number: string
+  name: string
+  /** The language of the name when it is not the report's (titles without a translation stay English). */
+  nameLanguage: string | null
+  wcagLevel: string | null
+  wcagVersion: string | null
+  /** The criterion's status in the audit; null when the audit does not cover it. */
+  auditStatus: CriterionStatus | null
+  auditNote: string | null
+  pagesFailed: number
+  pagesChecked: number
+  /** The level the audit points to; a person chooses. */
+  suggested: ConformanceLevel | null
+  level: ConformanceLevel | null
+  remarks: string | null
+}
+
+export interface ConformanceChapter {
+  id: string
+  standard: ConformanceStandard
+  /** EN 301 549 clause 9: its requirements are the WCAG tables. */
+  seeWcag: boolean
+  /** Hardware or telephony, which a website does not have; suggested as not applicable as a whole. */
+  usuallyNotApplicable: boolean
+  notApplicable: boolean
+  notes: string | null
+  rows: ConformanceRow[]
+}
+
+export interface ConformanceReportSummary {
+  id: string
+  edition: ConformanceEdition
+  language: ProjectLanguage
+  productName: string | null
+  missing: number
+  undecided: number
+  notEvaluated: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ConformanceReport {
+  id: string
+  auditId: string
+  edition: ConformanceEdition
+  language: ProjectLanguage
+  content: ConformanceContent
+  createdAt: string
+  updatedAt: string
+  audit: {
+    auditId: string
+    auditName: string
+    date: string
+    auditor: string | null
+    standard: AuditStandard
+    standardVersion: string | null
+    wcagVersion: string
+    wcagLevel: string
+    lockedAt: string | null
+    projectName: string
+    siteUrl: string
+    samplePages: number
+    summary: AuditTableSummary
+  }
+  chapters: ConformanceChapter[]
+  /** Mandatory content still missing, by field name (`levels` while a criterion has no level). */
+  missing: string[]
+  undecided: number
+  /** Criteria marked not evaluated; while any is, the report says it is not complete. */
+  notEvaluated: number
 }
 
 export interface AuditInput {
@@ -3790,8 +3910,11 @@ export const api = {
   /** Download address of the audit's results by criterion; the browser sends the session cookie with it. */
   auditTableExportUrl: (projectId: string, id: string, format: 'csv' | 'json', language: string) =>
     `${auditPath(projectId, id)}/table/export?` + queryString({ format, lang: language }),
-  listAuditReports: (projectId: string, id: string, statementId?: string) =>
-    request<AuditReportList>(`${auditPath(projectId, id)}/reports` + (statementId ? `?${queryString({ statementId })}` : '')),
+  listAuditReports: (projectId: string, id: string, statementId?: string, conformanceReportId?: string) =>
+    request<AuditReportList>(
+      `${auditPath(projectId, id)}/reports` +
+        (statementId ? `?${queryString({ statementId })}` : conformanceReportId ? `?${queryString({ conformanceReportId })}` : ''),
+    ),
   /** Queues an audit report; a report in that language already being prepared is answered instead. */
   createAuditReport: (
     projectId: string,
@@ -3803,7 +3926,15 @@ export const api = {
   ) =>
     request<AuditReport>(`${auditPath(projectId, id)}/reports`, {
       method: 'POST',
-      body: json(statementId ? { lang: language, kind, statementId } : nameTesters ? { lang: language, kind, nameTesters } : { lang: language, kind }),
+      body: json(
+        statementId && kind === 'conformance'
+          ? { lang: language, kind, conformanceReportId: statementId }
+          : statementId
+            ? { lang: language, kind, statementId }
+            : nameTesters
+              ? { lang: language, kind, nameTesters }
+              : { lang: language, kind },
+      ),
     }),
   listUserTests: (projectId: string, id: string) => request<UserTestList>(`${auditPath(projectId, id)}/user-tests`),
   createUserTest: (projectId: string, id: string, session: TestSessionInput) =>
@@ -3840,6 +3971,22 @@ export const api = {
     }),
   deleteStatement: (projectId: string, id: string, statementId: string) =>
     request<void>(`${auditPath(projectId, id)}/statements/${encodeURIComponent(statementId)}`, { method: 'DELETE' }),
+  listConformanceReports: (projectId: string, id: string) =>
+    request<ConformanceReportSummary[]>(`${auditPath(projectId, id)}/conformance-reports`),
+  createConformanceReport: (projectId: string, id: string, input: { edition: ConformanceEdition; language: ProjectLanguage }) =>
+    request<ConformanceReport>(`${auditPath(projectId, id)}/conformance-reports`, { method: 'POST', body: json(input) }),
+  getConformanceReport: (projectId: string, id: string, reportId: string) =>
+    request<ConformanceReport>(`${auditPath(projectId, id)}/conformance-reports/${encodeURIComponent(reportId)}`),
+  updateConformanceReport: (projectId: string, id: string, reportId: string, content: ConformanceContent) =>
+    request<ConformanceReport>(`${auditPath(projectId, id)}/conformance-reports/${encodeURIComponent(reportId)}`, {
+      method: 'PUT',
+      body: json({ content }),
+    }),
+  deleteConformanceReport: (projectId: string, id: string, reportId: string) =>
+    request<void>(`${auditPath(projectId, id)}/conformance-reports/${encodeURIComponent(reportId)}`, { method: 'DELETE' }),
+  /** Download address of the OpenACR file or the editable document; the browser sends the session cookie with it. */
+  conformanceReportFileUrl: (projectId: string, id: string, reportId: string, format: 'openacr' | 'document') =>
+    `${auditPath(projectId, id)}/conformance-reports/${encodeURIComponent(reportId)}/${format}`,
   getReview: (projectId: string, id: string) => request<TurkeyReview>(`${auditPath(projectId, id)}/review`),
   /** Answers a question of the Turkish checklist; an empty answer, note and evidence clears it. */
   answerReviewQuestion: (

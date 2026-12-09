@@ -76,7 +76,8 @@
       "scan": "Scanbericht",
       "audit": "Prüfbericht",
       "review": "Überprüfungsbericht",
-      "statement": "Erklärung zur Barrierefreiheit"
+      "statement": "Erklärung zur Barrierefreiheit",
+      "conformance": "Konformitätsbericht zur Barrierefreiheit"
     },
     "createdBy": "Erstellt von",
     "deletedUser": "einem gelöschten Konto",

@@ -1,0 +1,188 @@
+{
+  "title": "Informes de conformidad de accesibilidad",
+  "documentTitle": "Informes de conformidad de accesibilidad: {name}",
+  "intro": "Redacte a partir de esta auditoría un informe de conformidad de accesibilidad, como los que suelen pedir quienes compran software: los datos del producto y, para cada criterio, un nivel de conformidad con observaciones. La auditoría sugiere un nivel; una persona lo elige y escribe las observaciones.",
+  "responsibility": "La empresa que publica un informe de conformidad es responsable de lo que dice. Eqlio prepara un borrador a partir de la auditoría; los niveles y las observaciones los eligen y escriben personas, y el informe no es una certificación.",
+  "auditIntro": "Redacte un informe de conformidad de accesibilidad a partir de esta auditoría completada: WCAG, Section 508, UE (EN 301 549) o internacional.",
+  "auditIntroUnlocked": "Cuando la auditoría esté completada y bloqueada, podrá redactarse a partir de ella un informe de conformidad de accesibilidad.",
+  "open": "Informes de conformidad",
+  "backToAudit": "Volver a la auditoría",
+  "notFound": "No se encontró esta auditoría.",
+  "loadFailed": "No se pudieron cargar los informes de conformidad. Inténtelo de nuevo más tarde.",
+  "listHeading": "Informes de conformidad de esta auditoría",
+  "empty": "Aún no se ha redactado ningún informe de conformidad a partir de esta auditoría.",
+  "noProduct": "Sin nombre de producto",
+  "undecidedCount": "Un criterio aún no tiene nivel | {count} criterios aún no tienen nivel",
+  "missingCount": "Falta un elemento obligatorio | Faltan {count} elementos obligatorios",
+  "incompleteCount": "No completo: un criterio sin evaluar | No completo: {count} criterios sin evaluar",
+  "ready": "Listo para sus archivos",
+  "updated": "Último cambio: {date}",
+  "unsupported": "Un informe de conformidad se redacta a partir de una auditoría según WCAG o EN 301 549.",
+  "notCompleted": "Un informe de conformidad se redacta a partir de una auditoría completada. Primero complete la auditoría y bloquéela en la lista de comprobación.",
+  "openChecklist": "Abrir la lista de comprobación",
+  "newHeading": "Redactar un informe de conformidad",
+  "editionLegend": "Edición",
+  "edition": {
+    "wcag": "WCAG",
+    "section508": "Section 508",
+    "eu": "UE (EN 301 549)",
+    "international": "Internacional"
+  },
+  "editionHint": {
+    "wcag": "Los criterios de conformidad de WCAG de la versión de la auditoría, niveles A y AA (y AAA en una auditoría de nivel AAA).",
+    "section508": "Los criterios de conformidad de WCAG y los capítulos de las normas Revised Section 508 de los Estados Unidos: criterios de rendimiento funcional, hardware, software, y documentación y servicios de soporte.",
+    "eu": "Los criterios de conformidad de WCAG y las cláusulas de la norma europea EN 301 549 V3.2.1 que no son criterios de conformidad de WCAG.",
+    "international": "Los criterios de conformidad de WCAG, los capítulos de Revised Section 508 y las cláusulas de EN 301 549 en un solo informe."
+  },
+  "language": "Idioma del informe",
+  "languageHint": "Un informe de conformidad se redacta en inglés, turco o alemán, sea cual sea el idioma de esta interfaz.",
+  "create": "Redactar el informe",
+  "creating": "Redactando…",
+  "createFailed": "No se pudo redactar el informe. Inténtelo de nuevo.",
+  "level": {
+    "supports": "Admite",
+    "partiallySupports": "Admite parcialmente",
+    "doesNotSupport": "No admite",
+    "notApplicable": "No aplicable",
+    "notEvaluated": "No evaluado"
+  },
+  "standard": {
+    "wcag": "WCAG {version}",
+    "section508": "Revised Section 508",
+    "en301549": "EN 301 549"
+  },
+  "chapter": {
+    "success_criteria_level_a": "Criterios de conformidad, nivel A",
+    "success_criteria_level_aa": "Criterios de conformidad, nivel AA",
+    "success_criteria_level_aaa": "Criterios de conformidad, nivel AAA",
+    "functional_performance_criteria": "Capítulo 3: Criterios de rendimiento funcional",
+    "hardware": "Capítulo 4: Hardware",
+    "software": "Capítulo 5: Software",
+    "support_documentation_and_services": "Capítulo 6: Documentación y servicios de soporte",
+    "en_301_549_functional_performance": "Cláusula 4: Declaraciones de prestaciones funcionales",
+    "en_301_549_generic_requirements": "Cláusula 5: Requisitos genéricos",
+    "en_301_549_ict_with_two-way_voice": "Cláusula 6: TIC con comunicación de voz bidireccional",
+    "en_301_549_ict_with_video": "Cláusula 7: TIC con capacidades de video",
+    "en_301_549_hardware": "Cláusula 8: Hardware",
+    "en_301_549_web": "Cláusula 9: Web",
+    "en_301_549_non-web-documents": "Cláusula 10: Documentos no web",
+    "en_301_549_software": "Cláusula 11: Software",
+    "en_301_549_documentation_and_support_services": "Cláusula 12: Documentación y servicios de soporte",
+    "en_301_549_ict_providing_relay_or_emergency_service_access": "Cláusula 13: TIC que proporcionan acceso a servicios de retransmisión o de emergencia"
+  },
+  "files": {
+    "heading": "HTML y PDF",
+    "intro": "Una página HTML accesible y el mismo informe en PDF etiquetado, en el idioma del informe. Muestran el informe tal como estaba guardado en el momento de generarlos.",
+    "incomplete": "Al informe todavía le falta contenido obligatorio. Consulte la lista al principio de la página.",
+    "language": "Los archivos se redactan en {language}, el idioma del informe.",
+    "create": "Crear los archivos"
+  },
+  "downloads": {
+    "heading": "Documento editable y OpenACR",
+    "intro": "Un documento de procesador de textos (.docx) para seguir editándolo, y el informe como archivo OpenACR (YAML), el formato legible por máquina del proyecto OpenACR de la GSA. Ambos se generan a partir del informe tal como se guardó por última vez.",
+    "notYet": "Disponible cuando esté el contenido obligatorio y cada criterio tenga un nivel.",
+    "document": "Descargar el documento (.docx)",
+    "openacr": "Descargar OpenACR (YAML)"
+  },
+  "editor": {
+    "title": "Informe de conformidad",
+    "documentTitle": "Informe de conformidad: {edition}",
+    "back": "Volver a los informes de conformidad",
+    "notFound": "No se encontró este informe de conformidad.",
+    "fromAudit": {
+      "heading": "Según la auditoría",
+      "counts": "{total} criterios: {passed} superados, {failed} no superados, {notApplicable} no aplicables, {notEvaluated} sin evaluar.",
+      "suggestions": "Cada criterio muestra el nivel que indica la auditoría: superado corresponde a admite; un fallo en menos de la mitad de las páginas de la muestra, a admite parcialmente; un fallo en más páginas o en todo el criterio, a no admite; sin evaluar sigue como no evaluado. No se elige nada por usted."
+    },
+    "suggestions": {
+      "button": "Usar las sugerencias de la auditoría",
+      "count": "No queda ninguna sugerencia por usar. | Un criterio o capítulo sin nivel puede tomar la sugerencia. | {count} criterios o capítulos sin nivel pueden tomar la sugerencia.",
+      "applied": "Sugerencias usadas: {levels} niveles, {chapters} capítulos excluidos como no aplicables. Revíselos y guarde."
+    },
+    "incomplete": "Mientras un criterio esté marcado como no evaluado, el informe indica que no está completo. | Mientras {count} criterios estén marcados como no evaluados, el informe indica que no está completo.",
+    "missing": {
+      "heading": "Antes de poder generar los archivos",
+      "intro": "Los archivos se generan cuando se indique lo siguiente:",
+      "levels": "Un nivel para un criterio más | Un nivel para {count} criterios más"
+    },
+    "sections": {
+      "product": "Producto",
+      "contact": "Empresa y contacto",
+      "evaluation": "Evaluación"
+    },
+    "fields": {
+      "productName": "Nombre del producto",
+      "productVersion": "Versión",
+      "productDescription": "Descripción del producto",
+      "reportDate": "Fecha del informe",
+      "vendorName": "Empresa",
+      "contactName": "Persona de contacto",
+      "contactEmail": "Correo electrónico de contacto",
+      "contactPhone": "Teléfono de contacto",
+      "contactUrl": "Página web de contacto",
+      "authorName": "Preparado por",
+      "authorCompany": "Organización de quien lo preparó",
+      "authorEmail": "Correo electrónico de quien lo preparó",
+      "notes": "Notas",
+      "evaluationMethods": "Métodos de evaluación utilizados",
+      "legalDisclaimer": "Aviso legal"
+    },
+    "hints": {
+      "vendorName": "El título del informe es “[empresa] Accessibility Conformance Report”.",
+      "author": "Cuando el informe lo preparó alguien distinto de la empresa, por ejemplo un tercero:",
+      "evaluationMethods": "Cómo se probó el producto: por ejemplo, una auditoría manual de una muestra de páginas con teclado y lectores de pantalla, y comprobaciones automáticas."
+    },
+    "chapters": {
+      "heading": "Criterios",
+      "intro": "Elija un nivel para cada criterio y explíquelo en las observaciones. Un capítulo que no se aplica al producto, como el hardware en un sitio web, puede excluirse por completo.",
+      "navLabel": "Capítulos",
+      "leftOut": "excluido como no aplicable",
+      "undecided": "un criterio sin nivel | {count} criterios sin nivel",
+      "seeWcag": "Los requisitos de la cláusula 9 son los criterios de conformidad de WCAG de los niveles A y AA; se recogen en las tablas de WCAG.",
+      "notApplicable": "Este capítulo no se aplica al producto",
+      "usuallyNotApplicable": "Suele excluirse en un sitio web.",
+      "notes": "Notas sobre {chapter}"
+    },
+    "row": {
+      "audit": "Auditoría: {facts}.",
+      "notInAudit": "no forma parte de la auditoría",
+      "status": {
+        "passed": "superado",
+        "failed": "no superado",
+        "notApplicable": "no aplicable",
+        "notEvaluated": "sin evaluar"
+      },
+      "failedPages": "{status} en {failed} de {checked} páginas comprobadas",
+      "suggested": "Sugerido: {level}.",
+      "note": "Nota de la auditoría: {note}",
+      "level": "Nivel de {number}",
+      "choose": "Elegir un nivel",
+      "useSuggestion": "Usar la sugerencia",
+      "useSuggestionLabel": "para {number}",
+      "suggestionUsed": "{number}: se eligió {level}.",
+      "remarks": "Observaciones sobre {number}"
+    },
+    "errors": {
+      "url": "Introduzca una dirección que empiece por https:// o http://.",
+      "email": "Introduzca una dirección de correo electrónico válida.",
+      "length": "El texto es demasiado largo.",
+      "entries": "No se pudieron guardar algunos niveles u observaciones. Revise las observaciones: cada una puede tener hasta 2000 caracteres."
+    },
+    "unsaved": "Los cambios se conservan al guardar. Un criterio aún no tiene nivel. | Los cambios se conservan al guardar. {count} criterios aún no tienen nivel.",
+    "save": "Guardar el informe",
+    "saving": "Guardando…",
+    "saved": "El informe se ha guardado.",
+    "saveFailed": "No se pudo guardar el informe. Inténtelo de nuevo.",
+    "delete": {
+      "heading": "Eliminar este informe",
+      "intro": "Al eliminar el informe se eliminan también sus archivos. La auditoría no cambia.",
+      "button": "Eliminar el informe",
+      "title": "¿Eliminar este informe de conformidad?",
+      "body": "Se eliminan el informe y sus archivos. Esta acción no se puede deshacer.",
+      "confirm": "Eliminar",
+      "deleting": "Eliminando…",
+      "done": "El informe se ha eliminado.",
+      "failed": "No se pudo eliminar el informe. Inténtelo de nuevo."
+    }
+  }
+}

@@ -589,7 +589,7 @@ const auditPages = [
   { url: 'https://www.example.com/search?q=opening', title: 'Search', pageType: 'search', reason: 'manual', note: null },
 ]
 const auditBase = {
-  id: 'au1', projectId: 'p1', name: 'Accessibility audit of the customer portal before the spring release', date: '2026-12-04', wcagVersion: '2.2', wcagLevel: 'AA',
+  id: 'au1', projectId: 'p1', name: 'Accessibility audit of the customer portal before the spring release', date: '2026-12-04', standard: 'wcag', wcagVersion: '2.2', wcagLevel: 'AA',
   auditor: 'Accessibility team', lockedAt: null, lockedBy: null, createdAt: '2026-12-04T09:00:00Z', updatedAt: '2026-12-04T09:00:00Z',
 }
 function auditOf(state) {
@@ -801,6 +801,40 @@ function statementOf(id) {
   }
 }
 const statementSummaries = statements.map((s) => ({ id: s.id, template: s.template, language: s.language, basis: s.content.basis, status: s.content.status, missing: s.missing.length, createdAt: '2026-12-06T09:30:00Z', updatedAt: '2026-12-06T09:30:00Z' }))
+
+/** A Section 508 conformance report of the locked audit au1, with long names, a chapter left out and criteria not yet decided. */
+const conformanceRow = (number, name, wcagLevel, auditStatus, suggested, level, remarks) => ({
+  number, name, nameLanguage: wcagLevel ? null : 'en', wcagLevel, wcagVersion: wcagLevel ? '2.0' : null, auditStatus,
+  auditNote: number === '1.1.1' ? 'The logo in the header of every page of the customer portal has no text alternative at all.' : null,
+  pagesFailed: number === '1.1.1' ? 2 : 0, pagesChecked: auditStatus ? 5 : 0, suggested, level, remarks,
+})
+const conformanceReport = {
+  id: 'cr1', auditId: 'au1', edition: 'section508', language: 'de', createdAt: '2026-12-06T09:30:00Z', updatedAt: '2026-12-06T09:30:00Z',
+  content: {
+    productName: 'Customer portal of the Example Municipal Services Department', productVersion: '2026.12.1', productDescription: 'https://portal.example.com/',
+    reportDate: '2026-12-06', vendorName: 'Example Municipal Services Department of Digital Accessibility and Inclusion', contactName: '',
+    contactEmail: '', contactPhone: '', contactUrl: '', authorName: 'Accessibility team', authorCompany: '', authorEmail: '',
+    notes: '', evaluationMethods: '', legalDisclaimer: '', chapters: [{ chapter: 'hardware', notApplicable: true, notes: null }], entries: [],
+  },
+  audit: { ...statementAudit, standard: 'wcag', standardVersion: null },
+  chapters: [
+    { id: 'success_criteria_level_a', standard: 'wcag', seeWcag: false, usuallyNotApplicable: false, notApplicable: false, notes: null, rows: [
+      conformanceRow('1.1.1', 'Non-text Content', 'A', 'failed', 'partiallySupports', 'partiallySupports', 'The logo has no text alternative; the charts of the annual report are not described.'),
+      conformanceRow('2.1.1', 'Keyboard', 'A', 'passed', 'supports', null, null),
+    ] },
+    { id: 'success_criteria_level_aa', standard: 'wcag', seeWcag: false, usuallyNotApplicable: false, notApplicable: false, notes: null, rows: [
+      conformanceRow('1.4.3', 'Contrast (Minimum)', 'AA', 'notEvaluated', 'notEvaluated', 'notEvaluated', null),
+    ] },
+    { id: 'functional_performance_criteria', standard: 'section508', seeWcag: false, usuallyNotApplicable: false, notApplicable: false, notes: null, rows: [
+      conformanceRow('302.9', 'With Limited Language, Cognitive, and Learning Abilities', null, null, null, null, null),
+    ] },
+    { id: 'hardware', standard: 'section508', seeWcag: false, usuallyNotApplicable: true, notApplicable: true, notes: null, rows: [
+      conformanceRow('402.2.1', 'Information Displayed On-Screen', null, null, null, null, null),
+    ] },
+  ],
+  missing: ['contactEmail', 'evaluationMethods', 'levels'], undecided: 2, notEvaluated: 1,
+}
+const conformanceSummaries = [{ id: 'cr1', edition: 'section508', language: 'de', productName: conformanceReport.content.productName, missing: 3, undecided: 2, notEvaluated: 1, createdAt: '2026-12-06T09:30:00Z', updatedAt: '2026-12-06T09:30:00Z' }]
 
 const reviewAudit = {
   ...auditBase, id: 'au3', wcagLevel: 'A', standard: 'turkeyLevelA', checklistVersion: 'V2.2.30.01', platform: 'web',
@@ -1220,6 +1254,12 @@ async function fakeApi(route, state) {
   if (url.pathname === '/api/projects/p1/audits/au1/reports') return json(200, { defaultLanguage: 'en', items: auditReports })
   if (url.pathname === '/api/projects/p1/audits/au1/user-tests') return json(200, userTestList)
   if (url.pathname.startsWith('/api/projects/p1/audits/au1/user-tests/')) return json(200, userTestSession)
+  if (url.pathname === '/api/projects/p1/audits/au1/reports' && url.searchParams.get('conformanceReportId')) return json(200, { defaultLanguage: 'en', items: [] })
+  if (url.pathname === '/api/projects/p1/audits/au1/conformance-reports') return json(200, conformanceSummaries)
+  if (url.pathname === '/api/projects/p1/audits/au1/conformance-reports/cr1') {
+    if (route.request().method() === 'PUT') return json(400, { errors: { contactUrl: ['Enter an address that starts with https:// or http://.'] } })
+    return json(200, conformanceReport)
+  }
   if (url.pathname === '/api/projects/p1/audits/au1/statements') return json(200, statementSummaries)
   if (url.pathname.startsWith('/api/projects/p1/audits/au1/statements/')) {
     const found = statementOf(url.pathname.split('/').pop())
@@ -1456,6 +1496,17 @@ const pages = [
   { name: 'audit-user-test', path: '/projects/p1/audits/au1/user-tests/1', state: signedIn, ready: '[data-testid="user-test-issues"]' },
   { name: 'audit-user-test-new', path: '/projects/p1/audits/au1/user-tests/new', state: signedIn, ready: '[data-testid="user-test-form"]', act: (page) => page.locator('#session-kind-1').check() },
   { name: 'audit-statements-unlocked', path: '/projects/p1/audits/au1/statements', state: signedIn, ready: '[data-testid="statement-not-completed"]' },
+  { name: 'audit-conformance-reports', path: '/projects/p1/audits/au1/conformance-reports', state: { ...signedIn, auditFrozen: true, auditCompleted: true }, ready: '[data-testid="conformance-list"]', act: (page) => page.locator('#conformance-edition-3').check() },
+  { name: 'audit-conformance-report', path: '/projects/p1/audits/au1/conformance-reports/cr1', state: { ...signedIn, auditFrozen: true, auditLocked: true }, ready: '[data-testid="conformance-missing"]' },
+  {
+    name: 'audit-conformance-report-errors',
+    path: '/projects/p1/audits/au1/conformance-reports/cr1',
+    state: { ...signedIn, auditFrozen: true, auditLocked: true },
+    act: async (page) => {
+      await page.locator('#conformance-contactUrl').fill('portal/contact')
+      await page.getByTestId('conformance-save').click()
+    },
+  },
   { name: 'audit-statements', path: '/projects/p1/audits/au1/statements', state: { ...signedIn, auditFrozen: true, auditCompleted: true }, act: (page) => page.locator('#statement-template-1').check() },
   { name: 'audit-statement-eu', path: '/projects/p1/audits/au1/statements/st1', state: { ...signedIn, auditFrozen: true, auditLocked: true }, ready: '[data-testid="statement-missing"]' },
   {

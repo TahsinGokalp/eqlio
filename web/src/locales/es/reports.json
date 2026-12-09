@@ -76,7 +76,8 @@
       "scan": "Informe de análisis",
       "audit": "Informe de auditoría",
       "review": "Informe de revisión",
-      "statement": "Declaración de accesibilidad"
+      "statement": "Declaración de accesibilidad",
+      "conformance": "Informe de conformidad de accesibilidad"
     },
     "createdBy": "Creado por",
     "deletedUser": "un usuario eliminado",

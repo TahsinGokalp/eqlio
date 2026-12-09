@@ -550,6 +550,22 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
         </Button>
       </section>
 
+      <section
+        v-if="audit.standard === 'wcag' || audit.standard === 'en301549'"
+        aria-labelledby="audit-conformance-link-heading"
+        class="grid max-w-3xl gap-3"
+        data-testid="audit-conformance-link"
+      >
+        <h2 id="audit-conformance-link-heading" class="text-lg font-semibold">{{ t('conformance.title') }}</h2>
+        <p class="text-sm">{{ locked ? t('conformance.auditIntro') : t('conformance.auditIntroUnlocked') }}</p>
+        <Button as-child variant="outline" class="w-full sm:w-fit">
+          <RouterLink :to="{ name: 'audit-conformance-reports', params: { id: projectId, auditId } }">
+            <TableIcon aria-hidden="true" />
+            {{ t('conformance.open') }}
+          </RouterLink>
+        </Button>
+      </section>
+
       <section v-if="!locked" aria-labelledby="audit-details-heading">
         <Card>
           <CardHeader>

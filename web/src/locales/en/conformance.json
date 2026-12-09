@@ -1,0 +1,188 @@
+{
+  "title": "Accessibility conformance reports",
+  "documentTitle": "Accessibility conformance reports: {name}",
+  "intro": "Draft an accessibility conformance report from this audit, as buyers of software often ask for: the product's details and, for every criterion, a conformance level with remarks. The audit suggests a level; a person chooses it and writes the remarks.",
+  "responsibility": "The company that publishes a conformance report is responsible for what it says. Eqlio prepares a draft from the audit; the levels and remarks are chosen and written by people, and the report is not a certification.",
+  "auditIntro": "Draft an accessibility conformance report from this completed audit: WCAG, Section 508, EU (EN 301 549) or international.",
+  "auditIntroUnlocked": "Once the audit is completed and locked, an accessibility conformance report can be drafted from it.",
+  "open": "Conformance reports",
+  "backToAudit": "Back to the audit",
+  "notFound": "This audit could not be found.",
+  "loadFailed": "The conformance reports could not be loaded. Try again later.",
+  "listHeading": "Conformance reports of this audit",
+  "empty": "No conformance report has been drafted from this audit yet.",
+  "noProduct": "No product name",
+  "undecidedCount": "One criterion has no level yet | {count} criteria have no level yet",
+  "missingCount": "One mandatory item missing | {count} mandatory items missing",
+  "incompleteCount": "Not complete: one criterion not evaluated | Not complete: {count} criteria not evaluated",
+  "ready": "Ready for its files",
+  "updated": "Last changed {date}",
+  "unsupported": "A conformance report is drafted from an audit against WCAG or EN 301 549.",
+  "notCompleted": "A conformance report is drafted from a completed audit. Complete the audit and lock it on the checklist first.",
+  "openChecklist": "Open the checklist",
+  "newHeading": "Draft a conformance report",
+  "editionLegend": "Edition",
+  "edition": {
+    "wcag": "WCAG",
+    "section508": "Section 508",
+    "eu": "EU (EN 301 549)",
+    "international": "International"
+  },
+  "editionHint": {
+    "wcag": "The WCAG success criteria of the audit's version, Levels A and AA (and AAA for an audit at Level AAA).",
+    "section508": "The WCAG success criteria and the chapters of the Revised Section 508 standards of the United States: functional performance criteria, hardware, software, and support documentation and services.",
+    "eu": "The WCAG success criteria and the clauses of the European standard EN 301 549 V3.2.1 that are not WCAG success criteria.",
+    "international": "The WCAG success criteria, the Revised Section 508 chapters and the EN 301 549 clauses in one report."
+  },
+  "language": "Language of the report",
+  "languageHint": "A conformance report is written in English, Turkish or German, whatever the language of this interface.",
+  "create": "Draft the report",
+  "creating": "Drafting…",
+  "createFailed": "The report could not be drafted. Try again.",
+  "level": {
+    "supports": "Supports",
+    "partiallySupports": "Partially supports",
+    "doesNotSupport": "Does not support",
+    "notApplicable": "Not applicable",
+    "notEvaluated": "Not evaluated"
+  },
+  "standard": {
+    "wcag": "WCAG {version}",
+    "section508": "Revised Section 508",
+    "en301549": "EN 301 549"
+  },
+  "chapter": {
+    "success_criteria_level_a": "Success criteria, Level A",
+    "success_criteria_level_aa": "Success criteria, Level AA",
+    "success_criteria_level_aaa": "Success criteria, Level AAA",
+    "functional_performance_criteria": "Chapter 3: Functional performance criteria",
+    "hardware": "Chapter 4: Hardware",
+    "software": "Chapter 5: Software",
+    "support_documentation_and_services": "Chapter 6: Support documentation and services",
+    "en_301_549_functional_performance": "Clause 4: Functional performance statements",
+    "en_301_549_generic_requirements": "Clause 5: Generic requirements",
+    "en_301_549_ict_with_two-way_voice": "Clause 6: ICT with two-way voice communication",
+    "en_301_549_ict_with_video": "Clause 7: ICT with video capabilities",
+    "en_301_549_hardware": "Clause 8: Hardware",
+    "en_301_549_web": "Clause 9: Web",
+    "en_301_549_non-web-documents": "Clause 10: Non-web documents",
+    "en_301_549_software": "Clause 11: Software",
+    "en_301_549_documentation_and_support_services": "Clause 12: Documentation and support services",
+    "en_301_549_ict_providing_relay_or_emergency_service_access": "Clause 13: ICT providing relay or emergency service access"
+  },
+  "files": {
+    "heading": "HTML and PDF",
+    "intro": "An accessible HTML page and the same report as a tagged PDF, in the report's language. They show the report as it was saved when they were built.",
+    "incomplete": "The report still lacks mandatory content. See the list at the top of the page.",
+    "language": "The files are written in {language}, the report's language.",
+    "create": "Build the files"
+  },
+  "downloads": {
+    "heading": "Editable document and OpenACR",
+    "intro": "A word-processing document (.docx) to edit further, and the report as an OpenACR file (YAML), the machine-readable format of the GSA's OpenACR project. Both are written from the report as it was last saved.",
+    "notYet": "Available once the mandatory content is there and every criterion has a level.",
+    "document": "Download the document (.docx)",
+    "openacr": "Download OpenACR (YAML)"
+  },
+  "editor": {
+    "title": "Conformance report",
+    "documentTitle": "Conformance report: {edition}",
+    "back": "Back to the conformance reports",
+    "notFound": "This conformance report could not be found.",
+    "fromAudit": {
+      "heading": "From the audit",
+      "counts": "{total} criteria: {passed} passed, {failed} failed, {notApplicable} not applicable, {notEvaluated} not evaluated.",
+      "suggestions": "Each criterion shows the level the audit points to: passed is supports, a failure on fewer than half of the sample pages partially supports, a failure on more or for the whole criterion does not support, not evaluated stays not evaluated. Nothing is chosen for you."
+    },
+    "suggestions": {
+      "button": "Use the audit's suggestions",
+      "count": "No suggestion left to use. | One criterion or chapter without a level can take the suggestion. | {count} criteria or chapters without a level can take the suggestion.",
+      "applied": "Suggestions used: {levels} levels, {chapters} chapters left out as not applicable. Check them and save."
+    },
+    "incomplete": "While one criterion is marked not evaluated, the report says it is not complete. | While {count} criteria are marked not evaluated, the report says it is not complete.",
+    "missing": {
+      "heading": "Before the files can be built",
+      "intro": "The files are built once these are given:",
+      "levels": "A level for one more criterion | A level for {count} more criteria"
+    },
+    "sections": {
+      "product": "Product",
+      "contact": "Company and contact",
+      "evaluation": "Evaluation"
+    },
+    "fields": {
+      "productName": "Product name",
+      "productVersion": "Version",
+      "productDescription": "Product description",
+      "reportDate": "Report date",
+      "vendorName": "Company",
+      "contactName": "Contact person",
+      "contactEmail": "Contact e-mail",
+      "contactPhone": "Contact phone",
+      "contactUrl": "Contact web page",
+      "authorName": "Prepared by",
+      "authorCompany": "Their organisation",
+      "authorEmail": "Their e-mail",
+      "notes": "Notes",
+      "evaluationMethods": "Evaluation methods used",
+      "legalDisclaimer": "Legal disclaimer"
+    },
+    "hints": {
+      "vendorName": "The report's title reads \"[company] Accessibility Conformance Report\".",
+      "author": "When someone other than the company prepared the report, for example a third party:",
+      "evaluationMethods": "How the product was tested: for example a manual audit of a sample of pages with a keyboard and screen readers, and automated checks."
+    },
+    "chapters": {
+      "heading": "Criteria",
+      "intro": "Choose a level for every criterion and explain it in the remarks. A chapter that does not apply to the product, such as hardware for a website, can be left out as a whole.",
+      "navLabel": "Chapters",
+      "leftOut": "left out as not applicable",
+      "undecided": "one criterion without a level | {count} criteria without a level",
+      "seeWcag": "The requirements of clause 9 are the WCAG success criteria of Levels A and AA; they are reported in the WCAG tables.",
+      "notApplicable": "This chapter does not apply to the product",
+      "usuallyNotApplicable": "Usually left out for a website.",
+      "notes": "Notes on {chapter}"
+    },
+    "row": {
+      "audit": "Audit: {facts}.",
+      "notInAudit": "not part of the audit",
+      "status": {
+        "passed": "passed",
+        "failed": "failed",
+        "notApplicable": "not applicable",
+        "notEvaluated": "not evaluated"
+      },
+      "failedPages": "{status} on {failed} of {checked} pages checked",
+      "suggested": "Suggested: {level}.",
+      "note": "Audit note: {note}",
+      "level": "Level for {number}",
+      "choose": "Choose a level",
+      "useSuggestion": "Use the suggestion",
+      "useSuggestionLabel": "for {number}",
+      "suggestionUsed": "{number}: {level} chosen.",
+      "remarks": "Remarks on {number}"
+    },
+    "errors": {
+      "url": "Enter an address that starts with https:// or http://.",
+      "email": "Enter a valid e-mail address.",
+      "length": "The text is too long.",
+      "entries": "Some levels or remarks could not be saved. Check the remarks: each can be up to 2000 characters."
+    },
+    "unsaved": "Changes are kept once you save. One criterion has no level yet. | Changes are kept once you save. {count} criteria have no level yet.",
+    "save": "Save the report",
+    "saving": "Saving…",
+    "saved": "The report was saved.",
+    "saveFailed": "The report could not be saved. Try again.",
+    "delete": {
+      "heading": "Delete this report",
+      "intro": "Deleting the report deletes its files too. The audit is not changed.",
+      "button": "Delete the report",
+      "title": "Delete this conformance report?",
+      "body": "The report and its files are deleted. This cannot be undone.",
+      "confirm": "Delete",
+      "deleting": "Deleting…",
+      "done": "The report was deleted.",
+      "failed": "The report could not be deleted. Try again."
+    }
+  }
+}

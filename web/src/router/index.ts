@@ -12,6 +12,8 @@ import AuditResultsPage from '@/pages/AuditResultsPage.vue'
 import AuditReviewCriterionPage from '@/pages/AuditReviewCriterionPage.vue'
 import AuditReviewPage from '@/pages/AuditReviewPage.vue'
 import AuditReviewTeamPage from '@/pages/AuditReviewTeamPage.vue'
+import AuditConformanceReportPage from '@/pages/AuditConformanceReportPage.vue'
+import AuditConformanceReportsPage from '@/pages/AuditConformanceReportsPage.vue'
 import AuditStatementPage from '@/pages/AuditStatementPage.vue'
 import AuditStatementsPage from '@/pages/AuditStatementsPage.vue'
 import AuditUserTestPage from '@/pages/AuditUserTestPage.vue'
@@ -222,6 +224,18 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'audit-statement',
             component: AuditStatementPage,
             meta: { title: 'statements.editor.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId/conformance-reports',
+            name: 'audit-conformance-reports',
+            component: AuditConformanceReportsPage,
+            meta: { title: 'conformance.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId/conformance-reports/:reportId',
+            name: 'audit-conformance-report',
+            component: AuditConformanceReportPage,
+            meta: { title: 'conformance.editor.title', section: 'projects' },
           },
           {
             path: 'projects/:id/audits/:auditId/criteria/:criterion',

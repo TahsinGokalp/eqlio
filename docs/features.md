@@ -33,7 +33,7 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 | Turkey: Presidential Circular 2025/10, Level A checklist | Checklist workflow and review report ([turkey-checklist.md](turkey-checklist.md)) | Done 0.2 |
 | EU Web Accessibility Directive | Accessibility statement in the EU model format ([statements.md](statements.md)) | Done 0.2 |
 | Germany: BITV 2.0 and BFSG | Statement template ([statements.md](statements.md#germany)), audits in test steps after EN 301 549 with the checks of BITV 2.0 ([bitv.md](bitv.md)) | Done 0.2 (statement), Done 0.5 (test steps) |
-| Section 508 and VPAT 2.5 | Accessibility Conformance Report export | Later 0.7 |
+| Section 508 and conformance reports | Accessibility Conformance Report in WCAG, Section 508, EU and international editions, with OpenACR export ([conformance-reports.md](conformance-reports.md)) | Done 0.7 |
 | PDF/UA | Document validation | Later 0.8 |
 | France: RGAA | Criterion mapping and statement | Later 0.7 |
 | WCAG level AAA | Optional rule set: AAA rules run only at level AAA, with Eqlio's own 2.5.5 check; AAA failures are counted apart from the score ([score.md](score.md)) | Done 0.6 |
@@ -106,7 +106,7 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 | RP-04 | Results of an audit by criterion: automated result, manual result, status and evidence, with a summary, CSV and JSON download and an HTML and PDF audit report in three languages ([audits.md](audits.md#results-by-criterion)) | Done 0.2 |
 | RP-05 | Accessibility statement generator: EU model (English, Turkish, German, Spanish), German "Erklärung zur Barrierefreiheit" or BFSG information, UK model; drafted from a completed audit, edited, and built as accessible HTML and PDF ([statements.md](statements.md)) | Done 0.2 |
 | RP-06 | Reports in a language other than the interface language | Done 0.1 |
-| RP-07 | Accessibility Conformance Report (VPAT 2.5 editions) and machine-readable OpenACR export | Later 0.7 |
+| RP-07 | Accessibility Conformance Report (WCAG, Section 508, EU and international editions) drafted from a completed audit, with levels chosen by a person, as accessible HTML, tagged PDF, an editable document and machine-readable OpenACR ([conformance-reports.md](conformance-reports.md)) | Done 0.7 |
 | RP-08 | Report branding: logo, organisation name, colours | Done 0.4 |
 | RP-09 | Read-only share link for a report: expiry, optional password, revocation, the project's list of links ([reports.md](reports.md#sharing-by-link)) | Done 0.4 |
 

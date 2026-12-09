@@ -76,6 +76,7 @@ import type { ReportLogo, ReportShare, ReportSharing } from '@/api'
 import type { IssueTracker, IssueTrackerLink } from '@/api'
 import type { Team, TeamOverview, TeamRole } from '@/api'
 import type { TestCoverage, TestSession } from '@/api'
+import type { ConformanceChapter, ConformanceContent, ConformanceEdition, ConformanceReport, ConformanceReportSummary } from '@/api'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
 import { buildRouter } from '@/router'
@@ -212,6 +213,8 @@ export interface FakeApi {
   userTests: Record<string, TestSession[]>
   /** Accessibility statements, by audit id. */
   statements: Record<string, Statement[]>
+  /** Accessibility conformance reports, by audit id. */
+  conformanceReports?: Record<string, ConformanceReport[]>
   /** Guided test answers, by audit id. */
   guidedAnswers: Record<string, StoredGuidedAnswer[]>
   /** What the latest scan read of each page, by address; a page without one has no scanned contents. */
@@ -3287,6 +3290,51 @@ export function installFakeApi(state: FakeApi) {
       return respond(200, guidedState(found, test, pageUrl, stored, state.inventories[pageUrl], results))
     }
 
+    const conformancePath = /^\/api\/projects\/([\w-]+)\/audits\/([\w-]+)\/conformance-reports(?:\/([\w-]+))?$/.exec(path)
+    if (conformancePath) {
+      const [, projectId, auditId, reportId] = conformancePath
+      const found = state.audits[projectId!]?.find((a) => a.id === auditId)
+      if (!found) {
+        return respond(404)
+      }
+      const list = ((state.conformanceReports ??= {})[auditId!] ??= [])
+      if (!reportId && method === 'GET') {
+        return respond(200, list.map(conformanceSummary))
+      }
+      if (!reportId && method === 'POST') {
+        if (found.standard !== 'wcag' && found.standard !== 'en301549') {
+          return respond(409, { title: 'A conformance report is drafted from an audit against WCAG or EN 301 549.', code: 'unsupportedStandard' })
+        }
+        if (!found.lockedAt) {
+          return respond(409, { title: 'Complete and lock the audit before drafting a conformance report from it.', code: 'notCompleted' })
+        }
+        const report = draftConformance(found, list.length + 1, body)
+        list.unshift(report)
+        return respond(201, report)
+      }
+      const report = list.find((item) => item.id === reportId)
+      if (!report) {
+        return respond(404)
+      }
+      if (method === 'GET') {
+        return respond(200, report)
+      }
+      if (method === 'DELETE') {
+        state.conformanceReports![auditId!] = list.filter((item) => item !== report)
+        return respond(204)
+      }
+      if (method === 'PUT') {
+        const content = body.content as ConformanceContent
+        if (content.contactUrl && !/^https?:\/\//.test(content.contactUrl)) {
+          return respond(400, { errors: { contactUrl: ['Enter an address that starts with https:// or http://.'] } })
+        }
+        applyConformance(report, content)
+        report.updatedAt = '2026-12-05T10:00:00Z'
+        return respond(200, report)
+      }
+      return respond(405)
+    }
+
     const statementPath = /^\/api\/projects\/([\w-]+)\/audits\/([\w-]+)\/statements(?:\/([\w-]+))?$/.exec(path)
     if (statementPath) {
       const [, projectId, auditId, statementId] = statementPath
@@ -3756,7 +3804,10 @@ export function installFakeApi(state: FakeApi) {
         const list = (state.auditReports[auditId!] ??= [])
         if (method === 'GET') {
           const statementId = address.searchParams.get('statementId')
-          const items = list.filter((report) => (report.statementId ?? null) === statementId)
+          const conformanceReportId = address.searchParams.get('conformanceReportId')
+          const items = list.filter(
+            (report) => (report.statementId ?? null) === statementId && (report.conformanceReportId ?? null) === conformanceReportId,
+          )
           return respond(200, { defaultLanguage: state.projects[0]?.defaultLanguage ?? 'en', items })
         }
         if (body?.kind === 'statement') {
@@ -3768,11 +3819,21 @@ export function installFakeApi(state: FakeApi) {
             return respond(409, { title: 'The statement still lacks mandatory content.', code: 'incomplete', missing: statement.missing })
           }
         }
+        if (body?.kind === 'conformance') {
+          const conformance = state.conformanceReports?.[auditId!]?.find((item) => item.id === body.conformanceReportId)
+          if (!conformance) {
+            return respond(400, { errors: { conformanceReportId: ['Name a conformance report of this audit.'] } })
+          }
+          if (conformance.missing.length > 0) {
+            return respond(409, { title: 'The conformance report still lacks mandatory content.', code: 'incomplete', missing: conformance.missing })
+          }
+        }
         const report: AuditReport = {
           id: `0193b0e0-0000-7000-9000-${String(list.length + 1).padStart(12, '0')}`,
           auditId: auditId!,
           kind: body?.kind ?? 'results',
           statementId: body?.statementId ?? null,
+          conformanceReportId: body?.conformanceReportId ?? null,
           language: body?.kind === 'review' ? 'tr' : (body?.lang ?? 'en'),
           status: 'ready',
           createdAt: '2026-12-04T10:00:00Z',
@@ -4511,6 +4572,162 @@ export function draftStatement(found: Audit, index: number, input: { template: S
     fullNeedsConfirmation: true,
     failed: [{ number: '1.1.1', name: 'Non-text Content', note: 'Logo without a text alternative' }],
     missing: statementMissing(input.template, content),
+  }
+}
+
+/**
+ * A conformance report drafted from a fake audit: the WCAG tables hold two criteria each (1.1.1 failed, 2.1.1 passed,
+ * 1.4.3 not evaluated), and the Section 508 edition adds a functional performance chapter and a hardware chapter.
+ */
+export function draftConformance(found: Audit, index: number, input: { edition: ConformanceEdition; language: ProjectLanguage }): ConformanceReport {
+  const row = (number: string, name: string, level: string | null, auditStatus: ConformanceChapter['rows'][number]['auditStatus'], suggested: ConformanceChapter['rows'][number]['suggested']) => ({
+    number,
+    name,
+    nameLanguage: null,
+    wcagLevel: level,
+    wcagVersion: level ? '2.0' : null,
+    auditStatus,
+    auditNote: number === '1.1.1' ? 'Logo without a text alternative' : null,
+    pagesFailed: number === '1.1.1' ? 1 : 0,
+    pagesChecked: auditStatus ? 2 : 0,
+    suggested,
+    level: null,
+    remarks: null,
+  })
+  const chapters: ConformanceChapter[] = [
+    {
+      id: 'success_criteria_level_a',
+      standard: 'wcag',
+      seeWcag: false,
+      usuallyNotApplicable: false,
+      notApplicable: false,
+      notes: null,
+      rows: [row('1.1.1', 'Non-text Content', 'A', 'failed', 'partiallySupports'), row('2.1.1', 'Keyboard', 'A', 'passed', 'supports')],
+    },
+    {
+      id: 'success_criteria_level_aa',
+      standard: 'wcag',
+      seeWcag: false,
+      usuallyNotApplicable: false,
+      notApplicable: false,
+      notes: null,
+      rows: [row('1.4.3', 'Contrast (Minimum)', 'AA', 'notEvaluated', 'notEvaluated')],
+    },
+  ]
+  if (input.edition === 'section508' || input.edition === 'international') {
+    chapters.push(
+      {
+        id: 'functional_performance_criteria',
+        standard: 'section508',
+        seeWcag: false,
+        usuallyNotApplicable: false,
+        notApplicable: false,
+        notes: null,
+        rows: [{ ...row('302.1', 'Without Vision', null, null, null), nameLanguage: input.language === 'en' ? null : 'en' }],
+      },
+      {
+        id: 'hardware',
+        standard: 'section508',
+        seeWcag: false,
+        usuallyNotApplicable: true,
+        notApplicable: false,
+        notes: null,
+        rows: [{ ...row('402.2.1', 'Information Displayed On-Screen', null, null, null), nameLanguage: input.language === 'en' ? null : 'en' }],
+      },
+    )
+  }
+  const report: ConformanceReport = {
+    id: `0193b0e0-0000-7000-b000-${String(index).padStart(12, '0')}`,
+    auditId: found.id,
+    edition: input.edition,
+    language: input.language,
+    content: {
+      productName: project.name,
+      productVersion: null,
+      productDescription: project.baseUrl,
+      reportDate: '2026-12-05',
+      vendorName: found.institution,
+      contactName: null,
+      contactEmail: null,
+      contactPhone: null,
+      contactUrl: null,
+      authorName: found.auditor,
+      authorCompany: null,
+      authorEmail: null,
+      notes: null,
+      evaluationMethods: null,
+      legalDisclaimer: null,
+      chapters: [],
+      entries: [],
+    },
+    createdAt: '2026-12-05T09:30:00Z',
+    updatedAt: '2026-12-05T09:30:00Z',
+    audit: {
+      auditId: found.id,
+      auditName: found.name,
+      date: found.date,
+      auditor: found.auditor,
+      standard: found.standard,
+      standardVersion: null,
+      wcagVersion: found.wcagVersion,
+      wcagLevel: found.wcagLevel,
+      lockedAt: found.lockedAt,
+      projectName: project.name,
+      siteUrl: project.baseUrl,
+      samplePages: found.sample.pages.length,
+      summary: { total: 55, passed: 1, failed: 1, notApplicable: 0, notEvaluated: 53, metPercent: null },
+    },
+    chapters,
+    missing: [],
+    undecided: 0,
+    notEvaluated: 0,
+  }
+  applyConformance(report, report.content)
+  return report
+}
+
+/** Stores the content and works out what is missing, as the API does. */
+export function applyConformance(report: ConformanceReport, content: ConformanceContent) {
+  report.content = content
+  const entries = new Map(content.entries.map((entry) => [`${entry.chapter}|${entry.number}`, entry]))
+  const left = new Map(content.chapters.map((chapter) => [chapter.chapter, chapter]))
+  let undecided = 0
+  let notEvaluated = 0
+  for (const chapter of report.chapters) {
+    chapter.notApplicable = left.get(chapter.id)?.notApplicable ?? false
+    chapter.notes = left.get(chapter.id)?.notes ?? null
+    for (const row of chapter.rows) {
+      const entry = entries.get(`${chapter.id}|${row.number}`)
+      row.level = entry?.level ?? null
+      row.remarks = entry?.remarks ?? null
+      if (!chapter.notApplicable && !row.level) undecided++
+      if (!chapter.notApplicable && row.level === 'notEvaluated') notEvaluated++
+    }
+  }
+  const empty = (value: string | null) => !value?.trim()
+  const missing: string[] = []
+  if (empty(content.productName)) missing.push('productName')
+  if (!content.reportDate) missing.push('reportDate')
+  if (empty(content.vendorName)) missing.push('vendorName')
+  if (empty(content.contactEmail)) missing.push('contactEmail')
+  if (empty(content.evaluationMethods)) missing.push('evaluationMethods')
+  if (undecided > 0) missing.push('levels')
+  report.missing = missing
+  report.undecided = undecided
+  report.notEvaluated = notEvaluated
+}
+
+function conformanceSummary(report: ConformanceReport): ConformanceReportSummary {
+  return {
+    id: report.id,
+    edition: report.edition,
+    language: report.language,
+    productName: report.content.productName,
+    missing: report.missing.length,
+    undecided: report.undecided,
+    notEvaluated: report.notEvaluated,
+    createdAt: report.createdAt,
+    updatedAt: report.updatedAt,
   }
 }
 

@@ -66,7 +66,7 @@ A failed criterion can be recorded as an issue of the project, with a descriptio
 
 Sessions in which experts using assistive technology, or users with disabilities, try tasks on the site are recorded with the audit too, and issues can be recorded from what they observed ([user-tests.md](user-tests.md)).
 
-A completed and locked audit can be the basis of an [accessibility statement](statements.md).
+A completed and locked audit can be the basis of an [accessibility statement](statements.md) and, for an audit against WCAG or EN 301 549, of an [accessibility conformance report](conformance-reports.md).
 
 **Lock as completed** on the checklist (or setting the status to completed through the API) completes the audit and locks it: its details, sample, results and evidence can no longer change, and requests that try answer `409` with the code `locked`. The sample is frozen too if it was not yet. Locking cannot be undone. A locked audit can still be deleted.
 

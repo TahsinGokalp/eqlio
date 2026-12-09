@@ -15,14 +15,18 @@ import { hasRole } from '@/session'
 /**
  * The reports of an audit: create one in any report language, whatever the interface language, and download it as
  * HTML or PDF once the worker has built it. With `kind="review"`, the review report of the Turkish checklist, which is
- * written in Turkish only. With `kind="statement"`, the files of one accessibility statement, in its language.
+ * written in Turkish only. With `kind="statement"`, the files of one accessibility statement, in its language; with
+ * `kind="conformance"`, the files of one accessibility conformance report, in its language (`statementId` and
+ * `statementLanguage` then name the conformance report).
  */
 const props = withDefaults(
   defineProps<{ projectId: string; auditId: string; kind?: AuditReportKind; statementId?: string; statementLanguage?: ProjectLanguage }>(),
   { kind: 'results', statementId: undefined, statementLanguage: undefined },
 )
 const review = computed(() => props.kind === 'review')
-const statement = computed(() => props.kind === 'statement')
+/** The files of one document drafted from the audit: a statement or a conformance report. */
+const statement = computed(() => props.kind === 'statement' || props.kind === 'conformance')
+const conformance = computed(() => props.kind === 'conformance')
 /** The one language the files can be in, when it is fixed. */
 const fixedLanguage = computed<ProjectLanguage | null>(() => (review.value ? 'tr' : statement.value ? (props.statementLanguage ?? 'en') : null))
 const emit = defineEmits<{ incomplete: [] }>()
@@ -57,7 +61,9 @@ function size(bytes: number | null): string {
 
 async function load() {
   try {
-    const list = await api.listAuditReports(props.projectId, props.auditId, statement.value ? props.statementId : undefined)
+    const list = conformance.value
+      ? await api.listAuditReports(props.projectId, props.auditId, undefined, props.statementId)
+      : await api.listAuditReports(props.projectId, props.auditId, statement.value ? props.statementId : undefined)
     const before = new Map(reports.value.map((report) => [report.id, report.status]))
     for (const report of list.items.filter((item) => (item.kind ?? 'results') === props.kind)) {
       const previous = before.get(report.id)
@@ -152,7 +158,7 @@ async function create() {
     await refreshNow()
   } catch (failure) {
     if (failure instanceof ConflictError && failure.code === 'incomplete') {
-      toast.error(t('statements.files.incomplete'))
+      toast.error(t(conformance.value ? 'conformance.files.incomplete' : 'statements.files.incomplete'))
       emit('incomplete')
     } else {
       toast.error(commonErrorMessage(failure, t, 'reports.createFailed'))
@@ -167,17 +173,19 @@ async function create() {
   <section
     :aria-labelledby="`${id}-heading`"
     class="grid gap-3 rounded-xl border p-4"
-    :data-testid="review ? 'review-reports' : statement ? 'statement-files' : 'audit-reports'"
+    :data-testid="review ? 'review-reports' : conformance ? 'conformance-files' : statement ? 'statement-files' : 'audit-reports'"
   >
     <h2 :id="`${id}-heading`" tabindex="-1" class="text-lg font-semibold outline-hidden">
-      {{ review ? t('review.report.heading') : statement ? t('statements.files.heading') : t('auditResults.reports.heading') }}
+      {{ review ? t('review.report.heading') : conformance ? t('conformance.files.heading') : statement ? t('statements.files.heading') : t('auditResults.reports.heading') }}
     </h2>
-    <p class="max-w-3xl text-sm">{{ review ? t('review.report.intro') : statement ? t('statements.files.intro') : t('auditResults.reports.intro') }}</p>
+    <p class="max-w-3xl text-sm">
+      {{ review ? t('review.report.intro') : conformance ? t('conformance.files.intro') : statement ? t('statements.files.intro') : t('auditResults.reports.intro') }}
+    </p>
 
     <form v-if="hasRole('member')" class="flex flex-wrap items-end gap-3" @submit.prevent="create">
       <p v-if="review" class="text-sm">{{ t('review.report.language') }}</p>
       <p v-else-if="statement" class="text-sm">
-        {{ t('statements.files.language', { language: languageName(fixedLanguage ?? 'en') }) }}
+        {{ t(conformance ? 'conformance.files.language' : 'statements.files.language', { language: languageName(fixedLanguage ?? 'en') }) }}
       </p>
       <div v-else class="grid w-full max-w-60 gap-2">
         <label :for="`${id}-language`" class="text-sm font-medium">{{ t('reports.language') }}</label>
@@ -201,7 +209,7 @@ async function create() {
       </label>
       <Button type="submit" :disabled="creating" data-testid="create-report">
         <FileTextIcon aria-hidden="true" />
-        {{ statement ? t('statements.files.create') : t('reports.create') }}
+        {{ conformance ? t('conformance.files.create') : statement ? t('statements.files.create') : t('reports.create') }}
       </Button>
     </form>
 

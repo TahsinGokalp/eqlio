@@ -229,7 +229,7 @@ public sealed record ConformanceText(
         "Verwendete Bewertungsmethoden",
         "Grundlage dieses Berichts",
         (audit, date, standard, level, pages) =>
-            $"Dieser Bericht beruht auf der Prüfung „{audit}“ vom {date} nach {standard}{level} an einer Stichprobe von {pages} {(pages == 1 ? "Seite" : "Seiten")}. Die Konformitätsstufen und Bemerkungen wurden von Menschen gewählt und geschrieben; die Ergebnisse der Prüfung haben sie nur vorgeschlagen.",
+            $"Dieser Bericht beruht auf dem Audit „{audit}“ vom {date} nach {standard}{level} an einer Stichprobe von {pages} {(pages == 1 ? "Seite" : "Seiten")}. Die Konformitätsstufen und Bemerkungen wurden von Menschen gewählt und geschrieben; die Ergebnisse des Audits haben sie nur vorgeschlagen.",
         "Anwendbare Normen und Richtlinien",
         "Norm oder Richtlinie",
         "In diesem Bericht enthalten",
