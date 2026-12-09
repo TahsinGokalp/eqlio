@@ -100,6 +100,9 @@ public sealed class AssistantApiTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal(2, requests.Count);
         var first = requests[0].Body!;
         Assert.Equal(7, first["tools"]!.AsArray().Count);
+        // The first round asks for a tool where the API is known to take it; a local server is not sent the field.
+        Assert.Equal(kind == "anthropic" ? "any" : null, first["tool_choice"]?["type"]?.GetValue<string>());
+        Assert.Null(requests[1].Body!["tool_choice"]);
         Assert.Contains("Write in Turkish", System(first, kind));
         var second = string.Concat(ToolResults(requests[1]));
         Assert.Contains("<tool_data>", second);

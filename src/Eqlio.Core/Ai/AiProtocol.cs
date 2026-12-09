@@ -46,7 +46,12 @@ public record AiMessage(
 }
 
 /// <summary>What to ask: the instructions, the conversation, the longest answer wanted and the tools offered.</summary>
-public record AiPrompt(string? System, IReadOnlyList<AiMessage> Messages, int MaxTokens = 1024, IReadOnlyList<AiTool>? Tools = null);
+/// <param name="RequireTool">
+/// Ask the model to call at least one of the tools, where the API is known to take it: the Messages API and OpenAI's
+/// own; other chat completions servers do not all know the field, so it is not sent to them.
+/// </param>
+public record AiPrompt(
+    string? System, IReadOnlyList<AiMessage> Messages, int MaxTokens = 1024, IReadOnlyList<AiTool>? Tools = null, bool RequireTool = false);
 
 /// <summary>A model's answer, the tools it asked for, and the tokens the provider counted, when it says.</summary>
 public record AiCompletion(string Text, int? InputTokens, int? OutputTokens, IReadOnlyList<AiToolCall>? ToolCalls = null);
@@ -302,7 +307,7 @@ public abstract class AiProtocol
             WithTokenLimitAsync(endpoint, model, async limit =>
             {
                 using var request = Request(HttpMethod.Post, endpoint, "/chat/completions");
-                request.Content = JsonContent.Create(Body(model, prompt, stream: false, limit));
+                request.Content = JsonContent.Create(Body(model, prompt, stream: false, limit, IsOpenAi(endpoint)));
                 return Read(await SendAsync(http, request, cancellationToken));
             });
 
@@ -355,7 +360,7 @@ public abstract class AiProtocol
             CancellationToken cancellationToken)
         {
             using var request = Request(HttpMethod.Post, endpoint, "/chat/completions");
-            request.Content = JsonContent.Create(Body(model, prompt, stream: true, limit));
+            request.Content = JsonContent.Create(Body(model, prompt, stream: true, limit, IsOpenAi(endpoint)));
 
             var text = new System.Text.StringBuilder();
             var tools = new ToolCallBuilder();
@@ -418,7 +423,7 @@ public abstract class AiProtocol
         private static string? Text(JsonNode? node) =>
             node is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
 
-        private static JsonObject Body(string model, AiPrompt prompt, bool stream, string limit)
+        private static JsonObject Body(string model, AiPrompt prompt, bool stream, string limit, bool requireTool = false)
         {
             var messages = new JsonArray();
             if (!string.IsNullOrWhiteSpace(prompt.System))
@@ -476,6 +481,11 @@ public abstract class AiProtocol
                         ["parameters"] = tool.Parameters.DeepClone(),
                     },
                 })]);
+            }
+
+            if (prompt.RequireTool && prompt.Tools is { Count: > 0 } && requireTool)
+            {
+                body["tool_choice"] = "required";
             }
             if (stream)
             {
@@ -674,6 +684,11 @@ public abstract class AiProtocol
                     ["description"] = tool.Description,
                     ["input_schema"] = tool.Parameters.DeepClone(),
                 })]);
+            }
+
+            if (prompt.RequireTool && prompt.Tools is { Count: > 0 })
+            {
+                body["tool_choice"] = new JsonObject { ["type"] = "any" };
             }
 
             return body;

@@ -36,5 +36,6 @@
   "notice": "{model} tarafından {date} tarihinde yazıldı. Yapay zekâ ile oluşturuldu.",
   "notConfigured": "Asistan için bir yapay zekâ modeli seçilmemiş.",
   "failed": "Yapay zekâ sağlayıcısı yanıt vermedi. Daha sonra yeniden deneyin.",
-  "limitReached": "Bugün asistana sorabileceğiniz soru sınırına ulaştınız. Daha sonra yeniden deneyin."
+  "limitReached": "Bugün asistana sorabileceğiniz soru sınırına ulaştınız. Daha sonra yeniden deneyin.",
+  "noData": "Asistan bu yanıt için projenin verisini okumadı; sonuçlarınızla uyuşmayabilir. Yeniden sorun ya da sonuçları kendiniz denetleyin."
 }

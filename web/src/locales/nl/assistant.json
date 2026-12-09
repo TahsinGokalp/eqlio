@@ -36,5 +36,6 @@
   "notice": "Geschreven door {model} op {date}. Door AI gegenereerd.",
   "notConfigured": "Er is geen AI-model ingesteld voor de assistent.",
   "failed": "De AI-aanbieder antwoordde niet. Probeer het later opnieuw.",
-  "limitReached": "U hebt de limiet voor vragen aan de assistent voor vandaag bereikt. Probeer het later opnieuw."
+  "limitReached": "U hebt de limiet voor vragen aan de assistent voor vandaag bereikt. Probeer het later opnieuw.",
+  "noData": "De assistent heeft voor dit antwoord geen gegevens van het project gelezen, dus het klopt mogelijk niet met uw resultaten. Vraag het opnieuw of controleer de resultaten zelf."
 }

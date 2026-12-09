@@ -330,6 +330,9 @@ function when(date: string) {
                   </ul>
                 </template>
               </div>
+              <p v-if="message.tools.length === 0" class="bg-muted rounded-md border px-3 py-2 text-sm" data-testid="assistant-no-data">
+                {{ t('assistant.noData') }}
+              </p>
               <p
                 v-if="message.unverifiedNumbers.length > 0"
                 class="bg-muted rounded-md border px-3 py-2 text-sm"

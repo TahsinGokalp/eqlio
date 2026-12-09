@@ -116,6 +116,19 @@ describe('project assistant', () => {
 
     expect(wrapper.find('[data-testid="assistant-unverified"]').text()).toContain('40')
     expect(wrapper.find('[data-testid="assistant-conformance"]').text()).toContain('cannot show conformance')
+    expect(wrapper.find('[data-testid="assistant-no-data"]').exists()).toBe(false)
+  })
+
+  it('says when an answer was written without reading the project\'s data', async () => {
+    const message = answer({ text: 'From memory.', tools: [], links: [] })
+    const { wrapper } = await mountApp(
+      path,
+      fakeApi({ ai: aiSettingsWithAssistant(), assistant: { lines: [{ type: 'done', conversation, message }] } }),
+    )
+    await wrapper.find('textarea').setValue('Hi')
+    await wrapper.find('[data-testid="assistant-form"]').trigger('submit')
+    await flushPromises()
+    expect(wrapper.find('[data-testid="assistant-no-data"]').text()).toContain("did not read the project's data")
   })
 
   it('shows markup in an answer as text, never as HTML', async () => {

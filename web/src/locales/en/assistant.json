@@ -36,5 +36,6 @@
   "notice": "Written by {model} on {date}. AI-generated.",
   "notConfigured": "No AI model is set for the assistant.",
   "failed": "The AI provider did not answer. Try again later.",
-  "limitReached": "You have reached today's limit of questions to the assistant. Try again later."
+  "limitReached": "You have reached today's limit of questions to the assistant. Try again later.",
+  "noData": "The assistant did not read the project's data for this answer, so it may not match your results. Ask again, or check the results yourself."
 }

@@ -36,5 +36,6 @@
   "notice": "Geschrieben von {model} am {date}. KI-generiert.",
   "notConfigured": "Für den Assistenten ist kein KI-Modell eingestellt.",
   "failed": "Der KI-Anbieter hat nicht geantwortet. Versuchen Sie es später erneut.",
-  "limitReached": "Sie haben das heutige Limit für Fragen an den Assistenten erreicht. Versuchen Sie es später erneut."
+  "limitReached": "Sie haben das heutige Limit für Fragen an den Assistenten erreicht. Versuchen Sie es später erneut.",
+  "noData": "Der Assistent hat für diese Antwort keine Daten des Projekts gelesen, sie passt daher womöglich nicht zu Ihren Ergebnissen. Fragen Sie erneut oder prüfen Sie die Ergebnisse selbst."
 }

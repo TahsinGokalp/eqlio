@@ -220,7 +220,7 @@ public static class AssistantEndpoints
                 var roundText = new StringBuilder();
                 var result = await ai.StreamAsync(
                     AiTask.Assistant,
-                    new AiPrompt(system, messages, AssistantPrompt.MaxTokens, offered),
+                    new AiPrompt(system, messages, AssistantPrompt.MaxTokens, offered, RequireTool: round == 0),
                     async piece =>
                     {
                         // Text of an earlier round stays shown; the next round starts a new paragraph.

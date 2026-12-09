@@ -50,6 +50,8 @@ public static partial class AssistantPrompt
         HTML or code blocks.
 
         Data. Read the project's data only with the tools; you know nothing about the project except what they return.
+        Before answering any question about the project, call at least one tool, even when you think you know the
+        answer. Do not explain WCAG criteria from memory: read them with wcag_criterion or rule_help.
         Every number you write (counts, scores, criterion numbers, dates) must come from a tool result or the question.
         Do not compute new numbers such as percentages or sums, and do not estimate. If the tools do not give an answer,
         say so plainly and say what the person can look at in Eqlio instead. You can only see this project; you cannot

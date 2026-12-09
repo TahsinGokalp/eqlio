@@ -36,5 +36,6 @@
   "notice": "Scritto da {model} il {date}. Generato con IA.",
   "notConfigured": "Nessun modello di IA è impostato per l'assistente.",
   "failed": "Il fornitore di IA non ha risposto. Riprova più tardi.",
-  "limitReached": "Hai raggiunto il limite di domande all'assistente per oggi. Riprova più tardi."
+  "limitReached": "Hai raggiunto il limite di domande all'assistente per oggi. Riprova più tardi.",
+  "noData": "L'assistente non ha letto i dati del progetto per questa risposta, quindi potrebbe non corrispondere ai tuoi risultati. Chiedi di nuovo o verifica tu i risultati."
 }

@@ -36,5 +36,6 @@
   "notice": "Napisane przez {model} {date}. Wygenerowane przez AI.",
   "notConfigured": "Nie ustawiono modelu AI dla asystenta.",
   "failed": "Dostawca AI nie odpowiedział. Spróbuj ponownie później.",
-  "limitReached": "Osiągnięto dzisiejszy limit pytań do asystenta. Spróbuj ponownie później."
+  "limitReached": "Osiągnięto dzisiejszy limit pytań do asystenta. Spróbuj ponownie później.",
+  "noData": "Asystent nie przeczytał danych projektu do tej odpowiedzi, więc może nie zgadzać się z Twoimi wynikami. Zapytaj ponownie albo sprawdź wyniki samodzielnie."
 }
