@@ -15,7 +15,7 @@ public sealed record AiReviewAnswer(int Item, AiReviewConfidence Confidence, str
 public static partial class AiReviewPrompt
 {
     /// <summary>
-    /// Raised whenever the instructions, the data sent or the way answers are read change. The evaluation set is run
+    /// Raised whenever the instructions or the data sent change (dropping malformed findings does not count). The evaluation set is run
     /// again with a real model after each change and its result recorded (<c>tests/ai-review/results.json</c>); a test
     /// fails while the recorded result is for another version.
     /// </summary>
@@ -248,8 +248,9 @@ public static partial class AiReviewPrompt
                 continue;
             }
 
+            // A reason without a single letter ("…", copied from the format) says nothing.
             var problem = Clean(Section(body, "problem"));
-            if (problem.Length == 0)
+            if (!problem.Any(char.IsLetter))
             {
                 continue;
             }

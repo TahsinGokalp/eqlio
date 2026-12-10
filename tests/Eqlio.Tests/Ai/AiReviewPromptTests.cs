@@ -78,6 +78,7 @@ public sealed class AiReviewPromptTests
             <finding><item>2</item><confidence>low</confidence><problem>Again.</problem></finding>
             <finding><item>9</item><confidence>low</confidence><problem>Out of range.</problem></finding>
             <finding><item>1</item><confidence>low</confidence><problem>  </problem></finding>
+            <finding><item>1</item><confidence>high</confidence><problem>…</problem></finding>
             """;
         var findings = AiReviewPrompt.Parse(answer, 3)!;
         Assert.Equal([(2, AiReviewConfidence.High), (3, AiReviewConfidence.Low)], findings.Select(f => (f.Item, f.Confidence)));

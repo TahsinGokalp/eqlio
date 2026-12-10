@@ -58,7 +58,7 @@ EQLIO_EVAL_URL=http://localhost:11434/v1 EQLIO_EVAL_MODEL=<text model> EQLIO_EVA
 EQLIO_EVAL_RECORD=1 dotnet test tests/Eqlio.Tests --filter "FullyQualifiedName~AiReviewEvaluation.Run"
 ```
 
-`EQLIO_EVAL_PROTOCOL=anthropic` and `EQLIO_EVAL_KEY` select another provider. With `EQLIO_EVAL_RECORD=1` the result is appended to `tests/ai-review/results.json`, with the prompt version, the models, and accuracy, precision and recall per review. `AiReviewPrompt.Version` is raised whenever the instructions or the way answers are read change, and a test fails while the latest recorded result is for another version: a changed prompt is measured before it is kept.
+`EQLIO_EVAL_PROTOCOL=anthropic` and `EQLIO_EVAL_KEY` select another provider. With `EQLIO_EVAL_RECORD=1` the result is appended to `tests/ai-review/results.json`, with the prompt version, the models, and accuracy, precision and recall per review. `AiReviewPrompt.Version` is raised whenever the instructions or the data sent change, and a test fails while the latest recorded result is for another version: a changed prompt is measured before it is kept.
 
 The recorded result for version 1, with small local models through Ollama (qwen3:4b-instruct for text, qwen2.5vl:3b for images):
 
