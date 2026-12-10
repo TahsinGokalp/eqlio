@@ -5,7 +5,7 @@ Every user of an installation has one of four roles. Each role may do everything
 | Role | What it adds |
 |---|---|
 | Viewer | Reads projects, scans, pages, the documents they link to and the media they show, issues with their comments, reports, audits, statements, conformance reports and rules. Changes nothing except their own password, notification settings (including the weekly digest), API tokens and conversations with the [assistant](assistant.md), whose questions they may ask; cannot comment and is not given issues. Does not see the installation's settings or any stored secret. |
-| Member | Starts and cancels scans, runs user flows, changes the status of issues, assigns issues, opens them in the project's issue tracker, comments on them and changes or deletes their own comments, asks the AI for explanations, fixes, alternative-text suggestions and scan summaries and reviews the alternative-text suggestions, builds, deletes and shares reports by link and revokes shared links, and works on audits: samples, checklist results, evidence, guided tests, the workspace's test steps, findings and assignments, confirming another person's results, retest rounds and audit templates, assistive technology and user test sessions, the Turkish review, statements, conformance reports and locking. |
+| Member | Starts and cancels scans, runs user flows, changes the status of issues, assigns issues, opens them in the project's issue tracker, comments on them and changes or deletes their own comments, asks the AI for explanations, fixes, alternative-text suggestions, scan summaries and AI reviews, reviews the alternative-text suggestions and the AI review's findings (dismissing them or recording them as issues), builds, deletes and shares reports by link and revokes shared links, and works on audits: samples, checklist results, evidence, guided tests, the workspace's test steps, findings and assignments, confirming another person's results, retest rounds and audit templates, assistive technology and user test sessions, the Turkish review, statements, conformance reports and locking. |
 | Admin | Sees every project, whatever its team, and manages teams; changes and deletes anyone's comments; creates, changes and deletes projects with their toolbar, schedule, sign-in details, user flows, alerts, webhooks and issue tracker connection; deletes scans and audits; changes the AI providers, the mail server, the panel colour and the reports' name and logo; invites users with any role but owner; reads the audit log and sets how long it is kept. |
 | Owner | Changes roles, disables, enables and deletes users, invites owners, and sets up single sign-on. |
 
@@ -18,7 +18,7 @@ The first user, created by first-run setup, is an owner. Accounts that existed b
 - The server checks the role on every request to the API, before it reads anything of the request; the interface only hides what a role cannot use. A request the role does not allow gets `403` with the problem code `role`.
 - The role is read from the database on each request. A changed role, a disabled account or a deleted user takes effect with the next request, in every session and for every API token.
 - An endpoint that does not name a role is open to viewers for reading (`GET`, `HEAD`) and to members for anything else. Endpoints for settings, secrets and users name a higher role. A test compares every endpoint of the API with the table below, and another sends a request as each role to every endpoint.
-- When the request names a project, or a scan, issue, report, audit report, shared link or alternative-text suggestion of one, the same check finds the project first. A project of a team the user is not in is answered with `404`, as if it did not exist; inside a team's project the user's team role is the role checked against the table ([teams.md](teams.md#team-roles)). A test sends a request to every such endpoint about another team's project and expects `404`, and another fails when a new endpoint names something the check does not know.
+- When the request names a project, or a scan, issue, report, audit report, shared link, alternative-text suggestion or AI review finding of one, the same check finds the project first. A project of a team the user is not in is answered with `404`, as if it did not exist; inside a team's project the user's team role is the role checked against the table ([teams.md](teams.md#team-roles)). A test sends a request to every such endpoint about another team's project and expects `404`, and another fails when a new endpoint names something the check does not know.
 - Endpoints that list or search across projects leave out the projects the user does not see. A bulk change of issues treats another team's issues as unknown and checks the user's role in each project it touches.
 - API tokens have no role of their own: a request signed with a token may do what the token's user may do at that moment, and a read-only token only reads. A viewer's tokens are read-only, unless the viewer is a member or manager of a team.
 - Signing out and changing the password work for every role. Tokens are managed from a session only, as before.
@@ -128,6 +128,12 @@ The shared page itself (`/shared/<secret>`) needs no session and opens only its 
 | `GET` | `/api/scans/{scanId:guid}/media` | Viewer |
 | `PUT` | `/api/alt-text/{id:guid}/review` | Member |
 | `GET` | `/api/alt-text/{id:guid}/image` | Viewer |
+| `GET` | `/api/scans/{scanId:guid}/ai-review` | Viewer |
+| `POST` | `/api/scans/{scanId:guid}/ai-review` | Member |
+| `POST` | `/api/scans/{scanId:guid}/ai-review/plan` | Viewer |
+| `PUT` | `/api/ai-review/findings/{findingId:long}/status` | Member |
+| `POST` | `/api/ai-review/findings/{findingId:long}/issue` | Member |
+| `GET` | `/api/ai-review/findings/{findingId:long}/image` | Viewer |
 | `GET` | `/api/scans/{scanId:guid}/summary` | Viewer |
 | `POST` | `/api/scans/{scanId:guid}/summary` | Member |
 | `POST` | `/api/projects/{id:guid}/assistant/questions` | Viewer |
@@ -255,6 +261,8 @@ The shared page itself (`/shared/<secret>`) needs no session and opens only its 
 | `GET` | `/api/ai` | Admin |
 | `GET` | `/api/ai/assistant` | Admin |
 | `PUT` | `/api/ai/assistant` | Admin |
+| `GET` | `/api/ai/review` | Admin |
+| `PUT` | `/api/ai/review` | Admin |
 | `POST` | `/api/ai/providers` | Admin |
 | `DELETE` | `/api/ai/providers/{id:guid}` | Admin |
 | `PUT` | `/api/ai/providers/{id:guid}` | Admin |

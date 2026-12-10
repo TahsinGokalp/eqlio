@@ -99,6 +99,7 @@ public sealed partial class TeamTests(PostgresFixture postgres)
                         ScopeKind.AuditReport => seeded.AuditReport.ToString(),
                         ScopeKind.ReportShare => seeded.Share.ToString(),
                         ScopeKind.AltText => seeded.AltText.ToString(),
+                        ScopeKind.AiReviewFinding => seeded.Finding.ToString(),
                         _ => throw new InvalidOperationException(),
                     };
                 }
@@ -341,9 +342,9 @@ public sealed partial class TeamTests(PostgresFixture postgres)
         Assert.Equal(HttpStatusCode.Created, (await member.PostAsync($"/api/projects/{seeded.Project}/scans", new { })).StatusCode);
     }
 
-    private sealed record Seeded(Guid Project, Guid Scan, long Page, long Issue, Guid ScanReport, Guid Audit, Guid AuditReport, Guid Share, Guid AltText);
+    private sealed record Seeded(Guid Project, Guid Scan, long Page, long Issue, Guid ScanReport, Guid Audit, Guid AuditReport, Guid Share, Guid AltText, long Finding);
 
-    /// <summary>A project with one of everything a route can name: a scan and its page, issue, report, audit, audit report, share and alt text.</summary>
+    /// <summary>A project with one of everything a route can name: a scan and its page, issue, report, audit, audit report, share, alt text and AI review finding.</summary>
     private static async Task<Seeded> SeedProjectAsync(EqlioApp app, TestClient owner, string name, Guid? team)
     {
         var created = await owner.PostAsync("/api/projects", new { name, baseUrl = "https://example.com/", team = team?.ToString() });
@@ -390,8 +391,15 @@ public sealed partial class TeamTests(PostgresFixture postgres)
             Id = Guid.CreateVersion7(), ScanId = scan.Id, PageId = page.Id, Selector = "img", Kind = "img", CreatedAt = now, UpdatedAt = now,
         };
         db.AltTextSuggestions.Add(altText);
+        var run = new Eqlio.Core.Ai.Review.AiReviewRun { Id = Guid.CreateVersion7(), ScanId = scan.Id, CreatedAt = now, UpdatedAt = now };
+        db.AiReviewRuns.Add(run);
+        var finding = new Eqlio.Core.Ai.Review.AiReviewFinding
+        {
+            RunId = run.Id, ScanId = scan.Id, PageId = page.Id, Excerpt = "Read more", Problem = "Vague.", CreatedAt = now,
+        };
+        db.AiReviewFindings.Add(finding);
         await db.SaveChangesAsync();
-        return new Seeded(projectId, scan.Id, page.Id, issue.Id, report.Id, auditId, auditReport.Id, share.Id, altText.Id);
+        return new Seeded(projectId, scan.Id, page.Id, issue.Id, report.Id, auditId, auditReport.Id, share.Id, altText.Id, finding.Id);
     }
 
     private static async Task<Guid> CreateTeamAsync(TestClient owner, string name)
