@@ -427,7 +427,8 @@ public static partial class IssueEndpoints
                 i.Selector,
                 i.AuditId,
                 TestSessionId: i.TestSessionId,
-                Rgaa: RgaaNumbers(null, i.Criterion))),
+                Rgaa: RgaaNumbers(null, i.Criterion),
+                AiReview: AiReviewName(i.AiReview))),
         ];
     }
 
@@ -893,8 +894,12 @@ public static partial class IssueEndpoints
                 i.Criterion is null ? [] : [i.Criterion],
                 (await ImportantPagesAsync(db, i.ProjectId, cancellationToken)).IsMatch(i.PageUrl)))),
             TestSessionId: i.TestSessionId,
-            Rgaa: RgaaNumbers(null, i.Criterion));
+            Rgaa: RgaaNumbers(null, i.Criterion),
+            AiReview: AiReviewName(i.AiReview));
     }
+
+    private static string? AiReviewName(Eqlio.Core.Ai.Review.AiReviewKind? kind) =>
+        kind is { } k ? Eqlio.Core.Ai.Review.AiReviewer.Name(k) : null;
 
     private static IQueryable<OccurrenceRow> Occurrences(EqlioDbContext db, IQueryable<ScanIssue> query) =>
         from o in query
@@ -1062,6 +1067,7 @@ public record IssueListDto(
 /// <param name="Selector">The element a manual issue names.</param>
 /// <param name="AuditId">The audit a manual issue was recorded in.</param>
 /// <param name="Assignee">The person the issue is assigned to; empty while it is unassigned.</param>
+/// <param name="AiReview">For a manual issue recorded from an AI review finding, the kind of review.</param>
 /// <param name="TestSessionId">
 /// For a manual issue recorded from an assistive technology or user test session of its audit, that session.
 /// </param>
@@ -1093,7 +1099,8 @@ public record IssueGroupDto(
     IssuePriorityDto? Priority = null,
     IReadOnlyList<string>? Modes = null,
     long? TestSessionId = null,
-    IReadOnlyList<string>? Rgaa = null);
+    IReadOnlyList<string>? Rgaa = null,
+    string? AiReview = null);
 
 /// <summary>How soon an issue is worth fixing, and why (see <c>docs/issue-priority.md</c>).</summary>
 /// <param name="Value">The priority as a whole number; higher is sooner.</param>
@@ -1142,6 +1149,7 @@ public record IssuePageDto(long Id, string Url);
 /// <param name="Pages">One page of the affected pages, by address, each with its elements.</param>
 /// <param name="Source">scan, or manual for an issue recorded from an audit.</param>
 /// <param name="TestSessionId">For a manual issue recorded from a user test session of its audit, that session.</param>
+/// <param name="AiReview">For a manual issue recorded from an AI review finding, the kind of review: <c>altText</c>, <c>links</c>, <c>headings</c> or <c>plainLanguage</c>.</param>
 public record IssueDetailDto(
     long Id,
     Guid ProjectId,
@@ -1173,7 +1181,8 @@ public record IssueDetailDto(
     IssuePriorityDto? Priority = null,
     IReadOnlyList<string>? Modes = null,
     long? TestSessionId = null,
-    IReadOnlyList<string>? Rgaa = null);
+    IReadOnlyList<string>? Rgaa = null,
+    string? AiReview = null);
 
 /// <summary>Where an issue stands, and how it got there.</summary>
 /// <param name="StatusChangedAt">When the status or note last changed; empty while neither ever has.</param>

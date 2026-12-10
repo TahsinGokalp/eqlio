@@ -20,6 +20,12 @@ public enum AiTask
     /// call tools.
     /// </summary>
     Assistant,
+
+    /// <summary>
+    /// Review link and button texts, headings and labels, and plain language on scanned pages; the review of text
+    /// alternatives uses the <see cref="AltText"/> model, which can see images.
+    /// </summary>
+    Review,
 }
 
 /// <summary>The model a task uses. A task without one is switched off.</summary>

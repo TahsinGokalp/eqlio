@@ -45,6 +45,7 @@ builder.Services.AddSingleton(Eqlio.Core.Projects.SiteCredentialProtector.FromCo
     builder.Configuration, builder.Environment.ContentRootPath, keyRingCertificates));
 builder.Services.AddScoped<Eqlio.Core.Ai.IFixCheckQueue, Eqlio.Core.Ai.HangfireFixCheckQueue>();
 builder.Services.AddScoped<Eqlio.Core.Ai.AltText.IAltTextQueue, Eqlio.Core.Ai.AltText.HangfireAltTextQueue>();
+builder.Services.AddScoped<Eqlio.Core.Ai.Review.IAiReviewQueue, Eqlio.Core.Ai.Review.HangfireAiReviewQueue>();
 builder.Services.AddScoped<Eqlio.Core.Reports.IReportQueue, Eqlio.Core.Reports.HangfireReportQueue>();
 builder.Services.AddScoped<Eqlio.Core.Reports.IAuditReportQueue, Eqlio.Core.Reports.HangfireAuditReportQueue>();
 builder.Services.AddSingleton(Eqlio.Core.Network.ScanTargetPolicy.FromConfiguration(builder.Configuration));
@@ -175,6 +176,7 @@ api.MapAiEndpoints();
 api.MapExplanationEndpoints();
 api.MapFixEndpoints();
 api.MapAltTextEndpoints();
+api.MapAiReviewEndpoints();
 api.MapSummaryEndpoints();
 api.MapAssistantEndpoints();
 api.MapReportEndpoints();
