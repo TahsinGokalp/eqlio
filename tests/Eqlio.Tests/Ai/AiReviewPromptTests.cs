@@ -84,6 +84,13 @@ public sealed class AiReviewPromptTests
         Assert.Equal("\"Opening hours\"", findings[0].Suggestion);
         Assert.Null(findings[1].Suggestion);
 
+        // Items judged ok are not findings.
+        var judged = AiReviewPrompt.Parse(
+            "<finding><item>1</item><verdict>ok</verdict></finding><finding><item>2</item><verdict>Problem</verdict><confidence>medium</confidence><problem>Vague.</problem><suggestion></suggestion></finding>",
+            3)!;
+        Assert.Equal([2], judged.Select(f => f.Item));
+        Assert.Empty(AiReviewPrompt.Parse("<finding><item>1</item><verdict>ok</verdict></finding>", 3)!);
+
         Assert.Empty(AiReviewPrompt.Parse("<none/>", 3)!);
         Assert.Empty(AiReviewPrompt.Parse("Nothing to report. <none />", 3)!);
         Assert.Null(AiReviewPrompt.Parse("The links look fine to me.", 3));
