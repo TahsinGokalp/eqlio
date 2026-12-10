@@ -1,0 +1,76 @@
+{
+  "standardName": "RGAA {version} (France)",
+  "criterionColumn": "RGAA criterion",
+  "wcag": "WCAG {criteria}",
+  "form": {
+    "note": "The RGAA's 106 criteria and their tests are shown in French, as the referential publishes them. The audit's report and statement are written in French. The audit covers a sample of pages; it is no certification or label.",
+    "fixedLevel": "The RGAA {version} is audited against WCAG 2.1, Levels A and AA."
+  },
+  "criterion": {
+    "topic": "Topic {number}",
+    "testsHeading": "Tests of the criterion",
+    "testsIntro": "The RGAA's tests for this criterion, in French as the referential publishes them. On a page, the criterion is met when every test that applies there passes.",
+    "test": "Test {number}",
+    "wcagHeading": "WCAG success criteria",
+    "wcagIntro": "The referential maps this criterion to these WCAG 2.1 success criteria:",
+    "source": "Source:",
+    "licence": "Licence:"
+  },
+  "results": {
+    "heading": "RGAA rates",
+    "intro": "Computed as the RGAA's method does: a criterion that fails on any page of the sample is non-conforming, and the rates count only the criteria that apply.",
+    "percentage": "Share of RGAA criteria met: {value}",
+    "average": "Average conformance rate: {value}",
+    "notAvailable": "The rates are not available yet: {count} result (criterion and page) is still open. They are computed once every criterion has a result on every page of the sample. | The rates are not available yet: {count} results (criterion and page) are still open. They are computed once every criterion has a result on every page of the sample.",
+    "noneApplicable": "No criterion applies, so there is no rate.",
+    "countsLabel": "RGAA criteria by status",
+    "pagesHeading": "Rate by page",
+    "pageRate": "{rate}: {conforming} conforming, {nonConforming} non-conforming, {notApplicable} not applicable, {notTested} not tested",
+    "noPageRate": "no rate, no criterion applies"
+  },
+  "status": {
+    "conforming": "Conforming",
+    "nonConforming": "Non-conforming",
+    "notApplicable": "Not applicable",
+    "notTested": "Not tested"
+  },
+  "report": {
+    "language": "The report is written in French and follows the RGAA's model audit report."
+  },
+  "issues": {
+    "filter": "RGAA criterion",
+    "all": "All RGAA criteria",
+    "label": "RGAA {number}"
+  },
+  "statement": {
+    "template": "France (RGAA)",
+    "templateHint": "In French, in the format the RGAA sets for the accessibility statement, with the audit's rates. Only for an audit under the RGAA.",
+    "onlyFrance": "An audit under the RGAA is declared with the French statement; the other templates are not offered for it.",
+    "suggestedRule": "The RGAA's rule: fully compliant when no criterion is non-conforming, partially compliant when at least 50 % of the criteria are met, otherwise not compliant. Full compliance is always chosen by a person.",
+    "sections": {
+      "plans": "Accessibility plans",
+      "environment": "How the statement was established",
+      "recourse": "Recourse"
+    },
+    "fields": {
+      "multiYearPlanUrl": "Address of the multi-year accessibility plan",
+      "actionPlanUrl": "Address of this year's action plan",
+      "technologies": "Technologies the site is built with",
+      "testEnvironment": "Test environment",
+      "tools": "Tools used for the evaluation"
+    },
+    "hints": {
+      "plans": "The RGAA's format links the multi-year plan, which is required, and the action plan of the current year.",
+      "technologies": "For example: HTML, CSS, JavaScript.",
+      "testEnvironment": "The browsers and assistive technologies the audit was done with, for example a screen reader with the browser it was used in.",
+      "tools": "The draft names Eqlio; add the other tools used.",
+      "recourse": "The recourse to the Défenseur des droits is written in the statement as the RGAA's format words it; there is nothing to enter.",
+      "pages": "The statement lists the addresses of the audit's sample pages: {count}."
+    },
+    "missing": {
+      "multiYearPlanUrl": "The address of the multi-year plan",
+      "technologies": "The technologies used",
+      "testEnvironment": "The test environment"
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "heading": "SAML 2.0-identiteitsprovider",
+  "intro": "Laat gebruikers inloggen via een SAML 2.0-identiteitsprovider, zoals Keycloak, Microsoft Entra ID, AD FS, Shibboleth of SimpleSAMLphp. Hij kan naast de OpenID Connect-provider aan staan; de accountregels zijn dezelfde.",
+  "notConfigured": "Er is geen SAML-identiteitsprovider ingesteld.",
+  "enabledState": "De inlogpagina biedt de SAML-identiteitsprovider aan.",
+  "disabledState": "Er is een SAML-identiteitsprovider opgeslagen, maar die staat uit; de inlogpagina biedt hem niet aan.",
+  "serviceProvider": {
+    "heading": "Eqlio bij de identiteitsprovider",
+    "hint": "Vul deze gegevens in bij de identiteitsprovider, of laat hem de metadata van Eqlio importeren. Antwoorden moeten ondertekend zijn; de verzoeken van Eqlio zijn niet ondertekend.",
+    "entityId": "Entity-ID (audience)",
+    "acsUrl": "Assertion consumer service (HTTP-POST)",
+    "metadataUrl": "Metadata van Eqlio"
+  },
+  "source": {
+    "legend": "Metadata van de identiteitsprovider",
+    "hint": "Eqlio vertrouwt alleen de ondertekeningscertificaten in deze metadata.",
+    "url": "Lezen van een adres",
+    "file": "Het metadatabestand uploaden of plakken"
+  },
+  "metadataUrl": "Metadata-adres",
+  "metadataUrlHint": "Bijvoorbeeld https://login.example.org/realms/staff/protocol/saml/descriptor. Het wordt eens per dag opnieuw gelezen, zodat een nieuw certificaat wordt overgenomen.",
+  "metadataFile": "Metadatabestand",
+  "metadataXml": "Metadata-XML",
+  "metadataXmlHint": "Kies hierboven het bestand of plak de inhoud. Laat leeg om de opgeslagen metadata te houden.",
+  "provider": {
+    "heading": "Opgeslagen identiteitsprovider",
+    "entityId": "Entity-ID",
+    "ssoUrl": "Inlogadres",
+    "readAt": "Metadata gelezen",
+    "certificates": "Ondertekeningscertificaten",
+    "certificate": "{subject}, geldig tot {date}",
+    "expired": "verlopen",
+    "signedRequests": "De identiteitsprovider vraagt om ondertekende verzoeken, die Eqlio niet stuurt. Zet die eis uit voor de Eqlio-client.",
+    "metadataError": "De opgeslagen metadata is niet bruikbaar: {error}",
+    "refresh": "Metadata opnieuw lezen",
+    "refreshing": "Bezig met lezen…",
+    "refreshed": "De metadata is opnieuw gelezen.",
+    "refreshFailed": {
+      "provider": "Het metadata-adres kon niet worden gelezen; de opgeslagen metadata blijft.",
+      "entityIdChanged": "De metadata noemt nu een andere identiteitsprovider. Sla de instellingen op om over te stappen.",
+      "noAddress": "De metadata is geüpload, dus er is geen adres om hem opnieuw van te lezen.",
+      "notConfigured": "Sla eerst een SAML-identiteitsprovider op.",
+      "other": "De metadata kon niet opnieuw worden gelezen."
+    }
+  },
+  "attributes": {
+    "heading": "Attributen",
+    "hint": "Namen van de attributen in de assertie van de identiteitsprovider; zowel de naam als de vriendelijke naam van het attribuut komt overeen.",
+    "email": "Attribuut voor het e-mailadres",
+    "emailHint": "email als het leeg is. Ontbreekt het attribuut, dan wordt een name-ID in e-mailadresformaat gebruikt.",
+    "name": "Attribuut voor de naam (optioneel)",
+    "nameHint": "Wordt bij het inloggen in het serverlogboek geschreven, bijvoorbeeld displayName.",
+    "role": "Groeps- of rolattribuut",
+    "roleHint": "Bijvoorbeeld groups of http://schemas.microsoft.com/ws/2008/06/identity/claims/groups. Het koppelt groepen ook aan teams."
+  },
+  "trustEmailLegend": "E-mailadressen",
+  "trustEmailHint": "SAML heeft geen standaardmanier om aan te geven dat een adres is geverifieerd. Zonder deze optie koppelt een adres geen bestaand account en maakt het er geen aan; alleen accounts die al aan de provider zijn gekoppeld, loggen in.",
+  "trustEmail": "De identiteitsprovider controleert de e-mailadressen die hij stuurt",
+  "enabled": "Inloggen met de SAML-identiteitsprovider aanbieden",
+  "localSignInHint": "Je moet eerst zelf via de SAML-identiteitsprovider zijn ingelogd. Werkt hij niet meer, dan kan een eigenaar inloggen met wachtwoord weer aanzetten via de opdrachtregel van de server (zie de SAML-handleiding).",
+  "save": "SAML opslaan",
+  "saved": "De SAML-instellingen zijn opgeslagen.",
+  "saveFailed": "De SAML-instellingen konden niet worden opgeslagen.",
+  "remove": "SAML-identiteitsprovider verwijderen",
+  "removed": "De SAML-identiteitsprovider is verwijderd; gekoppelde accounts blijven gekoppeld.",
+  "removeFailed": "De SAML-identiteitsprovider kon niet worden verwijderd.",
+  "errors": {
+    "metadataUrl": "Vul het metadata-adres in, beginnend met https://, of controleer of de identiteitsprovider daar antwoordt.",
+    "metadataXml": "Het bestand is geen bruikbare SAML 2.0-metadata van een identiteitsprovider met een ondertekeningscertificaat en een HTTP-Redirect-inlogadres.",
+    "metadataRequired": "Vul het metadata-adres in, of kies of plak het metadatabestand.",
+    "emailAttribute": "Vul de attribuutnaam in zonder spaties, hoogstens 300 tekens.",
+    "nameAttribute": "Vul de attribuutnaam in zonder spaties, hoogstens 300 tekens.",
+    "roleAttribute": "Vul de attribuutnaam in zonder spaties, hoogstens 300 tekens.",
+    "roleAttributeRequired": "Vul het attribuut in dat de groepen of rollen bevat.",
+    "fileUnreadable": "Het bestand kon niet worden gelezen.",
+    "localSignIn": {
+      "linkFirst": "Log eerst zelf één keer in via de SAML-identiteitsprovider voordat je inloggen met wachtwoord uitzet, zodat je jezelf niet buitensluit.",
+      "notEnabled": "Bied inloggen met de SAML-identiteitsprovider aan voordat je inloggen met wachtwoord uitzet."
+    }
+  }
+}

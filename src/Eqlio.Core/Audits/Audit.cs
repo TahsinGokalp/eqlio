@@ -80,6 +80,15 @@ public class Audit
 
     public Guid? LockedBy { get; set; }
 
+    /// <summary>Whether a second person has to confirm each checked criterion before the audit can be locked.</summary>
+    public bool RequireSecondReview { get; set; }
+
+    /// <summary>For a retest round, the audit it checks again; its failed findings were carried over.</summary>
+    public Guid? PreviousAuditId { get; set; }
+
+    /// <summary>1 for a first audit, one more for each retest round.</summary>
+    public int Round { get; set; } = 1;
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ArrowLeftIcon, ClipboardCheckIcon, ClipboardListIcon, ExternalLinkIcon, FileBadgeIcon, ListChecksIcon, LockIcon, PlusIcon, TableIcon, Trash2Icon, UsersIcon } from '@lucide/vue'
+import { ArrowLeftIcon, AccessibilityIcon, LayoutPanelLeftIcon, RefreshCwIcon, ClipboardCheckIcon, ClipboardListIcon, ExternalLinkIcon, FileBadgeIcon, ListChecksIcon, LockIcon, PlusIcon, TableIcon, Trash2Icon, UsersIcon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useLocaleFormats } from '@/lib/localeFormats'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import {
   api,
@@ -52,6 +52,7 @@ interface DetailsForm {
   status: AuditStatus
   platform: AuditPlatform
   institution: string
+  requireSecondReview: boolean
 }
 
 const details = ref<DetailsForm>({
@@ -63,6 +64,7 @@ const details = ref<DetailsForm>({
   status: 'draft',
   platform: 'web',
   institution: '',
+  requireSecondReview: false,
 })
 const detailErrors = ref<Partial<Record<'name' | 'date' | 'auditor' | 'institution', string>>>({})
 const detailFields = ['name', 'date', 'auditor', 'institution'] as const
@@ -72,7 +74,9 @@ const turkey = computed(() => audit.value?.standard === 'turkeyLevelA')
  * BITV 2.0 follow a version of EN 301 549 too.
  */
 const en301549 = computed(() => audit.value?.standard === 'en301549' || audit.value?.standard === 'bitv')
-const fixedLevel = computed(() => turkey.value || en301549.value)
+/** The RGAA is audited against WCAG 2.1, Levels A and AA. */
+const rgaa = computed(() => audit.value?.standard === 'rgaa')
+const fixedLevel = computed(() => turkey.value || en301549.value || rgaa.value)
 const platform = computed({
   get: () => details.value.platform as string,
   set: (value: string) => {
@@ -141,6 +145,7 @@ function show(loaded: Audit) {
     status: loaded.status,
     platform: loaded.platform ?? 'web',
     institution: loaded.institution ?? '',
+    requireSecondReview: loaded.requireSecondReview ?? false,
   }
   showSample(loaded)
 }
@@ -172,6 +177,26 @@ async function load() {
 }
 
 watch([projectId, auditId], load, { immediate: true })
+
+// Retest round
+
+const router = useRouter()
+const startingRetest = ref(false)
+const retestError = ref('')
+
+async function startRetest() {
+  retestError.value = ''
+  startingRetest.value = true
+  try {
+    const round = await api.startRetest(projectId.value, auditId.value)
+    toast.success(t('workspace.retest.started', { name: round.name }))
+    await router.push({ name: 'audit', params: { id: projectId.value, auditId: round.id } })
+  } catch (failure) {
+    if (!(failure instanceof UnauthorizedError)) retestError.value = commonErrorMessage(failure, t, 'workspace.retest.startFailed')
+  } finally {
+    startingRetest.value = false
+  }
+}
 
 async function saveDetails() {
   detailError.value = ''
@@ -389,6 +414,7 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
         <template v-if="turkey">· {{ t('review.standardName.turkeyLevelA', { version: audit.checklistVersion ?? '' }) }}</template>
         <template v-if="audit.standard === 'en301549'">· {{ t('en301549.standardName', { version: audit.checklistVersion ?? '' }) }}</template>
         <template v-if="audit.standard === 'bitv'">· {{ t('bitv.standardName', { version: audit.checklistVersion ?? '' }) }}</template>
+        <template v-if="rgaa">· {{ t('rgaa.standardName', { version: audit.checklistVersion ?? '' }) }}</template>
       </p>
     </div>
 
@@ -416,6 +442,50 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
             </RouterLink>
           </Button>
         </div>
+      </section>
+
+      <section v-if="!turkey" aria-labelledby="audit-workspace-heading" class="grid max-w-3xl gap-3" data-testid="audit-workspace-link">
+        <h2 id="audit-workspace-heading" class="text-lg font-semibold">{{ t('workspace.linkHeading') }}</h2>
+        <p class="text-sm">{{ t('workspace.linkIntro') }}</p>
+        <p v-if="(audit.round ?? 1) > 1" class="text-sm" data-testid="audit-round">
+          {{ t('workspace.round', { round: audit.round }) }} ·
+          <RouterLink
+            v-if="audit.previousAuditId"
+            :to="{ name: 'audit', params: { id: projectId, auditId: audit.previousAuditId } }"
+            class="text-primary underline underline-offset-4"
+          >
+            {{ t('workspace.retest.previous') }}
+          </RouterLink>
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <Button as-child class="w-full sm:w-fit">
+            <RouterLink :to="{ name: 'audit-workspace', params: { id: projectId, auditId } }">
+              <LayoutPanelLeftIcon aria-hidden="true" />
+              {{ t('workspace.open') }}
+            </RouterLink>
+          </Button>
+          <Button v-if="audit.nextAuditId" as-child variant="outline" class="w-full sm:w-fit">
+            <RouterLink :to="{ name: 'audit', params: { id: projectId, auditId: audit.nextAuditId } }" data-testid="audit-next-round">
+              {{ t('workspace.retest.next') }}
+            </RouterLink>
+          </Button>
+          <Button
+            v-else-if="locked"
+            type="button"
+            variant="outline"
+            class="w-full sm:w-fit"
+            :disabled="startingRetest"
+            data-testid="audit-start-retest"
+            @click="startRetest"
+          >
+            <RefreshCwIcon aria-hidden="true" />
+            {{ startingRetest ? t('workspace.retest.starting') : t('workspace.retest.start') }}
+          </Button>
+        </div>
+        <p v-if="locked && !audit.nextAuditId" class="text-muted-foreground text-sm">{{ t('workspace.retest.hint') }}</p>
+        <Alert v-if="retestError" variant="destructive" role="alert">
+          <AlertDescription>{{ retestError }}</AlertDescription>
+        </Alert>
       </section>
 
       <section aria-labelledby="audit-checklist-heading" class="grid max-w-3xl gap-3" data-testid="audit-checklist-link">
@@ -461,6 +531,17 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
         </Button>
       </section>
 
+      <section aria-labelledby="audit-user-tests-link-heading" class="grid max-w-3xl gap-3" data-testid="audit-user-tests-link">
+        <h2 id="audit-user-tests-link-heading" class="text-lg font-semibold">{{ t('userTests.title') }}</h2>
+        <p class="text-sm">{{ t('userTests.auditIntro') }}</p>
+        <Button as-child variant="outline" class="w-full sm:w-fit">
+          <RouterLink :to="{ name: 'audit-user-tests', params: { id: projectId, auditId } }">
+            <AccessibilityIcon aria-hidden="true" />
+            {{ t('userTests.open') }}
+          </RouterLink>
+        </Button>
+      </section>
+
       <section aria-labelledby="audit-statements-link-heading" class="grid max-w-3xl gap-3" data-testid="audit-statements-link">
         <h2 id="audit-statements-link-heading" class="text-lg font-semibold">{{ t('statements.title') }}</h2>
         <p class="text-sm">{{ locked ? t('statements.auditIntro') : t('statements.auditIntroUnlocked') }}</p>
@@ -468,6 +549,22 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
           <RouterLink :to="{ name: 'audit-statements', params: { id: projectId, auditId } }">
             <FileBadgeIcon aria-hidden="true" />
             {{ t('statements.open') }}
+          </RouterLink>
+        </Button>
+      </section>
+
+      <section
+        v-if="audit.standard === 'wcag' || audit.standard === 'en301549'"
+        aria-labelledby="audit-conformance-link-heading"
+        class="grid max-w-3xl gap-3"
+        data-testid="audit-conformance-link"
+      >
+        <h2 id="audit-conformance-link-heading" class="text-lg font-semibold">{{ t('conformance.title') }}</h2>
+        <p class="text-sm">{{ locked ? t('conformance.auditIntro') : t('conformance.auditIntroUnlocked') }}</p>
+        <Button as-child variant="outline" class="w-full sm:w-fit">
+          <RouterLink :to="{ name: 'audit-conformance-reports', params: { id: projectId, auditId } }">
+            <TableIcon aria-hidden="true" />
+            {{ t('conformance.open') }}
           </RouterLink>
         </Button>
       </section>
@@ -489,6 +586,9 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
                 <p v-if="turkey" class="text-sm sm:col-span-2 sm:self-end">{{ t('review.form.fixedLevel') }}</p>
                 <p v-if="en301549" class="text-sm sm:col-span-2 sm:self-end" data-testid="audit-en-fixed-level">
                   {{ t('en301549.fixedLevel', { version: audit?.checklistVersion ?? '', wcag: audit?.wcagVersion ?? '' }) }}
+                </p>
+                <p v-if="rgaa" class="text-sm sm:col-span-2 sm:self-end" data-testid="audit-rgaa-fixed-level">
+                  {{ t('rgaa.form.fixedLevel', { version: audit?.checklistVersion ?? '' }) }}
                 </p>
                 <FormField v-if="!fixedLevel" id="audit-version" v-slot="field" :label="t('audits.form.wcagVersion')">
                   <select v-bind="field" v-model="details.wcagVersion" :class="selectClass">
@@ -522,6 +622,13 @@ const missingText = computed(() => missing.value.map((type) => t(`audits.sample.
                   <Input v-bind="field" v-model="details.institution" autocomplete="organization" maxlength="300" class="h-9" />
                 </FormField>
               </template>
+              <label v-if="!turkey" class="flex min-h-6 items-start gap-2 text-sm">
+                <input v-model="details.requireSecondReview" type="checkbox" class="mt-0.5 size-4" data-testid="audit-second-review" />
+                <span class="grid gap-0.5">
+                  <span class="font-medium">{{ t('workspace.secondReview.label') }}</span>
+                  <span class="text-muted-foreground">{{ t('workspace.secondReview.hint') }}</span>
+                </span>
+              </label>
               <ChoiceGroup
                 id="audit-status"
                 v-model="status"

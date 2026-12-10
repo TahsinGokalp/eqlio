@@ -83,6 +83,58 @@ const sso = {
   redirectUri: 'https://eqlio.example.org/api/auth/sso/callback',
   updatedAt: '2026-12-04T09:00:00Z',
 }
+const ldap = {
+  configured: true,
+  enabled: true,
+  host: 'domain-controller-01.corporate-directory.example.org',
+  port: 636,
+  security: 'ldaps',
+  verifyCertificate: true,
+  trustedCertificate: null,
+  bindDn: 'CN=Eqlio service account,OU=Service accounts,OU=Accessibility team,DC=corporate-directory,DC=example,DC=org',
+  hasBindPassword: true,
+  bindPasswordUnreadable: false,
+  searchBase: 'OU=People,DC=corporate-directory,DC=example,DC=org',
+  userFilter: '(&(objectClass=user)(sAMAccountName={username})(!(userAccountControl:1.2.840.113556.1.4.803:=2)))',
+  emailAttribute: 'mail',
+  nameAttribute: 'displayName',
+  trustEmail: true,
+  groupSource: 'search',
+  groupAttribute: 'memberOf',
+  groupSearchBase: 'OU=Groups,DC=corporate-directory,DC=example,DC=org',
+  groupFilter: '(&(objectClass=group)(member:1.2.840.113556.1.4.1941:={dn}))',
+  signUp: 'allowedDomains',
+  allowedDomains: ['example.org'],
+  roleMappings: [{ value: 'CN=Eqlio administrators of the accessibility team,OU=Groups,DC=corporate-directory,DC=example,DC=org', role: 'admin' }],
+  localSignInDisabled: false,
+  updatedAt: '2026-12-09T09:00:00Z',
+}
+const saml = {
+  configured: true,
+  enabled: true,
+  metadataUrl: 'https://login.identity-provider.example.org/realms/accessibility-team/protocol/saml/descriptor',
+  metadataReadAt: '2026-12-08T09:00:00Z',
+  idpEntityId: 'https://login.identity-provider.example.org/realms/accessibility-team',
+  singleSignOnUrl: 'https://login.identity-provider.example.org/realms/accessibility-team/protocol/saml',
+  certificates: [
+    { subject: 'CN=accessibility-team, OU=Identity and access management, O=Example Organisation', thumbprint: 'A1B2C3', notAfter: '2028-01-01T00:00:00Z' },
+    { subject: 'CN=accessibility-team-previous-key', thumbprint: 'D4E5F6', notAfter: '2026-01-01T00:00:00Z' },
+  ],
+  wantsSignedRequests: true,
+  metadataError: null,
+  emailAttribute: 'email',
+  nameAttribute: 'displayName',
+  roleAttribute: 'http://schemas.microsoft.com/ws/2008/06/identity/claims/groups',
+  trustEmail: true,
+  signUp: 'allowedDomains',
+  allowedDomains: ['example.org'],
+  roleMappings: [{ value: 'eqlio-administrators-of-the-accessibility-team', role: 'admin' }],
+  localSignInDisabled: false,
+  serviceProviderEntityId: 'https://eqlio.example.org/api/auth/saml/metadata',
+  acsUrl: 'https://eqlio.example.org/api/auth/saml/acs',
+  serviceProviderMetadataUrl: 'https://eqlio.example.org/api/auth/saml/metadata',
+  updatedAt: '2026-12-08T09:00:00Z',
+}
 const reportShares = [
   { id: 's1', projectId: 'p1', kind: 'scan', reportId: 'r1', scanId: 'a1', auditId: null, title: 'https://www.example.com/a/rather/long/start/address/for/narrow/screens', language: 'tr', reportCreatedAt: '2026-12-02T10:00:00Z', createdBy: 'accessibility-lead-with-a-long-address@example.org', createdAt: '2026-12-03T09:00:00Z', expiresAt: '2027-01-02T09:00:00Z', lastAccessedAt: '2026-12-04T12:30:00Z', accessCount: 4, hasPassword: true },
   { id: 's2', projectId: 'p1', kind: 'audit', reportId: 'ar1', scanId: null, auditId: 'au1', title: 'Accessibility audit of the customer portal before the spring release', language: 'en', reportCreatedAt: '2026-12-05T10:00:00Z', createdBy: null, createdAt: '2026-12-05T11:00:00Z', expiresAt: '2027-12-05T11:00:00Z', lastAccessedAt: null, accessCount: 0, hasPassword: false },
@@ -537,7 +589,7 @@ const auditPages = [
   { url: 'https://www.example.com/search?q=opening', title: 'Search', pageType: 'search', reason: 'manual', note: null },
 ]
 const auditBase = {
-  id: 'au1', projectId: 'p1', name: 'Accessibility audit of the customer portal before the spring release', date: '2026-12-04', wcagVersion: '2.2', wcagLevel: 'AA',
+  id: 'au1', projectId: 'p1', name: 'Accessibility audit of the customer portal before the spring release', date: '2026-12-04', standard: 'wcag', wcagVersion: '2.2', wcagLevel: 'AA',
   auditor: 'Accessibility team', lockedAt: null, lockedBy: null, createdAt: '2026-12-04T09:00:00Z', updatedAt: '2026-12-04T09:00:00Z',
 }
 function auditOf(state) {
@@ -551,6 +603,45 @@ function auditOf(state) {
 const auditSuggestion = {
   scanId: 'a1', scanUrl: 'https://www.example.com/', scanFinishedAt: '2026-12-03T10:00:00Z', seed: 1234567890, randomCount: 1, pages: auditPages.slice(0, 4),
   missing: ['signIn', 'search', 'sitemap', 'help', 'legal', 'accessibilityStatement', 'form', 'document'],
+}
+
+// Assistive technology and user test sessions of audit au1, with long values to check wrapping.
+const userTestSession = {
+  id: 1,
+  locked: false,
+  date: '2026-12-01',
+  tester: 'Tester A (screen reader user)',
+  participant: true,
+  disabilityCategory: 'vision',
+  consent: true,
+  assistiveTechnology: 'screenReader',
+  assistiveTechnologyName: 'NVDA',
+  assistiveTechnologyVersion: '2024.4.1',
+  browser: 'Firefox 133',
+  operatingSystem: 'Windows 11',
+  device: 'Laptop',
+  observations: 'Moved through the page with headings and landmarks; the search results were not announced.',
+  tasks: [
+    { id: 11, title: 'Sign in with an existing account', outcome: 'completed', observation: null },
+    { id: 12, title: 'Fill in and send a form, including correcting an error', outcome: 'notCompleted', observation: 'The error message after sending the contact form is not announced, so the participant did not know the form had failed.' },
+    { id: 13, title: 'Search for something and open a result', outcome: null, observation: null },
+  ],
+  files: [{ id: 21, name: 'nvda-speech-viewer-contact-form-error.png', contentType: 'image/png', fileSize: 48213, createdAt: '2026-12-01T10:00:00Z' }],
+  issues: [{ id: 31, taskId: 12, criterion: '4.1.3', title: 'Form errors are not announced to screen readers', impact: 'serious', status: 'open' }],
+  createdBy: 'auditor@example.org',
+  createdAt: '2026-12-01T10:00:00Z',
+  updatedAt: '2026-12-01T10:00:00Z',
+}
+const userTestList = {
+  locked: false,
+  sessions: [
+    { id: 1, date: '2026-12-01', tester: 'Tester A (screen reader user)', participant: true, assistiveTechnology: 'screenReader', assistiveTechnologyName: 'NVDA', assistiveTechnologyVersion: '2024.4.1', browser: 'Firefox 133', operatingSystem: 'Windows 11', device: 'Laptop', tasks: 3, completed: 1, struggled: 0, notCompleted: 1, files: 1, issues: 1 },
+    { id: 2, date: '2026-12-02', tester: 'Tester B', participant: false, assistiveTechnology: 'magnifier', assistiveTechnologyName: 'ZoomText', assistiveTechnologyVersion: null, browser: 'Chrome 131', operatingSystem: 'Windows 11', device: null, tasks: 0, completed: 0, struggled: 0, notCompleted: 0, files: 0, issues: 0 },
+  ],
+  coverage: [
+    { assistiveTechnology: 'screenReader', assistiveTechnologyName: 'NVDA', browser: 'Firefox 133', operatingSystem: 'Windows 11', sessions: 1, completed: 1, struggled: 0, notCompleted: 1, notTried: 1 },
+    { assistiveTechnology: 'magnifier', assistiveTechnologyName: 'ZoomText', browser: 'Chrome 131', operatingSystem: null, sessions: 1, completed: 0, struggled: 0, notCompleted: 0, notTried: 0 },
+  ],
 }
 
 const checklistCriteria = [
@@ -573,6 +664,55 @@ function checklistOf(state) {
   }
 }
 const resultOf = (outcome, note, at) => ({ outcome, note, updatedBy: at ? 'accessibility-lead-with-a-long-address@example.org' : null, updatedAt: at })
+const stepCatalog = JSON.parse(readFileSync(new URL('../src/workspace/steps.json', import.meta.url), 'utf8'))
+const workspaceCriteria = [
+  { number: '1.1.1', name: 'Non-text Content', level: 'A', outcome: 'fail' },
+  { number: '1.4.3', name: 'Contrast (Minimum)', level: 'AA', outcome: 'pass' },
+  { number: '2.4.11', name: 'Focus Not Obscured (Minimum)', level: 'AA', outcome: 'notChecked' },
+]
+const longReviewer = 'accessibility-lead-with-a-long-address@example.org'
+
+function workspaceOf(state) {
+  return {
+    auditId: 'au1', name: auditBase.name, status: 'inProgress', standard: 'wcag', wcagVersion: '2.2', wcagLevel: 'AA', locked: !!state.auditLocked,
+    requireSecondReview: true, round: 2, previousAuditId: 'au0', previousName: 'Autumn audit',
+    pages: auditPages.map((page, index) => ({ url: page.url, title: page.title, pageType: page.pageType, assignee: index === 1 ? { id: '2', email: longReviewer } : null })),
+    criteria: workspaceCriteria.map((c, index) => ({
+      ...c, steps: stepCatalog.criteria[c.number].length, stepProgress: index === 0 ? [{ pageUrl: auditPages[1].url, answered: 2 }] : [],
+      pagesChecked: index === 0 ? 1 : 0, findings: index === 0 ? 2 : 0, assignee: index === 0 ? { id: '2', email: longReviewer } : null,
+      reviewedBy: index === 1 ? 'admin@example.com' : null, clause: null, step: null,
+    })),
+    stepsVersion: 1,
+  }
+}
+
+function workspaceCriterionOf(state) {
+  const step = (outcome, note) => ({ outcome, note, version: outcome === 'notChecked' ? 0 : 1, updatedBy: outcome === 'notChecked' ? null : longReviewer, updatedAt: outcome === 'notChecked' ? null : '2026-12-09T09:00:00Z' })
+  const finding = (id, title, retest) => ({
+    id, criterion: '1.1.1', title, severity: 'serious', affectedUsers: ['blind', 'lowVision'],
+    stepsToReproduce: 'Open the contact page with a screen reader and move to the logo in the header of the page.',
+    recommendation: 'Give the logo an alt text naming the organisation.', pages: [auditPages[0].url, auditPages[1].url],
+    previousId: retest ? 3 : null, retest, version: 1, createdBy: longReviewer, createdAt: '2026-12-09T09:00:00Z', updatedBy: longReviewer, updatedAt: '2026-12-09T09:00:00Z',
+  })
+  return {
+    number: '1.1.1', name: 'Non-text Content', level: 'A', wcag: '1.1.1', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/non-text-content',
+    locked: !!state.auditLocked, pageUrl: auditPages[1].url,
+    steps: stepCatalog.criteria['1.1.1'].map((s, index) => ({ id: s.id, tools: s.tools, result: index === 0 ? step('pass', 'Every image found') : index === 1 ? step('fail', 'The logo has no text alternative') : step('notChecked', null) })),
+    suggested: 'fail',
+    result: { outcome: 'notChecked', note: null, version: 0, updatedBy: null, updatedAt: null },
+    outcome: 'fail',
+    automated: { scanId: 'a1', scanCreatedAt: '2026-12-04T10:00:00Z', violations: 1, needsReview: 0, issues: [{ id: 3, ruleId: 'image-alt', help: 'Images must have alternative text', violation: true, pageCount: 2 }] },
+    evidence: [
+      { id: 1, kind: 'selector', pageUrl: auditPages[1].url, value: 'header > a.logo > img', note: 'The logo', contentType: null, fileSize: null, createdBy: longReviewer, createdAt: '2026-12-09T09:00:00Z', step: stepCatalog.criteria['1.1.1'][1].id },
+      { id: 2, kind: 'url', pageUrl: auditPages[1].url, value: 'https://www.example.com/recordings/screen-reader-run-on-the-contact-page.mp4', note: null, contentType: null, fileSize: null, createdBy: longReviewer, createdAt: '2026-12-09T09:00:00Z', step: null },
+    ],
+    findings: [finding(10, 'Logo has no text alternative', 'pending'), finding(11, 'The map of the branch offices has no text alternative describing where they are', null)],
+    review: { required: true, reviewedBy: null, reviewedAt: null, canReview: true, reason: null },
+    assignee: { id: '2', email: longReviewer },
+    checkedBy: [longReviewer, 'admin@example.com'],
+  }
+}
+
 function criterionOf(state) {
   return {
     number: '1.1.1', name: 'Non-text Content', level: 'A', version: '2.0', automation: 'partial', understandingUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/non-text-content',
@@ -661,6 +801,40 @@ function statementOf(id) {
   }
 }
 const statementSummaries = statements.map((s) => ({ id: s.id, template: s.template, language: s.language, basis: s.content.basis, status: s.content.status, missing: s.missing.length, createdAt: '2026-12-06T09:30:00Z', updatedAt: '2026-12-06T09:30:00Z' }))
+
+/** A Section 508 conformance report of the locked audit au1, with long names, a chapter left out and criteria not yet decided. */
+const conformanceRow = (number, name, wcagLevel, auditStatus, suggested, level, remarks) => ({
+  number, name, nameLanguage: wcagLevel ? null : 'en', wcagLevel, wcagVersion: wcagLevel ? '2.0' : null, auditStatus,
+  auditNote: number === '1.1.1' ? 'The logo in the header of every page of the customer portal has no text alternative at all.' : null,
+  pagesFailed: number === '1.1.1' ? 2 : 0, pagesChecked: auditStatus ? 5 : 0, suggested, level, remarks,
+})
+const conformanceReport = {
+  id: 'cr1', auditId: 'au1', edition: 'section508', language: 'de', createdAt: '2026-12-06T09:30:00Z', updatedAt: '2026-12-06T09:30:00Z',
+  content: {
+    productName: 'Customer portal of the Example Municipal Services Department', productVersion: '2026.12.1', productDescription: 'https://portal.example.com/',
+    reportDate: '2026-12-06', vendorName: 'Example Municipal Services Department of Digital Accessibility and Inclusion', contactName: '',
+    contactEmail: '', contactPhone: '', contactUrl: '', authorName: 'Accessibility team', authorCompany: '', authorEmail: '',
+    notes: '', evaluationMethods: '', legalDisclaimer: '', chapters: [{ chapter: 'hardware', notApplicable: true, notes: null }], entries: [],
+  },
+  audit: { ...statementAudit, standard: 'wcag', standardVersion: null },
+  chapters: [
+    { id: 'success_criteria_level_a', standard: 'wcag', seeWcag: false, usuallyNotApplicable: false, notApplicable: false, notes: null, rows: [
+      conformanceRow('1.1.1', 'Non-text Content', 'A', 'failed', 'partiallySupports', 'partiallySupports', 'The logo has no text alternative; the charts of the annual report are not described.'),
+      conformanceRow('2.1.1', 'Keyboard', 'A', 'passed', 'supports', null, null),
+    ] },
+    { id: 'success_criteria_level_aa', standard: 'wcag', seeWcag: false, usuallyNotApplicable: false, notApplicable: false, notes: null, rows: [
+      conformanceRow('1.4.3', 'Contrast (Minimum)', 'AA', 'notEvaluated', 'notEvaluated', 'notEvaluated', null),
+    ] },
+    { id: 'functional_performance_criteria', standard: 'section508', seeWcag: false, usuallyNotApplicable: false, notApplicable: false, notes: null, rows: [
+      conformanceRow('302.9', 'With Limited Language, Cognitive, and Learning Abilities', null, null, null, null, null),
+    ] },
+    { id: 'hardware', standard: 'section508', seeWcag: false, usuallyNotApplicable: true, notApplicable: true, notes: null, rows: [
+      conformanceRow('402.2.1', 'Information Displayed On-Screen', null, null, null, null, null),
+    ] },
+  ],
+  missing: ['contactEmail', 'evaluationMethods', 'levels'], undecided: 2, notEvaluated: 1,
+}
+const conformanceSummaries = [{ id: 'cr1', edition: 'section508', language: 'de', productName: conformanceReport.content.productName, missing: 3, undecided: 2, notEvaluated: 1, createdAt: '2026-12-06T09:30:00Z', updatedAt: '2026-12-06T09:30:00Z' }]
 
 const reviewAudit = {
   ...auditBase, id: 'au3', wcagLevel: 'A', standard: 'turkeyLevelA', checklistVersion: 'V2.2.30.01', platform: 'web',
@@ -926,12 +1100,13 @@ async function fakeApi(route, state) {
     return json(200, {
       setupRequired: state.setup,
       user: state.signedIn ? { ...user, role: state.role ?? 'owner' } : null,
-      signIn: { local: !state.passwordsOff, singleSignOn: !!state.sso },
+      signIn: { local: !state.passwordsOff, singleSignOn: !!state.sso, saml: !!state.saml, ldap: !!state.ldap },
     })
   }
   if (url.pathname === '/api/appearance' && route.request().method() === 'GET') return json(200, state.appearance ?? { palette: 'indigo', customColor: null })
   if (url.pathname === '/api/invitations/lookup') return state.badInvitation ? json(404) : json(200, { email: 'editor@example.org', role: 'member' })
   if (url.pathname === '/api/digest/unsubscribe') return state.badUnsubscribe ? json(400, { title: 'The link is not valid.' }) : route.fulfill({ status: 204 })
+  if (url.pathname === '/api/auth/ldap/login') return json(503, { code: 'directoryUnavailable' })
   if (!state.signedIn) return json(401)
   if (url.pathname === '/api/users' && route.request().method() === 'GET') return json(200, users)
   if (url.pathname === '/api/users' && route.request().method() === 'POST') {
@@ -978,6 +1153,31 @@ async function fakeApi(route, state) {
   }
   if (url.pathname === '/api/settings/sso/test') return json(200, { ok: false, issuer: null, error: 'The discovery document could not be read: Connection refused' })
   if (url.pathname === '/api/settings/sso' && route.request().method() === 'PUT') return json(409, { code: 'linkFirst' })
+  if (url.pathname === '/api/settings/saml' && route.request().method() === 'GET') {
+    return json(200, state.noSaml
+      ? { ...saml, configured: false, enabled: false, metadataUrl: null, metadataReadAt: null, idpEntityId: null, singleSignOnUrl: null, certificates: [], wantsSignedRequests: false, nameAttribute: null, roleAttribute: null, signUp: 'closed', allowedDomains: [], roleMappings: [], updatedAt: null }
+      : saml)
+  }
+  if (url.pathname === '/api/settings/saml/refresh') return json(409, { code: 'provider' })
+  if (url.pathname === '/api/settings/ldap' && route.request().method() === 'GET') {
+    return json(200, state.noLdap
+      ? { ...ldap, configured: false, enabled: false, host: null, bindDn: null, hasBindPassword: false, searchBase: null, groupSource: 'none', groupSearchBase: null, signUp: 'closed', allowedDomains: [], roleMappings: [], updatedAt: null }
+      : ldap)
+  }
+  if (url.pathname === '/api/settings/ldap' && route.request().method() === 'PUT') return json(409, { code: 'linkFirst' })
+  if (url.pathname === '/api/settings/ldap/test') return json(200, { ok: false, error: 'The TLS connection failed; check the certificate and the trusted CA: The remote certificate was rejected by the provided RemoteCertificateValidationCallback.' })
+  if (url.pathname === '/api/settings/ldap/test-user') {
+    return json(200, {
+      found: true, passwordChecked: true, failure: null, error: null,
+      dn: 'CN=Ada Lovelace-Byron with a long name,OU=People,DC=corporate-directory,DC=example,DC=org',
+      email: 'ada.lovelace-byron@example.org', name: 'Ada Lovelace-Byron',
+      groups: ['CN=Eqlio administrators of the accessibility team,OU=Groups,DC=corporate-directory,DC=example,DC=org', 'Eqlio administrators of the accessibility team'],
+      role: 'admin', teams: ['Web', 'Mobile applications'],
+    })
+  }
+  if (url.pathname === '/api/settings/saml' && route.request().method() === 'PUT') {
+    return state.noSaml ? json(400, { errors: { metadataXml: ['The metadata describes no identity provider.'] } }) : json(409, { code: 'linkFirst' })
+  }
   if (url.pathname === '/api/settings/mail' && route.request().method() === 'GET') {
     return json(200, state.noMail
       ? { configured: false, host: null, port: null, security: null, userName: null, hasPassword: false, passwordUnreadable: false, fromAddress: null, fromName: null, updatedAt: null }
@@ -1032,6 +1232,16 @@ async function fakeApi(route, state) {
     const found = guidedOf(state, url.pathname.split('/')[7])
     return found ? json(200, found) : json(404)
   }
+  if (url.pathname === '/api/projects/p1/audits/au1/workspace') return json(200, workspaceOf(state))
+  if (url.pathname.startsWith('/api/projects/p1/audits/au1/workspace/criteria/')) return json(200, workspaceCriterionOf(state))
+  if (url.pathname.startsWith('/api/projects/p1/audits/au1/criteria/1.1.1/steps/')) {
+    return json(409, { code: 'conflict', current: { outcome: 'pass', note: 'Checked again with a screen reader on the contact page', version: 2, updatedBy: longReviewer, updatedAt: '2026-12-09T10:00:00Z' } })
+  }
+  if (url.pathname === '/api/audit-templates') {
+    return json(200, [
+      { id: 't1', name: 'EN 301 549 for public bodies with a second person confirming', standard: 'en301549', wcagVersion: '2.1', wcagLevel: 'AA', checklistVersion: '3.2.1', platform: 'web', randomCount: 8, requireSecondReview: true, createdAt: '2026-12-09T09:00:00Z' },
+    ])
+  }
   if (url.pathname === '/api/projects/p1/audits/au1/checklist') return json(200, checklistOf(state))
   if (url.pathname === '/api/projects/p1/audits/au1/criteria/1.1.1') return json(200, criterionOf(state))
   if (url.pathname === '/api/projects/p1/audits/au1/table') return json(200, auditTableOf(state))
@@ -1042,6 +1252,14 @@ async function fakeApi(route, state) {
     return json(409, { title: 'The statement still lacks mandatory content.', code: 'incomplete', missing: ['organisation'] })
   }
   if (url.pathname === '/api/projects/p1/audits/au1/reports') return json(200, { defaultLanguage: 'en', items: auditReports })
+  if (url.pathname === '/api/projects/p1/audits/au1/user-tests') return json(200, userTestList)
+  if (url.pathname.startsWith('/api/projects/p1/audits/au1/user-tests/')) return json(200, userTestSession)
+  if (url.pathname === '/api/projects/p1/audits/au1/reports' && url.searchParams.get('conformanceReportId')) return json(200, { defaultLanguage: 'en', items: [] })
+  if (url.pathname === '/api/projects/p1/audits/au1/conformance-reports') return json(200, conformanceSummaries)
+  if (url.pathname === '/api/projects/p1/audits/au1/conformance-reports/cr1') {
+    if (route.request().method() === 'PUT') return json(400, { errors: { contactUrl: ['Enter an address that starts with https:// or http://.'] } })
+    return json(200, conformanceReport)
+  }
   if (url.pathname === '/api/projects/p1/audits/au1/statements') return json(200, statementSummaries)
   if (url.pathname.startsWith('/api/projects/p1/audits/au1/statements/')) {
     const found = statementOf(url.pathname.split('/').pop())
@@ -1219,6 +1437,21 @@ const pages = [
   { name: 'login-sso', path: '/login', state: { setup: false, signedIn: false, sso: true } },
   { name: 'login-sso-only', path: '/login?ssoError=emailNotVerified', state: { setup: false, signedIn: false, sso: true, passwordsOff: true } },
   { name: 'invite-sso', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false, sso: true, passwordsOff: true } },
+  { name: 'login-saml', path: '/login', state: { setup: false, signedIn: false, sso: true, saml: true } },
+  {
+    name: 'login-ldap-unavailable',
+    path: '/login',
+    state: { setup: false, signedIn: false, saml: true, ldap: true },
+    act: async (page) => {
+      await page.locator('#login-userName').fill('ada')
+      await page.locator('#login-directoryPassword').fill('secret')
+      await page.getByTestId('ldap-submit').click()
+      await page.getByTestId('ldap-error').waitFor()
+    },
+  },
+  { name: 'login-ldap-errors', path: '/login', state: { setup: false, signedIn: false, ldap: true, passwordsOff: true }, act: (page) => page.getByTestId('ldap-submit').click() },
+  { name: 'invite-ldap', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false, ldap: true, passwordsOff: true } },
+  { name: 'invite-saml', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false, saml: true, passwordsOff: true } },
   { name: 'invite-errors', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false }, act: (page) => page.getByTestId('invite-submit').click() },
   { name: 'invite-invalid', path: '/invite#c2VjcmV0', state: { setup: false, signedIn: false, badInvitation: true } },
   { name: 'setup-errors', path: '/setup', state: { setup: true, signedIn: false }, act: (page) => page.getByRole('button', { name: 'Create account' }).click() },
@@ -1241,6 +1474,11 @@ const pages = [
   { name: 'audit-guided-summary', path: `/projects/p1/audits/au1/guided/media?page=${encodeURIComponent(auditPages[1].url)}&step=summary`, state: { ...signedIn, auditFrozen: true } },
   { name: 'audit-guided-locked', path: `/projects/p1/audits/au1/guided/forms?page=${encodeURIComponent(auditPages[1].url)}&step=labels`, state: { ...signedIn, auditFrozen: true, auditLocked: true } },
   { name: 'audit-results', path: '/projects/p1/audits/au1/results', state: { ...signedIn, auditFrozen: true } },
+  { name: 'audit-workspace', path: `/projects/p1/audits/au1/workspace?criterion=1.1.1&page=${encodeURIComponent(auditPages[1].url)}`, state: { ...signedIn, auditFrozen: true }, ready: '[data-testid="workspace-steps"]', act: (page) => page.getByTestId('workspace-shortcuts').locator('summary').click() },
+  { name: 'audit-workspace-finding', path: `/projects/p1/audits/au1/workspace?criterion=1.1.1&page=${encodeURIComponent(auditPages[1].url)}`, state: { ...signedIn, auditFrozen: true }, ready: '[data-testid="workspace-steps"]', act: async (page) => { await page.getByTestId('finding-new').click(); await page.getByTestId('finding-save').click(); await page.locator('#finding-new-title-error').waitFor() } },
+  { name: 'audit-workspace-conflict', path: `/projects/p1/audits/au1/workspace?criterion=1.1.1&page=${encodeURIComponent(auditPages[1].url)}`, state: { ...signedIn, auditFrozen: true }, ready: '[data-testid="workspace-steps"]', act: async (page) => { await page.locator('[data-testid="workspace-step"]').nth(2).locator('input[type="radio"]').nth(2).check(); await page.getByTestId('step-conflict').waitFor() } },
+  { name: 'audit-workspace-locked', path: `/projects/p1/audits/au1/workspace?criterion=1.1.1&page=${encodeURIComponent(auditPages[1].url)}`, state: { ...signedIn, auditFrozen: true, auditLocked: true }, ready: '[data-testid="workspace-steps"]' },
+  { name: 'audits-templates', path: '/projects/p1/audits', state: signedIn, ready: '[data-testid="audit-new-template"]' },
   { name: 'audit-criterion', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true }, act: (page) => page.getByTestId('evidence-image').evaluate((image) => image.complete || new Promise((resolve) => image.addEventListener('load', resolve))) },
   { name: 'audit-criterion-errors', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true }, act: async (page) => { await page.getByTestId('evidence-add').click(); await page.locator('#evidence-file-error').waitFor(); await page.getByTestId('issue-create').click(); await page.locator('#issue-title-error').waitFor() } },
   { name: 'audit-review-standard', path: '/projects/p1/audits', state: signedIn, act: (page) => page.locator('#audit-new-standard-1').check() },
@@ -1254,7 +1492,21 @@ const pages = [
   { name: 'audit-review-criterion-locked', path: '/projects/p1/audits/au3/review/criteria/1', state: { ...signedIn, auditLocked: true } },
   { name: 'audit-review-team', path: '/projects/p1/audits/au3/review/team', state: signedIn, act: (page) => page.locator('#test-stage-2').check() },
   { name: 'audit-criterion-locked', path: '/projects/p1/audits/au1/criteria/1.1.1', state: { ...signedIn, auditFrozen: true, auditLocked: true } },
+  { name: 'audit-user-tests', path: '/projects/p1/audits/au1/user-tests', state: signedIn, ready: '[data-testid="user-test-coverage"]' },
+  { name: 'audit-user-test', path: '/projects/p1/audits/au1/user-tests/1', state: signedIn, ready: '[data-testid="user-test-issues"]' },
+  { name: 'audit-user-test-new', path: '/projects/p1/audits/au1/user-tests/new', state: signedIn, ready: '[data-testid="user-test-form"]', act: (page) => page.locator('#session-kind-1').check() },
   { name: 'audit-statements-unlocked', path: '/projects/p1/audits/au1/statements', state: signedIn, ready: '[data-testid="statement-not-completed"]' },
+  { name: 'audit-conformance-reports', path: '/projects/p1/audits/au1/conformance-reports', state: { ...signedIn, auditFrozen: true, auditCompleted: true }, ready: '[data-testid="conformance-list"]', act: (page) => page.locator('#conformance-edition-3').check() },
+  { name: 'audit-conformance-report', path: '/projects/p1/audits/au1/conformance-reports/cr1', state: { ...signedIn, auditFrozen: true, auditLocked: true }, ready: '[data-testid="conformance-missing"]' },
+  {
+    name: 'audit-conformance-report-errors',
+    path: '/projects/p1/audits/au1/conformance-reports/cr1',
+    state: { ...signedIn, auditFrozen: true, auditLocked: true },
+    act: async (page) => {
+      await page.locator('#conformance-contactUrl').fill('portal/contact')
+      await page.getByTestId('conformance-save').click()
+    },
+  },
   { name: 'audit-statements', path: '/projects/p1/audits/au1/statements', state: { ...signedIn, auditFrozen: true, auditCompleted: true }, act: (page) => page.locator('#statement-template-1').check() },
   { name: 'audit-statement-eu', path: '/projects/p1/audits/au1/statements/st1', state: { ...signedIn, auditFrozen: true, auditLocked: true }, ready: '[data-testid="statement-missing"]' },
   {
@@ -1512,6 +1764,55 @@ const pages = [
       await page.locator('#sso-localSignInDisabled-error').waitFor()
       await page.getByTestId('sso-test').click()
       await page.getByTestId('sso-test-result').locator('[data-slot="alert"]').waitFor()
+    },
+  },
+  {
+    name: 'saml-link-first',
+    path: '/settings/sso',
+    state: signedIn,
+    act: async (page) => {
+      await page.locator('#saml-localSignInDisabled').check()
+      await page.getByTestId('saml-save').click()
+      await page.locator('#saml-localSignInDisabled-error').waitFor()
+      await page.getByTestId('saml-refresh').click()
+      await page.getByTestId('saml-refresh-result').locator('[data-slot="alert"]').waitFor()
+    },
+  },
+  {
+    name: 'saml-none-file-errors',
+    path: '/settings/sso',
+    state: { ...signedIn, noSaml: true },
+    act: async (page) => {
+      await page.locator('#saml-source-1').check()
+      await page.locator('#saml-metadataXml').fill('<EntityDescriptor/>')
+      await page.getByTestId('saml-save').click()
+      await page.locator('#saml-metadataXml-error').waitFor()
+    },
+  },
+  {
+    name: 'ldap-tests',
+    path: '/settings/sso',
+    state: signedIn,
+    act: async (page) => {
+      await page.locator('#ldap-localSignInDisabled').check()
+      await page.getByTestId('ldap-save').click()
+      await page.locator('#ldap-localSignInDisabled-error').waitFor()
+      await page.getByTestId('ldap-test-connection').click()
+      await page.getByTestId('ldap-connection-result').locator('[data-slot="alert"]').waitFor()
+      await page.locator('#ldap-test-userName').fill('ada')
+      await page.getByTestId('ldap-test-user').click()
+      await page.getByTestId('ldap-user-result').locator('dl').waitFor()
+    },
+  },
+  {
+    name: 'ldap-none-errors',
+    path: '/settings/sso',
+    state: { ...signedIn, noLdap: true },
+    act: async (page) => {
+      await page.locator('#ldap-security-2').check()
+      await page.locator('#ldap-verifyCertificate').waitFor({ state: 'detached' })
+      await page.getByTestId('ldap-save').click()
+      await page.locator('#ldap-host-error').waitFor()
     },
   },
   { name: 'mail', path: '/settings/mail', state: signedIn },

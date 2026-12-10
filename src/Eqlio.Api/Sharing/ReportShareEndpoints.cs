@@ -192,6 +192,7 @@ public static class ReportShareEndpoints
             {
                 AuditReportKind.Review => "review",
                 AuditReportKind.Statement => "statement",
+                AuditReportKind.Conformance => "conformance",
                 _ => "audit",
             },
             (row.Share.ScanReportId ?? row.Share.AuditReportId)!.Value,

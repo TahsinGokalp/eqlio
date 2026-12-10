@@ -22,10 +22,17 @@ public sealed class SingleSignOnOptions
     public TimeSpan FlowLifetime { get; set; } = TimeSpan.FromMinutes(10);
 }
 
-/// <summary>A user as the provider reported them, after the ID token was checked.</summary>
-/// <param name="Issuer">The provider's issuer; with <paramref name="Subject"/> it names the user for good.</param>
+/// <summary>A user as the provider reported them, after the ID token or SAML response was checked.</summary>
+/// <param name="Issuer">The provider's issuer or SAML entity ID; with <paramref name="Subject"/> it names the user for good.</param>
 /// <param name="RoleValues">The values of the configured group or role claim.</param>
-public sealed record ProviderIdentity(string Issuer, string Subject, string? Email, bool EmailVerified, IReadOnlyList<string> RoleValues);
+/// <param name="LoginProvider">The name of the provider in the user's external logins.</param>
+public sealed record ProviderIdentity(string Issuer, string Subject, string? Email, bool EmailVerified, IReadOnlyList<string> RoleValues, string LoginProvider)
+{
+    public ProviderIdentity(string issuer, string subject, string? email, bool emailVerified, IReadOnlyList<string> roleValues)
+        : this(issuer, subject, email, emailVerified, roleValues, SingleSignOnAccounts.LoginProvider(issuer))
+    {
+    }
+}
 
 /// <summary>Something went wrong between Eqlio and the provider; the message is for the log, never for the user.</summary>
 public sealed class OidcException(string message, Exception? inner = null) : Exception(message, inner);

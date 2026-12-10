@@ -145,6 +145,9 @@ public sealed class TestClient(HttpClient http, CookieContainer cookies)
 
     public string? Cookie(string name) => cookies.GetCookies(http.BaseAddress!)[name]?.Value;
 
+    /// <summary>A cookie the browser would send to <paramref name="path"/>, for cookies scoped to a path.</summary>
+    public string? Cookie(string name, string path) => cookies.GetCookies(new Uri(http.BaseAddress!, path))[name]?.Value;
+
     public void SetCookie(string name, string value) => cookies.Add(http.BaseAddress!, new Cookie(name, value));
 
     /// <summary>Loads the session state, which also hands out the request token.</summary>

@@ -1,0 +1,188 @@
+{
+  "title": "Raporty zgodności w zakresie dostępności",
+  "documentTitle": "Raporty zgodności w zakresie dostępności: {name}",
+  "intro": "Przygotuj projekt raportu zgodności w zakresie dostępności na podstawie tego audytu, o jaki często proszą nabywcy oprogramowania: dane produktu oraz, dla każdego kryterium, poziom zgodności z uwagami. Audyt proponuje poziom; człowiek go wybiera i pisze uwagi.",
+  "responsibility": "Za treść raportu zgodności odpowiada firma, która go publikuje. Eqlio przygotowuje projekt na podstawie audytu; poziomy i uwagi wybierają i piszą ludzie, a raport nie jest certyfikatem.",
+  "auditIntro": "Przygotuj projekt raportu zgodności w zakresie dostępności na podstawie tego zakończonego audytu: WCAG, Section 508, UE (EN 301 549) lub międzynarodowy.",
+  "auditIntroUnlocked": "Gdy audyt zostanie zakończony i zablokowany, można na jego podstawie przygotować projekt raportu zgodności w zakresie dostępności.",
+  "open": "Raporty zgodności",
+  "backToAudit": "Wróć do audytu",
+  "notFound": "Nie znaleziono tego audytu.",
+  "loadFailed": "Nie udało się wczytać raportów zgodności. Spróbuj ponownie później.",
+  "listHeading": "Raporty zgodności tego audytu",
+  "empty": "Na podstawie tego audytu nie przygotowano jeszcze żadnego raportu zgodności.",
+  "noProduct": "Brak nazwy produktu",
+  "undecidedCount": "Jedno kryterium nie ma jeszcze poziomu | {count} kryteria nie mają jeszcze poziomu | {count} kryteriów nie ma jeszcze poziomu",
+  "missingCount": "Brakuje jednej obowiązkowej pozycji | Brakuje {count} obowiązkowych pozycji | Brakuje {count} obowiązkowych pozycji",
+  "incompleteCount": "Niekompletny: jedno kryterium nieocenione | Niekompletny: {count} kryteria nieocenione | Niekompletny: {count} kryteriów nieocenionych",
+  "ready": "Gotowy do utworzenia plików",
+  "updated": "Ostatnia zmiana: {date}",
+  "unsupported": "Raport zgodności przygotowuje się na podstawie audytu według WCAG lub EN 301 549.",
+  "notCompleted": "Raport zgodności przygotowuje się na podstawie zakończonego audytu. Najpierw zakończ audyt i zablokuj go na liście kontrolnej.",
+  "openChecklist": "Otwórz listę kontrolną",
+  "newHeading": "Przygotuj raport zgodności",
+  "editionLegend": "Wydanie",
+  "edition": {
+    "wcag": "WCAG",
+    "section508": "Section 508",
+    "eu": "UE (EN 301 549)",
+    "international": "Międzynarodowe"
+  },
+  "editionHint": {
+    "wcag": "Kryteria sukcesu WCAG w wersji audytu, poziomy A i AA (oraz AAA w przypadku audytu na poziomie AAA).",
+    "section508": "Kryteria sukcesu WCAG oraz rozdziały norm Revised Section 508 Stanów Zjednoczonych: kryteria funkcjonalności użytkowej, sprzęt, oprogramowanie oraz dokumentacja pomocnicza i usługi wsparcia.",
+    "eu": "Kryteria sukcesu WCAG oraz punkty europejskiej normy EN 301 549 V3.2.1, które nie są kryteriami sukcesu WCAG.",
+    "international": "Kryteria sukcesu WCAG, rozdziały Revised Section 508 i punkty EN 301 549 w jednym raporcie."
+  },
+  "language": "Język raportu",
+  "languageHint": "Raport zgodności jest pisany po angielsku, turecku lub niemiecku, niezależnie od języka tego interfejsu.",
+  "create": "Przygotuj raport",
+  "creating": "Przygotowywanie…",
+  "createFailed": "Nie udało się przygotować raportu. Spróbuj ponownie.",
+  "level": {
+    "supports": "Obsługuje",
+    "partiallySupports": "Częściowo obsługuje",
+    "doesNotSupport": "Nie obsługuje",
+    "notApplicable": "Nie dotyczy",
+    "notEvaluated": "Nieocenione"
+  },
+  "standard": {
+    "wcag": "WCAG {version}",
+    "section508": "Revised Section 508",
+    "en301549": "EN 301 549"
+  },
+  "chapter": {
+    "success_criteria_level_a": "Kryteria sukcesu, poziom A",
+    "success_criteria_level_aa": "Kryteria sukcesu, poziom AA",
+    "success_criteria_level_aaa": "Kryteria sukcesu, poziom AAA",
+    "functional_performance_criteria": "Rozdział 3: Kryteria funkcjonalności użytkowej",
+    "hardware": "Rozdział 4: Sprzęt",
+    "software": "Rozdział 5: Oprogramowanie",
+    "support_documentation_and_services": "Rozdział 6: Dokumentacja pomocnicza i usługi wsparcia",
+    "en_301_549_functional_performance": "Punkt 4: Deklaracje dotyczące funkcjonalności użytkowej",
+    "en_301_549_generic_requirements": "Punkt 5: Wymagania ogólne",
+    "en_301_549_ict_with_two-way_voice": "Punkt 6: ICT z dwukierunkową komunikacją głosową",
+    "en_301_549_ict_with_video": "Punkt 7: ICT z funkcjami wideo",
+    "en_301_549_hardware": "Punkt 8: Sprzęt",
+    "en_301_549_web": "Punkt 9: Strony internetowe",
+    "en_301_549_non-web-documents": "Punkt 10: Dokumenty inne niż internetowe",
+    "en_301_549_software": "Punkt 11: Oprogramowanie",
+    "en_301_549_documentation_and_support_services": "Punkt 12: Dokumentacja i usługi wsparcia",
+    "en_301_549_ict_providing_relay_or_emergency_service_access": "Punkt 13: ICT zapewniające dostęp do usług przekaźnikowych lub alarmowych"
+  },
+  "files": {
+    "heading": "HTML i PDF",
+    "intro": "Dostępna strona HTML oraz ten sam raport jako otagowany PDF, w języku raportu. Przedstawiają raport w postaci zapisanej w chwili ich utworzenia.",
+    "incomplete": "W raporcie nadal brakuje obowiązkowej treści. Zobacz listę u góry strony.",
+    "language": "Pliki są pisane w języku: {language}, czyli w języku raportu.",
+    "create": "Utwórz pliki"
+  },
+  "downloads": {
+    "heading": "Dokument do edycji i OpenACR",
+    "intro": "Dokument edytora tekstu (.docx) do dalszej edycji oraz raport jako plik OpenACR (YAML), czyli format do odczytu maszynowego z projektu OpenACR agencji GSA. Oba pliki powstają z raportu w postaci, w jakiej został ostatnio zapisany.",
+    "notYet": "Dostępne, gdy obowiązkowa treść zostanie uzupełniona, a każde kryterium będzie miało poziom.",
+    "document": "Pobierz dokument (.docx)",
+    "openacr": "Pobierz OpenACR (YAML)"
+  },
+  "editor": {
+    "title": "Raport zgodności",
+    "documentTitle": "Raport zgodności: {edition}",
+    "back": "Wróć do raportów zgodności",
+    "notFound": "Nie znaleziono tego raportu zgodności.",
+    "fromAudit": {
+      "heading": "Z audytu",
+      "counts": "Kryteria: {total}; spełnione: {passed}, niespełnione: {failed}, nie dotyczy: {notApplicable}, nieocenione: {notEvaluated}.",
+      "suggestions": "Przy każdym kryterium widać poziom, na który wskazuje audyt: spełnione oznacza „Obsługuje”, niespełnione na mniej niż połowie stron z próby oznacza „Częściowo obsługuje”, niespełnione na większej liczbie stron lub dla całego kryterium oznacza „Nie obsługuje”, a nieocenione pozostaje „Nieocenione”. Nic nie jest wybierane za użytkownika."
+    },
+    "suggestions": {
+      "button": "Użyj sugestii z audytu",
+      "count": "Nie ma już sugestii do użycia. | Jedno kryterium lub rozdział bez poziomu może przyjąć sugestię. | {count} kryteria lub rozdziały bez poziomu mogą przyjąć sugestię. | {count} kryteriów lub rozdziałów bez poziomu może przyjąć sugestię.",
+      "applied": "Użyte sugestie: poziomy: {levels}, rozdziały pominięte jako niedotyczące: {chapters}. Sprawdź je i zapisz."
+    },
+    "incomplete": "Dopóki jedno kryterium jest oznaczone jako nieocenione, raport stwierdza, że jest niekompletny. | Dopóki {count} kryteria są oznaczone jako nieocenione, raport stwierdza, że jest niekompletny. | Dopóki {count} kryteriów jest oznaczonych jako nieocenione, raport stwierdza, że jest niekompletny.",
+    "missing": {
+      "heading": "Zanim będzie można utworzyć pliki",
+      "intro": "Pliki zostaną utworzone, gdy zostaną podane:",
+      "levels": "Poziom dla jeszcze jednego kryterium | Poziom dla jeszcze {count} kryteriów | Poziom dla jeszcze {count} kryteriów"
+    },
+    "sections": {
+      "product": "Produkt",
+      "contact": "Firma i kontakt",
+      "evaluation": "Ocena"
+    },
+    "fields": {
+      "productName": "Nazwa produktu",
+      "productVersion": "Wersja",
+      "productDescription": "Opis produktu",
+      "reportDate": "Data raportu",
+      "vendorName": "Firma",
+      "contactName": "Osoba kontaktowa",
+      "contactEmail": "E-mail kontaktowy",
+      "contactPhone": "Telefon kontaktowy",
+      "contactUrl": "Strona kontaktowa",
+      "authorName": "Przygotowane przez",
+      "authorCompany": "Organizacja autora",
+      "authorEmail": "E-mail autora",
+      "notes": "Notatki",
+      "evaluationMethods": "Zastosowane metody oceny",
+      "legalDisclaimer": "Zastrzeżenie prawne"
+    },
+    "hints": {
+      "vendorName": "Tytuł raportu brzmi „[firma] Accessibility Conformance Report”.",
+      "author": "Gdy raport przygotował ktoś inny niż firma, na przykład strona trzecia:",
+      "evaluationMethods": "Jak produkt był testowany: na przykład ręczny audyt próby stron za pomocą klawiatury i czytników ekranu oraz automatyczne kontrole."
+    },
+    "chapters": {
+      "heading": "Kryteria",
+      "intro": "Wybierz poziom dla każdego kryterium i uzasadnij go w uwagach. Rozdział, który nie dotyczy produktu, na przykład sprzęt w przypadku strony internetowej, można pominąć w całości.",
+      "navLabel": "Rozdziały",
+      "leftOut": "pominięty jako niedotyczący",
+      "undecided": "jedno kryterium bez poziomu | {count} kryteria bez poziomu | {count} kryteriów bez poziomu",
+      "seeWcag": "Wymagania punktu 9 to kryteria sukcesu WCAG na poziomach A i AA; są one przedstawione w tabelach WCAG.",
+      "notApplicable": "Ten rozdział nie dotyczy produktu",
+      "usuallyNotApplicable": "Zwykle pomijany w przypadku strony internetowej.",
+      "notes": "Notatki: {chapter}"
+    },
+    "row": {
+      "audit": "Audyt: {facts}.",
+      "notInAudit": "nie jest częścią audytu",
+      "status": {
+        "passed": "spełnione",
+        "failed": "niespełnione",
+        "notApplicable": "nie dotyczy",
+        "notEvaluated": "nieocenione"
+      },
+      "failedPages": "{status} na {failed} z {checked} sprawdzonych stron",
+      "suggested": "Sugerowany: {level}.",
+      "note": "Notatka z audytu: {note}",
+      "level": "Poziom dla {number}",
+      "choose": "Wybierz poziom",
+      "useSuggestion": "Użyj sugestii",
+      "useSuggestionLabel": "dla {number}",
+      "suggestionUsed": "{number}: wybrano {level}.",
+      "remarks": "Uwagi do {number}"
+    },
+    "errors": {
+      "url": "Wpisz adres zaczynający się od https:// lub http://.",
+      "email": "Wpisz prawidłowy adres e-mail.",
+      "length": "Tekst jest za długi.",
+      "entries": "Nie udało się zapisać niektórych poziomów lub uwag. Sprawdź uwagi: każda może mieć najwyżej 2000 znaków."
+    },
+    "unsaved": "Zmiany zostaną zachowane po zapisaniu. Jedno kryterium nie ma jeszcze poziomu. | Zmiany zostaną zachowane po zapisaniu. {count} kryteria nie mają jeszcze poziomu. | Zmiany zostaną zachowane po zapisaniu. {count} kryteriów nie ma jeszcze poziomu.",
+    "save": "Zapisz raport",
+    "saving": "Zapisywanie…",
+    "saved": "Raport został zapisany.",
+    "saveFailed": "Nie udało się zapisać raportu. Spróbuj ponownie.",
+    "delete": {
+      "heading": "Usuń ten raport",
+      "intro": "Usunięcie raportu usuwa również jego pliki. Audyt nie zostaje zmieniony.",
+      "button": "Usuń raport",
+      "title": "Usunąć ten raport zgodności?",
+      "body": "Raport i jego pliki zostaną usunięte. Tej operacji nie można cofnąć.",
+      "confirm": "Usuń",
+      "deleting": "Usuwanie…",
+      "done": "Raport został usunięty.",
+      "failed": "Nie udało się usunąć raportu. Spróbuj ponownie."
+    }
+  }
+}

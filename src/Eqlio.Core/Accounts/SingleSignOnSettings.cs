@@ -26,7 +26,7 @@ public class SingleSignOnRoleMapping
 /// The OpenID Connect provider users may sign in with (one per installation). A single row; without it, or while
 /// it is turned off, only local accounts sign in.
 /// </summary>
-public class SingleSignOnSettings
+public class SingleSignOnSettings : ISingleSignOnAccountRules
 {
     public const int SingletonId = 1;
     public const int UrlMaxLength = 2000;
@@ -71,4 +71,6 @@ public class SingleSignOnSettings
     public bool LocalSignInDisabled { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }
+
+    string? ISingleSignOnAccountRules.GroupClaim => RoleClaim;
 }

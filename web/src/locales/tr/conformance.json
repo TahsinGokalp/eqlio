@@ -1,0 +1,188 @@
+{
+  "title": "Erişilebilirlik uygunluk raporları",
+  "documentTitle": "Erişilebilirlik uygunluk raporları: {name}",
+  "intro": "Bu denetimden, yazılım satın alan kurumların sıkça istediği bir erişilebilirlik uygunluk raporu taslağı hazırlayın: ürünün bilgileri ve her ölçüt için açıklamalı bir uygunluk düzeyi. Denetim bir düzey önerir; düzeyi bir kişi seçer ve açıklamaları yazar.",
+  "responsibility": "Uygunluk raporunun içeriğinden onu yayımlayan şirket sorumludur. Eqlio denetimden bir taslak hazırlar; düzeyleri ve açıklamaları kişiler seçer ve yazar, rapor bir belgelendirme değildir.",
+  "auditIntro": "Tamamlanan bu denetimden bir erişilebilirlik uygunluk raporu taslağı hazırlayın: WCAG, Section 508, AB (EN 301 549) ya da uluslararası.",
+  "auditIntroUnlocked": "Denetim tamamlanıp kilitlendiğinde ondan bir erişilebilirlik uygunluk raporu hazırlanabilir.",
+  "open": "Uygunluk raporları",
+  "backToAudit": "Denetime dön",
+  "notFound": "Bu denetim bulunamadı.",
+  "loadFailed": "Uygunluk raporları yüklenemedi. Daha sonra yeniden deneyin.",
+  "listHeading": "Bu denetimin uygunluk raporları",
+  "empty": "Bu denetimden henüz uygunluk raporu hazırlanmadı.",
+  "noProduct": "Ürün adı yok",
+  "undecidedCount": "Bir ölçütün düzeyi henüz seçilmedi | {count} ölçütün düzeyi henüz seçilmedi",
+  "missingCount": "Bir zorunlu bilgi eksik | {count} zorunlu bilgi eksik",
+  "incompleteCount": "Tamamlanmadı: bir ölçüt değerlendirilmedi | Tamamlanmadı: {count} ölçüt değerlendirilmedi",
+  "ready": "Dosyaları oluşturulabilir",
+  "updated": "Son değişiklik: {date}",
+  "unsupported": "Uygunluk raporu, WCAG ya da EN 301 549'a göre yapılan bir denetimden hazırlanır.",
+  "notCompleted": "Uygunluk raporu tamamlanmış bir denetimden hazırlanır. Önce denetimi tamamlayın ve kontrol listesinde kilitleyin.",
+  "openChecklist": "Kontrol listesini aç",
+  "newHeading": "Uygunluk raporu hazırla",
+  "editionLegend": "Kapsam",
+  "edition": {
+    "wcag": "WCAG",
+    "section508": "Section 508",
+    "eu": "AB (EN 301 549)",
+    "international": "Uluslararası"
+  },
+  "editionHint": {
+    "wcag": "Denetimin sürümündeki WCAG başarı ölçütleri: A ve AA düzeyleri (AAA düzeyindeki bir denetimde AAA da).",
+    "section508": "WCAG başarı ölçütleri ve ABD'nin Revised Section 508 standartlarının bölümleri: işlevsel performans ölçütleri, donanım, yazılım, destek belgeleri ve hizmetleri.",
+    "eu": "WCAG başarı ölçütleri ve Avrupa standardı EN 301 549 V3.2.1'in WCAG başarı ölçütü olmayan maddeleri.",
+    "international": "WCAG başarı ölçütleri, Revised Section 508 bölümleri ve EN 301 549 maddeleri tek raporda."
+  },
+  "language": "Raporun dili",
+  "languageHint": "Uygunluk raporu, bu arayüzün dili ne olursa olsun İngilizce, Türkçe ya da Almanca yazılır.",
+  "create": "Raporu hazırla",
+  "creating": "Hazırlanıyor…",
+  "createFailed": "Rapor hazırlanamadı. Yeniden deneyin.",
+  "level": {
+    "supports": "Destekliyor",
+    "partiallySupports": "Kısmen destekliyor",
+    "doesNotSupport": "Desteklemiyor",
+    "notApplicable": "Uygulanamaz",
+    "notEvaluated": "Değerlendirilmedi"
+  },
+  "standard": {
+    "wcag": "WCAG {version}",
+    "section508": "Revised Section 508",
+    "en301549": "EN 301 549"
+  },
+  "chapter": {
+    "success_criteria_level_a": "Başarı ölçütleri, A düzeyi",
+    "success_criteria_level_aa": "Başarı ölçütleri, AA düzeyi",
+    "success_criteria_level_aaa": "Başarı ölçütleri, AAA düzeyi",
+    "functional_performance_criteria": "Bölüm 3: İşlevsel performans ölçütleri",
+    "hardware": "Bölüm 4: Donanım",
+    "software": "Bölüm 5: Yazılım",
+    "support_documentation_and_services": "Bölüm 6: Destek belgeleri ve hizmetleri",
+    "en_301_549_functional_performance": "Madde 4: İşlevsel performans beyanları",
+    "en_301_549_generic_requirements": "Madde 5: Genel gereklilikler",
+    "en_301_549_ict_with_two-way_voice": "Madde 6: Çift yönlü sesli iletişim sağlayan BİT",
+    "en_301_549_ict_with_video": "Madde 7: Video özellikli BİT",
+    "en_301_549_hardware": "Madde 8: Donanım",
+    "en_301_549_web": "Madde 9: Web",
+    "en_301_549_non-web-documents": "Madde 10: Web dışı belgeler",
+    "en_301_549_software": "Madde 11: Yazılım",
+    "en_301_549_documentation_and_support_services": "Madde 12: Belgeler ve destek hizmetleri",
+    "en_301_549_ict_providing_relay_or_emergency_service_access": "Madde 13: Aktarma ya da acil durum hizmetlerine erişim sağlayan BİT"
+  },
+  "files": {
+    "heading": "HTML ve PDF",
+    "intro": "Erişilebilir bir HTML sayfası ve aynı raporun etiketli PDF'i, raporun dilinde. Oluşturuldukları anda kaydedilmiş raporu gösterirler.",
+    "incomplete": "Raporda hâlâ zorunlu bilgiler eksik. Sayfanın başındaki listeye bakın.",
+    "language": "Dosyalar raporun dili olan {language} dilinde yazılır.",
+    "create": "Dosyaları oluştur"
+  },
+  "downloads": {
+    "heading": "Düzenlenebilir belge ve OpenACR",
+    "intro": "Üzerinde çalışmayı sürdürmek için bir kelime işlemci belgesi (.docx) ve raporun, GSA'nın OpenACR projesinin makinece okunur biçimindeki OpenACR dosyası (YAML). İkisi de raporun son kaydedilmiş hâlinden yazılır.",
+    "notYet": "Zorunlu bilgiler verildiğinde ve her ölçütün bir düzeyi olduğunda indirilebilir.",
+    "document": "Belgeyi indir (.docx)",
+    "openacr": "OpenACR dosyasını indir (YAML)"
+  },
+  "editor": {
+    "title": "Uygunluk raporu",
+    "documentTitle": "Uygunluk raporu: {edition}",
+    "back": "Uygunluk raporlarına dön",
+    "notFound": "Bu uygunluk raporu bulunamadı.",
+    "fromAudit": {
+      "heading": "Denetimden",
+      "counts": "{total} ölçüt: {passed} geçti, {failed} kaldı, {notApplicable} uygulanamaz, {notEvaluated} değerlendirilmedi.",
+      "suggestions": "Her ölçüt, denetimin işaret ettiği düzeyi gösterir: geçen ölçüt destekliyor; örneklem sayfalarının yarısından azında kalan kısmen destekliyor; daha fazlasında ya da ölçütün bütününde kalan desteklemiyor; değerlendirilmeyen değerlendirilmedi. Sizin yerinize hiçbir şey seçilmez."
+    },
+    "suggestions": {
+      "button": "Denetimin önerilerini kullan",
+      "count": "Kullanılacak öneri kalmadı. | Düzeyi olmayan bir ölçüt ya da bölüm öneriyi alabilir. | Düzeyi olmayan {count} ölçüt ya da bölüm öneriyi alabilir.",
+      "applied": "Öneriler kullanıldı: {levels} düzey, uygulanamaz diye dışarıda bırakılan {chapters} bölüm. Denetleyip kaydedin."
+    },
+    "incomplete": "Bir ölçüt değerlendirilmedi olarak işaretliyken rapor tamamlanmadığını belirtir. | {count} ölçüt değerlendirilmedi olarak işaretliyken rapor tamamlanmadığını belirtir.",
+    "missing": {
+      "heading": "Dosyalar oluşturulmadan önce",
+      "intro": "Dosyalar şunlar verildiğinde oluşturulur:",
+      "levels": "Bir ölçüt için daha düzey | {count} ölçüt için daha düzey"
+    },
+    "sections": {
+      "product": "Ürün",
+      "contact": "Şirket ve iletişim",
+      "evaluation": "Değerlendirme"
+    },
+    "fields": {
+      "productName": "Ürün adı",
+      "productVersion": "Sürüm",
+      "productDescription": "Ürün açıklaması",
+      "reportDate": "Rapor tarihi",
+      "vendorName": "Şirket",
+      "contactName": "İletişim kişisi",
+      "contactEmail": "İletişim e-postası",
+      "contactPhone": "İletişim telefonu",
+      "contactUrl": "İletişim sayfası",
+      "authorName": "Hazırlayan",
+      "authorCompany": "Hazırlayanın kurumu",
+      "authorEmail": "Hazırlayanın e-postası",
+      "notes": "Notlar",
+      "evaluationMethods": "Kullanılan değerlendirme yöntemleri",
+      "legalDisclaimer": "Yasal uyarı"
+    },
+    "hints": {
+      "vendorName": "Raporun başlığı \"[şirket] Erişilebilirlik Uygunluk Raporu\" olur.",
+      "author": "Raporu şirketten başka biri, örneğin üçüncü bir taraf hazırladıysa:",
+      "evaluationMethods": "Ürünün nasıl denendiği: örneğin bir sayfa örnekleminin klavye ve ekran okuyucularla elle denetimi ve otomatik denetimler."
+    },
+    "chapters": {
+      "heading": "Ölçütler",
+      "intro": "Her ölçüt için bir düzey seçin ve açıklamalarda gerekçesini yazın. Ürün için geçerli olmayan bir bölüm, örneğin bir web sitesi için donanım, bütün olarak dışarıda bırakılabilir.",
+      "navLabel": "Bölümler",
+      "leftOut": "uygulanamaz diye dışarıda bırakıldı",
+      "undecided": "düzeyi seçilmemiş bir ölçüt | düzeyi seçilmemiş {count} ölçüt",
+      "seeWcag": "Madde 9'un gereklilikleri A ve AA düzeyindeki WCAG başarı ölçütleridir; WCAG tablolarında raporlanırlar.",
+      "notApplicable": "Bu bölüm ürün için geçerli değil",
+      "usuallyNotApplicable": "Bir web sitesi için genellikle dışarıda bırakılır.",
+      "notes": "{chapter} için notlar"
+    },
+    "row": {
+      "audit": "Denetim: {facts}.",
+      "notInAudit": "denetimin kapsamında değil",
+      "status": {
+        "passed": "geçti",
+        "failed": "kaldı",
+        "notApplicable": "uygulanamaz",
+        "notEvaluated": "değerlendirilmedi"
+      },
+      "failedPages": "denetlenen {checked} sayfanın {failed} tanesinde {status}",
+      "suggested": "Öneri: {level}.",
+      "note": "Denetim notu: {note}",
+      "level": "{number} için düzey",
+      "choose": "Düzey seçin",
+      "useSuggestion": "Öneriyi kullan",
+      "useSuggestionLabel": "{number} için",
+      "suggestionUsed": "{number}: {level} seçildi.",
+      "remarks": "{number} için açıklamalar"
+    },
+    "errors": {
+      "url": "https:// ya da http:// ile başlayan bir adres girin.",
+      "email": "Geçerli bir e-posta adresi girin.",
+      "length": "Metin çok uzun.",
+      "entries": "Bazı düzeyler ya da açıklamalar kaydedilemedi. Açıklamaları denetleyin: her biri en çok 2000 karakter olabilir."
+    },
+    "unsaved": "Değişiklikler kaydettiğinizde saklanır. Bir ölçütün düzeyi henüz seçilmedi. | Değişiklikler kaydettiğinizde saklanır. {count} ölçütün düzeyi henüz seçilmedi.",
+    "save": "Raporu kaydet",
+    "saving": "Kaydediliyor…",
+    "saved": "Rapor kaydedildi.",
+    "saveFailed": "Rapor kaydedilemedi. Yeniden deneyin.",
+    "delete": {
+      "heading": "Bu raporu sil",
+      "intro": "Raporu silmek dosyalarını da siler. Denetim değişmez.",
+      "button": "Raporu sil",
+      "title": "Bu uygunluk raporu silinsin mi?",
+      "body": "Rapor ve dosyaları silinir. Bu geri alınamaz.",
+      "confirm": "Sil",
+      "deleting": "Siliniyor…",
+      "done": "Rapor silindi.",
+      "failed": "Rapor silinemedi. Yeniden deneyin."
+    }
+  }
+}

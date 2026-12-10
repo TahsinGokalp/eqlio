@@ -1,0 +1,690 @@
+{
+  "c1_1_1": {
+    "find": {
+      "do": "Sayfadaki her görseli, simgeyi, görsel bağlantıyı, görsel düğmeyi, grafiği, CAPTCHA'yı ve metin dışı diğer içeriği bulun; anlam taşıyan CSS arka plan görselleri de dahil.",
+      "expect": "Anlam taşıyan ya da kontrol işlevi gören her öğenin bir alternatif metni var: alt özniteliği, erişilebilir ad ya da öğeye bağlı yakındaki bir metin."
+    },
+    "informative": {
+      "do": "Bilgi veren her görselin alternatif metnini ekran okuyucuyla ya da erişilebilirlik ağacında okuyun.",
+      "expect": "Alternatif metin, görselin verdiği bilgiyi birkaç sözcükle aynen veriyor. Grafik gibi karmaşık görsellerin ayrıca yakında ya da bağlantıyla ulaşılan daha uzun bir açıklaması var."
+    },
+    "functional": {
+      "do": "Her görsel bağlantı, görsel düğme ve simge kontrol için ekran okuyucunun okuduğu adı dinleyin.",
+      "expect": "Ad, görselin neye benzediğini değil, kontrolün ne yaptığını ya da bağlantının nereye gittiğini söylüyor; örneğin “Ara” ya da “Ana sayfa”."
+    },
+    "decorative": {
+      "do": "Yalnızca süs ya da boşluk için kullanılan veya hemen yanındaki metni yineleyen görselleri bulun.",
+      "expect": "Bu görseller boş alt özniteliğiyle, CSS arka planı olarak ya da aria-hidden ile yardımcı teknolojiden gizlenmiş; ekran okuyucu onları atlıyor."
+    },
+    "special": {
+      "do": "CAPTCHA'lara, test ve alıştırmalara, sanat ya da müzik gibi duyusal içeriğe ve metin dışı girdi alan kontrollere bakın.",
+      "expect": "Her birinin onu adlandıran ya da tanımlayan en az kısa bir alternatif metni var. CAPTCHA ayrıca sesli sürüm ya da farklı türde bir test gibi başka bir biçim de sunuyor. Hiç yoksa uygulanamaz."
+    }
+  },
+  "c1_2_1": {
+    "find": {
+      "do": "Podcast gibi önceden kaydedilmiş her yalnızca ses içeriğini ve sessiz animasyon gibi önceden kaydedilmiş her yalnızca video içeriğini bulun.",
+      "expect": "Hiç yoksa ya da medya sayfadaki metnin bir alternatifiyse ve açıkça böyle belirtilmişse uygulanamaz."
+    },
+    "audioOnly": {
+      "do": "Her yalnızca ses içeriğinin metin dökümünü bulun ve duyulanla karşılaştırın.",
+      "expect": "Metin dökümü sayfada ya da yanında bağlantıyla sunuluyor; bütün konuşmaları ve önemli sesleri, kimin konuştuğuyla birlikte veriyor."
+    },
+    "videoOnly": {
+      "do": "Her yalnızca video içeriği için bir metin karşılığı ya da ses kaydı arayın ve gösterilenle karşılaştırın.",
+      "expect": "Metin karşılığı ya da ses kaydı, eylemler ve ekranda gösterilen metin dahil, videoyla aynı bilgiyi veriyor."
+    }
+  },
+  "c1_2_2": {
+    "find": {
+      "do": "Gömülü oynatıcılardakiler dahil, önceden kaydedilmiş sesli her videoyu bulun.",
+      "expect": "Hiç yoksa ya da video metnin medya alternatifiyse ve açıkça böyle belirtilmişse uygulanamaz."
+    },
+    "available": {
+      "do": "Her videoyu oynatın ve altyazıyı oynatıcının kontrolleriyle açın ya da görüntünün içine yerleştirilmiş altyazıya bakın.",
+      "expect": "Altyazı videonun tamamı için var; açılabilen bir iz olarak ya da görüntüye gömülü olarak."
+    },
+    "accurate": {
+      "do": "Her videonun bazı bölümlerini sesi açık izleyin ve altyazıyı duyulanla karşılaştırın.",
+      "expect": "Altyazı eş zamanlı; bütün konuşmaları, belli değilse kimin konuştuğunu ve müzik ya da kapı çalınması gibi önemli sesleri veriyor. Hatalarla dolu otomatik altyazı geçmez."
+    }
+  },
+  "c1_2_3": {
+    "find": {
+      "do": "Önceden kaydedilmiş sesli her videoyu bulun.",
+      "expect": "Hiç yoksa ya da video metnin medya alternatifiyse ve açıkça böyle belirtilmişse uygulanamaz."
+    },
+    "alternative": {
+      "do": "Sesli betimlemeli bir sürüm, oynatıcıda sesli betimleme izi ya da videonun yanında bir metin karşılığı arayın.",
+      "expect": "En az biri var: sesli betimleme ya da görülen ve duyulan her şeyi sırasıyla veren, videonun tamamının metin karşılığı."
+    },
+    "coverage": {
+      "do": "Alternatifi videoyla karşılaştırın; özellikle bir şeyin söylenmeyip yalnızca gösterildiği bölümleri.",
+      "expect": "Eylemler, sahne değişiklikleri, ekrandaki metin ve kimin konuştuğu aktarılıyor. Ses kaydı önemli her şeyi zaten söylüyorsa ek betimleme gerekmez."
+    }
+  },
+  "c1_2_4": {
+    "find": {
+      "do": "Web yayınları, canlı etkinlikler ya da canlı akışlar gibi sesli canlı videoları bulun.",
+      "expect": "Sitede sesli canlı video yoksa uygulanamaz."
+    },
+    "captions": {
+      "do": "Canlı yayın sırasında ya da bir sonraki yayın için yapılan düzenlemeye bakarak altyazıyı açın ve izleyin.",
+      "expect": "Canlı altyazı sunuluyor; konuşmayı ve önemli sesleri izlenebilecek kadar yakından, yalnızca kısa bir gecikmeyle veriyor."
+    }
+  },
+  "c1_2_5": {
+    "find": {
+      "do": "Önceden kaydedilmiş sesli her videoyu bulun.",
+      "expect": "Hiç yoksa ya da video metnin medya alternatifiyse ve açıkça böyle belirtilmişse uygulanamaz."
+    },
+    "description": {
+      "do": "Sesli betimleme arayın: videonun betimlemeli bir sürümü, bir sesli betimleme izi ya da ana ses kaydına yerleştirilmiş betimleme.",
+      "expect": "Sesli betimleme var. Bu düzeyde yalnızca metin karşılığı yeterli değil."
+    },
+    "coverage": {
+      "do": "Betimleme açıkken, bir şeyin söylenmeyip yalnızca gösterildiği bölümleri izleyin.",
+      "expect": "Eylemler, sahne değişiklikleri, ekrandaki metin ve konuşanlar diyalog aralarında betimleniyor. Ses kaydı önemli her şeyi zaten söylüyorsa ek betimleme gerekmez."
+    }
+  },
+  "c1_3_1": {
+    "headings": {
+      "do": "Başlıkları ekran okuyucuyla ya da bir başlık aracıyla listeleyin ve başlık gibi görünen metinlerle karşılaştırın.",
+      "expect": "Başlık gibi görünen metin başlık olarak işaretlenmiş, başka hiçbir şey başlık olarak işaretlenmemiş. Başlık düzeyleri sayfanın yapısını izliyor."
+    },
+    "lists": {
+      "do": "Menüler, adımlar ya da madde işaretleri gibi liste olarak gösterilen içeriği bulun ve işaretlemesini inceleyin.",
+      "expect": "İçerik, elle yazılmış madde işaretleri ya da numaralarla ayrı satırlar olarak değil, ul, ol, dl ya da liste rolleriyle liste olarak işaretlenmiş."
+    },
+    "tables": {
+      "do": "Her veri tablosunda ekran okuyucuyla hücre hücre ilerleyin ya da işaretlemeyi inceleyin.",
+      "expect": "Başlık hücreleri th ile ya da başlık rolleriyle işaretlenmiş ve veri hücreleriyle birlikte okunuyor. Yalnızca düzen için kullanılan tabloların tablo anlamı yok."
+    },
+    "forms": {
+      "do": "Form alanlarında ve seçenek düğmesi ve onay kutusu gruplarında ekran okuyucuyla ilerleyin.",
+      "expect": "Her alanın görünür etiketi kodda alana bağlı; grupların bir adı var, örneğin fieldset ve legend ile."
+    },
+    "regions": {
+      "do": "Görsel olarak gösterilen başka yapılara bakın: sayfa bölgeleri, anlam taşıyan vurgular, alıntılar, kod ve düzenle verilen bilgiler. Mümkünse sayfaya stilsiz bakın.",
+      "expect": "Düzenin gösterdiği şey işaretlemede ya da metinde de var; örneğin bölgeler için yer işareti bölgeleri, anlamlı vurgu için em ya da strong."
+    }
+  },
+  "c1_3_2": {
+    "order": {
+      "do": "Sayfayı ekran okuyucuyla baştan sona okuyun ya da CSS'i kapatıp sayfayı okuyun.",
+      "expect": "İçerik anlamını koruyan bir sırayla geliyor: talimatlar alanlarından önce, açıklamalar içeriklerinin yanında, sütunlar birbiri ardına okunuyor."
+    },
+    "layout": {
+      "do": "position, flex sırası ya da grid gibi CSS ile yeri değiştirilmiş içeriğe, düzen için kullanılan tablolara ve harfleri boşluklarla aralanmış metne bakın.",
+      "expect": "Koddaki sıra anlamlı görsel sırayla örtüşüyor; sözcükler görünüşlerini değiştirmek için boşluk ya da satır sonlarıyla bölünmemiş."
+    },
+    "dynamic": {
+      "do": "Menüleri, iletişim kutularını ve açılır pencereleri açın ve ekran okuyucuyla okumayı sürdürün.",
+      "expect": "Görünen içeriğe sırada ait olduğu yerde ulaşılıyor; örneğin menü düğmesinden sonra, iletişim kutusu açıldığı anda."
+    }
+  },
+  "c1_3_3": {
+    "instructions": {
+      "do": "Sayfadaki talimatları, yardım metinlerini ve hata mesajlarını okuyun.",
+      "expect": "Hiçbir talimat yalnızca biçime, renge, boyuta, görsel konuma, yöne ya da sese dayanmıyor; örneğin “yuvarlak düğmeye basın” ya da “sağdaki kutuya bakın”."
+    },
+    "named": {
+      "do": "Biçim, konum ya da sesten söz eden her talimat için işaret ettiği öğeyi bulun.",
+      "expect": "Talimat öğeyi metinle de adlandırıyor, örneğin “sağdaki Ara düğmesi”; böylece öğe görmeden ya da duymadan bulunabiliyor."
+    }
+  },
+  "c1_3_4": {
+    "rotate": {
+      "do": "Sayfayı bir telefonda, tablette ya da tarayıcının duyarlı tasarım modunda açın ve dikey ile yatay yön arasında geçiş yapın.",
+      "expect": "İçerik iki yönde de gösteriliyor ve çalışıyor; cihazı çevirmeyi isteyen bir mesaj yok."
+    },
+    "essential": {
+      "do": "Bir içerik tek bir yöne kilitliyse nedenini öğrenin.",
+      "expect": "Kilit yalnızca belirli bir yönün zorunlu olduğu yerde var; örneğin piyano klavyesi ya da banka çeki fotoğrafı. Hiçbir şey kilitli değilse uygulanamaz."
+    }
+  },
+  "c1_3_5": {
+    "find": {
+      "do": "Kullanıcı hakkında bilgi isteyen alanları bulun: ad, e-posta adresi, telefon numarası, posta adresi, doğum tarihi, kullanıcı adı ya da yeni parola gibi.",
+      "expect": "Hiçbir alan kullanıcının kendi bilgisini toplamıyorsa uygulanamaz. Hediye alıcısı gibi başka kişilerle ilgili alanlar bu ölçütün kapsamı dışında."
+    },
+    "autocomplete": {
+      "do": "Bu alanların her birini inceleyin ve autocomplete özniteliğini okuyun.",
+      "expect": "Her birinin HTML listesinden amacına uyan bir autocomplete değeri var; örneğin name, email, tel, street-address, bday ya da new-password."
+    },
+    "fill": {
+      "do": "Formu tarayıcının kayıtlı bilgilerle doldurmasına izin verin.",
+      "expect": "Tarayıcı bu alanların her biri için doğru kayıtlı bilgiyi öneriyor."
+    }
+  },
+  "c1_4_1": {
+    "find": {
+      "do": "Rengin anlam taşıdığı yerlere bakın: metin içindeki bağlantılar, zorunlu ya da geçersiz alanlar, grafik çizgileri, durum etiketleri, seçili sekmeler.",
+      "expect": "Her birinin ayrıca metin, simge, desen, alt çizgi ya da biçim değişikliği gibi görünür başka bir işareti var."
+    },
+    "greyscale": {
+      "do": "Sayfaya gri tonlamada bakın; örneğin geliştirici araçlarındaki ya da işletim sistemindeki bir filtreyle.",
+      "expect": "Bütün bilgiler ve her durum renk olmadan da ayırt edilebiliyor."
+    },
+    "links": {
+      "do": "Metin blokları içinde altı çizili olmayan bağlantıları bulun.",
+      "expect": "Bağlantılar renkten fazlasıyla, örneğin alt çizgi, kalın yazı ya da simgeyle belirtilmiş; ya da çevredeki metinle 3:1 kontrastları var ve üzerine gelince ve odaklanınca alt çizgi gibi başka bir işaret gösteriyorlar."
+    }
+  },
+  "c1_4_2": {
+    "find": {
+      "do": "Sayfayı sesi açık açın ve birkaç saniye bekleyin.",
+      "expect": "Kendiliğinden başlayan ses 3 saniye içinde duruyor. Hiçbir ses kendiliğinden çalmıyorsa uygulanamaz."
+    },
+    "control": {
+      "do": "Ses kendiliğinden 3 saniyeden uzun çalıyorsa duraklatmanın, durdurmanın ya da ses düzeyini değiştirmenin bir yolunu arayın.",
+      "expect": "Sesi duraklatan ya da durduran veya ses düzeyini sistem sesinden ayrı ayarlayan bir kontrol kolayca bulunabiliyor; örneğin sayfanın başında."
+    }
+  },
+  "c1_4_3": {
+    "measure": {
+      "do": "Bir kontrast denetim aracıyla metnin arka planına göre kontrastını ölçün: gövde metni, bağlantılar, düğme etiketleri, alan metni, yer tutucular, hata mesajları ve görsellerin ya da geçişli arka planların üzerindeki metin.",
+      "expect": "Normal metnin oranı en az 4,5:1. Büyük metnin, yani en az 18 punto (24 CSS piksel) ya da kalın 14 punto (yaklaşık 18,7 CSS piksel) metnin oranı en az 3:1."
+    },
+    "states": {
+      "do": "Üzerine gelince ve odaklanınca, sitenin sunduğu her temada ve metin bir görselin ya da videonun üzerindeyse kontrastın en düşük olduğu noktada yeniden ölçün.",
+      "expect": "Aynı oranlar her durumda ve arka planın en kötü noktasında sağlanıyor."
+    },
+    "exceptions": {
+      "do": "Muaf olan metni not edin: logo ve marka adlarındaki metin, etkin olmayan kontrollerdeki metin, salt süs, kimsenin göremediği metin ve başka önemli görsel içerik barındıran bir resimdeki rastlantısal metin.",
+      "expect": "Oranların altında yalnızca bu tür muaf metin kalıyor; diğer bütün metin oranları karşılıyor."
+    }
+  },
+  "c1_4_4": {
+    "zoom": {
+      "do": "Yaklaşık 1280 CSS piksel genişliğindeki bir masaüstü penceresinde tarayıcıyı %200 yakınlaştırın.",
+      "expect": "Bütün metin %200 büyüyor ve hiçbir içerik ya da işlev kaybolmuyor: hiçbir şey kesilmiyor, üst üste binmiyor ya da gizlenmiyor. Altyazılar ve metin görselleri muaf."
+    },
+    "controls": {
+      "do": "%200 yakınlaştırmada menüleri, formları, iletişim kutularını ve düğmeleri kullanın.",
+      "expect": "Her şey çalışmaya devam ediyor; alanlardaki, düğmelerdeki ve etiketlerdeki metin kesilmiyor ya da üst üste binmiyor."
+    }
+  },
+  "c1_4_5": {
+    "find": {
+      "do": "Görsel olarak gösterilen metni bulun: başlıklar, düğmeler, afişler, alıntılar, taranmış belgeler ve grafiklerdeki metin.",
+      "expect": "Teknolojinin elverdiği her yerde metin, CSS ile biçimlendirilmiş gerçek metin. Hiç metin görseli yoksa uygulanamaz."
+    },
+    "essential": {
+      "do": "Her metin görseli için tam görünüşünün zorunlu olup olmadığına ve kullanıcının onu değiştirip değiştiremeyeceğine karar verin.",
+      "expect": "Görsel, yazı tipi ve renkleri gibi yönleriyle kullanıcı tarafından özelleştirilebiliyor ya da görünüşü zorunlu; örneğin logo, marka adı, yazı tipi örneği ya da ekran görüntüsü."
+    }
+  },
+  "c1_4_10": {
+    "narrow": {
+      "do": "1280 CSS piksel genişliğindeki bir pencerede %400 yakınlaştırın ya da geliştirici araçlarında görüntü alanını 320 CSS piksel genişliğe getirin.",
+      "expect": "İçerik genişliğe sığıyor: metin okunabiliyor ve kontroller yana kaydırmadan kullanılabiliyor."
+    },
+    "loss": {
+      "do": "Bu boyutta sayfayı baştan sona gezin: menüyü açın, formları, iletişim kutularını ve diğer kontrolleri kullanın.",
+      "expect": "Hiçbir içerik ya da işlev kaybolmuyor. Hiçbir şey kesilmiyor ya da üst üste binmiyor; bir menü düğmesinin arkasına taşınan şeylere yine ulaşılabiliyor."
+    },
+    "exceptions": {
+      "do": "Kullanılmak ya da anlaşılmak için iki boyutlu düzen gerektiren içeriği not edin: veri tabloları, haritalar, diyagramlar, video, oyunlar ve araç çubukları gibi.",
+      "expect": "Yalnızca bu bölümler iki yönde kaydırılıyor; sayfanın geri kalanı yeniden akmaya devam ediyor."
+    }
+  },
+  "c1_4_11": {
+    "controls": {
+      "do": "Kontrollerin yerini gösteren şeylerin kontrastını ölçün: alan kenarlıkları, onay kutuları, seçenek düğmeleri, açma kapama düğmeleri ve odak göstergesi.",
+      "expect": "Her birinin bitişik renklere göre en az 3:1 kontrastı var. Etkin olmayan kontroller ve tarayıcının varsayılan görünümünde bırakılan kontroller muaf."
+    },
+    "states": {
+      "do": "Kontrollerin üzerine gelin, onlara odaklanın ve durumlarını değiştirin; örneğin bir kutuyu işaretleyin, açma kapama düğmesine basın ya da bir sekme seçin.",
+      "expect": "Durumu gösteren şeyin de bitişik renklere göre en az 3:1 kontrastı var."
+    },
+    "graphics": {
+      "do": "İçeriği anlamak için gereken grafikleri bulun: metinsiz simgeler, grafik çizgileri ve dilimleri, harita işaretleri, ilerleme göstergeleri.",
+      "expect": "Anlamak için gereken bölümlerin bitişik renklere göre en az 3:1 kontrastı var. Bayrak ya da ısı haritası gibi görünüşü zorunlu olanlar ve aynı bilginin metinle de verildiği durumlar hariç."
+    }
+  },
+  "c1_4_12": {
+    "apply": {
+      "do": "Satır yüksekliğini yazı boyutunun 1,5 katına, paragraflardan sonraki boşluğu 2 katına, harf aralığını 0,12 katına ve sözcük aralığını 0,16 katına getiren bir metin aralığı ayarı uygulayın; örneğin bir yer imi betiği ya da kullanıcı stili.",
+      "expect": "Başlıklarda, paragraflarda, menülerde, düğmelerde ya da alanlarda hiçbir metin kesilmiyor, üst üste binmiyor ya da gizlenmiyor."
+    },
+    "controls": {
+      "do": "Ayar açıkken menüleri, düğmeleri, sekmeleri, form alanlarını ve iletişim kutularını kullanın.",
+      "expect": "Her kontrolün metni yine tamamen okunabiliyor ve her kontrol çalışıyor. Metin görselleri ve videoya gömülü altyazılar muaf."
+    }
+  },
+  "c1_4_13": {
+    "find": {
+      "do": "Üzerine gelince ya da odaklanınca görünen içeriği bulun: araç ipuçları, alt menüler, önizlemeler ve özel açılır pencereler gibi.",
+      "expect": "Hiçbiri görünmüyorsa uygulanamaz. Tarayıcının kendisinin çizdiği araç ipuçları, örneğin title özniteliğinden gelenler, kapsam dışında."
+    },
+    "dismissible": {
+      "do": "Her birini görünür kılın, sonra işaretçiyi ya da odağı taşımadan Escape tuşuna basın.",
+      "expect": "İçerik işaretçiyi ya da odağı taşımadan kapatılabiliyor; bir girdi hatası bildirmiyorsa ya da başka hiçbir içeriği örtmüyorsa."
+    },
+    "hoverable": {
+      "do": "İçeriği fareyle gösterin, sonra işaretçiyi içeriğin kendisinin üzerine götürün.",
+      "expect": "İşaretçi üzerindeyken içerik görünür kalıyor."
+    },
+    "persistent": {
+      "do": "İçeriği bir süre kımıldamadan açık bırakın.",
+      "expect": "İçerik, üzerine gelme ya da odak kalkana, kullanıcı onu kapatana ya da bilgisi geçerliliğini yitirene kadar kalıyor. Bir zamanlayıcıyla kaybolmuyor."
+    }
+  },
+  "c2_1_1": {
+    "reach": {
+      "do": "Fare kullanmadan Tab ve Shift+Tab ile sayfanın tamamında ilerleyin.",
+      "expect": "Her bağlantıya, düğmeye, alana ve diğer etkileşimli öğelere klavyeyle ulaşılabiliyor."
+    },
+    "operate": {
+      "do": "Her kontrolü Enter, Boşluk, ok tuşları ve Escape ile kullanın: menüler, sekmeler, kaydırıcılar, tarih seçiciler, döngüler ve iletişim kutuları.",
+      "expect": "Her işlev, tuş basışları için belirli bir zamanlama gerektirmeden, yalnızca klavyeyle çalışıyor."
+    },
+    "pointerOnly": {
+      "do": "Fareyle ya da dokunarak yapılan işlere bakın: sürükle bırak, çizim, üzerine gelince açılan menüler, kaydırma hareketleri, sağ tık menüleri.",
+      "expect": "Her biri klavyeyle de yapılabiliyor; serbest çizim gibi hareketin izlediği yola bağlı değilse."
+    },
+    "custom": {
+      "do": "div ya da span öğelerinden yapılmış özel kontrolleri ve tıklama işleyicisi olan diğer öğeleri inceleyin.",
+      "expect": "Bunlar yalnızca tıklamaya değil, odak alabiliyor ve beklenen tuşlara da yanıt veriyor."
+    },
+    "embedded": {
+      "do": "Gömülü içeriği klavyeyle kullanın: video oynatıcılar, haritalar, çerçeveler ve üçüncü taraf bileşenler.",
+      "expect": "Bunların kontrollerine de klavyeyle ulaşılabiliyor ve kontroller klavyeyle kullanılabiliyor."
+    }
+  },
+  "c2_1_2": {
+    "leave": {
+      "do": "Tab ile her gömülü oynatıcıya, çerçeveye, düzenleyiciye, haritaya, iletişim kutusuna ve bileşene girin, sonra Tab, Shift+Tab ya da Escape ile çıkmayı deneyin.",
+      "expect": "Odak her zaman klavyeyle oradan uzaklaştırılabiliyor."
+    },
+    "instructions": {
+      "do": "Bir bölümden çıkmak için başka tuşlar gerekiyorsa, örneğin Tab tuşunu kullanan bir düzenleyicide, bunun nasıl açıklandığına bakın.",
+      "expect": "Sayfa kullanıcıya hangi tuşlarla çıkılacağını söylüyor ve bu tuşlar çalışıyor. Odağı içinde tutan modal iletişim kutusu, klavyeyle kapatılabiliyorsa sorun değil."
+    }
+  },
+  "c2_1_4": {
+    "find": {
+      "do": "Odak hiçbir alanda değilken tek tek harf, rakam, noktalama ve simge tuşlarına basın; yardımda ya da ayarlarda klavye kısayollarına bakın.",
+      "expect": "Yalnızca böyle bir tuş kullanan her kısayolu not edin. Hiç yoksa uygulanamaz."
+    },
+    "control": {
+      "do": "Her tek tuşlu kısayol için nasıl yönetilebildiğini öğrenin.",
+      "expect": "Kısayol kapatılabiliyor, Ctrl ya da Alt gibi bir değiştirici tuş kullanacak biçimde değiştirilebiliyor ya da yalnızca kendi kontrolü odaktayken çalışıyor."
+    }
+  },
+  "c2_2_1": {
+    "find": {
+      "do": "İçeriğin koyduğu süre sınırlarına bakın: oturum zaman aşımları, süreli formlar, bir gecikmeden sonra yönlendirmeler, bir süre sonra kaybolan içerik.",
+      "expect": "Sonraki adımlar için her süre sınırını not edin. İçerik hiç süre sınırı koymuyorsa uygulanamaz."
+    },
+    "adjust": {
+      "do": "Her süre sınırı için kullanıcının neler yapabildiğini öğrenin.",
+      "expect": "Kullanıcı sınırı kapatabiliyor, varsayılanın en az on katına ayarlayabiliyor ya da süre dolmadan uyarılıyor ve bir tuşa basmak gibi basit bir işlemle süreyi en az on kez uzatmak için en az 20 saniyesi oluyor."
+    },
+    "exceptions": {
+      "do": "Değiştirilemeyen bir süre sınırının nedenini öğrenin.",
+      "expect": "Sınır açık artırma gibi gerçek zamanlı bir olayın parçası, süreli sınav gibi etkinlik için zorunlu ya da 20 saatten uzun."
+    }
+  },
+  "c2_2_2": {
+    "moving": {
+      "do": "Kendiliğinden hareket eden, yanıp sönen ya da kayan, otomatik başlayan, 5 saniyeden uzun süren ve başka içerikle birlikte gösterilen içeriği bulun; döngüler, kayan yazılar ve animasyonlar gibi.",
+      "expect": "Hareket zorunlu değilse içeriği duraklatmanın, durdurmanın ya da gizlemenin bir yolu var. Böyle bir içerik yoksa uygulanamaz."
+    },
+    "updating": {
+      "do": "Kendiliğinden güncellenen ve başka içerikle birlikte gösterilen içeriği bulun; haber akışı ya da canlı fiyatlar gibi.",
+      "expect": "Güncelleme zorunlu değilse içeriği duraklatmanın, durdurmanın, gizlemenin ya da ne sıklıkla güncelleneceğini ayarlamanın bir yolu var. Hiç yoksa uygulanamaz."
+    },
+    "control": {
+      "do": "Duraklatma ya da durdurma kontrolünü kullanın ve sayfayı kullanmaya devam edin.",
+      "expect": "İçerik duruyor ve durmuş kalıyor; örneğin odak taşındığında kendiliğinden yeniden başlamıyor."
+    }
+  },
+  "c2_3_1": {
+    "find": {
+      "do": "Yanıp sönen içeriğe bakın: videolar, animasyonlar, oyunlar, uyarılar ve arka plan efektleri.",
+      "expect": "Hiçbir şey yanıp sönmüyorsa uygulanamaz."
+    },
+    "rate": {
+      "do": "Yanıp sönen her bölüm için bir saniyedeki yanıp sönmeleri sayın; videoda mümkünse bir yanıp sönme çözümleme aracı kullanın.",
+      "expect": "Hiçbir şey herhangi bir saniyede üçten fazla yanıp sönmüyor ya da yanıp sönme genel ve kırmızı yanıp sönme eşiklerinin altında kalıyor; örneğin yanıp sönen alan çok küçük olduğu için."
+    }
+  },
+  "c2_4_1": {
+    "skipLink": {
+      "do": "Sayfayı açın, Tab tuşuna bir ya da iki kez basın ve bir “İçeriğe atla” bağlantısı görünürse Enter tuşuna basın.",
+      "expect": "Odak yinelenen üst bilgiyi ve menüleri geçip ana içeriğe gidiyor."
+    },
+    "other": {
+      "do": "İçeriğe atlama bağlantısı yoksa yer işareti bölgelerini ve başlıkları ekran okuyucuyla ya da geliştirici araçlarıyla listeleyin.",
+      "expect": "Ana içeriğe yinelenen blokları geçerek bir içeriğe atlama bağlantısıyla, main ve nav gibi yer işareti bölgeleriyle ya da başlıklarla ulaşılabiliyor. Hiçbir içerik bloğu birden çok sayfada yinelenmiyorsa uygulanamaz."
+    }
+  },
+  "c2_4_2": {
+    "present": {
+      "do": "Sayfanın başlığını tarayıcı sekmesinde ya da title öğesinde okuyun.",
+      "expect": "Sayfanın bir başlığı var ve başlık boş değil."
+    },
+    "descriptive": {
+      "do": "Başlığı sayfanın içeriğiyle ve diğer sayfaların başlıklarıyla karşılaştırın.",
+      "expect": "Başlık sayfanın konusunu ya da amacını anlatıyor, örneğin sayfa adı ve ardından site adı; farklı sayfalar birbirinden ayırt edilebiliyor."
+    }
+  },
+  "c2_4_3": {
+    "tabOrder": {
+      "do": "Sayfanın başından sonuna kadar Tab tuşuna basın ve odağın nereye gittiğini izleyin.",
+      "expect": "Odak sayfanın anlamını ve kullanımını koruyan bir sırayla ilerliyor: okuma sırasını izliyor, ileri geri atlamıyor."
+    },
+    "dialogs": {
+      "do": "İletişim kutularını, menüleri ve açılır pencereleri klavyeyle açın, sonra kapatın.",
+      "expect": "Yeni içerik açıldığında odak içine geçiyor; kapandığında onu açan kontrole dönüyor."
+    },
+    "hidden": {
+      "do": "Tab tuşuna basarken odağın kaybolduğu yerlere dikkat edin ve pozitif tabindex değeri olan öğeleri inceleyin.",
+      "expect": "Odak kapalı ya da gizli içeriğe düşmüyor; tabindex değerleri sırayı bozmuyor."
+    }
+  },
+  "c2_4_4": {
+    "read": {
+      "do": "Bağlantıları ekran okuyucuyla listeleyin ya da sayfadaki her bağlantıyı okuyun.",
+      "expect": "Her bağlantının amacı yalnızca metninden ya da metniyle birlikte içinde bulunduğu cümleden, paragraftan, liste öğesinden, tablo hücresinden veya başlıktan anlaşılabiliyor."
+    },
+    "ambiguous": {
+      "do": "“Devamını oku” ya da “Buraya tıklayın” gibi bağlantılara ve adı aynı ama hedefi farklı simge bağlantılara bakın.",
+      "expect": "Amaçları bu bağlamdan ya da erişilebilir adlarından anlaşılıyor; herkes için belirsiz olacaksa hariç."
+    }
+  },
+  "c2_4_5": {
+    "ways": {
+      "do": "Sitede sayfa bulmanın yollarına bakın: gezinme menüsü, arama, site haritası, içindekiler, ilgili sayfalar arasındaki bağlantılar.",
+      "expect": "Her sayfayı bulmanın birden çok yolu var; sayfa, ödeme adımı ya da onay sayfası gibi bir sürecin adımı ya da sonucu değilse."
+    },
+    "reach": {
+      "do": "Sitenin derinlerinden birkaç sayfa seçin ve her birine bu yollardan ikisiyle ulaşmayı deneyin.",
+      "expect": "Her birine en az iki yoldan ulaşılabiliyor."
+    }
+  },
+  "c2_4_6": {
+    "headings": {
+      "do": "Sayfanın başlıklarını okuyun; ekran okuyucuyla liste olarak da.",
+      "expect": "Her başlık altındaki içeriğin konusunu ya da amacını anlatıyor. Sayfada başlık yoksa uygulanamaz."
+    },
+    "labels": {
+      "do": "Alanların ve kontrollerin etiketlerini okuyun.",
+      "expect": "Her etiket alanının ya da kontrolünün amacını anlatıyor; birbirine benzeyen etiketler kafa karıştırmıyor, örneğin ikisi de “Ad” olan iki alan gibi."
+    }
+  },
+  "c2_4_7": {
+    "visible": {
+      "do": "Tab tuşuyla sayfada yavaşça ilerleyin ve odak alan her öğeye bakın.",
+      "expect": "Odaklanan her öğe çerçeve, alt çizgi ya da renk değişikliği gibi görünür bir odak göstergesi gösteriyor."
+    },
+    "custom": {
+      "do": "Özel kontrolleri, görsellerin üzerindeki bağlantıları, koyu alanları, her temayı ve iletişim kutularının içindeki öğeleri denetleyin.",
+      "expect": "Gösterge oralarda da görünür; odak çerçevesi yerine başka bir şey konmadan kaldırılmamış."
+    }
+  },
+  "c2_4_11": {
+    "sticky": {
+      "do": "Sabit üst ve alt bilgiler, çerez bildirimleri ve sohbet düğmeleri görünürken Tab tuşuyla sayfada ilerleyin ve iki yönde de kaydırın.",
+      "expect": "Odaklanan hiçbir öğe, yazarın üzerine yerleştirdiği içerikle tamamen gizlenmiyor. Bu düzeyde kısmen gizlenmeye izin var."
+    },
+    "userOpened": {
+      "do": "Modal olmayan bir iletişim kutusu ya da genişletilmiş bir menü gibi içerik açın ve Tab tuşuna basmayı sürdürün.",
+      "expect": "Kullanıcının açtığı içerik odaklanan öğeyi ancak odak taşınmadan kapatılabiliyorsa örtebilir; örneğin Escape ile."
+    }
+  },
+  "c2_5_1": {
+    "find": {
+      "do": "Kıstırma ya da iki parmakla kaydırma gibi çok noktalı hareketler veya kaydırma ya da şekil çizme gibi yola dayalı hareketler kullanan işlevlere bakın.",
+      "expect": "Hiç yoksa uygulanamaz. Sayfayı kıstırarak yakınlaştırma gibi tarayıcının ya da işletim sisteminin işlediği hareketler kapsam dışında."
+    },
+    "alternative": {
+      "do": "Her biri için aynı şeyi dokunma ya da tıklama gibi yol gerektirmeyen tek bir işaretçiyle yapmanın bir yolunu arayın.",
+      "expect": "Tek dokunma ya da tıklamalar aynı işi yapıyor, örneğin döngü için oklar ya da harita için artı ve eksi düğmeleri. İmza gibi hareketin zorunlu olduğu durumlar hariç."
+    }
+  },
+  "c2_5_2": {
+    "downEvent": {
+      "do": "Fare düğmesini ya da parmağınızı bırakmadan bağlantılara, düğmelere ve diğer kontrollere basılı tutun.",
+      "expect": "Yalnızca basmakla hiçbir şey olmuyor; işlem işaretçi bırakıldığında gerçekleşiyor."
+    },
+    "abort": {
+      "do": "Bir kontrole basın, işaretçiyi üzerinden çekin ve sonra bırakın.",
+      "expect": "İşlem iptal ediliyor ya da geri alınabiliyor. Basma anındaki bir işlem yalnızca basılı tutma gibi bırakınca geri dönüyorsa ya da piyano tuşu gibi zorunluysa sorun değil."
+    }
+  },
+  "c2_5_3": {
+    "compare": {
+      "do": "Düğme, bağlantı ya da alan etiketi gibi görünür metin etiketi olan her kontrol için görünür metni erişilebilir adıyla karşılaştırın.",
+      "expect": "Erişilebilir ad görünür metni, tercihen başında, içeriyor. Örneğin “Ara” etiketli bir düğmenin adı “Bul” değil."
+    },
+    "extra": {
+      "do": "Adı etikete ipucu, öğe adı ya da yıldız işareti gibi sözcükler ekleyen kontrolleri denetleyin.",
+      "expect": "Görünür etiketin sözcükleri adda yine aynı sırayla bulunuyor ve eklenen sözcüklerle bölünmüyor."
+    }
+  },
+  "c2_5_4": {
+    "find": {
+      "do": "Cihazı sallama ya da eğme gibi hareket ettirerek veya kameraya doğru yapılan hareketlerle başlayan işlevlere bakın.",
+      "expect": "Hiç yoksa uygulanamaz."
+    },
+    "alternative": {
+      "do": "Her biri için aynı şeyi yapmanın başka bir yolunu bulun ve hareketi kapatan bir ayar arayın.",
+      "expect": "İşlev ekrandaki bir kontrolle de yapılabiliyor ve harekete yanıt vermek kapatılabiliyor. Hareketin zorunlu olduğu ya da erişilebilirliği desteklenen bir arayüz üzerinden çalıştığı durumlar hariç."
+    }
+  },
+  "c2_5_7": {
+    "find": {
+      "do": "Sürükleme kullanan işlevleri bulun: kaydırıcılar, sıralanabilir listeler, sürükle bırak ile dosya yükleme, haritalar, kartlı panolar, boyutu değiştirilebilen paneller.",
+      "expect": "Hiç yoksa uygulanamaz."
+    },
+    "alternative": {
+      "do": "Her biri için aynı şeyi sürüklemeden, tek tıklama ya da dokunmalarla yapmayı deneyin.",
+      "expect": "Sürüklemeyen tek işaretçili bir yol var, örneğin ok düğmeleri, tıklayıp alma ve tıklayıp bırakma ya da bir değer yazma; sürükleme zorunlu değilse. Yalnızca klavye desteği yeterli değil."
+    }
+  },
+  "c2_5_8": {
+    "measure": {
+      "do": "Simgeler, küçük düğmeler, sayfalama bağlantıları ve kapatma düğmeleri gibi hedeflerin boyutunu geliştirici araçlarında ölçün.",
+      "expect": "Her hedef en az 24 × 24 CSS piksel."
+    },
+    "spacing": {
+      "do": "Daha küçük her hedef için, merkezi hedefte olan 24 CSS piksel çaplı bir daire düşünün.",
+      "expect": "Daire başka bir hedefle ya da daha küçük başka bir hedefin dairesiyle kesişmiyor."
+    },
+    "exceptions": {
+      "do": "Yine de çok küçük kalan hedefler için istisnaları denetleyin.",
+      "expect": "Aynı işlev yeterince büyük başka bir hedefle sunuluyor, hedef bir cümle ya da metin bloğu içindeki bağlantı, boyutunu tarayıcı belirliyor ve değiştirilmemiş ya da boyutu zorunlu veya yasal olarak gerekli."
+    }
+  },
+  "c3_1_1": {
+    "lang": {
+      "do": "Sayfanın html öğesini inceleyin ve lang özniteliğini okuyun.",
+      "expect": "lang özniteliği var ve sayfanın ana dilini en ya da tr gibi geçerli bir kodla belirtiyor."
+    },
+    "listen": {
+      "do": "Sayfanın bir bölümünü ekran okuyucuyla dinleyin.",
+      "expect": "Doğru dilde ve doğru telaffuzla okunuyor."
+    }
+  },
+  "c3_1_2": {
+    "find": {
+      "do": "Sayfanın dilinden farklı bir dildeki bölüm ve ifadelere bakın: alıntılar, diğer dil sürümlerine bağlantılar, yabancı terimler.",
+      "expect": "Hiç yoksa uygulanamaz. Özel adlar, teknik terimler, belirli bir dile ait olmayan sözcükler ve çevredeki dile yerleşmiş sözcükler muaf."
+    },
+    "lang": {
+      "do": "Bu bölümlerin her birini inceleyin ve ekran okuyucuyla dinleyin.",
+      "expect": "Öğesinin doğru dil koduyla bir lang özniteliği var ve o dilde telaffuz ediliyor."
+    }
+  },
+  "c3_2_1": {
+    "focus": {
+      "do": "Enter ya da Boşluk tuşuna basmadan Tab ile her kontrolde ilerleyin.",
+      "expect": "Odak almak bağlamı değiştirmiyor: yeni pencere açılmıyor, form gönderilmiyor, sayfa değişmiyor ve odak başka yere taşınmıyor."
+    },
+    "popups": {
+      "do": "Bir kontrol odak aldığında görünen içeriğe dikkat edin; örneğin menü ya da araç ipucu.",
+      "expect": "Bağlamı değiştirmiyor; alt menü ya da araç ipucu göstermeye izin var."
+    }
+  },
+  "c3_2_2": {
+    "change": {
+      "do": "Gönder düğmesine basmadan her alanın, açılır listenin, onay kutusunun ve seçenek düğmesinin değerini değiştirin.",
+      "expect": "Bir ayarı değiştirmek tek başına formu göndermiyor, yeni pencere açmıyor, başka sayfaya geçmiyor ya da odağı taşımıyor."
+    },
+    "warned": {
+      "do": "Böyle bir değişiklik bağlam değişikliğine yol açıyorsa kontrolden önce bunu anlatan bir metin arayın.",
+      "expect": "Kullanıcıya önceden söyleniyor, örneğin “Ülke seçtiğinizde sayfa yeniden yüklenir”. Hiçbir bağlam değişikliği olmuyorsa uygulanamaz."
+    }
+  },
+  "c3_2_3": {
+    "compare": {
+      "do": "Sitenin birkaç sayfasını açın ve sayfalarda yinelenen gezinmeyi karşılaştırın: ana menü, üst bilgi bağlantıları, alt bilgi, içerik haritası (breadcrumb), arama.",
+      "expect": "Yinelenen gezinme, kullanıcı değiştirmediyse her sayfada aynı göreli sırada."
+    },
+    "order": {
+      "do": "Bu sayfalarda yinelenen gezinmede Tab ile ilerleyin ya da gezinmeyi ekran okuyucuyla okuyun.",
+      "expect": "Okuma ve odak sırası sayfadan sayfaya aynı kalıyor. Öğe eklenebilir ya da çıkarılabilir ama diğerleri sıralarını koruyor."
+    }
+  },
+  "c3_2_4": {
+    "components": {
+      "do": "Birkaç sayfada aynı işlevi gören bileşenleri bulun: arama, yazdırma, indirme, sepet, giriş, simgeler.",
+      "expect": "Her sayfada aynı etiket, simge ve erişilebilir adla tutarlı biçimde tanımlanıyorlar."
+    },
+    "alternatives": {
+      "do": "Aynı simgelerin ve görsel bağlantıların alternatif metinlerini sayfalar arasında karşılaştırın.",
+      "expect": "Aynı işlev her sayfada aynı alternatif metni kullanıyor."
+    }
+  },
+  "c3_2_6": {
+    "find": {
+      "do": "Birkaç sayfada yinelenen yardıma bakın: iletişim bilgileri, iletişim formu ya da sohbet, yardım sayfasına bağlantı, SSS gibi kendi kendine yardım seçeneği.",
+      "expect": "Böyle bir yardım birkaç sayfada yinelenmiyorsa uygulanamaz."
+    },
+    "position": {
+      "do": "Her yardım mekanizmasının bu sayfalarda nereye yerleştirildiğini aynı pencere genişliğinde karşılaştırın.",
+      "expect": "Her biri, kullanıcı değiştirmediyse sayfa içeriğinin geri kalanına göre aynı sırada görünüyor."
+    }
+  },
+  "c3_3_1": {
+    "trigger": {
+      "do": "Her formu önce boş, sonra hatalı bir e-posta adresi, yanlış biçimde bir tarih ya da çok uzun metin gibi yanlış değerlerle gönderin.",
+      "expect": "Otomatik olarak belirlenen her girdi hatası kullanıcıya metinle anlatılıyor. Sayfa hiçbir girdiyi denetlemiyorsa uygulanamaz."
+    },
+    "identify": {
+      "do": "Hata mesajlarına bakın ve onları ekran okuyucuyla dinleyin.",
+      "expect": "Her mesaj hatalı alanı adlandırıyor ve yalnızca renkle, kırmızı kenarlıkla ya da simgeyle gösterilmiyor. Ekran okuyucu kullanıcısı mesajı bulabiliyor; örneğin alan geçersiz olarak işaretlendiği ve mesaja başvurduğu için."
+    }
+  },
+  "c3_3_2": {
+    "labels": {
+      "do": "Her form alanına, gruba ve girdi alan diğer kontrollere bakın.",
+      "expect": "Her birinin ne girileceğini söyleyen görünür bir etiketi ya da talimatı var. Yazarken kaybolan yer tutucu tek başına yeterli değil."
+    },
+    "format": {
+      "do": "Zorunlu alanlara ve belirli bir biçim gerektiren alanlara bakın.",
+      "expect": "Zorunlu alanlar ve gg.aa.yyyy gibi beklenen biçim, kullanıcı formu doldurmadan önce gösteriliyor."
+    }
+  },
+  "c3_3_3": {
+    "trigger": {
+      "do": "Doğru biçimin bilindiği alanlara yanlış değerler girin: tarih, e-posta adresi, posta kodu, aralığı dışında bir sayı.",
+      "expect": "Sayfanın belirlediği hataları not edin. Hiçbir girdi hatası otomatik olarak belirlenmiyorsa uygulanamaz."
+    },
+    "suggest": {
+      "do": "Önceki adımdaki hata mesajlarını okuyun.",
+      "expect": "Bir düzeltme biliniyorsa mesaj onu öneriyor, örneğin beklenen biçimi ya da izin verilen aralığı; parolada olduğu gibi güvenliği ya da içeriğin amacını tehlikeye atacaksa hariç."
+    }
+  },
+  "c3_3_4": {
+    "find": {
+      "do": "Hukuki taahhüt ya da mali işlem yapan, kullanıcının denetimindeki verileri değiştiren ya da silen veya test yanıtlarını gönderen formları bulun.",
+      "expect": "Hiç yoksa uygulanamaz."
+    },
+    "protect": {
+      "do": "Bu formların her birini doldurun ve gönderin.",
+      "expect": "En az biri sağlanıyor: gönderim geri alınabiliyor, girdi denetleniyor ve kullanıcı hataları düzeltebiliyor ya da kullanıcı bilgileri kesinleşmeden önce gözden geçirip onaylayabiliyor ve düzeltebiliyor."
+    }
+  },
+  "c3_3_7": {
+    "find": {
+      "do": "Ödeme, kayıt ya da başvuru gibi birkaç adımlı süreçleri baştan sona izleyin ve birden çok kez istenen bilgileri not edin.",
+      "expect": "Aynı süreçte hiçbir bilgi iki kez istenmiyorsa uygulanamaz."
+    },
+    "reuse": {
+      "do": "Aynı bilginin yeniden istendiği yerde sayfanın ne sunduğuna bakın.",
+      "expect": "Bilgi zaten doldurulmuş ya da seçilebilir olarak sunuluyor, örneğin “Teslimat adresiyle aynı”; yeniden girmek zorunlu, güvenlik için gerekli ya da önceki değer artık geçerli değilse hariç. Yalnızca tarayıcının otomatik doldurması sayılmaz."
+    }
+  },
+  "c3_3_8": {
+    "find": {
+      "do": "İkinci doğrulama adımları ve hesap kurtarma dahil, her giriş ve doğrulama adımını baştan sona izleyin.",
+      "expect": "Parola hatırlama, bir kodu elle kopyalama, bulmaca çözme ya da hesap yapma gibi bilişsel işlev testi gerektiren her adımı not edin. Kimlik doğrulama yoksa uygulanamaz."
+    },
+    "alternative": {
+      "do": "Böyle her adım için belleğe ya da yazıya geçirmeye dayanmayan bir yol arayın.",
+      "expect": "Böyle bir test gerektirmeyen başka bir yöntem sunuluyor ya da bir mekanizma yardım ediyor; örneğin parola yöneticisi desteği, yapıştırma ya da bağlantı olarak gönderilen kod."
+    },
+    "paste": {
+      "do": "Alanlara bir parola ve bir kod yapıştırın ve bir parola yöneticisinin onları doldurmasına izin verin.",
+      "expect": "Yapıştırma ve doldurma çalışıyor; alanlar bunları engellemiyor."
+    },
+    "objects": {
+      "do": "Bir adım nesneleri tanımayı ya da kullanıcının siteye verdiği kendi resmi gibi metin dışı içeriği tanımlamayı istiyorsa bunu not edin.",
+      "expect": "Nesneleri tanımak ve kullanıcının sağladığı içeriği tanımlamak istisnadır ve bu düzeyde geçer."
+    }
+  },
+  "c4_1_1": {
+    "version": {
+      "do": "Denetimin hangi WCAG sürümünü hedeflediğini ve içeriğin hangi biçimde yazıldığını denetleyin.",
+      "expect": "WCAG 2.2'de bu ölçüt kaldırılmıştır; 2.0 ve 2.1'in güncel düzeltmeleri de HTML ve XML içeriği için onu her zaman karşılanmış sayar. Bu durumlarda karşılandı olarak kaydedin."
+    },
+    "markup": {
+      "do": "Diğer içerik için ya da denetim gerektiriyorsa işaretlemeyi bir doğrulayıcıyla ya da geliştirici araçlarında denetleyin.",
+      "expect": "Öğelerin başlangıç ve bitiş etiketleri eksiksiz, doğru iç içe yerleştirilmiş, yinelenen öznitelikleri yok ve id değerleri benzersiz; belirtimin başka türlüsüne izin verdiği yerler hariç."
+    },
+    "impact": {
+      "do": "Bulunan her işaretleme hatasının yardımcı teknolojiyi etkileyip etkilemediğini denetleyin; örneğin bir etiketin ya da ARIA başvurusunun kullandığı yinelenen bir id.",
+      "expect": "Hiçbir hata yardımcı teknolojinin okuduğu adı, rolü, durumu ya da ilişkiyi değiştirmiyor. Değiştiren hatalar ayrıca 1.3.1 ya da 4.1.2 altında kaydediliyor."
+    }
+  },
+  "c4_1_2": {
+    "name": {
+      "do": "Her bağlantının, düğmenin, alanın ve özel kontrolün erişilebilir adını ekran okuyucuyla ya da erişilebilirlik ağacında okuyun.",
+      "expect": "Her kontrolün ne olduğunu ya da ne yaptığını söyleyen bir adı var; yalnızca simgeden oluşan bir düğme sadece “düğme” diye okunmuyor."
+    },
+    "role": {
+      "do": "Her kontrol için okunan rolü denetleyin; özellikle div ya da span öğelerinden yapılmış özel kontrollerde.",
+      "expect": "Her birinin doğru rolü var; örneğin düğme, bağlantı, onay kutusu, sekme ya da menü öğesi."
+    },
+    "state": {
+      "do": "Kontrollerin durumunu değiştirin: bir menüyü genişletin, bir onay kutusunu işaretleyin, bir sekme seçin, bir akordeonu açın, bir açma kapama düğmesine basın, bir kaydırıcıyı hareket ettirin.",
+      "expect": "Yeni durum ya da değer sunuluyor ve okunuyor; örneğin genişletildi, işaretli, seçili, basılı ya da kaydırıcının değeri."
+    },
+    "frames": {
+      "do": "Çerçeveleri ve gömülü bileşenleri inceleyin.",
+      "expect": "Her iframe'in içeriğini anlatan bir başlığı var; üçüncü taraf bileşenler de ad, rol ve durumlarını sunuyor."
+    },
+    "aria": {
+      "do": "İşaretlemedeki ARIA özniteliklerini denetleyin.",
+      "expect": "Roller, durumlar ve özellikler öğeleri için geçerli, yerel anlamla çelişmiyor ve başvurdukları id değerleri var."
+    }
+  },
+  "c4_1_3": {
+    "find": {
+      "do": "Durum mesajlarını bulun: arama ya da filtre sonuçları, “Sepete eklendi”, kaydetme ve gönderme onayları, ilerleme, odak taşınmadan görünen hata özetleri.",
+      "expect": "Hiç yoksa uygulanamaz. Odak alan ya da yeni sayfa açan mesajlar durum mesajı değildir."
+    },
+    "announce": {
+      "do": "Ekran okuyucu açıkken, odağı taşımadan her mesajı tetikleyin.",
+      "expect": "Mesaj odak almadan okunuyor."
+    },
+    "markup": {
+      "do": "Mesajı içeren öğeyi inceleyin.",
+      "expect": "Öğenin status, alert ya da log gibi uygun bir rolü ya da bir aria-live değeri var ve mesaj eklenmeden önce sayfada bulunuyor; böylece yardımcı teknolojiye bildirim gidiyor."
+    }
+  }
+}

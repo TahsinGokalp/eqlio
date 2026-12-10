@@ -1,0 +1,690 @@
+{
+  "c1_1_1": {
+    "find": {
+      "do": "Busque cada imagen, icono, enlace de imagen, botón de imagen, gráfico, CAPTCHA y otro contenido no textual de la página, incluidas las imágenes de fondo CSS que transmiten significado.",
+      "expect": "Cada elemento que transmite significado o funciona como control tiene una alternativa textual: un atributo alt, un nombre accesible o un texto cercano asociado a él."
+    },
+    "informative": {
+      "do": "Para cada imagen que da información, lea su alternativa textual con un lector de pantalla o en el árbol de accesibilidad.",
+      "expect": "La alternativa textual da la misma información que la imagen en pocas palabras. Las imágenes complejas, como los gráficos, también tienen una descripción más larga cerca o enlazada."
+    },
+    "functional": {
+      "do": "Para cada enlace de imagen, botón de imagen y control con icono, escuche el nombre que lee el lector de pantalla.",
+      "expect": "El nombre dice lo que hace el control o adónde lleva el enlace, como “Buscar” o “Inicio”, no lo que muestra la imagen."
+    },
+    "decorative": {
+      "do": "Busque las imágenes que solo sirven de decoración o de espaciado, o que repiten un texto escrito junto a ellas.",
+      "expect": "Están ocultas para la tecnología de apoyo, con un atributo alt vacío, como fondo CSS o con aria-hidden, y el lector de pantalla las omite."
+    },
+    "special": {
+      "do": "Busque CAPTCHA, pruebas y ejercicios, contenido sensorial como arte o música, y controles que aceptan una entrada no textual.",
+      "expect": "Cada uno tiene al menos una alternativa textual breve que lo nombra o lo describe. Un CAPTCHA también ofrece otra forma, como una versión de audio u otro tipo de prueba. No aplicable cuando no hay ninguno."
+    }
+  },
+  "c1_2_1": {
+    "find": {
+      "do": "Busque cada contenido grabado de solo audio, como un pódcast, y cada contenido grabado de solo video, como una animación sin sonido.",
+      "expect": "No aplicable cuando no hay ninguno, o cuando el contenido multimedia es una alternativa a un texto de la página y está claramente identificado como tal."
+    },
+    "audioOnly": {
+      "do": "Para cada contenido de solo audio, busque su transcripción y compárela con lo que se oye.",
+      "expect": "Hay una transcripción en la página o enlazada junto al contenido, que recoge todo lo hablado y los sonidos importantes, e indica quién habla."
+    },
+    "videoOnly": {
+      "do": "Para cada contenido de solo video, busque una alternativa textual o una pista de audio y compárela con lo que se muestra.",
+      "expect": "Una alternativa textual o una pista de audio da la misma información que el video, incluidas las acciones y el texto que aparece en pantalla."
+    }
+  },
+  "c1_2_2": {
+    "find": {
+      "do": "Busque cada video grabado con sonido, incluidos los videos en reproductores incrustados.",
+      "expect": "No aplicable cuando no hay ninguno, o cuando el video es una alternativa multimedia a un texto y está claramente identificado como tal."
+    },
+    "available": {
+      "do": "Reproduzca cada video y active los subtítulos con los controles del reproductor, o busque subtítulos mostrados en la imagen.",
+      "expect": "Hay subtítulos para todo el video, ya sea como una pista que se puede activar o incrustados en la imagen."
+    },
+    "accurate": {
+      "do": "Vea partes de cada video con el sonido activado y compare los subtítulos con lo que se oye.",
+      "expect": "Los subtítulos están sincronizados y recogen todo lo hablado, quién habla cuando no está claro, y los sonidos importantes, como la música o una llamada a la puerta. Los subtítulos automáticos llenos de errores no se aceptan."
+    }
+  },
+  "c1_2_3": {
+    "find": {
+      "do": "Busque cada video grabado con sonido.",
+      "expect": "No aplicable cuando no hay ninguno, o cuando el video es una alternativa multimedia a un texto y está claramente identificado como tal."
+    },
+    "alternative": {
+      "do": "Busque una versión con audiodescripción, una pista de audiodescripción en el reproductor o una alternativa textual junto al video.",
+      "expect": "Hay al menos una de ellas: audiodescripción, o una alternativa textual de todo el video que recoge, en orden, todo lo que se ve y se oye."
+    },
+    "coverage": {
+      "do": "Compare la alternativa con el video, sobre todo en las partes donde las cosas solo se muestran, sin decirse.",
+      "expect": "Se transmiten las acciones, los cambios de escena, el texto en pantalla y quién habla. Cuando la banda sonora ya dice todo lo importante, no hace falta ninguna descripción adicional."
+    }
+  },
+  "c1_2_4": {
+    "find": {
+      "do": "Busque video en directo con sonido, como transmisiones web, eventos en directo o emisiones en directo.",
+      "expect": "No aplicable cuando el sitio no tiene video en directo con sonido."
+    },
+    "captions": {
+      "do": "Durante una emisión en directo, o según lo previsto para la siguiente, active los subtítulos y sígalos.",
+      "expect": "Se ofrecen subtítulos en directo que recogen lo hablado y los sonidos importantes con suficiente fidelidad para seguirlos, con solo un breve retraso."
+    }
+  },
+  "c1_2_5": {
+    "find": {
+      "do": "Busque cada video grabado con sonido.",
+      "expect": "No aplicable cuando no hay ninguno, o cuando el video es una alternativa multimedia a un texto y está claramente identificado como tal."
+    },
+    "description": {
+      "do": "Busque audiodescripción: una versión audiodescrita del video, una pista de audiodescripción o una descripción incluida en la banda sonora principal.",
+      "expect": "Hay audiodescripción. En este nivel, una alternativa textual sola no es suficiente."
+    },
+    "coverage": {
+      "do": "Con la audiodescripción activada, vea las partes donde las cosas solo se muestran, sin decirse.",
+      "expect": "Las acciones, los cambios de escena, el texto en pantalla y las personas que hablan se describen en las pausas del diálogo. Cuando la banda sonora ya dice todo lo importante, no hace falta ninguna descripción adicional."
+    }
+  },
+  "c1_3_1": {
+    "headings": {
+      "do": "Liste los encabezados con un lector de pantalla o una herramienta de encabezados y compárelos con el texto que parece un encabezado.",
+      "expect": "El texto que parece un encabezado está marcado como encabezado y ningún otro texto lo está. Los niveles de encabezado siguen la estructura de la página."
+    },
+    "lists": {
+      "do": "Busque el contenido que se muestra como lista, como menús, pasos o viñetas, e inspeccione su marcado.",
+      "expect": "Está marcado como lista con ul, ol, dl o roles de lista, no como líneas separadas con viñetas o números escritos a mano."
+    },
+    "tables": {
+      "do": "Para cada tabla de datos, recorra celda por celda con un lector de pantalla, o inspeccione el marcado.",
+      "expect": "Las celdas de encabezado están marcadas con th o con roles de encabezado y se leen junto con las celdas de datos. Las tablas usadas solo para maquetar no tienen semántica de tabla."
+    },
+    "forms": {
+      "do": "Recorra con un lector de pantalla los campos de formulario y los grupos de botones de opción y casillas de verificación.",
+      "expect": "La etiqueta visible de cada campo está asociada a él en el código, y los grupos tienen un nombre, por ejemplo con fieldset y legend."
+    },
+    "regions": {
+      "do": "Busque otra estructura que se muestre visualmente: regiones de la página, énfasis que transmite significado, citas, código e información que da la maquetación. Si es posible, vea la página sin estilos.",
+      "expect": "Lo que muestra la maquetación también está en el marcado o en el texto, por ejemplo regiones (landmark) para las zonas de la página y em o strong para el énfasis con significado."
+    }
+  },
+  "c1_3_2": {
+    "order": {
+      "do": "Lea la página de arriba abajo con un lector de pantalla, o desactive las CSS y lea la página.",
+      "expect": "El contenido aparece en un orden que conserva su significado: las instrucciones antes de sus campos, las leyendas junto a su contenido, las columnas una después de otra."
+    },
+    "layout": {
+      "do": "Busque contenido desplazado con CSS, como position, el orden flex o grid, tablas usadas para maquetar y letras separadas con espacios en blanco.",
+      "expect": "El orden del código coincide con el orden visual que da significado, y las palabras no se separan con espacios ni saltos de línea para cambiar su aspecto."
+    },
+    "dynamic": {
+      "do": "Abra menús, cuadros de diálogo y ventanas emergentes y siga leyendo con un lector de pantalla.",
+      "expect": "El contenido que aparece se alcanza en el lugar que le corresponde en la secuencia, por ejemplo un menú después de su botón y un cuadro de diálogo al abrirse."
+    }
+  },
+  "c1_3_3": {
+    "instructions": {
+      "do": "Lea las instrucciones, los textos de ayuda y los mensajes de error de la página.",
+      "expect": "Ninguna instrucción depende solo de la forma, el color, el tamaño, la posición visual, la orientación o el sonido, como “pulse el botón redondo” o “vea el recuadro de la derecha”."
+    },
+    "named": {
+      "do": "Para cada instrucción que menciona forma, posición o sonido, busque el elemento al que se refiere.",
+      "expect": "La instrucción también nombra el elemento en el texto, como “el botón Buscar de la derecha”, para que se pueda encontrar sin verlo ni oírlo."
+    }
+  },
+  "c1_3_4": {
+    "rotate": {
+      "do": "Abra la página en un teléfono o una tableta, o en el modo adaptable del navegador, y cambie entre vertical y horizontal.",
+      "expect": "El contenido se muestra y funciona en las dos orientaciones; no aparece ningún mensaje que pida girar el dispositivo."
+    },
+    "essential": {
+      "do": "Si algún contenido está bloqueado en una orientación, averigüe por qué.",
+      "expect": "El bloqueo solo existe donde una orientación concreta es esencial, como un teclado de piano o la foto de un cheque bancario. No aplicable cuando no hay nada bloqueado."
+    }
+  },
+  "c1_3_5": {
+    "find": {
+      "do": "Busque los campos que piden información sobre el usuario, como nombre, dirección de correo electrónico, número de teléfono, dirección postal, fecha de nacimiento, nombre de usuario o contraseña nueva.",
+      "expect": "No aplicable cuando ningún campo recoge información del propio usuario. Los campos sobre otras personas, como el destinatario de un regalo, quedan fuera de este criterio."
+    },
+    "autocomplete": {
+      "do": "Inspeccione cada uno de estos campos y lea su atributo autocomplete.",
+      "expect": "Cada uno tiene un valor autocomplete de la lista de HTML que corresponde a su propósito, como name, email, tel, street-address, bday o new-password."
+    },
+    "fill": {
+      "do": "Deje que el navegador rellene el formulario con datos guardados.",
+      "expect": "El navegador ofrece los datos guardados correctos para cada uno de estos campos."
+    }
+  },
+  "c1_4_1": {
+    "find": {
+      "do": "Busque los lugares donde el color transmite significado: enlaces en el texto, campos obligatorios o no válidos, líneas de gráficos, etiquetas de estado, pestañas seleccionadas.",
+      "expect": "Cada uno tiene también otra señal visible, como texto, un icono, un patrón, un subrayado o un cambio de forma."
+    },
+    "greyscale": {
+      "do": "Vea la página en escala de grises, por ejemplo con un filtro de las herramientas de desarrollo o del sistema operativo.",
+      "expect": "Toda la información y todos los estados se siguen distinguiendo sin color."
+    },
+    "links": {
+      "do": "Busque los enlaces sin subrayar dentro de bloques de texto.",
+      "expect": "Se distinguen por algo más que el color, como un subrayado, texto en negrita o un icono; o tienen una relación de contraste de 3:1 con el texto que los rodea y muestran otra señal, como un subrayado, al pasar el puntero y al recibir el foco."
+    }
+  },
+  "c1_4_2": {
+    "find": {
+      "do": "Abra la página con el sonido activado y espere unos segundos.",
+      "expect": "El audio que empieza solo se detiene en 3 segundos como máximo. No aplicable cuando no se reproduce ningún audio automáticamente."
+    },
+    "control": {
+      "do": "Si un audio se reproduce solo durante más de 3 segundos, busque una forma de pausarlo, detenerlo o cambiar su volumen.",
+      "expect": "Un control para pausar o detener el audio, o para ajustar su volumen de forma independiente del volumen del sistema, es fácil de encontrar, por ejemplo al principio de la página."
+    }
+  },
+  "c1_4_3": {
+    "measure": {
+      "do": "Mida el contraste del texto con su fondo con una herramienta de contraste: texto principal, enlaces, textos de botones, texto de campos, textos de ejemplo (placeholder), mensajes de error y texto sobre imágenes o degradados.",
+      "expect": "El texto normal tiene una relación de contraste de al menos 4,5:1. El texto grande, de al menos 18 puntos (24 píxeles CSS) o 14 puntos en negrita (unos 18,7 píxeles CSS), tiene al menos 3:1."
+    },
+    "states": {
+      "do": "Vuelva a medir al pasar el puntero y al recibir el foco, en cada tema que ofrece el sitio, y donde el texto está sobre una imagen o un video, en su punto de menor contraste.",
+      "expect": "Se cumplen las mismas relaciones en cada estado y en el peor punto del fondo."
+    },
+    "exceptions": {
+      "do": "Anote el texto exento: en logotipos y nombres de marca, en controles inactivos, puramente decorativo, que nadie puede ver, y el texto incidental de una imagen con otro contenido visual importante.",
+      "expect": "Solo ese texto exento queda por debajo de las relaciones; todo el resto del texto las cumple."
+    }
+  },
+  "c1_4_4": {
+    "zoom": {
+      "do": "Amplíe el navegador al 200 % en una ventana de escritorio de unos 1280 píxeles CSS de ancho.",
+      "expect": "Todo el texto se amplía al 200 % y no se pierde ningún contenido ni ninguna función: nada se corta, se superpone ni se oculta. Los subtítulos y las imágenes de texto están exentos."
+    },
+    "controls": {
+      "do": "Al 200 %, use los menús, los formularios, los cuadros de diálogo y los botones.",
+      "expect": "Todo sigue funcionando, y el texto de campos, botones y etiquetas no se corta ni se superpone."
+    }
+  },
+  "c1_4_5": {
+    "find": {
+      "do": "Busque texto mostrado como imagen: encabezados, botones, banners, citas, documentos escaneados y texto en gráficos.",
+      "expect": "El texto es texto real con estilo CSS en todos los casos en que la tecnología permite presentarlo así. No aplicable cuando no hay imágenes de texto."
+    },
+    "essential": {
+      "do": "Para cada imagen de texto, decida si su aspecto exacto es esencial y si el usuario puede cambiarlo.",
+      "expect": "El usuario puede personalizar la imagen, por ejemplo su fuente y sus colores, o su aspecto es esencial, como en un logotipo, un nombre de marca, una muestra de fuente o una captura de pantalla."
+    }
+  },
+  "c1_4_10": {
+    "narrow": {
+      "do": "Amplíe al 400 % en una ventana de 1280 píxeles CSS de ancho, o ajuste la ventana gráfica a 320 píxeles CSS de ancho en las herramientas de desarrollo.",
+      "expect": "El contenido cabe en el ancho: el texto se puede leer y los controles se pueden usar sin desplazamiento horizontal."
+    },
+    "loss": {
+      "do": "Con este tamaño, recorra la página: abra el menú y use los formularios, los cuadros de diálogo y los demás controles.",
+      "expect": "No se pierde ningún contenido ni ninguna función. Nada se corta ni se superpone, y lo que pasó detrás de un botón de menú sigue siendo accesible."
+    },
+    "exceptions": {
+      "do": "Anote el contenido que necesita una disposición bidimensional para usarse o entenderse, como tablas de datos, mapas, diagramas, video, juegos y barras de herramientas.",
+      "expect": "Solo esas partes se desplazan en dos direcciones; el resto de la página se sigue reajustando."
+    }
+  },
+  "c1_4_11": {
+    "controls": {
+      "do": "Mida el contraste de lo que indica dónde están los controles: bordes de campos, casillas de verificación, botones de opción, interruptores y el indicador de foco.",
+      "expect": "Cada uno tiene al menos 3:1 frente a los colores adyacentes. Los controles inactivos y los que conservan el estilo predeterminado del navegador están exentos."
+    },
+    "states": {
+      "do": "Pase el puntero por encima de los controles, deles el foco y cambie su estado, por ejemplo marcando una casilla, pulsando un interruptor o seleccionando una pestaña.",
+      "expect": "Lo que muestra el estado también tiene al menos 3:1 frente a los colores adyacentes."
+    },
+    "graphics": {
+      "do": "Busque los gráficos necesarios para entender el contenido: iconos sin texto, líneas y sectores de gráficos, marcadores de mapas, indicadores de progreso.",
+      "expect": "Las partes necesarias para entenderlos tienen al menos 3:1 frente a los colores adyacentes, salvo que su aspecto sea esencial, como una bandera o un mapa de calor, o que la misma información se dé en texto."
+    }
+  },
+  "c1_4_12": {
+    "apply": {
+      "do": "Aplique un ajuste de espaciado del texto, como un bookmarklet o una hoja de estilo de usuario, que fije el interlineado en 1,5 veces el tamaño de la fuente, el espacio tras los párrafos en 2 veces, el espaciado entre letras en 0,12 veces y el espaciado entre palabras en 0,16 veces.",
+      "expect": "Ningún texto se corta, se superpone ni se oculta en encabezados, párrafos, menús, botones o campos."
+    },
+    "controls": {
+      "do": "Con el ajuste activado, use los menús, los botones, las pestañas, los campos de formulario y los cuadros de diálogo.",
+      "expect": "El texto de cada control se sigue leyendo completo y cada control funciona. Las imágenes de texto y los subtítulos incrustados en el video están exentos."
+    }
+  },
+  "c1_4_13": {
+    "find": {
+      "do": "Busque el contenido que aparece al pasar el puntero o al recibir el foco, como información sobre herramientas, submenús, vistas previas y ventanas emergentes personalizadas.",
+      "expect": "No aplicable cuando no aparece ninguno. La información sobre herramientas que muestra el propio navegador, por ejemplo a partir de un atributo title, queda fuera del alcance."
+    },
+    "dismissible": {
+      "do": "Haga que aparezca cada uno y luego pulse Escape sin mover el puntero ni el foco.",
+      "expect": "El contenido se puede cerrar sin mover el puntero ni el foco, salvo que informe de un error de entrada o no tape ningún otro contenido."
+    },
+    "hoverable": {
+      "do": "Muestre el contenido con el ratón y luego mueva el puntero sobre el propio contenido.",
+      "expect": "El contenido sigue visible mientras el puntero está encima."
+    },
+    "persistent": {
+      "do": "Deje el contenido visible un rato sin moverse.",
+      "expect": "Permanece hasta que se retira el puntero o el foco, el usuario lo cierra o su información deja de ser válida. No desaparece por tiempo."
+    }
+  },
+  "c2_1_1": {
+    "reach": {
+      "do": "Recorra toda la página con Tab y Mayús+Tab, sin ratón.",
+      "expect": "Se puede llegar con el teclado a cada enlace, botón, campo y demás elemento interactivo."
+    },
+    "operate": {
+      "do": "Use cada control con Intro, Espacio, las teclas de flecha y Escape: menús, pestañas, controles deslizantes, selectores de fecha, carruseles y cuadros de diálogo.",
+      "expect": "Cada función se puede usar solo con el teclado, sin exigir un ritmo concreto al pulsar las teclas."
+    },
+    "pointerOnly": {
+      "do": "Busque lo que se hace con el ratón o de forma táctil: arrastrar y soltar, dibujar, menús que se abren al pasar el puntero, deslizar, menús del clic derecho.",
+      "expect": "Cada acción también se puede hacer con el teclado, salvo que dependa de la trayectoria del movimiento, como el dibujo a mano alzada."
+    },
+    "custom": {
+      "do": "Inspeccione los controles personalizados hechos con elementos div o span y otros elementos que responden al clic.",
+      "expect": "Pueden recibir el foco y responden a las teclas esperadas, no solo a los clics."
+    },
+    "embedded": {
+      "do": "Use con el teclado el contenido incrustado: reproductores de video, mapas, marcos y componentes de terceros.",
+      "expect": "Sus controles también se pueden alcanzar y usar con el teclado."
+    }
+  },
+  "c2_1_2": {
+    "leave": {
+      "do": "Entre con Tab en cada reproductor incrustado, marco, editor, mapa, cuadro de diálogo y componente, y luego intente salir con Tab, Mayús+Tab o Escape.",
+      "expect": "El foco siempre se puede sacar de ahí con el teclado."
+    },
+    "instructions": {
+      "do": "Si una parte necesita otras teclas para salir, como un editor que usa Tab, busque dónde se explica.",
+      "expect": "La página indica al usuario qué teclas permiten salir, y funcionan. Un cuadro de diálogo modal que mantiene el foco dentro es correcto si se puede cerrar con el teclado."
+    }
+  },
+  "c2_1_4": {
+    "find": {
+      "do": "Con el foco fuera de cualquier campo, pulse letras, números, signos de puntuación y símbolos sueltos, y consulte la ayuda o la configuración para ver los atajos de teclado.",
+      "expect": "Anote cada atajo que usa solo una de esas teclas. No aplicable cuando no hay ninguno."
+    },
+    "control": {
+      "do": "Para cada atajo de una sola tecla, averigüe cómo se puede gestionar.",
+      "expect": "Se puede desactivar, cambiar para que use una tecla modificadora como Ctrl o Alt, o solo funciona cuando su propio control tiene el foco."
+    }
+  },
+  "c2_2_1": {
+    "find": {
+      "do": "Busque los límites de tiempo que fija el contenido: caducidad de la sesión, formularios con tiempo limitado, redirecciones tras una espera, contenido que desaparece al cabo de un rato.",
+      "expect": "Anote cada límite de tiempo para los pasos siguientes. No aplicable cuando el contenido no fija ninguno."
+    },
+    "adjust": {
+      "do": "Para cada límite de tiempo, averigüe qué puede hacer el usuario.",
+      "expect": "El usuario puede desactivarlo, ajustarlo a al menos diez veces el valor predeterminado, o recibe un aviso antes de que termine y dispone de al menos 20 segundos para ampliarlo con una acción sencilla, como pulsar una tecla, al menos diez veces."
+    },
+    "exceptions": {
+      "do": "Para un límite de tiempo que no se puede cambiar, averigüe por qué.",
+      "expect": "Forma parte de un evento en tiempo real, como una subasta, es esencial para la actividad, como un examen con tiempo limitado, o dura más de 20 horas."
+    }
+  },
+  "c2_2_2": {
+    "moving": {
+      "do": "Busque contenido que se mueve, parpadea o se desplaza solo, empieza automáticamente, dura más de 5 segundos y se muestra junto a otro contenido, como carruseles, cintas de noticias y animaciones.",
+      "expect": "Hay una forma de pausarlo, detenerlo u ocultarlo, salvo que el movimiento sea esencial. No aplicable cuando no hay contenido de este tipo."
+    },
+    "updating": {
+      "do": "Busque contenido que se actualiza solo y se muestra junto a otro contenido, como un canal de noticias o precios en directo.",
+      "expect": "Hay una forma de pausarlo, detenerlo u ocultarlo, o de controlar la frecuencia de actualización, salvo que la actualización sea esencial. No aplicable cuando no hay ninguno."
+    },
+    "control": {
+      "do": "Use el control de pausa o de detención y siga usando la página.",
+      "expect": "El contenido se detiene y permanece detenido; no vuelve a empezar solo, por ejemplo cuando se mueve el foco."
+    }
+  },
+  "c2_3_1": {
+    "find": {
+      "do": "Busque contenido que produce destellos: videos, animaciones, juegos, alertas y efectos de fondo.",
+      "expect": "No aplicable cuando nada produce destellos."
+    },
+    "rate": {
+      "do": "Para cada parte que produce destellos, cuente los destellos en un segundo y, si es posible, use una herramienta de análisis de destellos para el video.",
+      "expect": "Nada produce más de tres destellos en cualquier período de un segundo, o los destellos quedan por debajo de los umbrales de destello general y de destello rojo, por ejemplo porque la zona que destella es muy pequeña."
+    }
+  },
+  "c2_4_1": {
+    "skipLink": {
+      "do": "Abra la página, pulse Tab una o dos veces y pulse Intro en un enlace “Saltar al contenido” si aparece.",
+      "expect": "El foco pasa la cabecera y los menús repetidos y llega al contenido principal."
+    },
+    "other": {
+      "do": "Si no hay un enlace para saltar al contenido, liste las regiones (landmark) y los encabezados con un lector de pantalla o con las herramientas de desarrollo.",
+      "expect": "Se puede llegar al contenido principal pasando los bloques repetidos mediante un enlace para saltar al contenido, regiones como main y nav, o encabezados. No aplicable cuando ningún bloque de contenido se repite en varias páginas."
+    }
+  },
+  "c2_4_2": {
+    "present": {
+      "do": "Lea el título de la página en la pestaña del navegador o en el elemento title.",
+      "expect": "La página tiene un título, y no está vacío."
+    },
+    "descriptive": {
+      "do": "Compare el título con el contenido de la página y con los títulos de otras páginas.",
+      "expect": "El título describe el tema o el propósito de la página, por ejemplo el nombre de la página seguido del nombre del sitio, y las distintas páginas se pueden diferenciar."
+    }
+  },
+  "c2_4_3": {
+    "tabOrder": {
+      "do": "Pulse Tab desde el principio hasta el final de la página y siga adónde va el foco.",
+      "expect": "El foco se mueve en un orden que conserva el significado y el uso de la página: sigue el orden de lectura y no salta de un lado a otro."
+    },
+    "dialogs": {
+      "do": "Abra cuadros de diálogo, menús y ventanas emergentes con el teclado y luego ciérrelos.",
+      "expect": "El foco entra en el nuevo contenido cuando se abre y vuelve al control que lo abrió cuando se cierra."
+    },
+    "hidden": {
+      "do": "Observe si el foco desaparece al pulsar Tab, e inspeccione los elementos con un tabindex positivo.",
+      "expect": "El foco no llega a contenido cerrado u oculto, y los valores de tabindex no alteran el orden."
+    }
+  },
+  "c2_4_4": {
+    "read": {
+      "do": "Liste los enlaces con un lector de pantalla, o lea cada enlace de la página.",
+      "expect": "El propósito de cada enlace se entiende solo por su texto, o por su texto junto con su frase, párrafo, elemento de lista, celda de tabla o encabezado."
+    },
+    "ambiguous": {
+      "do": "Busque enlaces como “Leer más” o “Haga clic aquí”, y enlaces con icono que tienen el mismo nombre pero destinos distintos.",
+      "expect": "Su propósito se entiende por ese contexto o por su nombre accesible, salvo que fuera ambiguo para todo el mundo."
+    }
+  },
+  "c2_4_5": {
+    "ways": {
+      "do": "Busque formas de encontrar las páginas del sitio: menú de navegación, búsqueda, mapa del sitio, índice de contenidos, enlaces entre páginas relacionadas.",
+      "expect": "Hay más de una forma de encontrar cada página, salvo que la página sea un paso o el resultado de un proceso, como un paso de la compra o una página de confirmación."
+    },
+    "reach": {
+      "do": "Elija algunas páginas de niveles profundos del sitio e intente llegar a cada una de dos de estas formas.",
+      "expect": "Se puede llegar a cada una de al menos dos formas."
+    }
+  },
+  "c2_4_6": {
+    "headings": {
+      "do": "Lea los encabezados de la página, también como lista con un lector de pantalla.",
+      "expect": "Cada encabezado describe el tema o el propósito del contenido que tiene debajo. No aplicable cuando la página no tiene encabezados."
+    },
+    "labels": {
+      "do": "Lea las etiquetas de los campos y los controles.",
+      "expect": "Cada etiqueta describe el propósito de su campo o control, y las etiquetas parecidas no confunden, como dos campos llamados “Nombre”."
+    }
+  },
+  "c2_4_7": {
+    "visible": {
+      "do": "Pulse Tab despacio por la página y observe cada elemento cuando recibe el foco.",
+      "expect": "Cada elemento con el foco muestra un indicador de foco visible, como un contorno, un subrayado o un cambio de color."
+    },
+    "custom": {
+      "do": "Compruebe los controles personalizados, los enlaces sobre imágenes, las zonas oscuras, cada tema y los elementos dentro de cuadros de diálogo.",
+      "expect": "El indicador también es visible ahí; el contorno del foco no se elimina sin un sustituto."
+    }
+  },
+  "c2_4_11": {
+    "sticky": {
+      "do": "Pulse Tab por la página con las cabeceras y pies fijos, los avisos de cookies y los botones de chat visibles, y desplácese en los dos sentidos.",
+      "expect": "Ningún elemento con el foco queda completamente oculto por contenido que el autor colocó encima. En este nivel se permite que quede oculto en parte."
+    },
+    "userOpened": {
+      "do": "Abra contenido como un cuadro de diálogo no modal o un menú desplegado, y siga pulsando Tab.",
+      "expect": "El contenido que abrió el usuario solo puede tapar el elemento con el foco si se puede cerrar sin mover el foco, por ejemplo con Escape."
+    }
+  },
+  "c2_5_1": {
+    "find": {
+      "do": "Busque funciones que usan gestos multipunto, como pellizcar o deslizar con dos dedos, o gestos basados en una trayectoria, como deslizar o dibujar una forma.",
+      "expect": "No aplicable cuando no hay ninguna. Los gestos que gestiona el navegador o el sistema operativo, como el zoom de la página al pellizcar, quedan fuera del alcance."
+    },
+    "alternative": {
+      "do": "Para cada una, busque una forma de hacer lo mismo con un solo punto de contacto y sin trayectoria, como un toque o un clic.",
+      "expect": "Toques o clics simples hacen lo mismo, como flechas para un carrusel o botones de más y menos para un mapa, salvo que el gesto sea esencial, como una firma."
+    }
+  },
+  "c2_5_2": {
+    "downEvent": {
+      "do": "Pulse y mantenga el botón del ratón o un dedo sobre enlaces, botones y otros controles sin soltar.",
+      "expect": "No pasa nada solo con pulsar; la acción se produce al soltar el puntero."
+    },
+    "abort": {
+      "do": "Pulse sobre un control, mueva el puntero fuera de él y luego suelte.",
+      "expect": "La acción se cancela, o se puede deshacer. Una acción al pulsar solo es correcta si se revierte al soltar, como mantener pulsado, o si es esencial, como la tecla de un piano."
+    }
+  },
+  "c2_5_3": {
+    "compare": {
+      "do": "Para cada control con una etiqueta de texto visible, como un botón, un enlace o la etiqueta de un campo, compare el texto visible con su nombre accesible.",
+      "expect": "El nombre accesible contiene el texto visible, preferiblemente al principio. Por ejemplo, un botón con la etiqueta “Buscar” no tiene como nombre “Encontrar”."
+    },
+    "extra": {
+      "do": "Compruebe los controles cuyo nombre añade palabras a la etiqueta, como indicaciones, el nombre del elemento o un asterisco.",
+      "expect": "Las palabras de la etiqueta visible siguen en el nombre, en el mismo orden, y las palabras añadidas no las separan."
+    }
+  },
+  "c2_5_4": {
+    "find": {
+      "do": "Busque funciones que se activan al mover el dispositivo, por ejemplo al agitarlo o inclinarlo, o con gestos ante una cámara.",
+      "expect": "No aplicable cuando no hay ninguna."
+    },
+    "alternative": {
+      "do": "Para cada una, busque otra forma de hacer lo mismo y una opción para desactivar la respuesta al movimiento.",
+      "expect": "La función también se puede usar con un control en pantalla, y la respuesta al movimiento se puede desactivar, salvo que el movimiento sea esencial o funcione mediante una interfaz compatible con la accesibilidad."
+    }
+  },
+  "c2_5_7": {
+    "find": {
+      "do": "Busque funciones que usan el arrastre: controles deslizantes, listas ordenables, subidas de archivos con arrastrar y soltar, mapas, tableros con tarjetas, paneles redimensionables.",
+      "expect": "No aplicable cuando no hay ninguna."
+    },
+    "alternative": {
+      "do": "Para cada una, intente hacer lo mismo con clics o toques simples, sin arrastrar.",
+      "expect": "Hay una forma con un solo puntero que no requiere arrastrar, como botones de flecha, un clic para tomar y otro para soltar, o escribir un valor, salvo que el arrastre sea esencial. El uso con el teclado por sí solo no es suficiente."
+    }
+  },
+  "c2_5_8": {
+    "measure": {
+      "do": "Mida en las herramientas de desarrollo el tamaño de objetivos como iconos, botones pequeños, enlaces de paginación y botones de cierre.",
+      "expect": "Cada objetivo mide al menos 24 por 24 píxeles CSS."
+    },
+    "spacing": {
+      "do": "Para cada objetivo más pequeño, imagine un círculo de 24 píxeles CSS de diámetro centrado en él.",
+      "expect": "El círculo no se superpone a otro objetivo ni al círculo de otro objetivo más pequeño."
+    },
+    "exceptions": {
+      "do": "Para los objetivos que siguen siendo demasiado pequeños, compruebe las excepciones.",
+      "expect": "La misma función está disponible mediante otro objetivo suficientemente grande, el objetivo es un enlace dentro de una frase o un bloque de texto, su tamaño lo determina el navegador sin modificarlo, o su tamaño es esencial o lo exige la ley."
+    }
+  },
+  "c3_1_1": {
+    "lang": {
+      "do": "Inspeccione el elemento html de la página y lea su atributo lang.",
+      "expect": "El atributo lang está presente e indica el idioma principal de la página con un código válido, como es o en."
+    },
+    "listen": {
+      "do": "Escuche una parte de la página con un lector de pantalla.",
+      "expect": "Se lee en el idioma correcto y con la pronunciación correcta."
+    }
+  },
+  "c3_1_2": {
+    "find": {
+      "do": "Busque pasajes y frases en un idioma distinto del de la página: citas, enlaces a versiones en otros idiomas, términos extranjeros.",
+      "expect": "No aplicable cuando no hay ninguno. Los nombres propios, los términos técnicos, las palabras de idioma indeterminado y las palabras que ya forman parte del idioma del entorno están exentos."
+    },
+    "lang": {
+      "do": "Inspeccione cada uno de esos pasajes y escúchelo con un lector de pantalla.",
+      "expect": "Su elemento tiene un atributo lang con el código de idioma correcto, y se pronuncia en ese idioma."
+    }
+  },
+  "c3_2_1": {
+    "focus": {
+      "do": "Pulse Tab por cada control sin pulsar Intro ni Espacio.",
+      "expect": "Recibir el foco no cambia el contexto: no se abre ninguna ventana nueva, no se envía ningún formulario, la página no cambia y el foco no se mueve a otro lugar."
+    },
+    "popups": {
+      "do": "Observe el contenido que aparece cuando un control recibe el foco, como un menú o una información sobre herramientas.",
+      "expect": "No cambia el contexto; mostrar un submenú o una información sobre herramientas está permitido."
+    }
+  },
+  "c3_2_2": {
+    "change": {
+      "do": "Cambie el valor de cada campo, lista desplegable, casilla de verificación y botón de opción sin pulsar un botón de envío.",
+      "expect": "Cambiar un ajuste no envía por sí solo el formulario, no abre una ventana nueva, no lleva a otra página ni mueve el foco."
+    },
+    "warned": {
+      "do": "Si ese cambio sí provoca un cambio de contexto, busque un texto que lo explique antes del control.",
+      "expect": "Se avisa al usuario de antemano, por ejemplo “La página se vuelve a cargar al elegir un país”. No aplicable cuando no se produce ningún cambio de contexto."
+    }
+  },
+  "c3_2_3": {
+    "compare": {
+      "do": "Abra varias páginas del sitio y compare la navegación que se repite en ellas: menú principal, enlaces de la cabecera, pie de página, ruta de navegación, búsqueda.",
+      "expect": "La navegación repetida aparece en el mismo orden relativo en cada página, salvo que el usuario lo haya cambiado."
+    },
+    "order": {
+      "do": "Recorra con Tab la navegación repetida en esas páginas, o léala con un lector de pantalla.",
+      "expect": "El orden de lectura y el orden del foco se mantienen de una página a otra. Se pueden añadir o quitar elementos, pero los demás conservan su orden."
+    }
+  },
+  "c3_2_4": {
+    "components": {
+      "do": "Busque componentes con la misma función en varias páginas: búsqueda, imprimir, descargar, carrito, inicio de sesión, iconos.",
+      "expect": "Se identifican de forma coherente, con la misma etiqueta, el mismo icono y el mismo nombre accesible en cada página."
+    },
+    "alternatives": {
+      "do": "Compare entre páginas las alternativas textuales de los mismos iconos y enlaces de imagen.",
+      "expect": "La misma función usa la misma alternativa textual en todas las páginas."
+    }
+  },
+  "c3_2_6": {
+    "find": {
+      "do": "Busque ayuda repetida en varias páginas: datos de contacto, un formulario de contacto o un chat, un enlace a una página de ayuda, una opción de autoayuda como unas preguntas frecuentes.",
+      "expect": "No aplicable cuando no se repite ninguna ayuda de este tipo en varias páginas."
+    },
+    "position": {
+      "do": "Compare dónde está cada mecanismo de ayuda en esas páginas, con el mismo ancho de ventana.",
+      "expect": "Cada uno aparece en el mismo orden con respecto al resto del contenido de la página, salvo que el usuario lo haya cambiado."
+    }
+  },
+  "c3_3_1": {
+    "trigger": {
+      "do": "Envíe cada formulario vacío y luego con valores incorrectos, como una dirección de correo electrónico errónea, una fecha con un formato equivocado o un texto demasiado largo.",
+      "expect": "Cada error de entrada que se detecta automáticamente se describe al usuario en texto. No aplicable cuando la página no comprueba ninguna entrada."
+    },
+    "identify": {
+      "do": "Observe los mensajes de error y escúchelos con un lector de pantalla.",
+      "expect": "Cada mensaje nombra el campo con el error y no se indica solo con el color, un borde rojo o un icono. Un usuario de lector de pantalla puede encontrarlo, por ejemplo porque el campo está marcado como no válido y hace referencia al mensaje."
+    }
+  },
+  "c3_3_2": {
+    "labels": {
+      "do": "Observe cada campo de formulario, grupo y demás control que acepta una entrada.",
+      "expect": "Cada uno tiene una etiqueta o instrucción visible que dice qué introducir. Un texto de ejemplo (placeholder) que desaparece al escribir no es suficiente por sí solo."
+    },
+    "format": {
+      "do": "Busque los campos obligatorios y los campos que necesitan un formato concreto.",
+      "expect": "Los campos obligatorios y el formato esperado, como dd/mm/aaaa, se indican antes de que el usuario rellene el formulario."
+    }
+  },
+  "c3_3_3": {
+    "trigger": {
+      "do": "Introduzca valores incorrectos en campos cuya forma correcta se conoce: una fecha, una dirección de correo electrónico, un código postal, un número fuera de su rango.",
+      "expect": "Anote los errores que detecta la página. No aplicable cuando no se detecta automáticamente ningún error de entrada."
+    },
+    "suggest": {
+      "do": "Lea los mensajes de error del paso anterior.",
+      "expect": "Cuando se conoce una corrección, el mensaje la sugiere, como el formato esperado o el rango permitido, salvo que esto ponga en riesgo la seguridad o el propósito del contenido, como en el caso de una contraseña."
+    }
+  },
+  "c3_3_4": {
+    "find": {
+      "do": "Busque formularios que generan compromisos legales o transacciones financieras, que modifican o eliminan datos que controla el usuario, o que envían respuestas de una prueba.",
+      "expect": "No aplicable cuando no hay ninguno."
+    },
+    "protect": {
+      "do": "Rellene y envíe cada uno de esos formularios.",
+      "expect": "Se cumple al menos una condición: el envío se puede revertir, la entrada se comprueba y el usuario puede corregir los errores, o el usuario puede revisar, confirmar y corregir la información antes de que sea definitiva."
+    }
+  },
+  "c3_3_7": {
+    "find": {
+      "do": "Recorra los procesos de varios pasos, como una compra, un registro o una solicitud, y anote la información que se pide más de una vez.",
+      "expect": "No aplicable cuando no se pide ninguna información dos veces en el mismo proceso."
+    },
+    "reuse": {
+      "do": "Donde se vuelve a pedir la misma información, observe lo que ofrece la página.",
+      "expect": "Ya está rellenada o se ofrece para seleccionarla, como “Igual que la dirección de entrega”, salvo que volver a introducirla sea esencial, necesario por seguridad, o que el valor anterior ya no sea válido. El autorrelleno del navegador por sí solo no cuenta."
+    }
+  },
+  "c3_3_8": {
+    "find": {
+      "do": "Recorra cada paso de inicio de sesión y de verificación, incluidos los segundos factores y la recuperación de la cuenta.",
+      "expect": "Anote cada paso que exige una prueba de función cognitiva, como recordar una contraseña, copiar un código a mano, resolver un acertijo o hacer un cálculo. No aplicable cuando no hay autenticación."
+    },
+    "alternative": {
+      "do": "Para cada uno de esos pasos, busque una forma que no dependa de la memoria ni de la transcripción.",
+      "expect": "Se ofrece otro método sin esa prueba, o un mecanismo ayuda al usuario, como la compatibilidad con gestores de contraseñas, la opción de pegar, o un código enviado como enlace."
+    },
+    "paste": {
+      "do": "Pegue una contraseña y un código en los campos, y deje que un gestor de contraseñas los rellene.",
+      "expect": "Pegar y rellenar funcionan; los campos no lo impiden."
+    },
+    "objects": {
+      "do": "Si un paso pide reconocer objetos o identificar contenido no textual que el usuario dio al sitio, como su propia foto, anótelo.",
+      "expect": "Reconocer objetos e identificar contenido que aportó el usuario son excepciones y se aceptan en este nivel."
+    }
+  },
+  "c4_1_1": {
+    "version": {
+      "do": "Compruebe a qué versión de las WCAG se dirige la auditoría y en qué formato está escrito el contenido.",
+      "expect": "En WCAG 2.2 este criterio se ha eliminado, y las erratas actuales de 2.0 y 2.1 lo consideran siempre cumplido para el contenido HTML y XML. En esos casos, regístrelo como cumplido."
+    },
+    "markup": {
+      "do": "Para otro contenido, o cuando la auditoría lo exija, compruebe el marcado con un validador o en las herramientas de desarrollo.",
+      "expect": "Los elementos tienen etiquetas de apertura y de cierre completas, están bien anidados, no tienen atributos duplicados y los valores id son únicos, salvo donde la especificación permita otra cosa."
+    },
+    "impact": {
+      "do": "Para cada error de marcado encontrado, compruebe si afecta a la tecnología de apoyo, como un id duplicado que usa una etiqueta o una referencia ARIA.",
+      "expect": "Ningún error cambia el nombre, el rol, el estado o la relación que lee la tecnología de apoyo. Los errores que sí lo hacen también se registran en 1.3.1 o 4.1.2."
+    }
+  },
+  "c4_1_2": {
+    "name": {
+      "do": "Para cada enlace, botón, campo y control personalizado, lea su nombre accesible con un lector de pantalla o en el árbol de accesibilidad.",
+      "expect": "Cada control tiene un nombre que dice qué es o qué hace; un botón que solo tiene un icono no se lee simplemente como “botón”."
+    },
+    "role": {
+      "do": "Compruebe el rol que se lee para cada control, sobre todo los personalizados hechos con elementos div o span.",
+      "expect": "Cada uno tiene el rol correcto, como botón, enlace, casilla de verificación, pestaña o elemento de menú."
+    },
+    "state": {
+      "do": "Cambie el estado de los controles: despliegue un menú, marque una casilla, seleccione una pestaña, abra un acordeón, pulse un interruptor, mueva un control deslizante.",
+      "expect": "El nuevo estado o valor se expone y se lee, como desplegado, marcado, seleccionado, pulsado o el valor del control deslizante."
+    },
+    "frames": {
+      "do": "Inspeccione los marcos y los componentes incrustados.",
+      "expect": "Cada iframe tiene un título que describe su contenido, y los componentes de terceros también exponen nombres, roles y estados."
+    },
+    "aria": {
+      "do": "Compruebe los atributos ARIA del marcado.",
+      "expect": "Los roles, estados y propiedades son válidos para sus elementos, no contradicen la semántica nativa, y los id a los que hacen referencia existen."
+    }
+  },
+  "c4_1_3": {
+    "find": {
+      "do": "Busque mensajes de estado: resultados de búsqueda o de filtros, “Añadido al carrito”, confirmaciones de guardado y de envío, progreso, resúmenes de errores que aparecen sin mover el foco.",
+      "expect": "No aplicable cuando no hay ninguno. Los mensajes que toman el foco o abren una página nueva no son mensajes de estado."
+    },
+    "announce": {
+      "do": "Provoque cada mensaje con un lector de pantalla activo, sin mover el foco.",
+      "expect": "El mensaje se lee sin tomar el foco."
+    },
+    "markup": {
+      "do": "Inspeccione el elemento que contiene el mensaje.",
+      "expect": "Tiene un rol adecuado, como status, alert o log, o un valor aria-live, y está presente antes de que se inserte el mensaje, para que la tecnología de apoyo reciba el aviso."
+    }
+  }
+}

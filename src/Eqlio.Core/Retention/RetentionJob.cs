@@ -27,6 +27,9 @@ public sealed class RetentionJob(
 
         var entries = await AuditLog.AuditLogRetention.PruneAsync(db, time.GetUtcNow(), cancellationToken);
         logger.LogInformation("Audit log clean-up removed {Entries} entries past the retention period", entries);
+
+        var conversations = await Ai.Assistant.AssistantRetention.PruneAsync(db, time.GetUtcNow(), cancellationToken);
+        logger.LogInformation("Assistant clean-up removed {Conversations} conversations past the retention period", conversations);
     }
 }
 

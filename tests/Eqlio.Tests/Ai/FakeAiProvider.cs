@@ -30,6 +30,12 @@ public sealed class FakeAiProvider
     /// <summary>The text of each answer; by default the protocol and the model, such as <c>openai:model-a</c>.</summary>
     public Func<RecordedRequest, string>? Answer { get; set; }
 
+    /// <summary>
+    /// Tool calls to answer with instead of text, in the shape of each protocol; text is answered while it returns
+    /// null or nothing.
+    /// </summary>
+    public Func<RecordedRequest, IReadOnlyList<(string Name, JsonObject Arguments)>?>? Tools { get; set; }
+
     /// <summary>Hosts that answer in one piece even when asked to stream, as some servers do.</summary>
     public ConcurrentDictionary<string, bool> IgnoreStream { get; } = new();
 
@@ -119,8 +125,13 @@ public sealed class FakeAiProvider
                 });
             }
 
-            var text = Answer?.Invoke(recorded) ?? $"{(anthropic ? "anthropic" : "openai")}:{model}";
             var stream = body?["stream"]?.GetValue<bool>() == true && !IgnoreStream.ContainsKey(uri.Host);
+            if (Tools?.Invoke(recorded) is { Count: > 0 } calls)
+            {
+                return ToolCalls(calls, anthropic, stream);
+            }
+
+            var text = Answer?.Invoke(recorded) ?? $"{(anthropic ? "anthropic" : "openai")}:{model}";
             if (stream)
             {
                 return Events(Pieces(text).Select(piece => anthropic
@@ -164,6 +175,80 @@ public sealed class FakeAiProvider
         {
             Interlocked.Decrement(ref inFlight);
         }
+    }
+
+    private static HttpResponseMessage ToolCalls(IReadOnlyList<(string Name, JsonObject Arguments)> calls, bool anthropic, bool stream)
+    {
+        var list = calls.Select((call, index) => (Id: $"call_{Guid.NewGuid():N}", call.Name, Json: call.Arguments.ToJsonString(), Index: index)).ToList();
+        if (!stream)
+        {
+            return anthropic
+                ? Json(HttpStatusCode.OK, new JsonObject
+                {
+                    ["content"] = new JsonArray([.. list.Select(call => (JsonNode)new JsonObject
+                    {
+                        ["type"] = "tool_use",
+                        ["id"] = call.Id,
+                        ["name"] = call.Name,
+                        ["input"] = JsonNode.Parse(call.Json),
+                    })]),
+                    ["stop_reason"] = "tool_use",
+                    ["usage"] = new JsonObject { ["input_tokens"] = 11, ["output_tokens"] = 7 },
+                })
+                : Json(HttpStatusCode.OK, new JsonObject
+                {
+                    ["choices"] = new JsonArray(new JsonObject
+                    {
+                        ["message"] = new JsonObject
+                        {
+                            ["role"] = "assistant",
+                            ["content"] = null,
+                            ["tool_calls"] = new JsonArray([.. list.Select(call => (JsonNode)new JsonObject
+                            {
+                                ["id"] = call.Id,
+                                ["type"] = "function",
+                                ["function"] = new JsonObject { ["name"] = call.Name, ["arguments"] = call.Json },
+                            })]),
+                        },
+                    }),
+                    ["usage"] = new JsonObject { ["prompt_tokens"] = 13, ["completion_tokens"] = 5 },
+                });
+        }
+
+        var events = new List<string>();
+        if (anthropic)
+        {
+            events.Add("event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"usage\":{\"input_tokens\":11,\"output_tokens\":1}}}\n\n");
+            foreach (var call in list)
+            {
+                events.Add($"data: {new JsonObject { ["type"] = "content_block_start", ["index"] = call.Index, ["content_block"] = new JsonObject { ["type"] = "tool_use", ["id"] = call.Id, ["name"] = call.Name, ["input"] = new JsonObject() } }.ToJsonString()}\n\n");
+                foreach (var piece in Pieces(call.Json))
+                {
+                    events.Add($"data: {new JsonObject { ["type"] = "content_block_delta", ["index"] = call.Index, ["delta"] = new JsonObject { ["type"] = "input_json_delta", ["partial_json"] = piece } }.ToJsonString()}\n\n");
+                }
+
+                events.Add($"data: {{\"type\":\"content_block_stop\",\"index\":{call.Index}}}\n\n");
+            }
+
+            events.Add("event: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"tool_use\"},\"usage\":{\"output_tokens\":7}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n");
+        }
+        else
+        {
+            foreach (var call in list)
+            {
+                events.Add($"data: {new JsonObject { ["choices"] = new JsonArray(new JsonObject { ["index"] = 0, ["delta"] = new JsonObject { ["tool_calls"] = new JsonArray(new JsonObject { ["index"] = call.Index, ["id"] = call.Id, ["type"] = "function", ["function"] = new JsonObject { ["name"] = call.Name, ["arguments"] = string.Empty } }) } }) }.ToJsonString()}\n\n");
+                foreach (var piece in Pieces(call.Json))
+                {
+                    events.Add($"data: {new JsonObject { ["choices"] = new JsonArray(new JsonObject { ["index"] = 0, ["delta"] = new JsonObject { ["tool_calls"] = new JsonArray(new JsonObject { ["index"] = call.Index, ["function"] = new JsonObject { ["arguments"] = piece } }) } }) }.ToJsonString()}\n\n");
+                }
+            }
+
+            events.Add("data: {\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"tool_calls\"}]}\n\ndata: {\"choices\":[],\"usage\":{\"prompt_tokens\":13,\"completion_tokens\":5}}\n\ndata: [DONE]\n\n");
+        }
+
+        var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(string.Concat(events)) };
+        response.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("text/event-stream");
+        return response;
     }
 
     /// <summary>The text in three pieces, or fewer when it is short.</summary>

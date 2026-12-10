@@ -284,7 +284,9 @@
     "context": "(all {count} issues matching the filters) | (the issue matching the filters) | (all {count} issues matching the filters)"
   },
   "source": {
-    "manual": "Found by hand"
+    "manual": "Found by hand",
+    "userTest": "From a user test",
+    "aiReview": "From the AI review"
   },
   "manual": {
     "heading": "Found in a manual audit",
@@ -293,7 +295,11 @@
     "selector": "Element",
     "audit": "Audit",
     "auditGone": "The audit was removed.",
-    "recorded": "Recorded"
+    "recorded": "Recorded",
+    "userTest": "Test session",
+    "userTestLink": "Open the test session",
+    "aiReviewHeading": "Recorded from the AI review",
+    "aiReviewIntro": "A person confirmed this finding of the AI review ({kind}) and recorded it as an issue. Scans do not change its status."
   },
   "assign": {
     "heading": "Assignee",

@@ -66,13 +66,20 @@ import type {
   Storage,
 } from '@/api'
 import type { FlowStep, FlowRun, FlowKind, KeyboardStop, ScanPageKeyboard } from '@/api'
-import type { SingleSignOnSettings } from '@/api'
-import type { AltTextList, AltTextReview, ScanAiSummary } from '@/api'
+import type { AuditFinding, AuditTemplate, StepResultValue, Workspace, WorkspaceCriterion } from '@/api'
+import { stepCatalog } from '@/lib/workspace'
+import type { LdapSettings, SamlSettings, SingleSignOnSettings } from '@/api'
+import type { AiReviewFinding, AiReviewOverview, AiReviewSettings, AltTextList, AltTextReview, ScanAiSummary } from '@/api'
+import type { AssistantConversation, AssistantConversationDetail, AssistantMessage, AssistantSettings } from '@/api'
 import type { ContrastColorList } from '@/api'
 import type { AuditLogEntry, AuditLogSettings } from '@/api'
 import type { ReportLogo, ReportShare, ReportSharing } from '@/api'
 import type { IssueTracker, IssueTrackerLink } from '@/api'
 import type { Team, TeamOverview, TeamRole } from '@/api'
+import type { TestCoverage, TestSession } from '@/api'
+import type { ConformanceChapter, ConformanceContent, ConformanceEdition, ConformanceReport, ConformanceReportSummary } from '@/api'
+import type { RgaaRates, RgaaStatus } from '@/api'
+import { findRgaa, rgaa as rgaaData } from '@/lib/rgaa'
 import App from '@/App.vue'
 import { i18n, setLocale } from '@/i18n'
 import { buildRouter } from '@/router'
@@ -115,6 +122,11 @@ export interface FakeApi {
   explanation: { lines: unknown[] } | { status: number; body?: unknown }
   /** The answer to a fix request, in the same shapes. */
   fix: { lines: unknown[] } | { status: number; body?: unknown }
+  /** The answer to an assistant question, in the same shapes. */
+  assistant?: { lines: unknown[] } | { status: number; body?: unknown }
+  /** The signed-in user's assistant conversations, with their messages. */
+  assistantConversations?: AssistantConversationDetail[]
+  assistantSettings?: AssistantSettings
   /** The reports of each scan, newest first. */
   reports: Record<string, ScanReport[]>
   /** The user's API tokens, newest first. */
@@ -148,6 +160,16 @@ export interface FakeApi {
   ssoSecret?: string
   /** The single sign-on owner has signed in through the provider, so password sign-in may be turned off. */
   ssoLinked?: boolean
+  /** The SAML identity provider; not configured unless set. */
+  saml?: SamlSettings
+  /** The owner has signed in through the SAML identity provider. */
+  samlLinked?: boolean
+  /** The LDAP directory; not configured unless set. */
+  ldap?: LdapSettings
+  /** The owner has signed in with a directory account. */
+  ldapLinked?: boolean
+  /** Directory accounts the fake knows: user name → password. */
+  ldapUsers?: Record<string, string>
   /** The mail server; not configured unless set. */
   mail: MailSettings
   /** The mail password the fake stored; never sent back. */
@@ -189,8 +211,18 @@ export interface FakeApi {
   manualIssues: Record<string, ManualIssue[]>
   /** The Turkish checklist reviews, by audit id. */
   reviews: Record<string, StoredReview>
+  /** The workspace's test step results, findings, assignments and confirmations, by audit id. */
+  stepResults?: Record<string, (StepResultValue & { criterion: string; pageUrl: string | null; step: string })[]>
+  findings?: Record<string, AuditFinding[]>
+  assignments?: Record<string, { criterion: string | null; pageUrl: string | null; userId: string; email: string }[]>
+  confirmations?: Record<string, { criterion: string; reviewedBy: string; reviewedAt: string }[]>
+  auditTemplates?: AuditTemplate[]
+  /** Assistive technology and user test sessions, by audit id. */
+  userTests: Record<string, TestSession[]>
   /** Accessibility statements, by audit id. */
   statements: Record<string, Statement[]>
+  /** Accessibility conformance reports, by audit id. */
+  conformanceReports?: Record<string, ConformanceReport[]>
   /** Guided test answers, by audit id. */
   guidedAnswers: Record<string, StoredGuidedAnswer[]>
   /** What the latest scan read of each page, by address; a page without one has no scanned contents. */
@@ -199,6 +231,10 @@ export interface FakeApi {
   keyboards: Record<string, ScanPageKeyboard>
   /** Alternative-text suggestions by scan id. */
   altText?: Record<string, AltTextList>
+  /** AI reviews by scan id. */
+  aiReview?: Record<string, AiReviewOverview>
+  /** Which kinds of AI review the installation offers. */
+  aiReviewSettings?: AiReviewSettings
   /** Documents linked from a scan's pages, by scan id. */
   documents?: Record<string, ScanDocumentList>
   /** Links of a scan's pages with the broken-link check's result, by scan id. */
@@ -737,6 +773,7 @@ function matchingIssues(state: FakeApi, query: URLSearchParams): IssueGroup[] {
   return state.issues.filter((issue) => {
     const criterion = query.get('criterion')
     const clause = query.get('clause')
+    const rgaa = query.get('rgaa')?.split(',')
     const level = query.get('level')
     const url = query.get('url')?.toLowerCase()
     return (
@@ -748,6 +785,7 @@ function matchingIssues(state: FakeApi, query: URLSearchParams): IssueGroup[] {
       (!query.get('mode') || (issue.modes ?? ['default']).includes(query.get('mode') as never)) &&
       (!criterion || issue.criteria.some((c) => c.number === criterion)) &&
       (!clause || issue.criteria.some((c) => c.en301549 === clause)) &&
+      (!rgaa || rgaa.some((number) => (issue.rgaa ?? []).includes(number))) &&
       // Levels are cumulative: AA is A and AA.
       (!level || issue.criteria.some((c) => c.level.length <= level.length)) &&
       (!url || issue.samplePages.some((page) => page.url.toLowerCase().includes(url))) &&
@@ -1130,6 +1168,8 @@ export function aiSettings(withProviders = true): AiSettings {
           { task: 'fix', providerId: null, model: null },
           { task: 'altText', providerId: null, model: null },
           { task: 'summary', providerId: null, model: null },
+          { task: 'assistant', providerId: null, model: null },
+          { task: 'review', providerId: null, model: null },
         ],
       }
     : {
@@ -1140,8 +1180,90 @@ export function aiSettings(withProviders = true): AiSettings {
           { task: 'fix', providerId: null, model: null },
           { task: 'altText', providerId: null, model: null },
           { task: 'summary', providerId: null, model: null },
+          { task: 'assistant', providerId: null, model: null },
+          { task: 'review', providerId: null, model: null },
         ],
       }
+}
+
+/** AI settings with a model for reviewing wording. */
+export function aiSettingsWithReview(): AiSettings {
+  const settings = aiSettings()
+  settings.tasks = settings.tasks.map((task) =>
+    task.task === 'review' ? { ...task, providerId: aiProvider.id, model: 'qwen3:4b-instruct' } : task,
+  )
+  return settings
+}
+
+/** An AI review of the completed scan: link and plain-language reviews have a model, text alternatives do not. */
+export function aiReviewOverview(overrides: Partial<AiReviewOverview> = {}): AiReviewOverview {
+  const finding = (id: number, values: Partial<AiReviewFinding>): AiReviewFinding => ({
+    id,
+    runId: '0193a000-0000-7000-8000-00000000a1a1',
+    pageId: 1,
+    pageUrl: 'https://example.com/',
+    kind: 'links',
+    selector: '#more',
+    excerpt: 'Read more',
+    problem: '“Read more” does not say where it goes.',
+    suggestion: 'Read more about opening hours',
+    confidence: 'high',
+    hasImage: false,
+    status: 'open',
+    issueId: null,
+    model: 'qwen3:4b-instruct',
+    reviewedAt: null,
+    createdAt: '2026-12-10T09:00:00Z',
+    ...values,
+  })
+  return {
+    kinds: [
+      { kind: 'altText', available: true, configured: false, task: 'altText', provider: null, model: null },
+      { kind: 'links', available: true, configured: true, task: 'review', provider: 'Local models', model: 'qwen3:4b-instruct' },
+      { kind: 'headings', available: false, configured: true, task: 'review', provider: 'Local models', model: 'qwen3:4b-instruct' },
+      { kind: 'plainLanguage', available: true, configured: true, task: 'review', provider: 'Local models', model: 'qwen3:4b-instruct' },
+    ],
+    signInRequired: false,
+    pages: 3,
+    audits: [{ id: '0193a000-0000-7000-8000-0000000a0d17', name: 'Spring audit', pages: 2 }],
+    runs: [
+      {
+        id: '0193a000-0000-7000-8000-00000000a1a1',
+        status: 'completed',
+        kinds: ['links', 'plainLanguage'],
+        auditId: null,
+        pages: 3,
+        pagesDone: 3,
+        pagesFailed: 0,
+        requestsPlanned: 6,
+        requestsSent: 5,
+        createdAt: '2026-12-10T09:00:00Z',
+        updatedAt: '2026-12-10T09:05:00Z',
+      },
+    ],
+    findings: [
+      finding(1, {}),
+      finding(2, {
+        kind: 'plainLanguage',
+        selector: null,
+        excerpt: 'Pursuant to the aforementioned stipulations, visitors shall furnish identification.',
+        problem: 'The sentence uses legal words a general reader may not know.',
+        suggestion: 'Bring an identity card when you visit.',
+        confidence: 'medium',
+      }),
+      finding(3, { status: 'dismissed', excerpt: 'More', reviewedAt: '2026-12-10T10:00:00Z' }),
+    ],
+    ...overrides,
+  }
+}
+
+/** AI settings with a model for the assistant. */
+export function aiSettingsWithAssistant(): AiSettings {
+  const settings = aiSettings()
+  settings.tasks = settings.tasks.map((task) =>
+    task.task === 'assistant' ? { ...task, providerId: aiProvider.id, model: 'qwen3:8b' } : task,
+  )
+  return settings
 }
 
 export const aiUsage: AiUsage = {
@@ -1263,12 +1385,46 @@ export function fakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     auditReports: {},
     manualIssues: {},
     reviews: {},
+    userTests: {},
     statements: {},
     guidedAnswers: {},
     inventories: { 'https://example.com/': structuredClone(exampleInventory) },
     keyboards: { [`${completedScan.id}/1`]: structuredClone(exampleKeyboard) },
     calls: [],
     ...overrides,
+  }
+}
+
+/** A stored test session from what the page sent; tasks without an id get one. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function fakeSession(id: number, locked: boolean, body: any): TestSession {
+  return {
+    id,
+    locked,
+    date: body.date,
+    tester: body.tester,
+    participant: !!body.participant,
+    disabilityCategory: body.consent ? (body.disabilityCategory ?? null) : null,
+    consent: !!body.consent,
+    assistiveTechnology: body.assistiveTechnology,
+    assistiveTechnologyName: body.assistiveTechnologyName || null,
+    assistiveTechnologyVersion: body.assistiveTechnologyVersion || null,
+    browser: body.browser || null,
+    operatingSystem: body.operatingSystem || null,
+    device: body.device || null,
+    observations: body.observations || null,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    tasks: (body.tasks ?? []).map((task: any, index: number) => ({
+      id: task.id ?? id * 100 + index,
+      title: task.title,
+      outcome: task.outcome ?? null,
+      observation: task.observation || null,
+    })),
+    files: [],
+    issues: [],
+    createdBy: 'admin@example.org',
+    createdAt: '2026-12-01T10:00:00Z',
+    updatedAt: '2026-12-01T10:00:00Z',
   }
 }
 
@@ -1372,6 +1528,7 @@ export interface StoredResult {
   note: string | null
   updatedBy: string | null
   updatedAt: string
+  version?: number
   /** Every change, oldest first. */
   history?: { outcome: AuditOutcome; noteChanged: boolean; changedAt: string }[]
 }
@@ -1388,6 +1545,20 @@ export const checklistCriteria: (Omit<ChecklistItem, 'outcome' | 'own' | 'sugges
  * clause and one clause checked by hand after them, in clause order.
  */
 export function auditItems(standard: string): typeof checklistCriteria {
+  if (standard === 'rgaa') {
+    // Criteria of the RGAA, numbered as an audit addresses them, with their French question as the name.
+    return ['1.1', '3.2', '11.1'].map((number) => ({
+      number: `RGAA-${number}`,
+      name: findRgaa(number)!.title,
+      level: '' as const,
+      version: rgaaData.version,
+      automation: 'manual' as const,
+      understandingUrl: null,
+      automated: { violations: 0, needsReview: 0 },
+      clause: null,
+      step: number,
+    }))
+  }
   if (standard === 'bitv') {
     // Test steps under BITV 2.0: a part of 9.1.1.1, a whole clause of chapter 9, a clause outside it and a check of BITV 2.0.
     return [
@@ -1407,6 +1578,67 @@ export function auditItems(standard: string): typeof checklistCriteria {
 }
 
 /** The overall result of a criterion, as the API derives it. */
+/**
+ * The RGAA rates of an audit as the API computes them: each page's cell is its own result, or the whole criterion's;
+ * an audit without sample pages counts as one page.
+ */
+export function rgaaRates(
+  keys: string[],
+  own: (key: string) => AuditOutcome,
+  pages: string[],
+  pageResult: (key: string, url: string) => AuditOutcome,
+): RgaaRates {
+  const cell = (outcome: AuditOutcome): RgaaStatus =>
+    outcome === 'pass' ? 'conforming' : outcome === 'fail' ? 'nonConforming' : outcome === 'notApplicable' ? 'notApplicable' : 'notTested'
+  const grid = (pages.length === 0 ? [''] : pages).map((url) => ({
+    url,
+    cells: keys.map((key) => {
+      const result = url ? pageResult(key, url) : 'notChecked'
+      return cell(result !== 'notChecked' ? result : own(key))
+    }),
+  }))
+  const statuses = Object.fromEntries(
+    keys.map((key, index) => {
+      const cells = grid.map((page) => page.cells[index]!)
+      const status: RgaaStatus = cells.includes('nonConforming') ? 'nonConforming'
+        : cells.includes('conforming') ? 'conforming'
+        : cells.includes('notTested') ? 'notTested'
+        : 'notApplicable'
+      return [key, status]
+    }),
+  )
+  const count = (cells: RgaaStatus[], status: RgaaStatus) => cells.filter((c) => c === status).length
+  const pageRates = grid.map((page) => {
+    const met = count(page.cells, 'conforming')
+    const failed = count(page.cells, 'nonConforming')
+    return {
+      url: page.url,
+      conforming: met,
+      nonConforming: failed,
+      notApplicable: count(page.cells, 'notApplicable'),
+      notTested: count(page.cells, 'notTested'),
+      rate: met + failed === 0 ? null : met / (met + failed),
+    }
+  })
+  const values = Object.values(statuses)
+  const openCells = pageRates.reduce((sum, page) => sum + page.notTested, 0)
+  const met = count(values, 'conforming')
+  const failed = count(values, 'nonConforming')
+  const rated = pageRates.filter((page) => page.rate !== null).map((page) => page.rate!)
+  return {
+    statuses,
+    pages: pageRates,
+    openCells,
+    percentage: openCells > 0 || met + failed === 0 ? null : (met * 100) / (met + failed),
+    average: openCells > 0 || rated.length === 0 ? null : Math.round((rated.reduce((a, b) => a + b, 0) / rated.length) * 1000) / 10,
+    conforming: met,
+    nonConforming: failed,
+    notApplicable: count(values, 'notApplicable'),
+    notTested: count(values, 'notTested'),
+    complete: openCells === 0,
+  }
+}
+
 export function overallOutcome(own: AuditOutcome, pages: AuditOutcome[]): AuditOutcome {
   if (own === 'fail' || pages.includes('fail')) return 'fail'
   if (own !== 'notChecked') return own
@@ -1468,6 +1700,94 @@ export function noSingleSignOn(): SingleSignOnSettings {
     localSignInDisabled: false,
     redirectUri: 'http://localhost:3000/api/auth/sso/callback',
     updatedAt: null,
+  }
+}
+
+export function noSaml(): SamlSettings {
+  return {
+    configured: false,
+    enabled: false,
+    metadataUrl: null,
+    metadataReadAt: null,
+    idpEntityId: null,
+    singleSignOnUrl: null,
+    certificates: [],
+    wantsSignedRequests: false,
+    metadataError: null,
+    emailAttribute: 'email',
+    nameAttribute: null,
+    roleAttribute: null,
+    trustEmail: true,
+    signUp: 'closed',
+    allowedDomains: [],
+    roleMappings: [],
+    localSignInDisabled: false,
+    serviceProviderEntityId: 'http://localhost:3000/api/auth/saml/metadata',
+    acsUrl: 'http://localhost:3000/api/auth/saml/acs',
+    serviceProviderMetadataUrl: 'http://localhost:3000/api/auth/saml/metadata',
+    updatedAt: null,
+  }
+}
+
+export function configuredSaml(overrides: Partial<SamlSettings> = {}): SamlSettings {
+  return {
+    ...noSaml(),
+    configured: true,
+    enabled: true,
+    metadataUrl: 'https://idp.example.org/saml/metadata',
+    metadataReadAt: '2026-12-08T09:00:00Z',
+    idpEntityId: 'https://idp.example.org/saml',
+    singleSignOnUrl: 'https://idp.example.org/saml/sso',
+    certificates: [{ subject: 'CN=idp.example.org', thumbprint: 'AB12', notAfter: '2028-01-01T00:00:00Z' }],
+    roleAttribute: 'groups',
+    roleMappings: [{ value: 'eqlio-admins', role: 'admin' }],
+    updatedAt: '2026-12-08T09:00:00Z',
+    ...overrides,
+  }
+}
+
+export function noLdap(): LdapSettings {
+  return {
+    configured: false,
+    enabled: false,
+    host: null,
+    port: 636,
+    security: 'ldaps',
+    verifyCertificate: true,
+    trustedCertificate: null,
+    bindDn: null,
+    hasBindPassword: false,
+    bindPasswordUnreadable: false,
+    searchBase: null,
+    userFilter: '(&(objectClass=inetOrgPerson)(uid={username}))',
+    emailAttribute: 'mail',
+    nameAttribute: 'cn',
+    trustEmail: true,
+    groupSource: 'none',
+    groupAttribute: 'memberOf',
+    groupSearchBase: null,
+    groupFilter: '(&(objectClass=groupOfNames)(member={dn}))',
+    signUp: 'closed',
+    allowedDomains: [],
+    roleMappings: [],
+    localSignInDisabled: false,
+    updatedAt: null,
+  }
+}
+
+export function configuredLdap(overrides: Partial<LdapSettings> = {}): LdapSettings {
+  return {
+    ...noLdap(),
+    configured: true,
+    enabled: true,
+    host: 'dc1.example.org',
+    bindDn: 'cn=eqlio,ou=services,dc=example,dc=org',
+    hasBindPassword: true,
+    searchBase: 'ou=people,dc=example,dc=org',
+    groupSource: 'attribute',
+    roleMappings: [{ value: 'eqlio-admins', role: 'admin' }],
+    updatedAt: '2026-12-09T09:00:00Z',
+    ...overrides,
   }
 }
 
@@ -1671,10 +1991,17 @@ export function installFakeApi(state: FakeApi) {
 
     if (path === '/api/session') {
       const sso = state.sso ?? noSingleSignOn()
+      const saml = state.saml ?? noSaml()
+      const ldap = state.ldap ?? noLdap()
       return respond(200, {
         setupRequired: state.setupRequired,
         user: state.user,
-        signIn: { local: !sso.localSignInDisabled, singleSignOn: sso.configured && sso.enabled },
+        signIn: {
+          local: !sso.localSignInDisabled && !saml.localSignInDisabled && !ldap.localSignInDisabled,
+          singleSignOn: sso.configured && sso.enabled,
+          saml: saml.configured && saml.enabled,
+          ldap: ldap.configured && ldap.enabled,
+        },
       })
     }
 
@@ -1688,7 +2015,7 @@ export function installFakeApi(state: FakeApi) {
     }
 
     if (path === '/api/auth/login' && method === 'POST') {
-      if (state.sso?.localSignInDisabled) {
+      if (state.sso?.localSignInDisabled || state.saml?.localSignInDisabled || state.ldap?.localSignInDisabled) {
         return respond(409, { code: 'localSignInDisabled' })
       }
       if (body.email === user.email && body.password === state.password) {
@@ -1696,6 +2023,16 @@ export function installFakeApi(state: FakeApi) {
         return respond(200, user)
       }
       return respond(401, { title: 'Sign-in failed.' })
+    }
+
+    if (path === '/api/auth/ldap/login' && method === 'POST') {
+      if (!state.ldap?.configured || !state.ldap.enabled) return respond(409, { code: 'notConfigured' })
+      if (body.userName === 'down') return respond(503, { code: 'directoryUnavailable' })
+      if (!body.password || state.ldapUsers?.[body.userName] !== body.password) return respond(401, { title: 'Sign-in failed.' })
+      if (body.userName === 'stranger') return respond(403, { code: 'noAccount' })
+      if (body.userName === 'nomail') return respond(403, { code: 'emailMissing' })
+      state.user = user
+      return respond(200, user)
     }
 
     if (path === '/api/appearance' && method === 'GET') {
@@ -2132,6 +2469,60 @@ export function installFakeApi(state: FakeApi) {
       return respond(202, { queued: targets.length, skipped: 0 })
     }
 
+    const aiReview = /^\/api\/scans\/([^/]+)\/ai-review(\/plan)?$/.exec(path)
+    if (aiReview) {
+      const overview = state.aiReview?.[aiReview[1]!]
+      if (!overview) return respond(404)
+      if (method === 'GET') return respond(200, overview)
+      const request = body as { kinds: string[]; auditId: string | null; confirmSignedIn?: boolean }
+      const pages = request.auditId ? (overview.audits.find((a) => a.id === request.auditId)?.pages ?? 0) : overview.pages
+      const plan = {
+        pages,
+        requests: pages * request.kinds.length,
+        byKind: Object.fromEntries(request.kinds.map((kind) => [kind, pages])),
+        estimatedInputTokens: pages * request.kinds.length * 2000,
+      }
+      if (aiReview[2]) return respond(200, plan)
+      if (overview.signInRequired && !request.confirmSignedIn) return respond(409, { code: 'signInConfirmationRequired' })
+      overview.runs.unshift({
+        id: '0193a000-0000-7000-8000-00000000a1a2',
+        status: 'reading',
+        kinds: request.kinds as AiReviewOverview['runs'][number]['kinds'],
+        auditId: request.auditId,
+        pages,
+        pagesDone: 0,
+        pagesFailed: 0,
+        requestsPlanned: plan.requests,
+        requestsSent: 0,
+        createdAt: '2026-12-10T11:00:00Z',
+        updatedAt: '2026-12-10T11:00:00Z',
+      })
+      return respond(202, plan)
+    }
+
+    const aiReviewFinding = /^\/api\/ai-review\/findings\/(\d+)\/(status|issue)$/.exec(path)
+    if (aiReviewFinding) {
+      for (const overview of Object.values(state.aiReview ?? {})) {
+        const index = overview.findings.findIndex((f) => f.id === Number(aiReviewFinding[1]))
+        if (index < 0) continue
+        const finding = overview.findings[index]!
+        if (finding.status === 'accepted') return respond(409, { code: 'recorded' })
+        if (aiReviewFinding[2] === 'status') {
+          overview.findings[index] = { ...finding, status: (body as { status: 'open' | 'dismissed' }).status }
+          return respond(200, overview.findings[index])
+        }
+        overview.findings[index] = { ...finding, status: 'accepted', issueId: 77 }
+        return respond(201, { issueId: 77, finding: overview.findings[index] })
+      }
+      return respond(404)
+    }
+
+    if (path === '/api/ai/review') {
+      state.aiReviewSettings ??= { altText: true, links: true, headings: true, plainLanguage: true }
+      if (method === 'PUT') state.aiReviewSettings = body as AiReviewSettings
+      return respond(200, state.aiReviewSettings)
+    }
+
     const altReview = /^\/api\/alt-text\/([^/]+)\/review$/.exec(path)
     if (altReview && method === 'PUT') {
       const request = body as { review: AltTextReview; alt?: string }
@@ -2148,6 +2539,52 @@ export function installFakeApi(state: FakeApi) {
         }
       }
       return respond(404)
+    }
+
+    const assistantPath = /^\/api\/projects\/([^/]+)\/assistant\/(questions|conversations)(?:\/([^/]+))?$/.exec(path)
+    if (assistantPath) {
+      const [, , kind, conversationId] = assistantPath
+      const conversations = (state.assistantConversations ??= [])
+      if (kind === 'questions' && method === 'POST') {
+        const answer = state.assistant ?? { status: 409, body: { code: 'notConfigured' } }
+        if ('status' in answer) {
+          return respond(answer.status, answer.body)
+        }
+        const done = answer.lines.find((line) => (line as { type?: string }).type === 'done') as
+          | { conversation: AssistantConversation; message: AssistantMessage }
+          | undefined
+        if (done && !conversations.some((c) => c.id === done.conversation.id)) {
+          conversations.unshift({ ...done.conversation, messages: [] })
+        }
+        const text = answer.lines.map((line) => JSON.stringify(line) + '\n').join('')
+        return new Response(text, { status: 200, headers: { 'Content-Type': 'application/x-ndjson' } })
+      }
+      if (!conversationId && method === 'GET') {
+        return respond(200, conversations.map(({ messages: _messages, ...conversation }) => conversation))
+      }
+      if (!conversationId && method === 'DELETE') {
+        state.assistantConversations = []
+        return respond(204)
+      }
+      const found = conversations.find((c) => c.id === conversationId)
+      if (!found) {
+        return respond(404)
+      }
+      if (method === 'GET') {
+        return respond(200, found)
+      }
+      if (method === 'DELETE') {
+        state.assistantConversations = conversations.filter((c) => c.id !== conversationId)
+        return respond(204)
+      }
+    }
+
+    if (path === '/api/ai/assistant') {
+      state.assistantSettings ??= { keepDays: 90, dailyRequestsPerUser: null }
+      if (method === 'PUT') {
+        state.assistantSettings = body as AssistantSettings
+      }
+      return respond(200, state.assistantSettings)
     }
 
     if (/^\/api\/issues\/\d+\/(explanation|fix)$/.test(path) && method === 'POST') {
@@ -2593,6 +3030,121 @@ export function installFakeApi(state: FakeApi) {
         : { ok: true, issuer: state.sso.discoveryUrl?.replace('/.well-known/openid-configuration', ''), error: null })
     }
 
+    if (path === '/api/settings/saml' && method === 'GET') {
+      return respond(200, state.saml ?? noSaml())
+    }
+
+    if (path === '/api/settings/saml' && method === 'PUT') {
+      const stored = state.saml ?? noSaml()
+      const errors: Record<string, string[]> = {}
+      if (body.metadataUrl !== undefined && !/^https?:\/\/\S+$/.test(body.metadataUrl)) errors.metadataUrl = ['Enter the metadata address.']
+      if (body.metadataXml !== undefined && !body.metadataXml.includes('IDPSSODescriptor')) errors.metadataXml = ['The metadata describes no identity provider.']
+      if (body.metadataUrl === undefined && body.metadataXml === undefined && !stored.configured) errors.metadataUrl = ['Enter the metadata address.']
+      if (Object.keys(errors).length > 0) {
+        return respond(400, { errors })
+      }
+      if (body.localSignInDisabled && !stored.localSignInDisabled) {
+        if (!body.enabled) return respond(409, { code: 'notEnabled' })
+        if (!state.samlLinked) return respond(409, { code: 'linkFirst' })
+      }
+      const base = stored.configured ? stored : configuredSaml()
+      state.saml = {
+        ...base,
+        enabled: body.enabled,
+        metadataUrl: body.metadataXml !== undefined ? null : (body.metadataUrl ?? stored.metadataUrl),
+        emailAttribute: body.emailAttribute || 'email',
+        nameAttribute: body.nameAttribute || null,
+        roleAttribute: body.roleAttribute || null,
+        trustEmail: body.trustEmail,
+        signUp: body.signUp,
+        allowedDomains: body.allowedDomains,
+        roleMappings: body.roleMappings,
+        localSignInDisabled: body.localSignInDisabled,
+        updatedAt: '2026-12-09T10:00:00Z',
+      }
+      return respond(200, state.saml)
+    }
+
+    if (path === '/api/settings/saml' && method === 'DELETE') {
+      state.saml = noSaml()
+      return respond(204)
+    }
+
+    if (path === '/api/settings/saml/refresh' && method === 'POST') {
+      if (!state.saml?.configured) return respond(409, { code: 'notConfigured' })
+      if (!state.saml.metadataUrl) return respond(409, { code: 'noAddress' })
+      if (state.saml.metadataUrl.includes('unreachable')) return respond(409, { code: 'provider' })
+      state.saml = { ...state.saml, metadataReadAt: '2026-12-09T11:00:00Z' }
+      return respond(200, state.saml)
+    }
+
+    if (path === '/api/settings/ldap' && method === 'GET') {
+      return respond(200, state.ldap ?? noLdap())
+    }
+
+    if (path === '/api/settings/ldap' && method === 'PUT') {
+      const stored = state.ldap ?? noLdap()
+      const errors: Record<string, string[]> = {}
+      if (!body.host || /[\s/:]/.test(body.host)) errors.host = ['Enter the host name.']
+      if (!body.bindPassword && !stored.hasBindPassword) errors.bindPassword = ['Enter the password.']
+      if (body.trustedCertificate && !body.trustedCertificate.includes('BEGIN CERTIFICATE')) errors.trustedCertificate = ['Paste a certificate.']
+      if (Object.keys(errors).length > 0) {
+        return respond(400, { errors })
+      }
+      if (body.localSignInDisabled && !stored.localSignInDisabled) {
+        if (!body.enabled) return respond(409, { code: 'notEnabled' })
+        if (!state.ldapLinked) return respond(409, { code: 'linkFirst' })
+      }
+      state.ldap = {
+        ...stored,
+        ...body,
+        configured: true,
+        hasBindPassword: true,
+        bindPasswordUnreadable: false,
+        trustedCertificate: body.trustedCertificate || null,
+        nameAttribute: body.nameAttribute || null,
+        groupSearchBase: body.groupSearchBase || null,
+        updatedAt: '2026-12-09T10:00:00Z',
+      }
+      delete (state.ldap as unknown as Record<string, unknown>).bindPassword
+      return respond(200, state.ldap)
+    }
+
+    if (path === '/api/settings/ldap' && method === 'DELETE') {
+      state.ldap = noLdap()
+      return respond(204)
+    }
+
+    if (path === '/api/settings/ldap/test' && method === 'POST') {
+      if (!state.ldap?.configured) return respond(409, { code: 'notConfigured' })
+      return respond(200, state.ldap.host?.includes('unreachable')
+        ? { ok: false, error: 'The directory at unreachable.example.org:636 could not be reached: Connection refused' }
+        : { ok: true, error: null })
+    }
+
+    if (path === '/api/settings/ldap/test-user' && method === 'POST') {
+      if (!state.ldap?.configured) return respond(409, { code: 'notConfigured' })
+      const known = state.ldapUsers?.[body.userName]
+      if (known === undefined) {
+        return respond(200, { found: false, passwordChecked: false, failure: 'notFound', error: 'No user matches the user filter.', dn: null, email: null, name: null, groups: [], role: null, teams: [] })
+      }
+      if (body.password !== undefined && body.password !== known) {
+        return respond(200, { found: false, passwordChecked: false, failure: 'wrongPassword', error: 'The password is wrong.', dn: null, email: null, name: null, groups: [], role: null, teams: [] })
+      }
+      return respond(200, {
+        found: true,
+        passwordChecked: body.password !== undefined,
+        failure: null,
+        error: null,
+        dn: `uid=${body.userName},ou=people,dc=example,dc=org`,
+        email: `${body.userName}@example.org`,
+        name: 'Ada Lovelace',
+        groups: ['cn=eqlio-admins,ou=groups,dc=example,dc=org', 'eqlio-admins'],
+        role: 'admin',
+        teams: ['Web'],
+      })
+    }
+
     if (path === '/api/settings/digest' && method === 'GET') {
       return respond(200, state.digestSchedule)
     }
@@ -2824,6 +3376,106 @@ export function installFakeApi(state: FakeApi) {
       return respond(200, { mailConfigured: state.mail.configured, ...saved })
     }
 
+    const userTestPath = /^\/api\/projects\/([\w-]+)\/audits\/([\w-]+)\/user-tests(?:\/(\d+)(?:\/(files|issues)(?:\/(\d+))?)?)?$/.exec(path)
+    if (userTestPath) {
+      const [, projectId, auditId, sessionPart, part, partId] = userTestPath
+      const found = state.audits[projectId!]?.find((a) => a.id === auditId)
+      if (!found) {
+        return respond(404)
+      }
+      const sessions = (state.userTests[auditId!] ??= [])
+      if (method !== 'GET' && found.lockedAt) {
+        return respond(409, { title: 'The audit is locked as completed and cannot be changed.', code: 'locked' })
+      }
+      if (!sessionPart) {
+        if (method === 'POST') {
+          if (body.disabilityCategory && !(body.participant && body.consent)) {
+            return respond(400, { errors: { disabilityCategory: ['Record the participant\'s explicit consent before recording a disability category.'] } })
+          }
+          const created = fakeSession(sessions.length + 1, !!found.lockedAt, body)
+          sessions.push(created)
+          return respond(201, created)
+        }
+        const coverage = new Map<string, TestCoverage>()
+        for (const session of sessions) {
+          const key = `${session.assistiveTechnology}|${session.assistiveTechnologyName}|${session.browser}|${session.operatingSystem}`
+          const row = coverage.get(key) ?? {
+            assistiveTechnology: session.assistiveTechnology,
+            assistiveTechnologyName: session.assistiveTechnologyName,
+            browser: session.browser,
+            operatingSystem: session.operatingSystem,
+            sessions: 0,
+            completed: 0,
+            struggled: 0,
+            notCompleted: 0,
+            notTried: 0,
+          }
+          row.sessions++
+          for (const task of session.tasks) {
+            if (task.outcome === 'completed') row.completed++
+            else if (task.outcome === 'struggled') row.struggled++
+            else if (task.outcome === 'notCompleted') row.notCompleted++
+            else row.notTried++
+          }
+          coverage.set(key, row)
+        }
+        return respond(200, {
+          locked: !!found.lockedAt,
+          sessions: sessions.map((session) => ({
+            id: session.id,
+            date: session.date,
+            tester: session.tester,
+            participant: session.participant,
+            assistiveTechnology: session.assistiveTechnology,
+            assistiveTechnologyName: session.assistiveTechnologyName,
+            assistiveTechnologyVersion: session.assistiveTechnologyVersion,
+            browser: session.browser,
+            operatingSystem: session.operatingSystem,
+            device: session.device,
+            tasks: session.tasks.length,
+            completed: session.tasks.filter((t) => t.outcome === 'completed').length,
+            struggled: session.tasks.filter((t) => t.outcome === 'struggled').length,
+            notCompleted: session.tasks.filter((t) => t.outcome === 'notCompleted').length,
+            files: session.files.length,
+            issues: session.issues.length,
+          })),
+          coverage: [...coverage.values()],
+        })
+      }
+      const index = sessions.findIndex((session) => session.id === Number(sessionPart))
+      const session = sessions[index]
+      if (!session) {
+        return respond(404)
+      }
+      if (part === 'issues' && method === 'POST') {
+        if (!body.criterion) {
+          return respond(400, { errors: { criterion: ['Choose a success criterion of the audit.'] } })
+        }
+        session.issues.push({ id: 900 + session.issues.length, taskId: body.taskId ?? null, criterion: body.criterion, title: body.title, impact: body.impact, status: 'open' })
+        return respond(201, session)
+      }
+      if (part === 'files' && method === 'DELETE') {
+        session.files = session.files.filter((file) => file.id !== Number(partId))
+        return respond(200, session)
+      }
+      if (part === 'files' && method === 'POST') {
+        session.files.push({ id: 700 + session.files.length, name: 'shot.png', contentType: 'image/png', fileSize: 2048, createdAt: '2026-12-01T10:00:00Z' })
+        return respond(201, session)
+      }
+      if (method === 'PUT') {
+        if (body.disabilityCategory && !(body.participant && body.consent)) {
+          return respond(400, { errors: { disabilityCategory: ['Record the participant\'s explicit consent before recording a disability category.'] } })
+        }
+        sessions[index] = { ...fakeSession(session.id, !!found.lockedAt, body), files: session.files, issues: session.issues }
+        return respond(200, sessions[index])
+      }
+      if (method === 'DELETE') {
+        sessions.splice(index, 1)
+        return respond(204)
+      }
+      return respond(200, session)
+    }
+
     const reviewPath = /^\/api\/projects\/([\w-]+)\/audits\/([\w-]+)\/review(?:\/(questions|commission|tests)(?:\/(\d+))?)?$/.exec(path)
     if (reviewPath) {
       const [, projectId, auditId, part, number] = reviewPath
@@ -2911,6 +3563,51 @@ export function installFakeApi(state: FakeApi) {
       return respond(200, guidedState(found, test, pageUrl, stored, state.inventories[pageUrl], results))
     }
 
+    const conformancePath = /^\/api\/projects\/([\w-]+)\/audits\/([\w-]+)\/conformance-reports(?:\/([\w-]+))?$/.exec(path)
+    if (conformancePath) {
+      const [, projectId, auditId, reportId] = conformancePath
+      const found = state.audits[projectId!]?.find((a) => a.id === auditId)
+      if (!found) {
+        return respond(404)
+      }
+      const list = ((state.conformanceReports ??= {})[auditId!] ??= [])
+      if (!reportId && method === 'GET') {
+        return respond(200, list.map(conformanceSummary))
+      }
+      if (!reportId && method === 'POST') {
+        if (found.standard !== 'wcag' && found.standard !== 'en301549') {
+          return respond(409, { title: 'A conformance report is drafted from an audit against WCAG or EN 301 549.', code: 'unsupportedStandard' })
+        }
+        if (!found.lockedAt) {
+          return respond(409, { title: 'Complete and lock the audit before drafting a conformance report from it.', code: 'notCompleted' })
+        }
+        const report = draftConformance(found, list.length + 1, body)
+        list.unshift(report)
+        return respond(201, report)
+      }
+      const report = list.find((item) => item.id === reportId)
+      if (!report) {
+        return respond(404)
+      }
+      if (method === 'GET') {
+        return respond(200, report)
+      }
+      if (method === 'DELETE') {
+        state.conformanceReports![auditId!] = list.filter((item) => item !== report)
+        return respond(204)
+      }
+      if (method === 'PUT') {
+        const content = body.content as ConformanceContent
+        if (content.contactUrl && !/^https?:\/\//.test(content.contactUrl)) {
+          return respond(400, { errors: { contactUrl: ['Enter an address that starts with https:// or http://.'] } })
+        }
+        applyConformance(report, content)
+        report.updatedAt = '2026-12-05T10:00:00Z'
+        return respond(200, report)
+      }
+      return respond(405)
+    }
+
     const statementPath = /^\/api\/projects\/([\w-]+)\/audits\/([\w-]+)\/statements(?:\/([\w-]+))?$/.exec(path)
     if (statementPath) {
       const [, projectId, auditId, statementId] = statementPath
@@ -2925,6 +3622,9 @@ export function installFakeApi(state: FakeApi) {
       if (!statementId && method === 'POST') {
         if (!found.lockedAt) {
           return respond(409, { title: 'Complete and lock the audit before drafting a statement from it.', code: 'notCompleted' })
+        }
+        if ((body.template === 'france') !== (found.standard === 'rgaa')) {
+          return respond(400, { errors: { template: ['An audit under the RGAA is declared with the French statement, and only it.'] } })
         }
         const statement = draftStatement(found, list.length + 1, body)
         list.unshift(statement)
@@ -2944,7 +3644,7 @@ export function installFakeApi(state: FakeApi) {
       if (method === 'PUT') {
         const content = body.content as StatementContent
         const errors: Record<string, string[]> = {}
-        for (const field of ['feedbackUrl', 'enforcementUrl', 'reportUrl'] as const) {
+        for (const field of ['feedbackUrl', 'enforcementUrl', 'reportUrl', 'multiYearPlanUrl', 'actionPlanUrl'] as const) {
           if (content[field] && !/^https?:\/\//.test(content[field])) {
             errors[field] = ['Enter an address that starts with https:// or http://.']
           }
@@ -2964,6 +3664,263 @@ export function installFakeApi(state: FakeApi) {
         statement.missing = statementMissing(statement.template, content)
         statement.updatedAt = '2026-12-05T10:00:00Z'
         return respond(200, statement)
+      }
+      return respond(405)
+    }
+
+    if (path === '/api/audit-templates') {
+      const templates = (state.auditTemplates ??= [])
+      if (method === 'GET') return respond(200, templates)
+      if (method === 'POST') {
+        if (templates.some((t) => t.name === body.name)) return respond(400, { errors: { name: ['A template with this name exists already.'] } })
+        const created: AuditTemplate = {
+          id: `template-${templates.length + 1}`,
+          name: body.name,
+          standard: body.standard,
+          wcagVersion: body.wcagVersion ?? (body.standard === 'wcag' ? '2.2' : '2.1'),
+          wcagLevel: body.wcagLevel ?? 'AA',
+          checklistVersion: body.checklistVersion ?? null,
+          platform: body.platform ?? 'web',
+          randomCount: body.randomCount ?? null,
+          requireSecondReview: !!body.requireSecondReview,
+          createdAt: '2026-12-09T10:00:00Z',
+        }
+        templates.push(created)
+        return respond(201, created)
+      }
+    }
+    const templatePath = /^\/api\/audit-templates\/([\w-]+)$/.exec(path)
+    if (templatePath && method === 'DELETE') {
+      const templates = (state.auditTemplates ??= [])
+      const index = templates.findIndex((t) => t.id === templatePath[1])
+      if (index < 0) return respond(404)
+      templates.splice(index, 1)
+      return respond(204)
+    }
+
+    const workspacePath =
+      /^\/api\/projects\/([\w-]+)\/audits\/([\w-]+)\/(workspace(?:\/criteria\/([\w.-]+))?|criteria\/([\w.-]+)\/(steps\/(\w+)|findings|review)|findings(?:\/(\d+)(\/retest)?)?|assignments|retest)$/.exec(path)
+    if (workspacePath) {
+      const [, projectId, auditId, action, detailNumber, criterionNumber, criterionAction, stepId, findingId, retestAction] = workspacePath
+      const found = state.audits[projectId!]?.find((a) => a.id === auditId)
+      if (!found) return respond(404)
+      const items = auditItems(found.standard)
+      const results = (state.auditResults[auditId!] ??= [])
+      const steps = ((state.stepResults ??= {})[auditId!] ??= [])
+      const findings = ((state.findings ??= {})[auditId!] ??= [])
+      const assignments = ((state.assignments ??= {})[auditId!] ??= [])
+      const confirmations = ((state.confirmations ??= {})[auditId!] ??= [])
+      const locked = () => respond(409, { title: 'The audit is locked as completed and cannot be changed.', code: 'locked' })
+      const now = '2026-12-09T10:00:00Z'
+      const result = (criterion: string, pageUrl: string | null) => results.find((r) => r.criterion === criterion && r.pageUrl === pageUrl)
+      const overall = (criterion: string) =>
+        overallOutcome(result(criterion, null)?.outcome ?? 'notChecked', found.sample.pages.map((p) => result(criterion, p.url)?.outcome ?? 'notChecked'))
+      const wcagOf = (number: string) => (stepCatalog.criteria[number] ? number : number.replace(/^9\./, '').replace(/[a-z]$/, ''))
+      const stepValue = (criterion: string, pageUrl: string | null, step: string): StepResultValue => {
+        const stored = steps.find((s) => s.criterion === criterion && s.pageUrl === pageUrl && s.step === step)
+        return stored
+          ? { outcome: stored.outcome, note: stored.note, version: stored.version, updatedBy: stored.updatedBy, updatedAt: stored.updatedAt }
+          : { outcome: 'notChecked', note: null, version: 0, updatedBy: null, updatedAt: null }
+      }
+      const assignee = (criterion: string | null, pageUrl: string | null) => {
+        const a = assignments.find((x) => x.criterion === criterion && x.pageUrl === pageUrl)
+        return a ? { id: a.userId, email: a.email } : null
+      }
+
+      if (action === 'workspace' && method === 'GET') {
+        const workspace: Workspace = {
+          auditId: found.id,
+          name: found.name,
+          status: found.status,
+          standard: found.standard,
+          wcagVersion: found.wcagVersion,
+          wcagLevel: found.wcagLevel,
+          locked: !!found.lockedAt,
+          requireSecondReview: !!found.requireSecondReview,
+          round: found.round ?? 1,
+          previousAuditId: found.previousAuditId ?? null,
+          previousName: null,
+          pages: found.sample.pages.map((p) => ({ url: p.url, title: p.title, pageType: p.pageType, assignee: assignee(null, p.url) })),
+          criteria: items.map((c) => {
+            const answered = steps.filter((s) => s.criterion === c.number && s.outcome !== 'notChecked')
+            return {
+              number: c.number,
+              name: c.name,
+              level: c.level,
+              outcome: overall(c.number),
+              steps: stepCatalog.criteria[wcagOf(c.number)]?.length ?? 0,
+              stepProgress: [...new Set(answered.map((s) => s.pageUrl))].map((pageUrl) => ({ pageUrl, answered: answered.filter((s) => s.pageUrl === pageUrl).length })),
+              pagesChecked: found.sample.pages.filter((p) => (result(c.number, p.url)?.outcome ?? 'notChecked') !== 'notChecked').length,
+              findings: findings.filter((f) => f.criterion === c.number).length,
+              assignee: assignee(c.number, null),
+              reviewedBy: confirmations.find((r) => r.criterion === c.number)?.reviewedBy ?? null,
+              clause: c.clause,
+              step: c.step ?? null,
+            }
+          }),
+          stepsVersion: 1,
+        }
+        return respond(200, workspace)
+      }
+
+      const number = detailNumber ?? criterionNumber
+      const item = number ? items.find((c) => c.number === number) : undefined
+      if (number && !item) return respond(404)
+
+      if (detailNumber && method === 'GET') {
+        const pageUrl = address.searchParams.get('page') || null
+        const wcag = wcagOf(item!.number)
+        const stepList = (stepCatalog.criteria[wcag] ?? []).map((s) => ({ id: s.id, tools: s.tools, result: stepValue(item!.number, pageUrl, s.id) }))
+        const outcomes = stepList.map((s) => s.result.outcome)
+        const suggested: AuditOutcome = outcomes.includes('fail')
+          ? 'fail'
+          : outcomes.length === 0 || outcomes.includes('notChecked')
+            ? 'notChecked'
+            : outcomes.includes('pass')
+              ? 'pass'
+              : 'notApplicable'
+        const stored = result(item!.number, pageUrl)
+        const me = state.user?.email ?? ''
+        const recorded = steps.some((s) => s.criterion === item!.number && s.updatedBy === me) || results.some((r) => r.criterion === item!.number && r.updatedBy === me)
+        const confirmation = confirmations.find((r) => r.criterion === item!.number)
+        const outcome = overall(item!.number)
+        const detail: WorkspaceCriterion = {
+          number: item!.number,
+          name: item!.name,
+          level: item!.level,
+          wcag,
+          understandingUrl: item!.understandingUrl,
+          locked: !!found.lockedAt,
+          pageUrl,
+          steps: stepList,
+          suggested,
+          result: {
+            outcome: stored?.outcome ?? 'notChecked',
+            note: stored?.note ?? null,
+            version: stored?.version ?? 0,
+            updatedBy: stored?.updatedBy ?? null,
+            updatedAt: stored?.updatedAt ?? null,
+          },
+          outcome,
+          automated: {
+            scanId: completedScan.id,
+            scanCreatedAt: completedScan.createdAt,
+            violations: item!.automated.violations,
+            needsReview: item!.automated.needsReview,
+            issues: item!.automated.violations > 0 ? [{ id: 101, ruleId: 'image-alt', help: 'Images must have alternative text', violation: true, pageCount: 2 }] : [],
+          },
+          evidence: (state.auditEvidence[auditId!] ?? []).filter(
+            (e) => (e as AuditEvidence & { criterion?: string }).criterion === item!.number && e.pageUrl === pageUrl,
+          ),
+          findings: findings.filter((f) => f.criterion === item!.number),
+          review: {
+            required: !!found.requireSecondReview,
+            reviewedBy: confirmation?.reviewedBy ?? null,
+            reviewedAt: confirmation?.reviewedAt ?? null,
+            canReview: !confirmation && outcome !== 'notChecked' && !recorded,
+            reason: confirmation ? 'reviewed' : outcome === 'notChecked' ? 'notChecked' : recorded ? 'ownResults' : null,
+          },
+          assignee: assignee(item!.number, null),
+          checkedBy: [...new Set([...steps, ...results].filter((s) => s.criterion === item!.number && s.updatedBy).map((s) => s.updatedBy!))],
+        }
+        return respond(200, detail)
+      }
+
+      if (criterionAction?.startsWith('steps/') && method === 'PUT') {
+        if (found.lockedAt) return locked()
+        const pageUrl = body.pageUrl ?? null
+        let stored = steps.find((s) => s.criterion === item!.number && s.pageUrl === pageUrl && s.step === stepId)
+        if (body.version !== undefined && body.version !== (stored?.version ?? 0)) {
+          return respond(409, { code: 'conflict', current: stepValue(item!.number, pageUrl, stepId!) })
+        }
+        if (!stored) {
+          stored = { criterion: item!.number, pageUrl, step: stepId!, outcome: 'notChecked', note: null, version: 0, updatedBy: null, updatedAt: null }
+          steps.push(stored)
+        }
+        Object.assign(stored, { outcome: body.outcome, note: body.note?.trim() || null, version: stored.version + 1, updatedBy: state.user?.email ?? null, updatedAt: now })
+        return respond(200, stepValue(item!.number, pageUrl, stepId!))
+      }
+
+      if (criterionAction === 'findings' && method === 'POST') {
+        if (found.lockedAt) return locked()
+        const created: AuditFinding = {
+          id: 500 + findings.length,
+          criterion: item!.number,
+          title: body.title,
+          severity: body.severity ?? 'serious',
+          affectedUsers: body.affectedUsers ?? [],
+          stepsToReproduce: body.stepsToReproduce || null,
+          recommendation: body.recommendation || null,
+          pages: body.pages ?? [],
+          previousId: null,
+          retest: null,
+          version: 1,
+          createdBy: state.user?.email ?? null,
+          createdAt: now,
+          updatedBy: state.user?.email ?? null,
+          updatedAt: now,
+        }
+        findings.push(created)
+        return respond(201, created)
+      }
+
+      if (criterionAction === 'review') {
+        if (found.lockedAt) return locked()
+        if (method === 'POST') {
+          confirmations.push({ criterion: item!.number, reviewedBy: state.user?.email ?? '', reviewedAt: now })
+          return respond(200, { required: true, reviewedBy: state.user?.email, reviewedAt: now, canReview: false, reason: 'reviewed' })
+        }
+        confirmations.splice(0, Infinity, ...confirmations.filter((c) => c.criterion !== item!.number))
+        return respond(200, { required: true, reviewedBy: null, reviewedAt: null, canReview: true, reason: null })
+      }
+
+      if (action === 'findings' && method === 'GET') return respond(200, findings)
+      if (findingId) {
+        const finding = findings.find((f) => f.id === Number(findingId))
+        if (!finding) return respond(404)
+        if (found.lockedAt) return locked()
+        if (method === 'DELETE') {
+          findings.splice(findings.indexOf(finding), 1)
+          return respond(204)
+        }
+        if (body.version !== undefined && body.version !== finding.version) return respond(409, { code: 'conflict', current: finding })
+        if (retestAction) Object.assign(finding, { retest: body.retest })
+        else Object.assign(finding, { ...body, version: undefined })
+        finding.version += 1
+        return respond(200, finding)
+      }
+
+      if (action === 'assignments' && method === 'PUT') {
+        if (found.lockedAt) return locked()
+        const criterion = body.criterion ?? null
+        const pageUrl = body.pageUrl ?? null
+        assignments.splice(0, Infinity, ...assignments.filter((a) => !(a.criterion === criterion && a.pageUrl === pageUrl)))
+        if (body.userId) {
+          const person = assigneesOf(state).find((u) => u.id === body.userId)
+          assignments.push({ criterion, pageUrl, userId: body.userId, email: person?.email ?? 'someone@example.com' })
+        }
+        return respond(200, { criterion, pageUrl, assignee: assignee(criterion, pageUrl) })
+      }
+
+      if (action === 'retest' && method === 'POST') {
+        if (!found.lockedAt) return respond(409, { code: 'notLocked' })
+        const round: Audit = {
+          ...structuredClone(found),
+          id: `${found.id}-r${(found.round ?? 1) + 1}`,
+          name: `${found.name} – retest ${(found.round ?? 1) + 1}`,
+          status: 'draft',
+          lockedAt: null,
+          lockedBy: null,
+          round: (found.round ?? 1) + 1,
+          previousAuditId: found.id,
+          nextAuditId: null,
+        }
+        found.nextAuditId = round.id
+        state.audits[projectId!]!.unshift(round)
+        ;(state.findings ??= {})[round.id] = findings
+          .filter((f) => f.retest !== 'fixed')
+          .map((f, index) => ({ ...f, id: 700 + index, previousId: f.id, retest: 'pending', version: 1 }))
+        return respond(201, round)
       }
       return respond(405)
     }
@@ -3057,7 +4014,7 @@ export function installFakeApi(state: FakeApi) {
           checked: criteria.filter((c) => c.outcome !== 'notChecked').length,
           criteria,
           standard: found.standard,
-          standardVersion: found.standard === 'en301549' || found.standard === 'bitv' ? found.checklistVersion : null,
+          standardVersion: found.standard === 'en301549' || found.standard === 'bitv' || found.standard === 'rgaa' ? found.checklistVersion : null,
         }
         return respond(200, checklist)
       }
@@ -3091,6 +4048,8 @@ export function installFakeApi(state: FakeApi) {
             })),
             clause: c.clause,
             step: c.step ?? null,
+            wcag: found.standard === 'rgaa' ? (findRgaa(c.number)?.wcag ?? []) : null,
+            pageOutcomes: found.standard === 'rgaa' ? d.pages.map((p) => p.result.outcome) : null,
           }
         })
         const count = (status: string) => criteria.filter((c) => c.status === status).length
@@ -3115,7 +4074,16 @@ export function installFakeApi(state: FakeApi) {
           },
           criteria,
           standard: found.standard,
-          standardVersion: found.standard === 'en301549' || found.standard === 'bitv' ? found.checklistVersion : null,
+          standardVersion: found.standard === 'en301549' || found.standard === 'bitv' || found.standard === 'rgaa' ? found.checklistVersion : null,
+          rgaa:
+            found.standard === 'rgaa'
+              ? rgaaRates(
+                  items.map((c) => c.number),
+                  (key) => result(key, null)?.outcome ?? 'notChecked',
+                  found.sample.pages.map((p) => p.url),
+                  (key, url) => result(key, url)?.outcome ?? 'notChecked',
+                )
+              : null,
         }
         return respond(200, table)
       }
@@ -3123,8 +4091,15 @@ export function installFakeApi(state: FakeApi) {
         const list = (state.auditReports[auditId!] ??= [])
         if (method === 'GET') {
           const statementId = address.searchParams.get('statementId')
-          const items = list.filter((report) => (report.statementId ?? null) === statementId)
-          return respond(200, { defaultLanguage: state.projects[0]?.defaultLanguage ?? 'en', items })
+          const conformanceReportId = address.searchParams.get('conformanceReportId')
+          const items = list.filter(
+            (report) => (report.statementId ?? null) === statementId && (report.conformanceReportId ?? null) === conformanceReportId,
+          )
+          // The report of an audit under the RGAA is written in French.
+          return respond(200, { defaultLanguage: found.standard === 'rgaa' ? 'fr' : (state.projects[0]?.defaultLanguage ?? 'en'), items })
+        }
+        if ((body?.kind ?? 'results') === 'results' && found.standard === 'rgaa' && body?.lang && body.lang !== 'fr') {
+          return respond(400, { errors: { lang: ['The report of an audit under the RGAA is written in French only.'] } })
         }
         if (body?.kind === 'statement') {
           const statement = state.statements[auditId!]?.find((item) => item.id === body.statementId)
@@ -3135,11 +4110,21 @@ export function installFakeApi(state: FakeApi) {
             return respond(409, { title: 'The statement still lacks mandatory content.', code: 'incomplete', missing: statement.missing })
           }
         }
+        if (body?.kind === 'conformance') {
+          const conformance = state.conformanceReports?.[auditId!]?.find((item) => item.id === body.conformanceReportId)
+          if (!conformance) {
+            return respond(400, { errors: { conformanceReportId: ['Name a conformance report of this audit.'] } })
+          }
+          if (conformance.missing.length > 0) {
+            return respond(409, { title: 'The conformance report still lacks mandatory content.', code: 'incomplete', missing: conformance.missing })
+          }
+        }
         const report: AuditReport = {
           id: `0193b0e0-0000-7000-9000-${String(list.length + 1).padStart(12, '0')}`,
           auditId: auditId!,
           kind: body?.kind ?? 'results',
           statementId: body?.statementId ?? null,
+          conformanceReportId: body?.conformanceReportId ?? null,
           language: body?.kind === 'review' ? 'tr' : (body?.lang ?? 'en'),
           status: 'ready',
           createdAt: '2026-12-04T10:00:00Z',
@@ -3175,13 +4160,17 @@ export function installFakeApi(state: FakeApi) {
         if (found.lockedAt) return locked()
         const now = `2026-12-05T10:${String(results.length).padStart(2, '0')}:00Z`
         let stored = result(criterion.number, body.pageUrl ?? null)
+        if (body.version !== undefined && body.version !== (stored?.version ?? 0)) {
+          return respond(409, { code: 'conflict', current: { ...value(stored), version: stored?.version ?? 0 } })
+        }
         if (!stored) {
           stored = { criterion: criterion.number, pageUrl: body.pageUrl ?? null, outcome: 'notChecked', note: null, updatedBy: null, updatedAt: now, history: [] }
           results.push(stored)
         }
         const note = body.note?.trim() || null
         stored.history!.push({ outcome: body.outcome, noteChanged: note !== stored.note, changedAt: now })
-        Object.assign(stored, { outcome: body.outcome, note, updatedBy: state.user?.email ?? null, updatedAt: now })
+        Object.assign(stored, { outcome: body.outcome, note, updatedBy: state.user?.email ?? null, updatedAt: now, version: (stored.version ?? 0) + 1 })
+        state.confirmations?.[auditId!]?.splice(0, Infinity, ...state.confirmations[auditId!]!.filter((c) => c.criterion !== criterion.number))
         return respond(200, detail(criterion))
       }
       if (criterionAction === 'evidence' && method === 'POST') {
@@ -3278,7 +4267,11 @@ export function installFakeApi(state: FakeApi) {
             wcagLevel: body.wcagLevel,
             auditor: body.auditor || null,
             standard: body.standard ?? 'wcag',
-            checklistVersion: body.standard === 'turkeyLevelA' ? 'V2.2.30.01' : body.standard === 'en301549' || body.standard === 'bitv' ? (body.checklistVersion ?? '3.2.1') : null,
+            checklistVersion:
+              body.standard === 'turkeyLevelA' ? 'V2.2.30.01'
+              : body.standard === 'en301549' || body.standard === 'bitv' ? (body.checklistVersion ?? '3.2.1')
+              : body.standard === 'rgaa' ? rgaaData.version
+              : null,
             platform: body.platform ?? 'web',
             institution: body.institution || null,
           })
@@ -3818,6 +4811,7 @@ export const scanComparison: ScanComparison = {
 /** The fake's statement of an audit with 55 criteria: one failed, 53 not evaluated, one passed. */
 export function draftStatement(found: Audit, index: number, input: { template: StatementTemplate; language: ProjectLanguage; basis: GermanBasis | null }): Statement {
   const basis = input.template === 'germany' ? (input.basis ?? 'bitv') : null
+  const france = input.template === 'france'
   const content: StatementContent = {
     basis,
     siteName: 'Example',
@@ -3846,6 +4840,20 @@ export function draftStatement(found: Audit, index: number, input: { template: S
     serviceDelivery: null,
     improvements: null,
     reportUrl: null,
+    multiYearPlanUrl: null,
+    actionPlanUrl: null,
+    technologies: null,
+    testEnvironment: null,
+    tools: null,
+  }
+  if (france) {
+    // France's draft: the law and the RGAA, the failed criterion with its number, and Eqlio among the tools.
+    Object.assign(content, {
+      legislation: "l'article 47 de la loi n° 2005-102 du 11 février 2005",
+      standard: `le référentiel général d'amélioration de l'accessibilité (RGAA), version ${rgaaData.version}`,
+      nonCompliances: [{ criterion: 'RGAA-1.1', text: `Critère 1.1 : ${findRgaa('1.1')!.title} Logo sans alternative textuelle.` }],
+      tools: "Eqlio (analyse automatique avec le moteur de règles axe-core, grille d'audit RGAA)",
+    })
   }
   return {
     id: `0193b0e0-0000-7000-a000-${String(index).padStart(12, '0')}`,
@@ -3869,11 +4877,184 @@ export function draftStatement(found: Audit, index: number, input: { template: S
       siteUrl: project.baseUrl,
       samplePages: found.sample.pages.length,
       summary: { total: 55, passed: 1, failed: 1, notApplicable: 0, notEvaluated: 53, metPercent: null },
+      pageUrls: found.sample.pages.map((p) => p.url),
+      standardVersion: france ? rgaaData.version : null,
+      // France's statement reports the audit's rates: 2 criteria met of 3 applicable, pages at 50 % and 100 %.
+      rgaa: france
+        ? {
+            statuses: { 'RGAA-1.1': 'nonConforming', 'RGAA-3.2': 'conforming', 'RGAA-11.1': 'conforming' },
+            pages: [],
+            openCells: 0,
+            percentage: 66.666666666666666,
+            average: 75,
+            conforming: 2,
+            nonConforming: 1,
+            notApplicable: 0,
+            notTested: 0,
+            complete: true,
+          }
+        : null,
     },
     suggested: basis === 'bfsg' ? null : 'partial',
     fullNeedsConfirmation: true,
     failed: [{ number: '1.1.1', name: 'Non-text Content', note: 'Logo without a text alternative' }],
     missing: statementMissing(input.template, content),
+  }
+}
+
+/**
+ * A conformance report drafted from a fake audit: the WCAG tables hold two criteria each (1.1.1 failed, 2.1.1 passed,
+ * 1.4.3 not evaluated), and the Section 508 edition adds a functional performance chapter and a hardware chapter.
+ */
+export function draftConformance(found: Audit, index: number, input: { edition: ConformanceEdition; language: ProjectLanguage }): ConformanceReport {
+  const row = (number: string, name: string, level: string | null, auditStatus: ConformanceChapter['rows'][number]['auditStatus'], suggested: ConformanceChapter['rows'][number]['suggested']) => ({
+    number,
+    name,
+    nameLanguage: null,
+    wcagLevel: level,
+    wcagVersion: level ? '2.0' : null,
+    auditStatus,
+    auditNote: number === '1.1.1' ? 'Logo without a text alternative' : null,
+    pagesFailed: number === '1.1.1' ? 1 : 0,
+    pagesChecked: auditStatus ? 2 : 0,
+    suggested,
+    level: null,
+    remarks: null,
+  })
+  const chapters: ConformanceChapter[] = [
+    {
+      id: 'success_criteria_level_a',
+      standard: 'wcag',
+      seeWcag: false,
+      usuallyNotApplicable: false,
+      notApplicable: false,
+      notes: null,
+      rows: [row('1.1.1', 'Non-text Content', 'A', 'failed', 'partiallySupports'), row('2.1.1', 'Keyboard', 'A', 'passed', 'supports')],
+    },
+    {
+      id: 'success_criteria_level_aa',
+      standard: 'wcag',
+      seeWcag: false,
+      usuallyNotApplicable: false,
+      notApplicable: false,
+      notes: null,
+      rows: [row('1.4.3', 'Contrast (Minimum)', 'AA', 'notEvaluated', 'notEvaluated')],
+    },
+  ]
+  if (input.edition === 'section508' || input.edition === 'international') {
+    chapters.push(
+      {
+        id: 'functional_performance_criteria',
+        standard: 'section508',
+        seeWcag: false,
+        usuallyNotApplicable: false,
+        notApplicable: false,
+        notes: null,
+        rows: [{ ...row('302.1', 'Without Vision', null, null, null), nameLanguage: input.language === 'en' ? null : 'en' }],
+      },
+      {
+        id: 'hardware',
+        standard: 'section508',
+        seeWcag: false,
+        usuallyNotApplicable: true,
+        notApplicable: false,
+        notes: null,
+        rows: [{ ...row('402.2.1', 'Information Displayed On-Screen', null, null, null), nameLanguage: input.language === 'en' ? null : 'en' }],
+      },
+    )
+  }
+  const report: ConformanceReport = {
+    id: `0193b0e0-0000-7000-b000-${String(index).padStart(12, '0')}`,
+    auditId: found.id,
+    edition: input.edition,
+    language: input.language,
+    content: {
+      productName: project.name,
+      productVersion: null,
+      productDescription: project.baseUrl,
+      reportDate: '2026-12-05',
+      vendorName: found.institution,
+      contactName: null,
+      contactEmail: null,
+      contactPhone: null,
+      contactUrl: null,
+      authorName: found.auditor,
+      authorCompany: null,
+      authorEmail: null,
+      notes: null,
+      evaluationMethods: null,
+      legalDisclaimer: null,
+      chapters: [],
+      entries: [],
+    },
+    createdAt: '2026-12-05T09:30:00Z',
+    updatedAt: '2026-12-05T09:30:00Z',
+    audit: {
+      auditId: found.id,
+      auditName: found.name,
+      date: found.date,
+      auditor: found.auditor,
+      standard: found.standard,
+      standardVersion: null,
+      wcagVersion: found.wcagVersion,
+      wcagLevel: found.wcagLevel,
+      lockedAt: found.lockedAt,
+      projectName: project.name,
+      siteUrl: project.baseUrl,
+      samplePages: found.sample.pages.length,
+      summary: { total: 55, passed: 1, failed: 1, notApplicable: 0, notEvaluated: 53, metPercent: null },
+    },
+    chapters,
+    missing: [],
+    undecided: 0,
+    notEvaluated: 0,
+  }
+  applyConformance(report, report.content)
+  return report
+}
+
+/** Stores the content and works out what is missing, as the API does. */
+export function applyConformance(report: ConformanceReport, content: ConformanceContent) {
+  report.content = content
+  const entries = new Map(content.entries.map((entry) => [`${entry.chapter}|${entry.number}`, entry]))
+  const left = new Map(content.chapters.map((chapter) => [chapter.chapter, chapter]))
+  let undecided = 0
+  let notEvaluated = 0
+  for (const chapter of report.chapters) {
+    chapter.notApplicable = left.get(chapter.id)?.notApplicable ?? false
+    chapter.notes = left.get(chapter.id)?.notes ?? null
+    for (const row of chapter.rows) {
+      const entry = entries.get(`${chapter.id}|${row.number}`)
+      row.level = entry?.level ?? null
+      row.remarks = entry?.remarks ?? null
+      if (!chapter.notApplicable && !row.level) undecided++
+      if (!chapter.notApplicable && row.level === 'notEvaluated') notEvaluated++
+    }
+  }
+  const empty = (value: string | null) => !value?.trim()
+  const missing: string[] = []
+  if (empty(content.productName)) missing.push('productName')
+  if (!content.reportDate) missing.push('reportDate')
+  if (empty(content.vendorName)) missing.push('vendorName')
+  if (empty(content.contactEmail)) missing.push('contactEmail')
+  if (empty(content.evaluationMethods)) missing.push('evaluationMethods')
+  if (undecided > 0) missing.push('levels')
+  report.missing = missing
+  report.undecided = undecided
+  report.notEvaluated = notEvaluated
+}
+
+function conformanceSummary(report: ConformanceReport): ConformanceReportSummary {
+  return {
+    id: report.id,
+    edition: report.edition,
+    language: report.language,
+    productName: report.content.productName,
+    missing: report.missing.length,
+    undecided: report.undecided,
+    notEvaluated: report.notEvaluated,
+    createdAt: report.createdAt,
+    updatedAt: report.updatedAt,
   }
 }
 
@@ -3884,7 +5065,7 @@ export function statementMissing(template: StatementTemplate, content: Statement
   const empty = (value: string | null) => !value?.trim()
   if (empty(content.organisation)) missing.push('organisation')
   if (empty(content.scope)) missing.push('scope')
-  if (template === 'unitedKingdom' && empty(content.siteName)) missing.push('siteName')
+  if ((template === 'unitedKingdom' || template === 'france') && empty(content.siteName)) missing.push('siteName')
   if (template !== 'unitedKingdom' && !bfsg && empty(content.legislation)) missing.push('legislation')
   if (template !== 'unitedKingdom' && empty(content.standard)) missing.push('standard')
   if (!bfsg && !content.status) missing.push('status')
@@ -3901,6 +5082,13 @@ export function statementMissing(template: StatementTemplate, content: Statement
   if (!bfsg && empty(content.feedbackUrl) && empty(content.contactEmail) && empty(content.contactPhone)) missing.push('feedback')
   if (bfsg && empty(content.serviceDescription)) missing.push('serviceDescription')
   if (bfsg && empty(content.serviceDelivery)) missing.push('serviceDelivery')
+  if (template === 'france') {
+    // The RGAA's format links the multi-year plan and names the technologies and the test environment; the recourse is fixed.
+    if (empty(content.multiYearPlanUrl ?? null)) missing.push('multiYearPlanUrl')
+    if (empty(content.technologies ?? null)) missing.push('technologies')
+    if (empty(content.testEnvironment ?? null)) missing.push('testEnvironment')
+    return missing
+  }
   if (template !== 'unitedKingdom' && empty(content.enforcementBody)) missing.push('enforcementBody')
   if (template !== 'unitedKingdom' && !bfsg && empty(content.enforcementUrl)) missing.push('enforcementUrl')
   return missing

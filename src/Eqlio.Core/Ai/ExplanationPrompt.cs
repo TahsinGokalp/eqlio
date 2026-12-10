@@ -50,6 +50,9 @@ public static partial class ExplanationPrompt
 
     public static IReadOnlyCollection<string> SupportedLanguages => Languages.Keys;
 
+    /// <summary>The language's name in English as the prompts write it, such as <c>Turkish</c>; English when unknown.</summary>
+    public static string LanguageName(string language) => Languages.GetValueOrDefault(language, Languages["en"]).Name;
+
     /// <summary>The selector as sent: trimmed and cut to <see cref="MaxSelectorLength"/>.</summary>
     public static string Selector(string? selector) => Cut(selector?.Trim() ?? string.Empty, MaxSelectorLength);
 

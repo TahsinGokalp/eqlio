@@ -1,0 +1,188 @@
+{
+  "title": "Konformitätsberichte zur Barrierefreiheit",
+  "documentTitle": "Konformitätsberichte zur Barrierefreiheit: {name}",
+  "intro": "Entwerfen Sie aus diesem Audit einen Konformitätsbericht zur Barrierefreiheit, wie ihn Käufer von Software oft verlangen: die Angaben zum Produkt und für jedes Kriterium eine Konformitätsstufe mit Bemerkungen. Das Audit schlägt eine Stufe vor; ein Mensch wählt sie und schreibt die Bemerkungen.",
+  "responsibility": "Für den Inhalt eines Konformitätsberichts ist das Unternehmen verantwortlich, das ihn veröffentlicht. Eqlio erstellt einen Entwurf aus dem Audit; Stufen und Bemerkungen werden von Menschen gewählt und geschrieben, und der Bericht ist keine Zertifizierung.",
+  "auditIntro": "Entwerfen Sie aus diesem abgeschlossenen Audit einen Konformitätsbericht zur Barrierefreiheit: WCAG, Section 508, EU (EN 301 549) oder international.",
+  "auditIntroUnlocked": "Sobald das Audit abgeschlossen und gesperrt ist, kann aus ihm ein Konformitätsbericht zur Barrierefreiheit entworfen werden.",
+  "open": "Konformitätsberichte",
+  "backToAudit": "Zurück zum Audit",
+  "notFound": "Dieses Audit wurde nicht gefunden.",
+  "loadFailed": "Die Konformitätsberichte konnten nicht geladen werden. Versuchen Sie es später erneut.",
+  "listHeading": "Konformitätsberichte dieses Audits",
+  "empty": "Aus diesem Audit wurde noch kein Konformitätsbericht entworfen.",
+  "noProduct": "Kein Produktname",
+  "undecidedCount": "Ein Kriterium hat noch keine Stufe | {count} Kriterien haben noch keine Stufe",
+  "missingCount": "Eine Pflichtangabe fehlt | {count} Pflichtangaben fehlen",
+  "incompleteCount": "Nicht vollständig: ein Kriterium nicht bewertet | Nicht vollständig: {count} Kriterien nicht bewertet",
+  "ready": "Bereit für die Dateien",
+  "updated": "Zuletzt geändert am {date}",
+  "unsupported": "Ein Konformitätsbericht wird aus einem Audit nach WCAG oder EN 301 549 entworfen.",
+  "notCompleted": "Ein Konformitätsbericht wird aus einem abgeschlossenen Audit entworfen. Schließen Sie das Audit zuerst ab und sperren Sie es in der Checkliste.",
+  "openChecklist": "Checkliste öffnen",
+  "newHeading": "Konformitätsbericht entwerfen",
+  "editionLegend": "Ausgabe",
+  "edition": {
+    "wcag": "WCAG",
+    "section508": "Section 508",
+    "eu": "EU (EN 301 549)",
+    "international": "International"
+  },
+  "editionHint": {
+    "wcag": "Die WCAG-Erfolgskriterien der Version des Audits, Stufen A und AA (und AAA bei einem Audit der Stufe AAA).",
+    "section508": "Die WCAG-Erfolgskriterien und die Kapitel der Revised Section 508 Standards der Vereinigten Staaten: funktionale Leistungskriterien, Hardware, Software sowie Supportdokumentation und -dienste.",
+    "eu": "Die WCAG-Erfolgskriterien und die Abschnitte der europäischen Norm EN 301 549 V3.2.1, die keine WCAG-Erfolgskriterien sind.",
+    "international": "Die WCAG-Erfolgskriterien, die Kapitel von Revised Section 508 und die Abschnitte von EN 301 549 in einem Bericht."
+  },
+  "language": "Sprache des Berichts",
+  "languageHint": "Ein Konformitätsbericht wird auf Englisch, Türkisch oder Deutsch geschrieben, unabhängig von der Sprache dieser Oberfläche.",
+  "create": "Bericht entwerfen",
+  "creating": "Wird entworfen …",
+  "createFailed": "Der Bericht konnte nicht entworfen werden. Versuchen Sie es erneut.",
+  "level": {
+    "supports": "Unterstützt",
+    "partiallySupports": "Unterstützt teilweise",
+    "doesNotSupport": "Unterstützt nicht",
+    "notApplicable": "Nicht anwendbar",
+    "notEvaluated": "Nicht bewertet"
+  },
+  "standard": {
+    "wcag": "WCAG {version}",
+    "section508": "Revised Section 508",
+    "en301549": "EN 301 549"
+  },
+  "chapter": {
+    "success_criteria_level_a": "Erfolgskriterien, Stufe A",
+    "success_criteria_level_aa": "Erfolgskriterien, Stufe AA",
+    "success_criteria_level_aaa": "Erfolgskriterien, Stufe AAA",
+    "functional_performance_criteria": "Kapitel 3: Funktionale Leistungskriterien",
+    "hardware": "Kapitel 4: Hardware",
+    "software": "Kapitel 5: Software",
+    "support_documentation_and_services": "Kapitel 6: Supportdokumentation und -dienste",
+    "en_301_549_functional_performance": "Abschnitt 4: Funktionale Leistungsmerkmale",
+    "en_301_549_generic_requirements": "Abschnitt 5: Allgemeine Anforderungen",
+    "en_301_549_ict_with_two-way_voice": "Abschnitt 6: IKT mit Zwei-Wege-Sprachkommunikation",
+    "en_301_549_ict_with_video": "Abschnitt 7: IKT mit Videofunktionen",
+    "en_301_549_hardware": "Abschnitt 8: Hardware",
+    "en_301_549_web": "Abschnitt 9: Web",
+    "en_301_549_non-web-documents": "Abschnitt 10: Nicht-Web-Dokumente",
+    "en_301_549_software": "Abschnitt 11: Software",
+    "en_301_549_documentation_and_support_services": "Abschnitt 12: Dokumentation und Unterstützungsdienste",
+    "en_301_549_ict_providing_relay_or_emergency_service_access": "Abschnitt 13: IKT mit Zugang zu Vermittlungs- oder Notdiensten"
+  },
+  "files": {
+    "heading": "HTML und PDF",
+    "intro": "Eine barrierefreie HTML-Seite und derselbe Bericht als getaggtes PDF in der Sprache des Berichts. Sie zeigen den Bericht so, wie er beim Erstellen gespeichert war.",
+    "incomplete": "Dem Bericht fehlen noch Pflichtangaben. Siehe die Liste oben auf der Seite.",
+    "language": "Die Dateien werden in {language} geschrieben, der Sprache des Berichts.",
+    "create": "Dateien erstellen"
+  },
+  "downloads": {
+    "heading": "Bearbeitbares Dokument und OpenACR",
+    "intro": "Ein Textdokument (.docx) zum Weiterbearbeiten und der Bericht als OpenACR-Datei (YAML), dem maschinenlesbaren Format des OpenACR-Projekts der GSA. Beide werden aus dem zuletzt gespeicherten Bericht geschrieben.",
+    "notYet": "Verfügbar, sobald die Pflichtangaben gemacht sind und jedes Kriterium eine Stufe hat.",
+    "document": "Dokument herunterladen (.docx)",
+    "openacr": "OpenACR herunterladen (YAML)"
+  },
+  "editor": {
+    "title": "Konformitätsbericht",
+    "documentTitle": "Konformitätsbericht: {edition}",
+    "back": "Zurück zu den Konformitätsberichten",
+    "notFound": "Dieser Konformitätsbericht wurde nicht gefunden.",
+    "fromAudit": {
+      "heading": "Aus dem Audit",
+      "counts": "{total} Kriterien: {passed} bestanden, {failed} nicht bestanden, {notApplicable} nicht anwendbar, {notEvaluated} nicht bewertet.",
+      "suggestions": "Jedes Kriterium zeigt die Stufe, auf die das Audit hinweist: bestanden ist „unterstützt“, ein Fehler auf weniger als der Hälfte der Seiten der Stichprobe „unterstützt teilweise“, ein Fehler auf mehr Seiten oder für das ganze Kriterium „unterstützt nicht“, nicht bewertet bleibt „nicht bewertet“. Nichts wird für Sie gewählt."
+    },
+    "suggestions": {
+      "button": "Vorschläge des Audits übernehmen",
+      "count": "Kein Vorschlag mehr zu übernehmen. | Ein Kriterium oder Kapitel ohne Stufe kann den Vorschlag übernehmen. | {count} Kriterien oder Kapitel ohne Stufe können den Vorschlag übernehmen.",
+      "applied": "Vorschläge übernommen: {levels} Stufen, {chapters} Kapitel als nicht anwendbar ausgelassen. Prüfen Sie sie und speichern Sie."
+    },
+    "incomplete": "Solange ein Kriterium als nicht bewertet markiert ist, sagt der Bericht, dass er nicht vollständig ist. | Solange {count} Kriterien als nicht bewertet markiert sind, sagt der Bericht, dass er nicht vollständig ist.",
+    "missing": {
+      "heading": "Bevor die Dateien erstellt werden können",
+      "intro": "Die Dateien werden erstellt, sobald Folgendes angegeben ist:",
+      "levels": "Eine Stufe für ein weiteres Kriterium | Eine Stufe für {count} weitere Kriterien"
+    },
+    "sections": {
+      "product": "Produkt",
+      "contact": "Unternehmen und Kontakt",
+      "evaluation": "Bewertung"
+    },
+    "fields": {
+      "productName": "Produktname",
+      "productVersion": "Version",
+      "productDescription": "Produktbeschreibung",
+      "reportDate": "Berichtsdatum",
+      "vendorName": "Unternehmen",
+      "contactName": "Ansprechperson",
+      "contactEmail": "Kontakt-E-Mail",
+      "contactPhone": "Kontakttelefon",
+      "contactUrl": "Kontaktseite",
+      "authorName": "Erstellt von",
+      "authorCompany": "Deren Organisation",
+      "authorEmail": "Deren E-Mail",
+      "notes": "Anmerkungen",
+      "evaluationMethods": "Verwendete Bewertungsmethoden",
+      "legalDisclaimer": "Rechtlicher Hinweis"
+    },
+    "hints": {
+      "vendorName": "Der Titel des Berichts lautet „Konformitätsbericht zur Barrierefreiheit: [Unternehmen]“.",
+      "author": "Wenn jemand anderes als das Unternehmen den Bericht erstellt hat, zum Beispiel ein Dritter:",
+      "evaluationMethods": "Wie das Produkt getestet wurde: zum Beispiel ein manuelles Audit einer Stichprobe von Seiten mit Tastatur und Screenreadern sowie automatische Prüfungen."
+    },
+    "chapters": {
+      "heading": "Kriterien",
+      "intro": "Wählen Sie für jedes Kriterium eine Stufe und begründen Sie sie in den Bemerkungen. Ein Kapitel, das für das Produkt nicht gilt, etwa Hardware bei einer Website, kann als Ganzes ausgelassen werden.",
+      "navLabel": "Kapitel",
+      "leftOut": "als nicht anwendbar ausgelassen",
+      "undecided": "ein Kriterium ohne Stufe | {count} Kriterien ohne Stufe",
+      "seeWcag": "Die Anforderungen von Abschnitt 9 sind die WCAG-Erfolgskriterien der Stufen A und AA; sie werden in den WCAG-Tabellen berichtet.",
+      "notApplicable": "Dieses Kapitel gilt nicht für das Produkt",
+      "usuallyNotApplicable": "Bei einer Website meist ausgelassen.",
+      "notes": "Anmerkungen zu {chapter}"
+    },
+    "row": {
+      "audit": "Audit: {facts}.",
+      "notInAudit": "nicht Teil des Audits",
+      "status": {
+        "passed": "bestanden",
+        "failed": "nicht bestanden",
+        "notApplicable": "nicht anwendbar",
+        "notEvaluated": "nicht bewertet"
+      },
+      "failedPages": "{status} auf {failed} von {checked} geprüften Seiten",
+      "suggested": "Vorschlag: {level}.",
+      "note": "Anmerkung im Audit: {note}",
+      "level": "Stufe für {number}",
+      "choose": "Stufe wählen",
+      "useSuggestion": "Vorschlag übernehmen",
+      "useSuggestionLabel": "für {number}",
+      "suggestionUsed": "{number}: {level} gewählt.",
+      "remarks": "Bemerkungen zu {number}"
+    },
+    "errors": {
+      "url": "Geben Sie eine Adresse ein, die mit https:// oder http:// beginnt.",
+      "email": "Geben Sie eine gültige E-Mail-Adresse ein.",
+      "length": "Der Text ist zu lang.",
+      "entries": "Einige Stufen oder Bemerkungen konnten nicht gespeichert werden. Prüfen Sie die Bemerkungen: Jede darf höchstens 2000 Zeichen lang sein."
+    },
+    "unsaved": "Änderungen bleiben erst nach dem Speichern erhalten. Ein Kriterium hat noch keine Stufe. | Änderungen bleiben erst nach dem Speichern erhalten. {count} Kriterien haben noch keine Stufe.",
+    "save": "Bericht speichern",
+    "saving": "Wird gespeichert …",
+    "saved": "Der Bericht wurde gespeichert.",
+    "saveFailed": "Der Bericht konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "delete": {
+      "heading": "Diesen Bericht löschen",
+      "intro": "Mit dem Bericht werden auch seine Dateien gelöscht. Das Audit ändert sich nicht.",
+      "button": "Bericht löschen",
+      "title": "Diesen Konformitätsbericht löschen?",
+      "body": "Der Bericht und seine Dateien werden gelöscht. Das kann nicht rückgängig gemacht werden.",
+      "confirm": "Löschen",
+      "deleting": "Wird gelöscht …",
+      "done": "Der Bericht wurde gelöscht.",
+      "failed": "Der Bericht konnte nicht gelöscht werden. Versuchen Sie es erneut."
+    }
+  }
+}

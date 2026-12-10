@@ -15,6 +15,7 @@ public enum ScopeKind
     AuditReport,
     ReportShare,
     AltText,
+    AiReviewFinding,
 }
 
 /// <summary>Endpoint metadata: see <see cref="ProjectScope.ChecksProjectRolesItself"/>.</summary>
@@ -41,6 +42,7 @@ public static class ProjectScope
         ("/api/audit-reports/{reportId:", "reportId", ScopeKind.AuditReport),
         ("/api/report-shares/{id:", "id", ScopeKind.ReportShare),
         ("/api/alt-text/{id:", "id", ScopeKind.AltText),
+        ("/api/ai-review/findings/{findingId:", "findingId", ScopeKind.AiReviewFinding),
     ];
 
     /// <summary>The route parameter that names the request's project, or null when the route names none.</summary>
@@ -72,6 +74,13 @@ public static class ProjectScope
     {
         IQueryable<Guid?>? teams = kind switch
         {
+            ScopeKind.AiReviewFinding => long.TryParse(value, out var findingId)
+                ? from finding in db.AiReviewFindings
+                  join scan in db.Scans on finding.ScanId equals scan.Id
+                  join project in db.Projects on scan.ProjectId equals project.Id
+                  where finding.Id == findingId
+                  select project.TeamId
+                : null,
             ScopeKind.Issue => long.TryParse(value, out var issueId)
                 ? from issue in db.Issues
                   join project in db.Projects on issue.ProjectId equals project.Id

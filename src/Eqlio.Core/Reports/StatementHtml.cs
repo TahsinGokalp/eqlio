@@ -12,7 +12,8 @@ namespace Eqlio.Core.Reports;
 /// the official texts, and in Eqlio's Turkish translation;</item>
 /// <item>Germany: the model with what § 12b BGG and § 7 BITV 2.0 add, or the information annex 3 of the BFSG asks of a
 /// service provider;</item>
-/// <item>the United Kingdom government's sample statement, keeping the wording it marks as legally required.</item>
+/// <item>the United Kingdom government's sample statement, keeping the wording it marks as legally required;</item>
+/// <item>France: the déclaration d'accessibilité in the format the RGAA makes mandatory, with the audit's rates.</item>
 /// </list>
 /// Everything a person entered is written as text. The page says that the organisation is responsible for it.
 /// </summary>
@@ -28,6 +29,7 @@ public static class StatementHtml
             StatementTemplate.UnitedKingdom => $"Accessibility statement for {view.Content.SiteName}",
             StatementTemplate.Germany when view.Content.Basis == GermanBasis.Bfsg => "Informationen zur Barrierefreiheit",
             StatementTemplate.Germany => "Erklärung zur Barrierefreiheit",
+            StatementTemplate.France => "Déclaration d'accessibilité",
             _ => Eu.For(view.Language).Title,
         };
 
@@ -47,6 +49,9 @@ public static class StatementHtml
                 break;
             case StatementTemplate.Germany when view.Content.Basis == GermanBasis.Bfsg:
                 Bfsg(writer, view);
+                break;
+            case StatementTemplate.France:
+                France(writer, view);
                 break;
             default:
                 European(writer, view);
@@ -71,6 +76,7 @@ public static class StatementHtml
             "pl" => $"Za treść tego oświadczenia i jej prawidłowość odpowiada {organisation}.",
             "pt" => $"{organisation} é responsável por esta declaração e pela exatidão do seu conteúdo.",
             "nl" => $"{organisation} is verantwoordelijk voor deze verklaring en de juistheid van de inhoud.",
+            "fr" => $"{organisation} est responsable de cette déclaration et de l'exactitude de son contenu.",
             _ => $"{organisation} is responsible for this statement and the accuracy of what it says.",
         };
     }
@@ -745,6 +751,147 @@ public static class StatementHtml
             writer.Raw("<p>").Link(c.ReportUrl, "You can read the full accessibility test report").Raw(".</p>\n");
         }
     }
+
+    /// <summary>
+    /// The French statement, section by section as the RGAA's mandatory format has it: the commitment and the plans,
+    /// the compliance status with the share of criteria met and the average rate, the non-accessible content in its
+    /// three parts, how the statement was established (technologies, test environment, tools, pages checked), the
+    /// feedback mechanism and the recourse to the Défenseur des droits, whose wording is fixed.
+    /// </summary>
+    private static void France(ReportHtml.Writer writer, StatementView view)
+    {
+        var c = view.Content;
+        var culture = CultureInfo.GetCultureInfo("fr-FR");
+        string Day(DateOnly date) => date.ToString("d MMMM yyyy", culture);
+        var mobile = view.Audit.Platform == AuditPlatform.Mobile;
+        var service = c.SiteName ?? c.Scope ?? string.Empty;
+
+        writer.Raw("<p>").Text($"{c.Organisation} s'engage à rendre {(mobile ? "son application mobile" : "son site internet")} accessible conformément à {c.Legislation ?? StatementRules.FrenchLegislation}.").Raw("</p>\n");
+        if (c.MultiYearPlanUrl is not null || c.ActionPlanUrl is not null)
+        {
+            writer.Raw("<p>").Text("À cette fin, il met en œuvre la stratégie et les actions suivantes :").Raw("</p>\n<ul>\n");
+            if (c.MultiYearPlanUrl is not null)
+            {
+                writer.Raw("<li>").Link(c.MultiYearPlanUrl, "Schéma pluriannuel de mise en accessibilité").Raw("</li>\n");
+            }
+
+            if (c.ActionPlanUrl is not null)
+            {
+                writer.Raw("<li>").Link(c.ActionPlanUrl, "Plan d'action de l'année en cours").Raw("</li>\n");
+            }
+
+            writer.Raw("</ul>\n");
+        }
+
+        Paragraph(writer, $"Cette déclaration d'accessibilité s'applique à {c.Scope}.");
+
+        writer.Raw("<h2>").Text("État de conformité").Raw("</h2>\n");
+        var status = c.Status switch
+        {
+            ComplianceStatus.Full => "totalement conforme",
+            ComplianceStatus.Partial => "partiellement conforme",
+            _ => "non conforme",
+        };
+        Paragraph(writer, $"{service} est {status} avec {c.Standard}.");
+
+        writer.Raw("<h3>").Text("Résultats des tests").Raw("</h3>\n");
+        var by = c.Method == EvaluationMethod.ThirdParty
+            ? view.Audit.Auditor is { } auditor ? $"par {auditor}" : "par un prestataire externe"
+            : "en interne";
+        writer.Raw("<p>").Text($"L'audit de conformité réalisé {by} révèle que :").Raw("</p>\n<ul>\n");
+        var rates = view.Audit.Rgaa;
+        writer.Raw("<li>").Text(rates?.Percentage is { } percentage
+            ? $"{RgaaReportHtml.Percent(percentage)} des critères du RGAA sont respectés ;"
+            : "le pourcentage de critères du RGAA respectés n'a pas pu être calculé.").Raw("</li>\n");
+        if (rates?.Average is { } average)
+        {
+            writer.Raw("<li>").Text($"le taux moyen de conformité du service en ligne s'élève à {RgaaReportHtml.Percent(average)}.").Raw("</li>\n");
+        }
+
+        writer.Raw("</ul>\n");
+        Paragraphs(writer, c.MethodNote);
+        if (c.ReportUrl is not null)
+        {
+            writer.Raw("<p>").Link(c.ReportUrl, "Consulter le rapport d'audit").Raw("</p>\n");
+        }
+
+        writer.Raw("<h2>").Text("Contenus non accessibles").Raw("</h2>\n");
+        Paragraph(writer, "Les contenus listés ci-dessous ne sont pas accessibles pour les raisons suivantes.");
+        writer.Raw("<h3>").Text("Non-conformité").Raw("</h3>\n");
+        if (c.NonCompliances.Count == 0)
+        {
+            Paragraph(writer, "Aucune non-conformité n'est à signaler.");
+        }
+        else
+        {
+            writer.Raw("<ul>\n");
+            foreach (var item in c.NonCompliances)
+            {
+                writer.Raw("<li>").Text(item.Text).Raw("</li>\n");
+            }
+
+            writer.Raw("</ul>\n");
+        }
+
+        writer.Raw("<h3>").Text("Dérogations pour charge disproportionnée").Raw("</h3>\n");
+        Paragraphs(writer, c.DisproportionateBurden ?? "Aucune dérogation pour charge disproportionnée n'est invoquée.");
+        writer.Raw("<h3>").Text("Contenus non soumis à l'obligation d'accessibilité").Raw("</h3>\n");
+        Paragraphs(writer, c.OutOfScope ?? "Aucun contenu non soumis à l'obligation d'accessibilité n'est à signaler.");
+        Section(writer, 3, "Alternatives accessibles", c.Alternatives);
+
+        writer.Raw("<h2>").Text("Établissement de cette déclaration d'accessibilité").Raw("</h2>\n");
+        var prepared = $"Cette déclaration a été établie le {Day(c.PreparedOn ?? view.Audit.Date)}.";
+        if (c.LastReviewedOn is { } reviewed)
+        {
+            prepared += $" Elle a été mise à jour le {Day(reviewed)}.";
+        }
+
+        Paragraph(writer, prepared);
+        Section(writer, 3, mobile ? "Technologies utilisées pour la réalisation de l'application mobile" : "Technologies utilisées pour la réalisation du site web", c.Technologies);
+        if (c.TestEnvironment is not null)
+        {
+            writer.Raw("<h3>").Text("Environnement de test").Raw("</h3>\n");
+            Paragraph(writer, "Agents utilisateurs, technologies d'assistance et outils utilisés pour vérifier l'accessibilité :");
+            Paragraphs(writer, c.TestEnvironment);
+        }
+
+        Section(writer, 3, "Outils utilisés lors de l'évaluation", c.Tools);
+        writer.Raw("<h3>").Text(mobile ? "Écrans de l'application ayant fait l'objet de la vérification de conformité" : "Pages du site ayant fait l'objet de la vérification de conformité").Raw("</h3>\n");
+        if (view.Audit.PageUrls is { Count: > 0 } pages)
+        {
+            writer.Raw("<ul>\n");
+            foreach (var page in pages)
+            {
+                writer.Raw("<li>").Text(page).Raw("</li>\n");
+            }
+
+            writer.Raw("</ul>\n");
+        }
+        else
+        {
+            Paragraph(writer, $"L'audit a porté sur {c.Scope} dans son ensemble.");
+        }
+
+        writer.Raw("<h2>").Text("Retour d'information et contact").Raw("</h2>\n");
+        Paragraph(writer, $"Si vous n'arrivez pas à accéder à un contenu ou à un service, vous pouvez contacter le responsable {(mobile ? "de l'application mobile" : "du site internet")} pour être orienté vers une alternative accessible ou obtenir le contenu sous une autre forme.");
+        Contact(writer, c, "Envoyer un message", "Courriel", "Téléphone");
+        Improvements(writer, c);
+
+        writer.Raw("<h2>").Text("Voies de recours").Raw("</h2>\n");
+        Paragraph(writer, "Cette procédure est à utiliser dans le cas suivant : vous avez signalé au responsable du site internet un défaut d'accessibilité qui vous empêche d'accéder à un contenu ou à un des services du portail et vous n'avez pas obtenu de réponse satisfaisante.");
+        writer.Raw("<ul>\n<li>").Link(FrenchRightsContactUrl, "Écrire un message au Défenseur des droits").Raw("</li>\n");
+        writer.Raw("<li>").Link(FrenchRightsDelegatesUrl, "Contacter le délégué du Défenseur des droits près de chez vous").Raw("</li>\n");
+        writer.Raw("<li>").Text("Envoyer un courrier par la poste (gratuit, ne pas mettre de timbre) : Défenseur des droits, Libre réponse 71120, 75342 Paris CEDEX 07").Raw("</li>\n</ul>\n");
+    }
+
+    private static void Improvements(ReportHtml.Writer writer, StatementContent c) =>
+        Section(writer, 3, "Améliorations prévues", c.Improvements);
+
+    /// <summary>The Défenseur des droits' contact form, as the RGAA's model statement links it.</summary>
+    public const string FrenchRightsContactUrl = "https://www.defenseurdesdroits.fr/nous-contacter-355";
+
+    /// <summary>The map of the Défenseur des droits' delegates, as the RGAA's model statement links it.</summary>
+    public const string FrenchRightsDelegatesUrl = "https://www.defenseurdesdroits.fr/carte-des-delegues";
 
     /// <summary>The enforcement body, or the Schlichtungsstelle, or the market surveillance authority: name, link, contact.</summary>
     private static void Body(ReportHtml.Writer writer, StatementContent c)

@@ -143,6 +143,8 @@ public static class AccountServices
         services.AddHttpClient(OidcProvider.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(20))
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
         services.AddSingleton<OidcProvider>();
+        services.AddSingleton<SamlProvider>();
+        services.AddSingleton<LdapDirectory>();
         return services;
     }
 

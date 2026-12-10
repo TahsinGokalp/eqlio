@@ -250,8 +250,10 @@ public static class GuidedTestEndpoints
             }
 
             result.Outcome = outcome;
+            result.Version++;
             result.UpdatedBy = userId;
             result.UpdatedAt = now;
+            await AuditWorkspaceEndpoints.ResultsChangedAsync(db, auditId, number, cancellationToken);
             db.AuditResultChanges.Add(new AuditResultChange
             {
                 AuditId = auditId,

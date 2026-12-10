@@ -120,7 +120,9 @@ public record CriterionDto(string Number, string Name, string Level, string Vers
                     ? new CriterionDto(number, name, string.Empty, string.Empty, number)
                     : Core.Audits.Europe.BitvSteps.IsLawCheck(number) && Core.Audits.Europe.BitvSteps.OwnName(number, language) is { } check
                         ? new CriterionDto(number, check, string.Empty, string.Empty)
-                        : null)
+                        : Core.Audits.France.Rgaa.Find(number) is { } rgaa
+                            ? new CriterionDto(number, rgaa.Title, string.Empty, string.Empty)
+                            : null)
             .OfType<CriterionDto>(),
     ];
 }

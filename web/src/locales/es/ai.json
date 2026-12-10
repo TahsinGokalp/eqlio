@@ -14,7 +14,11 @@
     "altText": "Sugerir texto alternativo",
     "altTextHint": "Sugiere alternativas textuales para imágenes a partir de la imagen y su entorno. Necesita un modelo que pueda ver imágenes; la propia imagen se envía al proveedor.",
     "summary": "Resumir un análisis",
-    "summaryHint": "Resume un análisis terminado para responsables: los problemas más importantes, a quién afectan más, las tres correcciones que más aportan y el cambio desde el último análisis. Solo se envían recuentos, nombres de reglas y criterios y la comparación; ningún contenido de las páginas."
+    "summaryHint": "Resume un análisis terminado para responsables: los problemas más importantes, a quién afectan más, las tres correcciones que más aportan y el cambio desde el último análisis. Solo se envían recuentos, nombres de reglas y criterios y la comparación; ningún contenido de las páginas.",
+    "assistant": "Responder preguntas sobre un proyecto",
+    "assistantHint": "Responde en un chat de la página del proyecto a preguntas sobre sus resultados, leyendo problemas, análisis, comparaciones, ayuda de reglas y criterios WCAG con herramientas de solo lectura. Necesita un modelo que pueda llamar herramientas. El marcado, las direcciones de las páginas y los comentarios del proyecto se envían al proveedor.",
+    "review": "Revisar la redacción",
+    "reviewHint": "Revisa los textos de enlaces y botones, los encabezados y etiquetas y el lenguaje claro de las páginas de un análisis cuando una persona inicia una revisión. Se envían al proveedor el texto de las páginas, las direcciones de los enlaces, los encabezados y las etiquetas. Los textos alternativos se revisan con el modelo de «Sugerir texto alternativo»."
   },
   "providers": {
     "title": "Proveedores",
@@ -126,5 +130,28 @@
     "deleting": "Eliminando…",
     "deleted": "Proveedor eliminado.",
     "failed": "No se ha podido eliminar el proveedor. Inténtelo de nuevo."
+  },
+  "assistant": {
+    "title": "Conversaciones con el asistente",
+    "hint": "Las conversaciones pertenecen a quien preguntó; nadie más puede leerlas. Se eliminan tras los días indicados abajo sin una pregunta nueva.",
+    "keepDays": "Conservar conversaciones (días)",
+    "keepDaysHint": "Desde la última pregunta, de {min} a {max} días.",
+    "keepDaysError": "Escriba un número entero de {min} a {max}.",
+    "daily": "Solicitudes por persona y día",
+    "dailyHint": "Solicitudes al modelo en 24 horas; una pregunta usa una, y una más cada vez que el modelo lee datos. Déjelo vacío para no tener límite.",
+    "dailyError": "Escriba un número entero de 1 a {max}, o déjelo vacío.",
+    "save": "Guardar ajustes del asistente",
+    "saved": "Ajustes del asistente guardados.",
+    "failed": "No se pudieron guardar los ajustes del asistente. Inténtelo de nuevo.",
+    "loadFailed": "No se pudieron cargar los ajustes del asistente."
+  },
+  "review": {
+    "title": "Revisión con IA",
+    "hint": "Las revisiones que se pueden iniciar en un análisis. Cada una se activa o desactiva por separado; una revisión necesita además un modelo.",
+    "legend": "Revisiones ofrecidas",
+    "save": "Guardar los ajustes de revisión",
+    "saved": "Ajustes de revisión guardados.",
+    "failed": "No se han podido guardar los ajustes de revisión. Inténtelo de nuevo.",
+    "loadFailed": "No se han podido cargar los ajustes de revisión."
   }
 }

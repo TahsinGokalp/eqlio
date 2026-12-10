@@ -11,6 +11,16 @@
           "Hangfire.NetCore": "[1.8.25]"
         }
       },
+      "ITfoxtec.Identity.Saml2": {
+        "type": "Direct",
+        "requested": "[4.23.1, )",
+        "resolved": "4.23.1",
+        "contentHash": "N8VJ6FTtKE+s2c/v3ghsGtDAdyPaWSo0CTXXs0eylZueDqoQSqnOhKNy2y6aYOZ7BOm9egD8Yp8joYIx0z3b9Q==",
+        "dependencies": {
+          "Microsoft.IdentityModel.Tokens.Saml": "8.23.0",
+          "System.ServiceModel.Primitives": "10.1.0"
+        }
+      },
       "Microsoft.AspNetCore.OpenApi": {
         "type": "Direct",
         "requested": "[11.0.0, )",
@@ -44,6 +54,25 @@
         "dependencies": {
           "Microsoft.IdentityModel.Protocols": "8.25.0",
           "System.IdentityModel.Tokens.Jwt": "8.25.0"
+        }
+      },
+      "Microsoft.IdentityModel.Tokens.Saml": {
+        "type": "Direct",
+        "requested": "[8.25.0, )",
+        "resolved": "8.25.0",
+        "contentHash": "oPlw53eEOsWteCRysUgniUPSrHLB1H01ccBpSXF1iFQA23zWAzZhzWogqN7GgVywrecY52hNdPa55QegIR7eNw==",
+        "dependencies": {
+          "Microsoft.IdentityModel.Tokens": "8.25.0",
+          "Microsoft.IdentityModel.Xml": "8.25.0"
+        }
+      },
+      "Novell.Directory.Ldap.NETStandard": {
+        "type": "Direct",
+        "requested": "[4.1.0, )",
+        "resolved": "4.1.0",
+        "contentHash": "TKYw9ErtpSpnNsD59zDWNyG+I7vNnrjx3MVtJfPC0fTJRX3ABfMUG7dEaEbzaIhvDWsoyCUMcoJiakew+96RsA==",
+        "dependencies": {
+          "Microsoft.Bcl.AsyncInterfaces": "10.0.15"
         }
       },
       "Cronos": {
@@ -116,6 +145,11 @@
         "dependencies": {
           "Microsoft.EntityFrameworkCore.Relational": "11.0.0"
         }
+      },
+      "Microsoft.Bcl.AsyncInterfaces": {
+        "type": "Transitive",
+        "resolved": "10.0.15",
+        "contentHash": "FgW54xgaEM6RGqJQxJpxYJ9RzqXyCtZya77B1VdAJLIepgwuTLvbwdcJgyJNbD7gHiYEnbiI/u0P8x1xBTbU0A=="
       },
       "Microsoft.Bcl.Cryptography": {
         "type": "Transitive",
@@ -259,6 +293,14 @@
           "Microsoft.IdentityModel.Logging": "8.25.0"
         }
       },
+      "Microsoft.IdentityModel.Xml": {
+        "type": "Transitive",
+        "resolved": "8.25.0",
+        "contentHash": "cn7SEnP93534ISME5SokixK7bjnDS5iIgh+ndnSWyml5RZhKozBKlFRjYqXiIvrCegHUu+/BlP1L6i1gF1/MkQ==",
+        "dependencies": {
+          "Microsoft.IdentityModel.Tokens": "8.25.0"
+        }
+      },
       "Microsoft.NET.StringTools": {
         "type": "Transitive",
         "resolved": "18.9.6",
@@ -368,6 +410,11 @@
           "Microsoft.IdentityModel.JsonWebTokens": "8.25.0",
           "Microsoft.IdentityModel.Tokens": "8.25.0"
         }
+      },
+      "System.ServiceModel.Primitives": {
+        "type": "Transitive",
+        "resolved": "10.1.0",
+        "contentHash": "aFwU1C7xHmHKGt06PMMmaPWIn3RIP/kmF7WuazlTgSMbwDYXW4wIymax+KZegm2VWWljerevIY6m8EW/F/s1rg=="
       },
       "eqlio.core": {
         "type": "Project",

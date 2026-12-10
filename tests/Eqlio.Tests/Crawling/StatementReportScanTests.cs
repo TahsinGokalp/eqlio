@@ -34,6 +34,8 @@ public sealed class StatementReportScanTests(CrawlFixture fixture, ITestOutputHe
         { "germany", "de", "bfsg", false, false },
         { "unitedKingdom", "en", null, false, false },
         { "unitedKingdom", "en", null, true, true },
+        { "france", "fr", null, false, false },
+        { "france", "fr", null, true, false },
     };
 
     [Theory]
@@ -215,6 +217,28 @@ public sealed class StatementReportScanTests(CrawlFixture fixture, ITestOutputHe
                 yield return "<h2>Zuständige Marktüberwachungsbehörde</h2>";
                 yield return "Für den Inhalt dieser Informationen und ihre Richtigkeit ist";
                 break;
+            case ("france", _, _):
+                yield return "<h1>Déclaration d'accessibilité</h1>";
+                yield return $"s'engage à rendre {(mobile ? "son application mobile" : "son site internet")} accessible conformément à l'article 47 de la loi n° 2005-102 du 11 février 2005.";
+                yield return "<a href=\"https://example.com/schema\">Schéma pluriannuel de mise en accessibilité</a>";
+                yield return "<h2>État de conformité</h2>";
+                yield return "Example portal est partiellement conforme avec le référentiel général d'amélioration de l'accessibilité (RGAA), version 4.1.2.";
+                yield return "<h3>Résultats des tests</h3>";
+                yield return "L'audit de conformité réalisé en interne révèle que :";
+                // 105 of the 106 criteria are met; the home page meets all, the contact page one of the two that apply to it.
+                yield return "99,06\u202f% des critères du RGAA sont respectés ;";
+                yield return "le taux moyen de conformité du service en ligne s'élève à 75\u202f%.";
+                yield return "<h3>Non-conformité</h3>";
+                yield return "<h3>Dérogations pour charge disproportionnée</h3>";
+                yield return "<h3>Contenus non soumis à l'obligation d'accessibilité</h3>";
+                yield return "Cette déclaration a été établie le 4 décembre 2026. Elle a été mise à jour le 1 décembre 2026.";
+                yield return "<h3>Environnement de test</h3>";
+                yield return "<li>https://example.com/contact</li>";
+                yield return "<h2>Retour d'information et contact</h2>";
+                yield return "<h2>Voies de recours</h2>";
+                yield return "<a href=\"https://www.defenseurdesdroits.fr/nous-contacter-355\">Écrire un message au Défenseur des droits</a>";
+                yield return "est responsable de cette déclaration et de l'exactitude de son contenu.";
+                break;
             default:
                 var subject = mobile ? "mobile application" : "website";
                 yield return "<h1>Accessibility statement for Example portal</h1>";
@@ -283,8 +307,35 @@ public sealed class StatementReportScanTests(CrawlFixture fixture, ITestOutputHe
                 new AuditSamplePage { Position = 1, Url = "https://example.com/contact", Title = "Contact", PageType = SamplePageType.Contact, Reason = SamplePageReason.Suggested },
             ],
         };
+        var france = template == StatementTemplate.France;
+        if (france)
+        {
+            audit.Standard = AuditStandard.Rgaa;
+            audit.WcagVersion = "2.1";
+            audit.ChecklistVersion = "4.1.2";
+        }
+
         db.Audits.Add(audit);
-        db.AuditResults.Add(new AuditResult { AuditId = audit.Id, Criterion = "1.1.1", Outcome = AuditOutcome.Fail, UpdatedAt = now });
+        if (france)
+        {
+            // Every criterion met on the home page; on the contact page 3.2 fails, 1.1 is met and the rest do not apply.
+            foreach (var criterion in Eqlio.Core.Audits.France.Rgaa.Criteria)
+            {
+                db.AuditResults.Add(new AuditResult { AuditId = audit.Id, Criterion = criterion.Key, PageUrl = "https://example.com/", Outcome = AuditOutcome.Pass, UpdatedAt = now });
+                db.AuditResults.Add(new AuditResult
+                {
+                    AuditId = audit.Id,
+                    Criterion = criterion.Key,
+                    PageUrl = "https://example.com/contact",
+                    Outcome = criterion.Number switch { "3.2" => AuditOutcome.Fail, "1.1" => AuditOutcome.Pass, _ => AuditOutcome.NotApplicable },
+                    UpdatedAt = now,
+                });
+            }
+        }
+        else
+        {
+            db.AuditResults.Add(new AuditResult { AuditId = audit.Id, Criterion = "1.1.1", Outcome = AuditOutcome.Fail, UpdatedAt = now });
+        }
 
         const string Organisation = "Beispiel <b>Amt</b> — ığüşöçİ";
         var bfsg = basis == GermanBasis.Bfsg;
@@ -304,10 +355,14 @@ public sealed class StatementReportScanTests(CrawlFixture fixture, ITestOutputHe
                 Scope = "https://example.com/ and its subdomains",
                 Legislation = template == StatementTemplate.Germany
                     ? "dem Behindertengleichstellungsgesetz (BGG) und der Barrierefreie-Informationstechnik-Verordnung (BITV 2.0)"
-                    : "the Web Accessibility Act",
-                Standard = template == StatementTemplate.UnitedKingdom ? null : StatementRules.StandardName(language, "2.2", "AA"),
+                    : france ? StatementRules.FrenchLegislation : "the Web Accessibility Act",
+                Standard = template == StatementTemplate.UnitedKingdom ? null
+                    : france ? "le référentiel général d'amélioration de l'accessibilité (RGAA), version 4.1.2"
+                    : StatementRules.StandardName(language, "2.2", "AA"),
                 Status = bfsg ? null : ComplianceStatus.Partial,
-                NonCompliances = [new StatementItem("1.1.1", "The logo has no text alternative"), new StatementItem(null, "Some <i>older</i> PDF forms\ncannot be filled in")],
+                NonCompliances = france
+                    ? [new StatementItem("RGAA-3.2", "Critère 3.2 : le texte gris du formulaire de contact manque de contraste.")]
+                    : [new StatementItem("1.1.1", "The logo has no text alternative"), new StatementItem(null, "Some <i>older</i> PDF forms\ncannot be filled in")],
                 DisproportionateBurden = "The archive viewer.\n\nIt will be replaced in 2027.",
                 OutOfScope = "Live video streams.",
                 Alternatives = "Call us for the archive.",
@@ -327,6 +382,11 @@ public sealed class StatementReportScanTests(CrawlFixture fixture, ITestOutputHe
                 ServiceDelivery = bfsg ? "Sign in, then choose an account." : null,
                 Improvements = "We fix the forms by March 2027.",
                 ReportUrl = "https://example.com/report.pdf",
+                MultiYearPlanUrl = france ? "https://example.com/schema" : null,
+                ActionPlanUrl = france ? "https://example.com/plan-2026" : null,
+                Technologies = france ? "HTML5, CSS, JavaScript" : null,
+                TestEnvironment = france ? "NVDA 2025.3 et Firefox 140 ; VoiceOver et Safari sous macOS 15" : null,
+                Tools = france ? StatementRules.FrenchTools : null,
             },
         };
         db.AccessibilityStatements.Add(statement);

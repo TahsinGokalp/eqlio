@@ -17,10 +17,19 @@ public class AuditReport
     /// <summary>For a statement's files, the statement; removed with it.</summary>
     public Guid? StatementId { get; set; }
 
+    /// <summary>For a conformance report's files, the conformance report; removed with it.</summary>
+    public Guid? ConformanceReportId { get; set; }
+
     /// <summary>The language the report is written in (<c>en</c>, <c>tr</c>, <c>de</c> or <c>fr</c>), whatever the interface language.</summary>
     public required string Language { get; set; }
 
     public ScanReportStatus Status { get; set; } = ScanReportStatus.Pending;
+
+    /// <summary>
+    /// Whether the results report names the testers of the assistive technology and user test sessions as they were
+    /// entered. Off by default: the report then calls them "Tester 1", "Tester 2" and so on.
+    /// </summary>
+    public bool NameTesters { get; set; }
 
     /// <summary>The installation's address when the report was asked for, for links to screenshots; null when unknown.</summary>
     public string? InstallationUrl { get; set; }
@@ -56,4 +65,7 @@ public enum AuditReportKind
 
     /// <summary>An accessibility statement drafted from the audit, in the statement's language.</summary>
     Statement,
+
+    /// <summary>An accessibility conformance report drafted from the audit, in the report's language.</summary>
+    Conformance,
 }

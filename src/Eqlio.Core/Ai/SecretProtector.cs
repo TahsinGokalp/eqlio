@@ -5,7 +5,7 @@ using Microsoft.Extensions.Configuration;
 namespace Eqlio.Core.Ai;
 
 /// <summary>
-/// Encrypts secrets stored in the database: AI provider keys, the mail server password, webhook secrets, chat channel addresses, issue tracker tokens and the single sign-on client secret.
+/// Encrypts secrets stored in the database: AI provider keys, the mail server password, webhook secrets, chat channel addresses, issue tracker tokens, the single sign-on client secret and the LDAP service account's password.
 /// (The sign-in details of scanned sites have a key ring of their own, see <see cref="Projects.SiteCredentialProtector"/>.) Its key ring is kept in a directory
 /// (<c>Secrets:KeysPath</c>), apart from the database, so a copy of the database alone does not reveal them.
 /// With a <see cref="KeyRingCertificates">certificate</see> configured, the key ring itself is encrypted too.
@@ -19,6 +19,9 @@ public sealed class SecretProtector
 
     /// <summary>The client secret of the single sign-on provider.</summary>
     public const string SingleSignOnClientSecret = "Eqlio.Secrets.SingleSignOnClientSecret.v1";
+
+    /// <summary>The password of the service account that looks users up in the LDAP directory.</summary>
+    public const string LdapBindPassword = "Eqlio.Secrets.LdapBindPassword.v1";
 
     /// <summary>The secrets webhook events are signed with.</summary>
     public const string WebhookSecret = "Eqlio.Secrets.WebhookSecret.v1";

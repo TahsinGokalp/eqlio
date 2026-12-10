@@ -284,7 +284,9 @@
     "context": "(alle {count} problemen die aan de filters voldoen) | (het probleem dat aan de filters voldoet) | (alle {count} problemen die aan de filters voldoen)"
   },
   "source": {
-    "manual": "Handmatig gevonden"
+    "manual": "Handmatig gevonden",
+    "userTest": "Uit een gebruikerstest",
+    "aiReview": "Uit de AI-beoordeling"
   },
   "manual": {
     "heading": "Gevonden in een handmatige audit",
@@ -293,7 +295,11 @@
     "selector": "Element",
     "audit": "Audit",
     "auditGone": "De audit is verwijderd.",
-    "recorded": "Vastgelegd"
+    "recorded": "Vastgelegd",
+    "userTest": "Testsessie",
+    "userTestLink": "Testsessie openen",
+    "aiReviewHeading": "Vastgelegd uit de AI-beoordeling",
+    "aiReviewIntro": "Iemand heeft deze bevinding van de AI-beoordeling ({kind}) bevestigd en als probleem vastgelegd. Scans veranderen de status niet."
   },
   "assign": {
     "heading": "Toegewezen persoon",

@@ -1,0 +1,81 @@
+{
+  "heading": "SAML 2.0 kimlik sağlayıcısı",
+  "intro": "Kullanıcıların Keycloak, Microsoft Entra ID, AD FS, Shibboleth ya da SimpleSAMLphp gibi bir SAML 2.0 kimlik sağlayıcısıyla giriş yapmasını sağlayın. OpenID Connect sağlayıcısıyla birlikte açık olabilir; hesap kuralları aynıdır.",
+  "notConfigured": "SAML kimlik sağlayıcısı ayarlanmamış.",
+  "enabledState": "Giriş sayfası SAML kimlik sağlayıcısını sunuyor.",
+  "disabledState": "Bir SAML kimlik sağlayıcısı kayıtlı ama kapalı; giriş sayfası onu sunmuyor.",
+  "serviceProvider": {
+    "heading": "Kimlik sağlayıcıda Eqlio",
+    "hint": "Bunları kimlik sağlayıcıya girin ya da Eqlio'nun üstverisini içe aktarmasını sağlayın. Yanıtlar imzalı olmalı; Eqlio'nun istekleri imzalı değildir.",
+    "entityId": "Varlık kimliği (hedef kitle)",
+    "acsUrl": "Bildirim tüketici hizmeti (HTTP-POST)",
+    "metadataUrl": "Eqlio'nun üstverisi"
+  },
+  "source": {
+    "legend": "Kimlik sağlayıcı üstverisi",
+    "hint": "Eqlio yalnızca bu üstverideki imza sertifikalarına güvenir.",
+    "url": "Bir adresten oku",
+    "file": "Üstveri dosyasını yükle ya da yapıştır"
+  },
+  "metadataUrl": "Üstveri adresi",
+  "metadataUrlHint": "Örneğin https://login.example.org/realms/staff/protocol/saml/descriptor. Günde bir kez yeniden okunur; böylece yeni sertifika alınır.",
+  "metadataFile": "Üstveri dosyası",
+  "metadataXml": "Üstveri XML'i",
+  "metadataXmlHint": "Yukarıdan dosyayı seçin ya da içeriğini yapıştırın. Kayıtlı üstveriyi korumak için boş bırakın.",
+  "provider": {
+    "heading": "Kayıtlı kimlik sağlayıcı",
+    "entityId": "Varlık kimliği",
+    "ssoUrl": "Giriş adresi",
+    "readAt": "Üstverinin okunduğu zaman",
+    "certificates": "İmza sertifikaları",
+    "certificate": "{subject}, {date} tarihine kadar geçerli",
+    "expired": "süresi dolmuş",
+    "signedRequests": "Kimlik sağlayıcı imzalı istek bekliyor; Eqlio imzalı istek göndermez. Eqlio istemcisi için bu koşulu kapatın.",
+    "metadataError": "Kayıtlı üstveri kullanılamıyor: {error}",
+    "refresh": "Üstveriyi yeniden oku",
+    "refreshing": "Okunuyor…",
+    "refreshed": "Üstveri yeniden okundu.",
+    "refreshFailed": {
+      "provider": "Üstveri adresi okunamadı; kayıtlı üstveri kullanılmaya devam ediyor.",
+      "entityIdChanged": "Üstveri artık başka bir kimlik sağlayıcıyı gösteriyor. Ona geçmek için ayarları kaydedin.",
+      "noAddress": "Üstveri yüklendiği için yeniden okunacak bir adres yok.",
+      "notConfigured": "Önce bir SAML kimlik sağlayıcısı kaydedin.",
+      "other": "Üstveri yeniden okunamadı."
+    }
+  },
+  "attributes": {
+    "heading": "Öznitelikler",
+    "hint": "Kimlik sağlayıcının bildirimindeki özniteliklerin adları; özniteliğin adı da kolay adı da eşleşir.",
+    "email": "E-posta adresi özniteliği",
+    "emailHint": "Boşsa email. Öznitelik yoksa e-posta biçimindeki ad kimliği kullanılır.",
+    "name": "Ad özniteliği (isteğe bağlı)",
+    "nameHint": "Girişte sunucu günlüğüne yazılır, örneğin displayName.",
+    "role": "Grup ya da rol özniteliği",
+    "roleHint": "Örneğin groups ya da http://schemas.microsoft.com/ws/2008/06/identity/claims/groups. Grupları ekiplerle de eşler."
+  },
+  "trustEmailLegend": "E-posta adresleri",
+  "trustEmailHint": "SAML'da bir adresin doğrulandığını söylemenin standart bir yolu yoktur. Bu kapalıyken adres ne mevcut bir hesaba bağlanır ne de yeni hesap açar; yalnızca sağlayıcıya önceden bağlanmış hesaplar giriş yapar.",
+  "trustEmail": "Kimlik sağlayıcı gönderdiği e-posta adreslerini doğruluyor",
+  "enabled": "SAML kimlik sağlayıcısıyla girişi sun",
+  "localSignInHint": "Önce kendiniz SAML kimlik sağlayıcısıyla giriş yapmış olmalısınız. Sağlayıcı çalışmazsa bir sahip parola girişini sunucunun komut satırından yeniden açabilir (SAML kılavuzuna bakın).",
+  "save": "SAML'ı kaydet",
+  "saved": "SAML ayarları kaydedildi.",
+  "saveFailed": "SAML ayarları kaydedilemedi.",
+  "remove": "SAML kimlik sağlayıcısını kaldır",
+  "removed": "SAML kimlik sağlayıcısı kaldırıldı; bağlı hesaplar bağlı kalır.",
+  "removeFailed": "SAML kimlik sağlayıcısı kaldırılamadı.",
+  "errors": {
+    "metadataUrl": "https:// ile başlayan üstveri adresini girin ya da kimlik sağlayıcının o adreste yanıt verdiğini denetleyin.",
+    "metadataXml": "Dosya, imza sertifikası ve HTTP-Redirect giriş adresi olan kullanılabilir bir SAML 2.0 kimlik sağlayıcı üstverisi değil.",
+    "metadataRequired": "Üstveri adresini girin ya da üstveri dosyasını seçin veya yapıştırın.",
+    "emailAttribute": "Öznitelik adını boşluksuz ve en çok 300 karakter olarak girin.",
+    "nameAttribute": "Öznitelik adını boşluksuz ve en çok 300 karakter olarak girin.",
+    "roleAttribute": "Öznitelik adını boşluksuz ve en çok 300 karakter olarak girin.",
+    "roleAttributeRequired": "Grupları ya da rolleri taşıyan özniteliği girin.",
+    "fileUnreadable": "Dosya okunamadı.",
+    "localSignIn": {
+      "linkFirst": "Kendinizi dışarıda bırakmamak için parola girişini kapatmadan önce bir kez kendiniz SAML kimlik sağlayıcısıyla giriş yapın.",
+      "notEnabled": "Parola girişini kapatmadan önce SAML kimlik sağlayıcısıyla girişi sunun."
+    }
+  }
+}

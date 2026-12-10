@@ -76,7 +76,8 @@
       "scan": "Relatório de análise",
       "audit": "Relatório de auditoria",
       "review": "Relatório de revisão",
-      "statement": "Declaração de acessibilidade"
+      "statement": "Declaração de acessibilidade",
+      "conformance": "Relatório de conformidade de acessibilidade"
     },
     "createdBy": "Criada por",
     "deletedUser": "um utilizador eliminado",

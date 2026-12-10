@@ -14,7 +14,11 @@
     "altText": "Alternatieve tekst voorstellen",
     "altTextHint": "Stelt tekstalternatieven voor afbeeldingen voor op basis van de afbeelding en haar omgeving. Vereist een model dat afbeeldingen kan zien; de afbeelding zelf wordt naar de aanbieder gestuurd.",
     "summary": "Een scan samenvatten",
-    "summaryHint": "Vat een voltooide scan samen voor managers: de belangrijkste problemen, wie het meest wordt getroffen, de drie oplossingen die het meest opleveren en de verandering sinds de vorige scan. Alleen aantallen, namen van regels en succescriteria en de vergelijking worden verstuurd; geen paginacontent."
+    "summaryHint": "Vat een voltooide scan samen voor managers: de belangrijkste problemen, wie het meest wordt getroffen, de drie oplossingen die het meest opleveren en de verandering sinds de vorige scan. Alleen aantallen, namen van regels en succescriteria en de vergelijking worden verstuurd; geen paginacontent.",
+    "assistant": "Vragen over een project beantwoorden",
+    "assistantHint": "Beantwoordt in een gesprek op de projectpagina vragen over de resultaten van een project en leest daarvoor problemen, scans, vergelijkingen, regelhulp en WCAG-criteria met hulpmiddelen die alleen lezen. Vereist een model dat hulpmiddelen kan aanroepen. Markup, paginaadressen en opmerkingen van het project worden naar de aanbieder gestuurd.",
+    "review": "Formulering beoordelen",
+    "reviewHint": "Beoordeelt link- en knopteksten, koppen en labels en eenvoudige taal op de pagina's van een scan wanneer iemand een beoordeling start. De tekst van de pagina's, linkadressen, koppen en labels worden naar de aanbieder verzonden. Tekstalternatieven worden beoordeeld met het model van ‘Alternatieve tekst voorstellen’."
   },
   "providers": {
     "title": "Aanbieders",
@@ -126,5 +130,28 @@
     "deleting": "Verwijderen…",
     "deleted": "Aanbieder verwijderd.",
     "failed": "De aanbieder kon niet worden verwijderd. Probeer het opnieuw."
+  },
+  "assistant": {
+    "title": "Gesprekken met de assistent",
+    "hint": "Gesprekken zijn van wie de vraag stelde; niemand anders kan ze lezen. Ze worden verwijderd na het aantal dagen hieronder zonder nieuwe vraag.",
+    "keepDays": "Gesprekken bewaren (dagen)",
+    "keepDaysHint": "Vanaf de laatste vraag, {min} tot {max} dagen.",
+    "keepDaysError": "Voer een geheel getal van {min} tot {max} in.",
+    "daily": "Verzoeken per persoon per dag",
+    "dailyHint": "Verzoeken aan het model in 24 uur; een vraag kost er één, en één extra telkens als het model gegevens leest. Laat leeg voor geen limiet.",
+    "dailyError": "Voer een geheel getal van 1 tot {max} in, of laat het leeg.",
+    "save": "Instellingen van de assistent opslaan",
+    "saved": "Instellingen van de assistent opgeslagen.",
+    "failed": "De instellingen van de assistent konden niet worden opgeslagen. Probeer het opnieuw.",
+    "loadFailed": "De instellingen van de assistent konden niet worden geladen."
+  },
+  "review": {
+    "title": "AI-beoordeling",
+    "hint": "Welke beoordelingen op een scan mogen worden gestart. Elke beoordeling wordt apart in- of uitgeschakeld en heeft ook een model nodig.",
+    "legend": "Aangeboden beoordelingen",
+    "save": "Beoordelingsinstellingen opslaan",
+    "saved": "Beoordelingsinstellingen opgeslagen.",
+    "failed": "De beoordelingsinstellingen konden niet worden opgeslagen. Probeer het opnieuw.",
+    "loadFailed": "De beoordelingsinstellingen konden niet worden geladen."
   }
 }

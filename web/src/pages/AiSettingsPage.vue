@@ -13,6 +13,8 @@ import {
   type AiTaskName,
   type AiUsage,
 } from '@/api'
+import AiReviewSettingsCard from '@/components/ai/AiReviewSettingsCard.vue'
+import AssistantSettingsCard from '@/components/ai/AssistantSettingsCard.vue'
 import DeleteAiProviderDialog from '@/components/ai/DeleteAiProviderDialog.vue'
 import FormField from '@/components/form/FormField.vue'
 import PageHeading from '@/components/PageHeading.vue'
@@ -55,7 +57,7 @@ const taskFormError = ref('')
 const savingTasks = ref(false)
 
 function emptyTaskForm(): TaskForm {
-  return { explain: { providerId: '', model: '' }, fix: { providerId: '', model: '' }, altText: { providerId: '', model: '' }, summary: { providerId: '', model: '' } }
+  return { explain: { providerId: '', model: '' }, fix: { providerId: '', model: '' }, altText: { providerId: '', model: '' }, summary: { providerId: '', model: '' }, assistant: { providerId: '', model: '' }, review: { providerId: '', model: '' } }
 }
 
 function toTaskForm(value: AiSettings): TaskForm {
@@ -380,6 +382,10 @@ const selectClass =
           </CardContent>
         </Card>
       </section>
+
+      <AssistantSettingsCard />
+
+      <AiReviewSettingsCard />
 
       <section aria-labelledby="ai-usage-heading">
         <Card>

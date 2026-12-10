@@ -76,7 +76,8 @@
       "scan": "Scan report",
       "audit": "Audit report",
       "review": "Review report",
-      "statement": "Accessibility statement"
+      "statement": "Accessibility statement",
+      "conformance": "Accessibility conformance report"
     },
     "createdBy": "Created by",
     "deletedUser": "a deleted user",

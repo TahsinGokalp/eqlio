@@ -284,7 +284,9 @@
     "context": "(süzgeçlere uyan {count} sorunun tümü) | (süzgeçlere uyan sorun) | (süzgeçlere uyan {count} sorunun tümü)"
   },
   "source": {
-    "manual": "Elle bulundu"
+    "manual": "Elle bulundu",
+    "userTest": "Kullanıcı testinden",
+    "aiReview": "Yapay zekâ incelemesinden"
   },
   "manual": {
     "heading": "Elle denetimde bulundu",
@@ -293,7 +295,11 @@
     "selector": "Öğe",
     "audit": "Denetim",
     "auditGone": "Denetim silindi.",
-    "recorded": "Kaydedildi"
+    "recorded": "Kaydedildi",
+    "userTest": "Test oturumu",
+    "userTestLink": "Test oturumunu aç",
+    "aiReviewHeading": "Yapay zekâ incelemesinden kaydedildi",
+    "aiReviewIntro": "Bir kişi yapay zekâ incelemesinin bu bulgusunu ({kind}) onaylayıp sorun olarak kaydetti. Taramalar durumunu değiştirmez."
   },
   "assign": {
     "heading": "Atanan kişi",

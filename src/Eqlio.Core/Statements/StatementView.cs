@@ -7,6 +7,8 @@ namespace Eqlio.Core.Statements;
 
 /// <summary>What a statement is drafted from: the completed audit's details and the count of its criteria by status.</summary>
 /// <param name="SamplePages">How many pages the audit's sample has.</param>
+/// <param name="PageUrls">The addresses of the sample's pages, in order.</param>
+/// <param name="Rgaa">For an audit under the RGAA, its rates.</param>
 public record StatementAudit(
     Guid AuditId,
     string AuditName,
@@ -19,7 +21,10 @@ public record StatementAudit(
     string ProjectName,
     string SiteUrl,
     int SamplePages,
-    AuditTableSummary Summary);
+    AuditTableSummary Summary,
+    IReadOnlyList<string>? PageUrls = null,
+    Audits.France.RgaaRates? Rgaa = null,
+    string? StandardVersion = null);
 
 /// <summary>A failed criterion of the audit, which the statement can list as not accessible.</summary>
 public record StatementCriterion(string Number, string Name, string? Note);
@@ -85,9 +90,16 @@ public record StatementView(
             table.ProjectName,
             table.SiteUrl,
             table.Pages.Count,
-            table.Summary),
-        StatementRules.HasStatus(statement.Template, statement.Content.Basis) ? StatementRules.Suggest(table.Summary) : null,
-        StatementRules.FullNeedsConfirmation(table.Summary),
+            table.Summary,
+            [.. table.Pages.Select(p => p.Url)],
+            table.Rgaa,
+            table.StandardVersion),
+        statement.Template == StatementTemplate.France
+            ? table.Rgaa is { } rates ? StatementRules.SuggestRgaa(rates) : ComplianceStatus.NotCompliant
+            : StatementRules.HasStatus(statement.Template, statement.Content.Basis) ? StatementRules.Suggest(table.Summary) : null,
+        statement.Template == StatementTemplate.France
+            ? table.Rgaa is not { Complete: true, NonConforming: 0 }
+            : StatementRules.FullNeedsConfirmation(table.Summary),
         [.. table.Criteria.Where(c => c.Status == CriterionStatus.Failed).Select(c => new StatementCriterion(c.Number, c.Name, c.Note))],
         StatementRules.Missing(statement.Template, statement.Content));
 }

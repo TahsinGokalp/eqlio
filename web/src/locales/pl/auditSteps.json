@@ -1,0 +1,690 @@
+{
+  "c1_1_1": {
+    "find": {
+      "do": "Znajdź na stronie każdy obraz, ikonę, łącze graficzne, przycisk graficzny, wykres, CAPTCHA i inny element nietekstowy, w tym obrazy tła CSS, które niosą znaczenie.",
+      "expect": "Każdy element, który niesie znaczenie lub działa jako kontrolka, ma alternatywę tekstową: atrybut alt, dostępną nazwę albo powiązany z nim tekst w pobliżu."
+    },
+    "informative": {
+      "do": "Dla każdego obrazu, który przekazuje informację, odczytaj jego alternatywę tekstową czytnikiem ekranu lub w drzewie dostępności.",
+      "expect": "Alternatywa tekstowa przekazuje w kilku słowach tę samą informację co obraz. Złożone obrazy, takie jak wykresy, mają też dłuższy opis w pobliżu lub pod łączem."
+    },
+    "functional": {
+      "do": "Dla każdego łącza graficznego, przycisku graficznego i kontrolki z ikoną posłuchaj nazwy odczytywanej przez czytnik ekranu.",
+      "expect": "Nazwa mówi, co robi kontrolka lub dokąd prowadzi łącze, na przykład „Szukaj” lub „Strona główna”, a nie jak wygląda obraz."
+    },
+    "decorative": {
+      "do": "Znajdź obrazy, które służą tylko do dekoracji lub odstępów albo powtarzają tekst napisany obok nich.",
+      "expect": "Są ukryte przed technologiami wspomagającymi: mają pusty atrybut alt, są tłem CSS lub mają aria-hidden, a czytnik ekranu je pomija."
+    },
+    "special": {
+      "do": "Poszukaj CAPTCHA, testów i ćwiczeń, treści sensorycznych, takich jak sztuka lub muzyka, oraz kontrolek przyjmujących dane nietekstowe.",
+      "expect": "Każdy z nich ma co najmniej krótką alternatywę tekstową, która go nazywa lub opisuje. CAPTCHA oferuje też inną formę, na przykład wersję dźwiękową lub inny rodzaj testu. Nie dotyczy, gdy ich nie ma."
+    }
+  },
+  "c1_2_1": {
+    "find": {
+      "do": "Znajdź każdy nagrany materiał tylko audio, na przykład podcast, i każdy nagrany materiał tylko wideo, na przykład animację bez dźwięku.",
+      "expect": "Nie dotyczy, gdy ich nie ma albo gdy materiał jest alternatywą dla tekstu na stronie i jest wyraźnie tak oznaczony."
+    },
+    "audioOnly": {
+      "do": "Dla każdego materiału tylko audio znajdź transkrypcję i porównaj ją z tym, co słychać.",
+      "expect": "Transkrypcja jest na stronie lub pod łączem obok materiału i obejmuje całą mowę i ważne dźwięki, ze wskazaniem, kto mówi."
+    },
+    "videoOnly": {
+      "do": "Dla każdego materiału tylko wideo poszukaj alternatywy tekstowej lub ścieżki dźwiękowej i porównaj ją z tym, co widać.",
+      "expect": "Alternatywa tekstowa lub ścieżka dźwiękowa przekazuje te same informacje co wideo, w tym czynności i tekst pokazany na ekranie."
+    }
+  },
+  "c1_2_2": {
+    "find": {
+      "do": "Znajdź każde nagrane wideo z dźwiękiem, także w osadzonych odtwarzaczach.",
+      "expect": "Nie dotyczy, gdy go nie ma albo gdy wideo jest multimedialną alternatywą dla tekstu i jest wyraźnie tak oznaczone."
+    },
+    "available": {
+      "do": "Odtwórz każde wideo i włącz napisy rozszerzone kontrolkami odtwarzacza albo poszukaj napisów wyświetlanych w obrazie.",
+      "expect": "Napisy rozszerzone są dostępne dla całego wideo jako ścieżka, którą można włączyć, albo są wtopione w obraz."
+    },
+    "accurate": {
+      "do": "Obejrzyj fragmenty każdego wideo z włączonym dźwiękiem i porównaj napisy rozszerzone z tym, co słychać.",
+      "expect": "Napisy rozszerzone są zsynchronizowane i obejmują całą mowę, wskazanie mówiącego, gdy nie jest to jasne, oraz ważne dźwięki, takie jak muzyka czy pukanie do drzwi. Automatyczne napisy pełne błędów nie spełniają kryterium."
+    }
+  },
+  "c1_2_3": {
+    "find": {
+      "do": "Znajdź każde nagrane wideo z dźwiękiem.",
+      "expect": "Nie dotyczy, gdy go nie ma albo gdy wideo jest multimedialną alternatywą dla tekstu i jest wyraźnie tak oznaczone."
+    },
+    "alternative": {
+      "do": "Poszukaj wersji z audiodeskrypcją, ścieżki audiodeskrypcji w odtwarzaczu lub alternatywy tekstowej obok wideo.",
+      "expect": "Dostępna jest co najmniej jedna z nich: audiodeskrypcja albo alternatywa tekstowa całego wideo, która po kolei przekazuje wszystko, co widać i słychać."
+    },
+    "coverage": {
+      "do": "Porównaj alternatywę z wideo, zwłaszcza fragmenty, w których coś jest tylko pokazane, a nie powiedziane.",
+      "expect": "Przekazane są czynności, zmiany scen, tekst na ekranie i to, kto mówi. Gdy ścieżka dźwiękowa już mówi wszystko, co ważne, dodatkowy opis nie jest potrzebny."
+    }
+  },
+  "c1_2_4": {
+    "find": {
+      "do": "Znajdź wideo na żywo z dźwiękiem, takie jak webcasty, wydarzenia na żywo lub transmisje na żywo.",
+      "expect": "Nie dotyczy, gdy witryna nie ma wideo na żywo z dźwiękiem."
+    },
+    "captions": {
+      "do": "W trakcie transmisji na żywo albo na podstawie ustaleń dotyczących następnej włącz napisy rozszerzone i śledź je.",
+      "expect": "Zapewniono napisy rozszerzone na żywo, które oddają mowę i ważne dźwięki na tyle wiernie, że można je śledzić, z niewielkim opóźnieniem."
+    }
+  },
+  "c1_2_5": {
+    "find": {
+      "do": "Znajdź każde nagrane wideo z dźwiękiem.",
+      "expect": "Nie dotyczy, gdy go nie ma albo gdy wideo jest multimedialną alternatywą dla tekstu i jest wyraźnie tak oznaczone."
+    },
+    "description": {
+      "do": "Poszukaj audiodeskrypcji: wersji wideo z opisem, ścieżki audiodeskrypcji albo opisu wbudowanego w główną ścieżkę dźwiękową.",
+      "expect": "Audiodeskrypcja jest dostępna. Na tym poziomie sama alternatywa tekstowa nie wystarcza."
+    },
+    "coverage": {
+      "do": "Przy włączonym opisie obejrzyj fragmenty, w których coś jest tylko pokazane, a nie powiedziane.",
+      "expect": "Czynności, zmiany scen, tekst na ekranie i mówiący są opisani w przerwach w dialogach. Gdy ścieżka dźwiękowa już mówi wszystko, co ważne, dodatkowy opis nie jest potrzebny."
+    }
+  },
+  "c1_3_1": {
+    "headings": {
+      "do": "Wyświetl listę nagłówków czytnikiem ekranu lub narzędziem do nagłówków i porównaj ją z tekstem, który wygląda jak nagłówek.",
+      "expect": "Tekst, który wygląda jak nagłówek, jest oznaczony jako nagłówek, a nic innego nie jest. Poziomy nagłówków odpowiadają strukturze strony."
+    },
+    "lists": {
+      "do": "Znajdź treści pokazane jako lista, takie jak menu, kroki lub punktory, i sprawdź ich kod.",
+      "expect": "Są oznaczone jako lista za pomocą ul, ol, dl lub ról listy, a nie jako osobne wiersze z wpisanymi punktorami lub numerami."
+    },
+    "tables": {
+      "do": "Każdą tabelę danych przejdź komórka po komórce czytnikiem ekranu albo sprawdź jej kod.",
+      "expect": "Komórki nagłówka są oznaczone jako th lub rolami nagłówka i są odczytywane razem z komórkami danych. Tabele użyte tylko do układu nie mają semantyki tabeli."
+    },
+    "forms": {
+      "do": "Przejdź czytnikiem ekranu przez pola formularza oraz grupy przycisków opcji i pól wyboru.",
+      "expect": "Widoczna etykieta każdego pola jest z nim powiązana w kodzie, a grupy mają nazwę, na przykład dzięki fieldset i legend."
+    },
+    "regions": {
+      "do": "Poszukaj innej struktury pokazanej wizualnie: obszarów strony, wyróżnień niosących znaczenie, cytatów, kodu i informacji przekazanych układem. Jeśli to możliwe, wyświetl stronę bez stylów.",
+      "expect": "To, co pokazuje układ, jest też w kodzie lub w tekście, na przykład punkty orientacyjne dla obszarów oraz em lub strong dla znaczących wyróżnień."
+    }
+  },
+  "c1_3_2": {
+    "order": {
+      "do": "Odczytaj stronę od góry do dołu czytnikiem ekranu albo wyłącz CSS i przeczytaj stronę.",
+      "expect": "Treść pojawia się w kolejności, która zachowuje jej znaczenie: instrukcje przed swoimi polami, podpisy obok swojej treści, kolumny odczytywane jedna po drugiej."
+    },
+    "layout": {
+      "do": "Poszukaj treści przesuniętych za pomocą CSS, na przykład position, kolejności flex lub grid, tabel użytych do układu oraz liter rozdzielonych spacjami.",
+      "expect": "Kolejność w kodzie odpowiada znaczącej kolejności wizualnej, a słowa nie są dzielone spacjami ani podziałami wiersza, aby zmienić ich wygląd."
+    },
+    "dynamic": {
+      "do": "Otwórz menu, okna dialogowe i wyskakujące okna i czytaj dalej czytnikiem ekranu.",
+      "expect": "Pojawiająca się treść jest osiągana w miejscu sekwencji, do którego należy, na przykład menu po swoim przycisku, a okno dialogowe w chwili otwarcia."
+    }
+  },
+  "c1_3_3": {
+    "instructions": {
+      "do": "Przeczytaj instrukcje, teksty pomocy i komunikaty o błędach na stronie.",
+      "expect": "Żadna instrukcja nie opiera się wyłącznie na kształcie, kolorze, rozmiarze, położeniu wizualnym, orientacji ani dźwięku, na przykład „naciśnij okrągły przycisk” lub „zobacz ramkę po prawej”."
+    },
+    "named": {
+      "do": "Dla każdej instrukcji, która wspomina kształt, położenie lub dźwięk, znajdź element, którego dotyczy.",
+      "expect": "Instrukcja nazywa też element w tekście, na przykład „przycisk Szukaj po prawej”, aby można go było znaleźć bez widzenia lub słyszenia."
+    }
+  },
+  "c1_3_4": {
+    "rotate": {
+      "do": "Otwórz stronę na telefonie lub tablecie albo w trybie responsywnym przeglądarki i przełączaj między orientacją pionową a poziomą.",
+      "expect": "Treść jest wyświetlana i działa w obu orientacjach; nie ma komunikatu z prośbą o obrócenie urządzenia."
+    },
+    "essential": {
+      "do": "Jeśli jakaś treść jest zablokowana w jednej orientacji, ustal dlaczego.",
+      "expect": "Blokada występuje tylko tam, gdzie konkretna orientacja jest niezbędna, na przykład w klawiaturze pianina lub przy zdjęciu czeku bankowego. Nie dotyczy, gdy nic nie jest zablokowane."
+    }
+  },
+  "c1_3_5": {
+    "find": {
+      "do": "Znajdź pola, które pytają o informacje o użytkowniku, takie jak imię i nazwisko, adres e-mail, numer telefonu, adres pocztowy, data urodzenia, nazwa użytkownika lub nowe hasło.",
+      "expect": "Nie dotyczy, gdy żadne pole nie zbiera informacji o samym użytkowniku. Pola dotyczące innych osób, na przykład odbiorcy prezentu, są poza zakresem tego kryterium."
+    },
+    "autocomplete": {
+      "do": "Sprawdź każde z tych pól i odczytaj jego atrybut autocomplete.",
+      "expect": "Każde ma wartość autocomplete z listy HTML odpowiadającą jego celowi, na przykład name, email, tel, street-address, bday lub new-password."
+    },
+    "fill": {
+      "do": "Pozwól przeglądarce wypełnić formularz zapisanymi danymi.",
+      "expect": "Przeglądarka proponuje właściwe zapisane dane dla każdego z tych pól."
+    }
+  },
+  "c1_4_1": {
+    "find": {
+      "do": "Poszukaj miejsc, w których kolor niesie znaczenie: łączy w tekście, pól wymaganych lub nieprawidłowych, linii wykresów, etykiet stanu, wybranych kart.",
+      "expect": "Każde z nich ma też inny widoczny sygnał, taki jak tekst, ikona, deseń, podkreślenie lub zmiana kształtu."
+    },
+    "greyscale": {
+      "do": "Wyświetl stronę w skali szarości, na przykład filtrem w narzędziach deweloperskich lub w systemie operacyjnym.",
+      "expect": "Wszystkie informacje i każdy stan nadal można rozróżnić bez koloru."
+    },
+    "links": {
+      "do": "Znajdź łącza w blokach tekstu, które nie są podkreślone.",
+      "expect": "Wyróżnia je coś więcej niż kolor, na przykład podkreślenie, pogrubienie lub ikona; albo mają kontrast 3:1 względem otaczającego tekstu i po najechaniu kursorem oraz przy fokusie pokazują inny sygnał, na przykład podkreślenie."
+    }
+  },
+  "c1_4_2": {
+    "find": {
+      "do": "Otwórz stronę z włączonym dźwiękiem i poczekaj kilka sekund.",
+      "expect": "Dźwięk, który zaczyna się sam, kończy się w ciągu 3 sekund. Nie dotyczy, gdy żaden dźwięk nie odtwarza się automatycznie."
+    },
+    "control": {
+      "do": "Jeśli dźwięk odtwarza się sam dłużej niż 3 sekundy, poszukaj sposobu, aby go wstrzymać, zatrzymać lub zmienić jego głośność.",
+      "expect": "Kontrolkę do wstrzymania lub zatrzymania dźwięku albo do ustawienia jego głośności niezależnie od głośności systemu łatwo znaleźć, na przykład na początku strony."
+    }
+  },
+  "c1_4_3": {
+    "measure": {
+      "do": "Zmierz narzędziem do kontrastu kontrast tekstu względem tła: tekstu głównego, łączy, etykiet przycisków, tekstu w polach, podpowiedzi w polach (placeholder), komunikatów o błędach i tekstu na obrazach lub gradientach.",
+      "expect": "Zwykły tekst ma współczynnik kontrastu co najmniej 4,5:1. Duży tekst, co najmniej 18 punktów (24 piksele CSS) lub 14 punktów pogrubiony (około 18,7 piksela CSS), ma co najmniej 3:1."
+    },
+    "states": {
+      "do": "Zmierz ponownie po najechaniu kursorem i przy fokusie, w każdym motywie oferowanym przez witrynę, a tam, gdzie tekst jest na obrazie lub wideo, w punkcie najsłabszego kontrastu.",
+      "expect": "Te same współczynniki są zachowane w każdym stanie i w najgorszym punkcie tła."
+    },
+    "exceptions": {
+      "do": "Zanotuj tekst wyłączony z wymagań: w logo i nazwach marek, w nieaktywnych kontrolkach, czystą dekorację, tekst, którego nikt nie widzi, oraz przypadkowy tekst na obrazie z inną istotną treścią wizualną.",
+      "expect": "Poniżej tych współczynników jest tylko taki wyłączony tekst; cały pozostały tekst je spełnia."
+    }
+  },
+  "c1_4_4": {
+    "zoom": {
+      "do": "Powiększ przeglądarkę do 200% w oknie komputera o szerokości około 1280 pikseli CSS.",
+      "expect": "Cały tekst staje się o 200% większy i nie traci się żadnej treści ani funkcji: nic nie jest ucięte, nie nachodzi na siebie ani nie jest ukryte. Napisy rozszerzone i obrazy tekstu są wyłączone z wymagań."
+    },
+    "controls": {
+      "do": "Przy 200% użyj menu, formularzy, okien dialogowych i przycisków.",
+      "expect": "Wszystko nadal działa, a tekst w polach, przyciskach i etykietach nie jest ucięty ani nie nachodzi na siebie."
+    }
+  },
+  "c1_4_5": {
+    "find": {
+      "do": "Znajdź tekst pokazany jako obraz: nagłówki, przyciski, banery, cytaty, zeskanowane dokumenty i tekst na wykresach.",
+      "expect": "Tekst jest prawdziwym tekstem sformatowanym za pomocą CSS wszędzie tam, gdzie technologia pozwala go tak przedstawić. Nie dotyczy, gdy nie ma obrazów tekstu."
+    },
+    "essential": {
+      "do": "Dla każdego obrazu tekstu oceń, czy jego dokładny wygląd jest niezbędny i czy użytkownik może go zmienić.",
+      "expect": "Użytkownik może dostosować obraz, na przykład jego krój pisma i kolory, albo jego wygląd jest niezbędny, jak w logo, nazwie marki, próbce kroju pisma lub zrzucie ekranu."
+    }
+  },
+  "c1_4_10": {
+    "narrow": {
+      "do": "Powiększ do 400% w oknie o szerokości 1280 pikseli CSS albo ustaw w narzędziach deweloperskich obszar wyświetlania o szerokości 320 pikseli CSS.",
+      "expect": "Treść mieści się na szerokość: tekst można czytać, a kontrolek używać bez przewijania w poziomie."
+    },
+    "loss": {
+      "do": "W tym rozmiarze przejdź przez stronę: otwórz menu, użyj formularzy, okien dialogowych i innych kontrolek.",
+      "expect": "Nie traci się żadnej treści ani funkcji. Nic nie jest ucięte ani nie nachodzi na siebie, a to, co przeniesiono za przycisk menu, nadal jest osiągalne."
+    },
+    "exceptions": {
+      "do": "Zanotuj treści, które do użycia lub zrozumienia wymagają układu dwuwymiarowego, takie jak tabele danych, mapy, diagramy, wideo, gry i paski narzędzi.",
+      "expect": "Tylko te części przewijają się w dwóch kierunkach; reszta strony nadal dopasowuje się do ekranu."
+    }
+  },
+  "c1_4_11": {
+    "controls": {
+      "do": "Zmierz kontrast tego, co wskazuje położenie kontrolek: obramowań pól, pól wyboru, przycisków opcji, przełączników i wskaźnika fokusu.",
+      "expect": "Każdy z tych elementów ma co najmniej 3:1 względem sąsiednich kolorów. Nieaktywne kontrolki i kontrolki w domyślnym stylu przeglądarki są wyłączone z wymagań."
+    },
+    "states": {
+      "do": "Najedź kursorem, ustaw fokus i zmień stan kontrolek, na przykład zaznacz pole, naciśnij przełącznik lub wybierz kartę.",
+      "expect": "To, co pokazuje stan, też ma co najmniej 3:1 względem sąsiednich kolorów."
+    },
+    "graphics": {
+      "do": "Znajdź grafiki potrzebne do zrozumienia treści: ikony bez tekstu, linie i segmenty wykresów, znaczniki na mapach, wskaźniki postępu.",
+      "expect": "Części potrzebne do ich zrozumienia mają co najmniej 3:1 względem sąsiednich kolorów, chyba że ich wygląd jest niezbędny, jak flaga lub mapa ciepła, albo ta sama informacja jest podana w tekście."
+    }
+  },
+  "c1_4_12": {
+    "apply": {
+      "do": "Zastosuj nadpisanie odstępów w tekście, na przykład skryptozakładkę lub styl użytkownika, które ustawia wysokość wiersza na 1,5 rozmiaru czcionki, odstęp po akapitach na 2 rozmiary, odstęp między literami na 0,12 i odstęp między wyrazami na 0,16 rozmiaru.",
+      "expect": "Żaden tekst w nagłówkach, akapitach, menu, przyciskach ani polach nie jest ucięty, nie nachodzi na siebie ani nie jest ukryty."
+    },
+    "controls": {
+      "do": "Przy włączonym nadpisaniu użyj menu, przycisków, kart, pól formularza i okien dialogowych.",
+      "expect": "Tekst każdej kontrolki nadal można przeczytać w całości i każda kontrolka działa. Obrazy tekstu i napisy wtopione w wideo są wyłączone z wymagań."
+    }
+  },
+  "c1_4_13": {
+    "find": {
+      "do": "Znajdź treści pojawiające się po najechaniu kursorem lub przy fokusie, takie jak podpowiedzi (tooltip), podmenu, podglądy i własne wyskakujące okna.",
+      "expect": "Nie dotyczy, gdy nic takiego się nie pojawia. Podpowiedzi rysowane przez samą przeglądarkę, na przykład z atrybutu title, są poza zakresem."
+    },
+    "dismissible": {
+      "do": "Wywołaj każdą z nich, a następnie naciśnij Escape bez przesuwania wskaźnika ani fokusu.",
+      "expect": "Treść można zamknąć bez przesuwania wskaźnika ani fokusu, chyba że informuje o błędzie danych wejściowych lub nie zasłania żadnej innej treści."
+    },
+    "hoverable": {
+      "do": "Wyświetl treść myszą, a następnie przesuń wskaźnik na samą treść.",
+      "expect": "Treść pozostaje widoczna, dopóki wskaźnik jest nad nią."
+    },
+    "persistent": {
+      "do": "Pozostaw treść wyświetloną przez chwilę, nie ruszając niczego.",
+      "expect": "Pozostaje, dopóki wskaźnik lub fokus nie zostanie przeniesiony, użytkownik jej nie zamknie albo jej informacja nie przestanie być aktualna. Nie znika po upływie określonego czasu."
+    }
+  },
+  "c2_1_1": {
+    "reach": {
+      "do": "Przejdź przez całą stronę klawiszami Tab i Shift+Tab, bez myszy.",
+      "expect": "Każde łącze, przycisk, pole i inny element interaktywny jest osiągalny z klawiatury."
+    },
+    "operate": {
+      "do": "Użyj każdej kontrolki klawiszami Enter, Spacja, strzałkami i Escape: menu, kart, suwaków, selektorów daty, karuzel i okien dialogowych.",
+      "expect": "Każda funkcja działa przy użyciu samej klawiatury, bez wymogu określonego tempa naciskania klawiszy."
+    },
+    "pointerOnly": {
+      "do": "Poszukaj czynności wykonywanych myszą lub dotykiem: przeciągania i upuszczania, rysowania, menu po najechaniu kursorem, przesuwania palcem, menu prawego przycisku.",
+      "expect": "Każdą z nich można też wykonać z klawiatury, chyba że zależy od ścieżki ruchu, jak rysowanie odręczne."
+    },
+    "custom": {
+      "do": "Sprawdź własne kontrolki zbudowane z elementów div lub span oraz inne elementy z obsługą kliknięć.",
+      "expect": "Przyjmują fokus i reagują na oczekiwane klawisze, a nie tylko na kliknięcia."
+    },
+    "embedded": {
+      "do": "Użyj osadzonych treści z klawiatury: odtwarzaczy wideo, map, ramek i widżetów firm zewnętrznych.",
+      "expect": "Ich kontrolki również są osiągalne i można ich używać z klawiatury."
+    }
+  },
+  "c2_1_2": {
+    "leave": {
+      "do": "Wejdź klawiszem Tab do każdego osadzonego odtwarzacza, ramki, edytora, mapy, okna dialogowego i widżetu, a następnie spróbuj go opuścić klawiszem Tab, Shift+Tab lub Escape.",
+      "expect": "Fokus zawsze można z niego przenieść za pomocą klawiatury."
+    },
+    "instructions": {
+      "do": "Jeśli opuszczenie jakiejś części wymaga innych klawiszy, na przykład w edytorze, który używa klawisza Tab, poszukaj wyjaśnienia.",
+      "expect": "Strona informuje użytkownika, którymi klawiszami można ją opuścić, i te klawisze działają. Modalne okno dialogowe, które utrzymuje fokus w środku, jest w porządku, jeśli można je zamknąć z klawiatury."
+    }
+  },
+  "c2_1_4": {
+    "find": {
+      "do": "Gdy fokus jest poza polami, naciskaj pojedyncze litery, cyfry, znaki interpunkcyjne i symbole oraz sprawdź w pomocy lub ustawieniach skróty klawiszowe.",
+      "expect": "Zanotuj każdy skrót, który używa tylko takiego klawisza. Nie dotyczy, gdy ich nie ma."
+    },
+    "control": {
+      "do": "Dla każdego skrótu jednoklawiszowego ustal, jak można nim zarządzać.",
+      "expect": "Można go wyłączyć, zmienić tak, aby używał klawisza modyfikującego, takiego jak Ctrl lub Alt, albo działa tylko wtedy, gdy fokus ma jego kontrolka."
+    }
+  },
+  "c2_2_1": {
+    "find": {
+      "do": "Poszukaj limitów czasu ustawionych przez treść: wygasania sesji, formularzy z limitem czasu, przekierowań po opóźnieniu, treści znikających po pewnym czasie.",
+      "expect": "Zanotuj każdy limit czasu na potrzeby kolejnych kroków. Nie dotyczy, gdy treść żadnego nie ustawia."
+    },
+    "adjust": {
+      "do": "Dla każdego limitu czasu ustal, co użytkownik może z nim zrobić.",
+      "expect": "Użytkownik może go wyłączyć, ustawić na co najmniej dziesięciokrotność wartości domyślnej albo jest ostrzegany przed jego upływem i ma co najmniej 20 sekund, aby go przedłużyć prostą czynnością, na przykład naciśnięciem klawisza, co najmniej dziesięć razy."
+    },
+    "exceptions": {
+      "do": "Dla limitu czasu, którego nie można zmienić, ustal dlaczego.",
+      "expect": "Jest częścią wydarzenia w czasie rzeczywistym, takiego jak aukcja, jest niezbędny dla danej czynności, jak egzamin na czas, albo jest dłuższy niż 20 godzin."
+    }
+  },
+  "c2_2_2": {
+    "moving": {
+      "do": "Znajdź treści, które same się poruszają, migają lub przewijają, uruchamiają się automatycznie, trwają dłużej niż 5 sekund i są wyświetlane obok innych treści, takie jak karuzele, paski wiadomości i animacje.",
+      "expect": "Istnieje sposób, aby je wstrzymać, zatrzymać lub ukryć, chyba że ruch jest niezbędny. Nie dotyczy, gdy takich treści nie ma."
+    },
+    "updating": {
+      "do": "Znajdź treści, które same się aktualizują i są wyświetlane obok innych treści, takie jak kanał wiadomości lub ceny na żywo.",
+      "expect": "Istnieje sposób, aby je wstrzymać, zatrzymać lub ukryć albo kontrolować częstotliwość aktualizacji, chyba że aktualizacja jest niezbędna. Nie dotyczy, gdy ich nie ma."
+    },
+    "control": {
+      "do": "Użyj kontrolki wstrzymania lub zatrzymania i dalej korzystaj ze strony.",
+      "expect": "Treść zatrzymuje się i pozostaje zatrzymana; nie uruchamia się ponownie sama, na przykład gdy przesuwa się fokus."
+    }
+  },
+  "c2_3_1": {
+    "find": {
+      "do": "Poszukaj treści, które migają: filmów, animacji, gier, alertów i efektów w tle.",
+      "expect": "Nie dotyczy, gdy nic nie miga."
+    },
+    "rate": {
+      "do": "Dla każdej migającej części policz błyski w ciągu jednej sekundy, a dla wideo w miarę możliwości użyj narzędzia do analizy błysków.",
+      "expect": "Nic nie miga więcej niż trzy razy w ciągu dowolnej sekundy albo miganie pozostaje poniżej progu ogólnych błysków i progu błysków czerwonych, na przykład dlatego, że migający obszar jest bardzo mały."
+    }
+  },
+  "c2_4_1": {
+    "skipLink": {
+      "do": "Otwórz stronę, naciśnij Tab raz lub dwa razy i naciśnij Enter na łączu „Przejdź do treści”, jeśli się pojawi.",
+      "expect": "Fokus przechodzi za powtarzający się nagłówek strony i menu do głównej treści."
+    },
+    "other": {
+      "do": "Jeśli nie ma łącza pomijającego, wyświetl listę punktów orientacyjnych i nagłówków czytnikiem ekranu lub w narzędziach deweloperskich.",
+      "expect": "Do głównej treści można dotrzeć z pominięciem powtarzających się bloków za pomocą łącza pomijającego, punktów orientacyjnych, takich jak main i nav, lub nagłówków. Nie dotyczy, gdy żaden blok treści nie powtarza się na kilku stronach."
+    }
+  },
+  "c2_4_2": {
+    "present": {
+      "do": "Odczytaj tytuł strony na karcie przeglądarki lub w elemencie title.",
+      "expect": "Strona ma tytuł i nie jest on pusty."
+    },
+    "descriptive": {
+      "do": "Porównaj tytuł z treścią strony i z tytułami innych stron.",
+      "expect": "Tytuł opisuje temat lub cel strony, na przykład nazwa strony, a po niej nazwa witryny, i poszczególne strony można od siebie odróżnić."
+    }
+  },
+  "c2_4_3": {
+    "tabOrder": {
+      "do": "Naciskaj Tab od góry do dołu strony i śledź, dokąd przechodzi fokus.",
+      "expect": "Fokus przechodzi w kolejności, która zachowuje znaczenie i sposób użycia strony: odpowiada kolejności czytania i nie skacze w przód i w tył."
+    },
+    "dialogs": {
+      "do": "Otwórz okna dialogowe, menu i wyskakujące okna z klawiatury, a następnie je zamknij.",
+      "expect": "Po otwarciu fokus przechodzi do nowej treści, a po zamknięciu wraca do kontrolki, która ją otworzyła."
+    },
+    "hidden": {
+      "do": "Obserwuj, czy fokus nie znika podczas naciskania klawisza Tab, i sprawdź elementy z dodatnim tabindex.",
+      "expect": "Fokus nie trafia na zamkniętą ani ukrytą treść, a wartości tabindex nie zaburzają kolejności."
+    }
+  },
+  "c2_4_4": {
+    "read": {
+      "do": "Wyświetl listę łączy czytnikiem ekranu albo przeczytaj każde łącze na stronie.",
+      "expect": "Cel każdego łącza można określić na podstawie samego jego tekstu albo jego tekstu wraz ze zdaniem, akapitem, elementem listy, komórką tabeli lub nagłówkiem."
+    },
+    "ambiguous": {
+      "do": "Poszukaj łączy takich jak „Czytaj więcej” lub „Kliknij tutaj” oraz łączy z ikoną o tej samej nazwie, ale różnych celach.",
+      "expect": "Ich cel jest jasny z tego kontekstu lub z ich dostępnej nazwy, chyba że byłby niejasny dla wszystkich."
+    }
+  },
+  "c2_4_5": {
+    "ways": {
+      "do": "Poszukaj sposobów znajdowania stron w witrynie: menu nawigacyjnego, wyszukiwarki, mapy witryny, spisu treści, łączy między powiązanymi stronami.",
+      "expect": "Każdą stronę można znaleźć na więcej niż jeden sposób, chyba że strona jest krokiem lub wynikiem procesu, na przykład krokiem płatności lub stroną potwierdzenia."
+    },
+    "reach": {
+      "do": "Wybierz kilka stron głęboko w witrynie i spróbuj dotrzeć do każdej z nich na dwa z tych sposobów.",
+      "expect": "Do każdej można dotrzeć na co najmniej dwa sposoby."
+    }
+  },
+  "c2_4_6": {
+    "headings": {
+      "do": "Przeczytaj nagłówki strony, także jako listę w czytniku ekranu.",
+      "expect": "Każdy nagłówek opisuje temat lub cel treści pod nim. Nie dotyczy, gdy strona nie ma nagłówków."
+    },
+    "labels": {
+      "do": "Przeczytaj etykiety pól i kontrolek.",
+      "expect": "Każda etykieta opisuje cel swojego pola lub kontrolki, a podobne etykiety nie wprowadzają w błąd, jak dwa pola nazwane „Nazwa”."
+    }
+  },
+  "c2_4_7": {
+    "visible": {
+      "do": "Powoli przechodź klawiszem Tab przez stronę i obserwuj każdy element, gdy otrzymuje fokus.",
+      "expect": "Każdy element z fokusem ma widoczny wskaźnik fokusu, taki jak obrys, podkreślenie lub zmiana koloru."
+    },
+    "custom": {
+      "do": "Sprawdź własne kontrolki, łącza na obrazach, ciemne obszary, każdy motyw i elementy wewnątrz okien dialogowych.",
+      "expect": "Wskaźnik jest widoczny także tam; obrys fokusu nie jest usuwany bez zamiennika."
+    }
+  },
+  "c2_4_11": {
+    "sticky": {
+      "do": "Przechodź klawiszem Tab przez stronę przy widocznych przyklejonych nagłówkach i stopkach, banerach cookies i przyciskach czatu, i przewijaj w obu kierunkach.",
+      "expect": "Żaden element z fokusem nie jest całkowicie zasłonięty przez treść umieszczoną nad nim przez autora. Na tym poziomie częściowe zasłonięcie jest dozwolone."
+    },
+    "userOpened": {
+      "do": "Otwórz treść, taką jak niemodalne okno dialogowe lub rozwinięte menu, i dalej naciskaj Tab.",
+      "expect": "Treść otwarta przez użytkownika może zasłaniać element z fokusem tylko wtedy, gdy można ją zamknąć bez przenoszenia fokusu, na przykład klawiszem Escape."
+    }
+  },
+  "c2_5_1": {
+    "find": {
+      "do": "Poszukaj funkcji, które używają gestów wielopunktowych, takich jak szczypanie lub przesunięcie dwoma palcami, albo gestów opartych na ścieżce, takich jak przesunięcie palcem lub narysowanie kształtu.",
+      "expect": "Nie dotyczy, gdy ich nie ma. Gesty obsługiwane przez przeglądarkę lub system operacyjny, takie jak powiększanie strony szczypaniem, są poza zakresem."
+    },
+    "alternative": {
+      "do": "Dla każdej z nich poszukaj sposobu, aby zrobić to samo jednym wskaźnikiem i bez ścieżki, na przykład stuknięciem lub kliknięciem.",
+      "expect": "Pojedyncze stuknięcia lub kliknięcia dają to samo, na przykład strzałki w karuzeli lub przyciski plus i minus na mapie, chyba że gest jest niezbędny, jak podpis."
+    }
+  },
+  "c2_5_2": {
+    "downEvent": {
+      "do": "Naciśnij i przytrzymaj przycisk myszy lub palec na łączach, przyciskach i innych kontrolkach, nie zwalniając.",
+      "expect": "Samo naciśnięcie niczego nie wywołuje; czynność następuje po zwolnieniu wskaźnika."
+    },
+    "abort": {
+      "do": "Naciśnij kontrolkę, przesuń z niej wskaźnik, a następnie zwolnij.",
+      "expect": "Czynność zostaje anulowana albo można ją cofnąć. Czynność przy naciśnięciu jest dopuszczalna tylko wtedy, gdy zwolnienie ją odwraca, jak przy naciśnięciu i przytrzymaniu, albo gdy jest niezbędna, jak klawisz pianina."
+    }
+  },
+  "c2_5_3": {
+    "compare": {
+      "do": "Dla każdej kontrolki z widoczną etykietą tekstową, takiej jak przycisk, łącze lub etykieta pola, porównaj widoczny tekst z jej dostępną nazwą.",
+      "expect": "Dostępna nazwa zawiera widoczny tekst, najlepiej na początku. Na przykład przycisk z etykietą „Szukaj” nie ma nazwy „Znajdź”."
+    },
+    "extra": {
+      "do": "Sprawdź kontrolki, których nazwy dodają słowa do etykiety, takie jak podpowiedzi, nazwa pozycji lub gwiazdka.",
+      "expect": "Słowa widocznej etykiety nadal są w nazwie, w tej samej kolejności, i nie są rozdzielone dodanymi słowami."
+    }
+  },
+  "c2_5_4": {
+    "find": {
+      "do": "Poszukaj funkcji uruchamianych ruchem urządzenia, takim jak potrząśnięcie lub przechylenie, albo gestami w stronę kamery.",
+      "expect": "Nie dotyczy, gdy ich nie ma."
+    },
+    "alternative": {
+      "do": "Dla każdej z nich znajdź inny sposób, aby zrobić to samo, i poszukaj ustawienia wyłączającego reagowanie na ruch.",
+      "expect": "Funkcję można też wykonać kontrolką na ekranie, a reagowanie na ruch można wyłączyć, chyba że ruch jest niezbędny lub działa przez interfejs obsługujący dostępność."
+    }
+  },
+  "c2_5_7": {
+    "find": {
+      "do": "Znajdź funkcje, które używają przeciągania: suwaki, sortowalne listy, przesyłanie plików przez przeciąganie i upuszczanie, mapy, tablice z kartami, panele o zmiennym rozmiarze.",
+      "expect": "Nie dotyczy, gdy ich nie ma."
+    },
+    "alternative": {
+      "do": "Dla każdej z nich spróbuj zrobić to samo pojedynczymi kliknięciami lub stuknięciami, bez przeciągania.",
+      "expect": "Istnieje sposób z jednym wskaźnikiem bez przeciągania, na przykład przyciski strzałek, kliknięcie, aby podnieść, i kliknięcie, aby upuścić, albo wpisanie wartości, chyba że przeciąganie jest niezbędne. Sama obsługa klawiatury nie wystarcza."
+    }
+  },
+  "c2_5_8": {
+    "measure": {
+      "do": "Zmierz w narzędziach deweloperskich rozmiar celów, takich jak ikony, małe przyciski, łącza stronicowania i przyciski zamykania.",
+      "expect": "Każdy cel ma co najmniej 24 na 24 piksele CSS."
+    },
+    "spacing": {
+      "do": "Dla każdego mniejszego celu wyobraź sobie wyśrodkowane na nim koło o średnicy 24 pikseli CSS.",
+      "expect": "Koło nie nachodzi na inny cel ani na koło innego mniejszego celu."
+    },
+    "exceptions": {
+      "do": "Dla celów, które nadal są za małe, sprawdź wyjątki.",
+      "expect": "Ta sama funkcja jest dostępna przez inny, wystarczająco duży cel, cel jest łączem w zdaniu lub bloku tekstu, jego rozmiar ustala przeglądarka i nie został zmieniony albo jego rozmiar jest niezbędny lub wymagany prawem."
+    }
+  },
+  "c3_1_1": {
+    "lang": {
+      "do": "Sprawdź element html strony i odczytaj jego atrybut lang.",
+      "expect": "Atrybut lang jest obecny i podaje główny język strony prawidłowym kodem, na przykład pl lub en."
+    },
+    "listen": {
+      "do": "Posłuchaj fragmentu strony czytnikiem ekranu.",
+      "expect": "Jest odczytywany we właściwym języku i z właściwą wymową."
+    }
+  },
+  "c3_1_2": {
+    "find": {
+      "do": "Poszukaj fragmentów i wyrażeń w języku innym niż język strony: cytatów, łączy do wersji w innych językach, obcych terminów.",
+      "expect": "Nie dotyczy, gdy ich nie ma. Nazwy własne, terminy techniczne, słowa nienależące do konkretnego języka i słowa, które weszły do otaczającego języka, są wyłączone z wymagań."
+    },
+    "lang": {
+      "do": "Sprawdź każdy taki fragment i posłuchaj go czytnikiem ekranu.",
+      "expect": "Jego element ma atrybut lang z właściwym kodem języka i jest wymawiany w tym języku."
+    }
+  },
+  "c3_2_1": {
+    "focus": {
+      "do": "Przejdź klawiszem Tab przez wszystkie kontrolki, nie naciskając Enter ani Spacji.",
+      "expect": "Otrzymanie fokusu nie zmienia kontekstu: nie otwiera się nowe okno, żaden formularz nie jest wysyłany, strona się nie zmienia, a fokus nie jest przenoszony gdzie indziej."
+    },
+    "popups": {
+      "do": "Obserwuj treści pojawiające się, gdy kontrolka otrzymuje fokus, takie jak menu lub podpowiedź (tooltip).",
+      "expect": "Nie zmieniają kontekstu; wyświetlenie podmenu lub podpowiedzi jest dozwolone."
+    }
+  },
+  "c3_2_2": {
+    "change": {
+      "do": "Zmień wartość każdego pola, listy rozwijanej, pola wyboru i przycisku opcji, nie naciskając przycisku wysyłania.",
+      "expect": "Zmiana ustawienia sama w sobie nie wysyła formularza, nie otwiera nowego okna, nie przechodzi na inną stronę ani nie przenosi fokusu."
+    },
+    "warned": {
+      "do": "Jeśli taka zmiana powoduje zmianę kontekstu, poszukaj informacji o tym przed kontrolką.",
+      "expect": "Użytkownik jest uprzedzany, na przykład „Strona przeładuje się po wybraniu kraju”. Nie dotyczy, gdy nie następuje żadna zmiana kontekstu."
+    }
+  },
+  "c3_2_3": {
+    "compare": {
+      "do": "Otwórz kilka stron witryny i porównaj powtarzającą się na nich nawigację: menu główne, łącza w nagłówku strony, stopkę, ścieżkę nawigacyjną (breadcrumb), wyszukiwarkę.",
+      "expect": "Powtarzająca się nawigacja jest na każdej stronie w tej samej względnej kolejności, chyba że zmienił ją użytkownik."
+    },
+    "order": {
+      "do": "Przejdź klawiszem Tab przez powtarzającą się nawigację na tych stronach albo odczytaj ją czytnikiem ekranu.",
+      "expect": "Kolejność czytania i fokusu pozostaje taka sama na kolejnych stronach. Pozycje mogą być dodawane lub usuwane, ale pozostałe zachowują kolejność."
+    }
+  },
+  "c3_2_4": {
+    "components": {
+      "do": "Znajdź komponenty o tej samej funkcji na kilku stronach: wyszukiwanie, drukowanie, pobieranie, koszyk, logowanie, ikony.",
+      "expect": "Są identyfikowane spójnie, z tą samą etykietą, ikoną i dostępną nazwą na każdej stronie."
+    },
+    "alternatives": {
+      "do": "Porównaj alternatywy tekstowe tych samych ikon i łączy graficznych na różnych stronach.",
+      "expect": "Ta sama funkcja ma tę samą alternatywę tekstową na każdej stronie."
+    }
+  },
+  "c3_2_6": {
+    "find": {
+      "do": "Poszukaj pomocy powtarzającej się na kilku stronach: danych kontaktowych, formularza kontaktowego lub czatu, łącza do strony pomocy, opcji samopomocy, takiej jak FAQ.",
+      "expect": "Nie dotyczy, gdy taka pomoc nie powtarza się na kilku stronach."
+    },
+    "position": {
+      "do": "Porównaj, gdzie na tych stronach umieszczony jest każdy mechanizm pomocy, przy tej samej szerokości okna.",
+      "expect": "Każdy pojawia się w tej samej kolejności względem reszty treści strony, chyba że zmienił ją użytkownik."
+    }
+  },
+  "c3_3_1": {
+    "trigger": {
+      "do": "Wyślij każdy formularz pusty, a potem z błędnymi wartościami, takimi jak nieprawidłowy adres e-mail, data w złym formacie lub zbyt długi tekst.",
+      "expect": "Każdy automatycznie wykryty błąd danych wejściowych jest opisany użytkownikowi w tekście. Nie dotyczy, gdy strona nie sprawdza żadnych danych wejściowych."
+    },
+    "identify": {
+      "do": "Obejrzyj komunikaty o błędach i posłuchaj ich czytnikiem ekranu.",
+      "expect": "Każdy komunikat wskazuje pole z błędem i nie jest sygnalizowany wyłącznie kolorem, czerwonym obramowaniem lub ikoną. Użytkownik czytnika ekranu może go znaleźć, na przykład dlatego, że pole jest oznaczone jako nieprawidłowe i odwołuje się do komunikatu."
+    }
+  },
+  "c3_3_2": {
+    "labels": {
+      "do": "Obejrzyj każde pole formularza, grupę i inną kontrolkę przyjmującą dane.",
+      "expect": "Każde ma widoczną etykietę lub instrukcję mówiącą, co wpisać. Tekst w polu (placeholder), który znika podczas pisania, sam nie wystarcza."
+    },
+    "format": {
+      "do": "Poszukaj pól wymaganych i pól wymagających określonego formatu.",
+      "expect": "Pola wymagane i oczekiwany format, na przykład dd.mm.rrrr, są pokazane, zanim użytkownik wypełni formularz."
+    }
+  },
+  "c3_3_3": {
+    "trigger": {
+      "do": "Wpisz błędne wartości w polach, dla których znana jest prawidłowa postać: datę, adres e-mail, kod pocztowy, liczbę spoza zakresu.",
+      "expect": "Zanotuj błędy wykrywane przez stronę. Nie dotyczy, gdy żaden błąd danych wejściowych nie jest wykrywany automatycznie."
+    },
+    "suggest": {
+      "do": "Przeczytaj komunikaty o błędach z poprzedniego kroku.",
+      "expect": "Gdy poprawka jest znana, komunikat ją podpowiada, na przykład oczekiwany format lub dozwolony zakres, chyba że zagroziłoby to bezpieczeństwu lub celowi treści, jak w przypadku hasła."
+    }
+  },
+  "c3_3_4": {
+    "find": {
+      "do": "Znajdź formularze, które tworzą zobowiązania prawne lub transakcje finansowe, zmieniają lub usuwają dane kontrolowane przez użytkownika albo wysyłają odpowiedzi testowe.",
+      "expect": "Nie dotyczy, gdy ich nie ma."
+    },
+    "protect": {
+      "do": "Wypełnij i wyślij każdy taki formularz.",
+      "expect": "Spełniony jest co najmniej jeden warunek: wysłanie można odwrócić, dane są sprawdzane i użytkownik może poprawić błędy, albo użytkownik może przejrzeć, potwierdzić i poprawić informacje, zanim staną się ostateczne."
+    }
+  },
+  "c3_3_7": {
+    "find": {
+      "do": "Przejdź przez procesy wieloetapowe, takie jak płatność, rejestracja lub składanie wniosku, i zanotuj informacje, o które proszono więcej niż raz.",
+      "expect": "Nie dotyczy, gdy w tym samym procesie żadna informacja nie jest wymagana dwukrotnie."
+    },
+    "reuse": {
+      "do": "Tam, gdzie te same informacje są wymagane ponownie, sprawdź, co oferuje strona.",
+      "expect": "Są już wypełnione lub dostępne do wybrania, na przykład „Taki sam jak adres dostawy”, chyba że ponowne wpisanie jest niezbędne, wymagane ze względów bezpieczeństwa lub wcześniejsza wartość jest już nieaktualna. Samo autouzupełnianie przeglądarki się nie liczy."
+    }
+  },
+  "c3_3_8": {
+    "find": {
+      "do": "Przejdź przez każdy krok logowania i weryfikacji, w tym drugie składniki uwierzytelniania i odzyskiwanie konta.",
+      "expect": "Zanotuj każdy krok, który wymaga testu funkcji poznawczych, takiego jak zapamiętanie hasła, ręczne przepisanie kodu, rozwiązanie łamigłówki lub wykonanie obliczeń. Nie dotyczy, gdy nie ma uwierzytelniania."
+    },
+    "alternative": {
+      "do": "Dla każdego takiego kroku poszukaj sposobu, który nie opiera się na pamięci ani przepisywaniu.",
+      "expect": "Oferowana jest inna metoda bez takiego testu albo pomaga mechanizm, na przykład obsługa menedżerów haseł, wklejanie lub kod wysłany jako łącze."
+    },
+    "paste": {
+      "do": "Wklej hasło i kod do pól i pozwól menedżerowi haseł je wypełnić.",
+      "expect": "Wklejanie i wypełnianie działa; pola ich nie blokują."
+    },
+    "objects": {
+      "do": "Jeśli krok wymaga rozpoznania obiektów lub identyfikacji treści nietekstowej, którą użytkownik przekazał witrynie, na przykład własnego zdjęcia, zanotuj to.",
+      "expect": "Rozpoznawanie obiektów i identyfikacja treści dostarczonych przez użytkownika są wyjątkami i na tym poziomie spełniają kryterium."
+    }
+  },
+  "c4_1_1": {
+    "version": {
+      "do": "Sprawdź, której wersji WCAG dotyczy audyt i w jakim formacie napisana jest treść.",
+      "expect": "W WCAG 2.2 to kryterium usunięto, a aktualne errata do wersji 2.0 i 2.1 uznają je za zawsze spełnione dla treści HTML i XML. W takich przypadkach zapisz je jako spełnione."
+    },
+    "markup": {
+      "do": "Dla innych treści lub gdy wymaga tego audyt sprawdź kod walidatorem lub w narzędziach deweloperskich.",
+      "expect": "Elementy mają kompletne znaczniki początkowe i końcowe, są poprawnie zagnieżdżone, nie mają zduplikowanych atrybutów, a identyfikatory id są unikalne, chyba że specyfikacja dopuszcza inaczej."
+    },
+    "impact": {
+      "do": "Dla każdego znalezionego błędu w kodzie sprawdź, czy wpływa na technologie wspomagające, na przykład zduplikowany id używany przez etykietę lub odwołanie ARIA.",
+      "expect": "Żaden błąd nie zmienia nazwy, roli, stanu ani relacji odczytywanych przez technologie wspomagające. Błędy, które to robią, są zapisywane także w 1.3.1 lub 4.1.2."
+    }
+  },
+  "c4_1_2": {
+    "name": {
+      "do": "Dla każdego łącza, przycisku, pola i własnej kontrolki odczytaj jej dostępną nazwę czytnikiem ekranu lub w drzewie dostępności.",
+      "expect": "Każda kontrolka ma nazwę, która mówi, czym jest lub co robi; przycisk z samą ikoną nie jest odczytywany tylko jako „przycisk”."
+    },
+    "role": {
+      "do": "Sprawdź rolę odczytywaną dla każdej kontrolki, zwłaszcza własnych, zbudowanych z elementów div lub span.",
+      "expect": "Każda ma właściwą rolę, na przykład button, link, checkbox, tab lub menuitem."
+    },
+    "state": {
+      "do": "Zmień stan kontrolek: rozwiń menu, zaznacz pole wyboru, wybierz kartę, otwórz akordeon, naciśnij przełącznik, przesuń suwak.",
+      "expect": "Nowy stan lub wartość są udostępniane i odczytywane, na przykład rozwinięty, zaznaczony, wybrany, naciśnięty lub wartość suwaka."
+    },
+    "frames": {
+      "do": "Sprawdź ramki i osadzone widżety.",
+      "expect": "Każdy iframe ma atrybut title opisujący jego treść, a widżety firm zewnętrznych również udostępniają nazwy, role i stany."
+    },
+    "aria": {
+      "do": "Sprawdź atrybuty ARIA w kodzie.",
+      "expect": "Role, stany i właściwości są prawidłowe dla swoich elementów, nie są sprzeczne z natywną semantyką, a identyfikatory, do których się odwołują, istnieją."
+    }
+  },
+  "c4_1_3": {
+    "find": {
+      "do": "Znajdź komunikaty o stanie: wyniki wyszukiwania lub filtrowania, „Dodano do koszyka”, potwierdzenia zapisania i wysłania, postęp, podsumowania błędów pojawiające się bez przenoszenia fokusu.",
+      "expect": "Nie dotyczy, gdy ich nie ma. Komunikaty, które przejmują fokus lub otwierają nową stronę, nie są komunikatami o stanie."
+    },
+    "announce": {
+      "do": "Wywołaj każdy komunikat przy włączonym czytniku ekranu, nie przenosząc fokusu.",
+      "expect": "Komunikat jest odczytywany bez przejmowania fokusu."
+    },
+    "markup": {
+      "do": "Sprawdź element, który zawiera komunikat.",
+      "expect": "Ma odpowiednią rolę, taką jak status, alert lub log, albo wartość aria-live i jest obecny przed wstawieniem komunikatu, tak aby technologie wspomagające zostały powiadomione."
+    }
+  }
+}

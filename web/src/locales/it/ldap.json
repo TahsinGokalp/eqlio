@@ -1,0 +1,126 @@
+{
+  "heading": "Directory LDAP",
+  "intro": "Gli utenti accedono con nome utente e password di una directory LDAP, come Active Directory o OpenLDAP. Eqlio cerca l'utente con un account di servizio e fa verificare la password alla directory; non la conserva.",
+  "notConfigured": "Nessuna directory configurata.",
+  "enabledState": "La pagina di accesso offre l'accesso con un account della directory.",
+  "disabledState": "Una directory è salvata ma disattivata; la pagina di accesso non la offre.",
+  "connection": {
+    "heading": "Connessione",
+    "host": "Server",
+    "hostHint": "Nome host o indirizzo IP, senza ldap:// e senza porta; ad esempio dc1.example.org.",
+    "port": "Porta"
+  },
+  "security": {
+    "legend": "Cifratura",
+    "ldaps": "LDAPS (TLS dall'inizio, di solito porta 636)",
+    "startTls": "StartTLS (passa a TLS, di solito porta 389)",
+    "none": "Nessuna (sconsigliato)",
+    "noneWarning": "Senza cifratura, le password degli utenti e dell'account di servizio passano in rete in chiaro. Usalo solo per una directory sullo stesso host o su un segmento di rete fidato."
+  },
+  "certificate": {
+    "legend": "Certificato del server",
+    "verify": "Verifica il certificato del server",
+    "verifyOffWarning": "Senza verifica, chiunque possa deviare la connessione può spacciarsi per la directory e leggere le password. Disattivala solo per una prova.",
+    "trusted": "Certificato CA attendibile (facoltativo)",
+    "trustedHint": "Per una directory il cui certificato proviene dalla CA interna della tua organizzazione: incolla il certificato della CA in formato PEM (-----BEGIN CERTIFICATE-----). Lascia vuoto per fidarti solo delle CA di sistema."
+  },
+  "serviceAccount": {
+    "heading": "Account di servizio",
+    "hint": "Eqlio accede con questo account per trovare gli utenti e leggerne i gruppi. Basta il permesso di lettura.",
+    "bindDn": "DN dell'account di servizio",
+    "bindDnHint": "Ad esempio cn=eqlio,ou=services,dc=example,dc=org; in Active Directory anche eqlio{'@'}example.org.",
+    "bindPassword": "Password dell'account di servizio"
+  },
+  "bindPasswordHint": "Conservata cifrata e mai più mostrata.",
+  "bindPasswordHintStored": "È salvata una password. Lascia vuoto per mantenerla.",
+  "bindPasswordHintUnreadable": "La password salvata non può più essere decifrata (il portachiavi è stato sostituito). Inseriscila di nuovo.",
+  "users": {
+    "heading": "Utenti",
+    "searchBase": "Base di ricerca",
+    "searchBaseHint": "Dove cercare gli utenti, compreso tutto ciò che sta sotto; ad esempio ou=people,dc=example,dc=org.",
+    "filter": "Filtro utenti",
+    "filterHint": "Deve trovare esattamente un utente. {'{'}username{'}'} indica ciò che l'utente digita; Eqlio ne esegue l'escape. Active Directory: (&(objectClass=user)(sAMAccountName={'{'}username{'}'})(!(userAccountControl:1.2.840.113556.1.4.803:=2))).",
+    "email": "Attributo dell'indirizzo e-mail",
+    "name": "Attributo del nome (facoltativo)",
+    "nameHint": "Mostrato quando provi un utente, ad esempio cn o displayName."
+  },
+  "trustEmailLegend": "Indirizzi e-mail",
+  "trustEmailHint": "Disattivalo se gli utenti possono cambiare da soli il proprio indirizzo e-mail nella directory. Allora un indirizzo non collega un account esistente né ne crea uno; accedono solo gli account già collegati alla directory.",
+  "trustEmail": "Gli indirizzi e-mail della directory sono affidabili",
+  "groups": {
+    "hint": "Se i gruppi vengono letti, ruolo e appartenenza ai team seguono la directory a ogni accesso. Un gruppo si può indicare con il nome (cn) o con il DN completo; i team usano gli stessi valori.",
+    "source": {
+      "legend": "Gruppi",
+      "none": "Non leggere i gruppi",
+      "attribute": "Da un attributo dell'utente (memberOf)",
+      "search": "Cerca i gruppi che contengono l'utente"
+    },
+    "attribute": "Attributo dei gruppi",
+    "attributeHint": "Un attributo dell'utente con i DN dei suoi gruppi, di solito memberOf.",
+    "searchBase": "Base di ricerca dei gruppi (facoltativa)",
+    "searchBaseHint": "Se vuota: la base di ricerca degli utenti.",
+    "filter": "Filtro gruppi",
+    "filterHint": "{'{'}dn{'}'} indica il DN dell'utente e {'{'}username{'}'} il nome utente, entrambi con escape. Ad esempio (&(objectClass=groupOfNames)(member={'{'}dn{'}'})).",
+    "value": "Gruppo {number}"
+  },
+  "enabled": "Offri l'accesso con un account della directory",
+  "localSignInHint": "Prima devi aver effettuato tu stesso l'accesso con il tuo account della directory. Se la directory smette di funzionare, un proprietario può riattivare l'accesso con password dalla riga di comando del server (vedi la guida LDAP).",
+  "save": "Salva directory",
+  "saved": "Le impostazioni della directory sono salvate.",
+  "saveFailed": "Impossibile salvare le impostazioni della directory.",
+  "remove": "Rimuovi directory",
+  "removed": "La directory è stata rimossa; gli account collegati restano collegati.",
+  "removeFailed": "Impossibile rimuovere la directory.",
+  "errors": {
+    "host": "Inserisci il nome host o l'indirizzo IP del server, senza ldap:// e senza porta.",
+    "port": "Inserisci una porta tra 1 e 65535.",
+    "security": "Scegli come cifrare la connessione.",
+    "trustedCertificate": "Incolla uno o più certificati CA in formato PEM.",
+    "bindDn": "Inserisci il DN dell'account di servizio, al massimo 1000 caratteri.",
+    "bindPassword": "Inserisci la password dell'account di servizio.",
+    "searchBase": "Inserisci il DN sotto cui cercare gli utenti, al massimo 1000 caratteri.",
+    "userFilter": "Inserisci un filtro tra parentesi che contenga {'{'}username{'}'}.",
+    "emailAttribute": "Inserisci un nome di attributo, come mail.",
+    "nameAttribute": "Inserisci un nome di attributo, come cn.",
+    "groupSource": "Scegli da dove leggere i gruppi.",
+    "groupSourceRequired": "Scegli da dove leggere i gruppi prima di associarli ai ruoli.",
+    "groupAttribute": "Inserisci un nome di attributo, come memberOf.",
+    "groupSearchBase": "Inserisci un DN di al massimo 1000 caratteri, oppure lascia vuoto.",
+    "groupFilter": "Inserisci un filtro tra parentesi che contenga {'{'}dn{'}'} o {'{'}username{'}'}.",
+    "localSignIn": {
+      "linkFirst": "Accedi una volta tu stesso con il tuo account della directory prima di disattivare l'accesso con password, così non resti chiuso fuori.",
+      "notEnabled": "Offri l'accesso con un account della directory prima di disattivare l'accesso con password."
+    }
+  },
+  "test": {
+    "heading": "Prova la directory",
+    "intro": "Le prove usano le impostazioni salvate; salva prima le modifiche.",
+    "connection": "Prova la connessione",
+    "running": "Prova in corso…",
+    "connectionOk": "Connesso; l'account di servizio ha effettuato l'accesso e letto la base di ricerca.",
+    "connectionFailed": "La prova non è riuscita: {error}",
+    "notConfigured": "Salva prima una directory.",
+    "error": "Impossibile eseguire la prova.",
+    "userName": "Nome utente da provare",
+    "userNameRequired": "Inserisci un nome utente.",
+    "password": "La sua password (facoltativa)",
+    "passwordHint": "Con una password, la directory verifica anche quella; non viene conservata.",
+    "user": "Prova l'utente",
+    "found": "L'utente è stato trovato.",
+    "foundWithPassword": "L'utente è stato trovato e la password è corretta.",
+    "dn": "DN",
+    "email": "Indirizzo e-mail",
+    "name": "Nome",
+    "groups": "Gruppi",
+    "role": "Ruolo in Eqlio",
+    "roleNotMapped": "Non preso dalla directory",
+    "teams": "Team",
+    "none": "Nessuno",
+    "failure": {
+      "notFound": "Nessun utente univoco corrisponde al filtro: {error}",
+      "wrongPassword": "L'utente è stato trovato, ma la password è errata.",
+      "disabled": "L'account è disattivato o bloccato nella directory.",
+      "directory": "Impossibile interrogare la directory: {error}"
+    }
+  }
+}

@@ -12,8 +12,13 @@ import AuditResultsPage from '@/pages/AuditResultsPage.vue'
 import AuditReviewCriterionPage from '@/pages/AuditReviewCriterionPage.vue'
 import AuditReviewPage from '@/pages/AuditReviewPage.vue'
 import AuditReviewTeamPage from '@/pages/AuditReviewTeamPage.vue'
+import AuditConformanceReportPage from '@/pages/AuditConformanceReportPage.vue'
+import AuditConformanceReportsPage from '@/pages/AuditConformanceReportsPage.vue'
 import AuditStatementPage from '@/pages/AuditStatementPage.vue'
 import AuditStatementsPage from '@/pages/AuditStatementsPage.vue'
+import AuditUserTestPage from '@/pages/AuditUserTestPage.vue'
+import AuditUserTestsPage from '@/pages/AuditUserTestsPage.vue'
+import AuditWorkspacePage from '@/pages/AuditWorkspacePage.vue'
 import AuditPage from '@/pages/AuditPage.vue'
 import AuditsPage from '@/pages/AuditsPage.vue'
 import AuditLogPage from '@/pages/AuditLogPage.vue'
@@ -28,6 +33,7 @@ import IssuePage from '@/pages/IssuePage.vue'
 import IssuesPage from '@/pages/IssuesPage.vue'
 import ScanDetailPage from '@/pages/ScanDetailPage.vue'
 import ScanAltTextPage from '@/pages/ScanAltTextPage.vue'
+import ScanAiReviewPage from '@/pages/ScanAiReviewPage.vue'
 import ScanDocumentsPage from '@/pages/ScanDocumentsPage.vue'
 import ScanLinksPage from '@/pages/ScanLinksPage.vue'
 import ScanMediaPage from '@/pages/ScanMediaPage.vue'
@@ -155,6 +161,12 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             meta: { title: 'checklist.title', section: 'projects' },
           },
           {
+            path: 'projects/:id/audits/:auditId/workspace',
+            name: 'audit-workspace',
+            component: AuditWorkspacePage,
+            meta: { title: 'workspace.titleLoading', section: 'projects' },
+          },
+          {
             path: 'projects/:id/audits/:auditId/guided',
             name: 'audit-guided',
             component: AuditGuidedPage,
@@ -191,6 +203,18 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             meta: { title: 'review.team.title', section: 'projects' },
           },
           {
+            path: 'projects/:id/audits/:auditId/user-tests',
+            name: 'audit-user-tests',
+            component: AuditUserTestsPage,
+            meta: { title: 'userTests.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId/user-tests/:sessionId(new|\\d+)',
+            name: 'audit-user-test',
+            component: AuditUserTestPage,
+            meta: { title: 'userTests.session.title', section: 'projects' },
+          },
+          {
             path: 'projects/:id/audits/:auditId/statements',
             name: 'audit-statements',
             component: AuditStatementsPage,
@@ -201,6 +225,18 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'audit-statement',
             component: AuditStatementPage,
             meta: { title: 'statements.editor.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId/conformance-reports',
+            name: 'audit-conformance-reports',
+            component: AuditConformanceReportsPage,
+            meta: { title: 'conformance.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audits/:auditId/conformance-reports/:reportId',
+            name: 'audit-conformance-report',
+            component: AuditConformanceReportPage,
+            meta: { title: 'conformance.editor.title', section: 'projects' },
           },
           {
             path: 'projects/:id/audits/:auditId/criteria/:criterion',
@@ -238,6 +274,12 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'scan-alt-text',
             component: ScanAltTextPage,
             meta: { title: 'altText.title', section: 'scans' },
+          },
+          {
+            path: 'scans/:id/ai-review',
+            name: 'scan-ai-review',
+            component: ScanAiReviewPage,
+            meta: { title: 'aiReview.title', section: 'scans' },
           },
           {
             path: 'scans/:id/documents',

@@ -1,0 +1,76 @@
+{
+  "standardName": "RGAA {version} (Francia)",
+  "criterionColumn": "Criterio RGAA",
+  "wcag": "WCAG {criteria}",
+  "form": {
+    "note": "Los 106 criterios del RGAA y sus pruebas se muestran en francés, tal como los publica el referencial. El informe y la declaración de la auditoría se redactan en francés. La auditoría abarca una muestra de páginas; no es una certificación ni un sello.",
+    "fixedLevel": "El RGAA {version} se audita frente a las WCAG 2.1, niveles A y AA."
+  },
+  "criterion": {
+    "topic": "Tema {number}",
+    "testsHeading": "Pruebas del criterio",
+    "testsIntro": "Las pruebas del RGAA para este criterio, en francés, tal como las publica el referencial. En una página, el criterio se cumple cuando se supera cada prueba que se aplica en ella.",
+    "test": "Prueba {number}",
+    "wcagHeading": "Criterios de conformidad WCAG",
+    "wcagIntro": "El referencial asocia este criterio a estos criterios de conformidad de las WCAG 2.1:",
+    "source": "Fuente:",
+    "licence": "Licencia:"
+  },
+  "results": {
+    "heading": "Tasas RGAA",
+    "intro": "Calculadas según el método del RGAA: un criterio que no se cumple en alguna página de la muestra es no conforme, y las tasas solo cuentan los criterios aplicables.",
+    "percentage": "Porcentaje de criterios RGAA cumplidos: {value}",
+    "average": "Tasa media de conformidad: {value}",
+    "notAvailable": "Las tasas aún no están disponibles: queda {count} resultado (criterio y página) abierto. Se calculan cuando cada criterio tiene un resultado en cada página de la muestra. | Las tasas aún no están disponibles: quedan {count} resultados (criterio y página) abiertos. Se calculan cuando cada criterio tiene un resultado en cada página de la muestra.",
+    "noneApplicable": "Ningún criterio es aplicable, así que no hay tasa.",
+    "countsLabel": "Criterios RGAA por estado",
+    "pagesHeading": "Tasa por página",
+    "pageRate": "{rate}: {conforming} conformes, {nonConforming} no conformes, {notApplicable} no aplicables, {notTested} no probados",
+    "noPageRate": "sin tasa, ningún criterio es aplicable"
+  },
+  "status": {
+    "conforming": "Conforme",
+    "nonConforming": "No conforme",
+    "notApplicable": "No aplicable",
+    "notTested": "No probado"
+  },
+  "report": {
+    "language": "El informe se redacta en francés y sigue el modelo de informe de auditoría del RGAA."
+  },
+  "issues": {
+    "filter": "Criterio RGAA",
+    "all": "Todos los criterios RGAA",
+    "label": "RGAA {number}"
+  },
+  "statement": {
+    "template": "Francia (RGAA)",
+    "templateHint": "En francés, en el formato que el RGAA fija para la declaración de accesibilidad, con las tasas de la auditoría. Solo para una auditoría según el RGAA.",
+    "onlyFrance": "Una auditoría según el RGAA se declara con la declaración francesa; las demás plantillas no se ofrecen para ella.",
+    "suggestedRule": "La regla del RGAA: plenamente conforme cuando ningún criterio es no conforme, parcialmente conforme cuando se cumple al menos el 50 % de los criterios y, si no, no conforme. La conformidad plena siempre la elige una persona.",
+    "sections": {
+      "plans": "Planes de accesibilidad",
+      "environment": "Cómo se elaboró la declaración",
+      "recourse": "Vías de recurso"
+    },
+    "fields": {
+      "multiYearPlanUrl": "Dirección del plan plurianual de accesibilidad",
+      "actionPlanUrl": "Dirección del plan de acción de este año",
+      "technologies": "Tecnologías con las que está hecho el sitio",
+      "testEnvironment": "Entorno de prueba",
+      "tools": "Herramientas usadas en la evaluación"
+    },
+    "hints": {
+      "plans": "El formato del RGAA enlaza el plan plurianual, que es obligatorio, y el plan de acción del año en curso.",
+      "technologies": "Por ejemplo: HTML, CSS, JavaScript.",
+      "testEnvironment": "Los navegadores y productos de apoyo con los que se hizo la auditoría, por ejemplo un lector de pantalla con el navegador en que se usó.",
+      "tools": "El borrador cita Eqlio; añada las demás herramientas usadas.",
+      "recourse": "El recurso ante el Défenseur des droits figura en la declaración tal como lo redacta el formato del RGAA; no hay nada que introducir.",
+      "pages": "La declaración lista las direcciones de las páginas de la muestra de la auditoría: {count}."
+    },
+    "missing": {
+      "multiYearPlanUrl": "La dirección del plan plurianual",
+      "technologies": "Las tecnologías usadas",
+      "testEnvironment": "El entorno de prueba"
+    }
+  }
+}

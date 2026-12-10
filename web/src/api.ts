@@ -699,12 +699,18 @@ export interface IssueGroup {
   pageUrl: string | null
   selector: string | null
   auditId: string | null
+  /** For a manual issue recorded from an assistive technology or user test session, that session. */
+  testSessionId?: number | null
+  /** For a manual issue recorded from an AI review finding, the kind of review. */
+  aiReview?: AiReviewKind | null
   /** The person the issue is assigned to; null while it is unassigned. */
   assignee?: IssueUser | null
   /** How soon the issue is worth fixing, and why. */
   priority?: IssuePriority | null
   /** The modes it was found in on any page. */
   modes?: DisplayMode[] | null
+  /** The RGAA criteria it belongs to, such as `1.1`: from the RGAA tests its rule names, or the criterion it was recorded from. */
+  rgaa?: string[] | null
 }
 
 /** A user group an issue mostly affects (Eqlio's own estimate from its success criteria). */
@@ -861,6 +867,8 @@ export interface IssueQuery {
   criterion?: string
   /** An EN 301 549 clause, for example `9.1.4.3`. */
   clause?: string
+  /** RGAA criteria, for example `1.1`; several are separated by commas. */
+  rgaa?: string
   level?: 'A' | 'AA' | 'AAA'
   /** Part of a page address. */
   url?: string
@@ -936,10 +944,16 @@ export interface IssueDetail {
   selector: string | null
   auditId: string | null
   auditName: string | null
+  /** For a manual issue recorded from a user test session of its audit, that session. */
+  testSessionId?: number | null
+  /** For a manual issue recorded from an AI review finding, the kind of review. */
+  aiReview?: AiReviewKind | null
   /** How soon the issue is worth fixing, and why. */
   priority?: IssuePriority | null
   /** The modes it was found in on any page. */
   modes?: DisplayMode[] | null
+  /** The RGAA criteria it belongs to, such as `1.1`. */
+  rgaa?: string[] | null
 }
 
 function auditPath(projectId: string, id: string): string {
@@ -1156,9 +1170,125 @@ export interface TeamOverview {
 export type AiProviderKind = 'openAiCompatible' | 'anthropic'
 
 /** The kinds of work a model is chosen for. */
-export type AiTaskName = 'explain' | 'fix' | 'altText' | 'summary'
+export type AiTaskName = 'explain' | 'fix' | 'altText' | 'summary' | 'assistant' | 'review'
 
-export const aiTasks: readonly AiTaskName[] = ['explain', 'fix', 'altText', 'summary']
+export const aiTasks: readonly AiTaskName[] = ['explain', 'fix', 'altText', 'summary', 'assistant', 'review']
+
+/** What an AI review judges; text alternatives use the altText task's model, the others the review task's. */
+export type AiReviewKind = 'altText' | 'links' | 'headings' | 'plainLanguage'
+
+export const aiReviewKinds: readonly AiReviewKind[] = ['altText', 'links', 'headings', 'plainLanguage']
+
+/** Which kinds of AI review the installation offers. */
+export type AiReviewSettings = Record<AiReviewKind, boolean>
+
+export interface AiReviewKindStatus {
+  kind: AiReviewKind
+  /** The installation offers it. */
+  available: boolean
+  /** Its task has a model. */
+  configured: boolean
+  task: AiTaskName
+  provider: string | null
+  model: string | null
+}
+
+export interface AiReviewRun {
+  id: string
+  status: 'reading' | 'reviewing' | 'completed'
+  kinds: AiReviewKind[]
+  auditId: string | null
+  pages: number
+  pagesDone: number
+  pagesFailed: number
+  requestsPlanned: number
+  requestsSent: number
+  createdAt: string
+  updatedAt: string
+}
+
+export type AiReviewConfidence = 'low' | 'medium' | 'high'
+export type AiReviewFindingStatus = 'open' | 'dismissed' | 'accepted'
+
+export interface AiReviewFinding {
+  id: number
+  runId: string
+  pageId: number
+  pageUrl: string
+  kind: AiReviewKind
+  selector: string | null
+  /** What was judged, as read from the page. */
+  excerpt: string
+  /** The model's reason, in the interface language of the person who started the review. */
+  problem: string
+  /** A better wording, in the page's language. */
+  suggestion: string | null
+  confidence: AiReviewConfidence
+  hasImage: boolean
+  status: AiReviewFindingStatus
+  /** The issue it was recorded as. */
+  issueId: number | null
+  model: string | null
+  reviewedAt: string | null
+  createdAt: string
+}
+
+export interface AiReviewOverview {
+  kinds: AiReviewKindStatus[]
+  signInRequired: boolean
+  pages: number
+  /** The project's audits whose sample has pages in this scan. */
+  audits: { id: string; name: string; pages: number }[]
+  runs: AiReviewRun[]
+  findings: AiReviewFinding[]
+}
+
+/** How many pages and requests a review takes; the most it sends. */
+export interface AiReviewPlan {
+  pages: number
+  requests: number
+  byKind: Partial<Record<AiReviewKind, number>>
+  estimatedInputTokens: number
+}
+
+/** How long assistant conversations are kept and how many model requests each person may make per day. */
+export interface AssistantSettings {
+  keepDays: number
+  /** Empty for no limit. */
+  dailyRequestsPerUser: number | null
+}
+
+export interface AssistantConversation {
+  id: string
+  title: string
+  createdAt: string
+  updatedAt: string
+}
+
+/** A question or an answer. Only the links in `links` may be shown as links; they came from the tools' data. */
+export interface AssistantMessage {
+  id: number
+  role: 'user' | 'assistant'
+  text: string
+  model: string | null
+  tools: string[]
+  links: string[]
+  /** Numbers in the answer that are not in the data the tools read or in the conversation. */
+  unverifiedNumbers: string[]
+  /** Phrases in the answer that state or deny conformance. */
+  conformanceClaims: string[]
+  createdAt: string
+}
+
+export interface AssistantConversationDetail extends AssistantConversation {
+  messages: AssistantMessage[]
+}
+
+/** The answer to a question, with the conversation it is now part of. */
+export interface AssistantAnswer {
+  conversation: AssistantConversation
+  message: AssistantMessage
+}
 
 /** A scan's AI summary in one language; it passed the number and wording checks before it was stored. */
 export interface ScanAiSummary {
@@ -1803,7 +1933,12 @@ export interface IssueTrackerBulkResult {
 /** How users may sign in: with a password, through the organisation's identity provider, or both. */
 export interface SignInMethods {
   local: boolean
+  /** The OpenID Connect provider. */
   singleSignOn: boolean
+  /** The SAML 2.0 identity provider. */
+  saml: boolean
+  /** A directory (LDAP or Active Directory) account with its user name and password. */
+  ldap: boolean
 }
 
 export interface SessionState {
@@ -1862,13 +1997,149 @@ export interface SingleSignOnTestResult {
   error: string | null
 }
 
+export interface SamlCertificate {
+  subject: string
+  thumbprint: string
+  notAfter: string
+}
+
+/** The SAML 2.0 identity provider users may sign in with, and the addresses to enter for Eqlio at the provider. */
+export interface SamlSettings {
+  configured: boolean
+  enabled: boolean
+  /** Where the metadata is read from; null when it was uploaded. */
+  metadataUrl: string | null
+  metadataReadAt: string | null
+  idpEntityId: string | null
+  singleSignOnUrl: string | null
+  certificates: SamlCertificate[]
+  wantsSignedRequests: boolean
+  /** Why the stored metadata cannot be used, in English. */
+  metadataError: string | null
+  emailAttribute: string
+  nameAttribute: string | null
+  roleAttribute: string | null
+  trustEmail: boolean
+  signUp: SingleSignOnSignUp
+  allowedDomains: string[]
+  roleMappings: SingleSignOnRoleMapping[]
+  localSignInDisabled: boolean
+  serviceProviderEntityId: string
+  acsUrl: string
+  serviceProviderMetadataUrl: string
+  updatedAt: string | null
+}
+
+export interface SamlSettingsInput {
+  enabled: boolean
+  /** Read the metadata from this address (when it changed). */
+  metadataUrl?: string
+  /** Uploaded metadata; takes the place of the address. */
+  metadataXml?: string
+  emailAttribute: string
+  nameAttribute: string
+  roleAttribute: string
+  trustEmail: boolean
+  signUp: SingleSignOnSignUp
+  allowedDomains: string[]
+  roleMappings: SingleSignOnRoleMapping[]
+  localSignInDisabled: boolean
+}
+
+export const ldapSecurityModes = ['ldaps', 'startTls', 'none'] as const
+export type LdapSecurity = (typeof ldapSecurityModes)[number]
+export const ldapGroupSources = ['none', 'attribute', 'search'] as const
+export type LdapGroupSource = (typeof ldapGroupSources)[number]
+
+/** The LDAP directory users may sign in with; the service account's password is never sent back. */
+export interface LdapSettings {
+  configured: boolean
+  enabled: boolean
+  host: string | null
+  port: number
+  security: LdapSecurity
+  verifyCertificate: boolean
+  /** A CA certificate (PEM) trusted for the directory, in addition to the system's. */
+  trustedCertificate: string | null
+  bindDn: string | null
+  hasBindPassword: boolean
+  /** A password is stored but cannot be decrypted any more; it must be entered again. */
+  bindPasswordUnreadable: boolean
+  searchBase: string | null
+  userFilter: string
+  emailAttribute: string
+  nameAttribute: string | null
+  trustEmail: boolean
+  groupSource: LdapGroupSource
+  groupAttribute: string
+  groupSearchBase: string | null
+  groupFilter: string
+  signUp: SingleSignOnSignUp
+  allowedDomains: string[]
+  roleMappings: SingleSignOnRoleMapping[]
+  localSignInDisabled: boolean
+  updatedAt: string | null
+}
+
+export interface LdapSettingsInput {
+  enabled: boolean
+  host: string
+  port: number
+  security: LdapSecurity
+  verifyCertificate: boolean
+  trustedCertificate: string
+  bindDn: string
+  /** Left out keeps the stored password. */
+  bindPassword?: string
+  searchBase: string
+  userFilter: string
+  emailAttribute: string
+  nameAttribute: string
+  trustEmail: boolean
+  groupSource: LdapGroupSource
+  groupAttribute: string
+  groupSearchBase: string
+  groupFilter: string
+  signUp: SingleSignOnSignUp
+  allowedDomains: string[]
+  roleMappings: SingleSignOnRoleMapping[]
+  localSignInDisabled: boolean
+}
+
+export interface LdapTestResult {
+  ok: boolean
+  /** Why the connection did not work, in English. */
+  error: string | null
+}
+
+export type LdapUserTestFailure = 'notFound' | 'wrongPassword' | 'disabled' | 'directory'
+
+/** A user looked up in the directory, and what they would get in Eqlio. */
+export interface LdapUserTestResult {
+  found: boolean
+  /** A password was given and the directory accepted it. */
+  passwordChecked: boolean
+  failure: LdapUserTestFailure | null
+  /** Why it did not work, in English. */
+  error: string | null
+  dn: string | null
+  email: string | null
+  name: string | null
+  /** Group DNs and their common names. */
+  groups: string[]
+  /** The role the groups map to; null when roles are not taken from the directory. */
+  role: Exclude<UserRole, 'owner'> | null
+  teams: string[]
+}
+
 export type AuditStatus = 'draft' | 'inProgress' | 'completed'
 /**
- * What an audit is checked against: WCAG criteria, the ministry's Level A checklist (Türkiye), EN 301 549, or the test
- * steps for Germany's BITV 2.0 (the clauses of an EN 301 549 version split into steps, with the checks BITV 2.0 adds).
+ * What an audit is checked against: WCAG criteria, the ministry's Level A checklist (Türkiye), EN 301 549, the test
+ * steps for Germany's BITV 2.0 (the clauses of an EN 301 549 version split into steps, with the checks BITV 2.0 adds),
+ * or France's RGAA (its criteria, numbered `RGAA-1.1`, against WCAG 2.1 Levels A and AA; see docs/rgaa.md).
  */
-export type AuditStandard = 'wcag' | 'turkeyLevelA' | 'en301549' | 'bitv'
-export const auditStandards: AuditStandard[] = ['wcag', 'turkeyLevelA', 'en301549', 'bitv']
+export type AuditStandard = 'wcag' | 'turkeyLevelA' | 'en301549' | 'bitv' | 'rgaa'
+export const auditStandards: AuditStandard[] = ['wcag', 'turkeyLevelA', 'en301549', 'bitv', 'rgaa']
 
 /**
  * The versions of EN 301 549 an audit can follow, as the API keeps them (see docs/en-301-549.md): the WCAG version of
@@ -1953,6 +2224,9 @@ export interface AuditSummary {
   /** When the audit was locked as completed; from then on it cannot change. */
   lockedAt: string | null
   updatedAt: string
+  /** 1 for a first audit, one more for each retest round. */
+  round?: number
+  previousAuditId?: string | null
 }
 
 export interface Audit {
@@ -1974,6 +2248,14 @@ export interface Audit {
   lockedBy: string | null
   createdAt: string
   updatedAt: string
+  /** Whether a second person has to confirm each checked criterion before the audit can be locked. */
+  requireSecondReview?: boolean
+  /** 1 for a first audit, one more for each retest round. */
+  round?: number
+  /** For a retest round, the audit it checks again. */
+  previousAuditId?: string | null
+  /** The retest round that checks this audit again, once one is started. */
+  nextAuditId?: string | null
 }
 
 /** What a person found when checking a success criterion. */
@@ -2122,7 +2404,10 @@ export interface ChecklistItem {
   updatedAt: string | null
   /** For an audit against EN 301 549, the clause the item stands for; a clause checked by hand has it as its number. */
   clause: string | null
-  /** For an audit under BITV 2.0, the test step the item stands for, such as `9.1.1.1a` or `BITV-4.1`. */
+  /**
+   * For an audit under BITV 2.0, the test step the item stands for, such as `9.1.1.1a` or `BITV-4.1`; under the RGAA,
+   * the criterion's number (`1.1` for `RGAA-1.1`).
+   */
   step?: string | null
 }
 
@@ -2149,6 +2434,148 @@ export interface AuditResultValue {
   note: string | null
   updatedBy: string | null
   updatedAt: string | null
+  /** Rises with every change; sent back with the next change so that nobody overwrites another person's unseen. */
+  version?: number
+}
+
+// The audit workspace (docs/audit-workspace.md)
+
+export type FindingSeverity = 'critical' | 'serious' | 'moderate' | 'minor'
+export const findingSeverities: FindingSeverity[] = ['critical', 'serious', 'moderate', 'minor']
+export const findingUserGroups = ['blind', 'lowVision', 'colourVision', 'hearing', 'mobility', 'cognitive', 'speech', 'seizures'] as const
+export type FindingUserGroup = (typeof findingUserGroups)[number]
+export type FindingRetest = 'pending' | 'fixed' | 'persists'
+export const findingRetests: FindingRetest[] = ['pending', 'fixed', 'persists']
+
+export interface WorkspacePerson {
+  id: string
+  email: string
+}
+
+export interface WorkspaceItem {
+  number: string
+  name: string
+  level: WcagCriterion['level']
+  outcome: AuditOutcome
+  /** How many test steps it has; 0 for one without steps. */
+  steps: number
+  stepProgress: { pageUrl: string | null; answered: number }[]
+  pagesChecked: number
+  findings: number
+  assignee: WorkspacePerson | null
+  reviewedBy: string | null
+  clause: string | null
+  step: string | null
+}
+
+export interface Workspace {
+  auditId: string
+  name: string
+  status: AuditStatus
+  standard: AuditStandard
+  wcagVersion: string
+  wcagLevel: string
+  locked: boolean
+  requireSecondReview: boolean
+  round: number
+  previousAuditId: string | null
+  previousName: string | null
+  pages: { url: string; title: string | null; pageType: SamplePageType; assignee: WorkspacePerson | null }[]
+  criteria: WorkspaceItem[]
+  stepsVersion: number
+}
+
+export interface StepResultValue {
+  outcome: AuditOutcome
+  note: string | null
+  version: number
+  updatedBy: string | null
+  updatedAt: string | null
+}
+
+export interface AuditFinding {
+  id: number
+  criterion: string
+  title: string
+  severity: FindingSeverity
+  affectedUsers: FindingUserGroup[]
+  stepsToReproduce: string | null
+  recommendation: string | null
+  /** Sample pages it is on; empty for the whole site. */
+  pages: string[]
+  previousId: number | null
+  /** For a finding carried over from the previous round. */
+  retest: FindingRetest | null
+  version: number
+  createdBy: string | null
+  createdAt: string
+  updatedBy: string | null
+  updatedAt: string
+}
+
+export interface FindingInput {
+  title: string
+  severity: FindingSeverity
+  affectedUsers: FindingUserGroup[]
+  stepsToReproduce: string
+  recommendation: string
+  pages: string[]
+  version?: number
+}
+
+export interface WorkspaceReview {
+  required: boolean
+  reviewedBy: string | null
+  reviewedAt: string | null
+  canReview: boolean
+  reason: 'notChecked' | 'ownResults' | 'reviewed' | null
+}
+
+export interface WorkspaceCriterion {
+  number: string
+  name: string
+  level: WcagCriterion['level']
+  /** The WCAG success criterion whose steps it takes. */
+  wcag: string
+  understandingUrl: string | null
+  locked: boolean
+  pageUrl: string | null
+  steps: { id: string; tools: string[]; result: StepResultValue }[]
+  /** What the steps add up to. */
+  suggested: AuditOutcome
+  /** The result for the page, or for the whole criterion. */
+  result: StepResultValue
+  outcome: AuditOutcome
+  automated: CriterionResult['automated']
+  evidence: AuditEvidence[]
+  findings: AuditFinding[]
+  review: WorkspaceReview
+  assignee: WorkspacePerson | null
+  checkedBy: string[]
+}
+
+export interface AuditTemplate {
+  id: string
+  name: string
+  standard: AuditStandard
+  wcagVersion: string
+  wcagLevel: string
+  checklistVersion: string | null
+  platform: AuditPlatform
+  randomCount: number | null
+  requireSecondReview: boolean
+  createdAt: string
+}
+
+export interface AuditTemplateInput {
+  name: string
+  standard: AuditStandard
+  wcagVersion?: string
+  wcagLevel?: string
+  checklistVersion?: string
+  platform?: AuditPlatform
+  randomCount?: number | null
+  requireSecondReview: boolean
 }
 
 export type EvidenceKind = 'screenshot' | 'url' | 'selector'
@@ -2165,6 +2592,8 @@ export interface AuditEvidence {
   fileSize: number | null
   createdBy: string | null
   createdAt: string
+  /** The test step it belongs to; null for evidence of the result. */
+  step?: string | null
 }
 
 export interface ManualIssue {
@@ -2213,7 +2642,139 @@ export interface EvidenceInput {
   value?: string
   file?: File
   pageUrl?: string | null
+  /** A test step of the criterion. */
+  step?: string | null
   note?: string
+}
+
+/** The kind of assistive technology a test session was done with. */
+export const assistiveTechnologyKinds = ['screenReader', 'magnifier', 'voiceControl', 'switchAccess', 'other', 'none'] as const
+export type AssistiveTechnologyKind = (typeof assistiveTechnologyKinds)[number]
+
+/** A participant's general disability category; health data, kept only with explicit consent. */
+export const disabilityCategories = ['vision', 'hearing', 'mobility', 'cognitive', 'speech', 'multiple'] as const
+export type DisabilityCategory = (typeof disabilityCategories)[number]
+
+export const testTaskOutcomes = ['completed', 'struggled', 'notCompleted'] as const
+export type TestTaskOutcome = (typeof testTaskOutcomes)[number]
+
+export interface TestTask {
+  id: number
+  title: string
+  /** null while the task has not been tried. */
+  outcome: TestTaskOutcome | null
+  observation: string | null
+}
+
+export interface TestFile {
+  id: number
+  name: string
+  contentType: string
+  fileSize: number
+  createdAt: string
+}
+
+export interface TestIssue {
+  id: number
+  /** The task the observation was made in. */
+  taskId: number | null
+  criterion: string
+  title: string
+  impact: Impact
+  status: IssueStatus
+}
+
+/** An assistive technology or user test session of an audit. */
+export interface TestSession {
+  id: number
+  /** The audit is locked, so the session cannot change. */
+  locked: boolean
+  date: string
+  /** A pseudonym or role, such as "Tester A". */
+  tester: string
+  /** A participant with a disability, rather than an expert using assistive technology. */
+  participant: boolean
+  /** Only when consent was recorded. */
+  disabilityCategory: DisabilityCategory | null
+  consent: boolean
+  assistiveTechnology: AssistiveTechnologyKind
+  assistiveTechnologyName: string | null
+  assistiveTechnologyVersion: string | null
+  browser: string | null
+  operatingSystem: string | null
+  device: string | null
+  observations: string | null
+  tasks: TestTask[]
+  files: TestFile[]
+  issues: TestIssue[]
+  createdBy: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface TestSessionInput {
+  date: string
+  tester: string
+  participant: boolean
+  disabilityCategory: DisabilityCategory | null
+  consent: boolean
+  assistiveTechnology: AssistiveTechnologyKind
+  assistiveTechnologyName: string
+  assistiveTechnologyVersion: string
+  browser: string
+  operatingSystem: string
+  device: string
+  observations: string
+  /** Replace the stored tasks; a task keeps its id (and the issues that name it) when sent with it. */
+  tasks: { id: number | null; title: string; outcome: TestTaskOutcome | null; observation: string }[]
+}
+
+export interface TestSessionSummary {
+  id: number
+  date: string
+  tester: string
+  participant: boolean
+  assistiveTechnology: AssistiveTechnologyKind
+  assistiveTechnologyName: string | null
+  assistiveTechnologyVersion: string | null
+  browser: string | null
+  operatingSystem: string | null
+  device: string | null
+  tasks: number
+  completed: number
+  struggled: number
+  notCompleted: number
+  files: number
+  issues: number
+}
+
+/** One combination of assistive technology, browser and operating system, with how its tasks went. */
+export interface TestCoverage {
+  assistiveTechnology: AssistiveTechnologyKind
+  assistiveTechnologyName: string | null
+  browser: string | null
+  operatingSystem: string | null
+  sessions: number
+  completed: number
+  struggled: number
+  notCompleted: number
+  notTried: number
+}
+
+export interface UserTestList {
+  locked: boolean
+  sessions: TestSessionSummary[]
+  coverage: TestCoverage[]
+}
+
+export interface TestIssueInput {
+  taskId: number | null
+  criterion: string
+  title: string
+  pageUrl: string
+  selector: string
+  impact: Impact
+  note: string
 }
 
 export interface ManualIssueInput {
@@ -2252,8 +2813,12 @@ export interface AuditTableRow {
   evidence: { id: number; kind: EvidenceKind; pageUrl: string | null; value: string; note: string | null; filePath: string | null }[]
   /** For an audit against EN 301 549, the clause the row stands for. */
   clause: string | null
-  /** For an audit under BITV 2.0, the test step the row stands for. */
+  /** For an audit under BITV 2.0, the test step the row stands for; under the RGAA, the criterion's number. */
   step?: string | null
+  /** For an audit under the RGAA, the WCAG success criteria the criterion maps to. */
+  wcag?: string[] | null
+  /** For an audit under the RGAA, the result on each page of the sample, in the sample's order. */
+  pageOutcomes?: AuditOutcome[] | null
 }
 
 export interface AuditTableSummary {
@@ -2280,8 +2845,33 @@ export interface AuditTable {
   summary: AuditTableSummary
   criteria: AuditTableRow[]
   standard: AuditStandard
-  /** For EN 301 549 and BITV 2.0, the version of EN 301 549. */
+  /** For EN 301 549 and BITV 2.0, the version of EN 301 549; for the RGAA, its version. */
   standardVersion: string | null
+  /** For an audit under the RGAA, the rates its method gives. */
+  rgaa?: RgaaRates | null
+}
+
+/** What an RGAA criterion adds up to over the sample: conforming, non-conforming, not applicable or not tested. */
+export type RgaaStatus = 'conforming' | 'nonConforming' | 'notApplicable' | 'notTested'
+export const rgaaStatuses: RgaaStatus[] = ['conforming', 'nonConforming', 'notApplicable', 'notTested']
+
+/** The rates of an audit under the RGAA (see docs/rgaa.md). */
+export interface RgaaRates {
+  /** Each criterion's status over the sample, by its key (`RGAA-1.1`). */
+  statuses: Record<string, RgaaStatus>
+  /** Each page's counts and rate (0 to 1; null when no criterion applies to it). */
+  pages: { url: string; conforming: number; nonConforming: number; notApplicable: number; notTested: number; rate: number | null }[]
+  /** Results (criterion and page) still open; the rates wait for every one. */
+  openCells: number
+  /** The share of criteria met, 0 to 100; null while a result is open or when no criterion applies. */
+  percentage: number | null
+  /** The average rate of the pages, 0 to 100 with one decimal; null while a result is open or no criterion applies. */
+  average: number | null
+  conforming: number
+  nonConforming: number
+  notApplicable: number
+  notTested: number
+  complete: boolean
 }
 
 /** Whether reports may be shared by link in this installation, and the links' lifetimes in days. */
@@ -2292,7 +2882,7 @@ export interface ReportSharing {
 }
 
 /** What a shared link shows: a scan report, an audit's results, the Turkish review report or a statement. */
-export type ReportShareKind = 'scan' | 'audit' | 'review' | 'statement'
+export type ReportShareKind = 'scan' | 'audit' | 'review' | 'statement' | 'conformance'
 
 /** A read-only link to one report; its secret is shown only when it is created. */
 export interface ReportShare {
@@ -2327,7 +2917,7 @@ export interface ReportShareList {
 }
 
 /** A report of one audit in one language; its files are at `api.auditReportFileUrl` once it is ready. */
-export type AuditReportKind = 'results' | 'review' | 'statement'
+export type AuditReportKind = 'results' | 'review' | 'statement' | 'conformance'
 
 export interface AuditReport {
   id: string
@@ -2336,12 +2926,16 @@ export interface AuditReport {
   kind: AuditReportKind
   /** For a statement's files, the statement. */
   statementId?: string | null
+  /** For a conformance report's files, the conformance report. */
+  conformanceReportId?: string | null
   language: ProjectLanguage
   status: ReportStatus
   createdAt: string
   finishedAt: string | null
   htmlBytes: number | null
   pdfBytes: number | null
+  /** Whether a results report names the testers of the user test sessions; they are numbered otherwise. */
+  nameTesters?: boolean
 }
 
 export interface AuditReportList {
@@ -2350,14 +2944,16 @@ export interface AuditReportList {
 }
 
 /** The model an accessibility statement follows (see docs/statements.md). */
-export type StatementTemplate = 'eu' | 'germany' | 'unitedKingdom'
-export const statementTemplates: StatementTemplate[] = ['eu', 'germany', 'unitedKingdom']
+export type StatementTemplate = 'eu' | 'germany' | 'unitedKingdom' | 'france'
+/** France's template is drafted only from an audit under the RGAA, and such an audit has no other. */
+export const statementTemplates: StatementTemplate[] = ['eu', 'germany', 'unitedKingdom', 'france']
 
 /** The languages each template is written in; the first is the default. */
 export const statementLanguages: Record<StatementTemplate, ProjectLanguage[]> = {
   eu: ['en', 'tr', 'de', 'es', 'it', 'nl', 'pt', 'pl'],
   germany: ['de'],
   unitedKingdom: ['en'],
+  france: ['fr'],
 }
 
 /** For the German template: public bodies (BGG and BITV 2.0) or service providers (BFSG). */
@@ -2404,6 +3000,16 @@ export interface StatementContent {
   serviceDelivery: string | null
   improvements: string | null
   reportUrl: string | null
+  /** For France: the multi-year accessibility plan (schéma pluriannuel). */
+  multiYearPlanUrl?: string | null
+  /** For France: the action plan of the current year. */
+  actionPlanUrl?: string | null
+  /** For France: the technologies the site is built with. */
+  technologies?: string | null
+  /** For France: the user agents and assistive technologies the audit was done with. */
+  testEnvironment?: string | null
+  /** For France: the tools used during the evaluation. */
+  tools?: string | null
 }
 
 export interface StatementSummary {
@@ -2441,6 +3047,12 @@ export interface Statement {
     siteUrl: string
     samplePages: number
     summary: AuditTableSummary
+    /** The addresses of the sample's pages, in order. */
+    pageUrls?: string[] | null
+    /** For an audit under the RGAA, its rates. */
+    rgaa?: RgaaRates | null
+    /** The version of the audit's standard (EN 301 549 or the RGAA). */
+    standardVersion?: string | null
   }
   /** The status the audit's results point to; a person still chooses. */
   suggested: ComplianceStatus | null
@@ -2449,6 +3061,124 @@ export interface Statement {
   failed: { number: string; name: string; note: string | null }[]
   /** Mandatory content still missing, by field name; files are built only when it is empty. */
   missing: string[]
+}
+
+/** Which standards an accessibility conformance report covers (see docs/conformance-reports.md). */
+export type ConformanceEdition = 'wcag' | 'section508' | 'eu' | 'international'
+export const conformanceEditions: ConformanceEdition[] = ['wcag', 'section508', 'eu', 'international']
+/** The languages a conformance report is written in; the first is the default. */
+export const conformanceLanguages: ProjectLanguage[] = ['en', 'tr', 'de']
+
+export type ConformanceLevel = 'supports' | 'partiallySupports' | 'doesNotSupport' | 'notApplicable' | 'notEvaluated'
+export const conformanceLevels: ConformanceLevel[] = ['supports', 'partiallySupports', 'doesNotSupport', 'notApplicable', 'notEvaluated']
+
+export type ConformanceStandard = 'wcag' | 'section508' | 'en301549'
+
+export interface ConformanceEntry {
+  chapter: string
+  number: string
+  level: ConformanceLevel | null
+  remarks: string | null
+}
+
+export interface ConformanceChapterEntry {
+  chapter: string
+  notApplicable: boolean
+  notes: string | null
+}
+
+/** What a conformance report says; dates are yyyy-mm-dd. */
+export interface ConformanceContent {
+  productName: string | null
+  productVersion: string | null
+  productDescription: string | null
+  reportDate: string | null
+  vendorName: string | null
+  contactName: string | null
+  contactEmail: string | null
+  contactPhone: string | null
+  contactUrl: string | null
+  authorName: string | null
+  authorCompany: string | null
+  authorEmail: string | null
+  notes: string | null
+  evaluationMethods: string | null
+  legalDisclaimer: string | null
+  chapters: ConformanceChapterEntry[]
+  entries: ConformanceEntry[]
+}
+
+export interface ConformanceRow {
+  number: string
+  name: string
+  /** The language of the name when it is not the report's (titles without a translation stay English). */
+  nameLanguage: string | null
+  wcagLevel: string | null
+  wcagVersion: string | null
+  /** The criterion's status in the audit; null when the audit does not cover it. */
+  auditStatus: CriterionStatus | null
+  auditNote: string | null
+  pagesFailed: number
+  pagesChecked: number
+  /** The level the audit points to; a person chooses. */
+  suggested: ConformanceLevel | null
+  level: ConformanceLevel | null
+  remarks: string | null
+}
+
+export interface ConformanceChapter {
+  id: string
+  standard: ConformanceStandard
+  /** EN 301 549 clause 9: its requirements are the WCAG tables. */
+  seeWcag: boolean
+  /** Hardware or telephony, which a website does not have; suggested as not applicable as a whole. */
+  usuallyNotApplicable: boolean
+  notApplicable: boolean
+  notes: string | null
+  rows: ConformanceRow[]
+}
+
+export interface ConformanceReportSummary {
+  id: string
+  edition: ConformanceEdition
+  language: ProjectLanguage
+  productName: string | null
+  missing: number
+  undecided: number
+  notEvaluated: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ConformanceReport {
+  id: string
+  auditId: string
+  edition: ConformanceEdition
+  language: ProjectLanguage
+  content: ConformanceContent
+  createdAt: string
+  updatedAt: string
+  audit: {
+    auditId: string
+    auditName: string
+    date: string
+    auditor: string | null
+    standard: AuditStandard
+    standardVersion: string | null
+    wcagVersion: string
+    wcagLevel: string
+    lockedAt: string | null
+    projectName: string
+    siteUrl: string
+    samplePages: number
+    summary: AuditTableSummary
+  }
+  chapters: ConformanceChapter[]
+  /** Mandatory content still missing, by field name (`levels` while a criterion has no level). */
+  missing: string[]
+  undecided: number
+  /** Criteria marked not evaluated; while any is, the report says it is not complete. */
+  notEvaluated: number
 }
 
 export interface AuditInput {
@@ -2463,6 +3193,8 @@ export interface AuditInput {
   checklistVersion?: string
   platform?: AuditPlatform
   institution?: string
+  requireSecondReview?: boolean
+  templateId?: string
 }
 
 // The Turkish Level A checklist (see docs/turkey-checklist.md)
@@ -2622,8 +3354,15 @@ export class RequestTokenError extends ApiError {}
 
 export class UnauthorizedError extends ApiError {}
 
-/** The signed-in user's role does not allow the request (HTTP 403). */
-export class ForbiddenError extends ApiError {}
+/** The signed-in user's role does not allow the request (HTTP 403); `code` says why, when the API names it. */
+export class ForbiddenError extends ApiError {
+  readonly code: string | undefined
+
+  constructor(status: number, code?: string) {
+    super(status)
+    this.code = code
+  }
+}
 
 export class NotFoundError extends ApiError {}
 
@@ -2799,8 +3538,10 @@ function failure(response: Response, body: unknown, expectUnauthorized?: boolean
         onUnauthorized?.()
       }
       return new UnauthorizedError(401)
-    case 403:
-      return new ForbiddenError(403)
+    case 403: {
+      const code = (body as { code?: unknown } | undefined)?.code
+      return new ForbiddenError(403, typeof code === 'string' ? code : undefined)
+    }
     case 404:
       return new NotFoundError(404)
     case 409:
@@ -2888,6 +3629,53 @@ async function explainIssue(
   return result
 }
 
+/** One line of an assistant's answer. */
+type AssistantLine =
+  | { type: 'tool'; tools: string[] }
+  | { type: 'text'; text: string }
+  | ({ type: 'done' } & AssistantAnswer)
+  | { type: 'error'; code: string }
+
+/**
+ * Asks the assistant about a project's results. `onTool` hears when the model reads data, `onText` receives each
+ * piece of the answer as it is written. A daily limit reached throws `TooManyRequestsError`; no model, `ConflictError`.
+ */
+async function askAssistant(
+  projectId: string,
+  options: { question: string; language: string; conversationId?: string },
+  handlers: { onTool: (tools: string[]) => void; onText: (piece: string) => void },
+  signal?: AbortSignal,
+): Promise<AssistantAnswer> {
+  const response = await send(
+    `/api/projects/${encodeURIComponent(projectId)}/assistant/questions`,
+    {
+      method: 'POST',
+      body: json({ question: options.question, lang: options.language, conversation: options.conversationId }),
+      signal,
+    },
+    'application/x-ndjson',
+  )
+  if (!response.ok) {
+    throw failure(response, await readBody(response))
+  }
+
+  let result: AssistantAnswer | undefined
+  await readLines<AssistantLine>(response, (line) => {
+    if (line.type === 'tool') {
+      handlers.onTool(line.tools)
+    } else if (line.type === 'text') {
+      handlers.onText(line.text)
+    } else if (line.type === 'done') {
+      result = { conversation: line.conversation, message: line.message }
+    }
+  })
+
+  if (!result) {
+    throw new ProviderError(502)
+  }
+  return result
+}
+
 /** One line of a fix being suggested. */
 type FixLine =
   | ({ type: 'status' } & FixProgress)
@@ -2933,6 +3721,9 @@ export const api = {
     request<AccountUser>('/api/setup', { method: 'POST', body: json({ email, password }), expectUnauthorized: true }),
   login: (email: string, password: string) =>
     request<AccountUser>('/api/auth/login', { method: 'POST', body: json({ email, password }), expectUnauthorized: true }),
+  /** Signs in with a directory account; the directory checks the password. */
+  loginWithDirectory: (userName: string, password: string) =>
+    request<AccountUser>('/api/auth/ldap/login', { method: 'POST', body: json({ userName, password }), expectUnauthorized: true }),
   logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
   changePassword: (currentPassword: string, newPassword: string) =>
     request<void>('/api/auth/password', { method: 'POST', body: json({ currentPassword, newPassword }) }),
@@ -3212,6 +4003,42 @@ export const api = {
    */
   explainIssue,
   suggestFix,
+  askAssistant,
+  /** Your conversations with the assistant about a project, newest first. */
+  getAssistantConversations: (projectId: string) =>
+    request<AssistantConversation[]>(`/api/projects/${encodeURIComponent(projectId)}/assistant/conversations`),
+  getAssistantConversation: (projectId: string, conversationId: string) =>
+    request<AssistantConversationDetail>(
+      `/api/projects/${encodeURIComponent(projectId)}/assistant/conversations/${encodeURIComponent(conversationId)}`,
+    ),
+  deleteAssistantConversation: (projectId: string, conversationId: string) =>
+    request<void>(`/api/projects/${encodeURIComponent(projectId)}/assistant/conversations/${encodeURIComponent(conversationId)}`, {
+      method: 'DELETE',
+    }),
+  deleteAssistantConversations: (projectId: string) =>
+    request<void>(`/api/projects/${encodeURIComponent(projectId)}/assistant/conversations`, { method: 'DELETE' }),
+  getAiReview: (scanId: string) => request<AiReviewOverview>(`/api/scans/${encodeURIComponent(scanId)}/ai-review`),
+  planAiReview: (scanId: string, kinds: AiReviewKind[], auditId: string | null) =>
+    request<AiReviewPlan>(`/api/scans/${encodeURIComponent(scanId)}/ai-review/plan`, {
+      method: 'POST',
+      body: json({ kinds, auditId }),
+    }),
+  startAiReview: (scanId: string, body: { kinds: AiReviewKind[]; auditId: string | null; lang: string; confirmSignedIn: boolean }) =>
+    request<AiReviewPlan>(`/api/scans/${encodeURIComponent(scanId)}/ai-review`, { method: 'POST', body: json(body) }),
+  decideAiReviewFinding: (id: number, status: 'open' | 'dismissed') =>
+    request<AiReviewFinding>(`/api/ai-review/findings/${id}/status`, { method: 'PUT', body: json({ status }) }),
+  recordAiReviewFinding: (id: number, body: { title: string | null; criterion: string | null; impact: string }) =>
+    request<{ issueId: number; finding: AiReviewFinding }>(`/api/ai-review/findings/${id}/issue`, {
+      method: 'POST',
+      body: json(body),
+    }),
+  aiReviewImageUrl: (id: number) => `/api/ai-review/findings/${id}/image`,
+  getAiReviewSettings: () => request<AiReviewSettings>('/api/ai/review'),
+  saveAiReviewSettings: (settings: AiReviewSettings) =>
+    request<AiReviewSettings>('/api/ai/review', { method: 'PUT', body: json(settings) }),
+  getAssistantSettings: () => request<AssistantSettings>('/api/ai/assistant'),
+  saveAssistantSettings: (settings: AssistantSettings) =>
+    request<AssistantSettings>('/api/ai/assistant', { method: 'PUT', body: json(settings) }),
   listTeams: () => request<Team[]>('/api/teams'),
   createTeam: (team: TeamInput) => request<Team>('/api/teams', { method: 'POST', body: json(team) }),
   updateTeam: (id: string, team: TeamInput) =>
@@ -3244,6 +4071,23 @@ export const api = {
   /** Where the browser goes to sign in through the provider; it comes back to `redirect` afterwards. */
   singleSignOnUrl: (redirect?: string) =>
     redirect && redirect !== '/' ? `/api/auth/sso/start?redirect=${encodeURIComponent(redirect)}` : '/api/auth/sso/start',
+  getSamlSettings: () => request<SamlSettings>('/api/settings/saml'),
+  updateSamlSettings: (settings: SamlSettingsInput) =>
+    request<SamlSettings>('/api/settings/saml', { method: 'PUT', body: json(settings) }),
+  deleteSamlSettings: () => request<void>('/api/settings/saml', { method: 'DELETE' }),
+  refreshSamlMetadata: () => request<SamlSettings>('/api/settings/saml/refresh', { method: 'POST' }),
+  /** Where the browser goes to sign in through the SAML identity provider; it comes back to `redirect` afterwards. */
+  samlUrl: (redirect?: string) =>
+    redirect && redirect !== '/' ? `/api/auth/saml/start?redirect=${encodeURIComponent(redirect)}` : '/api/auth/saml/start',
+  getLdapSettings: () => request<LdapSettings>('/api/settings/ldap'),
+  updateLdapSettings: (settings: LdapSettingsInput) =>
+    request<LdapSettings>('/api/settings/ldap', { method: 'PUT', body: json(settings) }),
+  deleteLdapSettings: () => request<void>('/api/settings/ldap', { method: 'DELETE' }),
+  /** Connects to the stored directory with the service account. Throws `ConflictError` when none is set. */
+  testLdapConnection: () => request<LdapTestResult>('/api/settings/ldap/test', { method: 'POST' }),
+  /** Looks a user up in the stored directory; with a password, checks it too. */
+  testLdapUser: (userName: string, password?: string) =>
+    request<LdapUserTestResult>('/api/settings/ldap/test-user', { method: 'POST', body: json({ userName, password: password || undefined }) }),
   getMailSettings: () => request<MailSettings>('/api/settings/mail'),
   updateMailSettings: (settings: MailSettingsInput) =>
     request<MailSettings>('/api/settings/mail', { method: 'PUT', body: json(settings) }),
@@ -3326,14 +4170,54 @@ export const api = {
   /** Download address of the audit's results by criterion; the browser sends the session cookie with it. */
   auditTableExportUrl: (projectId: string, id: string, format: 'csv' | 'json', language: string) =>
     `${auditPath(projectId, id)}/table/export?` + queryString({ format, lang: language }),
-  listAuditReports: (projectId: string, id: string, statementId?: string) =>
-    request<AuditReportList>(`${auditPath(projectId, id)}/reports` + (statementId ? `?${queryString({ statementId })}` : '')),
+  listAuditReports: (projectId: string, id: string, statementId?: string, conformanceReportId?: string) =>
+    request<AuditReportList>(
+      `${auditPath(projectId, id)}/reports` +
+        (statementId ? `?${queryString({ statementId })}` : conformanceReportId ? `?${queryString({ conformanceReportId })}` : ''),
+    ),
   /** Queues an audit report; a report in that language already being prepared is answered instead. */
-  createAuditReport: (projectId: string, id: string, language: ProjectLanguage, kind: AuditReportKind = 'results', statementId?: string) =>
+  createAuditReport: (
+    projectId: string,
+    id: string,
+    language: ProjectLanguage,
+    kind: AuditReportKind = 'results',
+    statementId?: string,
+    nameTesters = false,
+  ) =>
     request<AuditReport>(`${auditPath(projectId, id)}/reports`, {
       method: 'POST',
-      body: json(statementId ? { lang: language, kind, statementId } : { lang: language, kind }),
+      body: json(
+        statementId && kind === 'conformance'
+          ? { lang: language, kind, conformanceReportId: statementId }
+          : statementId
+            ? { lang: language, kind, statementId }
+            : nameTesters
+              ? { lang: language, kind, nameTesters }
+              : { lang: language, kind },
+      ),
     }),
+  listUserTests: (projectId: string, id: string) => request<UserTestList>(`${auditPath(projectId, id)}/user-tests`),
+  createUserTest: (projectId: string, id: string, session: TestSessionInput) =>
+    request<TestSession>(`${auditPath(projectId, id)}/user-tests`, { method: 'POST', body: json(session) }),
+  getUserTest: (projectId: string, id: string, sessionId: number) =>
+    request<TestSession>(`${auditPath(projectId, id)}/user-tests/${sessionId}`),
+  updateUserTest: (projectId: string, id: string, sessionId: number, session: TestSessionInput) =>
+    request<TestSession>(`${auditPath(projectId, id)}/user-tests/${sessionId}`, { method: 'PUT', body: json(session) }),
+  /** Deletes the session with its tasks, files and personal data; issues recorded from it stay. */
+  deleteUserTest: (projectId: string, id: string, sessionId: number) =>
+    request<void>(`${auditPath(projectId, id)}/user-tests/${sessionId}`, { method: 'DELETE' }),
+  addUserTestFile: (projectId: string, id: string, sessionId: number, file: File) => {
+    const form = new FormData()
+    form.set('file', file)
+    return request<TestSession>(`${auditPath(projectId, id)}/user-tests/${sessionId}/files`, { method: 'POST', body: form })
+  },
+  /** The address of an evidence file; it is served only to a signed-in user. */
+  userTestFileUrl: (projectId: string, id: string, sessionId: number, fileId: number) =>
+    `${auditPath(projectId, id)}/user-tests/${sessionId}/files/${fileId}`,
+  deleteUserTestFile: (projectId: string, id: string, sessionId: number, fileId: number) =>
+    request<TestSession>(`${auditPath(projectId, id)}/user-tests/${sessionId}/files/${fileId}`, { method: 'DELETE' }),
+  createUserTestIssue: (projectId: string, id: string, sessionId: number, issue: TestIssueInput) =>
+    request<TestSession>(`${auditPath(projectId, id)}/user-tests/${sessionId}/issues`, { method: 'POST', body: json(issue) }),
   listStatements: (projectId: string, id: string) => request<StatementSummary[]>(`${auditPath(projectId, id)}/statements`),
   createStatement: (projectId: string, id: string, input: { template: StatementTemplate; language: ProjectLanguage; basis: GermanBasis | null }) =>
     request<Statement>(`${auditPath(projectId, id)}/statements`, { method: 'POST', body: json(input) }),
@@ -3347,6 +4231,22 @@ export const api = {
     }),
   deleteStatement: (projectId: string, id: string, statementId: string) =>
     request<void>(`${auditPath(projectId, id)}/statements/${encodeURIComponent(statementId)}`, { method: 'DELETE' }),
+  listConformanceReports: (projectId: string, id: string) =>
+    request<ConformanceReportSummary[]>(`${auditPath(projectId, id)}/conformance-reports`),
+  createConformanceReport: (projectId: string, id: string, input: { edition: ConformanceEdition; language: ProjectLanguage }) =>
+    request<ConformanceReport>(`${auditPath(projectId, id)}/conformance-reports`, { method: 'POST', body: json(input) }),
+  getConformanceReport: (projectId: string, id: string, reportId: string) =>
+    request<ConformanceReport>(`${auditPath(projectId, id)}/conformance-reports/${encodeURIComponent(reportId)}`),
+  updateConformanceReport: (projectId: string, id: string, reportId: string, content: ConformanceContent) =>
+    request<ConformanceReport>(`${auditPath(projectId, id)}/conformance-reports/${encodeURIComponent(reportId)}`, {
+      method: 'PUT',
+      body: json({ content }),
+    }),
+  deleteConformanceReport: (projectId: string, id: string, reportId: string) =>
+    request<void>(`${auditPath(projectId, id)}/conformance-reports/${encodeURIComponent(reportId)}`, { method: 'DELETE' }),
+  /** Download address of the OpenACR file or the editable document; the browser sends the session cookie with it. */
+  conformanceReportFileUrl: (projectId: string, id: string, reportId: string, format: 'openacr' | 'document') =>
+    `${auditPath(projectId, id)}/conformance-reports/${encodeURIComponent(reportId)}/${format}`,
   getReview: (projectId: string, id: string) => request<TurkeyReview>(`${auditPath(projectId, id)}/review`),
   /** Answers a question of the Turkish checklist; an empty answer, note and evidence clears it. */
   answerReviewQuestion: (
@@ -3387,7 +4287,7 @@ export const api = {
     projectId: string,
     id: string,
     criterion: string,
-    result: { pageUrl: string | null; outcome: AuditOutcome; note: string },
+    result: { pageUrl: string | null; outcome: AuditOutcome; note: string; version?: number },
     language: string,
   ) =>
     request<CriterionResult>(`${auditPath(projectId, id)}/criteria/${encodeURIComponent(criterion)}/result?` + queryString({ lang: language }), {
@@ -3400,6 +4300,7 @@ export const api = {
     if (evidence.value) form.set('value', evidence.value)
     if (evidence.file) form.set('file', evidence.file)
     if (evidence.pageUrl) form.set('pageUrl', evidence.pageUrl)
+    if (evidence.step) form.set('step', evidence.step)
     if (evidence.note) form.set('note', evidence.note)
     return request<CriterionResult>(
       `${auditPath(projectId, id)}/criteria/${encodeURIComponent(criterion)}/evidence?` + queryString({ lang: language }),
@@ -3415,6 +4316,47 @@ export const api = {
       method: 'POST',
       body: json(issue),
     }),
+  getWorkspace: (projectId: string, id: string, language: string) =>
+    request<Workspace>(`${auditPath(projectId, id)}/workspace?` + queryString({ lang: language })),
+  getWorkspaceCriterion: (projectId: string, id: string, criterion: string, pageUrl: string | null, language: string) =>
+    request<WorkspaceCriterion>(
+      `${auditPath(projectId, id)}/workspace/criteria/${encodeURIComponent(criterion)}?` + queryString({ page: pageUrl || undefined, lang: language }),
+    ),
+  setStepResult: (
+    projectId: string,
+    id: string,
+    criterion: string,
+    step: string,
+    result: { pageUrl: string | null; outcome: AuditOutcome; note: string; version: number },
+  ) =>
+    request<StepResultValue>(`${auditPath(projectId, id)}/criteria/${encodeURIComponent(criterion)}/steps/${encodeURIComponent(step)}`, {
+      method: 'PUT',
+      body: json(result),
+    }),
+  listFindings: (projectId: string, id: string) => request<AuditFinding[]>(`${auditPath(projectId, id)}/findings`),
+  createFinding: (projectId: string, id: string, criterion: string, finding: FindingInput) =>
+    request<AuditFinding>(`${auditPath(projectId, id)}/criteria/${encodeURIComponent(criterion)}/findings`, { method: 'POST', body: json(finding) }),
+  updateFinding: (projectId: string, id: string, findingId: number, finding: FindingInput) =>
+    request<AuditFinding>(`${auditPath(projectId, id)}/findings/${findingId}`, { method: 'PUT', body: json(finding) }),
+  retestFinding: (projectId: string, id: string, findingId: number, retest: FindingRetest, version: number) =>
+    request<AuditFinding>(`${auditPath(projectId, id)}/findings/${findingId}/retest`, { method: 'PUT', body: json({ retest, version }) }),
+  deleteFinding: (projectId: string, id: string, findingId: number) =>
+    request<void>(`${auditPath(projectId, id)}/findings/${findingId}`, { method: 'DELETE' }),
+  assignInAudit: (projectId: string, id: string, assignment: { criterion?: string; pageUrl?: string; userId: string | null }) =>
+    request<{ criterion: string | null; pageUrl: string | null; assignee: WorkspacePerson | null }>(`${auditPath(projectId, id)}/assignments`, {
+      method: 'PUT',
+      body: json(assignment),
+    }),
+  reviewCriterion: (projectId: string, id: string, criterion: string) =>
+    request<WorkspaceReview>(`${auditPath(projectId, id)}/criteria/${encodeURIComponent(criterion)}/review`, { method: 'POST' }),
+  withdrawReview: (projectId: string, id: string, criterion: string) =>
+    request<WorkspaceReview>(`${auditPath(projectId, id)}/criteria/${encodeURIComponent(criterion)}/review`, { method: 'DELETE' }),
+  startRetest: (projectId: string, id: string) => request<Audit>(`${auditPath(projectId, id)}/retest`, { method: 'POST', body: json({}) }),
+  listAuditTemplates: () => request<AuditTemplate[]>('/api/audit-templates'),
+  createAuditTemplate: (template: AuditTemplateInput) =>
+    request<AuditTemplate>('/api/audit-templates', { method: 'POST', body: json(template) }),
+  deleteAuditTemplate: (templateId: string) =>
+    request<void>(`/api/audit-templates/${encodeURIComponent(templateId)}`, { method: 'DELETE' }),
   lockAudit: (projectId: string, id: string) => request<Audit>(`${auditPath(projectId, id)}/lock`, { method: 'POST' }),
   listAudits: (projectId: string) => request<AuditSummary[]>(`/api/projects/${encodeURIComponent(projectId)}/audits`),
   createAudit: (projectId: string, audit: AuditInput) =>

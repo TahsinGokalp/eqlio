@@ -1,6 +1,6 @@
 # Accessibility statements
 
-An accessibility statement tells the visitors of a site how accessible it is, what is not and whom to contact. Eqlio drafts one from a completed audit ([audits.md](audits.md)) in the layout of one of three templates, lets a person fill in and correct it, and builds it as an accessible HTML page to put on the site and the same document as a PDF.
+An accessibility statement tells the visitors of a site how accessible it is, what is not and whom to contact. Eqlio drafts one from a completed audit ([audits.md](audits.md)) in the layout of one of four templates, lets a person fill in and correct it, and builds it as an accessible HTML page to put on the site and the same document as a PDF.
 
 **The organisation that publishes the statement is legally responsible for it.** Eqlio prepares a draft from the audit; it does not check the statement against the law and makes no statement of conformance. The interface says so on every statement page, and every statement ends with a sentence naming the organisation as responsible for its content and accuracy.
 
@@ -13,6 +13,7 @@ Every section of the templates comes from these texts, read on 4 December 2026. 
 | EU model | Commission Implementing Decision (EU) 2018/1523 of 11 October 2018 establishing a model accessibility statement, OJ L 256, 12.10.2018, p. 103: [English](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32018D1523), [German](https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32018D1523), [Spanish](https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32018D1523), [Italian](https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32018D1523), [Dutch](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32018D1523), [Portuguese](https://eur-lex.europa.eu/legal-content/PT/TXT/?uri=CELEX:32018D1523), [Polish](https://eur-lex.europa.eu/legal-content/PL/TXT/?uri=CELEX:32018D1523) |
 | Germany, public bodies | [§ 12b BGG](https://www.gesetze-im-internet.de/bgg/__12b.html) (Erklärung zur Barrierefreiheit), [§ 16 BGG](https://www.gesetze-im-internet.de/bgg/__16.html) (Schlichtungsstelle), [§ 7 BITV 2.0](https://www.gesetze-im-internet.de/bitv_2_0/__7.html), [§ 3 BITV 2.0](https://www.gesetze-im-internet.de/bitv_2_0/__3.html) |
 | Germany, service providers | [§ 14 BFSG](https://www.gesetze-im-internet.de/bfsg/__14.html) and [Anlage 3 BFSG](https://www.gesetze-im-internet.de/bfsg/anlage_3.html) |
+| France | The RGAA's [déclaration d'accessibilité](https://accessibilite.numerique.gouv.fr/obligations/declaration-accessibilite/) (mandatory format), [schéma pluriannuel](https://accessibilite.numerique.gouv.fr/obligations/schema-pluriannuel/) and [mentions et pages obligatoires](https://accessibilite.numerique.gouv.fr/obligations/mentions-et-pages-obligatoires/), read on 9 December 2026 (Licence Ouverte 2.0; [rgaa.md](rgaa.md)) |
 | United Kingdom | [Sample accessibility statement for a fictional public sector website](https://www.gov.uk/government/publications/sample-accessibility-statement/sample-accessibility-statement-for-a-fictional-public-sector-website) (updated 30 September 2024), based on the [model accessibility statement](https://www.gov.uk/guidance/model-accessibility-statement) |
 
 ## EU model
@@ -83,6 +84,25 @@ The template follows the UK government's sample statement and keeps unchanged th
 
 The sample's introductory list of what disabled users can do and the "How accessible this website is" summary are left out: the sample says to leave them out unless one is confident they are accurate, and they cannot be drafted from the audit.
 
+## France
+
+The template follows the format the RGAA makes mandatory for the *déclaration d'accessibilité*, in French only. It is drafted only from an audit under the RGAA ([rgaa.md](rgaa.md)), whose rates it reports, and an audit under the RGAA is declared only with it.
+
+| Section of the format | What Eqlio writes |
+|---|---|
+| Commitment: "[Organisation] s'engage à rendre [son site internet / son application mobile] accessible conformément à l'article 47 de la loi n° 2005-102 du 11 février 2005." and the links to the multi-year plan and the action plan of the current year | The sentence with the organisation and the legislation as entered (drafted as the article 47), then the two links, when given |
+| "Cette déclaration d'accessibilité s'applique à [service]." | The scope |
+| État de conformité: "[Service] est [totalement / partiellement / non] conforme avec [le RGAA]." | The site name, the status and the standard (drafted as the RGAA and its version) |
+| Résultats des tests: the audit "réalisé [en interne / par la société NNN]" and the share of RGAA criteria met; optionally the average rate | In-house, or by the audit's auditor for a third party; the share of criteria met and the average rate as the audit computed them; the method note and the link to the test report, when given |
+| Contenus non accessibles: Non-conformité, Dérogations pour charge disproportionnée, Contenus non soumis à l'obligation d'accessibilité | Each non-compliance as a list item (drafted as "Critère 1.1 : [question]" with the auditor's note); a part with nothing to list says so; the alternatives, when given |
+| Établissement de cette déclaration: the date it was established and updated, the technologies, the test environment, the tools, the pages checked | The dates, the technologies, the test environment and the tools as entered (the draft names Eqlio), and the addresses of the audit's sample |
+| Retour d'information et contact | The format's sentence, then the feedback address, e-mail, phone and contact details |
+| Voies de recours | The format's text with the Défenseur des droits' contact page, the map of its delegates and its free postal address, unchanged |
+
+The draft suggests the status by the RGAA's rule: *totalement conforme* when no criterion is non-conforming, *partiellement conforme* when at least 50 % of the criteria are met, otherwise *non conforme* (also while the audit has no rate). As for the other templates, it never sets *totalement conforme* by itself; while a criterion is non-conforming or a result is open, choosing it needs the explicit confirmation.
+
+The statement must be published on the site in a page reachable from the home page and every page, with the multi-year plan and the action plan, and the home page must show the status mention (*Accessibilité : partiellement conforme*). Those are the organisation's to publish; Eqlio builds the statement.
+
 ## Drafting from an audit
 
 A statement can be drafted only from an audit that is completed and locked, so its results no longer change. The draft takes from the audit:
@@ -105,15 +125,16 @@ The HTML and PDF are built only when the mandatory content of the template is th
 | Field | Required for |
 |---|---|
 | `organisation`, `scope`, `preparedOn` | every template |
-| `siteName` | United Kingdom |
+| `siteName` | United Kingdom, France |
 | `legislation` | EU model, Germany (BITV) |
 | `standard` | EU model, Germany |
 | `status` | all but Germany (BFSG) |
 | `nonAccessibleContent` (at least one item, a disproportionate burden or content outside the scope) | a partially compliant or not compliant status |
 | `feedback` (an address, e-mail or phone) | all but Germany (BFSG) |
 | `serviceDescription`, `serviceDelivery` | Germany (BFSG) |
-| `enforcementBody` | all but the United Kingdom |
+| `enforcementBody` | all but the United Kingdom and France |
 | `enforcementUrl` | EU model, Germany (BITV) |
+| `multiYearPlanUrl`, `technologies`, `testEnvironment` | France |
 
 ## Files
 
@@ -124,11 +145,11 @@ The files are built by the worker like the [audit report](audits.md#audit-report
 | Method | Path | What it does |
 |---|---|---|
 | `GET` | `/api/projects/{id}/audits/{auditId}/statements` | The audit's statements, newest first: `template`, `language`, `basis`, `status` and how many mandatory fields are `missing` |
-| `POST` | `/api/projects/{id}/audits/{auditId}/statements` | Draft a statement (`201`). Body: `{ "template": "eu" \| "germany" \| "unitedKingdom", "language", "basis": "bitv" \| "bfsg" }`. The EU model is `en`, `tr`, `de`, `es`, `it`, `pt` or `pl` (`en` by default), Germany `de`, the United Kingdom `en`; `basis` is for Germany only (`bitv` by default). `409` with the code `notCompleted` while the audit is not locked. At most 20 per audit |
+| `POST` | `/api/projects/{id}/audits/{auditId}/statements` | Draft a statement (`201`). Body: `{ "template": "eu" \| "germany" \| "unitedKingdom" \| "france", "language", "basis": "bitv" \| "bfsg" }`. The EU model is `en`, `tr`, `de`, `es`, `it`, `pt` or `pl` (`en` by default), Germany `de`, the United Kingdom `en`, France `fr`; `france` is for an audit under the RGAA only, and such an audit takes no other template (`400`); `basis` is for Germany only (`bitv` by default). `409` with the code `notCompleted` while the audit is not locked. At most 20 per audit |
 | `GET` | `/api/projects/{id}/audits/{auditId}/statements/{statementId}` | The statement: its `content`, `fullConfirmedAt`, the audit's details and `summary`, the status it `suggested`, whether full compliance needs a confirmation (`fullNeedsConfirmation`), the `failed` criteria and the `missing` fields |
 | `PUT` | `/api/projects/{id}/audits/{auditId}/statements/{statementId}` | Replace the content. Body: `{ "content": { … }, "confirmFullCompliance": true }`; see [Full compliance](#full-compliance) |
 | `DELETE` | `/api/projects/{id}/audits/{auditId}/statements/{statementId}` | Remove the statement with its files |
 | `POST` | `/api/projects/{id}/audits/{auditId}/reports` | With `{ "kind": "statement", "statementId" }`, build the statement's files (`202`) in its language; `409` with the code `incomplete` and `missing` while mandatory content is missing |
 | `GET` | `/api/projects/{id}/audits/{auditId}/reports?statementId=` | The statement's files; without `statementId`, the audit's reports without any statement's |
 
-The content's fields: `basis`, `siteName`, `organisation`, `scope`, `legislation`, `standard`, `status` (`full`, `partial`, `notCompliant` or null), `nonCompliances` (`[{ "criterion", "text" }]`, at most 200, each text up to 1000 characters, a criterion of the audit's standard or null), `disproportionateBurden`, `outOfScope`, `alternatives`, `preparedOn`, `method` (`selfAssessment` or `thirdParty`), `methodNote`, `lastReviewedOn`, `feedbackUrl`, `contactEmail`, `contactPhone`, `contactDetails`, `enforcementBody`, `enforcementUrl`, `enforcementContact`, `northernIreland` (United Kingdom only), `serviceDescription`, `serviceDelivery`, `improvements` and `reportUrl`. Addresses must start with `https://` or `http://`; short texts take up to 300 characters, longer ones up to 4000.
+The content's fields: `basis`, `siteName`, `organisation`, `scope`, `legislation`, `standard`, `status` (`full`, `partial`, `notCompliant` or null), `nonCompliances` (`[{ "criterion", "text" }]`, at most 200, each text up to 1000 characters, a criterion of the audit's standard or null), `disproportionateBurden`, `outOfScope`, `alternatives`, `preparedOn`, `method` (`selfAssessment` or `thirdParty`), `methodNote`, `lastReviewedOn`, `feedbackUrl`, `contactEmail`, `contactPhone`, `contactDetails`, `enforcementBody`, `enforcementUrl`, `enforcementContact`, `northernIreland` (United Kingdom only), `serviceDescription`, `serviceDelivery`, `improvements`, `reportUrl`, and for France `multiYearPlanUrl`, `actionPlanUrl`, `technologies`, `testEnvironment` and `tools`. Addresses must start with `https://` or `http://`; short texts take up to 300 characters, longer ones up to 4000.

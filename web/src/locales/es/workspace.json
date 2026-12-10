@@ -1,0 +1,184 @@
+{
+  "title": "Espacio de trabajo: {name}",
+  "titleLoading": "Espacio de trabajo de la auditoría",
+  "documentTitle": "Espacio de trabajo: {name}",
+  "backToAudit": "Volver a la auditoría",
+  "progress": "{checked} de {total} criterios tienen un resultado",
+  "round": "Ronda de reevaluación {round}",
+  "secondReviewOn": "una segunda persona confirma los resultados",
+  "notFound": "No se encontró esta auditoría.",
+  "loadFailed": "No se pudo cargar el espacio de trabajo. Inténtelo de nuevo.",
+  "locked": "Esta auditoría está bloqueada como completada. Sus pasos, resultados, hallazgos y evidencias se pueden consultar, pero no cambiar.",
+  "saving": "Guardando…",
+  "saveFailed": "No se pudo guardar el cambio. Inténtelo de nuevo.",
+  "linkHeading": "Espacio de trabajo",
+  "linkIntro": "Compruebe cada criterio paso a paso en cada página de la muestra, con lo que encontró el análisis y las evidencias al lado. Registre hallazgos, asigne criterios y páginas a personas y confirmen los resultados unos de otros.",
+  "open": "Abrir el espacio de trabajo",
+  "navigator": "Páginas y criterios",
+  "page": "Página de la muestra",
+  "wholeCriterion": "El criterio completo (todas las páginas)",
+  "criteria": "Criterios",
+  "filter": {
+    "label": "Mostrar",
+    "all": "Todos los criterios",
+    "mine": "Asignados a mí",
+    "open": "Sin resultado",
+    "failed": "No superados",
+    "none": "Ningún criterio coincide."
+  },
+  "stepsAnswered": "{answered} de {total} pasos",
+  "findingCount": "ningún hallazgo | 1 hallazgo | {count} hallazgos",
+  "checkedBy": "Comprobado por: {people}",
+  "stepsHeading": "Pasos de prueba",
+  "noSteps": "Este elemento no tiene pasos de prueba. Use la guía de la lista de comprobación y registre el resultado abajo.",
+  "step": {
+    "heading": "Paso {number}",
+    "do": "Qué hacer",
+    "expect": "Resultado esperado",
+    "tools": "Herramientas",
+    "result": "Resultado del paso {number}",
+    "note": "Nota sobre el paso {number}"
+  },
+  "tool": {
+    "visual": "observación de la página",
+    "keyboard": "teclado",
+    "screenReader": "lector de pantalla",
+    "devTools": "herramientas para desarrolladores del navegador",
+    "zoom": "zoom del navegador",
+    "contrastTool": "herramienta de comprobación del contraste",
+    "pointer": "ratón o pantalla táctil",
+    "textSpacing": "estilo de espaciado del texto",
+    "mediaPlayer": "reproductor multimedia",
+    "device": "dispositivo móvil"
+  },
+  "result": {
+    "pageHeading": "Resultado en esta página",
+    "wholeHeading": "Resultado para el criterio completo",
+    "suggested": "Según los pasos: {outcome}. Usted decide el resultado.",
+    "useSuggested": "Usar el resultado de los pasos",
+    "saved": "Resultado guardado."
+  },
+  "conflict": {
+    "text": "{user} cambió esto después de que usted lo abriera. No se sobrescribió nada. Compare las dos versiones y elija.",
+    "theirs": "Versión guardada",
+    "mine": "Su versión",
+    "keepMine": "Guardar mi versión",
+    "useTheirs": "Usar la versión guardada",
+    "announce": "Otra persona cambió el paso {step}. Compare las dos versiones."
+  },
+  "assign": {
+    "criterion": "Criterio comprobado por",
+    "page": "Página comprobada por",
+    "nobody": "Nadie",
+    "saved": "Asignación guardada."
+  },
+  "review": {
+    "heading": "Confirmación de una segunda persona",
+    "by": "Confirmado por {user} el {date}.",
+    "confirm": "Confirmar estos resultados",
+    "withdraw": "Retirar la confirmación",
+    "confirmed": "Resultados confirmados.",
+    "withdrawn": "Confirmación retirada.",
+    "notAllowed": "Usted no puede confirmar estos resultados.",
+    "reason": {
+      "notChecked": "El criterio todavía no tiene ningún resultado que confirmar.",
+      "ownResults": "Usted registró resultados de este criterio. Otra persona tiene que confirmarlos.",
+      "reviewed": "Los resultados están confirmados.",
+      "open": "Los resultados esperan la confirmación de una segunda persona."
+    }
+  },
+  "secondReview": {
+    "label": "Una segunda persona confirma los resultados",
+    "hint": "Antes de poder bloquear la auditoría, cada criterio con resultado debe confirmarlo alguien que no haya registrado sus resultados. Si los resultados cambian, hace falta una nueva confirmación."
+  },
+  "finding": {
+    "heading": "Hallazgos",
+    "empty": "No hay hallazgos registrados para este criterio.",
+    "new": "Registrar un hallazgo",
+    "add": "Registrar el hallazgo",
+    "save": "Guardar el hallazgo",
+    "edit": "Cambiar",
+    "remove": "Quitar",
+    "confirmRemove": "¿Quitar el hallazgo «{title}»?",
+    "saved": "Hallazgo «{title}» guardado.",
+    "removed": "Hallazgo «{title}» quitado.",
+    "title": "Descripción",
+    "severity": "Gravedad",
+    "users": "Usuarios afectados",
+    "pages": "Páginas",
+    "pagesHint": "Marque cada página de la muestra en la que aparece; si no marca ninguna, se refiere a todo el sitio.",
+    "wholeSite": "Todo el sitio",
+    "steps": "Pasos para reproducirlo",
+    "recommendation": "Recomendación",
+    "errors": {
+      "title": "Introduzca una descripción de 300 caracteres como máximo.",
+      "text": "Use 4000 caracteres como máximo.",
+      "invalid": "Revise los campos del hallazgo."
+    }
+  },
+  "users": {
+    "blind": "Personas ciegas",
+    "lowVision": "Personas con baja visión",
+    "colourVision": "Personas con deficiencia en la visión del color",
+    "hearing": "Personas sordas o con discapacidad auditiva",
+    "mobility": "Personas con discapacidad motora",
+    "cognitive": "Personas con discapacidad cognitiva o del aprendizaje",
+    "speech": "Personas con discapacidad del habla",
+    "seizures": "Personas con epilepsia fotosensible"
+  },
+  "retest": {
+    "label": "Reevaluación de «{title}»",
+    "pending": "Todavía no se ha vuelto a comprobar",
+    "fixed": "Corregido",
+    "persists": "Sigue presente",
+    "saved": "«{title}»: {state}.",
+    "conflict": "Otra persona cambió este hallazgo. Se volvió a cargar; elija de nuevo.",
+    "start": "Iniciar una ronda de reevaluación",
+    "starting": "Iniciando…",
+    "started": "Se inició la ronda de reevaluación «{name}».",
+    "startFailed": "No se pudo iniciar la ronda de reevaluación. Inténtelo de nuevo.",
+    "hint": "Una ronda de reevaluación toma la norma y la muestra de esta auditoría. Los criterios superados conservan sus resultados; los no superados se vuelven a comprobar, y cada hallazgo se marca como corregido o sigue presente. El informe compara las dos rondas.",
+    "previous": "La ronda anterior",
+    "next": "Abrir la ronda de reevaluación"
+  },
+  "context": "En esta página",
+  "automated": {
+    "heading": "Qué encontró el análisis",
+    "counts": "Fallos: {failures}. Por revisar: {review}.",
+    "none": "El análisis no encontró nada aquí para este criterio."
+  },
+  "evidence": {
+    "step": "Corresponde a",
+    "ofResult": "El resultado",
+    "missing": "Elija un archivo o introduzca un valor.",
+    "invalid": "Revise la evidencia: una imagen (PNG, JPEG o WebP, hasta 10 MB), una dirección completa o un selector.",
+    "added": "Evidencia añadida.",
+    "removed": "Evidencia quitada."
+  },
+  "shortcuts": {
+    "heading": "Atajos de teclado",
+    "toggle": "Usar atajos de una sola tecla",
+    "hint": "Desactivados de forma predeterminada. Solo funcionan fuera de los campos de texto y se pueden volver a desactivar aquí.",
+    "criteria": "criterio siguiente o anterior",
+    "pages": "página siguiente o anterior"
+  },
+  "templates": {
+    "heading": "Plantillas de auditoría",
+    "intro": "Guarde una norma, su nivel y la confirmación de una segunda persona como plantilla, e inicie auditorías posteriores a partir de ella.",
+    "choose": "Partir de una plantilla",
+    "chooseHint": "Rellena la norma y la configuración de abajo; todavía puede cambiarlas.",
+    "none": "Ninguna plantilla",
+    "empty": "Todavía no hay plantillas.",
+    "name": "Nombre de la plantilla",
+    "nameHint": "Guarda la norma y la configuración elegidas en el formulario de arriba.",
+    "save": "Guardar como plantilla",
+    "saved": "Plantilla «{name}» guardada.",
+    "remove": "Quitar",
+    "removed": "Plantilla «{name}» quitada.",
+    "confirmRemove": "¿Quitar la plantilla «{name}»? Las auditorías iniciadas a partir de ella conservan su configuración.",
+    "errors": {
+      "name": "Introduzca un nombre de 200 caracteres como máximo.",
+      "taken": "Revise el nombre: puede que ya exista una plantilla con ese nombre."
+    }
+  }
+}

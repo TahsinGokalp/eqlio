@@ -1,0 +1,690 @@
+{
+  "c1_1_1": {
+    "find": {
+      "do": "Zoek elke afbeelding, elk pictogram, elke afbeeldingslink, afbeeldingsknop, grafiek, CAPTCHA en andere niet-tekstuele content op de pagina, ook CSS-achtergrondafbeeldingen die betekenis dragen.",
+      "expect": "Elk item dat betekenis draagt of als bedieningselement werkt, heeft een tekstalternatief: een alt-attribuut, een toegankelijke naam of tekst in de buurt waaraan het gekoppeld is."
+    },
+    "informative": {
+      "do": "Lees voor elke afbeelding die informatie geeft het tekstalternatief met een schermlezer of in de toegankelijkheidsboom.",
+      "expect": "Het tekstalternatief geeft in een paar woorden dezelfde informatie als de afbeelding. Complexe afbeeldingen zoals grafieken hebben ook een langere beschrijving in de buurt of via een link."
+    },
+    "functional": {
+      "do": "Luister voor elke afbeeldingslink, afbeeldingsknop en elk pictogram dat als bedieningselement werkt naar de naam die de schermlezer voorleest.",
+      "expect": "De naam zegt wat het bedieningselement doet of waar de link heen gaat, zoals “Zoeken” of “Home”, niet hoe de afbeelding eruitziet."
+    },
+    "decorative": {
+      "do": "Zoek afbeeldingen die alleen decoratie of opvulling zijn, of die tekst herhalen die ernaast staat.",
+      "expect": "Ze zijn verborgen voor hulptechnologie, met een leeg alt-attribuut, als CSS-achtergrond of met aria-hidden, en een schermlezer slaat ze over."
+    },
+    "special": {
+      "do": "Zoek naar CAPTCHA's, tests en oefeningen, zintuiglijke content zoals kunst of muziek, en bedieningselementen die niet-tekstuele invoer aannemen.",
+      "expect": "Elk heeft minstens een kort tekstalternatief dat het benoemt of beschrijft. Een CAPTCHA biedt ook een andere vorm, zoals een audioversie of een ander soort test. Niet van toepassing als die er niet zijn."
+    }
+  },
+  "c1_2_1": {
+    "find": {
+      "do": "Zoek elk vooraf opgenomen item met alleen audio, zoals een podcast, en elk vooraf opgenomen item met alleen video, zoals een animatie zonder geluid.",
+      "expect": "Niet van toepassing als die er niet zijn, of als de media een alternatief zijn voor tekst op de pagina en duidelijk zo zijn aangeduid."
+    },
+    "audioOnly": {
+      "do": "Zoek voor elk item met alleen audio het transcript en vergelijk het met wat je hoort.",
+      "expect": "Er staat een transcript op de pagina of er staat een link naar ernaast, en het geeft alle spraak en belangrijke geluiden weer, met wie er spreekt."
+    },
+    "videoOnly": {
+      "do": "Zoek voor elk item met alleen video een tekstalternatief of een audiospoor en vergelijk het met wat er te zien is.",
+      "expect": "Een tekstalternatief of audiospoor geeft dezelfde informatie als de video, inclusief handelingen en tekst die in beeld wordt getoond."
+    }
+  },
+  "c1_2_2": {
+    "find": {
+      "do": "Zoek elke vooraf opgenomen video met geluid, ook video's in ingesloten spelers.",
+      "expect": "Niet van toepassing als die er niet zijn, of als de video een media-alternatief voor tekst is en duidelijk zo is aangeduid."
+    },
+    "available": {
+      "do": "Speel elke video af en zet de ondertitels aan met de bediening van de speler, of zoek naar ondertitels die in het beeld zijn ingebrand.",
+      "expect": "Ondertitels zijn beschikbaar voor de hele video, als spoor dat kan worden aangezet of ingebrand in het beeld."
+    },
+    "accurate": {
+      "do": "Bekijk delen van elke video met geluid aan en vergelijk de ondertitels met wat je hoort.",
+      "expect": "De ondertitels lopen synchroon en geven alle spraak weer, wie er spreekt als dat niet duidelijk is, en belangrijke geluiden zoals muziek of geklop op de deur. Automatische ondertitels vol fouten voldoen niet."
+    }
+  },
+  "c1_2_3": {
+    "find": {
+      "do": "Zoek elke vooraf opgenomen video met geluid.",
+      "expect": "Niet van toepassing als die er niet zijn, of als de video een media-alternatief voor tekst is en duidelijk zo is aangeduid."
+    },
+    "alternative": {
+      "do": "Zoek naar een versie met audiodescriptie, een audiodescriptiespoor in de speler of een tekstalternatief naast de video.",
+      "expect": "Minstens één is beschikbaar: audiodescriptie, of een tekstalternatief van de hele video dat alles wat te zien en te horen is op volgorde weergeeft."
+    },
+    "coverage": {
+      "do": "Vergelijk het alternatief met de video, vooral de delen waarin dingen alleen worden getoond en niet gezegd.",
+      "expect": "Handelingen, scènewisselingen, tekst in beeld en wie er spreekt worden overgebracht. Als de geluidsband al alles wat belangrijk is zegt, is geen extra beschrijving nodig."
+    }
+  },
+  "c1_2_4": {
+    "find": {
+      "do": "Zoek live video met geluid, zoals webcasts, live evenementen of livestreams.",
+      "expect": "Niet van toepassing als de site geen live video met geluid heeft."
+    },
+    "captions": {
+      "do": "Zet tijdens een livestream, of op basis van de afspraken voor de volgende, de ondertitels aan en volg ze.",
+      "expect": "Er worden live ondertitels geboden die de spraak en belangrijke geluiden nauwkeurig genoeg weergeven om te volgen, met maar een korte vertraging."
+    }
+  },
+  "c1_2_5": {
+    "find": {
+      "do": "Zoek elke vooraf opgenomen video met geluid.",
+      "expect": "Niet van toepassing als die er niet zijn, of als de video een media-alternatief voor tekst is en duidelijk zo is aangeduid."
+    },
+    "description": {
+      "do": "Zoek naar audiodescriptie: een beschreven versie van de video, een audiodescriptiespoor, of beschrijving die in de hoofdgeluidsband is verwerkt.",
+      "expect": "Audiodescriptie is beschikbaar. Op dit niveau is een tekstalternatief alleen niet genoeg."
+    },
+    "coverage": {
+      "do": "Bekijk met de beschrijving aan de delen waarin dingen alleen worden getoond en niet gezegd.",
+      "expect": "Handelingen, scènewisselingen, tekst in beeld en sprekers worden beschreven in de pauzes van de dialoog. Als de geluidsband al alles wat belangrijk is zegt, is geen extra beschrijving nodig."
+    }
+  },
+  "c1_3_1": {
+    "headings": {
+      "do": "Geef de koppen weer met een schermlezer of een hulpmiddel voor koppen en vergelijk ze met de tekst die eruitziet als een kop.",
+      "expect": "Tekst die eruitziet als een kop is als kop opgemaakt, en niets anders is dat. De kopniveaus volgen de structuur van de pagina."
+    },
+    "lists": {
+      "do": "Zoek content die als lijst wordt getoond, zoals menu's, stappen of opsommingstekens, en bekijk de opmaakcode.",
+      "expect": "Het is als lijst opgemaakt met ul, ol, dl of lijstrollen, niet als losse regels met getypte opsommingstekens of nummers."
+    },
+    "tables": {
+      "do": "Ga voor elke datatabel cel voor cel door de tabel met een schermlezer, of bekijk de opmaakcode.",
+      "expect": "Kopcellen zijn opgemaakt als th of met koprollen en worden samen met de datacellen voorgelezen. Tabellen die alleen voor de opmaak worden gebruikt, hebben geen tabelsemantiek."
+    },
+    "forms": {
+      "do": "Ga met een schermlezer door de formuliervelden en de groepen keuzerondjes en selectievakjes.",
+      "expect": "Het zichtbare label van elk veld is in de code aan het veld gekoppeld, en groepen hebben een naam, bijvoorbeeld met fieldset en legend."
+    },
+    "regions": {
+      "do": "Zoek naar andere structuur die visueel wordt getoond: gebieden van de pagina, nadruk die betekenis draagt, citaten, code en informatie die de opmaak geeft. Bekijk de pagina zo mogelijk zonder stijlen.",
+      "expect": "Wat de opmaak laat zien, staat ook in de opmaakcode of in tekst, bijvoorbeeld landmarks voor gebieden en em of strong voor betekenisvolle nadruk."
+    }
+  },
+  "c1_3_2": {
+    "order": {
+      "do": "Lees de pagina van boven naar beneden met een schermlezer, of zet CSS uit en lees de pagina.",
+      "expect": "De content komt in een volgorde die de betekenis behoudt: instructies vóór hun velden, bijschriften naast hun content, kolommen na elkaar gelezen."
+    },
+    "layout": {
+      "do": "Zoek naar content die met CSS is verplaatst, zoals met position, flex-volgorde of grid, naar tabellen die voor de opmaak worden gebruikt, en naar letters die met spaties uit elkaar zijn gezet.",
+      "expect": "De volgorde in de code komt overeen met de betekenisvolle visuele volgorde, en woorden zijn niet met spaties of regeleinden opgebroken om hun uiterlijk te veranderen."
+    },
+    "dynamic": {
+      "do": "Open menu's, dialoogvensters en pop-ups en lees verder met een schermlezer.",
+      "expect": "De content die verschijnt, wordt bereikt op de plek waar die in de volgorde hoort, bijvoorbeeld een menu na de knop ervan en een dialoogvenster wanneer het opent."
+    }
+  },
+  "c1_3_3": {
+    "instructions": {
+      "do": "Lees de instructies, helpteksten en foutmeldingen op de pagina.",
+      "expect": "Geen enkele instructie steunt alleen op vorm, kleur, grootte, visuele positie, oriëntatie of geluid, zoals “druk op de ronde knop” of “zie het vak rechts”."
+    },
+    "named": {
+      "do": "Zoek voor elke instructie die vorm, positie of geluid noemt het item waarnaar ze verwijst.",
+      "expect": "De instructie noemt het item ook in tekst, zoals “de knop Zoeken rechts”, zodat het te vinden is zonder het te zien of te horen."
+    }
+  },
+  "c1_3_4": {
+    "rotate": {
+      "do": "Open de pagina op een telefoon of tablet, of in de responsieve modus van de browser, en wissel tussen staand en liggend.",
+      "expect": "De content wordt in beide oriëntaties getoond en werkt; er is geen melding die vraagt het apparaat te draaien."
+    },
+    "essential": {
+      "do": "Zoek uit waarom content eventueel in één oriëntatie is vastgezet.",
+      "expect": "De vergrendeling is er alleen waar een bepaalde oriëntatie essentieel is, zoals een pianoklavier of een foto van een bankcheque. Niet van toepassing als niets is vastgezet."
+    }
+  },
+  "c1_3_5": {
+    "find": {
+      "do": "Zoek velden die om informatie over de gebruiker vragen, zoals naam, e-mailadres, telefoonnummer, postadres, geboortedatum, gebruikersnaam of nieuw wachtwoord.",
+      "expect": "Niet van toepassing als geen enkel veld informatie over de gebruiker zelf verzamelt. Velden over andere personen, zoals de ontvanger van een cadeau, vallen buiten dit criterium."
+    },
+    "autocomplete": {
+      "do": "Bekijk elk van deze velden en lees het autocomplete-attribuut.",
+      "expect": "Elk heeft een autocomplete-waarde uit de HTML-lijst die past bij het doel, zoals name, email, tel, street-address, bday of new-password."
+    },
+    "fill": {
+      "do": "Laat de browser het formulier invullen met opgeslagen gegevens.",
+      "expect": "De browser biedt voor elk van deze velden de juiste opgeslagen gegevens aan."
+    }
+  },
+  "c1_4_1": {
+    "find": {
+      "do": "Zoek naar plekken waar kleur betekenis draagt: links in tekst, verplichte of ongeldige velden, lijnen in grafieken, statuslabels, geselecteerde tabbladen.",
+      "expect": "Elk heeft ook een ander zichtbaar kenmerk, zoals tekst, een pictogram, een patroon, een onderstreping of een andere vorm."
+    },
+    "greyscale": {
+      "do": "Bekijk de pagina in grijstinten, bijvoorbeeld met een filter in de ontwikkelaarstools of het besturingssysteem.",
+      "expect": "Alle informatie en elke toestand zijn zonder kleur nog van elkaar te onderscheiden."
+    },
+    "links": {
+      "do": "Zoek links in tekstblokken die niet onderstreept zijn.",
+      "expect": "Ze vallen op door meer dan kleur, zoals een onderstreping, vette tekst of een pictogram; of ze hebben een contrast van 3:1 met de omringende tekst en tonen bij hover en focus een ander kenmerk, zoals een onderstreping."
+    }
+  },
+  "c1_4_2": {
+    "find": {
+      "do": "Open de pagina met geluid aan en wacht een paar seconden.",
+      "expect": "Audio die vanzelf start, stopt binnen 3 seconden. Niet van toepassing als er geen audio automatisch afspeelt."
+    },
+    "control": {
+      "do": "Zoek, als audio langer dan 3 seconden vanzelf afspeelt, naar een manier om die te pauzeren of te stoppen of het volume te wijzigen.",
+      "expect": "Een bedieningselement om de audio te pauzeren of te stoppen, of het volume los van het systeemvolume in te stellen, is makkelijk te vinden, bijvoorbeeld aan het begin van de pagina."
+    }
+  },
+  "c1_4_3": {
+    "measure": {
+      "do": "Meet met een contrastchecker het contrast van tekst ten opzichte van de achtergrond: lopende tekst, links, tekst op knoppen, tekst in velden, placeholders, foutmeldingen en tekst over afbeeldingen of kleurverlopen.",
+      "expect": "Normale tekst heeft een verhouding van minstens 4,5:1. Grote tekst, minstens 18 punt (24 CSS-pixels) of 14 punt vet (ongeveer 18,7 CSS-pixels), heeft minstens 3:1."
+    },
+    "states": {
+      "do": "Meet opnieuw bij hover en focus, in elk thema dat de site biedt, en waar tekst over een afbeelding of video staat op het punt met het minste contrast.",
+      "expect": "Dezelfde verhoudingen gelden in elke toestand en op het slechtste punt van de achtergrond."
+    },
+    "exceptions": {
+      "do": "Noteer tekst die is uitgezonderd: in logo's en merknamen, in inactieve bedieningselementen, pure decoratie, tekst die niemand kan zien, en bijkomstige tekst in een afbeelding met andere belangrijke visuele content.",
+      "expect": "Alleen zulke uitgezonderde tekst blijft onder de verhoudingen; alle andere tekst haalt ze."
+    }
+  },
+  "c1_4_4": {
+    "zoom": {
+      "do": "Zoom de browser in tot 200% in een desktopvenster van ongeveer 1280 CSS-pixels breed.",
+      "expect": "Alle tekst wordt 200% groter en er gaat geen content of functionaliteit verloren: niets wordt afgesneden, overlapt of verborgen. Ondertitels en afbeeldingen van tekst zijn uitgezonderd."
+    },
+    "controls": {
+      "do": "Gebruik bij 200% de menu's, formulieren, dialoogvensters en knoppen.",
+      "expect": "Alles werkt nog, en tekst in velden, knoppen en labels wordt niet afgesneden en overlapt niet."
+    }
+  },
+  "c1_4_5": {
+    "find": {
+      "do": "Zoek tekst die als afbeelding wordt getoond: koppen, knoppen, banners, citaten, gescande documenten en tekst in grafieken.",
+      "expect": "Tekst is echte tekst die met CSS is opgemaakt, overal waar de technologie hem zo kan weergeven. Niet van toepassing als er geen afbeeldingen van tekst zijn."
+    },
+    "essential": {
+      "do": "Bepaal voor elke afbeelding van tekst of het precieze uiterlijk essentieel is en of de gebruiker het kan aanpassen.",
+      "expect": "De gebruiker kan de afbeelding aanpassen, zoals het lettertype en de kleuren, of het uiterlijk is essentieel, zoals bij een logo, een merknaam, een lettertypevoorbeeld of een schermafbeelding."
+    }
+  },
+  "c1_4_10": {
+    "narrow": {
+      "do": "Zoom in tot 400% in een venster van 1280 CSS-pixels breed, of stel in de ontwikkelaarstools de viewport in op 320 CSS-pixels breed.",
+      "expect": "De content past in de breedte: tekst is te lezen en bedieningselementen zijn te gebruiken zonder horizontaal te scrollen."
+    },
+    "loss": {
+      "do": "Ga bij dit formaat door de pagina: open het menu, gebruik de formulieren, dialoogvensters en andere bedieningselementen.",
+      "expect": "Er gaat geen content of functionaliteit verloren. Niets wordt afgesneden of overlapt, en wat achter een menuknop is gezet, is nog te bereiken."
+    },
+    "exceptions": {
+      "do": "Noteer content die een tweedimensionale opmaak nodig heeft om te worden gebruikt of begrepen, zoals datatabellen, kaarten, diagrammen, video, games en werkbalken.",
+      "expect": "Alleen zulke delen scrollen in twee richtingen; de rest van de pagina herschikt nog steeds."
+    }
+  },
+  "c1_4_11": {
+    "controls": {
+      "do": "Meet het contrast van wat aangeeft waar bedieningselementen zijn: randen van velden, selectievakjes, keuzerondjes, schakelaars en de focusindicator.",
+      "expect": "Elk heeft minstens 3:1 ten opzichte van de aangrenzende kleuren. Inactieve bedieningselementen en bedieningselementen in de standaardstijl van de browser zijn uitgezonderd."
+    },
+    "states": {
+      "do": "Ga met de muis over bedieningselementen, geef ze focus en verander hun toestand, zoals een vakje aanvinken, een schakelaar indrukken of een tabblad selecteren.",
+      "expect": "Wat de toestand laat zien, heeft ook minstens 3:1 ten opzichte van de aangrenzende kleuren."
+    },
+    "graphics": {
+      "do": "Zoek afbeeldingen die nodig zijn om de content te begrijpen: pictogrammen zonder tekst, lijnen en segmenten in grafieken, markeringen op kaarten, voortgangsindicatoren.",
+      "expect": "De delen die nodig zijn om ze te begrijpen, hebben minstens 3:1 ten opzichte van aangrenzende kleuren, tenzij het uiterlijk essentieel is, zoals bij een vlag of een heatmap, of dezelfde informatie in tekst wordt gegeven."
+    }
+  },
+  "c1_4_12": {
+    "apply": {
+      "do": "Pas een aanpassing van de tekstafstand toe, zoals een bookmarklet of gebruikersstijl, die de regelhoogte op 1,5 keer de lettergrootte zet, de ruimte na alinea's op 2 keer, de letterafstand op 0,12 keer en de woordafstand op 0,16 keer.",
+      "expect": "Geen tekst wordt afgesneden, overlapt of verborgen in koppen, alinea's, menu's, knoppen of velden."
+    },
+    "controls": {
+      "do": "Gebruik met de aanpassing aan de menu's, knoppen, tabbladen, formuliervelden en dialoogvensters.",
+      "expect": "De tekst van elk bedieningselement is nog volledig te lezen en elk bedieningselement werkt. Afbeeldingen van tekst en ondertitels die in video zijn ingebrand, zijn uitgezonderd."
+    }
+  },
+  "c1_4_13": {
+    "find": {
+      "do": "Zoek content die verschijnt bij hover of focus, zoals tooltips, submenu's, voorbeelden en eigen pop-ups.",
+      "expect": "Niet van toepassing als er niets verschijnt. Tooltips die de browser zelf tekent, zoals bij een title-attribuut, vallen hier niet onder."
+    },
+    "dismissible": {
+      "do": "Laat elk verschijnen en druk dan op Esc zonder de aanwijzer of de focus te verplaatsen.",
+      "expect": "De content kan worden gesloten zonder de aanwijzer of de focus te verplaatsen, tenzij die een invoerfout meldt of geen andere content bedekt."
+    },
+    "hoverable": {
+      "do": "Laat de content verschijnen met de muis en beweeg de aanwijzer dan naar de content zelf.",
+      "expect": "De content blijft zichtbaar zolang de aanwijzer erop staat."
+    },
+    "persistent": {
+      "do": "Laat de content een tijdje zichtbaar zonder te bewegen.",
+      "expect": "Die blijft staan tot de hover of focus wordt weggehaald, de gebruiker hem sluit of de informatie niet meer geldig is. Hij verdwijnt niet na een vaste tijd."
+    }
+  },
+  "c2_1_1": {
+    "reach": {
+      "do": "Ga met Tab en Shift+Tab door de hele pagina, zonder muis.",
+      "expect": "Elke link, knop, elk veld en ander interactief element is met het toetsenbord te bereiken."
+    },
+    "operate": {
+      "do": "Gebruik elk bedieningselement met Enter, de spatiebalk, de pijltjestoetsen en Esc: menu's, tabbladen, schuifregelaars, datumkiezers, carrousels en dialoogvensters.",
+      "expect": "Elke functie werkt met alleen het toetsenbord, zonder dat toetsaanslagen op een bepaald moment moeten gebeuren."
+    },
+    "pointerOnly": {
+      "do": "Zoek naar dingen die je met muis of aanraking doet: slepen en neerzetten, tekenen, hovermenu's, vegen, rechtermuisknopmenu's.",
+      "expect": "Elk kan ook met het toetsenbord worden gedaan, tenzij het afhangt van het pad van de beweging, zoals tekenen uit de vrije hand."
+    },
+    "custom": {
+      "do": "Bekijk eigen bedieningselementen die van div- of span-elementen zijn gemaakt en andere elementen met klikhandlers.",
+      "expect": "Ze kunnen focus krijgen en reageren op de verwachte toetsen, niet alleen op klikken."
+    },
+    "embedded": {
+      "do": "Gebruik ingesloten content met het toetsenbord: videospelers, kaarten, frames en widgets van derden.",
+      "expect": "Ook hun bedieningselementen zijn met het toetsenbord te bereiken en te gebruiken."
+    }
+  },
+  "c2_1_2": {
+    "leave": {
+      "do": "Ga met Tab naar elke ingesloten speler, elk frame, elke editor, kaart, elk dialoogvenster en elke widget, en probeer die dan te verlaten met Tab, Shift+Tab of Esc.",
+      "expect": "De focus kan altijd met het toetsenbord worden weggehaald."
+    },
+    "instructions": {
+      "do": "Zoek, als een onderdeel andere toetsen nodig heeft om het te verlaten, zoals een editor die Tab gebruikt, naar hoe dit wordt uitgelegd.",
+      "expect": "De pagina vertelt de gebruiker met welke toetsen je het verlaat, en die werken. Een modaal dialoogvenster dat de focus binnen houdt, is in orde als het met het toetsenbord kan worden gesloten."
+    }
+  },
+  "c2_1_4": {
+    "find": {
+      "do": "Druk met de focus buiten elk veld op losse letters, cijfers, leestekens en symbolen, en zoek in de help of instellingen naar sneltoetsen.",
+      "expect": "Noteer elke sneltoets die alleen zo'n toets gebruikt. Niet van toepassing als die er niet zijn."
+    },
+    "control": {
+      "do": "Zoek voor elke sneltoets met één toets uit hoe die kan worden beheerd.",
+      "expect": "Hij kan worden uitgezet, worden gewijzigd zodat hij een modificatietoets zoals Ctrl of Alt gebruikt, of hij werkt alleen als het bijbehorende bedieningselement focus heeft."
+    }
+  },
+  "c2_2_1": {
+    "find": {
+      "do": "Zoek naar tijdslimieten die de content oplegt: sessie-time-outs, formulieren met tijdslimiet, doorverwijzingen na een vertraging, content die na een tijdje verdwijnt.",
+      "expect": "Noteer elke tijdslimiet voor de volgende stappen. Niet van toepassing als de content er geen oplegt."
+    },
+    "adjust": {
+      "do": "Zoek voor elke tijdslimiet uit wat de gebruiker eraan kan doen.",
+      "expect": "De gebruiker kan hem uitzetten, op minstens tien keer de standaardwaarde zetten, of wordt gewaarschuwd voordat hij afloopt en krijgt minstens 20 seconden om hem met een eenvoudige handeling, zoals een toets indrukken, te verlengen, minstens tien keer."
+    },
+    "exceptions": {
+      "do": "Zoek voor een tijdslimiet die niet kan worden gewijzigd uit waarom.",
+      "expect": "Hij is onderdeel van een realtime gebeurtenis zoals een veiling, hij is essentieel voor de activiteit zoals een examen met tijdslimiet, of hij is langer dan 20 uur."
+    }
+  },
+  "c2_2_2": {
+    "moving": {
+      "do": "Zoek content die vanzelf beweegt, knippert of scrollt, automatisch start, langer dan 5 seconden duurt en naast andere content wordt getoond, zoals carrousels, tickers en animaties.",
+      "expect": "Er is een manier om die te pauzeren, te stoppen of te verbergen, tenzij de beweging essentieel is. Niet van toepassing als er zulke content niet is."
+    },
+    "updating": {
+      "do": "Zoek content die vanzelf wordt bijgewerkt en naast andere content wordt getoond, zoals een nieuwsfeed of live prijzen.",
+      "expect": "Er is een manier om die te pauzeren, te stoppen of te verbergen, of om in te stellen hoe vaak die wordt bijgewerkt, tenzij het bijwerken essentieel is. Niet van toepassing als die er niet is."
+    },
+    "control": {
+      "do": "Gebruik de pauze- of stopknop en blijf de pagina gebruiken.",
+      "expect": "De content stopt en blijft stil staan; die start niet vanzelf opnieuw, bijvoorbeeld wanneer de focus verschuift."
+    }
+  },
+  "c2_3_1": {
+    "find": {
+      "do": "Zoek naar content die flitst: video's, animaties, games, meldingen en achtergrondeffecten.",
+      "expect": "Niet van toepassing als er niets flitst."
+    },
+    "rate": {
+      "do": "Tel voor elk flitsend onderdeel de flitsen in één seconde, en gebruik voor video zo mogelijk een hulpmiddel voor flitsanalyse.",
+      "expect": "Niets flitst vaker dan drie keer in welke seconde dan ook, of het flitsen blijft onder de algemene drempel en de drempel voor rode flitsen, bijvoorbeeld omdat het flitsende gebied heel klein is."
+    }
+  },
+  "c2_4_1": {
+    "skipLink": {
+      "do": "Open de pagina, druk een of twee keer op Tab en druk op Enter op een link “Naar de inhoud” als die verschijnt.",
+      "expect": "De focus gaat voorbij de herhaalde header en menu's naar de hoofdcontent."
+    },
+    "other": {
+      "do": "Geef, als er geen skiplink is, de landmarks en koppen weer met een schermlezer of de ontwikkelaarstools.",
+      "expect": "De hoofdcontent is voorbij herhaalde blokken te bereiken met een skiplink, landmarks zoals main en nav, of koppen. Niet van toepassing als geen contentblok op meerdere pagina's wordt herhaald."
+    }
+  },
+  "c2_4_2": {
+    "present": {
+      "do": "Lees de titel van de pagina in het tabblad van de browser of in het title-element.",
+      "expect": "De pagina heeft een titel, en die is niet leeg."
+    },
+    "descriptive": {
+      "do": "Vergelijk de titel met de content van de pagina en met de titels van andere pagina's.",
+      "expect": "De titel beschrijft het onderwerp of doel van de pagina, zoals de paginanaam gevolgd door de sitenaam, en verschillende pagina's zijn van elkaar te onderscheiden."
+    }
+  },
+  "c2_4_3": {
+    "tabOrder": {
+      "do": "Druk op Tab van boven naar beneden door de pagina en volg waar de focus heen gaat.",
+      "expect": "De focus verplaatst zich in een volgorde die de betekenis en bediening van de pagina behoudt: die volgt de leesvolgorde en springt niet heen en weer."
+    },
+    "dialogs": {
+      "do": "Open dialoogvensters, menu's en pop-ups met het toetsenbord en sluit ze daarna.",
+      "expect": "De focus gaat naar de nieuwe content wanneer die opent en keert terug naar het bedieningselement dat die opende wanneer die sluit."
+    },
+    "hidden": {
+      "do": "Let erop of de focus verdwijnt terwijl je op Tab drukt, en bekijk elementen met een positieve tabindex.",
+      "expect": "De focus komt niet terecht op gesloten of verborgen content, en tabindex-waarden verstoren de volgorde niet."
+    }
+  },
+  "c2_4_4": {
+    "read": {
+      "do": "Geef de links weer met een schermlezer, of lees elke link op de pagina.",
+      "expect": "Het doel van elke link is te begrijpen uit alleen de linktekst, of uit de linktekst samen met de zin, alinea, het lijstitem, de tabelcel of de kop waarin die staat."
+    },
+    "ambiguous": {
+      "do": "Zoek naar links zoals “Lees meer” of “Klik hier”, en pictogramlinks met dezelfde naam maar verschillende bestemmingen.",
+      "expect": "Hun doel is duidelijk uit die context of uit hun toegankelijke naam, tenzij het voor iedereen onduidelijk zou zijn."
+    }
+  },
+  "c2_4_5": {
+    "ways": {
+      "do": "Zoek naar manieren om pagina's op de site te vinden: navigatiemenu, zoekfunctie, sitemap, inhoudsopgave, links tussen verwante pagina's.",
+      "expect": "Er is meer dan één manier om elke pagina te vinden, tenzij de pagina een stap of het resultaat van een proces is, zoals een stap bij het afrekenen of een bevestigingspagina."
+    },
+    "reach": {
+      "do": "Kies een paar pagina's diep in de site en probeer elk ervan op twee van deze manieren te bereiken.",
+      "expect": "Elke pagina is op minstens twee manieren te bereiken."
+    }
+  },
+  "c2_4_6": {
+    "headings": {
+      "do": "Lees de koppen van de pagina, ook als lijst met een schermlezer.",
+      "expect": "Elke kop beschrijft het onderwerp of doel van de content eronder. Niet van toepassing als de pagina geen koppen heeft."
+    },
+    "labels": {
+      "do": "Lees de labels van velden en bedieningselementen.",
+      "expect": "Elk label beschrijft het doel van het bijbehorende veld of bedieningselement, en labels die op elkaar lijken zijn niet verwarrend, zoals twee velden die allebei “Naam” heten."
+    }
+  },
+  "c2_4_7": {
+    "visible": {
+      "do": "Druk langzaam op Tab door de pagina en kijk naar elk element als het focus krijgt.",
+      "expect": "Elk element met focus toont een zichtbare focusindicator, zoals een omlijning, een onderstreping of een kleurverandering."
+    },
+    "custom": {
+      "do": "Controleer eigen bedieningselementen, links over afbeeldingen, donkere gebieden, elk thema en elementen in dialoogvensters.",
+      "expect": "Ook daar is de indicator zichtbaar; de focusomlijning is niet verwijderd zonder vervanging."
+    }
+  },
+  "c2_4_11": {
+    "sticky": {
+      "do": "Druk op Tab door de pagina terwijl vaste headers en footers, cookiebanners en chatknoppen in beeld zijn, en scrol in beide richtingen.",
+      "expect": "Geen element met focus wordt volledig verborgen door content die de auteur eroverheen heeft geplaatst. Gedeeltelijk verborgen zijn is op dit niveau toegestaan."
+    },
+    "userOpened": {
+      "do": "Open content zoals een niet-modaal dialoogvenster of een uitgeklapt menu, en blijf op Tab drukken.",
+      "expect": "Content die de gebruiker heeft geopend, mag het element met focus alleen bedekken als die kan worden gesloten zonder de focus te verplaatsen, bijvoorbeeld met Esc."
+    }
+  },
+  "c2_5_1": {
+    "find": {
+      "do": "Zoek naar functies die gebaren met meerdere contactpunten gebruiken, zoals knijpen of vegen met twee vingers, of padgebaseerde gebaren, zoals vegen of een vorm tekenen.",
+      "expect": "Niet van toepassing als die er niet zijn. Gebaren die de browser of het besturingssysteem afhandelt, zoals de pagina zoomen door te knijpen, vallen hier niet onder."
+    },
+    "alternative": {
+      "do": "Zoek voor elke functie een manier om hetzelfde te doen met één aanwijzer en zonder pad, zoals een tik of een klik.",
+      "expect": "Losse tikken of klikken doen hetzelfde, zoals pijlen voor een carrousel of plus- en minknoppen voor een kaart, tenzij het gebaar essentieel is, zoals een handtekening."
+    }
+  },
+  "c2_5_2": {
+    "downEvent": {
+      "do": "Druk de muisknop of een vinger in op links, knoppen en andere bedieningselementen en houd vast zonder los te laten.",
+      "expect": "Alleen het indrukken doet niets; de actie vindt plaats wanneer de aanwijzer wordt losgelaten."
+    },
+    "abort": {
+      "do": "Druk op een bedieningselement, beweeg de aanwijzer ervan af en laat dan los.",
+      "expect": "De actie wordt geannuleerd, of kan ongedaan worden gemaakt. Een actie bij het indrukken is alleen in orde als die bij het loslaten wordt teruggedraaid, zoals ingedrukt houden, of als die essentieel is, zoals een pianotoets."
+    }
+  },
+  "c2_5_3": {
+    "compare": {
+      "do": "Vergelijk voor elk bedieningselement met een zichtbaar tekstlabel, zoals een knop, een link of het label van een veld, de zichtbare tekst met de toegankelijke naam.",
+      "expect": "De toegankelijke naam bevat de zichtbare tekst, het liefst aan het begin. Een knop met het label “Zoeken” heet bijvoorbeeld niet “Vinden”."
+    },
+    "extra": {
+      "do": "Controleer bedieningselementen waarvan de naam woorden aan het label toevoegt, zoals hints, de naam van het item of een sterretje.",
+      "expect": "De woorden van het zichtbare label staan nog in de naam, in dezelfde volgorde, en worden niet door de toegevoegde woorden opgesplitst."
+    }
+  },
+  "c2_5_4": {
+    "find": {
+      "do": "Zoek naar functies die worden gestart door het apparaat te bewegen, zoals schudden of kantelen, of door gebaren naar een camera.",
+      "expect": "Niet van toepassing als die er niet zijn."
+    },
+    "alternative": {
+      "do": "Zoek voor elke functie een andere manier om hetzelfde te doen en zoek naar een instelling om reageren op beweging uit te zetten.",
+      "expect": "De functie kan ook met een bedieningselement op het scherm worden gebruikt, en reageren op beweging kan worden uitgezet, tenzij de beweging essentieel is of via een toegankelijkheidsondersteunde interface werkt."
+    }
+  },
+  "c2_5_7": {
+    "find": {
+      "do": "Zoek functies die slepen gebruiken: schuifregelaars, sorteerbare lijsten, uploads met slepen en neerzetten, kaarten, borden met kaartjes, panelen waarvan je de grootte kunt wijzigen.",
+      "expect": "Niet van toepassing als die er niet zijn."
+    },
+    "alternative": {
+      "do": "Probeer bij elke functie hetzelfde te doen met losse klikken of tikken, zonder te slepen.",
+      "expect": "Er is een manier met één aanwijzer zonder slepen, zoals pijlknoppen, klikken om op te pakken en klikken om neer te zetten, of een waarde typen, tenzij slepen essentieel is. Alleen ondersteuning voor het toetsenbord is niet genoeg."
+    }
+  },
+  "c2_5_8": {
+    "measure": {
+      "do": "Meet in de ontwikkelaarstools de grootte van aanwijsgebieden zoals pictogrammen, kleine knoppen, paginanummerlinks en sluitknoppen.",
+      "expect": "Elk aanwijsgebied is minstens 24 bij 24 CSS-pixels."
+    },
+    "spacing": {
+      "do": "Stel je voor elk kleiner aanwijsgebied een cirkel met een diameter van 24 CSS-pixels voor, gecentreerd op het aanwijsgebied.",
+      "expect": "De cirkel overlapt geen ander aanwijsgebied en niet de cirkel van een ander kleiner aanwijsgebied."
+    },
+    "exceptions": {
+      "do": "Controleer voor aanwijsgebieden die nog steeds te klein zijn de uitzonderingen.",
+      "expect": "Dezelfde functie is beschikbaar via een ander aanwijsgebied dat groot genoeg is, het aanwijsgebied is een link in een zin of tekstblok, de grootte wordt door de browser bepaald en is niet gewijzigd, of de grootte is essentieel of wettelijk verplicht."
+    }
+  },
+  "c3_1_1": {
+    "lang": {
+      "do": "Bekijk het html-element van de pagina en lees het lang-attribuut.",
+      "expect": "Het lang-attribuut is aanwezig en geeft de hoofdtaal van de pagina met een geldige code, zoals en of tr."
+    },
+    "listen": {
+      "do": "Luister met een schermlezer naar een deel van de pagina.",
+      "expect": "Het wordt in de juiste taal en met de juiste uitspraak voorgelezen."
+    }
+  },
+  "c3_1_2": {
+    "find": {
+      "do": "Zoek naar passages en zinsdelen in een andere taal dan die van de pagina: citaten, links naar andere taalversies, buitenlandse termen.",
+      "expect": "Niet van toepassing als die er niet zijn. Eigennamen, technische termen, woorden van onbepaalde taal en woorden die deel zijn gaan uitmaken van de omringende taal zijn uitgezonderd."
+    },
+    "lang": {
+      "do": "Bekijk elke zulke passage en luister ernaar met een schermlezer.",
+      "expect": "Het element heeft een lang-attribuut met de juiste taalcode, en de passage wordt in die taal uitgesproken."
+    }
+  },
+  "c3_2_1": {
+    "focus": {
+      "do": "Druk op Tab langs elk bedieningselement zonder op Enter of de spatiebalk te drukken.",
+      "expect": "Focus krijgen verandert de context niet: er opent geen nieuw venster, er wordt geen formulier verzonden, de pagina verandert niet en de focus wordt niet ergens anders heen verplaatst."
+    },
+    "popups": {
+      "do": "Let op content die verschijnt wanneer een bedieningselement focus krijgt, zoals een menu of een tooltip.",
+      "expect": "Die verandert de context niet; een submenu of tooltip tonen is toegestaan."
+    }
+  },
+  "c3_2_2": {
+    "change": {
+      "do": "Wijzig de waarde van elk veld, elke vervolgkeuzelijst, elk selectievakje en keuzerondje zonder op een verzendknop te drukken.",
+      "expect": "Een instelling wijzigen verzendt op zichzelf het formulier niet, opent geen nieuw venster, gaat niet naar een andere pagina en verplaatst de focus niet."
+    },
+    "warned": {
+      "do": "Zoek, als zo'n wijziging toch een contextwijziging veroorzaakt, naar tekst daarover vóór het bedieningselement.",
+      "expect": "De gebruiker wordt vooraf ingelicht, bijvoorbeeld “De pagina wordt opnieuw geladen als je een land kiest”. Niet van toepassing als er geen contextwijziging plaatsvindt."
+    }
+  },
+  "c3_2_3": {
+    "compare": {
+      "do": "Open verschillende pagina's van de site en vergelijk de navigatie die erop wordt herhaald: hoofdmenu, links in de header, footer, kruimelpad, zoekfunctie.",
+      "expect": "Herhaalde navigatie staat op elke pagina in dezelfde relatieve volgorde, tenzij de gebruiker die heeft gewijzigd."
+    },
+    "order": {
+      "do": "Ga met Tab door de herhaalde navigatie op deze pagina's, of lees die met een schermlezer.",
+      "expect": "De lees- en focusvolgorde blijft van pagina tot pagina gelijk. Items mogen worden toegevoegd of verwijderd, maar de andere houden hun volgorde."
+    }
+  },
+  "c3_2_4": {
+    "components": {
+      "do": "Zoek componenten met dezelfde functie op meerdere pagina's: zoeken, afdrukken, downloaden, winkelwagen, inloggen, pictogrammen.",
+      "expect": "Ze worden consequent aangeduid, met hetzelfde label, pictogram en dezelfde toegankelijke naam op elke pagina."
+    },
+    "alternatives": {
+      "do": "Vergelijk de tekstalternatieven van dezelfde pictogrammen en afbeeldingslinks op verschillende pagina's.",
+      "expect": "Dezelfde functie gebruikt op elke pagina hetzelfde tekstalternatief."
+    }
+  },
+  "c3_2_6": {
+    "find": {
+      "do": "Zoek naar hulp die op meerdere pagina's wordt herhaald: contactgegevens, een contactformulier of chat, een link naar een helppagina, een zelfhulpoptie zoals veelgestelde vragen.",
+      "expect": "Niet van toepassing als zulke hulp niet op meerdere pagina's wordt herhaald."
+    },
+    "position": {
+      "do": "Vergelijk waar elk hulpmechanisme op deze pagina's staat, bij dezelfde vensterbreedte.",
+      "expect": "Elk verschijnt in dezelfde volgorde ten opzichte van de rest van de content van de pagina, tenzij de gebruiker die heeft gewijzigd."
+    }
+  },
+  "c3_3_1": {
+    "trigger": {
+      "do": "Verzend elk formulier leeg, en daarna met verkeerde waarden, zoals een ongeldig e-mailadres, een datum in de verkeerde notatie of tekst die te lang is.",
+      "expect": "Elke invoerfout die automatisch wordt gedetecteerd, wordt in tekst aan de gebruiker beschreven. Niet van toepassing als de pagina geen invoer controleert."
+    },
+    "identify": {
+      "do": "Bekijk de foutmeldingen en luister ernaar met een schermlezer.",
+      "expect": "Elke melding noemt het veld met de fout en wordt niet alleen aangegeven met kleur, een rode rand of een pictogram. Iemand die een schermlezer gebruikt, kan de melding vinden, bijvoorbeeld omdat het veld als ongeldig is gemarkeerd en ernaar verwijst."
+    }
+  },
+  "c3_3_2": {
+    "labels": {
+      "do": "Bekijk elk formulierveld, elke groep en elk ander bedieningselement dat invoer aanneemt.",
+      "expect": "Elk heeft een zichtbaar label of zichtbare instructie die zegt wat je moet invullen. Een placeholder die verdwijnt tijdens het typen is op zichzelf niet genoeg."
+    },
+    "format": {
+      "do": "Zoek naar verplichte velden en velden die een bepaalde notatie nodig hebben.",
+      "expect": "De verplichte velden en de verwachte notatie, zoals dd-mm-jjjj, worden getoond voordat de gebruiker het formulier invult."
+    }
+  },
+  "c3_3_3": {
+    "trigger": {
+      "do": "Vul verkeerde waarden in bij velden waarvan de juiste vorm bekend is: een datum, een e-mailadres, een postcode, een getal buiten het bereik.",
+      "expect": "Noteer de fouten die de pagina detecteert. Niet van toepassing als er geen invoerfout automatisch wordt gedetecteerd."
+    },
+    "suggest": {
+      "do": "Lees de foutmeldingen uit de vorige stap.",
+      "expect": "Als een correctie bekend is, stelt de melding die voor, zoals de verwachte notatie of het toegestane bereik, tenzij dit de beveiliging of het doel van de content zou schaden, zoals bij een wachtwoord."
+    }
+  },
+  "c3_3_4": {
+    "find": {
+      "do": "Zoek formulieren die juridische verplichtingen of financiële transacties aangaan, gegevens wijzigen of verwijderen waarover de gebruiker beschikt, of testantwoorden verzenden.",
+      "expect": "Niet van toepassing als die er niet zijn."
+    },
+    "protect": {
+      "do": "Vul elk zulk formulier in en verzend het.",
+      "expect": "Minstens één geldt: de verzending kan worden teruggedraaid, de invoer wordt gecontroleerd en de gebruiker kan fouten corrigeren, of de gebruiker kan de informatie controleren, bevestigen en corrigeren voordat die definitief is."
+    }
+  },
+  "c3_3_7": {
+    "find": {
+      "do": "Doorloop processen met meerdere stappen, zoals afrekenen, aanmelden of een aanvraag, en noteer informatie die meer dan eens wordt gevraagd.",
+      "expect": "Niet van toepassing als er binnen hetzelfde proces geen informatie twee keer wordt gevraagd."
+    },
+    "reuse": {
+      "do": "Kijk, waar dezelfde informatie opnieuw wordt gevraagd, wat de pagina aanbiedt.",
+      "expect": "De informatie is al ingevuld of wordt aangeboden om te selecteren, zoals “Zelfde als bezorgadres”, tenzij opnieuw invoeren essentieel is, nodig is voor de beveiliging, of de eerdere waarde niet meer geldig is. Alleen automatisch invullen door de browser telt niet."
+    }
+  },
+  "c3_3_8": {
+    "find": {
+      "do": "Doorloop elke inlog- en verificatiestap, ook tweede factoren en accountherstel.",
+      "expect": "Noteer elke stap die een cognitieve functietest vereist, zoals een wachtwoord onthouden, een code met de hand overnemen, een puzzel oplossen of een berekening maken. Niet van toepassing als er geen authenticatie is."
+    },
+    "alternative": {
+      "do": "Zoek voor elke zulke stap naar een manier die niet steunt op geheugen of overtypen.",
+      "expect": "Er wordt een andere methode zonder zo'n test aangeboden, of een mechanisme helpt, zoals ondersteuning voor wachtwoordmanagers, plakken, of een code die als link wordt verstuurd."
+    },
+    "paste": {
+      "do": "Plak een wachtwoord en een code in de velden, en laat een wachtwoordmanager ze invullen.",
+      "expect": "Plakken en invullen werken; de velden blokkeren dat niet."
+    },
+    "objects": {
+      "do": "Noteer het als een stap vraagt om objecten te herkennen of niet-tekstuele content te identificeren die de gebruiker aan de site heeft gegeven, zoals een eigen foto.",
+      "expect": "Objecten herkennen en content identificeren die de gebruiker zelf heeft aangeleverd, zijn uitzonderingen en voldoen op dit niveau."
+    }
+  },
+  "c4_1_1": {
+    "version": {
+      "do": "Controleer op welke WCAG-versie de audit is gericht en in welk formaat de content is geschreven.",
+      "expect": "In WCAG 2.2 is dit criterium verwijderd, en de huidige errata van 2.0 en 2.1 behandelen het als altijd voldaan voor HTML- en XML-content. Leg het in die gevallen vast als voldaan."
+    },
+    "markup": {
+      "do": "Controleer voor andere content, of als de audit het vereist, de opmaakcode met een validator of in de ontwikkelaarstools.",
+      "expect": "Elementen hebben volledige begin- en eindtags, zijn correct genest, hebben geen dubbele attributen, en id's zijn uniek, behalve waar de specificatie anders toestaat."
+    },
+    "impact": {
+      "do": "Controleer voor elke gevonden fout in de opmaakcode of die gevolgen heeft voor hulptechnologie, zoals een dubbele id die door een label of een ARIA-verwijzing wordt gebruikt.",
+      "expect": "Geen enkele fout verandert de naam, rol, toestand of relatie die hulptechnologie uitleest. Fouten die dat wel doen, worden ook vastgelegd onder 1.3.1 of 4.1.2."
+    }
+  },
+  "c4_1_2": {
+    "name": {
+      "do": "Lees voor elke link, knop, elk veld en eigen bedieningselement de toegankelijke naam met een schermlezer of in de toegankelijkheidsboom.",
+      "expect": "Elk bedieningselement heeft een naam die zegt wat het is of doet; een knop met alleen een pictogram wordt niet alleen als “knop” voorgelezen."
+    },
+    "role": {
+      "do": "Controleer de rol die voor elk bedieningselement wordt voorgelezen, vooral bij eigen bedieningselementen die van div- of span-elementen zijn gemaakt.",
+      "expect": "Elk heeft de juiste rol, zoals button, link, checkbox, tab of menuitem."
+    },
+    "state": {
+      "do": "Verander de toestand van bedieningselementen: klap een menu uit, vink een selectievakje aan, selecteer een tabblad, open een accordeon, druk een schakelaar in, verschuif een schuifregelaar.",
+      "expect": "De nieuwe toestand of waarde wordt doorgegeven en voorgelezen, zoals uitgeklapt, aangevinkt, geselecteerd, ingedrukt of de waarde van de schuifregelaar."
+    },
+    "frames": {
+      "do": "Bekijk frames en ingesloten widgets.",
+      "expect": "Elk iframe heeft een title die de content ervan beschrijft, en ook widgets van derden geven namen, rollen en toestanden door."
+    },
+    "aria": {
+      "do": "Controleer de ARIA-attributen in de opmaakcode.",
+      "expect": "Rollen, toestanden en eigenschappen zijn geldig voor hun elementen, spreken de native semantiek niet tegen, en de id's waarnaar ze verwijzen bestaan."
+    }
+  },
+  "c4_1_3": {
+    "find": {
+      "do": "Zoek statusberichten: zoek- of filterresultaten, “Toegevoegd aan winkelwagen”, bevestigingen van opslaan en verzenden, voortgang, foutoverzichten die verschijnen zonder de focus te verplaatsen.",
+      "expect": "Niet van toepassing als die er niet zijn. Berichten die de focus krijgen of een nieuwe pagina openen, zijn geen statusberichten."
+    },
+    "announce": {
+      "do": "Laat elk bericht verschijnen terwijl een schermlezer draait, zonder de focus te verplaatsen.",
+      "expect": "Het bericht wordt voorgelezen zonder de focus te krijgen."
+    },
+    "markup": {
+      "do": "Bekijk het element dat het bericht bevat.",
+      "expect": "Het heeft een passende rol, zoals status, alert of log, of een aria-live-waarde, en is aanwezig voordat het bericht wordt ingevoegd, zodat hulptechnologie een melding krijgt."
+    }
+  }
+}

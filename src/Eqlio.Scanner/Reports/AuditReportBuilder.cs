@@ -1,6 +1,7 @@
 using System.Text;
 using Eqlio.Core.Audits;
 using Eqlio.Core.Audits.Turkey;
+using Eqlio.Core.Conformance;
 using Eqlio.Core.Data;
 using Eqlio.Core.Evidence;
 using Eqlio.Core.Reports;
@@ -36,7 +37,13 @@ public sealed class AuditReportBuilder(
             var projectId = await db.Audits.Where(a => a.Id == report.AuditId).Select(a => (Guid?)a.ProjectId).FirstOrDefaultAsync(cancellationToken);
             var brand = await ReportBrand.LoadAsync(db, projectId, cancellationToken);
             RenderedReport rendered;
-            if (report.Kind == AuditReportKind.Statement)
+            if (report.Kind == AuditReportKind.Conformance)
+            {
+                var conformance = await ConformanceView.LoadAsync(db, report.ConformanceReportId ?? Guid.Empty, report.AuditId, null, cancellationToken)
+                                  ?? throw new InvalidOperationException("The conformance report no longer exists.");
+                rendered = ConformanceHtml.Render(conformance, brand);
+            }
+            else if (report.Kind == AuditReportKind.Statement)
             {
                 var statement = await StatementView.LoadAsync(db, report.StatementId ?? Guid.Empty, report.AuditId, null, cancellationToken)
                                 ?? throw new InvalidOperationException("The statement no longer exists.");
@@ -52,7 +59,8 @@ public sealed class AuditReportBuilder(
             {
                 var table = await AuditTable.LoadAsync(db, report.AuditId, null, report.Language, cancellationToken)
                             ?? throw new InvalidOperationException("The audit no longer exists.");
-                rendered = AuditReportHtml.Render(table, report.Language, report.CreatedAt, report.InstallationUrl, brand);
+                var userTests = await UserTestSummary.LoadAsync(db, report.AuditId, report.NameTesters, cancellationToken);
+                rendered = AuditReportHtml.Render(table, report.Language, report.CreatedAt, report.InstallationUrl, brand, userTests);
             }
 
             var html = Encoding.UTF8.GetBytes(rendered.Html);

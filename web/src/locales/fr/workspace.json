@@ -1,0 +1,184 @@
+{
+  "title": "Espace de travail : {name}",
+  "titleLoading": "Espace de travail de l'audit",
+  "documentTitle": "Espace de travail : {name}",
+  "backToAudit": "Retour à l'audit",
+  "progress": "{checked} critères sur {total} ont un résultat",
+  "round": "Tour de contre-audit {round}",
+  "secondReviewOn": "une deuxième personne confirme les résultats",
+  "notFound": "Cet audit est introuvable.",
+  "loadFailed": "L'espace de travail n'a pas pu être chargé. Réessayez.",
+  "locked": "Cet audit est verrouillé comme terminé. Ses étapes, résultats, constats et preuves peuvent être consultés mais pas modifiés.",
+  "saving": "Enregistrement…",
+  "saveFailed": "La modification n'a pas pu être enregistrée. Réessayez.",
+  "linkHeading": "Espace de travail",
+  "linkIntro": "Vérifiez chaque critère étape par étape sur chaque page de l'échantillon, avec ce que l'analyse a trouvé et les preuves à côté. Enregistrez des constats, attribuez des critères et des pages à des personnes, et confirmez les résultats les uns des autres.",
+  "open": "Ouvrir l'espace de travail",
+  "navigator": "Pages et critères",
+  "page": "Page de l'échantillon",
+  "wholeCriterion": "L'ensemble du critère (toutes les pages)",
+  "criteria": "Critères",
+  "filter": {
+    "label": "Afficher",
+    "all": "Tous les critères",
+    "mine": "Qui me sont attribués",
+    "open": "Sans résultat",
+    "failed": "Échoués",
+    "none": "Aucun critère ne correspond."
+  },
+  "stepsAnswered": "{answered} étapes sur {total}",
+  "findingCount": "aucun constat | 1 constat | {count} constats",
+  "checkedBy": "Vérifié par : {people}",
+  "stepsHeading": "Étapes de test",
+  "noSteps": "Cet élément n'a pas d'étapes de test. Utilisez le guide de la liste de contrôle et enregistrez le résultat ci-dessous.",
+  "step": {
+    "heading": "Étape {number}",
+    "do": "À faire",
+    "expect": "Attendu",
+    "tools": "Outils",
+    "result": "Résultat de l'étape {number}",
+    "note": "Note sur l'étape {number}"
+  },
+  "tool": {
+    "visual": "observation de la page",
+    "keyboard": "clavier",
+    "screenReader": "lecteur d'écran",
+    "devTools": "outils de développement du navigateur",
+    "zoom": "zoom du navigateur",
+    "contrastTool": "outil de vérification du contraste",
+    "pointer": "souris ou écran tactile",
+    "textSpacing": "style d'espacement du texte",
+    "mediaPlayer": "lecteur multimédia",
+    "device": "appareil mobile"
+  },
+  "result": {
+    "pageHeading": "Résultat sur cette page",
+    "wholeHeading": "Résultat pour l'ensemble du critère",
+    "suggested": "Les étapes donnent : {outcome}. C'est vous qui décidez du résultat.",
+    "useSuggested": "Utiliser le résultat des étapes",
+    "saved": "Résultat enregistré."
+  },
+  "conflict": {
+    "text": "{user} a modifié cet élément après que vous l'avez ouvert. Rien n'a été écrasé. Comparez les deux et choisissez.",
+    "theirs": "Version enregistrée",
+    "mine": "Votre version",
+    "keepMine": "Enregistrer ma version",
+    "useTheirs": "Utiliser la version enregistrée",
+    "announce": "L'étape {step} a été modifiée par quelqu'un d'autre. Comparez les deux versions."
+  },
+  "assign": {
+    "criterion": "Critère vérifié par",
+    "page": "Page vérifiée par",
+    "nobody": "Personne",
+    "saved": "Attribution enregistrée."
+  },
+  "review": {
+    "heading": "Confirmation par une deuxième personne",
+    "by": "Confirmé par {user} le {date}.",
+    "confirm": "Confirmer ces résultats",
+    "withdraw": "Retirer la confirmation",
+    "confirmed": "Résultats confirmés.",
+    "withdrawn": "Confirmation retirée.",
+    "notAllowed": "Vous ne pouvez pas confirmer ces résultats.",
+    "reason": {
+      "notChecked": "Le critère n'a pas encore de résultat à confirmer.",
+      "ownResults": "Vous avez enregistré des résultats pour ce critère. Quelqu'un d'autre doit les confirmer.",
+      "reviewed": "Les résultats sont confirmés.",
+      "open": "Les résultats attendent la confirmation d'une deuxième personne."
+    }
+  },
+  "secondReview": {
+    "label": "Une deuxième personne confirme les résultats",
+    "hint": "Avant que l'audit puisse être verrouillé, chaque critère qui a un résultat doit être confirmé par une personne qui n'a pas enregistré ses résultats. Toute modification des résultats demande une nouvelle confirmation."
+  },
+  "finding": {
+    "heading": "Constats",
+    "empty": "Aucun constat enregistré pour ce critère.",
+    "new": "Enregistrer un constat",
+    "add": "Enregistrer le constat",
+    "save": "Enregistrer le constat",
+    "edit": "Modifier",
+    "remove": "Retirer",
+    "confirmRemove": "Retirer le constat « {title} » ?",
+    "saved": "Constat « {title} » enregistré.",
+    "removed": "Constat « {title} » retiré.",
+    "title": "Description",
+    "severity": "Gravité",
+    "users": "Utilisateurs concernés",
+    "pages": "Pages",
+    "pagesHint": "Cochez chaque page de l'échantillon où il se trouve ; si aucune n'est cochée, il concerne l'ensemble du site.",
+    "wholeSite": "L'ensemble du site",
+    "steps": "Étapes pour reproduire",
+    "recommendation": "Recommandation",
+    "errors": {
+      "title": "Saisissez une description de 300 caractères au plus.",
+      "text": "Utilisez 4000 caractères au plus.",
+      "invalid": "Vérifiez les champs du constat."
+    }
+  },
+  "users": {
+    "blind": "Personnes aveugles",
+    "lowVision": "Personnes malvoyantes",
+    "colourVision": "Personnes ayant un trouble de la vision des couleurs",
+    "hearing": "Personnes sourdes ou malentendantes",
+    "mobility": "Personnes ayant un handicap moteur",
+    "cognitive": "Personnes ayant un handicap cognitif ou des troubles de l'apprentissage",
+    "speech": "Personnes ayant un trouble de la parole",
+    "seizures": "Personnes sujettes à l'épilepsie photosensible"
+  },
+  "retest": {
+    "label": "Contre-audit de « {title} »",
+    "pending": "Pas encore revérifié",
+    "fixed": "Corrigé",
+    "persists": "Toujours présent",
+    "saved": "« {title} » : {state}.",
+    "conflict": "Quelqu'un d'autre a modifié ce constat. Il a été rechargé ; choisissez de nouveau.",
+    "start": "Lancer un tour de contre-audit",
+    "starting": "Lancement…",
+    "started": "Tour de contre-audit « {name} » lancé.",
+    "startFailed": "Le tour de contre-audit n'a pas pu être lancé. Réessayez.",
+    "hint": "Un tour de contre-audit reprend la norme et l'échantillon de cet audit. Les critères réussis gardent leurs résultats ; les critères échoués sont vérifiés de nouveau, et chaque constat est marqué corrigé ou toujours présent. Le rapport compare les deux tours.",
+    "previous": "Le tour précédent",
+    "next": "Ouvrir le tour de contre-audit"
+  },
+  "context": "Sur cette page",
+  "automated": {
+    "heading": "Ce que l'analyse a trouvé",
+    "counts": "Échecs : {failures}. À examiner : {review}.",
+    "none": "L'analyse n'a rien trouvé ici pour ce critère."
+  },
+  "evidence": {
+    "step": "Se rapporte à",
+    "ofResult": "Le résultat",
+    "missing": "Choisissez un fichier ou saisissez une valeur.",
+    "invalid": "Vérifiez la preuve : une image (PNG, JPEG ou WebP, 10 Mo au plus), une adresse complète ou un sélecteur.",
+    "added": "Preuve ajoutée.",
+    "removed": "Preuve retirée."
+  },
+  "shortcuts": {
+    "heading": "Raccourcis clavier",
+    "toggle": "Utiliser les raccourcis à une seule touche",
+    "hint": "Désactivés par défaut. Ils ne fonctionnent qu'en dehors des champs de texte et peuvent être de nouveau désactivés ici.",
+    "criteria": "critère suivant ou précédent",
+    "pages": "page suivante ou précédente"
+  },
+  "templates": {
+    "heading": "Modèles d'audit",
+    "intro": "Enregistrez une norme, son niveau et la confirmation par une deuxième personne comme modèle, et lancez de futurs audits à partir de celui-ci.",
+    "choose": "Partir d'un modèle",
+    "chooseHint": "Remplit la norme et les paramètres ci-dessous ; vous pouvez encore les modifier.",
+    "none": "Aucun modèle",
+    "empty": "Il n'y a pas encore de modèle.",
+    "name": "Nom du modèle",
+    "nameHint": "Enregistre la norme et les paramètres choisis dans le formulaire ci-dessus.",
+    "save": "Enregistrer comme modèle",
+    "saved": "Modèle « {name} » enregistré.",
+    "remove": "Retirer",
+    "removed": "Modèle « {name} » retiré.",
+    "confirmRemove": "Retirer le modèle « {name} » ? Les audits lancés à partir de celui-ci gardent leurs paramètres.",
+    "errors": {
+      "name": "Saisissez un nom de 200 caractères au plus.",
+      "taken": "Vérifiez le nom : un modèle portant ce nom existe peut-être déjà."
+    }
+  }
+}

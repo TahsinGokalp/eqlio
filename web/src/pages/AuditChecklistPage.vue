@@ -5,13 +5,15 @@ import { useLocaleFormats } from '@/lib/localeFormats'
 import { useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { api, auditOutcomes, NotFoundError, UnauthorizedError, type Audit, type AuditChecklist, type AuditOutcome, type ChecklistItem } from '@/api'
+import AuditItemTitle from '@/components/audits/AuditItemTitle.vue'
 import AuditOutcomeBadge from '@/components/audits/AuditOutcomeBadge.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { selectClass } from '@/lib/audits'
-import { isManualClause, itemTitle } from '@/lib/en301549'
+import { isManualClause } from '@/lib/en301549'
+import { isRgaaKey, rgaaWcag } from '@/lib/rgaa'
 import { useDocumentTitle } from '@/lib/documentTitle'
 import { commonErrorMessage } from '@/lib/errors'
 
@@ -233,11 +235,18 @@ function findings(item: ChecklistItem) {
                   :to="{ name: 'audit-criterion', params: { id: projectId, auditId, criterion: item.number } }"
                   class="text-primary underline underline-offset-4"
                 >
-                  {{ itemTitle(item) }}
+                  <AuditItemTitle :item="item" />
                 </RouterLink>
               </h3>
               <p class="text-muted-foreground text-sm">
-                {{ isManualClause(item) ? t('en301549.manualClause') : t('checklist.item.level', { level: item.level }) }} ·
+                {{
+                  isRgaaKey(item.number)
+                    ? t('rgaa.wcag', { criteria: rgaaWcag(item.number) })
+                    : isManualClause(item)
+                      ? t('en301549.manualClause')
+                      : t('checklist.item.level', { level: item.level })
+                }}
+                ·
                 {{ t(`checklist.automation.${item.automation}`) }}
               </p>
               <p class="text-sm">{{ findings(item) }}</p>

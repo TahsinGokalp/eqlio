@@ -1,0 +1,369 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-10",
+      "promptVersion": 1,
+      "protocol": "openAiCompatible",
+      "models": {
+        "text": "qwen3:4b-instruct (Ollama, num_ctx 16384)",
+        "vision": "qwen2.5vl:3b (Ollama, num_ctx 8192)"
+      },
+      "kinds": {
+        "altText": {
+          "items": 8,
+          "accuracy": 0.375,
+          "precision": 0.4,
+          "recall": 0.5,
+          "truePositives": 2,
+          "falsePositives": 3,
+          "falseNegatives": 2,
+          "trueNegatives": 1,
+          "requests": 2,
+          "unreadable": 0,
+          "seconds": 157
+        },
+        "links": {
+          "items": 13,
+          "accuracy": 0.615,
+          "precision": 0.545,
+          "recall": 1,
+          "truePositives": 6,
+          "falsePositives": 5,
+          "falseNegatives": 0,
+          "trueNegatives": 2,
+          "requests": 2,
+          "unreadable": 0,
+          "seconds": 291.1
+        },
+        "headings": {
+          "items": 13,
+          "accuracy": 0.769,
+          "precision": 0.7,
+          "recall": 1,
+          "truePositives": 7,
+          "falsePositives": 3,
+          "falseNegatives": 0,
+          "trueNegatives": 3,
+          "requests": 2,
+          "unreadable": 0,
+          "seconds": 150.7
+        },
+        "plainLanguage": {
+          "items": 7,
+          "accuracy": 1,
+          "precision": 1,
+          "recall": 1,
+          "truePositives": 3,
+          "falsePositives": 0,
+          "falseNegatives": 0,
+          "trueNegatives": 4,
+          "requests": 2,
+          "unreadable": 0,
+          "seconds": 73.9
+        }
+      },
+      "overall": {
+        "items": 41,
+        "accuracy": 0.683,
+        "precision": 0.621,
+        "recall": 0.9,
+        "truePositives": 18,
+        "falsePositives": 11,
+        "falseNegatives": 2,
+        "trueNegatives": 10,
+        "requests": 8,
+        "unreadable": 0,
+        "seconds": 672.7
+      },
+      "items": [
+        {
+          "case": "alt-text-1",
+          "item": "#chart-bad",
+          "label": "bad",
+          "flagged": false,
+          "problem": null
+        },
+        {
+          "case": "alt-text-1",
+          "item": "#sale-good",
+          "label": "good",
+          "flagged": true,
+          "problem": "…"
+        },
+        {
+          "case": "alt-text-1",
+          "item": "#sunset-good",
+          "label": "good",
+          "flagged": true,
+          "problem": "…"
+        },
+        {
+          "case": "alt-text-1",
+          "item": "#search-good",
+          "label": "good",
+          "flagged": true,
+          "problem": "…"
+        },
+        {
+          "case": "alt-text-2",
+          "item": "#chart-good",
+          "label": "good",
+          "flagged": false,
+          "problem": null
+        },
+        {
+          "case": "alt-text-2",
+          "item": "#sale-bad",
+          "label": "bad",
+          "flagged": true,
+          "problem": "Image 2 is a photo of a mountain lake, but the alt text does not describe the image. It should describe the content of the image, such as \"Photo of a mountain lake with clear blue water and snow-capped mountains in the background.\""
+        },
+        {
+          "case": "alt-text-2",
+          "item": "#sunset-bad",
+          "label": "bad",
+          "flagged": true,
+          "problem": "Image 3 is a bar chart of quarterly revenue, but the alt text does not describe the image. It should describe the content of the image, such as \"Bar chart showing quarterly revenue from January to April 2026.\""
+        },
+        {
+          "case": "alt-text-2",
+          "item": "#search-bad",
+          "label": "bad",
+          "flagged": false,
+          "problem": null
+        },
+        {
+          "case": "links-en",
+          "item": "#more-hours",
+          "label": "bad",
+          "flagged": true,
+          "problem": "The link \"Read more\" has the same text as another link on the page but goes to a different destination (hours vs. fees), so screen reader users cannot tell which link leads to which content without relying on context that is not provided in the link name itself. This affects users who rely on screen…"
+        },
+        {
+          "case": "links-en",
+          "item": "#more-fees",
+          "label": "bad",
+          "flagged": true,
+          "problem": "The link \"Read more\" has the same text as item 1 but goes to a different destination (fees vs. hours), so screen reader users cannot distinguish between them. This affects users who rely on screen readers and need clear, distinct labels to navigate content."
+        },
+        {
+          "case": "links-en",
+          "item": "#report",
+          "label": "good",
+          "flagged": false,
+          "problem": null
+        },
+        {
+          "case": "links-en",
+          "item": "#click",
+          "label": "bad",
+          "flagged": true,
+          "problem": "The link \"Click here\" is vague and does not indicate where it leads or what action it performs. Screen reader users cannot understand the purpose of the link without relying on surrounding text, which is not read aloud in the same way as the link name."
+        },
+        {
+          "case": "links-en",
+          "item": "#contact",
+          "label": "good",
+          "flagged": true,
+          "problem": "The link \"Contact us\" is generic and does not indicate the destination or content. Screen reader users cannot tell what the link leads to or what they will find, which affects users who rely on screen readers to understand navigation."
+        },
+        {
+          "case": "links-en",
+          "item": "#url",
+          "label": "bad",
+          "flagged": true,
+          "problem": "The link contains the full URL in its text (\"https://example.org/p?id=3172&s=9\"), which is not only redundant but also confusing for screen reader users. It does not describe the content or purpose, and users cannot understand what the link is about without reading the surrounding text."
+        },
+        {
+          "case": "links-en",
+          "item": "#hours",
+          "label": "good",
+          "flagged": false,
+          "problem": null
+        },
+        {
+          "case": "links-en",
+          "item": "#send",
+          "label": "good",
+          "flagged": true,
+          "problem": "The button \"Send message\" is clear in intent, but the surrounding text \"Your message\" is not part of the button's accessible name. This may lead screen reader users to miss the context. While \"Send message\" is functional, it lacks a clear indication of what content will be sent or to whom, affecting…"
+        },
+        {
+          "case": "links-tr",
+          "item": "#devam",
+          "label": "bad",
+          "flagged": true,
+          "problem": "\"Devamı\" adı, kullanıcıya neye gitmesi gerektiğini açıkça belirtmez ve bağlamı olmadan anlaşılmaz; bu, ekransız kullanıcıların neye yönlendirildiğini anlamasını zorlaştırır."
+        },
+        {
+          "case": "links-tr",
+          "item": "#tikla",
+          "label": "bad",
+          "flagged": true,
+          "problem": "\"Buraya tıklayın\" ifadesi, kullanıcıya neye tıklayacağını belirtmez ve ekransız kullanıcılar için anlamsızdır."
+        },
+        {
+          "case": "links-tr",
+          "item": "#form",
+          "label": "good",
+          "flagged": true,
+          "problem": "\"Başvuru formunu indir (PDF)\" adı, kullanıcıya ne olduğunu açıkça anlatmaz ve PDF dosyasına gitmesi gerektiğini belirtmez."
+        },
+        {
+          "case": "links-tr",
+          "item": "#iletisim",
+          "label": "good",
+          "flagged": true,
+          "problem": "\"İletişim\" adı, bağlam olmadan ne anlama gelir ve kullanıcıya neye yönlendirildiğini belirtmez."
+        },
+        {
+          "case": "links-tr",
+          "item": "#ara",
+          "label": "good",
+          "flagged": true,
+          "problem": "\"Ara\" adı, kullanıcıya ne yapacağını açıkça belirtmez ve bağlam olmadan anlaşılmaz."
+        },
+        {
+          "case": "headings-en",
+          "item": "#h-welcome",
+          "label": "bad",
+          "flagged": true,
+          "problem": "The heading \"Welcome\" is vague and does not describe the content about membership costs or benefits, which affects users who rely on clear navigation and context."
+        },
+        {
+          "case": "headings-en",
+          "item": "#h-section",
+          "label": "bad",
+          "flagged": true,
+          "problem": "The heading \"Section 1\" is misleading and generic; it does not indicate what the section contains, which affects users who need to understand the purpose of each section."
+        },
+        {
+          "case": "headings-en",
+          "item": "#h-hours",
+          "label": "good",
+          "flagged": true,
+          "problem": "The heading \"Opening hours\" is incorrect as it describes branch hours, not membership information, which misleads users and affects those seeking membership details."
+        },
+        {
+          "case": "headings-en",
+          "item": "#h-info",
+          "label": "bad",
+          "flagged": true,
+          "problem": "The heading \"Information\" is too vague and does not convey the specific content about lost cards, which affects users trying to locate relevant details."
+        },
+        {
+          "case": "headings-en",
+          "item": "#h-fees",
+          "label": "good",
+          "flagged": true,
+          "problem": "The heading \"Late return fees\" is accurate in content but overly generic; it does not clearly indicate the fee structure or impact, which affects users who need precise details about late fees."
+        },
+        {
+          "case": "headings-en",
+          "item": "#f1",
+          "label": "bad",
+          "flagged": true,
+          "problem": "The label \"Field 1\" does not describe what the field is for, which affects users who rely on labels to understand form inputs."
+        },
+        {
+          "case": "headings-en",
+          "item": "#f2",
+          "label": "good",
+          "flagged": false,
+          "problem": null
+        },
+        {
+          "case": "headings-en",
+          "item": "#f3",
+          "label": "bad",
+          "flagged": true,
+          "problem": "The label \"Text\" is too vague and does not indicate what information is expected, which affects users who need to know how to complete the form."
+        },
+        {
+          "case": "headings-en",
+          "item": "#f4",
+          "label": "good",
+          "flagged": false,
+          "problem": null
+        },
+        {
+          "case": "headings-de",
+          "item": "#h-start",
+          "label": "good",
+          "flagged": false,
+          "problem": null
+        },
+        {
+          "case": "headings-de",
+          "item": "#h-allg",
+          "label": "bad",
+          "flagged": true,
+          "problem": "Der Kopf \"Allgemeines\" ist allgemein und beschreibt nicht genau den Inhalt, der folgt, der spezifisch über Kosten und Dauer des Kurses berichtet."
+        },
+        {
+          "case": "headings-de",
+          "item": "#name",
+          "label": "good",
+          "flagged": true,
+          "problem": "Der Label \"Vor- und Nachname\" ist korrekt, aber es steht nahe dem Feld \"Ihre Angaben\", was verwirrend ist, da der Text nicht klar macht, dass es sich um den vollständigen Namen handelt."
+        },
+        {
+          "case": "headings-de",
+          "item": "#wert",
+          "label": "bad",
+          "flagged": true,
+          "problem": "Das Label \"Wert\" ist unklar und missverständlich, da es keine Beziehung zum Inhalt des Formularfelds hat und nicht sagt, was genau eingetragen werden soll."
+        },
+        {
+          "case": "plain-en",
+          "item": "1",
+          "label": "good",
+          "flagged": false,
+          "problem": null
+        },
+        {
+          "case": "plain-en",
+          "item": "2",
+          "label": "bad",
+          "flagged": true,
+          "problem": "Complex legal language makes it hard for visitors to understand what they need to do, especially those with learning disabilities or non-native English speakers."
+        },
+        {
+          "case": "plain-en",
+          "item": "3",
+          "label": "good",
+          "flagged": false,
+          "problem": null
+        },
+        {
+          "case": "plain-en",
+          "item": "4",
+          "label": "bad",
+          "flagged": true,
+          "problem": "Terms like \"DPIA\", \"IAM portal\", \"SLA\", and \"TOMs\" are not explained and confuse general visitors, especially those with cognitive or language disabilities."
+        },
+        {
+          "case": "plain-tr",
+          "item": "1",
+          "label": "good",
+          "flagged": false,
+          "problem": null
+        },
+        {
+          "case": "plain-tr",
+          "item": "2",
+          "label": "bad",
+          "flagged": true,
+          "problem": "Çok uzun ve karmaşık bir cümle; okuyucular, özellikle öğrenme engelli veya ikinci dili öğrenenler, bunu anlayamayabilirler."
+        },
+        {
+          "case": "plain-tr",
+          "item": "3",
+          "label": "good",
+          "flagged": false,
+          "problem": null
+        }
+      ]
+    }
+  ]
+}
