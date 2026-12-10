@@ -1,0 +1,138 @@
+{
+  "title": "Revue par IA",
+  "back": "Retour aux résultats de l'analyse",
+  "intro": "Les règles vérifient qu'une alternative textuelle, un nom de lien ou une étiquette existe ; elles ne peuvent pas juger si la formulation a du sens. Un modèle d'IA lit les pages de cette analyse et signale les alternatives textuelles qui ne correspondent pas à l'image, les textes de liens et de boutons peu clairs hors contexte, les titres et étiquettes vagues et les textes difficiles à lire.",
+  "link": "Revue par IA de la formulation : alternatives textuelles, liens, titres, langage clair",
+  "notFound": "Cette analyse n'existe pas.",
+  "loadFailed": "La revue par IA n'a pas pu être chargée. Réessayez.",
+  "suggestionsTitle": "Des suggestions, pas des non-conformités",
+  "suggestions": "Les constats de la revue par IA ne comptent pas comme des problèmes et ne modifient pas le score. Chacun demande l'avis d'une personne : enregistrez-le comme problème s'il en est un, ou marquez-le comme sans problème. Le modèle peut se tromper dans les deux sens.",
+  "disabled": "La revue par IA est désactivée : aucune revue n'est proposée, ou aucun modèle n'est choisi pour elle dans les réglages de l'IA.",
+  "done": "La revue est terminée. Aucun constat à examiner. | La revue est terminée. 1 constat à examiner. | La revue est terminée. {count} constats à examiner.",
+  "started": "La revue a commencé : {pages} pages, {requests} requêtes au plus.",
+  "start": {
+    "heading": "Lancer une revue",
+    "kinds": "Revues",
+    "off": "Désactivée dans les réglages de l'IA.",
+    "noVisionModel": "Nécessite un modèle capable de voir les images, choisi pour « Suggérer une alternative textuelle » dans les réglages de l'IA.",
+    "noModel": "Nécessite un modèle, choisi pour « Revoir la formulation » dans les réglages de l'IA.",
+    "pages": "Pages",
+    "allPages": "Toutes les pages vérifiées par cette analyse | La page vérifiée par cette analyse | Les {count} pages vérifiées par cette analyse",
+    "noSample": "Les pages de l'échantillon d'un audit (aucun audit de ce projet n'a de page d'échantillon dans cette analyse)",
+    "sample": "Seulement les pages de l'échantillon d'un audit",
+    "audit": "Audit",
+    "chooseAudit": "Choisissez un audit.",
+    "auditOption": "{name} ({pages} pages dans cette analyse)",
+    "chooseKind": "Choisissez au moins une revue.",
+    "planFailed": "Le nombre de requêtes n'a pas pu être calculé. Réessayez.",
+    "busy": "Une revue est en cours",
+    "continue": "Continuer",
+    "dialogTitle": "Lancer la revue par IA ?",
+    "dialogBody": "Le texte des pages, les adresses des liens, les titres, les étiquettes et, pour les alternatives textuelles, des captures des images sont envoyés à {providers}. Rien n'est envoyé avant que vous lanciez la revue.",
+    "planPages": "Pages",
+    "planRequests": "Requêtes, au plus",
+    "planTokens": "Jetons en entrée",
+    "tokensValue": "environ {tokens}",
+    "costHint": "Une requête par page et par revue ayant quelque chose à juger ; les pages sans rien à juger n'en envoient aucune. Le nombre de jetons est une estimation ; le coût dépend du décompte du fournisseur.",
+    "confirmSignIn": "Ce projet se connecte à son site. J'accepte que des pages visibles uniquement par les personnes connectées soient envoyées au fournisseur.",
+    "confirmRequired": "Confirmez que les pages derrière la connexion peuvent être envoyées, ou annulez.",
+    "sending": "Lancement…",
+    "confirm": "Lancer | Lancer (1 requête au plus) | Lancer ({count} requêtes au plus)",
+    "failed": "La revue n'a pas pu être lancée. Réessayez.",
+    "errors": {
+      "notConfigured": "Une revue choisie n'a plus de modèle. Vérifiez les réglages de l'IA.",
+      "signInConfirmationRequired": "Confirmez que les pages derrière la connexion peuvent être envoyées, ou annulez.",
+      "running": "Une revue de cette analyse est déjà en cours. Attendez qu'elle se termine.",
+      "nothingToReview": "Aucune de ces pages n'a de contenu pour les revues choisies.",
+      "reviewOff": "Une revue choisie a été désactivée dans les réglages de l'IA."
+    }
+  },
+  "kind": {
+    "altText": "Alternatives textuelles des images",
+    "links": "Textes des liens et des boutons",
+    "headings": "Titres et étiquettes",
+    "plainLanguage": "Langage clair"
+  },
+  "kindHint": {
+    "altText": "Si l'alternative existante dit ce que l'image montre d'important à cet endroit. Les images sans alternative se trouvent dans les suggestions d'alternatives textuelles.",
+    "links": "Si un lien ou un bouton dit, lu seul, où il mène ou ce qu'il fait, et si le même texte mène à des endroits différents.",
+    "headings": "Si les titres décrivent le contenu qui les suit et si les étiquettes disent à quoi sert un champ.",
+    "plainLanguage": "Phrases longues, abréviations et jargon non expliqués, jugés dans la langue de la page. Seules les pages en anglais, turc, allemand, français, espagnol, italien, néerlandais, portugais ou polonais sont revues."
+  },
+  "run": {
+    "heading": "Dernière revue",
+    "status": {
+      "reading": "Lecture des pages.",
+      "reviewing": "Interrogation du modèle.",
+      "completed": "Terminée."
+    },
+    "counts": "{pages} pages : {done} revues, {failed} en échec.",
+    "requests": "{sent} requêtes envoyées sur {planned} au plus.",
+    "started": "Lancée le {date} : {kinds}."
+  },
+  "findings": {
+    "heading": "Constats",
+    "kind": "Revue",
+    "allKinds": "Toutes les revues",
+    "status": "Afficher",
+    "filter": {
+      "open": "À examiner",
+      "accepted": "Enregistrés comme problèmes",
+      "dismissed": "Sans problème",
+      "all": "Tous"
+    },
+    "none": "Le modèle n'a rien trouvé à signaler.",
+    "notYet": "Aucune revue n'a encore été faite sur cette analyse.",
+    "count": "{shown} constats affichés sur {total}."
+  },
+  "finding": {
+    "heading": "{number}. {kind}",
+    "aiSuggestion": "Suggestion de l'IA, à vérifier par une personne",
+    "status": {
+      "open": "À examiner",
+      "dismissed": "Sans problème",
+      "accepted": "Enregistré comme problème"
+    },
+    "page": "Page",
+    "selector": "Élément",
+    "problem": "Raison",
+    "suggestion": "Formulation proposée",
+    "imageAlt": "L'image telle que le modèle l'a vue ; son alternative actuelle est « {alt} »",
+    "writtenBy": "Écrit par le modèle d'IA {model}.",
+    "openIssue": "Ouvrir le problème",
+    "record": "Enregistrer comme problème",
+    "dismiss": "Sans problème",
+    "reopen": "Réexaminer",
+    "reopened": "Le constat est de nouveau ouvert.",
+    "dismissed": "Marqué comme sans problème.",
+    "failed": "Le constat n'a pas pu être modifié. Réessayez."
+  },
+  "excerpt": {
+    "altText": "Alternative actuelle",
+    "links": "Texte",
+    "headings": "Titre ou étiquette",
+    "plainLanguage": "Paragraphe"
+  },
+  "confidence": {
+    "low": "Confiance faible",
+    "medium": "Confiance moyenne",
+    "high": "Confiance élevée"
+  },
+  "record": {
+    "title": "Enregistrer comme problème",
+    "body": "Le constat devient un problème manuel du projet, indiqué comme venant de la revue par IA. Il est ensuite traité comme tout autre problème.",
+    "issueTitle": "Titre",
+    "criterion": "Critère de succès",
+    "impact": "Gravité",
+    "titleRequired": "Saisissez un titre.",
+    "done": "Enregistré comme problème.",
+    "failed": "Le problème n'a pas pu être enregistré. Réessayez.",
+    "confirm": "Enregistrer le problème"
+  },
+  "impact": {
+    "critical": "Critique",
+    "serious": "Grave",
+    "moderate": "Modéré",
+    "minor": "Mineur"
+  }
+}

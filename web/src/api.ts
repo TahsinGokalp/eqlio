@@ -701,6 +701,8 @@ export interface IssueGroup {
   auditId: string | null
   /** For a manual issue recorded from an assistive technology or user test session, that session. */
   testSessionId?: number | null
+  /** For a manual issue recorded from an AI review finding, the kind of review. */
+  aiReview?: AiReviewKind | null
   /** The person the issue is assigned to; null while it is unassigned. */
   assignee?: IssueUser | null
   /** How soon the issue is worth fixing, and why. */
@@ -944,6 +946,8 @@ export interface IssueDetail {
   auditName: string | null
   /** For a manual issue recorded from a user test session of its audit, that session. */
   testSessionId?: number | null
+  /** For a manual issue recorded from an AI review finding, the kind of review. */
+  aiReview?: AiReviewKind | null
   /** How soon the issue is worth fixing, and why. */
   priority?: IssuePriority | null
   /** The modes it was found in on any page. */
@@ -1166,9 +1170,86 @@ export interface TeamOverview {
 export type AiProviderKind = 'openAiCompatible' | 'anthropic'
 
 /** The kinds of work a model is chosen for. */
-export type AiTaskName = 'explain' | 'fix' | 'altText' | 'summary' | 'assistant'
+export type AiTaskName = 'explain' | 'fix' | 'altText' | 'summary' | 'assistant' | 'review'
 
-export const aiTasks: readonly AiTaskName[] = ['explain', 'fix', 'altText', 'summary', 'assistant']
+export const aiTasks: readonly AiTaskName[] = ['explain', 'fix', 'altText', 'summary', 'assistant', 'review']
+
+/** What an AI review judges; text alternatives use the altText task's model, the others the review task's. */
+export type AiReviewKind = 'altText' | 'links' | 'headings' | 'plainLanguage'
+
+export const aiReviewKinds: readonly AiReviewKind[] = ['altText', 'links', 'headings', 'plainLanguage']
+
+/** Which kinds of AI review the installation offers. */
+export type AiReviewSettings = Record<AiReviewKind, boolean>
+
+export interface AiReviewKindStatus {
+  kind: AiReviewKind
+  /** The installation offers it. */
+  available: boolean
+  /** Its task has a model. */
+  configured: boolean
+  task: AiTaskName
+  provider: string | null
+  model: string | null
+}
+
+export interface AiReviewRun {
+  id: string
+  status: 'reading' | 'reviewing' | 'completed'
+  kinds: AiReviewKind[]
+  auditId: string | null
+  pages: number
+  pagesDone: number
+  pagesFailed: number
+  requestsPlanned: number
+  requestsSent: number
+  createdAt: string
+  updatedAt: string
+}
+
+export type AiReviewConfidence = 'low' | 'medium' | 'high'
+export type AiReviewFindingStatus = 'open' | 'dismissed' | 'accepted'
+
+export interface AiReviewFinding {
+  id: number
+  runId: string
+  pageId: number
+  pageUrl: string
+  kind: AiReviewKind
+  selector: string | null
+  /** What was judged, as read from the page. */
+  excerpt: string
+  /** The model's reason, in the interface language of the person who started the review. */
+  problem: string
+  /** A better wording, in the page's language. */
+  suggestion: string | null
+  confidence: AiReviewConfidence
+  hasImage: boolean
+  status: AiReviewFindingStatus
+  /** The issue it was recorded as. */
+  issueId: number | null
+  model: string | null
+  reviewedAt: string | null
+  createdAt: string
+}
+
+export interface AiReviewOverview {
+  kinds: AiReviewKindStatus[]
+  signInRequired: boolean
+  pages: number
+  /** The project's audits whose sample has pages in this scan. */
+  audits: { id: string; name: string; pages: number }[]
+  runs: AiReviewRun[]
+  findings: AiReviewFinding[]
+}
+
+/** How many pages and requests a review takes; the most it sends. */
+export interface AiReviewPlan {
+  pages: number
+  requests: number
+  byKind: Partial<Record<AiReviewKind, number>>
+  estimatedInputTokens: number
+}
 
 /** How long assistant conversations are kept and how many model requests each person may make per day. */
 export interface AssistantSettings {
@@ -3936,6 +4017,25 @@ export const api = {
     }),
   deleteAssistantConversations: (projectId: string) =>
     request<void>(`/api/projects/${encodeURIComponent(projectId)}/assistant/conversations`, { method: 'DELETE' }),
+  getAiReview: (scanId: string) => request<AiReviewOverview>(`/api/scans/${encodeURIComponent(scanId)}/ai-review`),
+  planAiReview: (scanId: string, kinds: AiReviewKind[], auditId: string | null) =>
+    request<AiReviewPlan>(`/api/scans/${encodeURIComponent(scanId)}/ai-review/plan`, {
+      method: 'POST',
+      body: json({ kinds, auditId }),
+    }),
+  startAiReview: (scanId: string, body: { kinds: AiReviewKind[]; auditId: string | null; lang: string; confirmSignedIn: boolean }) =>
+    request<AiReviewPlan>(`/api/scans/${encodeURIComponent(scanId)}/ai-review`, { method: 'POST', body: json(body) }),
+  decideAiReviewFinding: (id: number, status: 'open' | 'dismissed') =>
+    request<AiReviewFinding>(`/api/ai-review/findings/${id}/status`, { method: 'PUT', body: json({ status }) }),
+  recordAiReviewFinding: (id: number, body: { title: string | null; criterion: string | null; impact: string }) =>
+    request<{ issueId: number; finding: AiReviewFinding }>(`/api/ai-review/findings/${id}/issue`, {
+      method: 'POST',
+      body: json(body),
+    }),
+  aiReviewImageUrl: (id: number) => `/api/ai-review/findings/${id}/image`,
+  getAiReviewSettings: () => request<AiReviewSettings>('/api/ai/review'),
+  saveAiReviewSettings: (settings: AiReviewSettings) =>
+    request<AiReviewSettings>('/api/ai/review', { method: 'PUT', body: json(settings) }),
   getAssistantSettings: () => request<AssistantSettings>('/api/ai/assistant'),
   saveAssistantSettings: (settings: AssistantSettings) =>
     request<AssistantSettings>('/api/ai/assistant', { method: 'PUT', body: json(settings) }),

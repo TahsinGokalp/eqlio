@@ -285,7 +285,8 @@
   },
   "source": {
     "manual": "Trovato a mano",
-    "userTest": "Da un test con utenti"
+    "userTest": "Da un test con utenti",
+    "aiReview": "Dalla revisione con IA"
   },
   "manual": {
     "heading": "Trovato in un audit manuale",
@@ -296,7 +297,9 @@
     "auditGone": "L'audit è stato rimosso.",
     "recorded": "Registrato",
     "userTest": "Sessione di test",
-    "userTestLink": "Apri la sessione di test"
+    "userTestLink": "Apri la sessione di test",
+    "aiReviewHeading": "Registrato dalla revisione con IA",
+    "aiReviewIntro": "Una persona ha confermato questo rilievo della revisione con IA ({kind}) e lo ha registrato come problema. Le scansioni non ne cambiano lo stato."
   },
   "assign": {
     "heading": "Assegnatario",

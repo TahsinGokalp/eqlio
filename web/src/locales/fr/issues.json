@@ -285,7 +285,8 @@
   },
   "source": {
     "manual": "Trouvé à la main",
-    "userTest": "Issu d'un test utilisateur"
+    "userTest": "Issu d'un test utilisateur",
+    "aiReview": "Issu de la revue par IA"
   },
   "manual": {
     "heading": "Trouvé lors d'un audit manuel",
@@ -296,7 +297,9 @@
     "auditGone": "L'audit a été supprimé.",
     "recorded": "Enregistré",
     "userTest": "Session de test",
-    "userTestLink": "Ouvrir la session de test"
+    "userTestLink": "Ouvrir la session de test",
+    "aiReviewHeading": "Enregistré depuis la revue par IA",
+    "aiReviewIntro": "Une personne a confirmé ce constat de la revue par IA ({kind}) et l'a enregistré comme problème. Les analyses ne modifient pas son statut."
   },
   "assign": {
     "heading": "Responsable",

@@ -33,6 +33,7 @@ import IssuePage from '@/pages/IssuePage.vue'
 import IssuesPage from '@/pages/IssuesPage.vue'
 import ScanDetailPage from '@/pages/ScanDetailPage.vue'
 import ScanAltTextPage from '@/pages/ScanAltTextPage.vue'
+import ScanAiReviewPage from '@/pages/ScanAiReviewPage.vue'
 import ScanDocumentsPage from '@/pages/ScanDocumentsPage.vue'
 import ScanLinksPage from '@/pages/ScanLinksPage.vue'
 import ScanMediaPage from '@/pages/ScanMediaPage.vue'
@@ -273,6 +274,12 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'scan-alt-text',
             component: ScanAltTextPage,
             meta: { title: 'altText.title', section: 'scans' },
+          },
+          {
+            path: 'scans/:id/ai-review',
+            name: 'scan-ai-review',
+            component: ScanAiReviewPage,
+            meta: { title: 'aiReview.title', section: 'scans' },
           },
           {
             path: 'scans/:id/documents',

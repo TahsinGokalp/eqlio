@@ -285,7 +285,8 @@
   },
   "source": {
     "manual": "Encontrado manualmente",
-    "userTest": "De um teste com utilizadores"
+    "userTest": "De um teste com utilizadores",
+    "aiReview": "Da revisão por IA"
   },
   "manual": {
     "heading": "Encontrado numa auditoria manual",
@@ -296,7 +297,9 @@
     "auditGone": "A auditoria foi removida.",
     "recorded": "Registado",
     "userTest": "Sessão de teste",
-    "userTestLink": "Abrir a sessão de teste"
+    "userTestLink": "Abrir a sessão de teste",
+    "aiReviewHeading": "Registado a partir da revisão por IA",
+    "aiReviewIntro": "Uma pessoa confirmou esta constatação da revisão por IA ({kind}) e registou-a como problema. As análises não alteram o seu estado."
   },
   "assign": {
     "heading": "Responsável",

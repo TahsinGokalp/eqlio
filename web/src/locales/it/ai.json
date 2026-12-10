@@ -16,7 +16,9 @@
     "summary": "Riepiloga una scansione",
     "summaryHint": "Riepiloga una scansione completata per i responsabili: i problemi più importanti, chi è più colpito, le tre correzioni con il maggiore beneficio e i cambiamenti dall'ultima scansione. Vengono inviati solo conteggi, nomi di regole e criteri e il confronto; nessun contenuto delle pagine.",
     "assistant": "Rispondere a domande su un progetto",
-    "assistantHint": "Risponde in una chat nella pagina del progetto alle domande sui suoi risultati, leggendo problemi, scansioni, confronti, guide delle regole e criteri WCAG con strumenti di sola lettura. Richiede un modello in grado di chiamare strumenti. Il markup, gli indirizzi delle pagine e i commenti del progetto vengono inviati al fornitore."
+    "assistantHint": "Risponde in una chat nella pagina del progetto alle domande sui suoi risultati, leggendo problemi, scansioni, confronti, guide delle regole e criteri WCAG con strumenti di sola lettura. Richiede un modello in grado di chiamare strumenti. Il markup, gli indirizzi delle pagine e i commenti del progetto vengono inviati al fornitore.",
+    "review": "Rivedi la formulazione",
+    "reviewHint": "Rivede i testi di link e pulsanti, titoli ed etichette e il linguaggio chiaro delle pagine di una scansione quando una persona avvia una revisione. Al fornitore vengono inviati il testo delle pagine, gli indirizzi dei link, i titoli e le etichette. I testi alternativi sono rivisti con il modello di «Suggerisci un testo alternativo»."
   },
   "providers": {
     "title": "Fornitori",
@@ -142,5 +144,14 @@
     "saved": "Impostazioni dell'assistente salvate.",
     "failed": "Non è stato possibile salvare le impostazioni dell'assistente. Riprova.",
     "loadFailed": "Non è stato possibile caricare le impostazioni dell'assistente."
+  },
+  "review": {
+    "title": "Revisione con IA",
+    "hint": "Le revisioni che si possono avviare su una scansione. Ognuna si attiva o disattiva separatamente; una revisione richiede anche un modello.",
+    "legend": "Revisioni offerte",
+    "save": "Salva le impostazioni di revisione",
+    "saved": "Impostazioni di revisione salvate.",
+    "failed": "Non è stato possibile salvare le impostazioni di revisione. Riprova.",
+    "loadFailed": "Non è stato possibile caricare le impostazioni di revisione."
   }
 }

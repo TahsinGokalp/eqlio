@@ -1,0 +1,138 @@
+{
+  "title": "Yapay zekâ incelemesi",
+  "back": "Tarama sonuçlarına dön",
+  "intro": "Kurallar bir metin alternatifinin, bağlantı adının ya da etiketin var olup olmadığını bulur; ifadenin anlamlı olup olmadığını yargılayamaz. Bir yapay zekâ modeli bu taramanın sayfalarını okur ve görsele uymayan metin alternatiflerini, tek başına anlaşılmayan bağlantı ve düğme metinlerini, belirsiz başlık ve etiketleri ve okunması zor metinleri gösterir.",
+  "link": "İfadelerin yapay zekâ incelemesi: metin alternatifleri, bağlantılar, başlıklar, sade dil",
+  "notFound": "Bu tarama yok.",
+  "loadFailed": "Yapay zekâ incelemesi yüklenemedi. Yeniden deneyin.",
+  "suggestionsTitle": "Öneri, ihlal değil",
+  "suggestions": "Yapay zekâ incelemesinin bulguları sorun sayılmaz ve puanı değiştirmez. Her birine bir kişinin bakması gerekir: sorunsa sorun olarak kaydedin, değilse sorun değil olarak işaretleyin. Model iki yönde de yanılabilir.",
+  "disabled": "Yapay zekâ incelemesi kapalı: hiçbir inceleme sunulmuyor ya da yapay zekâ ayarlarında ona model seçilmemiş.",
+  "done": "İnceleme bitti. Bakılacak bulgu yok. | İnceleme bitti. Bakılacak 1 bulgu var. | İnceleme bitti. Bakılacak {count} bulgu var.",
+  "started": "İnceleme başladı: {pages} sayfa, en çok {requests} istek.",
+  "start": {
+    "heading": "İnceleme başlat",
+    "kinds": "İncelemeler",
+    "off": "Yapay zekâ ayarlarında kapalı.",
+    "noVisionModel": "Görselleri görebilen bir model gerekir; yapay zekâ ayarlarında “Alt metin öner” için seçilir.",
+    "noModel": "Bir model gerekir; yapay zekâ ayarlarında “İfadeleri incele” için seçilir.",
+    "pages": "Sayfalar",
+    "allPages": "Bu taramanın denetlediği tüm sayfalar | Bu taramanın denetlediği sayfa | Bu taramanın denetlediği {count} sayfanın tümü",
+    "noSample": "Bir denetimin örneklem sayfaları (bu projenin hiçbir denetiminin örneklem sayfası bu taramada yok)",
+    "sample": "Yalnızca bir denetimin örneklem sayfaları",
+    "audit": "Denetim",
+    "chooseAudit": "Bir denetim seçin.",
+    "auditOption": "{name} (bu taramada {pages} sayfa)",
+    "chooseKind": "En az bir inceleme seçin.",
+    "planFailed": "İstek sayısı hesaplanamadı. Yeniden deneyin.",
+    "busy": "Bir inceleme sürüyor",
+    "continue": "Devam",
+    "dialogTitle": "Yapay zekâ incelemesi başlatılsın mı?",
+    "dialogBody": "Sayfaların metni, bağlantı adresleri, başlıkları, etiketleri ve metin alternatifleri için görsellerin resimleri {providers} sağlayıcısına gider. Siz başlatmadan hiçbir şey gönderilmez.",
+    "planPages": "Sayfa",
+    "planRequests": "İstek, en çok",
+    "planTokens": "Girdi jetonu",
+    "tokensValue": "yaklaşık {tokens}",
+    "costHint": "Yargılanacak bir şeyi olan her sayfa ve inceleme için bir istek gider; yargılanacak bir şeyi olmayan sayfalar istek göndermez. Jeton sayısı kaba bir tahmindir; maliyeti sağlayıcının kendi sayımı belirler.",
+    "confirmSignIn": "Bu proje sitesine giriş yapıyor. Yalnızca giriş yapanların gördüğü sayfaların sağlayıcıya gönderilmesini kabul ediyorum.",
+    "confirmRequired": "Girişin arkasındaki sayfaların gönderilebileceğini onaylayın ya da vazgeçin.",
+    "sending": "Başlatılıyor…",
+    "confirm": "Başlat | Başlat (en çok 1 istek) | Başlat (en çok {count} istek)",
+    "failed": "İnceleme başlatılamadı. Yeniden deneyin.",
+    "errors": {
+      "notConfigured": "Seçilen bir incelemenin artık modeli yok. Yapay zekâ ayarlarına bakın.",
+      "signInConfirmationRequired": "Girişin arkasındaki sayfaların gönderilebileceğini onaylayın ya da vazgeçin.",
+      "running": "Bu taramanın bir incelemesi zaten sürüyor. Bitmesini bekleyin.",
+      "nothingToReview": "Bu sayfaların hiçbirinde seçilen incelemeler için bir şey yok.",
+      "reviewOff": "Seçilen bir inceleme yapay zekâ ayarlarında kapatılmış."
+    }
+  },
+  "kind": {
+    "altText": "Görsellerin metin alternatifleri",
+    "links": "Bağlantı ve düğme metinleri",
+    "headings": "Başlıklar ve etiketler",
+    "plainLanguage": "Sade dil"
+  },
+  "kindHint": {
+    "altText": "Var olan alternatifin, görselin orada önemli olanını anlatıp anlatmadığı. Alternatifi olmayan görseller alternatif metin önerilerinde.",
+    "links": "Bir bağlantının ya da düğmenin tek başına okunduğunda nereye gittiğini ya da ne yaptığını söyleyip söylemediği, aynı metnin farklı yerlere gidip gitmediği.",
+    "headings": "Başlıkların altındaki içeriği, etiketlerin alanın amacını anlatıp anlatmadığı.",
+    "plainLanguage": "Uzun cümleler, açıklanmamış kısaltmalar ve jargon; sayfanın dilinde değerlendirilir. Yalnızca İngilizce, Türkçe, Almanca, Fransızca, İspanyolca, İtalyanca, Felemenkçe, Portekizce ya da Lehçe sayfalar incelenir."
+  },
+  "run": {
+    "heading": "Son inceleme",
+    "status": {
+      "reading": "Sayfalar okunuyor.",
+      "reviewing": "Modele soruluyor.",
+      "completed": "Bitti."
+    },
+    "counts": "{pages} sayfa: {done} incelendi, {failed} başarısız.",
+    "requests": "En çok {planned} isteğin {sent} tanesi gönderildi.",
+    "started": "Başlangıç {date}: {kinds}."
+  },
+  "findings": {
+    "heading": "Bulgular",
+    "kind": "İnceleme",
+    "allKinds": "Tüm incelemeler",
+    "status": "Göster",
+    "filter": {
+      "open": "Bakılacaklar",
+      "accepted": "Sorun olarak kaydedilenler",
+      "dismissed": "Sorun olmayanlar",
+      "all": "Tümü"
+    },
+    "none": "Model gösterilecek bir şey bulmadı.",
+    "notYet": "Bu taramada henüz inceleme yapılmadı.",
+    "count": "{total} bulgunun {shown} tanesi gösteriliyor."
+  },
+  "finding": {
+    "heading": "{number}. {kind}",
+    "aiSuggestion": "Yapay zekâ önerisi, insan bakmalı",
+    "status": {
+      "open": "Bakılacak",
+      "dismissed": "Sorun değil",
+      "accepted": "Sorun olarak kaydedildi"
+    },
+    "page": "Sayfa",
+    "selector": "Öğe",
+    "problem": "Gerekçe",
+    "suggestion": "Önerilen ifade",
+    "imageAlt": "Görsel, modelin gördüğü hâliyle; şimdiki alternatifi “{alt}”",
+    "writtenBy": "{model} yapay zekâ modeli yazdı.",
+    "openIssue": "Sorunu aç",
+    "record": "Sorun olarak kaydet",
+    "dismiss": "Sorun değil",
+    "reopen": "Yeniden bak",
+    "reopened": "Bulgu yeniden açık.",
+    "dismissed": "Sorun değil olarak işaretlendi.",
+    "failed": "Bulgu değiştirilemedi. Yeniden deneyin."
+  },
+  "excerpt": {
+    "altText": "Şimdiki alternatif",
+    "links": "Metin",
+    "headings": "Başlık ya da etiket",
+    "plainLanguage": "Paragraf"
+  },
+  "confidence": {
+    "low": "Düşük güven",
+    "medium": "Orta güven",
+    "high": "Yüksek güven"
+  },
+  "record": {
+    "title": "Sorun olarak kaydet",
+    "body": "Bulgu, projenin elle kaydedilmiş bir sorunu olur ve yapay zekâ incelemesinden geldiği belirtilir. Sonra her sorun gibi ele alınır.",
+    "issueTitle": "Başlık",
+    "criterion": "Başarı ölçütü",
+    "impact": "Önem",
+    "titleRequired": "Bir başlık girin.",
+    "done": "Sorun olarak kaydedildi.",
+    "failed": "Sorun kaydedilemedi. Yeniden deneyin.",
+    "confirm": "Sorunu kaydet"
+  },
+  "impact": {
+    "critical": "Kritik",
+    "serious": "Ciddi",
+    "moderate": "Orta",
+    "minor": "Küçük"
+  }
+}

@@ -175,7 +175,7 @@ function criterionText(criterion: WcagCriterion): string {
         <Badge :variant="issue.impact === 'critical' || issue.impact === 'serious' ? 'destructive' : 'secondary'">
           {{ t(`results.impact.${issue.impact}`) }}
         </Badge>
-        <Badge variant="outline">{{ manual ? (issue.testSessionId ? t('issues.source.userTest') : t('issues.source.manual')) : t(`issues.kind.${issue.kind}`) }}</Badge>
+        <Badge variant="outline">{{ manual ? (issue.aiReview ? t('issues.source.aiReview') : issue.testSessionId ? t('issues.source.userTest') : t('issues.source.manual')) : t(`issues.kind.${issue.kind}`) }}</Badge>
         <IssueStatusBadge :status="issue.state.status" :reopened="issue.state.reopenedAt !== null" />
         <span class="text-sm" data-testid="issue-assignee">
           {{ t('issues.assign.current') }}: {{ issue.state.assignee?.email ?? t('issues.assign.nobody') }}
@@ -191,8 +191,8 @@ function criterionText(criterion: WcagCriterion): string {
 
     <template v-if="issue && manual">
       <section class="grid gap-3" aria-labelledby="manual-heading" data-testid="manual-issue-detail">
-        <h2 id="manual-heading" class="text-lg font-semibold">{{ t('issues.manual.heading') }}</h2>
-        <p class="max-w-3xl text-sm">{{ t('issues.manual.intro') }}</p>
+        <h2 id="manual-heading" class="text-lg font-semibold">{{ issue.aiReview ? t('issues.manual.aiReviewHeading') : t('issues.manual.heading') }}</h2>
+        <p class="max-w-3xl text-sm">{{ issue.aiReview ? t('issues.manual.aiReviewIntro', { kind: t(`aiReview.kind.${issue.aiReview}`) }) : t('issues.manual.intro') }}</p>
         <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[max-content_1fr]">
           <template v-if="issue.criteria.length > 0">
             <dt class="text-muted-foreground">{{ t('results.criteria') }}</dt>
@@ -225,17 +225,19 @@ function criterionText(criterion: WcagCriterion): string {
             <dt class="text-muted-foreground">{{ t('issues.manual.selector') }}</dt>
             <dd><code class="text-xs break-all">{{ issue.selector }}</code></dd>
           </template>
-          <dt class="text-muted-foreground">{{ t('issues.manual.audit') }}</dt>
-          <dd>
-            <RouterLink
-              v-if="issue.auditId && issue.criteria[0]"
-              :to="{ name: 'audit-criterion', params: { id: issue.projectId, auditId: issue.auditId, criterion: issue.criteria[0].number } }"
-              class="text-primary underline underline-offset-4"
-            >
-              {{ issue.auditName }}
-            </RouterLink>
-            <template v-else>{{ t('issues.manual.auditGone') }}</template>
-          </dd>
+          <template v-if="!issue.aiReview || issue.auditId">
+            <dt class="text-muted-foreground">{{ t('issues.manual.audit') }}</dt>
+            <dd>
+              <RouterLink
+                v-if="issue.auditId && issue.criteria[0]"
+                :to="{ name: 'audit-criterion', params: { id: issue.projectId, auditId: issue.auditId, criterion: issue.criteria[0].number } }"
+                class="text-primary underline underline-offset-4"
+              >
+                {{ issue.auditName }}
+              </RouterLink>
+              <template v-else>{{ t('issues.manual.auditGone') }}</template>
+            </dd>
+          </template>
           <template v-if="issue.testSessionId && issue.auditId">
             <dt class="text-muted-foreground">{{ t('issues.manual.userTest') }}</dt>
             <dd>

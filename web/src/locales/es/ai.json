@@ -16,7 +16,9 @@
     "summary": "Resumir un análisis",
     "summaryHint": "Resume un análisis terminado para responsables: los problemas más importantes, a quién afectan más, las tres correcciones que más aportan y el cambio desde el último análisis. Solo se envían recuentos, nombres de reglas y criterios y la comparación; ningún contenido de las páginas.",
     "assistant": "Responder preguntas sobre un proyecto",
-    "assistantHint": "Responde en un chat de la página del proyecto a preguntas sobre sus resultados, leyendo problemas, análisis, comparaciones, ayuda de reglas y criterios WCAG con herramientas de solo lectura. Necesita un modelo que pueda llamar herramientas. El marcado, las direcciones de las páginas y los comentarios del proyecto se envían al proveedor."
+    "assistantHint": "Responde en un chat de la página del proyecto a preguntas sobre sus resultados, leyendo problemas, análisis, comparaciones, ayuda de reglas y criterios WCAG con herramientas de solo lectura. Necesita un modelo que pueda llamar herramientas. El marcado, las direcciones de las páginas y los comentarios del proyecto se envían al proveedor.",
+    "review": "Revisar la redacción",
+    "reviewHint": "Revisa los textos de enlaces y botones, los encabezados y etiquetas y el lenguaje claro de las páginas de un análisis cuando una persona inicia una revisión. Se envían al proveedor el texto de las páginas, las direcciones de los enlaces, los encabezados y las etiquetas. Los textos alternativos se revisan con el modelo de «Sugerir texto alternativo»."
   },
   "providers": {
     "title": "Proveedores",
@@ -142,5 +144,14 @@
     "saved": "Ajustes del asistente guardados.",
     "failed": "No se pudieron guardar los ajustes del asistente. Inténtelo de nuevo.",
     "loadFailed": "No se pudieron cargar los ajustes del asistente."
+  },
+  "review": {
+    "title": "Revisión con IA",
+    "hint": "Las revisiones que se pueden iniciar en un análisis. Cada una se activa o desactiva por separado; una revisión necesita además un modelo.",
+    "legend": "Revisiones ofrecidas",
+    "save": "Guardar los ajustes de revisión",
+    "saved": "Ajustes de revisión guardados.",
+    "failed": "No se han podido guardar los ajustes de revisión. Inténtelo de nuevo.",
+    "loadFailed": "No se han podido cargar los ajustes de revisión."
   }
 }

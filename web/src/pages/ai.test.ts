@@ -96,6 +96,7 @@ describe('AI settings', () => {
         altText: null,
         summary: null,
         assistant: null,
+        review: null,
       },
     })
     expect(api.ai.tasks.find((task) => task.task === 'fix')?.model).toBe('large-model')
@@ -110,6 +111,7 @@ describe('AI settings', () => {
       altText: null,
       summary: null,
       assistant: null,
+      review: null,
     })
   })
 
@@ -142,6 +144,24 @@ describe('AI settings', () => {
     await card.trigger('submit')
     await flushPromises()
     expect(api.calls.filter((call) => call.path === '/api/ai/assistant').at(-1)?.body).toEqual({ keepDays: 30, dailyRequestsPerUser: null })
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('switches each kind of AI review on or off on its own', async () => {
+    const { wrapper, api } = await mountApp('/settings/ai')
+    await flushPromises()
+
+    expect(wrapper.find('#ai-review-heading').text()).toBe('AI review')
+    const links = wrapper.find('[data-testid="ai-review-links"]')
+    expect((links.element as HTMLInputElement).checked).toBe(true)
+    await links.setValue(false)
+    await wrapper.find('[data-testid="review-settings"]').trigger('submit')
+    await flushPromises()
+    expect(api.calls).toContainEqual({
+      method: 'PUT',
+      path: '/api/ai/review',
+      body: { altText: true, links: false, headings: true, plainLanguage: true },
+    })
     expect(await axeViolations()).toEqual([])
   })
 

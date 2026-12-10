@@ -285,7 +285,8 @@
   },
   "source": {
     "manual": "Handmatig gevonden",
-    "userTest": "Uit een gebruikerstest"
+    "userTest": "Uit een gebruikerstest",
+    "aiReview": "Uit de AI-beoordeling"
   },
   "manual": {
     "heading": "Gevonden in een handmatige audit",
@@ -296,7 +297,9 @@
     "auditGone": "De audit is verwijderd.",
     "recorded": "Vastgelegd",
     "userTest": "Testsessie",
-    "userTestLink": "Testsessie openen"
+    "userTestLink": "Testsessie openen",
+    "aiReviewHeading": "Vastgelegd uit de AI-beoordeling",
+    "aiReviewIntro": "Iemand heeft deze bevinding van de AI-beoordeling ({kind}) bevestigd en als probleem vastgelegd. Scans veranderen de status niet."
   },
   "assign": {
     "heading": "Toegewezen persoon",

@@ -1,0 +1,138 @@
+{
+  "title": "Przegląd AI",
+  "back": "Wróć do wyników skanowania",
+  "intro": "Reguły sprawdzają, czy tekst alternatywny, nazwa łącza lub etykieta istnieją; nie potrafią ocenić, czy ich sformułowanie ma sens. Model AI czyta strony tego skanowania i wskazuje teksty alternatywne niepasujące do obrazu, teksty łączy i przycisków niejasne bez kontekstu, ogólnikowe nagłówki i etykiety oraz trudny do czytania tekst.",
+  "link": "Przegląd AI sformułowań: teksty alternatywne, łącza, nagłówki, prosty język",
+  "notFound": "To skanowanie nie istnieje.",
+  "loadFailed": "Nie udało się wczytać przeglądu AI. Spróbuj ponownie.",
+  "suggestionsTitle": "Sugestie, nie naruszenia",
+  "suggestions": "Ustalenia przeglądu AI nie są liczone jako problemy i nie zmieniają wyniku. Każde wymaga człowieka: zapisz je jako problem, jeśli nim jest, albo oznacz jako niebędące problemem. Model może się mylić w obie strony.",
+  "disabled": "Przegląd AI jest wyłączony: żaden przegląd nie jest oferowany albo w ustawieniach AI nie wybrano dla niego modelu.",
+  "done": "Przegląd zakończony. Brak ustaleń do obejrzenia. | Przegląd zakończony. {count} ustalenie do obejrzenia. | Przegląd zakończony. {count} ustalenia do obejrzenia. | Przegląd zakończony. {count} ustaleń do obejrzenia.",
+  "started": "Przegląd rozpoczęty: stron {pages}, najwyżej {requests} żądań.",
+  "start": {
+    "heading": "Rozpocznij przegląd",
+    "kinds": "Przeglądy",
+    "off": "Wyłączony w ustawieniach AI.",
+    "noVisionModel": "Wymaga modelu, który widzi obrazy, wybranego dla „Zaproponuj tekst alternatywny” w ustawieniach AI.",
+    "noModel": "Wymaga modelu wybranego dla „Przejrzyj sformułowania” w ustawieniach AI.",
+    "pages": "Strony",
+    "allPages": "Wszystkie strony sprawdzone w tym skanowaniu | Strona sprawdzona w tym skanowaniu | Wszystkie {count} strony sprawdzone w tym skanowaniu | Wszystkie {count} stron sprawdzonych w tym skanowaniu",
+    "noSample": "Strony próby audytu (żaden audyt tego projektu nie ma strony próby w tym skanowaniu)",
+    "sample": "Tylko strony próby audytu",
+    "audit": "Audyt",
+    "chooseAudit": "Wybierz audyt.",
+    "auditOption": "{name} (stron w tym skanowaniu: {pages})",
+    "chooseKind": "Wybierz co najmniej jeden przegląd.",
+    "planFailed": "Nie udało się obliczyć liczby żądań. Spróbuj ponownie.",
+    "busy": "Trwa przegląd",
+    "continue": "Dalej",
+    "dialogTitle": "Rozpocząć przegląd AI?",
+    "dialogBody": "Tekst stron, adresy łączy, nagłówki, etykiety oraz, dla tekstów alternatywnych, zrzuty obrazów trafiają do {providers}. Nic nie zostanie wysłane, dopóki nie rozpoczniesz.",
+    "planPages": "Strony",
+    "planRequests": "Żądania, najwyżej",
+    "planTokens": "Tokeny wejściowe",
+    "tokensValue": "około {tokens}",
+    "costHint": "Jedno żądanie na stronę i przegląd, jeśli jest co oceniać; strony bez niczego do oceny nie wysyłają żadnego. Liczba tokenów to przybliżenie; koszt zależy od liczenia dostawcy.",
+    "confirmSignIn": "Ten projekt loguje się do swojej witryny. Zgadzam się, aby strony widoczne tylko dla zalogowanych osób były wysyłane do dostawcy.",
+    "confirmRequired": "Potwierdź, że strony za logowaniem mogą zostać wysłane, albo anuluj.",
+    "sending": "Rozpoczynanie…",
+    "confirm": "Rozpocznij | Rozpocznij (najwyżej 1 żądanie) | Rozpocznij (najwyżej {count} żądania) | Rozpocznij (najwyżej {count} żądań)",
+    "failed": "Nie udało się rozpocząć przeglądu. Spróbuj ponownie.",
+    "errors": {
+      "notConfigured": "Wybrany przegląd nie ma już modelu. Sprawdź ustawienia AI.",
+      "signInConfirmationRequired": "Potwierdź, że strony za logowaniem mogą zostać wysłane, albo anuluj.",
+      "running": "Przegląd tego skanowania już trwa. Poczekaj, aż się zakończy.",
+      "nothingToReview": "Żadna z tych stron nie ma nic dla wybranych przeglądów.",
+      "reviewOff": "Wybrany przegląd został wyłączony w ustawieniach AI."
+    }
+  },
+  "kind": {
+    "altText": "Teksty alternatywne obrazów",
+    "links": "Teksty łączy i przycisków",
+    "headings": "Nagłówki i etykiety",
+    "plainLanguage": "Prosty język"
+  },
+  "kindHint": {
+    "altText": "Czy istniejący tekst alternatywny mówi, co ważnego obraz pokazuje w tym miejscu. Obrazy bez tekstu alternatywnego są w propozycjach tekstu alternatywnego.",
+    "links": "Czy łącze lub przycisk czytany osobno mówi, dokąd prowadzi lub co robi, i czy ten sam tekst prowadzi w różne miejsca.",
+    "headings": "Czy nagłówki opisują treść pod nimi, a etykiety mówią, do czego służy pole.",
+    "plainLanguage": "Długie zdania, niewyjaśnione skróty i żargon, oceniane w języku strony. Przeglądane są tylko strony po angielsku, turecku, niemiecku, francusku, hiszpańsku, włosku, niderlandzku, portugalsku lub polsku."
+  },
+  "run": {
+    "heading": "Ostatni przegląd",
+    "status": {
+      "reading": "Czytanie stron.",
+      "reviewing": "Odpytywanie modelu.",
+      "completed": "Zakończony."
+    },
+    "counts": "Strony: {pages}; przejrzane: {done}, nieudane: {failed}.",
+    "requests": "Wysłano {sent} z najwyżej {planned} żądań.",
+    "started": "Rozpoczęty {date}: {kinds}."
+  },
+  "findings": {
+    "heading": "Ustalenia",
+    "kind": "Przegląd",
+    "allKinds": "Wszystkie przeglądy",
+    "status": "Pokaż",
+    "filter": {
+      "open": "Do obejrzenia",
+      "accepted": "Zapisane jako problemy",
+      "dismissed": "To nie problem",
+      "all": "Wszystkie"
+    },
+    "none": "Model nie znalazł nic do wskazania.",
+    "notYet": "Dla tego skanowania nie wykonano jeszcze przeglądu.",
+    "count": "Wyświetlono {shown} z {total} ustaleń."
+  },
+  "finding": {
+    "heading": "{number}. {kind}",
+    "aiSuggestion": "Sugestia AI, wymaga człowieka",
+    "status": {
+      "open": "Do obejrzenia",
+      "dismissed": "To nie problem",
+      "accepted": "Zapisane jako problem"
+    },
+    "page": "Strona",
+    "selector": "Element",
+    "problem": "Uzasadnienie",
+    "suggestion": "Proponowane sformułowanie",
+    "imageAlt": "Obraz tak, jak widział go model; obecny tekst alternatywny to „{alt}”",
+    "writtenBy": "Napisane przez model AI {model}.",
+    "openIssue": "Otwórz problem",
+    "record": "Zapisz jako problem",
+    "dismiss": "To nie problem",
+    "reopen": "Obejrzyj ponownie",
+    "reopened": "Ustalenie jest znów otwarte.",
+    "dismissed": "Oznaczono jako niebędące problemem.",
+    "failed": "Nie udało się zmienić ustalenia. Spróbuj ponownie."
+  },
+  "excerpt": {
+    "altText": "Obecny tekst alternatywny",
+    "links": "Tekst",
+    "headings": "Nagłówek lub etykieta",
+    "plainLanguage": "Akapit"
+  },
+  "confidence": {
+    "low": "Niska pewność",
+    "medium": "Średnia pewność",
+    "high": "Wysoka pewność"
+  },
+  "record": {
+    "title": "Zapisz jako problem",
+    "body": "Ustalenie staje się ręcznym problemem projektu, oznaczonym jako pochodzące z przeglądu AI. Potem jest traktowane jak każdy inny problem.",
+    "issueTitle": "Tytuł",
+    "criterion": "Kryterium sukcesu",
+    "impact": "Waga",
+    "titleRequired": "Wpisz tytuł.",
+    "done": "Zapisano jako problem.",
+    "failed": "Nie udało się zapisać problemu. Spróbuj ponownie.",
+    "confirm": "Zapisz problem"
+  },
+  "impact": {
+    "critical": "Krytyczna",
+    "serious": "Poważna",
+    "moderate": "Umiarkowana",
+    "minor": "Niewielka"
+  }
+}

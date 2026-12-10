@@ -285,7 +285,8 @@
   },
   "source": {
     "manual": "Znaleziony ręcznie",
-    "userTest": "Z testu z użytkownikami"
+    "userTest": "Z testu z użytkownikami",
+    "aiReview": "Z przeglądu AI"
   },
   "manual": {
     "heading": "Znaleziony w audycie ręcznym",
@@ -296,7 +297,9 @@
     "auditGone": "Audyt został usunięty.",
     "recorded": "Zarejestrowano",
     "userTest": "Sesja testowa",
-    "userTestLink": "Otwórz sesję testową"
+    "userTestLink": "Otwórz sesję testową",
+    "aiReviewHeading": "Zapisane z przeglądu AI",
+    "aiReviewIntro": "Osoba potwierdziła to ustalenie przeglądu AI ({kind}) i zapisała je jako problem. Skanowania nie zmieniają jego stanu."
   },
   "assign": {
     "heading": "Osoba przypisana",

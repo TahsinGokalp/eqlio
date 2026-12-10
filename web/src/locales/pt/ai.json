@@ -16,7 +16,9 @@
     "summary": "Resumir uma análise",
     "summaryHint": "Resume uma análise concluída para gestores: os problemas mais importantes, quem é mais afetado, as três correções com maior ganho e as alterações desde a última análise. São enviados apenas contagens, nomes de regras e de critérios e a comparação; nenhum conteúdo das páginas.",
     "assistant": "Responder a perguntas sobre um projeto",
-    "assistantHint": "Responde, numa conversa na página do projeto, a perguntas sobre os seus resultados, lendo problemas, análises, comparações, ajuda das regras e critérios WCAG com ferramentas só de leitura. Precisa de um modelo capaz de chamar ferramentas. A marcação, os endereços das páginas e os comentários do projeto são enviados ao fornecedor."
+    "assistantHint": "Responde, numa conversa na página do projeto, a perguntas sobre os seus resultados, lendo problemas, análises, comparações, ajuda das regras e critérios WCAG com ferramentas só de leitura. Precisa de um modelo capaz de chamar ferramentas. A marcação, os endereços das páginas e os comentários do projeto são enviados ao fornecedor.",
+    "review": "Rever a redação",
+    "reviewHint": "Revê os textos de ligações e botões, os títulos e etiquetas e a linguagem simples das páginas de uma análise quando uma pessoa inicia uma revisão. O texto das páginas, os endereços das ligações, os títulos e as etiquetas são enviados ao fornecedor. Os textos alternativos são revistos com o modelo de «Sugerir texto alternativo»."
   },
   "providers": {
     "title": "Fornecedores",
@@ -142,5 +144,14 @@
     "saved": "Definições do assistente guardadas.",
     "failed": "Não foi possível guardar as definições do assistente. Tente novamente.",
     "loadFailed": "Não foi possível carregar as definições do assistente."
+  },
+  "review": {
+    "title": "Revisão por IA",
+    "hint": "As revisões que podem ser iniciadas numa análise. Cada uma liga-se ou desliga-se separadamente; uma revisão precisa também de um modelo.",
+    "legend": "Revisões oferecidas",
+    "save": "Guardar as definições de revisão",
+    "saved": "Definições de revisão guardadas.",
+    "failed": "Não foi possível guardar as definições de revisão. Tente novamente.",
+    "loadFailed": "Não foi possível carregar as definições de revisão."
   }
 }

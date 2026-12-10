@@ -69,7 +69,7 @@ import type { FlowStep, FlowRun, FlowKind, KeyboardStop, ScanPageKeyboard } from
 import type { AuditFinding, AuditTemplate, StepResultValue, Workspace, WorkspaceCriterion } from '@/api'
 import { stepCatalog } from '@/lib/workspace'
 import type { LdapSettings, SamlSettings, SingleSignOnSettings } from '@/api'
-import type { AltTextList, AltTextReview, ScanAiSummary } from '@/api'
+import type { AiReviewFinding, AiReviewOverview, AiReviewSettings, AltTextList, AltTextReview, ScanAiSummary } from '@/api'
 import type { AssistantConversation, AssistantConversationDetail, AssistantMessage, AssistantSettings } from '@/api'
 import type { ContrastColorList } from '@/api'
 import type { AuditLogEntry, AuditLogSettings } from '@/api'
@@ -231,6 +231,10 @@ export interface FakeApi {
   keyboards: Record<string, ScanPageKeyboard>
   /** Alternative-text suggestions by scan id. */
   altText?: Record<string, AltTextList>
+  /** AI reviews by scan id. */
+  aiReview?: Record<string, AiReviewOverview>
+  /** Which kinds of AI review the installation offers. */
+  aiReviewSettings?: AiReviewSettings
   /** Documents linked from a scan's pages, by scan id. */
   documents?: Record<string, ScanDocumentList>
   /** Links of a scan's pages with the broken-link check's result, by scan id. */
@@ -1165,6 +1169,7 @@ export function aiSettings(withProviders = true): AiSettings {
           { task: 'altText', providerId: null, model: null },
           { task: 'summary', providerId: null, model: null },
           { task: 'assistant', providerId: null, model: null },
+          { task: 'review', providerId: null, model: null },
         ],
       }
     : {
@@ -1176,8 +1181,80 @@ export function aiSettings(withProviders = true): AiSettings {
           { task: 'altText', providerId: null, model: null },
           { task: 'summary', providerId: null, model: null },
           { task: 'assistant', providerId: null, model: null },
+          { task: 'review', providerId: null, model: null },
         ],
       }
+}
+
+/** AI settings with a model for reviewing wording. */
+export function aiSettingsWithReview(): AiSettings {
+  const settings = aiSettings()
+  settings.tasks = settings.tasks.map((task) =>
+    task.task === 'review' ? { ...task, providerId: aiProvider.id, model: 'qwen3:4b-instruct' } : task,
+  )
+  return settings
+}
+
+/** An AI review of the completed scan: link and plain-language reviews have a model, text alternatives do not. */
+export function aiReviewOverview(overrides: Partial<AiReviewOverview> = {}): AiReviewOverview {
+  const finding = (id: number, values: Partial<AiReviewFinding>): AiReviewFinding => ({
+    id,
+    runId: '0193a000-0000-7000-8000-00000000a1a1',
+    pageId: 1,
+    pageUrl: 'https://example.com/',
+    kind: 'links',
+    selector: '#more',
+    excerpt: 'Read more',
+    problem: '“Read more” does not say where it goes.',
+    suggestion: 'Read more about opening hours',
+    confidence: 'high',
+    hasImage: false,
+    status: 'open',
+    issueId: null,
+    model: 'qwen3:4b-instruct',
+    reviewedAt: null,
+    createdAt: '2026-12-10T09:00:00Z',
+    ...values,
+  })
+  return {
+    kinds: [
+      { kind: 'altText', available: true, configured: false, task: 'altText', provider: null, model: null },
+      { kind: 'links', available: true, configured: true, task: 'review', provider: 'Local models', model: 'qwen3:4b-instruct' },
+      { kind: 'headings', available: false, configured: true, task: 'review', provider: 'Local models', model: 'qwen3:4b-instruct' },
+      { kind: 'plainLanguage', available: true, configured: true, task: 'review', provider: 'Local models', model: 'qwen3:4b-instruct' },
+    ],
+    signInRequired: false,
+    pages: 3,
+    audits: [{ id: '0193a000-0000-7000-8000-0000000a0d17', name: 'Spring audit', pages: 2 }],
+    runs: [
+      {
+        id: '0193a000-0000-7000-8000-00000000a1a1',
+        status: 'completed',
+        kinds: ['links', 'plainLanguage'],
+        auditId: null,
+        pages: 3,
+        pagesDone: 3,
+        pagesFailed: 0,
+        requestsPlanned: 6,
+        requestsSent: 5,
+        createdAt: '2026-12-10T09:00:00Z',
+        updatedAt: '2026-12-10T09:05:00Z',
+      },
+    ],
+    findings: [
+      finding(1, {}),
+      finding(2, {
+        kind: 'plainLanguage',
+        selector: null,
+        excerpt: 'Pursuant to the aforementioned stipulations, visitors shall furnish identification.',
+        problem: 'The sentence uses legal words a general reader may not know.',
+        suggestion: 'Bring an identity card when you visit.',
+        confidence: 'medium',
+      }),
+      finding(3, { status: 'dismissed', excerpt: 'More', reviewedAt: '2026-12-10T10:00:00Z' }),
+    ],
+    ...overrides,
+  }
 }
 
 /** AI settings with a model for the assistant. */
@@ -2390,6 +2467,60 @@ export function installFakeApi(state: FakeApi) {
         }
       }
       return respond(202, { queued: targets.length, skipped: 0 })
+    }
+
+    const aiReview = /^\/api\/scans\/([^/]+)\/ai-review(\/plan)?$/.exec(path)
+    if (aiReview) {
+      const overview = state.aiReview?.[aiReview[1]!]
+      if (!overview) return respond(404)
+      if (method === 'GET') return respond(200, overview)
+      const request = body as { kinds: string[]; auditId: string | null; confirmSignedIn?: boolean }
+      const pages = request.auditId ? (overview.audits.find((a) => a.id === request.auditId)?.pages ?? 0) : overview.pages
+      const plan = {
+        pages,
+        requests: pages * request.kinds.length,
+        byKind: Object.fromEntries(request.kinds.map((kind) => [kind, pages])),
+        estimatedInputTokens: pages * request.kinds.length * 2000,
+      }
+      if (aiReview[2]) return respond(200, plan)
+      if (overview.signInRequired && !request.confirmSignedIn) return respond(409, { code: 'signInConfirmationRequired' })
+      overview.runs.unshift({
+        id: '0193a000-0000-7000-8000-00000000a1a2',
+        status: 'reading',
+        kinds: request.kinds as AiReviewOverview['runs'][number]['kinds'],
+        auditId: request.auditId,
+        pages,
+        pagesDone: 0,
+        pagesFailed: 0,
+        requestsPlanned: plan.requests,
+        requestsSent: 0,
+        createdAt: '2026-12-10T11:00:00Z',
+        updatedAt: '2026-12-10T11:00:00Z',
+      })
+      return respond(202, plan)
+    }
+
+    const aiReviewFinding = /^\/api\/ai-review\/findings\/(\d+)\/(status|issue)$/.exec(path)
+    if (aiReviewFinding) {
+      for (const overview of Object.values(state.aiReview ?? {})) {
+        const index = overview.findings.findIndex((f) => f.id === Number(aiReviewFinding[1]))
+        if (index < 0) continue
+        const finding = overview.findings[index]!
+        if (finding.status === 'accepted') return respond(409, { code: 'recorded' })
+        if (aiReviewFinding[2] === 'status') {
+          overview.findings[index] = { ...finding, status: (body as { status: 'open' | 'dismissed' }).status }
+          return respond(200, overview.findings[index])
+        }
+        overview.findings[index] = { ...finding, status: 'accepted', issueId: 77 }
+        return respond(201, { issueId: 77, finding: overview.findings[index] })
+      }
+      return respond(404)
+    }
+
+    if (path === '/api/ai/review') {
+      state.aiReviewSettings ??= { altText: true, links: true, headings: true, plainLanguage: true }
+      if (method === 'PUT') state.aiReviewSettings = body as AiReviewSettings
+      return respond(200, state.aiReviewSettings)
     }
 
     const altReview = /^\/api\/alt-text\/([^/]+)\/review$/.exec(path)

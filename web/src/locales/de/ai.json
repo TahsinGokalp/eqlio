@@ -16,7 +16,9 @@
     "summary": "Scan zusammenfassen",
     "summaryHint": "Fasst einen abgeschlossenen Scan für Führungskräfte zusammen: die wichtigsten Probleme, wer am stärksten betroffen ist, die drei Korrekturen mit der größten Wirkung und die Veränderung seit dem letzten Scan. Gesendet werden nur Zahlen, Regel- und Kriteriennamen und der Vergleich, keine Seiteninhalte.",
     "assistant": "Fragen zu einem Projekt beantworten",
-    "assistantHint": "Beantwortet im Chat auf der Projektseite Fragen zu den Ergebnissen eines Projekts und liest dafür Probleme, Scans, Vergleiche, Regelhilfen und WCAG-Kriterien mit Werkzeugen, die nur lesen. Braucht ein Modell, das Werkzeuge aufrufen kann. Markup, Seitenadressen und Kommentare des Projekts werden an den Anbieter gesendet."
+    "assistantHint": "Beantwortet im Chat auf der Projektseite Fragen zu den Ergebnissen eines Projekts und liest dafür Probleme, Scans, Vergleiche, Regelhilfen und WCAG-Kriterien mit Werkzeugen, die nur lesen. Braucht ein Modell, das Werkzeuge aufrufen kann. Markup, Seitenadressen und Kommentare des Projekts werden an den Anbieter gesendet.",
+    "review": "Formulierungen prüfen",
+    "reviewHint": "Prüft Link- und Schaltflächentexte, Überschriften und Beschriftungen sowie einfache Sprache auf den Seiten eines Scans, wenn jemand eine Prüfung startet. Der Text der Seiten, Linkadressen, Überschriften und Beschriftungen werden an den Anbieter gesendet. Alternativtexte werden mit dem Modell von „Alternativtext vorschlagen“ geprüft."
   },
   "providers": {
     "title": "Anbieter",
@@ -142,5 +144,14 @@
     "saved": "Einstellungen des Assistenten gespeichert.",
     "failed": "Die Einstellungen des Assistenten konnten nicht gespeichert werden. Versuchen Sie es erneut.",
     "loadFailed": "Die Einstellungen des Assistenten konnten nicht geladen werden."
+  },
+  "review": {
+    "title": "KI-Prüfung",
+    "hint": "Welche Prüfungen auf einem Scan gestartet werden dürfen. Jede wird einzeln ein- oder ausgeschaltet; eine Prüfung braucht außerdem ein Modell.",
+    "legend": "Angebotene Prüfungen",
+    "save": "Prüfungseinstellungen speichern",
+    "saved": "Prüfungseinstellungen gespeichert.",
+    "failed": "Die Prüfungseinstellungen konnten nicht gespeichert werden. Versuchen Sie es erneut.",
+    "loadFailed": "Die Prüfungseinstellungen konnten nicht geladen werden."
   }
 }

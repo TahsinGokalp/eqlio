@@ -1,0 +1,138 @@
+{
+  "title": "Revisione con IA",
+  "back": "Torna ai risultati della scansione",
+  "intro": "Le regole verificano se un testo alternativo, il nome di un link o un'etichetta esistono; non possono giudicare se la formulazione ha senso. Un modello di IA legge le pagine di questa scansione e segnala testi alternativi che non corrispondono all'immagine, testi di link e pulsanti poco chiari da soli, titoli ed etichette vaghi e testi difficili da leggere.",
+  "link": "Revisione con IA della formulazione: testi alternativi, link, titoli, linguaggio chiaro",
+  "notFound": "Questa scansione non esiste.",
+  "loadFailed": "Non è stato possibile caricare la revisione con IA. Riprova.",
+  "suggestionsTitle": "Suggerimenti, non violazioni",
+  "suggestions": "I rilievi della revisione con IA non contano come problemi e non cambiano il punteggio. Ognuno richiede una persona: registralo come problema se lo è, oppure segnalalo come non problematico. Il modello può sbagliare in entrambe le direzioni.",
+  "disabled": "La revisione con IA è disattivata: non è offerta nessuna revisione, oppure nelle impostazioni dell'IA non c'è un modello scelto per essa.",
+  "done": "La revisione è finita. Nessun rilievo da esaminare. | La revisione è finita. 1 rilievo da esaminare. | La revisione è finita. {count} rilievi da esaminare.",
+  "started": "La revisione è iniziata: {pages} pagine, al massimo {requests} richieste.",
+  "start": {
+    "heading": "Avvia una revisione",
+    "kinds": "Revisioni",
+    "off": "Disattivata nelle impostazioni dell'IA.",
+    "noVisionModel": "Richiede un modello in grado di vedere le immagini, scelto per «Suggerisci un testo alternativo» nelle impostazioni dell'IA.",
+    "noModel": "Richiede un modello, scelto per «Rivedi la formulazione» nelle impostazioni dell'IA.",
+    "pages": "Pagine",
+    "allPages": "Tutte le pagine controllate da questa scansione | La pagina controllata da questa scansione | Tutte le {count} pagine controllate da questa scansione",
+    "noSample": "Le pagine del campione di un audit (nessun audit di questo progetto ha pagine del campione in questa scansione)",
+    "sample": "Solo le pagine del campione di un audit",
+    "audit": "Audit",
+    "chooseAudit": "Scegli un audit.",
+    "auditOption": "{name} ({pages} pagine in questa scansione)",
+    "chooseKind": "Scegli almeno una revisione.",
+    "planFailed": "Non è stato possibile calcolare il numero di richieste. Riprova.",
+    "busy": "È in corso una revisione",
+    "continue": "Continua",
+    "dialogTitle": "Avviare la revisione con IA?",
+    "dialogBody": "Il testo delle pagine, gli indirizzi dei link, i titoli, le etichette e, per i testi alternativi, le immagini vengono inviati a {providers}. Nulla viene inviato prima dell'avvio.",
+    "planPages": "Pagine",
+    "planRequests": "Richieste, al massimo",
+    "planTokens": "Token in ingresso",
+    "tokensValue": "circa {tokens}",
+    "costHint": "Una richiesta per pagina e revisione con qualcosa da giudicare; le pagine senza nulla da giudicare non ne inviano. Il numero di token è una stima approssimativa; il costo dipende dal conteggio del fornitore.",
+    "confirmSignIn": "Questo progetto accede al proprio sito. Accetto che le pagine visibili solo a chi ha effettuato l'accesso siano inviate al fornitore.",
+    "confirmRequired": "Conferma che le pagine dietro l'accesso possono essere inviate, oppure annulla.",
+    "sending": "Avvio…",
+    "confirm": "Avvia | Avvia (al massimo 1 richiesta) | Avvia (al massimo {count} richieste)",
+    "failed": "Non è stato possibile avviare la revisione. Riprova.",
+    "errors": {
+      "notConfigured": "Una revisione scelta non ha più un modello. Controlla le impostazioni dell'IA.",
+      "signInConfirmationRequired": "Conferma che le pagine dietro l'accesso possono essere inviate, oppure annulla.",
+      "running": "Una revisione di questa scansione è già in corso. Attendi che finisca.",
+      "nothingToReview": "Nessuna di queste pagine ha qualcosa per le revisioni scelte.",
+      "reviewOff": "Una revisione scelta è stata disattivata nelle impostazioni dell'IA."
+    }
+  },
+  "kind": {
+    "altText": "Testi alternativi delle immagini",
+    "links": "Testi di link e pulsanti",
+    "headings": "Titoli ed etichette",
+    "plainLanguage": "Linguaggio chiaro"
+  },
+  "kindHint": {
+    "altText": "Se il testo alternativo esistente dice ciò che l'immagine mostra di importante in quel punto. Le immagini senza testo alternativo sono nei suggerimenti di testo alternativo.",
+    "links": "Se un link o un pulsante, letto da solo, dice dove porta o cosa fa, e se lo stesso testo porta a destinazioni diverse.",
+    "headings": "Se i titoli descrivono il contenuto che segue e le etichette dicono a cosa serve un campo.",
+    "plainLanguage": "Frasi lunghe, abbreviazioni e gergo non spiegati, giudicati nella lingua della pagina. Sono riviste solo pagine in inglese, turco, tedesco, francese, spagnolo, italiano, olandese, portoghese o polacco."
+  },
+  "run": {
+    "heading": "Ultima revisione",
+    "status": {
+      "reading": "Lettura delle pagine.",
+      "reviewing": "Interrogazione del modello.",
+      "completed": "Completata."
+    },
+    "counts": "{pages} pagine: {done} riviste, {failed} non riuscite.",
+    "requests": "{sent} richieste inviate su un massimo di {planned}.",
+    "started": "Avviata il {date}: {kinds}."
+  },
+  "findings": {
+    "heading": "Rilievi",
+    "kind": "Revisione",
+    "allKinds": "Tutte le revisioni",
+    "status": "Mostra",
+    "filter": {
+      "open": "Da esaminare",
+      "accepted": "Registrati come problemi",
+      "dismissed": "Non è un problema",
+      "all": "Tutti"
+    },
+    "none": "Il modello non ha trovato nulla da segnalare.",
+    "notYet": "Non è ancora stata fatta nessuna revisione di questa scansione.",
+    "count": "Sono mostrati {shown} rilievi su {total}."
+  },
+  "finding": {
+    "heading": "{number}. {kind}",
+    "aiSuggestion": "Suggerimento dell'IA, serve una persona",
+    "status": {
+      "open": "Da esaminare",
+      "dismissed": "Non è un problema",
+      "accepted": "Registrato come problema"
+    },
+    "page": "Pagina",
+    "selector": "Elemento",
+    "problem": "Motivo",
+    "suggestion": "Formulazione proposta",
+    "imageAlt": "L'immagine come l'ha vista il modello; il suo testo alternativo attuale è «{alt}»",
+    "writtenBy": "Scritto dal modello di IA {model}.",
+    "openIssue": "Apri il problema",
+    "record": "Registra come problema",
+    "dismiss": "Non è un problema",
+    "reopen": "Esamina di nuovo",
+    "reopened": "Il rilievo è di nuovo aperto.",
+    "dismissed": "Segnalato come non problematico.",
+    "failed": "Non è stato possibile modificare il rilievo. Riprova."
+  },
+  "excerpt": {
+    "altText": "Testo alternativo attuale",
+    "links": "Testo",
+    "headings": "Titolo o etichetta",
+    "plainLanguage": "Paragrafo"
+  },
+  "confidence": {
+    "low": "Affidabilità bassa",
+    "medium": "Affidabilità media",
+    "high": "Affidabilità alta"
+  },
+  "record": {
+    "title": "Registra come problema",
+    "body": "Il rilievo diventa un problema manuale del progetto, indicato come proveniente dalla revisione con IA. Poi viene gestito come ogni altro problema.",
+    "issueTitle": "Titolo",
+    "criterion": "Criterio di successo",
+    "impact": "Gravità",
+    "titleRequired": "Inserisci un titolo.",
+    "done": "Registrato come problema.",
+    "failed": "Non è stato possibile registrare il problema. Riprova.",
+    "confirm": "Registra il problema"
+  },
+  "impact": {
+    "critical": "Critica",
+    "serious": "Grave",
+    "moderate": "Moderata",
+    "minor": "Lieve"
+  }
+}

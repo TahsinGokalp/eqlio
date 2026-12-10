@@ -285,7 +285,8 @@
   },
   "source": {
     "manual": "Elle bulundu",
-    "userTest": "Kullanıcı testinden"
+    "userTest": "Kullanıcı testinden",
+    "aiReview": "Yapay zekâ incelemesinden"
   },
   "manual": {
     "heading": "Elle denetimde bulundu",
@@ -296,7 +297,9 @@
     "auditGone": "Denetim silindi.",
     "recorded": "Kaydedildi",
     "userTest": "Test oturumu",
-    "userTestLink": "Test oturumunu aç"
+    "userTestLink": "Test oturumunu aç",
+    "aiReviewHeading": "Yapay zekâ incelemesinden kaydedildi",
+    "aiReviewIntro": "Bir kişi yapay zekâ incelemesinin bu bulgusunu ({kind}) onaylayıp sorun olarak kaydetti. Taramalar durumunu değiştirmez."
   },
   "assign": {
     "heading": "Atanan kişi",

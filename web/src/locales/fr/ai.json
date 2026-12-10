@@ -16,7 +16,9 @@
     "summary": "Résumer une analyse",
     "summaryHint": "Résume une analyse terminée pour les responsables : les problèmes les plus importants, les personnes les plus touchées, les trois corrections les plus rentables et l'évolution depuis la dernière analyse. Seuls les décomptes, les noms de règles et de critères et la comparaison sont envoyés ; aucun contenu de page.",
     "assistant": "Répondre aux questions sur un projet",
-    "assistantHint": "Répond, dans une conversation sur la page du projet, aux questions sur ses résultats en lisant les problèmes, scans, comparaisons, aides des règles et critères WCAG avec des outils en lecture seule. Nécessite un modèle capable d'appeler des outils. Le balisage, les adresses des pages et les commentaires du projet sont envoyés au fournisseur."
+    "assistantHint": "Répond, dans une conversation sur la page du projet, aux questions sur ses résultats en lisant les problèmes, scans, comparaisons, aides des règles et critères WCAG avec des outils en lecture seule. Nécessite un modèle capable d'appeler des outils. Le balisage, les adresses des pages et les commentaires du projet sont envoyés au fournisseur.",
+    "review": "Revoir la formulation",
+    "reviewHint": "Revoit les textes des liens et des boutons, les titres et étiquettes et le langage clair des pages d'une analyse lorsqu'une personne lance une revue. Le texte des pages, les adresses des liens, les titres et les étiquettes sont envoyés au fournisseur. Les alternatives textuelles sont revues avec le modèle de « Suggérer une alternative textuelle »."
   },
   "providers": {
     "title": "Fournisseurs",
@@ -142,5 +144,14 @@
     "saved": "Réglages de l'assistant enregistrés.",
     "failed": "Les réglages de l'assistant n'ont pas pu être enregistrés. Réessayez.",
     "loadFailed": "Les réglages de l'assistant n'ont pas pu être chargés."
+  },
+  "review": {
+    "title": "Revue par IA",
+    "hint": "Les revues que l'on peut lancer sur une analyse. Chacune s'active ou se désactive séparément ; une revue a aussi besoin d'un modèle.",
+    "legend": "Revues proposées",
+    "save": "Enregistrer les réglages de revue",
+    "saved": "Réglages de revue enregistrés.",
+    "failed": "Les réglages de revue n'ont pas pu être enregistrés. Réessayez.",
+    "loadFailed": "Les réglages de revue n'ont pas pu être chargés."
   }
 }
