@@ -121,3 +121,5 @@ curl -s https://eqlio.example.org/api/mcp \
 ## Tests
 
 `tests/Eqlio.Tests/Mcp/McpServerTests.cs` connects with the SDK's client over Streamable HTTP (as a client of the current revision and of 2025-11-25 and 2025-06-18), lists the tools and calls each one. It checks that a read-only token cannot start a scan and a token that may write can, that another team's projects, issues and scans are answered as not found by every tool, that a viewer only gets stored fixes, that markup from the site stays inside the data block, that a session cookie and a foreign `Origin` are refused, and that the endpoint does not exist unless it is switched on.
+
+It was also tried by hand with Claude Code connected through the `.mcp.json` above to a development stack: the agent listed the projects, read the two issues of a small test page (an image without alternative text and an icon button without a name) and fixed both in the page's repository, and a scan started with `start_scan` then found no issues. Fix suggestions were not part of that trial, since the stack had no AI model.
