@@ -4,6 +4,7 @@ using Eqlio.Api.Accounts;
 using Eqlio.Api.Ai;
 using Eqlio.Api.Alerts;
 using Eqlio.Api.Audits;
+using Eqlio.Api.Mcp;
 using Eqlio.Api.Organization;
 using Eqlio.Api.Projects;
 using Eqlio.Api.Sharing;
@@ -77,6 +78,7 @@ builder.Services.AddProblemDetails(options =>
     options.CustomizeProblemDetails = context => context.ProblemDetails.Extensions.Remove("traceId"));
 builder.Services.AddSingleton(ToolbarScript.Load(builder.Configuration, builder.Environment.ContentRootPath));
 builder.Services.AddEqlioOpenApi();
+builder.Services.AddEqlioMcp(builder.Configuration);
 builder.Services.AddEqlioReverseProxy(builder.Configuration);
 builder.Services.AddSingleton(new PublicAddress(Hosting.PublicUrl(builder.Configuration)));
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -125,6 +127,8 @@ app.UseSecurityHeaders();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
+// The MCP endpoint refuses requests from other sites' pages before anything else of them is read.
+app.UseMiddleware<McpOriginCheck>();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseMiddleware<RoleMiddleware>();
@@ -147,6 +151,7 @@ app.MapSharedReportEndpoints();
 app.MapDigestUnsubscribe();
 // The SAML identity provider posts its response from its own site, so it cannot carry a request token.
 app.MapSamlAssertionConsumer();
+app.MapEqlioMcp();
 
 // Every API endpoint needs a signed-in user whose role allows it (see Roles and docs/roles.md) and, for changes, a request token
 // (or an API token that may write), unless it opts out explicitly (first-run setup, sign-in, session state).

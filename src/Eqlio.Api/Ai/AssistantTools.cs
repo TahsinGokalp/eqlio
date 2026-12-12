@@ -38,7 +38,7 @@ public sealed class AssistantTools(EqlioDbContext db, ScanSummarizer summarizer,
     public const int MaxHelpLength = 4000;
 
     private static readonly HashSet<string> SearchParameters =
-        ["criterion", "impact", "status", "kind", "url", "rule", "shared", "sort", "scanId", "limit"];
+        ["criterion", "impact", "status", "kind", "url", "rule", "shared", "sort", "scanId", "limit", "page"];
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -73,6 +73,7 @@ public sealed class AssistantTools(EqlioDbContext db, ScanSummarizer summarizer,
                 ["sort"] = Enum("Order; default priority.", "priority", "pages", "occurrences", "impact", "lastSeen"),
                 ["scanId"] = Text("Only the issues one scan of this project found, by its id from list_scans."),
                 ["limit"] = Integer("How many issues, 1 to 20 (default 10)."),
+                ["page"] = Integer("Which page of the results, limit issues per page (default 1)."),
             })),
         new(
             "get_issue",
@@ -183,6 +184,7 @@ public sealed class AssistantTools(EqlioDbContext db, ScanSummarizer summarizer,
         {
             ["lang"] = language,
             ["pageSize"] = limit.ToString(CultureInfo.InvariantCulture),
+            ["page"] = Math.Clamp(Long(arguments, "page") ?? 1, 1, 10000).ToString(CultureInfo.InvariantCulture),
         };
         var filterLink = new List<string>();
 
@@ -256,10 +258,12 @@ public sealed class AssistantTools(EqlioDbContext db, ScanSummarizer summarizer,
                 .Where(a => SearchParameters.Contains(a.Key) && a.Value is JsonValue)
                 .Select(a => KeyValuePair.Create(a.Key, a.Value!.DeepClone()))]),
             ["total"] = list.Total,
-            ["hint"] = list.Total == 0 && arguments.Count(a => a.Key is not ("limit" or "sort" or "status" or "kind")) > 1
+            ["hint"] = list.Total == 0 && arguments.Count(a => a.Key is not ("limit" or "sort" or "status" or "kind" or "page")) > 1
                 ? "Nothing matched all these filters together. Try again with fewer filters, for example only the rule or only the criterion."
                 : null,
             ["shown"] = list.Items.Count,
+            ["page"] = parsed.Page,
+            ["more"] = (long)parsed.Page * parsed.PageSize < list.Total,
             ["link"] = filterLink.Count > 0 ? $"{listLink}?{string.Join('&', filterLink)}" : listLink,
             ["issues"] = new JsonArray([.. list.Items.Select(item => (JsonNode)new JsonObject
             {
