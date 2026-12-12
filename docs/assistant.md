@@ -29,7 +29,7 @@ Each tool is bound to the project of the conversation, which the request's addre
 | Tool | Reads |
 |---|---|
 | `list_scans` | The latest scans (up to 20): date, status, scope, pages checked, score |
-| `search_issues` | The project's issues, or one scan's, filtered by criterion, severity, status, finding type, page address, rule or shared component, in order of priority, pages, elements, severity or last seen: the total and up to 20 with their rule, criteria, status, pages, elements and some pages |
+| `search_issues` | The project's issues, or one scan's, filtered by criterion, severity, status, finding type, page address, rule or shared component, in order of priority, pages, elements, severity or last seen: the total and up to 20 at a time (`page`) with their rule, criteria, status, pages, elements and some pages |
 | `get_issue` | One issue: rule, description, severity, criteria, status and note, dates, its pages (5 at a time) with up to 3 elements each, and the latest comments |
 | `scan_summary` | The counts of a scan, as the [scan summaries](development.md#scan-summaries) use them; the latest completed scan by default |
 | `compare_scans` | New, reopened, fixed and recurring issues between two scans ([Scan comparison](scan-comparison.md)) |

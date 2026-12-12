@@ -289,6 +289,7 @@ The OpenAPI description of every endpoint, with its parameters, answers and erro
 | `GET` | `/api/alt-text/{id}/image` | The image as it was taken from the page and sent to the model (`image/jpeg`) |
 | `GET` | `/api/scans/{id}/alt-text/export` | The approved alternatives as CSV |
 | `GET`, `POST` | `/api/scans/{id}/ai-review`, `/api/scans/{id}/ai-review/plan` | The AI review of a scan: its findings, the number of requests a review would send, and starting one (see [AI review](ai-review.md#api)) |
+| `POST` | `/api/mcp` | The [MCP server](mcp.md) for code agents (Streamable HTTP, API tokens only); exists only when `Mcp:Enabled` is set |
 | `PUT`, `POST` | `/api/ai-review/findings/{id}/status`, `/api/ai-review/findings/{id}/issue` | Dismiss a finding or record it as an issue |
 | `GET` | `/api/scans/{id}/summary?lang=` | The scan's stored AI summary in that language, whether the `summary` task has a model, and the languages a summary is stored in (see [Scan summaries](#scan-summaries)) |
 | `POST` | `/api/scans/{id}/summary` | Write the scan's AI summary with the model of the `summary` task, replacing the stored one. Body: `{ "lang": "tr" }`. `409` `notConfigured` or `scanNotFinished`; `502` `failed` (the provider failed) or `unverified` (no answer passed the checks) |
@@ -779,6 +780,7 @@ curl -s -o issues.csv "$BASE/api/scans/<scan-id>/issue-groups/export?format=csv"
 - A revoked, expired or unknown token gets `401` with `WWW-Authenticate: Bearer`, even if a session cookie is sent along. After 20 such tokens in a minute from one client address, token requests from that address get `429` with `Retry-After` for the rest of the minute, without being looked up (`Accounts__InvalidTokenLimit`, `Accounts__InvalidTokenWindow`).
 - Each token may make 120 requests a minute; beyond that the answer is `429` with `Retry-After`. Change it with `Accounts__TokenRequestLimit` and `Accounts__TokenRequestWindow`. Sessions are not limited by this.
 - A user may hold 50 tokens that are neither revoked nor expired.
+- Code agents use the same tokens with the [MCP server](mcp.md) at `/api/mcp`, when it is switched on. A read-only token there reads everything and may have a fix suggestion written; only starting a scan needs a token that may write.
 - Tokens are independent of the password: changing the password does not revoke them. After a suspected compromise, revoke the tokens under **API access** as well.
 
 ### Accounts and sessions

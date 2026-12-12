@@ -83,7 +83,7 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 | AI-07 | Assistant chat about a project's results ("why does 1.4.3 fail on this page?"), with read-only tools bound to the project, links to every issue, page and criterion it mentions, numbers checked against the data, and private conversations ([assistant.md](assistant.md)) | Done 0.7 |
 | AI-08 | Review of things rules cannot judge: whether text alternatives fit their images, link and button texts make sense on their own, headings and labels describe their content, and the text is plain; started by a person who sees the number of requests first, with findings as suggestions apart from issues and the score until a person records one as an issue, and a hand-labelled evaluation set ([ai-review.md](ai-review.md)) | Done 0.7 |
 | AI-09 | Open a pull request with the fix against a connected repository | Later 0.9 |
-| AI-10 | Server for coding agents (MCP) that exposes issues and fixes | Later 0.7 |
+| AI-10 | Server for code agents (MCP) over Streamable HTTP with API tokens: list projects, search and read issues with their elements and rule help, get a fix suggestion, start a scan and follow it (a token that may write); team and role limits as in the interface, site data marked as untrusted, off by default ([mcp.md](mcp.md)) | Done 0.7 |
 
 ## 4. Manual and guided testing
 
