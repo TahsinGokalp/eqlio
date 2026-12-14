@@ -186,6 +186,10 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<AuditTestFile> AuditTestFiles => Set<AuditTestFile>();
 
+    public DbSet<SignLanguage.SignLanguageVideo> SignLanguageVideos => Set<SignLanguage.SignLanguageVideo>();
+
+    public DbSet<SignLanguage.SignLanguageBinding> SignLanguageBindings => Set<SignLanguage.SignLanguageBinding>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -1004,6 +1008,32 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             file.Property(f => f.FilePath).HasMaxLength(256);
             file.Property(f => f.ContentType).HasMaxLength(64);
             file.HasIndex(f => f.SessionId);
+        });
+
+        modelBuilder.Entity<SignLanguage.SignLanguageVideo>(video =>
+        {
+            video.Property(v => v.Title).HasMaxLength(SignLanguage.SignLanguageVideo.TitleMaxLength);
+            video.Property(v => v.Language).HasMaxLength(8);
+            video.Property(v => v.Interpreter).HasMaxLength(SignLanguage.SignLanguageVideo.InterpreterMaxLength);
+            video.Property(v => v.Transcript).HasMaxLength(SignLanguage.SignLanguageVideo.TranscriptMaxLength);
+            video.Property(v => v.FileName).HasMaxLength(EvidenceFile.NameMaxLength);
+            video.Property(v => v.FilePath).HasMaxLength(256);
+            video.Property(v => v.ContentType).HasMaxLength(32);
+            video.Property(v => v.RenditionStatus).HasConversion<string>().HasMaxLength(16);
+            video.Property(v => v.Renditions).HasColumnType("jsonb")
+                .HasConversion(JsonColumn.Converter<List<SignLanguage.SignLanguageRendition>>(), JsonColumn.Comparer<List<SignLanguage.SignLanguageRendition>>());
+            video.HasIndex(v => new { v.ProjectId, v.CreatedAt });
+            video.HasOne<Project>().WithMany().HasForeignKey(v => v.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            video.HasMany(v => v.Bindings).WithOne().HasForeignKey(b => b.VideoId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<SignLanguage.SignLanguageBinding>(binding =>
+        {
+            binding.Property(b => b.Kind).HasConversion<string>().HasMaxLength(16);
+            binding.Property(b => b.Url).HasMaxLength(SignLanguage.SignLanguageBinding.UrlMaxLength);
+            binding.Property(b => b.Selector).HasMaxLength(SignLanguage.SignLanguageBinding.SectionMaxLength);
+            binding.Property(b => b.Heading).HasMaxLength(SignLanguage.SignLanguageBinding.SectionMaxLength);
+            binding.HasIndex(b => b.VideoId);
         });
 
         modelBuilder.Entity<AuditReport>(report =>

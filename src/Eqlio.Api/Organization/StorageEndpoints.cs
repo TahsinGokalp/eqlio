@@ -62,6 +62,7 @@ public static class StorageEndpoints
         {
             var files = scansByProject[project.Id].Aggregate(FileUsage.None, (sum, scan) => sum + evidence.ScanUsage(scan.Id));
             files = auditsByProject[project.Id].Aggregate(files, (sum, audit) => sum + evidence.AuditUsage(audit));
+            files += evidence.SignLanguageUsage(project.Id);
             return new ProjectStorageDto(
                 project.Id,
                 project.Name,

@@ -8,6 +8,7 @@ using Eqlio.Api.Mcp;
 using Eqlio.Api.Organization;
 using Eqlio.Api.Projects;
 using Eqlio.Api.Sharing;
+using Eqlio.Api.SignLanguage;
 using Eqlio.Api.Toolbar;
 using Eqlio.Core;
 using Eqlio.Core.Data;
@@ -76,6 +77,9 @@ builder.Services.AddSingleton(EvidenceStore.FromConfiguration(builder.Configurat
 builder.Services.AddProblemDetails(options =>
     // Without a trace id, the same failure gets the same answer (sign-in relies on this).
     options.CustomizeProblemDetails = context => context.ProblemDetails.Extensions.Remove("traceId"));
+builder.Services.Configure<SignLanguageOptions>(builder.Configuration.GetSection(SignLanguageOptions.Section));
+builder.Services.AddSingleton<SignLanguageRenditions>();
+builder.Services.AddHostedService(services => services.GetRequiredService<SignLanguageRenditions>());
 builder.Services.AddSingleton(ToolbarScript.Load(builder.Configuration, builder.Environment.ContentRootPath));
 builder.Services.AddEqlioOpenApi();
 builder.Services.AddEqlioMcp(builder.Configuration);
@@ -144,6 +148,8 @@ app.MapGet("/healthz", async (EqlioDbContext db, CancellationToken cancellationT
     .Produces<HealthDto>(StatusCodes.Status503ServiceUnavailable);
 // The visitor toolbar for other sites; no session and readable from any origin.
 app.MapToolbarScript();
+// Sign-language videos for visitors: the list the toolbar reads, the files and the embeddable player.
+app.MapSignLanguagePublicEndpoints();
 app.MapOpenApi(ApiDocumentation.DocumentPath).ExcludeFromDescription();
 // Shared reports for people without an account; the link's secret opens that one report only.
 app.MapSharedReportEndpoints();
@@ -186,6 +192,7 @@ api.MapSummaryEndpoints();
 api.MapAssistantEndpoints();
 api.MapReportEndpoints();
 api.MapToolbarEndpoints();
+api.MapSignLanguageEndpoints();
 api.MapAppearanceEndpoints();
 api.MapReportBrandingEndpoints();
 api.MapStorageEndpoints();

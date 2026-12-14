@@ -17,7 +17,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210181412_AiReview";
+    public override string LastMigrationId => "20261214184841_SignLanguage";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -3648,6 +3648,116 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ScanPageKeyboards");
             });
 
+        modelBuilder.Entity("Eqlio.Core.SignLanguage.SignLanguageBinding", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Heading")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Selector")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<string>("Url")
+                    .IsRequired()
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
+
+                b.Property<Guid>("VideoId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("VideoId");
+
+                b.ToTable("SignLanguageBindings");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.SignLanguage.SignLanguageVideo", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<string>("ContentType")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<double?>("DurationSeconds")
+                    .HasColumnType("double precision");
+
+                b.Property<string>("FileName")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)");
+
+                b.Property<string>("FilePath")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<long>("FileSize")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Interpreter")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<string>("Language")
+                    .IsRequired()
+                    .HasMaxLength(8)
+                    .HasColumnType("character varying(8)");
+
+                b.Property<Guid>("ProjectId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("RenditionStatus")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Renditions")
+                    .IsRequired()
+                    .HasColumnType("jsonb");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<string>("Transcript")
+                    .IsRequired()
+                    .HasMaxLength(20000)
+                    .HasColumnType("character varying(20000)");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ProjectId", "CreatedAt");
+
+                b.ToTable("SignLanguageVideos");
+            });
+
         modelBuilder.Entity("Eqlio.Core.Statements.AccessibilityStatement", b =>
             {
                 b.Property<Guid>("Id")
@@ -5255,6 +5365,24 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("Eqlio.Core.SignLanguage.SignLanguageBinding", b =>
+            {
+                b.HasOne("Eqlio.Core.SignLanguage.SignLanguageVideo", null)
+                    .WithMany("Bindings")
+                    .HasForeignKey("VideoId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.SignLanguage.SignLanguageVideo", b =>
+            {
+                b.HasOne("Eqlio.Core.Projects.Project", null)
+                    .WithMany()
+                    .HasForeignKey("ProjectId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Eqlio.Core.Statements.AccessibilityStatement", b =>
             {
                 b.HasOne("Eqlio.Core.Audits.Audit", null)
@@ -5437,6 +5565,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Issues");
 
                 b.Navigation("Keyboard");
+            });
+
+        modelBuilder.Entity("Eqlio.Core.SignLanguage.SignLanguageVideo", b =>
+            {
+                b.Navigation("Bindings");
             });
 
         modelBuilder.Entity("Eqlio.Core.Teams.Team", b =>

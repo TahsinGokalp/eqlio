@@ -15,6 +15,8 @@ public sealed class EvidenceStore
 
     private const string AuditsDirectory = "audits";
 
+    private const string SignLanguageDirectory = "sign-language";
+
     public EvidenceStore(string root)
     {
         Root = Path.GetFullPath(root);
@@ -50,6 +52,40 @@ public sealed class EvidenceStore
     /// <summary>The relative path of a file uploaded as evidence of an audit result.</summary>
     public static string AuditPathFor(Guid auditId, Guid fileId, string extension) =>
         $"{AuditsDirectory}/{auditId:N}/{fileId:N}.{extension}";
+
+    /// <summary>The relative path of a file of a sign-language video: the uploaded file or a smaller copy of it.</summary>
+    public static string SignLanguagePathFor(Guid projectId, Guid videoId, string name) =>
+        $"{SignLanguageDirectory}/{projectId:N}/{videoId:N}/{name}";
+
+    /// <summary>Removes the files of one sign-language video.</summary>
+    public void DeleteSignLanguageVideo(Guid projectId, Guid videoId) =>
+        DeleteDirectory(Path.Combine(Root, SignLanguageDirectory, projectId.ToString("N"), videoId.ToString("N")));
+
+    /// <summary>Removes the files of every sign-language video of a project.</summary>
+    public void DeleteSignLanguageProject(Guid projectId) =>
+        DeleteDirectory(Path.Combine(Root, SignLanguageDirectory, projectId.ToString("N")));
+
+    /// <summary>The sign-language video files of a project and their bytes.</summary>
+    public FileUsage SignLanguageUsage(Guid projectId) => Usage(Path.Combine(Root, SignLanguageDirectory, projectId.ToString("N")));
+
+    /// <summary>
+    /// Moves a file written elsewhere (an upload streamed to a temporary file) to a relative path made by this class.
+    /// </summary>
+    public string MoveInto(string source, string relative)
+    {
+        var full = Resolve(relative) ?? throw new InvalidOperationException("Invalid evidence path.");
+        Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+        File.Move(source, full, overwrite: true);
+        return relative;
+    }
+
+    /// <summary>A temporary file inside the storage directory, so moving it into place does not copy it.</summary>
+    public string TemporaryFile()
+    {
+        var directory = Path.Combine(Root, "tmp");
+        Directory.CreateDirectory(directory);
+        return Path.Combine(directory, Guid.NewGuid().ToString("N") + ".part");
+    }
 
     /// <summary>Removes every file uploaded to an audit.</summary>
     public void DeleteAudit(Guid auditId) => DeleteDirectory(Path.Combine(Root, AuditsDirectory, auditId.ToString("N")));

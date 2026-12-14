@@ -66,6 +66,12 @@ Every endpoint that needs a signed-in user, with the lowest role that may use it
 | `GET` | `/api/projects/{id:guid}/scans` | Viewer |
 | `POST` | `/api/projects/{id:guid}/scans` | Member |
 | `PUT` | `/api/projects/{id:guid}/schedule` | Admin |
+| `GET` | `/api/projects/{id:guid}/sign-language` | Viewer |
+| `POST` | `/api/projects/{id:guid}/sign-language` | Member |
+| `DELETE` | `/api/projects/{id:guid}/sign-language/{videoId:guid}` | Member |
+| `PUT` | `/api/projects/{id:guid}/sign-language/{videoId:guid}` | Member |
+| `POST` | `/api/projects/{id:guid}/sign-language/{videoId:guid}/bindings` | Member |
+| `DELETE` | `/api/projects/{id:guid}/sign-language/{videoId:guid}/bindings/{bindingId:long}` | Member |
 | `PUT` | `/api/projects/{id:guid}/toolbar` | Admin |
 | `GET` | `/api/projects/{id:guid}/trend` | Viewer |
 

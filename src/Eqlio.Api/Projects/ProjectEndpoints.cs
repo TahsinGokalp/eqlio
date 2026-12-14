@@ -384,6 +384,7 @@ public static class ProjectEndpoints
             evidence.DeleteScan(scan);
         }
 
+        evidence.DeleteSignLanguageProject(id);
         return Results.NoContent();
     }
 
