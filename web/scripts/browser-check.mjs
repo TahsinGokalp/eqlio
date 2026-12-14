@@ -972,6 +972,53 @@ function documentsOf() {
     ],
   }
 }
+function signLanguageOf() {
+  return {
+    videos: [
+      {
+        id: 'sv1',
+        title: 'Welcome to the town hall',
+        language: 'gsg',
+        interpreter: 'A. Interpreter',
+        transcript: 'Welcome to our site.\nWe are open on weekdays.',
+        fileName: 'welcome.mp4',
+        contentType: 'video/mp4',
+        fileSize: 3145728,
+        durationSeconds: 75,
+        renditionStatus: 'done',
+        renditions: [{ height: 720, fileSize: 2097152 }, { height: 360, fileSize: 786432 }],
+        bindings: [
+          { id: 1, kind: 'page', url: 'https://example.com/', selector: null, heading: null },
+          { id: 2, kind: 'section', url: 'https://example.com/contact', selector: null, heading: 'Opening hours' },
+          { id: 3, kind: 'document', url: 'https://example.com/files/application-form-for-a-very-long-document-name.pdf', selector: null, heading: null },
+        ],
+        playerPath: '/sign-language/p1/videos/sv1/player',
+        filePath: '/sign-language/p1/videos/sv1/original.mp4',
+        createdAt: '2026-12-10T10:00:00Z',
+        updatedAt: '2026-12-10T10:00:00Z',
+      },
+    ],
+    languages: [{ code: 'tsm', abbreviation: 'TİD' }, { code: 'gsg', abbreviation: 'DGS' }, { code: 'ase', abbreviation: 'ASL' }],
+    maxBytes: 524288000,
+    maxSeconds: 1200,
+    renditions: true,
+    coverage: {
+      homePage: 'https://example.com/',
+      homePageCovered: true,
+      pages: [
+        { url: 'https://example.com/', wholePage: true, sections: 0, videos: ['Welcome to the town hall'] },
+        { url: 'https://example.com/contact', wholePage: false, sections: 1, videos: ['Welcome to the town hall'] },
+      ],
+      documents: 1,
+      videos: 0,
+      scanId: 'a1',
+      scannedAt: '2026-12-01T10:00:00Z',
+      scannedPages: 4,
+      coveredScannedPages: 1,
+    },
+  }
+}
+
 function mediaOf() {
   const page = (pageId, pageUrl, pageTitle, selector) => ({ pageId, pageUrl, pageTitle, selector })
   const home = page(1, 'https://www.example.com/', 'Ana sayfa', '#tanitim')
@@ -1307,6 +1354,9 @@ async function fakeApi(route, state) {
     const scope = url.searchParams.get('scope')
     const links = list.links.filter((l) => (!status || l.status === status) && (!scope || l.external === (scope === 'external')))
     return json(200, { ...list, total: links.length, links })
+  }
+  if (/^\/api\/projects\/\w+\/sign-language$/.test(url.pathname)) {
+    return json(200, signLanguageOf())
   }
   if (url.pathname === '/api/scans/a1/documents') {
     const list = documentsOf()
@@ -1668,6 +1718,10 @@ const pages = [
       await page.getByTestId('alt-ask-error').waitFor()
     },
   },
+  { name: 'sign-language', path: '/projects/p1/sign-language', state: signedIn, ready: '[data-testid="sign-videos"]' },
+  { name: 'sign-language-tr', path: '/projects/p1/sign-language', state: signedIn, locale: 'tr', ready: '[data-testid="sign-videos"]' },
+  { name: 'sign-language-de', path: '/projects/p1/sign-language', state: signedIn, locale: 'de', ready: '[data-testid="sign-videos"]' },
+  { name: 'sign-language-section', path: '/projects/p1/sign-language', state: signedIn, ready: '[data-testid="sign-videos"]', act: async (page) => { await page.locator('#binding-sv1-kind').selectOption('section'); await page.getByTestId('sign-bind').click(); await page.locator('#binding-sv1-section-error').waitFor() } },
   { name: 'documents', path: '/scans/a1/documents', state: signedIn, ready: '[data-testid="documents-list"]' },
   { name: 'documents-tr', path: '/scans/a1/documents', state: signedIn, locale: 'tr', ready: '[data-testid="documents-list"]' },
   { name: 'documents-de', path: '/scans/a1/documents', state: signedIn, locale: 'de', ready: '[data-testid="documents-list"]' },

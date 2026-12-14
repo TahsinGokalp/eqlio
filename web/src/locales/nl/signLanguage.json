@@ -1,0 +1,133 @@
+{
+  "title": "Gebarentaal",
+  "back": "Terug naar het project",
+  "intro": "Video's die een tolk in gebarentaal heeft opgenomen, met de tekst die elke video gebaart. Koppel een video aan een pagina, een onderdeel van een pagina, een document of een video van de site: de bezoekerswerkbalk biedt hem dan daar aan. Elke video kan ook met een eigen speler worden ingesloten.",
+  "publicTitle": "De video's zijn openbaar",
+  "public": "Browsers van bezoekers laden de lijst met video's van dit project en de videobestanden zonder aanmelden van deze installatie. De lijst noemt de titel, geschreven tekst en koppelingen van elke video. Upload alleen video's die voor de openbare site bedoeld zijn.",
+  "loadFailed": "De video's in gebarentaal konden niet worden geladen.",
+  "notFound": "Dit project bestaat niet.",
+  "coverage": {
+    "heading": "Dekking",
+    "homeCovered": "De startpagina heeft een video in gebarentaal: {url}",
+    "homeMissing": "De startpagina heeft geen video in gebarentaal: {url}",
+    "bitv": "In Duitsland vraagt de BITV 2.0 overheidsinstanties om uitleg in Duitse Gebarentaal op de startpagina (auditpunt BITV-4.1).",
+    "scanned": "Pagina's van de laatste scan ({date}) met een video voor de hele pagina: {covered} van {total}.",
+    "noScan": "Er is geen voltooide scan om mee te vergelijken.",
+    "pagesHeading": "Pagina's met een video",
+    "none": "Er is nog geen video aan een pagina gekoppeld.",
+    "page": "Pagina",
+    "bound": "Gekoppeld",
+    "videos": "Video's",
+    "wholePage": "Hele pagina",
+    "sections": "Onderdelen: {count}",
+    "extra": "Ook gekoppeld: documenten {documents}, video's {videos}."
+  },
+  "upload": {
+    "heading": "Video uploaden",
+    "file": "Videobestand",
+    "fileHint": "MP4 of WebM, hoogstens {size} en {minutes} minuten.",
+    "title": "Titel",
+    "language": "Gebarentaal",
+    "choose": "Kies een gebarentaal",
+    "interpreter": "Tolk (optioneel)",
+    "interpreterHint": "Wordt bij de video getoond als de tolk genoemd wil worden.",
+    "transcript": "Geschreven tekst",
+    "transcriptHint": "De tekst die de video gebaart. Hij wordt bij de video getoond voor mensen die niet gebaren.",
+    "submit": "Uploaden",
+    "uploading": "Bezig met uploaden…",
+    "done": "De video ‘{title}’ is geüpload.",
+    "failed": "De video kon niet worden geüpload."
+  },
+  "errors": {
+    "file": "Kies een MP4- of WebM-video binnen de getoonde grenzen.",
+    "fileRequired": "Kies een videobestand.",
+    "title": "Voer een titel in van hoogstens 200 tekens.",
+    "language": "Kies een gebarentaal.",
+    "interpreter": "Gebruik hoogstens 200 tekens.",
+    "transcript": "Voer de tekst in die de video gebaart.",
+    "url": "Voer een volledig http- of https-adres in.",
+    "section": "Voer de tekst van de kop of een CSS-selector in.",
+    "binding": "De video is daar al gekoppeld, of het adres is ongeldig."
+  },
+  "videos": {
+    "heading": "Video's",
+    "empty": "Er zijn nog geen video's in gebarentaal.",
+    "language": "Gebarentaal",
+    "duration": "Duur",
+    "durationUnknown": "Niet in het bestand vermeld",
+    "size": "Bestand",
+    "copies": "Kleinere kopieën",
+    "copiesNone": "Geen: ffmpeg is op deze installatie niet ingesteld",
+    "copiesPending": "Worden gemaakt",
+    "copiesFailed": "Konden niet worden gemaakt",
+    "interpreter": "Tolk",
+    "transcript": "Geschreven tekst",
+    "open": "Bestand openen",
+    "edit": "Gegevens bewerken",
+    "save": "Opslaan",
+    "cancel": "Annuleren",
+    "saved": "De gegevens zijn opgeslagen.",
+    "delete": "Verwijderen",
+    "confirmDelete": "De video ‘{title}’ met zijn bestand en koppelingen verwijderen?",
+    "deleted": "De video is verwijderd.",
+    "embed": "Insluitcode",
+    "embedHint": "Zet deze code in een pagina van de site om daar de speler te tonen. Hij laadt de speler en de video van deze installatie.",
+    "embedLabel": "Insluitcode voor {title}",
+    "embedTitle": "Gebarentaal: {title}"
+  },
+  "bindings": {
+    "heading": "Waar hij hoort",
+    "none": "Nog niet gekoppeld. De werkbalk biedt een video alleen aan waar hij gekoppeld is.",
+    "kindLabel": "Koppelen aan",
+    "kind": {
+      "page": "Pagina",
+      "section": "Onderdeel van een pagina",
+      "document": "Document",
+      "video": "Video"
+    },
+    "kindHint": {
+      "page": "De hele pagina op dit adres.",
+      "section": "Een deel van de pagina, gevonden via de kop of een CSS-selector.",
+      "document": "Een document zoals een pdf; aangeboden op elke pagina die ernaar linkt.",
+      "video": "Een videobestand op een pagina; de video in gebarentaal speelt ermee samen."
+    },
+    "url": {
+      "page": "Adres van de pagina",
+      "section": "Adres van de pagina",
+      "document": "Adres van het document",
+      "video": "Adres van het videobestand"
+    },
+    "sectionBy": "Onderdeel vinden via",
+    "headingText": "Tekst van de kop",
+    "selector": "CSS-selector",
+    "add": "Koppelen",
+    "added": "De koppeling is toegevoegd.",
+    "remove": "Verwijderen",
+    "removed": "De koppeling is verwijderd.",
+    "failed": "De koppeling kon niet worden opgeslagen."
+  },
+  "project": {
+    "intro": "Opgenomen video's in gebarentaal voor pagina's, onderdelen, documenten en video's van de site, aangeboden in de bezoekerswerkbalk.",
+    "link": "Video's in gebarentaal"
+  },
+  "toolbar": {
+    "note": "Dit project heeft video's in gebarentaal: de code noemt hun lijst, zodat de werkbalk ze op hun pagina's aanbiedt.",
+    "selfHosted": "Voor een kopie op de site zelf downloadt u de lijst, zet u die naast het script als eqlio-sign-language.json en zet u elk videobestand op het adres dat de lijst noemt (ten opzichte van de lijst).",
+    "download": "Lijst downloaden (JSON)"
+  },
+  "languages": {
+    "tsm": "Turkse Gebarentaal",
+    "gsg": "Duitse Gebarentaal",
+    "asq": "Oostenrijkse Gebarentaal",
+    "sgg": "Zwitsers-Duitse Gebarentaal",
+    "ase": "Amerikaanse Gebarentaal",
+    "bfi": "Britse Gebarentaal",
+    "fsl": "Franse Gebarentaal",
+    "ssp": "Spaanse Gebarentaal",
+    "ise": "Italiaanse Gebarentaal",
+    "dse": "Nederlandse Gebarentaal",
+    "psr": "Portugese Gebarentaal",
+    "pso": "Poolse Gebarentaal",
+    "ils": "Internationale Gebaren"
+  }
+}

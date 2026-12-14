@@ -71,7 +71,7 @@ import { stepCatalog } from '@/lib/workspace'
 import type { LdapSettings, SamlSettings, SingleSignOnSettings } from '@/api'
 import type { AiReviewFinding, AiReviewOverview, AiReviewSettings, AltTextList, AltTextReview, ScanAiSummary } from '@/api'
 import type { AssistantConversation, AssistantConversationDetail, AssistantMessage, AssistantSettings } from '@/api'
-import type { ContrastColorList } from '@/api'
+import type { ContrastColorList, SignLanguageLibrary, SignLanguageVideo } from '@/api'
 import type { AuditLogEntry, AuditLogSettings } from '@/api'
 import type { ReportLogo, ReportShare, ReportSharing } from '@/api'
 import type { IssueTracker, IssueTrackerLink } from '@/api'
@@ -241,6 +241,8 @@ export interface FakeApi {
   links?: Record<string, ScanLinkList>
   /** Media found on a scan's pages, by scan id. */
   media?: Record<string, ScanMediaList>
+  /** Sign-language videos by project id; a project without an entry has none. */
+  signLanguage?: Record<string, SignLanguageLibrary>
   /** The colours of the contrast failures in a project's latest scan, by project id; a project without one has no finished scan. */
   contrastColors?: Record<string, ContrastColorList>
   /** Stored AI summaries by scan; a summary request answers `summaryAnswer` (text, or an error code). */
@@ -2417,6 +2419,53 @@ export function installFakeApi(state: FakeApi) {
       if (!list) return respond(404)
       const type = address.searchParams.get('type')
       return respond(200, { ...list, documents: list.documents.filter((d) => !type || d.type === type) })
+    }
+
+    const signLibrary = /^\/api\/projects\/([^/]+)\/sign-language(?:\/([^/]+))?(?:\/bindings(?:\/(\d+))?)?$/.exec(path)
+    if (signLibrary) {
+      const [, projectId, videoId, bindingId] = signLibrary
+      if (!state.projects.some((p) => p.id === projectId)) return respond(404)
+      state.signLanguage ??= {}
+      const library = (state.signLanguage[projectId!] ??= signLanguageLibrary({ videos: [] }))
+      const video = videoId ? library.videos.find((v) => v.id === videoId) : undefined
+      if (!videoId && method === 'GET') return respond(200, library)
+      if (!videoId && method === 'POST') {
+        const form = init?.body as FormData
+        const file = form.get('file') as File | null
+        if (!file || !['video/mp4', 'video/webm'].includes(file.type)) return respond(400, { errors: { file: ['Use an MP4 or WebM video.'] } })
+        const created = signLanguageVideo({
+          id: `sv-${library.videos.length + 1}`,
+          title: String(form.get('title')),
+          language: String(form.get('language')),
+          interpreter: (form.get('interpreter') as string | null) || null,
+          transcript: String(form.get('transcript')),
+          fileName: file.name,
+          contentType: file.type as SignLanguageVideo['contentType'],
+          fileSize: file.size,
+          bindings: [],
+        })
+        library.videos.unshift(created)
+        return respond(201, created)
+      }
+      if (!video) return respond(404)
+      if (path.endsWith('/bindings') && method === 'POST') {
+        if (!/^https?:\/\//.test(body.url)) return respond(400, { errors: { url: ['Enter a full http or https address.'] } })
+        if (video.bindings.some((b) => b.kind === body.kind && b.url === body.url)) return respond(400, { errors: { url: ['The video is already bound there.'] } })
+        video.bindings.push({ id: video.bindings.length + 100, kind: body.kind, url: body.url, selector: body.selector ?? null, heading: body.heading ?? null })
+        return respond(201, video)
+      }
+      if (bindingId && method === 'DELETE') {
+        video.bindings = video.bindings.filter((b) => b.id !== Number(bindingId))
+        return respond(200, video)
+      }
+      if (method === 'PUT') {
+        Object.assign(video, { title: body.title, language: body.language, interpreter: body.interpreter || null, transcript: body.transcript })
+        return respond(200, video)
+      }
+      if (method === 'DELETE') {
+        library.videos = library.videos.filter((v) => v !== video)
+        return respond(204)
+      }
     }
 
     const contrastColors = /^\/api\/projects\/([^/]+)\/contrast-colors$/.exec(path)
@@ -4772,6 +4821,63 @@ export interface MountedApp {
 }
 
 /** Mounts the whole app at `path` against a fake API, attached to the document so focus and axe work. */
+/** A sign-language video of the project. */
+export function signLanguageVideo(overrides: Partial<SignLanguageVideo> = {}): SignLanguageVideo {
+  const id = overrides.id ?? 'sv-1'
+  return {
+    id,
+    title: 'Welcome',
+    language: 'gsg',
+    interpreter: 'A. Interpreter',
+    transcript: 'Welcome to our site.\nWe are open on weekdays.',
+    fileName: 'welcome.mp4',
+    contentType: 'video/mp4',
+    fileSize: 3 * 1024 * 1024,
+    durationSeconds: 75,
+    renditionStatus: 'none',
+    renditions: [],
+    bindings: [
+      { id: 1, kind: 'page', url: 'https://example.com/', selector: null, heading: null },
+      { id: 2, kind: 'section', url: 'https://example.com/contact', selector: null, heading: 'Opening hours' },
+    ],
+    playerPath: `/sign-language/${project.id}/videos/${id}/player`,
+    filePath: `/sign-language/${project.id}/videos/${id}/original.mp4`,
+    createdAt: '2026-12-10T10:00:00Z',
+    updatedAt: '2026-12-10T10:00:00Z',
+    ...overrides,
+  }
+}
+
+/** A project's sign-language library with one video bound to the home page and a section. */
+export function signLanguageLibrary(overrides: Partial<SignLanguageLibrary> = {}): SignLanguageLibrary {
+  return {
+    videos: [signLanguageVideo()],
+    languages: [
+      { code: 'tsm', abbreviation: 'TİD' },
+      { code: 'gsg', abbreviation: 'DGS' },
+      { code: 'ase', abbreviation: 'ASL' },
+    ],
+    maxBytes: 500 * 1024 * 1024,
+    maxSeconds: 1200,
+    renditions: false,
+    coverage: {
+      homePage: 'https://example.com/',
+      homePageCovered: true,
+      pages: [
+        { url: 'https://example.com/', wholePage: true, sections: 0, videos: ['Welcome'] },
+        { url: 'https://example.com/contact', wholePage: false, sections: 1, videos: ['Welcome'] },
+      ],
+      documents: 0,
+      videos: 0,
+      scanId: completedScan.id,
+      scannedAt: '2026-12-01T10:00:00Z',
+      scannedPages: 4,
+      coveredScannedPages: 1,
+    },
+    ...overrides,
+  }
+}
+
 export async function mountApp(path: string, api: FakeApi = fakeApi()): Promise<MountedApp> {
   installFakeApi(api)
   setLocale('en')

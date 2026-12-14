@@ -1,0 +1,133 @@
+{
+  "title": "Sign language",
+  "back": "Back to the project",
+  "intro": "Videos an interpreter recorded in sign language, with the text each one signs. Bind a video to a page, a section of a page, a document or a video of the site: the visitor toolbar then offers it there. Each video can also be embedded with its own player.",
+  "publicTitle": "The videos are public",
+  "public": "Visitors' browsers load the list of this project's videos and the video files from this installation without signing in. The list names every video's title, written text and bindings. Upload only videos meant for the public site.",
+  "loadFailed": "The sign-language videos could not be loaded.",
+  "notFound": "This project does not exist.",
+  "coverage": {
+    "heading": "Coverage",
+    "homeCovered": "The home page has a sign-language video: {url}",
+    "homeMissing": "The home page has no sign-language video: {url}",
+    "bitv": "In Germany, BITV 2.0 asks public bodies for explanations in German Sign Language on the home page (audit item BITV-4.1).",
+    "scanned": "Pages of the latest scan ({date}) with a video for the whole page: {covered} of {total}.",
+    "noScan": "There is no completed scan to compare with.",
+    "pagesHeading": "Pages with a video",
+    "none": "No video is bound to a page yet.",
+    "page": "Page",
+    "bound": "Bound",
+    "videos": "Videos",
+    "wholePage": "Whole page",
+    "sections": "Sections: {count}",
+    "extra": "Also bound: documents {documents}, videos {videos}."
+  },
+  "upload": {
+    "heading": "Upload a video",
+    "file": "Video file",
+    "fileHint": "MP4 or WebM, at most {size} and {minutes} minutes long.",
+    "title": "Title",
+    "language": "Sign language",
+    "choose": "Choose a sign language",
+    "interpreter": "Interpreter (optional)",
+    "interpreterHint": "Shown with the video when the interpreter wants to be named.",
+    "transcript": "Written text",
+    "transcriptHint": "The text the video signs. It is shown with the video for people who do not sign.",
+    "submit": "Upload",
+    "uploading": "Uploading…",
+    "done": "The video \"{title}\" was uploaded.",
+    "failed": "The video could not be uploaded."
+  },
+  "errors": {
+    "file": "Choose an MP4 or WebM video within the limits shown.",
+    "fileRequired": "Choose a video file.",
+    "title": "Enter a title of at most 200 characters.",
+    "language": "Choose a sign language.",
+    "interpreter": "Use at most 200 characters.",
+    "transcript": "Enter the text the video signs.",
+    "url": "Enter a full http or https address.",
+    "section": "Enter the heading's text or a CSS selector.",
+    "binding": "The video is already bound there, or the address is not valid."
+  },
+  "videos": {
+    "heading": "Videos",
+    "empty": "There are no sign-language videos yet.",
+    "language": "Sign language",
+    "duration": "Length",
+    "durationUnknown": "Not given in the file",
+    "size": "File",
+    "copies": "Smaller copies",
+    "copiesNone": "None: ffmpeg is not set up on this installation",
+    "copiesPending": "Being made",
+    "copiesFailed": "Could not be made",
+    "interpreter": "Interpreter",
+    "transcript": "Written text",
+    "open": "Open the file",
+    "edit": "Edit details",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "The details were saved.",
+    "delete": "Delete",
+    "confirmDelete": "Delete the video \"{title}\" with its file and bindings?",
+    "deleted": "The video was deleted.",
+    "embed": "Embed code",
+    "embedHint": "Put this code in a page of the site to show the player there. It loads the player and the video from this installation.",
+    "embedLabel": "Embed code for {title}",
+    "embedTitle": "Sign language: {title}"
+  },
+  "bindings": {
+    "heading": "Where it belongs",
+    "none": "Not bound yet. The toolbar offers a video only where it is bound.",
+    "kindLabel": "Bind to",
+    "kind": {
+      "page": "Page",
+      "section": "Section of a page",
+      "document": "Document",
+      "video": "Video"
+    },
+    "kindHint": {
+      "page": "The whole page at this address.",
+      "section": "A part of the page, found by its heading or by a CSS selector.",
+      "document": "A document such as a PDF; offered on every page that links to it.",
+      "video": "A video file shown on a page; the sign-language video plays along with it."
+    },
+    "url": {
+      "page": "Page address",
+      "section": "Page address",
+      "document": "Document address",
+      "video": "Video file address"
+    },
+    "sectionBy": "Find the section by",
+    "headingText": "Heading text",
+    "selector": "CSS selector",
+    "add": "Bind",
+    "added": "The binding was added.",
+    "remove": "Remove",
+    "removed": "The binding was removed.",
+    "failed": "The binding could not be saved."
+  },
+  "project": {
+    "intro": "Recorded sign-language videos for pages, sections, documents and videos of the site, offered in the visitor toolbar.",
+    "link": "Sign-language videos"
+  },
+  "toolbar": {
+    "note": "This project has sign-language videos: the code names their list, so the toolbar offers them on their pages.",
+    "selfHosted": "For a copy hosted on the site, download the list, put it next to the script as eqlio-sign-language.json and put each video file at the address the list names, relative to the list.",
+    "download": "Download the list (JSON)"
+  },
+  "languages": {
+    "tsm": "Turkish Sign Language",
+    "gsg": "German Sign Language",
+    "asq": "Austrian Sign Language",
+    "sgg": "Swiss German Sign Language",
+    "ase": "American Sign Language",
+    "bfi": "British Sign Language",
+    "fsl": "French Sign Language",
+    "ssp": "Spanish Sign Language",
+    "ise": "Italian Sign Language",
+    "dse": "Sign Language of the Netherlands",
+    "psr": "Portuguese Sign Language",
+    "pso": "Polish Sign Language",
+    "ils": "International Sign"
+  }
+}

@@ -5,6 +5,7 @@ import { useLocaleFormats } from '@/lib/localeFormats'
 import { toast } from 'vue-sonner'
 import {
   api,
+  signLanguageManifestPath,
   toolbarFeatures,
   UnauthorizedError,
   ValidationError,
@@ -43,6 +44,15 @@ watch(
 
 const script = ref<ToolbarScriptInfo | null>(null)
 const scriptFailed = ref(false)
+/** Whether the project has sign-language videos; the code then names their list. */
+const signVideos = ref(false)
+onMounted(async () => {
+  try {
+    signVideos.value = (await api.getSignLanguage(props.project.id)).videos.length > 0
+  } catch {
+    // Without the list the code is written without it.
+  }
+})
 onMounted(async () => {
   try {
     script.value = await api.getToolbarScript()
@@ -110,8 +120,11 @@ const positionOptions = computed(() => [
 ])
 
 const ready = computed(() => script.value?.available && script.value.path && script.value.integrity)
-const hosted = computed(() => (ready.value ? hostedEmbed(form.value, script.value!, script.value!.publicUrl || window.location.origin) : ''))
-const selfHosted = computed(() => (ready.value ? selfHostedEmbed(form.value, script.value!) : ''))
+const signPath = computed(() => (signVideos.value ? signLanguageManifestPath(props.project.id) : null))
+const hosted = computed(() =>
+  ready.value ? hostedEmbed(form.value, script.value!, script.value!.publicUrl || window.location.origin, signPath.value) : '',
+)
+const selfHosted = computed(() => (ready.value ? selfHostedEmbed(form.value, script.value!, signVideos.value) : ''))
 const sizeKb = computed(() => n(Math.max(1, Math.round((script.value?.bytes ?? 0) / 1024))))
 
 async function save() {
@@ -266,6 +279,16 @@ const selectClass =
               <Button type="button" variant="outline" size="sm" class="w-fit" aria-describedby="toolbar-self-heading" @click="copy(selfHosted)">
                 <CopyIcon aria-hidden="true" />
                 {{ t('projects.toolbar.copy') }}
+              </Button>
+            </div>
+            <div v-if="signPath" class="grid gap-2" data-testid="toolbar-sign-language">
+              <p class="max-w-3xl text-sm">{{ t('signLanguage.toolbar.note') }}</p>
+              <p class="text-muted-foreground max-w-3xl text-sm">{{ t('signLanguage.toolbar.selfHosted') }}</p>
+              <Button as-child variant="outline" size="sm" class="w-fit">
+                <a :href="signPath" download="eqlio-sign-language.json" data-testid="toolbar-sign-download">
+                  <DownloadIcon aria-hidden="true" />
+                  {{ t('signLanguage.toolbar.download') }}
+                </a>
               </Button>
             </div>
             <p class="text-muted-foreground max-w-3xl text-sm">{{ t('projects.toolbar.upgradeHint') }}</p>

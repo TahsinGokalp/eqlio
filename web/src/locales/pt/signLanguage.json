@@ -1,0 +1,133 @@
+{
+  "title": "Língua gestual",
+  "back": "Voltar ao projeto",
+  "intro": "Vídeos gravados por um intérprete em língua gestual, com o texto que cada um gestualiza. Associe um vídeo a uma página, a uma secção de uma página, a um documento ou a um vídeo do sítio: a barra de ferramentas dos visitantes passa a oferecê-lo aí. Cada vídeo também pode ser incorporado com o seu próprio leitor.",
+  "publicTitle": "Os vídeos são públicos",
+  "public": "Os navegadores dos visitantes carregam a lista de vídeos deste projeto e os ficheiros de vídeo a partir desta instalação sem iniciar sessão. A lista indica o título, o texto escrito e as associações de cada vídeo. Carregue apenas vídeos destinados ao sítio público.",
+  "loadFailed": "Não foi possível carregar os vídeos em língua gestual.",
+  "notFound": "Este projeto não existe.",
+  "coverage": {
+    "heading": "Cobertura",
+    "homeCovered": "A página inicial tem um vídeo em língua gestual: {url}",
+    "homeMissing": "A página inicial não tem vídeo em língua gestual: {url}",
+    "bitv": "Na Alemanha, a BITV 2.0 exige aos organismos públicos explicações em língua gestual alemã na página inicial (ponto de auditoria BITV-4.1).",
+    "scanned": "Páginas da última análise ({date}) com um vídeo para a página inteira: {covered} de {total}.",
+    "noScan": "Não há nenhuma análise concluída para comparar.",
+    "pagesHeading": "Páginas com um vídeo",
+    "none": "Ainda não há nenhum vídeo associado a uma página.",
+    "page": "Página",
+    "bound": "Associado",
+    "videos": "Vídeos",
+    "wholePage": "Página inteira",
+    "sections": "Secções: {count}",
+    "extra": "Também associados: documentos {documents}, vídeos {videos}."
+  },
+  "upload": {
+    "heading": "Carregar um vídeo",
+    "file": "Ficheiro de vídeo",
+    "fileHint": "MP4 ou WebM, no máximo {size} e {minutes} minutos.",
+    "title": "Título",
+    "language": "Língua gestual",
+    "choose": "Escolha uma língua gestual",
+    "interpreter": "Intérprete (opcional)",
+    "interpreterHint": "Apresentado com o vídeo se o intérprete quiser ser identificado.",
+    "transcript": "Texto escrito",
+    "transcriptHint": "O texto que o vídeo gestualiza. É apresentado com o vídeo para quem não usa língua gestual.",
+    "submit": "Carregar",
+    "uploading": "A carregar…",
+    "done": "O vídeo «{title}» foi carregado.",
+    "failed": "Não foi possível carregar o vídeo."
+  },
+  "errors": {
+    "file": "Escolha um vídeo MP4 ou WebM dentro dos limites indicados.",
+    "fileRequired": "Escolha um ficheiro de vídeo.",
+    "title": "Introduza um título com 200 carateres no máximo.",
+    "language": "Escolha uma língua gestual.",
+    "interpreter": "Use 200 carateres no máximo.",
+    "transcript": "Introduza o texto que o vídeo gestualiza.",
+    "url": "Introduza um endereço http ou https completo.",
+    "section": "Introduza o texto do título ou um seletor CSS.",
+    "binding": "O vídeo já está associado aí ou o endereço não é válido."
+  },
+  "videos": {
+    "heading": "Vídeos",
+    "empty": "Ainda não há vídeos em língua gestual.",
+    "language": "Língua gestual",
+    "duration": "Duração",
+    "durationUnknown": "Não indicada no ficheiro",
+    "size": "Ficheiro",
+    "copies": "Cópias mais leves",
+    "copiesNone": "Nenhuma: o ffmpeg não está configurado nesta instalação",
+    "copiesPending": "Em preparação",
+    "copiesFailed": "Não foi possível criá-las",
+    "interpreter": "Intérprete",
+    "transcript": "Texto escrito",
+    "open": "Abrir o ficheiro",
+    "edit": "Editar dados",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "saved": "Os dados foram guardados.",
+    "delete": "Eliminar",
+    "confirmDelete": "Eliminar o vídeo «{title}» com o seu ficheiro e as suas associações?",
+    "deleted": "O vídeo foi eliminado.",
+    "embed": "Código de incorporação",
+    "embedHint": "Coloque este código numa página do sítio para aí mostrar o leitor. Carrega o leitor e o vídeo a partir desta instalação.",
+    "embedLabel": "Código de incorporação de {title}",
+    "embedTitle": "Língua gestual: {title}"
+  },
+  "bindings": {
+    "heading": "Onde pertence",
+    "none": "Ainda sem associação. A barra só oferece um vídeo onde está associado.",
+    "kindLabel": "Associar a",
+    "kind": {
+      "page": "Página",
+      "section": "Secção de uma página",
+      "document": "Documento",
+      "video": "Vídeo"
+    },
+    "kindHint": {
+      "page": "A página inteira neste endereço.",
+      "section": "Uma parte da página, encontrada pelo seu título ou por um seletor CSS.",
+      "document": "Um documento como um PDF; oferecido em cada página com uma ligação para ele.",
+      "video": "Um ficheiro de vídeo de uma página; o vídeo em língua gestual é reproduzido em conjunto."
+    },
+    "url": {
+      "page": "Endereço da página",
+      "section": "Endereço da página",
+      "document": "Endereço do documento",
+      "video": "Endereço do ficheiro de vídeo"
+    },
+    "sectionBy": "Encontrar a secção por",
+    "headingText": "Texto do título",
+    "selector": "Seletor CSS",
+    "add": "Associar",
+    "added": "A associação foi adicionada.",
+    "remove": "Remover",
+    "removed": "A associação foi removida.",
+    "failed": "Não foi possível guardar a associação."
+  },
+  "project": {
+    "intro": "Vídeos gravados em língua gestual para páginas, secções, documentos e vídeos do sítio, oferecidos na barra de ferramentas dos visitantes.",
+    "link": "Vídeos em língua gestual"
+  },
+  "toolbar": {
+    "note": "Este projeto tem vídeos em língua gestual: o código indica a sua lista, para que a barra os ofereça nas respetivas páginas.",
+    "selfHosted": "Para uma cópia alojada no sítio, descarregue a lista, coloque-a junto ao script como eqlio-sign-language.json e coloque cada ficheiro de vídeo no endereço que a lista indica (relativo à lista).",
+    "download": "Descarregar a lista (JSON)"
+  },
+  "languages": {
+    "tsm": "Língua gestual turca",
+    "gsg": "Língua gestual alemã",
+    "asq": "Língua gestual austríaca",
+    "sgg": "Língua gestual suíço-alemã",
+    "ase": "Língua gestual americana",
+    "bfi": "Língua gestual britânica",
+    "fsl": "Língua gestual francesa",
+    "ssp": "Língua gestual espanhola",
+    "ise": "Língua gestual italiana",
+    "dse": "Língua gestual neerlandesa",
+    "psr": "Língua gestual portuguesa",
+    "pso": "Língua gestual polaca",
+    "ils": "Sinais internacionais"
+  }
+}

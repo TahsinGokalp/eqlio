@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeftIcon, ClipboardCheckIcon, ContrastIcon, ExternalLinkIcon, EyeIcon, FileTextIcon, Link2OffIcon, ListFilterIcon, PencilIcon, PlayIcon, Trash2Icon } from '@lucide/vue'
+import { ArrowLeftIcon, ClipboardCheckIcon, ContrastIcon, ExternalLinkIcon, EyeIcon, FileTextIcon, HandIcon, Link2OffIcon, ListFilterIcon, PencilIcon, PlayIcon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useLocaleFormats } from '@/lib/localeFormats'
 import { useRoute, useRouter } from 'vue-router'
@@ -431,6 +431,17 @@ async function deleted() {
           </RouterLink>
         </Button>
         <p v-else class="text-muted-foreground text-sm">{{ t('media.projectNone') }}</p>
+      </section>
+
+      <section aria-labelledby="sign-heading" class="grid gap-3" data-testid="project-sign-language">
+        <h2 id="sign-heading" class="text-lg font-semibold">{{ t('signLanguage.title') }}</h2>
+        <p class="max-w-3xl text-sm">{{ t('signLanguage.project.intro') }}</p>
+        <Button as-child variant="outline" class="w-fit">
+          <RouterLink :to="{ name: 'project-sign-language', params: { id: project.id } }" data-testid="project-sign-language-link">
+            <HandIcon aria-hidden="true" />
+            {{ t('signLanguage.project.link') }}
+          </RouterLink>
+        </Button>
       </section>
 
       <section aria-labelledby="manual-heading" class="grid gap-3" data-testid="manual-criteria">

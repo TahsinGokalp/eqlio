@@ -1017,6 +1017,91 @@ export interface ProjectInput {
   team?: string
 }
 
+/** The kinds of place a sign-language video can be bound to. */
+export const signBindingKinds = ['page', 'section', 'document', 'video'] as const
+export type SignBindingKind = (typeof signBindingKinds)[number]
+
+export interface SignLanguageBinding {
+  id: number
+  kind: SignBindingKind
+  /** Normalised: lower-case host, no fragment, no trailing slash. */
+  url: string
+  /** For a section: a CSS selector of its element, or the text of its heading. */
+  selector: string | null
+  heading: string | null
+}
+
+export type SignRenditionStatus = 'none' | 'pending' | 'done' | 'failed'
+
+export interface SignLanguageVideo {
+  id: string
+  title: string
+  /** The sign language's ISO 639-3 code, `tsm` for example. */
+  language: string
+  interpreter: string | null
+  transcript: string
+  fileName: string
+  contentType: 'video/mp4' | 'video/webm'
+  fileSize: number
+  durationSeconds: number | null
+  renditionStatus: SignRenditionStatus
+  renditions: { height: number; fileSize: number }[]
+  bindings: SignLanguageBinding[]
+  /** The embeddable player on this installation. */
+  playerPath: string
+  /** The uploaded file on this installation. */
+  filePath: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface SignCoveredPage {
+  url: string
+  /** A video is bound to the whole page, not only to sections of it. */
+  wholePage: boolean
+  sections: number
+  videos: string[]
+}
+
+export interface SignLanguageCoverage {
+  homePage: string
+  homePageCovered: boolean
+  pages: SignCoveredPage[]
+  documents: number
+  videos: number
+  scanId: string | null
+  scannedAt: string | null
+  scannedPages: number
+  coveredScannedPages: number
+}
+
+export interface SignLanguageLibrary {
+  videos: SignLanguageVideo[]
+  languages: { code: string; abbreviation: string }[]
+  maxBytes: number
+  maxSeconds: number
+  /** Whether smaller copies are made (ffmpeg is configured). */
+  renditions: boolean
+  coverage: SignLanguageCoverage
+}
+
+export interface SignLanguageVideoInput {
+  title: string
+  language: string
+  interpreter: string
+  transcript: string
+}
+
+export interface SignLanguageBindingInput {
+  kind: SignBindingKind
+  url: string
+  selector?: string
+  heading?: string
+}
+
+/** The public list of a project's sign-language videos, which the visitor toolbar reads. */
+export const signLanguageManifestPath = (projectId: string) => `/sign-language/${projectId}/manifest.json`
+
 export const toolbarFeatures = ['text', 'spacing', 'font', 'colors', 'links', 'motion', 'guide', 'read'] as const
 export type ToolbarFeature = (typeof toolbarFeatures)[number]
 
@@ -4206,6 +4291,24 @@ export const api = {
   /** Deletes the session with its tasks, files and personal data; issues recorded from it stay. */
   deleteUserTest: (projectId: string, id: string, sessionId: number) =>
     request<void>(`${auditPath(projectId, id)}/user-tests/${sessionId}`, { method: 'DELETE' }),
+  getSignLanguage: (projectId: string) => request<SignLanguageLibrary>(`/api/projects/${projectId}/sign-language`),
+  uploadSignLanguageVideo: (projectId: string, input: SignLanguageVideoInput, file: File) => {
+    const form = new FormData()
+    form.set('title', input.title)
+    form.set('language', input.language)
+    form.set('interpreter', input.interpreter)
+    form.set('transcript', input.transcript)
+    form.set('file', file)
+    return request<SignLanguageVideo>(`/api/projects/${projectId}/sign-language`, { method: 'POST', body: form })
+  },
+  updateSignLanguageVideo: (projectId: string, videoId: string, input: SignLanguageVideoInput) =>
+    request<SignLanguageVideo>(`/api/projects/${projectId}/sign-language/${videoId}`, { method: 'PUT', body: json(input) }),
+  deleteSignLanguageVideo: (projectId: string, videoId: string) =>
+    request<void>(`/api/projects/${projectId}/sign-language/${videoId}`, { method: 'DELETE' }),
+  addSignLanguageBinding: (projectId: string, videoId: string, input: SignLanguageBindingInput) =>
+    request<SignLanguageVideo>(`/api/projects/${projectId}/sign-language/${videoId}/bindings`, { method: 'POST', body: json(input) }),
+  deleteSignLanguageBinding: (projectId: string, videoId: string, bindingId: number) =>
+    request<SignLanguageVideo>(`/api/projects/${projectId}/sign-language/${videoId}/bindings/${bindingId}`, { method: 'DELETE' }),
   addUserTestFile: (projectId: string, id: string, sessionId: number, file: File) => {
     const form = new FormData()
     form.set('file', file)
