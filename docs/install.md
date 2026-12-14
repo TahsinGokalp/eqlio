@@ -131,6 +131,8 @@ server {
         proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header X-Forwarded-Host $host;
+        # Uploads: sign-language videos up to SignLanguage:MaxBytes (500 MB unless set).
+        client_max_body_size 520m;
         # AI explanations are streamed; pass them on as they arrive.
         proxy_buffering off;
         proxy_read_timeout 300s;

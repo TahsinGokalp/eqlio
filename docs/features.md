@@ -179,7 +179,7 @@ A toolbar that lets a visitor adjust how a site is shown. It is a comfort featur
 
 | ID | Feature | Phase |
 |---|---|---|
-| SL-01 | Attach recorded sign-language videos to pages, documents and videos | Later 0.7 |
+| SL-01 | Attach recorded sign-language videos to pages, sections, documents and videos: a library per project (MP4 or WebM with type, size and length checks, sign language, interpreter, written text), optional smaller copies with ffmpeg, a sign-language button in the visitor toolbar only on pages with a video, a movable and resizable player used with the keyboard that never plays by itself, an embeddable player, a list for self-hosted toolbars, and coverage with the home page for BITV-4.1 ([sign-language.md](sign-language.md)) | Done 0.7 |
 | SL-02 | Automatic sign-language avatar from text | Later 0.9 |
 
 ## 13. Design tools
