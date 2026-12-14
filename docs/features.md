@@ -230,7 +230,6 @@ Interface, rule help and reports are all translated; a language counts as suppor
 | Dutch | Mandatory statement register | Done 0.6 |
 | Portuguese | European Portuguese (Portugal) | Done 0.6 |
 | Polish | Largest central-European market under the EU act | Done 0.6 |
-| Arabic | Right-to-left support; rule help has to be written from scratch | Later 0.7 |
 
 Translations live in plain files so the community can add a language without touching code.
 
@@ -241,6 +240,6 @@ The features still to come, by planned version, in the order they are planned.
 | Version | Features |
 |---|---|
 | 0.6 | MO-04 Slack, Microsoft Teams and Discord notifications; MO-05 weekly digest; SC-15 broken links; DS-01 palette contrast and colour-blindness simulation; KB-03 guides by role; AD-06 audit log; SC-12 dark mode, reduced motion and forced colours; WCAG level AAA; DV-04 pull request comments; AD-09 Helm chart; Italian, Dutch, Portuguese and Polish |
-| 0.7 | IS-06 issue trackers; AD-05 teams; AD-04 SAML; AD-04 LDAP; MT-05 assistive technology and user testing record; MT-04 full audit workspace; RP-07 and Section 508 Accessibility Conformance Report; France: RGAA; AI-07 assistant chat; AI-08 AI review; AI-10 MCP server; Arabic; SL-01 sign-language videos; DC-05 read-aloud documents; DC-06 QR codes |
+| 0.7 | IS-06 issue trackers; AD-05 teams; AD-04 SAML; AD-04 LDAP; MT-05 assistive technology and user testing record; MT-04 full audit workspace; RP-07 and Section 508 Accessibility Conformance Report; France: RGAA; AI-07 assistant chat; AI-08 AI review; AI-10 MCP server; SL-01 sign-language videos; DC-05 read-aloud documents; DC-06 QR codes |
 | 0.8 | DC-02 and PDF/UA PDF check; DC-04 office document checks; MD-02 and MD-03 captions and transcripts; SC-13 second rule engine; DV-06 browser extension; DV-08 Storybook scan; DV-05 source-code scan; AD-10 CMS plugins |
 | 0.9 | AI-09 pull request with a fix; DC-03 AI-assisted PDF tagging; MD-04 audio description; MD-05 live captions; MB-04 screen-reader checklist; MB-01 Android; MB-03 mobile source scan; MB-02 iOS; SL-02 sign-language avatar |
