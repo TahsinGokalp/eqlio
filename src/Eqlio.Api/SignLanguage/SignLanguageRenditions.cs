@@ -70,7 +70,7 @@ public sealed class SignLanguageRenditions(
         var settings = options.Value;
         var made = new List<SignLanguageRendition>();
         var failed = false;
-        foreach (var height in settings.Heights.Where(h => h is >= 144 and <= 2160).Distinct().OrderDescending())
+        foreach (var height in settings.EffectiveHeights)
         {
             var relative = EvidenceStore.SignLanguagePathFor(video.ProjectId, video.Id, SignLanguagePublicEndpoints.RenditionName(height));
             var target = store.Resolve(relative)!;

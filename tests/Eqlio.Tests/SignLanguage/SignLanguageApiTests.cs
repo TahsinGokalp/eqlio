@@ -221,3 +221,70 @@ public sealed class SignLanguageApiTests(PostgresFixture postgres) : IAsyncLifet
         Guid Id, string Title, string Language, string? Interpreter, string ContentType, double? DurationSeconds, string FileName,
         string RenditionStatus, List<BindingDto> Bindings);
 }
+
+/// <summary>
+/// Smaller copies made by a real ffmpeg. Runs only when <c>EQLIO_TEST_FFMPEG</c> names the program, because ffmpeg is
+/// not part of the images or of the build machine.
+/// </summary>
+[Collection(PostgresCollection.Name)]
+public sealed class SignLanguageRenditionTests(PostgresFixture postgres)
+{
+    [Fact]
+    public async Task Copies_are_made_with_ffmpeg_and_listed_for_visitors()
+    {
+        var ffmpeg = Environment.GetEnvironmentVariable("EQLIO_TEST_FFMPEG");
+        if (string.IsNullOrEmpty(ffmpeg))
+        {
+            // Nothing to check without the program.
+            return;
+        }
+
+        await using var app = new EqlioApp(postgres.NewDatabase(), new Dictionary<string, string?>
+        {
+            ["SignLanguage:Ffmpeg"] = ffmpeg,
+            ["SignLanguage:Heights:0"] = "360",
+            ["SignLanguage:Heights:1"] = "180",
+        });
+        var admin = await app.AdminClientAsync();
+        var project = (await (await admin.PostAsync("/api/projects", new { name = "Site", baseUrl = "https://example.com/" }))
+            .Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+
+        var form = new MultipartFormDataContent
+        {
+            { new StringContent("Welcome"), "title" },
+            { new StringContent("tsm"), "language" },
+            { new StringContent("Hoş geldiniz."), "transcript" },
+        };
+        form.Add(new ByteArrayContent(await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "SignLanguage", "sample.mp4"))), "file", "sample.mp4");
+        var request = new HttpRequestMessage(HttpMethod.Post, $"/api/projects/{project}/sign-language") { Content = form };
+        request.Headers.Add(AccountServices.AntiforgeryHeaderName, admin.Cookie(AccountServices.RequestTokenCookieName));
+        var uploaded = await admin.Http.SendAsync(request);
+        Assert.Equal(HttpStatusCode.Created, uploaded.StatusCode);
+        var created = await uploaded.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("pending", created.GetProperty("renditionStatus").GetString());
+        Assert.Equal(3.0, created.GetProperty("durationSeconds").GetDouble(), 1);
+
+        JsonElement video = default;
+        for (var i = 0; i < 120; i++)
+        {
+            video = (await admin.Http.GetFromJsonAsync<JsonElement>($"/api/projects/{project}/sign-language")).GetProperty("videos")[0];
+            if (video.GetProperty("renditionStatus").GetString() != "pending")
+            {
+                break;
+            }
+
+            await Task.Delay(500);
+        }
+
+        Assert.Equal("done", video.GetProperty("renditionStatus").GetString());
+        Assert.Equal([360, 180], video.GetProperty("renditions").EnumerateArray().Select(r => r.GetProperty("height").GetInt32()));
+
+        var manifest = await app.NewClient().Http.GetFromJsonAsync<JsonElement>($"/sign-language/{project}/manifest.json");
+        var sources = manifest.GetProperty("videos")[0].GetProperty("sources").EnumerateArray().Select(s => s.GetProperty("src").GetString()).ToList();
+        Assert.Equal(3, sources.Count);
+        var copy = await app.NewClient().Http.GetAsync($"/sign-language/{project}/{sources[2]}");
+        Assert.Equal(HttpStatusCode.OK, copy.StatusCode);
+        await using var stream = new MemoryStream(await copy.Content.ReadAsByteArrayAsync());
+        Assert.Equal("video/mp4", Eqlio.Core.SignLanguage.SignLanguageFile.Read(stream)?.ContentType);
+    }
+}

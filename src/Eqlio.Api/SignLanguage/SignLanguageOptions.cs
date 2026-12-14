@@ -17,11 +17,19 @@ public sealed class SignLanguageOptions
     /// </summary>
     public string? Ffmpeg { get; set; }
 
-    /// <summary>The heights of the smaller copies, in pixels; a copy is never larger than the uploaded video.</summary>
-    public int[] Heights { get; set; } = [720, 360];
+    /// <summary>
+    /// The heights of the smaller copies, in pixels; a copy is never larger than the uploaded video. Empty means
+    /// <see cref="DefaultHeights"/> (a default here would be added to, not replaced by, configured values).
+    /// </summary>
+    public int[] Heights { get; set; } = [];
+
+    public static readonly int[] DefaultHeights = [720, 360];
+
+    public IReadOnlyList<int> EffectiveHeights =>
+        [.. (Heights.Length > 0 ? Heights : DefaultHeights).Where(h => h is >= 144 and <= 2160).Distinct().OrderDescending()];
 
     /// <summary>How long ffmpeg may take for one copy.</summary>
     public int FfmpegTimeoutSeconds { get; set; } = 30 * 60;
 
-    public bool MakesRenditions => !string.IsNullOrWhiteSpace(Ffmpeg) && Heights.Length > 0;
+    public bool MakesRenditions => !string.IsNullOrWhiteSpace(Ffmpeg) && EffectiveHeights.Count > 0;
 }
