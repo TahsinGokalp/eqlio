@@ -385,6 +385,7 @@ public static class ProjectEndpoints
         }
 
         evidence.DeleteSignLanguageProject(id);
+        evidence.DeleteAudioVersionProject(id);
         return Results.NoContent();
     }
 

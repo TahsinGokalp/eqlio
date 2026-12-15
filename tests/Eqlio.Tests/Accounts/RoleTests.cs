@@ -35,6 +35,7 @@ public sealed partial class RoleTests(PostgresFixture postgres)
         "POST /api/projects/{id:guid}/audits/{auditId:guid}/criteria/{criterion}/evidence",
         "POST /api/projects/{id:guid}/audits/{auditId:guid}/user-tests/{sessionId:long}/files",
         "POST /api/projects/{id:guid}/sign-language",
+        "POST /api/projects/{id:guid}/audio-versions",
     ];
 
     [Fact]

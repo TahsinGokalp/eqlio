@@ -17,7 +17,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261214184841_SignLanguage";
+    public override string LastMigrationId => "20261215225818_AudioVersions";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2390,6 +2390,86 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ConformanceReports");
             });
 
+        modelBuilder.Entity("Eqlio.Core.Documents.AudioVersions.AudioVersion", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<long>("AudioBytes")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("AudioContentType")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<string>("AudioError")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<int>("AudioSentences")
+                    .HasColumnType("integer");
+
+                b.Property<string>("AudioStatus")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("AudioVoice")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<bool>("Confirmed")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedByEmail")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<Guid?>("CreatedById")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("FileName")
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)");
+
+                b.Property<string>("Language")
+                    .IsRequired()
+                    .HasMaxLength(35)
+                    .HasColumnType("character varying(35)");
+
+                b.Property<Guid>("ProjectId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Sections")
+                    .IsRequired()
+                    .HasColumnType("jsonb");
+
+                b.Property<string>("Source")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CreatedById");
+
+                b.HasIndex("ProjectId", "CreatedAt");
+
+                b.ToTable("AudioVersions");
+            });
+
         modelBuilder.Entity("Eqlio.Core.Documents.ScanDocument", b =>
             {
                 var id = b.Property<long>("Id")
@@ -3051,6 +3131,9 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("AccessCount")
                     .HasColumnType("integer");
 
+                b.Property<Guid?>("AudioVersionId")
+                    .HasColumnType("uuid");
+
                 b.Property<Guid?>("AuditReportId")
                     .HasColumnType("uuid");
 
@@ -3090,6 +3173,8 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("AudioVersionId");
+
                 b.HasIndex("AuditReportId");
 
                 b.HasIndex("CreatedById");
@@ -3103,7 +3188,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
                 b.ToTable("ReportShares", t =>
                     {
-                        t.HasCheckConstraint("CK_ReportShares_OneReport", "(\"ScanReportId\" IS NULL) <> (\"AuditReportId\" IS NULL)");
+                        t.HasCheckConstraint("CK_ReportShares_OneReport", "num_nonnulls(\"ScanReportId\", \"AuditReportId\", \"AudioVersionId\") = 1");
                     });
             });
 
@@ -4619,6 +4704,20 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.SetNull);
             });
 
+        modelBuilder.Entity("Eqlio.Core.Documents.AudioVersions.AudioVersion", b =>
+            {
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("CreatedById")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Eqlio.Core.Projects.Project", null)
+                    .WithMany()
+                    .HasForeignKey("ProjectId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Eqlio.Core.Documents.ScanDocument", b =>
             {
                 b.HasOne("Eqlio.Core.Scans.Scan", null)
@@ -5157,6 +5256,11 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Eqlio.Core.Reports.ReportShare", b =>
             {
+                b.HasOne("Eqlio.Core.Documents.AudioVersions.AudioVersion", null)
+                    .WithMany()
+                    .HasForeignKey("AudioVersionId")
+                    .OnDelete(DeleteBehavior.Cascade);
+
                 b.HasOne("Eqlio.Core.Reports.AuditReport", null)
                     .WithMany()
                     .HasForeignKey("AuditReportId")

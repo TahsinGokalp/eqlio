@@ -17,6 +17,8 @@ public sealed class EvidenceStore
 
     private const string SignLanguageDirectory = "sign-language";
 
+    private const string AudioVersionsDirectory = "audio-versions";
+
     public EvidenceStore(string root)
     {
         Root = Path.GetFullPath(root);
@@ -67,6 +69,21 @@ public sealed class EvidenceStore
 
     /// <summary>The sign-language video files of a project and their bytes.</summary>
     public FileUsage SignLanguageUsage(Guid projectId) => Usage(Path.Combine(Root, SignLanguageDirectory, projectId.ToString("N")));
+
+    /// <summary>The relative path of an audio version's sound file for one reading unit.</summary>
+    public static string AudioVersionPathFor(Guid projectId, Guid versionId, int unit, string extension) =>
+        $"{AudioVersionsDirectory}/{projectId:N}/{versionId:N}/{unit}.{extension}";
+
+    /// <summary>Removes the sound files of one audio version.</summary>
+    public void DeleteAudioVersion(Guid projectId, Guid versionId) =>
+        DeleteDirectory(Path.Combine(Root, AudioVersionsDirectory, projectId.ToString("N"), versionId.ToString("N")));
+
+    /// <summary>Removes the sound files of every audio version of a project.</summary>
+    public void DeleteAudioVersionProject(Guid projectId) =>
+        DeleteDirectory(Path.Combine(Root, AudioVersionsDirectory, projectId.ToString("N")));
+
+    /// <summary>The audio versions' sound files of a project and their bytes.</summary>
+    public FileUsage AudioVersionUsage(Guid projectId) => Usage(Path.Combine(Root, AudioVersionsDirectory, projectId.ToString("N")));
 
     /// <summary>
     /// Moves a file written elsewhere (an upload streamed to a temporary file) to a relative path made by this class.

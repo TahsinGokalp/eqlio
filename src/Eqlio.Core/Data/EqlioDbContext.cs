@@ -190,6 +190,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<SignLanguage.SignLanguageBinding> SignLanguageBindings => Set<SignLanguage.SignLanguageBinding>();
 
+    public DbSet<Documents.AudioVersions.AudioVersion> AudioVersions => Set<Documents.AudioVersions.AudioVersion>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -1036,6 +1038,24 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             binding.HasIndex(b => b.VideoId);
         });
 
+        modelBuilder.Entity<Documents.AudioVersions.AudioVersion>(version =>
+        {
+            version.Property(v => v.Title).HasMaxLength(Documents.AudioVersions.AudioVersion.TitleMaxLength);
+            version.Property(v => v.Language).HasMaxLength(35);
+            version.Property(v => v.Source).HasConversion<string>().HasMaxLength(16);
+            version.Property(v => v.FileName).HasMaxLength(Documents.AudioVersions.AudioVersion.FileNameMaxLength);
+            version.Property(v => v.Sections).HasColumnType("jsonb")
+                .HasConversion(JsonColumn.Converter<List<Documents.AudioVersions.AudioSection>>(), JsonColumn.Comparer<List<Documents.AudioVersions.AudioSection>>());
+            version.Property(v => v.AudioStatus).HasConversion<string>().HasMaxLength(16);
+            version.Property(v => v.AudioVoice).HasMaxLength(200);
+            version.Property(v => v.AudioContentType).HasMaxLength(32);
+            version.Property(v => v.AudioError).HasMaxLength(1000);
+            version.Property(v => v.CreatedByEmail).HasMaxLength(ReportShare.EmailMaxLength);
+            version.HasIndex(v => new { v.ProjectId, v.CreatedAt });
+            version.HasOne<Project>().WithMany().HasForeignKey(v => v.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            version.HasOne<EqlioUser>().WithMany().HasForeignKey(v => v.CreatedById).OnDelete(DeleteBehavior.SetNull);
+        });
+
         modelBuilder.Entity<AuditReport>(report =>
         {
             report.Property(r => r.Kind).HasConversion<string>().HasMaxLength(16).HasDefaultValue(AuditReportKind.Results).HasSentinel((AuditReportKind)(-1));
@@ -1095,10 +1115,11 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             share.HasIndex(s => s.Hash).IsUnique();
             share.HasIndex(s => new { s.ProjectId, s.CreatedAt });
             share.ToTable(table => table.HasCheckConstraint(
-                "CK_ReportShares_OneReport", "(\"ScanReportId\" IS NULL) <> (\"AuditReportId\" IS NULL)"));
+                "CK_ReportShares_OneReport", "num_nonnulls(\"ScanReportId\", \"AuditReportId\", \"AudioVersionId\") = 1"));
             share.HasOne<Project>().WithMany().HasForeignKey(s => s.ProjectId).OnDelete(DeleteBehavior.Cascade);
             share.HasOne<ScanReport>().WithMany().HasForeignKey(s => s.ScanReportId).OnDelete(DeleteBehavior.Cascade);
             share.HasOne<AuditReport>().WithMany().HasForeignKey(s => s.AuditReportId).OnDelete(DeleteBehavior.Cascade);
+            share.HasOne<Documents.AudioVersions.AudioVersion>().WithMany().HasForeignKey(s => s.AudioVersionId).OnDelete(DeleteBehavior.Cascade);
             share.HasOne<EqlioUser>().WithMany().HasForeignKey(s => s.CreatedById).OnDelete(DeleteBehavior.SetNull);
         });
     }
