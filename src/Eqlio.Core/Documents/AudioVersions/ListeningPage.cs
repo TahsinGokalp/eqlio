@@ -190,7 +190,7 @@ public static class ListeningPage
         .warning{color:var(--warning);background:var(--warning-background);border-left:4px solid var(--warning);padding:.5rem .75rem}
         .player{background:var(--panel);border:1px solid var(--border);border-radius:.5rem;padding:.75rem 1rem;margin:1rem 0}
         .player h2{margin:0 0 .5rem;font-size:1.125rem}
-        @media (min-height:36rem){.player{position:sticky;top:0;z-index:1}}
+        @media (min-width:48rem) and (min-height:36rem){.player{position:sticky;top:0;z-index:1}}
         .controls,.settings{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
         .settings p{margin:.5rem 0 0}
         button,select{font:inherit;font-size:1rem;min-height:2.75rem;border-radius:.375rem;border:1px solid var(--border);background:var(--background);color:var(--text);padding:.25rem .75rem}

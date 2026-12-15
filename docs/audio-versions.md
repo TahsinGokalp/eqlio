@@ -50,7 +50,7 @@ The page has:
 - the list of sections as links: following one moves the focus to that section and reads on from there;
 - the whole text, in the document's language (`lang`), with headings one level below the page's title.
 
-Every control is a native button, select or link, used with the keyboard alone, with a visible focus. The sentence being read is highlighted (also in forced colours) and scrolled into view when it is off screen, without animation when reduced motion is asked for. On screens tall enough, the player stays at the top while the text scrolls, and focused elements are kept clear of it. Without JavaScript or speech synthesis the page says so and the text is all there. The page's texts are in the document's language when the interface has it, in English otherwise.
+Every control is a native button, select or link, used with the keyboard alone, with a visible focus. The sentence being read is highlighted (also in forced colours) and scrolled into view when it is off screen, without animation when reduced motion is asked for. On screens wide and tall enough, the player stays at the top while the text scrolls, and focused elements are kept clear of it; on small screens it scrolls with the text. Without JavaScript or speech synthesis the page says so and the text is all there. The page's texts are in the document's language when the interface has it, in English otherwise.
 
 The page is one file with inline styles and one inline script, under a policy that allows that script by its hash and the audio files, and nothing else: it loads nothing from other sites and sends nothing anywhere. The tests check it with axe-core in every interface language, light and dark, at 320 CSS pixels and with the keyboard (`ListeningPageTests`).
 
