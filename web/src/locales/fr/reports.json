@@ -77,7 +77,8 @@
       "audit": "Rapport d'audit",
       "review": "Rapport de revue",
       "statement": "Déclaration d'accessibilité",
-      "conformance": "Rapport de conformité en matière d'accessibilité"
+      "conformance": "Rapport de conformité en matière d'accessibilité",
+      "audioVersion": "Version audio"
     },
     "createdBy": "Créé par",
     "deletedUser": "un utilisateur supprimé",

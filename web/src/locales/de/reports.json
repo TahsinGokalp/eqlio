@@ -77,7 +77,8 @@
       "audit": "Prüfbericht",
       "review": "Überprüfungsbericht",
       "statement": "Erklärung zur Barrierefreiheit",
-      "conformance": "Konformitätsbericht zur Barrierefreiheit"
+      "conformance": "Konformitätsbericht zur Barrierefreiheit",
+      "audioVersion": "Hörfassung"
     },
     "createdBy": "Erstellt von",
     "deletedUser": "einem gelöschten Konto",

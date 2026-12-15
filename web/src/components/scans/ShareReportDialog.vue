@@ -3,7 +3,7 @@ import { CopyIcon } from '@lucide/vue'
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useLocaleFormats } from '@/lib/localeFormats'
 import { toast } from 'vue-sonner'
-import { api, ConflictError, ValidationError, type CreatedReportShare } from '@/api'
+import { api, ConflictError, ValidationError, type CreatedReportShare, type SharedTarget } from '@/api'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
@@ -18,11 +18,11 @@ import { Input } from '@/components/ui/input'
 import { commonErrorMessage } from '@/lib/errors'
 
 /**
- * Creates a read-only link to one ready report for someone without an account, with a lifetime and an optional
- * password, and shows the link once.
+ * Creates a read-only link to one ready report (or the listening page of a confirmed audio version) for someone
+ * without an account, with a lifetime and an optional password, and shows the link once.
  */
 const props = defineProps<{
-  report: { scanReportId: string } | { auditReportId: string }
+  report: SharedTarget
   language: string
   date: string
   defaultDays: number
@@ -41,6 +41,9 @@ const error = ref('')
 const daysError = ref('')
 const passwordError = ref('')
 const created = ref<CreatedReportShare | null>(null)
+
+/** The dialog's texts: an audio version's, or a report's. */
+const texts = computed(() => ('audioVersionId' in props.report ? 'audioVersions.share' : 'reports.share'))
 
 const link = computed(() => (created.value ? (created.value.url ?? window.location.origin + created.value.path) : ''))
 
@@ -80,7 +83,13 @@ async function create() {
     document.getElementById(`${id}-link`)?.focus()
   } catch (failure) {
     if (failure instanceof ConflictError) {
-      error.value = t(failure.problem.code === 'sharingDisabled' ? 'reports.share.disabled' : 'reports.share.notReady')
+      error.value = t(
+        failure.problem.code === 'sharingDisabled'
+          ? 'reports.share.disabled'
+          : failure.problem.code === 'notConfirmed'
+            ? 'audioVersions.share.notConfirmed'
+            : 'reports.share.notReady',
+      )
     } else if (failure instanceof ValidationError) {
       error.value = t('reports.share.createFailed')
     } else {
@@ -105,8 +114,8 @@ async function copy() {
   <Dialog v-model:open="open">
     <DialogContent class="sm:max-w-lg" data-testid="share-report-dialog">
       <DialogHeader>
-        <DialogTitle>{{ t('reports.share.title') }}</DialogTitle>
-        <DialogDescription>{{ t('reports.share.body', { language, date }) }}</DialogDescription>
+        <DialogTitle>{{ t(`${texts}.title`) }}</DialogTitle>
+        <DialogDescription>{{ t(`${texts}.body`, { language, date }) }}</DialogDescription>
       </DialogHeader>
 
       <template v-if="created">
@@ -139,7 +148,7 @@ async function copy() {
       </template>
 
       <form v-else class="grid gap-4" novalidate @submit.prevent="create">
-        <p class="text-sm">{{ t('reports.share.scope') }}</p>
+        <p class="text-sm">{{ t(`${texts}.scope`) }}</p>
         <div class="grid gap-2">
           <label :for="`${id}-days`" class="text-sm font-medium">{{ t('reports.share.days') }}</label>
           <Input

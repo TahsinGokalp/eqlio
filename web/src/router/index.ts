@@ -37,6 +37,8 @@ import ScanAiReviewPage from '@/pages/ScanAiReviewPage.vue'
 import ScanDocumentsPage from '@/pages/ScanDocumentsPage.vue'
 import ScanLinksPage from '@/pages/ScanLinksPage.vue'
 import ProjectSignLanguagePage from '@/pages/ProjectSignLanguagePage.vue'
+import ProjectAudioVersionsPage from '@/pages/ProjectAudioVersionsPage.vue'
+import AudioVersionPage from '@/pages/AudioVersionPage.vue'
 import ScanMediaPage from '@/pages/ScanMediaPage.vue'
 import ScanKeyboardPage from '@/pages/ScanKeyboardPage.vue'
 import FlowEditorPage from '@/pages/FlowEditorPage.vue'
@@ -142,6 +144,18 @@ export function buildRouter(history: RouterHistory = createWebHistory()): Router
             name: 'scan-issues',
             component: IssuesPage,
             meta: { title: 'issues.title', section: 'scans' },
+          },
+          {
+            path: 'projects/:id/audio-versions',
+            name: 'project-audio-versions',
+            component: ProjectAudioVersionsPage,
+            meta: { title: 'audioVersions.title', section: 'projects' },
+          },
+          {
+            path: 'projects/:id/audio-versions/:versionId',
+            name: 'project-audio-version',
+            component: AudioVersionPage,
+            meta: { title: 'audioVersions.title', section: 'projects' },
           },
           {
             path: 'projects/:id/sign-language',

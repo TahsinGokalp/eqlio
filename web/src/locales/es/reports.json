@@ -77,7 +77,8 @@
       "audit": "Informe de auditoría",
       "review": "Informe de revisión",
       "statement": "Declaración de accesibilidad",
-      "conformance": "Informe de conformidad de accesibilidad"
+      "conformance": "Informe de conformidad de accesibilidad",
+      "audioVersion": "Versión en audio"
     },
     "createdBy": "Creado por",
     "deletedUser": "un usuario eliminado",

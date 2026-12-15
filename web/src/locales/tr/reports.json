@@ -77,7 +77,8 @@
       "audit": "Denetim raporu",
       "review": "İnceleme raporu",
       "statement": "Erişilebilirlik beyanı",
-      "conformance": "Erişilebilirlik uygunluk raporu"
+      "conformance": "Erişilebilirlik uygunluk raporu",
+      "audioVersion": "Sesli sürüm"
     },
     "createdBy": "Oluşturan",
     "deletedUser": "silinmiş bir kullanıcı",

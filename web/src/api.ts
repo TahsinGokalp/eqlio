@@ -1099,6 +1099,91 @@ export interface SignLanguageBindingInput {
   heading?: string
 }
 
+export type AudioVersionSource = 'pdf' | 'html' | 'markdown' | 'text'
+export type AudioStatus = 'none' | 'pending' | 'done' | 'failed'
+
+/** A section of an audio version: a heading (none for text before the first heading) and paragraphs separated by blank lines. */
+export interface AudioSection {
+  heading: string | null
+  /** The heading's level, 1 to 6. */
+  level: number
+  text: string
+}
+
+export interface AudioVersionSummary {
+  id: string
+  title: string
+  /** A BCP 47 language tag, `tr` or `de-CH` for example. */
+  language: string
+  source: AudioVersionSource
+  fileName: string | null
+  sections: number
+  characters: number
+  confirmed: boolean
+  audioStatus: AudioStatus
+  createdBy: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+/** The server's speech engine; `configured` is false when the listening page reads with the browser's voices only. */
+export interface SpeechEngineInfo {
+  configured: boolean
+  engine: 'piper' | 'openai' | null
+  /** Where the text is sent when audio is made. */
+  host: string | null
+  /** Languages with a voice of their own. */
+  languages: string[]
+  /** One voice serves every language. */
+  anyLanguage: boolean
+}
+
+export interface AudioVersionList {
+  items: AudioVersionSummary[]
+  maxBytes: number
+  speech: SpeechEngineInfo
+  sharingEnabled: boolean
+}
+
+export interface AudioVersion {
+  id: string
+  projectId: string
+  title: string
+  language: string
+  source: AudioVersionSource
+  fileName: string | null
+  sections: AudioSection[]
+  confirmed: boolean
+  /** How many headings and sentences are read. */
+  units: number
+  audioStatus: AudioStatus
+  audioVoice: string | null
+  audioBytes: number
+  audioError: string | null
+  /** The listening page, opened in a new tab. */
+  pagePath: string
+  createdBy: string | null
+  createdAt: string
+  updatedAt: string
+  /** Only right after uploading a PDF: pages that are images without text. */
+  imageOnlyPages: number[]
+}
+
+export interface AudioVersionInput {
+  title: string
+  language: string
+  sections: AudioSection[]
+  confirmed: boolean
+}
+
+export type AudioTextFormat = 'text' | 'markdown' | 'html'
+
+const audioVersionsPath = (projectId: string) => `/api/projects/${encodeURIComponent(projectId)}/audio-versions`
+
+/** The listening page as one HTML file; with `audio` the server-made audio is inside it. */
+export const audioVersionExportPath = (projectId: string, versionId: string, audio = false) =>
+  `${audioVersionsPath(projectId)}/${encodeURIComponent(versionId)}/export${audio ? '?audio=true' : ''}`
+
 /** The public list of a project's sign-language videos, which the visitor toolbar reads. */
 export const signLanguageManifestPath = (projectId: string) => `/sign-language/${projectId}/manifest.json`
 
@@ -2966,8 +3051,8 @@ export interface ReportSharing {
   maxDays: number
 }
 
-/** What a shared link shows: a scan report, an audit's results, the Turkish review report or a statement. */
-export type ReportShareKind = 'scan' | 'audit' | 'review' | 'statement' | 'conformance'
+/** What a shared link shows: a scan report, an audit's results, the Turkish review report, a statement, a conformance report or an audio version. */
+export type ReportShareKind = 'scan' | 'audit' | 'review' | 'statement' | 'conformance' | 'audioVersion'
 
 /** A read-only link to one report; its secret is shown only when it is created. */
 export interface ReportShare {
@@ -2988,6 +3073,9 @@ export interface ReportShare {
   accessCount: number
   hasPassword: boolean
 }
+
+/** What a link is made for. */
+export type SharedTarget = { scanReportId: string } | { auditReportId: string } | { audioVersionId: string; projectId: string }
 
 export interface CreatedReportShare {
   share: ReportShare
@@ -3940,12 +4028,14 @@ export const api = {
   reportFileUrl: (reportId: string, format: 'html' | 'pdf') => `/api/reports/${encodeURIComponent(reportId)}/${format}`,
   /** Whether reports may be shared by link. */
   getReportSharing: () => request<ReportSharing>('/api/report-sharing'),
-  /** Creates a read-only link to a ready scan or audit report; the link is in this answer only. */
-  createReportShare: (report: { scanReportId: string } | { auditReportId: string }, expiresInDays: number, password: string) =>
+  /** Creates a read-only link to a ready scan or audit report, or a confirmed audio version; the link is in this answer only. */
+  createReportShare: (report: SharedTarget, expiresInDays: number, password: string) =>
     request<CreatedReportShare>(
       'scanReportId' in report
         ? `/api/reports/${encodeURIComponent(report.scanReportId)}/shares`
-        : `/api/audit-reports/${encodeURIComponent(report.auditReportId)}/shares`,
+        : 'auditReportId' in report
+          ? `/api/audit-reports/${encodeURIComponent(report.auditReportId)}/shares`
+          : `${audioVersionsPath(report.projectId)}/${encodeURIComponent(report.audioVersionId)}/shares`,
       { method: 'POST', body: json({ expiresInDays, password: password || null }) },
     ),
   /** The project's links that are neither expired nor revoked. */
@@ -4291,6 +4381,31 @@ export const api = {
   /** Deletes the session with its tasks, files and personal data; issues recorded from it stay. */
   deleteUserTest: (projectId: string, id: string, sessionId: number) =>
     request<void>(`${auditPath(projectId, id)}/user-tests/${sessionId}`, { method: 'DELETE' }),
+  listAudioVersions: (projectId: string) => request<AudioVersionList>(audioVersionsPath(projectId)),
+  /** Makes an audio version from a PDF with a text layer, or an HTML, Markdown or text file. */
+  uploadAudioVersion: (projectId: string, file: File, language: string, title: string) => {
+    const form = new FormData()
+    form.set('file', file)
+    if (language) form.set('language', language)
+    if (title) form.set('title', title)
+    return request<AudioVersion>(audioVersionsPath(projectId), { method: 'POST', body: form })
+  },
+  createAudioVersionFromText: (projectId: string, text: string, format: AudioTextFormat, language: string, title: string) =>
+    request<AudioVersion>(`${audioVersionsPath(projectId)}/text`, {
+      method: 'POST',
+      body: json({ text, format, language: language || null, title: title || null }),
+    }),
+  getAudioVersion: (projectId: string, versionId: string) =>
+    request<AudioVersion>(`${audioVersionsPath(projectId)}/${encodeURIComponent(versionId)}`),
+  updateAudioVersion: (projectId: string, versionId: string, input: AudioVersionInput) =>
+    request<AudioVersion>(`${audioVersionsPath(projectId)}/${encodeURIComponent(versionId)}`, { method: 'PUT', body: json(input) }),
+  deleteAudioVersion: (projectId: string, versionId: string) =>
+    request<void>(`${audioVersionsPath(projectId)}/${encodeURIComponent(versionId)}`, { method: 'DELETE' }),
+  /** Has the server's speech engine make the audio; the version's text is sent to it. */
+  makeAudioVersionAudio: (projectId: string, versionId: string) =>
+    request<AudioVersion>(`${audioVersionsPath(projectId)}/${encodeURIComponent(versionId)}/audio`, { method: 'POST' }),
+  deleteAudioVersionAudio: (projectId: string, versionId: string) =>
+    request<AudioVersion>(`${audioVersionsPath(projectId)}/${encodeURIComponent(versionId)}/audio`, { method: 'DELETE' }),
   getSignLanguage: (projectId: string) => request<SignLanguageLibrary>(`/api/projects/${projectId}/sign-language`),
   uploadSignLanguageVideo: (projectId: string, input: SignLanguageVideoInput, file: File) => {
     const form = new FormData()

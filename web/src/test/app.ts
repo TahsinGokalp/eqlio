@@ -72,6 +72,7 @@ import type { LdapSettings, SamlSettings, SingleSignOnSettings } from '@/api'
 import type { AiReviewFinding, AiReviewOverview, AiReviewSettings, AltTextList, AltTextReview, ScanAiSummary } from '@/api'
 import type { AssistantConversation, AssistantConversationDetail, AssistantMessage, AssistantSettings } from '@/api'
 import type { ContrastColorList, SignLanguageLibrary, SignLanguageVideo } from '@/api'
+import type { AudioVersion, SpeechEngineInfo } from '@/api'
 import type { AuditLogEntry, AuditLogSettings } from '@/api'
 import type { ReportLogo, ReportShare, ReportSharing } from '@/api'
 import type { IssueTracker, IssueTrackerLink } from '@/api'
@@ -241,6 +242,10 @@ export interface FakeApi {
   links?: Record<string, ScanLinkList>
   /** Media found on a scan's pages, by scan id. */
   media?: Record<string, ScanMediaList>
+  /** Audio versions by project id; a project without an entry has none. */
+  audioVersions?: Record<string, AudioVersion[]>
+  /** The server's speech engine; none unless set. */
+  audioSpeech?: SpeechEngineInfo
   /** Sign-language videos by project id; a project without an entry has none. */
   signLanguage?: Record<string, SignLanguageLibrary>
   /** The colours of the contrast failures in a project's latest scan, by project id; a project without one has no finished scan. */
@@ -2419,6 +2424,100 @@ export function installFakeApi(state: FakeApi) {
       if (!list) return respond(404)
       const type = address.searchParams.get('type')
       return respond(200, { ...list, documents: list.documents.filter((d) => !type || d.type === type) })
+    }
+
+    const audioRoute = /^\/api\/projects\/([^/]+)\/audio-versions(?:\/([^/]+))?(?:\/(audio|shares))?$/.exec(path)
+    if (audioRoute) {
+      const [, projectId, second, action] = audioRoute
+      if (!state.projects.some((p) => p.id === projectId)) return respond(404)
+      state.audioVersions ??= {}
+      const versions = (state.audioVersions[projectId!] ??= [])
+      const speech = state.audioSpeech ?? { configured: false, engine: null, host: null, languages: [], anyLanguage: false }
+      const summary = (v: AudioVersion) => ({
+        id: v.id, title: v.title, language: v.language, source: v.source, fileName: v.fileName, sections: v.sections.length,
+        characters: v.sections.reduce((sum, x) => sum + x.text.length, 0), confirmed: v.confirmed, audioStatus: v.audioStatus,
+        createdBy: v.createdBy, createdAt: v.createdAt, updatedAt: v.updatedAt,
+      })
+      const add = (created: AudioVersion) => {
+        versions.unshift(created)
+        return respond(201, created)
+      }
+      if (!second && method === 'GET') {
+        return respond(200, { items: versions.map(summary), maxBytes: 50 * 1024 * 1024, speech, sharingEnabled: state.reportSharing?.enabled ?? true })
+      }
+      if (!second && method === 'POST') {
+        const form = init?.body as FormData
+        const file = form.get('file') as File | null
+        if (!file) return respond(400, { errors: { file: ['Choose a document.'] } })
+        if (file.name.includes('scan')) return respond(409, { code: 'scanned' })
+        return add(audioVersion({
+          id: `av-${versions.length + 1}`,
+          projectId: projectId!,
+          title: (form.get('title') as string | null) || 'Annual report',
+          language: (form.get('language') as string | null) || 'en',
+          fileName: file.name,
+          imageOnlyPages: file.name.includes('partial') ? [3, 4] : [],
+        }))
+      }
+      if (second === 'text' && method === 'POST') {
+        if (!body.text?.trim()) return respond(400, { errors: { text: ['Enter the text.'] } })
+        return add(audioVersion({
+          id: `av-${versions.length + 1}`,
+          projectId: projectId!,
+          title: body.title || String(body.text).split('\n')[0]!.replace(/^#+\s*/, ''),
+          language: body.language || 'en',
+          source: body.format ?? 'text',
+          fileName: null,
+          sections: [{ heading: null, level: 1, text: String(body.text) }],
+        }))
+      }
+      const version = versions.find((v) => v.id === second)
+      if (!version) return respond(404)
+      if (action === 'shares' && method === 'POST') {
+        if (!version.confirmed) return respond(409, { code: 'notConfirmed' })
+        const now = new Date('2026-12-05T10:00:00Z')
+        const share: ReportShare = {
+          id: `0193b0e0-0000-7000-8000-${String((state.reportShares?.length ?? 0) + 1).padStart(12, '0')}`,
+          projectId: projectId!,
+          kind: 'audioVersion',
+          reportId: version.id,
+          scanId: null,
+          auditId: null,
+          title: version.title,
+          language: version.language,
+          reportCreatedAt: version.updatedAt,
+          createdBy: state.user?.email ?? null,
+          createdAt: now.toISOString(),
+          expiresAt: new Date(now.getTime() + (body?.expiresInDays ?? 30) * 86_400_000).toISOString(),
+          lastAccessedAt: null,
+          accessCount: 0,
+          hasPassword: Boolean(body?.password),
+        }
+        ;(state.reportShares ??= []).push(share)
+        const secret = 'a'.repeat(43)
+        return respond(201, { share, path: `/shared/${secret}`, url: `https://eqlio.example.org/shared/${secret}` })
+      }
+      if (action === 'audio' && method === 'POST') {
+        if (!speech.configured) return respond(409, { code: 'notConfigured' })
+        Object.assign(version, { audioStatus: 'pending', audioError: null })
+        return respond(202, version)
+      }
+      if (action === 'audio' && method === 'DELETE') {
+        Object.assign(version, { audioStatus: 'none', audioVoice: null, audioBytes: 0, audioError: null })
+        return respond(200, version)
+      }
+      if (method === 'GET') return respond(200, version)
+      if (method === 'PUT') {
+        if (!String(body.title ?? '').trim()) return respond(400, { errors: { title: ['Enter a title.'] } })
+        const changed = JSON.stringify(body.sections) !== JSON.stringify(version.sections.map((x) => ({ heading: x.heading, level: x.level, text: x.text })))
+        Object.assign(version, { title: body.title, language: body.language, sections: body.sections, confirmed: body.confirmed })
+        if (changed && version.audioStatus !== 'none') Object.assign(version, { audioStatus: 'none', audioVoice: null, audioBytes: 0 })
+        return respond(200, version)
+      }
+      if (method === 'DELETE') {
+        state.audioVersions[projectId!] = versions.filter((v) => v !== version)
+        return respond(204)
+      }
     }
 
     const signLibrary = /^\/api\/projects\/([^/]+)\/sign-language(?:\/([^/]+))?(?:\/bindings(?:\/(\d+))?)?$/.exec(path)
@@ -4844,6 +4943,37 @@ export function signLanguageVideo(overrides: Partial<SignLanguageVideo> = {}): S
     filePath: `/sign-language/${project.id}/videos/${id}/original.mp4`,
     createdAt: '2026-12-10T10:00:00Z',
     updatedAt: '2026-12-10T10:00:00Z',
+    ...overrides,
+  }
+}
+
+/** An audio version made from a PDF with three sections, not checked yet. */
+export function audioVersion(overrides: Partial<AudioVersion> = {}): AudioVersion {
+  const id = overrides.id ?? 'av-1'
+  const projectId = overrides.projectId ?? project.id
+  return {
+    id,
+    projectId,
+    title: 'Annual report',
+    language: 'en',
+    source: 'pdf',
+    fileName: 'report.pdf',
+    sections: [
+      { heading: 'Annual report 2026', level: 1, text: 'Our library opened two new reading rooms this year.' },
+      { heading: 'Services', level: 2, text: 'We lend books, films and games.\n\nGroup visits are welcome.' },
+      { heading: 'Contact', level: 2, text: 'Write to us at any time.' },
+    ],
+    confirmed: false,
+    units: 7,
+    audioStatus: 'none',
+    audioVoice: null,
+    audioBytes: 0,
+    audioError: null,
+    pagePath: `/api/projects/${projectId}/audio-versions/${id}/page`,
+    createdBy: 'admin@example.org',
+    createdAt: '2026-12-10T10:00:00Z',
+    updatedAt: '2026-12-10T10:00:00Z',
+    imageOnlyPages: [],
     ...overrides,
   }
 }
