@@ -582,7 +582,7 @@ public static partial class DocumentText
 
         var builder = new StringBuilder(text.Length);
         var space = false;
-        foreach (var c in text.Normalize(NormalizationForm.FormC))
+        foreach (var c in Unligated(text).Normalize(NormalizationForm.FormC))
         {
             if (char.IsWhiteSpace(c) || char.GetUnicodeCategory(c) is UnicodeCategory.Control or UnicodeCategory.Format)
             {
@@ -601,6 +601,35 @@ public static partial class DocumentText
 
         var value = builder.ToString().Trim();
         return value.Length == 0 ? null : value;
+    }
+
+    /// <summary>
+    /// Typographic ligatures (ﬀ, ﬁ, ﬂ …) as their letters: PDF text often keeps them, and speech engines and searches
+    /// do not read them as the letters they stand for.
+    /// </summary>
+    private static string Unligated(string text)
+    {
+        if (!text.Any(c => c is >= '\ufb00' and <= '\ufb06'))
+        {
+            return text;
+        }
+
+        var builder = new StringBuilder(text.Length + 8);
+        foreach (var c in text)
+        {
+            builder.Append(c switch
+            {
+                '\ufb00' => "ff",
+                '\ufb01' => "fi",
+                '\ufb02' => "fl",
+                '\ufb03' => "ffi",
+                '\ufb04' => "ffl",
+                '\ufb05' or '\ufb06' => "st",
+                _ => c.ToString(),
+            });
+        }
+
+        return builder.ToString();
     }
 
     [GeneratedRegex(@"\d+")]
