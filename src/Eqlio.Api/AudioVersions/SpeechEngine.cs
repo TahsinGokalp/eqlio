@@ -27,7 +27,8 @@ public sealed class SpeechEngine(IHttpClientFactory clients, IOptions<AudioVersi
         using var request = new HttpRequestMessage(HttpMethod.Post, Address(settings));
         if (settings.EngineName == SpeechOptions.Piper)
         {
-            // Piper's HTTP server: {"text": …, "voice": …}, answered with a WAV file.
+            // Piper's HTTP server: {"text": …, "voice": …}, answered with a WAV file. A voice it does not have is
+            // answered with its default voice, so the voice names in the settings must match the server's files.
             request.Content = JsonContent.Create(voice is null
                 ? new Dictionary<string, string> { ["text"] = text }
                 : new Dictionary<string, string> { ["text"] = text, ["voice"] = voice });
@@ -97,10 +98,19 @@ public sealed class SpeechEngine(IHttpClientFactory clients, IOptions<AudioVersi
         }
     }
 
-    private static Uri Address(SpeechOptions settings)
+    /// <summary>
+    /// Piper's server takes the text at <c>/synthesize</c> (Piper 1.5 and later): it is added to an address without a
+    /// path, and an address with one (an older server's <c>/</c> behind a proxy, say) is used as it is.
+    /// </summary>
+    public static Uri Address(SpeechOptions settings)
     {
-        var url = settings.Url!.TrimEnd('/');
-        return new Uri(settings.EngineName == SpeechOptions.Piper ? url : url + "/audio/speech");
+        var uri = new Uri(settings.Url!);
+        if (settings.EngineName == SpeechOptions.Piper)
+        {
+            return uri.AbsolutePath is "/" or "" ? new Uri(uri, "/synthesize") : uri;
+        }
+
+        return new Uri(settings.Url!.TrimEnd('/') + "/audio/speech");
     }
 
     /// <summary>Whether the bytes start like the format asked for (an error page sent with 200 is no audio).</summary>

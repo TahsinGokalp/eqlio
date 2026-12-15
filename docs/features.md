@@ -141,7 +141,7 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 | DC-02 | PDF check: tagged or not, title, language, reading order, alt text, headings, tables, PDF/UA validation | Later 0.8 |
 | DC-03 | AI-assisted PDF tagging with human review | Later 0.9 |
 | DC-04 | Word, PowerPoint and Excel checks: headings, alt text, tables, reading order | Later 0.8 |
-| DC-05 | Read-aloud version of a document with section navigation | Later 0.7 |
+| DC-05 | Audio version of a document with section navigation: from a PDF with a text layer, HTML, Markdown or text, split by headings without running headers and page numbers, checked by a person, read a sentence at a time with highlighting by the browser's voices or optional server-made audio (Piper or an OpenAI-compatible service), shared by link and downloaded as one HTML file; scanned PDFs refused ([audio-versions.md](audio-versions.md)) | Done 0.7 |
 | DC-06 | QR code that links printed material to an audio, sign-language or easy-read version | Later 0.7 |
 
 ## 9. Media

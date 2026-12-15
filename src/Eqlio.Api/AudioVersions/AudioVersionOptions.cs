@@ -27,8 +27,9 @@ public sealed class SpeechOptions
     public string? Engine { get; set; }
 
     /// <summary>
-    /// For Piper, the server's address (<c>http://piper:5000</c>); for an OpenAI-compatible service, its API's base
-    /// address (<c>https://api.openai.com/v1</c>), to which <c>/audio/speech</c> is added.
+    /// For Piper, the server's address (<c>http://piper:5000</c>), to which <c>/synthesize</c> is added when it has no
+    /// path; for an OpenAI-compatible service, its API's base address (<c>https://api.openai.com/v1</c>), to which
+    /// <c>/audio/speech</c> is added.
     /// </summary>
     public string? Url { get; set; }
 

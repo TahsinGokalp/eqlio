@@ -319,7 +319,7 @@ public sealed partial class AudioVersionApiTests(PostgresFixture postgres) : IAs
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            Assert.Equal("http://piper.test:5000/", request.RequestUri!.ToString());
+            Assert.Equal("http://piper.test:5000/synthesize", request.RequestUri!.ToString());
             var body = await request.Content!.ReadFromJsonAsync<JsonElement>(cancellationToken);
             Requests.Enqueue($"{body.GetProperty("text").GetString()}|{body.GetProperty("voice").GetString()}");
             if (Fail)
