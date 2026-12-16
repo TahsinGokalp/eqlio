@@ -192,6 +192,8 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
 
     public DbSet<Documents.AudioVersions.AudioVersion> AudioVersions => Set<Documents.AudioVersions.AudioVersion>();
 
+    public DbSet<Documents.ContentPages.ContentPage> ContentPages => Set<Documents.ContentPages.ContentPage>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -1054,6 +1056,22 @@ public class EqlioDbContext(DbContextOptions<EqlioDbContext> options)
             version.HasIndex(v => new { v.ProjectId, v.CreatedAt });
             version.HasOne<Project>().WithMany().HasForeignKey(v => v.ProjectId).OnDelete(DeleteBehavior.Cascade);
             version.HasOne<EqlioUser>().WithMany().HasForeignKey(v => v.CreatedById).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<Documents.ContentPages.ContentPage>(page =>
+        {
+            page.Property(p => p.Slug).HasMaxLength(Documents.ContentPages.ContentPage.LongSlugLength);
+            page.Property(p => p.Title).HasMaxLength(Documents.ContentPages.ContentPage.TitleMaxLength);
+            page.Property(p => p.Language).HasMaxLength(35);
+            page.Property(p => p.EasyReadText).HasMaxLength(Documents.ContentPages.ContentPage.EasyReadMaxLength);
+            page.Property(p => p.FullText).HasMaxLength(Documents.ContentPages.ContentPage.FullTextMaxLength);
+            page.Property(p => p.CreatedByEmail).HasMaxLength(ReportShare.EmailMaxLength);
+            page.HasIndex(p => p.Slug).IsUnique();
+            page.HasIndex(p => new { p.ProjectId, p.CreatedAt });
+            page.HasOne<Project>().WithMany().HasForeignKey(p => p.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            page.HasOne<Documents.AudioVersions.AudioVersion>().WithMany().HasForeignKey(p => p.AudioVersionId).OnDelete(DeleteBehavior.SetNull);
+            page.HasOne<SignLanguage.SignLanguageVideo>().WithMany().HasForeignKey(p => p.SignLanguageVideoId).OnDelete(DeleteBehavior.SetNull);
+            page.HasOne<EqlioUser>().WithMany().HasForeignKey(p => p.CreatedById).OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<AuditReport>(report =>

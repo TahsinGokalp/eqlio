@@ -17,7 +17,7 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261215225818_AudioVersions";
+    public override string LastMigrationId => "20261216134435_ContentPages";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2470,6 +2470,82 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AudioVersions");
             });
 
+        modelBuilder.Entity("Eqlio.Core.Documents.ContentPages.ContentPage", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("AudioVersionId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedByEmail")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<Guid?>("CreatedById")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("EasyReadText")
+                    .HasMaxLength(50000)
+                    .HasColumnType("character varying(50000)");
+
+                b.Property<string>("FullText")
+                    .HasMaxLength(200000)
+                    .HasColumnType("character varying(200000)");
+
+                b.Property<bool>("Indexable")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Language")
+                    .IsRequired()
+                    .HasMaxLength(35)
+                    .HasColumnType("character varying(35)");
+
+                b.Property<bool>("LargePrint")
+                    .HasColumnType("boolean");
+
+                b.Property<long>("OpenCount")
+                    .HasColumnType("bigint");
+
+                b.Property<Guid>("ProjectId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("SignLanguageVideoId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Slug")
+                    .IsRequired()
+                    .HasMaxLength(26)
+                    .HasColumnType("character varying(26)");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AudioVersionId");
+
+                b.HasIndex("CreatedById");
+
+                b.HasIndex("SignLanguageVideoId");
+
+                b.HasIndex("Slug")
+                    .IsUnique();
+
+                b.HasIndex("ProjectId", "CreatedAt");
+
+                b.ToTable("ContentPages");
+            });
+
         modelBuilder.Entity("Eqlio.Core.Documents.ScanDocument", b =>
             {
                 var id = b.Property<long>("Id")
@@ -4716,6 +4792,30 @@ partial class EqlioDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("ProjectId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("Eqlio.Core.Documents.ContentPages.ContentPage", b =>
+            {
+                b.HasOne("Eqlio.Core.Documents.AudioVersions.AudioVersion", null)
+                    .WithMany()
+                    .HasForeignKey("AudioVersionId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Eqlio.Core.Accounts.EqlioUser", null)
+                    .WithMany()
+                    .HasForeignKey("CreatedById")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Eqlio.Core.Projects.Project", null)
+                    .WithMany()
+                    .HasForeignKey("ProjectId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Eqlio.Core.SignLanguage.SignLanguageVideo", null)
+                    .WithMany()
+                    .HasForeignKey("SignLanguageVideoId")
+                    .OnDelete(DeleteBehavior.SetNull);
             });
 
         modelBuilder.Entity("Eqlio.Core.Documents.ScanDocument", b =>

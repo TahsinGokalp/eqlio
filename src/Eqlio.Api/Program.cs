@@ -5,6 +5,7 @@ using Eqlio.Api.Ai;
 using Eqlio.Api.Alerts;
 using Eqlio.Api.AudioVersions;
 using Eqlio.Api.Audits;
+using Eqlio.Api.ContentPages;
 using Eqlio.Api.Mcp;
 using Eqlio.Api.Organization;
 using Eqlio.Api.Projects;
@@ -85,6 +86,9 @@ builder.Services.Configure<AudioVersionOptions>(builder.Configuration.GetSection
 builder.Services.AddHttpClient(SpeechEngine.HttpClientName, client => client.Timeout = Timeout.InfiniteTimeSpan);
 builder.Services.AddSingleton<SpeechEngine>();
 builder.Services.AddSingleton<AudioVersionAudio>();
+builder.Services.Configure<ContentPageOptions>(builder.Configuration.GetSection(ContentPageOptions.Section));
+// A wrong address would end up on printed codes; it stops the start instead.
+ContentPageOptions.Validate(builder.Configuration[$"{ContentPageOptions.Section}:BaseUrl"]);
 builder.Services.AddHostedService(services => services.GetRequiredService<AudioVersionAudio>());
 builder.Services.AddSingleton(ToolbarScript.Load(builder.Configuration, builder.Environment.ContentRootPath));
 builder.Services.AddEqlioOpenApi();
@@ -159,6 +163,8 @@ app.MapSignLanguagePublicEndpoints();
 app.MapOpenApi(ApiDocumentation.DocumentPath).ExcludeFromDescription();
 // Shared reports for people without an account; the link's secret opens that one report only.
 app.MapSharedReportEndpoints();
+// Accessible content pages that QR codes on printed material open; no session, no cookie, nothing about the visitor kept.
+app.MapContentPagePublicEndpoints();
 // Turning the weekly digest off by the link in a digest; the link's signed token names the one user it is for.
 app.MapDigestUnsubscribe();
 // The SAML identity provider posts its response from its own site, so it cannot carry a request token.
@@ -200,6 +206,7 @@ api.MapReportEndpoints();
 api.MapToolbarEndpoints();
 api.MapSignLanguageEndpoints();
 api.MapAudioVersionEndpoints();
+api.MapContentPageEndpoints();
 api.MapAppearanceEndpoints();
 api.MapReportBrandingEndpoints();
 api.MapStorageEndpoints();

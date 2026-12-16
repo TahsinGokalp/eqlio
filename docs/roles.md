@@ -5,7 +5,7 @@ Every user of an installation has one of four roles. Each role may do everything
 | Role | What it adds |
 |---|---|
 | Viewer | Reads projects, scans, pages, the documents they link to and the media they show, issues with their comments, reports, audits, statements, conformance reports and rules. Changes nothing except their own password, notification settings (including the weekly digest), API tokens and conversations with the [assistant](assistant.md), whose questions they may ask; cannot comment and is not given issues. Does not see the installation's settings or any stored secret. |
-| Member | Starts and cancels scans, runs user flows, changes the status of issues, assigns issues, opens them in the project's issue tracker, comments on them and changes or deletes their own comments, asks the AI for explanations, fixes, alternative-text suggestions, scan summaries and AI reviews, reviews the alternative-text suggestions and the AI review's findings (dismissing them or recording them as issues), builds, deletes and shares reports by link and revokes shared links, makes, corrects, shares and deletes audio versions of documents and asks for their server-made audio, and works on audits: samples, checklist results, evidence, guided tests, the workspace's test steps, findings and assignments, confirming another person's results, retest rounds and audit templates, assistive technology and user test sessions, the Turkish review, statements, conformance reports and locking. |
+| Member | Starts and cancels scans, runs user flows, changes the status of issues, assigns issues, opens them in the project's issue tracker, comments on them and changes or deletes their own comments, asks the AI for explanations, fixes, alternative-text suggestions, scan summaries and AI reviews, reviews the alternative-text suggestions and the AI review's findings (dismissing them or recording them as issues), builds, deletes and shares reports by link and revokes shared links, makes, corrects, shares and deletes audio versions of documents and asks for their server-made audio, makes, changes and deletes the content pages that QR codes on printed material open, and works on audits: samples, checklist results, evidence, guided tests, the workspace's test steps, findings and assignments, confirming another person's results, retest rounds and audit templates, assistive technology and user test sessions, the Turkish review, statements, conformance reports and locking. |
 | Admin | Sees every project, whatever its team, and manages teams; changes and deletes anyone's comments; creates, changes and deletes projects with their toolbar, schedule, sign-in details, user flows, alerts, webhooks and issue tracker connection; deletes scans and audits; changes the AI providers, the mail server, the panel colour and the reports' name and logo; invites users with any role but owner; reads the audit log and sets how long it is kept. |
 | Owner | Changes roles, disables, enables and deletes users, invites owners, and sets up single sign-on. |
 
@@ -63,6 +63,12 @@ Every endpoint that needs a signed-in user, with the lowest role that may use it
 | `GET` | `/api/projects/{id:guid}/audio-versions/{versionId:guid}/export` | Viewer |
 | `GET` | `/api/projects/{id:guid}/audio-versions/{versionId:guid}/page` | Viewer |
 | `GET` | `/api/projects/{id:guid}/contrast-colors` | Viewer |
+| `GET` | `/api/projects/{id:guid}/content-pages` | Viewer |
+| `POST` | `/api/projects/{id:guid}/content-pages` | Member |
+| `DELETE` | `/api/projects/{id:guid}/content-pages/{pageId:guid}` | Member |
+| `GET` | `/api/projects/{id:guid}/content-pages/{pageId:guid}` | Viewer |
+| `PUT` | `/api/projects/{id:guid}/content-pages/{pageId:guid}` | Member |
+| `GET` | `/api/projects/{id:guid}/content-pages/{pageId:guid}/qr` | Viewer |
 | `DELETE` | `/api/projects/{id:guid}/report-logo` | Admin |
 | `GET` | `/api/projects/{id:guid}/report-logo` | Viewer |
 | `PUT` | `/api/projects/{id:guid}/report-logo` | Admin |
@@ -111,7 +117,7 @@ Every endpoint that needs a signed-in user, with the lowest role that may use it
 
 ### Shared report links
 
-The shared page itself (`/shared/<secret>`) needs no session and opens only its report ([reports.md](reports.md#sharing-by-link)) or audio version ([audio-versions.md](audio-versions.md#sharing-and-exporting)).
+The shared page itself (`/shared/<secret>`) needs no session and opens only its report ([reports.md](reports.md#sharing-by-link)) or audio version ([audio-versions.md](audio-versions.md#sharing-and-exporting)). A content page (`/c/<name>`) is public too and needs no session ([content-pages.md](content-pages.md)).
 
 | Method | Endpoint | Lowest role |
 |---|---|---|
