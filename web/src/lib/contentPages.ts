@@ -89,7 +89,7 @@ export function serverErrors(fields: Record<string, string[]>, language: string,
 }
 
 /**
- * The SVG drawn at `pixels` wide as a PNG, with its text in the device's sans-serif font. The server's PNG has the
+ * The SVG drawn about `pixels` wide as a PNG, with its text in the device's sans-serif font. The server's PNG has the
  * code and frame only, so the page makes the PNG from the SVG it previews.
  */
 export async function svgToPng(svg: Blob, pixels: number): Promise<Blob> {
@@ -98,10 +98,13 @@ export async function svgToPng(svg: Blob, pixels: number): Promise<Blob> {
     const image = new Image()
     image.src = url
     await image.decode()
+    // Whole pixels per module keep the squares' edges sharp, which readers need; the width is the nearest such one.
+    const modules = Number(/viewBox="0 0 ([\d.]+) /.exec(await svg.text())?.[1]) || 0
     const ratio = image.naturalHeight / image.naturalWidth || 1
+    const width = modules > 0 ? Math.max(2, Math.round(pixels / modules)) * modules : pixels
     const canvas = document.createElement('canvas')
-    canvas.width = pixels
-    canvas.height = Math.round(pixels * ratio)
+    canvas.width = width
+    canvas.height = Math.round(width * ratio)
     const context = canvas.getContext('2d')
     if (!context) throw new Error('No canvas')
     context.imageSmoothingEnabled = false
