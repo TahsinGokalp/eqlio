@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeftIcon, ClipboardCheckIcon, ContrastIcon, ExternalLinkIcon, EyeIcon, FileTextIcon, HandIcon, Link2OffIcon, ListFilterIcon, PencilIcon, PlayIcon, Trash2Icon, VolumeIcon } from '@lucide/vue'
+import { ArrowLeftIcon, ClipboardCheckIcon, ContrastIcon, ExternalLinkIcon, EyeIcon, FileTextIcon, HandIcon, Link2OffIcon, ListFilterIcon, PencilIcon, PlayIcon, QrCodeIcon, Trash2Icon, VolumeIcon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useLocaleFormats } from '@/lib/localeFormats'
 import { useRoute, useRouter } from 'vue-router'
@@ -440,6 +440,17 @@ async function deleted() {
           <RouterLink :to="{ name: 'project-audio-versions', params: { id: project.id } }" data-testid="project-audio-versions-link">
             <VolumeIcon aria-hidden="true" />
             {{ t('audioVersions.project.link') }}
+          </RouterLink>
+        </Button>
+      </section>
+
+      <section aria-labelledby="content-pages-heading" class="grid gap-3" data-testid="project-content-pages">
+        <h2 id="content-pages-heading" class="text-lg font-semibold">{{ t('contentPages.title') }}</h2>
+        <p class="max-w-3xl text-sm">{{ t('contentPages.project.intro') }}</p>
+        <Button as-child variant="outline" class="w-fit">
+          <RouterLink :to="{ name: 'project-content-pages', params: { id: project.id } }" data-testid="project-content-pages-link">
+            <QrCodeIcon aria-hidden="true" />
+            {{ t('contentPages.project.link') }}
           </RouterLink>
         </Button>
       </section>

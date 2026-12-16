@@ -73,6 +73,7 @@ import type { AiReviewFinding, AiReviewOverview, AiReviewSettings, AltTextList, 
 import type { AssistantConversation, AssistantConversationDetail, AssistantMessage, AssistantSettings } from '@/api'
 import type { ContrastColorList, SignLanguageLibrary, SignLanguageVideo } from '@/api'
 import type { AudioVersion, SpeechEngineInfo } from '@/api'
+import type { ContentPage } from '@/api'
 import type { AuditLogEntry, AuditLogSettings } from '@/api'
 import type { ReportLogo, ReportShare, ReportSharing } from '@/api'
 import type { IssueTracker, IssueTrackerLink } from '@/api'
@@ -248,6 +249,8 @@ export interface FakeApi {
   audioSpeech?: SpeechEngineInfo
   /** Sign-language videos by project id; a project without an entry has none. */
   signLanguage?: Record<string, SignLanguageLibrary>
+  /** Content pages by project id; a project without an entry has none. */
+  contentPages?: Record<string, ContentPage[]>
   /** The colours of the contrast failures in a project's latest scan, by project id; a project without one has no finished scan. */
   contrastColors?: Record<string, ContrastColorList>
   /** Stored AI summaries by scan; a summary request answers `summaryAnswer` (text, or an error code). */
@@ -2516,6 +2519,76 @@ export function installFakeApi(state: FakeApi) {
       }
       if (method === 'DELETE') {
         state.audioVersions[projectId!] = versions.filter((v) => v !== version)
+        return respond(204)
+      }
+    }
+
+    const contentRoute = /^\/api\/projects\/([^/]+)\/content-pages(?:\/([^/]+))?(?:\/(qr))?$/.exec(path)
+    if (contentRoute) {
+      const [, projectId, pageId, action] = contentRoute
+      if (!state.projects.some((p) => p.id === projectId)) return respond(404)
+      state.contentPages ??= {}
+      const pages = (state.contentPages[projectId!] ??= [])
+      const audioVersions = (state.audioVersions?.[projectId!] ?? []).map((v) => ({ id: v.id, title: v.title, language: v.language, confirmed: v.confirmed }))
+      const signLanguageVideos = (state.signLanguage?.[projectId!]?.videos ?? []).map((v) => ({ id: v.id, title: v.title, language: v.language }))
+      const check = (input: Record<string, unknown>) => {
+        const errors: Record<string, string[]> = {}
+        if (!String(input.title ?? '').trim()) errors.title = ['Enter a title.']
+        const hasText = Boolean(String(input.easyReadText ?? '').trim() || String(input.fullText ?? '').trim())
+        if (!input.audioVersionId && !input.signLanguageVideoId && !hasText) errors.alternatives = ['Offer at least one version.']
+        return errors
+      }
+      const apply = (page: ContentPage, input: Record<string, unknown>) => {
+        const confirmed = audioVersions.some((v) => v.id === input.audioVersionId && v.confirmed)
+        const easy = String(input.easyReadText ?? '').trim()
+        const full = String(input.fullText ?? '').trim()
+        Object.assign(page, {
+          title: String(input.title).trim(),
+          language: String(input.language),
+          audioVersionId: (input.audioVersionId as string | null) ?? null,
+          signLanguageVideoId: (input.signLanguageVideoId as string | null) ?? null,
+          easyReadText: easy || null,
+          fullText: full || null,
+          largePrint: Boolean(input.largePrint),
+          indexable: Boolean(input.indexable),
+          updatedAt: '2026-12-16T10:00:00Z',
+        })
+        page.alternatives = [
+          ...(confirmed ? (['audio'] as const) : []),
+          ...(page.signLanguageVideoId ? (['signLanguage'] as const) : []),
+          ...(easy ? (['easyRead'] as const) : []),
+          ...(full ? (['fullText'] as const) : []),
+          ...(page.largePrint && (easy || full) ? (['largePrint'] as const) : []),
+        ]
+      }
+      if (!pageId && method === 'GET') {
+        return respond(200, { items: pages, baseUrl: 'https://access.example.org', baseSource: 'contentPages', audioVersions, signLanguageVideos })
+      }
+      if (!pageId && method === 'POST') {
+        const errors = check(body)
+        if (Object.keys(errors).length) return respond(400, { errors })
+        const slug = body.unguessable ? 'a'.repeat(26) : `abcd${String(pages.length + 2).padStart(4, '2')}`
+        const page = contentPage({ id: `cp-${pages.length + 1}`, slug, path: `/c/${slug}`, address: `https://access.example.org/c/${slug}` })
+        apply(page, body)
+        pages.unshift(page)
+        return respond(201, page)
+      }
+      const page = pages.find((p) => p.id === pageId)
+      if (!page) return respond(404)
+      if (action === 'qr') {
+        const caption = address.searchParams.get('caption') ?? ''
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33"><title>QR code: ${caption} ${page.address}</title></svg>`
+        return new Response(svg, { status: 200, headers: { 'Content-Type': 'image/svg+xml' } })
+      }
+      if (method === 'GET') return respond(200, page)
+      if (method === 'PUT') {
+        const errors = check(body)
+        if (Object.keys(errors).length) return respond(400, { errors })
+        apply(page, body)
+        return respond(200, page)
+      }
+      if (method === 'DELETE') {
+        state.contentPages[projectId!] = pages.filter((p) => p !== page)
         return respond(204)
       }
     }
@@ -4979,6 +5052,29 @@ export function audioVersion(overrides: Partial<AudioVersion> = {}): AudioVersio
 }
 
 /** A project's sign-language library with one video bound to the home page and a section. */
+/** A content page with an easy-to-read text and the full text, opened 12 times. */
+export function contentPage(overrides: Partial<ContentPage> = {}): ContentPage {
+  return {
+    id: 'cp-1',
+    slug: 'abcd2345',
+    path: '/c/abcd2345',
+    address: 'https://access.example.org/c/abcd2345',
+    title: 'Bus timetable',
+    language: 'en',
+    audioVersionId: null,
+    signLanguageVideoId: null,
+    easyReadText: 'Buses run every day.',
+    fullText: 'Line 4 runs every ten minutes.',
+    largePrint: false,
+    indexable: false,
+    alternatives: ['easyRead', 'fullText'],
+    openCount: 12,
+    createdAt: '2026-12-15T10:00:00Z',
+    updatedAt: '2026-12-15T10:00:00Z',
+    ...overrides,
+  }
+}
+
 export function signLanguageLibrary(overrides: Partial<SignLanguageLibrary> = {}): SignLanguageLibrary {
   return {
     videos: [signLanguageVideo()],

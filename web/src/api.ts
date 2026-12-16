@@ -1187,6 +1187,73 @@ export const audioVersionExportPath = (projectId: string, versionId: string, aud
 /** The public list of a project's sign-language videos, which the visitor toolbar reads. */
 export const signLanguageManifestPath = (projectId: string) => `/sign-language/${projectId}/manifest.json`
 
+export type ContentAlternativeName = 'audio' | 'signLanguage' | 'easyRead' | 'fullText' | 'largePrint'
+
+/** An accessible content page: what a QR code on printed material opens. Its short address never changes. */
+export interface ContentPage {
+  id: string
+  /** The page's name in its short address. */
+  slug: string
+  /** `/c/<slug>` on the installation. */
+  path: string
+  /** The short address the QR code holds; null when the installation's address is not known. */
+  address: string | null
+  title: string
+  language: string
+  audioVersionId: string | null
+  signLanguageVideoId: string | null
+  easyReadText: string | null
+  fullText: string | null
+  largePrint: boolean
+  indexable: boolean
+  /** What visitors are offered now; an unconfirmed audio version is not. */
+  alternatives: ContentAlternativeName[]
+  /** How many times the page was opened, in total. */
+  openCount: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ContentPageList {
+  items: ContentPage[]
+  baseUrl: string | null
+  /** Where short addresses start: the content pages' own setting, the installation's address, or the address of this request. */
+  baseSource: 'contentPages' | 'publicUrl' | 'request'
+  audioVersions: { id: string; title: string; language: string; confirmed: boolean }[]
+  signLanguageVideos: { id: string; title: string; language: string }[]
+}
+
+export interface ContentPageInput {
+  title: string
+  language: string
+  audioVersionId: string | null
+  signLanguageVideoId: string | null
+  easyReadText: string
+  fullText: string
+  largePrint: boolean
+  indexable: boolean
+  /** On creation only: a long address that cannot be guessed. */
+  unguessable?: boolean
+}
+
+export type QrLevel = 'L' | 'M' | 'Q' | 'H'
+
+export interface QrOptions {
+  level: QrLevel
+  frame: boolean
+  caption: string
+  address: boolean
+}
+
+const contentPagesPath = (projectId: string) => `/api/projects/${encodeURIComponent(projectId)}/content-pages`
+
+/** The QR code as SVG, with its frame and lines of text. */
+export const contentPageQrPath = (projectId: string, pageId: string, options: QrOptions) => {
+  const query = new URLSearchParams({ format: 'svg', level: options.level, frame: String(options.frame), address: String(options.address) })
+  if (options.caption.trim()) query.set('caption', options.caption.trim())
+  return `${contentPagesPath(projectId)}/${encodeURIComponent(pageId)}/qr?${query}`
+}
+
 export const toolbarFeatures = ['text', 'spacing', 'font', 'colors', 'links', 'motion', 'guide', 'read'] as const
 export type ToolbarFeature = (typeof toolbarFeatures)[number]
 
@@ -4406,6 +4473,21 @@ export const api = {
     request<AudioVersion>(`${audioVersionsPath(projectId)}/${encodeURIComponent(versionId)}/audio`, { method: 'POST' }),
   deleteAudioVersionAudio: (projectId: string, versionId: string) =>
     request<AudioVersion>(`${audioVersionsPath(projectId)}/${encodeURIComponent(versionId)}/audio`, { method: 'DELETE' }),
+  listContentPages: (projectId: string) => request<ContentPageList>(contentPagesPath(projectId)),
+  createContentPage: (projectId: string, input: ContentPageInput) =>
+    request<ContentPage>(contentPagesPath(projectId), { method: 'POST', body: json(input) }),
+  getContentPage: (projectId: string, pageId: string) =>
+    request<ContentPage>(`${contentPagesPath(projectId)}/${encodeURIComponent(pageId)}`),
+  updateContentPage: (projectId: string, pageId: string, input: ContentPageInput) =>
+    request<ContentPage>(`${contentPagesPath(projectId)}/${encodeURIComponent(pageId)}`, { method: 'PUT', body: json(input) }),
+  deleteContentPage: (projectId: string, pageId: string) =>
+    request<void>(`${contentPagesPath(projectId)}/${encodeURIComponent(pageId)}`, { method: 'DELETE' }),
+  /** The page's QR code as SVG; a 400 names the options the server refused. */
+  getContentPageQr: async (projectId: string, pageId: string, options: QrOptions): Promise<Blob> => {
+    const response = await send(contentPageQrPath(projectId, pageId, options), {}, 'image/svg+xml')
+    if (!response.ok) throw failure(response, await readBody(response))
+    return response.blob()
+  },
   getSignLanguage: (projectId: string) => request<SignLanguageLibrary>(`/api/projects/${projectId}/sign-language`),
   uploadSignLanguageVideo: (projectId: string, input: SignLanguageVideoInput, file: File) => {
     const form = new FormData()
