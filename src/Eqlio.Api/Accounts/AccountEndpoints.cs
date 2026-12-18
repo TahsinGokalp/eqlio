@@ -136,6 +136,12 @@ public static class AccountEndpoints
         var sso = await db.SingleSignOnSettings.AsNoTracking()
             .Select(s => new { s.Enabled, s.LocalSignInDisabled })
             .FirstOrDefaultAsync(cancellationToken);
+        var saml = await db.SamlSettings.AsNoTracking()
+            .Select(s => new { s.Enabled, s.LocalSignInDisabled })
+            .FirstOrDefaultAsync(cancellationToken);
+        var ldap = await db.LdapSettings.AsNoTracking()
+            .Select(s => new { s.Enabled, s.LocalSignInDisabled })
+            .FirstOrDefaultAsync(cancellationToken);
         var setupRequired = !await users.Users.AnyAsync(cancellationToken);
         var user = context.User.Identity?.IsAuthenticated == true ? await users.GetUserAsync(context.User) : null;
         if (user?.DisabledAt is not null)
@@ -147,7 +153,11 @@ public static class AccountEndpoints
         return Results.Ok(new SessionResponse(
             setupRequired,
             user is null ? null : AccountUser.From(user),
-            new SignInMethods(!(sso?.LocalSignInDisabled ?? false), sso?.Enabled ?? false)));
+            new SignInMethods(
+                !(sso?.LocalSignInDisabled ?? false) && !(saml?.LocalSignInDisabled ?? false) && !(ldap?.LocalSignInDisabled ?? false),
+                sso?.Enabled ?? false,
+                saml?.Enabled ?? false,
+                ldap?.Enabled ?? false)));
     }
 
     private static async Task<IResult> Setup(
@@ -319,16 +329,16 @@ public static class AccountEndpoints
         return Results.NoContent();
     }
 
-    private static async Task SignInAsync(HttpContext context, SignInManager<EqlioUser> signIn, EqlioUser user)
+    internal static async Task SignInAsync(HttpContext context, SignInManager<EqlioUser> signIn, EqlioUser user, string? authenticationMethod = null)
     {
-        await signIn.SignInAsync(user, isPersistent: false);
+        await signIn.SignInAsync(user, isPersistent: false, authenticationMethod);
 
         // The request token is tied to the user, so issue one for the user who just signed in.
         context.User = await signIn.CreateUserPrincipalAsync(user);
         context.IssueRequestToken();
     }
 
-    private static IResult SignInFailedResult() =>
+    internal static IResult SignInFailedResult() =>
         Results.Problem(title: SignInFailed, statusCode: StatusCodes.Status401Unauthorized);
 
     internal static bool IsEmail(string? value) =>
@@ -419,7 +429,9 @@ public record AccountUser(Guid Id, string Email, UserRole Role, bool HasPassword
 }
 
 /// <param name="Local">Signing in with e-mail address and password is allowed.</param>
-/// <param name="SingleSignOn">The sign-in page offers the organisation's identity provider.</param>
-public record SignInMethods(bool Local, bool SingleSignOn);
+/// <param name="SingleSignOn">The sign-in page offers the organisation's OpenID Connect provider.</param>
+/// <param name="Saml">The sign-in page offers the organisation's SAML identity provider.</param>
+/// <param name="Ldap">The sign-in page offers signing in with a directory (LDAP) account.</param>
+public record SignInMethods(bool Local, bool SingleSignOn, bool Saml, bool Ldap);
 
 public record SessionResponse(bool SetupRequired, AccountUser? User, SignInMethods SignIn);

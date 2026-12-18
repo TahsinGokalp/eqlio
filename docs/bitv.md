@@ -56,6 +56,8 @@ The checklist lists every step in order. Each item carries `step` (the step numb
 - a clause outside chapter 9: the clause number (`/criteria/12.1.1`);
 - a check of BITV 2.0: its number (`/criteria/BITV-4.1`). It has no level and no rule, and is not applicable where the website is not one of a public body.
 
+For BITV-4.1, the project's **Sign language** page says whether a recorded German Sign Language video is bound to the whole home page and which other pages have one ([sign-language.md](sign-language.md#coverage)). That helps the check but does not replace it: whether the video explains the content, the navigation and the essentials of the statement is for a person to judge.
+
 An issue recorded from a part carries the whole criterion (1.1.1 for 9.1.1.1a), so it joins the project's issues for that criterion and its clause filter; the page of each part of a criterion lists the issues recorded from any of its parts in the audit. An issue recorded from a check of BITV 2.0 carries the check's number.
 
 The results table and its CSV download follow the steps; the CSV has the column `bitv_step`. The share of criteria met counts every step. The audit report names each row with its step, name, clause and WCAG criterion (*9.1.1.1a Grafische Bedienelemente haben eine Textalternative (EN 9.1.1.1, WCAG 1.1.1, Stufe A)*), or with its paragraph for a check of BITV 2.0, and says among its limits where the steps come from and that it is no test mark, seal or certificate.

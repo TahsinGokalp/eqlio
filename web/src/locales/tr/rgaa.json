@@ -1,0 +1,76 @@
+{
+  "standardName": "RGAA {version} (Fransa)",
+  "criterionColumn": "RGAA ölçütü",
+  "wcag": "WCAG {criteria}",
+  "form": {
+    "note": "RGAA'nın 106 ölçütü ve testleri, başvuru belgesinin yayımladığı gibi Fransızca gösterilir. Denetimin raporu ve beyanı Fransızca yazılır. Denetim sayfalardan bir örneklemi kapsar; bir sertifika ya da etiket değildir.",
+    "fixedLevel": "RGAA {version}, WCAG 2.1 A ve AA düzeylerine göre denetlenir."
+  },
+  "criterion": {
+    "topic": "Konu {number}",
+    "testsHeading": "Ölçütün testleri",
+    "testsIntro": "Bu ölçütün RGAA testleri, başvuru belgesinin yayımladığı gibi Fransızca. Bir sayfada, orada geçerli olan her test geçtiğinde ölçüt karşılanmış olur.",
+    "test": "Test {number}",
+    "wcagHeading": "WCAG başarı ölçütleri",
+    "wcagIntro": "Başvuru belgesi bu ölçütü şu WCAG 2.1 başarı ölçütleriyle eşleştirir:",
+    "source": "Kaynak:",
+    "licence": "Lisans:"
+  },
+  "results": {
+    "heading": "RGAA oranları",
+    "intro": "RGAA yöntemine göre hesaplanır: örneklemin herhangi bir sayfasında karşılanmayan ölçüt uygun değildir ve oranlar yalnızca geçerli ölçütleri sayar.",
+    "percentage": "Karşılanan RGAA ölçütlerinin payı: {value}",
+    "average": "Ortalama uygunluk oranı: {value}",
+    "notAvailable": "Oranlar henüz hesaplanamıyor: {count} sonuç (ölçüt ve sayfa) hâlâ açık. Her ölçütün örneklemdeki her sayfada bir sonucu olduğunda hesaplanırlar.",
+    "noneApplicable": "Geçerli bir ölçüt yok, bu yüzden oran da yok.",
+    "countsLabel": "Duruma göre RGAA ölçütleri",
+    "pagesHeading": "Sayfaya göre oran",
+    "pageRate": "{rate}: {conforming} uygun, {nonConforming} uygun değil, {notApplicable} uygulanamaz, {notTested} test edilmedi",
+    "noPageRate": "oran yok, geçerli ölçüt yok"
+  },
+  "status": {
+    "conforming": "Uygun",
+    "nonConforming": "Uygun değil",
+    "notApplicable": "Uygulanamaz",
+    "notTested": "Test edilmedi"
+  },
+  "report": {
+    "language": "Rapor Fransızca yazılır ve RGAA'nın örnek denetim raporunu izler."
+  },
+  "issues": {
+    "filter": "RGAA ölçütü",
+    "all": "Tüm RGAA ölçütleri",
+    "label": "RGAA {number}"
+  },
+  "statement": {
+    "template": "Fransa (RGAA)",
+    "templateHint": "Fransızca; RGAA'nın erişilebilirlik beyanı için belirlediği biçimde, denetimin oranlarıyla. Yalnızca RGAA'ya göre yapılan bir denetim için.",
+    "onlyFrance": "RGAA'ya göre yapılan bir denetim Fransız beyanıyla bildirilir; diğer şablonlar bu denetim için sunulmaz.",
+    "suggestedRule": "RGAA'nın kuralı: uygun olmayan hiçbir ölçüt yoksa tam uyumlu, ölçütlerin en az %50'si karşılanmışsa kısmen uyumlu, aksi hâlde uyumlu değil. Tam uyumu her zaman bir kişi seçer.",
+    "sections": {
+      "plans": "Erişilebilirlik planları",
+      "environment": "Beyanın nasıl hazırlandığı",
+      "recourse": "Başvuru yolları"
+    },
+    "fields": {
+      "multiYearPlanUrl": "Çok yıllı erişilebilirlik planının adresi",
+      "actionPlanUrl": "Bu yılın eylem planının adresi",
+      "technologies": "Sitenin yapıldığı teknolojiler",
+      "testEnvironment": "Test ortamı",
+      "tools": "Değerlendirmede kullanılan araçlar"
+    },
+    "hints": {
+      "plans": "RGAA'nın biçimi zorunlu olan çok yıllı plana ve bu yılın eylem planına bağlantı verir.",
+      "technologies": "Örneğin: HTML, CSS, JavaScript.",
+      "testEnvironment": "Denetimin yapıldığı tarayıcılar ve yardımcı teknolojiler; örneğin bir ekran okuyucu ve birlikte kullanıldığı tarayıcı.",
+      "tools": "Taslakta Eqlio yazılıdır; kullanılan diğer araçları ekleyin.",
+      "recourse": "Défenseur des droits'a başvuru yolu, beyanda RGAA'nın biçimindeki ifadeyle yazılır; girilecek bir şey yok.",
+      "pages": "Beyan, denetim örnekleminin sayfa adreslerini listeler: {count}."
+    },
+    "missing": {
+      "multiYearPlanUrl": "Çok yıllı planın adresi",
+      "technologies": "Kullanılan teknolojiler",
+      "testEnvironment": "Test ortamı"
+    }
+  }
+}

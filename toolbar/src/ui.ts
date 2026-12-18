@@ -15,6 +15,7 @@ import {
   type Lang,
   type Prefs,
 } from './settings'
+import type { SignMatch } from './sign'
 import type { Reader, ReadState } from './speech'
 import { TOOLBAR_CSS } from './styles'
 
@@ -69,6 +70,8 @@ export interface ToolbarOptions {
   hover?: string
   /** The settings the panel offers; all when left out. */
   features?: ReadonlySet<Feature>
+  /** Opens a sign-language video that belongs to this page; see setSign. */
+  onSign?: (match: SignMatch, opener: HTMLElement, messages: Messages) => void
 }
 
 export class Toolbar {
@@ -85,6 +88,7 @@ export class Toolbar {
   private play: HTMLButtonElement | null = null
   private open = false
   private guideY = -1
+  private signs: SignMatch[] = []
 
   constructor(doc: Document, prefs: Prefs, private readonly options: ToolbarOptions) {
     this.doc = doc
@@ -205,6 +209,7 @@ export class Toolbar {
     this.status = h(doc, 'p', { class: 'status', role: 'status' })
 
     const reading = this.has('read') ? this.readingControls(t) : []
+    const sign = this.signControls(t)
     const toggles = (['font', 'links', 'motion', 'guide'] as const).filter((id) => this.has(id))
     const sections: Node[] = []
     if (this.has('text')) {
@@ -228,6 +233,7 @@ export class Toolbar {
       { id: 'panel', class: 'panel', role: 'dialog', 'aria-labelledby': 'title', hidden: !this.open },
       h(doc, 'div', { class: 'head' }, h(doc, 'h2', { id: 'title' }, t.title), close),
       h(doc, 'p', {}, t.intro),
+      ...sign,
       ...sections,
       ...reading,
       h(doc, 'div', { class: 'field' }, h(doc, 'label', { for: 's-lang' }, t.lang), langSelect),
@@ -249,6 +255,40 @@ export class Toolbar {
     this.root.replaceChildren(rootEl)
 
     if (focused) (this.root.getElementById(focused) as HTMLElement | null)?.focus()
+  }
+
+  /** The sign-language videos that belong to this page, offered only when there are any. */
+  setSign(matches: SignMatch[]): void {
+    const key = (list: SignMatch[]) => list.map((m) => `${m.video.id}:${m.kind}:${m.name}`).join('|')
+    if (key(matches) === key(this.signs) && matches.every((m, i) => m.target === this.signs[i]?.target)) return
+    this.signs = matches
+    this.render()
+  }
+
+  private signControls(t: Messages): Node[] {
+    const doc = this.doc
+    if (this.signs.length === 0 || !this.options.onSign) return []
+    const buttons = this.signs.map((match, index) => {
+      const detail =
+        match.kind === 'section' && match.name ? t.signSection.replace('{name}', match.name)
+        : match.kind === 'document' ? t.signDocument.replace('{name}', match.name)
+        : match.kind === 'video' ? t.signWithVideo
+        : ''
+      const button = h(doc, 'button', { type: 'button', id: `sl-${index}`, class: 'btn sign' }, match.video.title)
+      if (detail) button.append(h(doc, 'span', { class: 'detail' }, detail))
+      button.addEventListener('click', () => this.options.onSign?.(match, this.launch, this.t))
+      return button
+    })
+    return [
+      h(
+        doc,
+        'fieldset',
+        { class: 'signs' },
+        h(doc, 'legend', {}, t.sign),
+        h(doc, 'p', { class: 'hint' }, t.signHint),
+        h(doc, 'div', { class: 'list' }, ...buttons),
+      ),
+    ]
   }
 
   /** Start/pause/resume, stop and speed; nothing when the browser cannot speak. */

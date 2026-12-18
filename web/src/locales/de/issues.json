@@ -284,7 +284,9 @@
     "context": "(alle {count} Probleme, die zu den Filtern passen) | (das Problem, das zu den Filtern passt) | (alle {count} Probleme, die zu den Filtern passen)"
   },
   "source": {
-    "manual": "Von Hand gefunden"
+    "manual": "Von Hand gefunden",
+    "userTest": "Aus einem Nutzertest",
+    "aiReview": "Aus der KI-Prüfung"
   },
   "manual": {
     "heading": "In einem manuellen Audit gefunden",
@@ -293,7 +295,11 @@
     "selector": "Element",
     "audit": "Audit",
     "auditGone": "Das Audit wurde entfernt.",
-    "recorded": "Erfasst"
+    "recorded": "Erfasst",
+    "userTest": "Testsitzung",
+    "userTestLink": "Testsitzung öffnen",
+    "aiReviewHeading": "Aus der KI-Prüfung erfasst",
+    "aiReviewIntro": "Ein Mensch hat diesen Befund der KI-Prüfung ({kind}) bestätigt und als Problem erfasst. Scans ändern seinen Status nicht."
   },
   "assign": {
     "heading": "Zuständig",

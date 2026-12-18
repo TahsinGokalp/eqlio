@@ -1,0 +1,184 @@
+{
+  "title": "Werkruimte: {name}",
+  "titleLoading": "Werkruimte van de audit",
+  "documentTitle": "Werkruimte: {name}",
+  "backToAudit": "Terug naar de audit",
+  "progress": "{checked} van {total} criteria hebben een resultaat",
+  "round": "Hertestronde {round}",
+  "secondReviewOn": "tweede persoon bevestigt resultaten",
+  "notFound": "Deze audit is niet gevonden.",
+  "loadFailed": "De werkruimte kon niet worden geladen. Probeer het opnieuw.",
+  "locked": "Deze audit is als voltooid vergrendeld. De stappen, resultaten, bevindingen en het bewijs kunnen worden gelezen, maar niet gewijzigd.",
+  "saving": "Bezig met opslaan…",
+  "saveFailed": "De wijziging kon niet worden opgeslagen. Probeer het opnieuw.",
+  "linkHeading": "Werkruimte",
+  "linkIntro": "Controleer elk criterium stap voor stap op elke steekproefpagina, met daarnaast wat de scan heeft gevonden en het bewijs. Leg bevindingen vast, wijs criteria en pagina's toe aan mensen en bevestig elkaars resultaten.",
+  "open": "Werkruimte openen",
+  "navigator": "Pagina's en criteria",
+  "page": "Steekproefpagina",
+  "wholeCriterion": "Het hele criterium (alle pagina's)",
+  "criteria": "Criteria",
+  "filter": {
+    "label": "Tonen",
+    "all": "Alle criteria",
+    "mine": "Aan mij toegewezen",
+    "open": "Zonder resultaat",
+    "failed": "Gefaald",
+    "none": "Geen enkel criterium komt overeen."
+  },
+  "stepsAnswered": "{answered} van {total} stappen",
+  "findingCount": "geen bevindingen | 1 bevinding | {count} bevindingen",
+  "checkedBy": "Gecontroleerd door: {people}",
+  "stepsHeading": "Teststappen",
+  "noSteps": "Dit item heeft geen teststappen. Gebruik de handleiding in de checklist en leg hieronder het resultaat vast.",
+  "step": {
+    "heading": "Stap {number}",
+    "do": "Doen",
+    "expect": "Verwacht",
+    "tools": "Met",
+    "result": "Resultaat van stap {number}",
+    "note": "Opmerking bij stap {number}"
+  },
+  "tool": {
+    "visual": "het bekijken van de pagina",
+    "keyboard": "het toetsenbord",
+    "screenReader": "een schermlezer",
+    "devTools": "de ontwikkelaarstools van de browser",
+    "zoom": "zoomen in de browser",
+    "contrastTool": "een contrastcontrole",
+    "pointer": "een muis of aanraking",
+    "textSpacing": "een stijl voor tekstafstand",
+    "mediaPlayer": "de mediaspeler",
+    "device": "een mobiel apparaat"
+  },
+  "result": {
+    "pageHeading": "Resultaat op deze pagina",
+    "wholeHeading": "Resultaat voor het hele criterium",
+    "suggested": "De stappen komen samen op: {outcome}. Jij beslist over het resultaat.",
+    "useSuggested": "Resultaat van de stappen gebruiken",
+    "saved": "Resultaat opgeslagen."
+  },
+  "conflict": {
+    "text": "{user} heeft dit gewijzigd nadat je het opende. Er is niets overschreven. Vergelijk de twee en kies.",
+    "theirs": "Opgeslagen versie",
+    "mine": "Jouw versie",
+    "keepMine": "Mijn versie opslaan",
+    "useTheirs": "Opgeslagen versie gebruiken",
+    "announce": "Stap {step} is door iemand anders gewijzigd. Vergelijk de twee versies."
+  },
+  "assign": {
+    "criterion": "Criterium gecontroleerd door",
+    "page": "Pagina gecontroleerd door",
+    "nobody": "Niemand",
+    "saved": "Toewijzing opgeslagen."
+  },
+  "review": {
+    "heading": "Bevestiging door een tweede persoon",
+    "by": "Bevestigd door {user} op {date}.",
+    "confirm": "Deze resultaten bevestigen",
+    "withdraw": "Bevestiging intrekken",
+    "confirmed": "Resultaten bevestigd.",
+    "withdrawn": "Bevestiging ingetrokken.",
+    "notAllowed": "Je kunt deze resultaten niet bevestigen.",
+    "reason": {
+      "notChecked": "Het criterium heeft nog geen resultaat om te bevestigen.",
+      "ownResults": "Je hebt resultaten van dit criterium vastgelegd. Iemand anders moet ze bevestigen.",
+      "reviewed": "De resultaten zijn bevestigd.",
+      "open": "De resultaten wachten op bevestiging door een tweede persoon."
+    }
+  },
+  "secondReview": {
+    "label": "Een tweede persoon bevestigt de resultaten",
+    "hint": "Voordat de audit kan worden vergrendeld, moet elk criterium met een resultaat worden bevestigd door iemand die de resultaten ervan niet heeft vastgelegd. Na een wijziging van de resultaten is een nieuwe bevestiging nodig."
+  },
+  "finding": {
+    "heading": "Bevindingen",
+    "empty": "Geen bevindingen vastgelegd voor dit criterium.",
+    "new": "Nieuwe bevinding vastleggen",
+    "add": "Bevinding vastleggen",
+    "save": "Bevinding opslaan",
+    "edit": "Wijzigen",
+    "remove": "Verwijderen",
+    "confirmRemove": "Bevinding ‘{title}’ verwijderen?",
+    "saved": "Bevinding ‘{title}’ opgeslagen.",
+    "removed": "Bevinding ‘{title}’ verwijderd.",
+    "title": "Beschrijving",
+    "severity": "Ernst",
+    "users": "Getroffen gebruikers",
+    "pages": "Pagina's",
+    "pagesHint": "Vink elke steekproefpagina aan waarop het voorkomt; als je niets aanvinkt, gaat het over de hele site.",
+    "wholeSite": "De hele site",
+    "steps": "Stappen om het te reproduceren",
+    "recommendation": "Aanbeveling",
+    "errors": {
+      "title": "Voer een beschrijving van maximaal 300 tekens in.",
+      "text": "Gebruik maximaal 4000 tekens.",
+      "invalid": "Controleer de velden van de bevinding."
+    }
+  },
+  "users": {
+    "blind": "Blinde mensen",
+    "lowVision": "Slechtziende mensen",
+    "colourVision": "Mensen met kleurenblindheid",
+    "hearing": "Dove en slechthorende mensen",
+    "mobility": "Mensen met een motorische beperking",
+    "cognitive": "Mensen met een cognitieve beperking of leerstoornis",
+    "speech": "Mensen met een spraakbeperking",
+    "seizures": "Mensen met fotosensitieve epilepsie"
+  },
+  "retest": {
+    "label": "Hertest van ‘{title}’",
+    "pending": "Nog niet opnieuw gecontroleerd",
+    "fixed": "Opgelost",
+    "persists": "Nog aanwezig",
+    "saved": "‘{title}’: {state}.",
+    "conflict": "Iemand anders heeft deze bevinding gewijzigd. Ze is opnieuw geladen; kies opnieuw.",
+    "start": "Hertestronde starten",
+    "starting": "Starten…",
+    "started": "Hertestronde ‘{name}’ gestart.",
+    "startFailed": "De hertestronde kon niet worden gestart. Probeer het opnieuw.",
+    "hint": "Een hertestronde neemt de norm en de steekproef van deze audit over. Geslaagde criteria behouden hun resultaten; gefaalde worden opnieuw gecontroleerd, en elke bevinding wordt gemarkeerd als opgelost of nog aanwezig. Het rapport vergelijkt de twee rondes.",
+    "previous": "De vorige ronde",
+    "next": "Hertestronde openen"
+  },
+  "context": "Op deze pagina",
+  "automated": {
+    "heading": "Wat de scan heeft gevonden",
+    "counts": "Fouten: {failures}. Te beoordelen: {review}.",
+    "none": "De scan heeft hier niets gevonden voor dit criterium."
+  },
+  "evidence": {
+    "step": "Hoort bij",
+    "ofResult": "Het resultaat",
+    "missing": "Kies een bestand of voer een waarde in.",
+    "invalid": "Controleer het bewijs: een afbeelding (PNG, JPEG of WebP, tot 10 MB), een volledig adres of een selector.",
+    "added": "Bewijs toegevoegd.",
+    "removed": "Bewijs verwijderd."
+  },
+  "shortcuts": {
+    "heading": "Sneltoetsen",
+    "toggle": "Sneltoetsen van één toets gebruiken",
+    "hint": "Standaard uit. Ze werken alleen buiten tekstvelden en kunnen hier weer worden uitgezet.",
+    "criteria": "volgend of vorig criterium",
+    "pages": "volgende of vorige pagina"
+  },
+  "templates": {
+    "heading": "Auditsjablonen",
+    "intro": "Sla een norm, het niveau ervan en de bevestiging door een tweede persoon op als sjabloon, en start latere audits daarmee.",
+    "choose": "Starten vanuit een sjabloon",
+    "chooseHint": "Vult de norm en instellingen hieronder in; je kunt ze nog wijzigen.",
+    "none": "Geen sjabloon",
+    "empty": "Er zijn nog geen sjablonen.",
+    "name": "Naam van het sjabloon",
+    "nameHint": "Slaat de norm en instellingen op die in het formulier hierboven zijn gekozen.",
+    "save": "Opslaan als sjabloon",
+    "saved": "Sjabloon ‘{name}’ opgeslagen.",
+    "remove": "Verwijderen",
+    "removed": "Sjabloon ‘{name}’ verwijderd.",
+    "confirmRemove": "Sjabloon ‘{name}’ verwijderen? Audits die ermee zijn gestart, behouden hun instellingen.",
+    "errors": {
+      "name": "Voer een naam van maximaal 200 tekens in.",
+      "taken": "Controleer de naam: er bestaat mogelijk al een sjabloon met deze naam."
+    }
+  }
+}

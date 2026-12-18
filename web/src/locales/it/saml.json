@@ -1,0 +1,81 @@
+{
+  "heading": "Provider di identità SAML 2.0",
+  "intro": "Consenti agli utenti di accedere tramite un provider di identità SAML 2.0, come Keycloak, Microsoft Entra ID, AD FS, Shibboleth o SimpleSAMLphp. Può essere attivo insieme al provider OpenID Connect; le regole sugli account sono le stesse.",
+  "notConfigured": "Non è impostato alcun provider di identità SAML.",
+  "enabledState": "La pagina di accesso offre il provider di identità SAML.",
+  "disabledState": "Un provider di identità SAML è salvato ma disattivato; la pagina di accesso non lo offre.",
+  "serviceProvider": {
+    "heading": "Eqlio presso il provider di identità",
+    "hint": "Inserisci questi dati presso il provider di identità oppure fagli importare i metadati di Eqlio. Le risposte devono essere firmate; le richieste di Eqlio non lo sono.",
+    "entityId": "ID entità (audience)",
+    "acsUrl": "Assertion consumer service (HTTP-POST)",
+    "metadataUrl": "Metadati di Eqlio"
+  },
+  "source": {
+    "legend": "Metadati del provider di identità",
+    "hint": "Eqlio si fida solo dei certificati di firma presenti in questi metadati.",
+    "url": "Leggili da un indirizzo",
+    "file": "Carica o incolla il file dei metadati"
+  },
+  "metadataUrl": "Indirizzo dei metadati",
+  "metadataUrlHint": "Per esempio https://login.example.org/realms/staff/protocol/saml/descriptor. Viene riletto una volta al giorno, così un nuovo certificato viene recepito.",
+  "metadataFile": "File dei metadati",
+  "metadataXml": "XML dei metadati",
+  "metadataXmlHint": "Scegli il file qui sopra o incollane il contenuto. Lascia vuoto per mantenere i metadati salvati.",
+  "provider": {
+    "heading": "Provider di identità salvato",
+    "entityId": "ID entità",
+    "ssoUrl": "Indirizzo di accesso",
+    "readAt": "Metadati letti",
+    "certificates": "Certificati di firma",
+    "certificate": "{subject}, valido fino al {date}",
+    "expired": "scaduto",
+    "signedRequests": "Il provider di identità richiede richieste firmate, che Eqlio non invia. Disattiva questo requisito per il client Eqlio.",
+    "metadataError": "I metadati salvati non sono utilizzabili: {error}",
+    "refresh": "Rileggi i metadati",
+    "refreshing": "Lettura…",
+    "refreshed": "I metadati sono stati riletti.",
+    "refreshFailed": {
+      "provider": "Non è stato possibile leggere l'indirizzo dei metadati; restano i metadati salvati.",
+      "entityIdChanged": "I metadati ora indicano un altro provider di identità. Salva le impostazioni per passare a quello.",
+      "noAddress": "I metadati sono stati caricati, quindi non c'è un indirizzo da cui rileggerli.",
+      "notConfigured": "Salva prima un provider di identità SAML.",
+      "other": "Non è stato possibile rileggere i metadati."
+    }
+  },
+  "attributes": {
+    "heading": "Attributi",
+    "hint": "Nomi degli attributi nell'asserzione del provider di identità; corrispondono sia il nome sia il nome descrittivo dell'attributo.",
+    "email": "Attributo dell'indirizzo e-mail",
+    "emailHint": "email se vuoto. Se l'attributo manca, si usa un name ID nel formato indirizzo e-mail.",
+    "name": "Attributo del nome (facoltativo)",
+    "nameHint": "Scritto nel registro del server all'accesso, per esempio displayName.",
+    "role": "Attributo di gruppo o ruolo",
+    "roleHint": "Per esempio groups o http://schemas.microsoft.com/ws/2008/06/identity/claims/groups. Associa anche i gruppi ai team."
+  },
+  "trustEmailLegend": "Indirizzi e-mail",
+  "trustEmailHint": "SAML non ha un modo standard per indicare che un indirizzo è stato verificato. Senza questa opzione, un indirizzo non collega un account esistente né ne crea uno; accedono solo gli account già collegati al provider.",
+  "trustEmail": "Il provider di identità verifica gli indirizzi e-mail che invia",
+  "enabled": "Offri l'accesso con il provider di identità SAML",
+  "localSignInHint": "Devi prima aver effettuato l'accesso tu stesso con il provider di identità SAML. Se smette di funzionare, un proprietario può riattivare l'accesso con password dalla riga di comando del server (vedi la guida SAML).",
+  "save": "Salva SAML",
+  "saved": "Le impostazioni SAML sono state salvate.",
+  "saveFailed": "Non è stato possibile salvare le impostazioni SAML.",
+  "remove": "Rimuovi il provider di identità SAML",
+  "removed": "Il provider di identità SAML è stato rimosso; gli account collegati restano collegati.",
+  "removeFailed": "Non è stato possibile rimuovere il provider di identità SAML.",
+  "errors": {
+    "metadataUrl": "Inserisci l'indirizzo dei metadati, che inizi con https://, o verifica che il provider di identità risponda lì.",
+    "metadataXml": "Il file non contiene metadati SAML 2.0 di un provider di identità utilizzabili, con un certificato di firma e un indirizzo di accesso HTTP-Redirect.",
+    "metadataRequired": "Inserisci l'indirizzo dei metadati, oppure scegli o incolla il file dei metadati.",
+    "emailAttribute": "Inserisci il nome dell'attributo senza spazi, al massimo 300 caratteri.",
+    "nameAttribute": "Inserisci il nome dell'attributo senza spazi, al massimo 300 caratteri.",
+    "roleAttribute": "Inserisci il nome dell'attributo senza spazi, al massimo 300 caratteri.",
+    "roleAttributeRequired": "Inserisci l'attributo che contiene i gruppi o i ruoli.",
+    "fileUnreadable": "Non è stato possibile leggere il file.",
+    "localSignIn": {
+      "linkFirst": "Accedi una volta tu stesso con il provider di identità SAML prima di disattivare l'accesso con password, per non chiuderti fuori.",
+      "notEnabled": "Offri l'accesso con il provider di identità SAML prima di disattivare l'accesso con password."
+    }
+  }
+}

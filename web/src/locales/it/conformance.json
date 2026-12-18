@@ -1,0 +1,188 @@
+{
+  "title": "Rapporti di conformità sull'accessibilità",
+  "documentTitle": "Rapporti di conformità sull'accessibilità: {name}",
+  "intro": "Prepara da questo audit la bozza di un rapporto di conformità sull'accessibilità, come quelli che chiedono spesso gli acquirenti di software: i dati del prodotto e, per ogni criterio, un livello di conformità con osservazioni. L'audit suggerisce un livello; una persona lo sceglie e scrive le osservazioni.",
+  "responsibility": "L'azienda che pubblica un rapporto di conformità è responsabile di ciò che vi è scritto. Eqlio prepara una bozza dall'audit; i livelli e le osservazioni sono scelti e scritti da persone, e il rapporto non è una certificazione.",
+  "auditIntro": "Prepara da questo audit completato la bozza di un rapporto di conformità sull'accessibilità: WCAG, Section 508, UE (EN 301 549) o internazionale.",
+  "auditIntroUnlocked": "Quando l'audit è completato e bloccato, se ne può ricavare la bozza di un rapporto di conformità sull'accessibilità.",
+  "open": "Rapporti di conformità",
+  "backToAudit": "Torna all'audit",
+  "notFound": "Impossibile trovare questo audit.",
+  "loadFailed": "Impossibile caricare i rapporti di conformità. Riprova più tardi.",
+  "listHeading": "Rapporti di conformità di questo audit",
+  "empty": "Da questo audit non è ancora stato preparato nessun rapporto di conformità.",
+  "noProduct": "Nessun nome del prodotto",
+  "undecidedCount": "Un criterio non ha ancora un livello | {count} criteri non hanno ancora un livello",
+  "missingCount": "Manca un elemento obbligatorio | Mancano {count} elementi obbligatori",
+  "incompleteCount": "Non completo: un criterio non valutato | Non completo: {count} criteri non valutati",
+  "ready": "Pronto per i file",
+  "updated": "Ultima modifica: {date}",
+  "unsupported": "Un rapporto di conformità si prepara da un audit rispetto alle WCAG o alla EN 301 549.",
+  "notCompleted": "Un rapporto di conformità si prepara da un audit completato. Prima completa l'audit e bloccalo nella checklist.",
+  "openChecklist": "Apri la checklist",
+  "newHeading": "Prepara un rapporto di conformità",
+  "editionLegend": "Edizione",
+  "edition": {
+    "wcag": "WCAG",
+    "section508": "Section 508",
+    "eu": "UE (EN 301 549)",
+    "international": "Internazionale"
+  },
+  "editionHint": {
+    "wcag": "I criteri di successo WCAG della versione dell'audit, livelli A e AA (e AAA per un audit di livello AAA).",
+    "section508": "I criteri di successo WCAG e i capitoli degli standard Revised Section 508 degli Stati Uniti: criteri di prestazione funzionale, hardware, software, e documentazione e servizi di supporto.",
+    "eu": "I criteri di successo WCAG e le clausole della norma europea EN 301 549 V3.2.1 che non sono criteri di successo WCAG.",
+    "international": "I criteri di successo WCAG, i capitoli della Revised Section 508 e le clausole della EN 301 549 in un unico rapporto."
+  },
+  "language": "Lingua del rapporto",
+  "languageHint": "Un rapporto di conformità è scritto in inglese, turco o tedesco, qualunque sia la lingua di questa interfaccia.",
+  "create": "Prepara il rapporto",
+  "creating": "Preparazione…",
+  "createFailed": "Impossibile preparare il rapporto. Riprova.",
+  "level": {
+    "supports": "Supporta",
+    "partiallySupports": "Supporta parzialmente",
+    "doesNotSupport": "Non supporta",
+    "notApplicable": "Non applicabile",
+    "notEvaluated": "Non valutato"
+  },
+  "standard": {
+    "wcag": "WCAG {version}",
+    "section508": "Revised Section 508",
+    "en301549": "EN 301 549"
+  },
+  "chapter": {
+    "success_criteria_level_a": "Criteri di successo, livello A",
+    "success_criteria_level_aa": "Criteri di successo, livello AA",
+    "success_criteria_level_aaa": "Criteri di successo, livello AAA",
+    "functional_performance_criteria": "Capitolo 3: Criteri di prestazione funzionale",
+    "hardware": "Capitolo 4: Hardware",
+    "software": "Capitolo 5: Software",
+    "support_documentation_and_services": "Capitolo 6: Documentazione e servizi di supporto",
+    "en_301_549_functional_performance": "Clausola 4: Dichiarazioni sulle prestazioni funzionali",
+    "en_301_549_generic_requirements": "Clausola 5: Requisiti generici",
+    "en_301_549_ict_with_two-way_voice": "Clausola 6: ICT con comunicazione vocale bidirezionale",
+    "en_301_549_ict_with_video": "Clausola 7: ICT con funzionalità video",
+    "en_301_549_hardware": "Clausola 8: Hardware",
+    "en_301_549_web": "Clausola 9: Web",
+    "en_301_549_non-web-documents": "Clausola 10: Documenti non web",
+    "en_301_549_software": "Clausola 11: Software",
+    "en_301_549_documentation_and_support_services": "Clausola 12: Documentazione e servizi di supporto",
+    "en_301_549_ict_providing_relay_or_emergency_service_access": "Clausola 13: ICT che forniscono accesso a servizi di ritrasmissione o di emergenza"
+  },
+  "files": {
+    "heading": "HTML e PDF",
+    "intro": "Una pagina HTML accessibile e lo stesso rapporto come PDF con tag, nella lingua del rapporto. Mostrano il rapporto così come era salvato al momento della loro creazione.",
+    "incomplete": "Al rapporto manca ancora del contenuto obbligatorio. Vedi l'elenco in cima alla pagina.",
+    "language": "I file sono scritti in {language}, la lingua del rapporto.",
+    "create": "Crea i file"
+  },
+  "downloads": {
+    "heading": "Documento modificabile e OpenACR",
+    "intro": "Un documento di videoscrittura (.docx) da modificare ancora, e il rapporto come file OpenACR (YAML), il formato leggibile dalle macchine del progetto OpenACR della GSA. Entrambi sono creati dal rapporto così come è stato salvato l'ultima volta.",
+    "notYet": "Disponibile quando c'è il contenuto obbligatorio e ogni criterio ha un livello.",
+    "document": "Scarica il documento (.docx)",
+    "openacr": "Scarica OpenACR (YAML)"
+  },
+  "editor": {
+    "title": "Rapporto di conformità",
+    "documentTitle": "Rapporto di conformità: {edition}",
+    "back": "Torna ai rapporti di conformità",
+    "notFound": "Impossibile trovare questo rapporto di conformità.",
+    "fromAudit": {
+      "heading": "Dall'audit",
+      "counts": "{total} criteri: {passed} superati, {failed} non superati, {notApplicable} non applicabili, {notEvaluated} non valutati.",
+      "suggestions": "Ogni criterio mostra il livello indicato dall'audit: superato corrisponde a supporta; un fallimento su meno della metà delle pagine del campione, a supporta parzialmente; un fallimento su più pagine o per l'intero criterio, a non supporta; non valutato resta non valutato. Nulla viene scelto al posto tuo."
+    },
+    "suggestions": {
+      "button": "Usa i suggerimenti dell'audit",
+      "count": "Nessun suggerimento da usare. | Un criterio o capitolo senza livello può ricevere il suggerimento. | {count} criteri o capitoli senza livello possono ricevere il suggerimento.",
+      "applied": "Suggerimenti usati: {levels} livelli, {chapters} capitoli esclusi come non applicabili. Controllali e salva."
+    },
+    "incomplete": "Finché un criterio è segnato come non valutato, il rapporto indica che non è completo. | Finché {count} criteri sono segnati come non valutati, il rapporto indica che non è completo.",
+    "missing": {
+      "heading": "Prima di poter creare i file",
+      "intro": "I file vengono creati quando sono indicati questi elementi:",
+      "levels": "Un livello per un altro criterio | Un livello per altri {count} criteri"
+    },
+    "sections": {
+      "product": "Prodotto",
+      "contact": "Azienda e contatto",
+      "evaluation": "Valutazione"
+    },
+    "fields": {
+      "productName": "Nome del prodotto",
+      "productVersion": "Versione",
+      "productDescription": "Descrizione del prodotto",
+      "reportDate": "Data del rapporto",
+      "vendorName": "Azienda",
+      "contactName": "Persona di contatto",
+      "contactEmail": "E-mail di contatto",
+      "contactPhone": "Telefono di contatto",
+      "contactUrl": "Pagina web di contatto",
+      "authorName": "Preparato da",
+      "authorCompany": "Organizzazione di chi l'ha preparato",
+      "authorEmail": "E-mail di chi l'ha preparato",
+      "notes": "Note",
+      "evaluationMethods": "Metodi di valutazione usati",
+      "legalDisclaimer": "Esclusione di responsabilità"
+    },
+    "hints": {
+      "vendorName": "Il titolo del rapporto è \"[azienda] Accessibility Conformance Report\".",
+      "author": "Quando il rapporto è stato preparato da qualcuno diverso dall'azienda, ad esempio una terza parte:",
+      "evaluationMethods": "Come è stato testato il prodotto: ad esempio un audit manuale di un campione di pagine con la tastiera e con screen reader, e verifiche automatiche."
+    },
+    "chapters": {
+      "heading": "Criteri",
+      "intro": "Scegli un livello per ogni criterio e spiegalo nelle osservazioni. Un capitolo che non si applica al prodotto, come l'hardware per un sito web, può essere escluso per intero.",
+      "navLabel": "Capitoli",
+      "leftOut": "escluso come non applicabile",
+      "undecided": "un criterio senza livello | {count} criteri senza livello",
+      "seeWcag": "I requisiti della clausola 9 sono i criteri di successo WCAG dei livelli A e AA; sono riportati nelle tabelle WCAG.",
+      "notApplicable": "Questo capitolo non si applica al prodotto",
+      "usuallyNotApplicable": "Di solito escluso per un sito web.",
+      "notes": "Note su {chapter}"
+    },
+    "row": {
+      "audit": "Audit: {facts}.",
+      "notInAudit": "non fa parte dell'audit",
+      "status": {
+        "passed": "superato",
+        "failed": "non superato",
+        "notApplicable": "non applicabile",
+        "notEvaluated": "non valutato"
+      },
+      "failedPages": "{status} su {failed} di {checked} pagine verificate",
+      "suggested": "Suggerito: {level}.",
+      "note": "Nota dell'audit: {note}",
+      "level": "Livello per {number}",
+      "choose": "Scegli un livello",
+      "useSuggestion": "Usa il suggerimento",
+      "useSuggestionLabel": "per {number}",
+      "suggestionUsed": "{number}: scelto {level}.",
+      "remarks": "Osservazioni su {number}"
+    },
+    "errors": {
+      "url": "Inserisci un indirizzo che inizia con https:// o http://.",
+      "email": "Inserisci un indirizzo e-mail valido.",
+      "length": "Il testo è troppo lungo.",
+      "entries": "Impossibile salvare alcuni livelli o osservazioni. Controlla le osservazioni: ciascuna può contenere al massimo 2000 caratteri."
+    },
+    "unsaved": "Le modifiche vengono conservate quando salvi. Un criterio non ha ancora un livello. | Le modifiche vengono conservate quando salvi. {count} criteri non hanno ancora un livello.",
+    "save": "Salva il rapporto",
+    "saving": "Salvataggio…",
+    "saved": "Il rapporto è stato salvato.",
+    "saveFailed": "Impossibile salvare il rapporto. Riprova.",
+    "delete": {
+      "heading": "Elimina questo rapporto",
+      "intro": "Eliminando il rapporto si eliminano anche i suoi file. L'audit non viene modificato.",
+      "button": "Elimina il rapporto",
+      "title": "Eliminare questo rapporto di conformità?",
+      "body": "Il rapporto e i suoi file vengono eliminati. L'operazione non può essere annullata.",
+      "confirm": "Elimina",
+      "deleting": "Eliminazione…",
+      "done": "Il rapporto è stato eliminato.",
+      "failed": "Impossibile eliminare il rapporto. Riprova."
+    }
+  }
+}

@@ -40,6 +40,7 @@ public static class EqlioServices
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<AiService>();
         services.AddScoped<Ai.AltText.IAltTextSuggester, Ai.AltText.AltTextSuggester>();
+        services.AddScoped<Ai.Review.IAiReviewer, Ai.Review.AiReviewer>();
         services.AddScoped<Ai.Summary.ScanSummarizer>();
 
         // Time-outs are per attempt and set by AiService; header values (the API key) never reach the logs. Redirects

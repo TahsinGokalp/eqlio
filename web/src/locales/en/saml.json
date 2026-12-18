@@ -1,0 +1,81 @@
+{
+  "heading": "SAML 2.0 identity provider",
+  "intro": "Let users sign in through a SAML 2.0 identity provider, such as Keycloak, Microsoft Entra ID, AD FS, Shibboleth or SimpleSAMLphp. It can be turned on next to the OpenID Connect provider; the account rules are the same.",
+  "notConfigured": "No SAML identity provider is set.",
+  "enabledState": "The sign-in page offers the SAML identity provider.",
+  "disabledState": "A SAML identity provider is saved but turned off; the sign-in page does not offer it.",
+  "serviceProvider": {
+    "heading": "Eqlio at the identity provider",
+    "hint": "Enter these at the identity provider, or let it import Eqlio's metadata. Responses must be signed; Eqlio's requests are not signed.",
+    "entityId": "Entity ID (audience)",
+    "acsUrl": "Assertion consumer service (HTTP-POST)",
+    "metadataUrl": "Eqlio's metadata"
+  },
+  "source": {
+    "legend": "Identity provider metadata",
+    "hint": "Eqlio trusts only the signing certificates in this metadata.",
+    "url": "Read it from an address",
+    "file": "Upload or paste the metadata file"
+  },
+  "metadataUrl": "Metadata address",
+  "metadataUrlHint": "For example https://login.example.org/realms/staff/protocol/saml/descriptor. It is read again once a day, so a new certificate is picked up.",
+  "metadataFile": "Metadata file",
+  "metadataXml": "Metadata XML",
+  "metadataXmlHint": "Choose the file above or paste its content. Leave it empty to keep the stored metadata.",
+  "provider": {
+    "heading": "Stored identity provider",
+    "entityId": "Entity ID",
+    "ssoUrl": "Sign-in address",
+    "readAt": "Metadata read",
+    "certificates": "Signing certificates",
+    "certificate": "{subject}, valid until {date}",
+    "expired": "expired",
+    "signedRequests": "The identity provider asks for signed requests, which Eqlio does not send. Turn that requirement off for the Eqlio client.",
+    "metadataError": "The stored metadata cannot be used: {error}",
+    "refresh": "Read metadata again",
+    "refreshing": "Reading…",
+    "refreshed": "The metadata was read again.",
+    "refreshFailed": {
+      "provider": "The metadata address could not be read; the stored metadata stays.",
+      "entityIdChanged": "The metadata now names another identity provider. Save the settings to switch to it.",
+      "noAddress": "The metadata was uploaded, so there is no address to read it from.",
+      "notConfigured": "Save a SAML identity provider first.",
+      "other": "The metadata could not be read again."
+    }
+  },
+  "attributes": {
+    "heading": "Attributes",
+    "hint": "Names of the attributes in the identity provider's assertion; the attribute's name or friendly name both match.",
+    "email": "E-mail address attribute",
+    "emailHint": "email when empty. A name ID in the e-mail address format is used when the attribute is missing.",
+    "name": "Name attribute (optional)",
+    "nameHint": "Written to the server log at sign-in, for example displayName.",
+    "role": "Group or role attribute",
+    "roleHint": "For example groups or http://schemas.microsoft.com/ws/2008/06/identity/claims/groups. It also maps groups to teams."
+  },
+  "trustEmailLegend": "E-mail addresses",
+  "trustEmailHint": "SAML has no standard way to say an address was verified. Without this, an address neither links an existing account nor creates one; only accounts already linked to the provider sign in.",
+  "trustEmail": "The identity provider checks the e-mail addresses it sends",
+  "enabled": "Offer sign-in with the SAML identity provider",
+  "localSignInHint": "You must have signed in through the SAML identity provider yourself first. If it stops working, an owner can turn password sign-in back on from the server's command line (see the SAML guide).",
+  "save": "Save SAML",
+  "saved": "The SAML settings are saved.",
+  "saveFailed": "The SAML settings could not be saved.",
+  "remove": "Remove SAML identity provider",
+  "removed": "The SAML identity provider is removed; linked accounts stay linked.",
+  "removeFailed": "The SAML identity provider could not be removed.",
+  "errors": {
+    "metadataUrl": "Enter the metadata address, starting with https://, or check that the identity provider answers there.",
+    "metadataXml": "The file is not usable SAML 2.0 identity provider metadata with a signing certificate and an HTTP-Redirect sign-in address.",
+    "metadataRequired": "Enter the metadata address, or choose or paste the metadata file.",
+    "emailAttribute": "Enter the attribute name without spaces, at most 300 characters.",
+    "nameAttribute": "Enter the attribute name without spaces, at most 300 characters.",
+    "roleAttribute": "Enter the attribute name without spaces, at most 300 characters.",
+    "roleAttributeRequired": "Enter the attribute that carries the groups or roles.",
+    "fileUnreadable": "The file could not be read.",
+    "localSignIn": {
+      "linkFirst": "Sign in through the SAML identity provider once yourself before turning password sign-in off, so you cannot lock yourself out.",
+      "notEnabled": "Offer sign-in with the SAML identity provider before turning password sign-in off."
+    }
+  }
+}

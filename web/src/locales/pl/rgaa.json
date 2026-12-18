@@ -1,0 +1,76 @@
+{
+  "standardName": "RGAA {version} (Francja)",
+  "criterionColumn": "Kryterium RGAA",
+  "wcag": "WCAG {criteria}",
+  "form": {
+    "note": "106 kryteriów RGAA i ich testy są pokazywane po francusku, tak jak publikuje je dokument referencyjny. Raport i deklaracja z audytu są pisane po francusku. Audyt obejmuje próbę stron; nie jest certyfikatem ani znakiem jakości.",
+    "fixedLevel": "RGAA {version} jest audytowany względem WCAG 2.1, poziomy A i AA."
+  },
+  "criterion": {
+    "topic": "Temat {number}",
+    "testsHeading": "Testy kryterium",
+    "testsIntro": "Testy RGAA dla tego kryterium, po francusku, tak jak publikuje je dokument referencyjny. Na stronie kryterium jest spełnione, gdy każdy test, który ma tam zastosowanie, kończy się powodzeniem.",
+    "test": "Test {number}",
+    "wcagHeading": "Kryteria sukcesu WCAG",
+    "wcagIntro": "Dokument referencyjny przypisuje temu kryterium te kryteria sukcesu WCAG 2.1:",
+    "source": "Źródło:",
+    "licence": "Licencja:"
+  },
+  "results": {
+    "heading": "Wskaźniki RGAA",
+    "intro": "Obliczane tak jak w metodzie RGAA: kryterium niespełnione na dowolnej stronie próby jest niezgodne, a wskaźniki liczą tylko kryteria mające zastosowanie.",
+    "percentage": "Odsetek spełnionych kryteriów RGAA: {value}",
+    "average": "Średni wskaźnik zgodności: {value}",
+    "notAvailable": "Wskaźniki nie są jeszcze dostępne: {count} wynik (kryterium i strona) jest jeszcze otwarty. Są obliczane, gdy każde kryterium ma wynik na każdej stronie próby. | Wskaźniki nie są jeszcze dostępne: {count} wyniki (kryterium i strona) są jeszcze otwarte. Są obliczane, gdy każde kryterium ma wynik na każdej stronie próby. | Wskaźniki nie są jeszcze dostępne: {count} wyników (kryterium i strona) jest jeszcze otwartych. Są obliczane, gdy każde kryterium ma wynik na każdej stronie próby.",
+    "noneApplicable": "Żadne kryterium nie ma zastosowania, więc nie ma wskaźnika.",
+    "countsLabel": "Kryteria RGAA według statusu",
+    "pagesHeading": "Wskaźnik według strony",
+    "pageRate": "{rate}: zgodne {conforming}, niezgodne {nonConforming}, nie dotyczy {notApplicable}, nietestowane {notTested}",
+    "noPageRate": "brak wskaźnika, żadne kryterium nie ma zastosowania"
+  },
+  "status": {
+    "conforming": "Zgodne",
+    "nonConforming": "Niezgodne",
+    "notApplicable": "Nie dotyczy",
+    "notTested": "Nietestowane"
+  },
+  "report": {
+    "language": "Raport jest pisany po francusku i odpowiada wzorowi raportu z audytu RGAA."
+  },
+  "issues": {
+    "filter": "Kryterium RGAA",
+    "all": "Wszystkie kryteria RGAA",
+    "label": "RGAA {number}"
+  },
+  "statement": {
+    "template": "Francja (RGAA)",
+    "templateHint": "Po francusku, w formacie, który RGAA określa dla deklaracji dostępności, ze wskaźnikami z audytu. Tylko dla audytu według RGAA.",
+    "onlyFrance": "Audyt według RGAA deklaruje się francuską deklaracją; inne szablony nie są dla niego dostępne.",
+    "suggestedRule": "Zasada RGAA: w pełni zgodna, gdy żadne kryterium nie jest niezgodne, częściowo zgodna, gdy spełniono co najmniej 50 % kryteriów, w przeciwnym razie niezgodna. Pełną zgodność zawsze wybiera osoba.",
+    "sections": {
+      "plans": "Plany dostępności",
+      "environment": "Jak przygotowano deklarację",
+      "recourse": "Środki odwoławcze"
+    },
+    "fields": {
+      "multiYearPlanUrl": "Adres wieloletniego planu dostępności",
+      "actionPlanUrl": "Adres planu działań na ten rok",
+      "technologies": "Technologie, w których zbudowano witrynę",
+      "testEnvironment": "Środowisko testowe",
+      "tools": "Narzędzia użyte do oceny"
+    },
+    "hints": {
+      "plans": "Format RGAA zawiera łącze do planu wieloletniego, który jest obowiązkowy, i do planu działań na bieżący rok.",
+      "technologies": "Na przykład: HTML, CSS, JavaScript.",
+      "testEnvironment": "Przeglądarki i technologie wspomagające użyte w audycie, na przykład czytnik ekranu z przeglądarką, w której go użyto.",
+      "tools": "Wersja robocza wymienia Eqlio; dodaj pozostałe użyte narzędzia.",
+      "recourse": "Odwołanie do Défenseur des droits jest zapisane w deklaracji tak, jak ujmuje je format RGAA; nie trzeba nic wpisywać.",
+      "pages": "Deklaracja wymienia adresy stron próby z audytu: {count}."
+    },
+    "missing": {
+      "multiYearPlanUrl": "Adres planu wieloletniego",
+      "technologies": "Użyte technologie",
+      "testEnvironment": "Środowisko testowe"
+    }
+  }
+}

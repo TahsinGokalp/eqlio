@@ -1,0 +1,81 @@
+{
+  "heading": "Fournisseur d'identité SAML 2.0",
+  "intro": "Permettez aux utilisateurs de se connecter par un fournisseur d'identité SAML 2.0, comme Keycloak, Microsoft Entra ID, AD FS, Shibboleth ou SimpleSAMLphp. Il peut être activé en même temps que le fournisseur OpenID Connect ; les règles de compte sont les mêmes.",
+  "notConfigured": "Aucun fournisseur d'identité SAML n'est configuré.",
+  "enabledState": "La page de connexion propose le fournisseur d'identité SAML.",
+  "disabledState": "Un fournisseur d'identité SAML est enregistré mais désactivé ; la page de connexion ne le propose pas.",
+  "serviceProvider": {
+    "heading": "Eqlio chez le fournisseur d'identité",
+    "hint": "Saisissez ces valeurs chez le fournisseur d'identité, ou faites-lui importer les métadonnées d'Eqlio. Les réponses doivent être signées ; les requêtes d'Eqlio ne le sont pas.",
+    "entityId": "ID d'entité (audience)",
+    "acsUrl": "Service consommateur d'assertions (HTTP-POST)",
+    "metadataUrl": "Métadonnées d'Eqlio"
+  },
+  "source": {
+    "legend": "Métadonnées du fournisseur d'identité",
+    "hint": "Eqlio ne fait confiance qu'aux certificats de signature de ces métadonnées.",
+    "url": "Les lire depuis une adresse",
+    "file": "Téléverser ou coller le fichier de métadonnées"
+  },
+  "metadataUrl": "Adresse des métadonnées",
+  "metadataUrlHint": "Par exemple https://login.example.org/realms/staff/protocol/saml/descriptor. Elle est relue une fois par jour pour prendre en compte un nouveau certificat.",
+  "metadataFile": "Fichier de métadonnées",
+  "metadataXml": "XML des métadonnées",
+  "metadataXmlHint": "Choisissez le fichier ci-dessus ou collez son contenu. Laissez vide pour garder les métadonnées enregistrées.",
+  "provider": {
+    "heading": "Fournisseur d'identité enregistré",
+    "entityId": "ID d'entité",
+    "ssoUrl": "Adresse de connexion",
+    "readAt": "Métadonnées lues",
+    "certificates": "Certificats de signature",
+    "certificate": "{subject}, valide jusqu'au {date}",
+    "expired": "expiré",
+    "signedRequests": "Le fournisseur d'identité demande des requêtes signées, qu'Eqlio n'envoie pas. Désactivez cette exigence pour le client Eqlio.",
+    "metadataError": "Les métadonnées enregistrées sont inutilisables : {error}",
+    "refresh": "Relire les métadonnées",
+    "refreshing": "Lecture…",
+    "refreshed": "Les métadonnées ont été relues.",
+    "refreshFailed": {
+      "provider": "L'adresse des métadonnées n'a pas pu être lue ; les métadonnées enregistrées restent en place.",
+      "entityIdChanged": "Les métadonnées désignent maintenant un autre fournisseur d'identité. Enregistrez les paramètres pour passer à celui-ci.",
+      "noAddress": "Les métadonnées ont été téléversées ; il n'y a pas d'adresse où les relire.",
+      "notConfigured": "Enregistrez d'abord un fournisseur d'identité SAML.",
+      "other": "Les métadonnées n'ont pas pu être relues."
+    }
+  },
+  "attributes": {
+    "heading": "Attributs",
+    "hint": "Noms des attributs de l'assertion du fournisseur d'identité ; le nom de l'attribut et son nom convivial conviennent tous deux.",
+    "email": "Attribut de l'adresse e-mail",
+    "emailHint": "email s'il est vide. Si l'attribut manque, un identifiant de nom au format adresse e-mail est utilisé.",
+    "name": "Attribut du nom (facultatif)",
+    "nameHint": "Écrit dans le journal du serveur à la connexion, par exemple displayName.",
+    "role": "Attribut de groupe ou de rôle",
+    "roleHint": "Par exemple groups ou http://schemas.microsoft.com/ws/2008/06/identity/claims/groups. Il associe aussi les groupes aux équipes."
+  },
+  "trustEmailLegend": "Adresses e-mail",
+  "trustEmailHint": "SAML n'a pas de moyen standard d'indiquer qu'une adresse a été vérifiée. Sans cette option, une adresse ne relie pas un compte existant et n'en crée pas ; seuls les comptes déjà reliés au fournisseur se connectent.",
+  "trustEmail": "Le fournisseur d'identité vérifie les adresses e-mail qu'il envoie",
+  "enabled": "Proposer la connexion par le fournisseur d'identité SAML",
+  "localSignInHint": "Vous devez d'abord vous être connecté vous-même par le fournisseur d'identité SAML. S'il cesse de fonctionner, un propriétaire peut réactiver la connexion par mot de passe depuis la ligne de commande du serveur (voir le guide SAML).",
+  "save": "Enregistrer SAML",
+  "saved": "Les paramètres SAML sont enregistrés.",
+  "saveFailed": "Les paramètres SAML n'ont pas pu être enregistrés.",
+  "remove": "Supprimer le fournisseur d'identité SAML",
+  "removed": "Le fournisseur d'identité SAML est supprimé ; les comptes reliés le restent.",
+  "removeFailed": "Le fournisseur d'identité SAML n'a pas pu être supprimé.",
+  "errors": {
+    "metadataUrl": "Saisissez l'adresse des métadonnées, commençant par https://, ou vérifiez que le fournisseur d'identité y répond.",
+    "metadataXml": "Le fichier n'est pas un document de métadonnées SAML 2.0 de fournisseur d'identité utilisable, avec un certificat de signature et une adresse de connexion HTTP-Redirect.",
+    "metadataRequired": "Saisissez l'adresse des métadonnées, ou choisissez ou collez le fichier de métadonnées.",
+    "emailAttribute": "Saisissez le nom de l'attribut sans espace, 300 caractères au plus.",
+    "nameAttribute": "Saisissez le nom de l'attribut sans espace, 300 caractères au plus.",
+    "roleAttribute": "Saisissez le nom de l'attribut sans espace, 300 caractères au plus.",
+    "roleAttributeRequired": "Saisissez l'attribut qui porte les groupes ou les rôles.",
+    "fileUnreadable": "Le fichier n'a pas pu être lu.",
+    "localSignIn": {
+      "linkFirst": "Connectez-vous une fois vous-même par le fournisseur d'identité SAML avant de désactiver la connexion par mot de passe, pour ne pas vous bloquer.",
+      "notEnabled": "Proposez la connexion par le fournisseur d'identité SAML avant de désactiver la connexion par mot de passe."
+    }
+  }
+}

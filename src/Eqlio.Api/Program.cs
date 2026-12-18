@@ -3,10 +3,14 @@ using Eqlio.Api;
 using Eqlio.Api.Accounts;
 using Eqlio.Api.Ai;
 using Eqlio.Api.Alerts;
+using Eqlio.Api.AudioVersions;
 using Eqlio.Api.Audits;
+using Eqlio.Api.ContentPages;
+using Eqlio.Api.Mcp;
 using Eqlio.Api.Organization;
 using Eqlio.Api.Projects;
 using Eqlio.Api.Sharing;
+using Eqlio.Api.SignLanguage;
 using Eqlio.Api.Toolbar;
 using Eqlio.Core;
 using Eqlio.Core.Data;
@@ -45,6 +49,7 @@ builder.Services.AddSingleton(Eqlio.Core.Projects.SiteCredentialProtector.FromCo
     builder.Configuration, builder.Environment.ContentRootPath, keyRingCertificates));
 builder.Services.AddScoped<Eqlio.Core.Ai.IFixCheckQueue, Eqlio.Core.Ai.HangfireFixCheckQueue>();
 builder.Services.AddScoped<Eqlio.Core.Ai.AltText.IAltTextQueue, Eqlio.Core.Ai.AltText.HangfireAltTextQueue>();
+builder.Services.AddScoped<Eqlio.Core.Ai.Review.IAiReviewQueue, Eqlio.Core.Ai.Review.HangfireAiReviewQueue>();
 builder.Services.AddScoped<Eqlio.Core.Reports.IReportQueue, Eqlio.Core.Reports.HangfireReportQueue>();
 builder.Services.AddScoped<Eqlio.Core.Reports.IAuditReportQueue, Eqlio.Core.Reports.HangfireAuditReportQueue>();
 builder.Services.AddSingleton(Eqlio.Core.Network.ScanTargetPolicy.FromConfiguration(builder.Configuration));
@@ -74,8 +79,20 @@ builder.Services.AddSingleton(EvidenceStore.FromConfiguration(builder.Configurat
 builder.Services.AddProblemDetails(options =>
     // Without a trace id, the same failure gets the same answer (sign-in relies on this).
     options.CustomizeProblemDetails = context => context.ProblemDetails.Extensions.Remove("traceId"));
+builder.Services.Configure<SignLanguageOptions>(builder.Configuration.GetSection(SignLanguageOptions.Section));
+builder.Services.AddSingleton<SignLanguageRenditions>();
+builder.Services.AddHostedService(services => services.GetRequiredService<SignLanguageRenditions>());
+builder.Services.Configure<AudioVersionOptions>(builder.Configuration.GetSection(AudioVersionOptions.Section));
+builder.Services.AddHttpClient(SpeechEngine.HttpClientName, client => client.Timeout = Timeout.InfiniteTimeSpan);
+builder.Services.AddSingleton<SpeechEngine>();
+builder.Services.AddSingleton<AudioVersionAudio>();
+builder.Services.Configure<ContentPageOptions>(builder.Configuration.GetSection(ContentPageOptions.Section));
+// A wrong address would end up on printed codes; it stops the start instead.
+ContentPageOptions.Validate(builder.Configuration[$"{ContentPageOptions.Section}:BaseUrl"]);
+builder.Services.AddHostedService(services => services.GetRequiredService<AudioVersionAudio>());
 builder.Services.AddSingleton(ToolbarScript.Load(builder.Configuration, builder.Environment.ContentRootPath));
 builder.Services.AddEqlioOpenApi();
+builder.Services.AddEqlioMcp(builder.Configuration);
 builder.Services.AddEqlioReverseProxy(builder.Configuration);
 builder.Services.AddSingleton(new PublicAddress(Hosting.PublicUrl(builder.Configuration)));
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -124,6 +141,8 @@ app.UseSecurityHeaders();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
+// The MCP endpoint refuses requests from other sites' pages before anything else of them is read.
+app.UseMiddleware<McpOriginCheck>();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseMiddleware<RoleMiddleware>();
@@ -139,11 +158,18 @@ app.MapGet("/healthz", async (EqlioDbContext db, CancellationToken cancellationT
     .Produces<HealthDto>(StatusCodes.Status503ServiceUnavailable);
 // The visitor toolbar for other sites; no session and readable from any origin.
 app.MapToolbarScript();
+// Sign-language videos for visitors: the list the toolbar reads, the files and the embeddable player.
+app.MapSignLanguagePublicEndpoints();
 app.MapOpenApi(ApiDocumentation.DocumentPath).ExcludeFromDescription();
 // Shared reports for people without an account; the link's secret opens that one report only.
 app.MapSharedReportEndpoints();
+// Accessible content pages that QR codes on printed material open; no session, no cookie, nothing about the visitor kept.
+app.MapContentPagePublicEndpoints();
 // Turning the weekly digest off by the link in a digest; the link's signed token names the one user it is for.
 app.MapDigestUnsubscribe();
+// The SAML identity provider posts its response from its own site, so it cannot carry a request token.
+app.MapSamlAssertionConsumer();
+app.MapEqlioMcp();
 
 // Every API endpoint needs a signed-in user whose role allows it (see Roles and docs/roles.md) and, for changes, a request token
 // (or an API token that may write), unless it opts out explicitly (first-run setup, sign-in, session state).
@@ -153,6 +179,8 @@ var api = app.MapGroup("/api")
     .AddEndpointFilter<AntiforgeryFilter>();
 api.MapAccountEndpoints();
 api.MapSingleSignOnEndpoints();
+api.MapSamlEndpoints();
+api.MapLdapEndpoints();
 api.MapApiTokenEndpoints();
 api.MapUserEndpoints();
 Eqlio.Api.Teams.TeamEndpoints.MapTeamEndpoints(api);
@@ -171,9 +199,14 @@ api.MapAiEndpoints();
 api.MapExplanationEndpoints();
 api.MapFixEndpoints();
 api.MapAltTextEndpoints();
+api.MapAiReviewEndpoints();
 api.MapSummaryEndpoints();
+api.MapAssistantEndpoints();
 api.MapReportEndpoints();
 api.MapToolbarEndpoints();
+api.MapSignLanguageEndpoints();
+api.MapAudioVersionEndpoints();
+api.MapContentPageEndpoints();
 api.MapAppearanceEndpoints();
 api.MapReportBrandingEndpoints();
 api.MapStorageEndpoints();
@@ -183,10 +216,13 @@ api.MapAlertEndpoints();
 Eqlio.Api.Trackers.IssueTrackerEndpoints.MapIssueTrackerEndpoints(api);
 api.MapAuditEndpoints();
 api.MapAuditChecklistEndpoints();
+api.MapAuditWorkspaceEndpoints();
 api.MapGuidedTestEndpoints();
 api.MapAuditTableEndpoints();
 api.MapTurkeyReviewEndpoints();
+api.MapUserTestEndpoints();
 api.MapStatementEndpoints();
+api.MapConformanceReportEndpoints();
 api.MapReportShareEndpoints();
 // A plain catch-all: the default fallback pattern skips paths that look like files
 // (/api/x.json), which would otherwise reach the interface's index.html.

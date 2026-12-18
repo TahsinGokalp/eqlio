@@ -18,6 +18,10 @@ export interface Config {
   /** The darker colour for hover. */
   hover: string
   features: ReadonlySet<Feature>
+  /** The address of the list of sign-language videos (data-sign-language), or null. */
+  signLanguage: string | null
+  /** False with data-toolbar="off": only the sign-language players on the page are shown. */
+  toolbar: boolean
 }
 
 function channels(hex: string): [number, number, number] {
@@ -77,5 +81,7 @@ export function readConfig(data: DOMStringMap | undefined): Config {
     color,
     hover: darken(color),
     features: parseFeatures(data?.features),
+    signLanguage: data?.signLanguage?.trim() || null,
+    toolbar: data?.toolbar !== 'off',
   }
 }

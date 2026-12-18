@@ -384,6 +384,8 @@ public static class ProjectEndpoints
             evidence.DeleteScan(scan);
         }
 
+        evidence.DeleteSignLanguageProject(id);
+        evidence.DeleteAudioVersionProject(id);
         return Results.NoContent();
     }
 
@@ -446,48 +448,56 @@ public static class ProjectEndpoints
             return Results.NotFound();
         }
 
-        var url = project.BaseUrl;
-        if (!string.IsNullOrWhiteSpace(request?.Url))
+        var (scan, errors) = await QueueScanAsync(db, jobs, project, request?.Url, request?.Mode, cancellationToken);
+        if (scan is null)
         {
-            if (!ScanUrl.TryNormalize(request.Url, out var normalized))
+            return Results.ValidationProblem(errors!);
+        }
+
+        return Results.Created($"/api/scans/{scan.Id}", ScanSummary.From(scan, project, issueCount: 0, needsReviewCount: 0, pageCount: 0, pagesDone: 0));
+    }
+
+    /// <summary>
+    /// Queues a scan of the project: the whole site from its home address without <paramref name="url"/>, otherwise
+    /// that page, unless <paramref name="mode"/> is <c>site</c>. Answers the errors of a bad address or mode instead.
+    /// Used by the endpoint and by the MCP tools.
+    /// </summary>
+    public static async Task<(Scan? Scan, Dictionary<string, string[]>? Errors)> QueueScanAsync(
+        EqlioDbContext db, IBackgroundJobClient jobs, Project project, string? url, string? mode, CancellationToken cancellationToken)
+    {
+        var address = project.BaseUrl;
+        if (!string.IsNullOrWhiteSpace(url))
+        {
+            if (!ScanUrl.TryNormalize(url, out var normalized))
             {
-                return Results.ValidationProblem(new Dictionary<string, string[]>
-                {
-                    ["url"] = ["Enter a full http or https address."],
-                });
+                return (null, new Dictionary<string, string[]> { ["url"] = ["Enter a full http or https address."] });
             }
 
             var host = new Uri(project.BaseUrl).IdnHost;
             if (!string.Equals(new Uri(normalized).IdnHost, host, StringComparison.OrdinalIgnoreCase))
             {
-                return Results.ValidationProblem(new Dictionary<string, string[]>
-                {
-                    ["url"] = [$"Enter an address on {host}."],
-                });
+                return (null, new Dictionary<string, string[]> { ["url"] = [$"Enter an address on {host}."] });
             }
 
-            url = normalized;
+            address = normalized;
         }
 
-        ScanMode mode;
-        if (string.IsNullOrWhiteSpace(request?.Mode))
+        ScanMode scanMode;
+        if (string.IsNullOrWhiteSpace(mode))
         {
-            mode = string.IsNullOrWhiteSpace(request?.Url) ? ScanMode.Site : ScanMode.Page;
+            scanMode = string.IsNullOrWhiteSpace(url) ? ScanMode.Site : ScanMode.Page;
         }
-        else if (!Enum.TryParse(request.Mode.Trim(), ignoreCase: true, out mode) || !Enum.IsDefined(mode) || mode == ScanMode.Flow)
+        else if (!Enum.TryParse(mode.Trim(), ignoreCase: true, out scanMode) || !Enum.IsDefined(scanMode) || scanMode == ScanMode.Flow)
         {
-            return Results.ValidationProblem(new Dictionary<string, string[]>
-            {
-                ["mode"] = ["Choose one of: site, page."],
-            });
+            return (null, new Dictionary<string, string[]> { ["mode"] = ["Choose one of: site, page."] });
         }
 
         var scan = new Scan
         {
             Id = Guid.CreateVersion7(),
             ProjectId = project.Id,
-            Url = url,
-            Mode = mode,
+            Url = address,
+            Mode = scanMode,
             Settings = project.Settings.Copy(),
             CreatedAt = DateTimeOffset.UtcNow,
         };
@@ -495,8 +505,7 @@ public static class ProjectEndpoints
         await db.SaveChangesAsync(cancellationToken);
 
         ScheduledScans.EnqueueScan(jobs, scan.Id, scan.Trigger);
-
-        return Results.Created($"/api/scans/{scan.Id}", ScanSummary.From(scan, project, issueCount: 0, needsReviewCount: 0, pageCount: 0, pagesDone: 0));
+        return (scan, null);
     }
 }
 

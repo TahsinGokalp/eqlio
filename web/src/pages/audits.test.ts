@@ -35,6 +35,7 @@ describe('audits', () => {
       wcagVersion: project.settings.wcagVersion,
       wcagLevel: project.settings.wcagLevel,
       auditor: 'A. Tester',
+      requireSecondReview: false,
     })
     expect(router.currentRoute.value.name).toBe('audit')
     expect(wrapper.find('h1').text()).toContain('Spring audit')

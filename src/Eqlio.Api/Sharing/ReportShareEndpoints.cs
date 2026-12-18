@@ -22,7 +22,7 @@ public static class ReportShareEndpoints
             .Produces<ReportSharingDto>();
         tagged.MapPost("/reports/{id:guid}/shares", (Guid id, CreateReportShareRequest? request, EqlioDbContext db,
                 IOptions<ReportSharingOptions> options, TimeProvider time, PublicAddress publicAddress, HttpContext http, CancellationToken ct) =>
-                CreateAsync(new ReportRef(id, Audit: false), request, db, options.Value, time, publicAddress, http, ct))
+                CreateAsync(new ReportRef(id, SharedKind.Scan), request, db, options.Value, time, publicAddress, http, ct))
             .WithSummary("Create a read-only link to a ready scan report; the link is shown only in this answer")
             .Produces<CreatedReportShareDto>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
@@ -30,8 +30,17 @@ public static class ReportShareEndpoints
             .Produces<ErrorCodeDto>(StatusCodes.Status409Conflict);
         tagged.MapPost("/audit-reports/{reportId:guid}/shares", (Guid reportId, CreateReportShareRequest? request, EqlioDbContext db,
                 IOptions<ReportSharingOptions> options, TimeProvider time, PublicAddress publicAddress, HttpContext http, CancellationToken ct) =>
-                CreateAsync(new ReportRef(reportId, Audit: true), request, db, options.Value, time, publicAddress, http, ct))
+                CreateAsync(new ReportRef(reportId, SharedKind.Audit), request, db, options.Value, time, publicAddress, http, ct))
             .WithSummary("Create a read-only link to a ready audit report; the link is shown only in this answer")
+            .Produces<CreatedReportShareDto>(StatusCodes.Status201Created)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .Produces<ErrorCodeDto>(StatusCodes.Status409Conflict);
+        tagged.MapPost("/projects/{id:guid}/audio-versions/{versionId:guid}/shares", (Guid id, Guid versionId, CreateReportShareRequest? request,
+                EqlioDbContext db, IOptions<ReportSharingOptions> options, TimeProvider time, PublicAddress publicAddress, HttpContext http,
+                CancellationToken ct) =>
+                CreateAsync(new ReportRef(versionId, SharedKind.AudioVersion, id), request, db, options.Value, time, publicAddress, http, ct))
+            .WithSummary("Create a read-only link to the listening page of a confirmed audio version; the link is shown only in this answer")
             .Produces<CreatedReportShareDto>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound)
@@ -49,7 +58,15 @@ public static class ReportShareEndpoints
     private static IResult Settings(IOptions<ReportSharingOptions> options) =>
         Results.Ok(new ReportSharingDto(options.Value.Enabled, ReportShare.DefaultDays, ReportShare.MaxDays));
 
-    private sealed record ReportRef(Guid Id, bool Audit);
+    private enum SharedKind
+    {
+        Scan,
+        Audit,
+        AudioVersion,
+    }
+
+    /// <param name="ProjectId">For an audio version, the project in its address.</param>
+    private sealed record ReportRef(Guid Id, SharedKind Kind, Guid? ProjectId = null);
 
     private static async Task<IResult> CreateAsync(
         ReportRef reportRef,
@@ -61,15 +78,22 @@ public static class ReportShareEndpoints
         HttpContext http,
         CancellationToken cancellationToken)
     {
-        var report = reportRef.Audit
-            ? await db.AuditReports.AsNoTracking()
+        var report = reportRef.Kind switch
+        {
+            SharedKind.Audit => await db.AuditReports.AsNoTracking()
                 .Where(r => r.Id == reportRef.Id)
                 .Join(db.Audits, r => r.AuditId, a => a.Id, (r, a) => new { r.Status, a.ProjectId })
-                .FirstOrDefaultAsync(cancellationToken)
-            : await db.ScanReports.AsNoTracking()
+                .FirstOrDefaultAsync(cancellationToken),
+            SharedKind.Scan => await db.ScanReports.AsNoTracking()
                 .Where(r => r.Id == reportRef.Id)
                 .Join(db.Scans, r => r.ScanId, s => s.Id, (r, s) => new { r.Status, s.ProjectId })
-                .FirstOrDefaultAsync(cancellationToken);
+                .FirstOrDefaultAsync(cancellationToken),
+            // A confirmed audio version counts as a ready report.
+            _ => await db.AudioVersions.AsNoTracking()
+                .Where(v => v.Id == reportRef.Id && v.ProjectId == reportRef.ProjectId)
+                .Select(v => new { Status = v.Confirmed ? ScanReportStatus.Ready : ScanReportStatus.Pending, v.ProjectId })
+                .FirstOrDefaultAsync(cancellationToken),
+        };
         if (report is null)
         {
             return Results.NotFound();
@@ -100,7 +124,7 @@ public static class ReportShareEndpoints
 
         if (report.Status != ScanReportStatus.Ready)
         {
-            return Results.Conflict(new ErrorCodeDto("reportNotReady"));
+            return Results.Conflict(new ErrorCodeDto(reportRef.Kind == SharedKind.AudioVersion ? "notConfirmed" : "reportNotReady"));
         }
 
         var user = http.CurrentUser();
@@ -110,8 +134,9 @@ public static class ReportShareEndpoints
         {
             Id = Guid.CreateVersion7(),
             ProjectId = report.ProjectId,
-            ScanReportId = reportRef.Audit ? null : reportRef.Id,
-            AuditReportId = reportRef.Audit ? reportRef.Id : null,
+            ScanReportId = reportRef.Kind == SharedKind.Scan ? reportRef.Id : null,
+            AuditReportId = reportRef.Kind == SharedKind.Audit ? reportRef.Id : null,
+            AudioVersionId = reportRef.Kind == SharedKind.AudioVersion ? reportRef.Id : null,
             Hash = ReportShare.HashSecret(secret),
             CreatedById = user.Id,
             CreatedByEmail = user.Email,
@@ -126,7 +151,7 @@ public static class ReportShareEndpoints
         db.ReportShares.Add(share);
         var projectName = await db.Projects.Where(p => p.Id == report.ProjectId).Select(p => p.Name).FirstAsync(cancellationToken);
         db.Record(http, SecurityEventKind.ReportShareCreated,
-            $"{projectName}: {(reportRef.Audit ? "audit" : "scan")} report, until {share.ExpiresAt:yyyy-MM-dd}{(password is null ? string.Empty : ", with a password")}",
+            $"{projectName}: {reportRef.Kind switch { SharedKind.Audit => "audit report", SharedKind.Scan => "scan report", _ => "audio version" }}, until {share.ExpiresAt:yyyy-MM-dd}{(password is null ? string.Empty : ", with a password")}",
             projectId: report.ProjectId);
         await db.SaveChangesAsync(cancellationToken);
 
@@ -182,24 +207,26 @@ public static class ReportShareEndpoints
                 Audit = db.AuditReports.Where(r => r.Id == s.AuditReportId)
                     .Join(db.Audits, r => r.AuditId, a => a.Id, (r, a) => new { r.Language, r.CreatedAt, r.Kind, AuditId = a.Id, a.Name })
                     .FirstOrDefault(),
+                Audio = db.AudioVersions.Where(v => v.Id == s.AudioVersionId).Select(v => new { v.Id, v.Title, v.Language, v.UpdatedAt }).FirstOrDefault(),
             })
             .ToListAsync(cancellationToken);
 
         return [.. rows.Select(row => new ReportShareDto(
             row.Share.Id,
             row.Share.ProjectId,
-            row.Audit is null ? "scan" : row.Audit.Kind switch
+            row.Audio is not null ? "audioVersion" : row.Audit is null ? "scan" : row.Audit.Kind switch
             {
                 AuditReportKind.Review => "review",
                 AuditReportKind.Statement => "statement",
+                AuditReportKind.Conformance => "conformance",
                 _ => "audit",
             },
-            (row.Share.ScanReportId ?? row.Share.AuditReportId)!.Value,
+            (row.Share.ScanReportId ?? row.Share.AuditReportId ?? row.Share.AudioVersionId)!.Value,
             row.Scan?.ScanId,
             row.Audit?.AuditId,
-            row.Scan?.Url ?? row.Audit?.Name ?? string.Empty,
-            row.Scan?.Language ?? row.Audit?.Language ?? "en",
-            row.Scan?.CreatedAt ?? row.Audit?.CreatedAt ?? row.Share.CreatedAt,
+            row.Scan?.Url ?? row.Audit?.Name ?? row.Audio?.Title ?? string.Empty,
+            row.Scan?.Language ?? row.Audit?.Language ?? row.Audio?.Language ?? "en",
+            row.Scan?.CreatedAt ?? row.Audit?.CreatedAt ?? row.Audio?.UpdatedAt ?? row.Share.CreatedAt,
             row.Share.CreatedByEmail,
             row.Share.CreatedAt,
             row.Share.ExpiresAt,
@@ -223,9 +250,9 @@ public record CreatedReportShareDto(ReportShareDto Share, string Path, string? U
 /// <param name="Enabled">Whether links can be created and opened in this installation.</param>
 public record ReportShareList(bool Enabled, IReadOnlyList<ReportShareDto> Items);
 
-/// <param name="Kind"><c>scan</c>, <c>audit</c> (results by criterion), <c>review</c> or <c>statement</c>.</param>
-/// <param name="ReportId">The scan report or the audit report shared.</param>
-/// <param name="Title">The scanned address for a scan report, the audit's name otherwise.</param>
+/// <param name="Kind"><c>scan</c>, <c>audit</c> (results by criterion), <c>review</c>, <c>statement</c>, <c>conformance</c> or <c>audioVersion</c>.</param>
+/// <param name="ReportId">The scan report, the audit report or the audio version shared.</param>
+/// <param name="Title">The scanned address for a scan report, the audit's name for an audit report, the title for an audio version.</param>
 /// <param name="Language">The report's language.</param>
 /// <param name="ReportCreatedAt">When the report was asked for.</param>
 /// <param name="CreatedBy">The e-mail address of the user who created the link, kept when the user is deleted.</param>

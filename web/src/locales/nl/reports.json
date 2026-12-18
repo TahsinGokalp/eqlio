@@ -76,7 +76,9 @@
       "scan": "Scanrapport",
       "audit": "Auditrapport",
       "review": "Beoordelingsrapport",
-      "statement": "Toegankelijkheidsverklaring"
+      "statement": "Toegankelijkheidsverklaring",
+      "conformance": "Conformiteitsrapport over toegankelijkheid",
+      "audioVersion": "Audioversie"
     },
     "createdBy": "Gemaakt door",
     "deletedUser": "een verwijderde gebruiker",

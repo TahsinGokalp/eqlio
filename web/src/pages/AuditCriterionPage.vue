@@ -17,6 +17,7 @@ import {
   type EvidenceKind,
   type Impact,
 } from '@/api'
+import AuditItemTitle from '@/components/audits/AuditItemTitle.vue'
 import AuditOutcomeBadge from '@/components/audits/AuditOutcomeBadge.vue'
 import ChoiceGroup from '@/components/form/ChoiceGroup.vue'
 import FormField from '@/components/form/FormField.vue'
@@ -27,6 +28,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { selectClass } from '@/lib/audits'
 import { isManualClause, itemTitle } from '@/lib/en301549'
+import { findRgaa, frenchLang, rgaa, rgaaTextParts, rgaaTopic } from '@/lib/rgaa'
 import { useDocumentTitle } from '@/lib/documentTitle'
 import { commonErrorMessage } from '@/lib/errors'
 
@@ -43,6 +45,10 @@ const announcement = ref('')
 useDocumentTitle(() => (criterion.value ? itemTitle(criterion.value) : undefined))
 
 const guideKey = computed(() => `auditGuide.c${number.value.replaceAll('.', '_')}`)
+/** For an audit under the RGAA, the criterion's tests and the WCAG criteria it maps to, in French as published. */
+const rgaaCriterion = computed(() => (criterion.value ? findRgaa(criterion.value.number) : undefined))
+const rgaaTopicOf = computed(() => (criterion.value ? rgaaTopic(criterion.value.number) : undefined))
+const fr = computed(() => frenchLang(locale.value))
 const impacts: Impact[] = ['critical', 'serious', 'moderate', 'minor']
 const locked = computed(() => criterion.value?.locked ?? false)
 
@@ -360,12 +366,19 @@ function setBy(result: { updatedBy: string | null; updatedAt: string | null }) {
 
     <div class="grid min-w-0 gap-2">
       <PageHeading>
-        <template v-if="criterion">{{ itemTitle(criterion) }}</template>
+        <AuditItemTitle v-if="criterion" :item="criterion" />
         <template v-else>{{ t('checklist.criterion.title') }}</template>
       </PageHeading>
       <div v-if="criterion" class="flex flex-wrap items-center gap-2 text-sm" data-testid="criterion-summary">
         <span>
-          {{ isManualClause(criterion) ? t('en301549.manualClause') : t('checklist.item.level', { level: criterion.level }) }} ·
+          {{
+            rgaaCriterion
+              ? t('rgaa.wcag', { criteria: rgaaCriterion.wcag.join(', ') })
+              : isManualClause(criterion)
+                ? t('en301549.manualClause')
+                : t('checklist.item.level', { level: criterion.level })
+          }}
+          ·
           {{ t(`checklist.automation.${criterion.automation}`) }}
         </span>
         <span>{{ t('checklist.criterion.overall') }}:</span>
@@ -387,7 +400,51 @@ function setBy(result: { updatedBy: string | null; updatedAt: string | null }) {
         <span>{{ t('checklist.criterion.locked') }}</span>
       </p>
 
-      <section aria-labelledby="guide-heading" class="grid max-w-3xl gap-2">
+      <section
+        v-if="rgaaCriterion"
+        aria-labelledby="rgaa-tests-heading"
+        class="grid max-w-3xl gap-3"
+        data-testid="criterion-rgaa"
+      >
+        <h2 id="rgaa-tests-heading" class="text-lg font-semibold">{{ t('rgaa.criterion.testsHeading') }}</h2>
+        <p v-if="rgaaTopicOf" class="text-sm" data-testid="criterion-rgaa-topic">
+          {{ t('rgaa.criterion.topic', { number: rgaaTopicOf.number }) }}: <span :lang="fr">{{ rgaaTopicOf.title }}</span>
+        </p>
+        <p class="text-sm">{{ t('rgaa.criterion.testsIntro') }}</p>
+        <ul class="grid gap-3 text-sm" data-testid="criterion-rgaa-tests">
+          <li v-for="test in rgaaCriterion.tests" :key="test.number" class="grid gap-1 rounded-md border p-3">
+            <span class="font-semibold">{{ t('rgaa.criterion.test', { number: test.number }) }}</span>
+            <span :lang="fr">
+              <template v-for="(part, index) in rgaaTextParts(test.text)" :key="index">
+                <code v-if="part.code" class="bg-muted rounded px-1 text-xs">{{ part.text }}</code>
+                <template v-else>{{ part.text }}</template>
+              </template>
+            </span>
+            <ul v-if="test.conditions?.length" class="grid list-disc gap-1 pl-5" :lang="fr">
+              <li v-for="(condition, index) in test.conditions" :key="index">
+                <template v-for="(part, partIndex) in rgaaTextParts(condition)" :key="partIndex">
+                  <code v-if="part.code" class="bg-muted rounded px-1 text-xs">{{ part.text }}</code>
+                  <template v-else>{{ part.text }}</template>
+                </template>
+              </li>
+            </ul>
+          </li>
+        </ul>
+        <h3 class="font-semibold">{{ t('rgaa.criterion.wcagHeading') }}</h3>
+        <p class="text-sm">{{ t('rgaa.criterion.wcagIntro') }}</p>
+        <ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm" data-testid="criterion-rgaa-wcag">
+          <li v-for="wcag in rgaaCriterion.wcag" :key="wcag">WCAG {{ wcag }}</li>
+        </ul>
+        <p class="text-muted-foreground text-xs">
+          {{ t('rgaa.criterion.source') }}
+          <a :href="rgaa.source" :lang="fr" class="text-primary underline underline-offset-4">{{ rgaa.attribution }}</a>
+          ·
+          {{ t('rgaa.criterion.licence') }}
+          <a :href="rgaa.licenceUrl" :lang="fr" class="text-primary underline underline-offset-4">{{ rgaa.licence }}</a>
+        </p>
+      </section>
+
+      <section v-else aria-labelledby="guide-heading" class="grid max-w-3xl gap-2">
         <h2 id="guide-heading" class="text-lg font-semibold">{{ t('checklist.criterion.guideHeading') }}</h2>
         <p data-testid="criterion-guide">
           {{ te(guideKey) ? t(guideKey) : isManualClause(criterion) ? t('en301549.manualGuide') : t('checklist.criterion.noGuide') }}

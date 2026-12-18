@@ -1,0 +1,138 @@
+{
+  "title": "KI-Prüfung",
+  "back": "Zurück zu den Scan-Ergebnissen",
+  "intro": "Regeln finden heraus, ob ein Alternativtext, ein Linkname oder eine Beschriftung vorhanden ist; ob die Formulierung sinnvoll ist, können sie nicht beurteilen. Ein KI-Modell liest die Seiten dieses Scans und weist auf Alternativtexte hin, die nicht zum Bild passen, auf Link- und Schaltflächentexte, die für sich allein unklar sind, auf vage Überschriften und Beschriftungen und auf schwer lesbaren Text.",
+  "link": "KI-Prüfung der Formulierungen: Alternativtexte, Links, Überschriften, einfache Sprache",
+  "notFound": "Diesen Scan gibt es nicht.",
+  "loadFailed": "Die KI-Prüfung konnte nicht geladen werden. Versuchen Sie es erneut.",
+  "suggestionsTitle": "Vorschläge, keine Verstöße",
+  "suggestions": "Befunde der KI-Prüfung zählen nicht als Probleme und ändern die Bewertung nicht. Jeder braucht einen Menschen: Erfassen Sie ihn als Problem, wenn er eines ist, oder markieren Sie ihn als kein Problem. Das Modell kann sich in beide Richtungen irren.",
+  "disabled": "Die KI-Prüfung ist ausgeschaltet: Keine Prüfung wird angeboten, oder in den KI-Einstellungen ist kein Modell dafür gewählt.",
+  "done": "Die Prüfung ist fertig. Kein Befund zum Ansehen. | Die Prüfung ist fertig. 1 Befund zum Ansehen. | Die Prüfung ist fertig. {count} Befunde zum Ansehen.",
+  "started": "Die Prüfung hat begonnen: {pages} Seiten, höchstens {requests} Anfragen.",
+  "start": {
+    "heading": "Prüfung starten",
+    "kinds": "Prüfungen",
+    "off": "In den KI-Einstellungen ausgeschaltet.",
+    "noVisionModel": "Braucht ein Modell, das Bilder sehen kann, gewählt für „Alternativtext vorschlagen“ in den KI-Einstellungen.",
+    "noModel": "Braucht ein Modell, gewählt für „Formulierungen prüfen“ in den KI-Einstellungen.",
+    "pages": "Seiten",
+    "allPages": "Alle Seiten, die dieser Scan geprüft hat | Die Seite, die dieser Scan geprüft hat | Alle {count} Seiten, die dieser Scan geprüft hat",
+    "noSample": "Die Stichprobenseiten eines Audits (kein Audit dieses Projekts hat eine Stichprobenseite in diesem Scan)",
+    "sample": "Nur die Stichprobenseiten eines Audits",
+    "audit": "Audit",
+    "chooseAudit": "Wählen Sie ein Audit.",
+    "auditOption": "{name} ({pages} Seiten in diesem Scan)",
+    "chooseKind": "Wählen Sie mindestens eine Prüfung.",
+    "planFailed": "Die Zahl der Anfragen konnte nicht ermittelt werden. Versuchen Sie es erneut.",
+    "busy": "Eine Prüfung läuft",
+    "continue": "Weiter",
+    "dialogTitle": "KI-Prüfung starten?",
+    "dialogBody": "Der Text der Seiten, Linkadressen, Überschriften, Beschriftungen und für Alternativtexte Bilder der Grafiken gehen an {providers}. Vor dem Start wird nichts gesendet.",
+    "planPages": "Seiten",
+    "planRequests": "Anfragen, höchstens",
+    "planTokens": "Eingabe-Token",
+    "tokensValue": "etwa {tokens}",
+    "costHint": "Eine Anfrage pro Seite und Prüfung mit etwas zu beurteilen; Seiten ohne etwas zu beurteilen senden keine. Die Token-Zahl ist eine grobe Schätzung; die Kosten richten sich nach der Zählung des Anbieters.",
+    "confirmSignIn": "Dieses Projekt meldet sich bei seiner Website an. Ich bin einverstanden, dass Seiten, die nur Angemeldete sehen, an den Anbieter gesendet werden.",
+    "confirmRequired": "Bestätigen Sie, dass Seiten hinter der Anmeldung gesendet werden dürfen, oder brechen Sie ab.",
+    "sending": "Wird gestartet …",
+    "confirm": "Starten | Starten (höchstens 1 Anfrage) | Starten (höchstens {count} Anfragen)",
+    "failed": "Die Prüfung konnte nicht gestartet werden. Versuchen Sie es erneut.",
+    "errors": {
+      "notConfigured": "Eine gewählte Prüfung hat kein Modell mehr. Sehen Sie in den KI-Einstellungen nach.",
+      "signInConfirmationRequired": "Bestätigen Sie, dass Seiten hinter der Anmeldung gesendet werden dürfen, oder brechen Sie ab.",
+      "running": "Eine Prüfung dieses Scans läuft bereits. Warten Sie, bis sie fertig ist.",
+      "nothingToReview": "Keine dieser Seiten hat etwas für die gewählten Prüfungen.",
+      "reviewOff": "Eine gewählte Prüfung wurde in den KI-Einstellungen ausgeschaltet."
+    }
+  },
+  "kind": {
+    "altText": "Alternativtexte von Bildern",
+    "links": "Link- und Schaltflächentexte",
+    "headings": "Überschriften und Beschriftungen",
+    "plainLanguage": "Einfache Sprache"
+  },
+  "kindHint": {
+    "altText": "Ob ein vorhandener Alternativtext sagt, was das Bild an dieser Stelle Wichtiges zeigt. Bilder ohne Alternativtext stehen stattdessen bei den Alternativtext-Vorschlägen.",
+    "links": "Ob ein Link oder eine Schaltfläche für sich gelesen sagt, wohin er führt oder was sie tut, und ob derselbe Text zu verschiedenen Zielen führt.",
+    "headings": "Ob Überschriften den Inhalt darunter beschreiben und Beschriftungen sagen, wofür ein Feld da ist.",
+    "plainLanguage": "Lange Sätze, unerklärte Abkürzungen und Fachjargon, beurteilt in der Sprache der Seite. Nur Seiten auf Englisch, Türkisch, Deutsch, Französisch, Spanisch, Italienisch, Niederländisch, Portugiesisch oder Polnisch werden geprüft."
+  },
+  "run": {
+    "heading": "Letzte Prüfung",
+    "status": {
+      "reading": "Die Seiten werden gelesen.",
+      "reviewing": "Das Modell wird gefragt.",
+      "completed": "Fertig."
+    },
+    "counts": "{pages} Seiten: {done} geprüft, {failed} fehlgeschlagen.",
+    "requests": "{sent} von höchstens {planned} Anfragen gesendet.",
+    "started": "Gestartet {date}: {kinds}."
+  },
+  "findings": {
+    "heading": "Befunde",
+    "kind": "Prüfung",
+    "allKinds": "Alle Prüfungen",
+    "status": "Anzeigen",
+    "filter": {
+      "open": "Zum Ansehen",
+      "accepted": "Als Probleme erfasst",
+      "dismissed": "Kein Problem",
+      "all": "Alle"
+    },
+    "none": "Das Modell hat nichts gefunden, worauf es hinweisen müsste.",
+    "notYet": "Für diesen Scan wurde noch keine Prüfung ausgeführt.",
+    "count": "{shown} von {total} Befunden werden angezeigt."
+  },
+  "finding": {
+    "heading": "{number}. {kind}",
+    "aiSuggestion": "KI-Vorschlag, braucht einen Menschen",
+    "status": {
+      "open": "Zum Ansehen",
+      "dismissed": "Kein Problem",
+      "accepted": "Als Problem erfasst"
+    },
+    "page": "Seite",
+    "selector": "Element",
+    "problem": "Begründung",
+    "suggestion": "Vorgeschlagene Formulierung",
+    "imageAlt": "Das Bild, wie das Modell es gesehen hat; sein aktueller Alternativtext ist „{alt}“",
+    "writtenBy": "Geschrieben vom KI-Modell {model}.",
+    "openIssue": "Problem öffnen",
+    "record": "Als Problem erfassen",
+    "dismiss": "Kein Problem",
+    "reopen": "Erneut ansehen",
+    "reopened": "Der Befund ist wieder offen.",
+    "dismissed": "Als kein Problem markiert.",
+    "failed": "Der Befund konnte nicht geändert werden. Versuchen Sie es erneut."
+  },
+  "excerpt": {
+    "altText": "Aktueller Alternativtext",
+    "links": "Text",
+    "headings": "Überschrift oder Beschriftung",
+    "plainLanguage": "Absatz"
+  },
+  "confidence": {
+    "low": "Geringe Sicherheit",
+    "medium": "Mittlere Sicherheit",
+    "high": "Hohe Sicherheit"
+  },
+  "record": {
+    "title": "Als Problem erfassen",
+    "body": "Der Befund wird ein manuell erfasstes Problem des Projekts, gekennzeichnet als aus der KI-Prüfung stammend. Danach wird es wie jedes andere Problem behandelt.",
+    "issueTitle": "Titel",
+    "criterion": "Erfolgskriterium",
+    "impact": "Schweregrad",
+    "titleRequired": "Geben Sie einen Titel ein.",
+    "done": "Als Problem erfasst.",
+    "failed": "Das Problem konnte nicht erfasst werden. Versuchen Sie es erneut.",
+    "confirm": "Problem erfassen"
+  },
+  "impact": {
+    "critical": "Kritisch",
+    "serious": "Schwer",
+    "moderate": "Mittel",
+    "minor": "Gering"
+  }
+}

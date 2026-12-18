@@ -1,0 +1,261 @@
+{
+  "version": 1,
+  "criteria": {
+    "1.1.1": [
+      { "id": "find", "tools": ["visual", "devTools"] },
+      { "id": "informative", "tools": ["devTools", "screenReader"] },
+      { "id": "functional", "tools": ["screenReader", "devTools"] },
+      { "id": "decorative", "tools": ["devTools", "screenReader"] },
+      { "id": "special", "tools": ["visual", "screenReader"] }
+    ],
+    "1.2.1": [
+      { "id": "find", "tools": ["visual", "mediaPlayer"] },
+      { "id": "audioOnly", "tools": ["mediaPlayer", "visual"] },
+      { "id": "videoOnly", "tools": ["mediaPlayer", "visual"] }
+    ],
+    "1.2.2": [
+      { "id": "find", "tools": ["visual", "mediaPlayer"] },
+      { "id": "available", "tools": ["mediaPlayer"] },
+      { "id": "accurate", "tools": ["mediaPlayer"] }
+    ],
+    "1.2.3": [
+      { "id": "find", "tools": ["visual", "mediaPlayer"] },
+      { "id": "alternative", "tools": ["mediaPlayer", "visual"] },
+      { "id": "coverage", "tools": ["mediaPlayer"] }
+    ],
+    "1.2.4": [
+      { "id": "find", "tools": ["visual", "mediaPlayer"] },
+      { "id": "captions", "tools": ["mediaPlayer"] }
+    ],
+    "1.2.5": [
+      { "id": "find", "tools": ["visual", "mediaPlayer"] },
+      { "id": "description", "tools": ["mediaPlayer"] },
+      { "id": "coverage", "tools": ["mediaPlayer"] }
+    ],
+    "1.3.1": [
+      { "id": "headings", "tools": ["screenReader", "devTools"] },
+      { "id": "lists", "tools": ["devTools", "screenReader"] },
+      { "id": "tables", "tools": ["devTools", "screenReader"] },
+      { "id": "forms", "tools": ["screenReader", "devTools"] },
+      { "id": "regions", "tools": ["devTools", "visual"] }
+    ],
+    "1.3.2": [
+      { "id": "order", "tools": ["screenReader", "devTools"] },
+      { "id": "layout", "tools": ["devTools", "visual"] },
+      { "id": "dynamic", "tools": ["screenReader", "keyboard"] }
+    ],
+    "1.3.3": [
+      { "id": "instructions", "tools": ["visual"] },
+      { "id": "named", "tools": ["visual", "screenReader"] }
+    ],
+    "1.3.4": [
+      { "id": "rotate", "tools": ["device", "devTools"] },
+      { "id": "essential", "tools": ["visual"] }
+    ],
+    "1.3.5": [
+      { "id": "find", "tools": ["visual", "devTools"] },
+      { "id": "autocomplete", "tools": ["devTools"] },
+      { "id": "fill", "tools": ["pointer", "keyboard"] }
+    ],
+    "1.4.1": [
+      { "id": "find", "tools": ["visual"] },
+      { "id": "greyscale", "tools": ["visual", "devTools"] },
+      { "id": "links", "tools": ["visual", "contrastTool"] }
+    ],
+    "1.4.2": [
+      { "id": "find", "tools": ["visual", "mediaPlayer"] },
+      { "id": "control", "tools": ["mediaPlayer", "keyboard"] }
+    ],
+    "1.4.3": [
+      { "id": "measure", "tools": ["contrastTool", "devTools"] },
+      { "id": "states", "tools": ["contrastTool", "pointer", "keyboard"] },
+      { "id": "exceptions", "tools": ["visual"] }
+    ],
+    "1.4.4": [
+      { "id": "zoom", "tools": ["zoom"] },
+      { "id": "controls", "tools": ["zoom", "keyboard"] }
+    ],
+    "1.4.5": [
+      { "id": "find", "tools": ["visual", "devTools"] },
+      { "id": "essential", "tools": ["visual"] }
+    ],
+    "1.4.10": [
+      { "id": "narrow", "tools": ["zoom", "devTools"] },
+      { "id": "loss", "tools": ["zoom", "keyboard"] },
+      { "id": "exceptions", "tools": ["visual"] }
+    ],
+    "1.4.11": [
+      { "id": "controls", "tools": ["contrastTool", "visual"] },
+      { "id": "states", "tools": ["contrastTool", "pointer", "keyboard"] },
+      { "id": "graphics", "tools": ["contrastTool", "visual"] }
+    ],
+    "1.4.12": [
+      { "id": "apply", "tools": ["textSpacing"] },
+      { "id": "controls", "tools": ["textSpacing", "keyboard"] }
+    ],
+    "1.4.13": [
+      { "id": "find", "tools": ["pointer", "keyboard"] },
+      { "id": "dismissible", "tools": ["keyboard", "pointer"] },
+      { "id": "hoverable", "tools": ["pointer"] },
+      { "id": "persistent", "tools": ["pointer", "keyboard"] }
+    ],
+    "2.1.1": [
+      { "id": "reach", "tools": ["keyboard"] },
+      { "id": "operate", "tools": ["keyboard"] },
+      { "id": "pointerOnly", "tools": ["pointer", "keyboard"] },
+      { "id": "custom", "tools": ["devTools", "keyboard"] },
+      { "id": "embedded", "tools": ["keyboard", "mediaPlayer"] }
+    ],
+    "2.1.2": [
+      { "id": "leave", "tools": ["keyboard"] },
+      { "id": "instructions", "tools": ["visual", "keyboard"] }
+    ],
+    "2.1.4": [
+      { "id": "find", "tools": ["keyboard"] },
+      { "id": "control", "tools": ["keyboard"] }
+    ],
+    "2.2.1": [
+      { "id": "find", "tools": ["visual"] },
+      { "id": "adjust", "tools": ["visual", "keyboard"] },
+      { "id": "exceptions", "tools": ["visual"] }
+    ],
+    "2.2.2": [
+      { "id": "moving", "tools": ["visual", "pointer"] },
+      { "id": "updating", "tools": ["visual", "pointer"] },
+      { "id": "control", "tools": ["keyboard", "pointer"] }
+    ],
+    "2.3.1": [
+      { "id": "find", "tools": ["visual", "mediaPlayer"] },
+      { "id": "rate", "tools": ["visual", "mediaPlayer"] }
+    ],
+    "2.4.1": [
+      { "id": "skipLink", "tools": ["keyboard"] },
+      { "id": "other", "tools": ["screenReader", "devTools"] }
+    ],
+    "2.4.2": [
+      { "id": "present", "tools": ["devTools", "visual"] },
+      { "id": "descriptive", "tools": ["visual"] }
+    ],
+    "2.4.3": [
+      { "id": "tabOrder", "tools": ["keyboard"] },
+      { "id": "dialogs", "tools": ["keyboard"] },
+      { "id": "hidden", "tools": ["keyboard", "devTools"] }
+    ],
+    "2.4.4": [
+      { "id": "read", "tools": ["screenReader", "visual"] },
+      { "id": "ambiguous", "tools": ["screenReader", "devTools"] }
+    ],
+    "2.4.5": [
+      { "id": "ways", "tools": ["visual"] },
+      { "id": "reach", "tools": ["visual", "pointer"] }
+    ],
+    "2.4.6": [
+      { "id": "headings", "tools": ["visual", "screenReader"] },
+      { "id": "labels", "tools": ["visual"] }
+    ],
+    "2.4.7": [
+      { "id": "visible", "tools": ["keyboard", "visual"] },
+      { "id": "custom", "tools": ["keyboard", "devTools"] }
+    ],
+    "2.4.11": [
+      { "id": "sticky", "tools": ["keyboard", "visual"] },
+      { "id": "userOpened", "tools": ["keyboard"] }
+    ],
+    "2.5.1": [
+      { "id": "find", "tools": ["pointer", "device"] },
+      { "id": "alternative", "tools": ["pointer"] }
+    ],
+    "2.5.2": [
+      { "id": "downEvent", "tools": ["pointer"] },
+      { "id": "abort", "tools": ["pointer"] }
+    ],
+    "2.5.3": [
+      { "id": "compare", "tools": ["screenReader", "devTools", "visual"] },
+      { "id": "extra", "tools": ["devTools", "screenReader"] }
+    ],
+    "2.5.4": [
+      { "id": "find", "tools": ["device", "visual"] },
+      { "id": "alternative", "tools": ["pointer", "device"] }
+    ],
+    "2.5.7": [
+      { "id": "find", "tools": ["pointer"] },
+      { "id": "alternative", "tools": ["pointer"] }
+    ],
+    "2.5.8": [
+      { "id": "measure", "tools": ["devTools", "pointer"] },
+      { "id": "spacing", "tools": ["devTools", "visual"] },
+      { "id": "exceptions", "tools": ["visual"] }
+    ],
+    "3.1.1": [
+      { "id": "lang", "tools": ["devTools"] },
+      { "id": "listen", "tools": ["screenReader"] }
+    ],
+    "3.1.2": [
+      { "id": "find", "tools": ["visual"] },
+      { "id": "lang", "tools": ["devTools", "screenReader"] }
+    ],
+    "3.2.1": [
+      { "id": "focus", "tools": ["keyboard"] },
+      { "id": "popups", "tools": ["keyboard", "visual"] }
+    ],
+    "3.2.2": [
+      { "id": "change", "tools": ["keyboard", "pointer"] },
+      { "id": "warned", "tools": ["visual"] }
+    ],
+    "3.2.3": [
+      { "id": "compare", "tools": ["visual"] },
+      { "id": "order", "tools": ["keyboard", "screenReader"] }
+    ],
+    "3.2.4": [
+      { "id": "components", "tools": ["visual", "screenReader"] },
+      { "id": "alternatives", "tools": ["devTools", "screenReader"] }
+    ],
+    "3.2.6": [
+      { "id": "find", "tools": ["visual"] },
+      { "id": "position", "tools": ["visual", "zoom"] }
+    ],
+    "3.3.1": [
+      { "id": "trigger", "tools": ["keyboard", "pointer"] },
+      { "id": "identify", "tools": ["visual", "screenReader"] }
+    ],
+    "3.3.2": [
+      { "id": "labels", "tools": ["visual", "screenReader"] },
+      { "id": "format", "tools": ["visual"] }
+    ],
+    "3.3.3": [
+      { "id": "trigger", "tools": ["keyboard", "pointer"] },
+      { "id": "suggest", "tools": ["visual", "screenReader"] }
+    ],
+    "3.3.4": [
+      { "id": "find", "tools": ["visual"] },
+      { "id": "protect", "tools": ["keyboard", "pointer", "visual"] }
+    ],
+    "3.3.7": [
+      { "id": "find", "tools": ["visual"] },
+      { "id": "reuse", "tools": ["keyboard", "pointer"] }
+    ],
+    "3.3.8": [
+      { "id": "find", "tools": ["visual"] },
+      { "id": "alternative", "tools": ["visual", "keyboard"] },
+      { "id": "paste", "tools": ["keyboard", "devTools"] },
+      { "id": "objects", "tools": ["visual"] }
+    ],
+    "4.1.1": [
+      { "id": "version", "tools": ["visual"] },
+      { "id": "markup", "tools": ["devTools"] },
+      { "id": "impact", "tools": ["devTools", "screenReader"] }
+    ],
+    "4.1.2": [
+      { "id": "name", "tools": ["screenReader", "devTools"] },
+      { "id": "role", "tools": ["screenReader", "devTools"] },
+      { "id": "state", "tools": ["screenReader", "keyboard"] },
+      { "id": "frames", "tools": ["devTools", "screenReader"] },
+      { "id": "aria", "tools": ["devTools"] }
+    ],
+    "4.1.3": [
+      { "id": "find", "tools": ["visual", "screenReader"] },
+      { "id": "announce", "tools": ["screenReader"] },
+      { "id": "markup", "tools": ["devTools"] }
+    ]
+  }
+}

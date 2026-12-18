@@ -2,6 +2,8 @@
 
 The visitor toolbar lets a visitor change how a site is shown to them: text size, spacing, a readable font, colour modes, link highlighting, stopping animations, a reading guide and reading aloud. It is a comfort feature. It does not fix a site's accessibility issues and does not make a site conformant; it changes only the look, for the visitor who asked for it ([decision 8](decisions.md)).
 
+When a project has recorded sign-language videos, the toolbar also offers those that belong to the page, in a player window the visitor can move and resize ([Sign language](#sign-language)).
+
 It is one script without dependencies, in `toolbar/`, apart from the rest of Eqlio.
 
 ## Adding it to a site
@@ -44,6 +46,8 @@ Change `src` to where you put the file. The toolbar then makes no request to Eql
 | `data-position="left"` | Puts the button in the bottom left corner instead of the bottom right |
 | `data-color="#0f766e"` | The colour of the button, the reading buttons, the reset button, focus outlines and checkboxes. It must reach 4.5:1 against white, because white text sits on it and it is used as text on white; a colour that does not is ignored and the default `#1d4ed8` is used. The project page measures the colour and refuses to save one that is too light. |
 | `data-lang="tr"` | The toolbar's language when the page's `lang` attribute is not one of the supported languages |
+| `data-sign-language="https://eqlio.example.org/sign-language/<project>/manifest.json"` | The list of the project's sign-language videos; the panel offers those that belong to the page ([below](#sign-language)). The project page adds it to the code when the project has videos. |
+| `data-toolbar="off"` | Shows no toolbar, only the sign-language players the page places itself ([sign-language.md](sign-language.md#the-embeddable-player)) |
 | `data-features="text spacing read"` | Only these settings are offered: `text`, `spacing` (letter, word and line spacing), `font`, `colors`, `links`, `motion`, `guide`, `read`. All of them when the attribute is missing. A setting that is left out stays off, even if the visitor turned it on before. The language choice and reset are always offered. |
 
 The toolbar speaks English, Turkish, German, French, Spanish, Italian, Dutch, Portuguese and Polish. It takes the language from the page's `lang` attribute (`tr`, `tr-TR`, `de-AT` …), then from `data-lang`, then uses English. The visitor can pick another language in the toolbar; that choice is kept with the other settings.
@@ -84,10 +88,25 @@ The toolbar reads the text the visitor has selected on the page or, when nothing
 
 Which voices are available depends on the browser and the operating system. Some browsers also offer online voices, which send the text to the browser maker's service. The toolbar prefers a voice on the device; when the only voice for a language is an online voice, the browser uses it.
 
+## Sign language
+
+With `data-sign-language`, the toolbar reads the list of the project's recorded sign-language videos once per page load and offers, at the top of the panel under **Sign language**, the videos that belong to the page: one bound to the page, one bound to a section of it whose heading or element is on the page, one bound to a document the page links to, and one bound to a video on the page. On a page without such a video the panel has no sign-language part and nothing changes. Single-page apps are followed: when the address or the content changes, the toolbar looks again. Uploading and binding the videos is described in [sign-language.md](sign-language.md).
+
+A button opens the video in a window over the page:
+
+- The window is a labelled, non-modal dialog. It opens in the bottom corner away from the toolbar button with focus on its move button; Escape and its close button close it and return focus to where it was opened.
+- The video never plays by itself: no `autoplay`, no loop, and only the metadata is loaded until the visitor presses **Play**. The controls are native buttons and selects: play and pause, speed (0.5 to 2 times), quality when smaller copies exist, and full screen where the browser allows it. The written text is under a disclosure below the video, and the interpreter is named when they want to be.
+- The window can be dragged by its move button and resized by its size button. Without dragging, the arrow keys on those buttons move or resize it by 16 pixels (64 with Shift), and a press on them steps to the next corner or size, so one pointer without dragging also works. The window stays inside the viewport and at least 240 pixels wide, and fits at 320 pixels.
+- A video bound to a video of the page plays, pauses, seeks and changes speed with it once the window is open.
+- The window has no motion of its own; with reduced motion asked for, nothing in it is animated. In the dark colour mode it is turned back like pictures, so the video keeps its colours. Its styles are in a shadow root, like the toolbar's.
+- The video carries the sign language's code as its `lang`.
+
+The same player is used on its own in pages that place it, and in the embeddable player page ([sign-language.md](sign-language.md#the-embeddable-player)).
+
 ## Privacy
 
 - Settings are kept only in the visitor's browser, in `localStorage` under `eqlio-toolbar`. When every setting is back to its default the entry is removed.
-- No cookies, no tracking, no requests: after the script itself is loaded, the toolbar requests nothing. Eqlio collects no usage statistics, neither in the toolbar nor when it serves the script. Reading aloud uses the browser's speech synthesis; see [Read aloud](#read-aloud) for online voices.
+- No cookies, no tracking, no requests: after the script itself is loaded, the toolbar requests nothing, unless the site names a list of sign-language videos. Then it loads that list, without cookies and without a referrer, and a video's file when the visitor opens it, from the addresses the site chose: an Eqlio installation or the site itself. It never asks a third-party service. Eqlio collects no usage statistics, neither in the toolbar nor when it serves the script, the list or the videos. Reading aloud uses the browser's speech synthesis; see [Read aloud](#read-aloud) for online voices.
 - It does not try to detect whether a visitor uses assistive technology.
 
 ## What it does not do
@@ -128,6 +147,8 @@ npm run check:browser -- ../screenshots   # the directory for screenshots is opt
 - checks that the panel fits at 320 px, that nothing but the page and the script was requested, that no cookie was set and that no script error occurred
 - reads the page aloud through a stand-in for the speech engine that records what it is asked to say (headless browsers have no voices): it checks that reading does not start on its own, that every sentence goes out in its element's language with a voice for that language (each test page has a passage in another language), that the sentence being read is highlighted, that a selection is read on its own, and that start, pause, resume and stop work with the keyboard
 - checks that without speech synthesis the reading controls are left out without a script error, and that with the real engine and no voices installed the visitor is told
+
+and on a page with sign-language videos (`sign.html`, `signless.html`, `signembed.html`, with a list and a short video served by the check) it checks that the panel offers the page, section, document and video bindings and that a page without one has none; that the player window is used with the keyboard alone (open, move and resize with the arrow keys and with a press, Tab through every control, play and pause, speed, the written text, Escape back to the toolbar), can be dragged, does not play by itself and has no animation with reduced motion; that it plays along with the page's video; that it is turned back in dark mode and fits at 320 px; that axe finds nothing new with it open; that a placed player shows without the toolbar; and that nothing but the site's own pages, script, list and video was requested. `ONLY=sign` runs only these checks.
 
 `check:embed` checks the embed code on a page of another origin. For the self-hosted copy it loads `dist/eqlio-toolbar.js` with its integrity value and every `data-` option, checks that each option took effect, and fails if anything outside the page's origin is requested. With `--hosted <file>` it also loads the script tag copied from a project page (save it to a file) from the installation, and checks that a changed integrity value makes the browser refuse the script:
 

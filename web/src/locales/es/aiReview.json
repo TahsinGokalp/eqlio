@@ -1,0 +1,138 @@
+{
+  "title": "Revisión con IA",
+  "back": "Volver a los resultados del análisis",
+  "intro": "Las reglas comprueban si existe un texto alternativo, un nombre de enlace o una etiqueta; no pueden juzgar si su redacción tiene sentido. Un modelo de IA lee las páginas de este análisis y señala textos alternativos que no corresponden a la imagen, textos de enlaces y botones poco claros por sí solos, encabezados y etiquetas vagos y textos difíciles de leer.",
+  "link": "Revisión con IA de la redacción: textos alternativos, enlaces, encabezados, lenguaje claro",
+  "notFound": "Este análisis no existe.",
+  "loadFailed": "No se ha podido cargar la revisión con IA. Inténtelo de nuevo.",
+  "suggestionsTitle": "Sugerencias, no incumplimientos",
+  "suggestions": "Los hallazgos de la revisión con IA no cuentan como problemas ni cambian la puntuación. Cada uno necesita a una persona: regístrelo como problema si lo es, o márquelo como que no es un problema. El modelo puede equivocarse en ambos sentidos.",
+  "disabled": "La revisión con IA está desactivada: no se ofrece ninguna revisión o no hay ningún modelo elegido para ella en los ajustes de IA.",
+  "done": "La revisión ha terminado. No hay hallazgos que revisar. | La revisión ha terminado. 1 hallazgo que revisar. | La revisión ha terminado. {count} hallazgos que revisar.",
+  "started": "La revisión ha comenzado: {pages} páginas, como máximo {requests} solicitudes.",
+  "start": {
+    "heading": "Iniciar una revisión",
+    "kinds": "Revisiones",
+    "off": "Desactivada en los ajustes de IA.",
+    "noVisionModel": "Necesita un modelo que pueda ver imágenes, elegido para «Sugerir texto alternativo» en los ajustes de IA.",
+    "noModel": "Necesita un modelo, elegido para «Revisar la redacción» en los ajustes de IA.",
+    "pages": "Páginas",
+    "allPages": "Todas las páginas que comprobó este análisis | La página que comprobó este análisis | Las {count} páginas que comprobó este análisis",
+    "noSample": "Las páginas de la muestra de una auditoría (ninguna auditoría de este proyecto tiene páginas de muestra en este análisis)",
+    "sample": "Solo las páginas de la muestra de una auditoría",
+    "audit": "Auditoría",
+    "chooseAudit": "Elija una auditoría.",
+    "auditOption": "{name} ({pages} páginas en este análisis)",
+    "chooseKind": "Elija al menos una revisión.",
+    "planFailed": "No se ha podido calcular el número de solicitudes. Inténtelo de nuevo.",
+    "busy": "Hay una revisión en curso",
+    "continue": "Continuar",
+    "dialogTitle": "¿Iniciar la revisión con IA?",
+    "dialogBody": "El texto de las páginas, las direcciones de los enlaces, los encabezados, las etiquetas y, para los textos alternativos, capturas de las imágenes se envían a {providers}. No se envía nada hasta que la inicie.",
+    "planPages": "Páginas",
+    "planRequests": "Solicitudes, como máximo",
+    "planTokens": "Tokens de entrada",
+    "tokensValue": "unos {tokens}",
+    "costHint": "Una solicitud por página y revisión con algo que juzgar; las páginas sin nada que juzgar no envían ninguna. El número de tokens es una estimación; el coste depende del recuento del proveedor.",
+    "confirmSignIn": "Este proyecto inicia sesión en su sitio. Acepto que se envíen al proveedor páginas que solo ven las personas con sesión iniciada.",
+    "confirmRequired": "Confirme que se pueden enviar las páginas tras el inicio de sesión, o cancele.",
+    "sending": "Iniciando…",
+    "confirm": "Iniciar | Iniciar (1 solicitud como máximo) | Iniciar ({count} solicitudes como máximo)",
+    "failed": "No se ha podido iniciar la revisión. Inténtelo de nuevo.",
+    "errors": {
+      "notConfigured": "Una revisión elegida ya no tiene modelo. Revise los ajustes de IA.",
+      "signInConfirmationRequired": "Confirme que se pueden enviar las páginas tras el inicio de sesión, o cancele.",
+      "running": "Ya hay una revisión de este análisis en curso. Espere a que termine.",
+      "nothingToReview": "Ninguna de estas páginas tiene nada para las revisiones elegidas.",
+      "reviewOff": "Una revisión elegida se ha desactivado en los ajustes de IA."
+    }
+  },
+  "kind": {
+    "altText": "Textos alternativos de imágenes",
+    "links": "Textos de enlaces y botones",
+    "headings": "Encabezados y etiquetas",
+    "plainLanguage": "Lenguaje claro"
+  },
+  "kindHint": {
+    "altText": "Si el texto alternativo existente dice lo que la imagen muestra de importante en ese lugar. Las imágenes sin texto alternativo están en las sugerencias de texto alternativo.",
+    "links": "Si un enlace o botón dice, leído solo, adónde lleva o qué hace, y si el mismo texto lleva a lugares distintos.",
+    "headings": "Si los encabezados describen el contenido que los sigue y las etiquetas dicen para qué sirve un campo.",
+    "plainLanguage": "Frases largas, abreviaturas y jerga sin explicar, juzgadas en el idioma de la página. Solo se revisan páginas en inglés, turco, alemán, francés, español, italiano, neerlandés, portugués o polaco."
+  },
+  "run": {
+    "heading": "Última revisión",
+    "status": {
+      "reading": "Leyendo las páginas.",
+      "reviewing": "Consultando al modelo.",
+      "completed": "Terminada."
+    },
+    "counts": "{pages} páginas: {done} revisadas, {failed} fallidas.",
+    "requests": "{sent} de como máximo {planned} solicitudes enviadas.",
+    "started": "Iniciada el {date}: {kinds}."
+  },
+  "findings": {
+    "heading": "Hallazgos",
+    "kind": "Revisión",
+    "allKinds": "Todas las revisiones",
+    "status": "Mostrar",
+    "filter": {
+      "open": "Por revisar",
+      "accepted": "Registrados como problemas",
+      "dismissed": "No es un problema",
+      "all": "Todos"
+    },
+    "none": "El modelo no ha encontrado nada que señalar.",
+    "notYet": "Todavía no se ha hecho ninguna revisión de este análisis.",
+    "count": "Se muestran {shown} de {total} hallazgos."
+  },
+  "finding": {
+    "heading": "{number}. {kind}",
+    "aiSuggestion": "Sugerencia de IA, necesita a una persona",
+    "status": {
+      "open": "Por revisar",
+      "dismissed": "No es un problema",
+      "accepted": "Registrado como problema"
+    },
+    "page": "Página",
+    "selector": "Elemento",
+    "problem": "Motivo",
+    "suggestion": "Redacción propuesta",
+    "imageAlt": "La imagen tal como la vio el modelo; su texto alternativo actual es «{alt}»",
+    "writtenBy": "Escrito por el modelo de IA {model}.",
+    "openIssue": "Abrir el problema",
+    "record": "Registrar como problema",
+    "dismiss": "No es un problema",
+    "reopen": "Volver a revisar",
+    "reopened": "El hallazgo vuelve a estar abierto.",
+    "dismissed": "Marcado como que no es un problema.",
+    "failed": "No se ha podido cambiar el hallazgo. Inténtelo de nuevo."
+  },
+  "excerpt": {
+    "altText": "Texto alternativo actual",
+    "links": "Texto",
+    "headings": "Encabezado o etiqueta",
+    "plainLanguage": "Párrafo"
+  },
+  "confidence": {
+    "low": "Confianza baja",
+    "medium": "Confianza media",
+    "high": "Confianza alta"
+  },
+  "record": {
+    "title": "Registrar como problema",
+    "body": "El hallazgo se convierte en un problema manual del proyecto, indicado como procedente de la revisión con IA. Después se trata como cualquier otro problema.",
+    "issueTitle": "Título",
+    "criterion": "Criterio de conformidad",
+    "impact": "Gravedad",
+    "titleRequired": "Escriba un título.",
+    "done": "Registrado como problema.",
+    "failed": "No se ha podido registrar el problema. Inténtelo de nuevo.",
+    "confirm": "Registrar el problema"
+  },
+  "impact": {
+    "critical": "Crítica",
+    "serious": "Grave",
+    "moderate": "Moderada",
+    "minor": "Leve"
+  }
+}

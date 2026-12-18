@@ -30,7 +30,13 @@ public sealed partial class RoleTests(PostgresFixture postgres)
     private static readonly HashSet<string> NotSwept = ["POST /api/auth/logout", "POST /api/auth/password"];
 
     // Endpoints that take a form; a JSON body would not reach them.
-    private static readonly HashSet<string> Multipart = ["POST /api/projects/{id:guid}/audits/{auditId:guid}/criteria/{criterion}/evidence"];
+    private static readonly HashSet<string> Multipart =
+    [
+        "POST /api/projects/{id:guid}/audits/{auditId:guid}/criteria/{criterion}/evidence",
+        "POST /api/projects/{id:guid}/audits/{auditId:guid}/user-tests/{sessionId:long}/files",
+        "POST /api/projects/{id:guid}/sign-language",
+        "POST /api/projects/{id:guid}/audio-versions",
+    ];
 
     [Fact]
     public async Task Every_endpoint_allows_exactly_the_roles_of_the_permission_table()

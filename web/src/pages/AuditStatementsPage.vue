@@ -30,7 +30,8 @@ import { commonErrorMessage } from '@/lib/errors'
 
 /**
  * The accessibility statements of an audit, and a new one drafted from it once the audit is completed and locked:
- * the EU model, Germany's statement or service information, or the United Kingdom's statement.
+ * the EU model, Germany's statement or service information, or the United Kingdom's statement; an audit under the RGAA
+ * is declared with France's statement only, which no other audit offers.
  */
 const { t, d } = useLocaleFormats()
 const route = useRoute()
@@ -52,6 +53,9 @@ async function load() {
     ])
     audit.value = loaded
     statements.value = list
+    if (!available.value.includes(template.value)) {
+      templateModel.value = available.value[0] ?? 'eu'
+    }
     error.value = null
   } catch (failure) {
     if (failure instanceof NotFoundError) {
@@ -83,7 +87,20 @@ const basisModel = computed({
     basis.value = value as GermanBasis
   },
 })
-const templateOptions = computed(() => statementTemplates.map((value) => ({ value, label: t(`statements.template.${value}`) })))
+/** The templates the audit can be declared with: France's for an audit under the RGAA, the others otherwise. */
+const available = computed(() =>
+  statementTemplates.filter((value) => (value === 'france') === (audit.value?.standard === 'rgaa')),
+)
+const templateOptions = computed(() => available.value.map((value) => ({ value, label: templateName(value) })))
+
+/** France's template is named in the RGAA's messages, the others in the statements'. */
+function templateName(value: StatementTemplate) {
+  return value === 'france' ? t('rgaa.statement.template') : t(`statements.template.${value}`)
+}
+
+function templateHint(value: StatementTemplate) {
+  return value === 'france' ? t('rgaa.statement.templateHint') : t(`statements.templateHint.${value}`)
+}
 const basisOptions = computed(() => germanBases.map((value) => ({ value, label: t(`statements.basis.${value}`) })))
 const languages = computed(() => locales.filter((locale) => statementLanguages[template.value].includes(locale.code)))
 
@@ -113,7 +130,7 @@ function languageName(code: string) {
 }
 
 function describe(statement: StatementSummary) {
-  return statement.basis ? t(`statements.basis.${statement.basis}`) : t(`statements.template.${statement.template}`)
+  return statement.basis ? t(`statements.basis.${statement.basis}`) : templateName(statement.template)
 }
 </script>
 
@@ -181,8 +198,19 @@ function describe(statement: StatementSummary) {
         </CardHeader>
         <CardContent>
           <form class="grid gap-4" novalidate data-testid="statement-create" @submit.prevent="create">
-            <ChoiceGroup id="statement-template" v-model="templateModel" type="radio" :legend="t('statements.templateLegend')" :options="templateOptions" />
-            <p class="text-sm">{{ t(`statements.templateHint.${template}`) }}</p>
+            <ChoiceGroup
+              v-if="templateOptions.length > 1"
+              id="statement-template"
+              v-model="templateModel"
+              type="radio"
+              :legend="t('statements.templateLegend')"
+              :options="templateOptions"
+            />
+            <p v-else class="text-sm" data-testid="statement-only-template">
+              <span class="font-semibold">{{ t('statements.templateLegend') }}: {{ templateName(template) }}.</span>
+              {{ t('rgaa.statement.onlyFrance') }}
+            </p>
+            <p class="text-sm" data-testid="statement-template-hint">{{ templateHint(template) }}</p>
             <ChoiceGroup
               v-if="template === 'germany'"
               id="statement-basis"

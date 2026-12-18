@@ -1,0 +1,184 @@
+{
+  "title": "Workspace: {name}",
+  "titleLoading": "Audit workspace",
+  "documentTitle": "Workspace: {name}",
+  "backToAudit": "Back to the audit",
+  "progress": "{checked} of {total} criteria have a result",
+  "round": "Retest round {round}",
+  "secondReviewOn": "second person confirms results",
+  "notFound": "This audit was not found.",
+  "loadFailed": "The workspace could not be loaded. Try again.",
+  "locked": "This audit is locked as completed. Its steps, results, findings and evidence can be read but not changed.",
+  "saving": "Saving…",
+  "saveFailed": "The change could not be saved. Try again.",
+  "linkHeading": "Workspace",
+  "linkIntro": "Check each criterion step by step on each sample page, with what the scan found and the evidence beside it. Record findings, give criteria and pages to people, and confirm each other's results.",
+  "open": "Open the workspace",
+  "navigator": "Pages and criteria",
+  "page": "Sample page",
+  "wholeCriterion": "The whole criterion (all pages)",
+  "criteria": "Criteria",
+  "filter": {
+    "label": "Show",
+    "all": "All criteria",
+    "mine": "Assigned to me",
+    "open": "Without a result",
+    "failed": "Failed",
+    "none": "No criterion matches."
+  },
+  "stepsAnswered": "{answered} of {total} steps",
+  "findingCount": "no findings | 1 finding | {count} findings",
+  "checkedBy": "Checked by: {people}",
+  "stepsHeading": "Test steps",
+  "noSteps": "This item has no test steps. Use the guide in the checklist and record the result below.",
+  "step": {
+    "heading": "Step {number}",
+    "do": "Do",
+    "expect": "Expected",
+    "tools": "With",
+    "result": "Result of step {number}",
+    "note": "Note on step {number}"
+  },
+  "tool": {
+    "visual": "looking at the page",
+    "keyboard": "the keyboard",
+    "screenReader": "a screen reader",
+    "devTools": "the browser's developer tools",
+    "zoom": "browser zoom",
+    "contrastTool": "a contrast checker",
+    "pointer": "a mouse or touch",
+    "textSpacing": "a text spacing style",
+    "mediaPlayer": "the media player",
+    "device": "a mobile device"
+  },
+  "result": {
+    "pageHeading": "Result on this page",
+    "wholeHeading": "Result for the whole criterion",
+    "suggested": "The steps add up to: {outcome}. You decide the result.",
+    "useSuggested": "Use the steps' result",
+    "saved": "Result saved."
+  },
+  "conflict": {
+    "text": "{user} changed this after you opened it. Nothing was overwritten. Compare the two and choose.",
+    "theirs": "Saved version",
+    "mine": "Your version",
+    "keepMine": "Save my version",
+    "useTheirs": "Use the saved version",
+    "announce": "Step {step} was changed by someone else. Compare the two versions."
+  },
+  "assign": {
+    "criterion": "Criterion checked by",
+    "page": "Page checked by",
+    "nobody": "Nobody",
+    "saved": "Assignment saved."
+  },
+  "review": {
+    "heading": "Second person's confirmation",
+    "by": "Confirmed by {user} on {date}.",
+    "confirm": "Confirm these results",
+    "withdraw": "Withdraw the confirmation",
+    "confirmed": "Results confirmed.",
+    "withdrawn": "Confirmation withdrawn.",
+    "notAllowed": "These results cannot be confirmed by you.",
+    "reason": {
+      "notChecked": "The criterion has no result to confirm yet.",
+      "ownResults": "You recorded results of this criterion. Someone else has to confirm them.",
+      "reviewed": "The results are confirmed.",
+      "open": "The results wait for a second person's confirmation."
+    }
+  },
+  "secondReview": {
+    "label": "A second person confirms the results",
+    "hint": "Each criterion with a result must be confirmed by someone who did not record its results before the audit can be locked. A change of the results needs a new confirmation."
+  },
+  "finding": {
+    "heading": "Findings",
+    "empty": "No findings recorded for this criterion.",
+    "new": "Record a finding",
+    "add": "Record the finding",
+    "save": "Save the finding",
+    "edit": "Change",
+    "remove": "Remove",
+    "confirmRemove": "Remove the finding “{title}”?",
+    "saved": "Finding “{title}” saved.",
+    "removed": "Finding “{title}” removed.",
+    "title": "Description",
+    "severity": "Severity",
+    "users": "Affected users",
+    "pages": "Pages",
+    "pagesHint": "Tick every sample page it is on; with none ticked, it is about the whole site.",
+    "wholeSite": "The whole site",
+    "steps": "Steps to reproduce",
+    "recommendation": "Recommendation",
+    "errors": {
+      "title": "Enter a description of at most 300 characters.",
+      "text": "Use at most 4000 characters.",
+      "invalid": "Check the finding's fields."
+    }
+  },
+  "users": {
+    "blind": "Blind people",
+    "lowVision": "People with low vision",
+    "colourVision": "People with colour vision deficiency",
+    "hearing": "Deaf and hard of hearing people",
+    "mobility": "People with motor disabilities",
+    "cognitive": "People with cognitive or learning disabilities",
+    "speech": "People with speech disabilities",
+    "seizures": "People with photosensitive seizure disorders"
+  },
+  "retest": {
+    "label": "Retest of “{title}”",
+    "pending": "Not checked again yet",
+    "fixed": "Fixed",
+    "persists": "Still there",
+    "saved": "“{title}”: {state}.",
+    "conflict": "Someone else changed this finding. It was loaded again; choose again.",
+    "start": "Start a retest round",
+    "starting": "Starting…",
+    "started": "Retest round “{name}” started.",
+    "startFailed": "The retest round could not be started. Try again.",
+    "hint": "A retest round takes this audit's standard and sample. Criteria that passed keep their results; failed ones are checked again, and each finding is marked fixed or still there. The report compares the two rounds.",
+    "previous": "The previous round",
+    "next": "Open the retest round"
+  },
+  "context": "On this page",
+  "automated": {
+    "heading": "What the scan found",
+    "counts": "Failures: {failures}. To review: {review}.",
+    "none": "The scan found nothing for this criterion here."
+  },
+  "evidence": {
+    "step": "Belongs to",
+    "ofResult": "The result",
+    "missing": "Choose a file or enter a value.",
+    "invalid": "Check the evidence: an image (PNG, JPEG or WebP, up to 10 MB), a full address or a selector.",
+    "added": "Evidence added.",
+    "removed": "Evidence removed."
+  },
+  "shortcuts": {
+    "heading": "Keyboard shortcuts",
+    "toggle": "Use single-key shortcuts",
+    "hint": "Off by default. They work only outside text fields and can be turned off again here.",
+    "criteria": "next or previous criterion",
+    "pages": "next or previous page"
+  },
+  "templates": {
+    "heading": "Audit templates",
+    "intro": "Save a standard, its level and the second person's confirmation as a template, and start later audits from it.",
+    "choose": "Start from a template",
+    "chooseHint": "Fills in the standard and settings below; you can still change them.",
+    "none": "No template",
+    "empty": "There are no templates yet.",
+    "name": "Template name",
+    "nameHint": "Saves the standard and settings chosen in the form above.",
+    "save": "Save as a template",
+    "saved": "Template “{name}” saved.",
+    "remove": "Remove",
+    "removed": "Template “{name}” removed.",
+    "confirmRemove": "Remove the template “{name}”? Audits started from it keep their settings.",
+    "errors": {
+      "name": "Enter a name of at most 200 characters.",
+      "taken": "Check the name: a template with it may exist already."
+    }
+  }
+}

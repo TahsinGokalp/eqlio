@@ -1,0 +1,184 @@
+{
+  "title": "Obszar roboczy: {name}",
+  "titleLoading": "Obszar roboczy audytu",
+  "documentTitle": "Obszar roboczy: {name}",
+  "backToAudit": "Wróć do audytu",
+  "progress": "Kryteria z wynikiem: {checked} z {total}",
+  "round": "Runda ponownego testu {round}",
+  "secondReviewOn": "druga osoba potwierdza wyniki",
+  "notFound": "Nie znaleziono tego audytu.",
+  "loadFailed": "Nie udało się wczytać obszaru roboczego. Spróbuj ponownie.",
+  "locked": "Ten audyt jest zablokowany jako zakończony. Jego kroki, wyniki, ustalenia i dowody można przeglądać, ale nie można ich zmieniać.",
+  "saving": "Zapisywanie…",
+  "saveFailed": "Nie udało się zapisać zmiany. Spróbuj ponownie.",
+  "linkHeading": "Obszar roboczy",
+  "linkIntro": "Sprawdzaj każde kryterium krok po kroku na każdej stronie z próby, mając obok to, co znalazło skanowanie, oraz dowody. Zapisuj ustalenia, przydzielaj kryteria i strony osobom i potwierdzaj wyniki innych osób.",
+  "open": "Otwórz obszar roboczy",
+  "navigator": "Strony i kryteria",
+  "page": "Strona z próby",
+  "wholeCriterion": "Całe kryterium (wszystkie strony)",
+  "criteria": "Kryteria",
+  "filter": {
+    "label": "Pokaż",
+    "all": "Wszystkie kryteria",
+    "mine": "Przypisane do mnie",
+    "open": "Bez wyniku",
+    "failed": "Niespełnione",
+    "none": "Żadne kryterium nie pasuje."
+  },
+  "stepsAnswered": "Kroki: {answered} z {total}",
+  "findingCount": "brak ustaleń | 1 ustalenie | {count} ustalenia | {count} ustaleń",
+  "checkedBy": "Sprawdzane przez: {people}",
+  "stepsHeading": "Kroki testu",
+  "noSteps": "Ta pozycja nie ma kroków testu. Skorzystaj z przewodnika na liście kontrolnej i zapisz wynik poniżej.",
+  "step": {
+    "heading": "Krok {number}",
+    "do": "Wykonaj",
+    "expect": "Oczekiwany wynik",
+    "tools": "Narzędzia",
+    "result": "Wynik kroku {number}",
+    "note": "Notatka do kroku {number}"
+  },
+  "tool": {
+    "visual": "obejrzenie strony",
+    "keyboard": "klawiatura",
+    "screenReader": "czytnik ekranu",
+    "devTools": "narzędzia deweloperskie przeglądarki",
+    "zoom": "powiększenie w przeglądarce",
+    "contrastTool": "narzędzie do sprawdzania kontrastu",
+    "pointer": "mysz lub dotyk",
+    "textSpacing": "styl odstępów w tekście",
+    "mediaPlayer": "odtwarzacz multimediów",
+    "device": "urządzenie mobilne"
+  },
+  "result": {
+    "pageHeading": "Wynik na tej stronie",
+    "wholeHeading": "Wynik dla całego kryterium",
+    "suggested": "Z kroków wynika: {outcome}. O wyniku decyduje audytor.",
+    "useSuggested": "Użyj wyniku z kroków",
+    "saved": "Wynik został zapisany."
+  },
+  "conflict": {
+    "text": "Po otwarciu tego elementu zmienił go inny użytkownik: {user}. Nic nie zostało nadpisane. Porównaj obie wersje i wybierz.",
+    "theirs": "Zapisana wersja",
+    "mine": "Twoja wersja",
+    "keepMine": "Zapisz moją wersję",
+    "useTheirs": "Użyj zapisanej wersji",
+    "announce": "Krok {step} został zmieniony przez inną osobę. Porównaj obie wersje."
+  },
+  "assign": {
+    "criterion": "Kryterium sprawdza",
+    "page": "Stronę sprawdza",
+    "nobody": "Nikt",
+    "saved": "Przydział został zapisany."
+  },
+  "review": {
+    "heading": "Potwierdzenie przez drugą osobę",
+    "by": "Potwierdzone {date}, przez: {user}.",
+    "confirm": "Potwierdź te wyniki",
+    "withdraw": "Wycofaj potwierdzenie",
+    "confirmed": "Wyniki zostały potwierdzone.",
+    "withdrawn": "Potwierdzenie zostało wycofane.",
+    "notAllowed": "Tych wyników nie można potwierdzić z tego konta.",
+    "reason": {
+      "notChecked": "Kryterium nie ma jeszcze wyniku do potwierdzenia.",
+      "ownResults": "Wyniki tego kryterium zostały zapisane z tego konta. Musi je potwierdzić ktoś inny.",
+      "reviewed": "Wyniki są potwierdzone.",
+      "open": "Wyniki czekają na potwierdzenie przez drugą osobę."
+    }
+  },
+  "secondReview": {
+    "label": "Druga osoba potwierdza wyniki",
+    "hint": "Zanim audyt będzie można zablokować, każde kryterium z wynikiem musi potwierdzić osoba, która nie zapisywała jego wyników. Zmiana wyników wymaga nowego potwierdzenia."
+  },
+  "finding": {
+    "heading": "Ustalenia",
+    "empty": "Dla tego kryterium nie zapisano żadnych ustaleń.",
+    "new": "Zapisz ustalenie",
+    "add": "Dodaj ustalenie",
+    "save": "Zapisz zmiany ustalenia",
+    "edit": "Zmień",
+    "remove": "Usuń",
+    "confirmRemove": "Usunąć ustalenie „{title}”?",
+    "saved": "Ustalenie „{title}” zostało zapisane.",
+    "removed": "Ustalenie „{title}” zostało usunięte.",
+    "title": "Opis",
+    "severity": "Waga",
+    "users": "Kogo dotyczy",
+    "pages": "Strony",
+    "pagesHint": "Zaznacz każdą stronę z próby, na której występuje; gdy żadna nie jest zaznaczona, dotyczy całej witryny.",
+    "wholeSite": "Cała witryna",
+    "steps": "Kroki do odtworzenia",
+    "recommendation": "Zalecenie",
+    "errors": {
+      "title": "Wpisz opis o długości najwyżej 300 znaków.",
+      "text": "Użyj najwyżej 4000 znaków.",
+      "invalid": "Sprawdź pola ustalenia."
+    }
+  },
+  "users": {
+    "blind": "Osoby niewidome",
+    "lowVision": "Osoby słabowidzące",
+    "colourVision": "Osoby z zaburzeniami widzenia barw",
+    "hearing": "Osoby głuche i słabosłyszące",
+    "mobility": "Osoby z niepełnosprawnością ruchową",
+    "cognitive": "Osoby z niepełnosprawnością poznawczą lub trudnościami w uczeniu się",
+    "speech": "Osoby z zaburzeniami mowy",
+    "seizures": "Osoby z padaczką fotogenną"
+  },
+  "retest": {
+    "label": "Ponowny test: „{title}”",
+    "pending": "Jeszcze nie sprawdzono ponownie",
+    "fixed": "Poprawione",
+    "persists": "Nadal występuje",
+    "saved": "„{title}”: {state}.",
+    "conflict": "Ktoś inny zmienił to ustalenie. Zostało wczytane ponownie; wybierz jeszcze raz.",
+    "start": "Rozpocznij rundę ponownego testu",
+    "starting": "Rozpoczynanie…",
+    "started": "Rozpoczęto rundę ponownego testu „{name}”.",
+    "startFailed": "Nie udało się rozpocząć rundy ponownego testu. Spróbuj ponownie.",
+    "hint": "Runda ponownego testu przejmuje standard i próbę tego audytu. Spełnione kryteria zachowują swoje wyniki; niespełnione są sprawdzane ponownie, a każde ustalenie jest oznaczane jako poprawione lub nadal występujące. Raport porównuje obie rundy.",
+    "previous": "Poprzednia runda",
+    "next": "Otwórz rundę ponownego testu"
+  },
+  "context": "Na tej stronie",
+  "automated": {
+    "heading": "Co znalazło skanowanie",
+    "counts": "Błędy: {failures}. Do przejrzenia: {review}.",
+    "none": "Skanowanie nic tutaj nie znalazło dla tego kryterium."
+  },
+  "evidence": {
+    "step": "Dotyczy",
+    "ofResult": "Wynik",
+    "missing": "Wybierz plik lub wpisz wartość.",
+    "invalid": "Sprawdź dowód: obraz (PNG, JPEG lub WebP, do 10 MB), pełny adres lub selektor.",
+    "added": "Dowód został dodany.",
+    "removed": "Dowód został usunięty."
+  },
+  "shortcuts": {
+    "heading": "Skróty klawiszowe",
+    "toggle": "Używaj skrótów jednoklawiszowych",
+    "hint": "Domyślnie wyłączone. Działają tylko poza polami tekstowymi i można je tu ponownie wyłączyć.",
+    "criteria": "następne lub poprzednie kryterium",
+    "pages": "następna lub poprzednia strona"
+  },
+  "templates": {
+    "heading": "Szablony audytu",
+    "intro": "Zapisz standard, jego poziom i potwierdzanie przez drugą osobę jako szablon, aby rozpoczynać od niego kolejne audyty.",
+    "choose": "Zacznij od szablonu",
+    "chooseHint": "Wypełnia standard i ustawienia poniżej; nadal można je zmienić.",
+    "none": "Bez szablonu",
+    "empty": "Nie ma jeszcze szablonów.",
+    "name": "Nazwa szablonu",
+    "nameHint": "Zapisuje standard i ustawienia wybrane w formularzu powyżej.",
+    "save": "Zapisz jako szablon",
+    "saved": "Szablon „{name}” został zapisany.",
+    "remove": "Usuń",
+    "removed": "Szablon „{name}” został usunięty.",
+    "confirmRemove": "Usunąć szablon „{name}”? Audyty rozpoczęte od niego zachowają swoje ustawienia.",
+    "errors": {
+      "name": "Wpisz nazwę o długości najwyżej 200 znaków.",
+      "taken": "Sprawdź nazwę: szablon o tej nazwie może już istnieć."
+    }
+  }
+}

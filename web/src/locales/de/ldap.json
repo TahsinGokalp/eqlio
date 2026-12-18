@@ -1,0 +1,126 @@
+{
+  "heading": "LDAP-Verzeichnis",
+  "intro": "Benutzer melden sich mit Benutzername und Passwort aus einem LDAP-Verzeichnis an, etwa Active Directory oder OpenLDAP. Eqlio sucht den Benutzer mit einem Dienstkonto und lässt das Passwort vom Verzeichnis prüfen; es speichert es nicht.",
+  "notConfigured": "Kein Verzeichnis eingerichtet.",
+  "enabledState": "Die Anmeldeseite bietet die Anmeldung mit einem Verzeichniskonto an.",
+  "disabledState": "Ein Verzeichnis ist gespeichert, aber ausgeschaltet; die Anmeldeseite bietet es nicht an.",
+  "connection": {
+    "heading": "Verbindung",
+    "host": "Server",
+    "hostHint": "Hostname oder IP-Adresse, ohne ldap:// und ohne Port; zum Beispiel dc1.example.org.",
+    "port": "Port"
+  },
+  "security": {
+    "legend": "Verschlüsselung",
+    "ldaps": "LDAPS (TLS von Anfang an, meist Port 636)",
+    "startTls": "StartTLS (wechselt zu TLS, meist Port 389)",
+    "none": "Keine (nicht empfohlen)",
+    "noneWarning": "Ohne Verschlüsselung gehen die Passwörter der Benutzer und des Dienstkontos lesbar über das Netz. Nutzen Sie das nur für ein Verzeichnis auf demselben Host oder in einem vertrauenswürdigen Netzsegment."
+  },
+  "certificate": {
+    "legend": "Serverzertifikat",
+    "verify": "Zertifikat des Servers prüfen",
+    "verifyOffWarning": "Ohne Prüfung kann sich jeder, der die Verbindung umleiten kann, als Verzeichnis ausgeben und die Passwörter lesen. Schalten Sie sie nur für einen Test aus.",
+    "trusted": "Vertrauenswürdiges CA-Zertifikat (optional)",
+    "trustedHint": "Für ein Verzeichnis, dessen Zertifikat von der eigenen CA Ihrer Organisation stammt: Fügen Sie das CA-Zertifikat im PEM-Format ein (-----BEGIN CERTIFICATE-----). Leer lassen, um nur den CAs des Systems zu vertrauen."
+  },
+  "serviceAccount": {
+    "heading": "Dienstkonto",
+    "hint": "Mit diesem Konto sucht Eqlio Benutzer und liest ihre Gruppen. Es braucht nur Leserechte.",
+    "bindDn": "DN des Dienstkontos",
+    "bindDnHint": "Zum Beispiel cn=eqlio,ou=services,dc=example,dc=org; in Active Directory auch eqlio{'@'}example.org.",
+    "bindPassword": "Passwort des Dienstkontos"
+  },
+  "bindPasswordHint": "Wird verschlüsselt gespeichert und nie wieder angezeigt.",
+  "bindPasswordHintStored": "Ein Passwort ist gespeichert. Leer lassen, um es zu behalten.",
+  "bindPasswordHintUnreadable": "Das gespeicherte Passwort lässt sich nicht mehr entschlüsseln (der Schlüsselbund wurde ersetzt). Geben Sie es erneut ein.",
+  "users": {
+    "heading": "Benutzer",
+    "searchBase": "Suchbasis",
+    "searchBaseHint": "Wo Benutzer gesucht werden, samt allem darunter; zum Beispiel ou=people,dc=example,dc=org.",
+    "filter": "Benutzerfilter",
+    "filterHint": "Muss genau einen Benutzer finden. {'{'}username{'}'} steht für die Eingabe des Benutzers; Eqlio maskiert sie. Active Directory: (&(objectClass=user)(sAMAccountName={'{'}username{'}'})(!(userAccountControl:1.2.840.113556.1.4.803:=2))).",
+    "email": "Attribut der E-Mail-Adresse",
+    "name": "Attribut des Namens (optional)",
+    "nameHint": "Wird beim Testen eines Benutzers angezeigt, zum Beispiel cn oder displayName."
+  },
+  "trustEmailLegend": "E-Mail-Adressen",
+  "trustEmailHint": "Schalten Sie das aus, wenn Benutzer ihre E-Mail-Adresse im Verzeichnis selbst ändern können. Dann verknüpft eine Adresse weder ein bestehendes Konto noch legt sie eines an; nur bereits mit dem Verzeichnis verknüpfte Konten melden sich an.",
+  "trustEmail": "Die E-Mail-Adressen im Verzeichnis sind verlässlich",
+  "groups": {
+    "hint": "Werden Gruppen gelesen, folgen Rolle und Teammitgliedschaften bei jeder Anmeldung dem Verzeichnis. Eine Gruppe kann mit ihrem Namen (cn) oder ihrem vollständigen DN angegeben werden; Teams verwenden dieselben Werte.",
+    "source": {
+      "legend": "Gruppen",
+      "none": "Keine Gruppen lesen",
+      "attribute": "Aus einem Attribut des Benutzers (memberOf)",
+      "search": "Gruppen suchen, die den Benutzer enthalten"
+    },
+    "attribute": "Gruppenattribut",
+    "attributeHint": "Ein Attribut des Benutzers mit den DNs seiner Gruppen, meist memberOf.",
+    "searchBase": "Suchbasis für Gruppen (optional)",
+    "searchBaseHint": "Leer: die Suchbasis der Benutzer.",
+    "filter": "Gruppenfilter",
+    "filterHint": "{'{'}dn{'}'} steht für den DN des Benutzers und {'{'}username{'}'} für den Benutzernamen, beide maskiert. Zum Beispiel (&(objectClass=groupOfNames)(member={'{'}dn{'}'})).",
+    "value": "Gruppe {number}"
+  },
+  "enabled": "Anmeldung mit einem Verzeichniskonto anbieten",
+  "localSignInHint": "Sie müssen sich zuerst selbst mit Ihrem Verzeichniskonto angemeldet haben. Funktioniert das Verzeichnis nicht mehr, kann ein Eigentümer die Passwortanmeldung über die Kommandozeile des Servers wieder einschalten (siehe LDAP-Anleitung).",
+  "save": "Verzeichnis speichern",
+  "saved": "Die Verzeichniseinstellungen sind gespeichert.",
+  "saveFailed": "Die Verzeichniseinstellungen konnten nicht gespeichert werden.",
+  "remove": "Verzeichnis entfernen",
+  "removed": "Das Verzeichnis ist entfernt; verknüpfte Konten bleiben verknüpft.",
+  "removeFailed": "Das Verzeichnis konnte nicht entfernt werden.",
+  "errors": {
+    "host": "Geben Sie Hostname oder IP-Adresse des Servers ein, ohne ldap:// und ohne Port.",
+    "port": "Geben Sie einen Port zwischen 1 und 65535 ein.",
+    "security": "Wählen Sie, wie die Verbindung verschlüsselt wird.",
+    "trustedCertificate": "Fügen Sie ein oder mehrere CA-Zertifikate im PEM-Format ein.",
+    "bindDn": "Geben Sie den DN des Dienstkontos ein, höchstens 1000 Zeichen.",
+    "bindPassword": "Geben Sie das Passwort des Dienstkontos ein.",
+    "searchBase": "Geben Sie den DN ein, unter dem Benutzer gesucht werden, höchstens 1000 Zeichen.",
+    "userFilter": "Geben Sie einen Filter in Klammern ein, der {'{'}username{'}'} enthält.",
+    "emailAttribute": "Geben Sie einen Attributnamen ein, etwa mail.",
+    "nameAttribute": "Geben Sie einen Attributnamen ein, etwa cn.",
+    "groupSource": "Wählen Sie, woher die Gruppen gelesen werden.",
+    "groupSourceRequired": "Wählen Sie, woher die Gruppen gelesen werden, bevor Sie sie Rollen zuordnen.",
+    "groupAttribute": "Geben Sie einen Attributnamen ein, etwa memberOf.",
+    "groupSearchBase": "Geben Sie einen DN mit höchstens 1000 Zeichen ein oder lassen Sie das Feld leer.",
+    "groupFilter": "Geben Sie einen Filter in Klammern ein, der {'{'}dn{'}'} oder {'{'}username{'}'} enthält.",
+    "localSignIn": {
+      "linkFirst": "Melden Sie sich einmal selbst mit Ihrem Verzeichniskonto an, bevor Sie die Passwortanmeldung ausschalten, damit Sie sich nicht aussperren.",
+      "notEnabled": "Bieten Sie die Anmeldung mit einem Verzeichniskonto an, bevor Sie die Passwortanmeldung ausschalten."
+    }
+  },
+  "test": {
+    "heading": "Verzeichnis testen",
+    "intro": "Die Tests verwenden die gespeicherten Einstellungen; speichern Sie Ihre Änderungen zuerst.",
+    "connection": "Verbindung testen",
+    "running": "Wird getestet…",
+    "connectionOk": "Verbunden; das Dienstkonto hat sich angemeldet und die Suchbasis gelesen.",
+    "connectionFailed": "Der Test hat nicht funktioniert: {error}",
+    "notConfigured": "Speichern Sie zuerst ein Verzeichnis.",
+    "error": "Der Test konnte nicht ausgeführt werden.",
+    "userName": "Zu testender Benutzername",
+    "userNameRequired": "Geben Sie einen Benutzernamen ein.",
+    "password": "Sein Passwort (optional)",
+    "passwordHint": "Mit Passwort prüft das Verzeichnis auch dieses; es wird nicht gespeichert.",
+    "user": "Benutzer testen",
+    "found": "Der Benutzer wurde gefunden.",
+    "foundWithPassword": "Der Benutzer wurde gefunden und das Passwort ist richtig.",
+    "dn": "DN",
+    "email": "E-Mail-Adresse",
+    "name": "Name",
+    "groups": "Gruppen",
+    "role": "Rolle in Eqlio",
+    "roleNotMapped": "Nicht aus dem Verzeichnis übernommen",
+    "teams": "Teams",
+    "none": "Keine",
+    "failure": {
+      "notFound": "Nicht genau ein Benutzer passt zum Filter: {error}",
+      "wrongPassword": "Der Benutzer wurde gefunden, aber das Passwort ist falsch.",
+      "disabled": "Das Konto ist im Verzeichnis ausgeschaltet oder gesperrt.",
+      "directory": "Das Verzeichnis konnte nicht abgefragt werden: {error}"
+    }
+  }
+}

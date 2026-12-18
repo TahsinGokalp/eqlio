@@ -15,6 +15,8 @@ import {
   type SingleSignOnSignUp,
 } from '@/api'
 import ChoiceGroup from '@/components/form/ChoiceGroup.vue'
+import LdapSettingsCard from '@/components/sso/LdapSettingsCard.vue'
+import SamlSettingsCard from '@/components/sso/SamlSettingsCard.vue'
 import FormField from '@/components/form/FormField.vue'
 import Textarea from '@/components/form/Textarea.vue'
 import PageHeading from '@/components/PageHeading.vue'
@@ -458,5 +460,8 @@ async function test() {
         </Card>
       </section>
     </template>
+
+    <SamlSettingsCard />
+    <LdapSettingsCard />
   </div>
 </template>

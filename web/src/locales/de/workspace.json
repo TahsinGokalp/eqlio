@@ -1,0 +1,184 @@
+{
+  "title": "Arbeitsbereich: {name}",
+  "titleLoading": "Arbeitsbereich des Audits",
+  "documentTitle": "Arbeitsbereich: {name}",
+  "backToAudit": "Zurück zum Audit",
+  "progress": "{checked} von {total} Kriterien haben ein Ergebnis",
+  "round": "Nachprüfungsrunde {round}",
+  "secondReviewOn": "eine zweite Person bestätigt die Ergebnisse",
+  "notFound": "Dieses Audit wurde nicht gefunden.",
+  "loadFailed": "Der Arbeitsbereich konnte nicht geladen werden. Versuchen Sie es erneut.",
+  "locked": "Dieses Audit ist als abgeschlossen gesperrt. Schritte, Ergebnisse, Befunde und Nachweise können gelesen, aber nicht geändert werden.",
+  "saving": "Wird gespeichert…",
+  "saveFailed": "Die Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+  "linkHeading": "Arbeitsbereich",
+  "linkIntro": "Prüfen Sie jedes Kriterium Schritt für Schritt auf jeder Seite der Stichprobe, mit dem Befund des Scans und den Nachweisen daneben. Halten Sie Befunde fest, weisen Sie Kriterien und Seiten Personen zu und bestätigen Sie gegenseitig Ihre Ergebnisse.",
+  "open": "Arbeitsbereich öffnen",
+  "navigator": "Seiten und Kriterien",
+  "page": "Seite der Stichprobe",
+  "wholeCriterion": "Das ganze Kriterium (alle Seiten)",
+  "criteria": "Kriterien",
+  "filter": {
+    "label": "Anzeigen",
+    "all": "Alle Kriterien",
+    "mine": "Mir zugewiesen",
+    "open": "Ohne Ergebnis",
+    "failed": "Nicht bestanden",
+    "none": "Kein Kriterium passt."
+  },
+  "stepsAnswered": "{answered} von {total} Schritten",
+  "findingCount": "keine Befunde | 1 Befund | {count} Befunde",
+  "checkedBy": "Geprüft von: {people}",
+  "stepsHeading": "Prüfschritte",
+  "noSteps": "Für diesen Punkt gibt es keine Prüfschritte. Nutzen Sie die Anleitung in der Checkliste und halten Sie das Ergebnis unten fest.",
+  "step": {
+    "heading": "Schritt {number}",
+    "do": "Vorgehen",
+    "expect": "Erwartet",
+    "tools": "Hilfsmittel",
+    "result": "Ergebnis von Schritt {number}",
+    "note": "Notiz zu Schritt {number}"
+  },
+  "tool": {
+    "visual": "Betrachten der Seite",
+    "keyboard": "Tastatur",
+    "screenReader": "Screenreader",
+    "devTools": "Entwicklerwerkzeuge des Browsers",
+    "zoom": "Zoom des Browsers",
+    "contrastTool": "Kontrastprüfwerkzeug",
+    "pointer": "Maus oder Touch",
+    "textSpacing": "Stil für Textabstände",
+    "mediaPlayer": "Mediaplayer",
+    "device": "Mobilgerät"
+  },
+  "result": {
+    "pageHeading": "Ergebnis auf dieser Seite",
+    "wholeHeading": "Ergebnis für das ganze Kriterium",
+    "suggested": "Die Schritte ergeben: {outcome}. Sie entscheiden über das Ergebnis.",
+    "useSuggested": "Ergebnis der Schritte übernehmen",
+    "saved": "Ergebnis gespeichert."
+  },
+  "conflict": {
+    "text": "{user} hat dies geändert, nachdem Sie es geöffnet haben. Nichts wurde überschrieben. Vergleichen Sie beide Fassungen und wählen Sie.",
+    "theirs": "Gespeicherte Fassung",
+    "mine": "Ihre Fassung",
+    "keepMine": "Meine Fassung speichern",
+    "useTheirs": "Gespeicherte Fassung übernehmen",
+    "announce": "Schritt {step} wurde von jemand anderem geändert. Vergleichen Sie die beiden Fassungen."
+  },
+  "assign": {
+    "criterion": "Kriterium geprüft von",
+    "page": "Seite geprüft von",
+    "nobody": "Niemand",
+    "saved": "Zuweisung gespeichert."
+  },
+  "review": {
+    "heading": "Bestätigung durch eine zweite Person",
+    "by": "Bestätigt von {user} am {date}.",
+    "confirm": "Diese Ergebnisse bestätigen",
+    "withdraw": "Bestätigung zurückziehen",
+    "confirmed": "Ergebnisse bestätigt.",
+    "withdrawn": "Bestätigung zurückgezogen.",
+    "notAllowed": "Sie können diese Ergebnisse nicht bestätigen.",
+    "reason": {
+      "notChecked": "Das Kriterium hat noch kein Ergebnis, das bestätigt werden kann.",
+      "ownResults": "Sie haben Ergebnisse zu diesem Kriterium festgehalten. Eine andere Person muss sie bestätigen.",
+      "reviewed": "Die Ergebnisse sind bestätigt.",
+      "open": "Die Ergebnisse warten auf die Bestätigung durch eine zweite Person."
+    }
+  },
+  "secondReview": {
+    "label": "Eine zweite Person bestätigt die Ergebnisse",
+    "hint": "Bevor das Audit gesperrt werden kann, muss jedes Kriterium mit Ergebnis von jemandem bestätigt werden, der dessen Ergebnisse nicht festgehalten hat. Ändern sich die Ergebnisse, ist eine neue Bestätigung nötig."
+  },
+  "finding": {
+    "heading": "Befunde",
+    "empty": "Für dieses Kriterium sind keine Befunde festgehalten.",
+    "new": "Befund festhalten",
+    "add": "Befund festhalten",
+    "save": "Befund speichern",
+    "edit": "Ändern",
+    "remove": "Entfernen",
+    "confirmRemove": "Befund „{title}“ entfernen?",
+    "saved": "Befund „{title}“ gespeichert.",
+    "removed": "Befund „{title}“ entfernt.",
+    "title": "Beschreibung",
+    "severity": "Schweregrad",
+    "users": "Betroffene Nutzende",
+    "pages": "Seiten",
+    "pagesHint": "Kreuzen Sie jede Seite der Stichprobe an, auf der er vorkommt; ist keine angekreuzt, betrifft er die ganze Website.",
+    "wholeSite": "Die ganze Website",
+    "steps": "Schritte zum Nachvollziehen",
+    "recommendation": "Empfehlung",
+    "errors": {
+      "title": "Geben Sie eine Beschreibung mit höchstens 300 Zeichen ein.",
+      "text": "Verwenden Sie höchstens 4000 Zeichen.",
+      "invalid": "Prüfen Sie die Felder des Befunds."
+    }
+  },
+  "users": {
+    "blind": "Blinde Menschen",
+    "lowVision": "Sehbehinderte Menschen",
+    "colourVision": "Menschen mit Farbsehschwäche",
+    "hearing": "Gehörlose und schwerhörige Menschen",
+    "mobility": "Menschen mit motorischen Einschränkungen",
+    "cognitive": "Menschen mit kognitiven oder Lernbeeinträchtigungen",
+    "speech": "Menschen mit Sprechbeeinträchtigungen",
+    "seizures": "Menschen mit fotosensibler Epilepsie"
+  },
+  "retest": {
+    "label": "Nachprüfung von „{title}“",
+    "pending": "Noch nicht erneut geprüft",
+    "fixed": "Behoben",
+    "persists": "Weiterhin vorhanden",
+    "saved": "„{title}“: {state}.",
+    "conflict": "Jemand anderes hat diesen Befund geändert. Er wurde neu geladen; wählen Sie erneut.",
+    "start": "Nachprüfungsrunde starten",
+    "starting": "Wird gestartet…",
+    "started": "Nachprüfungsrunde „{name}“ gestartet.",
+    "startFailed": "Die Nachprüfungsrunde konnte nicht gestartet werden. Versuchen Sie es erneut.",
+    "hint": "Eine Nachprüfungsrunde übernimmt den Standard und die Stichprobe dieses Audits. Bestandene Kriterien behalten ihre Ergebnisse; nicht bestandene werden erneut geprüft, und jeder Befund wird als behoben oder weiterhin vorhanden markiert. Der Bericht vergleicht die beiden Runden.",
+    "previous": "Die vorige Runde",
+    "next": "Nachprüfungsrunde öffnen"
+  },
+  "context": "Auf dieser Seite",
+  "automated": {
+    "heading": "Was der Scan fand",
+    "counts": "Verstöße: {failures}. Zu prüfen: {review}.",
+    "none": "Der Scan hat hier für dieses Kriterium nichts gefunden."
+  },
+  "evidence": {
+    "step": "Gehört zu",
+    "ofResult": "Ergebnis",
+    "missing": "Wählen Sie eine Datei oder geben Sie einen Wert ein.",
+    "invalid": "Prüfen Sie den Nachweis: ein Bild (PNG, JPEG oder WebP, bis 10 MB), eine vollständige Adresse oder ein Selektor.",
+    "added": "Nachweis hinzugefügt.",
+    "removed": "Nachweis entfernt."
+  },
+  "shortcuts": {
+    "heading": "Tastaturkurzbefehle",
+    "toggle": "Kurzbefehle mit einer Taste verwenden",
+    "hint": "Standardmäßig aus. Sie wirken nur außerhalb von Textfeldern und lassen sich hier wieder abschalten.",
+    "criteria": "nächstes oder vorheriges Kriterium",
+    "pages": "nächste oder vorherige Seite"
+  },
+  "templates": {
+    "heading": "Audit-Vorlagen",
+    "intro": "Speichern Sie einen Standard, seine Stufe und die Bestätigung durch eine zweite Person als Vorlage und starten Sie spätere Audits damit.",
+    "choose": "Mit einer Vorlage beginnen",
+    "chooseHint": "Füllt den Standard und die Einstellungen unten aus; Sie können sie weiterhin ändern.",
+    "none": "Keine Vorlage",
+    "empty": "Es gibt noch keine Vorlagen.",
+    "name": "Name der Vorlage",
+    "nameHint": "Speichert den Standard und die Einstellungen, die im Formular oben gewählt sind.",
+    "save": "Als Vorlage speichern",
+    "saved": "Vorlage „{name}“ gespeichert.",
+    "remove": "Entfernen",
+    "removed": "Vorlage „{name}“ entfernt.",
+    "confirmRemove": "Vorlage „{name}“ entfernen? Audits, die mit ihr gestartet wurden, behalten ihre Einstellungen.",
+    "errors": {
+      "name": "Geben Sie einen Namen mit höchstens 200 Zeichen ein.",
+      "taken": "Prüfen Sie den Namen: Möglicherweise gibt es schon eine Vorlage mit diesem Namen."
+    }
+  }
+}

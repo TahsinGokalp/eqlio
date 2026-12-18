@@ -131,7 +131,7 @@ public static class AuditChecklistEndpoints
             items.Count(i => i.Outcome != AuditOutcome.NotChecked),
             items,
             audit.Standard,
-            AuditCriteria.Version(audit)?.Version));
+            AuditCriteria.StandardVersion(audit)));
     }
 
     private static async Task<IResult> Criterion(
@@ -190,6 +190,13 @@ public static class AuditChecklistEndpoints
 
         var stored = await db.AuditResults.FirstOrDefaultAsync(
             r => r.AuditId == auditId && r.Criterion == found.Number && r.PageUrl == pageUrl, cancellationToken);
+        if (request.Version is { } version && version != (stored?.Version ?? 0))
+        {
+            var names = await UserNamesAsync(db, cancellationToken);
+            return AuditWorkspaceEndpoints.ConflictProblem(new ResultDto(
+                stored?.Outcome ?? AuditOutcome.NotChecked, stored?.Note, Name(names, stored?.UpdatedBy), stored?.UpdatedAt, stored?.Version ?? 0));
+        }
+
         var noteChanged = (stored?.Note ?? null) != note;
         if (stored?.Outcome != outcome || noteChanged)
         {
@@ -203,6 +210,7 @@ public static class AuditChecklistEndpoints
 
             stored.Outcome = outcome;
             stored.Note = note;
+            stored.Version++;
             stored.UpdatedBy = userId;
             stored.UpdatedAt = now;
             db.AuditResultChanges.Add(new AuditResultChange
@@ -216,7 +224,21 @@ public static class AuditChecklistEndpoints
                 ChangedAt = now,
             });
             audit.UpdatedAt = now;
-            await db.SaveChangesAsync(cancellationToken);
+            await AuditWorkspaceEndpoints.ResultsChangedAsync(db, auditId, found.Number, cancellationToken);
+            try
+            {
+                await db.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateException exception) when (AuditWorkspaceEndpoints.IsRace(exception))
+            {
+                // Someone saved the same result at the same moment; answer with theirs.
+                db.ChangeTracker.Clear();
+                var theirs = await db.AuditResults.AsNoTracking().FirstOrDefaultAsync(
+                    r => r.AuditId == auditId && r.Criterion == found.Number && r.PageUrl == pageUrl, cancellationToken);
+                var names = await UserNamesAsync(db, cancellationToken);
+                return AuditWorkspaceEndpoints.ConflictProblem(new ResultDto(
+                    theirs?.Outcome ?? AuditOutcome.NotChecked, theirs?.Note, Name(names, theirs?.UpdatedBy), theirs?.UpdatedAt, theirs?.Version ?? 0));
+            }
         }
 
         return Results.Ok(await LoadCriterionAsync(db, audit, found, CriterionDto.Language(lang), cancellationToken));
@@ -271,6 +293,11 @@ public static class AuditChecklistEndpoints
         }
 
         var pageUrl = await SamplePageAsync(db, auditId, form["pageUrl"].ToString(), errors, cancellationToken);
+        var step = form["step"].ToString().Trim() is { Length: > 0 } stepId ? stepId : null;
+        if (step is not null && !AuditStepCatalog.Current.For(AuditCriteria.Wcag(audit, found.Number)).Any(s => s.Id == step))
+        {
+            errors["step"] = ["Choose a test step of the criterion."];
+        }
 
         string value = string.Empty;
         byte[]? content = null;
@@ -336,6 +363,7 @@ public static class AuditChecklistEndpoints
             AuditId = auditId,
             Criterion = found.Number,
             PageUrl = pageUrl,
+            Step = step,
             Kind = kind!.Value,
             Value = value,
             Note = note,
@@ -526,6 +554,11 @@ public static class AuditChecklistEndpoints
             return Results.NotFound();
         }
 
+        if (!audit.Locked && await AuditWorkspaceEndpoints.PendingReviewsAsync(db, audit, cancellationToken) is > 0 and var pending)
+        {
+            return AuditWorkspaceEndpoints.ReviewPendingProblem(pending);
+        }
+
         if (!audit.Locked)
         {
             LockNow(audit, UserId(context, users), time.GetUtcNow());
@@ -586,7 +619,8 @@ public static class AuditChecklistEndpoints
             result?.Outcome ?? AuditOutcome.NotChecked,
             result?.Note,
             result is null ? null : Name(users, result.UpdatedBy),
-            result?.UpdatedAt);
+            result?.UpdatedAt,
+            result?.Version ?? 0);
 
         var overall = results.Overall(criterion.Number);
         return new CriterionResultDto(
@@ -607,7 +641,7 @@ public static class AuditChecklistEndpoints
             new AutomatedDto(automated.ScanId, automated.ScanDate, counts.Violations, counts.NeedsReview, [.. counts.Issues.Take(AutomatedIssueLimit)]),
             [
                 .. evidence.Select(e => new EvidenceDto(
-                    e.Id, e.Kind, e.PageUrl, e.Value, e.Note, e.ContentType, e.FileSize, Name(users, e.CreatedBy), e.CreatedAt)),
+                    e.Id, e.Kind, e.PageUrl, e.Value, e.Note, e.ContentType, e.FileSize, Name(users, e.CreatedBy), e.CreatedAt, e.Step)),
             ],
             [.. history.Select(c => new ResultChangeDto(c.PageUrl, c.Outcome, c.NoteChanged, Name(users, c.UserId), c.ChangedAt))],
             issues,
@@ -656,14 +690,20 @@ public static class AuditChecklistEndpoints
 /// <param name="PageUrl">A page of the sample; left out or empty, the result of the whole criterion.</param>
 /// <param name="Outcome">notChecked, pass, fail or notApplicable.</param>
 /// <param name="Note">Replaces the stored note; empty removes it.</param>
-public record AuditResultRequest(string? PageUrl, AuditOutcome? Outcome, string? Note);
+/// <param name="Version">
+/// The version the change was made from (0 for a result not yet given). When it is not the stored one, nothing is saved
+/// and the answer is <c>409</c> with the code <c>conflict</c> and the stored result as <c>current</c>. Left out, the
+/// change is saved anyway.
+/// </param>
+public record AuditResultRequest(string? PageUrl, AuditOutcome? Outcome, string? Note, int? Version = null);
 
 /// <summary>The fields of an evidence upload.</summary>
 /// <param name="Kind">screenshot, url or selector.</param>
 /// <param name="Value">The address or the selector; not used for a screenshot.</param>
 /// <param name="File">The image of a screenshot: PNG, JPEG or WebP, up to 10 MB.</param>
 /// <param name="PageUrl">A page of the sample; left out, evidence for the whole criterion.</param>
-public record EvidenceForm(string Kind, string? Value, IFormFile? File, string? PageUrl, string? Note);
+/// <param name="Step">A test step of the criterion the evidence belongs to; left out, evidence of the result.</param>
+public record EvidenceForm(string Kind, string? Value, IFormFile? File, string? PageUrl, string? Note, string? Step = null);
 
 /// <param name="Title">A short description of the problem.</param>
 /// <param name="PageUrl">A page of the sample the issue is on; the criterion must have failed on it or as a whole.</param>
@@ -723,7 +763,8 @@ public record ChecklistItemDto(
     string? Step = null);
 
 /// <param name="UpdatedBy">The e-mail address of who set it last.</param>
-public record ResultDto(AuditOutcome Outcome, string? Note, string? UpdatedBy, DateTimeOffset? UpdatedAt);
+/// <param name="Version">Rises with every change; send it back with the next change.</param>
+public record ResultDto(AuditOutcome Outcome, string? Note, string? UpdatedBy, DateTimeOffset? UpdatedAt, int Version = 0);
 
 public record PageResultDto(string Url, string? Title, SamplePageType PageType, ResultDto Result, AutomatedCountDto Automated);
 
@@ -741,7 +782,8 @@ public record EvidenceDto(
     string? ContentType,
     long? FileSize,
     string? CreatedBy,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    string? Step = null);
 
 /// <param name="PageUrl">The page whose result changed; empty for the whole criterion.</param>
 /// <param name="Outcome">The result after the change.</param>

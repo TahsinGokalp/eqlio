@@ -1,5 +1,6 @@
 using System.Net.Mail;
 using Eqlio.Core.Audits;
+using Eqlio.Core.Audits.France;
 using Eqlio.Core.Audits.Turkey;
 
 namespace Eqlio.Core.Statements;
@@ -15,11 +16,18 @@ public static class StatementRules
 
     public const string GermanConciliationUrl = "https://www.schlichtungsstelle-bgg.de/";
 
+    /// <summary>The law a French statement refers to, as the RGAA's model words it after "conformément à".</summary>
+    public const string FrenchLegislation = "l'article 47 de la loi n° 2005-102 du 11 février 2005";
+
+    /// <summary>The tools Eqlio itself brings to an audit, written into a French statement's draft.</summary>
+    public const string FrenchTools = "Eqlio (analyse automatique avec le moteur de règles axe-core, grille d'audit RGAA)";
+
     /// <summary>The languages a template is written in; the first is the default.</summary>
     public static IReadOnlyList<string> Languages(StatementTemplate template) => template switch
     {
         StatementTemplate.Germany => ["de"],
         StatementTemplate.UnitedKingdom => ["en"],
+        StatementTemplate.France => ["fr"],
         _ => ["en", "tr", "de", "es", "it", "nl", "pt", "pl"],
     };
 
@@ -43,6 +51,21 @@ public static class StatementRules
     /// <summary>Whether declaring full compliance needs a person's explicit confirmation: some criterion failed or is not evaluated.</summary>
     public static bool FullNeedsConfirmation(AuditTableSummary summary) => summary.Failed > 0 || summary.NotEvaluated > 0;
 
+    /// <summary>
+    /// The status the RGAA's rule gives for an audit's rates: totally compliant when every applicable criterion is met,
+    /// partially when at least 50 % are, not compliant below 50 % or while the audit has no rate. As for the other
+    /// templates, full compliance is suggested but a person has to choose it.
+    /// </summary>
+    public static ComplianceStatus SuggestRgaa(RgaaRates rates) =>
+        rates.Percentage is not { } percentage ? ComplianceStatus.NotCompliant
+        : rates.NonConforming == 0 ? ComplianceStatus.Full
+        : percentage >= 50 ? ComplianceStatus.Partial
+        : ComplianceStatus.NotCompliant;
+
+    /// <summary>Whether a template is drafted from an audit's standard: the French one only from an audit under the RGAA.</summary>
+    public static bool Fits(StatementTemplate template, AuditStandard standard) =>
+        template == StatementTemplate.France ? standard == AuditStandard.Rgaa : standard != AuditStandard.Rgaa;
+
     /// <summary>Whether a template and basis declare a compliance status; the German service information does not.</summary>
     public static bool HasStatus(StatementTemplate template, GermanBasis? basis) =>
         !(template == StatementTemplate.Germany && basis == GermanBasis.Bfsg);
@@ -52,6 +75,11 @@ public static class StatementRules
         AuditTable table, Audit audit, StatementTemplate template, string language, GermanBasis? basis, DateOnly today)
     {
         basis = template == StatementTemplate.Germany ? basis ?? GermanBasis.Bitv : null;
+        if (template == StatementTemplate.France)
+        {
+            return DraftFrance(table, audit, today);
+        }
+
         var suggested = HasStatus(template, basis) ? Suggest(table.Summary) : null;
         var bitv = basis == GermanBasis.Bitv;
         return new StatementContent
@@ -77,6 +105,38 @@ public static class StatementRules
             Method = EvaluationMethod.SelfAssessment,
             EnforcementBody = bitv ? GermanConciliationBody : null,
             EnforcementUrl = bitv ? GermanConciliationUrl : null,
+        };
+    }
+
+    /// <summary>
+    /// The French draft: the RGAA and the law it applies, the status the rates point to (full compliance left to a
+    /// person), the failed criteria with their number and the auditor's note, and Eqlio among the tools.
+    /// </summary>
+    private static StatementContent DraftFrance(AuditTable table, Audit audit, DateOnly today)
+    {
+        var suggested = table.Rgaa is { } rates ? SuggestRgaa(rates) : ComplianceStatus.NotCompliant;
+        return new StatementContent
+        {
+            SiteName = table.ProjectName,
+            Organisation = audit.Institution,
+            Scope = table.SiteUrl,
+            Legislation = FrenchLegislation,
+            Standard = $"le référentiel général d'amélioration de l'accessibilité (RGAA), version {table.StandardVersion ?? Rgaa.Version}",
+            Status = suggested == ComplianceStatus.Full ? null : suggested,
+            NonCompliances =
+            [
+                .. table.Criteria
+                    .Where(c => table.Rgaa?.Statuses.GetValueOrDefault(c.Number) == RgaaStatus.NonConforming)
+                    .Select(c => new StatementItem(
+                        c.Number,
+                        Rgaa.Find(c.Number) is { } criterion
+                            ? $"Critère {criterion.Number} : {criterion.Title}" + (string.IsNullOrWhiteSpace(c.Note) ? string.Empty : $" {c.Note.Trim()}")
+                            : c.Name))
+                    .Take(StatementContent.MaxItems),
+            ],
+            PreparedOn = today,
+            Method = EvaluationMethod.SelfAssessment,
+            Tools = FrenchTools,
         };
     }
 
@@ -114,7 +174,7 @@ public static class StatementRules
             missing.Add("scope");
         }
 
-        if (template == StatementTemplate.UnitedKingdom && Empty(content.SiteName))
+        if (template is StatementTemplate.UnitedKingdom or StatementTemplate.France && Empty(content.SiteName))
         {
             missing.Add("siteName");
         }
@@ -162,6 +222,28 @@ public static class StatementRules
             {
                 missing.Add("serviceDelivery");
             }
+        }
+
+        if (template == StatementTemplate.France)
+        {
+            // The RGAA's format links the multi-year plan and names the technologies and the test environment.
+            if (Empty(content.MultiYearPlanUrl))
+            {
+                missing.Add("multiYearPlanUrl");
+            }
+
+            if (Empty(content.Technologies))
+            {
+                missing.Add("technologies");
+            }
+
+            if (Empty(content.TestEnvironment))
+            {
+                missing.Add("testEnvironment");
+            }
+
+            // The recourse to the Défenseur des droits is fixed wording.
+            return missing;
         }
 
         // The United Kingdom's enforcement wording is fixed; the others name a body to turn to.
@@ -303,6 +385,11 @@ public static class StatementRules
             ServiceDelivery = Short("serviceDelivery", content.ServiceDelivery, StatementContent.TextMaxLength),
             Improvements = Short("improvements", content.Improvements, StatementContent.TextMaxLength),
             ReportUrl = Url("reportUrl", content.ReportUrl),
+            MultiYearPlanUrl = template == StatementTemplate.France ? Url("multiYearPlanUrl", content.MultiYearPlanUrl) : null,
+            ActionPlanUrl = template == StatementTemplate.France ? Url("actionPlanUrl", content.ActionPlanUrl) : null,
+            Technologies = template == StatementTemplate.France ? Short("technologies", content.Technologies, StatementContent.TextMaxLength) : null,
+            TestEnvironment = template == StatementTemplate.France ? Short("testEnvironment", content.TestEnvironment, StatementContent.TextMaxLength) : null,
+            Tools = template == StatementTemplate.France ? Short("tools", content.Tools, StatementContent.TextMaxLength) : null,
         };
         return errors.Count == 0;
     }

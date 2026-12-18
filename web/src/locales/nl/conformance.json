@@ -1,0 +1,188 @@
+{
+  "title": "Conformiteitsrapporten over toegankelijkheid",
+  "documentTitle": "Conformiteitsrapporten over toegankelijkheid: {name}",
+  "intro": "Stel op basis van deze audit een concept op van een conformiteitsrapport over toegankelijkheid, zoals kopers van software vaak vragen: de gegevens van het product en, voor elk criterium, een conformiteitsniveau met opmerkingen. De audit stelt een niveau voor; een persoon kiest het en schrijft de opmerkingen.",
+  "responsibility": "Het bedrijf dat een conformiteitsrapport publiceert, is verantwoordelijk voor de inhoud ervan. Eqlio maakt een concept op basis van de audit; de niveaus en opmerkingen worden door mensen gekozen en geschreven, en het rapport is geen certificering.",
+  "auditIntro": "Stel op basis van deze voltooide audit een concept op van een conformiteitsrapport over toegankelijkheid: WCAG, Section 508, EU (EN 301 549) of internationaal.",
+  "auditIntroUnlocked": "Zodra de audit is voltooid en vergrendeld, kan er een concept van een conformiteitsrapport over toegankelijkheid van worden opgesteld.",
+  "open": "Conformiteitsrapporten",
+  "backToAudit": "Terug naar de audit",
+  "notFound": "Deze audit is niet gevonden.",
+  "loadFailed": "De conformiteitsrapporten konden niet worden geladen. Probeer het later opnieuw.",
+  "listHeading": "Conformiteitsrapporten van deze audit",
+  "empty": "Er is nog geen conformiteitsrapport op basis van deze audit opgesteld.",
+  "noProduct": "Geen productnaam",
+  "undecidedCount": "Eén criterium heeft nog geen niveau | {count} criteria hebben nog geen niveau",
+  "missingCount": "Eén verplicht onderdeel ontbreekt | {count} verplichte onderdelen ontbreken",
+  "incompleteCount": "Niet volledig: één criterium niet beoordeeld | Niet volledig: {count} criteria niet beoordeeld",
+  "ready": "Klaar voor de bestanden",
+  "updated": "Laatst gewijzigd op {date}",
+  "unsupported": "Een conformiteitsrapport wordt opgesteld op basis van een audit volgens WCAG of EN 301 549.",
+  "notCompleted": "Een conformiteitsrapport wordt opgesteld op basis van een voltooide audit. Rond de audit eerst af en vergrendel hem in de checklist.",
+  "openChecklist": "Checklist openen",
+  "newHeading": "Conformiteitsrapport opstellen",
+  "editionLegend": "Editie",
+  "edition": {
+    "wcag": "WCAG",
+    "section508": "Section 508",
+    "eu": "EU (EN 301 549)",
+    "international": "Internationaal"
+  },
+  "editionHint": {
+    "wcag": "De WCAG-succescriteria van de versie van de audit, niveau A en AA (en AAA bij een audit op niveau AAA).",
+    "section508": "De WCAG-succescriteria en de hoofdstukken van de Revised Section 508-normen van de Verenigde Staten: functionele prestatiecriteria, hardware, software, en ondersteunende documentatie en diensten.",
+    "eu": "De WCAG-succescriteria en de bepalingen van de Europese norm EN 301 549 V3.2.1 die geen WCAG-succescriteria zijn.",
+    "international": "De WCAG-succescriteria, de hoofdstukken van Revised Section 508 en de bepalingen van EN 301 549 in één rapport."
+  },
+  "language": "Taal van het rapport",
+  "languageHint": "Een conformiteitsrapport wordt in het Engels, Turks of Duits geschreven, ongeacht de taal van deze interface.",
+  "create": "Rapport opstellen",
+  "creating": "Bezig met opstellen…",
+  "createFailed": "Het rapport kon niet worden opgesteld. Probeer het opnieuw.",
+  "level": {
+    "supports": "Ondersteunt",
+    "partiallySupports": "Ondersteunt gedeeltelijk",
+    "doesNotSupport": "Ondersteunt niet",
+    "notApplicable": "Niet van toepassing",
+    "notEvaluated": "Niet beoordeeld"
+  },
+  "standard": {
+    "wcag": "WCAG {version}",
+    "section508": "Revised Section 508",
+    "en301549": "EN 301 549"
+  },
+  "chapter": {
+    "success_criteria_level_a": "Succescriteria, niveau A",
+    "success_criteria_level_aa": "Succescriteria, niveau AA",
+    "success_criteria_level_aaa": "Succescriteria, niveau AAA",
+    "functional_performance_criteria": "Hoofdstuk 3: Functionele prestatiecriteria",
+    "hardware": "Hoofdstuk 4: Hardware",
+    "software": "Hoofdstuk 5: Software",
+    "support_documentation_and_services": "Hoofdstuk 6: Ondersteunende documentatie en diensten",
+    "en_301_549_functional_performance": "Bepaling 4: Functionele prestatieverklaringen",
+    "en_301_549_generic_requirements": "Bepaling 5: Algemene eisen",
+    "en_301_549_ict_with_two-way_voice": "Bepaling 6: ICT met tweerichtingsspraakcommunicatie",
+    "en_301_549_ict_with_video": "Bepaling 7: ICT met videomogelijkheden",
+    "en_301_549_hardware": "Bepaling 8: Hardware",
+    "en_301_549_web": "Bepaling 9: Web",
+    "en_301_549_non-web-documents": "Bepaling 10: Niet-webdocumenten",
+    "en_301_549_software": "Bepaling 11: Software",
+    "en_301_549_documentation_and_support_services": "Bepaling 12: Documentatie en ondersteunende diensten",
+    "en_301_549_ict_providing_relay_or_emergency_service_access": "Bepaling 13: ICT die toegang biedt tot relay- of nooddiensten"
+  },
+  "files": {
+    "heading": "HTML en PDF",
+    "intro": "Een toegankelijke HTML-pagina en hetzelfde rapport als getagde pdf, in de taal van het rapport. Ze tonen het rapport zoals het was opgeslagen op het moment dat ze werden gemaakt.",
+    "incomplete": "Het rapport mist nog verplichte inhoud. Zie de lijst bovenaan de pagina.",
+    "language": "De bestanden worden geschreven in het {language}, de taal van het rapport.",
+    "create": "Bestanden maken"
+  },
+  "downloads": {
+    "heading": "Bewerkbaar document en OpenACR",
+    "intro": "Een tekstverwerkingsdocument (.docx) om verder te bewerken, en het rapport als OpenACR-bestand (YAML), het machineleesbare formaat van het OpenACR-project van de GSA. Beide worden gemaakt op basis van het rapport zoals het het laatst is opgeslagen.",
+    "notYet": "Beschikbaar zodra de verplichte inhoud er is en elk criterium een niveau heeft.",
+    "document": "Document downloaden (.docx)",
+    "openacr": "OpenACR downloaden (YAML)"
+  },
+  "editor": {
+    "title": "Conformiteitsrapport",
+    "documentTitle": "Conformiteitsrapport: {edition}",
+    "back": "Terug naar de conformiteitsrapporten",
+    "notFound": "Dit conformiteitsrapport is niet gevonden.",
+    "fromAudit": {
+      "heading": "Uit de audit",
+      "counts": "{total} criteria: {passed} geslaagd, {failed} gefaald, {notApplicable} niet van toepassing, {notEvaluated} niet beoordeeld.",
+      "suggestions": "Bij elk criterium staat het niveau waarop de audit wijst: geslaagd wordt 'Ondersteunt', gefaald op minder dan de helft van de steekproefpagina's wordt 'Ondersteunt gedeeltelijk', gefaald op meer pagina's of voor het hele criterium wordt 'Ondersteunt niet', en niet beoordeeld blijft 'Niet beoordeeld'. Er wordt niets voor je gekozen."
+    },
+    "suggestions": {
+      "button": "Voorstellen van de audit gebruiken",
+      "count": "Geen voorstel meer om te gebruiken. | Eén criterium of hoofdstuk zonder niveau kan het voorstel overnemen. | {count} criteria of hoofdstukken zonder niveau kunnen het voorstel overnemen.",
+      "applied": "Voorstellen gebruikt: {levels} niveaus, {chapters} hoofdstukken weggelaten als niet van toepassing. Controleer ze en sla op."
+    },
+    "incomplete": "Zolang één criterium als niet beoordeeld is gemarkeerd, vermeldt het rapport dat het niet volledig is. | Zolang {count} criteria als niet beoordeeld zijn gemarkeerd, vermeldt het rapport dat het niet volledig is.",
+    "missing": {
+      "heading": "Voordat de bestanden kunnen worden gemaakt",
+      "intro": "De bestanden worden gemaakt zodra dit is ingevuld:",
+      "levels": "Een niveau voor nog één criterium | Een niveau voor nog {count} criteria"
+    },
+    "sections": {
+      "product": "Product",
+      "contact": "Bedrijf en contact",
+      "evaluation": "Evaluatie"
+    },
+    "fields": {
+      "productName": "Productnaam",
+      "productVersion": "Versie",
+      "productDescription": "Productbeschrijving",
+      "reportDate": "Datum van het rapport",
+      "vendorName": "Bedrijf",
+      "contactName": "Contactpersoon",
+      "contactEmail": "E-mailadres voor contact",
+      "contactPhone": "Telefoonnummer voor contact",
+      "contactUrl": "Webpagina voor contact",
+      "authorName": "Opgesteld door",
+      "authorCompany": "Hun organisatie",
+      "authorEmail": "Hun e-mailadres",
+      "notes": "Notities",
+      "evaluationMethods": "Gebruikte evaluatiemethoden",
+      "legalDisclaimer": "Juridische disclaimer"
+    },
+    "hints": {
+      "vendorName": "De titel van het rapport luidt \"[bedrijf] Accessibility Conformance Report\".",
+      "author": "Als iemand anders dan het bedrijf het rapport heeft opgesteld, bijvoorbeeld een derde partij:",
+      "evaluationMethods": "Hoe het product is getest: bijvoorbeeld een handmatige audit van een steekproef van pagina's met een toetsenbord en schermlezers, en geautomatiseerde controles."
+    },
+    "chapters": {
+      "heading": "Criteria",
+      "intro": "Kies voor elk criterium een niveau en licht het toe in de opmerkingen. Een hoofdstuk dat niet van toepassing is op het product, zoals hardware bij een website, kan in zijn geheel worden weggelaten.",
+      "navLabel": "Hoofdstukken",
+      "leftOut": "weggelaten als niet van toepassing",
+      "undecided": "één criterium zonder niveau | {count} criteria zonder niveau",
+      "seeWcag": "De eisen van bepaling 9 zijn de WCAG-succescriteria van niveau A en AA; ze worden in de WCAG-tabellen gerapporteerd.",
+      "notApplicable": "Dit hoofdstuk is niet van toepassing op het product",
+      "usuallyNotApplicable": "Wordt bij een website meestal weggelaten.",
+      "notes": "Notities bij {chapter}"
+    },
+    "row": {
+      "audit": "Audit: {facts}.",
+      "notInAudit": "geen deel van de audit",
+      "status": {
+        "passed": "geslaagd",
+        "failed": "gefaald",
+        "notApplicable": "niet van toepassing",
+        "notEvaluated": "niet beoordeeld"
+      },
+      "failedPages": "{status} op {failed} van {checked} gecontroleerde pagina's",
+      "suggested": "Voorgesteld: {level}.",
+      "note": "Notitie van de audit: {note}",
+      "level": "Niveau voor {number}",
+      "choose": "Kies een niveau",
+      "useSuggestion": "Voorstel gebruiken",
+      "useSuggestionLabel": "voor {number}",
+      "suggestionUsed": "{number}: {level} gekozen.",
+      "remarks": "Opmerkingen bij {number}"
+    },
+    "errors": {
+      "url": "Voer een adres in dat begint met https:// of http://.",
+      "email": "Voer een geldig e-mailadres in.",
+      "length": "De tekst is te lang.",
+      "entries": "Sommige niveaus of opmerkingen konden niet worden opgeslagen. Controleer de opmerkingen: elke opmerking mag maximaal 2000 tekens lang zijn."
+    },
+    "unsaved": "Wijzigingen blijven bewaard zodra je opslaat. Eén criterium heeft nog geen niveau. | Wijzigingen blijven bewaard zodra je opslaat. {count} criteria hebben nog geen niveau.",
+    "save": "Rapport opslaan",
+    "saving": "Bezig met opslaan…",
+    "saved": "Het rapport is opgeslagen.",
+    "saveFailed": "Het rapport kon niet worden opgeslagen. Probeer het opnieuw.",
+    "delete": {
+      "heading": "Dit rapport verwijderen",
+      "intro": "Als je het rapport verwijdert, worden ook de bestanden ervan verwijderd. De audit wordt niet gewijzigd.",
+      "button": "Rapport verwijderen",
+      "title": "Dit conformiteitsrapport verwijderen?",
+      "body": "Het rapport en de bestanden ervan worden verwijderd. Dit kan niet ongedaan worden gemaakt.",
+      "confirm": "Verwijderen",
+      "deleting": "Bezig met verwijderen…",
+      "done": "Het rapport is verwijderd.",
+      "failed": "Het rapport kon niet worden verwijderd. Probeer het opnieuw."
+    }
+  }
+}

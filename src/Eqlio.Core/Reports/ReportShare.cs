@@ -4,9 +4,10 @@ using System.Text;
 namespace Eqlio.Core.Reports;
 
 /// <summary>
-/// A read-only link to one ready report (a scan report or an audit report) for someone without an account. The link
-/// shows only that report's HTML file, which never changes once built; only a SHA-256 hash of its secret is stored, and
-/// the secret is shown once, when the link is created. Removed with its report, scan, audit or project.
+/// A read-only link to one ready report (a scan report or an audit report), or to the listening page of an audio
+/// version, for someone without an account. The link shows only that report's HTML file, which never changes once built
+/// (or the audio version's page and its audio files); only a SHA-256 hash of its secret is stored, and
+/// the secret is shown once, when the link is created. Removed with its report, scan, audit, audio version or project.
 /// </summary>
 public class ReportShare
 {
@@ -32,6 +33,9 @@ public class ReportShare
 
     /// <summary>The audit report shared; null for a scan report.</summary>
     public Guid? AuditReportId { get; set; }
+
+    /// <summary>The audio version shared: its listening page; null for a report.</summary>
+    public Guid? AudioVersionId { get; set; }
 
     /// <summary>Lower-case hexadecimal SHA-256 hash of the secret in the link.</summary>
     public required string Hash { get; set; }

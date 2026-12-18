@@ -65,6 +65,10 @@ public enum IssueSort
 /// EN 301 549 clauses (<c>clause</c>), for example <c>9.1.4.3</c>: a clause of chapter 9 matches the WCAG criterion it
 /// requires; a clause checked by hand matches the issues recorded from it in an audit.
 /// </param>
+/// <param name="Rgaa">
+/// RGAA criteria (<c>rgaa</c>), for example <c>1.1</c>: matches findings whose rule names one of the criterion's tests,
+/// and issues recorded from the criterion in an audit under the RGAA.
+/// </param>
 /// <param name="Modes">
 /// Modes (<c>mode</c>): <c>default</c>, <c>dark</c>, <c>reduced-motion</c>, <c>forced-colors</c>; only occurrences found
 /// in them are counted (<c>docs/display-modes.md</c>).
@@ -89,7 +93,8 @@ public sealed record IssueQuery(
     Guid? AssigneeId = null,
     bool Unassigned = false,
     IReadOnlyList<string>? Clauses = null,
-    IReadOnlyList<string>? Modes = null)
+    IReadOnlyList<string>? Modes = null,
+    IReadOnlyList<string>? Rgaa = null)
 {
     public const int DefaultPageSize = 50;
     public const int MaxPageSize = 200;
@@ -175,6 +180,9 @@ public sealed record IssueQuery(
         var clauses = Values(query, "clause");
         Check(errors, "clause", clauses, [.. En301549.WebClauses, .. En301549.ManualClauses]);
 
+        var rgaa = Values(query, "rgaa");
+        Check(errors, "rgaa", rgaa, [.. Eqlio.Core.Audits.France.Rgaa.Criteria.Select(c => c.Number)]);
+
         var viewports = Values(query, "viewport");
         Check(errors, "viewport", viewports, ProjectRules.Viewports);
 
@@ -255,8 +263,15 @@ public sealed record IssueQuery(
         return new IssueQuery(
             impacts, criteria, levels, url.Length > 0 ? url : null, viewports, kinds, statuses, reviews, shared,
             element.Length > 0 ? element : null, changes, sort, descending, page, pageSize,
-            CriterionDto.Language(query["lang"].ToString()), assigneeId, unassigned, clauses, modes);
+            CriterionDto.Language(query["lang"].ToString()), assigneeId, unassigned, clauses, modes, rgaa.Count > 0 ? rgaa : null);
     }
+
+    /// <summary>The RGAA criteria the filter asks for, as an audit addresses them (<c>RGAA-1.1</c>).</summary>
+    public IReadOnlyList<string> RgaaKeys() => [.. (Rgaa ?? []).Select(n => Eqlio.Core.Audits.France.Rgaa.KeyPrefix + n)];
+
+    /// <summary>The engine tags of every test of the RGAA criteria the filter asks for.</summary>
+    public string[] RgaaTags() =>
+        [.. RgaaKeys().Select(Eqlio.Core.Audits.France.Rgaa.Find).OfType<Eqlio.Core.Audits.France.RgaaCriterion>().SelectMany(Eqlio.Core.Audits.France.Rgaa.EngineTags)];
 
     /// <summary>
     /// The EN 301 549 clauses checked by hand the clause filter asks for; issues recorded from them match. Empty when a
@@ -354,6 +369,14 @@ public sealed record IssueQuery(
             occurrences = occurrences.Where(o => o.EngineRule != null
                 ? o.EngineRule.Criteria.Any(c => criteria.Contains(c))
                 : o.Tags.Any(t => tags.Contains(t)));
+        }
+
+        if (Rgaa is { Count: > 0 })
+        {
+            var rgaaTags = RgaaTags();
+            occurrences = occurrences.Where(o => o.EngineRule != null
+                ? o.EngineRule.Tags.Any(t => rgaaTags.Contains(t))
+                : o.Tags.Any(t => rgaaTags.Contains(t)));
         }
 
         return occurrences;

@@ -1,0 +1,184 @@
+{
+  "title": "Área de trabalho: {name}",
+  "titleLoading": "Área de trabalho da auditoria",
+  "documentTitle": "Área de trabalho: {name}",
+  "backToAudit": "Voltar à auditoria",
+  "progress": "{checked} de {total} critérios têm um resultado",
+  "round": "Ronda de reteste {round}",
+  "secondReviewOn": "uma segunda pessoa confirma os resultados",
+  "notFound": "Esta auditoria não foi encontrada.",
+  "loadFailed": "Não foi possível carregar a área de trabalho. Tente novamente.",
+  "locked": "Esta auditoria está bloqueada como concluída. Os seus passos, resultados, constatações e evidências podem ser lidos, mas não alterados.",
+  "saving": "A guardar…",
+  "saveFailed": "Não foi possível guardar a alteração. Tente novamente.",
+  "linkHeading": "Área de trabalho",
+  "linkIntro": "Verifique cada critério passo a passo em cada página da amostra, com o que a análise encontrou e as evidências ao lado. Registe constatações, atribua critérios e páginas a pessoas e confirme os resultados de outras pessoas.",
+  "open": "Abrir a área de trabalho",
+  "navigator": "Páginas e critérios",
+  "page": "Página da amostra",
+  "wholeCriterion": "O critério inteiro (todas as páginas)",
+  "criteria": "Critérios",
+  "filter": {
+    "label": "Mostrar",
+    "all": "Todos os critérios",
+    "mine": "Atribuídos a mim",
+    "open": "Sem resultado",
+    "failed": "Não cumpridos",
+    "none": "Nenhum critério corresponde."
+  },
+  "stepsAnswered": "{answered} de {total} passos",
+  "findingCount": "nenhuma constatação | 1 constatação | {count} constatações",
+  "checkedBy": "Verificado por: {people}",
+  "stepsHeading": "Passos do teste",
+  "noSteps": "Este item não tem passos de teste. Use o guia da lista de verificação e registe o resultado abaixo.",
+  "step": {
+    "heading": "Passo {number}",
+    "do": "Fazer",
+    "expect": "Esperado",
+    "tools": "Com",
+    "result": "Resultado do passo {number}",
+    "note": "Nota sobre o passo {number}"
+  },
+  "tool": {
+    "visual": "a observação da página",
+    "keyboard": "o teclado",
+    "screenReader": "um leitor de ecrã",
+    "devTools": "as ferramentas de programador do navegador",
+    "zoom": "a ampliação do navegador",
+    "contrastTool": "um verificador de contraste",
+    "pointer": "um rato ou toque",
+    "textSpacing": "um estilo de espaçamento de texto",
+    "mediaPlayer": "o leitor multimédia",
+    "device": "um dispositivo móvel"
+  },
+  "result": {
+    "pageHeading": "Resultado nesta página",
+    "wholeHeading": "Resultado para o critério inteiro",
+    "suggested": "Os passos apontam para: {outcome}. A decisão sobre o resultado é sua.",
+    "useSuggested": "Usar o resultado dos passos",
+    "saved": "Resultado guardado."
+  },
+  "conflict": {
+    "text": "{user} alterou isto depois de o ter aberto. Nada foi substituído. Compare as duas versões e escolha.",
+    "theirs": "Versão guardada",
+    "mine": "A sua versão",
+    "keepMine": "Guardar a minha versão",
+    "useTheirs": "Usar a versão guardada",
+    "announce": "O passo {step} foi alterado por outra pessoa. Compare as duas versões."
+  },
+  "assign": {
+    "criterion": "Critério verificado por",
+    "page": "Página verificada por",
+    "nobody": "Ninguém",
+    "saved": "Atribuição guardada."
+  },
+  "review": {
+    "heading": "Confirmação por uma segunda pessoa",
+    "by": "Confirmado por {user} em {date}.",
+    "confirm": "Confirmar estes resultados",
+    "withdraw": "Retirar a confirmação",
+    "confirmed": "Resultados confirmados.",
+    "withdrawn": "Confirmação retirada.",
+    "notAllowed": "Não pode confirmar estes resultados.",
+    "reason": {
+      "notChecked": "O critério ainda não tem nenhum resultado para confirmar.",
+      "ownResults": "Registou resultados deste critério. Outra pessoa tem de os confirmar.",
+      "reviewed": "Os resultados estão confirmados.",
+      "open": "Os resultados aguardam a confirmação de uma segunda pessoa."
+    }
+  },
+  "secondReview": {
+    "label": "Uma segunda pessoa confirma os resultados",
+    "hint": "Antes de a auditoria poder ser bloqueada, cada critério com um resultado tem de ser confirmado por alguém que não registou os seus resultados. Uma alteração dos resultados exige uma nova confirmação."
+  },
+  "finding": {
+    "heading": "Constatações",
+    "empty": "Não foi registada nenhuma constatação para este critério.",
+    "new": "Registar uma constatação",
+    "add": "Registar a constatação",
+    "save": "Guardar a constatação",
+    "edit": "Alterar",
+    "remove": "Remover",
+    "confirmRemove": "Remover a constatação “{title}”?",
+    "saved": "Constatação “{title}” guardada.",
+    "removed": "Constatação “{title}” removida.",
+    "title": "Descrição",
+    "severity": "Gravidade",
+    "users": "Utilizadores afetados",
+    "pages": "Páginas",
+    "pagesHint": "Assinale cada página da amostra em que ocorre; sem nenhuma assinalada, diz respeito ao sítio inteiro.",
+    "wholeSite": "O sítio inteiro",
+    "steps": "Passos para reproduzir",
+    "recommendation": "Recomendação",
+    "errors": {
+      "title": "Introduza uma descrição com no máximo 300 caracteres.",
+      "text": "Use no máximo 4000 caracteres.",
+      "invalid": "Verifique os campos da constatação."
+    }
+  },
+  "users": {
+    "blind": "Pessoas cegas",
+    "lowVision": "Pessoas com baixa visão",
+    "colourVision": "Pessoas com deficiência na visão das cores",
+    "hearing": "Pessoas surdas e com deficiência auditiva",
+    "mobility": "Pessoas com deficiência motora",
+    "cognitive": "Pessoas com deficiência cognitiva ou dificuldades de aprendizagem",
+    "speech": "Pessoas com deficiência da fala",
+    "seizures": "Pessoas com epilepsia fotossensível"
+  },
+  "retest": {
+    "label": "Reteste de “{title}”",
+    "pending": "Ainda não verificado novamente",
+    "fixed": "Corrigido",
+    "persists": "Ainda presente",
+    "saved": "“{title}”: {state}.",
+    "conflict": "Outra pessoa alterou esta constatação. Foi carregada novamente; escolha de novo.",
+    "start": "Iniciar uma ronda de reteste",
+    "starting": "A iniciar…",
+    "started": "Ronda de reteste “{name}” iniciada.",
+    "startFailed": "Não foi possível iniciar a ronda de reteste. Tente novamente.",
+    "hint": "Uma ronda de reteste retoma a norma e a amostra desta auditoria. Os critérios cumpridos mantêm os seus resultados; os não cumpridos são verificados novamente, e cada constatação é marcada como corrigida ou ainda presente. O relatório compara as duas rondas.",
+    "previous": "A ronda anterior",
+    "next": "Abrir a ronda de reteste"
+  },
+  "context": "Nesta página",
+  "automated": {
+    "heading": "O que a análise encontrou",
+    "counts": "Falhas: {failures}. Para rever: {review}.",
+    "none": "A análise não encontrou nada para este critério aqui."
+  },
+  "evidence": {
+    "step": "Pertence a",
+    "ofResult": "O resultado",
+    "missing": "Escolha um ficheiro ou introduza um valor.",
+    "invalid": "Verifique a evidência: uma imagem (PNG, JPEG ou WebP, até 10 MB), um endereço completo ou um seletor.",
+    "added": "Evidência adicionada.",
+    "removed": "Evidência removida."
+  },
+  "shortcuts": {
+    "heading": "Atalhos de teclado",
+    "toggle": "Usar atalhos de uma só tecla",
+    "hint": "Desativados por predefinição. Só funcionam fora dos campos de texto e podem ser desativados novamente aqui.",
+    "criteria": "critério seguinte ou anterior",
+    "pages": "página seguinte ou anterior"
+  },
+  "templates": {
+    "heading": "Modelos de auditoria",
+    "intro": "Guarde uma norma, o seu nível e a confirmação por uma segunda pessoa como modelo, e inicie a partir dele auditorias posteriores.",
+    "choose": "Começar a partir de um modelo",
+    "chooseHint": "Preenche a norma e as definições abaixo; continua a ser possível alterá-las.",
+    "none": "Nenhum modelo",
+    "empty": "Ainda não existem modelos.",
+    "name": "Nome do modelo",
+    "nameHint": "Guarda a norma e as definições escolhidas no formulário acima.",
+    "save": "Guardar como modelo",
+    "saved": "Modelo “{name}” guardado.",
+    "remove": "Remover",
+    "removed": "Modelo “{name}” removido.",
+    "confirmRemove": "Remover o modelo “{name}”? As auditorias iniciadas a partir dele mantêm as suas definições.",
+    "errors": {
+      "name": "Introduza um nome com no máximo 200 caracteres.",
+      "taken": "Verifique o nome: pode já existir um modelo com esse nome."
+    }
+  }
+}

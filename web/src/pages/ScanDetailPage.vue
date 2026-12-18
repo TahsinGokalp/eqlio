@@ -523,6 +523,13 @@ async function cancel() {
             data-testid="scan-alt-text"
           >{{ t('altText.link') }}</RouterLink>
         </p>
+        <p v-if="(ai.enabled('review') || ai.enabled('altText')) && !active">
+          <RouterLink
+            :to="{ name: 'scan-ai-review', params: { id: summary.id } }"
+            class="text-primary inline-flex min-h-6 items-center underline underline-offset-4"
+            data-testid="scan-ai-review"
+          >{{ t('aiReview.link') }}</RouterLink>
+        </p>
 
         <div v-if="pageFilter" class="flex flex-wrap items-center gap-3" data-testid="page-filter">
           <p class="min-w-0 wrap-anywhere">{{ t('results.pageFilterShown', { page: pageLabel(pageFilter) }) }}</p>

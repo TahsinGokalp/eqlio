@@ -1,0 +1,133 @@
+{
+  "title": "Język migowy",
+  "back": "Wróć do projektu",
+  "intro": "Filmy nagrane w języku migowym przez tłumacza, z tekstem, który każdy z nich miga. Powiąż film ze stroną, sekcją strony, dokumentem lub filmem w serwisie: pasek narzędzi dla odwiedzających zaproponuje go w tym miejscu. Każdy film można też osadzić z własnym odtwarzaczem.",
+  "publicTitle": "Filmy są publiczne",
+  "public": "Przeglądarki odwiedzających wczytują listę filmów tego projektu i pliki wideo z tej instalacji bez logowania. Lista zawiera tytuł, tekst i powiązania każdego filmu. Przesyłaj tylko filmy przeznaczone dla publicznego serwisu.",
+  "loadFailed": "Nie udało się wczytać filmów w języku migowym.",
+  "notFound": "Ten projekt nie istnieje.",
+  "coverage": {
+    "heading": "Pokrycie",
+    "homeCovered": "Strona główna ma film w języku migowym: {url}",
+    "homeMissing": "Strona główna nie ma filmu w języku migowym: {url}",
+    "bitv": "W Niemczech BITV 2.0 wymaga od podmiotów publicznych objaśnień w niemieckim języku migowym na stronie głównej (punkt audytu BITV-4.1).",
+    "scanned": "Strony ostatniego skanowania ({date}) z filmem dla całej strony: {covered} z {total}.",
+    "noScan": "Brak zakończonego skanowania do porównania.",
+    "pagesHeading": "Strony z filmem",
+    "none": "Żaden film nie jest jeszcze powiązany ze stroną.",
+    "page": "Strona",
+    "bound": "Powiązanie",
+    "videos": "Filmy",
+    "wholePage": "Cała strona",
+    "sections": "Sekcje: {count}",
+    "extra": "Powiązane także: dokumenty {documents}, filmy {videos}."
+  },
+  "upload": {
+    "heading": "Prześlij film",
+    "file": "Plik wideo",
+    "fileHint": "MP4 lub WebM, najwyżej {size} i {minutes} min.",
+    "title": "Tytuł",
+    "language": "Język migowy",
+    "choose": "Wybierz język migowy",
+    "interpreter": "Tłumacz (opcjonalnie)",
+    "interpreterHint": "Wyświetlany z filmem, jeśli tłumacz chce być wymieniony.",
+    "transcript": "Tekst",
+    "transcriptHint": "Tekst, który miga film. Jest wyświetlany z filmem dla osób, które nie znają języka migowego.",
+    "submit": "Prześlij",
+    "uploading": "Przesyłanie…",
+    "done": "Film „{title}” został przesłany.",
+    "failed": "Nie udało się przesłać filmu."
+  },
+  "errors": {
+    "file": "Wybierz film MP4 lub WebM w podanych granicach.",
+    "fileRequired": "Wybierz plik wideo.",
+    "title": "Wpisz tytuł o długości najwyżej 200 znaków.",
+    "language": "Wybierz język migowy.",
+    "interpreter": "Użyj najwyżej 200 znaków.",
+    "transcript": "Wpisz tekst, który miga film.",
+    "url": "Wpisz pełny adres http lub https.",
+    "section": "Wpisz tekst nagłówka lub selektor CSS.",
+    "binding": "Film jest już tam powiązany albo adres jest nieprawidłowy."
+  },
+  "videos": {
+    "heading": "Filmy",
+    "empty": "Nie ma jeszcze filmów w języku migowym.",
+    "language": "Język migowy",
+    "duration": "Długość",
+    "durationUnknown": "Nie podano w pliku",
+    "size": "Plik",
+    "copies": "Mniejsze kopie",
+    "copiesNone": "Brak: ffmpeg nie jest skonfigurowany w tej instalacji",
+    "copiesPending": "W przygotowaniu",
+    "copiesFailed": "Nie udało się ich utworzyć",
+    "interpreter": "Tłumacz",
+    "transcript": "Tekst",
+    "open": "Otwórz plik",
+    "edit": "Edytuj dane",
+    "save": "Zapisz",
+    "cancel": "Anuluj",
+    "saved": "Dane zostały zapisane.",
+    "delete": "Usuń",
+    "confirmDelete": "Usunąć film „{title}” wraz z plikiem i powiązaniami?",
+    "deleted": "Film został usunięty.",
+    "embed": "Kod do osadzenia",
+    "embedHint": "Umieść ten kod na stronie serwisu, aby wyświetlić tam odtwarzacz. Wczytuje on odtwarzacz i film z tej instalacji.",
+    "embedLabel": "Kod do osadzenia: {title}",
+    "embedTitle": "Język migowy: {title}"
+  },
+  "bindings": {
+    "heading": "Gdzie należy",
+    "none": "Jeszcze niepowiązany. Pasek narzędzi proponuje film tylko tam, gdzie jest powiązany.",
+    "kindLabel": "Powiąż z",
+    "kind": {
+      "page": "Strona",
+      "section": "Sekcja strony",
+      "document": "Dokument",
+      "video": "Film"
+    },
+    "kindHint": {
+      "page": "Cała strona pod tym adresem.",
+      "section": "Część strony odnaleziona po nagłówku lub selektorze CSS.",
+      "document": "Dokument, np. PDF; proponowany na każdej stronie, która do niego linkuje.",
+      "video": "Plik wideo na stronie; film w języku migowym odtwarza się razem z nim."
+    },
+    "url": {
+      "page": "Adres strony",
+      "section": "Adres strony",
+      "document": "Adres dokumentu",
+      "video": "Adres pliku wideo"
+    },
+    "sectionBy": "Znajdź sekcję po",
+    "headingText": "Tekst nagłówka",
+    "selector": "Selektor CSS",
+    "add": "Powiąż",
+    "added": "Powiązanie zostało dodane.",
+    "remove": "Usuń",
+    "removed": "Powiązanie zostało usunięte.",
+    "failed": "Nie udało się zapisać powiązania."
+  },
+  "project": {
+    "intro": "Nagrane filmy w języku migowym do stron, sekcji, dokumentów i filmów serwisu, proponowane w pasku narzędzi dla odwiedzających.",
+    "link": "Filmy w języku migowym"
+  },
+  "toolbar": {
+    "note": "Ten projekt ma filmy w języku migowym: kod wskazuje ich listę, aby pasek narzędzi proponował je na ich stronach.",
+    "selfHosted": "Dla kopii w serwisie pobierz listę, umieść ją obok skryptu jako eqlio-sign-language.json, a każdy plik wideo pod adresem podanym w liście (względem listy).",
+    "download": "Pobierz listę (JSON)"
+  },
+  "languages": {
+    "tsm": "Turecki język migowy",
+    "gsg": "Niemiecki język migowy",
+    "asq": "Austriacki język migowy",
+    "sgg": "Szwajcarsko-niemiecki język migowy",
+    "ase": "Amerykański język migowy",
+    "bfi": "Brytyjski język migowy",
+    "fsl": "Francuski język migowy",
+    "ssp": "Hiszpański język migowy",
+    "ise": "Włoski język migowy",
+    "dse": "Niderlandzki język migowy",
+    "psr": "Portugalski język migowy",
+    "pso": "Polski język migowy",
+    "ils": "Międzynarodowy system migowy"
+  }
+}

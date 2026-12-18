@@ -79,7 +79,7 @@ public static class StatementEndpoints
         var errors = new Dictionary<string, string[]>();
         if (request.Template is not { } template || !Enum.IsDefined(template))
         {
-            return Results.ValidationProblem(new Dictionary<string, string[]> { ["template"] = ["Choose eu, germany or unitedKingdom."] });
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["template"] = ["Choose eu, germany, unitedKingdom or france."] });
         }
 
         var languages = StatementRules.Languages(template);
@@ -92,6 +92,15 @@ public static class StatementEndpoints
         if (request.Basis is { } basis && (template != StatementTemplate.Germany || !Enum.IsDefined(basis)))
         {
             errors["basis"] = ["Only the German template has a basis: bitv or bfsg."];
+        }
+
+        if (!StatementRules.Fits(template, audit.Standard))
+        {
+            // The French statement reports the RGAA's rates, which only an audit under the RGAA has; such an audit has no
+            // other statement.
+            errors["template"] = [template == StatementTemplate.France
+                ? "The French statement is drafted from an audit under the RGAA."
+                : "An audit under the RGAA is declared with the French statement."];
         }
 
         if (errors.Count > 0)
@@ -172,7 +181,10 @@ public static class StatementEndpoints
         {
             // Full compliance is never declared by the audit alone. While criteria failed or are not evaluated, the
             // person declaring it confirms it explicitly, once.
-            if (StatementRules.FullNeedsConfirmation(table.Summary) && statement.FullConfirmedAt is null)
+            var needsConfirmation = statement.Template == StatementTemplate.France
+                ? table.Rgaa is not { Complete: true, NonConforming: 0 }
+                : StatementRules.FullNeedsConfirmation(table.Summary);
+            if (needsConfirmation && statement.FullConfirmedAt is null)
             {
                 if (request.ConfirmFullCompliance != true)
                 {
@@ -232,8 +244,11 @@ public static class StatementEndpoints
         Guid.TryParse(users.GetUserId(context.User), out var id) ? id : null;
 }
 
-/// <param name="Template"><c>eu</c>, <c>germany</c> or <c>unitedKingdom</c>.</param>
-/// <param name="Language">For the EU model <c>en</c>, <c>tr</c> or <c>de</c>; Germany is <c>de</c>, the United Kingdom <c>en</c>.</param>
+/// <param name="Template">
+/// <c>eu</c>, <c>germany</c>, <c>unitedKingdom</c> or <c>france</c>; <c>france</c> only, and only it, for an audit under
+/// the RGAA.
+/// </param>
+/// <param name="Language">For the EU model <c>en</c>, <c>tr</c> or <c>de</c>; Germany is <c>de</c>, the United Kingdom <c>en</c>, France <c>fr</c>.</param>
 /// <param name="Basis">For Germany: <c>bitv</c> (the default) or <c>bfsg</c>.</param>
 public record CreateStatementRequest(StatementTemplate? Template, string? Language, GermanBasis? Basis);
 

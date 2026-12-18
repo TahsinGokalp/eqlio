@@ -1,0 +1,76 @@
+{
+  "standardName": "RGAA {version} (France)",
+  "criterionColumn": "Critère RGAA",
+  "wcag": "WCAG {criteria}",
+  "form": {
+    "note": "Les 106 critères du RGAA et leurs tests sont affichés en français, tels que le référentiel les publie. Le rapport et la déclaration de l'audit sont rédigés en français. L'audit porte sur un échantillon de pages ; ce n'est ni une certification ni un label.",
+    "fixedLevel": "Le RGAA {version} est audité par rapport aux WCAG 2.1, niveaux A et AA."
+  },
+  "criterion": {
+    "topic": "Thématique {number}",
+    "testsHeading": "Tests du critère",
+    "testsIntro": "Les tests du RGAA pour ce critère, tels que le référentiel les publie. Sur une page, le critère est respecté lorsque chaque test qui s'y applique est réussi.",
+    "test": "Test {number}",
+    "wcagHeading": "Critères de succès WCAG",
+    "wcagIntro": "Le référentiel associe ce critère à ces critères de succès des WCAG 2.1 :",
+    "source": "Source :",
+    "licence": "Licence :"
+  },
+  "results": {
+    "heading": "Taux RGAA",
+    "intro": "Calculés selon la méthode du RGAA : un critère non respecté sur une page de l'échantillon est non conforme, et les taux ne comptent que les critères applicables.",
+    "percentage": "Pourcentage de critères RGAA respectés : {value}",
+    "average": "Taux moyen de conformité : {value}",
+    "notAvailable": "Les taux ne sont pas encore disponibles : {count} résultat (critère et page) reste ouvert. Ils sont calculés lorsque chaque critère a un résultat sur chaque page de l'échantillon. | Les taux ne sont pas encore disponibles : {count} résultats (critère et page) restent ouverts. Ils sont calculés lorsque chaque critère a un résultat sur chaque page de l'échantillon.",
+    "noneApplicable": "Aucun critère n'est applicable ; il n'y a donc pas de taux.",
+    "countsLabel": "Critères RGAA par statut",
+    "pagesHeading": "Taux par page",
+    "pageRate": "{rate} : {conforming} conformes, {nonConforming} non conformes, {notApplicable} non applicables, {notTested} non testés",
+    "noPageRate": "pas de taux, aucun critère n'est applicable"
+  },
+  "status": {
+    "conforming": "Conforme",
+    "nonConforming": "Non conforme",
+    "notApplicable": "Non applicable",
+    "notTested": "Non testé"
+  },
+  "report": {
+    "language": "Le rapport est rédigé en français et suit le modèle de rapport d'audit du RGAA."
+  },
+  "issues": {
+    "filter": "Critère RGAA",
+    "all": "Tous les critères RGAA",
+    "label": "RGAA {number}"
+  },
+  "statement": {
+    "template": "France (RGAA)",
+    "templateHint": "En français, au format que le RGAA fixe pour la déclaration d'accessibilité, avec les taux de l'audit. Uniquement pour un audit selon le RGAA.",
+    "onlyFrance": "Un audit selon le RGAA se déclare avec la déclaration française ; les autres modèles ne sont pas proposés pour lui.",
+    "suggestedRule": "La règle du RGAA : totalement conforme lorsqu'aucun critère n'est non conforme, partiellement conforme lorsqu'au moins 50 % des critères sont respectés, sinon non conforme. La conformité totale est toujours choisie par une personne.",
+    "sections": {
+      "plans": "Plans d'accessibilité",
+      "environment": "Établissement de la déclaration",
+      "recourse": "Voies de recours"
+    },
+    "fields": {
+      "multiYearPlanUrl": "Adresse du schéma pluriannuel de mise en accessibilité",
+      "actionPlanUrl": "Adresse du plan d'action de l'année",
+      "technologies": "Technologies utilisées pour réaliser le site",
+      "testEnvironment": "Environnement de test",
+      "tools": "Outils utilisés lors de l'évaluation"
+    },
+    "hints": {
+      "plans": "Le format du RGAA donne le lien vers le schéma pluriannuel, obligatoire, et vers le plan d'action de l'année en cours.",
+      "technologies": "Par exemple : HTML, CSS, JavaScript.",
+      "testEnvironment": "Les navigateurs et technologies d'assistance utilisés pour l'audit, par exemple un lecteur d'écran avec le navigateur dans lequel il a été utilisé.",
+      "tools": "Le brouillon cite Eqlio ; ajoutez les autres outils utilisés.",
+      "recourse": "Le recours auprès du Défenseur des droits figure dans la déclaration tel que le format du RGAA le formule ; il n'y a rien à saisir.",
+      "pages": "La déclaration liste les adresses des pages de l'échantillon de l'audit : {count}."
+    },
+    "missing": {
+      "multiYearPlanUrl": "L'adresse du schéma pluriannuel",
+      "technologies": "Les technologies utilisées",
+      "testEnvironment": "L'environnement de test"
+    }
+  }
+}

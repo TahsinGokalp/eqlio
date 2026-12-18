@@ -36,6 +36,9 @@ public class AuditResult
 
     public string? Note { get; set; }
 
+    /// <summary>Rises with every change, so a change made from an older copy is refused instead of overwriting another.</summary>
+    public int Version { get; set; }
+
     public Guid? UpdatedBy { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }
@@ -89,6 +92,9 @@ public class AuditEvidence
 
     /// <summary>The sample page it belongs to; empty for evidence of the whole criterion.</summary>
     public string? PageUrl { get; set; }
+
+    /// <summary>The test step it belongs to (<see cref="AuditStepResult.Step"/>); empty for evidence of the result.</summary>
+    public string? Step { get; set; }
 
     public AuditEvidenceKind Kind { get; set; }
 

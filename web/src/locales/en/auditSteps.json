@@ -1,0 +1,690 @@
+{
+  "c1_1_1": {
+    "find": {
+      "do": "Find every image, icon, image link, image button, chart, CAPTCHA and other non-text item on the page, including CSS background images that carry meaning.",
+      "expect": "Each item that carries meaning or works as a control has a text alternative: an alt attribute, an accessible name, or nearby text it is tied to."
+    },
+    "informative": {
+      "do": "For each image that gives information, read its text alternative with a screen reader or in the accessibility tree.",
+      "expect": "The text alternative gives the same information as the image in a few words. Complex images such as charts also have a longer description nearby or linked."
+    },
+    "functional": {
+      "do": "For each image link, image button and icon control, listen to the name a screen reader reads out.",
+      "expect": "The name says what the control does or where the link goes, such as “Search” or “Home”, not what the picture looks like."
+    },
+    "decorative": {
+      "do": "Find images that are only decoration or spacing, or that repeat text written next to them.",
+      "expect": "They are hidden from assistive technology, with an empty alt attribute, as a CSS background or with aria-hidden, and a screen reader skips them."
+    },
+    "special": {
+      "do": "Look for CAPTCHAs, tests and exercises, sensory content such as art or music, and controls that take non-text input.",
+      "expect": "Each has at least a short text alternative that names or describes it. A CAPTCHA also offers another form, such as an audio version or a different kind of test. Not applicable when there are none."
+    }
+  },
+  "c1_2_1": {
+    "find": {
+      "do": "Find every prerecorded audio-only item, such as a podcast, and every prerecorded video-only item, such as an animation without sound.",
+      "expect": "Not applicable when there is none, or when the media is an alternative for text on the page and clearly labelled as such."
+    },
+    "audioOnly": {
+      "do": "For each audio-only item, find its transcript and compare it with what is heard.",
+      "expect": "A transcript is on the page or linked next to it and gives all speech and important sounds, with who is speaking."
+    },
+    "videoOnly": {
+      "do": "For each video-only item, look for a text alternative or an audio track and compare it with what is shown.",
+      "expect": "A text alternative or an audio track gives the same information as the video, including actions and text shown on screen."
+    }
+  },
+  "c1_2_2": {
+    "find": {
+      "do": "Find every prerecorded video with sound, including videos in embedded players.",
+      "expect": "Not applicable when there is none, or when the video is a media alternative for text and clearly labelled as such."
+    },
+    "available": {
+      "do": "Play each video and turn captions on with the player's controls, or look for captions shown in the picture.",
+      "expect": "Captions are available for the whole video, either as a track that can be turned on or burned into the picture."
+    },
+    "accurate": {
+      "do": "Watch parts of each video with the sound on and compare the captions with what is heard.",
+      "expect": "Captions are in sync and give all speech, who is speaking when it is not clear, and important sounds such as music or a knock at the door. Automatic captions full of errors do not pass."
+    }
+  },
+  "c1_2_3": {
+    "find": {
+      "do": "Find every prerecorded video with sound.",
+      "expect": "Not applicable when there is none, or when the video is a media alternative for text and clearly labelled as such."
+    },
+    "alternative": {
+      "do": "Look for a version with audio description, an audio description track in the player, or a text alternative next to the video.",
+      "expect": "At least one is available: audio description, or a text alternative of the whole video that gives everything seen and heard, in order."
+    },
+    "coverage": {
+      "do": "Compare the alternative with the video, especially the parts where things are only shown, not said.",
+      "expect": "Actions, scene changes, text on screen and who is speaking are conveyed. When the soundtrack already says everything important, no extra description is needed."
+    }
+  },
+  "c1_2_4": {
+    "find": {
+      "do": "Find live video with sound, such as webcasts, live events or live streams.",
+      "expect": "Not applicable when the site has no live video with sound."
+    },
+    "captions": {
+      "do": "During a live stream, or from the arrangements for the next one, turn the captions on and follow them.",
+      "expect": "Live captions are provided and give the speech and important sounds closely enough to follow, with only a short delay."
+    }
+  },
+  "c1_2_5": {
+    "find": {
+      "do": "Find every prerecorded video with sound.",
+      "expect": "Not applicable when there is none, or when the video is a media alternative for text and clearly labelled as such."
+    },
+    "description": {
+      "do": "Look for audio description: a described version of the video, an audio description track, or description built into the main soundtrack.",
+      "expect": "Audio description is available. At this level a text alternative alone is not enough."
+    },
+    "coverage": {
+      "do": "With the description on, watch the parts where things are only shown, not said.",
+      "expect": "Actions, scene changes, text on screen and speakers are described in the pauses of the dialogue. When the soundtrack already says everything important, no extra description is needed."
+    }
+  },
+  "c1_3_1": {
+    "headings": {
+      "do": "List the headings with a screen reader or a headings tool and compare them with the text that looks like a heading.",
+      "expect": "Text that looks like a heading is marked up as a heading and nothing else is. Heading levels follow the structure of the page."
+    },
+    "lists": {
+      "do": "Find content shown as a list, such as menus, steps or bullet points, and inspect its markup.",
+      "expect": "It is marked up as a list with ul, ol, dl or list roles, not as separate lines with typed bullets or numbers."
+    },
+    "tables": {
+      "do": "For each data table, move cell by cell with a screen reader, or inspect the markup.",
+      "expect": "Header cells are marked as th or with header roles and are read out with the data cells. Tables used only for layout have no table semantics."
+    },
+    "forms": {
+      "do": "Move through the form fields and groups of radio buttons and checkboxes with a screen reader.",
+      "expect": "Each field's visible label is tied to it in code, and groups have a name, for example with fieldset and legend."
+    },
+    "regions": {
+      "do": "Look for other structure shown visually: page regions, emphasis that carries meaning, quotes, code and information given by layout. View the page without styles if possible.",
+      "expect": "What the layout shows is also in the markup or in text, for example landmarks for regions and em or strong for meaningful emphasis."
+    }
+  },
+  "c1_3_2": {
+    "order": {
+      "do": "Read the page with a screen reader from top to bottom, or turn off CSS and read the page.",
+      "expect": "Content comes in an order that keeps its meaning: instructions before their fields, captions next to their content, columns read one after another."
+    },
+    "layout": {
+      "do": "Look for content moved with CSS, such as position, flex order or grid, for tables used for layout, and for letters spaced out with blanks.",
+      "expect": "The order in the code matches the meaningful visual order, and words are not broken up with spaces or line breaks to change their look."
+    },
+    "dynamic": {
+      "do": "Open menus, dialogs and pop-ups and read on with a screen reader.",
+      "expect": "The content that appears is reached where it belongs in the sequence, for example a menu after its button and a dialog when it opens."
+    }
+  },
+  "c1_3_3": {
+    "instructions": {
+      "do": "Read the instructions, help texts and error messages on the page.",
+      "expect": "No instruction relies only on shape, colour, size, visual position, orientation or sound, such as “press the round button” or “see the box on the right”."
+    },
+    "named": {
+      "do": "For each instruction that mentions shape, position or sound, find the item it points to.",
+      "expect": "The instruction also names the item in text, such as “the Search button on the right”, so it can be found without seeing or hearing it."
+    }
+  },
+  "c1_3_4": {
+    "rotate": {
+      "do": "Open the page on a phone or tablet, or in the responsive mode of the browser, and switch between portrait and landscape.",
+      "expect": "The content is shown and works in both orientations; there is no message asking to turn the device."
+    },
+    "essential": {
+      "do": "If any content is locked to one orientation, find out why.",
+      "expect": "The lock is there only where a particular orientation is essential, such as a piano keyboard or a bank cheque photo. Not applicable when nothing is locked."
+    }
+  },
+  "c1_3_5": {
+    "find": {
+      "do": "Find fields that ask for information about the user, such as name, e-mail address, phone number, postal address, birth date, username or new password.",
+      "expect": "Not applicable when no field collects the user's own information. Fields about other people, such as a gift recipient, are outside this criterion."
+    },
+    "autocomplete": {
+      "do": "Inspect each of these fields and read its autocomplete attribute.",
+      "expect": "Each has an autocomplete value from the HTML list that matches its purpose, such as name, email, tel, street-address, bday or new-password."
+    },
+    "fill": {
+      "do": "Let the browser fill in the form with saved details.",
+      "expect": "The browser offers the right saved details for each of these fields."
+    }
+  },
+  "c1_4_1": {
+    "find": {
+      "do": "Look for places where colour carries meaning: links in text, required or invalid fields, chart lines, status labels, selected tabs.",
+      "expect": "Each also has another visible sign, such as text, an icon, a pattern, an underline or a change of shape."
+    },
+    "greyscale": {
+      "do": "Look at the page in greyscale, for example with a filter in the developer tools or the operating system.",
+      "expect": "All information and every state can still be told apart without colour."
+    },
+    "links": {
+      "do": "Find links inside blocks of text that are not underlined.",
+      "expect": "They are marked by more than colour, such as an underline, bold text or an icon; or they have 3:1 contrast with the surrounding text and show another sign, such as an underline, on hover and focus."
+    }
+  },
+  "c1_4_2": {
+    "find": {
+      "do": "Open the page with sound on and wait for a few seconds.",
+      "expect": "Audio that starts on its own stops within 3 seconds. Not applicable when no audio plays automatically."
+    },
+    "control": {
+      "do": "If audio plays on its own for more than 3 seconds, look for a way to pause or stop it or to change its volume.",
+      "expect": "A control to pause or stop the audio, or to set its volume apart from the system volume, is easy to find, such as at the start of the page."
+    }
+  },
+  "c1_4_3": {
+    "measure": {
+      "do": "Measure the contrast of text against its background with a contrast checker: body text, links, button labels, field text, placeholders, error messages and text over images or gradients.",
+      "expect": "Normal text has a ratio of at least 4.5:1. Large text, at least 18 point (24 CSS pixels) or 14 point bold (about 18.7 CSS pixels), has at least 3:1."
+    },
+    "states": {
+      "do": "Measure again on hover and focus, in every theme the site offers, and where text is over an image or video at its least contrasting point.",
+      "expect": "The same ratios hold in each state and at the worst point of the background."
+    },
+    "exceptions": {
+      "do": "Note text that is exempt: in logos and brand names, in inactive controls, pure decoration, text no one can see, and incidental text in a picture with other significant visual content.",
+      "expect": "Only such exempt text falls below the ratios; all other text meets them."
+    }
+  },
+  "c1_4_4": {
+    "zoom": {
+      "do": "Zoom the browser to 200% in a desktop window about 1280 CSS pixels wide.",
+      "expect": "All text becomes 200% larger and no content or function is lost: nothing is cut off, overlapped or hidden. Captions and images of text are exempt."
+    },
+    "controls": {
+      "do": "At 200%, use the menus, forms, dialogs and buttons.",
+      "expect": "Everything still works, and text in fields, buttons and labels is not clipped or overlapping."
+    }
+  },
+  "c1_4_5": {
+    "find": {
+      "do": "Find text shown as an image: headings, buttons, banners, quotes, scanned documents and text in charts.",
+      "expect": "Text is real text styled with CSS wherever the technology can present it that way. Not applicable when there is no image of text."
+    },
+    "essential": {
+      "do": "For each image of text, decide whether its exact look is essential and whether the user can change it.",
+      "expect": "The image can be customised by the user, such as its font and colours, or its look is essential, as in a logo, a brand name, a font sample or a screenshot."
+    }
+  },
+  "c1_4_10": {
+    "narrow": {
+      "do": "Zoom to 400% in a window 1280 CSS pixels wide, or set the viewport to 320 CSS pixels wide in the developer tools.",
+      "expect": "Content fits the width: text can be read and controls used without scrolling sideways."
+    },
+    "loss": {
+      "do": "At this size, go through the page: open the menu, use the forms, dialogs and other controls.",
+      "expect": "No content or function is lost. Nothing is cut off or overlapping, and what moved behind a menu button can still be reached."
+    },
+    "exceptions": {
+      "do": "Note content that needs a two-dimensional layout to be used or understood, such as data tables, maps, diagrams, video, games and toolbars.",
+      "expect": "Only such parts scroll in two directions; the rest of the page still reflows."
+    }
+  },
+  "c1_4_11": {
+    "controls": {
+      "do": "Measure the contrast of what shows where controls are: field borders, checkboxes, radio buttons, toggles and the focus indicator.",
+      "expect": "Each has at least 3:1 against the adjacent colours. Inactive controls and controls left in the browser's default style are exempt."
+    },
+    "states": {
+      "do": "Hover over, focus and change the state of controls, such as ticking a box, pressing a toggle or selecting a tab.",
+      "expect": "What shows the state also has at least 3:1 against the adjacent colours."
+    },
+    "graphics": {
+      "do": "Find graphics needed to understand the content: icons without text, chart lines and segments, map markers, progress indicators.",
+      "expect": "The parts needed to understand them have at least 3:1 against adjacent colours, unless their look is essential, such as a flag or a heat map, or the same information is given in text."
+    }
+  },
+  "c1_4_12": {
+    "apply": {
+      "do": "Apply a text spacing override, such as a bookmarklet or user style, that sets line height to 1.5 times the font size, space after paragraphs to 2 times, letter spacing to 0.12 times and word spacing to 0.16 times.",
+      "expect": "No text is cut off, overlapped or hidden in headings, paragraphs, menus, buttons or fields."
+    },
+    "controls": {
+      "do": "With the override on, use the menus, buttons, tabs, form fields and dialogs.",
+      "expect": "Every control's text can still be read in full and every control works. Images of text and captions burned into video are exempt."
+    }
+  },
+  "c1_4_13": {
+    "find": {
+      "do": "Find content that appears on hover or focus, such as tooltips, sub-menus, previews and custom pop-ups.",
+      "expect": "Not applicable when none appears. Tooltips drawn by the browser itself, such as from a title attribute, are not in scope."
+    },
+    "dismissible": {
+      "do": "Make each appear, then press Escape without moving the pointer or focus.",
+      "expect": "The content can be closed without moving the pointer or focus, unless it reports an input error or covers no other content."
+    },
+    "hoverable": {
+      "do": "Show the content with the mouse, then move the pointer onto the content itself.",
+      "expect": "The content stays visible while the pointer is over it."
+    },
+    "persistent": {
+      "do": "Leave the content shown for a while without moving.",
+      "expect": "It stays until the hover or focus is removed, the user closes it, or its information is no longer valid. It does not disappear on a timer."
+    }
+  },
+  "c2_1_1": {
+    "reach": {
+      "do": "Move through the whole page with Tab and Shift+Tab, without a mouse.",
+      "expect": "Every link, button, field and other interactive element can be reached with the keyboard."
+    },
+    "operate": {
+      "do": "Use each control with Enter, Space, the arrow keys and Escape: menus, tabs, sliders, date pickers, carousels and dialogs.",
+      "expect": "Every function works with the keyboard alone, without needing particular timing for key presses."
+    },
+    "pointerOnly": {
+      "do": "Look for things done with a mouse or touch: drag and drop, drawing, hover menus, swiping, right-click menus.",
+      "expect": "Each can also be done with the keyboard, unless it depends on the path of the movement, such as freehand drawing."
+    },
+    "custom": {
+      "do": "Inspect custom controls built from div or span elements and other elements with click handlers.",
+      "expect": "They can take focus and respond to the expected keys, not only to clicks."
+    },
+    "embedded": {
+      "do": "Use embedded content with the keyboard: video players, maps, frames and third-party widgets.",
+      "expect": "Their controls can also be reached and used with the keyboard."
+    }
+  },
+  "c2_1_2": {
+    "leave": {
+      "do": "Tab into each embedded player, frame, editor, map, dialog and widget, then try to leave it with Tab, Shift+Tab or Escape.",
+      "expect": "Focus can always be moved away from it with the keyboard."
+    },
+    "instructions": {
+      "do": "If a part needs other keys to leave it, such as an editor that uses Tab, look for how this is explained.",
+      "expect": "The page tells the user which keys leave it, and they work. A modal dialog that keeps focus inside is fine when it can be closed with the keyboard."
+    }
+  },
+  "c2_1_4": {
+    "find": {
+      "do": "With focus outside any field, press single letters, numbers, punctuation and symbols, and check the help or settings for keyboard shortcuts.",
+      "expect": "Note every shortcut that uses only such a key. Not applicable when there is none."
+    },
+    "control": {
+      "do": "For each single-key shortcut, find out how it can be managed.",
+      "expect": "It can be turned off, changed to use a modifier key such as Ctrl or Alt, or it works only while its own control has focus."
+    }
+  },
+  "c2_2_1": {
+    "find": {
+      "do": "Look for time limits set by the content: session time-outs, timed forms, redirects after a delay, content that disappears after a while.",
+      "expect": "Note each time limit for the next steps. Not applicable when the content sets none."
+    },
+    "adjust": {
+      "do": "For each time limit, find out what the user can do about it.",
+      "expect": "The user can turn it off, set it to at least ten times the default, or is warned before it ends and given at least 20 seconds to extend it with a simple action, such as pressing a key, at least ten times."
+    },
+    "exceptions": {
+      "do": "For a time limit that cannot be changed, find out why.",
+      "expect": "It is part of a real-time event such as an auction, it is essential to the activity such as a timed exam, or it is longer than 20 hours."
+    }
+  },
+  "c2_2_2": {
+    "moving": {
+      "do": "Find content that moves, blinks or scrolls on its own, starts automatically, lasts more than 5 seconds and is shown alongside other content, such as carousels, tickers and animations.",
+      "expect": "There is a way to pause, stop or hide it, unless the movement is essential. Not applicable when there is no such content."
+    },
+    "updating": {
+      "do": "Find content that updates on its own and is shown alongside other content, such as a news feed or live prices.",
+      "expect": "There is a way to pause, stop or hide it, or to control how often it updates, unless the updating is essential. Not applicable when there is none."
+    },
+    "control": {
+      "do": "Use the pause or stop control and keep using the page.",
+      "expect": "The content stops and stays stopped; it does not start again on its own, for example when focus moves."
+    }
+  },
+  "c2_3_1": {
+    "find": {
+      "do": "Look for content that flashes: videos, animations, games, alerts and background effects.",
+      "expect": "Not applicable when nothing flashes."
+    },
+    "rate": {
+      "do": "For each flashing part, count the flashes in one second, and use a flash analysis tool for video where possible.",
+      "expect": "Nothing flashes more than three times in any one second, or the flashing stays below the general flash and red flash thresholds, for example because the flashing area is very small."
+    }
+  },
+  "c2_4_1": {
+    "skipLink": {
+      "do": "Open the page, press Tab once or twice and press Enter on a “Skip to content” link if one appears.",
+      "expect": "Focus moves past the repeated header and menus to the main content."
+    },
+    "other": {
+      "do": "If there is no skip link, list the landmarks and headings with a screen reader or the developer tools.",
+      "expect": "The main content can be reached past repeated blocks by a skip link, landmarks such as main and nav, or headings. Not applicable when no block of content is repeated on several pages."
+    }
+  },
+  "c2_4_2": {
+    "present": {
+      "do": "Read the title of the page in the browser tab or in the title element.",
+      "expect": "The page has a title, and it is not empty."
+    },
+    "descriptive": {
+      "do": "Compare the title with the content of the page and with the titles of other pages.",
+      "expect": "The title describes the topic or purpose of the page, such as the page name followed by the site name, and different pages can be told apart."
+    }
+  },
+  "c2_4_3": {
+    "tabOrder": {
+      "do": "Press Tab from the top of the page to the bottom and follow where focus goes.",
+      "expect": "Focus moves in an order that keeps the meaning and use of the page: it follows the reading order and does not jump back and forth."
+    },
+    "dialogs": {
+      "do": "Open dialogs, menus and pop-ups with the keyboard, then close them.",
+      "expect": "Focus moves into the new content when it opens and returns to the control that opened it when it closes."
+    },
+    "hidden": {
+      "do": "Watch for focus disappearing while pressing Tab, and inspect elements with a positive tabindex.",
+      "expect": "Focus does not land on closed or hidden content, and tabindex values do not break the order."
+    }
+  },
+  "c2_4_4": {
+    "read": {
+      "do": "List the links with a screen reader, or read each link on the page.",
+      "expect": "The purpose of each link can be told from its text alone, or from its text together with its sentence, paragraph, list item, table cell or heading."
+    },
+    "ambiguous": {
+      "do": "Look for links such as “Read more” or “Click here”, and icon links with the same name but different targets.",
+      "expect": "Their purpose is clear from that context or from their accessible name, unless it would be unclear to everyone."
+    }
+  },
+  "c2_4_5": {
+    "ways": {
+      "do": "Look for ways to find pages on the site: navigation menu, search, site map, table of contents, links between related pages.",
+      "expect": "There is more than one way to find each page, unless the page is a step or the result of a process, such as a checkout step or a confirmation page."
+    },
+    "reach": {
+      "do": "Pick a few pages deep in the site and try to reach each of them in two of these ways.",
+      "expect": "Each can be reached in at least two ways."
+    }
+  },
+  "c2_4_6": {
+    "headings": {
+      "do": "Read the headings of the page, also as a list with a screen reader.",
+      "expect": "Each heading describes the topic or purpose of the content under it. Not applicable when the page has no headings."
+    },
+    "labels": {
+      "do": "Read the labels of fields and controls.",
+      "expect": "Each label describes the purpose of its field or control, and labels that look alike are not confusing, such as two fields both called “Name”."
+    }
+  },
+  "c2_4_7": {
+    "visible": {
+      "do": "Press Tab slowly through the page and look at each element as it gets focus.",
+      "expect": "Every focused element shows a visible focus indicator, such as an outline, an underline or a change of colour."
+    },
+    "custom": {
+      "do": "Check custom controls, links over images, dark areas, every theme and elements inside dialogs.",
+      "expect": "The indicator is visible there too; the focus outline is not removed without a replacement."
+    }
+  },
+  "c2_4_11": {
+    "sticky": {
+      "do": "Press Tab through the page with sticky headers and footers, cookie banners and chat buttons shown, and scroll in both directions.",
+      "expect": "No focused element is entirely hidden by content the author placed over it. Being partly hidden is allowed at this level."
+    },
+    "userOpened": {
+      "do": "Open content such as a non-modal dialog or an expanded menu, and keep pressing Tab.",
+      "expect": "Content the user opened may cover the focused element only if it can be closed without moving focus, for example with Escape."
+    }
+  },
+  "c2_5_1": {
+    "find": {
+      "do": "Look for functions that use multipoint gestures, such as a pinch or a two-finger swipe, or path-based gestures, such as a swipe or drawing a shape.",
+      "expect": "Not applicable when there are none. Gestures handled by the browser or the operating system, such as pinch zoom of the page, are not in scope."
+    },
+    "alternative": {
+      "do": "For each, look for a way to do the same with a single pointer and no path, such as a tap or a click.",
+      "expect": "Single taps or clicks do the same thing, such as arrows for a carousel or plus and minus buttons for a map, unless the gesture is essential, such as a signature."
+    }
+  },
+  "c2_5_2": {
+    "downEvent": {
+      "do": "Press and hold the mouse button or a finger on links, buttons and other controls without releasing.",
+      "expect": "Nothing happens on the press alone; the action takes place when the pointer is released."
+    },
+    "abort": {
+      "do": "Press on a control, move the pointer off it and then release.",
+      "expect": "The action is cancelled, or it can be undone. An action on the press is fine only when it is reversed on release, such as press and hold, or when it is essential, such as a piano key."
+    }
+  },
+  "c2_5_3": {
+    "compare": {
+      "do": "For each control with a visible text label, such as a button, a link or a field label, compare the visible text with its accessible name.",
+      "expect": "The accessible name contains the visible text, best at its start. For example a button labelled “Search” is not named “Find”."
+    },
+    "extra": {
+      "do": "Check controls whose names add words to the label, such as hints, the item name or an asterisk.",
+      "expect": "The visible label words are still in the name, in the same order, and are not split up by the added words."
+    }
+  },
+  "c2_5_4": {
+    "find": {
+      "do": "Look for functions started by moving the device, such as shaking or tilting, or by gestures towards a camera.",
+      "expect": "Not applicable when there are none."
+    },
+    "alternative": {
+      "do": "For each, find another way to do the same and look for a setting to turn motion off.",
+      "expect": "The function can also be done with a control on screen, and responding to motion can be turned off, unless the motion is essential or works through an accessibility-supported interface."
+    }
+  },
+  "c2_5_7": {
+    "find": {
+      "do": "Find functions that use dragging: sliders, sortable lists, drag and drop uploads, maps, boards with cards, resizable panels.",
+      "expect": "Not applicable when there are none."
+    },
+    "alternative": {
+      "do": "For each, try to do the same with single clicks or taps, without dragging.",
+      "expect": "There is a single-pointer way that does not drag, such as arrow buttons, click to pick up and click to drop, or typing a value, unless dragging is essential. Keyboard support alone is not enough."
+    }
+  },
+  "c2_5_8": {
+    "measure": {
+      "do": "Measure the size of targets such as icons, small buttons, pagination links and close buttons in the developer tools.",
+      "expect": "Each target is at least 24 by 24 CSS pixels."
+    },
+    "spacing": {
+      "do": "For each smaller target, picture a circle 24 CSS pixels across centred on it.",
+      "expect": "The circle does not overlap another target or the circle of another smaller target."
+    },
+    "exceptions": {
+      "do": "For targets that are still too small, check the exceptions.",
+      "expect": "The same function is available through another target that is large enough, the target is a link inside a sentence or text block, its size is set by the browser and not changed, or its size is essential or legally required."
+    }
+  },
+  "c3_1_1": {
+    "lang": {
+      "do": "Inspect the html element of the page and read its lang attribute.",
+      "expect": "The lang attribute is present and gives the main language of the page with a valid code, such as en or tr."
+    },
+    "listen": {
+      "do": "Listen to part of the page with a screen reader.",
+      "expect": "It is read in the right language and with the right pronunciation."
+    }
+  },
+  "c3_1_2": {
+    "find": {
+      "do": "Look for passages and phrases in a language other than that of the page: quotes, links to other language versions, foreign terms.",
+      "expect": "Not applicable when there are none. Proper names, technical terms, words of no particular language and words that have become part of the surrounding language are exempt."
+    },
+    "lang": {
+      "do": "Inspect each such passage and listen to it with a screen reader.",
+      "expect": "Its element has a lang attribute with the right language code, and it is pronounced in that language."
+    }
+  },
+  "c3_2_1": {
+    "focus": {
+      "do": "Press Tab through every control without pressing Enter or Space.",
+      "expect": "Receiving focus does not change the context: no new window opens, no form is sent, the page does not change and focus is not moved elsewhere."
+    },
+    "popups": {
+      "do": "Watch for content that appears when a control gets focus, such as a menu or a tooltip.",
+      "expect": "It does not change the context; showing a sub-menu or a tooltip is allowed."
+    }
+  },
+  "c3_2_2": {
+    "change": {
+      "do": "Change the value of every field, drop-down list, checkbox and radio button without pressing a send button.",
+      "expect": "Changing a setting does not by itself send the form, open a new window, move to another page or move focus."
+    },
+    "warned": {
+      "do": "If such a change does cause a change of context, look for text about it before the control.",
+      "expect": "The user is told beforehand, for example “The page reloads when you choose a country”. Not applicable when no change of context happens."
+    }
+  },
+  "c3_2_3": {
+    "compare": {
+      "do": "Open several pages of the site and compare the navigation repeated on them: main menu, header links, footer, breadcrumb, search.",
+      "expect": "Repeated navigation is in the same relative order on each page, unless the user changed it."
+    },
+    "order": {
+      "do": "Tab through the repeated navigation on these pages, or read it with a screen reader.",
+      "expect": "The reading and focus order stays the same from page to page. Items may be added or removed, but the others keep their order."
+    }
+  },
+  "c3_2_4": {
+    "components": {
+      "do": "Find components with the same function on several pages: search, print, download, cart, sign-in, icons.",
+      "expect": "They are identified consistently, with the same label, icon and accessible name on each page."
+    },
+    "alternatives": {
+      "do": "Compare the text alternatives of the same icons and image links across pages.",
+      "expect": "The same function uses the same text alternative on every page."
+    }
+  },
+  "c3_2_6": {
+    "find": {
+      "do": "Look for help repeated on several pages: contact details, a contact form or chat, a link to a help page, a self-help option such as FAQs.",
+      "expect": "Not applicable when no such help is repeated on several pages."
+    },
+    "position": {
+      "do": "Compare where each help mechanism is placed on these pages, at the same window width.",
+      "expect": "Each appears in the same order relative to the rest of the page content, unless the user changed it."
+    }
+  },
+  "c3_3_1": {
+    "trigger": {
+      "do": "Send each form empty, then with wrong values such as a bad e-mail address, a date in the wrong format or text that is too long.",
+      "expect": "Each input error that is detected automatically is described to the user in text. Not applicable when the page checks no input."
+    },
+    "identify": {
+      "do": "Look at the error messages and listen to them with a screen reader.",
+      "expect": "Each message names the field in error and is not shown only by colour, a red border or an icon. A screen reader user can find it, for example because the field is marked invalid and refers to it."
+    }
+  },
+  "c3_3_2": {
+    "labels": {
+      "do": "Look at each form field, group and other control that takes input.",
+      "expect": "Each has a visible label or instruction that says what to enter. A placeholder that disappears while typing is not enough on its own."
+    },
+    "format": {
+      "do": "Look for required fields and fields that need a particular format.",
+      "expect": "The required fields and the expected format, such as dd.mm.yyyy, are shown before the user fills in the form."
+    }
+  },
+  "c3_3_3": {
+    "trigger": {
+      "do": "Enter wrong values in fields where the right form is known: a date, an e-mail address, a postcode, a number outside its range.",
+      "expect": "Note the errors the page detects. Not applicable when no input error is detected automatically."
+    },
+    "suggest": {
+      "do": "Read the error messages from the previous step.",
+      "expect": "When a correction is known, the message suggests it, such as the expected format or the allowed range, unless this would harm security or the purpose of the content, as with a password."
+    }
+  },
+  "c3_3_4": {
+    "find": {
+      "do": "Find forms that make legal commitments or financial transactions, change or delete data the user controls, or send test answers.",
+      "expect": "Not applicable when there are none."
+    },
+    "protect": {
+      "do": "Fill in and send each such form.",
+      "expect": "At least one holds: the submission can be reversed, the input is checked and the user can correct errors, or the user can review, confirm and correct the information before it is final."
+    }
+  },
+  "c3_3_7": {
+    "find": {
+      "do": "Go through processes with several steps, such as checkout, sign-up or an application, and note information asked for more than once.",
+      "expect": "Not applicable when no information is asked for twice in the same process."
+    },
+    "reuse": {
+      "do": "Where the same information is asked for again, look at what the page offers.",
+      "expect": "It is filled in already or offered to select, such as “Same as delivery address”, unless entering it again is essential, needed for security, or the earlier value is no longer valid. Browser autofill alone does not count."
+    }
+  },
+  "c3_3_8": {
+    "find": {
+      "do": "Go through every sign-in and verification step, including second factors and account recovery.",
+      "expect": "Note each step that needs a cognitive function test, such as remembering a password, copying a code by hand, solving a puzzle or doing a calculation. Not applicable when there is no authentication."
+    },
+    "alternative": {
+      "do": "For each such step, look for a way that does not rely on memory or transcription.",
+      "expect": "Another method without such a test is offered, or a mechanism helps, such as support for password managers, pasting, or a code sent as a link."
+    },
+    "paste": {
+      "do": "Paste a password and a code into the fields, and let a password manager fill them.",
+      "expect": "Pasting and filling work; the fields do not block them."
+    },
+    "objects": {
+      "do": "If a step asks to recognise objects or to identify non-text content the user gave the site, such as their own picture, note it.",
+      "expect": "Recognising objects and identifying content the user provided are exceptions and pass at this level."
+    }
+  },
+  "c4_1_1": {
+    "version": {
+      "do": "Check which WCAG version the audit targets and in what format the content is written.",
+      "expect": "In WCAG 2.2 this criterion is removed, and the current errata of 2.0 and 2.1 treat it as always met for HTML and XML content. Record it as met in those cases."
+    },
+    "markup": {
+      "do": "For other content, or when required by the audit, check the markup with a validator or in the developer tools.",
+      "expect": "Elements have complete start and end tags, are nested correctly, have no duplicate attributes, and ids are unique, except where the specification allows otherwise."
+    },
+    "impact": {
+      "do": "For each markup error found, check whether it affects assistive technology, such as a duplicate id used by a label or an ARIA reference.",
+      "expect": "No error changes the name, role, state or relationship read by assistive technology. Errors that do are also recorded under 1.3.1 or 4.1.2."
+    }
+  },
+  "c4_1_2": {
+    "name": {
+      "do": "For each link, button, field and custom control, read its accessible name with a screen reader or in the accessibility tree.",
+      "expect": "Every control has a name that says what it is or does; an icon-only button is not read out just as “button”."
+    },
+    "role": {
+      "do": "Check the role read out for each control, especially custom ones built from div or span elements.",
+      "expect": "Each has the right role, such as button, link, checkbox, tab or menu item."
+    },
+    "state": {
+      "do": "Change the state of controls: expand a menu, tick a checkbox, select a tab, open an accordion, press a toggle, move a slider.",
+      "expect": "The new state or value is exposed and read out, such as expanded, checked, selected, pressed or the slider's value."
+    },
+    "frames": {
+      "do": "Inspect frames and embedded widgets.",
+      "expect": "Each iframe has a title that describes its content, and third-party widgets also expose names, roles and states."
+    },
+    "aria": {
+      "do": "Check the ARIA attributes in the markup.",
+      "expect": "Roles, states and properties are valid for their elements, do not contradict native semantics, and the ids they refer to exist."
+    }
+  },
+  "c4_1_3": {
+    "find": {
+      "do": "Find status messages: search or filter results, “Added to cart”, save and send confirmations, progress, error summaries that appear without moving focus.",
+      "expect": "Not applicable when there are none. Messages that take focus or open a new page are not status messages."
+    },
+    "announce": {
+      "do": "Trigger each message with a screen reader running, without moving focus.",
+      "expect": "The message is read out without taking focus."
+    },
+    "markup": {
+      "do": "Inspect the element that holds the message.",
+      "expect": "It has a suitable role, such as status, alert or log, or an aria-live value, and is present before the message is inserted, so that assistive technology is notified."
+    }
+  }
+}

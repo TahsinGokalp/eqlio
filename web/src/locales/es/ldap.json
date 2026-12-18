@@ -1,0 +1,126 @@
+{
+  "heading": "Directorio LDAP",
+  "intro": "Los usuarios inician sesión con el nombre de usuario y la contraseña de un directorio LDAP, como Active Directory u OpenLDAP. Eqlio busca al usuario con una cuenta de servicio y deja que el directorio compruebe la contraseña; no la guarda.",
+  "notConfigured": "No hay ningún directorio configurado.",
+  "enabledState": "La página de inicio de sesión ofrece entrar con una cuenta del directorio.",
+  "disabledState": "Hay un directorio guardado pero desactivado; la página de inicio de sesión no lo ofrece.",
+  "connection": {
+    "heading": "Conexión",
+    "host": "Servidor",
+    "hostHint": "Nombre de host o dirección IP, sin ldap:// ni puerto; por ejemplo dc1.example.org.",
+    "port": "Puerto"
+  },
+  "security": {
+    "legend": "Cifrado",
+    "ldaps": "LDAPS (TLS desde el principio, normalmente puerto 636)",
+    "startTls": "StartTLS (cambia a TLS, normalmente puerto 389)",
+    "none": "Ninguno (no recomendado)",
+    "noneWarning": "Sin cifrado, las contraseñas de los usuarios y de la cuenta de servicio viajan legibles por la red. Úselo solo para un directorio en el mismo host o en un segmento de red de confianza."
+  },
+  "certificate": {
+    "legend": "Certificado del servidor",
+    "verify": "Comprobar el certificado del servidor",
+    "verifyOffWarning": "Sin la comprobación, cualquiera que pueda desviar la conexión puede hacerse pasar por el directorio y leer las contraseñas. Desactívela solo para una prueba.",
+    "trusted": "Certificado de CA de confianza (opcional)",
+    "trustedHint": "Para un directorio cuyo certificado procede de la CA propia de su organización: pegue el certificado de la CA en formato PEM (-----BEGIN CERTIFICATE-----). Déjelo vacío para confiar solo en las CA del sistema."
+  },
+  "serviceAccount": {
+    "heading": "Cuenta de servicio",
+    "hint": "Eqlio inicia sesión con esta cuenta para buscar usuarios y leer sus grupos. Solo necesita permiso de lectura.",
+    "bindDn": "DN de la cuenta de servicio",
+    "bindDnHint": "Por ejemplo cn=eqlio,ou=services,dc=example,dc=org; en Active Directory también eqlio{'@'}example.org.",
+    "bindPassword": "Contraseña de la cuenta de servicio"
+  },
+  "bindPasswordHint": "Se guarda cifrada y no se vuelve a mostrar.",
+  "bindPasswordHintStored": "Hay una contraseña guardada. Déjelo vacío para conservarla.",
+  "bindPasswordHintUnreadable": "La contraseña guardada ya no se puede descifrar (se sustituyó el conjunto de claves). Vuelva a introducirla.",
+  "users": {
+    "heading": "Usuarios",
+    "searchBase": "Base de búsqueda",
+    "searchBaseHint": "Dónde se buscan los usuarios, con todo lo que hay debajo; por ejemplo ou=people,dc=example,dc=org.",
+    "filter": "Filtro de usuarios",
+    "filterHint": "Debe encontrar exactamente un usuario. {'{'}username{'}'} representa lo que escribe el usuario; Eqlio lo escapa. Active Directory: (&(objectClass=user)(sAMAccountName={'{'}username{'}'})(!(userAccountControl:1.2.840.113556.1.4.803:=2))).",
+    "email": "Atributo de la dirección de correo",
+    "name": "Atributo del nombre (opcional)",
+    "nameHint": "Se muestra al probar un usuario, por ejemplo cn o displayName."
+  },
+  "trustEmailLegend": "Direcciones de correo",
+  "trustEmailHint": "Desactívelo si los usuarios pueden cambiar su propia dirección de correo en el directorio. Entonces una dirección no vincula una cuenta existente ni crea una; solo entran las cuentas ya vinculadas al directorio.",
+  "trustEmail": "Las direcciones de correo del directorio son fiables",
+  "groups": {
+    "hint": "Si se leen los grupos, el rol y la pertenencia a equipos siguen al directorio en cada inicio de sesión. Un grupo puede indicarse por su nombre (cn) o por su DN completo; los equipos usan los mismos valores.",
+    "source": {
+      "legend": "Grupos",
+      "none": "No leer grupos",
+      "attribute": "De un atributo del usuario (memberOf)",
+      "search": "Buscar los grupos que incluyen al usuario"
+    },
+    "attribute": "Atributo de grupos",
+    "attributeHint": "Un atributo del usuario con los DN de sus grupos, normalmente memberOf.",
+    "searchBase": "Base de búsqueda de grupos (opcional)",
+    "searchBaseHint": "Vacío: la base de búsqueda de usuarios.",
+    "filter": "Filtro de grupos",
+    "filterHint": "{'{'}dn{'}'} representa el DN del usuario y {'{'}username{'}'} el nombre de usuario, ambos escapados. Por ejemplo (&(objectClass=groupOfNames)(member={'{'}dn{'}'})).",
+    "value": "Grupo {number}"
+  },
+  "enabled": "Ofrecer el inicio de sesión con una cuenta del directorio",
+  "localSignInHint": "Antes debe haber iniciado sesión usted mismo con su cuenta del directorio. Si el directorio deja de funcionar, un propietario puede volver a activar el inicio de sesión con contraseña desde la línea de comandos del servidor (consulte la guía de LDAP).",
+  "save": "Guardar directorio",
+  "saved": "Los ajustes del directorio se han guardado.",
+  "saveFailed": "No se pudieron guardar los ajustes del directorio.",
+  "remove": "Quitar directorio",
+  "removed": "El directorio se ha quitado; las cuentas vinculadas siguen vinculadas.",
+  "removeFailed": "No se pudo quitar el directorio.",
+  "errors": {
+    "host": "Introduzca el nombre de host o la dirección IP del servidor, sin ldap:// ni puerto.",
+    "port": "Introduzca un puerto entre 1 y 65535.",
+    "security": "Elija cómo se cifra la conexión.",
+    "trustedCertificate": "Pegue uno o varios certificados de CA en formato PEM.",
+    "bindDn": "Introduzca el DN de la cuenta de servicio, como máximo 1000 caracteres.",
+    "bindPassword": "Introduzca la contraseña de la cuenta de servicio.",
+    "searchBase": "Introduzca el DN bajo el que se buscan los usuarios, como máximo 1000 caracteres.",
+    "userFilter": "Introduzca un filtro entre paréntesis que contenga {'{'}username{'}'}.",
+    "emailAttribute": "Introduzca un nombre de atributo, como mail.",
+    "nameAttribute": "Introduzca un nombre de atributo, como cn.",
+    "groupSource": "Elija de dónde se leen los grupos.",
+    "groupSourceRequired": "Elija de dónde se leen los grupos antes de asignarlos a roles.",
+    "groupAttribute": "Introduzca un nombre de atributo, como memberOf.",
+    "groupSearchBase": "Introduzca un DN de como máximo 1000 caracteres, o déjelo vacío.",
+    "groupFilter": "Introduzca un filtro entre paréntesis que contenga {'{'}dn{'}'} o {'{'}username{'}'}.",
+    "localSignIn": {
+      "linkFirst": "Inicie sesión una vez usted mismo con su cuenta del directorio antes de desactivar el inicio de sesión con contraseña, para no quedarse fuera.",
+      "notEnabled": "Ofrezca el inicio de sesión con una cuenta del directorio antes de desactivar el inicio de sesión con contraseña."
+    }
+  },
+  "test": {
+    "heading": "Probar el directorio",
+    "intro": "Las pruebas usan los ajustes guardados; guarde primero sus cambios.",
+    "connection": "Probar la conexión",
+    "running": "Probando…",
+    "connectionOk": "Conectado; la cuenta de servicio inició sesión y leyó la base de búsqueda.",
+    "connectionFailed": "La prueba no funcionó: {error}",
+    "notConfigured": "Guarde primero un directorio.",
+    "error": "No se pudo ejecutar la prueba.",
+    "userName": "Nombre de usuario que probar",
+    "userNameRequired": "Introduzca un nombre de usuario.",
+    "password": "Su contraseña (opcional)",
+    "passwordHint": "Con una contraseña, el directorio también la comprueba; no se guarda.",
+    "user": "Probar el usuario",
+    "found": "Se encontró el usuario.",
+    "foundWithPassword": "Se encontró el usuario y la contraseña es correcta.",
+    "dn": "DN",
+    "email": "Dirección de correo",
+    "name": "Nombre",
+    "groups": "Grupos",
+    "role": "Rol en Eqlio",
+    "roleNotMapped": "No se toma del directorio",
+    "teams": "Equipos",
+    "none": "Ninguno",
+    "failure": {
+      "notFound": "Ningún usuario único coincide con el filtro: {error}",
+      "wrongPassword": "Se encontró el usuario, pero la contraseña no es correcta.",
+      "disabled": "La cuenta está desactivada o bloqueada en el directorio.",
+      "directory": "No se pudo consultar el directorio: {error}"
+    }
+  }
+}

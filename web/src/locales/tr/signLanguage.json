@@ -1,0 +1,133 @@
+{
+  "title": "İşaret dili",
+  "back": "Projeye dön",
+  "intro": "Bir çevirmenin işaret diliyle kaydettiği videolar ve her birinin işaretlediği metin. Bir videoyu sitenin bir sayfasına, sayfanın bir bölümüne, bir belgeye ya da bir videoya bağlayın: ziyaretçi araç çubuğu onu orada sunar. Her video kendi oynatıcısıyla ayrıca gömülebilir.",
+  "publicTitle": "Videolar herkese açıktır",
+  "public": "Ziyaretçilerin tarayıcıları bu projenin video listesini ve video dosyalarını oturum açmadan bu kurulumdan yükler. Liste her videonun başlığını, yazılı metnini ve bağlamalarını içerir. Yalnızca herkese açık site için hazırlanmış videoları yükleyin.",
+  "loadFailed": "İşaret dili videoları yüklenemedi.",
+  "notFound": "Bu proje yok.",
+  "coverage": {
+    "heading": "Kapsam",
+    "homeCovered": "Ana sayfanın işaret dili videosu var: {url}",
+    "homeMissing": "Ana sayfanın işaret dili videosu yok: {url}",
+    "bitv": "Almanya'da BITV 2.0, kamu kurumlarından ana sayfada Alman İşaret Dili ile açıklamalar ister (BITV-4.1 denetim maddesi).",
+    "scanned": "Son taramanın ({date}) tüm sayfa için videosu olan sayfaları: {total} sayfadan {covered}.",
+    "noScan": "Karşılaştırılacak tamamlanmış tarama yok.",
+    "pagesHeading": "Videosu olan sayfalar",
+    "none": "Henüz hiçbir video bir sayfaya bağlanmadı.",
+    "page": "Sayfa",
+    "bound": "Bağlama",
+    "videos": "Videolar",
+    "wholePage": "Tüm sayfa",
+    "sections": "Bölüm: {count}",
+    "extra": "Ayrıca bağlı: belge {documents}, video {videos}."
+  },
+  "upload": {
+    "heading": "Video yükle",
+    "file": "Video dosyası",
+    "fileHint": "MP4 ya da WebM; en çok {size} ve {minutes} dakika.",
+    "title": "Başlık",
+    "language": "İşaret dili",
+    "choose": "Bir işaret dili seçin",
+    "interpreter": "Çevirmen (isteğe bağlı)",
+    "interpreterHint": "Çevirmen adının görünmesini isterse videoyla birlikte gösterilir.",
+    "transcript": "Yazılı metin",
+    "transcriptHint": "Videonun işaretlediği metin. İşaret dili bilmeyenler için videoyla birlikte gösterilir.",
+    "submit": "Yükle",
+    "uploading": "Yükleniyor…",
+    "done": "\"{title}\" videosu yüklendi.",
+    "failed": "Video yüklenemedi."
+  },
+  "errors": {
+    "file": "Gösterilen sınırlar içinde bir MP4 ya da WebM videosu seçin.",
+    "fileRequired": "Bir video dosyası seçin.",
+    "title": "En çok 200 karakterlik bir başlık girin.",
+    "language": "Bir işaret dili seçin.",
+    "interpreter": "En çok 200 karakter kullanın.",
+    "transcript": "Videonun işaretlediği metni girin.",
+    "url": "http ya da https ile başlayan tam bir adres girin.",
+    "section": "Başlığın metnini ya da bir CSS seçicisi girin.",
+    "binding": "Video zaten oraya bağlı ya da adres geçerli değil."
+  },
+  "videos": {
+    "heading": "Videolar",
+    "empty": "Henüz işaret dili videosu yok.",
+    "language": "İşaret dili",
+    "duration": "Süre",
+    "durationUnknown": "Dosyada belirtilmemiş",
+    "size": "Dosya",
+    "copies": "Küçük kopyalar",
+    "copiesNone": "Yok: bu kurulumda ffmpeg ayarlı değil",
+    "copiesPending": "Hazırlanıyor",
+    "copiesFailed": "Hazırlanamadı",
+    "interpreter": "Çevirmen",
+    "transcript": "Yazılı metin",
+    "open": "Dosyayı aç",
+    "edit": "Bilgileri düzenle",
+    "save": "Kaydet",
+    "cancel": "Vazgeç",
+    "saved": "Bilgiler kaydedildi.",
+    "delete": "Sil",
+    "confirmDelete": "\"{title}\" videosu dosyası ve bağlamalarıyla birlikte silinsin mi?",
+    "deleted": "Video silindi.",
+    "embed": "Gömme kodu",
+    "embedHint": "Oynatıcıyı göstermek için bu kodu sitenin bir sayfasına koyun. Oynatıcıyı ve videoyu bu kurulumdan yükler.",
+    "embedLabel": "{title} için gömme kodu",
+    "embedTitle": "İşaret dili: {title}"
+  },
+  "bindings": {
+    "heading": "Nereye ait",
+    "none": "Henüz bağlanmadı. Araç çubuğu bir videoyu yalnızca bağlı olduğu yerde sunar.",
+    "kindLabel": "Bağlanacak yer",
+    "kind": {
+      "page": "Sayfa",
+      "section": "Sayfanın bir bölümü",
+      "document": "Belge",
+      "video": "Video"
+    },
+    "kindHint": {
+      "page": "Bu adresteki sayfanın tamamı.",
+      "section": "Sayfanın başlığıyla ya da bir CSS seçicisiyle bulunan bir parçası.",
+      "document": "PDF gibi bir belge; ona bağlantı veren her sayfada sunulur.",
+      "video": "Bir sayfada gösterilen video dosyası; işaret dili videosu onunla birlikte oynar."
+    },
+    "url": {
+      "page": "Sayfa adresi",
+      "section": "Sayfa adresi",
+      "document": "Belge adresi",
+      "video": "Video dosyasının adresi"
+    },
+    "sectionBy": "Bölümü bulma yolu",
+    "headingText": "Başlık metni",
+    "selector": "CSS seçicisi",
+    "add": "Bağla",
+    "added": "Bağlama eklendi.",
+    "remove": "Kaldır",
+    "removed": "Bağlama kaldırıldı.",
+    "failed": "Bağlama kaydedilemedi."
+  },
+  "project": {
+    "intro": "Sitenin sayfaları, bölümleri, belgeleri ve videoları için kaydedilmiş işaret dili videoları; ziyaretçi araç çubuğunda sunulur.",
+    "link": "İşaret dili videoları"
+  },
+  "toolbar": {
+    "note": "Bu projenin işaret dili videoları var: kod, listelerinin adresini içerir; araç çubuğu onları kendi sayfalarında sunar.",
+    "selfHosted": "Sitede barındırılan kopya için listeyi indirin, betiğin yanına eqlio-sign-language.json adıyla koyun ve her video dosyasını listenin gösterdiği adrese (listeye göre) yerleştirin.",
+    "download": "Listeyi indir (JSON)"
+  },
+  "languages": {
+    "tsm": "Türk İşaret Dili",
+    "gsg": "Alman İşaret Dili",
+    "asq": "Avusturya İşaret Dili",
+    "sgg": "İsviçre Almancası İşaret Dili",
+    "ase": "Amerikan İşaret Dili",
+    "bfi": "İngiliz İşaret Dili",
+    "fsl": "Fransız İşaret Dili",
+    "ssp": "İspanyol İşaret Dili",
+    "ise": "İtalyan İşaret Dili",
+    "dse": "Hollanda İşaret Dili",
+    "psr": "Portekiz İşaret Dili",
+    "pso": "Polonya İşaret Dili",
+    "ils": "Uluslararası İşaret"
+  }
+}

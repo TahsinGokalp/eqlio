@@ -54,7 +54,7 @@ function toggle(value: string, checked: boolean) {
         v-for="(option, index) in options"
         :key="option.value"
         :for="optionId(index)"
-        class="flex min-h-6 cursor-pointer items-center gap-2 text-sm"
+        class="flex min-h-6 min-w-0 cursor-pointer items-center gap-2 text-sm"
       >
         <input
           :id="optionId(index)"
@@ -65,7 +65,7 @@ function toggle(value: string, checked: boolean) {
           class="accent-primary focus-visible:ring-ring size-4 shrink-0 outline-hidden focus-visible:ring-3"
           @change="toggle(option.value, ($event.target as HTMLInputElement).checked)"
         />
-        <span :lang="option.lang">{{ option.label }}</span>
+        <span :lang="option.lang" class="min-w-0 wrap-anywhere">{{ option.label }}</span>
       </label>
     </div>
     <FieldError v-if="error" :id="errorId">{{ error }}</FieldError>

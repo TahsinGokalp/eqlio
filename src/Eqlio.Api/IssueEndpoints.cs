@@ -253,7 +253,7 @@ public static partial class IssueEndpoints
     }
 
     /// <param name="manualProject">The project whose manual issues the list includes; empty for a scan's list.</param>
-    private static async Task<IssueListDto> ListAsync(
+    internal static async Task<IssueListDto> ListAsync(
         EqlioDbContext db, IQueryable<ScanIssue> scope, IssueQuery query, CancellationToken cancellationToken, Guid? manualProject = null)
     {
         var filtered = query.FilterOccurrences(db, scope);
@@ -369,6 +369,13 @@ public static partial class IssueEndpoints
             issues = issues.Where(i => i.Criterion != null && criteria.Contains(i.Criterion));
         }
 
+        if (query.Rgaa is { Count: > 0 })
+        {
+            // Issues recorded from an RGAA criterion carry its key (RGAA-1.1).
+            var keys = query.RgaaKeys().ToArray();
+            issues = issues.Where(i => i.Criterion != null && keys.Contains(i.Criterion));
+        }
+
         var manual = issues.Select(i => new IssueRow
         {
             IssueId = i.Id,
@@ -418,7 +425,10 @@ public static partial class IssueEndpoints
                 i.Title,
                 i.PageUrl,
                 i.Selector,
-                i.AuditId)),
+                i.AuditId,
+                TestSessionId: i.TestSessionId,
+                Rgaa: RgaaNumbers(null, i.Criterion),
+                AiReview: AiReviewName(i.AiReview))),
         ];
     }
 
@@ -663,7 +673,7 @@ public static partial class IssueEndpoints
     /// One issue with the rule, the success criteria and, page by page, the elements a scan found it on: by default
     /// the latest scan that found it, or <c>?scan=</c>.
     /// </summary>
-    private static async Task<IResult> Show(
+    internal static async Task<IResult> Show(
         long issueId, Guid? scan, string? lang, int? page, int? pageSize, EqlioDbContext db, CancellationToken cancellationToken)
     {
         var pageNumber = page ?? 1;
@@ -731,6 +741,7 @@ public static partial class IssueEndpoints
                 o.Tags,
                 Criteria = o.EngineRule == null ? null : o.EngineRule.Criteria,
                 BestPractice = o.EngineRule == null ? (bool?)null : o.EngineRule.BestPractice,
+                RuleTags = o.EngineRule == null ? o.Tags : o.EngineRule.Tags,
             })
             .FirstAsync(cancellationToken);
         var createdAt = await db.Scans.Where(s => s.Id == scanId).Select(s => s.CreatedAt).FirstAsync(cancellationToken);
@@ -816,7 +827,8 @@ public static partial class IssueEndpoints
                 pageNumber,
                 size),
             Priority: IssuePriorityDto.From(priority),
-            Modes: ProjectRules.OrderModes(light.SelectMany(o => o.Modes))));
+            Modes: ProjectRules.OrderModes(light.SelectMany(o => o.Modes)),
+            Rgaa: RgaaNumbers(rule.RuleTags, null)));
     }
 
     /// <summary>The project's important page patterns.</summary>
@@ -880,8 +892,14 @@ public static partial class IssueEndpoints
                 i.PageUrl is null ? 0 : 1,
                 0,
                 i.Criterion is null ? [] : [i.Criterion],
-                (await ImportantPagesAsync(db, i.ProjectId, cancellationToken)).IsMatch(i.PageUrl)))));
+                (await ImportantPagesAsync(db, i.ProjectId, cancellationToken)).IsMatch(i.PageUrl)))),
+            TestSessionId: i.TestSessionId,
+            Rgaa: RgaaNumbers(null, i.Criterion),
+            AiReview: AiReviewName(i.AiReview));
     }
+
+    private static string? AiReviewName(Eqlio.Core.Ai.Review.AiReviewKind? kind) =>
+        kind is { } k ? Eqlio.Core.Ai.Review.AiReviewer.Name(k) : null;
 
     private static IQueryable<OccurrenceRow> Occurrences(EqlioDbContext db, IQueryable<ScanIssue> query) =>
         from o in query
@@ -895,7 +913,8 @@ public static partial class IssueEndpoints
             o.Impact,
             o.Help,
             o.HelpUrl,
-            o.Tags,
+            // Newer findings keep their tags on the rule catalog entry; the RGAA tests are read from them.
+            o.EngineRule == null ? o.Tags : o.EngineRule.Tags,
             o.EngineRule == null ? null : o.EngineRule.Criteria,
             o.EngineRule == null ? null : o.EngineRule.BestPractice,
             o.Viewports,
@@ -940,8 +959,21 @@ public static partial class IssueEndpoints
                     first.Status,
                     first.ReopenedAt,
                     first.Review,
-                    Modes: ProjectRules.OrderModes(group.SelectMany(o => o.Modes)));
+                    Modes: ProjectRules.OrderModes(group.SelectMany(o => o.Modes)),
+                    Rgaa: RgaaNumbers(first.Tags, null));
             });
+
+    /// <summary>
+    /// The RGAA criteria an issue belongs to (<c>1.1</c>): from the tests its rule names, or for an issue recorded
+    /// from an audit under the RGAA, the criterion it was recorded from.
+    /// </summary>
+    internal static IReadOnlyList<string> RgaaNumbers(IEnumerable<string>? tags, string? criterion) =>
+    [
+        .. (criterion is not null && Core.Audits.France.Rgaa.Find(criterion) is { } recorded
+                ? [recorded]
+                : Core.Audits.France.Rgaa.FromEngineTags(tags ?? []))
+            .Select(c => c.Number),
+    ];
 
     private static int ImpactRank(string impact) => impact switch
     {
@@ -1017,6 +1049,10 @@ public record IssueListDto(
 /// <param name="Impact">The most severe impact among its occurrences.</param>
 /// <param name="Viewports">The viewports it was found in on any page.</param>
 /// <param name="Modes">The modes it was found in on any page: <c>default</c>, <c>dark</c>, <c>reduced-motion</c>, <c>forced-colors</c>.</param>
+/// <param name="Rgaa">
+/// The RGAA criteria it belongs to, such as <c>1.1</c>: from the RGAA tests its rule names, or the criterion it was
+/// recorded from in an audit under the RGAA (<c>docs/rgaa.md</c>).
+/// </param>
 /// <param name="OccurrenceCount">Elements found, one per page and element (several on a page that repeats it).</param>
 /// <param name="PageCount">Pages it was found on.</param>
 /// <param name="SamplePages">Up to five of those pages, by address.</param>
@@ -1031,6 +1067,10 @@ public record IssueListDto(
 /// <param name="Selector">The element a manual issue names.</param>
 /// <param name="AuditId">The audit a manual issue was recorded in.</param>
 /// <param name="Assignee">The person the issue is assigned to; empty while it is unassigned.</param>
+/// <param name="AiReview">For a manual issue recorded from an AI review finding, the kind of review.</param>
+/// <param name="TestSessionId">
+/// For a manual issue recorded from an assistive technology or user test session of its audit, that session.
+/// </param>
 public record IssueGroupDto(
     long Id,
     Guid? ScanId,
@@ -1057,7 +1097,10 @@ public record IssueGroupDto(
     Guid? AuditId = null,
     IssueUserDto? Assignee = null,
     IssuePriorityDto? Priority = null,
-    IReadOnlyList<string>? Modes = null);
+    IReadOnlyList<string>? Modes = null,
+    long? TestSessionId = null,
+    IReadOnlyList<string>? Rgaa = null,
+    string? AiReview = null);
 
 /// <summary>How soon an issue is worth fixing, and why (see <c>docs/issue-priority.md</c>).</summary>
 /// <param name="Value">The priority as a whole number; higher is sooner.</param>
@@ -1105,6 +1148,8 @@ public record IssuePageDto(long Id, string Url);
 /// <param name="Scans">The most recent scans that found the issue, newest first.</param>
 /// <param name="Pages">One page of the affected pages, by address, each with its elements.</param>
 /// <param name="Source">scan, or manual for an issue recorded from an audit.</param>
+/// <param name="TestSessionId">For a manual issue recorded from a user test session of its audit, that session.</param>
+/// <param name="AiReview">For a manual issue recorded from an AI review finding, the kind of review: <c>altText</c>, <c>links</c>, <c>headings</c> or <c>plainLanguage</c>.</param>
 public record IssueDetailDto(
     long Id,
     Guid ProjectId,
@@ -1134,7 +1179,10 @@ public record IssueDetailDto(
     Guid? AuditId = null,
     string? AuditName = null,
     IssuePriorityDto? Priority = null,
-    IReadOnlyList<string>? Modes = null);
+    IReadOnlyList<string>? Modes = null,
+    long? TestSessionId = null,
+    IReadOnlyList<string>? Rgaa = null,
+    string? AiReview = null);
 
 /// <summary>Where an issue stands, and how it got there.</summary>
 /// <param name="StatusChangedAt">When the status or note last changed; empty while neither ever has.</param>

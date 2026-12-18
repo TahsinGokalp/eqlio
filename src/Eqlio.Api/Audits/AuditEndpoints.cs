@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using Eqlio.Api.Accounts;
 using Eqlio.Core.Accounts;
 using Eqlio.Core.Audits.Europe;
+using Eqlio.Core.Audits.France;
 using Eqlio.Core.Audits.Turkey;
 using Eqlio.Core.Audits;
 using Eqlio.Core.Data;
@@ -83,7 +84,9 @@ public static class AuditEndpoints
                 a.SamplePages.Count,
                 a.SampleFrozenAt,
                 a.LockedAt,
-                a.UpdatedAt))
+                a.UpdatedAt,
+                a.Round,
+                a.PreviousAuditId))
             .ToListAsync(cancellationToken);
         return Results.Ok(audits);
     }
@@ -95,6 +98,27 @@ public static class AuditEndpoints
         if (project is null)
         {
             return Results.NotFound();
+        }
+
+        AuditTemplate? template = null;
+        if (request.TemplateId is { } templateId)
+        {
+            template = await db.AuditTemplates.AsNoTracking().FirstOrDefaultAsync(t => t.Id == templateId, cancellationToken);
+            if (template is null)
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["templateId"] = ["Choose an existing template."] });
+            }
+
+            // What the request names wins over the template.
+            request = request with
+            {
+                Standard = request.Standard ?? template.Standard,
+                WcagVersion = string.IsNullOrWhiteSpace(request.WcagVersion) ? template.WcagVersion : request.WcagVersion,
+                WcagLevel = string.IsNullOrWhiteSpace(request.WcagLevel) ? template.WcagLevel : request.WcagLevel,
+                ChecklistVersion = string.IsNullOrWhiteSpace(request.ChecklistVersion) ? template.ChecklistVersion : request.ChecklistVersion,
+                Platform = request.Platform ?? template.Platform,
+                RequireSecondReview = request.RequireSecondReview ?? template.RequireSecondReview,
+            };
         }
 
         var now = time.GetUtcNow();
@@ -117,6 +141,8 @@ public static class AuditEndpoints
             ChecklistVersion = valid.ChecklistVersion,
             Platform = valid.Platform ?? AuditPlatform.Web,
             Institution = valid.Institution,
+            SampleRandomCount = template?.RandomCount,
+            RequireSecondReview = request.RequireSecondReview ?? false,
             CreatedAt = now,
             UpdatedAt = now,
         };
@@ -170,6 +196,12 @@ public static class AuditEndpoints
         audit.Platform = valid.Platform ?? audit.Platform;
         audit.Institution = valid.Institution;
         audit.Status = valid.Status ?? audit.Status;
+        audit.RequireSecondReview = request.RequireSecondReview ?? audit.RequireSecondReview;
+        if (audit.Status == AuditStatus.Completed && await AuditWorkspaceEndpoints.PendingReviewsAsync(db, audit, cancellationToken) is > 0 and var pending)
+        {
+            return AuditWorkspaceEndpoints.ReviewPendingProblem(pending);
+        }
+
         if (audit.Status != AuditStatus.Draft && !audit.SampleFrozen)
         {
             audit.SampleFrozenAt = now;
@@ -416,7 +448,10 @@ public static class AuditEndpoints
 /// draft, inProgress or completed; left out it stays as it is (a new audit is a draft). Completed locks the audit, as
 /// <c>POST …/lock</c> does.
 /// </param>
-/// <param name="Standard"><c>wcag</c> (the default) or <c>turkeyLevelA</c>, chosen when the audit is started; the Turkish checklist is audited against WCAG 2.2 Level A.</param>
+/// <param name="Standard">
+/// <c>wcag</c> (the default), <c>turkeyLevelA</c>, <c>en301549</c>, <c>bitv</c> or <c>rgaa</c>, chosen when the audit is
+/// started; the Turkish checklist is audited against WCAG 2.2 Level A, the RGAA against WCAG 2.1 Levels A and AA.
+/// </param>
 /// <param name="Platform"><c>web</c> (the default) or <c>mobile</c>: what the checklist's questions name; left out on a change, it stays.</param>
 /// <param name="Institution">The institution named in the review report.</param>
 public record AuditRequest(
@@ -429,7 +464,9 @@ public record AuditRequest(
     AuditStandard? Standard = null,
     AuditPlatform? Platform = null,
     string? Institution = null,
-    string? ChecklistVersion = null)
+    string? ChecklistVersion = null,
+    bool? RequireSecondReview = null,
+    Guid? TemplateId = null)
 {
     public sealed record Valid(
         string Name,
@@ -545,9 +582,31 @@ public record AuditRequest(
             wcagVersion = en.WcagVersion;
             wcagLevel = en.WcagLevel;
         }
+        else if (standard == AuditStandard.Rgaa)
+        {
+            // Eqlio keeps one version of the RGAA; its criteria refer to WCAG 2.1 and cover Levels A and AA.
+            if (current is null)
+            {
+                checklistVersion = Rgaa.Version;
+            }
+
+            if (requestedVersion is not null && requestedVersion != (checklistVersion ?? Rgaa.Version))
+            {
+                errors["checklistVersion"] = [$"The RGAA is audited in version {Rgaa.Version}."];
+            }
+
+            if (!string.IsNullOrWhiteSpace(WcagVersion) && WcagVersion.Trim() != Rgaa.WcagVersion ||
+                !string.IsNullOrWhiteSpace(WcagLevel) && WcagLevel.Trim() != Rgaa.WcagLevel)
+            {
+                errors["wcagVersion"] = [$"The RGAA {Rgaa.Version} refers to WCAG {Rgaa.WcagVersion} Levels A and AA."];
+            }
+
+            wcagVersion = Rgaa.WcagVersion;
+            wcagLevel = Rgaa.WcagLevel;
+        }
         else if (requestedVersion is not null && requestedVersion != checklistVersion)
         {
-            errors["checklistVersion"] = ["Only an audit against EN 301 549 or under BITV 2.0 takes a version of EN 301 549."];
+            errors["checklistVersion"] = ["Only an audit against EN 301 549, under BITV 2.0 or under the RGAA takes a version of its standard."];
         }
 
         if (errors.Count > 0)
@@ -669,7 +728,9 @@ public record AuditSummaryDto(
     int PageCount,
     DateTimeOffset? SampleFrozenAt,
     DateTimeOffset? LockedAt,
-    DateTimeOffset UpdatedAt);
+    DateTimeOffset UpdatedAt,
+    int Round = 1,
+    Guid? PreviousAuditId = null);
 
 /// <param name="User">The e-mail address of who made the change; empty once the account is deleted.</param>
 public record SampleChangeDto(SampleChangeKind Kind, string Url, SamplePageType PageType, SamplePageReason Reason, string? User, DateTimeOffset ChangedAt);
@@ -708,7 +769,11 @@ public record AuditDto(
     DateTimeOffset? LockedAt,
     string? LockedBy,
     DateTimeOffset CreatedAt,
-    DateTimeOffset UpdatedAt)
+    DateTimeOffset UpdatedAt,
+    bool RequireSecondReview = false,
+    int Round = 1,
+    Guid? PreviousAuditId = null,
+    Guid? NextAuditId = null)
 {
     public static async Task<AuditDto> LoadAsync(EqlioDbContext db, Guid auditId, CancellationToken cancellationToken)
     {
@@ -749,6 +814,10 @@ public record AuditDto(
             audit.LockedAt,
             lockedBy,
             audit.CreatedAt,
-            audit.UpdatedAt);
+            audit.UpdatedAt,
+            audit.RequireSecondReview,
+            audit.Round,
+            audit.PreviousAuditId,
+            await db.Audits.Where(a => a.PreviousAuditId == audit.Id).OrderBy(a => a.CreatedAt).Select(a => (Guid?)a.Id).FirstOrDefaultAsync(cancellationToken));
     }
 }

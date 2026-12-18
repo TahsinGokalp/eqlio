@@ -2,7 +2,7 @@
 
 Users can sign in with their organisation account through an OpenID Connect identity provider, such as Keycloak, Microsoft Entra ID or Google. Local accounts with a password keep working next to it, and password sign-in can be turned off once the provider is in use.
 
-SAML and LDAP are not supported yet.
+A SAML 2.0 identity provider can be set up next to it, with the same account rules ([saml.md](saml.md)), and so can an LDAP directory such as Active Directory, where users sign in with their directory user name and password ([ldap.md](ldap.md)).
 
 ## How it works
 
@@ -58,7 +58,7 @@ An owner whose account was made through the provider has no password. Give it on
 docker compose exec api dotnet Eqlio.Api.dll reset-password owner@example.org
 ```
 
-The command prints a new random password once; sign in with it and change it in the account menu. It also ends that user's other sessions. Both commands are written to the audit log ([audit-log.md](audit-log.md)). When the API container is not running, use `docker compose run --rm api enable-local-sign-in` instead. In a development checkout, run `dotnet run --project src/Eqlio.Api -- enable-local-sign-in`.
+The command prints a new random password once; sign in with it and change it in the account menu. It also ends that user's other sessions. Both commands are written to the audit log ([audit-log.md](audit-log.md)); `enable-local-sign-in` also turns password sign-in back on when the SAML or LDAP settings turned it off ([saml.md](saml.md), [ldap.md](ldap.md)). When the API container is not running, use `docker compose run --rm api enable-local-sign-in` instead. In a development checkout, run `dotnet run --project src/Eqlio.Api -- enable-local-sign-in`.
 
 Whoever can run commands in the API container can read the database anyway, so the commands ask for nothing more.
 
@@ -108,7 +108,6 @@ Use the tenant's own address, not `common` or `organizations`: their tokens name
 
 ## Not supported yet
 
-- SAML 2.0 and LDAP.
-- More than one provider at a time.
+- More than one OpenID Connect provider at a time (one SAML 2.0 identity provider can be added next to it, see [saml.md](saml.md)).
 - Signing out at the provider (RP-initiated or back-channel logout): signing out of Eqlio ends the Eqlio session only.
 - Unlinking an account from the provider in the interface; delete and invite the user again instead.

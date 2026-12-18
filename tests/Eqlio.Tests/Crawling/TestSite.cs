@@ -216,6 +216,26 @@ public sealed partial class TestSite : IAsyncDisposable
             </main></body></html>
             """,
             "text/html; charset=utf-8"));
+        // For the AI review: links that need their context, a link without a name, an image with an alternative to
+        // judge next to ones the rules handle, a vague heading, a field label, a hard paragraph and navigation.
+        _app.MapGet("/ai-review", () => Results.Content(
+            """
+            <!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>Opening hours</title></head><body>
+            <header><nav aria-label="Main"><a href="/">Home</a></nav></header>
+            <main>
+              <h1>Welcome</h1>
+              <p>Opening hours change in winter. <a id="more1" href="/hours">Read more</a></p>
+              <p>Prices went up this year. <a id="more2" href="/prices">Read more</a></p>
+              <a id="empty" href="/x"></a>
+              <figure><img id="team" src="/pixel.png" alt="Logo" width="120" height="80"><figcaption>Our team</figcaption></figure>
+              <img id="noalt" src="/pixel.png" width="50" height="50">
+              <img id="deco" src="/pixel.png" alt="" width="50" height="50">
+              <h2>Section 1</h2>
+              <p>Pursuant to the aforementioned stipulations, visitors who have not previously registered are required to present identification upon arrival.</p>
+              <form><label for="f1">Field 1</label><input id="f1"> <input id="nolabel"> <button>Send</button></form>
+            </main></body></html>
+            """,
+            "text/html; charset=utf-8"));
         _app.MapGet("/contents", () => Results.Content(
             """
             <!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Contents</title></head><body>

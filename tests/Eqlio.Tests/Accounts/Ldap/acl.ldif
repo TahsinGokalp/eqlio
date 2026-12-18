@@ -1,0 +1,4 @@
+dn: olcDatabase={1}mdb,cn=config
+changetype: modify
+add: olcAccess
+olcAccess: {2}to dn.subtree="dc=example,dc=org" by dn.exact="cn=eqlio,ou=services,dc=example,dc=org" read by * break

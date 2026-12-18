@@ -14,6 +14,18 @@ public enum AiTask
 
     /// <summary>Summarise a scan for managers from its counts and comparison; no page content is sent.</summary>
     Summary,
+
+    /// <summary>
+    /// Answer questions about a project's results in a chat, reading them with read-only tools; needs a model that can
+    /// call tools.
+    /// </summary>
+    Assistant,
+
+    /// <summary>
+    /// Review link and button texts, headings and labels, and plain language on scanned pages; the review of text
+    /// alternatives uses the <see cref="AltText"/> model, which can see images.
+    /// </summary>
+    Review,
 }
 
 /// <summary>The model a task uses. A task without one is switched off.</summary>

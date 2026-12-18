@@ -11,6 +11,12 @@ public enum StatementTemplate
 
     /// <summary>The United Kingdom government's sample statement; English only.</summary>
     UnitedKingdom,
+
+    /// <summary>
+    /// France: the déclaration d'accessibilité in the format the RGAA sets, drafted from an audit under the RGAA; French
+    /// only.
+    /// </summary>
+    France,
 }
 
 /// <summary>The German law a German statement follows.</summary>
@@ -162,4 +168,19 @@ public sealed record StatementContent
 
     /// <summary>A link to the evaluation report (optional content).</summary>
     public string? ReportUrl { get; init; }
+
+    /// <summary>For France: the multi-year accessibility plan (schéma pluriannuel).</summary>
+    public string? MultiYearPlanUrl { get; init; }
+
+    /// <summary>For France: the action plan of the current year, with the review of the previous year's actions.</summary>
+    public string? ActionPlanUrl { get; init; }
+
+    /// <summary>For France: the technologies the site or application is built with.</summary>
+    public string? Technologies { get; init; }
+
+    /// <summary>For France: the user agents and assistive technologies the audit was done with.</summary>
+    public string? TestEnvironment { get; init; }
+
+    /// <summary>For France: the tools used during the evaluation.</summary>
+    public string? Tools { get; init; }
 }

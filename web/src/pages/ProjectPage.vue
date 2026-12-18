@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeftIcon, ClipboardCheckIcon, ContrastIcon, ExternalLinkIcon, EyeIcon, FileTextIcon, Link2OffIcon, ListFilterIcon, PencilIcon, PlayIcon, Trash2Icon } from '@lucide/vue'
+import { ArrowLeftIcon, ClipboardCheckIcon, ContrastIcon, ExternalLinkIcon, EyeIcon, FileTextIcon, HandIcon, Link2OffIcon, ListFilterIcon, PencilIcon, PlayIcon, QrCodeIcon, Trash2Icon, VolumeIcon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useLocaleFormats } from '@/lib/localeFormats'
 import { useRoute, useRouter } from 'vue-router'
@@ -28,6 +28,8 @@ import ScanTable from '@/components/scans/ScanTable.vue'
 import ScoreSummary from '@/components/score/ScoreSummary.vue'
 import TrendSection from '@/components/trends/TrendSection.vue'
 import TopFixesSection from '@/components/issues/TopFixesSection.vue'
+import AssistantPanel from '@/components/ai/AssistantPanel.vue'
+import { useAiStatus } from '@/composables/useAiStatus'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -39,6 +41,7 @@ import { useDocumentTitle } from '@/lib/documentTitle'
 import { hasRole } from '@/session'
 
 const { t, d, locale } = useLocaleFormats()
+const aiStatus = useAiStatus()
 const route = useRoute()
 const router = useRouter()
 
@@ -265,6 +268,8 @@ async function deleted() {
 
       <TopFixesSection :project-id="project.id" :refresh-key="project.score?.scanId ?? null" />
 
+      <AssistantPanel v-if="aiStatus.enabled('assistant')" :key="`assistant-${project.id}`" :project-id="project.id" />
+
       <section v-if="hasRole('member')" aria-labelledby="scan-form-heading">
         <Card>
           <CardHeader>
@@ -426,6 +431,39 @@ async function deleted() {
           </RouterLink>
         </Button>
         <p v-else class="text-muted-foreground text-sm">{{ t('media.projectNone') }}</p>
+      </section>
+
+      <section aria-labelledby="audio-versions-heading" class="grid gap-3" data-testid="project-audio-versions">
+        <h2 id="audio-versions-heading" class="text-lg font-semibold">{{ t('audioVersions.title') }}</h2>
+        <p class="max-w-3xl text-sm">{{ t('audioVersions.project.intro') }}</p>
+        <Button as-child variant="outline" class="w-fit">
+          <RouterLink :to="{ name: 'project-audio-versions', params: { id: project.id } }" data-testid="project-audio-versions-link">
+            <VolumeIcon aria-hidden="true" />
+            {{ t('audioVersions.project.link') }}
+          </RouterLink>
+        </Button>
+      </section>
+
+      <section aria-labelledby="content-pages-heading" class="grid gap-3" data-testid="project-content-pages">
+        <h2 id="content-pages-heading" class="text-lg font-semibold">{{ t('contentPages.title') }}</h2>
+        <p class="max-w-3xl text-sm">{{ t('contentPages.project.intro') }}</p>
+        <Button as-child variant="outline" class="w-fit">
+          <RouterLink :to="{ name: 'project-content-pages', params: { id: project.id } }" data-testid="project-content-pages-link">
+            <QrCodeIcon aria-hidden="true" />
+            {{ t('contentPages.project.link') }}
+          </RouterLink>
+        </Button>
+      </section>
+
+      <section aria-labelledby="sign-heading" class="grid gap-3" data-testid="project-sign-language">
+        <h2 id="sign-heading" class="text-lg font-semibold">{{ t('signLanguage.title') }}</h2>
+        <p class="max-w-3xl text-sm">{{ t('signLanguage.project.intro') }}</p>
+        <Button as-child variant="outline" class="w-fit">
+          <RouterLink :to="{ name: 'project-sign-language', params: { id: project.id } }" data-testid="project-sign-language-link">
+            <HandIcon aria-hidden="true" />
+            {{ t('signLanguage.project.link') }}
+          </RouterLink>
+        </Button>
       </section>
 
       <section aria-labelledby="manual-heading" class="grid gap-3" data-testid="manual-criteria">

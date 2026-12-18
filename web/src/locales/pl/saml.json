@@ -1,0 +1,81 @@
+{
+  "heading": "Dostawca tożsamości SAML 2.0",
+  "intro": "Pozwól użytkownikom logować się przez dostawcę tożsamości SAML 2.0, np. Keycloak, Microsoft Entra ID, AD FS, Shibboleth lub SimpleSAMLphp. Może być włączony razem z dostawcą OpenID Connect; zasady kont są takie same.",
+  "notConfigured": "Nie ustawiono dostawcy tożsamości SAML.",
+  "enabledState": "Strona logowania oferuje dostawcę tożsamości SAML.",
+  "disabledState": "Dostawca tożsamości SAML jest zapisany, ale wyłączony; strona logowania go nie oferuje.",
+  "serviceProvider": {
+    "heading": "Eqlio u dostawcy tożsamości",
+    "hint": "Wpisz te dane u dostawcy tożsamości albo pozwól mu zaimportować metadane Eqlio. Odpowiedzi muszą być podpisane; żądania Eqlio nie są podpisane.",
+    "entityId": "Identyfikator jednostki (odbiorca)",
+    "acsUrl": "Usługa odbioru asercji (HTTP-POST)",
+    "metadataUrl": "Metadane Eqlio"
+  },
+  "source": {
+    "legend": "Metadane dostawcy tożsamości",
+    "hint": "Eqlio ufa tylko certyfikatom podpisu z tych metadanych.",
+    "url": "Odczytaj z adresu",
+    "file": "Prześlij lub wklej plik metadanych"
+  },
+  "metadataUrl": "Adres metadanych",
+  "metadataUrlHint": "Na przykład https://login.example.org/realms/staff/protocol/saml/descriptor. Jest odczytywany ponownie raz dziennie, aby uwzględnić nowy certyfikat.",
+  "metadataFile": "Plik metadanych",
+  "metadataXml": "XML metadanych",
+  "metadataXmlHint": "Wybierz plik powyżej lub wklej jego zawartość. Pozostaw puste, aby zachować zapisane metadane.",
+  "provider": {
+    "heading": "Zapisany dostawca tożsamości",
+    "entityId": "Identyfikator jednostki",
+    "ssoUrl": "Adres logowania",
+    "readAt": "Odczyt metadanych",
+    "certificates": "Certyfikaty podpisu",
+    "certificate": "{subject}, ważny do {date}",
+    "expired": "wygasł",
+    "signedRequests": "Dostawca tożsamości wymaga podpisanych żądań, których Eqlio nie wysyła. Wyłącz to wymaganie dla klienta Eqlio.",
+    "metadataError": "Zapisanych metadanych nie można użyć: {error}",
+    "refresh": "Odczytaj metadane ponownie",
+    "refreshing": "Odczytywanie…",
+    "refreshed": "Metadane zostały odczytane ponownie.",
+    "refreshFailed": {
+      "provider": "Nie udało się odczytać adresu metadanych; zapisane metadane pozostają.",
+      "entityIdChanged": "Metadane wskazują teraz innego dostawcę tożsamości. Zapisz ustawienia, aby się na niego przełączyć.",
+      "noAddress": "Metadane zostały przesłane, więc nie ma adresu, z którego można je odczytać ponownie.",
+      "notConfigured": "Najpierw zapisz dostawcę tożsamości SAML.",
+      "other": "Nie udało się ponownie odczytać metadanych."
+    }
+  },
+  "attributes": {
+    "heading": "Atrybuty",
+    "hint": "Nazwy atrybutów w asercji dostawcy tożsamości; pasuje zarówno nazwa, jak i przyjazna nazwa atrybutu.",
+    "email": "Atrybut adresu e-mail",
+    "emailHint": "email, gdy puste. Gdy atrybutu brak, używany jest identyfikator nazwy w formacie adresu e-mail.",
+    "name": "Atrybut imienia i nazwiska (opcjonalnie)",
+    "nameHint": "Zapisywany w dzienniku serwera przy logowaniu, np. displayName.",
+    "role": "Atrybut grupy lub roli",
+    "roleHint": "Na przykład groups lub http://schemas.microsoft.com/ws/2008/06/identity/claims/groups. Przypisuje też grupy do zespołów."
+  },
+  "trustEmailLegend": "Adresy e-mail",
+  "trustEmailHint": "SAML nie ma standardowego sposobu, by wskazać, że adres został zweryfikowany. Bez tej opcji adres nie łączy istniejącego konta ani nie tworzy nowego; logują się tylko konta już połączone z dostawcą.",
+  "trustEmail": "Dostawca tożsamości weryfikuje wysyłane adresy e-mail",
+  "enabled": "Oferuj logowanie przez dostawcę tożsamości SAML",
+  "localSignInHint": "Najpierw musisz sam zalogować się przez dostawcę tożsamości SAML. Jeśli przestanie działać, właściciel może ponownie włączyć logowanie hasłem z wiersza poleceń serwera (zob. przewodnik SAML).",
+  "save": "Zapisz SAML",
+  "saved": "Ustawienia SAML zostały zapisane.",
+  "saveFailed": "Nie udało się zapisać ustawień SAML.",
+  "remove": "Usuń dostawcę tożsamości SAML",
+  "removed": "Dostawca tożsamości SAML został usunięty; połączone konta pozostają połączone.",
+  "removeFailed": "Nie udało się usunąć dostawcy tożsamości SAML.",
+  "errors": {
+    "metadataUrl": "Wpisz adres metadanych zaczynający się od https:// lub sprawdź, czy dostawca tożsamości odpowiada pod tym adresem.",
+    "metadataXml": "Plik nie zawiera użytecznych metadanych dostawcy tożsamości SAML 2.0 z certyfikatem podpisu i adresem logowania HTTP-Redirect.",
+    "metadataRequired": "Wpisz adres metadanych albo wybierz lub wklej plik metadanych.",
+    "emailAttribute": "Wpisz nazwę atrybutu bez spacji, najwyżej 300 znaków.",
+    "nameAttribute": "Wpisz nazwę atrybutu bez spacji, najwyżej 300 znaków.",
+    "roleAttribute": "Wpisz nazwę atrybutu bez spacji, najwyżej 300 znaków.",
+    "roleAttributeRequired": "Wpisz atrybut zawierający grupy lub role.",
+    "fileUnreadable": "Nie udało się odczytać pliku.",
+    "localSignIn": {
+      "linkFirst": "Zanim wyłączysz logowanie hasłem, zaloguj się raz sam przez dostawcę tożsamości SAML, aby nie zablokować sobie dostępu.",
+      "notEnabled": "Zanim wyłączysz logowanie hasłem, zaoferuj logowanie przez dostawcę tożsamości SAML."
+    }
+  }
+}

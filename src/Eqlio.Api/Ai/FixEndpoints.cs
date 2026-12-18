@@ -10,6 +10,28 @@ namespace Eqlio.Api.Ai;
 /// <param name="Regenerate">Ask the model again even when a fix is stored.</param>
 public record FixRequest(string? Lang, Guid? Scan, bool Regenerate = false);
 
+/// <param name="MayGenerate">Whether the model may be asked; otherwise only a stored fix is given.</param>
+public sealed record FixSuggestionRequest(long IssueId, Guid? Scan, string Language, bool Regenerate, bool MayGenerate);
+
+public enum FixOutcomeKind
+{
+    /// <summary>No such issue, or no element of it in the scan.</summary>
+    NotFound,
+
+    /// <summary>No model is set for the <c>fix</c> task.</summary>
+    NotConfigured,
+
+    /// <summary>No fix is stored and the model was not to be asked.</summary>
+    NotStored,
+
+    /// <summary>The provider failed or gave no usable answer.</summary>
+    Failed,
+
+    Done,
+}
+
+public sealed record FixOutcome(FixOutcomeKind Kind, AiFix? Fix = null, bool Cached = false);
+
 /// <summary>
 /// Suggests a fix for an issue's element with the model set for the <c>fix</c> task (AI-02) and has the worker check
 /// it with the same rule in an isolated page before it is shown (AI-03). A fix that does not pass is asked for once
@@ -56,10 +78,69 @@ public static class FixEndpoints
             });
         }
 
-        var input = await ExplanationEndpoints.InputAsync(db, issueId, request?.Scan, cancellationToken);
+        var started = false;
+        async Task StartOnceAsync()
+        {
+            if (!started)
+            {
+                started = true;
+                await ExplanationEndpoints.StartAsync(context);
+            }
+        }
+
+        var outcome = await SuggestAsync(
+            new FixSuggestionRequest(issueId, request?.Scan, language, request?.Regenerate == true, MayGenerate: true),
+            db,
+            ai,
+            queue,
+            options.Value,
+            time,
+            loggers.CreateLogger(typeof(FixEndpoints)),
+            async (stage, attempt) =>
+            {
+                await StartOnceAsync();
+                await ExplanationEndpoints.WriteAsync(context, Status(stage, attempt), cancellationToken);
+            },
+            cancellationToken);
+
+        switch (outcome.Kind)
+        {
+            case FixOutcomeKind.NotFound:
+                return Results.NotFound();
+            case FixOutcomeKind.NotConfigured:
+                return Results.Conflict(new { code = "notConfigured" });
+            case FixOutcomeKind.Done:
+                await StartOnceAsync();
+                await ExplanationEndpoints.WriteAsync(context, new { type = "done", fix = Dto(outcome.Fix!, outcome.Cached) }, cancellationToken);
+                return Results.Empty;
+            default:
+                await StartOnceAsync();
+                await ExplanationEndpoints.WriteAsync(context, new { type = "error", code = "failed" }, cancellationToken);
+                return Results.Empty;
+        }
+    }
+
+    /// <summary>
+    /// Gives the stored fix for the issue's element, or asks the model for one and has it checked (when
+    /// <see cref="FixSuggestionRequest.MayGenerate"/>). <paramref name="status"/> is told each stage of the work:
+    /// <c>writing</c> and <c>checking</c>, with the attempt. Used by the HTTP endpoint and by the MCP tools.
+    /// </summary>
+    public static async Task<FixOutcome> SuggestAsync(
+        FixSuggestionRequest request,
+        EqlioDbContext db,
+        AiService ai,
+        IFixCheckQueue queue,
+        AiOptions options,
+        TimeProvider time,
+        ILogger logger,
+        Func<string, int, Task> status,
+        CancellationToken cancellationToken)
+    {
+        var language = request.Language;
+        var input = await ExplanationEndpoints.InputAsync(db, request.IssueId, request.Scan, cancellationToken);
         if (input is null)
         {
-            return Results.NotFound();
+            return new FixOutcome(FixOutcomeKind.NotFound);
         }
 
         AiTaskModel setting;
@@ -69,12 +150,12 @@ public static class FixEndpoints
         }
         catch (AiNotConfiguredException)
         {
-            return Results.Conflict(new { code = "notConfigured" });
+            return new FixOutcome(FixOutcomeKind.NotConfigured);
         }
 
         var signature = ExplanationPrompt.ElementSignature(input.Selector, input.Html);
         var engineVersion = input.EngineVersion ?? string.Empty;
-        if (request?.Regenerate != true)
+        if (!request.Regenerate || !request.MayGenerate)
         {
             var stored = await db.AiFixes
                 .AsNoTracking()
@@ -91,20 +172,21 @@ public static class FixEndpoints
                 .FirstOrDefaultAsync(cancellationToken);
             if (stored is not null)
             {
-                await ExplanationEndpoints.StartAsync(context);
-                await ExplanationEndpoints.WriteAsync(context, Done(stored, cached: true), cancellationToken);
-                return Results.Empty;
+                return new FixOutcome(FixOutcomeKind.Done, stored, Cached: true);
             }
         }
 
-        await ExplanationEndpoints.StartAsync(context);
-        var logger = loggers.CreateLogger(typeof(FixEndpoints));
+        if (!request.MayGenerate)
+        {
+            return new FixOutcome(FixOutcomeKind.NotStored);
+        }
+
         var fix = (AiFix?)null;
         FixRetry? retry = null;
 
         for (var attempt = 1; attempt <= 2; attempt++)
         {
-            await ExplanationEndpoints.WriteAsync(context, Status("writing", attempt), cancellationToken);
+            await status("writing", attempt);
 
             FixAnswer? answer;
             AiResult result;
@@ -165,8 +247,8 @@ public static class FixEndpoints
                         CancellationToken.None);
             }
 
-            await ExplanationEndpoints.WriteAsync(context, Status("checking", attempt), cancellationToken);
-            fix = await CheckAsync(db, queue, options.Value, time, fix.Id, cancellationToken);
+            await status("checking", attempt);
+            fix = await CheckAsync(db, queue, options, time, fix.Id, cancellationToken);
 
             if (!Retryable.Contains(fix.CheckStatus))
             {
@@ -178,8 +260,7 @@ public static class FixEndpoints
 
         if (fix is null)
         {
-            await ExplanationEndpoints.WriteAsync(context, new { type = "error", code = "failed" }, cancellationToken);
-            return Results.Empty;
+            return new FixOutcome(FixOutcomeKind.Failed);
         }
 
         // The new fix replaces the stored one, and any left waiting by a request that was cut off.
@@ -193,8 +274,7 @@ public static class FixEndpoints
                 && f.Model == fix.Model)
             .ExecuteDeleteAsync(CancellationToken.None);
 
-        await ExplanationEndpoints.WriteAsync(context, Done(fix, cached: false), cancellationToken);
-        return Results.Empty;
+        return new FixOutcome(FixOutcomeKind.Done, fix, Cached: false);
     }
 
     /// <summary>
@@ -233,29 +313,26 @@ public static class FixEndpoints
 
     private static object Status(string stage, int attempt) => new { type = "status", stage, attempt };
 
-    private static object Done(AiFix fix, bool cached)
+    /// <summary>A fix as the API and the MCP tools answer it.</summary>
+    public static object Dto(AiFix fix, bool cached)
     {
         var contextDependent = FixRules.DependsOnContext(fix.RuleId);
         return new
         {
-            type = "done",
-            fix = new
-            {
-                id = fix.Id,
-                ruleId = fix.RuleId,
-                original = fix.OriginalHtml,
-                @fixed = fix.FixedHtml,
-                rationale = fix.Rationale,
-                verification = fix.CheckStatus != FixCheckStatus.Passed ? "notVerified" : contextDependent ? "limited" : "verified",
-                check = JsonNamingCamel(fix.CheckStatus.ToString()),
-                checkMessage = fix.CheckMessage,
-                contextDependent,
-                draft = FixRules.NeedsMeaning(fix.RuleId) || fix.ModelAsksForReview,
-                attempt = fix.Attempt,
-                model = fix.Model,
-                cached,
-                createdAt = fix.CreatedAt,
-            },
+            id = fix.Id,
+            ruleId = fix.RuleId,
+            original = fix.OriginalHtml,
+            @fixed = fix.FixedHtml,
+            rationale = fix.Rationale,
+            verification = fix.CheckStatus != FixCheckStatus.Passed ? "notVerified" : contextDependent ? "limited" : "verified",
+            check = JsonNamingCamel(fix.CheckStatus.ToString()),
+            checkMessage = fix.CheckMessage,
+            contextDependent,
+            draft = FixRules.NeedsMeaning(fix.RuleId) || fix.ModelAsksForReview,
+            attempt = fix.Attempt,
+            model = fix.Model,
+            cached,
+            createdAt = fix.CreatedAt,
         };
     }
 

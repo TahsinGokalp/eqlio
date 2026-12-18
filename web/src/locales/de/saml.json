@@ -1,0 +1,81 @@
+{
+  "heading": "SAML-2.0-Identitätsanbieter",
+  "intro": "Lassen Sie Benutzer sich über einen SAML-2.0-Identitätsanbieter anmelden, etwa Keycloak, Microsoft Entra ID, AD FS, Shibboleth oder SimpleSAMLphp. Er kann neben dem OpenID-Connect-Anbieter eingeschaltet sein; die Kontoregeln sind dieselben.",
+  "notConfigured": "Es ist kein SAML-Identitätsanbieter eingerichtet.",
+  "enabledState": "Die Anmeldeseite bietet den SAML-Identitätsanbieter an.",
+  "disabledState": "Ein SAML-Identitätsanbieter ist gespeichert, aber ausgeschaltet; die Anmeldeseite bietet ihn nicht an.",
+  "serviceProvider": {
+    "heading": "Eqlio beim Identitätsanbieter",
+    "hint": "Tragen Sie diese Angaben beim Identitätsanbieter ein oder lassen Sie ihn die Metadaten von Eqlio importieren. Antworten müssen signiert sein; die Anfragen von Eqlio sind nicht signiert.",
+    "entityId": "Entity-ID (Zielgruppe)",
+    "acsUrl": "Assertion Consumer Service (HTTP-POST)",
+    "metadataUrl": "Metadaten von Eqlio"
+  },
+  "source": {
+    "legend": "Metadaten des Identitätsanbieters",
+    "hint": "Eqlio vertraut nur den Signaturzertifikaten in diesen Metadaten.",
+    "url": "Von einer Adresse lesen",
+    "file": "Metadatendatei hochladen oder einfügen"
+  },
+  "metadataUrl": "Metadatenadresse",
+  "metadataUrlHint": "Zum Beispiel https://login.example.org/realms/staff/protocol/saml/descriptor. Sie wird einmal täglich neu gelesen, damit ein neues Zertifikat übernommen wird.",
+  "metadataFile": "Metadatendatei",
+  "metadataXml": "Metadaten-XML",
+  "metadataXmlHint": "Wählen Sie oben die Datei oder fügen Sie ihren Inhalt ein. Leer lassen, um die gespeicherten Metadaten zu behalten.",
+  "provider": {
+    "heading": "Gespeicherter Identitätsanbieter",
+    "entityId": "Entity-ID",
+    "ssoUrl": "Anmeldeadresse",
+    "readAt": "Metadaten gelesen",
+    "certificates": "Signaturzertifikate",
+    "certificate": "{subject}, gültig bis {date}",
+    "expired": "abgelaufen",
+    "signedRequests": "Der Identitätsanbieter verlangt signierte Anfragen, die Eqlio nicht sendet. Schalten Sie diese Anforderung für den Eqlio-Client aus.",
+    "metadataError": "Die gespeicherten Metadaten sind nicht verwendbar: {error}",
+    "refresh": "Metadaten neu lesen",
+    "refreshing": "Wird gelesen…",
+    "refreshed": "Die Metadaten wurden neu gelesen.",
+    "refreshFailed": {
+      "provider": "Die Metadatenadresse konnte nicht gelesen werden; die gespeicherten Metadaten bleiben.",
+      "entityIdChanged": "Die Metadaten nennen jetzt einen anderen Identitätsanbieter. Speichern Sie die Einstellungen, um zu ihm zu wechseln.",
+      "noAddress": "Die Metadaten wurden hochgeladen, daher gibt es keine Adresse zum Neulesen.",
+      "notConfigured": "Speichern Sie zuerst einen SAML-Identitätsanbieter.",
+      "other": "Die Metadaten konnten nicht neu gelesen werden."
+    }
+  },
+  "attributes": {
+    "heading": "Attribute",
+    "hint": "Namen der Attribute in der Assertion des Identitätsanbieters; der Name oder der Anzeigename (FriendlyName) des Attributs passen beide.",
+    "email": "Attribut für die E-Mail-Adresse",
+    "emailHint": "email, wenn leer. Fehlt das Attribut, wird eine Name-ID im E-Mail-Format verwendet.",
+    "name": "Attribut für den Namen (optional)",
+    "nameHint": "Wird bei der Anmeldung ins Serverprotokoll geschrieben, zum Beispiel displayName.",
+    "role": "Gruppen- oder Rollenattribut",
+    "roleHint": "Zum Beispiel groups oder http://schemas.microsoft.com/ws/2008/06/identity/claims/groups. Es ordnet Gruppen auch Teams zu."
+  },
+  "trustEmailLegend": "E-Mail-Adressen",
+  "trustEmailHint": "SAML kennt keinen Standardweg, um anzugeben, dass eine Adresse bestätigt wurde. Ohne diese Einstellung verknüpft eine Adresse weder ein bestehendes Konto noch legt sie eines an; nur Konten, die bereits mit dem Anbieter verknüpft sind, melden sich an.",
+  "trustEmail": "Der Identitätsanbieter prüft die E-Mail-Adressen, die er sendet",
+  "enabled": "Anmeldung über den SAML-Identitätsanbieter anbieten",
+  "localSignInHint": "Sie müssen sich zuerst selbst über den SAML-Identitätsanbieter angemeldet haben. Funktioniert er nicht mehr, kann ein Eigentümer die Anmeldung mit Passwort über die Kommandozeile des Servers wieder einschalten (siehe SAML-Anleitung).",
+  "save": "SAML speichern",
+  "saved": "Die SAML-Einstellungen sind gespeichert.",
+  "saveFailed": "Die SAML-Einstellungen konnten nicht gespeichert werden.",
+  "remove": "SAML-Identitätsanbieter entfernen",
+  "removed": "Der SAML-Identitätsanbieter ist entfernt; verknüpfte Konten bleiben verknüpft.",
+  "removeFailed": "Der SAML-Identitätsanbieter konnte nicht entfernt werden.",
+  "errors": {
+    "metadataUrl": "Geben Sie die Metadatenadresse ein, beginnend mit https://, oder prüfen Sie, ob der Identitätsanbieter dort antwortet.",
+    "metadataXml": "Die Datei sind keine verwendbaren SAML-2.0-Metadaten eines Identitätsanbieters mit Signaturzertifikat und HTTP-Redirect-Anmeldeadresse.",
+    "metadataRequired": "Geben Sie die Metadatenadresse ein oder wählen Sie die Metadatendatei bzw. fügen Sie sie ein.",
+    "emailAttribute": "Geben Sie den Attributnamen ohne Leerzeichen ein, höchstens 300 Zeichen.",
+    "nameAttribute": "Geben Sie den Attributnamen ohne Leerzeichen ein, höchstens 300 Zeichen.",
+    "roleAttribute": "Geben Sie den Attributnamen ohne Leerzeichen ein, höchstens 300 Zeichen.",
+    "roleAttributeRequired": "Geben Sie das Attribut ein, das die Gruppen oder Rollen enthält.",
+    "fileUnreadable": "Die Datei konnte nicht gelesen werden.",
+    "localSignIn": {
+      "linkFirst": "Melden Sie sich einmal selbst über den SAML-Identitätsanbieter an, bevor Sie die Anmeldung mit Passwort ausschalten, damit Sie sich nicht aussperren.",
+      "notEnabled": "Bieten Sie die Anmeldung über den SAML-Identitätsanbieter an, bevor Sie die Anmeldung mit Passwort ausschalten."
+    }
+  }
+}

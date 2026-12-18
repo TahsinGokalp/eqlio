@@ -95,6 +95,8 @@ describe('AI settings', () => {
         fix: { providerId: cloudProvider.id, model: 'large-model' },
         altText: null,
         summary: null,
+        assistant: null,
+        review: null,
       },
     })
     expect(api.ai.tasks.find((task) => task.task === 'fix')?.model).toBe('large-model')
@@ -108,7 +110,59 @@ describe('AI settings', () => {
       fix: { providerId: cloudProvider.id, model: 'large-model' },
       altText: null,
       summary: null,
+      assistant: null,
+      review: null,
     })
+  })
+
+  it('sets how long assistant conversations are kept and the daily limit per person', async () => {
+    const { wrapper, api } = await mountApp('/settings/ai')
+
+    const card = wrapper.find('[data-testid="assistant-settings"]')
+    expect(wrapper.find('#ai-assistant-heading').text()).toBe('Assistant conversations')
+    const days = card.find('#assistant-keep-days')
+    const daily = card.find('#assistant-daily')
+    expect((days.element as HTMLInputElement).value).toBe('90')
+    expect((daily.element as HTMLInputElement).value).toBe('')
+
+    await days.setValue('0')
+    await daily.setValue('abc')
+    await card.trigger('submit')
+    await flushPromises()
+    expect(days.attributes('aria-invalid')).toBe('true')
+    expect(daily.attributes('aria-invalid')).toBe('true')
+    expect(document.activeElement?.id).toBe('assistant-keep-days')
+    expect(api.calls.some((call) => call.method === 'PUT' && call.path === '/api/ai/assistant')).toBe(false)
+
+    await days.setValue('30')
+    await daily.setValue('50')
+    await card.trigger('submit')
+    await flushPromises()
+    expect(api.calls).toContainEqual({ method: 'PUT', path: '/api/ai/assistant', body: { keepDays: 30, dailyRequestsPerUser: 50 } })
+
+    await daily.setValue('')
+    await card.trigger('submit')
+    await flushPromises()
+    expect(api.calls.filter((call) => call.path === '/api/ai/assistant').at(-1)?.body).toEqual({ keepDays: 30, dailyRequestsPerUser: null })
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it('switches each kind of AI review on or off on its own', async () => {
+    const { wrapper, api } = await mountApp('/settings/ai')
+    await flushPromises()
+
+    expect(wrapper.find('#ai-review-heading').text()).toBe('AI review')
+    const links = wrapper.find('[data-testid="ai-review-links"]')
+    expect((links.element as HTMLInputElement).checked).toBe(true)
+    await links.setValue(false)
+    await wrapper.find('[data-testid="review-settings"]').trigger('submit')
+    await flushPromises()
+    expect(api.calls).toContainEqual({
+      method: 'PUT',
+      path: '/api/ai/review',
+      body: { altText: true, links: false, headings: true, plainLanguage: true },
+    })
+    expect(await axeViolations()).toEqual([])
   })
 
   it('deletes a provider after confirmation', async () => {

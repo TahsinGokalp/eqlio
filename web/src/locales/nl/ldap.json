@@ -1,0 +1,126 @@
+{
+  "heading": "LDAP-directory",
+  "intro": "Gebruikers melden zich aan met gebruikersnaam en wachtwoord uit een LDAP-directory, zoals Active Directory of OpenLDAP. Eqlio zoekt de gebruiker op met een serviceaccount en laat de directory het wachtwoord controleren; het bewaart het niet.",
+  "notConfigured": "Er is geen directory ingesteld.",
+  "enabledState": "De aanmeldpagina biedt aanmelden met een directory-account aan.",
+  "disabledState": "Er is een directory opgeslagen, maar die staat uit; de aanmeldpagina biedt hem niet aan.",
+  "connection": {
+    "heading": "Verbinding",
+    "host": "Server",
+    "hostHint": "Hostnaam of IP-adres, zonder ldap:// en zonder poort; bijvoorbeeld dc1.example.org.",
+    "port": "Poort"
+  },
+  "security": {
+    "legend": "Versleuteling",
+    "ldaps": "LDAPS (meteen TLS, meestal poort 636)",
+    "startTls": "StartTLS (schakelt over op TLS, meestal poort 389)",
+    "none": "Geen (niet aanbevolen)",
+    "noneWarning": "Zonder versleuteling gaan de wachtwoorden van gebruikers en van het serviceaccount leesbaar over het netwerk. Gebruik dit alleen voor een directory op dezelfde host of in een vertrouwd netwerksegment."
+  },
+  "certificate": {
+    "legend": "Servercertificaat",
+    "verify": "Het certificaat van de server controleren",
+    "verifyOffWarning": "Zonder controle kan iedereen die de verbinding kan omleiden zich als de directory voordoen en de wachtwoorden lezen. Zet de controle alleen voor een test uit.",
+    "trusted": "Vertrouwd CA-certificaat (optioneel)",
+    "trustedHint": "Voor een directory met een certificaat van de eigen CA van uw organisatie: plak het CA-certificaat in PEM-formaat (-----BEGIN CERTIFICATE-----). Laat leeg om alleen de CA's van het systeem te vertrouwen."
+  },
+  "serviceAccount": {
+    "heading": "Serviceaccount",
+    "hint": "Met dit account zoekt Eqlio gebruikers op en leest het hun groepen. Leesrechten zijn genoeg.",
+    "bindDn": "DN van het serviceaccount",
+    "bindDnHint": "Bijvoorbeeld cn=eqlio,ou=services,dc=example,dc=org; in Active Directory ook eqlio{'@'}example.org.",
+    "bindPassword": "Wachtwoord van het serviceaccount"
+  },
+  "bindPasswordHint": "Wordt versleuteld bewaard en nooit meer getoond.",
+  "bindPasswordHintStored": "Er is een wachtwoord opgeslagen. Laat leeg om het te houden.",
+  "bindPasswordHintUnreadable": "Het opgeslagen wachtwoord kan niet meer worden ontsleuteld (de sleutelring is vervangen). Vul het opnieuw in.",
+  "users": {
+    "heading": "Gebruikers",
+    "searchBase": "Zoekbasis",
+    "searchBaseHint": "Waar gebruikers worden gezocht, met alles eronder; bijvoorbeeld ou=people,dc=example,dc=org.",
+    "filter": "Gebruikersfilter",
+    "filterHint": "Moet precies één gebruiker vinden. {'{'}username{'}'} staat voor wat de gebruiker typt; Eqlio maskeert het. Active Directory: (&(objectClass=user)(sAMAccountName={'{'}username{'}'})(!(userAccountControl:1.2.840.113556.1.4.803:=2))).",
+    "email": "Attribuut van het e-mailadres",
+    "name": "Attribuut van de naam (optioneel)",
+    "nameHint": "Getoond bij het testen van een gebruiker, bijvoorbeeld cn of displayName."
+  },
+  "trustEmailLegend": "E-mailadressen",
+  "trustEmailHint": "Zet dit uit als gebruikers hun eigen e-mailadres in de directory kunnen wijzigen. Dan koppelt een adres geen bestaand account en maakt het er ook geen aan; alleen accounts die al aan de directory gekoppeld zijn, melden zich aan.",
+  "trustEmail": "De e-mailadressen in de directory zijn betrouwbaar",
+  "groups": {
+    "hint": "Als groepen worden gelezen, volgen de rol en het teamlidmaatschap bij elke aanmelding de directory. Een groep kan met zijn naam (cn) of volledige DN worden ingevuld; teams gebruiken dezelfde waarden.",
+    "source": {
+      "legend": "Groepen",
+      "none": "Geen groepen lezen",
+      "attribute": "Uit een attribuut van de gebruiker (memberOf)",
+      "search": "Zoeken naar groepen waarin de gebruiker staat"
+    },
+    "attribute": "Groepsattribuut",
+    "attributeHint": "Een attribuut van de gebruiker met de DN's van zijn groepen, meestal memberOf.",
+    "searchBase": "Zoekbasis voor groepen (optioneel)",
+    "searchBaseHint": "Leeg: de zoekbasis van de gebruikers.",
+    "filter": "Groepsfilter",
+    "filterHint": "{'{'}dn{'}'} staat voor de DN van de gebruiker en {'{'}username{'}'} voor de gebruikersnaam, beide gemaskeerd. Bijvoorbeeld (&(objectClass=groupOfNames)(member={'{'}dn{'}'})).",
+    "value": "Groep {number}"
+  },
+  "enabled": "Aanmelden met een directory-account aanbieden",
+  "localSignInHint": "U moet zich eerst zelf met uw directory-account hebben aangemeld. Werkt de directory niet meer, dan kan een eigenaar aanmelden met wachtwoord weer aanzetten via de opdrachtregel van de server (zie de LDAP-handleiding).",
+  "save": "Directory opslaan",
+  "saved": "De directory-instellingen zijn opgeslagen.",
+  "saveFailed": "De directory-instellingen konden niet worden opgeslagen.",
+  "remove": "Directory verwijderen",
+  "removed": "De directory is verwijderd; gekoppelde accounts blijven gekoppeld.",
+  "removeFailed": "De directory kon niet worden verwijderd.",
+  "errors": {
+    "host": "Vul de hostnaam of het IP-adres van de server in, zonder ldap:// en zonder poort.",
+    "port": "Vul een poort tussen 1 en 65535 in.",
+    "security": "Kies hoe de verbinding wordt versleuteld.",
+    "trustedCertificate": "Plak een of meer CA-certificaten in PEM-formaat.",
+    "bindDn": "Vul de DN van het serviceaccount in, hoogstens 1000 tekens.",
+    "bindPassword": "Vul het wachtwoord van het serviceaccount in.",
+    "searchBase": "Vul de DN in waaronder gebruikers worden gezocht, hoogstens 1000 tekens.",
+    "userFilter": "Vul een filter tussen haakjes in dat {'{'}username{'}'} bevat.",
+    "emailAttribute": "Vul een attribuutnaam in, zoals mail.",
+    "nameAttribute": "Vul een attribuutnaam in, zoals cn.",
+    "groupSource": "Kies waar de groepen vandaan worden gelezen.",
+    "groupSourceRequired": "Kies waar de groepen vandaan worden gelezen voordat u ze aan rollen koppelt.",
+    "groupAttribute": "Vul een attribuutnaam in, zoals memberOf.",
+    "groupSearchBase": "Vul een DN van hoogstens 1000 tekens in, of laat het veld leeg.",
+    "groupFilter": "Vul een filter tussen haakjes in dat {'{'}dn{'}'} of {'{'}username{'}'} bevat.",
+    "localSignIn": {
+      "linkFirst": "Meld u eerst zelf één keer aan met uw directory-account voordat u aanmelden met wachtwoord uitzet, zodat u zichzelf niet buitensluit.",
+      "notEnabled": "Bied aanmelden met een directory-account aan voordat u aanmelden met wachtwoord uitzet."
+    }
+  },
+  "test": {
+    "heading": "Directory testen",
+    "intro": "De tests gebruiken de opgeslagen instellingen; sla uw wijzigingen eerst op.",
+    "connection": "Verbinding testen",
+    "running": "Bezig met testen…",
+    "connectionOk": "Verbonden; het serviceaccount heeft zich aangemeld en de zoekbasis gelezen.",
+    "connectionFailed": "De test is mislukt: {error}",
+    "notConfigured": "Sla eerst een directory op.",
+    "error": "De test kon niet worden uitgevoerd.",
+    "userName": "Te testen gebruikersnaam",
+    "userNameRequired": "Vul een gebruikersnaam in.",
+    "password": "Wachtwoord van de gebruiker (optioneel)",
+    "passwordHint": "Met een wachtwoord controleert de directory dat ook; het wordt niet bewaard.",
+    "user": "Gebruiker testen",
+    "found": "De gebruiker is gevonden.",
+    "foundWithPassword": "De gebruiker is gevonden en het wachtwoord klopt.",
+    "dn": "DN",
+    "email": "E-mailadres",
+    "name": "Naam",
+    "groups": "Groepen",
+    "role": "Rol in Eqlio",
+    "roleNotMapped": "Niet uit de directory overgenomen",
+    "teams": "Teams",
+    "none": "Geen",
+    "failure": {
+      "notFound": "Er past niet precies één gebruiker bij het filter: {error}",
+      "wrongPassword": "De gebruiker is gevonden, maar het wachtwoord is onjuist.",
+      "disabled": "Het account staat uit of is geblokkeerd in de directory.",
+      "directory": "De directory kon niet worden bevraagd: {error}"
+    }
+  }
+}

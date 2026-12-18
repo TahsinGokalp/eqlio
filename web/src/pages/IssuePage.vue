@@ -24,6 +24,7 @@ import { refreshAiStatus, useAiStatus } from '@/composables/useAiStatus'
 import { useRuleText } from '@/rules/ruleText'
 import { useDocumentTitle } from '@/lib/documentTitle'
 import { isBitvCheck } from '@/lib/en301549'
+import { findRgaa, frenchLang, isRgaaKey } from '@/lib/rgaa'
 import { hasRole } from '@/session'
 
 const { t, d, locale } = useLocaleFormats()
@@ -130,6 +131,18 @@ function modeNames(modes: string[]): string {
 const selectClass =
   'border-input bg-background focus-visible:ring-ring h-9 w-full max-w-sm rounded-md border px-3 text-sm outline-hidden focus-visible:ring-2'
 
+const fr = computed(() => frenchLang(locale.value))
+
+/**
+ * The RGAA criteria of the issue that its criteria do not already name, with their questions (an issue recorded from an
+ * RGAA criterion has it among its criteria).
+ */
+const rgaaCriteria = computed(() =>
+  (issue.value?.rgaa ?? [])
+    .filter((number) => !issue.value?.criteria.some((c) => c.number === `RGAA-${number}`))
+    .map((number) => ({ number, title: findRgaa(number)?.title ?? '' })),
+)
+
 /** A criterion of the issue with the EN 301 549 clause that requires it, or the clause checked by hand it was recorded from. */
 function criterionText(criterion: WcagCriterion): string {
   if (isBitvCheck(criterion.number)) {
@@ -162,7 +175,7 @@ function criterionText(criterion: WcagCriterion): string {
         <Badge :variant="issue.impact === 'critical' || issue.impact === 'serious' ? 'destructive' : 'secondary'">
           {{ t(`results.impact.${issue.impact}`) }}
         </Badge>
-        <Badge variant="outline">{{ manual ? t('issues.source.manual') : t(`issues.kind.${issue.kind}`) }}</Badge>
+        <Badge variant="outline">{{ manual ? (issue.aiReview ? t('issues.source.aiReview') : issue.testSessionId ? t('issues.source.userTest') : t('issues.source.manual')) : t(`issues.kind.${issue.kind}`) }}</Badge>
         <IssueStatusBadge :status="issue.state.status" :reopened="issue.state.reopenedAt !== null" />
         <span class="text-sm" data-testid="issue-assignee">
           {{ t('issues.assign.current') }}: {{ issue.state.assignee?.email ?? t('issues.assign.nobody') }}
@@ -178,14 +191,18 @@ function criterionText(criterion: WcagCriterion): string {
 
     <template v-if="issue && manual">
       <section class="grid gap-3" aria-labelledby="manual-heading" data-testid="manual-issue-detail">
-        <h2 id="manual-heading" class="text-lg font-semibold">{{ t('issues.manual.heading') }}</h2>
-        <p class="max-w-3xl text-sm">{{ t('issues.manual.intro') }}</p>
+        <h2 id="manual-heading" class="text-lg font-semibold">{{ issue.aiReview ? t('issues.manual.aiReviewHeading') : t('issues.manual.heading') }}</h2>
+        <p class="max-w-3xl text-sm">{{ issue.aiReview ? t('issues.manual.aiReviewIntro', { kind: t(`aiReview.kind.${issue.aiReview}`) }) : t('issues.manual.intro') }}</p>
         <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[max-content_1fr]">
           <template v-if="issue.criteria.length > 0">
             <dt class="text-muted-foreground">{{ t('results.criteria') }}</dt>
             <dd>
               <template v-for="criterion in issue.criteria" :key="criterion.number">
-                {{ criterionText(criterion) }}
+                <template v-if="isRgaaKey(criterion.number)">
+                  {{ t('rgaa.issues.label', { number: criterion.number.slice('RGAA-'.length) }) }}
+                  <span :lang="fr" data-testid="issue-rgaa-name">{{ criterion.name }}</span>
+                </template>
+                <template v-else>{{ criterionText(criterion) }}</template>
               </template>
             </dd>
           </template>
@@ -208,17 +225,31 @@ function criterionText(criterion: WcagCriterion): string {
             <dt class="text-muted-foreground">{{ t('issues.manual.selector') }}</dt>
             <dd><code class="text-xs break-all">{{ issue.selector }}</code></dd>
           </template>
-          <dt class="text-muted-foreground">{{ t('issues.manual.audit') }}</dt>
-          <dd>
-            <RouterLink
-              v-if="issue.auditId && issue.criteria[0]"
-              :to="{ name: 'audit-criterion', params: { id: issue.projectId, auditId: issue.auditId, criterion: issue.criteria[0].number } }"
-              class="text-primary underline underline-offset-4"
-            >
-              {{ issue.auditName }}
-            </RouterLink>
-            <template v-else>{{ t('issues.manual.auditGone') }}</template>
-          </dd>
+          <template v-if="!issue.aiReview || issue.auditId">
+            <dt class="text-muted-foreground">{{ t('issues.manual.audit') }}</dt>
+            <dd>
+              <RouterLink
+                v-if="issue.auditId && issue.criteria[0]"
+                :to="{ name: 'audit-criterion', params: { id: issue.projectId, auditId: issue.auditId, criterion: issue.criteria[0].number } }"
+                class="text-primary underline underline-offset-4"
+              >
+                {{ issue.auditName }}
+              </RouterLink>
+              <template v-else>{{ t('issues.manual.auditGone') }}</template>
+            </dd>
+          </template>
+          <template v-if="issue.testSessionId && issue.auditId">
+            <dt class="text-muted-foreground">{{ t('issues.manual.userTest') }}</dt>
+            <dd>
+              <RouterLink
+                :to="{ name: 'audit-user-test', params: { id: issue.projectId, auditId: issue.auditId, sessionId: issue.testSessionId } }"
+                class="text-primary underline underline-offset-4"
+                data-testid="issue-user-test"
+              >
+                {{ t('issues.manual.userTestLink') }}
+              </RouterLink>
+            </dd>
+          </template>
           <dt class="text-muted-foreground">{{ t('issues.manual.recorded') }}</dt>
           <dd>{{ dateTime(issue.firstSeenAt) }}</dd>
         </dl>
@@ -252,6 +283,15 @@ function criterionText(criterion: WcagCriterion): string {
           </ul>
         </template>
         <p v-else-if="issue.bestPractice" class="text-sm">{{ t('results.bestPractice') }}</p>
+        <template v-if="rgaaCriteria.length > 0">
+          <h3 class="font-medium">{{ t('rgaa.issues.filter') }}</h3>
+          <ul class="grid gap-1 text-sm" data-testid="issue-rgaa">
+            <li v-for="criterion in rgaaCriteria" :key="criterion.number">
+              {{ t('rgaa.issues.label', { number: criterion.number }) }}
+              <span v-if="criterion.title" :lang="fr">{{ criterion.title }}</span>
+            </li>
+          </ul>
+        </template>
         <GuideHint :rule-id="issue.ruleId" />
       </section>
 

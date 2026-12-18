@@ -1,0 +1,81 @@
+{
+  "heading": "Fornecedor de identidade SAML 2.0",
+  "intro": "Permita que os utilizadores iniciem sessão através de um fornecedor de identidade SAML 2.0, como Keycloak, Microsoft Entra ID, AD FS, Shibboleth ou SimpleSAMLphp. Pode estar ativo em conjunto com o fornecedor OpenID Connect; as regras de contas são as mesmas.",
+  "notConfigured": "Não está definido nenhum fornecedor de identidade SAML.",
+  "enabledState": "A página de início de sessão oferece o fornecedor de identidade SAML.",
+  "disabledState": "Está guardado um fornecedor de identidade SAML, mas está desativado; a página de início de sessão não o oferece.",
+  "serviceProvider": {
+    "heading": "O Eqlio no fornecedor de identidade",
+    "hint": "Introduza estes dados no fornecedor de identidade ou deixe-o importar os metadados do Eqlio. As respostas têm de ser assinadas; os pedidos do Eqlio não são assinados.",
+    "entityId": "ID de entidade (audiência)",
+    "acsUrl": "Serviço consumidor de asserções (HTTP-POST)",
+    "metadataUrl": "Metadados do Eqlio"
+  },
+  "source": {
+    "legend": "Metadados do fornecedor de identidade",
+    "hint": "O Eqlio só confia nos certificados de assinatura destes metadados.",
+    "url": "Lê-los a partir de um endereço",
+    "file": "Carregar ou colar o ficheiro de metadados"
+  },
+  "metadataUrl": "Endereço dos metadados",
+  "metadataUrlHint": "Por exemplo https://login.example.org/realms/staff/protocol/saml/descriptor. É lido de novo uma vez por dia, para que um certificado novo seja adotado.",
+  "metadataFile": "Ficheiro de metadados",
+  "metadataXml": "XML dos metadados",
+  "metadataXmlHint": "Escolha o ficheiro acima ou cole o seu conteúdo. Deixe vazio para manter os metadados guardados.",
+  "provider": {
+    "heading": "Fornecedor de identidade guardado",
+    "entityId": "ID de entidade",
+    "ssoUrl": "Endereço de início de sessão",
+    "readAt": "Metadados lidos",
+    "certificates": "Certificados de assinatura",
+    "certificate": "{subject}, válido até {date}",
+    "expired": "expirado",
+    "signedRequests": "O fornecedor de identidade pede pedidos assinados, que o Eqlio não envia. Desative esse requisito para o cliente do Eqlio.",
+    "metadataError": "Os metadados guardados não podem ser usados: {error}",
+    "refresh": "Ler de novo os metadados",
+    "refreshing": "A ler…",
+    "refreshed": "Os metadados foram lidos de novo.",
+    "refreshFailed": {
+      "provider": "Não foi possível ler o endereço dos metadados; os metadados guardados mantêm-se.",
+      "entityIdChanged": "Os metadados indicam agora outro fornecedor de identidade. Guarde as definições para mudar para ele.",
+      "noAddress": "Os metadados foram carregados, por isso não há endereço a partir do qual os ler de novo.",
+      "notConfigured": "Guarde primeiro um fornecedor de identidade SAML.",
+      "other": "Não foi possível ler de novo os metadados."
+    }
+  },
+  "attributes": {
+    "heading": "Atributos",
+    "hint": "Nomes dos atributos na asserção do fornecedor de identidade; tanto o nome como o nome amigável do atributo correspondem.",
+    "email": "Atributo do endereço de e-mail",
+    "emailHint": "email quando vazio. Se o atributo faltar, é usado um identificador de nome no formato de endereço de e-mail.",
+    "name": "Atributo do nome (opcional)",
+    "nameHint": "É escrito no registo do servidor no início de sessão, por exemplo displayName.",
+    "role": "Atributo de grupo ou função",
+    "roleHint": "Por exemplo groups ou http://schemas.microsoft.com/ws/2008/06/identity/claims/groups. Também associa grupos a equipas."
+  },
+  "trustEmailLegend": "Endereços de e-mail",
+  "trustEmailHint": "O SAML não tem uma forma normalizada de indicar que um endereço foi verificado. Sem esta opção, um endereço não liga uma conta existente nem cria uma; só iniciam sessão as contas já ligadas ao fornecedor.",
+  "trustEmail": "O fornecedor de identidade verifica os endereços de e-mail que envia",
+  "enabled": "Oferecer o início de sessão com o fornecedor de identidade SAML",
+  "localSignInHint": "Tem de ter iniciado sessão primeiro através do fornecedor de identidade SAML. Se deixar de funcionar, um proprietário pode voltar a ativar o início de sessão com palavra-passe na linha de comandos do servidor (consulte o guia de SAML).",
+  "save": "Guardar SAML",
+  "saved": "As definições de SAML foram guardadas.",
+  "saveFailed": "Não foi possível guardar as definições de SAML.",
+  "remove": "Remover o fornecedor de identidade SAML",
+  "removed": "O fornecedor de identidade SAML foi removido; as contas ligadas continuam ligadas.",
+  "removeFailed": "Não foi possível remover o fornecedor de identidade SAML.",
+  "errors": {
+    "metadataUrl": "Introduza o endereço dos metadados, a começar por https://, ou verifique se o fornecedor de identidade responde nesse endereço.",
+    "metadataXml": "O ficheiro não contém metadados SAML 2.0 de fornecedor de identidade utilizáveis, com um certificado de assinatura e um endereço de início de sessão HTTP-Redirect.",
+    "metadataRequired": "Introduza o endereço dos metadados, ou escolha ou cole o ficheiro de metadados.",
+    "emailAttribute": "Introduza o nome do atributo sem espaços, no máximo 300 carateres.",
+    "nameAttribute": "Introduza o nome do atributo sem espaços, no máximo 300 carateres.",
+    "roleAttribute": "Introduza o nome do atributo sem espaços, no máximo 300 carateres.",
+    "roleAttributeRequired": "Introduza o atributo que contém os grupos ou funções.",
+    "fileUnreadable": "Não foi possível ler o ficheiro.",
+    "localSignIn": {
+      "linkFirst": "Inicie sessão uma vez através do fornecedor de identidade SAML antes de desativar o início de sessão com palavra-passe, para não ficar sem acesso.",
+      "notEnabled": "Ofereça o início de sessão com o fornecedor de identidade SAML antes de desativar o início de sessão com palavra-passe."
+    }
+  }
+}

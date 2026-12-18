@@ -1,0 +1,143 @@
+[
+  {
+    "id": "alt-text-1",
+    "kind": "altText",
+    "noteLanguage": "en",
+    "content": {
+      "title": "Annual figures",
+      "language": "en",
+      "images": [
+        { "selector": "#chart-bad", "alt": "Logo", "imagePath": "chart.jpg", "heading": "Visitors this year", "nearbyText": "More people visited the museum each month." },
+        { "selector": "#sale-good", "alt": "Sale: 50% off", "imagePath": "sale.jpg", "control": "link", "heading": "Offers" },
+        { "selector": "#sunset-good", "alt": "The sun setting over the sea", "imagePath": "sunset.jpg", "caption": "Evening at the harbour" },
+        { "selector": "#search-good", "alt": "Search", "imagePath": "search.jpg", "control": "button" }
+      ]
+    },
+    "labels": { "#chart-bad": "bad", "#sale-good": "good", "#sunset-good": "good", "#search-good": "good" }
+  },
+  {
+    "id": "alt-text-2",
+    "kind": "altText",
+    "noteLanguage": "en",
+    "content": {
+      "title": "Holidays",
+      "language": "en",
+      "images": [
+        { "selector": "#chart-good", "alt": "Bar chart: visitors rose every month from January to April 2026", "imagePath": "chart.jpg", "heading": "Visitors this year" },
+        { "selector": "#sale-bad", "alt": "Photo of a mountain lake", "imagePath": "sale.jpg", "control": "link", "heading": "Offers" },
+        { "selector": "#sunset-bad", "alt": "Bar chart of quarterly revenue", "imagePath": "sunset.jpg", "caption": "Evening at the harbour" },
+        { "selector": "#search-bad", "alt": "A grey drawing of a round lens with a long handle pointing down to the right", "imagePath": "search.jpg", "control": "button" }
+      ]
+    },
+    "labels": { "#chart-good": "good", "#sale-bad": "bad", "#sunset-bad": "bad", "#search-bad": "bad" }
+  },
+  {
+    "id": "links-en",
+    "kind": "links",
+    "noteLanguage": "en",
+    "content": {
+      "title": "City library",
+      "language": "en",
+      "controls": [
+        { "selector": "#more-hours", "kind": "link", "name": "Read more", "target": "https://example.org/hours", "context": "Opening hours change in winter." },
+        { "selector": "#more-fees", "kind": "link", "name": "Read more", "target": "https://example.org/fees", "context": "Fees for late returns went up." },
+        { "selector": "#report", "kind": "link", "name": "Download the 2026 annual report (PDF, 2 MB)", "target": "https://example.org/report.pdf", "context": "Our year in numbers." },
+        { "selector": "#click", "kind": "link", "name": "Click here", "target": "https://example.org/register", "context": "To register for a library card, click here." },
+        { "selector": "#contact", "kind": "link", "name": "Contact us", "target": "https://example.org/contact", "context": "" },
+        { "selector": "#url", "kind": "link", "name": "https://example.org/p?id=3172&s=9", "target": "https://example.org/p?id=3172&s=9", "context": "Details:" },
+        { "selector": "#hours", "kind": "link", "name": "Opening hours", "target": "https://example.org/hours", "context": "" },
+        { "selector": "#send", "kind": "button", "name": "Send message", "context": "Your message" }
+      ]
+    },
+    "labels": { "#more-hours": "bad", "#more-fees": "bad", "#report": "good", "#click": "bad", "#contact": "good", "#url": "bad", "#hours": "good", "#send": "good" }
+  },
+  {
+    "id": "links-tr",
+    "kind": "links",
+    "noteLanguage": "tr",
+    "content": {
+      "title": "Belediye",
+      "language": "tr",
+      "controls": [
+        { "selector": "#devam", "kind": "link", "name": "Devamı", "target": "https://example.org/duyuru/12", "context": "Su kesintisi hakkında duyuru." },
+        { "selector": "#tikla", "kind": "link", "name": "Buraya tıklayın", "target": "https://example.org/basvuru", "context": "Başvuru için buraya tıklayın." },
+        { "selector": "#form", "kind": "link", "name": "Başvuru formunu indir (PDF)", "target": "https://example.org/form.pdf", "context": "" },
+        { "selector": "#iletisim", "kind": "link", "name": "İletişim", "target": "https://example.org/iletisim", "context": "" },
+        { "selector": "#ara", "kind": "button", "name": "Ara", "context": "Sitede ara" }
+      ]
+    },
+    "labels": { "#devam": "bad", "#tikla": "bad", "#form": "good", "#iletisim": "good", "#ara": "good" }
+  },
+  {
+    "id": "headings-en",
+    "kind": "headings",
+    "noteLanguage": "en",
+    "content": {
+      "title": "Membership",
+      "language": "en",
+      "headings": [
+        { "selector": "#h-welcome", "level": 1, "text": "Welcome", "following": "Membership costs 20 euros a year and lets you borrow up to ten books at a time." },
+        { "selector": "#h-section", "level": 2, "text": "Section 1", "following": "To join, fill in the form below and bring an identity card to any branch." },
+        { "selector": "#h-hours", "level": 2, "text": "Opening hours", "following": "Monday to Friday 9:00 to 18:00, Saturday 10:00 to 14:00." },
+        { "selector": "#h-info", "level": 2, "text": "Information", "following": "Lost cards can be replaced for 2 euros at the front desk." },
+        { "selector": "#h-fees", "level": 2, "text": "Late return fees", "following": "Each day a book is late costs 10 cents, up to 5 euros per book." }
+      ],
+      "fields": [
+        { "selector": "#f1", "type": "input:text", "label": "Field 1", "context": "Join the library" },
+        { "selector": "#f2", "type": "input:email", "label": "Email address", "context": "Join the library" },
+        { "selector": "#f3", "type": "textarea", "label": "Text", "context": "Join the library" },
+        { "selector": "#f4", "type": "input:date", "label": "Date of birth", "context": "Join the library" }
+      ]
+    },
+    "labels": { "#h-welcome": "bad", "#h-section": "bad", "#h-hours": "good", "#h-info": "bad", "#h-fees": "good", "#f1": "bad", "#f2": "good", "#f3": "bad", "#f4": "good" }
+  },
+  {
+    "id": "headings-de",
+    "kind": "headings",
+    "noteLanguage": "de",
+    "content": {
+      "title": "Anmeldung",
+      "language": "de",
+      "headings": [
+        { "selector": "#h-start", "level": 1, "text": "Anmeldung zum Sprachkurs", "following": "Melden Sie sich bis zum 1. März an." },
+        { "selector": "#h-allg", "level": 2, "text": "Allgemeines", "following": "Der Kurs kostet 120 Euro und dauert zehn Wochen." }
+      ],
+      "fields": [
+        { "selector": "#name", "type": "input:text", "label": "Vor- und Nachname", "context": "Ihre Angaben" },
+        { "selector": "#wert", "type": "input:text", "label": "Wert", "context": "Ihre Angaben" }
+      ]
+    },
+    "labels": { "#h-start": "good", "#h-allg": "bad", "#name": "good", "#wert": "bad" }
+  },
+  {
+    "id": "plain-en",
+    "kind": "plainLanguage",
+    "noteLanguage": "en",
+    "content": {
+      "title": "Visiting",
+      "language": "en",
+      "text": [
+        "Our library is open from nine in the morning to six in the evening on weekdays.",
+        "Pursuant to the aforementioned stipulations and notwithstanding any provisions to the contrary herein, visitors who have not heretofore effected registration shall be obliged to furnish documentary evidence of identity upon arrival at the reception facility.",
+        "You can borrow up to ten books at a time and keep them for three weeks.",
+        "Applicants must submit the DPIA through the IAM portal before the SLA lapses, as required under Art. 35 GDPR and the applicable TOMs."
+      ]
+    },
+    "labels": { "1": "good", "2": "bad", "3": "good", "4": "bad" }
+  },
+  {
+    "id": "plain-tr",
+    "kind": "plainLanguage",
+    "noteLanguage": "tr",
+    "content": {
+      "title": "Başvuru",
+      "language": "tr",
+      "text": [
+        "Başvurunuzu çevrim içi formla ya da belediye binasındaki danışma masasında yapabilirsiniz.",
+        "İlgili mevzuat hükümleri çerçevesinde tesis edilen idari işlemin muhatabı tarafından tebellüğ edildiği tarihi müteakip otuz gün içerisinde itiraz yoluna müracaat edilmemesi hâlinde söz konusu işlem kesinleşmiş addolunur.",
+        "Kartınız kaybolursa 444 0 000 numaralı hattı arayarak kartınızı hemen kapattırabilirsiniz."
+      ]
+    },
+    "labels": { "1": "good", "2": "bad", "3": "good" }
+  }
+]

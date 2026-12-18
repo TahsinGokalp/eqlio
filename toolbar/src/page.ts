@@ -48,6 +48,9 @@ export function pageCss(p: Prefs): string {
       `html{filter:${INVERT}!important;background-color:#fff}`,
       `body :is(img,picture,video,canvas,iframe,embed,object,[style*="background-image"]){filter:${INVERT}!important}`,
       `body :is(picture img,picture source){filter:none!important}`,
+      // Sign-language players are turned back as a whole: their videos sit in a shadow root.
+      // Their shadow root resets every property but custom ones, so the filter is passed in one.
+      `[data-eqlio-sign]{--eqlio-sign-filter:${INVERT}!important}`,
     )
   } else if (p.color === 'grayscale') {
     rules.push(`html{filter:grayscale(1)!important}`)

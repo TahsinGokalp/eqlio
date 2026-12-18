@@ -219,14 +219,14 @@ public static class SingleSignOnEndpoints
             ? path
             : "/";
 
-    private static IResult Failed(string code, string? returnUrl = null) =>
+    internal static IResult Failed(string code, string? returnUrl = null) =>
         Results.Redirect(Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString("/login", new Dictionary<string, string?>
         {
             ["ssoError"] = code,
             ["redirect"] = returnUrl is null or "/" ? null : returnUrl,
         }));
 
-    private static string Code(SingleSignOnRefusal refusal) => refusal switch
+    internal static string Code(SingleSignOnRefusal refusal) => refusal switch
     {
         SingleSignOnRefusal.EmailMissing => "emailMissing",
         SingleSignOnRefusal.EmailNotVerified => "emailNotVerified",
@@ -502,51 +502,7 @@ public record SingleSignOnSettingsRequest(
             errors["scopes"] = ["Separate scopes with spaces; use letters, digits and punctuation only."];
         }
 
-        var signUp = SingleSignOnSignUp.Closed;
-        if (SignUp is not null && !SignUps.TryGetValue(SignUp.Trim(), out signUp))
-        {
-            errors["signUp"] = [$"Choose one of: {string.Join(", ", SignUps.Keys)}."];
-        }
-
-        var domains = (AllowedDomains ?? []).Select(d => d?.Trim().TrimStart('@').TrimEnd('.').ToLowerInvariant() ?? string.Empty)
-            .Where(d => d.Length > 0).Distinct(StringComparer.Ordinal).ToList();
-        if (domains.Count > SingleSignOnSettings.MaxDomains || domains.Any(d => d.Length > 253 || Uri.CheckHostName(d) != UriHostNameType.Dns || !d.Contains('.')))
-        {
-            errors["allowedDomains"] = [$"Enter up to {SingleSignOnSettings.MaxDomains} domain names, such as example.org."];
-        }
-        else if (signUp == SingleSignOnSignUp.AllowedDomains && domains.Count == 0)
-        {
-            errors["allowedDomains"] = ["Enter at least one domain."];
-        }
-
-        var roleClaim = string.IsNullOrWhiteSpace(RoleClaim) ? null : RoleClaim.Trim();
-        if (roleClaim is { Length: > SingleSignOnSettings.ClaimMaxLength } || (roleClaim?.Any(c => char.IsControl(c) || char.IsWhiteSpace(c)) ?? false))
-        {
-            errors["roleClaim"] = [$"Use at most {SingleSignOnSettings.ClaimMaxLength} characters, without spaces."];
-        }
-
-        var mappings = new List<SingleSignOnRoleMapping>();
-        foreach (var mapping in RoleMappings ?? [])
-        {
-            var value = mapping.Value?.Trim() ?? string.Empty;
-            if (value.Length is 0 or > SingleSignOnSettings.ClaimMaxLength || value.Any(char.IsControl)
-                || mapping.Role is not (UserRole.Viewer or UserRole.Member or UserRole.Admin))
-            {
-                errors["roleMappings"] = ["Each mapping needs a group or role value and one of the roles viewer, member or admin; owners are made in Eqlio only."];
-                break;
-            }
-
-            mappings.Add(new SingleSignOnRoleMapping { Value = value, Role = mapping.Role.Value });
-        }
-
-        if (mappings.Count > SingleSignOnSettings.MaxRoleMappings)
-        {
-            errors["roleMappings"] = [$"Use at most {SingleSignOnSettings.MaxRoleMappings} mappings."];
-        }
-        else if (mappings.Count > 0 && roleClaim is null)
-        {
-            errors["roleClaim"] = ["Enter the claim that carries the groups or roles."];
-        }
+        var (signUp, domains, roleClaim, mappings) = AccountRulesRequest.Validate(SignUp, AllowedDomains, RoleClaim, RoleMappings, "roleClaim", errors);
 
         if (errors.Count > 0)
         {

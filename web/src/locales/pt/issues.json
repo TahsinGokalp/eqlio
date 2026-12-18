@@ -284,7 +284,9 @@
     "context": "(todos os {count} problemas que correspondem aos filtros) | (o problema que corresponde aos filtros) | (todos os {count} problemas que correspondem aos filtros)"
   },
   "source": {
-    "manual": "Encontrado manualmente"
+    "manual": "Encontrado manualmente",
+    "userTest": "De um teste com utilizadores",
+    "aiReview": "Da revisão por IA"
   },
   "manual": {
     "heading": "Encontrado numa auditoria manual",
@@ -293,7 +295,11 @@
     "selector": "Elemento",
     "audit": "Auditoria",
     "auditGone": "A auditoria foi removida.",
-    "recorded": "Registado"
+    "recorded": "Registado",
+    "userTest": "Sessão de teste",
+    "userTestLink": "Abrir a sessão de teste",
+    "aiReviewHeading": "Registado a partir da revisão por IA",
+    "aiReviewIntro": "Uma pessoa confirmou esta constatação da revisão por IA ({kind}) e registou-a como problema. As análises não alteram o seu estado."
   },
   "assign": {
     "heading": "Responsável",

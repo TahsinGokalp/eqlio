@@ -33,9 +33,9 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 | Turkey: Presidential Circular 2025/10, Level A checklist | Checklist workflow and review report ([turkey-checklist.md](turkey-checklist.md)) | Done 0.2 |
 | EU Web Accessibility Directive | Accessibility statement in the EU model format ([statements.md](statements.md)) | Done 0.2 |
 | Germany: BITV 2.0 and BFSG | Statement template ([statements.md](statements.md#germany)), audits in test steps after EN 301 549 with the checks of BITV 2.0 ([bitv.md](bitv.md)) | Done 0.2 (statement), Done 0.5 (test steps) |
-| Section 508 and VPAT 2.5 | Accessibility Conformance Report export | Later 0.7 |
+| Section 508 and conformance reports | Accessibility Conformance Report in WCAG, Section 508, EU and international editions, with OpenACR export ([conformance-reports.md](conformance-reports.md)) | Done 0.7 |
 | PDF/UA | Document validation | Later 0.8 |
-| France: RGAA | Criterion mapping and statement | Later 0.7 |
+| France: RGAA | RGAA 4.1.2 as data with its WCAG mapping, audits by its criteria with its conformance rates, a French audit report, RGAA criteria on issues and as a filter, and the French statement ([rgaa.md](rgaa.md), [statements.md](statements.md#france)) | Done 0.7 |
 | WCAG level AAA | Optional rule set: AAA rules run only at level AAA, with Eqlio's own 2.5.5 check; AAA failures are counted apart from the score ([score.md](score.md)) | Done 0.6 |
 
 ## 1. Scanning and crawling
@@ -80,10 +80,10 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 | AI-04 | Several AI providers and models configured side by side, including a local model, with a model chosen per task; the platform works with AI switched off | Done 0.1 |
 | AI-05 | Alternative-text suggestions for images, using the image and its page context, with the image's role, in the page's language, as drafts a person approves, changes or rejects ([development.md](development.md#alternative-text-suggestions)) | Done 0.4 |
 | AI-06 | Summary of a scan and of what changed since the last one, for managers, from counts only, with every number checked before it is shown, optionally at the start of a report ([development.md](development.md#scan-summaries)) | Done 0.4 |
-| AI-07 | Assistant chat about a project's results ("why does 1.4.3 fail on this page?") | Later 0.7 |
-| AI-08 | Review of things rules cannot judge: alt text quality, link text, heading wording, plain language | Later 0.7 |
+| AI-07 | Assistant chat about a project's results ("why does 1.4.3 fail on this page?"), with read-only tools bound to the project, links to every issue, page and criterion it mentions, numbers checked against the data, and private conversations ([assistant.md](assistant.md)) | Done 0.7 |
+| AI-08 | Review of things rules cannot judge: whether text alternatives fit their images, link and button texts make sense on their own, headings and labels describe their content, and the text is plain; started by a person who sees the number of requests first, with findings as suggestions apart from issues and the score until a person records one as an issue, and a hand-labelled evaluation set ([ai-review.md](ai-review.md)) | Done 0.7 |
 | AI-09 | Open a pull request with the fix against a connected repository | Later 0.9 |
-| AI-10 | Server for coding agents (MCP) that exposes issues and fixes | Later 0.7 |
+| AI-10 | Server for code agents (MCP) over Streamable HTTP with API tokens: list projects, search and read issues with their elements and rule help, get a fix suggestion, start a scan and follow it (a token that may write); team and role limits as in the interface, site data marked as untrusted, off by default ([mcp.md](mcp.md)) | Done 0.7 |
 
 ## 4. Manual and guided testing
 
@@ -92,8 +92,8 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 | MT-01 | Checklist of every criterion of an audit's standard, per criterion and sample page, with pass / fail / not applicable, notes, evidence and the scan's findings beside it; issues recorded from failures; locked once completed ([audits.md](audits.md#the-checklist)) | Done 0.2 |
 | MT-02 | Guided tests with step-by-step instructions (keyboard, forms, images, headings, media): what to do, what to expect and a yes / no / not applicable answer per step, the scanned page's images, headings, fields and media listed to judge one by one, resumable, with results recorded in the checklist; content in plain files in three languages ([guided-tests.md](guided-tests.md)) | Done 0.2 |
 | MT-03 | Page sample for an audit: key page types, a page of each section and random pages from the latest scan, with a stored seed, frozen once the audit starts ([audits.md](audits.md)) | Done 0.2 |
-| MT-04 | Full audit workspace: test steps per criterion, screenshots, tester notes, retest | Later 0.7 |
-| MT-05 | Record of testing with assistive technology and with disabled users (who, with what, when, result) | Later 0.7 |
+| MT-04 | Audit workspace: pages and criteria, test steps for every A and AA criterion in every interface language with a result, note and evidence each, what the scan found beside them; findings with severity, affected users, steps to reproduce and a recommendation on several pages; criteria and pages given to people, who checked what, an optional second person's confirmation; saved as you go, with a warning instead of overwriting when two people change the same thing; retest rounds that carry failed findings over and are compared in the report; templates; single-key shortcuts that can be turned off ([audit-workspace.md](audit-workspace.md)) | Done 0.7 |
+| MT-05 | Record of testing with assistive technology and with disabled users for every standard: sessions with a pseudonymous tester, assistive technology, browser, system and device, tasks with their results and observations, evidence images, issues from observations against a criterion, a disability category only with consent, ready-made tasks and common combinations, and a coverage table in the audit report with testers numbered by default ([user-tests.md](user-tests.md)) | Done 0.7 |
 | MT-06 | Turkey's Level A checklist (V2.2.30.01): every question answered yes, no or not applicable with explanation and evidence, the list's branching, the scan's findings per criterion, the review commission and the three test stages, and a review report in Turkish as HTML and tagged PDF. The report layout is Eqlio's own until the ministry publishes its format ([turkey-checklist.md](turkey-checklist.md)) | Done 0.2 |
 
 ## 5. Reports and compliance documents
@@ -106,7 +106,7 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 | RP-04 | Results of an audit by criterion: automated result, manual result, status and evidence, with a summary, CSV and JSON download and an HTML and PDF audit report in three languages ([audits.md](audits.md#results-by-criterion)) | Done 0.2 |
 | RP-05 | Accessibility statement generator: EU model (English, Turkish, German, Spanish), German "Erklärung zur Barrierefreiheit" or BFSG information, UK model; drafted from a completed audit, edited, and built as accessible HTML and PDF ([statements.md](statements.md)) | Done 0.2 |
 | RP-06 | Reports in a language other than the interface language | Done 0.1 |
-| RP-07 | Accessibility Conformance Report (VPAT 2.5 editions) and machine-readable OpenACR export | Later 0.7 |
+| RP-07 | Accessibility Conformance Report (WCAG, Section 508, EU and international editions) drafted from a completed audit, with levels chosen by a person, as accessible HTML, tagged PDF, an editable document and machine-readable OpenACR ([conformance-reports.md](conformance-reports.md)) | Done 0.7 |
 | RP-08 | Report branding: logo, organisation name, colours | Done 0.4 |
 | RP-09 | Read-only share link for a report: expiry, optional password, revocation, the project's list of links ([reports.md](reports.md#sharing-by-link)) | Done 0.4 |
 
@@ -141,8 +141,8 @@ Eqlio is a self-hosted, open-source platform for testing, fixing and monitoring 
 | DC-02 | PDF check: tagged or not, title, language, reading order, alt text, headings, tables, PDF/UA validation | Later 0.8 |
 | DC-03 | AI-assisted PDF tagging with human review | Later 0.9 |
 | DC-04 | Word, PowerPoint and Excel checks: headings, alt text, tables, reading order | Later 0.8 |
-| DC-05 | Read-aloud version of a document with section navigation | Later 0.7 |
-| DC-06 | QR code that links printed material to an audio, sign-language or easy-read version | Later 0.7 |
+| DC-05 | Audio version of a document with section navigation: from a PDF with a text layer, HTML, Markdown or text, split by headings without running headers and page numbers, checked by a person, read a sentence at a time with highlighting by the browser's voices or optional server-made audio (Piper or an OpenAI-compatible service), shared by link and downloaded as one HTML file; scanned PDFs refused ([audio-versions.md](audio-versions.md)) | Done 0.7 |
+| DC-06 | QR code that links printed material to a content page with its audio version, sign-language video, easy-to-read text, full text and large print: a permanent short address (optionally unguessable) on the organisation's own domain, the code as SVG (frame, text, address) and PNG with a chosen error correction, a page without session, cookie, script or third-party request for phone screen readers, a total of opens only, a print guide in nine languages ([content-pages.md](content-pages.md)) | Done 0.7 |
 
 ## 9. Media
 
@@ -179,7 +179,7 @@ A toolbar that lets a visitor adjust how a site is shown. It is a comfort featur
 
 | ID | Feature | Phase |
 |---|---|---|
-| SL-01 | Attach recorded sign-language videos to pages, documents and videos | Later 0.7 |
+| SL-01 | Attach recorded sign-language videos to pages, sections, documents and videos: a library per project (MP4 or WebM with type, size and length checks, sign language, interpreter, written text), optional smaller copies with ffmpeg, a sign-language button in the visitor toolbar only on pages with a video, a movable and resizable player used with the keyboard that never plays by itself, an embeddable player, a list for self-hosted toolbars, and coverage with the home page for BITV-4.1 ([sign-language.md](sign-language.md)) | Done 0.7 |
 | SL-02 | Automatic sign-language avatar from text | Later 0.9 |
 
 ## 13. Design tools
@@ -204,7 +204,7 @@ A toolbar that lets a visitor adjust how a site is shown. It is a comfort featur
 | AD-01 | Projects (one per site), each with its own settings | Done 0.1 |
 | AD-02 | Local user accounts with a first-run setup | Done 0.1 |
 | AD-03 | Roles: owner, admin, member and viewer, checked by the server on every request; invitations by e-mail or one-time link, disabling users, the last owner kept, a security log of role and secret changes ([roles.md](roles.md)) | Done 0.3 |
-| AD-04 | Single sign-on with OpenID Connect (authorization code flow with PKCE): accounts linked only by a verified e-mail address, created at the first sign-in when allowed (all or listed domains), roles mapped from a group or role claim, password sign-in that can be turned off with a command-line way back in for owners, set-up examples for Keycloak, Microsoft Entra ID and Google ([single-sign-on.md](single-sign-on.md)); SAML and LDAP | Partly: OIDC Done 0.3; SAML and LDAP Later 0.7 |
+| AD-04 | Single sign-on with OpenID Connect (authorization code flow with PKCE): accounts linked only by a verified e-mail address, created at the first sign-in when allowed (all or listed domains), roles mapped from a group or role claim, password sign-in that can be turned off with a command-line way back in for owners, set-up examples for Keycloak, Microsoft Entra ID and Google ([single-sign-on.md](single-sign-on.md)); SAML 2.0 as service provider next to it, with metadata from an address or a file, signed responses checked for audience, recipient, time and replay, the same account rules, and attribute mapping for e-mail, name, role and team groups ([saml.md](saml.md)); LDAP and Active Directory sign-in with a service account search and the user's own bind, over LDAPS or StartTLS with certificate checks, escaped filters, no empty-password binds, groups read again at every sign-in for roles and teams, the same rate limit and lockout as passwords, and connection and user tests ([ldap.md](ldap.md)) | Partly: OIDC Done 0.3; SAML Done 0.7; LDAP Done 0.7 (not tried against a real Active Directory) |
 | AD-05 | Teams inside the organisation, for many sites and departments: projects belong to a team or are general, members see only their teams' and the general projects on every endpoint, list and e-mail, team roles manager, member and viewer stand in for the installation role inside the team's projects, single sign-on groups join teams, an overview of scores and open issues by team for owners and administrators ([teams.md](teams.md)) | Done 0.7 |
 | AD-12 | Several organisations in one installation (multi-tenancy) | No |
 | AD-06 | Audit log of who changed what: sign-ins and failed sign-ins, users and roles, API tokens, projects and their settings, stored secrets (without their values), locked audits, deleted data and shared links, each with time, user or token, record, before and after and IP address; only added, kept for a set time (a year by default), filtered and downloaded as CSV by administrators and owners; IP addresses can be turned off ([audit-log.md](audit-log.md)) | Done 0.6 |
@@ -230,7 +230,6 @@ Interface, rule help and reports are all translated; a language counts as suppor
 | Dutch | Mandatory statement register | Done 0.6 |
 | Portuguese | European Portuguese (Portugal) | Done 0.6 |
 | Polish | Largest central-European market under the EU act | Done 0.6 |
-| Arabic | Right-to-left support; rule help has to be written from scratch | Later 0.7 |
 
 Translations live in plain files so the community can add a language without touching code.
 
@@ -241,6 +240,6 @@ The features still to come, by planned version, in the order they are planned.
 | Version | Features |
 |---|---|
 | 0.6 | MO-04 Slack, Microsoft Teams and Discord notifications; MO-05 weekly digest; SC-15 broken links; DS-01 palette contrast and colour-blindness simulation; KB-03 guides by role; AD-06 audit log; SC-12 dark mode, reduced motion and forced colours; WCAG level AAA; DV-04 pull request comments; AD-09 Helm chart; Italian, Dutch, Portuguese and Polish |
-| 0.7 | IS-06 issue trackers; AD-05 teams; AD-04 SAML; AD-04 LDAP; MT-05 assistive technology and user testing record; MT-04 full audit workspace; RP-07 and Section 508 Accessibility Conformance Report; France: RGAA; AI-07 assistant chat; AI-08 AI review; AI-10 MCP server; Arabic; SL-01 sign-language videos; DC-05 read-aloud documents; DC-06 QR codes |
+| 0.7 | IS-06 issue trackers; AD-05 teams; AD-04 SAML; AD-04 LDAP; MT-05 assistive technology and user testing record; MT-04 full audit workspace; RP-07 and Section 508 Accessibility Conformance Report; France: RGAA; AI-07 assistant chat; AI-08 AI review; AI-10 MCP server; SL-01 sign-language videos; DC-05 read-aloud documents; DC-06 QR codes |
 | 0.8 | DC-02 and PDF/UA PDF check; DC-04 office document checks; MD-02 and MD-03 captions and transcripts; SC-13 second rule engine; DV-06 browser extension; DV-08 Storybook scan; DV-05 source-code scan; AD-10 CMS plugins |
 | 0.9 | AI-09 pull request with a fix; DC-03 AI-assisted PDF tagging; MD-04 audio description; MD-05 live captions; MB-04 screen-reader checklist; MB-01 Android; MB-03 mobile source scan; MB-02 iOS; SL-02 sign-language avatar |

@@ -70,7 +70,7 @@ public sealed class AccountFlowTests(PostgresFixture postgres) : IAsyncLifetime
         // Accepting an invitation is how an invited user gets a password; the link itself is the proof.
         // Single sign-on starts signed out and comes back from the provider before there is a session.
         // The weekly digest's unsubscribe link carries a token signed for one user; it only turns that user's digest off.
-        Assert.Equal(["/api/appearance", "/api/auth/login", "/api/auth/sso/callback", "/api/auth/sso/start", "/api/digest/unsubscribe", "/api/invitations/accept", "/api/invitations/lookup", "/api/session", "/api/setup"], anonymous);
+        Assert.Equal(["/api/appearance", "/api/auth/login", "/api/auth/saml/acs", "/api/auth/saml/metadata", "/api/auth/saml/start", "/api/auth/sso/callback", "/api/auth/sso/start", "/api/digest/unsubscribe", "/api/invitations/accept", "/api/invitations/lookup", "/api/session", "/api/setup"], anonymous);
     }
 
     [Fact]

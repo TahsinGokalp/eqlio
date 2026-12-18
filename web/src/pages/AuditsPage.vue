@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeftIcon } from '@lucide/vue'
+import { ArrowLeftIcon, Trash2Icon } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -18,6 +18,7 @@ import {
   type AuditPlatform,
   type AuditStandard,
   type AuditSummary,
+  type AuditTemplate,
   type ProjectDetail,
 } from '@/api'
 import ChoiceGroup from '@/components/form/ChoiceGroup.vue'
@@ -30,6 +31,7 @@ import { Input } from '@/components/ui/input'
 import { formatAuditDate, selectClass, today } from '@/lib/audits'
 import { useDocumentTitle } from '@/lib/documentTitle'
 import { commonErrorMessage } from '@/lib/errors'
+import { rgaa as rgaaData } from '@/lib/rgaa'
 import { hasRole } from '@/session'
 
 /** A project's manual audits, and a form to start one. */
@@ -53,11 +55,14 @@ const form = ref({
   enVersion: defaultEn301549Version as string,
   platform: 'web' as AuditPlatform,
   institution: '',
+  requireSecondReview: false,
 })
 const errors = ref<Partial<Record<'name' | 'date' | 'auditor' | 'institution', string>>>({})
 const turkey = computed(() => form.value.standard === 'turkeyLevelA')
 /** EN 301 549 and BITV 2.0 both follow a version of EN 301 549, which fixes the WCAG version and level. */
 const en301549 = computed(() => form.value.standard === 'en301549' || form.value.standard === 'bitv')
+/** The RGAA fixes WCAG 2.1, Levels A and AA, and has one version. */
+const rgaa = computed(() => form.value.standard === 'rgaa')
 const enVersion = computed({
   get: () => form.value.enVersion,
   set: (value: string) => {
@@ -88,6 +93,88 @@ const fields = ['name', 'date', 'auditor', 'institution'] as const
 const formError = ref('')
 const creating = ref(false)
 
+// Templates
+
+const templates = ref<AuditTemplate[]>([])
+const templateId = ref('')
+const templateName = ref('')
+const templateError = ref('')
+const savingTemplate = ref(false)
+
+async function loadTemplates() {
+  try {
+    templates.value = await api.listAuditTemplates()
+  } catch {
+    templates.value = []
+  }
+}
+
+/** Fills the form with a template's standard and settings; the template's sample settings come with it on start. */
+function applyTemplate(value: string) {
+  templateId.value = value
+  const template = templates.value.find((item) => item.id === value)
+  if (!template) return
+  form.value.standard = template.standard
+  form.value.platform = template.platform
+  form.value.requireSecondReview = template.requireSecondReview
+  if (template.checklistVersion && en301549Versions.some((v) => v.version === template.checklistVersion)) {
+    form.value.enVersion = template.checklistVersion
+  }
+  if (template.standard === 'wcag') {
+    form.value.wcagVersion = template.wcagVersion
+    form.value.wcagLevel = template.wcagLevel
+  }
+}
+
+const templateModel = computed({ get: () => templateId.value, set: applyTemplate })
+
+async function saveTemplate() {
+  templateError.value = ''
+  const name = templateName.value.trim()
+  if (!name || name.length > 200) {
+    templateError.value = t('workspace.templates.errors.name')
+    await nextTick()
+    document.getElementById('audit-template-name')?.focus()
+    return
+  }
+  savingTemplate.value = true
+  try {
+    const fixed = en301549Versions.find((v) => v.version === form.value.enVersion) ?? en301549Versions[0]
+    const saved = await api.createAuditTemplate({
+      name,
+      standard: form.value.standard,
+      wcagVersion: form.value.standard === 'wcag' ? form.value.wcagVersion : undefined,
+      wcagLevel: form.value.standard === 'wcag' ? form.value.wcagLevel : undefined,
+      checklistVersion: en301549.value ? fixed.version : undefined,
+      platform: form.value.platform,
+      requireSecondReview: form.value.requireSecondReview,
+    })
+    templateName.value = ''
+    await loadTemplates()
+    templateId.value = saved.id
+    toast.success(t('workspace.templates.saved', { name: saved.name }))
+  } catch (failure) {
+    if (failure instanceof ValidationError) templateError.value = t('workspace.templates.errors.taken')
+    else if (!(failure instanceof UnauthorizedError)) templateError.value = commonErrorMessage(failure, t, 'workspace.saveFailed')
+  } finally {
+    savingTemplate.value = false
+  }
+}
+
+async function removeTemplate(template: AuditTemplate) {
+  if (!window.confirm(t('workspace.templates.confirmRemove', { name: template.name }))) return
+  try {
+    await api.deleteAuditTemplate(template.id)
+    if (templateId.value === template.id) templateId.value = ''
+    await loadTemplates()
+    toast.success(t('workspace.templates.removed', { name: template.name }))
+    await nextTick()
+    document.getElementById('audit-templates-heading')?.focus()
+  } catch (failure) {
+    if (!(failure instanceof UnauthorizedError)) toast.error(commonErrorMessage(failure, t, 'workspace.saveFailed'))
+  }
+}
+
 async function load() {
   try {
     const [loaded, list] = await Promise.all([api.getProject(id.value), api.listAudits(id.value)])
@@ -106,6 +193,7 @@ async function load() {
 }
 
 watch(id, load, { immediate: true })
+void loadTemplates()
 
 async function create() {
   formError.value = ''
@@ -129,7 +217,8 @@ async function create() {
 
   creating.value = true
   try {
-    const { standard: chosen, platform: audited, institution, enVersion: version, ...rest } = form.value
+    const { standard: chosen, platform: audited, institution, enVersion: version, requireSecondReview, ...base } = form.value
+    const rest = { ...base, requireSecondReview: chosen === 'turkeyLevelA' ? false : requireSecondReview, templateId: templateId.value || undefined }
     const fixed = en301549Versions.find((v) => v.version === version) ?? en301549Versions[0]
     const audit = await api.createAudit(
       id.value,
@@ -137,7 +226,9 @@ async function create() {
         ? { ...rest, name, auditor: rest.auditor.trim(), wcagVersion: '2.2', wcagLevel: 'A', standard: chosen, platform: audited, institution: institution.trim() }
         : chosen === 'en301549' || chosen === 'bitv'
           ? { ...rest, name, auditor: rest.auditor.trim(), wcagVersion: fixed.wcagVersion, wcagLevel: 'AA', standard: chosen, checklistVersion: fixed.version }
-          : { ...rest, name, auditor: rest.auditor.trim() },
+          : chosen === 'rgaa'
+            ? { ...rest, name, auditor: rest.auditor.trim(), wcagVersion: rgaaData.wcagVersion, wcagLevel: 'AA', standard: chosen }
+            : { ...rest, name, auditor: rest.auditor.trim() },
     )
     toast.success(t('audits.form.created'))
     await router.push({ name: 'audit', params: { id: id.value, auditId: audit.id } })
@@ -181,7 +272,9 @@ function summary(audit: AuditSummary) {
       ? `${text} · ${t('en301549.standardName', { version: audit.checklistVersion ?? '' })}`
       : audit.standard === 'bitv'
         ? `${text} · ${t('bitv.standardName', { version: audit.checklistVersion ?? '' })}`
-        : text
+        : audit.standard === 'rgaa'
+          ? `${text} · ${t('rgaa.standardName', { version: audit.checklistVersion ?? rgaaData.version })}`
+          : text
 }
 </script>
 
@@ -233,6 +326,12 @@ function summary(audit: AuditSummary) {
           </CardHeader>
           <CardContent>
             <form class="grid max-w-3xl gap-5" novalidate data-testid="audit-new-form" @submit.prevent="create">
+              <FormField v-if="templates.length > 0" id="audit-new-template" v-slot="field" :label="t('workspace.templates.choose')" :hint="t('workspace.templates.chooseHint')">
+                <select v-bind="field" v-model="templateModel" :class="selectClass" data-testid="audit-new-template">
+                  <option value="">{{ t('workspace.templates.none') }}</option>
+                  <option v-for="template in templates" :key="template.id" :value="template.id">{{ template.name }}</option>
+                </select>
+              </FormField>
               <FormField id="audit-new-name" v-slot="field" :label="t('audits.form.name')" :error="errors.name">
                 <Input v-bind="field" v-model="form.name" autocomplete="off" maxlength="200" class="h-9" />
               </FormField>
@@ -254,6 +353,7 @@ function summary(audit: AuditSummary) {
                 :options="enVersionOptions"
               />
               <p v-if="form.standard === 'bitv'" class="max-w-prose text-sm" data-testid="audit-new-bitv-note">{{ t('bitv.form.note') }}</p>
+              <p v-if="rgaa" class="max-w-prose text-sm" data-testid="audit-new-rgaa-note">{{ t('rgaa.form.note') }}</p>
               <div class="grid gap-5 sm:grid-cols-3">
                 <FormField id="audit-new-date" v-slot="field" :label="t('audits.form.date')" :error="errors.date">
                   <Input v-bind="field" v-model="form.date" type="date" class="h-9" />
@@ -262,12 +362,15 @@ function summary(audit: AuditSummary) {
                 <p v-if="en301549" class="text-sm sm:col-span-2 sm:self-end" data-testid="audit-new-en-fixed-level">
                   {{ t('en301549.form.fixedLevel') }}
                 </p>
-                <FormField v-if="!turkey && !en301549" id="audit-new-version" v-slot="field" :label="t('audits.form.wcagVersion')">
+                <p v-if="rgaa" class="text-sm sm:col-span-2 sm:self-end" data-testid="audit-new-rgaa-fixed-level">
+                  {{ t('rgaa.form.fixedLevel', { version: rgaaData.version }) }}
+                </p>
+                <FormField v-if="!turkey && !en301549 && !rgaa" id="audit-new-version" v-slot="field" :label="t('audits.form.wcagVersion')">
                   <select v-bind="field" v-model="form.wcagVersion" :class="selectClass">
                     <option v-for="version in wcagVersions" :key="version" :value="version">WCAG {{ version }}</option>
                   </select>
                 </FormField>
-                <FormField v-if="!turkey && !en301549" id="audit-new-level" v-slot="field" :label="t('audits.form.wcagLevel')">
+                <FormField v-if="!turkey && !en301549 && !rgaa" id="audit-new-level" v-slot="field" :label="t('audits.form.wcagLevel')">
                   <select v-bind="field" v-model="form.wcagLevel" :class="selectClass">
                     <option v-for="level in wcagLevels" :key="level" :value="level">{{ level }}</option>
                   </select>
@@ -294,6 +397,13 @@ function summary(audit: AuditSummary) {
                   <Input v-bind="field" v-model="form.institution" autocomplete="organization" maxlength="300" class="h-9" />
                 </FormField>
               </template>
+              <label v-if="!turkey" class="flex min-h-6 items-start gap-2 text-sm">
+                <input v-model="form.requireSecondReview" type="checkbox" class="mt-0.5 size-4" data-testid="audit-new-second-review" />
+                <span class="grid gap-0.5">
+                  <span class="font-medium">{{ t('workspace.secondReview.label') }}</span>
+                  <span class="text-muted-foreground">{{ t('workspace.secondReview.hint') }}</span>
+                </span>
+              </label>
               <Alert v-if="formError" variant="destructive" role="alert">
                 <AlertDescription>{{ formError }}</AlertDescription>
               </Alert>
@@ -303,6 +413,35 @@ function summary(audit: AuditSummary) {
             </form>
           </CardContent>
         </Card>
+      </section>
+
+      <section v-if="hasRole('member')" aria-labelledby="audit-templates-heading" class="grid max-w-3xl gap-3" data-testid="audit-templates">
+        <h2 id="audit-templates-heading" class="text-lg font-semibold" tabindex="-1">{{ t('workspace.templates.heading') }}</h2>
+        <p class="text-sm">{{ t('workspace.templates.intro') }}</p>
+        <ul v-if="templates.length > 0" class="grid gap-2">
+          <li v-for="template in templates" :key="template.id" class="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm">
+            <span class="grid gap-0.5">
+              <span class="font-medium break-all">{{ template.name }}</span>
+              <span class="text-muted-foreground">
+                {{ t(`review.form.${template.standard}`) }} · WCAG {{ template.wcagVersion }} {{ template.wcagLevel }}
+                <template v-if="template.requireSecondReview"> · {{ t('workspace.secondReviewOn') }}</template>
+              </span>
+            </span>
+            <Button type="button" variant="outline" class="w-full sm:w-fit" @click="removeTemplate(template)">
+              <Trash2Icon aria-hidden="true" />
+              {{ t('workspace.templates.remove') }}<span class="sr-only">: {{ template.name }}</span>
+            </Button>
+          </li>
+        </ul>
+        <p v-else class="text-muted-foreground text-sm">{{ t('workspace.templates.empty') }}</p>
+        <form class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end" novalidate data-testid="audit-template-form" @submit.prevent="saveTemplate">
+          <FormField id="audit-template-name" v-slot="field" :label="t('workspace.templates.name')" :hint="t('workspace.templates.nameHint')" :error="templateError">
+            <Input v-bind="field" v-model="templateName" autocomplete="off" maxlength="200" class="h-9" />
+          </FormField>
+          <Button type="submit" variant="outline" class="w-full sm:w-fit" :disabled="savingTemplate" data-testid="audit-template-save">
+            {{ savingTemplate ? t('workspace.saving') : t('workspace.templates.save') }}
+          </Button>
+        </form>
       </section>
     </template>
   </div>

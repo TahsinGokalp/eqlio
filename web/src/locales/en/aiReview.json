@@ -1,0 +1,138 @@
+{
+  "title": "AI review",
+  "back": "Back to the scan results",
+  "intro": "Rules find whether a text alternative, a link name or a label is there; they cannot judge whether its wording makes sense. An AI model reads this scan's pages and points out text alternatives that do not fit their image, link and button texts that are unclear on their own, vague headings and labels, and hard-to-read text.",
+  "link": "AI review of wording: text alternatives, links, headings, plain language",
+  "notFound": "This scan does not exist.",
+  "loadFailed": "The AI review could not be loaded. Try again.",
+  "suggestionsTitle": "Suggestions, not failures",
+  "suggestions": "Findings of the AI review are not counted as issues and do not change the score. Each one needs a person: record it as an issue if it is a problem, or mark it as not a problem. The model can be wrong in both directions.",
+  "disabled": "The AI review is switched off: no review is offered, or no model is set for it in the AI settings.",
+  "done": "The review is done. No finding to look at. | The review is done. 1 finding to look at. | The review is done. {count} findings to look at.",
+  "started": "The review started: {pages} pages, at most {requests} requests.",
+  "start": {
+    "heading": "Start a review",
+    "kinds": "Reviews",
+    "off": "Switched off in the AI settings.",
+    "noVisionModel": "Needs a model that can see images, set for “Suggest alternative text” in the AI settings.",
+    "noModel": "Needs a model, set for “Review wording” in the AI settings.",
+    "pages": "Pages",
+    "allPages": "All pages this scan checked | The page this scan checked | All {count} pages this scan checked",
+    "noSample": "The sample pages of an audit (no audit of this project has a sample page in this scan)",
+    "sample": "Only the sample pages of an audit",
+    "audit": "Audit",
+    "chooseAudit": "Choose an audit.",
+    "auditOption": "{name} ({pages} pages in this scan)",
+    "chooseKind": "Choose at least one review.",
+    "planFailed": "The number of requests could not be worked out. Try again.",
+    "busy": "A review is running",
+    "continue": "Continue",
+    "dialogTitle": "Start the AI review?",
+    "dialogBody": "The pages' text, link addresses, headings, labels and, for text alternatives, pictures of the images go to {providers}. Nothing is sent before you start.",
+    "planPages": "Pages",
+    "planRequests": "Requests, at most",
+    "planTokens": "Input tokens",
+    "tokensValue": "about {tokens}",
+    "costHint": "One request per page and review with something to judge; pages with nothing to judge send none. The token count is a rough estimate; the provider's own count decides the cost.",
+    "confirmSignIn": "This project signs in to its site. I agree that pages only signed-in people see are sent to the provider.",
+    "confirmRequired": "Confirm that pages behind the sign-in may be sent, or cancel.",
+    "sending": "Starting…",
+    "confirm": "Start | Start (1 request at most) | Start ({count} requests at most)",
+    "failed": "The review could not be started. Try again.",
+    "errors": {
+      "notConfigured": "A chosen review has no model any more. Check the AI settings.",
+      "signInConfirmationRequired": "Confirm that pages behind the sign-in may be sent, or cancel.",
+      "running": "A review of this scan is already running. Wait for it to finish.",
+      "nothingToReview": "None of these pages has anything for the chosen reviews.",
+      "reviewOff": "A chosen review was switched off in the AI settings."
+    }
+  },
+  "kind": {
+    "altText": "Text alternatives of images",
+    "links": "Link and button texts",
+    "headings": "Headings and labels",
+    "plainLanguage": "Plain language"
+  },
+  "kindHint": {
+    "altText": "Whether an existing alternative says what the image shows that matters there. Images without one are in the alternative-text suggestions instead.",
+    "links": "Whether a link or button says where it goes or what it does when read on its own, and whether the same text leads to different places.",
+    "headings": "Whether headings describe the content under them and labels say what a field is for.",
+    "plainLanguage": "Long sentences, unexplained abbreviations and jargon, judged in the page's language. Only pages in English, Turkish, German, French, Spanish, Italian, Dutch, Portuguese or Polish are reviewed."
+  },
+  "run": {
+    "heading": "Latest review",
+    "status": {
+      "reading": "Reading the pages.",
+      "reviewing": "Asking the model.",
+      "completed": "Done."
+    },
+    "counts": "{pages} pages: {done} reviewed, {failed} failed.",
+    "requests": "{sent} of at most {planned} requests sent.",
+    "started": "Started {date}: {kinds}."
+  },
+  "findings": {
+    "heading": "Findings",
+    "kind": "Review",
+    "allKinds": "All reviews",
+    "status": "Show",
+    "filter": {
+      "open": "To look at",
+      "accepted": "Recorded as issues",
+      "dismissed": "Not a problem",
+      "all": "All"
+    },
+    "none": "The model found nothing to point out.",
+    "notYet": "No review has been run on this scan yet.",
+    "count": "Showing {shown} of {total} findings."
+  },
+  "finding": {
+    "heading": "{number}. {kind}",
+    "aiSuggestion": "AI suggestion, needs a person",
+    "status": {
+      "open": "To look at",
+      "dismissed": "Not a problem",
+      "accepted": "Recorded as an issue"
+    },
+    "page": "Page",
+    "selector": "Element",
+    "problem": "Why",
+    "suggestion": "Suggested wording",
+    "imageAlt": "The image as the model saw it; its current alternative is “{alt}”",
+    "writtenBy": "Written by the AI model {model}.",
+    "openIssue": "Open the issue",
+    "record": "Record as an issue",
+    "dismiss": "Not a problem",
+    "reopen": "Look at it again",
+    "reopened": "The finding is open again.",
+    "dismissed": "Marked as not a problem.",
+    "failed": "The finding could not be changed. Try again."
+  },
+  "excerpt": {
+    "altText": "Current alternative",
+    "links": "Text",
+    "headings": "Heading or label",
+    "plainLanguage": "Paragraph"
+  },
+  "confidence": {
+    "low": "Low confidence",
+    "medium": "Medium confidence",
+    "high": "High confidence"
+  },
+  "record": {
+    "title": "Record as an issue",
+    "body": "The finding becomes a manual issue of the project, marked as coming from the AI review. It is then handled like any other issue.",
+    "issueTitle": "Title",
+    "criterion": "Success criterion",
+    "impact": "Severity",
+    "titleRequired": "Enter a title.",
+    "done": "Recorded as an issue.",
+    "failed": "The issue could not be recorded. Try again.",
+    "confirm": "Record the issue"
+  },
+  "impact": {
+    "critical": "Critical",
+    "serious": "Serious",
+    "moderate": "Moderate",
+    "minor": "Minor"
+  }
+}

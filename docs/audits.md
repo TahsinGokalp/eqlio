@@ -13,7 +13,7 @@ Open a project and choose **Audits** under **Manual audits**. An audit has:
 | WCAG version and level | 2.0, 2.1 or 2.2; A, AA or AAA. A new audit takes the project's version and level |
 | Auditor | Who does the audit; free text, optional |
 | Status | Draft, in progress or completed. Completed locks the audit (see [Locking](#locking-a-completed-audit)) |
-| Standard | WCAG success criteria, EN 301 549, the test steps for Germany's BITV 2.0 or Türkiye's Level A checklist, chosen when the audit is started. EN 301 549 takes its version too (V3.2.1 or V4.1.1), which fixes the WCAG version and level, and lists its clauses in the standard's order, including those checked by hand only ([en-301-549.md](en-301-549.md#audits-against-en-301-549)). The BITV 2.0 test steps take a version of EN 301 549 the same way, split two of its clauses into parts and add the checks BITV 2.0 makes for websites of public bodies ([bitv.md](bitv.md#audits)). The checklist is answered against WCAG 2.2 Level A and adds the platform (website or mobile application) and the institution ([turkey-checklist.md](turkey-checklist.md)) |
+| Standard | WCAG success criteria, EN 301 549, the test steps for Germany's BITV 2.0, France's RGAA or Türkiye's Level A checklist, chosen when the audit is started. EN 301 549 takes its version too (V3.2.1 or V4.1.1), which fixes the WCAG version and level, and lists its clauses in the standard's order, including those checked by hand only ([en-301-549.md](en-301-549.md#audits-against-en-301-549)). The BITV 2.0 test steps take a version of EN 301 549 the same way, split two of its clauses into parts and add the checks BITV 2.0 makes for websites of public bodies ([bitv.md](bitv.md#audits)). The RGAA lists its 106 criteria, follows WCAG 2.1 Levels A and AA and adds its conformance rates; its report is in French ([rgaa.md](rgaa.md#audits)). The checklist is answered against WCAG 2.2 Level A and adds the platform (website or mobile application) and the institution ([turkey-checklist.md](turkey-checklist.md)) |
 
 ## The sample
 
@@ -48,7 +48,7 @@ Each criterion takes a result: **passed**, **failed**, **not applicable** or **n
 
 Only the pages now in the sample count; the results of a page removed from the sample are kept but no longer count. Every change of a result or note is recorded with who made it and when, and listed on the criterion's page.
 
-Each criterion's page has a short guide on how to check it, in the interface language, and a link to the W3C's explanation. For the keyboard, forms, images, headings and media, the [guided tests](guided-tests.md) go through the checks step by step and record their results here.
+Each criterion's page has a short guide on how to check it, in the interface language, and a link to the W3C's explanation. For the keyboard, forms, images, headings and media, the [guided tests](guided-tests.md) go through the checks step by step and record their results here. The [workspace](audit-workspace.md) gives every A and AA criterion written test steps, findings, assignments, a second person's confirmation and retest rounds, and records its results here too.
 
 ### What the scan found
 
@@ -64,7 +64,9 @@ A failed criterion can be recorded as an issue of the project, with a descriptio
 
 ## Locking a completed audit
 
-A completed and locked audit can be the basis of an [accessibility statement](statements.md).
+Sessions in which experts using assistive technology, or users with disabilities, try tasks on the site are recorded with the audit too, and issues can be recorded from what they observed ([user-tests.md](user-tests.md)).
+
+A completed and locked audit can be the basis of an [accessibility statement](statements.md) and, for an audit against WCAG or EN 301 549, of an [accessibility conformance report](conformance-reports.md).
 
 **Lock as completed** on the checklist (or setting the status to completed through the API) completes the audit and locks it: its details, sample, results and evidence can no longer change, and requests that try answer `409` with the code `locked`. The sample is frozen too if it was not yet. Locking cannot be undone. A locked audit can still be deleted.
 
@@ -126,6 +128,8 @@ The CSV is written like the [issue export](export.md#csv): UTF-8 with a byte ord
 | `evidence_count`, `evidence` | The evidence, one per line: `kind: value (page) – note` |
 | `en301549_clause` | For an audit against EN 301 549 or under BITV 2.0, the clause the row stands for; empty otherwise |
 | `bitv_step` | For an audit under BITV 2.0, the test step the row stands for, such as `9.1.1.1a` or `BITV-4.1`; empty otherwise |
+| `rgaa_criterion` | For an audit under the RGAA, the criterion the row stands for, such as `1.1` ([rgaa.md](rgaa.md)); empty otherwise |
+| `rgaa_wcag` | For an audit under the RGAA, the WCAG success criteria the criterion maps to, separated by spaces; empty otherwise |
 
 The JSON holds the same table with the audit's details, the sample pages and the summary:
 
@@ -173,7 +177,7 @@ A report shows the audit as it is when the worker builds it. Screenshots are not
 | Method | Path | What it does |
 |---|---|---|
 | `GET` | `/api/projects/{id}/audits` | The project's audits, newest first, with their number of sample pages |
-| `POST` | `/api/projects/{id}/audits` | Start an audit (`201`). Body: `{ "name", "date", "wcagVersion", "wcagLevel", "auditor", "standard", "checklistVersion" }`; left out, the date is today and the version and level are the project's. `standard` is `wcag` (the default), `turkeyLevelA`, `en301549` or `bitv`; for `en301549` and `bitv`, `checklistVersion` is the version of EN 301 549, `3.2.1` (the default) or `4.1.1` |
+| `POST` | `/api/projects/{id}/audits` | Start an audit (`201`). Body: `{ "name", "date", "wcagVersion", "wcagLevel", "auditor", "standard", "checklistVersion" }`; left out, the date is today and the version and level are the project's. `standard` is `wcag` (the default), `turkeyLevelA`, `en301549`, `bitv` or `rgaa`; for `en301549` and `bitv`, `checklistVersion` is the version of EN 301 549, `3.2.1` (the default) or `4.1.1`; `rgaa` is RGAA 4.1.2 against WCAG 2.1 AA |
 | `GET` | `/api/projects/{id}/audits/{auditId}` | The audit with its sample: `scanId`, `seed`, `randomCount`, `frozenAt`, `frozenBy`, `pages` and the `changes` made since it was frozen (newest first, at most 200) |
 | `PUT` | `/api/projects/{id}/audits/{auditId}` | Replace the details; add `"status": "draft"`, `"inProgress"` or `"completed"`. A status other than draft freezes the sample; `completed` locks the audit |
 | `DELETE` | `/api/projects/{id}/audits/{auditId}` | Remove the audit with its sample |
@@ -191,8 +195,8 @@ A report shows the audit as it is when the worker builds it. Screenshots are not
 | `POST` | `/api/projects/{id}/audits/{auditId}/criteria/{number}/issues` | Record an issue from a failed criterion (`201`). Body: `{ "title", "pageUrl", "selector", "impact", "note" }`; a page must be one the criterion failed on, unless it failed as a whole |
 | `GET` | `/api/projects/{id}/audits/{auditId}/table` | Every criterion with the automated result, the manual result, the status and the evidence, the sample pages and the summary; `?lang=` names the criteria |
 | `GET` | `/api/projects/{id}/audits/{auditId}/table/export` | The table as a download: `?format=csv` or `json`, `lang`, and for CSV `delimiter` (`comma`, `semicolon`) |
-| `GET` | `/api/projects/{id}/audits/{auditId}/reports` | The audit's latest 20 reports, newest first, and the project's report language |
-| `POST` | `/api/projects/{id}/audits/{auditId}/reports` | Queue an audit report (`202`). Body: `{ "lang" }`; while one in that language is waiting or being built, that one is answered |
+| `GET` | `/api/projects/{id}/audits/{auditId}/reports` | The audit's latest 20 reports, newest first, and the project's report language (French for an audit under the RGAA) |
+| `POST` | `/api/projects/{id}/audits/{auditId}/reports` | Queue an audit report (`202`). Body: `{ "lang" }` (for an audit under the RGAA only `fr`); while one in that language is waiting or being built, that one is answered |
 | `GET` | `/api/audit-reports/{reportId}` | One audit report: `status` is `pending`, `running`, `ready` or `failed` |
 | `GET` | `/api/audit-reports/{reportId}/html`, `/pdf` | Download a ready report |
 | `DELETE` | `/api/audit-reports/{reportId}` | Delete a report and its files |

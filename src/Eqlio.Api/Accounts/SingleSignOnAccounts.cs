@@ -37,6 +37,9 @@ public static class SingleSignOnAccounts
     /// <summary>The name of the provider in the user's external logins: one per issuer.</summary>
     public static string LoginProvider(string issuer) => "oidc:" + issuer;
 
+    /// <summary>The name of a SAML identity provider in the user's external logins: one per entity ID.</summary>
+    public static string SamlLoginProvider(string entityId) => "saml:" + entityId;
+
     /// <summary>
     /// The account for <paramref name="identity"/>. An account already linked to the provider's user is taken as it
     /// is. Otherwise an account is linked by its e-mail address, or created, only when the provider vouches for the
@@ -47,11 +50,11 @@ public static class SingleSignOnAccounts
         HttpContext context,
         EqlioDbContext db,
         UserManager<EqlioUser> users,
-        SingleSignOnSettings settings,
+        ISingleSignOnAccountRules settings,
         ProviderIdentity identity,
         DateTimeOffset now)
     {
-        var loginProvider = LoginProvider(identity.Issuer);
+        var loginProvider = identity.LoginProvider;
         var user = await users.FindByLoginAsync(loginProvider, identity.Subject);
         if (user is not null)
         {
@@ -149,9 +152,9 @@ public static class SingleSignOnAccounts
     /// The highest role the user's groups map to, viewer when none matches; null when roles are not taken from the
     /// provider.
     /// </summary>
-    public static UserRole? MappedRole(SingleSignOnSettings settings, ProviderIdentity identity)
+    public static UserRole? MappedRole(ISingleSignOnAccountRules settings, ProviderIdentity identity)
     {
-        if (settings.RoleClaim is null || settings.RoleMappings.Count == 0)
+        if (settings.GroupClaim is null || settings.RoleMappings.Count == 0)
         {
             return null;
         }
@@ -167,7 +170,7 @@ public static class SingleSignOnAccounts
     /// its role. Owners are left alone: that role is only given and taken in Eqlio.
     /// </summary>
     private static async Task ApplyRoleAsync(
-        HttpContext context, EqlioDbContext db, UserManager<EqlioUser> users, SingleSignOnSettings settings, ProviderIdentity identity, EqlioUser user)
+        HttpContext context, EqlioDbContext db, UserManager<EqlioUser> users, ISingleSignOnAccountRules settings, ProviderIdentity identity, EqlioUser user)
     {
         if (user.Role == UserRole.Owner || MappedRole(settings, identity) is not { } role || role == user.Role)
         {
@@ -186,9 +189,9 @@ public static class SingleSignOnAccounts
     /// set by hand in Eqlio are left as they are. Nothing changes while roles are not read from the provider.
     /// </summary>
     private static async Task ApplyTeamsAsync(
-        HttpContext context, EqlioDbContext db, SingleSignOnSettings settings, ProviderIdentity identity, EqlioUser user, DateTimeOffset now)
+        HttpContext context, EqlioDbContext db, ISingleSignOnAccountRules settings, ProviderIdentity identity, EqlioUser user, DateTimeOffset now)
     {
-        if (settings.RoleClaim is null)
+        if (settings.GroupClaim is null)
         {
             return;
         }
@@ -240,7 +243,9 @@ public static class SingleSignOnAccounts
 
     /// <summary>Whether a password may be used to sign in now.</summary>
     public static async Task<bool> LocalSignInAllowedAsync(EqlioDbContext db, CancellationToken cancellationToken) =>
-        !await db.SingleSignOnSettings.AnyAsync(s => s.LocalSignInDisabled, cancellationToken);
+        !await db.SingleSignOnSettings.AnyAsync(s => s.LocalSignInDisabled, cancellationToken)
+        && !await db.SamlSettings.AnyAsync(s => s.LocalSignInDisabled, cancellationToken)
+        && !await db.LdapSettings.AnyAsync(s => s.LocalSignInDisabled, cancellationToken);
 
     public static IResult LocalSignInDisabled() => Results.Problem(
         title: "Signing in with a password is turned off; sign in with your organisation account.",

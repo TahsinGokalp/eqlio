@@ -1,0 +1,76 @@
+{
+  "standardName": "RGAA {version} (Frankreich)",
+  "criterionColumn": "RGAA-Kriterium",
+  "wcag": "WCAG {criteria}",
+  "form": {
+    "note": "Die 106 Kriterien des RGAA und ihre Tests werden auf Französisch angezeigt, wie das Referenzdokument sie veröffentlicht. Bericht und Erklärung des Audits werden auf Französisch geschrieben. Das Audit umfasst eine Stichprobe von Seiten; es ist keine Zertifizierung und kein Siegel.",
+    "fixedLevel": "Der RGAA {version} wird gegen WCAG 2.1, Stufen A und AA, geprüft."
+  },
+  "criterion": {
+    "topic": "Thema {number}",
+    "testsHeading": "Tests des Kriteriums",
+    "testsIntro": "Die Tests des RGAA für dieses Kriterium, auf Französisch, wie das Referenzdokument sie veröffentlicht. Auf einer Seite ist das Kriterium erfüllt, wenn jeder dort zutreffende Test bestanden ist.",
+    "test": "Test {number}",
+    "wcagHeading": "WCAG-Erfolgskriterien",
+    "wcagIntro": "Das Referenzdokument ordnet dieses Kriterium diesen Erfolgskriterien der WCAG 2.1 zu:",
+    "source": "Quelle:",
+    "licence": "Lizenz:"
+  },
+  "results": {
+    "heading": "RGAA-Quoten",
+    "intro": "Berechnet wie in der Methode des RGAA: Ein Kriterium, das auf einer Seite der Stichprobe nicht erfüllt ist, ist nicht konform, und die Quoten zählen nur zutreffende Kriterien.",
+    "percentage": "Anteil der erfüllten RGAA-Kriterien: {value}",
+    "average": "Durchschnittliche Konformitätsquote: {value}",
+    "notAvailable": "Die Quoten sind noch nicht verfügbar: {count} Ergebnis (Kriterium und Seite) ist noch offen. Sie werden berechnet, sobald jedes Kriterium auf jeder Seite der Stichprobe ein Ergebnis hat. | Die Quoten sind noch nicht verfügbar: {count} Ergebnisse (Kriterium und Seite) sind noch offen. Sie werden berechnet, sobald jedes Kriterium auf jeder Seite der Stichprobe ein Ergebnis hat.",
+    "noneApplicable": "Kein Kriterium trifft zu, daher gibt es keine Quote.",
+    "countsLabel": "RGAA-Kriterien nach Status",
+    "pagesHeading": "Quote je Seite",
+    "pageRate": "{rate}: {conforming} konform, {nonConforming} nicht konform, {notApplicable} nicht anwendbar, {notTested} nicht getestet",
+    "noPageRate": "keine Quote, kein Kriterium trifft zu"
+  },
+  "status": {
+    "conforming": "Konform",
+    "nonConforming": "Nicht konform",
+    "notApplicable": "Nicht anwendbar",
+    "notTested": "Nicht getestet"
+  },
+  "report": {
+    "language": "Der Bericht wird auf Französisch geschrieben und folgt dem Musterbericht des RGAA."
+  },
+  "issues": {
+    "filter": "RGAA-Kriterium",
+    "all": "Alle RGAA-Kriterien",
+    "label": "RGAA {number}"
+  },
+  "statement": {
+    "template": "Frankreich (RGAA)",
+    "templateHint": "Auf Französisch, im Format, das der RGAA für die Barrierefreiheitserklärung vorgibt, mit den Quoten des Audits. Nur für ein Audit nach dem RGAA.",
+    "onlyFrance": "Ein Audit nach dem RGAA wird mit der französischen Erklärung erklärt; die anderen Vorlagen werden dafür nicht angeboten.",
+    "suggestedRule": "Die Regel des RGAA: vollständig vereinbar, wenn kein Kriterium nicht konform ist, teilweise vereinbar, wenn mindestens 50 % der Kriterien erfüllt sind, sonst nicht vereinbar. Vollständige Vereinbarkeit wählt immer eine Person.",
+    "sections": {
+      "plans": "Pläne zur Barrierefreiheit",
+      "environment": "Wie die Erklärung erstellt wurde",
+      "recourse": "Rechtsbehelfe"
+    },
+    "fields": {
+      "multiYearPlanUrl": "Adresse des Mehrjahresplans zur Barrierefreiheit",
+      "actionPlanUrl": "Adresse des Aktionsplans dieses Jahres",
+      "technologies": "Technologien, mit denen die Website gebaut ist",
+      "testEnvironment": "Testumgebung",
+      "tools": "Für die Bewertung genutzte Werkzeuge"
+    },
+    "hints": {
+      "plans": "Das Format des RGAA verlinkt den Mehrjahresplan, der vorgeschrieben ist, und den Aktionsplan des laufenden Jahres.",
+      "technologies": "Zum Beispiel: HTML, CSS, JavaScript.",
+      "testEnvironment": "Die Browser und assistiven Technologien, mit denen geprüft wurde, zum Beispiel ein Screenreader mit dem Browser, in dem er genutzt wurde.",
+      "tools": "Der Entwurf nennt Eqlio; ergänzen Sie die anderen genutzten Werkzeuge.",
+      "recourse": "Der Rechtsbehelf beim Défenseur des droits steht in der Erklärung so, wie das Format des RGAA ihn formuliert; hier ist nichts einzugeben.",
+      "pages": "Die Erklärung listet die Adressen der Stichprobenseiten des Audits: {count}."
+    },
+    "missing": {
+      "multiYearPlanUrl": "Die Adresse des Mehrjahresplans",
+      "technologies": "Die verwendeten Technologien",
+      "testEnvironment": "Die Testumgebung"
+    }
+  }
+}

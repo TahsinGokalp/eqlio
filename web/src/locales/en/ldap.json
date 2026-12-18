@@ -1,0 +1,126 @@
+{
+  "heading": "LDAP directory",
+  "intro": "Let users sign in with their user name and password from an LDAP directory, such as Active Directory or OpenLDAP. Eqlio looks the user up with a service account and checks the password with the directory; it does not store it.",
+  "notConfigured": "No directory is set.",
+  "enabledState": "The sign-in page offers signing in with a directory account.",
+  "disabledState": "A directory is saved but turned off; the sign-in page does not offer it.",
+  "connection": {
+    "heading": "Connection",
+    "host": "Server",
+    "hostHint": "Host name or IP address, without ldap:// and without the port; for example dc1.example.org.",
+    "port": "Port"
+  },
+  "security": {
+    "legend": "Encryption",
+    "ldaps": "LDAPS (TLS from the start, usually port 636)",
+    "startTls": "StartTLS (switches to TLS, usually port 389)",
+    "none": "None (not recommended)",
+    "noneWarning": "Without encryption, users' passwords and the service account's password cross the network readable. Use this only for a directory on the same host or a trusted network segment."
+  },
+  "certificate": {
+    "legend": "Server certificate",
+    "verify": "Check the server's certificate",
+    "verifyOffWarning": "Without the check, anyone who can redirect the connection can pose as the directory and read the passwords. Turn it off only for a test.",
+    "trusted": "Trusted CA certificate (optional)",
+    "trustedHint": "For a directory whose certificate comes from your organisation's own CA: paste the CA certificate in PEM format (-----BEGIN CERTIFICATE-----). Leave empty to trust only the system's CAs."
+  },
+  "serviceAccount": {
+    "heading": "Service account",
+    "hint": "Eqlio signs in with this account to find users and read their groups. It needs read access only.",
+    "bindDn": "Service account DN",
+    "bindDnHint": "For example cn=eqlio,ou=services,dc=example,dc=org; in Active Directory also eqlio{'@'}example.org.",
+    "bindPassword": "Service account password"
+  },
+  "bindPasswordHint": "Stored encrypted and never shown again.",
+  "bindPasswordHintStored": "A password is stored. Leave empty to keep it.",
+  "bindPasswordHintUnreadable": "The stored password can no longer be decrypted (the key ring was replaced). Enter it again.",
+  "users": {
+    "heading": "Users",
+    "searchBase": "Search base",
+    "searchBaseHint": "Where users are searched for, with everything below it; for example ou=people,dc=example,dc=org.",
+    "filter": "User filter",
+    "filterHint": "Must find exactly one user. {'{'}username{'}'} stands for what the user types; Eqlio escapes it. Active Directory: (&(objectClass=user)(sAMAccountName={'{'}username{'}'})(!(userAccountControl:1.2.840.113556.1.4.803:=2))).",
+    "email": "E-mail address attribute",
+    "name": "Name attribute (optional)",
+    "nameHint": "Shown when you test a user, for example cn or displayName."
+  },
+  "trustEmailLegend": "E-mail addresses",
+  "trustEmailHint": "Turn this off if users can change their own e-mail address in the directory. Then an address neither links an existing account nor creates one; only accounts already linked to the directory sign in.",
+  "trustEmail": "The directory's e-mail addresses are reliable",
+  "groups": {
+    "hint": "With groups read, the role and the team memberships follow the directory at every sign-in. A group can be entered by its name (cn) or its full DN; teams use the same values.",
+    "source": {
+      "legend": "Groups",
+      "none": "Do not read groups",
+      "attribute": "From an attribute of the user (memberOf)",
+      "search": "Search for the groups that list the user"
+    },
+    "attribute": "Group attribute",
+    "attributeHint": "An attribute of the user with the DNs of their groups, usually memberOf.",
+    "searchBase": "Group search base (optional)",
+    "searchBaseHint": "The user search base when empty.",
+    "filter": "Group filter",
+    "filterHint": "{'{'}dn{'}'} stands for the user's DN and {'{'}username{'}'} for the user name, both escaped. For example (&(objectClass=groupOfNames)(member={'{'}dn{'}'})).",
+    "value": "Group {number}"
+  },
+  "enabled": "Offer sign-in with a directory account",
+  "localSignInHint": "You must have signed in with your directory account yourself first. If the directory stops working, an owner can turn password sign-in back on from the server's command line (see the LDAP guide).",
+  "save": "Save directory",
+  "saved": "The directory settings are saved.",
+  "saveFailed": "The directory settings could not be saved.",
+  "remove": "Remove directory",
+  "removed": "The directory is removed; linked accounts stay linked.",
+  "removeFailed": "The directory could not be removed.",
+  "errors": {
+    "host": "Enter the server's host name or IP address, without ldap:// and without the port.",
+    "port": "Enter a port between 1 and 65535.",
+    "security": "Choose how the connection is encrypted.",
+    "trustedCertificate": "Paste one or more CA certificates in PEM format.",
+    "bindDn": "Enter the service account's DN, at most 1000 characters.",
+    "bindPassword": "Enter the service account's password.",
+    "searchBase": "Enter the DN users are searched under, at most 1000 characters.",
+    "userFilter": "Enter a filter in parentheses that contains {'{'}username{'}'}.",
+    "emailAttribute": "Enter an attribute name, such as mail.",
+    "nameAttribute": "Enter an attribute name, such as cn.",
+    "groupSource": "Choose where groups are read from.",
+    "groupSourceRequired": "Choose where groups are read from before mapping them to roles.",
+    "groupAttribute": "Enter an attribute name, such as memberOf.",
+    "groupSearchBase": "Enter a DN of at most 1000 characters, or leave it empty.",
+    "groupFilter": "Enter a filter in parentheses that contains {'{'}dn{'}'} or {'{'}username{'}'}.",
+    "localSignIn": {
+      "linkFirst": "Sign in with your directory account once yourself before turning password sign-in off, so you cannot lock yourself out.",
+      "notEnabled": "Offer sign-in with a directory account before turning password sign-in off."
+    }
+  },
+  "test": {
+    "heading": "Test the directory",
+    "intro": "Tests use the saved settings; save your changes first.",
+    "connection": "Test the connection",
+    "running": "Testing…",
+    "connectionOk": "Connected, and the service account signed in and read the search base.",
+    "connectionFailed": "The test did not work: {error}",
+    "notConfigured": "Save a directory first.",
+    "error": "The test could not be run.",
+    "userName": "User name to test",
+    "userNameRequired": "Enter a user name.",
+    "password": "Their password (optional)",
+    "passwordHint": "With a password the directory checks it too; it is not stored.",
+    "user": "Test the user",
+    "found": "The user was found.",
+    "foundWithPassword": "The user was found and the password is correct.",
+    "dn": "DN",
+    "email": "E-mail address",
+    "name": "Name",
+    "groups": "Groups",
+    "role": "Role in Eqlio",
+    "roleNotMapped": "Not taken from the directory",
+    "teams": "Teams",
+    "none": "None",
+    "failure": {
+      "notFound": "No single user matches the filter: {error}",
+      "wrongPassword": "The user was found, but the password is wrong.",
+      "disabled": "The account is turned off or locked in the directory.",
+      "directory": "The directory could not be asked: {error}"
+    }
+  }
+}

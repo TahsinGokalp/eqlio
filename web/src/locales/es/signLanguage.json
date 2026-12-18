@@ -1,0 +1,133 @@
+{
+  "title": "Lengua de señas",
+  "back": "Volver al proyecto",
+  "intro": "Vídeos que un intérprete grabó en lengua de señas, con el texto que signa cada uno. Vincule un vídeo a una página, una sección de una página, un documento o un vídeo del sitio: la barra de herramientas para visitantes lo ofrece entonces allí. Cada vídeo también puede insertarse con su propio reproductor.",
+  "publicTitle": "Los vídeos son públicos",
+  "public": "Los navegadores de los visitantes cargan la lista de vídeos de este proyecto y los archivos de vídeo desde esta instalación sin iniciar sesión. La lista incluye el título, el texto escrito y los vínculos de cada vídeo. Suba solo vídeos destinados al sitio público.",
+  "loadFailed": "No se pudieron cargar los vídeos en lengua de señas.",
+  "notFound": "Este proyecto no existe.",
+  "coverage": {
+    "heading": "Cobertura",
+    "homeCovered": "La página de inicio tiene un vídeo en lengua de señas: {url}",
+    "homeMissing": "La página de inicio no tiene vídeo en lengua de señas: {url}",
+    "bitv": "En Alemania, la BITV 2.0 pide a los organismos públicos explicaciones en lengua de señas alemana en la página de inicio (punto de auditoría BITV-4.1).",
+    "scanned": "Páginas del último análisis ({date}) con un vídeo para toda la página: {covered} de {total}.",
+    "noScan": "No hay ningún análisis completado con el que comparar.",
+    "pagesHeading": "Páginas con un vídeo",
+    "none": "Todavía no hay ningún vídeo vinculado a una página.",
+    "page": "Página",
+    "bound": "Vinculado",
+    "videos": "Vídeos",
+    "wholePage": "Toda la página",
+    "sections": "Secciones: {count}",
+    "extra": "También vinculados: documentos {documents}, vídeos {videos}."
+  },
+  "upload": {
+    "heading": "Subir un vídeo",
+    "file": "Archivo de vídeo",
+    "fileHint": "MP4 o WebM, como máximo {size} y {minutes} minutos.",
+    "title": "Título",
+    "language": "Lengua de señas",
+    "choose": "Elija una lengua de señas",
+    "interpreter": "Intérprete (opcional)",
+    "interpreterHint": "Se muestra con el vídeo si el intérprete quiere aparecer.",
+    "transcript": "Texto escrito",
+    "transcriptHint": "El texto que signa el vídeo. Se muestra con el vídeo para quienes no signan.",
+    "submit": "Subir",
+    "uploading": "Subiendo…",
+    "done": "Se subió el vídeo «{title}».",
+    "failed": "No se pudo subir el vídeo."
+  },
+  "errors": {
+    "file": "Elija un vídeo MP4 o WebM dentro de los límites indicados.",
+    "fileRequired": "Elija un archivo de vídeo.",
+    "title": "Escriba un título de 200 caracteres como máximo.",
+    "language": "Elija una lengua de señas.",
+    "interpreter": "Use 200 caracteres como máximo.",
+    "transcript": "Escriba el texto que signa el vídeo.",
+    "url": "Escriba una dirección http o https completa.",
+    "section": "Escriba el texto del encabezado o un selector CSS.",
+    "binding": "El vídeo ya está vinculado allí o la dirección no es válida."
+  },
+  "videos": {
+    "heading": "Vídeos",
+    "empty": "Todavía no hay vídeos en lengua de señas.",
+    "language": "Lengua de señas",
+    "duration": "Duración",
+    "durationUnknown": "No indicada en el archivo",
+    "size": "Archivo",
+    "copies": "Copias más pequeñas",
+    "copiesNone": "Ninguna: ffmpeg no está configurado en esta instalación",
+    "copiesPending": "Creándose",
+    "copiesFailed": "No se pudieron crear",
+    "interpreter": "Intérprete",
+    "transcript": "Texto escrito",
+    "open": "Abrir el archivo",
+    "edit": "Editar datos",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "saved": "Se guardaron los datos.",
+    "delete": "Eliminar",
+    "confirmDelete": "¿Eliminar el vídeo «{title}» con su archivo y sus vínculos?",
+    "deleted": "Se eliminó el vídeo.",
+    "embed": "Código para insertar",
+    "embedHint": "Ponga este código en una página del sitio para mostrar allí el reproductor. Carga el reproductor y el vídeo desde esta instalación.",
+    "embedLabel": "Código para insertar {title}",
+    "embedTitle": "Lengua de señas: {title}"
+  },
+  "bindings": {
+    "heading": "Dónde corresponde",
+    "none": "Aún sin vincular. La barra de herramientas solo ofrece un vídeo donde está vinculado.",
+    "kindLabel": "Vincular a",
+    "kind": {
+      "page": "Página",
+      "section": "Sección de una página",
+      "document": "Documento",
+      "video": "Vídeo"
+    },
+    "kindHint": {
+      "page": "Toda la página en esta dirección.",
+      "section": "Una parte de la página, encontrada por su encabezado o por un selector CSS.",
+      "document": "Un documento como un PDF; se ofrece en cada página que enlaza con él.",
+      "video": "Un archivo de vídeo de una página; el vídeo en lengua de señas se reproduce junto con él."
+    },
+    "url": {
+      "page": "Dirección de la página",
+      "section": "Dirección de la página",
+      "document": "Dirección del documento",
+      "video": "Dirección del archivo de vídeo"
+    },
+    "sectionBy": "Encontrar la sección por",
+    "headingText": "Texto del encabezado",
+    "selector": "Selector CSS",
+    "add": "Vincular",
+    "added": "Se añadió el vínculo.",
+    "remove": "Quitar",
+    "removed": "Se quitó el vínculo.",
+    "failed": "No se pudo guardar el vínculo."
+  },
+  "project": {
+    "intro": "Vídeos grabados en lengua de señas para páginas, secciones, documentos y vídeos del sitio, ofrecidos en la barra de herramientas para visitantes.",
+    "link": "Vídeos en lengua de señas"
+  },
+  "toolbar": {
+    "note": "Este proyecto tiene vídeos en lengua de señas: el código indica su lista para que la barra de herramientas los ofrezca en sus páginas.",
+    "selfHosted": "Para una copia alojada en el sitio, descargue la lista, colóquela junto al script como eqlio-sign-language.json y coloque cada archivo de vídeo en la dirección que indica la lista (relativa a la lista).",
+    "download": "Descargar la lista (JSON)"
+  },
+  "languages": {
+    "tsm": "Lengua de señas turca",
+    "gsg": "Lengua de señas alemana",
+    "asq": "Lengua de señas austriaca",
+    "sgg": "Lengua de señas suizo-alemana",
+    "ase": "Lengua de señas americana",
+    "bfi": "Lengua de señas británica",
+    "fsl": "Lengua de señas francesa",
+    "ssp": "Lengua de signos española",
+    "ise": "Lengua de señas italiana",
+    "dse": "Lengua de señas neerlandesa",
+    "psr": "Lengua de señas portuguesa",
+    "pso": "Lengua de señas polaca",
+    "ils": "Señas internacionales"
+  }
+}

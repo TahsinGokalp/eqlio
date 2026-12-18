@@ -17,6 +17,9 @@ public enum AuditStandard
     /// with the checks BITV 2.0 adds for websites of public bodies.
     /// </summary>
     Bitv,
+
+    /// <summary>The criteria of France's RGAA, in the version the audit was started with, rated by its method.</summary>
+    Rgaa,
 }
 
 /// <summary>The answer to a question of the checklist, as given; what it means depends on the question's kind.</summary>

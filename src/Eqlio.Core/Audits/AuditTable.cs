@@ -93,6 +93,8 @@ public record AuditTableEvidence(long Id, AuditEvidenceKind Kind, string? PageUr
 /// its number and no level.
 /// </param>
 /// <param name="Step">For an audit under BITV 2.0, the test step the row stands for, such as <c>9.1.1.1a</c>.</param>
+/// <param name="CheckedBy">The e-mail addresses of everyone who recorded a result or test step of it.</param>
+/// <param name="ReviewedBy">Who confirmed its results as the second person, when someone did.</param>
 public record AuditTableRow(
     string Number,
     string Name,
@@ -111,14 +113,21 @@ public record AuditTableRow(
     CriterionStatus Status,
     IReadOnlyList<AuditTableEvidence> Evidence,
     string? Clause = null,
-    string? Step = null);
+    string? Step = null,
+    IReadOnlyList<string>? CheckedBy = null,
+    string? ReviewedBy = null,
+    IReadOnlyList<string>? Wcag = null,
+    IReadOnlyList<AuditOutcome>? PageOutcomes = null);
 
 public record AuditTablePage(string Url, string? Title, SamplePageType PageType);
 
 /// <summary>Every success criterion of an audit with the scan's finding, a person's result and the evidence.</summary>
 /// <param name="ScanId">The scan the automated results come from; empty when there is none.</param>
 /// <param name="Standard">What the audit is checked against.</param>
-/// <param name="StandardVersion">For EN 301 549 and BITV 2.0, the version of EN 301 549; null for WCAG.</param>
+/// <param name="StandardVersion">For EN 301 549 and BITV 2.0, the version of EN 301 549; for the RGAA, its version; null for WCAG.</param>
+/// <param name="Round">1 for a first audit, one more for each retest round.</param>
+/// <param name="Findings">The findings recorded in the workspace.</param>
+/// <param name="Comparison">For a retest round, how it compares with the round before.</param>
 public record AuditTable(
     Guid AuditId,
     Guid ProjectId,
@@ -137,7 +146,11 @@ public record AuditTable(
     AuditTableSummary Summary,
     IReadOnlyList<AuditTableRow> Criteria,
     Turkey.AuditStandard Standard = Turkey.AuditStandard.Wcag,
-    string? StandardVersion = null)
+    string? StandardVersion = null,
+    int Round = 1,
+    IReadOnlyList<AuditTableFinding>? Findings = null,
+    AuditRoundComparison? Comparison = null,
+    France.RgaaRates? Rgaa = null)
 {
     /// <summary>The table of an audit, with criterion names in <paramref name="language"/>; null when the audit is not there.</summary>
     public static async Task<AuditTable?> LoadAsync(
@@ -170,7 +183,13 @@ public record AuditTable(
             // Evidence of a page no longer in the sample does not count, like that page's results.
             .Where(e => e.PageUrl is null || results.Pages.Contains(e.PageUrl))
             .ToLookup(e => e.Criterion);
+        var checkedBy = await AuditRounds.CheckedByAsync(db, audit.Id, cancellationToken);
+        var reviews = await db.AuditCriterionReviews.AsNoTracking()
+            .Where(r => r.AuditId == audit.Id)
+            .Select(r => new { r.Criterion, Email = db.Users.Where(u => u.Id == r.ReviewedBy).Select(u => u.Email).FirstOrDefault() })
+            .ToDictionaryAsync(r => r.Criterion, r => r.Email, cancellationToken);
 
+        var rgaa = audit.Standard == Turkey.AuditStandard.Rgaa;
         var rows = AuditCriteria.For(audit)
             .Select(c =>
             {
@@ -206,7 +225,11 @@ public record AuditTable(
                                 : null)),
                     ],
                     AuditCriteria.Clause(audit, c.Number),
-                    AuditCriteria.Step(audit, c.Number));
+                    AuditCriteria.Step(audit, c.Number),
+                    [.. checkedBy[c.Number]],
+                    reviews.GetValueOrDefault(c.Number),
+                    rgaa ? AuditCriteria.RgaaWcag(audit, c.Number) : null,
+                    rgaa ? pageOutcomes : null);
             })
             .ToList();
 
@@ -228,6 +251,22 @@ public record AuditTable(
             AuditStatusRules.Summarize([.. rows.Select(r => r.Status)]),
             rows,
             audit.Standard,
-            AuditCriteria.Version(audit)?.Version);
+            AuditCriteria.StandardVersion(audit),
+            audit.Round,
+            await AuditRounds.FindingsAsync(db, audit.Id, cancellationToken),
+            await AuditRounds.CompareAsync(db, audit, cancellationToken),
+            rgaa ? RgaaRates(rows, results) : null);
+    }
+
+    /// <summary>The RGAA rates of an audit under the RGAA, from its rows and results.</summary>
+    private static France.RgaaRates RgaaRates(IReadOnlyList<AuditTableRow> rows, AuditResults results)
+    {
+        var keys = rows.Select(r => r.Number).ToList();
+        var own = rows.ToDictionary(r => r.Number, r => r.Own, StringComparer.Ordinal);
+        var pages = results.Pages
+            .Select((url, index) => (url, (IReadOnlyDictionary<string, AuditOutcome>)rows.ToDictionary(
+                r => r.Number, r => r.PageOutcomes![index], StringComparer.Ordinal)))
+            .ToList();
+        return France.RgaaRateCalculator.ForAudit(keys, own, pages);
     }
 }

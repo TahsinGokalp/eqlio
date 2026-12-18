@@ -1,0 +1,184 @@
+{
+  "title": "Çalışma alanı: {name}",
+  "titleLoading": "Denetim çalışma alanı",
+  "documentTitle": "Çalışma alanı: {name}",
+  "backToAudit": "Denetime dön",
+  "progress": "{total} ölçütten {checked} tanesinin sonucu var",
+  "round": "Yeniden test turu {round}",
+  "secondReviewOn": "sonuçları ikinci bir kişi onaylar",
+  "notFound": "Bu denetim bulunamadı.",
+  "loadFailed": "Çalışma alanı yüklenemedi. Yeniden deneyin.",
+  "locked": "Bu denetim tamamlandı olarak kilitli. Adımları, sonuçları, bulguları ve kanıtları okunabilir ama değiştirilemez.",
+  "saving": "Kaydediliyor…",
+  "saveFailed": "Değişiklik kaydedilemedi. Yeniden deneyin.",
+  "linkHeading": "Çalışma alanı",
+  "linkIntro": "Her ölçütü her örneklem sayfasında adım adım denetleyin; taramanın bulduğu ve kanıtlar yanınızda olsun. Bulguları kaydedin, ölçütleri ve sayfaları kişilere verin, birbirinizin sonuçlarını onaylayın.",
+  "open": "Çalışma alanını aç",
+  "navigator": "Sayfalar ve ölçütler",
+  "page": "Örneklem sayfası",
+  "wholeCriterion": "Ölçütün tamamı (bütün sayfalar)",
+  "criteria": "Ölçütler",
+  "filter": {
+    "label": "Göster",
+    "all": "Bütün ölçütler",
+    "mine": "Bana atananlar",
+    "open": "Sonucu olmayanlar",
+    "failed": "Kalanlar",
+    "none": "Hiçbir ölçüt eşleşmiyor."
+  },
+  "stepsAnswered": "{total} adımdan {answered} tanesi",
+  "findingCount": "bulgu yok | 1 bulgu | {count} bulgu",
+  "checkedBy": "Denetleyen: {people}",
+  "stepsHeading": "Test adımları",
+  "noSteps": "Bu maddenin test adımı yok. Kontrol listesindeki rehberi kullanın ve sonucu aşağıya kaydedin.",
+  "step": {
+    "heading": "Adım {number}",
+    "do": "Yapılacak",
+    "expect": "Beklenen",
+    "tools": "Araçlar",
+    "result": "Adım {number} sonucu",
+    "note": "Adım {number} notu"
+  },
+  "tool": {
+    "visual": "sayfaya gözle bakmak",
+    "keyboard": "klavye",
+    "screenReader": "ekran okuyucu",
+    "devTools": "tarayıcının geliştirici araçları",
+    "zoom": "tarayıcı yakınlaştırması",
+    "contrastTool": "kontrast denetleyici",
+    "pointer": "fare ya da dokunma",
+    "textSpacing": "metin aralığı stili",
+    "mediaPlayer": "medya oynatıcı",
+    "device": "mobil cihaz"
+  },
+  "result": {
+    "pageHeading": "Bu sayfadaki sonuç",
+    "wholeHeading": "Ölçütün tamamı için sonuç",
+    "suggested": "Adımlara göre sonuç: {outcome}. Sonuca siz karar verirsiniz.",
+    "useSuggested": "Adımların sonucunu kullan",
+    "saved": "Sonuç kaydedildi."
+  },
+  "conflict": {
+    "text": "{user}, siz açtıktan sonra bunu değiştirdi. Hiçbir şeyin üzerine yazılmadı. İkisini karşılaştırıp seçin.",
+    "theirs": "Kaydedilmiş sürüm",
+    "mine": "Sizin sürümünüz",
+    "keepMine": "Benim sürümümü kaydet",
+    "useTheirs": "Kaydedilmiş sürümü kullan",
+    "announce": "Adım {step} başka biri tarafından değiştirildi. İki sürümü karşılaştırın."
+  },
+  "assign": {
+    "criterion": "Ölçütü denetleyen",
+    "page": "Sayfayı denetleyen",
+    "nobody": "Hiç kimse",
+    "saved": "Atama kaydedildi."
+  },
+  "review": {
+    "heading": "İkinci kişinin onayı",
+    "by": "{user} tarafından {date} tarihinde onaylandı.",
+    "confirm": "Bu sonuçları onayla",
+    "withdraw": "Onayı geri çek",
+    "confirmed": "Sonuçlar onaylandı.",
+    "withdrawn": "Onay geri çekildi.",
+    "notAllowed": "Bu sonuçları siz onaylayamazsınız.",
+    "reason": {
+      "notChecked": "Ölçütün henüz onaylanacak bir sonucu yok.",
+      "ownResults": "Bu ölçütün sonuçlarını siz kaydettiniz. Onları başka biri onaylamalı.",
+      "reviewed": "Sonuçlar onaylandı.",
+      "open": "Sonuçlar ikinci bir kişinin onayını bekliyor."
+    }
+  },
+  "secondReview": {
+    "label": "Sonuçları ikinci bir kişi onaylar",
+    "hint": "Denetim kilitlenmeden önce, sonucu olan her ölçütün sonuçlarını kaydetmemiş biri tarafından onaylanması gerekir. Sonuçlar değişirse yeniden onay gerekir."
+  },
+  "finding": {
+    "heading": "Bulgular",
+    "empty": "Bu ölçüt için kaydedilmiş bulgu yok.",
+    "new": "Bulgu kaydet",
+    "add": "Bulguyu kaydet",
+    "save": "Bulguyu kaydet",
+    "edit": "Değiştir",
+    "remove": "Kaldır",
+    "confirmRemove": "“{title}” bulgusu kaldırılsın mı?",
+    "saved": "“{title}” bulgusu kaydedildi.",
+    "removed": "“{title}” bulgusu kaldırıldı.",
+    "title": "Açıklama",
+    "severity": "Şiddet",
+    "users": "Etkilenen kullanıcılar",
+    "pages": "Sayfalar",
+    "pagesHint": "Bulgunun olduğu her örneklem sayfasını işaretleyin; hiçbiri işaretlenmezse bulgu sitenin tamamıyla ilgilidir.",
+    "wholeSite": "Sitenin tamamı",
+    "steps": "Yeniden üretme adımları",
+    "recommendation": "Öneri",
+    "errors": {
+      "title": "En fazla 300 karakterlik bir açıklama girin.",
+      "text": "En fazla 4000 karakter kullanın.",
+      "invalid": "Bulgunun alanlarını denetleyin."
+    }
+  },
+  "users": {
+    "blind": "Görme engelliler",
+    "lowVision": "Az gören kişiler",
+    "colourVision": "Renk körlüğü olan kişiler",
+    "hearing": "İşitme engelliler",
+    "mobility": "Hareket engelliler",
+    "cognitive": "Bilişsel ya da öğrenme güçlüğü olan kişiler",
+    "speech": "Konuşma engelliler",
+    "seizures": "Işığa duyarlı nöbet geçiren kişiler"
+  },
+  "retest": {
+    "label": "“{title}” için yeniden test",
+    "pending": "Henüz yeniden denetlenmedi",
+    "fixed": "Düzeldi",
+    "persists": "Sürüyor",
+    "saved": "“{title}”: {state}.",
+    "conflict": "Bu bulguyu başka biri değiştirdi. Bulgu yeniden yüklendi; yeniden seçin.",
+    "start": "Yeniden test turu başlat",
+    "starting": "Başlatılıyor…",
+    "started": "“{name}” yeniden test turu başlatıldı.",
+    "startFailed": "Yeniden test turu başlatılamadı. Yeniden deneyin.",
+    "hint": "Yeniden test turu bu denetimin standardını ve örneklemini alır. Geçen ölçütler sonuçlarını korur; kalanlar yeniden denetlenir ve her bulgu düzeldi ya da sürüyor olarak işaretlenir. Rapor iki turu karşılaştırır.",
+    "previous": "Önceki tur",
+    "next": "Yeniden test turunu aç"
+  },
+  "context": "Bu sayfada",
+  "automated": {
+    "heading": "Taramanın bulduğu",
+    "counts": "İhlal: {failures}. İncelenecek: {review}.",
+    "none": "Tarama burada bu ölçüt için bir şey bulmadı."
+  },
+  "evidence": {
+    "step": "Ait olduğu yer",
+    "ofResult": "Sonuç",
+    "missing": "Bir dosya seçin ya da bir değer girin.",
+    "invalid": "Kanıtı denetleyin: bir görsel (PNG, JPEG ya da WebP, en fazla 10 MB), tam bir adres ya da bir seçici.",
+    "added": "Kanıt eklendi.",
+    "removed": "Kanıt kaldırıldı."
+  },
+  "shortcuts": {
+    "heading": "Klavye kısayolları",
+    "toggle": "Tek tuşlu kısayolları kullan",
+    "hint": "Varsayılan olarak kapalıdır. Yalnızca metin alanlarının dışında çalışırlar ve buradan yeniden kapatılabilirler.",
+    "criteria": "sonraki ya da önceki ölçüt",
+    "pages": "sonraki ya da önceki sayfa"
+  },
+  "templates": {
+    "heading": "Denetim şablonları",
+    "intro": "Bir standardı, düzeyini ve ikinci kişinin onayını şablon olarak kaydedin, sonraki denetimleri bu şablondan başlatın.",
+    "choose": "Şablondan başlat",
+    "chooseHint": "Aşağıdaki standardı ve ayarları doldurur; bunları yine değiştirebilirsiniz.",
+    "none": "Şablon yok",
+    "empty": "Henüz şablon yok.",
+    "name": "Şablon adı",
+    "nameHint": "Yukarıdaki formda seçilen standardı ve ayarları kaydeder.",
+    "save": "Şablon olarak kaydet",
+    "saved": "“{name}” şablonu kaydedildi.",
+    "remove": "Kaldır",
+    "removed": "“{name}” şablonu kaldırıldı.",
+    "confirmRemove": "“{name}” şablonu kaldırılsın mı? Bu şablondan başlatılan denetimler ayarlarını korur.",
+    "errors": {
+      "name": "En fazla 200 karakterlik bir ad girin.",
+      "taken": "Adı denetleyin: bu adla bir şablon zaten olabilir."
+    }
+  }
+}

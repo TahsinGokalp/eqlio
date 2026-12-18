@@ -28,6 +28,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input'
 import { locales } from '@/i18n'
 import { formatAuditDate } from '@/lib/audits'
+import { useLocaleFormats } from '@/lib/localeFormats'
 import { useDocumentTitle } from '@/lib/documentTitle'
 import { commonErrorMessage } from '@/lib/errors'
 
@@ -37,6 +38,7 @@ import { commonErrorMessage } from '@/lib/errors'
  * files once the mandatory content is there. The organisation is responsible for what it says.
  */
 const { t, locale } = useI18n()
+const { n } = useLocaleFormats()
 const route = useRoute()
 const router = useRouter()
 
@@ -49,13 +51,24 @@ const error = ref<'notFound' | 'loadFailed' | null>(null)
 const template = computed(() => statement.value?.template ?? 'eu')
 const bfsg = computed(() => template.value === 'germany' && form.value.basis === 'bfsg')
 const uk = computed(() => template.value === 'unitedKingdom')
+/** France's statement, drafted from an audit under the RGAA: its plans, technologies and test environment, and fixed recourse. */
+const france = computed(() => template.value === 'france')
 const kindName = computed(() =>
   statement.value
     ? statement.value.content.basis
       ? t(`statements.basis.${statement.value.content.basis}`)
-      : t(`statements.template.${statement.value.template}`)
+      : statement.value.template === 'france'
+        ? t('rgaa.statement.template')
+        : t(`statements.template.${statement.value.template}`)
     : '',
 )
+/** For France, the audit's RGAA rates. */
+const rgaaRates = computed(() => (france.value ? (statement.value?.audit.rgaa ?? null) : null))
+
+/** A rate of the RGAA, given from 0 to 100, as a percentage with up to two decimals. */
+function percent(value: number): string {
+  return n(value / 100, { style: 'percent', maximumFractionDigits: 2 })
+}
 useDocumentTitle(() => (statement.value ? t('statements.editor.documentTitle', { kind: kindName.value }) : undefined))
 
 /** Text fields of the content, edited as strings; empty means not given. */
@@ -82,6 +95,11 @@ type TextField =
   | 'serviceDelivery'
   | 'improvements'
   | 'reportUrl'
+  | 'multiYearPlanUrl'
+  | 'actionPlanUrl'
+  | 'technologies'
+  | 'testEnvironment'
+  | 'tools'
 const textFields: TextField[] = [
   'siteName',
   'organisation',
@@ -105,7 +123,16 @@ const textFields: TextField[] = [
   'serviceDelivery',
   'improvements',
   'reportUrl',
+  'multiYearPlanUrl',
+  'actionPlanUrl',
+  'technologies',
+  'testEnvironment',
+  'tools',
 ]
+/** Address fields, checked as http or https addresses. */
+const urlFields = ['feedbackUrl', 'enforcementUrl', 'reportUrl', 'multiYearPlanUrl', 'actionPlanUrl'] as const
+/** The fields of the statement that only France's template has; its missing-field names come with the RGAA's messages. */
+const frenchFields = ['multiYearPlanUrl', 'technologies', 'testEnvironment']
 
 interface ItemForm {
   key: number
@@ -230,6 +257,8 @@ const fieldOrder = [
   'standard',
   'serviceDescription',
   'serviceDelivery',
+  'multiYearPlanUrl',
+  'actionPlanUrl',
   'status',
   'confirmFull',
   'nonCompliances',
@@ -241,6 +270,9 @@ const fieldOrder = [
   'methodNote',
   'lastReviewedOn',
   'reportUrl',
+  'technologies',
+  'testEnvironment',
+  'tools',
   'feedbackUrl',
   'contactEmail',
   'contactPhone',
@@ -264,7 +296,7 @@ async function focusFirstError() {
 function check(): Record<string, string> {
   const found: Record<string, string> = {}
   const url = /^https?:\/\/\S+$/i
-  for (const field of ['feedbackUrl', 'enforcementUrl', 'reportUrl'] as const) {
+  for (const field of urlFields) {
     const value = form.value[field].trim()
     if (value && !url.test(value)) {
       found[field] = t('statements.editor.errors.url')
@@ -302,7 +334,7 @@ async function save() {
       errors.value = Object.fromEntries(
         Object.keys(failure.fields).map((field) => [
           field,
-          t(`statements.editor.errors.${['feedbackUrl', 'enforcementUrl', 'reportUrl'].includes(field) ? 'url' : field === 'contactEmail' ? 'email' : field === 'nonCompliances' ? 'items' : 'length'}`),
+          t(`statements.editor.errors.${(urlFields as readonly string[]).includes(field) ? 'url' : field === 'contactEmail' ? 'email' : field === 'nonCompliances' ? 'items' : 'length'}`),
         ]),
       )
     } else if (failure instanceof ConflictError && failure.code === 'confirmationRequired') {
@@ -317,6 +349,10 @@ async function save() {
 }
 
 const missing = computed(() => statement.value?.missing ?? [])
+
+function missingLabel(field: string) {
+  return frenchFields.includes(field) ? t(`rgaa.statement.missing.${field}`) : t(`statements.editor.missing.fields.${field}`)
+}
 
 function missingTarget(field: string) {
   return field === 'nonAccessibleContent' ? '#items-heading' : field === 'feedback' ? '#statement-feedbackUrl' : `#statement-${field}`
@@ -400,6 +436,20 @@ function languageName(code: string) {
             })
           }}
         </p>
+        <template v-if="france && rgaaRates">
+          <p v-if="rgaaRates.complete" data-testid="statement-rgaa-rates">
+            {{
+              [
+                rgaaRates.percentage !== null ? t('rgaa.results.percentage', { value: percent(rgaaRates.percentage) }) : t('rgaa.results.noneApplicable'),
+                rgaaRates.average !== null ? t('rgaa.results.average', { value: percent(rgaaRates.average) }) : '',
+              ]
+                .filter(Boolean)
+                .join(' · ')
+            }}
+          </p>
+          <p v-else data-testid="statement-rgaa-rates">{{ t('rgaa.results.notAvailable', { count: rgaaRates.openCells }, rgaaRates.openCells) }}</p>
+          <p>{{ t('rgaa.statement.suggestedRule') }}</p>
+        </template>
         <p v-if="!bfsg" data-testid="statement-suggestion">
           {{ statement.suggested ? t('statements.editor.fromAudit.suggested', { status: t(`statements.status.${statement.suggested}`) }) : t('statements.editor.fromAudit.noSuggestion') }}
           <template v-if="statement.suggested === 'full'"> {{ t('statements.editor.fromAudit.fullChosenByPerson') }}</template>
@@ -417,7 +467,7 @@ function languageName(code: string) {
         <p>{{ t('statements.editor.missing.intro') }}</p>
         <ul class="grid list-disc gap-1 pl-5">
           <li v-for="field in missing" :key="field">
-            <a :href="missingTarget(field)" class="text-primary underline underline-offset-4">{{ t(`statements.editor.missing.fields.${field}`) }}</a>
+            <a :href="missingTarget(field)" class="text-primary underline underline-offset-4">{{ missingLabel(field) }}</a>
           </li>
         </ul>
       </section>
@@ -428,7 +478,7 @@ function languageName(code: string) {
           <FormField id="statement-organisation" v-slot="field" :label="t('statements.editor.fields.organisation')" :error="errors.organisation">
             <Input v-bind="field" v-model="form.organisation" autocomplete="organization" maxlength="300" class="h-9" />
           </FormField>
-          <FormField v-if="uk" id="statement-siteName" v-slot="field" :label="t('statements.editor.fields.siteName')" :error="errors.siteName">
+          <FormField v-if="uk || france" id="statement-siteName" v-slot="field" :label="t('statements.editor.fields.siteName')" :error="errors.siteName">
             <Input v-bind="field" v-model="form.siteName" autocomplete="off" maxlength="300" class="h-9" />
           </FormField>
           <FormField
@@ -470,6 +520,17 @@ function languageName(code: string) {
           </template>
         </fieldset>
 
+        <fieldset v-if="france" class="grid gap-4" data-testid="statement-plans">
+          <legend class="mb-2 text-lg font-semibold">{{ t('rgaa.statement.sections.plans') }}</legend>
+          <p class="text-sm">{{ t('rgaa.statement.hints.plans') }}</p>
+          <FormField id="statement-multiYearPlanUrl" v-slot="field" :label="t('rgaa.statement.fields.multiYearPlanUrl')" :error="errors.multiYearPlanUrl">
+            <Input v-bind="field" v-model="form.multiYearPlanUrl" type="url" autocomplete="url" maxlength="2000" class="h-9" />
+          </FormField>
+          <FormField id="statement-actionPlanUrl" v-slot="field" :label="t('rgaa.statement.fields.actionPlanUrl')" :error="errors.actionPlanUrl">
+            <Input v-bind="field" v-model="form.actionPlanUrl" type="url" autocomplete="url" maxlength="2000" class="h-9" />
+          </FormField>
+        </fieldset>
+
         <fieldset v-if="!bfsg" class="grid gap-3" data-testid="statement-status">
           <legend class="mb-2 text-lg font-semibold">{{ t('statements.editor.sections.status') }}</legend>
           <ChoiceGroup
@@ -483,7 +544,11 @@ function languageName(code: string) {
           />
           <div v-if="needsConfirmation" class="grid gap-2 rounded-md border-2 p-3 text-sm" data-testid="statement-confirm-full">
             <p class="font-semibold">
-              {{ t('statements.editor.confirm.warning', { failed: summary.failed, notEvaluated: summary.notEvaluated }) }}
+              {{
+                rgaaRates
+                  ? t('statements.editor.confirm.warning', { failed: rgaaRates.nonConforming, notEvaluated: rgaaRates.notTested })
+                  : t('statements.editor.confirm.warning', { failed: summary.failed, notEvaluated: summary.notEvaluated })
+              }}
             </p>
             <p>{{ t('statements.editor.confirm.explain') }}</p>
             <label for="statement-confirmFull" class="flex min-h-6 cursor-pointer items-start gap-2">
@@ -559,6 +624,32 @@ function languageName(code: string) {
           <FormField id="statement-reportUrl" v-slot="field" :label="t('statements.editor.fields.reportUrl')" :error="errors.reportUrl">
             <Input v-bind="field" v-model="form.reportUrl" type="url" autocomplete="url" maxlength="2000" class="h-9" />
           </FormField>
+          <template v-if="france">
+            <FormField
+              id="statement-technologies"
+              v-slot="field"
+              :label="t('rgaa.statement.fields.technologies')"
+              :hint="t('rgaa.statement.hints.technologies')"
+              :error="errors.technologies"
+            >
+              <Textarea v-bind="field" v-model="form.technologies" maxlength="4000" class="font-sans" />
+            </FormField>
+            <FormField
+              id="statement-testEnvironment"
+              v-slot="field"
+              :label="t('rgaa.statement.fields.testEnvironment')"
+              :hint="t('rgaa.statement.hints.testEnvironment')"
+              :error="errors.testEnvironment"
+            >
+              <Textarea v-bind="field" v-model="form.testEnvironment" maxlength="4000" class="font-sans" />
+            </FormField>
+            <FormField id="statement-tools" v-slot="field" :label="t('rgaa.statement.fields.tools')" :hint="t('rgaa.statement.hints.tools')" :error="errors.tools">
+              <Textarea v-bind="field" v-model="form.tools" maxlength="4000" class="font-sans" />
+            </FormField>
+            <p class="text-sm" data-testid="statement-pages">
+              {{ t('rgaa.statement.hints.pages', { count: statement.audit.pageUrls?.length ?? statement.audit.samplePages }) }}
+            </p>
+          </template>
         </fieldset>
 
         <fieldset class="grid gap-4">
@@ -580,7 +671,12 @@ function languageName(code: string) {
           </FormField>
         </fieldset>
 
-        <fieldset class="grid gap-4">
+        <fieldset v-if="france" class="grid gap-4" data-testid="statement-recourse">
+          <legend class="mb-2 text-lg font-semibold">{{ t('rgaa.statement.sections.recourse') }}</legend>
+          <p class="text-sm">{{ t('rgaa.statement.hints.recourse') }}</p>
+        </fieldset>
+
+        <fieldset v-else class="grid gap-4">
           <legend class="mb-2 text-lg font-semibold">{{ t(`statements.editor.sections.${enforcementLabels}`) }}</legend>
           <template v-if="uk">
             <p class="text-sm">{{ t('statements.editor.hints.ukEnforcement') }}</p>

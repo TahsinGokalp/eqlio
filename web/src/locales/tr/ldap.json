@@ -1,0 +1,126 @@
+{
+  "heading": "LDAP dizini",
+  "intro": "Kullanıcılar Active Directory ya da OpenLDAP gibi bir LDAP dizinindeki kullanıcı adı ve parolalarıyla giriş yapabilsin. Eqlio kullanıcıyı bir hizmet hesabıyla bulur, parolayı dizine doğrulatır ve saklamaz.",
+  "notConfigured": "Dizin ayarlanmamış.",
+  "enabledState": "Giriş sayfası dizin hesabıyla girişi sunuyor.",
+  "disabledState": "Bir dizin kayıtlı ama kapalı; giriş sayfası onu sunmuyor.",
+  "connection": {
+    "heading": "Bağlantı",
+    "host": "Sunucu",
+    "hostHint": "ldap:// ve port olmadan ana makine adı ya da IP adresi; örneğin dc1.example.org.",
+    "port": "Port"
+  },
+  "security": {
+    "legend": "Şifreleme",
+    "ldaps": "LDAPS (baştan TLS, genellikle 636 portu)",
+    "startTls": "StartTLS (TLS'ye geçer, genellikle 389 portu)",
+    "none": "Yok (önerilmez)",
+    "noneWarning": "Şifreleme olmadan kullanıcıların parolaları ve hizmet hesabının parolası ağda okunabilir biçimde gider. Bunu yalnızca aynı makinedeki ya da güvenilir bir ağ bölümündeki bir dizin için kullanın."
+  },
+  "certificate": {
+    "legend": "Sunucu sertifikası",
+    "verify": "Sunucunun sertifikasını denetle",
+    "verifyOffWarning": "Denetim olmadan, bağlantıyı yönlendirebilen biri kendini dizin gibi gösterip parolaları okuyabilir. Yalnızca deneme için kapatın.",
+    "trusted": "Güvenilen CA sertifikası (isteğe bağlı)",
+    "trustedHint": "Sertifikası kurumunuzun kendi CA'sından gelen bir dizin için CA sertifikasını PEM biçiminde yapıştırın (-----BEGIN CERTIFICATE-----). Yalnızca sistemin CA'larına güvenmek için boş bırakın."
+  },
+  "serviceAccount": {
+    "heading": "Hizmet hesabı",
+    "hint": "Eqlio kullanıcıları bulmak ve gruplarını okumak için bu hesapla bağlanır. Yalnızca okuma izni yeterli.",
+    "bindDn": "Hizmet hesabının DN'i",
+    "bindDnHint": "Örneğin cn=eqlio,ou=services,dc=example,dc=org; Active Directory'de eqlio{'@'}example.org da olur.",
+    "bindPassword": "Hizmet hesabının parolası"
+  },
+  "bindPasswordHint": "Şifreli saklanır ve bir daha gösterilmez.",
+  "bindPasswordHintStored": "Bir parola kayıtlı. Korumak için boş bırakın.",
+  "bindPasswordHintUnreadable": "Kayıtlı parolanın şifresi artık çözülemiyor (anahtar halkası değişmiş). Parolayı yeniden girin.",
+  "users": {
+    "heading": "Kullanıcılar",
+    "searchBase": "Arama tabanı",
+    "searchBaseHint": "Kullanıcıların altında aranacağı yer; örneğin ou=people,dc=example,dc=org.",
+    "filter": "Kullanıcı süzgeci",
+    "filterHint": "Tam olarak bir kullanıcı bulmalı. {'{'}username{'}'} kullanıcının yazdığı addır; Eqlio onu kaçışlar. Active Directory: (&(objectClass=user)(sAMAccountName={'{'}username{'}'})(!(userAccountControl:1.2.840.113556.1.4.803:=2))).",
+    "email": "E-posta adresi özniteliği",
+    "name": "Ad özniteliği (isteğe bağlı)",
+    "nameHint": "Bir kullanıcıyı sınarken gösterilir, örneğin cn ya da displayName."
+  },
+  "trustEmailLegend": "E-posta adresleri",
+  "trustEmailHint": "Kullanıcılar dizinde kendi e-posta adreslerini değiştirebiliyorsa bunu kapatın. O zaman bir adres ne var olan bir hesaba bağlanır ne de hesap açar; yalnızca dizine önceden bağlanmış hesaplar giriş yapar.",
+  "trustEmail": "Dizindeki e-posta adresleri güvenilir",
+  "groups": {
+    "hint": "Gruplar okunursa rol ve ekip üyelikleri her girişte dizine göre güncellenir. Bir grup adıyla (cn) ya da tam DN'iyle girilebilir; ekipler de aynı değerleri kullanır.",
+    "source": {
+      "legend": "Gruplar",
+      "none": "Grupları okuma",
+      "attribute": "Kullanıcının bir özniteliğinden (memberOf)",
+      "search": "Kullanıcıyı listeleyen grupları ara"
+    },
+    "attribute": "Grup özniteliği",
+    "attributeHint": "Kullanıcının gruplarının DN'lerini taşıyan öznitelik, genellikle memberOf.",
+    "searchBase": "Grup arama tabanı (isteğe bağlı)",
+    "searchBaseHint": "Boşsa kullanıcı arama tabanı kullanılır.",
+    "filter": "Grup süzgeci",
+    "filterHint": "{'{'}dn{'}'} kullanıcının DN'i, {'{'}username{'}'} kullanıcı adıdır; ikisi de kaçışlanır. Örneğin (&(objectClass=groupOfNames)(member={'{'}dn{'}'})).",
+    "value": "Grup {number}"
+  },
+  "enabled": "Dizin hesabıyla girişi sun",
+  "localSignInHint": "Önce kendiniz dizin hesabınızla giriş yapmış olmalısınız. Dizin çalışmazsa bir sahip parola ile girişi sunucunun komut satırından yeniden açabilir (LDAP rehberine bakın).",
+  "save": "Dizini kaydet",
+  "saved": "Dizin ayarları kaydedildi.",
+  "saveFailed": "Dizin ayarları kaydedilemedi.",
+  "remove": "Dizini kaldır",
+  "removed": "Dizin kaldırıldı; bağlı hesaplar bağlı kalır.",
+  "removeFailed": "Dizin kaldırılamadı.",
+  "errors": {
+    "host": "Sunucunun ana makine adını ya da IP adresini ldap:// ve port olmadan girin.",
+    "port": "1 ile 65535 arasında bir port girin.",
+    "security": "Bağlantının nasıl şifreleneceğini seçin.",
+    "trustedCertificate": "PEM biçiminde bir ya da daha çok CA sertifikası yapıştırın.",
+    "bindDn": "Hizmet hesabının DN'ini girin, en çok 1000 karakter.",
+    "bindPassword": "Hizmet hesabının parolasını girin.",
+    "searchBase": "Kullanıcıların altında aranacağı DN'i girin, en çok 1000 karakter.",
+    "userFilter": "Parantez içinde, {'{'}username{'}'} içeren bir süzgeç girin.",
+    "emailAttribute": "mail gibi bir öznitelik adı girin.",
+    "nameAttribute": "cn gibi bir öznitelik adı girin.",
+    "groupSource": "Grupların nereden okunacağını seçin.",
+    "groupSourceRequired": "Grupları rollere eşlemeden önce nereden okunacaklarını seçin.",
+    "groupAttribute": "memberOf gibi bir öznitelik adı girin.",
+    "groupSearchBase": "En çok 1000 karakterlik bir DN girin ya da boş bırakın.",
+    "groupFilter": "Parantez içinde, {'{'}dn{'}'} ya da {'{'}username{'}'} içeren bir süzgeç girin.",
+    "localSignIn": {
+      "linkFirst": "Kendinizi dışarıda bırakmamak için parola ile girişi kapatmadan önce bir kez kendi dizin hesabınızla giriş yapın.",
+      "notEnabled": "Parola ile girişi kapatmadan önce dizin hesabıyla girişi sunun."
+    }
+  },
+  "test": {
+    "heading": "Dizini sına",
+    "intro": "Sınamalar kayıtlı ayarları kullanır; önce değişikliklerinizi kaydedin.",
+    "connection": "Bağlantıyı sına",
+    "running": "Sınanıyor…",
+    "connectionOk": "Bağlanıldı; hizmet hesabı giriş yaptı ve arama tabanını okudu.",
+    "connectionFailed": "Sınama başarısız: {error}",
+    "notConfigured": "Önce bir dizin kaydedin.",
+    "error": "Sınama çalıştırılamadı.",
+    "userName": "Sınanacak kullanıcı adı",
+    "userNameRequired": "Bir kullanıcı adı girin.",
+    "password": "Kullanıcının parolası (isteğe bağlı)",
+    "passwordHint": "Parola verilirse dizin onu da denetler; saklanmaz.",
+    "user": "Kullanıcıyı sına",
+    "found": "Kullanıcı bulundu.",
+    "foundWithPassword": "Kullanıcı bulundu ve parola doğru.",
+    "dn": "DN",
+    "email": "E-posta adresi",
+    "name": "Ad",
+    "groups": "Gruplar",
+    "role": "Eqlio'daki rol",
+    "roleNotMapped": "Dizinden alınmıyor",
+    "teams": "Ekipler",
+    "none": "Yok",
+    "failure": {
+      "notFound": "Süzgece uyan tek bir kullanıcı yok: {error}",
+      "wrongPassword": "Kullanıcı bulundu ama parola yanlış.",
+      "disabled": "Hesap dizinde kapalı ya da kilitli.",
+      "directory": "Dizine sorulamadı: {error}"
+    }
+  }
+}

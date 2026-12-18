@@ -50,6 +50,30 @@ public static class RuleTexts
     /// <summary>The number of rules with a name or description in <paramref name="language"/>, for tests.</summary>
     public static int Count(string language) => Texts.TryGetValue(language, out var texts) ? texts.Count : 0;
 
+    /// <summary>The English help page of the rule as Markdown, without its front matter; null when it has none.</summary>
+    public static string? HelpMarkdown(string ruleId)
+    {
+        if (!HelpPages.Contains(ruleId))
+        {
+            return null;
+        }
+
+        using var stream = typeof(RuleTexts).Assembly.GetManifestResourceStream(HelpPrefix + ruleId);
+        if (stream is null)
+        {
+            return null;
+        }
+
+        using var reader = new StreamReader(stream);
+        var text = reader.ReadToEnd().Replace("\r\n", "\n", StringComparison.Ordinal);
+        if (text.StartsWith("---\n", StringComparison.Ordinal) && text.IndexOf("\n---\n", 4, StringComparison.Ordinal) is var end and > 0)
+        {
+            text = text[(end + 5)..];
+        }
+
+        return text.Trim();
+    }
+
     /// <summary>The address of the rule's help page under the installation's address, or null when it has none.</summary>
     public static string? HelpPageUrl(string? installationUrl, string ruleId) =>
         installationUrl is { Length: > 0 } && HelpPages.Contains(ruleId)

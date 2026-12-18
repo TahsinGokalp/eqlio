@@ -40,6 +40,39 @@
           }
         }
       ]
+    },
+    {
+      "clientId": "http://localhost/api/auth/saml/metadata",
+      "name": "Eqlio (SAML)",
+      "enabled": true,
+      "protocol": "saml",
+      "frontchannelLogout": false,
+      "redirectUris": ["http://localhost/api/auth/saml/acs"],
+      "attributes": {
+        "saml.client.signature": "false",
+        "saml.server.signature": "true",
+        "saml.assertion.signature": "true",
+        "saml.signature.algorithm": "RSA_SHA256",
+        "saml.encrypt": "false",
+        "saml.authnstatement": "true",
+        "saml_name_id_format": "username",
+        "saml.force.name.id.format": "true",
+        "saml_assertion_consumer_url_post": "http://localhost/api/auth/saml/acs"
+      },
+      "protocolMappers": [
+        {
+          "name": "email",
+          "protocol": "saml",
+          "protocolMapper": "saml-user-property-mapper",
+          "config": { "user.attribute": "email", "attribute.name": "email", "attribute.nameformat": "Basic" }
+        },
+        {
+          "name": "groups",
+          "protocol": "saml",
+          "protocolMapper": "saml-group-membership-mapper",
+          "config": { "attribute.name": "groups", "full.path": "false", "single": "false", "attribute.nameformat": "Basic" }
+        }
+      ]
     }
   ],
   "users": [

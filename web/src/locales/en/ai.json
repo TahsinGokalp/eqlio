@@ -14,7 +14,11 @@
     "altText": "Suggest alternative text",
     "altTextHint": "Suggests text alternatives for images from the image and its surroundings. Needs a model that can see images; the image itself is sent to the provider.",
     "summary": "Summarise a scan",
-    "summaryHint": "Summarises a finished scan for managers: the most important issues, who is affected most, the three fixes that gain the most and the change since the last scan. Only counts, rule and criterion names and the comparison are sent; no page content."
+    "summaryHint": "Summarises a finished scan for managers: the most important issues, who is affected most, the three fixes that gain the most and the change since the last scan. Only counts, rule and criterion names and the comparison are sent; no page content.",
+    "assistant": "Answer questions about a project",
+    "assistantHint": "Answers questions about a project's results in a chat on the project page, reading issues, scans, comparisons, rule help and WCAG criteria with read-only tools. Needs a model that can call tools. Markup, page addresses and comments of the project are sent to the provider.",
+    "review": "Review wording",
+    "reviewHint": "Reviews link and button texts, headings and labels, and plain language on a scan's pages when a person starts a review. The pages' text, link addresses, headings and labels are sent to the provider. Text alternatives are reviewed with the model of “Suggest alternative text”."
   },
   "providers": {
     "title": "Providers",
@@ -126,5 +130,28 @@
     "deleting": "Deleting…",
     "deleted": "Provider deleted.",
     "failed": "The provider could not be deleted. Try again."
+  },
+  "assistant": {
+    "title": "Assistant conversations",
+    "hint": "Conversations belong to the person who asked; nobody else can read them. They are deleted after the days below without a new question.",
+    "keepDays": "Keep conversations for (days)",
+    "keepDaysHint": "From the last question, {min} to {max} days.",
+    "keepDaysError": "Enter a whole number from {min} to {max}.",
+    "daily": "Requests per person per day",
+    "dailyHint": "Requests to the model in 24 hours; a question takes one, and one more for each time the model reads data. Leave empty for no limit.",
+    "dailyError": "Enter a whole number from 1 to {max}, or leave it empty.",
+    "save": "Save assistant settings",
+    "saved": "Assistant settings saved.",
+    "failed": "The assistant settings could not be saved. Try again.",
+    "loadFailed": "The assistant settings could not be loaded."
+  },
+  "review": {
+    "title": "AI review",
+    "hint": "Which reviews people may start on a scan. Each one is switched on or off on its own; a review also needs a model.",
+    "legend": "Offered reviews",
+    "save": "Save review settings",
+    "saved": "Review settings saved.",
+    "failed": "The review settings could not be saved. Try again.",
+    "loadFailed": "The review settings could not be loaded."
   }
 }

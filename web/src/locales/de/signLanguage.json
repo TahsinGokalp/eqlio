@@ -1,0 +1,133 @@
+{
+  "title": "Gebärdensprache",
+  "back": "Zurück zum Projekt",
+  "intro": "Videos, die eine Dolmetscherin oder ein Dolmetscher in Gebärdensprache aufgenommen hat, mit dem Text, den jedes gebärdet. Verknüpfen Sie ein Video mit einer Seite, einem Abschnitt einer Seite, einem Dokument oder einem Video der Website: Die Besucher-Werkzeugleiste bietet es dann dort an. Jedes Video lässt sich außerdem mit einem eigenen Player einbetten.",
+  "publicTitle": "Die Videos sind öffentlich",
+  "public": "Die Browser der Besucher laden die Liste der Videos dieses Projekts und die Videodateien ohne Anmeldung von dieser Installation. Die Liste enthält Titel, Text und Verknüpfungen jedes Videos. Laden Sie nur Videos hoch, die für die öffentliche Website bestimmt sind.",
+  "loadFailed": "Die Gebärdensprachvideos konnten nicht geladen werden.",
+  "notFound": "Dieses Projekt gibt es nicht.",
+  "coverage": {
+    "heading": "Abdeckung",
+    "homeCovered": "Die Startseite hat ein Gebärdensprachvideo: {url}",
+    "homeMissing": "Die Startseite hat kein Gebärdensprachvideo: {url}",
+    "bitv": "In Deutschland verlangt die BITV 2.0 von öffentlichen Stellen Erläuterungen in Deutscher Gebärdensprache auf der Startseite (Prüfpunkt BITV-4.1).",
+    "scanned": "Seiten des letzten Scans ({date}) mit einem Video für die ganze Seite: {covered} von {total}.",
+    "noScan": "Es gibt keinen abgeschlossenen Scan zum Vergleich.",
+    "pagesHeading": "Seiten mit einem Video",
+    "none": "Noch ist kein Video mit einer Seite verknüpft.",
+    "page": "Seite",
+    "bound": "Verknüpft",
+    "videos": "Videos",
+    "wholePage": "Ganze Seite",
+    "sections": "Abschnitte: {count}",
+    "extra": "Außerdem verknüpft: Dokumente {documents}, Videos {videos}."
+  },
+  "upload": {
+    "heading": "Video hochladen",
+    "file": "Videodatei",
+    "fileHint": "MP4 oder WebM, höchstens {size} und {minutes} Minuten lang.",
+    "title": "Titel",
+    "language": "Gebärdensprache",
+    "choose": "Gebärdensprache wählen",
+    "interpreter": "Dolmetscher/in (optional)",
+    "interpreterHint": "Wird mit dem Video angezeigt, wenn die Person genannt werden möchte.",
+    "transcript": "Text",
+    "transcriptHint": "Der Text, den das Video gebärdet. Er wird für Menschen, die nicht gebärden, mit dem Video angezeigt.",
+    "submit": "Hochladen",
+    "uploading": "Wird hochgeladen …",
+    "done": "Das Video „{title}“ wurde hochgeladen.",
+    "failed": "Das Video konnte nicht hochgeladen werden."
+  },
+  "errors": {
+    "file": "Wählen Sie ein MP4- oder WebM-Video innerhalb der angegebenen Grenzen.",
+    "fileRequired": "Wählen Sie eine Videodatei.",
+    "title": "Geben Sie einen Titel mit höchstens 200 Zeichen ein.",
+    "language": "Wählen Sie eine Gebärdensprache.",
+    "interpreter": "Verwenden Sie höchstens 200 Zeichen.",
+    "transcript": "Geben Sie den Text ein, den das Video gebärdet.",
+    "url": "Geben Sie eine vollständige http- oder https-Adresse ein.",
+    "section": "Geben Sie den Text der Überschrift oder einen CSS-Selektor ein.",
+    "binding": "Das Video ist dort schon verknüpft, oder die Adresse ist ungültig."
+  },
+  "videos": {
+    "heading": "Videos",
+    "empty": "Es gibt noch keine Gebärdensprachvideos.",
+    "language": "Gebärdensprache",
+    "duration": "Länge",
+    "durationUnknown": "In der Datei nicht angegeben",
+    "size": "Datei",
+    "copies": "Kleinere Kopien",
+    "copiesNone": "Keine: ffmpeg ist auf dieser Installation nicht eingerichtet",
+    "copiesPending": "Werden erstellt",
+    "copiesFailed": "Konnten nicht erstellt werden",
+    "interpreter": "Dolmetscher/in",
+    "transcript": "Text",
+    "open": "Datei öffnen",
+    "edit": "Angaben bearbeiten",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "saved": "Die Angaben wurden gespeichert.",
+    "delete": "Löschen",
+    "confirmDelete": "Das Video „{title}“ mit seiner Datei und seinen Verknüpfungen löschen?",
+    "deleted": "Das Video wurde gelöscht.",
+    "embed": "Einbettungscode",
+    "embedHint": "Fügen Sie diesen Code in eine Seite der Website ein, um den Player dort zu zeigen. Er lädt Player und Video von dieser Installation.",
+    "embedLabel": "Einbettungscode für {title}",
+    "embedTitle": "Gebärdensprache: {title}"
+  },
+  "bindings": {
+    "heading": "Wohin es gehört",
+    "none": "Noch nicht verknüpft. Die Werkzeugleiste bietet ein Video nur dort an, wo es verknüpft ist.",
+    "kindLabel": "Verknüpfen mit",
+    "kind": {
+      "page": "Seite",
+      "section": "Abschnitt einer Seite",
+      "document": "Dokument",
+      "video": "Video"
+    },
+    "kindHint": {
+      "page": "Die ganze Seite unter dieser Adresse.",
+      "section": "Ein Teil der Seite, gefunden über seine Überschrift oder einen CSS-Selektor.",
+      "document": "Ein Dokument wie ein PDF; wird auf jeder Seite angeboten, die darauf verlinkt.",
+      "video": "Eine Videodatei auf einer Seite; das Gebärdensprachvideo läuft mit ihr zusammen."
+    },
+    "url": {
+      "page": "Adresse der Seite",
+      "section": "Adresse der Seite",
+      "document": "Adresse des Dokuments",
+      "video": "Adresse der Videodatei"
+    },
+    "sectionBy": "Abschnitt finden über",
+    "headingText": "Text der Überschrift",
+    "selector": "CSS-Selektor",
+    "add": "Verknüpfen",
+    "added": "Die Verknüpfung wurde hinzugefügt.",
+    "remove": "Entfernen",
+    "removed": "Die Verknüpfung wurde entfernt.",
+    "failed": "Die Verknüpfung konnte nicht gespeichert werden."
+  },
+  "project": {
+    "intro": "Aufgenommene Gebärdensprachvideos für Seiten, Abschnitte, Dokumente und Videos der Website, angeboten in der Besucher-Werkzeugleiste.",
+    "link": "Gebärdensprachvideos"
+  },
+  "toolbar": {
+    "note": "Dieses Projekt hat Gebärdensprachvideos: Der Code nennt ihre Liste, damit die Werkzeugleiste sie auf ihren Seiten anbietet.",
+    "selfHosted": "Für eine auf der Website gehostete Kopie laden Sie die Liste herunter, legen sie als eqlio-sign-language.json neben das Skript und jede Videodatei an die Adresse, die die Liste nennt (relativ zur Liste).",
+    "download": "Liste herunterladen (JSON)"
+  },
+  "languages": {
+    "tsm": "Türkische Gebärdensprache",
+    "gsg": "Deutsche Gebärdensprache",
+    "asq": "Österreichische Gebärdensprache",
+    "sgg": "Deutschschweizer Gebärdensprache",
+    "ase": "Amerikanische Gebärdensprache",
+    "bfi": "Britische Gebärdensprache",
+    "fsl": "Französische Gebärdensprache",
+    "ssp": "Spanische Gebärdensprache",
+    "ise": "Italienische Gebärdensprache",
+    "dse": "Niederländische Gebärdensprache",
+    "psr": "Portugiesische Gebärdensprache",
+    "pso": "Polnische Gebärdensprache",
+    "ils": "International Sign"
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "title": "AI-beoordeling",
+  "back": "Terug naar de scanresultaten",
+  "intro": "Regels controleren of er een tekstalternatief, linknaam of label is; ze kunnen niet beoordelen of de formulering zinvol is. Een AI-model leest de pagina's van deze scan en wijst op tekstalternatieven die niet bij de afbeelding passen, link- en knopteksten die op zichzelf onduidelijk zijn, vage koppen en labels en moeilijk leesbare tekst.",
+  "link": "AI-beoordeling van formuleringen: tekstalternatieven, links, koppen, eenvoudige taal",
+  "notFound": "Deze scan bestaat niet.",
+  "loadFailed": "De AI-beoordeling kon niet worden geladen. Probeer het opnieuw.",
+  "suggestionsTitle": "Suggesties, geen overtredingen",
+  "suggestions": "Bevindingen van de AI-beoordeling tellen niet als problemen en veranderen de score niet. Elke bevinding heeft een mens nodig: leg haar vast als probleem als het er een is, of markeer haar als geen probleem. Het model kan zich in beide richtingen vergissen.",
+  "disabled": "De AI-beoordeling staat uit: er wordt geen beoordeling aangeboden, of er is in de AI-instellingen geen model voor gekozen.",
+  "done": "De beoordeling is klaar. Geen bevinding om te bekijken. | De beoordeling is klaar. 1 bevinding om te bekijken. | De beoordeling is klaar. {count} bevindingen om te bekijken.",
+  "started": "De beoordeling is begonnen: {pages} pagina's, hoogstens {requests} verzoeken.",
+  "start": {
+    "heading": "Een beoordeling starten",
+    "kinds": "Beoordelingen",
+    "off": "Uitgeschakeld in de AI-instellingen.",
+    "noVisionModel": "Heeft een model nodig dat afbeeldingen kan zien, gekozen voor ‘Alternatieve tekst voorstellen’ in de AI-instellingen.",
+    "noModel": "Heeft een model nodig, gekozen voor ‘Formulering beoordelen’ in de AI-instellingen.",
+    "pages": "Pagina's",
+    "allPages": "Alle pagina's die deze scan controleerde | De pagina die deze scan controleerde | Alle {count} pagina's die deze scan controleerde",
+    "noSample": "De steekproefpagina's van een audit (geen audit van dit project heeft een steekproefpagina in deze scan)",
+    "sample": "Alleen de steekproefpagina's van een audit",
+    "audit": "Audit",
+    "chooseAudit": "Kies een audit.",
+    "auditOption": "{name} ({pages} pagina's in deze scan)",
+    "chooseKind": "Kies minstens één beoordeling.",
+    "planFailed": "Het aantal verzoeken kon niet worden berekend. Probeer het opnieuw.",
+    "busy": "Er loopt een beoordeling",
+    "continue": "Doorgaan",
+    "dialogTitle": "AI-beoordeling starten?",
+    "dialogBody": "De tekst van de pagina's, linkadressen, koppen, labels en voor tekstalternatieven afbeeldingen van de plaatjes gaan naar {providers}. Er wordt niets verzonden voordat u start.",
+    "planPages": "Pagina's",
+    "planRequests": "Verzoeken, hoogstens",
+    "planTokens": "Invoertokens",
+    "tokensValue": "ongeveer {tokens}",
+    "costHint": "Eén verzoek per pagina en beoordeling met iets te beoordelen; pagina's zonder iets te beoordelen sturen er geen. Het aantal tokens is een ruwe schatting; de kosten volgen de telling van de aanbieder.",
+    "confirmSignIn": "Dit project meldt zich aan op zijn site. Ik ga ermee akkoord dat pagina's die alleen aangemelde mensen zien naar de aanbieder worden verzonden.",
+    "confirmRequired": "Bevestig dat pagina's achter de aanmelding mogen worden verzonden, of annuleer.",
+    "sending": "Starten…",
+    "confirm": "Starten | Starten (hoogstens 1 verzoek) | Starten (hoogstens {count} verzoeken)",
+    "failed": "De beoordeling kon niet worden gestart. Probeer het opnieuw.",
+    "errors": {
+      "notConfigured": "Een gekozen beoordeling heeft geen model meer. Bekijk de AI-instellingen.",
+      "signInConfirmationRequired": "Bevestig dat pagina's achter de aanmelding mogen worden verzonden, of annuleer.",
+      "running": "Er loopt al een beoordeling van deze scan. Wacht tot die klaar is.",
+      "nothingToReview": "Geen van deze pagina's heeft iets voor de gekozen beoordelingen.",
+      "reviewOff": "Een gekozen beoordeling is uitgeschakeld in de AI-instellingen."
+    }
+  },
+  "kind": {
+    "altText": "Tekstalternatieven van afbeeldingen",
+    "links": "Link- en knopteksten",
+    "headings": "Koppen en labels",
+    "plainLanguage": "Eenvoudige taal"
+  },
+  "kindHint": {
+    "altText": "Of een bestaand tekstalternatief zegt wat de afbeelding daar belangrijks laat zien. Afbeeldingen zonder alternatief staan bij de voorstellen voor alternatieve tekst.",
+    "links": "Of een link of knop op zichzelf gelezen zegt waar hij heen gaat of wat hij doet, en of dezelfde tekst naar verschillende plekken leidt.",
+    "headings": "Of koppen de inhoud eronder beschrijven en labels zeggen waarvoor een veld is.",
+    "plainLanguage": "Lange zinnen, onverklaarde afkortingen en vakjargon, beoordeeld in de taal van de pagina. Alleen pagina's in het Engels, Turks, Duits, Frans, Spaans, Italiaans, Nederlands, Portugees of Pools worden beoordeeld."
+  },
+  "run": {
+    "heading": "Laatste beoordeling",
+    "status": {
+      "reading": "De pagina's worden gelezen.",
+      "reviewing": "Het model wordt gevraagd.",
+      "completed": "Klaar."
+    },
+    "counts": "{pages} pagina's: {done} beoordeeld, {failed} mislukt.",
+    "requests": "{sent} van hoogstens {planned} verzoeken verzonden.",
+    "started": "Gestart {date}: {kinds}."
+  },
+  "findings": {
+    "heading": "Bevindingen",
+    "kind": "Beoordeling",
+    "allKinds": "Alle beoordelingen",
+    "status": "Tonen",
+    "filter": {
+      "open": "Te bekijken",
+      "accepted": "Vastgelegd als problemen",
+      "dismissed": "Geen probleem",
+      "all": "Alle"
+    },
+    "none": "Het model vond niets om op te wijzen.",
+    "notYet": "Er is nog geen beoordeling van deze scan gedaan.",
+    "count": "{shown} van {total} bevindingen getoond."
+  },
+  "finding": {
+    "heading": "{number}. {kind}",
+    "aiSuggestion": "AI-suggestie, een mens moet kijken",
+    "status": {
+      "open": "Te bekijken",
+      "dismissed": "Geen probleem",
+      "accepted": "Vastgelegd als probleem"
+    },
+    "page": "Pagina",
+    "selector": "Element",
+    "problem": "Reden",
+    "suggestion": "Voorgestelde formulering",
+    "imageAlt": "De afbeelding zoals het model haar zag; het huidige alternatief is ‘{alt}’",
+    "writtenBy": "Geschreven door het AI-model {model}.",
+    "openIssue": "Het probleem openen",
+    "record": "Als probleem vastleggen",
+    "dismiss": "Geen probleem",
+    "reopen": "Opnieuw bekijken",
+    "reopened": "De bevinding is weer open.",
+    "dismissed": "Gemarkeerd als geen probleem.",
+    "failed": "De bevinding kon niet worden gewijzigd. Probeer het opnieuw."
+  },
+  "excerpt": {
+    "altText": "Huidig alternatief",
+    "links": "Tekst",
+    "headings": "Kop of label",
+    "plainLanguage": "Alinea"
+  },
+  "confidence": {
+    "low": "Lage zekerheid",
+    "medium": "Gemiddelde zekerheid",
+    "high": "Hoge zekerheid"
+  },
+  "record": {
+    "title": "Als probleem vastleggen",
+    "body": "De bevinding wordt een handmatig probleem van het project, gemarkeerd als afkomstig uit de AI-beoordeling. Daarna wordt het behandeld als elk ander probleem.",
+    "issueTitle": "Titel",
+    "criterion": "Succescriterium",
+    "impact": "Ernst",
+    "titleRequired": "Vul een titel in.",
+    "done": "Vastgelegd als probleem.",
+    "failed": "Het probleem kon niet worden vastgelegd. Probeer het opnieuw.",
+    "confirm": "Het probleem vastleggen"
+  },
+  "impact": {
+    "critical": "Kritiek",
+    "serious": "Ernstig",
+    "moderate": "Matig",
+    "minor": "Gering"
+  }
+}

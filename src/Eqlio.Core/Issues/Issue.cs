@@ -88,6 +88,24 @@ public class Issue
     /// <summary>A manual issue's severity: <c>critical</c>, <c>serious</c>, <c>moderate</c> or <c>minor</c>.</summary>
     public string? Impact { get; set; }
 
+    /// <summary>
+    /// For a manual issue recorded from an observation of an assistive technology or user test session, that session;
+    /// empty otherwise or once the session is deleted.
+    /// </summary>
+    public long? TestSessionId { get; set; }
+
+    /// <summary>The task of <see cref="TestSessionId"/> the observation was made in, if one was named.</summary>
+    public long? TestTaskId { get; set; }
+
+    /// <summary>
+    /// For a manual issue recorded from an AI review finding a person accepted, the kind of review; it stays when the
+    /// finding is deleted with its scan, so the issue keeps saying where it came from.
+    /// </summary>
+    public Ai.Review.AiReviewKind? AiReview { get; set; }
+
+    /// <summary>The AI review finding the issue was recorded from; empty otherwise or once the finding is deleted.</summary>
+    public long? AiReviewFindingId { get; set; }
+
     /// <summary>The person the issue is assigned to; empty while it is unassigned.</summary>
     public Guid? AssigneeId { get; set; }
 

@@ -1,0 +1,126 @@
+{
+  "heading": "Katalog LDAP",
+  "intro": "Użytkownicy logują się nazwą użytkownika i hasłem z katalogu LDAP, takiego jak Active Directory lub OpenLDAP. Eqlio wyszukuje użytkownika kontem usługi i zleca katalogowi sprawdzenie hasła; nie przechowuje go.",
+  "notConfigured": "Nie skonfigurowano katalogu.",
+  "enabledState": "Strona logowania oferuje logowanie kontem z katalogu.",
+  "disabledState": "Katalog jest zapisany, ale wyłączony; strona logowania go nie oferuje.",
+  "connection": {
+    "heading": "Połączenie",
+    "host": "Serwer",
+    "hostHint": "Nazwa hosta lub adres IP, bez ldap:// i bez portu; na przykład dc1.example.org.",
+    "port": "Port"
+  },
+  "security": {
+    "legend": "Szyfrowanie",
+    "ldaps": "LDAPS (TLS od początku, zwykle port 636)",
+    "startTls": "StartTLS (przełącza na TLS, zwykle port 389)",
+    "none": "Brak (niezalecane)",
+    "noneWarning": "Bez szyfrowania hasła użytkowników i konta usługi przechodzą przez sieć w czytelnej postaci. Używaj tego tylko dla katalogu na tym samym hoście lub w zaufanym segmencie sieci."
+  },
+  "certificate": {
+    "legend": "Certyfikat serwera",
+    "verify": "Sprawdzaj certyfikat serwera",
+    "verifyOffWarning": "Bez sprawdzania każdy, kto może przekierować połączenie, może podszyć się pod katalog i odczytać hasła. Wyłączaj to tylko na czas testu.",
+    "trusted": "Zaufany certyfikat CA (opcjonalnie)",
+    "trustedHint": "Dla katalogu z certyfikatem wystawionym przez własne CA organizacji: wklej certyfikat CA w formacie PEM (-----BEGIN CERTIFICATE-----). Zostaw puste, aby ufać tylko urzędom CA systemu."
+  },
+  "serviceAccount": {
+    "heading": "Konto usługi",
+    "hint": "Eqlio loguje się tym kontem, aby wyszukiwać użytkowników i odczytywać ich grupy. Wystarczy prawo odczytu.",
+    "bindDn": "DN konta usługi",
+    "bindDnHint": "Na przykład cn=eqlio,ou=services,dc=example,dc=org; w Active Directory także eqlio{'@'}example.org.",
+    "bindPassword": "Hasło konta usługi"
+  },
+  "bindPasswordHint": "Przechowywane w postaci zaszyfrowanej i nigdy więcej nie pokazywane.",
+  "bindPasswordHintStored": "Hasło jest zapisane. Zostaw puste, aby je zachować.",
+  "bindPasswordHintUnreadable": "Zapisanego hasła nie da się już odszyfrować (pęk kluczy został wymieniony). Wpisz je ponownie.",
+  "users": {
+    "heading": "Użytkownicy",
+    "searchBase": "Baza wyszukiwania",
+    "searchBaseHint": "Gdzie szukać użytkowników, razem ze wszystkim poniżej; na przykład ou=people,dc=example,dc=org.",
+    "filter": "Filtr użytkowników",
+    "filterHint": "Musi znaleźć dokładnie jednego użytkownika. {'{'}username{'}'} oznacza to, co wpisuje użytkownik; Eqlio stosuje do tego znaki ucieczki. Active Directory: (&(objectClass=user)(sAMAccountName={'{'}username{'}'})(!(userAccountControl:1.2.840.113556.1.4.803:=2))).",
+    "email": "Atrybut adresu e-mail",
+    "name": "Atrybut nazwy (opcjonalnie)",
+    "nameHint": "Pokazywany przy testowaniu użytkownika, na przykład cn lub displayName."
+  },
+  "trustEmailLegend": "Adresy e-mail",
+  "trustEmailHint": "Wyłącz to, jeśli użytkownicy mogą sami zmieniać swój adres e-mail w katalogu. Wtedy adres ani nie łączy istniejącego konta, ani nie tworzy nowego; logują się tylko konta już połączone z katalogiem.",
+  "trustEmail": "Adresy e-mail w katalogu są wiarygodne",
+  "groups": {
+    "hint": "Gdy grupy są odczytywane, rola i członkostwo w zespołach podążają za katalogiem przy każdym logowaniu. Grupę można podać nazwą (cn) lub pełnym DN; zespoły używają tych samych wartości.",
+    "source": {
+      "legend": "Grupy",
+      "none": "Nie odczytuj grup",
+      "attribute": "Z atrybutu użytkownika (memberOf)",
+      "search": "Wyszukaj grupy, które zawierają użytkownika"
+    },
+    "attribute": "Atrybut grup",
+    "attributeHint": "Atrybut użytkownika z DN jego grup, zwykle memberOf.",
+    "searchBase": "Baza wyszukiwania grup (opcjonalnie)",
+    "searchBaseHint": "Puste: baza wyszukiwania użytkowników.",
+    "filter": "Filtr grup",
+    "filterHint": "{'{'}dn{'}'} oznacza DN użytkownika, a {'{'}username{'}'} nazwę użytkownika; oba ze znakami ucieczki. Na przykład (&(objectClass=groupOfNames)(member={'{'}dn{'}'})).",
+    "value": "Grupa {number}"
+  },
+  "enabled": "Oferuj logowanie kontem z katalogu",
+  "localSignInHint": "Najpierw musisz sam zalogować się kontem z katalogu. Jeśli katalog przestanie działać, właściciel może ponownie włączyć logowanie hasłem z wiersza poleceń serwera (zob. przewodnik LDAP).",
+  "save": "Zapisz katalog",
+  "saved": "Ustawienia katalogu zostały zapisane.",
+  "saveFailed": "Nie udało się zapisać ustawień katalogu.",
+  "remove": "Usuń katalog",
+  "removed": "Katalog został usunięty; połączone konta pozostają połączone.",
+  "removeFailed": "Nie udało się usunąć katalogu.",
+  "errors": {
+    "host": "Wpisz nazwę hosta lub adres IP serwera, bez ldap:// i bez portu.",
+    "port": "Wpisz port od 1 do 65535.",
+    "security": "Wybierz sposób szyfrowania połączenia.",
+    "trustedCertificate": "Wklej jeden lub więcej certyfikatów CA w formacie PEM.",
+    "bindDn": "Wpisz DN konta usługi, najwyżej 1000 znaków.",
+    "bindPassword": "Wpisz hasło konta usługi.",
+    "searchBase": "Wpisz DN, pod którym szukać użytkowników, najwyżej 1000 znaków.",
+    "userFilter": "Wpisz filtr w nawiasach, który zawiera {'{'}username{'}'}.",
+    "emailAttribute": "Wpisz nazwę atrybutu, na przykład mail.",
+    "nameAttribute": "Wpisz nazwę atrybutu, na przykład cn.",
+    "groupSource": "Wybierz, skąd odczytywać grupy.",
+    "groupSourceRequired": "Wybierz, skąd odczytywać grupy, zanim przypiszesz je do ról.",
+    "groupAttribute": "Wpisz nazwę atrybutu, na przykład memberOf.",
+    "groupSearchBase": "Wpisz DN o długości najwyżej 1000 znaków albo zostaw puste.",
+    "groupFilter": "Wpisz filtr w nawiasach, który zawiera {'{'}dn{'}'} lub {'{'}username{'}'}.",
+    "localSignIn": {
+      "linkFirst": "Zanim wyłączysz logowanie hasłem, zaloguj się raz sam kontem z katalogu, aby nie odciąć sobie dostępu.",
+      "notEnabled": "Zanim wyłączysz logowanie hasłem, włącz logowanie kontem z katalogu."
+    }
+  },
+  "test": {
+    "heading": "Przetestuj katalog",
+    "intro": "Testy korzystają z zapisanych ustawień; najpierw zapisz zmiany.",
+    "connection": "Przetestuj połączenie",
+    "running": "Testowanie…",
+    "connectionOk": "Połączono; konto usługi zalogowało się i odczytało bazę wyszukiwania.",
+    "connectionFailed": "Test się nie powiódł: {error}",
+    "notConfigured": "Najpierw zapisz katalog.",
+    "error": "Nie udało się uruchomić testu.",
+    "userName": "Nazwa użytkownika do przetestowania",
+    "userNameRequired": "Wpisz nazwę użytkownika.",
+    "password": "Hasło użytkownika (opcjonalnie)",
+    "passwordHint": "Z hasłem katalog sprawdza także je; nie jest ono przechowywane.",
+    "user": "Przetestuj użytkownika",
+    "found": "Znaleziono użytkownika.",
+    "foundWithPassword": "Znaleziono użytkownika, a hasło jest prawidłowe.",
+    "dn": "DN",
+    "email": "Adres e-mail",
+    "name": "Nazwa",
+    "groups": "Grupy",
+    "role": "Rola w Eqlio",
+    "roleNotMapped": "Nie jest pobierana z katalogu",
+    "teams": "Zespoły",
+    "none": "Brak",
+    "failure": {
+      "notFound": "Filtr nie pasuje do dokładnie jednego użytkownika: {error}",
+      "wrongPassword": "Znaleziono użytkownika, ale hasło jest nieprawidłowe.",
+      "disabled": "Konto jest wyłączone lub zablokowane w katalogu.",
+      "directory": "Nie udało się odpytać katalogu: {error}"
+    }
+  }
+}

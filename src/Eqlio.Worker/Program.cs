@@ -37,6 +37,8 @@ builder.Services.AddScoped<IScanRunner, ScanRunner>();
 builder.Services.AddScoped<IFixChecker, FixChecker>();
 builder.Services.AddScoped<Eqlio.Core.Ai.AltText.IAltTextCapturer, Eqlio.Scanner.AltText.AltTextCapturer>();
 builder.Services.AddScoped<Eqlio.Core.Ai.AltText.IAltTextQueue, Eqlio.Core.Ai.AltText.HangfireAltTextQueue>();
+builder.Services.AddScoped<Eqlio.Core.Ai.Review.IAiReviewReader, Eqlio.Scanner.AiReview.AiReviewReader>();
+builder.Services.AddScoped<Eqlio.Core.Ai.Review.IAiReviewQueue, Eqlio.Core.Ai.Review.HangfireAiReviewQueue>();
 builder.Services.AddScoped<IReportBuilder, ReportBuilder>();
 builder.Services.AddScoped<IAuditReportBuilder, AuditReportBuilder>();
 builder.Services.AddScoped<IScheduledScanStarter, ScheduledScanStarter>();
@@ -57,7 +59,7 @@ builder.Services.AddHangfireServer(options =>
     options.WorkerCount = builder.Configuration.GetValue("Scanner:FixCheckConcurrency", 2);
 });
 
-// Images for alternative-text suggestions: a batch can hold every image of a scan, so it waits behind nothing else
+// Images for alternative-text suggestions and pages for AI reviews: a batch can hold every image of a scan, so it waits behind nothing else
 // and nothing else waits behind it.
 builder.Services.AddHangfireServer(options =>
 {

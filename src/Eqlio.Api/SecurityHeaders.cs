@@ -23,8 +23,10 @@ public static class SecurityHeaders
                 headers.TryAdd("X-Content-Type-Options", "nosniff");
                 headers.TryAdd("Referrer-Policy", "same-origin");
 
-                // The toolbar script is loaded by other sites; framing and policies do not apply to it.
-                if (!context.Request.Path.StartsWithSegments("/toolbar"))
+                // The toolbar script is loaded by other sites; framing and policies do not apply to it. The sign-language
+                // player is framed by other sites and sets its own policy.
+                if (!context.Request.Path.StartsWithSegments("/toolbar")
+                    && !context.Request.Path.StartsWithSegments(SignLanguage.SignLanguagePublicEndpoints.Prefix))
                 {
                     // Replaces the SAMEORIGIN the request-token code sets: the interface is never framed.
                     headers.XFrameOptions = "DENY";
